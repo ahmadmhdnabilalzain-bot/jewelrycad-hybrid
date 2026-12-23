@@ -41,7 +41,8 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 1. The kind of piece, and how it is worn.
 2. Every element, each with a count: stones (cut, setting, how many), wires, leaves, links, texture, findings.
 3. How the elements meet: what lies over what, what grows out of what, where light comes through.
-4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
+4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision. For each
+   element: seen, inferred or guessed; a highlight is not an edge (`design_craft.yaml#reading_a_photo_honestly`).
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
 
 ## 1b. Ask for the brief
@@ -76,9 +77,10 @@ sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIO
 (`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
 it asks for more, build what the photo shows.
 
-A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
-`over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)); with every stone given, `pave.pave(.., fill=False)`.
+A field of small stones (pave): mark every stone by eye with `stones_on_photo.marked` (do not use its automatic finder),
+and look at `over_photo` before you use them. They are the `at` and `seen_mm` of `pave.Field` ([page](skills/stones.md));
+with every stone given, `pave.pave(.., fill=False)`. Never turn a photo away for its stone size: build the sold size
+nearest the marks, ask only "Do you already have the stones?", and list the stones to buy on the sheet ([page](skills/stones.md)).
 
 ## 4. Choose the construction for each element
 
@@ -126,6 +128,10 @@ in them are one training piece at its own size: do not take them for your piece.
 | `reading_heads`, `clusters`, `side_stones`, `band_field`, `blend` | parts `plan.build` calls from a reading |
 | `intent`, `plan`, `fit`, `coverage`, `content`, `compare`, `categories`, `isolate` | the path itself; of `plan` take only `union` and `to_mesh` |
 | `rows` | where stones of a row sit; it builds no metal |
+
+**Backs and shanks** are a design step like any other: [`skills/back.md`](skills/back.md) (no honeycomb on the finger
+side; what is hollowed, what stays solid, wall gauges). A back left solid under a tall head needs its reason written at
+the hand-over.
 
 ## 5. Build in layers and look after each one
 
@@ -181,8 +187,15 @@ plate, the underside of a band.
 ## 7. Hand over
 
 The workshop's `hand_over` is refused, and says what is missing, until: `brief` was called for this `reading.yaml` and the
-skill pages it names were opened; `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
+skill pages it names were opened; `knows` was called for it and `applied.yaml` names, for every search with answers, one
+answer you opened and what you apply from it (`python -m bench.searches reading.yaml` outside the workshop); `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
 (`bench.sizes`); and there are both weights.
+
+**One size changes, all follows** ([page](skills/resize.md)): the ordered `finger`, `length` and `stone` rows are apart from
+the rows the photo was read at (`photo finger`, `photo stone`), and every other length is worked out from them, never
+typed. A chain's or bracelet's pitch is worked out from the ordered length, never typed. Before you hand over, once:
+`python -m bench.follow build.py photo.png out/`. A size it says does not follow is built anew for that order, never
+scaled; the spec sheet says which.
 
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.

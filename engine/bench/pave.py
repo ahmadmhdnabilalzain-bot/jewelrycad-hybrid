@@ -44,7 +44,7 @@ OPEN_ROUNDS = 60             # of `_open_gaps`, before a stone without room is m
 OPEN_OVER_MM = 0.003         # it opens a pair this much past the least gap, so that the next round does not find it again
 EDGE_MM = 0.20               # girdle to the region's outline
 IRON_MM = 0.38               # takes melted stones of 0.8 to 1.5 mm off (agent/skills/sculpting.md, 7)
-SEAT_UNDER_MM = 0.02         # the girdle's middle lies this far under the skin
+SEAT_UNDER_MM = seats.PAVE_UNDER_MM  # the girdle's middle lies this far under the skin
 RIM = 12                     # places looked at round a seat's rim
 BEHIND_MM = 0.35             # least metal behind and beside a seat
 HOLE_WALL_MM = 0.35          # least metal between two holes, or a hole and any other skin
@@ -818,9 +818,11 @@ def _hole_depths(skin: _Skin, laid: _Seats) -> tuple[np.ndarray, np.ndarray]:
 
 def _cutters(laid: _Seats, depth, clearance: float = 1.0) -> list:
     """clearance: mm cut free over the seat's floor; 0 cuts only the cone and the hole."""
-    return [seats.place(seats._cached('seat_cutter', float(d), round(float(h), 2), seats.RULES['hole_ratio'], clearance,
-                                      seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS), f)
-            for d, h, f in zip(laid.d, depth, laid.frames)]
+    cuts = [seats._cached('seat_cutter', float(d), round(float(h), 2), seats.RULES['hole_ratio'], clearance,
+                          seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS) for d, h in zip(laid.d, depth)]
+    # these stones sit under the plane, unlike a seat_only seat's: the record says so (bench.gem_fit)
+    return [seats.place(seats.tag_seat(c, 'pave', 'round', float(d), float(d)), f)
+            for c, d, f in zip(cuts, laid.d, laid.frames)]
 
 
 # ---------------------------------------------------------------- beads

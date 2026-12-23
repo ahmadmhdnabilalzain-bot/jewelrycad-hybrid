@@ -56,6 +56,25 @@ def test_raised_word_reads_back_from_a_ring():
     assert words.problems(band, (word,)), 'the plain band has no word'
 
 
+def test_a_seal_word_is_cut_mirrored_in_its_script():
+    word = words.Words('محمد', 'engraved', 3.0, Flat(FACE), font='ruqah', mirror=True)
+    metal = words.lay(plate(), word)
+    assert words.problems(metal, (word,), ordered='محمد', seal=True) == []
+    assert words.problems(metal, (word,), ordered='محمد'), 'mirrored, and the order is for no seal'
+    assert words.problems(metal, (replace(word, mirror=False),), seal=True), 'the word is not mirrored'
+
+
+def test_a_seal_is_mirrored_exactly_once_in_every_font():
+    wide = trimesh.creation.box([40, 16, 2.0])
+    wide.apply_translation([0, 0, FACE - 1.0])
+    for font, text, height in (('naskh', 'محمد', 3.5), ('kufic', 'محمد', 3.5), ('ruqah', 'محمد', 3.5),
+                               ('nastaliq', 'محمد', 5.0), ('script', 'Sara', 3.5)):    # each at a height its strokes hold
+        word = words.Words(text, 'engraved', height, Flat(FACE), font=font, mirror=True)
+        metal = words.lay(wide, word)
+        assert words.read(metal, word)['ok'], font                                # cut mirrored, and reads in the wax
+        assert not words.read(metal, replace(word, mirror=False))['ok'], f'{font}: not mirrored, or mirrored twice'
+
+
 def test_metal_that_cannot_hold_the_word_is_refused():
     engraved = words.Words('SARA', 'engraved', 3.0, Flat(FACE))
     refused(lambda: words.lay(plate(0.9), engraved), 'SARA', 'under the letters')

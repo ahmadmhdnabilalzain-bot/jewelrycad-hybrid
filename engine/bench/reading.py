@@ -37,7 +37,7 @@ ROLES = ('main', 'minor')
 LONGEST_FIELD = 200
 MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
-OPTIONAL = ('questions', 'writing')
+OPTIONAL = ('questions', 'words', 'writing')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
 ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies')
 WRITING = ('yes', 'no', 'cannot tell')     # left out: cannot tell
@@ -78,7 +78,12 @@ class Reading:
     size: str
     elements: tuple[Element, ...]
     questions: tuple[str, ...] = ()
+    words: str = ''
     writing: str = 'cannot tell'
+
+    @property
+    def said(self) -> str:
+        return f'{self.words} ({OUTSIDE})' if self.kind == OUTSIDE else self.kind
 
     @property
     def family(self) -> str:
@@ -159,7 +164,9 @@ def _not_too_many(items: list, what: str, source: str) -> None:
 
 def parse(data, source: str) -> Reading:
     f = _fields(data, REQUIRED, OPTIONAL, source)
-    kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
+    kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), (OUTSIDE, *vocabulary.families()), f'{source}: kind', 'kind of piece')
+    if kind == OUTSIDE and not f.get('words'):
+        raise ReadingError(f'{source}: a piece outside the vocabulary needs `words` saying what it is')
     if not isinstance(f['elements'], list) or not f['elements']:
         raise ReadingError(f'{source}: elements must be a list with at least one element')
     _not_too_many(f['elements'], 'elements', source)
@@ -174,7 +181,8 @@ def parse(data, source: str) -> Reading:
     writing = {True: 'yes', False: 'no'}.get(writing, writing) if isinstance(writing, bool) else writing   # YAML's yes/no
     if writing not in WRITING:
         raise ReadingError(f'{source}: writing must be one of {", ".join(WRITING)}')
-    return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions), writing)
+    return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions),
+                   _scalar(f.get('words', ''), source, 'words'), writing)
 
 
 def open_lines(reading: Reading, ordered_text: str | None) -> tuple:

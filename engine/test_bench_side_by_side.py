@@ -31,6 +31,20 @@ def test_runs_here_when_it_does_not_fit():
             os.environ.pop(side_by_side.LIMIT_ENV, None)
 
 
+def test_nothing_runs_beside_that_takes_the_job_over_its_ceiling():
+    """A 16 GB machine with much free: a process already holding 8 GB still may not add 3 GB beside (a 1.4 M face
+    bangle peaked at 11.4 GB that way)."""
+    real = side_by_side.held_gb
+    side_by_side.held_gb = lambda: side_by_side.CEILING_GB - 2.0
+    try:
+        with side_by_side.start(os.getpid, 'a sampling', 3.0) as branch:
+            assert branch.result() == os.getpid(), 'it ran beside, over the ceiling'
+        with side_by_side.start(os.getpid, 'a small one', 0.1) as branch:
+            assert branch.result() != os.getpid(), 'what fits under the ceiling still runs beside'
+    finally:
+        side_by_side.held_gb = real
+
+
 def test_a_running_branch_keeps_its_claim():
     import time
     most = 0.6 * side_by_side.free_gb()                      # one fits, two do not, though the first takes nothing yet

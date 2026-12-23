@@ -7,6 +7,7 @@ JEWELLER_EFFORT; JEWELLER_PRICES, dollars per million tokens "input,output,cache
 from __future__ import annotations
 
 import os
+import threading
 import time
 from dataclasses import dataclass, field
 
@@ -25,6 +26,7 @@ class Meter:
     prices: tuple[float, float, float]
     dollars: float = 0.0
     tokens: dict = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)   # readers answer side by side
 
     def add(self, usage: dict) -> None:
         inp, out, read = self.prices
@@ -35,9 +37,10 @@ class Meter:
                'cache_1h': made.get('ephemeral_1h_input_tokens') or 0,
                'cache_5m': (made.get('ephemeral_5m_input_tokens') or 0) + max(rest, 0)}
         cost = {'input': inp, 'output': out, 'cache_read': read, 'cache_1h': 2 * inp, 'cache_5m': 1.25 * inp}
-        for k, n in got.items():
-            self.tokens[k] = self.tokens.get(k, 0) + n
-            self.dollars += n * cost[k] / 1e6
+        with self._lock:
+            for k, n in got.items():
+                self.tokens[k] = self.tokens.get(k, 0) + n
+                self.dollars += n * cost[k] / 1e6
 
 
 def echo(content: list[dict]) -> list[dict]:
@@ -69,29 +72,30 @@ class Model:
         return left
 
     def say(self, messages: list[dict], system: str, tools=(), schema: dict | None = None,
-            max_tokens: int = MAX_TOKENS) -> dict:
+            max_tokens: int = MAX_TOKENS, keep: dict = KEEP, began=None) -> dict:
         """One answer: {'content': blocks as they go back, 'stop_reason', 'usage', 'model': the one that answered}.
-        An off-form answer, or one that ran out of a cap that can be raised, is asked for once more."""
+        An off-form answer, or one that ran out of a cap that can be raised, is asked for once more.
+        keep: how long the prompt cache is kept. began(): called when the answer starts to arrive."""
         config = {'effort': self.effort}
         if schema:
             config['format'] = {'type': 'json_schema', 'schema': schema}
         request = {'model': self.name, 'max_tokens': max_tokens, 'messages': messages, 'output_config': config,
-                   'system': [{'type': 'text', 'text': system, 'cache_control': KEEP}], 'cache_control': KEEP,
+                   'system': [{'type': 'text', 'text': system, 'cache_control': keep}], 'cache_control': keep,
                    'betas': list(BETAS), 'fallbacks': 'default'}
         if tools:
             request['tools'] = list(tools)
-        got = self._streamed(request)
+        got = self._streamed(request, began)
         cut = got['stop_reason'] == 'max_tokens' and max_tokens < MAX_TOKENS
         if cut or got['stop_reason'] == 'schema_enforcement_failed':
             if cut:
                 request['max_tokens'] = min(2 * max_tokens, MAX_TOKENS)
-            got = self._streamed(request)
+            got = self._streamed(request, began)
         if got['stop_reason'] in ('refusal', 'schema_enforcement_failed'):
             raise NoAnswer(f'{got["stop_reason"]}: {(got.get("stop_details") or {}).get("category")}', got['stop_reason'])
         return {'content': echo(got['content']), 'stop_reason': got['stop_reason'], 'usage': got.get('usage') or {},
                 'model': got.get('model')}
 
-    def _streamed(self, request: dict) -> dict:
+    def _streamed(self, request: dict, began=None) -> dict:
         """The finished answer to one request; its cost is counted."""
         for attempt in range(UNREADABLE_TRIES):
             if self.until is not None:                     # a silent line is cut by the SDK, a talking one below
@@ -99,6 +103,8 @@ class Model:
             try:
                 with self.client.beta.messages.stream(**request) as stream:
                     for _ in stream:
+                        if began:
+                            began()
                         self._left()
                     got = stream.get_final_message().to_dict(mode='json')
                 break

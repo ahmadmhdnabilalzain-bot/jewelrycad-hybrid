@@ -42,6 +42,8 @@ Mistakes already made:
 - The bit's plate began at its visible edge and left a slit beside the stem's waist. Run every part well into its neighbour,
   and read `rep['machines']['measures']['gap']`: it named the place.
 
+Slide pendant loop and half-drilled pearl cup: `agent/skills/clasps.md`, "Catches and other worn parts".
+
 ## CB16: a paved figure with drops that move
 
 - **Clay gives the volume, once.** Take only the plain skin of the clay (leave out ears, nose, eyes, mouth, loops) and turn
@@ -167,7 +169,9 @@ Its first page shows the run and names the source of every number. Test: `engine
    stem to 90 degrees and names the part and the angle where something is in the way.
 2. **Only the two pads are cast.** Joint, rivet, stem and catch are bought: `findings=c.findings()` puts them in the 3DM,
    `c.bought` is the order. Say in the remarks: solder joint and catch in line, rivet the stem in last, away from the heat.
-3. **Place.** Without `at` the pin lies 1 mm over the centre of weight, so the brooch does not tip forward. The back must be
+3. **Place.** Joint and catch go in the **top third** of the brooch, or a heavy one tips forward
+   ([Ganoksin, pinback placement](https://www.ganoksin.com/article/pinback-placement-hints/)); without `at` the pin lies
+   there, and never under 1 mm over the centre of weight. The back must be
    26.4 mm long along the pin (shortest pin back 25.4, 0.5 at each end); a shorter one is refused with the missing number.
 4. **Measure the bought joint and catch** before casting: no source gives their sizes, the drawn ones are stand-ins.
 5. **On a hollow back the pads become posts** (`dims['pad_tallest']`): 5 mm posts in a 0.6 mm dome gave two masses that need

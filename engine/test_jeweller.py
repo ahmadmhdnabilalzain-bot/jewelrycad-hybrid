@@ -5,20 +5,23 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
 import numpy as np
 import trimesh
+import yaml
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 from bench.checklist import Order  # noqa: E402
 from bench.piece import Piece, as_photographed  # noqa: E402
-from jeweller import handbook, judge, loop, model, workshop  # noqa: E402
+from jeweller import misses, handbook, judge, loop, model, workshop  # noqa: E402
 
 WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
@@ -49,6 +52,26 @@ metal: 18k yellow
 size: US 7
 elements:
   - {name: shank.plain, count: 1, technique: plain, role: main}
+'''
+
+
+# a plate with one word; word.json beside it says what is cut, what is declared, and whether it is mirrored
+WORDED = '''
+import json
+from dataclasses import replace
+from pathlib import Path
+import trimesh
+from bench import camera, checklist, words
+from bench.piece import Piece
+from bench.trace import Flat
+def build(photo):
+    cut, declared, mirrored = json.loads((Path(__file__).parent / 'word.json').read_text())
+    word = words.Words(cut, 'raised', 3.0, Flat(1.0), mirror=mirrored)
+    plate = trimesh.creation.box((14, 7, 2))
+    metal = words.lay(plate, word)
+    cam = camera.facing((400, 400), .06, (200, 200))
+    return Piece(metal, [], checklist.Order('pendant'), cam, [], words=(replace(word, text=declared),),
+                 built=(('motif.lettering', 1),))
 '''
 
 
@@ -314,7 +337,8 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 told = client.requests[-1]['messages'][-1]['content'][0]
                 assert told['is_error'] and 'reader' in told['content'][0]['text'], (name, told)
             with tempfile.TemporaryDirectory() as d:
-                j, client = job(d, [call('hand_over', notes='x'), *[answer] * tries, call('stop', reason='unsafe', needed='x')])
+                j, client = job(d, [call('hand_over', notes='x'), *[answer] * (2 * tries),   # the judge's two readers, side by side
+                                    call('stop', reason='unsafe', needed='x')])
                 (j.bench / 'build.py').write_text(BUILD % 17.35)
                 (j.bench / 'reading.yaml').write_text(READING)
                 briefed(j)
@@ -329,8 +353,8 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 (j.bench / 'reading.yaml').write_text(READING)
                 briefed(j)
                 assert j.run()['status'] == 'delivered', (name, j.run())
-                asked = [r['max_tokens'] for r in client.requests[1:3]]
-                assert asked == ([32_000, 32_000] if name == 'schema' else [32_000, 64_000]), (name, asked)
+                asked = sorted(r['max_tokens'] for r in client.requests[1:4])         # two readers, one asked again
+                assert asked == [32_000, 32_000, 32_000 if name == 'schema' else 64_000], (name, asked)
     finally:
         look.beside_photo, look.matt = real, matt
 
@@ -557,11 +581,11 @@ def test_the_sign_off_hears_the_readings_elements():
     """Without them bench.standard cannot know the kind of work, and its notes would never be said."""
     from bench import look, standard
     real, matt, told = look.beside_photo, look.matt, standard.sign_off_lines
-    heard = []
+    told_to = tempfile.NamedTemporaryFile('r')                  # a file: the lighter weight may be signed in a process of its own
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
     standard.sign_off_lines = lambda metal, elements, photo_found=None: (
-        heard.append([e.name for e in elements]) or ['standard: heard'])
+        Path(told_to.name).open('a').write(json.dumps([e.name for e in elements]) + '\n') and ['standard: heard'])
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
@@ -569,6 +593,7 @@ def test_the_sign_off_hears_the_readings_elements():
             (j.bench / 'build.py').write_text(BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
+            heard = [json.loads(line) for line in told_to]
             assert rep['accepted'] and heard == [['shank.plain']] * 2, (rep['reasons'], heard)    # each weight is signed with it
             assert 'standard: heard' in rep['measured']['notes'], rep['measured']['notes']
     finally:
@@ -625,8 +650,10 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
-            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            judged = []
+            j.shop.handover.judge = lambda photo, pictures, facts: judged.append(facts) or {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             (j.bench / 'build.py').write_text(thin)                                # no light version, under 5 g
             (j.bench / 'sizes.yaml').write_text(thin_sizes)
             rep = j.shop.handover('')
@@ -637,10 +664,14 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
             signed(rep)
+            told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+            assert told['applied'] == j.shop.named() == judged[-1]['rules_named'] and told['applied'], told.keys()
+            assert told['pool_gaps'] == j.shop.gaps(), told['pool_gaps']
         with tempfile.TemporaryDirectory() as d:        # 1.3 mm: the tool takes a little out, past the whole sign-off
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             (j.bench / 'build.py').write_text((BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975'))
             (j.bench / 'sizes.yaml').write_text(SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,'))
             rep = j.shop.handover('')
@@ -653,6 +684,7 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             (j.bench / 'build.py').write_text(BUILD % 17.35)
             versions.lighter_metal = lambda piece: (None, 'nothing comes out')     # without it, this band is refused
             rep = j.shop.handover('')
@@ -721,7 +753,26 @@ def briefed(j):
     if not (j.bench / 'reading.yaml').exists():
         (j.bench / 'reading.yaml').write_text(READING)
     j.shop.use('brief', {})
-    j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+    open_pages(j)
+    looked_up(j)
+
+
+def open_pages(j):
+    """Every page the last brief names, opened."""
+    for page in next(r['pages'] for r in reversed(j.shop._known()) if r['tool'] == 'brief'):
+        j.shop.use('read', {'path': page})
+
+
+def looked_up(j):
+    """The pool searched for every part, one answer of each search read and written down as applied."""
+    j.shop.use('knows', {})
+    applied = {}
+    for search in j.shop._searched():
+        if search['places']:
+            path, line = search['places'][0].rsplit(':', 1)
+            j.shop.use('read', {'path': path, 'first_line': int(line), 'lines': 1})
+            applied[search['key']] = f"{search['places'][0]} the gauge this line gives"
+    (j.bench / 'applied.yaml').write_text(yaml.safe_dump(applied), encoding='utf-8')
 
 
 def test_a_change_round_starts_from_the_accepted_piece_or_says_why_not():
@@ -741,7 +792,8 @@ def test_a_change_round_starts_from_the_accepted_piece_or_says_why_not():
                 j.shop.use('write', {'path': 'build.py', 'text': 'x = 1'})
                 j.shop.use('read', {'path': 'build.py'})
             j.shop.use('brief', {})
-            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            open_pages(j)
+            looked_up(j)
             try:
                 j.shop.use('hand_over', {'notes': ''} | ({'afresh': why} if why else {}))
             except workshop.ToolError as e:
@@ -774,12 +826,16 @@ def test_nothing_is_handed_over_before_the_knowledge_was_used():
         assert '`brief`' in refused(), 'another reading needs its own brief'
         assert not seen
         j.shop.use('brief', {})
+        open_pages(j)
+        assert '`knows`' in refused()
+        looked_up(j)
         j.shop.use('hand_over', {'notes': ''})
         assert seen == [1]
         record = json.loads((j.folder / 'knowledge.json').read_text())
-        assert [r['tool'] for r in record] == ['ask', 'brief', 'read', 'brief'], record
+        tools = [r['tool'] for r in record]
+        assert tools[:4] == ['ask', 'brief', 'read', 'brief'] and 'knows' in tools[4:], record
         assert record[0]['question'].startswith('bead') and all(':' in p for p in record[0]['places']), record[0]
-        assert record[1]['pages'] == ['agent/skills/shanks.md'] and record[2]['path'] == 'agent/skills/shanks.md'
+        assert 'agent/skills/shanks.md' in record[1]['pages'] and record[2]['path'] == 'agent/skills/shanks.md'
         (j.bench / 'know.py').write_text("import sys\nfrom bench import know\nknow.ask('bead size')\n")
         said = j.shop.use('run', {'script': 'know.py'})[0]['text']
         assert 'FAILED' in said and '`ask` tool' in said, said
@@ -830,6 +886,283 @@ def test_a_page_that_says_to_cut_the_photo_leads_to_the_cut_tool():
                 raise AssertionError(script)
 
 
+def test_the_ordered_word_and_seal_reach_the_checker():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [], order=RING | {'ordered_text': 'Sara', 'seal': True})
+        assert j.shop.handover.order['ordered_text'] == 'Sara' and j.shop.handover.order['seal'] is True
+
+
+def test_the_words_of_a_build_come_out_of_the_sandbox_and_are_read_against_the_order():
+    from bench import words
+    from jeweller import handover
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'build.py').write_text(WORDED)
+        cases = (('Sara', 'Sara', False, False, None),                  # (cut, declared, mirrored, seal order, refusal)
+                 ('Sara', 'Sara', True, True, None),
+                 ('Sana', 'Sana', False, False, 'the order asks for'),
+                 ('Alı', 'Ali', False, False, 'does not read back'),     # the dot is missing from the metal
+                 ('Sara', 'Sara', False, True, 'not mirrored'),
+                 ('Sara', 'Sara', True, False, 'does not ask for a seal'))
+        for cut, declared, mirrored, seal, refusal in cases:
+            (d / 'word.json').write_text(json.dumps([cut, declared, mirrored]))
+            handover.pack(d / 'build.py', d / 'photo.png', d)
+            piece = handover.unpack(d, (400, 400))
+            assert [(w.text, w.mirror) for w in piece.words] == [(declared, mirrored)], piece.words
+            ordered = 'Ali' if declared == 'Ali' else 'Sara'
+            said = ' | '.join(words.problems(piece.metal, piece.words, ordered, seal))
+            assert (refusal in said) if refusal else not said, (cut, mirrored, seal, said)
+
+
+def test_lettering_without_the_customers_words_is_a_question_for_the_customer():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        (j.bench / 'reading.yaml').write_text(READING.rstrip() + '\n  - {name: motif.lettering, count: 1, technique: plain, role: minor}\n')
+        (j.bench / 'build.py').write_text((BUILD % 17.35).replace("('shank.plain', 1),", "('shank.plain', 1), ('motif.lettering', 1),"))
+        rep = j.shop.handover('')
+        assert not rep['accepted'] and 'ask the customer' in rep['reasons'][0], rep['reasons']
+
+
+def test_a_page_the_brief_only_points_to_is_opened_too():
+    real = workshop.brief.brief
+    workshop.brief.brief = lambda *a: real(*a) + ('- (not quoted, read there) agent/CHECKLIST.md: Metal: walls\n'
+                                                  '- (not quoted, read there) engine/nothing_here.yaml: x\n'
+                                                  '- (not quoted, read there) engine/bench/lens.py: a tool\n')
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            j.shop.use('brief', {})
+            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            assert 'agent/CHECKLIST.md' in j.shop._unused() and 'nothing_here' not in j.shop._unused()
+            assert 'lens.py' not in j.shop._unused(), 'a tool is run, not read'
+            j.shop.use('read', {'path': 'agent/CHECKLIST.md'})
+            open_pages(j)
+            looked_up(j)
+            assert j.shop._unused() is None, j.shop._unused()
+    finally:
+        workshop.brief.brief = real
+
+
+def test_the_pool_is_searched_for_every_part_and_the_rule_applied_is_named():
+    real = workshop.know.ask
+    workshop.know.ask = lambda q, **k: [] if 'comfort' in q else real(q, **k)          # one gap in the pool
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            j.shop.use('brief', {})
+            open_pages(j)
+            assert '`knows`' in j.shop._unused(), j.shop._unused()                       # skipped: stopped
+            said = j.shop.use('knows', {})[0]['text']
+            assert 'element1.part' in said and 'the pool knows nothing on ring band worn' in said, said
+            assert len(said) < 8000, len(said)                                            # places, not pages
+            assert 'element1.part' in j.shop._unused() and 'piece.wear' not in j.shop._unused(), j.shop._unused()
+            places = {x['key']: x['places'] for x in j.shop._searched()}
+            named = {k: f'{v[0]} applied' for k, v in places.items() if v}
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named), encoding='utf-8')
+            assert 'element1.part' in j.shop._unused(), 'named, never read'
+            looked_up(j)
+            assert j.shop._unused() is None, j.shop._unused()
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named | {'element1.part': 'the walls'}), encoding='utf-8')
+            assert 'element1.part' in j.shop._unused(), 'a rule without its place'
+            (j.bench / 'reading.yaml').write_text(READING + '\n')
+            assert '`brief`' in j.shop._unused()
+    finally:
+        workshop.know.ask = real
+
+
+def test_every_bench_name_in_the_pages_imports():
+    import importlib.util
+    agent = workshop.ROOT / 'agent'
+    pages = [agent / 'METHOD.md', agent / 'CHECKLIST.md', *sorted((agent / 'skills').glob('*.md'))]
+    named = {(p.name, m) for p in pages for m in re.findall(r'\bbench\.([a-z_]+)\b(?![\w.]*\.yaml)', p.read_text(encoding='utf-8'))}
+    gone = [f'{page}: bench.{m}' for page, m in sorted(named) if importlib.util.find_spec(f'bench.{m}') is None]
+    assert named and not gone, gone
+
+
+def test_the_search_gate_cannot_be_fooled():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        briefed(j)
+        places = {x['key']: x['places'] for x in j.shop._searched() if x['places']}
+
+        def told(named):
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named), encoding='utf-8')
+            for place in {v.split()[0] for v in named.values()}:             # each one really opened
+                path, line = place.rsplit(':', 1)
+                j.shop.use('read', {'path': path, 'first_line': int(line), 'lines': 1})
+            return j.shop._unused()
+
+        good = {k: f'{v[0]} the gauge this line gives' for k, v in places.items()}
+        assert told(good) is None, j.shop._unused()
+        assert 'element1.part' in told(good | {'element1.part': places['element1.part'][0]}), 'a place and no rule'
+        assert 'element1.part' in told(good | {'element1.part': 'agent/STANDARD.md:3 a line the search never gave'})
+        one = places['element1.part'][0]
+        same = {k: f'{one if one in v else v[0]} the same words again' for k, v in places.items()}
+        shared = {k: [one] for k in places}                                  # the worst case: one line answers every search
+        real, j.shop._searched = j.shop._searched, lambda: [{'key': k, 'question': k, 'places': shared[k] + places[k]} for k in places]
+        assert 'one line' in told({k: f'{one} the same words again' for k in places}), j.shop._unused()
+        j.shop._searched = real
+        assert told(good) is None
+        named = j.shop.named()
+        assert [n['search'] for n in named] == list(good) and all(n['says'] for n in named), named
+        assert 'the gauge' not in json.dumps(named), 'the judge gets the pool\'s words, never the builder\'s'
+
+
+def test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settled():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            briefed(j)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            judged, flags = [], {'element1.part': 'a plain band has no filigree wire'}
+            j.shop.handover.judge = lambda photo, pictures, facts: judged.append(facts) or {
+                'same_piece': True, 'unrelated': dict(flags)}
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and 'element1.part' in ' '.join(rep['reasons']), rep['reasons']
+            asked = len(judged)
+            rep = j.shop.handover('')                                            # the same line, the same words
+            assert not rep['accepted'] and len(judged) == asked and 'element1.part' in ' '.join(rep['reasons']), rep
+            named = yaml.safe_load((j.bench / 'applied.yaml').read_text())
+            named['element1.part'] += ': it is the gauge this band is drawn to'   # an answer: why it bears
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named), encoding='utf-8')
+            flags.clear()                                                        # and the second jeweller takes it
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            answers = judged[-1]['answers']
+            assert list(answers) == ['element1.part'] and 'drawn to' in answers['element1.part'], answers
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_every_question_the_pool_cannot_answer_leaves_a_row():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        said = j.shop.use('ask', {'question': 'zqxv vbnk plmok'})[0]['text']
+        assert 'miss1' in said and 'applied.yaml' in said, said
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})                     # asked again: one row, one question
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert [r['question'] for r in kept['misses']] == ['zqxv vbnk plmok'] and kept['misses'][0]['why'] == 'none', kept
+        assert kept['asked'] == 1 and kept['counts'] == {'strong': 0, 'weak': 0, 'none': 1, 'beside': 0}, kept
+        assert not (j.bench / 'misses.yaml').exists(), 'the list is outside the folder the agent writes'
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j.shop.use('fits', {'answer': 'yes'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert kept['asked'] == 2 and kept['counts']['strong'] == 1 and len(kept['misses']) == 1, kept
+        (j.bench / 'applied.yaml').write_text("miss1: 'did: a plain 1.0 mm wall; measured: thickness on the last mesh'\n")
+        rows = misses.settled(j.folder, j.shop.all_said())
+        assert rows[0]['improvised'] == 'a plain 1.0 mm wall' and rows[0]['check'] == 'thickness on the last mesh', rows
+        rows = misses.settled(j.folder, {'settings#pave_bead': 'did: 0.3 beads; measured: no check exists'})
+        assert (rows[-1]['why'], rows[-1]['improvised'], rows[-1]['check']) == ('beside', '0.3 beads', 'no check exists'), rows
+
+
+def test_no_answer_fits_is_said_only_after_an_answer_was_read_and_is_kept():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        briefed(j)
+        search = next(s for s in j.shop._searched() if s['places'])
+        named = yaml.safe_load((j.bench / 'applied.yaml').read_text())
+        named[search['key']] = 'none fits: the answers are for another stone; did: took 0.6; measured: no check exists'
+        (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named))
+        assert j.shop._unused() is None, j.shop._unused()
+        rows = [r for r in misses.settled(j.folder, j.shop.all_said()) if r['why'] == 'beside']
+        assert [(r['part'], r['improvised'], r['check']) for r in rows] == [(search['key'], 'took 0.6', 'no check exists')], rows
+        (j.folder / 'knowledge.json').write_text(json.dumps([r for r in j.shop._known() if r['tool'] != 'read']))
+        assert search['key'] in j.shop._unapplied(), 'no offered line was opened'
+
+
+def test_over_three_percent_without_an_answer_is_said_to_us_first():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert misses.to_us(j.folder) is None
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})
+        assert misses.to_us(j.folder).startswith('1 of 1 questions had no answer'), misses.to_us(j.folder)
+
+
+def test_a_missed_question_reaches_the_pools_open_list_past_a_crash_and_heads_our_report():
+    sys.path.insert(0, str(workshop.ROOT / 'tools'))
+    import pool_gaps
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})                  # asked before the piece is read
+        (j.folder / 'misses.yaml.part').write_text('cut off mid-wri')       # the process dies here
+        j, _ = job(d, [])                                                   # the job is continued
+        (j.bench / 'reading.yaml').write_text(READING)
+        j.shop.use('ask', {'question': 'qqrt wwxz'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        entries, counts = pool_gaps.merge([], [kept])
+        assert [(e['question'], e['status']) for e in entries] == [('zqxv vbnk plmok', 'open'), ('qqrt wwxz', 'open')], entries
+        assert counts == {kept['kind']: [2, 2, 0]} and kept['kind'].startswith('ring'), counts
+        j.shop.handover.check = lambda out, notes: {'accepted': False, 'reasons': ['checked']}
+        rep = j.shop.handover('')
+        assert list(rep)[0] == 'to_us' and rep['to_us'].startswith('2 of 2'), list(rep)[:3]
+        assert (Path(rep['folder']) / 'misses.yaml').is_file()
+
+
+def test_lines_that_do_not_carry_the_question_are_said_to_be_no_answer():
+    real = workshop.know.answers
+    workshop.know.answers = lambda question, found: []                       # near lines, none that answers
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            said = j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})[0]['text']
+            assert said.startswith('NOT IN THE POOL') and 'related only' in said and 'miss1' in said, said[:300]
+            kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+            assert kept['misses'][0]['why'] == 'none' and kept['counts']['none'] == 1, kept
+    finally:
+        workshop.know.answers = real
+
+
+def test_an_answer_counts_only_once_the_agent_says_it_fits():
+    question = {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'}
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        kept = lambda: yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        said = j.shop.use('ask', question)[0]['text']
+        assert 'covers: ' in said and workshop.know.CHECK in said and '`fits`' in said, said[:600]
+        assert [r['why'] for r in kept()['misses']] == ['beside'] and kept()['counts']['strong'] == 0, 'no reply: a miss'
+        assert misses.to_us(j.folder), 'unjudged is not answered'
+        j.shop.use('fits', {'answer': 'yes'})
+        assert kept()['misses'] == [] and kept()['counts']['strong'] == 1 and misses.to_us(j.folder) is None, kept()
+        for verdict in ('beside', 'weak'):
+            j.shop.use('ask', question)
+            j.shop.use('fits', {'answer': verdict})
+            assert [r['why'] for r in kept()['misses']] == [verdict] and kept()['counts'][verdict] == 1, kept()
+            assert kept()['asked'] == 1 and kept()['counts']['strong'] == 0, kept()
+        try:
+            j.shop.use('fits', {'answer': 'yes'})
+        except workshop.ToolError as e:
+            assert 'ask' in str(e)
+        else:
+            raise AssertionError('judged twice')
+
+
+def test_a_verdict_given_after_a_crash_reaches_the_row():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j, _ = job(d, [])                                                   # the process died; the job is continued
+        j.shop.use('fits', {'answer': 'beside'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert [r['why'] for r in kept['misses']] == ['beside'] and kept['asked'] == 1, kept
+
+
+def test_a_row_keeps_its_own_key_when_an_earlier_one_goes():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})
+        misses.judge(j.folder, 'yes', 'How big is a cufflink face, and how long is the cufflink from front to back?')
+        j.shop.use('ask', {'question': 'qqrt wwxz'})
+        keys = [r['key'] for r in yaml.safe_load((j.folder / 'misses.yaml').read_text())['misses']]
+        assert keys == ['miss2', 'miss3'], keys
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
@@ -875,6 +1208,47 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_lighter_version_is_signed_off_while_the_judge_looks_and_dropped_when_it_refuses():
+    from bench import look, versions
+    real = look.beside_photo, look.matt, versions.lightweight
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            check, seen = j.shop.handover, []
+
+            def signing(piece, rep, out, *a, **k):
+                (Path(out) / 'signing').write_text('')
+                time.sleep(wait)
+                return None, 'stopped here by the test'
+            versions.lightweight = signing
+
+            def judge_(*_):
+                marker = check.out
+                until = time.monotonic() + 30
+                while time.monotonic() < until and not any(marker.rglob('signing')):
+                    time.sleep(.2)
+                seen.append(any(marker.rglob('signing')))
+                return {'same_piece': same, 'worst_difference': 'x', 'differences': [], 'workmanship': 'y'}
+            check.judge = judge_
+            same, wait = True, 0
+            rep = check('')
+            assert seen == [True], 'the lighter sign-off waited for the judge'
+            # both weights are owed: with none the standard is kept and the hand-over waits for the lighter one
+            assert rep['standard_accepted'] and rep['lightweight_reason'] == 'stopped here by the test', rep
+            same, wait = False, 120
+            (j.bench / 'build.py').write_text((BUILD % 17.35).replace('3.0', '3.01'))
+            began = time.monotonic()
+            rep = check('')
+            assert not rep['accepted'] and 'not the same piece' in rep['reasons'][0], rep
+            assert time.monotonic() - began < 100, 'a refusal waited for the lighter sign-off'
+    finally:
+        look.beside_photo, look.matt, versions.lightweight = real
+
+
 def test_a_form_is_paid_once_and_stays_with_the_job():
     sent = []
 
@@ -903,6 +1277,40 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
             raise AssertionError('one form more than the job may buy')
         except workshop.ToolError as e:
             assert 'all 1 forms' in str(e)
+
+
+def test_the_second_reader_is_asked_once_the_first_has_begun_to_answer():
+    """Side by side, so the customer waits for one answer and not two; after it has begun, so that the second reads the
+    pictures from the cache the first wrote (5 minutes, the cheapest: nobody sends these pictures again)."""
+    order, asked = [], threading.Event()
+
+    class Answering(Stream):                              # the first reader's: it begins late and takes long
+        def __iter__(self):
+            time.sleep(.5)
+            order.append('first begins')
+            yield {}
+            order.append(('second asked meanwhile', asked.wait(10)))
+
+    class Watched(Recorded):
+        def stream(self, **request):
+            got = super().stream(**request)
+            if len(self.requests) == 1:
+                return Answering(got.answer)
+            order.append('second asked')
+            asked.set()
+            return got
+
+    def answer(build):                                    # two readers: the same answer twice would count once
+        return text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
+            {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': build} for i in range(6)]}))
+    with tempfile.TemporaryDirectory() as d:
+        Image.new('RGB', (50, 50)).save(f'{d}/p.png')
+        client = Watched([answer('b'), answer('the same')])
+        got = judge.judge(model.Model(client, 'recorded'), f'{d}/p.png', {'photo': f'{d}/p.png'}, {})
+        assert (got['same_piece'], got['of']) == (True, 2), got
+        assert order == ['first begins', 'second asked', ('second asked meanwhile', True)], order
+        marks = [(r['cache_control']['ttl'], r['system'][0]['cache_control']['ttl']) for r in client.requests]
+        assert marks == [('5m', '5m')] * 2 and client.requests[0]['messages'] == client.requests[1]['messages'], marks
 
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():

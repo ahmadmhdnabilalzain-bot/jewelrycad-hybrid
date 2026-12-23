@@ -25,7 +25,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, machines, nicks, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, machines, nicks, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -408,6 +408,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
+    faults, still_open = gem_fit.check(metal, stones, as_set)
+    failing += [f'stones: {line}' for line in (*faults, *still_open)]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)

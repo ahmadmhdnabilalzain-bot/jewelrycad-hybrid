@@ -1,4 +1,4 @@
-# The first step: from a photo to a first shape
+# Starting: from a photo to a rough shape
 
     python -m bench.start <job folder>          # from engine/; the folder holds order.json and photo.png
 
@@ -14,9 +14,9 @@ makes separately, write them into `elements.yaml` (the template says how), and r
    - a turned flat piece: `stone: {outline, mm}` or `length: {ends, mm}` with `round:` (`bench.flat_camera`).
    - without marks it is taken as face-on, which is right only for a flat piece shot straight.
 3. **Elements:** `wire` (points along the middle, `width_px`), `plate` and `dome` (outline, `holes`), `stones` (the
-   outline of one field: the stones in it are found, `bench.stones_on_photo`; where some are missed or wrong, add
-   `marked: [[[x1,y1],[x2,y2]], ...]`, the two ends of every stone's long axis read off `stones_on_photo.enlarged`. Where start.md asks "polished beads or stones?", answer it there with
-   `marked:` or `beads: true`). With `marked:` give `table:` and `claws:` too (agent/skills/stones.md), `hoop` (the band the ring camera found,
+   outline of one field) with `marked: [[[x1,y1],[x2,y2]], ...]`, the two ends of every stone's long axis read off
+   `stones_on_photo.enlarged` by eye (nothing finds them for you). Where start.md asks "polished beads or stones?", answer it
+   with `marked:` or `beads: true`. With `marked:` give `table:`, `claws:` and `setting:` too (agent/skills/stones.md), `hoop` (the band the ring camera found,
    no points). Count what you see; give each a name. Round a finger, `plate`, `dome` and `wire` lie on the head's top
    plane or on the plane across the finger, whichever the camera sees better (column `plane` of the table).
    - **Heights from the photo's own symmetry** (large forms only, 100 mm and up: see [measuring](measuring.md); flat piece, mirrored or repeating, seen 20 deg or more aside; `camera:` with
@@ -49,7 +49,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 
 ## Design
 
-One command, no new dependency. Reused: `bench.cutout`, `camera.facing`, `camera.fit_ring`, `flat_camera`, `stones_on_photo.find_stones`,
+One command, no new dependency. Reused: `bench.cutout`, `camera.facing`, `camera.fit_ring`, `flat_camera`, `stones_on_photo.marked`,
 `fit_photo.regions`, `finished.most_like` (give `vocabulary:` ids), `agent/LIBRARY.md`. Solids are the simplest that lie
 on an outline, so that shape, count and place are wrong only where the reading is, and depth is visibly a placeholder.
 - **Outlines are what you see.** A plate's or dome's points are its outline on the photo, walls included; the solid stays

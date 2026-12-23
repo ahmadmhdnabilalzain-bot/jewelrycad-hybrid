@@ -132,7 +132,7 @@ heads:
     claws: {shared: true, per_stone: [2, 4], d_over_stone: 0.38, outer_ring_r_over_stone: 1.56}
     hidden: ["basket of rails under the cluster, open between them (light + weight)", "cups OD = stone, bores 0.41-0.5 x stone, cone to 0.74 x stone over 0.19 (GROUP_rosegold §2 cluster of 7)"]
     source: [pairs/rg173, pairs/rg193, GROUP_rosegold §2]
-  head.bar:
+  head.bar:   # a bar-shaped top, NOT a bar setting (upright metal bars between the stones)
     elements: [bar, rails, beads]
     bar: {length: "n x (stone + 0.4) + 1.2", channel: "stone + 0.1", rails: 0.55}
     hidden: ["blind seats over 1.2 of metal for melee <= 1.5 (pairs/fivestone)"]

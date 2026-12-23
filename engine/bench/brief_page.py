@@ -14,15 +14,20 @@ import functools
 import re
 from dataclasses import dataclass
 
-from . import know, must
+from . import grade, know, must
 from .know import SEALED
 from .refs import Line, follow, rank
 
 LIMIT = 30_000                              # characters of a whole brief
 LONGEST = 400                               # characters of one quoted line
 WRONG, THIS, GENERAL = 1, 2, 3              # why a line is there: it stops a piece; its own elements need it; advice
-BUDGETS = {'kind': 6000, 'elements': 10000, 'conditional': 3500, 'sizes': 1200, 'photo': 2500, 'similar': 1500,
+BUDGETS = {'design': 1500, 'kind': 6000, 'elements': 10000, 'conditional': 3500, 'sizes': 1200, 'photo': 2500, 'similar': 1500,
            'wrong': 3000}                   # characters of quoted lines a section keeps before others have to give way
+
+
+# when the page is too long: everything else gives way before a recipe, and a recipe before a lesson of this piece
+FIRST = 2
+GIVES_WAY = {'recipe': 1, 'lesson': 0}
 
 
 class BriefTooLong(ValueError):
@@ -42,7 +47,10 @@ class Quote:
         said = _flat(self.line.text)
         if not self.kept and len(said) > LONGEST:
             said = said[:LONGEST].rsplit(' ', 1)[0] + ' ...'
-        return f'- [{self.line.kind}] {said}  ({self.line.where})'
+        graded = ''                                                     # a csv row already says its own
+        if grade.FIGURE.search(said) and '[grade ' not in said:
+            graded = f' [grade {grade.of_text(self.line.text, self.line.where)}]'
+        return f'- [{self.line.kind}] {said}{graded}  ({self.line.where})'
 
 
 def _flat(text: str) -> str:
@@ -69,11 +77,13 @@ def _place(line: Line) -> tuple[str, str, str]:
     return path, '', re.split(r'[:(\s]', _flat(line.text), maxsplit=1)[0]
 
 
-def _pointers(quotes: list[Quote]) -> list[str]:
-    """One line per file: the headings, and the lines or names under each."""
+def _pointers(quotes: list[Quote], closed: re.Pattern | None) -> list[str]:
+    """One line per file: the headings, and the lines or names under each. A heading naming a left-out piece is dropped."""
     files: dict[str, dict[str, list[str]]] = {}
     for q in quotes:
         path, heading, item = _place(q.line)
+        if closed and closed.search(heading):
+            heading = ''
         files.setdefault(path, {}).setdefault(heading, []).append(item)
     out = []
     for path, headings in files.items():
@@ -132,8 +142,8 @@ class Page:
                 raise BriefTooLong(f'brief: {len(text)} characters with every line that may give way only pointed at; '
                                    f'the must lines alone are {sum(len(q.text()) for q in quotes if q.kept)}')
             used = self._used(quotes)
-            worst = max(candidates, key=lambda q: (used[q.section] > BUDGETS.get(q.section, 0), q.tier,
-                                                   rank(q.line), q.order))
+            worst = max(candidates, key=lambda q: (GIVES_WAY.get(q.line.kind, FIRST), used[q.section] > BUDGETS.get(q.section, 0),
+                                                   q.tier, used[q.section] / BUDGETS.get(q.section, 1), rank(q.line), q.order))
             worst.pointed = True
         return text
 
@@ -154,11 +164,13 @@ class Page:
                 out.append(item.text())
             last = at + 1 == len(self.items) or self.items[at + 1][0] != section
             if last:
-                out += _pointers([q for q in pointed if q.section == section])
+                out += _pointers([q for q in pointed if q.section == section], self.closed)
         if pointed:
             count: dict[str, int] = {}
             for q in pointed:
                 count[q.section] = count.get(q.section, 0) + 1
             where = ', '.join(f'{name} {n}' for name, n in count.items())
-            out.insert(2, f'{len(pointed)} lines are only pointed at, not quoted ({where}): read them where each section says.')
+            cut = f'{len(pointed)} lines are only pointed at, not quoted ({where}): read them where each section says.'
+            out.insert(2, cut)
+            out += ['', f'Left out for length: {cut}']                  # said again at the end, where the reading stops
         return '\n'.join(out) + '\n'

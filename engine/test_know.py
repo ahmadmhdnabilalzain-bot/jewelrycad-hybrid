@@ -56,6 +56,10 @@ BANK = [
     ('trace scrolls from the photo into wires', 'agent/METHOD|skills/wires|bench/'),
     ('sculpted figure clean surface from a mesh', 'sculpt|freeform|GROUP_figurative|repair'),
     ('texture with scales or fur', 'texture|techniques|relief|ornaments|building_blocks'),
+    ('the ring looks top-heavy, what do I change', 'design_craft|hanging'),
+    ('how much empty space between the elements', 'design_craft'),
+    ('what is the focal point of the composition', 'design_craft'),
+    ('how should the rhythm of the repeated elements run', 'design_craft'),
     ('milgrain edge', 'milgrain|techniques|lattice|ornaments|surface_detail'),
     ('hollow the back of a signet', 'CONVENTIONS|lighten|taxonomy|metals_casting|seats'),
     ('pavé on a curved sculpted surface', 'CONVENTIONS|pave|freeform|complex_seats|GROUP_figurative|heads'),
@@ -69,6 +73,31 @@ def test_the_question_bank():
         if not any(re.search(where, f.where, re.I) for f in found):
             missed.append(f'{question}: got {[f.where for f in found]}')
     assert not missed, f'{len(missed)} of {len(BANK)} not found:\n' + '\n'.join(missed)
+
+
+ABSENT = [                              # nothing in the pool answers these; a near line must not pass as an answer
+    'how long is the bar of a belly button piercing', 'what is the import duty on a gold ring in Japan',
+    'how thick is the post of a nose stud', 'how wide is a watch strap lug', 'how tall is a tiara comb tooth',
+    'how big is the hole of a charm bead for a Pandora bracelet', 'what torque closes a titanium dental bridge screw',
+    'how deep is a kintsugi lacquer line on a pendant', 'how many grams is a platinum grill for six teeth',
+]
+
+
+def test_a_question_the_pool_cannot_answer_is_said_so():
+    passed = [q for q in ABSENT if know.answers(q, know.ask(q))]
+    assert not passed, f'a near line was taken for the answer: {passed}'
+    refused = [q for q, _ in BANK if not know.answers(q, know.ask(q))]
+    assert not refused, f'refused though the pool has it: {refused}'
+
+
+def test_each_answer_says_what_it_covers():
+    """The lead's second layer: the word test leaks, the agent that reads does not, so it is told what it reads."""
+    row = next(f for f in know.ask('how thick must a ring shank be') if f.where.startswith(know.DECISIONS))
+    said = know.covers(row)
+    assert said.startswith('covers: ') and row.title in said and said.endswith('number: yes') and 'ring' in said, said
+    assert know.covers(know.Fact('rule', 'T', 'no figure here', 'agent/skills/back.md:3')) \
+        == 'covers: agent/skills/back.md | T | number: no'
+    assert 'yes / beside / weak' in know.CHECK and 'miss' in know.CHECK
 
 
 def test_every_answer_can_be_opened():
@@ -106,6 +135,13 @@ def test_a_question_without_an_answer_says_so():
         except ValueError:
             continue
         raise AssertionError('a bad question was accepted')
+
+
+def test_a_row_that_no_page_confirmed_says_so_beside_its_value():
+    said = {f.title.split()[0]: f.text for f in know.index()[0] if f.where.endswith(tuple('0123456789')) and '.csv:' in f.where}
+    assert said['anklet_l'].startswith('250..280 mm (UNCONFIRMED')
+    assert said['PV-056'].startswith('1 count (UNCONFIRMED')
+    assert 'UNCONFIRMED' not in said['PV-040'] and 'UNCONFIRMED' not in said['tr.fineness']
 
 
 if __name__ == '__main__':

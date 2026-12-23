@@ -1,0 +1,285 @@
+--- a/agent/pieces/rg230/build.py
++++ b/agent/pieces/rg230/build.py
+@@ -20,11 +20,14 @@
+ from bench.piece import Piece
+ from final_check import ReadStones
+ 
+-BORE = 17.35                                    # US 7
+-SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
++from bench.sizes import size
++BORE = size('finger')
++PHOTO_BORE = size('photo finger')
++SCROLL = trace.Finger(BORE / 2 + 0.985)
++SEEN = trace.Finger(PHOTO_BORE / 2 + 0.985)                     # the wires' middle: they ride on the band, as the photo shows
+ FOOT, TOP = (1160, 519), (1151, 350)            # the tube: where it meets the finger, and its rim
+ TIPS, BALL = 'ABCDE', 0.9                        # the curls whose last point is a ball, and its mm (a wire is 0.7)
+-STONE = 1.5                                     # mm, a brilliant: 126 px across at 102 px/mm, less the bezel's lip
++STONE = size('stone')                                     # mm, a brilliant: 126 px across at 102 px/mm, less the bezel's lip
+ TRACE = {  # middle lines read on the photo, px
+     'A': [(1008, 395), (964, 400), (878, 416), (815, 455), (755, 498), (717, 560), (712, 630), (737, 685), (790, 718),
+           (853, 722), (915, 690), (948, 636), (940, 581), (903, 551), (852, 547), (831, 586)],
+@@ -41,7 +44,7 @@
+ def curves(cam) -> list[wires.Wire]:
+     out = []
+     for name, px in TRACE.items():
+-        p, lift = trace.to_chart(cam, SCROLL, px), 0.0
++        p, lift = trace.to_chart(cam, SEEN, px), 0.0
+         if name == 'G':                          # this vine grows out of the band: it starts inside it and rises
+             away = np.sign(p[0, 0])
+             p = np.vstack([[p[0, 0] + away * 0.9, 0.0], [p[0, 0] + away * 0.2, 0.05], p])
+@@ -53,13 +56,13 @@
+ def tube(cam) -> tuple[np.ndarray, float, float]:
+     """The tube's middle on the band (s, v), and the radius of its rim, from its two ends in the photo."""
+     from scipy.optimize import least_squares
+-    foot = trace.Finger(BORE / 2)
++    foot = trace.Finger(PHOTO_BORE / 2)
+ 
+     def miss(q):
+         p = foot.place(q[0], q[1], np.array([0.0, q[2]]))
+         return (cam.project(p)[0] - [FOOT, TOP]).ravel()
+     s, v, h = least_squares(miss, [0, 0, 2]).x
+-    return np.array([s, v]), BORE / 2 + h, float(np.abs(miss([s, v, h])).max())
++    return np.array([s, v]), PHOTO_BORE / 2 + h, float(np.abs(miss([s, v, h])).max())
+ 
+ 
+ def solid(cam, step: float = 0.04):
+@@ -69,6 +72,7 @@
+     tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL)
+     metal = wires.solid(SCROLL, [*scrolls, tips], band, fillet=0.12, step=step)
+     (s, v), rim, _ = tube(cam)
++    rim += (BORE - PHOTO_BORE) / 2
+     foot = trace.Finger(BORE / 2 - 0.12)
+     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
+     setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.4)
+@@ -83,7 +87,7 @@
+ 
+ 
+ def build(photo) -> Piece:
+-    cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
++    cam = camera.fit_ring(camera.photo_mask(photo), PHOTO_BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
+     metal, gems, own = solid(cam)
+     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
+     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one diamond on the photo
+--- /dev/null
++++ b/agent/pieces/rg230/sizes.yaml
+@@ -0,0 +1,5 @@
++- {name: finger, mm: 17.35, source: order}
++- {name: photo finger, mm: 17.35, source: photo}
++- {name: stone, mm: 1.5, source: photo}
++- {name: thinnest wall, mm: 1.0, source: photo}
++- {name: target weight, g: 1.3, source: photo}
+--- a/agent/pieces/rg154/build.py
++++ b/agent/pieces/rg154/build.py
+@@ -21,13 +21,18 @@
+ from bench import camera, checklist, look, trace, wires
+ from bench.coil import loft
+ from bench.piece import Piece
++from bench.sizes import size
+ from final_check import ReadStones
+ 
+ PHOTO_PX = 2052                                 # the photo's side: every px reading below is on it
+-BORE = 17.35                                    # US 7: the order gave no size
++BORE = size('finger')
++PHOTO_BORE = size('photo finger')
+ BAND_T = 1.08                                   # the arm's side wall seen from above at x = 400 px: 32 px = 1.1
+-PAVE_D, PAVE_N = 0.9, 13                        # 92 px across at pitch 97.5 px: the trade's 0.9 at stone + 0.05
+-STONE_D = 1.75                                  # 187 px across at 107 px/mm, a calibrated size
++PAVE_D = size('stone melee')
++PHOTO_D, PHOTO_N = size('photo stone melee'), 13
++PAVE_N = int(PHOTO_N * seats.pave_pitch(PHOTO_D) / seats.pave_pitch(PAVE_D) + 0.02)   # the same arc, laid anew
++STONE_D = size('stone centre')
++PHOTO_STONE = size('photo stone centre')
+ LENS_MM = 80.0                                  # lens to finger axis: where the pave pitch reads 0.95. The band's edges alone
+                                                 # fit 70 to 130 about equally well
+ ROUND = 0.12                                    # rounding of the outside edges: 13 px between outline and flat
+@@ -85,8 +90,8 @@
+     """(camera, band width, rms px). bench.camera.fit_ring needs to see through the finger hole; here the front of the
+     band hides it, so the camera is solved from the band's drawn edges and the 14 bead pairs instead."""
+     th = np.linspace(0, 2 * np.pi, 1441)
+-    pitch = seats.pave_pitch(PAVE_D) / R_OUT
+-    gaps = (np.arange(PAVE_N + 1) - PAVE_N / 2) * pitch
++    pitch = seats.pave_pitch(PHOTO_D) / (PHOTO_BORE / 2 + BAND_T)
++    gaps = (np.arange(PHOTO_N + 1) - PHOTO_N / 2) * pitch
+ 
+     def make(p):
+         return camera._camera([p[0], p[1], np.log(LENS_MM), p[2], p[3], p[4]], size, p[5])
+@@ -95,17 +100,18 @@
+         cam, out = make(p), []
+         for key, pts in EDGES.items():
+             outer, side, front = key
+-            r = BORE / 2 + outer * BAND_T
++            r = PHOTO_BORE / 2 + outer * BAND_T
+             u, depth = cam.project(np.stack([r * np.sin(th), 0 * th + side * p[6] / 2, r * np.cos(th)], 1))
+             u = u[depth * front > 0]
+             u, q = u[np.argsort(u[:, 0])], np.array(pts, float)
+             true_y = q[:, 1] - (p[7] * cam.px_per_mm if key in ROUNDED else 0)
+             out.append(true_y - np.interp(q[:, 0], u[:, 0], u[:, 1]))
+-        ring = cam.project(np.stack([R_OUT * np.sin(th), 0 * th, R_OUT * np.cos(th)], 1))[0][:, 0]
++        ro = PHOTO_BORE / 2 + BAND_T
++        ring = cam.project(np.stack([ro * np.sin(th), 0 * th, ro * np.cos(th)], 1))[0][:, 0]
+         r = p[8]                                 # the beads' height: free
+         beads = cam.project(np.stack([r * np.sin(gaps), 0 * gaps, r * np.cos(gaps)], 1))[0][:, 0]
+         return np.concatenate([*out, [ring.min() - SIDES[0], ring.max() - SIDES[1]], beads - GAPS])
+-    start = [np.radians(86), np.pi / 2, 90, 1026, 747, np.pi, 1.12, 0.05, R_OUT + 0.3]
++    start = [np.radians(86), np.pi / 2, 90, 1026, 747, np.pi, 1.12, 0.05, PHOTO_BORE / 2 + BAND_T + 0.3]
+     tries = [least_squares(miss, [*start[:5], turn, *start[6:]], loss='soft_l1',
+                            x_scale=[.01, .01, 1, 3, 3, .02, .1, .05, .1]) for turn in np.radians([-90, 90])]
+     best = min((t for t in tries if make(t.x).rot[2, 2] > 0), key=lambda t: t.cost)      # the pave faces the lens
+@@ -301,9 +307,9 @@
+     if tuple(size) != (PHOTO_PX, PHOTO_PX):
+         raise ValueError(f'the px readings are of the {PHOTO_PX} px photo of rg154; this one is {size[1]} x {size[0]}')
+     cam, width, _ = fit_camera(PHOTO_PX)
+-    metal, stones = solid(cam, width)
++    metal, stones = solid(cam, max(width, PAVE_D + 0.24))
+     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg154')
+-    return Piece(metal, stones, order, cam, list(PHOTO_STONES))
++    return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 1, STONE_D), ReadStones('accent', 'round', PAVE_N, PAVE_D)])
+ 
+ 
+ def main(photo: str, out: str) -> int:
+--- /dev/null
++++ b/agent/pieces/rg154/sizes.yaml
+@@ -0,0 +1,8 @@
++- {name: finger, mm: 17.35, source: order}
++- {name: photo finger, mm: 17.35, source: photo}
++- {name: stone centre, mm: 1.75, source: photo}
++- {name: photo stone centre, mm: 1.75, source: photo}
++- {name: stone melee, mm: 0.9, source: photo}
++- {name: photo stone melee, mm: 0.9, source: photo}
++- {name: thinnest wall, mm: 1.0, source: photo}
++- {name: target weight, g: 1.66, source: photo}
+--- a/agent/pieces/N5/build.py
++++ b/agent/pieces/N5/build.py
+@@ -19,15 +19,16 @@
+ import trimesh
+ from bench import camera, checklist, claws, look, solids
+ from bench.piece import Piece
++from bench.sizes import size
+ from cad import chains
+ from cad import contour as K
+ from cad import heads
+ from final_check import ReadStones
+ 
+-STONE = 6.5                     # mm, 1.00 ct brilliant: the order's decision, the photo gives no scale
++STONE = size('stone')                     # mm, 1.00 ct brilliant: the order's decision, the photo gives no scale
+ PX = 134                        # the stone's width on the photo, and the head's: the stone reaches the box's faces
+ CENTRE = (413, 635)             # the stone's middle on the photo
+-MM = STONE / PX                 # mm per px
++MM = size('photo stone') / PX   # mm per px: the gold's sections stay
+ TILT = -12.0                    # deg: the box is seen a little from below (the depth of its bottom posts, 19 px)
+ POST = 34 * MM                  # corner post, square
+ HALF = STONE / 2
+@@ -39,7 +40,7 @@
+ FOOT_H = 0.85                   # height (in z) of the feet that draw the open C on each face
+ FOOT_W = 0.8
+ GAP = 26 * MM                   # the opening in the middle of each face's base
+-RING_R, RING_D = 2.3, 0.9       # seat ring under the stone that joins the four posts
++RING_R, RING_D = STONE / 2 - 0.95, 0.9       # seat ring under the stone that joins the four posts
+ TIP_R = 0.42 * STONE            # claw tips reach this radius: 0.5 over the girdle
+ CAP_D = 0.65                    # height of the claw's pad over the girdle top
+ EYE_ID, EYE_WIRE = 0.6, 0.55    # a soldered ring each side for the chain's end ring
+--- /dev/null
++++ b/agent/pieces/N5/sizes.yaml
+@@ -0,0 +1,4 @@
++- {name: stone, mm: 6.5, source: order}
++- {name: photo stone, mm: 6.5, source: own, why: the photo gives no scale}
++- {name: thinnest wall, mm: 0.55, source: photo}
++- {name: target weight, g: 0.9, source: photo}
+--- a/agent/pieces/glbr0031/build.py
++++ b/agent/pieces/glbr0031/build.py
+@@ -26,17 +26,21 @@
+ from bench import checklist, look
+ from bench.camera import Camera
+ from bench.live import Part
++from bench.follow import links_for
+ from bench.piece import Piece
++from bench.sizes import size
+ from cad.bracelets import model, seat
+ from final_check import ReadStones
+ from joints.base import rivet, union
+ 
+-LENGTH = 180.0                   # ordered, at the centreline of the closed bracelet
++LENGTH = size('length')            # ordered
+ R0 = LENGTH / (2 * math.pi)
+-UNITS = 31.2253                  # round the loop in link pitches: 28 links, the clasp takes the other 3.2253
+-LINKS, FIRST = 28, -14           # links lie in pitches -14 .. 14, the front seam of the photo at 0
+-PITCH = LENGTH / UNITS
+-CLASP = LENGTH - LINKS * PITCH
++PHOTO_UNITS = 31.2253                  # round the loop in link pitches: 28 links, the clasp takes the other 3.2253
++PHOTO_PITCH = size('photo length') / PHOTO_UNITS
++CLASP = size('photo length') - 28 * PHOTO_PITCH          # the clasp is the same at every length
++LINKS, PITCH = links_for(LENGTH, PHOTO_PITCH, CLASP)
++UNITS = LINKS + CLASP / PITCH
++FIRST = -LINKS / 2
+ CAMERA = dict(turn=(0.2818, -0.0320, -0.0045), dist=174.74, px_per_mm=45.3049, cx=1683.73, cy=1618.80)
+ PHOTO_PX = 3367
+ 
+@@ -53,11 +57,11 @@
+     'claws leave a setter less than 0.45 mm of metal beside the girdle. Do not set diamonds in this model.',
+     'Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first.',
+ )
+-GIRDLE = 30.6                    # radius of the girdle plane
+-BACK, FRONT, HALF = 26.37, 31.15, 3.2      # back face, claw faces, half the width
++GIRDLE = R0 + 1.95               # radius of the girdle plane
++BACK, FRONT, HALF = R0 - 2.28, R0 + 2.5, 3.2      # back face, claw faces, half the width
+ WALL = 0.8                       # frame seen from the back
+ CLAW = 1.06                      # square claw pads (1.15 mm on the front face)
+-RAIL = (28.95, 30.1)             # the upper side rail; below it the long side window
++RAIL = (R0 + 0.3, R0 + 1.45)             # the upper side rail; below it the long side window
+ EDGE = 0.07                      # the broken edge of every bar
+ GAP = 0.33                       # between links: 0.30 at the back face (findings.MIN_CLEARANCE); the photo has 0.22
+ 
+@@ -69,10 +73,10 @@
+ 
+ BOX_A = -CLASP / 2 + GAP / 2     # the clasp's long half, two stones, from here to the mouth
+ BOX_HALF, BOX_WALL = 3.45, 0.95  # the clasp stands wider than the links
+-MOUTH = -CLASP / 2 + 2.2253 * PITCH
++MOUTH = -CLASP / 2 + 2.2253 * PHOTO_PITCH
+ BOX_END = MOUTH - GAP / 2
+ STONE_IN = 3.44                  # clasp stones from the ends of the long half
+-TONGUE = (27.24, 27.72)           # the spring lies between the back frame and the stones' tips
++TONGUE = (R0 - 1.41, R0 - 0.93)           # the spring lies between the back frame and the stones' tips
+ BACK_T = 0.56                    # back frame of the long half: the tongue runs 0.3 over it
+ TAB_LOW, PRESS = 1.6, 0.6       # the catch tab hangs down to here; travel of the button
+ STRAP_S = (4.55, 7.15)           # safety strap, from the long half's end
+@@ -184,12 +188,12 @@
+     room = m3d.Manifold.cube([s1 - s0 - 2 * WALL, 2 * (BOX_HALF - BOX_WALL) - 0.02, 1.3]).translate(
+         [s0 + WALL, 0.01 - (BOX_HALF - BOX_WALL), BACK + BACK_T])
+     body = union(parts) - union([*clear, room])
+-    tab = rbox((s1 - 2.4, s1 - 1.2), (TAB_LOW, BOX_HALF - 0.2), (BACK + 0.1, 28.1), 0.15)
++    tab = rbox((s1 - 2.4, s1 - 1.2), (TAB_LOW, BOX_HALF - 0.2), (BACK + 0.1, R0 - 0.55), 0.15)
+     return union([body, bar(s0), tab, *safety_knuckles()])
+ 
+ 
+ def clasp_stones() -> tuple:
+-    return BOX_A + STONE_IN, BOX_END - STONE_IN, (MOUTH + CLASP / 2) / 2
++    return BOX_A + STONE_IN, BOX_END - STONE_IN, MOUTH + PHOTO_PITCH / 2
+ 
+ 
+ def tongue() -> m3d.Manifold:
+@@ -227,7 +231,7 @@
+     """The short half: one stone over a floor with a hole for the investment, the tongue's root, the first strap."""
+     s0, s1 = MOUTH + GAP / 2, CLASP / 2 - GAP / 2
+     hole = m3d.Manifold.cylinder(2.0, HOLE_D / 2, HOLE_D / 2, 128).translate([clasp_stones()[2], 0, BACK - 0.4])
+-    parts = [*claws(s0, s1, BOX_HALF), eye(s1), tongue(),
++    parts = [*claws(s0, s0 + PHOTO_PITCH - GAP, BOX_HALF), eye(s1), tongue(),   # extra clasp length is plain rail
+              rbox((s0, s1), (-BOX_HALF, BOX_HALF), (BACK + 0.45, BACK + 0.83)) - hole]
+     parts += [rbox((s, s + WALL), (-BOX_HALF, BOX_HALF), (BACK, RAIL[1])) for s in (s0, s1 - WALL)]
+     parts += [rbox((s0, s1), y, (BACK, RAIL[1])) for y in both(BOX_HALF - BOX_WALL, BOX_HALF)]
+@@ -357,7 +361,7 @@
+                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=True)
+     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
+     return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
+-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, remarks=REMARKS)
++                 [ReadStones('centre', 'princess', LINKS + 3, STONE)], pins, made, remarks=REMARKS)
+ 
+ 
+ def pictures(photo, piece: Piece, out: Path) -> None:
+--- /dev/null
++++ b/agent/pieces/glbr0031/sizes.yaml
+@@ -0,0 +1,5 @@
++- {name: length, mm: 180.0, source: order}
++- {name: photo length, mm: 180.0, source: photo}
++- {name: thinnest wall, mm: 0.8, source: photo}
++- {name: claw, mm: 1.06, source: photo}
++- {name: target weight, g: 26.8, source: photo}

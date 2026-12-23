@@ -26,10 +26,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+import yaml
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, shape_map
+from jeweller import misses
+from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, searches, shape_map
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
@@ -48,6 +50,13 @@ class ToolError(Exception):
     """What went wrong, in words the agent can act on."""
 
 
+def _unsure(key: str) -> str:
+    """What the builder does where the pool has no sure answer."""
+    return (f'\n\nThe pool has no sure answer here ({key}). Choose: a look from the photo; for what breaks, holds a stone, '
+            f'fits or moves, the safer end, measured. Write in applied.yaml `{key}: did: what; measured: with what, or no check '
+            'exists`.')
+
+
 def _spec(name, description, required, **properties):
     return {'name': name, 'description': description, 'eager_input_streaming': True,
             'input_schema': {'type': 'object', 'properties': properties, 'required': required,
@@ -59,11 +68,17 @@ CUT_FINAL = 'cut_final'                     # beside the job's folders: the cut 
 TEXT, WHOLE = {'type': 'string'}, {'type': 'integer'}
 TOOLS = [
     _spec('ask', 'Ask the trade knowledge one question in plain words: gauges, stone sizes, settings, casting, findings, '
-          'recipes, and which function builds what. Answers come with file and line, our own rules first.',
+          'recipes, and which function builds what. Answers come with file and line, our own rules first. A question about the '
+          'craft only: nothing of the customer or their words.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
+    _spec('fits', 'Say whether the last `ask` answer answers your question: yes, beside (about something else) or weak.',
+          ['answer'], answer={'type': 'string', 'enum': ['yes', 'beside', 'weak']}),
     _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
           'and tool, the finished pieces most like it, what goes wrong, what is missing. From your `reading.yaml` (format: '
           'engine/bench/reading.py), which you write after looking at the photo.', [], path=TEXT),
+    _spec('knows', 'Search the pool for every part of your reading (its element, sizes, technique, stones) and for the '
+          'metal, weight, wearing and size. Answers are places (path:line) to open with `read`. Then write `applied.yaml`: '
+          'for each search key with answers, `key: path:line, what you apply from it`.', [], path=TEXT),
     _spec('read', 'Read a text file: a page or code of the workshop (path from the repository, as `ask` names it), or a '
           'file of your job folder. Lines count from 1.', ['path'], path=TEXT, first_line=WHOLE, lines=WHOLE),
     _spec('write', 'Write a text file in your job folder, replacing it if it is there.', ['path', 'text'],
@@ -196,8 +211,36 @@ class Workshop:
         if self.hide:
             found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
         self._record('ask', question=question, places=[f.where for f in found])
-        return self._unnamed('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
-                     'decision, on the safe side, and it goes into your notes.')
+        have = know.answers(question, found)                 # what carries the question; the rest is only related
+        how = misses.strength(have)
+        if have:
+            key = misses.asked(self.folder.parent, question, how, self._kind())
+        else:
+            key = misses.note(self.folder.parent, question, how, self._kind())
+        told = '\n'.join(f'{know.covers(f)}\n{f.show()}' for f in have)
+        if not have:
+            told = ('NOT IN THE POOL: no line carries what is asked. Ask once more in other words; take no number from a '
+                    'related line.' + ''.join(f'\n{"related only:" if not i else ""}\n{f.show()}' for i, f in enumerate(found)))
+        if have:
+            told += f'\n\n{know.CHECK} Say it with `fits`.'
+        if not have or how != 'strong':
+            told += _unsure(key)
+        return self._unnamed(told)
+
+    def _fits(self, answer: str) -> list[dict]:
+        key = misses.judge(self.folder.parent, answer)
+        if key is None:
+            raise ToolError('no answer waits for a verdict: `ask` first')
+        return _text('noted' + (_unsure(key) if key else ''))
+
+    def _kind(self) -> str:
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return 'not read yet'
+        try:
+            return reading.load(said).kind
+        except reading.ReadingError:
+            return 'not read yet'
 
     def _unnamed(self, text: str, code: bool = False) -> list[dict]:
         """In an exam run, the text without the names of the reserved designer files, and with a range where one of their
@@ -215,8 +258,121 @@ class Workshop:
             said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
+        for path in re.findall(r'^- \(not quoted, read there\) (.+?): ', said, re.M):     # pushed out of a full brief
+            if path.endswith('.py'):
+                continue                                     # a tool is run, not read
+            try:
+                self._any(path)
+            except ToolError:
+                continue                                     # what the agent cannot open cannot be asked of it
+            pages = [*pages, path] if path not in pages else pages
         self._record('brief', reading_sha256=_sha256(p), pages=pages)
         return self._unnamed(said)
+
+    def _knows(self, path='reading.yaml'):
+        p = self._mine(path)
+        if not p.is_file():
+            raise ToolError(f'no file {path} in your job folder: write your reading first')
+        try:
+            asked = searches.questions(reading.load(p))
+        except reading.ReadingError as e:
+            raise ToolError(str(e)) from None
+        rows, said = [], []
+        for search in asked:
+            found = [f for f in know.ask(search.question, limit=searches.ANSWERS, hide=self.hide) if self._opens(f.where)]
+            rows.append({'key': search.key, 'question': search.question, 'places': [f.where for f in found]})
+            misses.note(self.folder.parent, search.question, misses.strength(found), self._kind(), search.key)
+            said.append(f'{search.key}: {search.question}' if found
+                        else f'{search.key}: the pool knows nothing on {search.question}')
+            said += [f'  {f.where}  {f.title[:80]}' for f in found]
+        self._record('knows', reading_sha256=_sha256(p), searches=rows)
+        return _text('\n'.join(said))
+
+    def _opens(self, where: str) -> bool:
+        try:
+            self._any(where.rsplit(':', 1)[0])
+        except ToolError:
+            return False
+        return True
+
+    def _searched(self) -> list[dict]:
+        """The searches of the current reading.yaml with their places; [] when `knows` was not called for it."""
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return []
+        sha = _sha256(said)
+        rows = [r for r in self._known() if r['tool'] == 'knows' and r['reading_sha256'] == sha]
+        return rows[-1]['searches'] if rows else []
+
+    def _applied(self) -> dict:
+        """applied.yaml as written: search key -> `path:line, the rule`."""
+        file = self.folder / 'applied.yaml'
+        if file.is_symlink() or not file.is_file():
+            return {}
+        try:
+            named = yaml.safe_load(file.read_text(encoding='utf-8')) or {}
+        except (yaml.YAMLError, UnicodeDecodeError) as e:
+            raise ToolError(f'applied.yaml is not YAML: {e}') from None
+        if not isinstance(named, dict):
+            raise ToolError('applied.yaml is a mapping: `search key: path:line, what you apply from it`')
+        return named
+
+    def named(self) -> list[dict]:
+        """Each search, the place applied.yaml names among its answers, and the pool's own line there. The builder's
+        words stay out: this goes to the second jeweller, who never hears them."""
+        told, out = self._applied(), []
+        for search in self._searched():
+            said = str(told.get(search['key'], ''))
+            for where in search['places']:
+                if (m := re.match(rf'{re.escape(where)}(?!\d)', said)) and len(said[m.end():].split()) >= 3:
+                    path, line = where.rsplit(':', 1)
+                    text = self._any(path).read_text(encoding='utf-8').splitlines()[int(line) - 1]
+                    out.append({'search': search['key'], 'question': search['question'], 'place': where,
+                                'says': text.strip()[:200]})
+                    break
+        return out
+
+    def _none_fits(self, key: str) -> bool:
+        return bool(re.match(r'none fits:(\s*\S+){3}', self.said(key)))
+
+    def all_said(self) -> dict:
+        return self._applied()
+
+    def said(self, key: str) -> str:
+        """What applied.yaml says for one search, as written."""
+        return str(self._applied().get(key, ''))
+
+    def gaps(self) -> list[str]:
+        return [f'{s["key"]}: the pool knows nothing on {s["question"]}' for s in self._searched() if not s['places']]
+
+    def _unapplied(self) -> str | None:
+        """Which searches still lack an answer that was read and named in applied.yaml."""
+        if not (asked := self._searched()):
+            return 'call `knows` for this reading.yaml first: the pool has not been searched for its parts'
+        try:
+            named = {n['search']: n['place'] for n in self.named()}
+        except ToolError as e:
+            return str(e)
+        read = [r for r in self._known() if r['tool'] == 'read']
+
+        def opened(where):
+            path, line = where.rsplit(':', 1)
+            return any(r['path'] == path and r['first_line'] <= int(line) < r['first_line'] + r['lines'] for r in read)
+
+        answered = []
+        for s in (s for s in asked if s['places']):
+            if self._none_fits(s['key']) and any(opened(where) for where in s['places']):    # read, and it did not fit
+                misses.note(self.folder.parent, s['question'], 'strong', self._kind(), s['key'], why='beside')
+            else:
+                answered.append(s)
+        if lack := [s['key'] for s in answered if s['key'] not in named or not opened(named[s['key']])]:
+            return ('these searches have no answer read and named in applied.yaml (`key: path:line, the rule you apply` '
+                    'in a few words, the line one `knows` answered for that search and you opened with `read`): '
+                    f'{", ".join(lack)}')
+        offered = {where for s in answered for where in s['places']}
+        if len(set(named.values())) < min(math.ceil(len(answered) / 2), len(offered)):
+            return 'one line cannot answer most searches: name for each the answer that is about that part'
+        return None
 
     # ---- what the job looked up ----
     def _record(self, tool: str, **what) -> None:
@@ -240,7 +396,7 @@ class Workshop:
         opened = {r['path'] for r in rows if r['tool'] == 'read'}
         if unread := [p for p in briefs[-1]['pages'] if p not in opened]:
             return f'open with `read` the skill pages the brief names, before you hand over: {", ".join(unread)}'
-        return None
+        return self._unapplied()
 
     def _change_round(self) -> bool:
         p = self.folder.parent / 'order.json'                # the order as taken: not the agent's to write

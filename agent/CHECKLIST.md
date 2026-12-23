@@ -17,7 +17,7 @@ the file that owns them, and that file wins.
       `prong_waist`, and `prong_diameter_small_stones` for the diameter to model; `castability` itself fails only under 0.33)
 - [ ] M Metal can reach every part: thick feeds thin, no heavy lump behind a thin neck (`castability` flow). A warning is
       answered with the feeder's place
-- [ ] M Openings 0.4 mm or more, or closed on purpose; no hole deeper than it can be invested (`castability` clearance)
+- [ ] M Openings 0.4 mm or more (a seat's light hole 0.35, as the designers cast it), or closed on purpose; no hole deeper than it can be invested (`castability` clearance)
 - [ ] E Every joint has a fillet; no wire touches at a point; no knife edge that catches
 - [ ] E Nothing hangs free that will bend: a long wire end is tied down or thick enough
 - [ ] M Weight fits the kind of piece (`analysis/CONVENTIONS.md` §8) and the quoted grams are the file's
@@ -28,7 +28,9 @@ the file that owns them, and that file wins.
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
 - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
 - [ ] E Soft or treated stones: the setting and the casting schedule suit them (`stone_policy`)
-- [ ] E Light reaches the back of every transparent stone, and a cloth can clean it
+- [ ] E Light reaches the back of every transparent stone, and a cloth can clean it. **Except** where the style closes
+      it: a foiled or closed-back setting (kundan, polki, Georgian rose cuts) stays closed
+      (`design_vocabulary/techniques.yaml` styles)
 
 ## Worn
 - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diameter). Nobody ordered one: take `cad.pendant_size.size_of`'s and tell the customer
@@ -49,4 +51,6 @@ the file that owns them, and that file wins.
 - [ ] E Element by element against the list of step 1: present, right place, right size, right side up
 - [ ] E `judging.tally` of three fresh readers says the same piece (card: `agent/JUDGE.md`)
 - [ ] E The hidden sides look designed, not left over
-- [ ] E Nothing looks melted, swollen or copied by a machine: lines run clean, curves are one curve, repeats are equal
+- [ ] E Nothing looks melted, swollen or copied by a machine: lines run clean, curves are one curve. Machine-regular repeats
+      (claws, beads, links, gallery arches) are equal; a graduated or living row (leaves, petals, feathers, locks) varies
+      as the photo shows

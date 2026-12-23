@@ -28,22 +28,35 @@ from pathlib import Path
 
 import yaml
 
+from . import grade
+
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = {'rule': 1.35, 'recipe': 1.15, 'research': 1.0, 'lesson': 0.85, 'tool': 1.0}
 SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measurements of the sealed designs are never handed out
+# a dated source check that did not find the figure; `confirmed ... not reachable` (a second source failed) is not one
+UNCONFIRMED = re.compile(r'\[\d{4}-\d\d-\d\d:(?:[^\]]*\bnot (?:confirmed|found)\b|(?![^\]]*\bconfirmed)[^\]]*\bnot reachable\b)')
 SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
+MEASURED = 'agent/STANDARD.md'         # what finished files measure: a bar to compare with, not a rule of how to build
+DECISIONS = 'knowledge/decisions/'        # one answer per question; the rows it replaces are not shown
+PROCESS = 'agent/skills/start.md'      # how to run a job: commands, not a rule of design
 
 # words a jeweller uses for the same thing; the first is the one searched
 SAME = [
     'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin',
     'width wide broad', 'bore finger-hole inside-diameter inner-diameter', 'shank band hoop-of-ring',
-    'weight gram grams heavy', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
-    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'porosity shrinkage', 'openwork filigree lattice ajour',
+    'weight gram grams heavy', 'cufflink cuff-link cuff-links', 'tie-bar tie-clip tie-slide', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
+    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm',
 ]
-STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small'])
+NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
+STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
+            'one', 'does', 'differ', 'usual', 'usually', 'typical', 'common', 'make', 'made', 'piece', 'pieces', 'jewelry',
+            'jewellery', 'kind', 'way', 'get', 'used', 'use', 'someone', 'your', 'you',
+            'photo', 'photos', 'show', 'shows', 'say', 'says', 'build', 'order', 'no', 'not',
+            'look', 'looks', 'like', 'too', 'there', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
@@ -63,9 +76,10 @@ def _compound(text: str) -> str:
 _CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' not in t}
 
 
-def words(text: str) -> list[str]:
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ')))
-    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP]
+def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
+    """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ').replace('-', ' ')))
+    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
 @dataclass(frozen=True)
@@ -84,19 +98,52 @@ class Fact:
 
 # ---- readers, one per file type ----------------------------------------------------------------------------------------
 
+def decisions() -> dict[str, tuple[Path, dict]]:
+    """Every decided answer, by its key: (its file, the row). A key in two files is an error."""
+    out: dict[str, tuple[Path, dict]] = {}
+    for path in sorted((ROOT / DECISIONS).glob('*.yaml')):
+        for key, row in yaml.safe_load(path.read_text(encoding='utf-8'))['decisions'].items():
+            if key in out:
+                raise ValueError(f'{path}: the question "{key}" is already answered in {out[key][0]}')
+            out[key] = (path, row)
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def superseded() -> frozenset[str]:
+    """Ids of the rows neither `ask` nor `brief` shows: replaced by a decision, or in knowledge/retired.yaml."""
+    retired = yaml.safe_load((ROOT / 'knowledge/retired.yaml').read_text(encoding='utf-8'))
+    return frozenset([i for _, row in decisions().values() for i in row['supersedes']]
+                     + [i for ids in retired.values() for i in ids])
+
+
+def _decision_facts():
+    for key, (path, d) in decisions().items():
+        lines = path.read_text(encoding='utf-8').splitlines()
+        yield Fact('rule', d['question'], f'{d["answer"]} [grade {d["grade"]}] ({d["basis"]}; reasons: {d["page"]})',
+                   f'{path.relative_to(ROOT).as_posix()}:{lines.index(f"  {key}:") + 1}',
+                   f'{key.replace("_", " ")} {d["when"]}')
+
+
 def _csv_facts(path: Path, rel: str):
     with path.open(encoding='utf-8', newline='') as f:
         reader = csv.DictReader(f)
         rows = []
         for row in reader:
             rows.append((reader.line_num, {k: (v or '').strip() for k, v in row.items() if isinstance(v, str) or v is None}))
+    closed = superseded()
     for line, r in rows:
+        if next(iter(r.values()), '') in closed:      # answered once, or retired
+            continue
         name = r.get('rule') or r.get('parameter') or r.get('part') or r.get('topic') or next(iter(r.values()), '')
         low, high = r.get('value_min', ''), r.get('value_max', '')
         value = r.get('value', '')
         if low and high and low != high:
             value = f'{value} ({low} to {high})'.strip()
         said = [f'{value} {r.get("unit", "")}'.strip()]
+        if UNCONFIRMED.search(r.get('note') or r.get('notes') or ''):
+            said[0] += ' (UNCONFIRMED, see note)'
+        said[0] += f' [grade {grade.of_text(" ".join(v for v in r.values() if v))}]'
         for label, keys in (('for', ('applies_to', 'applies_when', 'cut', 'stone_type')), ('when', ('condition',)),
                             ('our decision', ('engine_rule', 'engine_decision')), ('verdict', ('verdict',)),
                             ('designers', ('designer_evidence', 'designer_value')), ('note', ('note', 'notes')),
@@ -207,16 +254,23 @@ def _code_facts(path: Path, rel: str):
 def _read_all():
     for path in sorted((ROOT / 'knowledge').rglob('*')):
         rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith(DECISIONS):                                # read together below
+            continue
+        if rel.startswith('knowledge/exam/'):                        # the examiner's answers are not the pool's
+            continue
+        if rel in ('knowledge/retired.yaml', 'knowledge/open_questions.yaml', 'knowledge/README.md'):
+            continue                                                  # ids, open questions and how-to: no answers
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
             yield from _yaml_facts(path, rel, 'rule' if path.name == 'engine_defaults.yaml' else 'recipe')
         elif path.suffix == '.md':
             yield from _doc_facts(path, rel, 'research')
+    yield from _decision_facts()
     for path in sorted((ROOT / 'agent').rglob('*.md')):
         rel = path.relative_to(ROOT).as_posix()
         if path.name not in ('README.md', 'EXAM.md') and not rel.startswith('agent/pieces/'):
-            yield from _doc_facts(path, rel, 'rule')
+            yield from _doc_facts(path, rel, {MEASURED: 'lesson', PROCESS: 'tool'}.get(rel, 'rule'))
     yield from _doc_facts(ROOT / 'analysis/CONVENTIONS.md', 'analysis/CONVENTIONS.md', 'rule')
     notes = [*(ROOT / 'analysis').glob('*.md'), *(ROOT / 'analysis').glob('[A-E]_*/notes.md'),
              *(ROOT / 'analysis/pairs').glob('*.md'), *(ROOT / 'agent/pieces').glob('*/NOTES.md')]
@@ -261,6 +315,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         raise ValueError('the question has no word to search for')
     facts, bags, seen, mean = index()
     closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.IGNORECASE) if hide else None
+    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.4 if w[0].isdigit() else 1) for w in asked}
+    all_said = sum(idf.values())
     scored = []
     for i, (fact, bag) in enumerate(zip(facts, bags, strict=True)):
         if kinds and fact.kind not in kinds:
@@ -269,25 +325,81 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         if not hits:
             continue
         size = sum(bag.values()) / mean
-        score = sum(math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size))
-                    * (.4 if w[0].isdigit() else 1) for w in hits)         # 6.5 stands in many rows, prong says what is asked
-        scored.append((-score * KINDS[fact.kind] * (len(hits) / len(asked)) ** .5, i))
+        score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
+        covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
+        ours = 1.2 if fact.where.startswith(DECISIONS) else 1       # the one answer stands before the rows round it
+        scored.append((-score * KINDS[fact.kind] * covered * ours, i))
     out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
     per_file: Counter = Counter()
-    for _, i in sorted(scored):
+    ranked = sorted(scored)
+    # the bar is set by the pool's best line, not by a decision's boost, so a decision does not cut the lines behind it
+    best = next(((s, i) for s, i in ranked if not facts[i].where.startswith(DECISIONS)), ranked[0] if ranked else None)
+    floor = best[0] * NEAR if best else 0             # scores are negative: a rule far behind the best does not lead
+    lead = list(KINDS).index(facts[best[1]].kind) if best else 0
+    for score, i in ranked:
+        if score > floor and len(out) >= MIN_ANSWERS:
+            break
         fact = facts[i]
+        if score > floor and list(KINDS).index(fact.kind) < lead:     # it would be sorted ahead of a far better answer
+            continue
         source = fact.where.rsplit(':', 1)[0]
         if closed and source.startswith('agent/lessons/'):
             continue
         if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
-        if per_file[source] >= max(3, limit // 2):        # one long page must not push the others out
+        if per_file[source] >= (1 if source == MEASURED else max(3, limit // 2)):   # one long page must not push the others out;
+            # the measured bar repeats one line a kind of work, so it gets one
             continue
         per_file[source] += 1
         out.append(fact)
         if len(out) == limit:
             break
     return sorted(out, key=lambda f: list(KINDS).index(f.kind))
+
+
+# a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject
+SIZE_ASKED = re.compile(r'\bhow (?:thick|thin|wide|long|deep|high|tall|big|heavy|far|much|many|small)\b|\b(?:diameter|size|gauge|gap|'
+                        r'thickness|width|length|weight|temperature|density|thinnest|smallest)\b')
+PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
+NOT_A_SUBJECT = frozenset(words('thinnest smallest widest largest minimum maximum usual'))
+NUMBER = re.compile(r'\d')
+SHARE = .5                                   # of the question's words, by rarity, that one line must carry
+
+
+def answers(question: str, found: list[Fact]) -> list[Fact]:
+    """The facts of `ask` that carry what is asked. None: the pool has no answer, and the rest are only related.
+
+    One line must hold half the question (rare words weigh more) and its rarest word, the two-word subject if there is
+    one ("nose stud"), and a number when a size is asked. A word test, not understanding: it can still pass a near line.
+    """
+    facts, _, seen, _ = index()
+    asked = set(words(question))
+    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.3 if w[0].isdigit() else 1) for w in asked}
+    subject = max((w for w in asked - NOT_A_SUBJECT if not w[0].isdigit()), key=idf.get, default=None)
+    phrases = [m.group(0) for m in PART_OF.finditer(question.lower().replace('-', ' '))]
+    sized = SIZE_ASKED.search(question.lower())
+    out = []
+    for fact in found:
+        said = f'{fact.title} {fact.text} {fact.about} {fact.where}'
+        here = asked & set(words(said))
+        plain = said.lower().replace('_', ' ').replace('-', ' ')
+        if ((subject is None or subject in here) and sum(idf[w] for w in here) >= SHARE * sum(idf.values())
+                and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
+            out.append(fact)
+    return out
+
+
+CHECK = 'Does this answer your question: yes / beside / weak? Give it in your next call; unanswered counts as a miss.'
+
+
+def covers(fact: Fact) -> str:
+    """What a fact is about, in one line: the pieces a decided row is for (else its file), its subject, a number or not."""
+    where = fact.where
+    if where.startswith(DECISIONS):
+        where = ', '.join(next(row['for'] for _, row in decisions().values() if row['question'] == fact.title))
+    else:
+        where = where.rsplit(':', 1)[0]
+    return f'covers: {where} | {fact.title} | number: {"yes" if NUMBER.search(fact.text) else "no"}'
 
 
 def main(argv=None) -> int:
@@ -298,8 +410,15 @@ def main(argv=None) -> int:
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
     found = ask(' '.join(a.question), a.limit, tuple(a.kind), tuple(a.hide))
-    print('\n'.join(f.show() for f in found) or 'nothing found: use other words, or fewer')
-    return 0 if found else 1
+    question = ' '.join(a.question)
+    answered = answers(question, found)
+    if not answered:
+        print('NOT IN THE POOL: no line carries what is asked. Do not take a number from the related lines below; '
+              'write this question down as a miss.' + ('\n\nrelated only:' if found else ''))
+    print('\n'.join(f'{covers(f)}\n{f.show()}' for f in found))
+    if answered:
+        print(CHECK)
+    return 0 if answered else 1
 
 
 if __name__ == '__main__':
