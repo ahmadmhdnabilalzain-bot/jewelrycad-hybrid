@@ -267,7 +267,7 @@ def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float, on_plane) -> list[
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why
             if got.doubt:
-                part['doubt'] = got.doubt
+                part['doubt'], part['buy'] = got.doubt, got.buy
             if got.ask:
                 part['ask'] = got.ask
         p = np.asarray(part['points'], float)
@@ -280,7 +280,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
     kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
     kept.setdefault('design', 'design')
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
-    remarks = tuple(f"{p['name']}: {p['doubt']}; confirm the stone sizes with the customer" for p in parts if 'doubt' in p)
+    remarks = tuple(f"{p['name']}: {p['buy']}" for p in parts if 'buy' in p)
     told = f', remarks={remarks!r}' if remarks else ''                       # printed on the spec sheet
     body = ['"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""',
             'import numpy as np', '', 'from bench import camera, start', 'from bench.piece import Piece',
@@ -405,7 +405,7 @@ def start(folder) -> dict:
     if question:
         lines += [f'**Ask first: {question}.**', '']
     for p in (q for q in parts if 'doubt' in q):
-        lines += [f"**Ask the customer: {p['name']}: {p['doubt']}.**", '']
+        lines += [f"**Ask the customer: {p['name']}: {p['doubt']}** {p['buy']}.", '']
     for p in (q for q in parts if 'ask' in q):
         lines += [(f"**Decide and write down: {p['name']}: {p['ask']}** Look at `stones_on_photo.enlarged`. In elements.yaml give "
                    'it `beads: true` (and draw the beads as a plate or dome), or `marked:` with every stone.'), '']

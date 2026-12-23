@@ -534,8 +534,16 @@ def _row(edge, **kw):
     return _marked([_across(x, 200, edge) for x in (150, 191.5, 233)], **kw)      # 2.0 mm stones, 0.075 mm apart
 
 
+OWN = 'Do you already have the stones? If so, which sizes?'                     # the one question a customer gets
+
+
 def _unreadable(got, i=slice(None)) -> bool:
-    return bool(np.isnan(got.range_px[i]).all() and np.all(got.unsure[i]) and 'not readable from this photo' in got.doubt)
+    return bool(np.isnan(got.range_px[i]).all() and np.all(got.unsure[i]) and got.doubt == OWN)
+
+
+def _buy(*lines) -> str:
+    return 'stones to buy: ' + '; '.join(f'{n} x {size} mm, chosen by us, read from the photo, range {lo} to {hi} mm'
+                                         for n, size, lo, hi in lines)
 
 
 def test_a_white_seat_read_as_stone_disagrees_with_the_pitch_so_no_size_is_shown_and_the_mark_stands():
@@ -546,13 +554,11 @@ def test_a_white_seat_read_as_stone_disagrees_with_the_pitch_so_no_size_is_shown
 def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
     got = _row(41, setting='prong')
     assert np.allclose(got.seen_px, 40) and np.allclose(got.range_px, [41 * .957, 41 * 1.017]), (got.seen_px, got.range_px)
-    assert got.doubt == 'size uncertain: 1.96 to 2.08 mm (3 of 3 stones)', got.doubt
+    assert got.doubt == OWN and got.buy == _buy((3, '2.0', '1.96', '2.08')), (got.doubt, got.buy)
     for setting in (None, 'pave', 'bezel', 'shared_prong', 'bead'):               # too few pieces measured, or too wide
         other = _row(41, setting=setting)
         assert _unreadable(other) and np.allclose(other.seen_px, 40), (setting, other.doubt)
-        assert other.doubt == ('size not readable from this photo: give the stone size or carat (3 of 3 stones); without that: '
-                               'stone size estimated from the photo, 2.0 mm, range 1.57 to 2.44 mm; please confirm the stone size '
-                               'before casting, the piece is not finished without it'), other.doubt
+        assert other.buy == _buy((3, '2.0', '1.57', '2.44')), other.buy
     try:
         _row(41, setting='claw')
     except ValueError as e:
@@ -564,7 +570,7 @@ def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
 def test_a_lone_stone_is_held_against_its_table_and_claw_tips():
     edge = [_across(200, 200, 123)]                                               # 6.15 mm
     alone = _marked(edge, setting='prong')
-    assert alone.doubt == 'size uncertain: 5.89 to 6.25 mm (1 of 1 stones)', alone.doubt
+    assert alone.buy == _buy((1, '6.15', '5.89', '6.25')), alone.buy
     table = _marked(edge, setting='prong', table=[_across(200, 200, 57)])          # says 5.0 mm
     assert np.allclose(table.seen_px, 123) and _unreadable(table), table.doubt
     claws = _marked([_across(200, 200, 90)], setting='prong', claws=[_across(200, 200, 96)])
@@ -601,19 +607,8 @@ def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
     got = S.marked(photo, OUTLINE, [_across(100, 200, 99), _across(260, 200, 120)], px_per_mm=40, setting='prong')
     assert _unreadable(got, 0) and np.allclose(got.range_px[1], [120 * .957, 120 * 1.017]), got.range_px
     assert np.isclose(got.seen_px[0], 100), got.seen_px          # 2.475 mm: estimated as the sold 2.5
-    assert got.doubt == ('size not readable from this photo: send a closer photo (1.1 times closer: the whole frame at most '
-                         '9 mm wide), or give the stone size or carat (1 of 2 stones); without that: stone size estimated '
-                         'from the photo, 2.5 mm, range 1.94 to 3.02 mm; please confirm the stone size before casting, the piece is not '
-                         'finished without it; size uncertain: 2.87 to 3.05 mm (1 of 2 stones)'), got.doubt
-
-
-def test_an_estimate_within_two_sold_sizes_needs_no_confirmation():
-    was, S.ESTIMATE = S.ESTIMATE, (.99, 1.01)
-    try:
-        got = _row(41, setting='pave')
-    finally:
-        S.ESTIMATE = was
-    assert 'estimated from the photo' in got.doubt and 'confirm the stone size' not in got.doubt, got.doubt
+    assert got.doubt == OWN, got.doubt
+    assert got.buy == _buy((1, '2.5', '1.94', '3.02'), (1, '3.0', '2.87', '3.05')), got.buy
 
 
 def test_how_close_the_camera_must_come_is_said_in_frame_width():

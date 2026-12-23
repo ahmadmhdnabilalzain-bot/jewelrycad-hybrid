@@ -71,8 +71,8 @@ it asks for more, build what the photo shows.
 
 A field of small stones (pave): mark every stone by eye with `stones_on_photo.marked` (do not use its automatic finder),
 and look at `over_photo` before you use them. They are the `at` and `seen_mm` of `pave.Field` ([page](skills/stones.md));
-with every stone given, `pave.pave(.., fill=False)`. Where the size is not readable, do not turn the photo away: ask for
-a close photo or the stone size or carat, and failing both build the estimate, called so on the sheet ([page](skills/stones.md)).
+with every stone given, `pave.pave(.., fill=False)`. Never turn a photo away for its stone size: build the sold size
+nearest the marks, ask only "Do you already have the stones?", and list the stones to buy on the sheet ([page](skills/stones.md)).
 
 ## 4. Choose the construction for each element
 

@@ -126,8 +126,8 @@ def test_stones_marked_by_hand_are_taken_as_marked():
             {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
         part = start.start(folder)['parts'][0]
         assert 'by hand' in part['read'], part
-        assert '**Ask the customer: field: size not readable from this photo' in (folder / 'start.md').read_text()
-        assert "remarks=('field: size not readable from this photo" in (folder / 'build.py').read_text()
+        assert '**Ask the customer: field: Do you already have the stones? If so, which sizes?**' in (folder / 'start.md').read_text()
+        assert "remarks=('field: stones to buy: 1 x " in (folder / 'build.py').read_text()
 
 
 def test_beads_or_stones_is_asked_by_name_until_it_is_answered():
