@@ -231,6 +231,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += check_bail(trimesh.load(files['stl']), order.bail)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     failing += [f'holes: {problem}' for problem in holes['problems']]
+    if holes.get('unchecked'):      # a photo was given and could not be compared
+        failing.append(f"holes: not measured: {holes['unchecked']}")
     failing += machines.no_route(made_by)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']

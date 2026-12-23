@@ -11,6 +11,7 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+from PIL import Image
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
@@ -19,7 +20,8 @@ import export  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
 import final_check  # noqa: E402
-from bench import checklist  # noqa: E402
+from bench import break_through, checklist  # noqa: E402
+from test_break_through import drill, piece as drilled  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
 
@@ -161,6 +163,14 @@ def test_what_the_export_changed_is_what_gets_graded():
     finally:
         export.clean_for_stl = real
     assert [f for f in failing if 'thickness' in f], failing
+
+
+def test_a_photo_that_could_not_be_compared_stops_the_sign_off():
+    p = drilled(drill(3, 1, .6))
+    noise = Image.fromarray(np.random.default_rng(0).integers(0, 255, (600, 600, 3), np.uint8))
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(p.metal, [], p.order, d, photo_stones=[], holes=break_through.check(p, noise))
+    assert [f for f in rep['failing'] if f.startswith('holes: not measured')], rep['failing']
 
 
 if __name__ == '__main__':
