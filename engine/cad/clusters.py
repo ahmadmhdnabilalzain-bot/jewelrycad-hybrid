@@ -25,7 +25,12 @@ FLOWER = "head.flower_cluster"
 PETALS = 6                  # round petals round one round centre touch their neighbours at exactly six
 CUP_HEIGHT = 1.22           # rg180 cup height
 CUP_SINK = 0.21             # cups and prongs sink this far into the band top
-OUTER_PRONG_R = 1.56        # the outer prongs' radius, x the stone
+OUTER_PRONG_R = 1.27        # an outer claw stands here, x the stone: upright, close beside its two girdles
+OUTER_BITE_MM = 0.12        # an outer prong's tip leans this far over the girdles of its two petals
+CLAW_TIP = 0.75             # an outer claw's tip, x its leg
+CLAW_KNEE = 0.9             # ... x its leg at the knee
+CLAW_ROUND = 80.0           # deg: a claw's lobe, round its petal from the petal's outward line
+CLAW_BEND = 1.8             # ... and only its tip bends, from this many leg radii under its crown
 PITCH_GAP = 0.05            # metal between two girdles (CONV §3: pitch >= stone + 0.05)
 CUP_FUSE = 0.04             # neighbouring cups overlap by this much, so the head is one body
 RIM = CUP_HEIGHT - CUP_SINK  # the cup's rim over the band top: the girdles rest on it
@@ -86,11 +91,34 @@ def _cups(centres: np.ndarray, d: float, rim: float) -> m3d.Manifold:
     return K.union([cup.translate([float(u), float(v), 0.0]) for u, v in centres])
 
 
-def _prong(xy, prong_d: float, top: float) -> m3d.Manifold:
-    """A ball-topped prong standing in the band: its ball's crown at `top`."""
+def _prong(xy, prong_d: float, top: float, tip=None) -> m3d.Manifold:
+    """A ball-topped prong standing in the band at `xy`: its ball's crown at `top`, over `tip` when it leans."""
     r = prong_d / 2
-    post = m3d.Manifold.cylinder(top - r + CUP_SINK, r, r, K.segments(r)).translate([0.0, 0.0, -CUP_SINK])
-    return (post + K.ball(r, (0.0, 0.0, top - r))).translate([float(xy[0]), float(xy[1]), 0.0])
+    foot = np.asarray(xy, float)
+    base = m3d.Manifold.cylinder(2 * r, r, r, K.segments(r)).translate([float(foot[0]), float(foot[1]), -CUP_SINK])
+    if tip is None:
+        head = K.ball(r, (float(foot[0]), float(foot[1]), top - r))
+        return head + m3d.Manifold.batch_hull([base, head])
+    # a claw: upright and slimming to a knee by the girdle, then its tip bends in over the two petals
+    rt = CLAW_TIP * r
+    knee = K.ball(CLAW_KNEE * r, (float(foot[0]), float(foot[1]), top - CLAW_BEND * r))
+    points = [K.ball(rt, (float(u), float(v), top - rt)) for u, v in np.atleast_2d(tip)]
+    return m3d.Manifold.batch_hull([base, knee]) + m3d.Manifold.batch_hull([knee, *points])
+
+
+def _outer_tips(pitch: float, d: float, prong_d: float) -> list:
+    """Where each outer claw ends: a lobe over each of its two petals, CLAW_ROUND from the petal's outward line. One
+    ball between the two stood 100 deg round, and with the shared inner beads left each petal open over 165 deg."""
+    reach = d / 2 + CLAW_TIP * prong_d / 2 - OUTER_BITE_MM  # a lobe to its petal's centre
+    petals = _layout(pitch)[1:]
+    out = []
+    for k in range(PETALS):
+        lobes = []
+        for q, turn in ((petals[k], CLAW_ROUND), (petals[(k + 1) % PETALS], -CLAW_ROUND)):
+            a = math.atan2(q[1], q[0]) + math.radians(turn)
+            lobes.append(np.asarray(q, float) + reach * np.array([math.cos(a), math.sin(a)]))
+        out.append(np.array(lobes))
+    return out
 
 
 def _prong_places(pitch: float, d: float) -> list:
@@ -151,7 +179,9 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     top = seat_z + H.retainer_top(dia, H.girdle_z("round", dia) + H.proportions("round", dia)["girdle"], pd)
     up = [0.0, 0.0, base]
     metal = _cups(centres, dia, rim).translate(up)
-    prongs = [_prong(xy, pd, top).translate(up) for xy in _prong_places(pitch, dia)]
+    places = _prong_places(pitch, dia)
+    tips = [None] * PETALS + list(_outer_tips(pitch, dia, pd))
+    prongs = [_prong(xy, pd, top, tip).translate(up) for xy, tip in zip(places, tips)]
     seat = H.seat_cutter("round", dia, dia, depth=seat_z + CUP_SINK + 0.3, hole_ratio=H.HEAD_RULES["cup_hole_ratio"])
     cuts = [seat.translate([float(u), float(v), seat_z]).translate(up) for u, v in centres]
     stones = [StonePlacement("round", (dia,), tuple(s["position"]), (0.0, 0.0, 1.0), "cluster", None,

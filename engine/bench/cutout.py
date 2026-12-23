@@ -7,7 +7,7 @@
 
 The background is fitted as a smooth surface (the frame, then all that the frame reaches without crossing an edge); the
 piece is what differs from it. Openings that show the background stay open. A soft shadow (the background's own colour,
-darker, no sharp edge) is taken off, a hard one only with --coloured. Refused: a frame that is not plain (table edge,
+darker or a little brighter, no sharp edge) is taken off, a hard one only with --coloured. Refused: a frame that is not plain (table edge,
 busy cloth, a hand) and an outline that runs over smooth picture. Use engine/preprocess.py (a matting model) for those.
 """
 from __future__ import annotations
@@ -31,6 +31,8 @@ MIN_LEVEL = .05        # nothing closer to the background than this is piece
 SEED = 2.0             # a part of the piece must somewhere differ by this many times the level
 EDGE = .012            # brightness or colour step per pixel (at 1000 px) that makes an edge
 MAX_NO_EDGE = .20      # share of the outline that may run over smooth picture
+MAX_GHOST = .05        # and over smooth picture of the background's own colour: a shadow or light, or pale metal
+LIT = 1.12             # ground this much brighter than its fit is still ground: a shadow drags the fit down
 TINT_LIT, TINT_SHADOW = .12, .25   # coloured=True: hue distance from the background that still counts as it
 MAX_SHARE = .80        # of the picture: a "piece" larger than this is a background that was not understood
 
@@ -96,13 +98,13 @@ def _background(rgb: np.ndarray, edge: np.ndarray) -> tuple[np.ndarray, float, f
 
 
 def _shadow(rgb, bg, k: int) -> tuple[np.ndarray, np.ndarray]:
-    """(pixels that look like the background with less light on it, those of them with no sharp edge)."""
+    """(pixels that look like the background with less light on it, or a little more, those of them with no sharp edge)."""
     lum, blum = rgb.mean(2) + 1e-4, bg.mean(2) + 1e-4
     ratio = lum / blum
     tint = np.linalg.norm(rgb / lum[..., None] - bg / blum[..., None], axis=2)
     gy, gx = np.gradient(ndimage.gaussian_filter(lum, .7 * k))
     edge = ndimage.maximum_filter(np.hypot(gx, gy), 2 * k + 1)
-    dimmed = (blum > .3) & (ratio > .3) & (ratio < .995) & (tint < .12)
+    dimmed = (blum > .3) & (ratio > .3) & (ratio < LIT) & (tint < .12)
     return dimmed, dimmed & (edge < .025 / k)
 
 
@@ -169,6 +171,13 @@ def cut(photo, level: float | None = None, shadow: bool = True, coloured: bool =
     if no_edge > MAX_NO_EDGE:
         raise NotPlain(f'{no_edge:.0%} of the outline runs where the photo has no edge: a spot of light, a glow or a '
                        'shadow was taken for the piece. Try a higher --level, --coloured, or engine/preprocess.py')
+    if shadow:
+        lum, blum = soft.mean(2) + 1e-4, bg.mean(2) + 1e-4
+        own = np.linalg.norm(soft / lum[..., None] - bg / blum[..., None], axis=2) < .12
+        ghost = float((~ndimage.binary_dilation(edge, iterations=2 * k) & own)[line].mean())
+        if ghost > MAX_GHOST:
+            raise NotPlain(f"{ghost:.0%} of the outline is the background's own colour with no edge: a shadow or a spot of "
+                           'light that cannot be told from metal. Use engine/preprocess.py, or ask for a photo in even light')
     holes = ndimage.binary_fill_holes(mask) & ~mask
     hl, hn = ndimage.label(holes)
     sizes = ndimage.sum(holes, hl, range(1, hn + 1))

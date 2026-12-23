@@ -2,7 +2,7 @@
 of pointed locks in rows. The mane and the mouth are set from the photo:
 
     kind = lion.lion(mouth=20, mane=(lion.Row(back=0, length=1.9, locks=9), lion.Row(back=1.4, length=2.2, locks=8, stagger=.5)))
-    rig = heads.fit(kind, cam, PIXELS, near=...)          # heads.species('lion') is lion(): mouth closed, the rows of MANE
+    rig = heads.fit(kind, cam, PIXELS, near=..., outline=HEAD_PX)   # heads.species('lion') is lion(): mouth closed, the rows of MANE
 """
 from __future__ import annotations
 

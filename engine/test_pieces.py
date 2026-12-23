@@ -36,6 +36,8 @@ ORDERS = {
     'ring': (reading('rg154'), {'kind': 'ring', 'system': 'US', 'value': '7', 'inner_diameter_mm': 17.32}, {'id_mm': 17.32}),
     'bracelet': (reading('glbr0020'), {'kind': 'length', 'value': 18, 'unit': 'cm', 'length_mm': 180.0}, {'length_mm': 180.0}),
     'bangle': (reading('glbr0020', type='bracelet.cuff'), {'kind': 'length', 'value': 8, 'unit': 'in'}, {'length_mm': 203.2}),
+    'anklet': (reading('glbr0020', type='bracelet.anklet'), {'kind': 'length', 'value': 25, 'unit': 'cm', 'length_mm': 250.0},
+               {'length_mm': 250.0}),
     'necklace': (reading('gpd0006', category='necklace'), {'kind': 'length', 'value': 45, 'unit': 'cm', 'length_mm': 450.0},
                  {'length_mm': 450.0}),
     'pendant': (reading('gpd0006'), {'kind': 'none'}, None),

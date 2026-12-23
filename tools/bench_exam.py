@@ -149,7 +149,7 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
     std = versions.standard(piece, out / 'rerun', photo)
-    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
+    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight', 'rules')} | {
         'shape': shape_of(piece), 'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
     light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo)
@@ -224,6 +224,8 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
     out = []
     if committed.get('shape') and committed['shape'] != rerun['shape']:
         out.append(f"shape {committed['shape']} committed, {rerun['shape']} rerun")
+    if committed.get('rules') != rerun.get('rules'):
+        out.append(f"outdated: signed under rules {committed.get('rules')}, these are {rerun.get('rules')}")
     if committed.get('castable') != rerun['castable']:
         out.append(f"castable {committed.get('castable')} committed, {rerun['castable']} rerun")
     a, b = committed.get('failing') or [], rerun['failing']

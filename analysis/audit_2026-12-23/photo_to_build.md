@@ -1,5 +1,9 @@
 # From a photo to a build (PC-05): ideas from reading the 26 build.py
 
+Status: `bench.start` (f2337b3, after the audit) now writes a first `build.py` from a photo, an order and `elements.yaml`,
+its parts on the photo's outline. Still open: not measured on an unseen photo, depth is not read from any photo, and the
+hand-written builds are unchanged.
+
 Not measured. This is what the builds have in common, and what follows from it.
 
 ## Every build does the same five steps

@@ -1,6 +1,7 @@
 """A hole that breaks through the outside of the metal: the build sees through where the photo shows closed metal.
 
     found = check(piece, photo)            # photo: cut out (its alpha), or on a plain ground, which is then cut out here
+                                           # (any other fails the piece: engine/preprocess.py cuts it out)
     found['problems']                      # ['hole of 0.62 mm at (312, 375) px, 0.4 mm from stone 3 (round 1.20 mm): ..', ..]
     checklist.sign_off(.., holes=found)    # problems fail the sign-off, notes say what was not settled
 
@@ -155,7 +156,8 @@ def _overlap(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def _not_checked(why: str) -> dict:
-    return {'problems': [], 'notes': [f'holes through the outside were not checked: {why}'], 'unchecked': why}
+    """A photo that was given and cannot be read fails the piece: an unchecked opening is not a passed one."""
+    return {'problems': [f'holes through the outside were not checked: {why}'], 'notes': [], 'unchecked': why}
 
 
 def _name(photo) -> str:

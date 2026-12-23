@@ -129,7 +129,9 @@ def run_one(pid: str, folder: Path, out: Path) -> None:
         placed, stones = result.placed, [s.to_export() for s in result.stones]
         del result                             # the checks read the file: the build's meshes (GBs) are not needed
         gc.collect()
+        t_gate = time.time()
         rec["stl"] = check_stl(stl, request.bodies, placed, stones)
+        rec["gate_s"] = round(time.time() - t_gate, 1)
         picture(placed, trimesh.load(str(stl), force="mesh"), out / f"{pid}.jpg", pid)
         rec["status"] = "solid" if rec["stl"]["ok"] else "refused"
     except Exception as e:  # noqa: BLE001 - the bench records every stop; nothing is hidden

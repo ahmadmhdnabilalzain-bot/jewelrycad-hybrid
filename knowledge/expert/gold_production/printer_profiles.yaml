@@ -42,7 +42,7 @@ profiles:
     pattern: resin
     build_mm: [176, 99, 200]
     castable: 'SuperWAX and third-party castables'
-    note: 'native pixel; 46 µm in 4K mode. The former 62 µm belongs to the MAX 2 (62)'
+    note: 'native pixel; 46 µm in 4K mode. The former 62 µm belongs to the MAX 2 (62); layer_um 50 is from the MAX row printer.asiga_max.layer'
   formlabs_form4:
     label: Formlabs Form 4
     xy_um: 50
@@ -90,7 +90,7 @@ profiles:
     formats: [STL, OBJ]
     max_upload_mb: 5
     rows: [printer.phrozen_mini8ks.xy, printer.phrozen_mighty8k.layer, printer.chitubox.input_formats]
-    note: layer from the Mighty 8K row; CHITUBOX Basic opens STL (+OBJ)
+    note: layer from the Mighty 8K row printer.phrozen_mighty8k.layer; CHITUBOX Basic opens STL (+OBJ)
   solidscape_s300:
     label: Solidscape S325 (S300 series, wax jetting + milling)
     xy_um: 5.08
@@ -98,7 +98,7 @@ profiles:
     formats: [STL, SLC]
     max_upload_mb: 5
     rows: [printer.solidscape.xy, printer.solidscape_s350.layer, printer.solidscape.input_formats, printer.table.solidscape_s300]
-    note: 5000 dpi addressability; accuracy is ±127 µm over the first inch (printer.solidscape.accuracy)
+    note: 5000 dpi addressability; accuracy is ±127 µm over the first inch (printer.solidscape.accuracy); layer_um is from the S350 row printer.solidscape_s350.layer
     table: true
     pattern: wax
     build_mm: [152.4, 152.4, 101.6]
@@ -115,6 +115,7 @@ profiles:
     pattern: wax
     build_mm: [294, 211, 144]
     castable: 'VisiJet M2 CAST, VisiJet Wax Jewel'
+    note: 'layer_um 16 is from the MJP wax family row printer.3ds_mjpwax.layer (2500W/3600W)'
     pixel_rule: false
   asiga_max2_62:
     label: Asiga MAX 2 (62)

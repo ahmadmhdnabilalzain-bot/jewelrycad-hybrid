@@ -429,12 +429,12 @@ def milgrain(path, bead_d: float = GAUGE["milgrain"], closed: bool = True, pitch
                      note=f"hand milgrain Ø{bead_d:.2f} after casting (under {GAUGE['milgrain_model']} it is not modelled)")
     pitch = pitch or bead_d - GAUGE["milgrain_overlap"]   # techniques.yaml: pitch = bead, overlap 0.05 (fused)
     L = length(path, closed)
-    n = max(2, int(round(L / pitch)) if closed else int(L // pitch) + 1)
-    P = resample(path, L / n if closed else pitch, closed)[: n if closed else None]
+    n = max(2, int(round(L / pitch)) if closed else math.ceil(L / pitch - 1e-9) + 1)   # an open run has both ends
+    used = L / n if closed else L / (n - 1)
+    P = resample(path, used, closed)[: n if closed else None]
     nv = np.zeros_like(P) if normal is None else np.broadcast_to(np.asarray(normal, float), P.shape)
     C = P - sink * bead_d * nv
     beads = [_ball(bead_d / 2, c) for c in C]
-    used = L / n if closed else pitch
     if used > bead_d - 0.01:
         raise ValueError(f"milgrain pitch {used:.3f} leaves Ø{bead_d} beads unfused")
     return _part(name, _union(beads), bead_d=bead_d, pitch_mm=round(used, 4), beads=len(beads),
@@ -874,8 +874,11 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
     Returns a Part with the cut solid."""
     w0, w1 = GAUGE["engrave_width"]
     d0, d1 = GAUGE["engrave_depth"]
+    asked = width, depth
     width = float(np.clip(width, w0, w1))
     depth = float(np.clip(depth, d0, min(d1, width)))
+    clamped = {} if (width, depth) == asked else {'note': f'engraving asked {asked[0]:g} x {asked[1]:g} mm, cut '
+                                                          f'{width:g} x {depth:g} (graver limits)'}
     n = np.asarray(normal, float) / np.linalg.norm(normal)
     if isinstance(solid, Part):
         solid = solid.shape
@@ -900,7 +903,7 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
             continue
         out = out.cut(cut)
         cutters += 1
-    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters, strokes_refused=failed)
+    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters, strokes_refused=failed, **clamped)
 
 
 # --- Textures (on the tessellation) -------------------------------------------------------------------------------

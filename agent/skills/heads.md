@@ -40,3 +40,22 @@ copied from what shows through give a plate that is far too solid.
 `final_check`'s under-head band width is read at half the metal's depth. A post's tapering edge, or a prong foot just
 outside the post, reads as a band thinner than 0.6 mm. Make the post a square-cornered block wide enough to carry
 whatever comes down to the band.
+
+## Two heads on a bypass band (toi et moi, `cad.end_heads`)
+Each end of the band finishes in its own head: `claw`, `bezel` (a tube) or `disc` (a cluster in a rim). The two share a
+wall, so the ring is one body. The band must be swept with `plan._tube` as here: with `shanks.sweep_path` the heads
+come out detached.
+
+```python
+from cad import end_heads as EH, plan as P, quality as Q
+from cad.types import Assembly, Part
+
+lay = EH.layout(EH.HeadSpec('claw', 'round', 5.0, 5.0), EH.HeadSpec('bezel', 'round', 4.0, 4.0), id_mm=17.32, karat=18)
+band = P._tube(EH.strand(lay, {'w': [1.8], 't': [1.5]}), 'd', 0.15)[0]      # band width and thickness at the bottom
+asm = Assembly(meta={'intent': {'id_mm': 17.32}})
+asm.add(Part('shank', 'shank', band), EH.build('end_a', lay, 0, 18), EH.build('end_b', lay, 1, 18))
+metal = P.union(asm)
+report = Q.stone_checks(metal, asm.stones(), expected=2)                    # report['pass'], report['problems']
+mesh = P.to_mesh(asm)                                                       # Piece.metal
+stones = [s.to_export() for s in asm.stones()]                              # Piece.stones
+```

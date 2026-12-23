@@ -845,7 +845,8 @@ def worn(metal: trimesh.Trimesh) -> list[tuple[str, trimesh.Trimesh]]:
 
 def pictures(metal: trimesh.Trimesh, photo: Path, out: Path, views=('front', 'side', 'under'), box=PICTURE,
              size: int = 1500) -> dict[str, Path]:
-    """The part `box` of the photo from the photo's camera and in its kind of light, then the free views."""
+    """The part `box` of the photo from the photo's camera and in its kind of light, then the free views. For looking while
+    building, never for a card reading: the patina's tones and the agate's bands are in no delivered file."""
     (name, first), *rest = worn(metal)
     extras = [b for s in stones() for b in banded(s)] + [(name, pin_stem()), *rest]
 

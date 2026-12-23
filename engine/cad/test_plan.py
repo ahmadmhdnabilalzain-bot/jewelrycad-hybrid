@@ -32,6 +32,22 @@ def test_settle_on_loop():
     assert 0.7 < moved < 2.0, moved
 
 
+def test_a_row_at_any_pitch_holds_every_stone():
+    """Beads at a pitch just past a shared pair were merged away from one stone of the two (shank_star: 253 deg bare);
+    a row's end stone had its pair toward its neighbour only (H3: 265 deg)."""
+    import seats
+    from cad import quality
+    from cad.types import StonePlacement
+    for d, pitch in ((1.1, 1.355), (1.0, 1.05), (1.3, 1.7)):
+        row = [StonePlacement("round", (d,), (i * pitch, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(4)]
+        beads = plan._close_sides(row, plan._shared_beads(row))
+        for s in row:
+            near = [q for q, _, _ in beads if np.linalg.norm(q - s.position) < d / 2 + seats.bead_diameter(d) / 2]
+            a = np.arctan2([q[1] - s.position[1] for q in near], [q[0] - s.position[0] for q in near])
+            gap = quality.max_angular_gap(a)
+            assert gap <= quality.STONE["hold_gap_deg"], (d, pitch, s.position[0], gap, len(near))
+
+
 def test_h3_motif():
     """H3, the butterfly: one cast body, watertight, every stone seated on the wire, the sketch's bar not built,
     and the caller's intent untouched."""

@@ -14,6 +14,7 @@ finger, unless the row turns its stones (east-west is along the row, the way a r
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, replace
 
 import manifold3d as m3d
@@ -23,7 +24,7 @@ from scipy.ndimage import gaussian_filter1d
 import seat_rules
 from cad import contour as K
 from cad import heads as H
-from cad.types import Part, PlanGap, StonePlacement
+from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 SHARED, BAR = "head.shared_prong", "head.bar"
 TEMPLATES = (SHARED, BAR)
@@ -69,6 +70,14 @@ class Layout:
     pitch: float         # girdle centre to girdle centre
     seats: tuple
     asked: tuple | None = None  # (row_mm, across_mm) as ordered, when `fitted` had to step the stones down
+
+    @property
+    def note(self) -> str:
+        """The line the maker must read when the row is not the one asked for; "" when it is."""
+        if not self.asked:
+            return ""
+        return (f"{len(self.seats)} stones of {self.asked[0]:g} x {self.asked[1]:g} mm asked, too long for this finger; "
+                f"set at {self.row_mm:g} x {self.across_mm:g} mm")
 
     @property
     def width(self) -> float:
@@ -148,7 +157,9 @@ def fitted(template: str, shape: str, count: int, row_mm: float, across_mm: floa
             except PlanGap:
                 continue
             if lay.half_deg <= ROW_FIT_DEG:
-                return replace(lay, asked=(row_mm, across_mm))
+                lay = replace(lay, asked=(row_mm, across_mm))
+                warnings.warn(lay.note, stacklevel=2)
+                return lay
         raise
 
 
@@ -162,6 +173,20 @@ def carry(lay: Layout, path: dict, floor_t: float) -> dict:
     head_t = lay.under if lay.template == SHARED else max(floor_t, min(lay.under, float(t.max())))
     wide, thick = np.maximum(w, w + k * (lay.head_w - w)), t + k * (head_t - t)
     return {**path, "w": np.round(wide, 3).tolist(), "t": np.round(np.maximum(thick, floor_t), 3).tolist()}
+
+
+def ring(lay: Layout, band_w: float, band_t: float, karat: int, material: str = "diamond") -> Assembly:
+    """A plain half-round band of `band_w` x `band_t` carrying the row: the band widened and thickened by `carry`, then
+    the row `build` makes over it. Union, mesh and stones: cad.plan.union / to_mesh, Assembly.stones()."""
+    from cad.plan import _closed_loop, _tube
+    deg = list(range(0, 181, 5))
+    flat = {"theta": deg, "w": [band_w] * len(deg), "t": [band_t] * len(deg), "y": [0.0] * len(deg),
+            "r_in": [lay.r_in] * len(deg), "mirror": True}
+    path = carry(lay, flat, band_t)
+    asm = Assembly(meta={"intent": {"id_mm": 2 * lay.r_in}})
+    asm.add(Part("shank", "shank", _tube(_closed_loop(path), "d", 0.15, closed=True)[0]),
+            build("row", lay, path, karat, material))
+    return asm
 
 
 def _reach_x(lay: Layout, radius: float) -> float:
@@ -274,5 +299,4 @@ def build(name: str, lay: Layout, path: dict, karat: int, material: str = "diamo
     return Part(name, "head", metal, stones, cutters, meta={
         "kind": "row", "template": lay.template, "holders": 2 * (len(stones) + 1),
         "holder_d": round(2 * holder_radius(lay, karat), 3),
-        **({"said": f"{len(stones)} stones of {lay.asked[0]:g} x {lay.asked[1]:g} mm asked, too long for this finger; "
-                    f"set at {lay.row_mm:g} x {lay.across_mm:g} mm"} if lay.asked else {})})
+        **({"said": lay.note} if lay.asked else {})})

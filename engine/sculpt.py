@@ -56,7 +56,7 @@ RULES = {
     "sizing_arc_deg": 100.0,    # mermaid ≈ 100°, panther ≈ 110° of solid bottom
     "ramp_mm": 2.0,             # cavity depth ramps up over this arc length from the sizing segment
     "min_depth": 0.6,           # thinner removable metal than this is left (saves nothing, traps investment)
-    "vent_d": 2.0,              # casting_rules.csv cast.hollow.escape; a core two of these cannot reach stays solid
+    "vent_d": 2.5,              # resin.cupping.drain (printed cavities); a core two of these cannot reach stays solid
     "vent_edge": 0.6,           # metal left between a vent and any visible surface (the proven open-back wall)
     "vents_per_cavity": 2,
     "thin_feature_mm": 1.2,     # bore finding: features thinner than this (tails, wires) do not close a bore
