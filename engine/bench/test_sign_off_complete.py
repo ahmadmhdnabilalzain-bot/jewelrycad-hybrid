@@ -149,6 +149,20 @@ def test_a_slit_inside_one_casting_that_metal_would_fill_is_noted():
         assert any('narrow gap' in n and '0.4 mm' in n for n in rep['notes']) is noted, (gap, rep['notes'])
 
 
+def test_what_the_export_changed_is_what_gets_graded():
+    block = m3d.Manifold.cube([8, 8, 2], True)
+    fin = seats.manifold_to_trimesh(block + m3d.Manifold.cube([0.08, 6, 6], True).translate([0, 0, 3.9]))
+    order = checklist.Order('pendant', length_mm=8)
+    assert not [f for f in signed(block, order) if 'thickness' in f]
+    real = export.clean_for_stl
+    export.clean_for_stl = lambda mesh, **_: (fin, {'rounds': 1, 'flips': 0, 'rods': 1})    # a seal that left a fin
+    try:
+        failing = signed(block, order)
+    finally:
+        export.clean_for_stl = real
+    assert [f for f in failing if 'thickness' in f], failing
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

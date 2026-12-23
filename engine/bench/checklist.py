@@ -211,6 +211,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         qual = _quality(metal, as_set, stones, order.kind, karat, cast)
         made_by = machines.table(metal, order, field)
         files, grams, gate = written.result()
+    if json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['meta'].get('pinch_rods'):
+        # the export sealed pinches with rods, so the written metal is not the mesh graded above: grade the STL itself
+        sent = trimesh.load(files['stl'])
+        cast, field = castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0)
+        qual = _quality(sent, as_set, stones, order.kind, karat, cast)
+        made_by = machines.table(sent, order, field)
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
