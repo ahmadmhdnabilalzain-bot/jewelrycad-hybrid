@@ -345,7 +345,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation.cad_default'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
     skills: [agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/cad/ornaments.py',
+    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/bench/part_library/border.py#milgrain', 'engine/bench/part_library/border.py#rope', 'engine/cad/ornaments.py',
             'engine/surface_detail.py', 'engine/bench/units.py']
   - match: [texture]
     stage: 5

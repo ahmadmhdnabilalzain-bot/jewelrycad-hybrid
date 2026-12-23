@@ -101,3 +101,15 @@ close their corners solid. Windows cut in a wall: `seats.open_gallery`.
 metal = gallery.ring((9, 7), height=3, count=10, style='arches')
 metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.8)
 ```
+
+## Milgrain or rope border (`border.milgrain`, `border.rope`)
+
+Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises.
+Range: bead 0.4 to 1.2, rope 0.5 to 1.8 over all. `normal` is the way out of the face (default +Z).
+`cad.ornaments.rope` is the exact CAD form, but takes minutes on a long edge (227 s for 33 mm).
+
+```python
+line = np.column_stack([pierced.closed_curve(traced_mm), np.full(n, top)])
+metal = border.milgrain(metal, line, bead=.5, closed=True)
+metal = border.rope(metal, line, diameter=.8, closed=True)
+```
