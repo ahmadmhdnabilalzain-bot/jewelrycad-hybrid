@@ -54,13 +54,14 @@ How to answer them: short, plain words, the result first, honest about what is n
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
 three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too, or the tool
 says why no lighter one is safe. Print the score from the records:
-`cd engine && PYTHONPATH=. uv run python -m bench.finished` (it counts CB18, see its row here).
+`cd engine && PYTHONPATH=. uv run python -m bench.finished`.
 
 | State | Pieces |
 |---|---|
-| **Done: 15** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB06 skull and snake ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB22 double snake cuff, CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
-| **Done but for one new signature: 2** | CB18 chandelier earrings and CB21 panther cuff (28.62 g, light 26.81 g): both castable and the same piece, but their standard version was signed before the machine checks were last tightened; being signed again, they do not count until then |
-| **Castable, not yet the same piece: 6** | CB01 (13.67 g; its record is not in git yet), CB04, CB10, CB16 (light version 18.40 g is castable), CB17, Met 450957 |
+| **Done: 17** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB06 skull and snake ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
+| **Same piece, last signature running: 2** | CB01 panther ring (3 of 3, castable at 13.65 g, light version being made; stone count not yet checked against the photo) and CB16 panther pendant (3 of 3, castable at 21.38 g, light version being signed). They count when their records are in |
+| **Castable, not yet the same piece: 4** | CB04, CB10, CB17, Met 450957 (light one castable too now, 28.18 g) |
+| **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the 17 is firm for the standard versions only |
 | **Not castable today: 1** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
 | Dropped | CB19 |
 | Public pieces outside the 24, read from their records: 19 | 7 done: H5, N6, neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r3 (14.63 / 10.04 g the pair); castable only 7; not signed 5. rehearsal_r1 is also castable in both weights with 3 of 3 readers: its light record only moves into the right file. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
@@ -89,7 +90,6 @@ called "XFAB" here until 23:20 UTC: a wrong name, the figures were always the DW
 
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
 
-CB21's build was written again with today's engine and gives a slightly other mesh (443 stones for 441): the new one needs three new readers.
 
 **Why the others are refused:** the way small stones are packed on curved metal, and animal faces that come out as another
 animal. Tools against both: `bench/stones_on_photo.py` (finds the photo's small stones), `bench/stones_compare.py` (lays our
@@ -100,13 +100,13 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 | Piece | Readers | The main fault |
 |---|---|---|
-| CB01 panther ring | 1 of 3 (round 3) | castable, 13.67 g, 164 stones; the nose bridge passes now, mouth and chin slipped back: next round joins the chin of round 2 with the bridge of round 3 |
+| CB01 panther ring | **3 of 3** (round 4) | castable, 13.65 g, 165 stones; light version running |
 | CB02 coiled serpent ring | 0 of 3 (round 4) | round 4 (10.69 g, 365 stones) is NOT castable, on the stone count alone; the stones are too small and loose, the head too round. Round 5: stones of 1.1 to 1.2 mm, visible ones counted against the photo's 143 first |
 | CB04 double lion ring | 0 of 3 (round 4) | castable, 27.57 g, no safe lighter version; the manes are only weak now. Wrong: the upper diamond plate (too many small stones), the right band shoulder (flat slabs, not a rounded coil) |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
-| CB16 panther pendant | 1 of 3 (round 2) | stones on the face, drop bezels; round 3 is castable in both weights, readers next |
+| CB16 panther pendant | **3 of 3** (round 3) | castable, 21.38 g, 211 stones; light version being signed |
 | CB17 panther tassel earrings | 0 of 3 (round 3) | castable in both weights, 9.86 / 9.39 g an earring, resin patterns only; muzzle and mouth, the plain top links |
-| Met 450957 ring | 1 of 3 (round 3) | standard castable at 31.42 g, the light one not yet (a small overlap); the openwork in the centre: hooks, interlace, holes |
+| Met 450957 ring | 1 of 3 (round 4) | castable in both weights, 31.51 / 28.18 g; the side hooks read as S loops, the shoulder beasts show no head; round 5 running |
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour: three tried on 2026-12-22 (brief 22), none passed.
@@ -146,18 +146,18 @@ One coordinating session reviews, merges and tests; the others each own one topi
 
 | Branch `claude/…` | Work now |
 |---|---|
-| `proof-01-general-body` | CB01 |
-| `proof-02-figures` | the search for slits reads the metal once in place of three times: `crevices.close` 958 to 467 s, mending pave 941 to 410 s, 5.2 to 3.0 GB (PR 485). It changes `castability.py`, so old and new are being compared on three other files before it goes into the base. Then: the slowest step of a sign-off |
-| `proof-03-bracelets` | the kada and CB22 are done; the lightweight version of CB21 |
-| `proof-04-pendants` | CB15 is done; CB16 round 3 |
-| `proof-05-earrings` | CB17 next round, then CB18 signed again |
-| `proof-06-necklaces` | Met 451447 done, tidying its record |
+| `proof-01-general-body` | CB01: light version and record |
+| `proof-02-figures` | the search for slits reads the metal once in place of three times: the same answers on three more files here, about a third faster there, half the time on its own heavy pieces; in the base. Now: the slowest step of a sign-off |
+| `proof-03-bracelets` | the kada, CB21 and CB22 are done. A small change would open all three wax-jet printers for CB22 (37.68 g), not judged yet |
+| `proof-04-pendants` | CB15 is done; CB16: light version and record |
+| `proof-05-earrings` | CB18 done; CB17 round 4 |
+| `proof-06-necklaces` | `bench.hanging`: how a pendant, drop or earring hangs when worn. In the base. Its limits of 10 and 20 degrees are our own choice, so it warns and never decides "castable" |
 | `proof-10-reader-judges` | `tools/proof_score.py`, the command that scores the proof of 60 photos, is in the base; its own test is slow (over 9 minutes) and one full dry run with spoiled deliveries is still to be shown. It is not an operating system sandbox |
 | `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
 | `proof-13-proof-runner` | records and table of the public pieces are in; now glbr0031 with claws cast open, the panther ring's head, light versions from the tool's own answer |
 | `proof-16-ring-bands` | CB02, Met 450957 |
-| `proof-17-ring-heads` | CB06 done. Now `bench.versions`: a lighter version could show its hollow through an openwork head and still pass; it must leave that metal in. Then every lightweight version already signed is checked with it |
-| `proof-18-design-brief` | swivel rings, hoop closures (cut or buy) and `bench.pin_catch` are in; now the check for holes that break through the metal |
+| `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): do not merge before its own review is answered |
+| `proof-18-design-brief` | swivel rings, hoop closures, `bench.pin_catch` and `bench.break_through` (a hole seen through metal that the photo shows closed) are in the base |
 | `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, a faster sign-off and a time plan in METHOD.md |
 | `rehearsal-r2` | its hour is over (failed). `bench.quick_check` and `bench.feathering` came out of it and are in the base; now the parrot pendant again with them |
 | `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it; now mending the size reading of `repeats` |
@@ -181,7 +181,7 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 ## 6. Next steps, in order
 
-1. The new sign-offs of CB18 and CB21, then the 7 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
+1. The records of CB01 and CB16, then the 5 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
    new readers.
 2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
    guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
