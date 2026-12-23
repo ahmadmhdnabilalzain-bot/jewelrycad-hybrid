@@ -41,7 +41,7 @@ exact CAD, cut after `finish`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
    the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
 7. **Fur, mane, hatching**: dozens of short cuts are not traced by hand. `bench.chase.dark_lines(photo,
-   chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones, white metal
+   chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones (white ones on white metal by hand)
    and eyes out, then `chase.on_clay(clay, cam, paths)` and `engrave` them (0.28 wide, 0.18 deep). Single lines that
    carry the face (brow, lip, eyelid) stay hand-traced. Many cuts 0.3 mm or wider go into the clay instead (`carve`,
    'v'): cut into the solid they failed the sign-off's facet-turn bar (31 degrees against 5 on CB04; 2.6 in the clay).
