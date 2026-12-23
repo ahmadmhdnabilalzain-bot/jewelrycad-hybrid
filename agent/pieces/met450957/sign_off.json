@@ -1275,54 +1275,56 @@
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-23",
-  "round": 5,
+  "round": 6,
   "yes": 0,
   "of": 3,
   "same_piece": false,
   "wrong": [
    [
-    "upper shoulder heads (WRONG, main)"
+    "carved ornament below the heads (WRONG, main)",
+    "top and bottom ornament (WRONG, minor)",
+    "blocks in the gaps beside the heads (EXTRA, minor)"
    ],
    [
-    "upper shoulder heads (WRONG, main)",
-    "lower shoulder carving (WRONG, main)"
-   ],
-   [
+    "top edge boss (WRONG, minor)",
     "shoulder beast heads (WRONG, main)",
-    "side carving below heads (WRONG, minor)"
+    "band behind bezel (WRONG, minor)"
+   ],
+   [
+    "top and bottom crosses (WRONG, main)",
+    "top edge boss (WRONG, minor)"
    ]
   ],
   "weak": [
    [
-    "hexagonal head (WEAK, main)",
-    "pierced quatrefoil centre (WEAK, main)",
-    "diagonal cross bands (WEAK, main)",
-    "letter openwork (WEAK, main)",
-    "scrollwork fields (WEAK, main)",
-    "top edge ornament (WEAK, minor)",
-    "lower shoulder carving (WEAK, minor)"
-   ],
-   [
-    "top edge ornament (WEAK, minor)",
-    "engraved scrollwork (WEAK, main)",
-    "diagonal cross bands (WEAK, main)",
-    "openwork lettering (WEAK, main)",
-    "pierced openings (WEAK, main)"
-   ],
-   [
-    "hexagonal outline (WEAK, main)",
     "six corner knobs (WEAK, main)",
-    "pierced openwork (WEAK, main)",
-    "two X motifs (WEAK, main)",
-    "two U letters (WEAK, main)",
-    "diagonal bands (WEAK, minor)",
-    "top edge ornament (WEAK, minor)"
+    "foliate scroll engraving (WEAK, main)",
+    "diagonal cross bands (WEAK, main)",
+    "openwork letters (WEAK, main)",
+    "animal heads on shoulders (WEAK, main)"
+   ],
+   [
+    "foliate engraving (WEAK, main)",
+    "diagonal cross (WEAK, main)",
+    "side letters (WEAK, main)",
+    "top and bottom X motifs (WEAK, main)",
+    "carving below heads (WEAK, main)"
+   ],
+   [
+    "ticked border (WEAK, minor)",
+    "foliate engraving (WEAK, main)",
+    "diagonal cross arms (WEAK, main)",
+    "side letters (WEAK, main)",
+    "pierced holes (WEAK, minor)",
+    "beast heads (WEAK, main)",
+    "shoulder carving (WEAK, minor)",
+    "band behind bezel (WEAK, minor)"
    ]
   ],
   "worst": [
-   "remodel the upper shoulder figures as broad smooth curving beast heads that hug the hexagon.",
-   "one large smooth arching head and neck with a hooked snout and eye on each side.",
-   "two upper heads as large smooth single animal heads with long curved snouts."
+   "textured modelled carving on the shoulders; remove the angular blocks in the gaps.",
+   "beast heads: eye high, brow and jaws, scale texture.",
+   "two distinct small X letters stacked in the top and bottom lobes."
   ]
  }
 }

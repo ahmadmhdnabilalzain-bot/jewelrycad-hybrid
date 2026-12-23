@@ -9,9 +9,11 @@
 9. Shoulders are traced on the main photo laid flat (UPPER_RIBS, LOWER_RIBS) and the built silhouette covers the traces, running up to 0.7 mm past them at the left neck. Finger hole round, not D-shaped; polished.
 10. Round 6 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after round 6 was signed, 2026-12-23)
+## Next (stopped after round 6, 2026-12-23)
 
-- **Round 5 judged:** 0 of 3, one fault: the upper shoulder heads read as stacked small parts with gaps. U hooks passed.
-- **Done:** each upper head and neck is one broad traced mass with a hooked snout and one eye, no comb or struts; lower pair one rounded mass a side. Both versions signed castable: 31.72 g and 28.56 g.
-- **Next step:** judge by `agent/JUDGE.md`. Likely faults: smooth necks (the photo is cross-scored: add shallow hatch, no comb) and engraving shallower and more regular than the photo.
+- **Not passed.** Card tallies (`agent/JUDGE.md`), rounds 1 to 6: 0, 0, 1, 1, 0, 0 of 3. Three rounds without gain, so work stops.
+- **Castable:** both versions, signed: 31.72 g, lightweight 28.56 g (18k), 30.1 x 22.4 x 27.0 mm; casting machines 10 of 10, printers 6 of 10.
+- **Round 6 main faults, one per reader:** shoulder carving below the heads reads as smooth lumps; beast heads smooth and dolphin-like (eye low, no brow, jaws or scales); top lobe openwork reads as interlaced loops, not two stacked X letters (a second X is wanted at the bottom too).
+- **What limits it:** the piece is figure sculpture with chased texture. The engine builds sweeps, plates and engraved lines; it has no way to model a carved animal head from one photo. Outlines can be traced (both shoulders match theirs), surface form cannot.
+- **To reopen:** a sculpted-relief tool (depth modelled per traced region, with chased texture), then heads and shoulder carving; the X letters are an ordinary rebuild.
 - **Running:** nothing.
