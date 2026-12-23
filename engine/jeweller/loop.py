@@ -252,5 +252,6 @@ def new_job(folder, photo, order: dict) -> Path:
                 pass
         clean.save(target)
         shutil.copy(target, folder / 'bench' / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
+        for where in (folder, folder / 'bench'):          # the agent's copy is what bench.start reads
+            (where / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
     return folder
