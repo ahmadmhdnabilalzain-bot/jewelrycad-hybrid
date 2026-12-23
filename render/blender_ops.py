@@ -206,6 +206,7 @@ def smooth(job, a):
 
 
 def voxel(o, size, smooth_iterations=0):
+    o.modifiers.clear()
     m = o.modifiers.new('r', 'REMESH')
     m.mode, m.voxel_size, m.adaptivity = 'VOXEL', size, 0.0
     if smooth_iterations:
@@ -216,7 +217,14 @@ def voxel(o, size, smooth_iterations=0):
 
 
 def remesh(job, a):
-    return voxel(mesh_object(a['v0'], a['f0']), job['voxel'], job['smooth'])
+    o, size = mesh_object(a['v0'], a['f0']), job['voxel']
+    v, f = voxel(o, size)
+    inside = a['v0'].min(0), a['v0'].max(0)
+    lost = max((v.min(0) - inside[0]).max(), (inside[1] - v.max(0)).max()) if len(v) else np.inf
+    if lost > 2 * size:                                # a tip or pin the cells did not catch is gone without a trace
+        raise Refused(f'a part thinner than the voxel was lost ({lost:.2f} mm of the outline); use a smaller voxel_mm '
+                      'or unite that part afterwards')
+    return voxel(o, size, job['smooth']) if job['smooth'] else (v, f)
 
 
 def thicken(job, a):

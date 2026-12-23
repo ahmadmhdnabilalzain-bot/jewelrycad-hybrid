@@ -156,6 +156,13 @@ def test_remesh_fuses_overlapping_bodies_into_one_even_skin():
     fails('voxel', B.remesh, trimesh.creation.box((500, 500, 500)), voxel_mm=0.02)
 
 
+def test_remesh_does_not_lose_a_part_thinner_than_its_cells_without_saying():
+    ball = trimesh.creation.icosphere(subdivisions=3, radius=3)
+    fin = trimesh.creation.box((3, 3, 0.1)).apply_translation((4, 0, 0.13))
+    fails('thinner than the voxel', B.remesh, [ball, fin], voxel_mm=0.4)
+    closed(B.remesh([ball, fin.copy().apply_scale((1, 1, 8)).apply_translation((0, 0, -0.91))], voxel_mm=0.2))   # kept
+
+
 def test_bevel_rounds_the_edges_inside_the_old_size():
     cube = trimesh.creation.box((4, 4, 4))
     got = closed(B.bevel(cube, 0.5, segments=4))
