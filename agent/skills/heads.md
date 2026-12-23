@@ -3,7 +3,7 @@
 Read with `wires.md`. Exact CAD for prongs and seats comes from `engine/seats.py`; this page is about reading a head.
 
 ## A flower of rounds (1 + 6)
-Read the seven stone centres and call `bench/cluster.fit_flower(cam, centre_px, petal_px)`. It gives the place, pitch,
+Read the stone centres (middle first, four or more round it, equally spaced) and call `bench/cluster.fit_flower(cam, centre_px, petal_px)`; on a pendant or earring add `ring=False`. It gives the place, pitch,
 turn and how far the middle stone stands above the six. Do not assume one plane: on rg193 the flat fit was out by
 22 px, the flat fit with a free height by 8 px, and with the raised middle by 2 px.
 

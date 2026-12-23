@@ -68,6 +68,19 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    On a ground that carries ruling or lettering, blacken only the narrow grooves, never the whole floor: it then reads as a
    smooth black panel and the lines on it are lost.
 
+## A name or a word: `bench.words`
+
+Letters of a language are never traced by hand: the font sets them (joined Arabic, accents), at castable strokes.
+
+```python
+word = words.Words('Sara', 'engraved', height=3.0, chart=Flat(9.8), at=(0, 0))    # or 'raised'; font 'naskh' or 'script'
+metal = words.lay(metal, word)           # refuses a letter too small to cast, or metal too thin to hold it
+words.problems(metal, (word,), ordered='Sara')                                    # [] : read back from the solid
+```
+
+`height` is that of a capital H: read it off the enlarged photo. `chart` is the metal's own face (`Flat`, or `Finger` for a
+word round a band). Cut the finger hole after it. A monogram or a drawn emblem is not a word: build it as strokes, above.
+
 ## Engraved signs from a photo: `bench.rectify`
 
 Signs clicked on a slanted crop failed five judge rounds (rehearsal_r1): the slant was squeezed out by eye, and nobody

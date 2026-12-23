@@ -9,6 +9,7 @@ no wire crosses the chart's seam at the back.
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d
@@ -21,6 +22,7 @@ import camera_fit
 import export
 import seats
 from bench import camera, checklist, look, trace, wires
+from bench.live import Part
 from bench.piece import Piece
 from final_check import ReadStones
 
@@ -167,6 +169,81 @@ def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     mesh = seats.manifold_to_trimesh(man)
     mesh.apply_transform(turn())
     return mesh, stones(settings)
+
+
+# ---------------------------------------------------------------- the same piece as named parts, for bench.live
+
+LOOK_STEP = 0.10                # mm, the carving while its shapes are being changed; build() keeps STEP
+
+
+def _placed(solid):
+    """Turned to the photo's place, the finger hole cut."""
+    return (solid - wires.finger_hole(BORE)).rotate((0, np.degrees(PHOTO_S0 / FIELD.r), 0))
+
+
+def _rail_slabs():
+    r = BORE / 2 + RAIL_T + 1
+    one = manifold3d.Manifold.cube((2 * r, WIDTH, 2 * r), True)
+    return one.translate((0, RAIL_FROM + WIDTH / 2, 0)) + one.translate((0, -RAIL_FROM - WIDTH / 2, 0))
+
+
+def band_part():
+    """The field and its grooves, the three seats cut."""
+    cutters = [replace(st, retainers=[]) for st in stations()]
+    return _placed(seats.apply_settings(rail_band() - _rail_slabs(), cutters, max_faces=None))
+
+
+def rails_part():
+    return _placed(rail_band() ^ _rail_slabs())
+
+
+class OneRepeat(Backing):
+    """The hidden shell of the repeat at the head alone: the other two are the same, turned."""
+    HALF = PITCH / 2 - 0.1
+
+    @property
+    def bounds(self) -> np.ndarray:
+        r, side = super().bounds[1, 0], self.HALF / FIELD.r
+        return np.array([[-r * np.sin(side), -FIELD_TO, r * np.cos(side) / 2], [r * np.sin(side), FIELD_TO, r]])
+
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        return np.maximum(super().distance(p), np.abs(np.arctan2(p[..., 0], p[..., 2])) * FIELD.r - self.HALF)
+
+
+def _carving(traced: dict, mirrors, step: float):
+    """One ornament, computed once and set at every repeat, on the hidden shell that joins its blades."""
+    found = [w for name, t in traced.items() for flip_s, flip_v in mirrors for w in _wire(name, t, 0, flip_s, flip_v)]
+    carved = seats.trimesh_to_manifold(wires.solid(FIELD, found, OneRepeat(), fillet=0.10, step=step))
+    under = manifold3d.Manifold.cylinder(WIDTH, FIELD.r - 0.03, FIELD.r - 0.03, BAND_SEGMENTS, True)
+    carved -= under.rotate((90, 0, 0))                     # the shell hides under the field: not drawn
+    return _placed(manifold3d.Manifold.batch_boolean(
+        [carved.rotate((0, 360 / REPEATS * k, 0)) for k in range(REPEATS)], manifold3d.OpType.Add))
+
+
+def wing_part(step: float):
+    return _carving(WING, [(a, b) for a in (False, True) for b in (False, True)], step)
+
+
+def fleur_part(step: float):
+    return _carving(FLEUR, [(False, False), (True, False)], step)
+
+
+def stations_part():
+    """The twelve pegs."""
+    return _placed(manifold3d.Manifold.batch_boolean([r for st in stations() for r in st.retainers], manifold3d.OpType.Add))
+
+
+def stones_part() -> list[export.Stone]:
+    return stones(stations())
+
+
+def parts(photo) -> list[Part]:
+    return [Part('band', band_part), Part('rails', rails_part), Part('wing', wing_part, LOOK_STEP),
+            Part('fleur', fleur_part, LOOK_STEP), Part('stations', stations_part), Part('stones', stones_part)]
+
+
+def camera_of(photo) -> camera.Camera:
+    return camera.Camera.load(Path(__file__).with_name('camera.json'))
 
 
 def build(photo) -> Piece:
