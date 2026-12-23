@@ -484,3 +484,7 @@ Free: Instant Meshes, ocp-gordon (trial), SAM 3 later (rented machine, price fir
 > reverse engineer or find something useful online to save you time
 
 Ledger #117. Three sessions started. (about 16:25 UTC)
+
+> customer will be asked for these: weight preference: light weight or standard / size / gold karat / stones or diamond or what he needs if applicable / different angles of the picture if he has them. and what he gets before paying: weight range expectation / expected cost / expected completion time. then he pays. no refunds. and once we take an order we have to do it
+
+Ledger #118. Web part waits (#107); the weight range before the design is engine work, queued with session 30 after #114. (about 16:42 UTC)
