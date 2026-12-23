@@ -31,7 +31,7 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, sizes, versions
+from bench import checklist, look, reading, sizes, trace, versions, words
 from bench.camera import Camera
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
@@ -67,11 +67,26 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
+             'words': [asdict(w) | {'chart': _chart_facts(w)} for w in piece.words],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware]}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
     (out / TAKEN).write_text(json.dumps(sorted(sizes.TAKEN)), encoding='utf-8')
+
+
+def _chart_facts(w) -> dict:
+    if isinstance(w.chart, trace.Flat):
+        return {'flat': float(w.chart.z)}
+    if isinstance(w.chart, trace.Finger):
+        return {'finger': float(w.chart.r)}
+    raise ValueError(f'words "{w.text}": the chart must be trace.Flat or trace.Finger')
+
+
+def _words(facts: dict) -> words.Words:
+    (kind, at), = facts['chart'].items()
+    chart = {'flat': trace.Flat, 'finger': trace.Finger}[kind](float(at))
+    return words.Words(**facts | {'chart': chart, 'at': tuple(facts['at'])})
 
 
 def _plain(x):
@@ -112,7 +127,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     return Piece(metal, stones, order, cam,
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
-                 built=tuple((str(n), int(c)) for n, c in facts['built']), **named)
+                 built=tuple((str(n), int(c)) for n, c in facts['built']),
+                 words=tuple(_words(w) for w in facts['words']), **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
@@ -227,6 +243,11 @@ class Handover:
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
+        lettered = piece.words or any('motif.lettering' in (e.name, e.technique) for e in seen.elements)
+        if lettered and not self.order.get('ordered_text'):
+            wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '
+                         'ask the customer with `stop`, reason "photo", needed "Type the words exactly as they should '
+                         'read on the piece, and say if it is a seal."')
         if wrong:
             return no(*wrong)
         if before := self._kept_as(digest, out):

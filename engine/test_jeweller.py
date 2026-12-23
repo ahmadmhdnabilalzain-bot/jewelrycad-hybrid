@@ -51,6 +51,26 @@ elements:
 '''
 
 
+# a plate with one word; word.json beside it says what is cut, what is declared, and whether it is mirrored
+WORDED = '''
+import json
+from dataclasses import replace
+from pathlib import Path
+import trimesh
+from bench import camera, checklist, words
+from bench.piece import Piece
+from bench.trace import Flat
+def build(photo):
+    cut, declared, mirrored = json.loads((Path(__file__).parent / 'word.json').read_text())
+    word = words.Words(cut, 'raised', 3.0, Flat(1.0), mirror=mirrored)
+    plate = trimesh.creation.box((14, 7, 2))
+    metal = words.lay(plate, word)
+    cam = camera.facing((400, 400), .06, (200, 200))
+    return Piece(metal, [], checklist.Order('pendant'), cam, [], words=(replace(word, text=declared),),
+                 built=(('motif.lettering', 1),))
+'''
+
+
 class Recorded:
     """Stands where the SDK's client stands; answers from a list and keeps every request."""
 
@@ -444,7 +464,8 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
-            (j.bench / 'build.py').write_text(BUILD % 17.35)                       # no light version, under 5 g
+            thin = BUILD.replace('10.4, 3.0', '9.6, 3.0')                        # too thin for the tool to hollow
+            (j.bench / 'build.py').write_text(thin % 17.35)                        # no light version, under 5 g
             rep = j.shop.handover('')
             assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
             assert 'sha256' not in rep, 'nothing is signed for before both weights are there'
@@ -596,6 +617,43 @@ def test_a_page_that_says_to_cut_the_photo_leads_to_the_cut_tool():
                 assert '`cut` tool' in str(e), e
             else:
                 raise AssertionError(script)
+
+
+def test_the_ordered_word_and_seal_reach_the_checker():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [], order=RING | {'ordered_text': 'Sara', 'seal': True})
+        assert j.shop.handover.order['ordered_text'] == 'Sara' and j.shop.handover.order['seal'] is True
+
+
+def test_the_words_of_a_build_come_out_of_the_sandbox_and_are_read_against_the_order():
+    from bench import words
+    from jeweller import handover
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'build.py').write_text(WORDED)
+        cases = (('Sara', 'Sara', False, False, None),                  # (cut, declared, mirrored, seal order, refusal)
+                 ('Sara', 'Sara', True, True, None),
+                 ('Sana', 'Sana', False, False, 'the order asks for'),
+                 ('Alı', 'Ali', False, False, 'does not read back'),     # the dot is missing from the metal
+                 ('Sara', 'Sara', False, True, 'not mirrored'),
+                 ('Sara', 'Sara', True, False, 'does not ask for a seal'))
+        for cut, declared, mirrored, seal, refusal in cases:
+            (d / 'word.json').write_text(json.dumps([cut, declared, mirrored]))
+            handover.pack(d / 'build.py', d / 'photo.png', d)
+            piece = handover.unpack(d, (400, 400))
+            assert [(w.text, w.mirror) for w in piece.words] == [(declared, mirrored)], piece.words
+            ordered = 'Ali' if declared == 'Ali' else 'Sara'
+            said = ' | '.join(words.problems(piece.metal, piece.words, ordered, seal))
+            assert (refusal in said) if refusal else not said, (cut, mirrored, seal, said)
+
+
+def test_lettering_without_the_customers_words_is_a_question_for_the_customer():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        (j.bench / 'reading.yaml').write_text(READING.rstrip() + '\n  - {name: motif.lettering, count: 1, technique: plain, role: minor}\n')
+        (j.bench / 'build.py').write_text((BUILD % 17.35).replace("('shank.plain', 1),", "('shank.plain', 1), ('motif.lettering', 1),"))
+        rep = j.shop.handover('')
+        assert not rep['accepted'] and 'ask the customer' in rep['reasons'][0], rep['reasons']
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():

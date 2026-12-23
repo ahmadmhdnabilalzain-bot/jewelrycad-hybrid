@@ -244,7 +244,8 @@ class Job:
         return True
 
 
-ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'bangle', 'design', 'stone')
+ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'bangle', 'design', 'stone', 'ordered_text',
+                'seal')
 
 
 def new_job(folder, photo, order: dict) -> Path:
