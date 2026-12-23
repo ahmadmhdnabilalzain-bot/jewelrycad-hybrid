@@ -556,7 +556,7 @@ MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do
 # test_render_check.py; the catalogue look (MATRIX_RANGES) stays an advisory until its reference calibration (#340).
 MATRIX_BLOCKING = {"fill_side", "bg_level"}
 MATRIX_LIMITS = {
-    "dark_share": (0.0, 0.70),  # black or unlit metal
+    "dark_share": (0.0, 0.50),  # black or unlit metal (correct pictures measured: 0.37 at most)
     "metal_contrast": (0.12, 1.0),  # flat, reflectionless metal; a plate that faces the lens is calm, never even
     "noise": (0.0, 0.02),  # grain
     "outline": (0.60, 1.0),  # the piece is not in the picture
@@ -566,6 +566,48 @@ MATRIX_LIMITS = {
 MATRIX_HUE = {"yellow": (34.0, 50.0), "rose": (8.0, 34.0)}
 MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
 WHITE_SAT_MAX = 0.12  # rhodium white: any more colour is another metal
+
+
+# Each stone group of a view, on its own pixels, against the look it was ordered with (RJ-08). Floors are set well
+# under every library stone and real piece measured (analysis/RENDER_CHECK.md) and above a black, grey or pink one.
+STONE_MIN_PX = 30  # fewer pixels say nothing about a colour
+STONE_HUE_TOL = 30.0  # degrees from the library colour
+STONE_MIN_SAT = 0.04  # a coloured stone that reads grey
+STONE_NEUTRAL_MAX_SAT = 0.25  # a white, grey or black stone that reads coloured (pink)
+STONE_MIN_V = 0.15  # painted black
+STONE_CLEAR_MIN_V = 0.45  # a colourless transparent stone that reads grey
+STONE_MIN_SPREAD = 0.07  # V p95-p5: no facet and no highlight, one flat paint
+
+
+def stone_failures(rgb: np.ndarray, mask: np.ndarray, look: dict) -> list[str]:
+    """rgb (0-1) inside `mask` against `look` (bench.finish.material of the stone). Judged per stone group: one wrong
+    stone among many good ones of its kind does not move the medians."""
+    if mask.sum() < STONE_MIN_PX:
+        return []
+    hue, sat, val = (x[mask] for x in _hsv(rgb))
+    linear = np.array(look["Base Color"][:3])
+    srgb = np.where(linear <= 0.0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - 0.055)
+    want_hue, want_sat, want_v = (float(x[0, 0]) for x in _hsv(srgb[None, None]))
+    clear, dark = "Transmission Weight" in look, want_v < 0.2
+    coloured = want_sat >= 0.075 and not dark
+    s, v = float(np.median(sat)), float(np.median(val))
+    spread = float(np.percentile(val, 95) - np.percentile(val, 5))
+    fails = []
+    if coloured:
+        angle = np.deg2rad(hue)
+        off = (np.rad2deg(np.arctan2(np.sin(angle).mean(), np.cos(angle).mean())) - want_hue + 180) % 360 - 180
+        if s < STONE_MIN_SAT:
+            fails.append(f"grey: saturation {s:.2f} < {STONE_MIN_SAT}")
+        elif abs(off) > STONE_HUE_TOL:
+            fails.append(f"hue {off:+.0f} degrees from its colour")
+    elif s > STONE_NEUTRAL_MAX_SAT:
+        fails.append(f"coloured: saturation {s:.2f} > {STONE_NEUTRAL_MAX_SAT}")
+    floor = STONE_CLEAR_MIN_V if clear and not coloured else STONE_MIN_V
+    if not dark and v < floor:
+        fails.append(f"black or unlit: value {v:.2f} < {floor}")
+    if (clear or dark) and spread < STONE_MIN_SPREAD:
+        fails.append(f"flat: value spread {spread:.2f} < {STONE_MIN_SPREAD}")
+    return fails
 
 
 def _blocking(metrics: dict, colour: str) -> list[str]:

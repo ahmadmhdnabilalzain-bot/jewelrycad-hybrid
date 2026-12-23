@@ -1663,6 +1663,13 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     if across < piece_px:
         fails.append(f"piece {across} px across < {piece_px}")
     if stones:
+        from scipy import ndimage
+        from bench import finish
+        for o in cfg["objects"]:
+            if o["name"].startswith("gem_"):
+                key = o["name"][4:].split("__")[0]
+                own = ndimage.binary_erosion(seen_gems & mesh_silhouette(o["mesh"], cam, (h, w)))
+                fails += [f"{key} stones {why}" for why in RJ.stone_failures(im / 255, own, finish.material(key))]
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
             cont = RJ.gem_containment(gm, mm)
