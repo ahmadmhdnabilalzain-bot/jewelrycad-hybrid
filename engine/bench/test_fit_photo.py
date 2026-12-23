@@ -92,6 +92,30 @@ def test_inner_landmarks_settle_which_side_is_seen():
     assert got.overlap > .97 and off.max() * MM_PX < .15, (got.overlap, off * MM_PX)
 
 
+def test_a_view_the_outline_cannot_settle_is_refused_without_marks():
+    body = trimesh.creation.box((12, 6, 4))
+    knob = trimesh.creation.icosphere(3, 1.0).apply_translation((3, 1, 2))
+    mesh = trimesh.util.concatenate([body, knob])
+    mask = F.shadow(seen((0, 0, 0)), mesh)
+    try:
+        F.auto_camera(mesh, mask)
+    except ValueError as e:
+        assert 'marks' in str(e), e
+    else:
+        raise AssertionError('a box seen face on was placed from its outline alone')
+
+
+def test_a_filled_hole_and_a_missing_middle_are_errors():
+    ring = np.zeros((200, 200), bool)
+    y, x = np.mgrid[:200, :200]
+    r = np.hypot(x - 100, y - 100)
+    disc, ring = r < 80, (r < 80) & (r > 50)
+    filled = F.regions(ring, disc, .1)
+    assert filled['regions']['middle']['wider_mm'] > 3.0 and filled['worst_mm'] > 3.0, filled
+    holed = F.regions(disc, ring, .1)
+    assert holed['regions']['middle']['narrower_mm'] > 3.0, holed
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

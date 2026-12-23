@@ -67,3 +67,27 @@ A file of many bodies is overlapping shells left un-united (normal for Matrix, n
 
 Sculpted 6, filigree or wire 6, stones and plain 17. Who drew these files and how senior they are is not recorded; several come
 from marketplace packs. **A win against them would not be a win against a senior designer**, even if they were unused.
+
+## Two more classes (neither may ever prove "better")
+
+**Practice head to head.** Any of the 29 with a build of ours: same tool, same camera, gold and size, names hidden. A loss is
+real information and steers the library and the sculpting surface. A win proves nothing. A session that rebuilds one of
+these gets the photo only, and is told not to open `analysis/pairs`, the training zips or a practice result of it.
+
+**Render-as-photo.** A clean render of a designer's file stands in for the photo (both sides are then drawn alike). Easier
+than a real photo, so always reported as its own class. The candidates are the 11 files of `training_designer_stl.zip`.
+**All 11 fed a tool, so all are dry runs only:** each was measured to set the house finish bar (`analysis/launch_gate/PART_C.md`)
+and the unit rule (`analysis/units`), and castability floors and gauges cite them.
+
+| file | also fed |
+|---|---|
+| 011 | castability, seat detection, the two hand-built intents of `analysis/designer_vs_ours` |
+| 1 KOCANLi | wire and plate classes in castability, lattice, pendant, earwire joints |
+| 20 | bracelet and bench-setting rules, metals-casting findings |
+| 5 (7) | seats, detail floors, content gate, bench-setting rules |
+| 50, 51 | unit detection, house finish bar |
+| 91 | castability and its tests, metals-casting findings |
+| EE1, EE2 | proven thickness floors (`engine/castability_proven.json`), bangle joints |
+| TAKIM 6, TAKIM 6 R | castability, lattice, dome, relief |
+
+None of the 11 has a build of ours yet. To use one, a builder gets the render only.

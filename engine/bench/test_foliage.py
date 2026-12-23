@@ -7,6 +7,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import castability  # noqa: E402
+import detail_metrics  # noqa: E402
 from bench import foliage as F  # noqa: E402
 
 PPM = 10.0
@@ -119,6 +120,21 @@ def test_flutes_are_cut_beside_the_midrib():
     assert abs(hits(leaf, 6, 0.6)[0] - valley - 0.25) < 0.03
 
 
+def test_the_face_is_hollowed_between_the_midrib_and_the_edge():
+    plain = dict(cup_mm=-.4, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    at = lambda **more: np.array([hits(build([LEAF], F.Style(**plain, **more)), 6, y)[0] for y in (0.0, 1.4, 2.6)])
+    flat, dished = at(), at(hollow_mm=.25)
+    assert abs(flat[0] - dished[0]) < 0.01 and abs(flat[1] - dished[1] - 0.25) < 0.02, (flat, dished)
+    assert flat[0] - flat[2] > 0.25, flat                                     # the thickness falls to the edge
+
+
+def test_the_midrib_dies_out_at_the_tip():
+    s = F.Style(cup_mm=0, ridge_mm=.3, fade=.4, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    leaf = build([LEAF], s)
+    ridge = [hits(leaf, x, 0)[0] - hits(leaf, x, 0.45)[0] for x in (4.0, 9.6, 11.4)]
+    assert abs(ridge[0] - 0.3) < 0.03 and 0.05 < ridge[1] < 0.25 and ridge[2] < 0.06, ridge
+
+
 def test_an_s_scroll_from_a_line_and_widths():
     t = np.linspace(0, 1, 9)
     line = px(*zip(16 * t, 3 * np.sin(2 * np.pi * t)))
@@ -161,6 +177,19 @@ def test_a_layered_field_is_castable():
     field = build(feathers, F.Style(tilt_mm=(0.0, 0.9)), px((0, 2), (11, 2), (11, 4), (0, 4)))
     cast, _ = castability.analyse(field.triangles, kind='pendant', karat=18, scale=1.0)
     assert cast['verdict'] != 'fail', cast['checks']
+
+
+def test_a_tight_narrow_scroll_passes_the_printers_detail_bar():
+    """The sign-off's surface-detail grades, on a fluted, rolled spiral half a mm wide."""
+    a = np.linspace(0, 3 * np.pi, 16)
+    r = np.linspace(1.4, .45, len(a))
+    line = np.stack([r * np.cos(a), r * np.sin(a)], 1)
+    left, right = F.rails(line, np.r_[.35, np.full(14, .45), .2])
+    style = F.Style(rise_mm=.3, cup_mm=.12, ridge_mm=.12, ridge_half_mm=.1, flutes=1, flute_mm=.09, flute_half_mm=.07,
+                    lip_mm=0, back_mm=.35, tip_mm=.22)
+    mesh = F.build([F.Blade(left, right, roll_mm=(.09, .09))], 1.0, (0, 0), style)
+    m = detail_metrics.measure(mesh)
+    assert m['detail_edge_mm']['p95'] <= .10 and m['turn_surface_deg'] <= 5.0, (m['detail_edge_mm'], m['turn_surface_deg'])
 
 
 if __name__ == '__main__':

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 from cad import pendant_intent as PI  # noqa: E402
 from cad import plan as CP  # noqa: E402
 from cad.types import PlanGap  # noqa: E402
-from export import clean_for_stl, stl_ok  # noqa: E402
+from export import STL_INTEGRITY, clean_for_stl, stl_ok  # noqa: E402
 from understand import parse_spec  # noqa: E402
 
 MAX_TILT_DEG = 5.0
@@ -86,6 +86,7 @@ WRITTEN = {
 # Readings that ask for work this route has no builder for: it must say what, not build the piece without it.
 REFUSED = {"CB10": ("engraving.hand", "texture.florentine", "motif.acanthus", "7 x round"),
            "quatrefoil": ("milgrain", "motif.quatrefoil")}
+BODIES = {"locket": 2}  # a case and a lid; every other case is one casting
 
 
 def stones_wanted(spec) -> int:
@@ -102,8 +103,8 @@ def check(name: str, raw: dict, renders: str | None) -> list:
     t0 = time.time()
     asm, info = CP.build(intent, karat=18)
     mesh = CP.to_mesh(asm)
-    clean, rep = clean_for_stl(mesh)
-    problems = stl_ok(rep["topology"])
+    clean, rep = clean_for_stl(mesh, bodies=BODIES.get(name, 1))
+    problems = stl_ok(rep["topology"], STL_INTEGRITY | {"bodies": BODIES.get(name, 1)})
     rods, bodies = rep["rods"], rep["topology"]["bodies"]
     tilt = asm.meta.get("tilt_deg")
     placed = len(asm.stones())
@@ -112,7 +113,7 @@ def check(name: str, raw: dict, renders: str | None) -> list:
         fails.append(f"STL: {problems}")
     if rods:
         fails.append(f"{rods} support rods added by the STL clean")
-    if bodies != 1:
+    if bodies != BODIES.get(name, 1):
         fails.append(f"{bodies} bodies")
     if tilt is None or tilt > MAX_TILT_DEG:
         fails.append(f"tilt {tilt} deg")

@@ -246,7 +246,7 @@ def build(design: Design) -> Piece:
     else:
         (ring_a, ring_b) = fittings
         links += [(names[0], ring_a[0]), (names[-1], ring_b[0])]
-        fitted, bought = [ring_a, ring_b], ends.bought(karat)
+        fitted, bought = [ring_a, ring_b], ends.bought(karat, design.findings)
     stones = [seat.placed(s.basket, x)[1] for s, x in zip(layout.settings, layout.centres)]
     return Piece(design.kind, list(zip(names, metals)), layout.run + closing, target, stones, [*hardware, *fitted],
                  links, [*(dict(b, qty=b["qty"] * len(pins)) for b in joint.bought), *bought],

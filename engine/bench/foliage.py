@@ -21,13 +21,13 @@ from dataclasses import dataclass
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import CubicSpline
 
-ALONG = 0.1                 # mm between stations from root to tip
+ALONG = 0.07                # mm between stations from root to tip
 ACROSS = 0.1                # mm between points across the face
-ARC = 8                     # steps round an edge
+ARC = 24                    # steps round an edge: its last step meets the side wall, which the printer grades
 MIN_EDGE_ROLL = 0.06        # mm: an edge with no roll is eased by this much
-BACKWARDS = 0.02            # mm an edge may step back against the midrib before the blade counts as folded
+BACKWARDS = 0.2             # share of the midrib's own step an edge may step back before the blade counts as folded
 OVERLAP = 1.05              # a blade whose pieces cover this much more than its silhouette lies over itself
 
 
@@ -50,7 +50,9 @@ class Style:
     layer_mm: float = 1.0              # each layer above the one under it
     tilt_mm: tuple = (0.0, 0.4)        # added at root and tip
     arch_mm: float = 0.2               # added at the middle of the length
-    cup_mm: float = 0.2                # edges above the midrib
+    cup_mm: float = 0.2                # edges above the midrib; below 0 the thickness falls to the edge
+    hollow_mm: float = 0.0             # the face dished between the midrib and the edge
+    fade: float = 0.0                  # share of the length, from the tip, over which the midrib dies out
     ridge_mm: float = 0.25             # the midrib's sharp ridge, and half its foot
     ridge_half_mm: float = 0.3
     flutes: int = 0                    # V grooves each side of the midrib
@@ -68,10 +70,11 @@ def _to_mm(points, px_per_mm: float, origin_px) -> np.ndarray:
 
 
 def _curve(points: np.ndarray, at: np.ndarray) -> np.ndarray:
-    """The traced line at these shares of its length: through every point, without overshoot."""
+    """The traced line at these shares of its length: through every point, its curvature unbroken (a fit that holds
+    each coordinate monotone squares a spiral off at its four extremes)."""
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
     keep = np.r_[True, np.diff(run) > 1e-9]
-    return PchipInterpolator(run[keep] / run[-1], points[keep])(at)
+    return CubicSpline(run[keep] / run[-1], points[keep], bc_type='natural')(at)
 
 
 def _left_of(line: np.ndarray) -> np.ndarray:
@@ -118,7 +121,7 @@ def _flat_check(middle, left, right, number: int, px_per_mm: float, origin_px) -
         area = 0.5 * np.sum(x * np.roll(y, -1, 1) - np.roll(x, -1, 1) * y, 1)
         sign = np.sign(area.sum())
         way = np.diff(middle, axis=0)
-        back = np.sum(np.diff(edge, axis=0) * way, 1) / np.linalg.norm(way, axis=1) < -BACKWARDS
+        back = np.sum(np.diff(edge, axis=0) * way, 1) < -BACKWARDS * np.sum(way * way, 1)
         bad = np.flatnonzero(back | (area * sign < -1e-4))
         if len(bad):
             where = middle[bad[0]] * (1.0, -1.0) * px_per_mm + origin_px
@@ -142,11 +145,12 @@ def _half(w: float, roll: float, style: Style):
     return w, r, w - 2 * r, marks
 
 
-def _profile(top: float, side, counts: int, style: Style) -> np.ndarray:
+def _profile(top: float, side, counts: int, style: Style, ridge: float) -> np.ndarray:
     """One half, from the midrib out to the foot: (distance, height)."""
     w, r, face, marks = side
     d = np.sort(np.r_[np.linspace(0, face, counts), np.clip(marks, 0, face)])
-    z = top + style.cup_mm * (d / w) ** 2 + style.ridge_mm * np.clip(1 - d / style.ridge_half_mm, 0, None)
+    z = top + style.cup_mm * (d / w) ** 2 + ridge * np.clip(1 - d / style.ridge_half_mm, 0, None) \
+        - style.hollow_mm * np.sin(np.pi * d / face)
     for k in range(style.flutes):
         c = (k + 1) / (style.flutes + 1) * w
         z -= style.flute_mm * np.clip(1 - np.abs(d - c) / style.flute_half_mm, 0, None)
@@ -174,7 +178,8 @@ def _solid(blade: Blade, px_per_mm: float, origin_px, style: Style, number: int)
     for i, share in enumerate(run / run[-1]):
         top = style.rise_mm + blade.layer * style.layer_mm + np.interp(share, (0, 1), style.tilt_mm) \
             + style.arch_mm * np.sin(np.pi * share)
-        halves = [_profile(top, _half(h[i], roll, style), n, style) for h, roll, n in zip(half, blade.roll_mm, counts)]
+        ridge = style.ridge_mm * (min((1 - share) / style.fade, 1.0) if style.fade > 0 else 1.0)
+        halves = [_profile(top, _half(h[i], roll, style), n, style, ridge) for h, roll, n in zip(half, blade.roll_mm, counts)]
         section = np.concatenate([halves[0][::-1] * (-1.0, 1.0), halves[1][1:]])
         d = section[:, 0]
         plan = np.where(d[:, None] < 0, middle[i] + (-d / half[0][i])[:, None] * (left[i] - middle[i]),
@@ -210,7 +215,7 @@ def build(blades, px_per_mm: float, origin_px, style: Style = Style(), plate=Non
         outline = _to_mm(plate, px_per_mm, origin_px)
         parts.append(m3d.CrossSection([outline], m3d.FillRule.EvenOdd).extrude(style.back_mm)
                      .translate((0, 0, -style.back_mm)))
-    whole = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add).simplify(0.001)
+    whole = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add).simplify(1e-4)
     bodies = len(whole.decompose())
     if bodies != 1:
         raise FoliageError(f'{bodies} separate bodies: give a plate, or trace the blades so that they overlap')

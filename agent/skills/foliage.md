@@ -22,7 +22,9 @@ The result lies in the photo's plane: x right, y up, z to the viewer, mm. Then r
 |---|---|
 | what lies over what | `Blade(layer=)`; `Style(layer_mm=)` is the step between layers |
 | shingles: each tip over the next root | `tilt_mm=(0, .6)` |
-| a domed face | a negative `cup_mm` |
+| a leaf's section: thick midrib, thin edge, dished face | `cup_mm` below 0, `hollow_mm` |
+| a midrib that dies out at the tip | `fade` (share of the length) |
+| a round bud or drop | not a blade: `bench.forms.Limb`, then union |
 | a sharp midrib; grooves beside it | `ridge_mm`; `flutes`, `flute_mm` |
 | a rolled edge, or a wire rim | `Blade(roll_mm=(left, right))` |
 | a shadow under an edge | `lip_mm` (the only undercut), `wall_mm` its thickness |
@@ -32,7 +34,12 @@ Traps:
 - `outline_miss` compares the build with your trace, never the trace with the photo. Look at both side by side.
 - Heights are your choice; the photo does not give them. Look at a side view.
 - It makes flat-backed relief. It does not make domed volume (a head, a bead): use `bench.forms` for that.
-- Narrow grooved blades can fail the sign-off's surface-detail bar, and many heavy masses on a thin back its casting-flow
-  check. Passing `castability.analyse` on a small field (the test) does not mean the sign-off passes.
+- Many heavy masses on a thin back can fail the sign-off's casting-flow check. The test's small field passing
+  `castability.analyse` does not mean a piece passes.
+- Wrap onto a band by mapping the flat result: `trace.Finger(radius).place(x, y, z)`, with the trace read on
+  `trace.unwrap` of the photo.
 
-Not proven yet: no piece traced from a photo has passed `sign_off` with this tool.
+Tried once on a photo: one wing and one fleur of `scrollband`, wrapped on its band, passed `sign_off`
+(`analysis/foliage/scrollband.py`, with round drops from `bench.forms`). Raised relief measured on designer files is
+0.4 to 0.65 mm (`techniques.yaml`, `relief.repousse_style`): aim there. Judge depth under `bench.look.raking`, not the
+polished render.
