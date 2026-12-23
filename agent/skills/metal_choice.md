@@ -21,8 +21,7 @@ rows from casting_rules):
 - **Weight before design:** `python -m bench.estimate` gives grams of a band, hoop, tube or plate from the sizes alone;
   run it when the order names a weight or a price, and change width, thickness or hollow before any modelling.
 - **One model for two metals**: build to the thicker floor of the two (judgement).
-- **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls
-  down to the floor. Never take it from claws, shank bottom or hinges (judgement).
+- **Too heavy or too light:** what to change, in order: [weight](weight.md).
 - **Shrinkage**: files go out at true size, scale 1.000; the factory compensates. Scale only when the factory asks, by its figure; typical
   1 % gold and silver (1.01), 2 % platinum (`vs.shrink_comp`). Printed resin cast direct shrinks 2 to 3 %, a rubber-mould master runs 6 to 12 % over (Stuller, `ffr.stuller.master_shrink`; some forum figures are higher or lower):
   never scale for it unasked, ask the mould maker's figure and use theirs

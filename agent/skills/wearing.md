@@ -32,6 +32,7 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
   thread across every point. **Wrong:** knife edges on the inside of a band or bangle.
 
 ## Necklaces and pendants
+- Rows, links that flip, clasp and safety: [hang](hang.md).
 - A heavy centre on a thin chain digs in and can turn over; keep the weight under the chain's pivot, give it a second
   point of hang or a wider chain when the pendant is large (judgement; `bench.hanging` for turn and nod). Back links small,
   clasp at the nape. A collar rests on the collarbone ([findings](findings.md)).
