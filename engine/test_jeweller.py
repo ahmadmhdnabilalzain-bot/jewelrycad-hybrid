@@ -1071,7 +1071,7 @@ def test_every_question_the_pool_cannot_answer_leaves_a_row():
         assert [r['question'] for r in kept['misses']] == ['zqxv vbnk plmok'] and kept['misses'][0]['why'] == 'none', kept
         assert kept['asked'] == 1 and kept['counts'] == {'strong': 0, 'weak': 0, 'none': 1, 'beside': 0}, kept
         assert not (j.bench / 'misses.yaml').exists(), 'the list is outside the folder the agent writes'
-        j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
         kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
         assert kept['asked'] == 2 and kept['counts']['strong'] == 1 and len(kept['misses']) == 1, kept
         (j.bench / 'applied.yaml').write_text("miss1: 'did: a plain 1.0 mm wall; measured: thickness on the last mesh'\n")
@@ -1122,6 +1122,20 @@ def test_a_missed_question_reaches_the_pools_open_list_past_a_crash_and_heads_ou
         rep = j.shop.handover('')
         assert list(rep)[0] == 'to_us' and rep['to_us'].startswith('2 of 2'), list(rep)[:3]
         assert (Path(rep['folder']) / 'misses.yaml').is_file()
+
+
+def test_lines_that_do_not_carry_the_question_are_said_to_be_no_answer():
+    real = workshop.know.answers
+    workshop.know.answers = lambda question, found: []                       # near lines, none that answers
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            said = j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})[0]['text']
+            assert said.startswith('NOT IN THE POOL') and 'related only' in said and 'miss1' in said, said[:300]
+            kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+            assert kept['misses'][0]['why'] == 'none' and kept['counts']['none'] == 1, kept
+    finally:
+        workshop.know.answers = real
 
 
 def test_a_rebuild_that_hangs_is_stopped_by_its_own_limit():
