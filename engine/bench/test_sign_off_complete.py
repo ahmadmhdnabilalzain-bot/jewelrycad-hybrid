@@ -20,7 +20,7 @@ import export  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
 import final_check  # noqa: E402
-from bench import break_through, checklist  # noqa: E402
+from bench import break_through, checklist, stone_plan  # noqa: E402
 from test_break_through import drill, piece as drilled  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
@@ -163,6 +163,14 @@ def test_what_the_export_changed_is_what_gets_graded():
     finally:
         export.clean_for_stl = real
     assert [f for f in failing if 'thickness' in f], failing
+
+
+def test_fancy_stones_end_to_end_need_the_cast_in_place_gap():
+    for gap, told in ((0.06, True), (0.2, False)):
+        pair = [export.Stone('emerald', (7.0, 5.0), (x, 0.0, 0.0), setting='pave') for x in (0.0, 7.0 + gap)]
+        plate = seats.manifold_to_trimesh(m3d.Manifold.cube([20, 8, 1], True).translate([3.5, 0, -6]))
+        problems = stone_plan.plan(plate, pair, 'cz', 18, 'yellow', True)['problems']
+        assert any('girdles' in p for p in problems) is told, (gap, problems)
 
 
 def test_a_photo_that_could_not_be_compared_stops_the_sign_off():
