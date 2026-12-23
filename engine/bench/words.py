@@ -35,6 +35,7 @@ class Words:
     chart: Flat | Finger
     at: tuple = (0.0, 0.0)
     font: str = 'naskh'
+    mirror: bool = False            # a seal: it reads in the wax. Only when the order asks (Order.seal)
 
 
 def _set(words: Words) -> lettering.LetteredPiece:
@@ -47,8 +48,11 @@ def _set(words: Words) -> lettering.LetteredPiece:
         raise ValueError(f'words "{words.text}": the chart must be trace.Flat or trace.Finger, the metal\'s own face')
     style = lettering._surface_style(words.mode, words.font, words.height, None)
     strokes = lettering.set_strokes(words.text, style)
+    if words.mirror:
+        strokes = lettering.mirrored(strokes)
     return lettering.LetteredPiece(None, strokes.text, style, lettering.moved(strokes, words.at), chart, 0.0,
-                                   lettering.cut_depth(strokes, style), {}, tuple(words.at))
+                                   lettering.cut_depth(strokes, style), {}, tuple(words.at),
+                                   words.mirror)
 
 
 def lay(metal: trimesh.Trimesh, words: Words) -> trimesh.Trimesh:
@@ -77,10 +81,13 @@ def read(metal: trimesh.Trimesh, words: Words) -> dict:
     return lettering.read_back(metal, _set(words))
 
 
-def problems(metal: trimesh.Trimesh, words: tuple, ordered: str | None = None) -> list[str]:
+def problems(metal: trimesh.Trimesh, words: tuple, ordered: str | None = None, seal: bool = False) -> list[str]:
     """What stops the sign-off: a declared word that is not on the metal, or an ordered one that is not declared."""
     out = []
     for w in words:
+        if w.mirror != seal:
+            out.append(f'lettering: "{w.text}" is cut {"mirrored" if w.mirror else "not mirrored"}; the order '
+                       f'{"asks" if seal else "does not ask"} for a seal')
         seen = read(metal, w)
         if not seen['ok']:
             out.append(f'lettering: "{seen["text"]}" does not read back from the finished metal '
@@ -91,3 +98,8 @@ def problems(metal: trimesh.Trimesh, words: tuple, ordered: str | None = None) -
             out.append(f'lettering: the order asks for "{want}"; the piece declares '
                        f'{[w.text for w in words] or "no word"}')
     return out
+
+
+def remarks(words: tuple) -> list[str]:
+    """The spec sheet's lines about the words."""
+    return [f'"{w.text}" reads mirrored, for wax' for w in words if w.mirror]

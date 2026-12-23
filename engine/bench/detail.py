@@ -38,6 +38,8 @@ SIDE = 2400                  # px, the longest side of an enlarged crop
 CROP_PER_PHOTO = 3.0         # enlargement over the photo's own pixels
 CROP_LEAST = 60.0            # px/mm: a 0.3 mm stroke is 18 px wide at least
 RESOLVE_PX = 2.5             # photo px: a mark thinner than this has no width that can be read
+GROUND_MM = 0.8          # the metal's own brightness is taken from this far round a filled mark
+SPECK_MM = 0.15          # a smaller mark, or opening in a mark, is grain
 WIDEST_MM = 0.8              # a wider dark band is a form or a shadow, not a line
 CONTRAST = 25.0              # of 255: a fainter mark is not told from the metal's own shading
 NOISE_TIMES = 5.0            # a line stands this far over the crop's grain
@@ -80,9 +82,12 @@ class Crop:
         return trace.mm_grid(self.image.copy(), self.s, self.v, self.px_per_mm, grid_mm)
 
 
-def crop(photo, s, v, cam=None, chart=None, face=None) -> Crop:
+def crop(photo, s, v, cam=None, chart=None, face=None, field=None) -> Crop:
     """The part s × v mm of a surface, flattened: by a camera and its chart, or by a `rectify.Face` (four corners clicked
-    on a flat face). A photo taken square on: `camera.facing` and `Flat()`."""
+    on a flat face). A photo taken square on: `camera.facing` and `Flat()`.
+
+    field: (s, v) mm ring or shapely area that the detail lies in: nothing outside it is read. Draw it just inside the
+    form's own rim and leave the openings out as holes, so that neither is taken for a line."""
     if (face is None) == (cam is None or chart is None):
         raise ValueError('give either cam and chart, or face')
     if s[1] <= s[0] or v[1] <= v[0]:
@@ -105,8 +110,11 @@ def crop(photo, s, v, cam=None, chart=None, face=None) -> Crop:
     if face is None:
         lens, _ = cam.rays(np.zeros(2))
         inside &= ((lens - chart.place(ss, vv)) * chart.normal(ss, vv)).sum(-1) > 0
+    if field is not None:
+        area = field if isinstance(field, shapely.Geometry) else shapely.Polygon(field)
+        inside &= shapely.contains_xy(area, ss, vv)
     if not inside.any():
-        raise ValueError(f'nothing of s {tuple(s)}, v {tuple(v)} is seen in the photo: check the camera and the chart')
+        raise ValueError(f'nothing of s {tuple(s)}, v {tuple(v)} is seen in the photo: check the camera, the chart and the field')
     return Crop(Image.fromarray(trace.sampled(image, at, order=3)), tuple(s), tuple(v), float(scale), resolution,
                 inside, at)
 
@@ -221,7 +229,10 @@ class Reading:
 
     def report(self) -> str:
         rows = [f'photo {self.photo_px_per_mm:.1f} px/mm here: marks under {self.resolved_mm:.2f} mm are not resolved; '
-                f'the casting floor is {relief.STROKE_MIN} mm', 'mark   state        confidence   width mm   length mm']
+                f'the casting floor is {relief.STROKE_MIN} mm']
+        if not self.lines and not self.shapes:
+            rows.append('nothing read: check the corners or camera, the field and dark=')
+        rows.append('mark   state        confidence   width mm   length mm')
         rows += [f'{t.name:<6} {t.state:<12} {t.confidence:>10.2f} {t.width:>10.2f} {t.length:>11.1f}' for t in self.lines]
         rows += [f'{q.name:<6} {q.state:<12} {q.confidence:>10.2f} {q.widest:>10.2f}           -' for q in self.shapes]
         return '\n'.join(rows)
@@ -370,7 +381,7 @@ def _joined(paths: list, scale: float) -> list:
 
 
 def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarray, float, float, float]:
-    """(the line's middle in crop px, its width mm, its contrast, its steepest edge as share of the contrast per crop
+    """(the line's middle in crop px, its width mm, its contrast, its softer edge as share of the contrast per crop
     px), measured across it."""
     smooth = nd.gaussian_filter1d(path.astype(float), 3, axis=0, mode='nearest')
     way = np.gradient(smooth, axis=0)
@@ -394,9 +405,23 @@ def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarr
     shift = np.where(closed, (t[low] + t[high]) / 2, 0.0)
     shift = nd.median_filter(shift, size=int(0.15 * scale) | 1, mode='nearest')
     shift = nd.gaussian_filter1d(np.clip(shift, -width / 3, width / 3), 3, mode='nearest')
-    beside = np.abs(t[None] - t[top][:, None]) <= max(width, 2.0)
-    edge = float(np.median(np.where(beside[:, 1:], np.abs(np.diff(cut, axis=1)), 0).max(1))) * 2      # per px: t steps .5
+    step, out = np.abs(np.diff(cut, axis=1)), t[1:] - .25 - t[top][:, None]   # how far each step lies from the top
+    near = np.abs(out) <= max(width, 2.0)
+    # the softer of the two walls, per px (t steps .5): a shadow has one soft side, an engraved line has two walls
+    edge = float(min(np.median(np.where(near & side, step, 0).max(1)) for side in (out < 0, out > 0))) * 2
     return smooth + normal * shift[:, None], width / scale, contrast, edge / max(contrast, 1e-9)
+
+
+def _ground(light: np.ndarray, inside: np.ndarray, crop: Crop, dark: bool, least: float) -> np.ndarray:
+    """The bare metal's brightness at every place, the marks left out of it: one side of a face is lit more than the
+    other."""
+    sigma = GROUND_MM * crop.px_per_mm
+    bare = inside
+    for _ in range(3):                                   # each round leaves out more of the marks and finds them better
+        weight = nd.gaussian_filter(bare.astype(float), sigma)
+        ground = nd.gaussian_filter(np.where(bare, light, 0.0), sigma) / np.maximum(weight, 1e-6)
+        bare = inside & (((ground - light) if dark else (light - ground)) <= least)
+    return ground
 
 
 def read_shapes(crop: Crop, dark: bool = True) -> Reading:
@@ -406,6 +431,7 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
     light, inside = _light(crop), _inside(crop)
     noise = _noise(light, inside, crop)
     reading = Reading(crop.photo_px_per_mm)
+    light = light - _ground(light, inside, crop, dark, max(CONTRAST, NOISE_TIMES * noise))
     cut = filters.threshold_otsu(light[inside])
     mark = inside & ((light < cut) if dark else (light >= cut))
     if not mark.any() or (mark == inside).all():
@@ -413,7 +439,7 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
     contrast = abs(float(np.median(light[mark]) - np.median(light[inside & ~mark])))
     if contrast < max(CONTRAST, NOISE_TIMES * noise):
         return reading                                   # one even metal: Otsu splits its grain too
-    mark = morphology.remove_small_objects(mark, max_size=int((0.15 * crop.px_per_mm) ** 2))
+    mark = morphology.remove_small_objects(mark, max_size=int((SPECK_MM * crop.px_per_mm) ** 2))
     lab = measure.label(mark)
     steep = np.hypot(*np.gradient(light)) / contrast * crop.px_per_mm / crop.photo_px_per_mm
     open_sides = nd.binary_dilation(~inside) | _frame(inside.shape)
@@ -433,7 +459,8 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
             shapes.append((part, widest, confidence))
     shapes.sort(key=lambda q: -q[0].area)
     return replace(reading, shapes=tuple(
-        Shape(f's{i}', np.array(part.exterior.coords), tuple(np.array(r.coords) for r in part.interiors),
+        Shape(f's{i}', np.array(part.exterior.coords), tuple(np.array(r.coords) for r in part.interiors
+                                                       if shapely.Polygon(r).area >= SPECK_MM ** 2),
               round(widest, 3), round(confidence, 2), _state(widest, confidence, reading.resolved_mm))
         for i, (part, widest, confidence) in enumerate(shapes, 1)))
 

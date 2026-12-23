@@ -15,11 +15,12 @@ from pathlib import Path
 
 import numpy as np
 import shapely
+import trimesh
 from PIL import Image, ImageDraw
 from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import detail, relief
+from bench import detail, rectify, relief
 from bench.camera import facing
 from bench.trace import Finger, Flat
 
@@ -249,6 +250,96 @@ def test_blotches_give_no_shape_to_build():
     built = detail.read_shapes(crop).shapes_to_build
     print(f'  blotches: {len(built)} shapes offered for building')
     assert not built
+
+
+# ---- an engraved face pulled flat from four corners: rings, bars, discs and wide frames, cut where and as drawn
+
+FS, FV = (-5.0, 5.0), (-4.0, 4.0)
+RING = [(3 * np.cos(a), 3 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 97)]
+BAR = [(-1.8, -1.2), (1.8, 1.2)]
+FIELD = [(-4.5, -3.6), (4.5, -3.6), (4.5, 3.6), (-4.5, 3.6)]
+DRAWN = shapely.union_all([LineString(RING).buffer(.2), LineString(BAR).buffer(.25), Point(-1.2, 1.2).buffer(.8)])
+
+
+def face_crop(what=DRAWN, ink: int = 40, light: float = 25, field=FIELD) -> detail.Crop:
+    """A square-on face at 100 px/mm, one side lit more than the other, with `what` drawn on it."""
+    w, h = int((FS[1] - FS[0]) * 100), int((FV[1] - FV[0]) * 100)
+    im = Image.new('L', (w, h), 150)
+    d = ImageDraw.Draw(im)
+    for part in [p for p in shapely.get_parts(what) if not p.is_empty]:
+        for ring, fill in [(part.exterior, ink), *((r, 150) for r in part.interiors)]:
+            d.polygon([((x - FS[0]) * 100, (FV[1] - y) * 100) for x, y in ring.coords], fill=fill)
+    grey = np.clip(np.asarray(im, float) + np.linspace(-light, light, w)[None, :], 0, 255).astype(np.uint8)
+    flat = rectify.from_corners([(0, 0), (w - 1, 0), (w - 1, h - 1), (0, h - 1)], FS, FV)
+    return detail.crop(Image.fromarray(grey).convert('RGB'), FS, FV, face=flat, field=field)
+
+
+def cut_of(reading, depth: float = 0.3):
+    plate = trimesh.creation.box([10, 8, 2])
+    plate.apply_translation([0, 0, -1])
+    metal = relief.laid(plate, Flat(), relief.Motif((relief.Level('face', FIELD, 0), *reading.levels(-depth))))
+    assert metal.is_watertight and metal.body_count == 1
+    return rectify.cut_region(metal, Flat(), rectify.from_corners([(0, 0), (999, 0), (999, 799), (0, 799)], FS, FV))
+
+
+def test_marks_on_a_face_are_cut_where_they_were_drawn():
+    cut = cut_of(detail.read_shapes(face_crop()))
+    overlap = cut.intersection(DRAWN).area / cut.union(DRAWN).area
+    assert overlap > 0.75, overlap
+    assert cut.difference(DRAWN.buffer(.15)).area < .3, 'cut where nothing is drawn'
+    assert DRAWN.difference(cut.buffer(.15)).area < .3, 'drawn and not cut'
+
+
+def test_light_marks_are_raised():
+    reading = detail.read_shapes(face_crop(ink=240), dark=False)
+    levels = reading.levels(0.25)
+    assert levels and max(lv.height for lv in levels) == 0.25 and min(lv.height for lv in levels) == 0
+
+
+def test_a_wide_frame_is_cut_and_its_middle_stands():
+    frame = shapely.box(-4.3, -3.4, 4.3, 3.4).difference(shapely.box(-3.2, -2.3, 3.2, 2.3))
+    reading = detail.read_shapes(face_crop(frame))
+    assert [len(q.openings) for q in reading.shapes] == [1], 'a speck of the outline taken for an opening'
+    cut = cut_of(reading)
+    assert cut.intersection(frame).area / cut.union(frame).area > 0.85, (cut.area, frame.area)
+
+
+def test_marks_are_read_when_the_light_changes_more_than_the_mark_does():
+    cut = cut_of(detail.read_shapes(face_crop(ink=60, light=80)))       # lit 70 to 230, the ink 90 under the metal
+    assert cut.intersection(DRAWN).area / cut.union(DRAWN).area > 0.7, (cut.area, DRAWN.area)
+
+
+def test_a_plain_face_has_nothing_to_read_and_says_so():
+    bare = face_crop(Polygon())
+    for reading in (detail.read_lines(bare), detail.read_shapes(bare)):
+        assert not reading.lines and not reading.shapes and 'nothing read' in reading.report(), reading.report()
+
+
+def test_only_the_field_is_read_and_not_its_openings():
+    frame = shapely.box(-4.9, -3.9, 4.9, 3.9).difference(shapely.box(-4.4, -3.5, 4.4, 3.5))     # the form's own rim
+    hole = Point(2.5, -1.8).buffer(.6)                                                          # an opening
+    line = LineString([(-3, 2), (3, 2)]).buffer(.2, cap_style='flat')
+    field = shapely.box(-4.3, -3.4, 4.3, 3.4).difference(hole.buffer(.1))
+    crop = face_crop(shapely.union_all([frame, hole, line]), field=field)
+    lines, shapes = detail.read_lines(crop), detail.read_shapes(crop)
+    for t in lines.lines:
+        assert line.buffer(.1).contains(LineString(t.points)), (t.name, t.points[[0, -1]])
+    assert len(lines.lines_to_build) == 1 and len(shapes.shapes_to_build) == 1
+    assert Polygon(shapes.shapes[0].outline).symmetric_difference(line).area < .3
+
+
+def test_a_shadow_with_one_soft_side_is_not_offered_for_building():
+    art = drawing(('bar',))                                       # a groove: two sharp walls
+    row, col = np.mgrid[0:art.shape[0], 0:art.shape[1]]
+    s, v = S[0] + col / TRUTH_PX, V[1] - row / TRUTH_PX
+    fall = np.clip(1 - (-0.5 - v) / 0.5, 0, 1) * (v <= -0.5) * ((s > -4) & (s < 4))     # a step, then fading away
+    art = art + fall[..., None] * (np.array(DARK, float) - GOLD)
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.0, 2.5), cam=cam, chart=chart)
+    reading = detail.read_lines(crop)
+    built = [t for t in reading.lines_to_build if np.median(t.points[:, 1]) < 0]
+    assert not built, [(t.name, t.width, t.confidence) for t in built]
+    assert near(reading.lines_to_build, 'bar')[0] > .9
 
 
 def test_a_milgrain_row_gives_pitch_and_count():

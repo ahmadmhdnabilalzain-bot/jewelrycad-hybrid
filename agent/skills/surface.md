@@ -7,7 +7,8 @@ Surface comes last: build the form, the seats and the finger hole first, then cu
 | What the photo shows | Tool |
 |---|---|
 | A name or a word, any script | `bench.words` ([relief](relief.md), "A name or a word") |
-| A crest, monogram, scroll or symbol with clean lines | `bench.rectify` to trace it flat, `bench.relief` grooves to cut it ([relief](relief.md)) |
+| A crest, scroll or emblem, lines darker (or lighter) than the metal | `bench.detail`: reads them off the photo (below) |
+| The same, where the light makes false lines, or every line must be exact | `bench.rectify` to trace it flat, `bench.relief` grooves ([relief](relief.md)) |
 | Many short dark cuts on a sculpted form (mane, feathers) | `bench.chase` ([sculpting](sculpting.md)) |
 | A whole motif that stands up from the face | `bench.relief` levels and strokes |
 
@@ -32,13 +33,38 @@ row = detail.read_beads(crop, [(-3, 2), (3, 2)])       # then cad.ornaments.milg
                                                        #   row.diameter, closed=False, pitch=row.pitch)
 ```
 
-- **A reading is a proposal.** The tracer sees dark, not engraving: shadows beside relief, dirt and the edges of openings
-  come out as lines. Hold `read.png` beside the photo and keep only what is a cut. Raised forms are not read this way.
+- **A reading is a proposal.** The tracer sees dark, not engraving. Hold `read.png` beside the photo and keep only what
+  is a cut. On flat cuts it is exact; beside relief, scales and pierced work most of what it offers is form or shadow.
+- Give `detail.crop(.., field=area)`: (s, v) mm ring or shapely area just inside the form's rim, openings as holes.
+  Nothing outside it is read. Draw it off `crop.ruled()`.
+- A crest or emblem as filled marks on a face: `read_shapes`, then `relief.Motif((field_level, *reading.levels(-0.35)))`.
+- Letters are not recognised: read them off the enlarged crop yourself, set them with `bench.words` (it checks the
+  spelling on the built solid). Hatching and bead rows are not told apart from lines: `read_beads` on a row you see.
+- This replaces the web path's `engine/detail_reading.py` for the agent: nothing on the agent's path needs it.
 - `build`: casts, 0.3 mm or wider. `hand`: seen but finer, never modelled, on the spec sheet. `unresolved`: under 2.5
   photo pixels, counted only. `doubtful`: soft, faint or too wide, neither built nor listed.
 - The report's px/mm is the photo's own. Under about 25 px/mm most engraving is not readable: take a closer view, or
   write it as hand work. Never draw from your memory what the photo does not show.
 - Depth is not in one photo: decide it and say so. A name or word whose text is known: `bench.words`, not a trace.
+
+## A signet ring from a photo or from a text
+
+```python
+from bench import signet, words
+
+metal, table = signet.ring(inner_d, (12.0, 10.0), shape='oval', band=(3.0, 1.6))   # table: round the finger x along it
+said = words.Words(order.ordered_text, 'engraved', 5.0, table)                      # or a crest: bench.detail, above
+metal = words.lay(metal, said)                                                      # Piece(..., words=(said,))
+```
+
+- Read the table's outline (`oval` or `cushion`), its size and the band off the photo. Other shoulders: build by hand.
+- Initials: pick the letter height that leaves 0.5 mm of table round the letters (two letters: 5 mm on a 12 x 10 table);
+  nothing checks the margin for you, so look. A letter too small to cast is refused with the height that works.
+- Cut lines: 0.4 wide or more, 0.5 deep, never deeper than wide, 0.35 to 0.4 of metal between two
+  (`knowledge/expert/design_vocabulary/techniques.yaml`, engraving.relief_cast; its sources: the casting houses' design
+  rules and the designer's Rg112, measured 0.45 to 0.5 deep).
+- A seal for wax is engraved mirrored. Text is not mirrored here: if the order asks for a seal, say it is not built.
+- The head is solid: 8 to 10 g in 18k at US 8.
 
 ## Hammered, bark and other repeating textures: `texture.apply_layers`
 
