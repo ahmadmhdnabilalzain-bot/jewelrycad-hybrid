@@ -25,7 +25,7 @@ def medallion() -> list:
     s = [R.dot((0, 0), 8.6, 1.0)]
     for k in range(8):
         s.append(R.dot(_polar(3.25, 45 * k + 22.5), 2.9, 1.6))
-    s += [_ring(2.6, .8, 1.8), _ring(1.6, .7, 2.0), R.dot((0, 0), 1.8, 2.4), _ring(2.1, .35, .35, True)]
+    s += [_ring(2.6, .8, 1.8), _ring(1.6, .7, 2.0), R.dot((0, 0), 2.6, 2.2), _ring(2.2, .6, .3, True)]        # a round button: the surface check reads its crown
     for k in range(36):
         s.append(R.line([_polar(4.4, 10 * k), _polar(6.6, 10 * k)], (.45, .65, .75), (.55, .85, .7)))
     s += [_ring(7.0, .7, 1.05), _ring(7.7, .5, .7)]
@@ -50,7 +50,7 @@ def crown() -> list:
     return s
 
 
-CELL_MM = .095                     # under the sign-off's 0.1 mm facet bar
+CELL_MM = .085                     # under the sign-off's 0.1 mm facet bar
 
 
 def ball(grow: float = 0.0, widen_mm: float = 0.0) -> m3d.Manifold:

@@ -47,7 +47,7 @@ def spline(control, count: int) -> np.ndarray:
     return .5 * (2 * b + (c - a) * s + (2 * a - 5 * b + 4 * c - d) * s ** 2 + (3 * b - a - 3 * c + d) * s ** 3)
 
 
-def tube(control, radii, name: str, around: int = 96, steps: int = 160, ridges: int = 0,
+def tube(control, radii, name: str, around: int = 144, steps: int = 300, ridges: int = 0,
          ridge_mm: float = 0.0) -> m3d.Manifold:
     """A tapering round bar along a spline with domed ends; `ridges` low ribs run along it (chased hair)."""
     path = spline(control, steps)

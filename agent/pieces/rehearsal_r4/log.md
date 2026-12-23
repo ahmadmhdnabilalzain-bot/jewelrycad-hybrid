@@ -13,3 +13,6 @@
 | 18 | size right, halves clear | 80 x 78 x 22 mm, 193 g standard |
 | 25 | quick_check 5 refused: flow | 29 to 33 hot spots a casting, limit 16: the sculpted solids freeze last. `bench.hollow` works only on a ring's clay; wrote `hollow_skin.py` (even wall from the finished union) |
 | 44 | flow measured at walls 1.0 / 1.1 / 1.5 | 33 / 26 / 17 hot spots (3.5 min a reading). Took 1.6 standard, 1.45 light: heavier than a jeweller would like, the price of passing |
+| 49 | detail check | the skin itself turned 15 to 35 degrees: relief smoothed 0.45 mm and drawn at 0.8 height (found in 14 s runs of one sector) |
+| 54 | first sign-off running, judges packed | sign-off needs 11 GB, so the two weights cannot run side by side |
+| 58 | three readers started | |

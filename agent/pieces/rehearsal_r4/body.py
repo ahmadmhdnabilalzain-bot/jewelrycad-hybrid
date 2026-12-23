@@ -9,8 +9,9 @@ import layout as L
 import relief as R
 from mesh import torus, capped
 
-STEP_PHI, STEP_PSI = .137, .62          # deg: under 0.1 mm on the outer face, the sign-off's facet bar
-SMOOTH = 1.6                            # grid samples the relief is evened by
+STEP_PHI, STEP_PSI = .122, .55          # deg: under 0.1 mm on the outer face, the sign-off's facet bar
+SMOOTH_MM = .45                         # the relief is evened by this much: tighter turns fail the surface check
+RELIEF = .8                             # of the drawn heights
 BULKHEAD_DEG, PIN_BOSS_R = 2.2, 2.9     # solid metal at the splits (deg of phi) and round the pins (mm): closure.py
 CAVITIES = ((20.0, 176.0), (184.0, 346.0))      # where drain windows may stand
 HOLE_EVERY_DEG, HOLE_R, HOLE_PSI = 11.0, 1.5, 228.0     # low on the inner face, out of sight
@@ -113,7 +114,7 @@ def heights(phi: np.ndarray, psi: np.ndarray) -> np.ndarray:
     p, q = np.meshgrid(np.abs(L.wrap(phi)), L.wrap(psi), indexing='ij')
     x, y = along(p), q * round_mm_per_deg(p)
     h = R.apply(x, y, head_strokes() + scroll_strokes() + collar_strokes())
-    return gaussian_filter(h, SMOOTH, mode='wrap')
+    return RELIEF * gaussian_filter(h, SMOOTH_MM / .09, mode='wrap')
 
 
 def outer(phi, psi, h) -> m3d.Manifold:

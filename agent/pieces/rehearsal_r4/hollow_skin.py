@@ -16,7 +16,7 @@ from mesh import union
 
 STEP = .2                    # mm, voxel
 LEAST_MM3 = 25.0             # smaller pockets stay solid
-SMOOTH_PASSES = 40
+SMOOTH_PASSES = 120
 
 
 def _inside(solid: m3d.Manifold, lo: np.ndarray, shape: tuple) -> np.ndarray:
@@ -41,7 +41,7 @@ def cavity(solid: m3d.Manifold, wall: float, keep: list, drains: list) -> m3d.Ma
     metal = _inside(solid, lo, shape)
     depth = ndimage.distance_transform_edt(metal) * STEP - STEP / 2 - wall
     depth[_inside(union(keep), lo, shape)] = -1.0
-    field = ndimage.gaussian_filter(np.clip(depth, -.6, .6).astype(np.float32), 1.3)
+    field = ndimage.gaussian_filter(np.clip(depth, -.6, .6).astype(np.float32), 2.2)
     labels, count = ndimage.label(field > 0)
     reached = np.unique(labels[_inside(union(drains), lo, shape)])
     sizes = np.bincount(labels.ravel(), minlength=count + 1) * STEP ** 3
