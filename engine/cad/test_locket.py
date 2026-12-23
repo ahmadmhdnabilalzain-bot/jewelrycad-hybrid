@@ -62,6 +62,7 @@ def test_the_file_for_the_caster_lays_the_lid_clear_of_the_case(out=None):
     from bench import checklist
     from bench.bail import Bail
     from cad import pendant_intent as PI
+    from cad.bracelets.model import Piece
     from cad import plan as CP
     from cad import test_pendant_types as T
     from understand import parse_spec
@@ -76,8 +77,15 @@ def test_the_file_for_the_caster_lays_the_lid_clear_of_the_case(out=None):
     assert a.min_gap(b, 1.0) <= 0.2 and shut.extents[2] < cast.extents[2] - 3, (a.min_gap(b, 1.0), shut.extents)
 
     hung = next(q for q in asm.parts if q.role == "finding").meta
-    order = checklist.Order("pendant", bodies=2, design="locket", bail=Bail(tuple(hung["centre"]), "X", 1.2))
-    report = checklist.sign_off(cast, [], order, out or tempfile.mkdtemp())
+    design = PI.design(parse_spec(T.WRITTEN["locket"]))
+    size = next(e.params for e in design.elements if e.params.get("kind") == "locket")["size"]
+    order = checklist.Order("pendant", bodies=2, design="locket", bail=Bail(tuple(hung["centre"]), "X", 1.2),
+                            length_mm=size)
+    # worn: shut, on the bought pin of its hinge; neither half may come off it
+    it = L.build(float(size))
+    worn = Piece("locket", [("case", it.case), ("lid", it.lid)], float(size), float(size), hardware=[("pin", it.pin)],
+                 links=[("case", "pin"), ("case", "lid")])
+    report = checklist.sign_off(cast, [], order, out or tempfile.mkdtemp(), photo_stones=[], assembly=worn)
     assert report["castable"], report["failing"]
 
 def test_the_job_pictures_and_judges_the_locket_shut():
