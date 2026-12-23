@@ -137,7 +137,7 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | bench C part library | [bench-c](handover/sessions/bench-c.md) | `master-c-library` | 043fba2a (never b5ab02fb) | Openwork rg193, scroll ring rg230 |
 | gaps A surfaces | [gaps-a](handover/sessions/gaps-a.md) | `gaps-a-surfaces` | b7be3b39 | Network surface, free shank, signet. Signet red; 8f4d0397 needs the reading list of `test_handed_over` extended |
 | gaps B settings | [gaps-b](handover/sessions/gaps-b.md) | `gaps-b-settings` | a1cba7a7 | Stone settings that MatrixGold has and we lacked |
-| gaps C worn and linked | [gaps-c](handover/sessions/gaps-c.md) | `gaps-c-follow-and-worn` | @GC@ | One size changes, all follows; clasps, chains, bangles |
+| gaps C worn and linked | [gaps-c](handover/sessions/gaps-c.md) | `gaps-c-follow-and-worn` | f67edc09 (d7c44a9b is WIP, red) | One size changes, all follows; clasps, chains, bangles |
 | craft: lettering, settings | [craft](handover/sessions/craft.md) | `knowledge-craft` | 3f2428f3 (4f3e3d06 is WIP) | Arabic names cut from plate; decision open: wider hidden bar |
 | masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | @masters@ | Decision rows, openwork, unseen sides |
 | pool | [pool](handover/sessions/pool.md) | `knowledge-pool` | b385875d | Holds design, world, workshop, masters. Gap 13.8 %, 52 open questions |
