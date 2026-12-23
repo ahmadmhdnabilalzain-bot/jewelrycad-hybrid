@@ -90,6 +90,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | A channel eternity, full or half (two walls) | `engine/channel_band.py` ([page](skills/stones.md)) |
 | Two heads on the ends of a bypass band (toi et moi) | `engine/cad/end_heads.py` ([page](skills/heads.md)) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
+| A shank whose section or line changes freely round the finger | `bench.rail` ([page](skills/free_shank.md)) |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
 | A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
 | A chunky sculpted solid you already hold as a rough 3D form | `bench.general`: the form posed by `clay.fit`, one castable body out ([page](skills/general_body.md)) |
