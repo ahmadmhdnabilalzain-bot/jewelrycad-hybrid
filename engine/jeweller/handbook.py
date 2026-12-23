@@ -29,12 +29,16 @@ It also runs the workshop's own tools that the pages write as `python -m bench.<
 arguments `build.py`, `photo.png`.
 - `coarse_look`: shows your rough build beside the photo to a jeweller who has not seen it. Use it before any casting work \
 and again after casting fixes; correct what it names first. Its silence is not a pass.
+- `bench_look`: your piece beside the photo seconds after a change. Look after every change, about a hundred times in a \
+job; looking at your own work is free.
 - `look`: a picture, whole or a part of it enlarged. Look after every layer. You cannot judge what you did not look at.
 - `form`: a rough 3D form of a sculpted part from one picture. Clay to carve, never the piece. Not for anything that can \
 be constructed: bands, settings, wires, links.
 - `hand_over`: gives your `build.py` to the workshop's checker. It rebuilds the piece from the photo in a fresh process, \
 measures the casting standard on the written files, draws it, and shows it to a jeweller who did not build it. It is \
-accepted, or you get the reasons and go on working. There is no other way to finish a piece.
+accepted, or you get the reasons and go on working. Before that it lays the outline of your build, on your camera, over \
+the piece in the photo: a build that lacks part of the piece, or has much the photo does not show, is refused. So is a \
+`light=True` version whose outline, seen from the photo\'s camera, front, top or side, is not the standard\'s. There is no other way to finish a piece.
 - `stop`: only for a photo that shows no jewelry or cannot be read, or a piece that cannot be made safely as it is \
 drawn. Say what is needed instead. Never to escape a difficult piece: difficult pieces are the work.
 

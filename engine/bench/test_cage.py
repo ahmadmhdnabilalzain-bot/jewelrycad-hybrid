@@ -176,8 +176,10 @@ def test_the_pages_example_runs():
     code = page.split('```python\n')[1].split('```')[0]
     seen: dict = {}
     exec(compile(code, 'agent/skills/cage.md', 'exec'), seen)
-    assert seen['metal'].status() == m3d.Error.NoError and seen['metal'].volume() > 0
-    assert max(e.after_rms for e in seen['report'].parts.values()) < .3
+    head, = seen['parts'](None)                                   # what the live bench builds and shows
+    metal = head.make(*head.args)
+    assert metal.status() == m3d.Error.NoError and metal.volume() > 0
+    assert isinstance(seen['camera_of'](None), Camera)
 
 
 def main():
