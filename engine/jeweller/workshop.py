@@ -30,6 +30,7 @@ import yaml
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+from jeweller import misses
 from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, searches, shape_map
 
 ROOT = know.ROOT
@@ -60,7 +61,8 @@ CUT_FINAL = 'cut_final'                     # beside the job's folders: the cut 
 TEXT, WHOLE = {'type': 'string'}, {'type': 'integer'}
 TOOLS = [
     _spec('ask', 'Ask the trade knowledge one question in plain words: gauges, stone sizes, settings, casting, findings, '
-          'recipes, and which function builds what. Answers come with file and line, our own rules first.',
+          'recipes, and which function builds what. Answers come with file and line, our own rules first. A question about the '
+          'craft only: nothing of the customer or their words.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
     _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
           'and tool, the finished pieces most like it, what goes wrong, what is missing. From your `reading.yaml` (format: '
@@ -199,8 +201,22 @@ class Workshop:
         if self.hide:
             found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
         self._record('ask', question=question, places=[f.where for f in found])
-        return self._unnamed('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
-                     'decision, on the safe side, and it goes into your notes.')
+        key = misses.note(self.folder.parent, question, misses.strength(found), self._kind())
+        told = '\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then go on with your choice.'
+        if key:
+            told += (f'\n\nThe pool has no sure answer here ({key}). Choose: a look from the photo; for what breaks, holds a stone, '
+                     f'fits or moves, the safer end, measured. Write in applied.yaml `{key}: did: what; measured: with what, or '
+                     'no check exists`.')
+        return self._unnamed(told)
+
+    def _kind(self) -> str:
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return 'not read yet'
+        try:
+            return reading.load(said).kind
+        except reading.ReadingError:
+            return 'not read yet'
 
     def _unnamed(self, text: str, code: bool = False) -> list[dict]:
         """In an exam run, the text without the names of the reserved designer files, and with a range where one of their
@@ -241,6 +257,7 @@ class Workshop:
         for search in asked:
             found = [f for f in know.ask(search.question, limit=searches.ANSWERS, hide=self.hide) if self._opens(f.where)]
             rows.append({'key': search.key, 'question': search.question, 'places': [f.where for f in found]})
+            misses.note(self.folder.parent, search.question, misses.strength(found), self._kind(), search.key)
             said.append(f'{search.key}: {search.question}' if found
                         else f'{search.key}: the pool knows nothing on {search.question}')
             said += [f'  {f.where}  {f.title[:80]}' for f in found]
@@ -291,6 +308,12 @@ class Workshop:
                     break
         return out
 
+    def _none_fits(self, key: str) -> bool:
+        return bool(re.match(r'none fits:(\s*\S+){3}', self.said(key)))
+
+    def all_said(self) -> dict:
+        return self._applied()
+
     def said(self, key: str) -> str:
         """What applied.yaml says for one search, as written."""
         return str(self._applied().get(key, ''))
@@ -312,7 +335,12 @@ class Workshop:
             path, line = where.rsplit(':', 1)
             return any(r['path'] == path and r['first_line'] <= int(line) < r['first_line'] + r['lines'] for r in read)
 
-        answered = [s for s in asked if s['places']]
+        answered = []
+        for s in (s for s in asked if s['places']):
+            if self._none_fits(s['key']) and any(opened(where) for where in s['places']):    # read, and it did not fit
+                misses.note(self.folder.parent, s['question'], 'strong', self._kind(), s['key'], why='beside')
+            else:
+                answered.append(s)
         if lack := [s['key'] for s in answered if s['key'] not in named or not opened(named[s['key']])]:
             return ('these searches have no answer read and named in applied.yaml (`key: path:line, the rule you apply` '
                     'in a few words, the line one `knows` answered for that search and you opened with `read`): '

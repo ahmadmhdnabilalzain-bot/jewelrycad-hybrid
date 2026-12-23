@@ -29,6 +29,8 @@ even arc where the photo has an elbow at the stone and a straight leg below it; 
 bars, which made four different lumps: one bar per claw from tip to button. Post without its thread
 (`rods.threaded_post`, pitch measured on the photo). All found by a judge who had not built the pair.
 
+Clip-on back for an ear that is not pierced: `worn.clip_back`, in `agent/skills/clasps.md`.
+
 ## Hinged closure on a sculpted hoop
 
 Tool: `bench.hoop_closure` (its first page shows the run and names the source of every number). `cad.earring_hoop` is for

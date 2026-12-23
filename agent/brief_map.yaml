@@ -47,6 +47,7 @@ everything:                    # said for every piece
     - engine/bench/break_through.py
     - engine/bench/checklist.py
     - engine/bench/sizes.py
+    - engine/bench/follow.py   # one size changes, all follows: agent/skills/resize.md
     - engine/bench/quick_check.py
     - engine/bench/standard.py
   clean:                       # what makes a built skin castable and printable
@@ -91,7 +92,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'agent/CHECKLIST.md#Worn?scratches'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#ring_that_does_not_spin'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#comfort_between_fingers'
-    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py']
+    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py', 'engine/joints/worn.py#ring_guard', 'engine/joints/worn.py#gimmel', 'engine/joints/worn.py#buckle_ring']
   ring.band.wide:
     weight: ["agent/skills/weight.md#Wide men's bands"]
   ring.band:
@@ -141,27 +142,24 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?bracelet']
     skills: [agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md, agent/skills/hang.md, agent/skills/weight.md, agent/skills/assembly.md]
     hangs: ['agent/skills/hang.md#The curve of the neck and the wrist', 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens']
-    tools: ['engine/cad/bracelets/model.py', 'engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py', 'engine/joints/rings.py']
+    tools: ['engine/cad/bracelets/model.py', 'engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py', 'engine/joints/rings.py', 'engine/joints/catches.py', 'engine/joints/worn.py#charm_bead', 'engine/joints/worn.py#stopper_bead']
   bracelet.tennis:
-    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths', 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
+    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
     closes: ['knowledge/expert/sizing_findings/findings.csv#FCW-064', 'knowledge/expert/sizing_findings/findings.csv#FCW-065', 'knowledge/expert/sizing_findings/findings.csv#FCW-092', 'agent/CHECKLIST.md#Worn?Clasp']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.tennis_bracelet.steps']
-    weight: ['knowledge/expert/sizing_findings/findings.csv#FCW-090', 'knowledge/expert/sizing_findings/findings.csv#FCW-091']
+    weight: ['knowledge/expert/sizing_findings/findings.csv#FCW-090']
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-03']
     skills: [agent/skills/clasps.md]
     tools: ['engine/joints/tennis.py', 'engine/cad/bracelets/line.py', 'engine/joints/box_clasp.py']
   bracelet.link:
-    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths', 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
+    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
     closes: ['knowledge/expert/sizing_findings/findings.csv#FCW-064', 'knowledge/expert/sizing_findings/findings.csv#FCW-065', 'agent/CHECKLIST.md#Worn?Clasp']
     skills: [agent/skills/clasps.md]
     tools: ['engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py']
   bracelet.bangle:
-    sizes:
-      - 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_gauge_range'
     closes:
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-089'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-073'
-      - 'knowledge/expert/sizing_findings/findings.csv#FCW-077'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-078'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-05'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12'
@@ -171,9 +169,9 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
             'engine/cad/bracelets/bangle_hinge.py']
   bracelet.bangle.hinged:
     skills: [agent/skills/moving_parts.md]
-    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_cartier_love_tight', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_xss_minor', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_xss_major', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_sm_minor', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_sm_major']
+    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_xss_major', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_sm_major']
   bracelet.bangle.slip_on:
-    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_rio_medium_id', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_indian_2_6_id', 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bangle']
+    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_rio_medium_id', 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bangle']
   necklace:
     design:
       - 'agent/skills/judgement.md#The master''s check, one line a kind?Necklace, master'
@@ -185,7 +183,6 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/other_sizes.csv#necklace_clasp_included'
     closes:
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-061'
-      - 'knowledge/expert/sizing_findings/findings.csv#FCW-027'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-093'
     hangs: ['agent/skills/necklaces.md#Does it hang right', 'agent/CHECKLIST.md#Worn?Bracelet, bangle, chain',
             'agent/skills/hang.md#A link that must not turn over', 'agent/skills/hang.md#The curve of the neck and the wrist', 'agent/skills/hang.md#Several rows',
@@ -197,7 +194,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)'
     skills: [agent/skills/hang.md, agent/skills/weight.md, agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/assembly.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
-            'engine/joints/rings.py', 'engine/joints/box_clasp.py']
+            'engine/joints/rings.py', 'engine/joints/box_clasp.py', 'engine/joints/catches.py', 'engine/cad/bracelets/bangle.py']
   pendant:
     design:
       - 'agent/skills/judgement.md#The master''s check, one line a kind?Pendant, master'
@@ -208,7 +205,6 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'agent/skills/necklaces.md#Does it hang right'
       - 'agent/CHECKLIST.md#Worn?Pendant'
       - 'knowledge/expert/design_vocabulary/proportions.yaml#non_ring.bail_opening'
-      - 'knowledge/expert/sizing_findings/findings.csv#FCW-042'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-043'
       - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bail'
       - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Pendant chain'
@@ -216,7 +212,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-02', 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.hidden']
     skills: [agent/skills/pendants.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md, agent/skills/weight.md, agent/skills/assembly.md]
-    tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py', 'engine/bench/hanging.py']
+    tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py', 'engine/bench/hanging.py', 'engine/joints/worn.py#slide_loop']
   earring:
     design:
       - 'agent/skills/judgement.md#The master''s check, one line a kind?Earring, master'
@@ -226,10 +222,9 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     comfort:
       - 'agent/CHECKLIST.md#Worn?Earrings'
       - 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)?One earring'
-      - 'knowledge/expert/sizing_findings/earring_findings.csv#lobe_thickness'
     floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.{karat}']
     skills: [agent/skills/suites.md, agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/weight.md, agent/skills/assembly.md]
-    tools: ['engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py']
+    tools: ['engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py', 'engine/joints/worn.py#clip_back']
     hangs: ['agent/skills/necklaces.md#Does it hang right']
   earring.stud:
     sizes: ['knowledge/expert/sizing_findings/earring_findings.csv#post_dia_standard_0p76']
@@ -237,12 +232,12 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.stud_earring']
     tools: ['engine/findings.py#ear_post']
   earring.drop:
-    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#earring_drop_comfort', 'knowledge/expert/sizing_findings/earring_findings.csv#post_dia_standard_0p76']
+    sizes: ['knowledge/expert/sizing_findings/earring_findings.csv#post_dia_standard_0p76']
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-09', 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-10']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.drop_earring']
-    tools: ['engine/findings.py#french_hook', 'engine/bench/pearls.py']
+    tools: ['engine/findings.py#french_hook', 'engine/bench/pearls.py#drilled_pearl', 'engine/bench/pearls.py#cup']
   earring.huggie:
-    closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_stuller_20120', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_id_range', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
+    closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_stuller_20120', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
     tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   earring.hoop:
     skills: [agent/skills/moving_parts.md]
@@ -266,19 +261,17 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     skills: [agent/skills/findings.md, agent/skills/weight.md, agent/skills/wear_repair.md]
   anklet:
     design: ['agent/skills/judgement.md#The master''s check, one line a kind?Cufflinks, tie bar']
-    sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#anklet_rio_len', 'knowledge/expert/sizing_findings/other_sizes.csv#anklet_allow']
     skills: [agent/skills/clasps.md, agent/skills/necklaces.md, agent/skills/other_pieces.md, agent/skills/hang.md]
   brooch:
     design: ['agent/skills/judgement.md#The master''s check, one line a kind?Brooch, master']
     closes:
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-110'
-      - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
       - 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)?Mechanism'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
     skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md, agent/skills/weight.md, agent/skills/assembly.md, agent/skills/other_pieces.md,
              'agent/skills/old_types.md#Fibula (safety-pin brooch, penannular)', 'agent/skills/old_types.md#Disc brooch (cast disc, rosette, medallion brooch)']
-    tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
+    tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py', 'engine/joints/worn.py#fibula_bow']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
 # rules, by the order of agent/KNOWLEDGE.md; where that order ties, `why` says what settles it. `rules` and `over` are
@@ -667,7 +660,6 @@ parts:
     stage: 4
     rules:
       - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bail'
-      - 'knowledge/expert/sizing_findings/findings.csv#FCW-042'
     skills: [agent/skills/pendants.md]
     tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py']
   - match: [finding.french_hook, finding.kidney_wire, finding.lever_back, finding.omega, finding.push_back, finding.screw_back]
