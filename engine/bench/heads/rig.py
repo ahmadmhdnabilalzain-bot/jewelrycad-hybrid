@@ -28,6 +28,7 @@ class Species:
     landmarks: Mapping[str, tuple]
     box: tuple
     forms: Callable[['Rig'], tuple]
+    line_names: tuple = ()      # the traced lines `forms` reads (`trace`); `fit` refuses any other
 
     @property
     def length(self) -> float:
@@ -179,6 +180,8 @@ def fit(species: Species, cam, pixels: Mapping[str, tuple], near, scale=(0.3, 12
     unknown = sorted(set(pixels) - set(species.landmarks))
     if unknown:
         raise ValueError(f'{species.name} has no landmark {unknown}; it has {sorted(species.landmarks)}')
+    if unread := sorted(set(lines or {}) - set(species.line_names)):
+        raise ValueError(f'{species.name} does not read the traced line {unread}; it reads {sorted(species.line_names) or "none"}')
     pose = figure.pose(cam, dict(species.landmarks), dict(pixels), near, scale=scale, start=start)
     if not bend:
         return Rig(species, pose, cam=cam, lines=dict(lines or {}))

@@ -108,4 +108,5 @@ def forms(rig: Rig) -> tuple:
     return tuple(work)
 
 
-SPECIES = Species('panther', LANDMARKS, ((-3.8, -2.6, -3.0), (1.0, 2.6, 2.9)), forms)
+SPECIES = Species('panther', LANDMARKS, ((-3.8, -2.6, -3.0), (1.0, 2.6, 2.9)), forms,
+                  ('slit', 'lid', 'bag', 'crest'))
