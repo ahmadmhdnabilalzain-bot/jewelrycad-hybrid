@@ -15,6 +15,7 @@ from bench.links import figure_eight, tapered_wire
 from bench.pearls import peg_floor, drilled_pearl
 from cad import chains
 from frame import Parts, length, mm
+from bench.solids import joined as union
 
 SEG = 96
 WIRE_STEP, SIMPLIFY = 0.03, 0.001      # mm: coarser turns the cartouche's facets over the 5 degree detail bar
@@ -72,10 +73,6 @@ RIB_FLOOR = 0.45               # mm: the finest rib end read on the photo (6 px 
 # --- small solids ----------------------------------------------------------------------------------------
 def mesh_of(solid: m3d.Manifold) -> trimesh.Trimesh:
     return seats.manifold_to_trimesh(solid)
-
-
-def union(solids) -> m3d.Manifold:
-    return m3d.Manifold.batch_boolean(list(solids), m3d.OpType.Add)
 
 
 def smooth(points: np.ndarray, per: int = 5) -> np.ndarray:
