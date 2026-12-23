@@ -173,7 +173,7 @@ class Head:
         m = s.m
         wrap = lambda d: (d + m / 2) % m - m / 2
         for name, v, kind, p in traces.LINES + EXTRA:
-            if (name, v) in MEASURED_ONLY:
+            if (name, v) in MEASURED_ONLY or kind == 'M':
                 continue
             if v == 'B' and name in HALVES:
                 p = p[:HALVES[name]]
@@ -445,7 +445,7 @@ def measure(head, k=3, far=1.0, say=True, learn=0.):
         full = np.where(np.isnan(pic[..., 6]), -9, gaussian_filter(np.nan_to_num(pic[..., 6]), 1.5))
         r = np.linspace(-far, far, 81)
         for name, w, kind, p in traces.LINES:
-            if w != v or kind == 'G':
+            if w != v or kind in 'GM':
                 continue
             q = smooth(p[:HALVES[name]] if name in HALVES else p)
             t = np.gradient(q, axis=0)
@@ -474,7 +474,7 @@ def measure(head, k=3, far=1.0, say=True, learn=0.):
         c = head.cams[v].project(head.points().reshape(-1, 3)[np.unique(head.faces())])[0]
         rows[f'{v} O {name}'] = np.abs(base.reach(c, q, n)) / (25.4 if v == 'A' else 28.2)
     learnt = lambda name: 'not moved' if name[2] == 'O' or name[4:] in RINGS + BESIDE_A_BALL else (
-        f'moved by its own miss, up to {np.abs(head.moved.get((name[4:], name[0]), np.zeros(1))).max():.2f}')
+        'frozen (lines.npz)' if not head.moved else f'moved by its own miss, up to {np.abs(head.moved.get((name[4:], name[0]), np.zeros(1))).max():.2f}')
     every = np.concatenate(list(rows.values()))
     if not say:
         return np.median(every)
@@ -500,6 +500,7 @@ def main(p1, p2, out, n=260):
     dbg[h.hit['V']], dbg[h.hit['C']] = (0, 130, 255), (255, 40, 190)
     Image.fromarray(np.roll(dbg, h.m // 2, 1)).resize((h.m * 3, h.n * 3), 0).save(out.rsplit('.', 1)[0] + '_map.png')
     np.savez_compressed(out.rsplit('.', 1)[0] + '.npz', points=h.points(), faces=h.F, H=h.H)
+    np.savez_compressed(out.rsplit('.', 1)[0] + '_lines.npz', **{'/'.join(k): v[::12].astype(np.float32) for k, v in h.fix.items()})      # sculpt.py's lines.npz
     print('all', round(time.time() - t, 1), 's')
     return h
 

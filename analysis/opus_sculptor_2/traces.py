@@ -3,7 +3,7 @@
 View 1 (`A`, 15_95_33.jpg) shows the head's +Z cheek, view 2 (`B`, 15_95_33_2.jpg) its top and its other, -Z cheek: the bracelet was
 turned over between the two photos (the hinge stays on the same hand). The two cheeks are two pieces of handwork, not one mirrored.
 
-(name, view, kind, points): 'V' valley, where a form dives under another; 'C' crest; 'O' outline.
+(name, view, kind, points): 'V' valley, where a form dives under another; 'C' crest; 'O' outline; 'M' cut later, in mends.py.
 What lies over what, from the top down: brow lobe > folds, crown and eye socket; fold 1 > eye socket; border fold (3) > nose;
 little curls > palmette > collar. Folds between eye socket and mouth: 1 broad, 2 short (tip runs out between 1 and 3), 3 long: it carries
 the mouth corner and wraps round the snout's end as its border. With the cheek's belly under the eye: four steps on the lower edge.
@@ -68,12 +68,12 @@ LINES = [
     ('lobe', 'B', 'C', [(1092, 1662), (1108, 1682), (1135, 1701), (1170, 1719), (1209, 1729), (1250, 1734), (1300, 1734), (1345, 1734), (1390, 1740), (1430, 1752), (1465, 1772), (1492, 1796)]),
     # the other brow lobe, view 1's: its upper edge above, its cut leaf tip here, UNDER_B its lower limit. Its crest lies on that outline,
     # turned away: view 2 shows only the slope from it to the crown, so no crest is traced
-    ('leaf cut 1 +Z', 'B', 'G', [(1446, 2024), (1479, 2030), (1506, 2042), (1526, 2048)]),
-    ('leaf cut 2 +Z', 'B', 'G', [(1526, 2048), (1497, 2066), (1472, 2080)]),
+    ('leaf cut 1 +Z', 'B', 'M', [(1446, 2024), (1479, 2030), (1506, 2042), (1526, 2048)]),
+    ('leaf cut 2 +Z', 'B', 'M', [(1526, 2048), (1497, 2066), (1472, 2080)]),
     ('tail curl', 'B', 'V', [(1100, 1655), (1112, 1657), (1130, 1652), (1146, 1645)]),
     ('lobe|bead', 'B', 'V', [(1536, 1715), (1520, 1726), (1510, 1745), (1510, 1765), (1516, 1788), (1526, 1806), (1539, 1815)]),
-    ('leaf cut 1', 'B', 'G', [(1424, 1732), (1448, 1756), (1474, 1771), (1497, 1779)]),
-    ('leaf cut 2', 'B', 'G', [(1410, 1839), (1435, 1832), (1453, 1819), (1461, 1803)]),
+    ('leaf cut 1', 'B', 'M', [(1424, 1732), (1448, 1756), (1474, 1771), (1497, 1779)]),
+    ('leaf cut 2', 'B', 'M', [(1410, 1839), (1435, 1832), (1453, 1819), (1461, 1803)]),
     ('curl', 'B', 'V', [(1170, 1800), (1172, 1825), (1181, 1850), (1196, 1867), (1214, 1874), (1232, 1870), (1244, 1852), (1249, 1833), (1244, 1814), (1233, 1801)]),
     ('palmette', 'B', 'V', [(1158, 1769), (1147, 1770), (1124, 1771), (1106, 1777), (1096, 1790), (1088, 1806), (1085, 1822), (1068, 1820), (1054, 1825), (1046, 1841), (1046, 1860), (1050, 1877),
                             (1060, 1899), (1076, 1918), (1097, 1947), (1117, 1970), (1138, 1983), (1163, 1995), (1195, 2000), (1208, 2019)]),
@@ -82,7 +82,7 @@ LINES = [
     ('crown', 'B', 'C', [(1240, 1905), (1280, 1920), (1330, 1930), (1390, 1935), (1440, 1935), (1480, 1930)]),
     ('nose|bridge', 'B', 'V', [(1642, 1722), (1622, 1738), (1611, 1758), (1606, 1790), (1606, 1825), (1605, 1857), (1602, 1880), (1600, 1905)]),
     # the nose's dark patches are reflections on one full form (the judge's reading), so nothing is traced across it
-    ('nostril curl', 'B', 'G', [(1712, 1790), (1716, 1806), (1704, 1821), (1684, 1818), (1669, 1804), (1664, 1784)]),
+    ('nostril curl', 'B', 'M', [(1712, 1790), (1716, 1806), (1704, 1821), (1684, 1818), (1669, 1804), (1664, 1784)]),
 ]
 # round balls: centre and half widths, px
 BALLS = [('eye', 'A', (660, 484), 17), ('eye', 'B', (1228, 1610), 27), ('tail bead', 'A', (580, 492), 20), ('front bead', 'B', (1540, 1917), 27), ('side bead', 'A', (849, 356), 14),
