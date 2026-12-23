@@ -6,18 +6,28 @@ Two files tied to a running pilot are left out of the numbers here. Lengths in m
 
 **No ring file has a honeycomb on the finger side.** Three treatments are seen:
 
-| treatment | files | depth over the hollow | metal left over it (median; thinnest 5 %) |
+| treatment | files | what a section shows | metal left |
 |---|---|---|---|
-| one open channel under a wide head, shank bottom solid | 3: a signet and two engraved or figural signets | 1.37 to 1.75 | 1.25 to 2.46; 0.15 to 1.21 |
-| openwork all round (the back is part of the pierced design) | 2: a filigree ring, a lattice hoop | 2.1 to 3.2 | 0.2 to 0.3; about 0.1 |
-| nothing hollowed: wire, open-shank and narrow bands | the rest of the ring files | none | none |
+| one open channel under a tall head, shank bottom solid | 3: a signet and two engraved or figural signets | heads 4.6 to 7.2 over the finger, scooped to within 0.5 to 1.7 of the top | walls at the sides 0.4 to 1.5 |
+| openwork all round (the back is part of the pierced design) | 2: a filigree ring, a lattice hoop | pierced, not a hidden hollow | about 0.1 to 0.3 |
+| nothing hollowed: wire, open-shank and narrow bands | the rest of the ring files | solid | none |
 
-- Solid arc at the bottom of the channel files: 95, 102 and 219 degrees.
-- A plain flat band is not hollowed. Its finger face is domed (comfort fit): proud of the bore by a few tenths at the
-  edges, which also takes weight out.
-- Not measured reliably, so not stated: the rim left beside the channel.
-- Not measured: pendants, bracelets, earrings without a bore; cell size and web (there are no cells to measure).
+The section pictures show the designer's geometry, so they are not in git.
 
-What this says for a rule: hollow only a mass thicker than about 2 mm (one channel from the finger side, at least
-1.2 mm left over it, a solid sizing segment); pierce the back only when the design is openwork; give a plain band a
-comfort fit and no more thickness than it needs. `engine/lighten.py` `open_back` already cuts the channel.
+## The rule, with the number of files under each part
+
+1. **Hollow** only a tall head: one channel from the finger side (`engine/lighten.py` `open_back`), solid sizing
+   segment (solid arc in the three files: 95, 102, 219 degrees), 1.2 or more over the channel as our own floor. Seen
+   at 4.6 and taller (3 files). Sections up to 2.1 are left solid (shanks, the files below). Between 2.1 and 4.6 there
+   is no file either way.
+2. **Thickness of a plain shank**, away from the head, by its width:
+   | width | wall at mid-width | files |
+   |---|---|---|
+   | 1.0 to 1.8 | 0.8 to 1.1 (median 1.0) | 11 |
+   | 2.1 to 4.4 | 1.4 to 2.1 | 4 |
+3. **Comfort fit** is not the designer's general habit: all 15 shanks in that table have a flat finger face (0.09 or
+   less proud at the edges). A dome of a few tenths was seen only on a wide band (too few files to give numbers here).
+   Use it on wide bands as a good jeweller's choice, not as a measured rule.
+
+Not measured: pendants, bracelets, earrings without a bore; cell size and web (there are no cells to measure); the
+files tied to the running pilot are left out of every number above.

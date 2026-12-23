@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import trimesh
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'engine'))
@@ -41,6 +42,20 @@ def test_a_change_of_the_wing_rebuilds_the_wing_alone():
     m.WING = m.WING | {'stem': (points, [w * 1.1 for w in width])}
     after = keys(m)
     assert [n for n in before if before[n] != after[n]] == ['wing']
+
+
+def test_the_band_is_the_ordered_size_with_a_comfort_fit():
+    m = module()
+    whole, _ = m.castings(STEP)
+    centre = m.turn()[:3, :3] @ [0, 1, 0]                                   # the finger's axis
+    on = trimesh.sample.sample_surface(whole, 400_000, seed=0)[0]          # the band's facets have no corner mid-width
+    v = on @ centre
+    r = np.linalg.norm(on - np.outer(v, centre), axis=1)
+    half = np.ptp(v) / 2
+    middle, edge = r[np.abs(v) < 0.1 * half].min(), r[(np.abs(v) > 0.85 * half) & (np.abs(v) < 0.95 * half)].min()
+    assert abs(2 * middle - m.ORDERED) < 0.05, 2 * middle
+    assert 0.3 < edge - middle < 0.55, edge - middle                        # the finger face is domed, not flat
+    assert whole.volume < 640, whole.volume                                 # mm3: under 10 g of 18k
 
 
 if __name__ == '__main__':
