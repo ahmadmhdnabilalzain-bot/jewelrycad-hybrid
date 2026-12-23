@@ -11,6 +11,7 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 from PIL import Image
 
 ENGINE = Path(__file__).resolve().parents[1]
@@ -122,6 +123,33 @@ def test_a_chain_laid_straight_is_measured_end_to_end_with_its_play_and_clasp():
         built = chain.build(bracelets.Design(read.kind, read.order, (), 18))
         got = checklist.loop_length(built)
         assert got is not None and abs(got - built.size_mm) <= final_check.LENGTH_TOL_MM, (kind, got, built.size_mm)
+
+
+def chain_bracelet(length: int):
+    spec = design_spec.from_dict({'piece': {'category': 'bracelet', 'type': 'bracelet.link'}, 'notes': 'curb chain'})
+    read = bracelets.read(spec, bracelets.Order(length_mm=length), karat=18)
+    return chain.build(bracelets.Design(read.kind, read.order, (), 18))
+
+
+def test_a_chain_is_measured_from_the_written_file_and_a_short_one_fails():
+    order = checklist.Order('bracelet', length_mm=180)
+    for length, cut, wanted in ((180, 0, 'pass'), (170, 0, 'fail'), (180, 4, 'fail')):
+        built = chain_bracelet(length)
+        links = [m for _, m in built.parts][:len(built.parts) - cut]     # cut: the file holds fewer links than the build
+        with tempfile.TemporaryDirectory() as d:
+            trimesh.util.concatenate([seats.manifold_to_trimesh(m) for m in links]).export(f'{d}/sent.stl')
+            sent = trimesh.load(f'{d}/sent.stl')
+        got = checklist.loop_length(built, sent)
+        exp = checklist.expected(order, [], built_length_mm=got)
+        said = [r.status for r in final_check.check_bracelet_size(sent, exp)]
+        assert said == [wanted], (length, cut, got, said)
+
+
+def test_a_ring_ordered_as_a_chain_is_refused_by_name():
+    ring = m3d.Manifold.cylinder(2, 12, 12, 96, True) - m3d.Manifold.cylinder(3, 10, 10, 96, True)
+    found = about(signed(ring, checklist.Order('bracelet', length_mm=180), photo_stones=[]),
+                  'size: not measured', 'bracelet.length')
+    assert found, found
 
 
 if __name__ == '__main__':
