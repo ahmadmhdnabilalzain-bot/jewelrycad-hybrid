@@ -67,11 +67,14 @@ volume and fine openwork is not at the level of a senior designer, and the check
 |---|---|---|
 | Finished pieces | 0 proven. 29 stored passes are **held**: the checks have become stricter since. All have to be rebuilt once on the final tip, checked and read again by fresh judges | after the third merge |
 | Sculpted heads (ram, griffin) | Form right in outline, soft in the planes; judges' last verdict MEND FIRST for both. Root cause found: smoothing after forms were laid, bell-shaped forms never steeper than 23 degrees, distances measured through space. Edge-keeping smoothing exists since bd93ac07 | [ram](handover/sessions/ram.md), [griffin](handover/sessions/griffin.md), [bench-b](handover/sessions/bench-b.md) |
+| General body from a sketch (`freeform`) | Of 41 sketched pieces only 9 come out solid and inside the limit; 32 are refused or stop. rg154 refused (3.60 mm2 against 0.40: its split shank) | [fix-06](handover/sessions/fix-06.md) |
+| Judges | Two fresh readers together named 18 of 20 planted fine faults, but refused the piece only 9 and 11 times; a stone 8 % too small was missed by both. How often a true piece is refused on real photos is not measured | [fix-10](handover/sessions/fix-10.md) |
+| Ripple check | Guards nothing yet: no finished piece states which part of its band is plain | [fix-06](handover/sessions/fix-06.md) |
 | Rich openwork (rg193) | 16 patches down to 0.21 mm, ragged window edges, solid plate between holes: not castable safely | [bench-c](handover/sessions/bench-c.md) |
 | Scroll ring (rg230) | Curl ends are balls stuck on with a pinhole, leaf is a ridged star, stem thick, band edge soft | [bench-c](handover/sessions/bench-c.md) |
 | Casting check | **A thin spot under 0.25 mm2 is not counted, and one under 2 mm2 only warns, at any depth** (`engine/castability.py`, MIN_PATCH_AREA, grade 'tip'). A real hole | [fix-04](handover/sessions/fix-04.md) |
 | Hand-over | Setting record, `as_set`, words, joints and more were lost when a piece was packed; mended by 03, not merged when this was written | [fix-03](handover/sessions/fix-03.md) |
-| Camera from one photo | Can flip on a shift under a pixel (`fit_ring`); a single part 3 to 5 % too big can go unseen; five blind test pictures wait unread | [fix-02](handover/sessions/fix-02.md), [fix-24](handover/sessions/fix-24.md) |
+| Camera from one photo | Can flip on a shift under a pixel (`fit_ring`: 0.47 to 1.15 degrees over 20 tiny shifts); a single part 3 to 5 % too big can go unseen; five pictures read blind: angle right within 0.6 degrees, but only 1 of 3 stone sizes, 3 of 5 band widths and 4 of 5 thicknesses inside the stated range | [fix-02](handover/sessions/fix-02.md), [fix-24](handover/sessions/fix-24.md) |
 | Linked pieces | Ordered length has to mean pulled straight with clasp; tennis, line and station bracelets read "not measured"; box clasp tongue bends 0.49 % (stays bent); open 0.4 mm rings open at 5 N; glbr0031 is 173 on its axes, ordered 180 | [gaps-c](handover/sessions/gaps-c.md) |
 | Light version | None at 21.0 x 1.3 mm plain band: our scoop's surface fails, not the metal. The intake must know before payment | [integration-2](handover/sessions/integration-2.md), [fix-30](handover/sessions/fix-30.md) |
 | Stone settings | V claws held back by me (rough by eye), fancy pavé and scallop need another look; new settings not compared with real pieces | [gaps-b](handover/sessions/gaps-b.md) |
@@ -118,22 +121,22 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | Session | Page | Branch `claude/…` | Finished hash | In one line |
 |---|---|---|---|---|
 | fix-01 agent pages and tools | [fix-01](handover/sessions/fix-01.md) | `audit-01-agent` | bcebefd6 | "Decided" rows and reading gate; plain ring demands 13 pages; stone warnings not begun |
-| fix-02 camera and form | [fix-02](handover/sessions/fix-02.md) | `bench-start-kinds` | @02@ | Camera flip (`fit_ring`); blind readings of 24's five pictures are in d23ddce2 |
+| fix-02 camera and form | [fix-02](handover/sessions/fix-02.md) | `bench-start-kinds` | 09510f9f (never a79c77be) | Camera flip (`fit_ring`); blind readings of 24's five pictures are in d23ddce2 |
 | fix-03 photo and stones | [fix-03](handover/sessions/fix-03.md) | `audit-03-photo-stones` | e79103c8 | Setting record, words, joints no longer lost at packing. **First to merge** |
 | fix-04 casting checks | [fix-04](handover/sessions/fix-04.md) | `audit-04-castable` | b6a68be8 (code) | Hair wire, short thin wires, declared walls; thin patch and undeclared wall rule open; test_nonring not finished |
 | fix-05 bead layout | [fix-05](handover/sessions/fix-05.md) | `audit-05-cad-core` | none to merge | Seven real pavé fields. Bead reach changed from .18 to .11 without a source: that is why it stays out |
-| fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | @06@ | Ripples, open areas of rg154, stone counts |
+| fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | 6aba2245, not tested against this branch | Ripples, open areas of rg154, stone counts |
 | fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
-| fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | @10@ | Which parts of a piece a photo can show |
+| fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | 1bf67f73 (b9cc6092 is WIP) | Which parts of a piece a photo can show |
 | integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | @12@ | Combined checks: 11, D, 26, 27, 04, 08 |
 | integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | @28@ | Combined agent half: 01, 30, pool |
-| fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | @24@ | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
+| fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | see page; merge 3d5ef064 is WIP | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
 | fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
-| fix-30 examples, gates, estimate | [fix-30](handover/sessions/fix-30.md) | `fix-30-examples-and-gates` | @30@ | No limit of hours; estimate per minute; the job clock removed |
+| fix-30 examples, gates, estimate | [fix-30](handover/sessions/fix-30.md) | `fix-30-examples-and-gates` | b6ee6c88 (14fb8ece is WIP) | No limit of hours; estimate per minute; the job clock removed |
 | bench B sculpting | [bench-b](handover/sessions/bench-b.md) | `master-b-sculpting-surface` | fcc00893 | Edge-keeping smoothing, even skin. Red: camera test, through its wire change d6ab7668; mend `fit_ring` first |
-| bench C part library | [bench-c](handover/sessions/bench-c.md) | `master-c-library` | @C@ | Openwork rg193, scroll ring rg230 |
+| bench C part library | [bench-c](handover/sessions/bench-c.md) | `master-c-library` | 043fba2a (never b5ab02fb) | Openwork rg193, scroll ring rg230 |
 | gaps A surfaces | [gaps-a](handover/sessions/gaps-a.md) | `gaps-a-surfaces` | b7be3b39 | Network surface, free shank, signet. Signet red; 8f4d0397 needs the reading list of `test_handed_over` extended |
-| gaps B settings | [gaps-b](handover/sessions/gaps-b.md) | `gaps-b-settings` | @GB@ | Stone settings that MatrixGold has and we lacked |
+| gaps B settings | [gaps-b](handover/sessions/gaps-b.md) | `gaps-b-settings` | a1cba7a7 | Stone settings that MatrixGold has and we lacked |
 | gaps C worn and linked | [gaps-c](handover/sessions/gaps-c.md) | `gaps-c-follow-and-worn` | @GC@ | One size changes, all follows; clasps, chains, bangles |
 | craft: lettering, settings | [craft](handover/sessions/craft.md) | `knowledge-craft` | @craft@ | Arabic names cut from plate; decision open: wider hidden bar |
 | masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | @masters@ | Decision rows, openwork, unseen sides |
