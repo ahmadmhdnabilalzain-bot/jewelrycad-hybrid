@@ -8,6 +8,7 @@ Branch `claude/fix-28-proof-run`.
 - **Left out: 30's b6ee6c88** (#114, no total time): red hour-cut test in `test_handed_over`, no mend. It IS in the
   history but not in the files, so merging it again brings nothing: re-apply `git diff 0b0913af b6ee6c88` by hand.
 - Above 9c5f229e: only this file.
+- **Merged by the lead as e101715b, with 32 shards: test_ci_shards is green there.** The red named below is settled.
 
 ## Tests
 `export PYTHONPATH=engine:tools; .venv/bin/python <file>` (plain scripts, run from their folder).

@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 23 December 2026, 21:55 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 23 December 2026, 22:30 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -60,11 +60,14 @@ anything is needed from them. They check often whether sessions stall and how th
 **The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
 one GitHub check and the founder said no runs yet (#71).
 
-**Code tip: `510eb601`** = `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check
-of a lock, results shard 3, the mended `test_agent_shapes` and `test_shanks`, and the checks half `fb01e295` (sessions 11, D, 26, 27, 04, 08).
-Tests: 128 files green on f58dbb43; 20 on fb01e295 (among them test_job, test_bench, test_handed_over, test_flow_steady); 12 on the
-combination. Reds below. **Not run on this tip:** `engine/cad/test_nonring.py` (64 minutes), the web tests, the whole suite in one go (step 8).
-No GitHub check has run on it.
+**Code tip: `e101715b`**: `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a
+lock, results shard 3, the checks half `fb01e295` (sessions 11, D, 26, 27, 04, 08), the agent half `4f853b06` (01, 30 without its last commit, the
+knowledge pool), 03's hand-over of the setting record `e79103c8`, and CI in 32 shards.
+
+Tests on `35cbe4ad`, the same code (only this page, README, one session page, three source lines and the shard count differ): **31 files green**, among
+them test_jeweller (all), test_handed_over, test_job, test_bench, test_flow_steady, test_seat_detect, test_verify, cad/test_quality. On the tip itself:
+ci_shards, image_sources, findings_fixed, knowledge_agrees, workflows. The parts alone: 128 files on f58dbb43, 65 of 68 plus 46 of 47 on 03's merge.
+`engine/cad/test_nonring*` on 35cbe4ad at 22:24 UTC: the tennis bracelet job green; cuff, pendant and earring jobs and the unit file still running, no red. **Not run on this tip:** the web tests, and the whole suite in one go (step 8 of section 5). No GitHub check has run on it.
 
 ### Not merged, in the order to merge
 
@@ -72,22 +75,24 @@ No GitHub check has run on it.
 
 | # | Branch | Take | Never take | What is proven, what stops it |
 |---|---|---|---|---|
-| 1 | `audit-03-photo-stones` [fix-03](handover/sessions/fix-03.md) | `e79103c8` | | Setting record, words, joints and set metal survive the hand-over. The merge was under test at the close, see "The merge under test" |
-| 2 | `fix-28-proof-run` [integration-2](handover/sessions/integration-2.md) | `4f853b06` (green alone) or the later merge its page names | `14fb8ece` (30's hour cut) | The agent half in one: 01, 30, pool. test_jeweller 60 of 60 and seven more files green on 4f853b06. Conflicts with this branch and row 1 in brief_map.yaml, living_form.md, bench/reading.py, jeweller/handover.py. 30's `b6ee6c88` (#114) is not in it: re-apply from `git diff 0b0913af b6ee6c88` |
-| 4 | `bench-start-kinds` [fix-02](handover/sessions/fix-02.md) | `09510f9f` | `a79c77be`, `3ee8c71b` | Pair, brief, ring curves, start green; test_camera, test_bench and live not rerun on it |
-| 5 | `fix-24-general-body` [fix-24](handover/sessions/fix-24.md) | `3d5ef064`, once its test_jeweller is through | `3d5ef064` before that | Merge of the tip done, 9 conflicts settled, test_jeweller 11 of 42 when cut |
-| 6 | `gaps-c-follow-and-worn` [gaps-c](handover/sessions/gaps-c.md) | `f67edc09` | `d7c44a9b` (test_findings red) | test_jeweller 42 of 42 on b9e620c5; e125299c merges the tip cleanly, jeweller test not run on it |
-| 7 | `gaps-b-settings` [gaps-b](handover/sessions/gaps-b.md) | `a1cba7a7` | | No known red; free prongs, under bezel, intent, plan, brief, know not rerun after the last change of heads.py; I have not looked at the pictures of the V claw and eternity |
-| 8 | `audit-10-read-judge-render` [fix-10](handover/sessions/fix-10.md) | `1bf67f73` | `b9cc6092` until retested | Verdict rule and remarks; its merge with 28 is green but for two tiny last edits |
-| 9 | `master-b-sculpting-surface` [bench-b](handover/sessions/bench-b.md) | with 02's camera mend only | `fcc00893` alone | test_camera line 136 red: head angle 2.8 degrees, limit 2.5 |
-| 10 | `master-c-library` [bench-c](handover/sessions/bench-c.md) | `043fba2a` | `b5ab02fb` | Library of 13 parts; rg230 and rg193 have to be signed again |
-| 11 | `gaps-a-surfaces` [gaps-a](handover/sessions/gaps-a.md) | `b7be3b39` | `8f4d0397` as it is | 8f4d0397 turns test_handed_over red until the reading list in that test is extended; the signet is red |
-| 12 | `knowledge-craft` [craft](handover/sessions/craft.md) | `3f2428f3` | `4f3e3d06` | Lettering green, test_bench_brief line 266 red on its tree; the newer design has no render and no strength number |
-| 13 | `knowledge-masters` [masters](handover/sessions/masters.md) | `87b4895` | | Knowledge tests green; test_jeweller 35 of 48 when stopped, no failure. Its `agent/skills/openwork.md` states widths of single designer files: keep the page of row 2 instead |
-| 14 | `audit-06-cad-freeform` [fix-06](handover/sessions/fix-06.md) | after its step 1 and 2 | `6aba2245` untested against the tip | General body; 24 of 41 pieces have no before-figure |
-| 15 | `master-e-designer-standard` `ac4d37bb` | by hand | | Conflicts in gallery.py, test_gallery.py, LIBRARY.md, brief_map.yaml |
-| 16 | `fix-21-pave-field` `ef8e155c` | by hand | | Conflicts in engine/surface_pave.py |
-| 17 | `audit-05-cad-core` [fix-05](handover/sessions/fix-05.md) | not yet | all | Bead reach of 0.11 has no source: find one or measure it first |
+| 1 | `bench-start-kinds` [fix-02](handover/sessions/fix-02.md) | `09510f9f` | `a79c77be`, `3ee8c71b` | Pair, brief, ring curves, start green; test_camera, test_bench and live not rerun on it |
+| 2 | `fix-24-general-body` [fix-24](handover/sessions/fix-24.md) | `3d5ef064`, once its test_jeweller is through | `3d5ef064` before that | Merge of the tip done, 9 conflicts settled, test_jeweller 11 of 42 when cut |
+| 3 | `gaps-c-follow-and-worn` [gaps-c](handover/sessions/gaps-c.md) | `f67edc09` | `d7c44a9b` (test_findings red) | test_jeweller 42 of 42 on b9e620c5; e125299c merges the tip cleanly, jeweller test not run on it |
+| 4 | `gaps-b-settings` [gaps-b](handover/sessions/gaps-b.md) | `a1cba7a7` | | No known red; free prongs, under bezel, intent, plan, brief, know not rerun after the last change of heads.py; I have not looked at the pictures of the V claw and eternity |
+| 5 | `audit-10-read-judge-render` [fix-10](handover/sessions/fix-10.md) | `1bf67f73` | `b9cc6092` until retested | Verdict rule and remarks; its merge with 28 is green but for two tiny last edits |
+| 6 | `master-b-sculpting-surface` [bench-b](handover/sessions/bench-b.md) | with 02's camera mend only | `fcc00893` alone | test_camera line 136 red: head angle 2.8 degrees, limit 2.5 |
+| 7 | `master-c-library` [bench-c](handover/sessions/bench-c.md) | `043fba2a` | `b5ab02fb` | Library of 13 parts; rg230 and rg193 have to be signed again |
+| 8 | `gaps-a-surfaces` [gaps-a](handover/sessions/gaps-a.md) | `b7be3b39` | `8f4d0397` as it is | 8f4d0397 turns test_handed_over red until the reading list in that test is extended; the signet is red |
+| 9 | `knowledge-craft` [craft](handover/sessions/craft.md) | `3f2428f3` | `4f3e3d06` | Lettering green, test_bench_brief line 266 red on its tree; the newer design has no render and no strength number |
+| 10 | `knowledge-masters` [masters](handover/sessions/masters.md) | `87b4895` | | Knowledge tests green; test_jeweller 35 of 48 when stopped, no failure. Its `agent/skills/openwork.md` states widths of single designer files: keep this branch's page instead |
+| 11 | `audit-06-cad-freeform` [fix-06](handover/sessions/fix-06.md) | after its step 1 and 2 | `6aba2245` untested against the tip | General body; 24 of 41 pieces have no before-figure |
+| 12 | `master-e-designer-standard` `ac4d37bb` | by hand | | Conflicts in gallery.py, test_gallery.py, LIBRARY.md, brief_map.yaml |
+| 13 | `fix-21-pave-field` `ef8e155c` | by hand | | Conflicts in engine/surface_pave.py |
+| 14 | `audit-05-cad-core` [fix-05](handover/sessions/fix-05.md) | not yet | all | Bead reach of 0.11 has no source: find one or measure it first |
+
+**One commit is easy to lose:** 30's `b6ee6c88` (ledger #114, no limit of hours on a design) is in the history but NOT in the files, because it turned
+the hour-cut case of `test_handed_over` red. Merging it again brings nothing. Re-apply it by hand from `git diff 0b0913af b6ee6c88`, with the test's
+expectation settled first ([fix-30](handover/sessions/fix-30.md)). Until then a design may still be cut off by the old total time.
 
 ### Known reds on f58dbb43
 
@@ -117,7 +122,7 @@ volume and fine openwork is not at the level of a senior designer, and the check
 | Rich openwork (rg193) | 16 patches down to 0.21 mm, ragged window edges, solid plate between holes: not castable safely | [bench-c](handover/sessions/bench-c.md) |
 | Scroll ring (rg230) | Curl ends are balls stuck on with a pinhole, leaf is a ridged star, stem thick, band edge soft | [bench-c](handover/sessions/bench-c.md) |
 | Casting check | **A thin spot under 0.25 mm2 is not counted, and one under 2 mm2 only warns, at any depth** (`engine/castability.py`, MIN_PATCH_AREA, grade 'tip'). A real hole | [fix-04](handover/sessions/fix-04.md) |
-| Hand-over | Setting record, `as_set`, words, joints and more were lost when a piece was packed; mended by 03, not merged when this was written | [fix-03](handover/sessions/fix-03.md) |
+| Hand-over | Setting record, `as_set`, words, joints and more were lost when a piece was packed; mended by 03 and merged; not yet seen on a real finished job | [fix-03](handover/sessions/fix-03.md) |
 | Camera from one photo | Can flip on a shift under a pixel (`fit_ring`: 0.47 to 1.15 degrees over 20 tiny shifts); a single part 3 to 5 % too big can go unseen; five pictures read blind: angle right within 0.6 degrees, but only 1 of 3 stone sizes, 3 of 5 band widths and 4 of 5 thicknesses inside the stated range | [fix-02](handover/sessions/fix-02.md), [fix-24](handover/sessions/fix-24.md) |
 | Linked pieces | Ordered length has to mean pulled straight with clasp; tennis, line and station bracelets read "not measured"; box clasp tongue bends 0.49 % (stays bent); open 0.4 mm rings open at 5 N; glbr0031 is 173 on its axes, ordered 180 | [gaps-c](handover/sessions/gaps-c.md) |
 | Light version | None at 21.0 x 1.3 mm plain band: our scoop's surface fails, not the metal. The intake must know before payment | [integration-2](handover/sessions/integration-2.md), [fix-30](handover/sessions/fix-30.md) |
@@ -166,14 +171,14 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 |---|---|---|---|---|
 | fix-01 agent pages and tools | [fix-01](handover/sessions/fix-01.md) | `audit-01-agent` | bcebefd6 | "Decided" rows and reading gate; plain ring demands 13 pages; stone warnings not begun |
 | fix-02 camera and form | [fix-02](handover/sessions/fix-02.md) | `bench-start-kinds` | 09510f9f (never a79c77be) | Camera flip (`fit_ring`); blind readings of 24's five pictures are in d23ddce2 |
-| fix-03 photo and stones | [fix-03](handover/sessions/fix-03.md) | `audit-03-photo-stones` | e79103c8 | Setting record, words, joints no longer lost at packing. **First to merge** |
+| fix-03 photo and stones | [fix-03](handover/sessions/fix-03.md) | `audit-03-photo-stones` | e79103c8 | Setting record, words, joints no longer lost at packing. **Merged** |
 | fix-04 casting checks | [fix-04](handover/sessions/fix-04.md) | `audit-04-castable` | b6a68be8 (code) | Hair wire, short thin wires, declared walls; thin patch and undeclared wall rule open; test_nonring not finished |
 | fix-05 bead layout | [fix-05](handover/sessions/fix-05.md) | `audit-05-cad-core` | none to merge | Seven real pavé fields. Bead reach changed from .18 to .11 without a source: that is why it stays out |
 | fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | 6aba2245, not tested against this branch | Ripples, open areas of rg154, stone counts |
 | fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
 | fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | 1bf67f73 (b9cc6092 is WIP) | Which parts of a piece a photo can show |
 | integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | fb01e295 (never the branch tip: it holds 5af53f95) | **Merged.** Combined checks: 11, D, 26, 27, 04, 08 |
-| integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | 4f853b06 | Combined agent half: 01, 30, pool |
+| integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | 9c5f229e | **Merged.** Agent half: 01, 30 (not b6ee6c88), pool, joined with 12 and 03 |
 | fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | see page; merge 3d5ef064 is WIP | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
 | fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
 | fix-30 examples, gates, estimate | [fix-30](handover/sessions/fix-30.md) | `fix-30-examples-and-gates` | b6ee6c88 (14fb8ece is WIP) | No limit of hours; estimate per minute; the job clock removed |
@@ -210,14 +215,14 @@ The merging of the evening happened inside the working branch: finished and test
 
 | Pull request | Branch into | Status | What it needs |
 |---|---|---|---|
-| [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548) | `claude/eloquent-mccarthy-i5h0l3` into `claude/sharp-shannon-jeh74i` | **The working branch: everything done is here**, all of `main` too. Tests: section 3 | Third merge, whole suite, then `self-checks` by hand, then change its base to `main` and squash. Not merged into its present base: that would delete the working branch and help nothing |
+| [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548) | `claude/eloquent-mccarthy-i5h0l3` into `claude/sharp-shannon-jeh74i` | **The working branch: everything done is here**, all of `main` too. Tests: section 3 | Whole suite, then `self-checks` by hand, then change its base to `main` and squash. Not merged into its present base: that would delete the working branch and help nothing |
 | [#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391) | `claude/sharp-shannon-jeh74i` into `main` | Fully inside #548 (0 commits of its own) | Close when #548 is in `main` |
 | [#547](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/547), [#546](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/546), [#545](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/545), [#544](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/544), [#543](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/543), [#537](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/537), [#534](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/534), [#529](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/529), [#524](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/524), [#518](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/518) | piece and rehearsal branches into `claude/sharp-shannon-jeh74i` | Fully inside #548 (0 commits of their own): the work is merged, only the pages are open | Close, with the founder's yes |
 | [#386](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/386), [#385](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/385) | October tracks into `claude/elegant-tesla-0rm92x` | Fully inside #548 | Close, with the founder's yes |
 | [#369](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/369), [#363](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/363) | October tracks into `main` | Fully inside #548 | Close, with the founder's yes |
 | [#554](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/554) | `claude/audit-08-seats-pave` | Session fix-08. Finished part 4c240554, tests of its slice green; three red files wait for session 05's work; its head has a commit marked do not merge | [fix-08](handover/sessions/fix-08.md) |
 | [#553](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/553) | `claude/audit-06-cad-freeform` | Session fix-06, open work | [fix-06](handover/sessions/fix-06.md) |
-| [#550](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/550) | `claude/audit-03-photo-stones` | Session fix-03, important (records lost at packing), its tests were running | [fix-03](handover/sessions/fix-03.md); first in line for the next merge |
+| [#550](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/550) | `claude/audit-03-photo-stones` | Session fix-03, records lost at packing: **its finished work is in #548** | Close it once the founder says so; page [fix-03](handover/sessions/fix-03.md) |
 | [#541](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/541) | `claude/proof-07-filigree` | Work in progress by its own words, 35 commits not in #548: ornament on curved skin (wire, chasing). Conflicts in `agent/brief_map.yaml` and `analysis/ci/timings.json` only | Decide: much of it was built again since (bench B and C). Compare `bench/skin.py`, `soldered`, `chase` with ours, take what is better, with tests, else close |
 | [#520](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/520) | `claude/proof-17-ring-heads` | 5 commits not in #548: refuses a light version whose removed metal shows from outside. Its author said not yet: stones do not hide metal, spots far apart are not added up. Conflicts in `HANDOVER.md`, `engine/bench/versions.py` | **Wanted**: the light version is sold. Merge by hand, mend the two limits, run test_shown_loss, test_bench_versions, test_lighten |
 | [#390](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/390) | track M filigree, October | 24 commits for the OLD pipeline (`cad/intent.py`, `cad/plan.py`); its own bar was met except an independent judgement. 3 conflicts | Not merged. Waits for the switch (section 4): if the old path goes, close; its two lattice rings are good examples for bench C |
