@@ -1,7 +1,7 @@
 """The round trip: a picture is drawn from a designer's STL, the agent makes an STL from that picture alone, the two are
 compared.
 
-    uv run python tools/round_trip.py picture DESIGNER.stl OUT --keys KEYS      # OUT/picture.png is all a builder gets
+    uv run python tools/round_trip.py picture DESIGNER.stl OUT --keys KEYS --kind ring   # OUT/picture.png is all a builder gets
     cd engine && uv run python -m jeweller ... --out JOB --hide NAME      # the builder, from picture.png alone
     uv run python tools/round_trip.py compare JOB/.../OURS.stl --job JOB --keys KEYS --out SHEETS [--of NAME]
 
@@ -46,6 +46,9 @@ SAMPLES = 20000                 # points per surface for the distances
 BANDS = (0.1, 0.2, 0.3)         # mm
 SEEN_CELL, SEEN_DEPTH = 0.08, 0.25
 PATCH_MM = 2.0                  # the pass mark's patch: its side
+PATCH_LIMIT = 0.25              # mm, the pass mark's worst patch
+KINDS = {'ring': 'finger size: inner diameter', 'bangle': 'inner width across', 'bracelet': 'worn length',
+         'station': 'largest outer width of a station', 'pendant': 'largest outer width'}
 KEEP, CAP = 0.97, 1.0           # a step ignores the worst 3 %; in the score no miss counts for more than CAP mm
 
 
@@ -71,13 +74,40 @@ def rods(mesh: trimesh.Trimesh) -> list[float]:
     return out
 
 
-def finger_mm(mesh: trimesh.Trimesh) -> float:
-    """A ring's inner diameter: round the axis its surface spreads least along."""
+def _bore(mesh: trimesh.Trimesh) -> tuple[np.ndarray, float]:
+    """The surface laid flat along the axis it spreads least, about the centre of the widest circle that stays empty
+    (a head or a leaf must not pull it off the bore), and that circle's radius."""
     p = _points(mesh, 100_000, 6)[0]
     flat = (p - p.mean(0)) @ np.linalg.svd(p - p.mean(0), full_matrices=False)[2][:2].T
-    # the widest circle that stays empty: a head or a leaf must not pull the centre off the bore
     empty = minimize(lambda c: -np.percentile(np.linalg.norm(flat - c, axis=1), 0.2), np.zeros(2), method='Nelder-Mead')
-    return float(-2 * empty.fun)
+    return flat - empty.x, float(-empty.fun)
+
+
+def finger_mm(mesh: trimesh.Trimesh) -> float:
+    """A ring's inner diameter."""
+    return 2 * _bore(mesh)[1]
+
+
+def number_mm(mesh: trimesh.Trimesh, kind: str) -> float:
+    """The one length the builder is told: ring, inner diameter; bangle, inner width across; station, the longest
+    extent of the largest body; bracelet and pendant, the longest extent of the whole."""
+    if kind not in KINDS:
+        raise ValueError(f'kind {kind!r}: one of {", ".join(KINDS)}')
+    if kind == 'ring':
+        return finger_mm(mesh)
+    if kind == 'bangle':
+        flat = _bore(mesh)[0]
+        angle = ((np.arctan2(flat[:, 1], flat[:, 0]) + np.pi) / (2 * np.pi) * 180).astype(int) % 180
+        inner = np.full(180, np.inf)
+        np.minimum.at(inner, angle, np.linalg.norm(flat, axis=1))
+        across = inner[:90] + inner[90:]                                # a gap in an open cuff leaves its pair out
+        return float(across[np.isfinite(across)].max())
+    if kind == 'station':
+        mesh = max(mesh.split(only_watertight=False), key=lambda m: m.area)
+    ways = np.random.default_rng(0).normal(size=(2000, 3))
+    ways /= np.linalg.norm(ways, axis=1)[:, None]
+    hull = mesh.convex_hull.vertices
+    return float(np.ptp(hull @ ways.T, axis=0).max())
 
 
 # ---------------------------------------------------------------- the picture
@@ -115,7 +145,8 @@ def best_view(mesh: trimesh.Trimesh) -> np.ndarray:
     return max(ways, key=shown)
 
 
-def picture(stl, out, keys, size: int = 3000, samples: int = 16, ring: bool = True) -> dict:
+def picture(stl, out, keys, size: int = 3000, samples: int = 16, kind: str = 'ring',
+            number: float | None = None) -> dict:
     stl, out, keys = Path(stl).resolve(), outside(out), outside(keys)
     if keys.is_relative_to(out):
         raise ValueError('the key folder is inside the picture folder: the builder would see it')
@@ -125,6 +156,7 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 16, ring: bool = Tr
     keys.mkdir(parents=True, exist_ok=True)
     unit = H.file_unit(stl)
     mesh = H.load_mm(stl, unit)
+    told = round(number if number is not None else number_mm(mesh, kind), 1)
     towards = best_view(mesh)
     cam = camera_at(mesh, towards, size)
     with tempfile.TemporaryDirectory() as tmp:
@@ -133,8 +165,8 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 16, ring: bool = Tr
     record = {'name': stl.stem, 'original': str(stl), 'picture': str(out / 'picture.png'), 'unit_scale': unit,
               'camera': cam.to_dict(), 'towards': towards.tolist(), 'size_mm': np.ptp(mesh.bounds, 0).round(2).tolist(),
               'loose_rods_mm': rods(mesh),
-              'tell_the_builder': f'finger size: inner diameter {finger_mm(mesh):.1f} mm' if ring
-                                  else f'overall height: {float(np.ptp(mesh.bounds, 0).max()):.1f} mm'}
+              'kind': kind, 'number_mm': told, 'number_by_hand': number is not None,
+              'tell_the_builder': f'{KINDS[kind]} {told} mm'}
     (keys / f'{stl.stem}.picture.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
     return record
 
@@ -253,10 +285,10 @@ def worst_patch(points, d) -> float | None:
     return round(max(medians), 4) if medians else None
 
 
-def facts(mesh: trimesh.Trimesh) -> dict:
+def facts(mesh: trimesh.Trimesh, ring: bool = True) -> dict:
     """Volume, weight, openings, stone seats and walls of one file."""
     closed = mesh.is_volume
-    out = H.solid_numbers(mesh)
+    out = H.solid_numbers(mesh, ring=ring)
     out['openings'] = len(mesh.split(only_watertight=False)) - mesh.euler_number // 2 if closed else None
     out['volume_mm3'] = round(float(mesh.volume), 2) if closed else None
     seats = finish_metrics.seats(finish_metrics.samples(mesh)[0])
@@ -264,7 +296,8 @@ def facts(mesh: trimesh.Trimesh) -> dict:
     return out
 
 
-def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None) -> dict:
+def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None, kind: str = 'ring',
+                   told: float | None = None) -> dict:
     original, notes_o = solid_of(H.load_mm(original_stl, unit or H.file_unit(original_stl)))
     ours, notes_u = solid_of(H.load_mm(ours_stl, 1.0))                  # our builds are mm
     miss, move, unsure = align(ours, original)
@@ -278,7 +311,7 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
     seen = seen_from(original, p, normals, towards)
     axes = np.linalg.svd(p - p.mean(0), full_matrices=False)[2]          # the original's own axes
     size = 100 * (np.ptp(ours.vertices @ axes.T, axis=0) / np.ptp(original.vertices @ axes.T, axis=0) - 1)
-    a, b = facts(ours), facts(original)
+    a, b = facts(ours, kind == 'ring'), facts(original, kind == 'ring')
     return {
         'faults': [name for name, is_so in (('mirrored', mirrored), ('turn not certain', unsure)) if is_so],
         'moved_mm': round(moved_mm, 3),
@@ -289,7 +322,8 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
         'seen': spread(to_ours[seen]) | {'share_of_surface': round(float(seen.mean()), 3)},
         'hidden': spread(to_ours[~seen]),
         'worst_patch_mm': worst_patch(p[seen], to_ours[seen]),
-        'bore_mm': {'ours': round(finger_mm(ours), 3), 'told': round(finger_mm(original), 1)},
+        'number': {'kind': kind, 'ours': round(number_mm(ours, kind), 3), 'by_hand': told is not None,
+                   'told': told if told is not None else round(number_mm(original, kind), 1)},
         'volume_mm3': {'ours': a['volume_mm3'], 'original': b['volume_mm3']},
         'ours': a | {'notes': a['notes'] + notes_u}, 'original': b | {'notes': b['notes'] + notes_o},
         'align': move.tolist(),
@@ -300,17 +334,19 @@ def judge(record: dict) -> list[tuple[str, bool, str]]:
     """The agreed pass mark (analysis/audit_2026-12-23/round_trip_pass_mark.md), the lines a file can answer; the
     motif count and the two readers are a person's. What is not measured fails."""
     ours, his, seen = record['ours'], record['original'], record['seen']
-    bore, outline, patch = record['bore_mm'], record.get('outline_overlap'), record['worst_patch_mm']
+    told, outline, patch = record['number'], record.get('outline_overlap'), record['worst_patch_mm']
     grams = None if ours['grams_18k'] is None or not his['grams_18k'] else 100 * (ours['grams_18k'] / his['grams_18k'] - 1)
     size = max(abs(x) for x in record['size_error_pct'])
+    allowed = 0.10 if told['kind'] == 'ring' else told['told'] / 100
     measured = all(ours[k] is not None for k in ('castable', 'thinnest_mm', 'grams_18k'))
     return [
         ('not mirrored', 'mirrored' not in record['faults'], ''),
-        ('ring size', abs(bore['ours'] - bore['told']) <= 0.10, f"inner diameter {bore['ours']:.2f} mm, told {bore['told']} mm"),
+        ('told number', abs(told['ours'] - told['told']) <= allowed,
+         f"{KINDS[told['kind']]} {told['ours']:.2f} mm, told {told['told']} mm{' (given by hand)' if told['by_hand'] else ''}"),
         ('size', size <= 3.0, f'worst axis {size:.1f} % (3 or less)'),
         ('outline', outline is not None and outline >= 0.92, f'{outline} (0.92 or more)'),
         ('seen side', seen['median'] is not None and seen['median'] <= 0.20 and seen['95%'] <= 0.60 and patch is not None
-         and patch <= 0.60, f"median {seen['median']} mm, 95 % {seen['95%']} mm, worst 2 mm patch {patch} mm"),
+         and patch <= PATCH_LIMIT, f"median {seen['median']} mm, 95 % {seen['95%']} mm, worst 2 mm patch {patch} mm"),
         ('castable', measured and ours['castable'] == 'pass', str(ours['castable'] if measured else 'not measured')),
         ('weight', grams is not None and abs(grams) <= 15.0,
          'unmeasured' if grams is None else f"{grams:+.0f} % (within 15{', give the reason' if abs(grams) > 10 else ''})"),
@@ -349,7 +385,8 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
         one, = keys.glob('*.picture.json')                              # more than one: say which (--of)
         name = one.name.removesuffix('.picture.json')
     shot = json.loads((keys / f'{name}.picture.json').read_text(encoding='utf-8'))
-    record = compare_solids(ours_stl, shot['original'], towards=shot['towards'], unit=shot['unit_scale'])
+    record = compare_solids(ours_stl, shot['original'], towards=shot['towards'], unit=shot['unit_scale'], kind=shot['kind'],
+                            told=shot['number_mm'] if shot['number_by_hand'] else None)
     out.mkdir(parents=True, exist_ok=True)
     photo = Path(shot['picture'])
     cam = Camera(**{**shot['camera'], 'rot': np.array(shot['camera']['rot'])})
@@ -384,13 +421,15 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='do', required=True)
     p = sub.add_parser('picture')
     p.add_argument('stl'), p.add_argument('out'), p.add_argument('--keys', required=True)
+    p.add_argument('--kind', required=True, choices=tuple(KINDS))
+    p.add_argument('--number', type=float, help='the told length, by hand, where the file cannot be read (struts)')
     c = sub.add_parser('compare')
     c.add_argument('ours'), c.add_argument('--keys', required=True), c.add_argument('--out', required=True)
     c.add_argument('--of')
     c.add_argument('--job', required=True, help="the builder's job folder")
     a = ap.parse_args(argv)
     if a.do == 'picture':
-        record = picture(a.stl, a.out, a.keys)
+        record = picture(a.stl, a.out, a.keys, kind=a.kind, number=a.number)
         print(json.dumps({k: record[k] for k in ('name', 'unit_scale', 'size_mm', 'loose_rods_mm', 'tell_the_builder')}))
     else:
         hidden_run(a.ours, a.job)

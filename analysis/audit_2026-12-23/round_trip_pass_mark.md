@@ -3,9 +3,12 @@
 Agreed with the lead. Never changed after the first run. The builder gets `picture.png` and one number (a ring's inner
 diameter). One failing line fails the piece.
 
-1. Not mirrored; the ring's inner diameter within 0.10 mm of the number told; size on the other axes 3 % or less.
+1. Not mirrored; the one number told: a ring's inner diameter within 0.10 mm; for any other piece one length a
+   customer knows (bangle inner width across, bracelet worn length, necklace station largest outer width, pendant
+   largest outer width) within 1 %; size on the other axes 3 % or less. A ring's reading is about 0.06 mm over the
+   narrowest point on a comfort-fit band, the same way for both files.
 2. Outline 0.92 or more from the picture's camera.
-3. Seen side: median 0.20 mm or less, 95 % within 0.60 mm, and the worst patch of 2 x 2 mm has a median of 0.60 mm or
+3. Seen side: median 0.20 mm or less, 95 % within 0.60 mm, and the worst patch of 2 x 2 mm has a median of 0.25 mm or
    less (a missing motif must not drown in the average).
 4. Every stone, opening and motif the picture shows is there: same count, same place; counted by a person's eye on the
    blind sheet, not by the pit detector.
@@ -13,6 +16,10 @@ diameter). One failing line fails the piece.
 6. Weight within 15 % (it depends on the hidden back), reported with the reason if over 10 %.
 7. Two readers on Opus 5.6 who did not build it and do not know which is which name no difference a customer would see
    on the seen side.
+
+Changed by the lead on 2026-12-23 12:52 UTC, before any real run: line 3's patch from 0.60 to 0.25 mm, because a
+missing leaf stood 0.30 mm and passed. Tighter, never looser again. The non-ring numbers in line 1 were added the
+same day, also before any real run.
 
 The hidden side is reported apart. Time is written down: photo to finished file, target one hour.
 

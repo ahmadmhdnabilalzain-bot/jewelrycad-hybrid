@@ -93,16 +93,35 @@ assert abs(R.finger_mm(piece()) - 17.0) < 0.1, R.finger_mm(piece())
 
 # the agreed pass mark: a missing motif must not drown in the average, and a ring 0.3 mm off fails
 lines = {what: ok for what, ok, _ in R.judge(same | {'outline_overlap': 1.0})}
-assert lines['ring size'] and lines['seen side'] and lines['not mirrored'], lines
-assert same['worst_patch_mm'] < 0.01 and abs(same['bore_mm']['ours'] - same['bore_mm']['told']) < 0.02, same
+assert lines['told number'] and lines['seen side'] and lines['not mirrored'], lines
+assert same['worst_patch_mm'] < 0.01 and abs(same['number']['ours'] - same['number']['told']) < 0.02, same
 tall = save(piece(tall=1.4), 'tall')
 gone = R.compare_solids(save(piece(leaves=((0, 3.2), (25, 2.6)), tall=1.4), 'gone'), tall, towards=(0, 0, 1))
 assert gone['seen']['median'] < 0.2 and gone['worst_patch_mm'] > 0.6, (gone['seen'], gone['worst_patch_mm'])
 assert not {w: ok for w, ok, _ in R.judge(gone | {'outline_overlap': 1.0})}['seen side']
 off = against(piece(major=9.45), 'off')                                  # the bore 0.3 mm wider
-assert not {w: ok for w, ok, _ in R.judge(off | {'outline_overlap': 1.0})}['ring size'], off['bore_mm']
+assert not {w: ok for w, ok, _ in R.judge(off | {'outline_overlap': 1.0})}['told number'], off['number']
 unmeasured = same | {'outline_overlap': 1.0, 'ours': same['ours'] | {'castable': None}}
 assert not {w: ok for w, ok, _ in R.judge(unmeasured)}['castable']
+
+# line 3 at 0.25 mm: a leaf of ordinary height gone must fail it
+low = against(piece(leaves=((0, 3.2), (25, 2.6))), 'gone-low')
+assert low['worst_patch_mm'] > 0.25, low['worst_patch_mm']
+assert not {w: ok for w, ok, _ in R.judge(low | {'outline_overlap': 1.0})}['seen side']
+
+# the one number told, for every kind of piece
+oval = trimesh.creation.annulus(r_min=25.0, r_max=29.0, height=10, sections=360).apply_scale((1.2, 1.0, 1.0))
+assert abs(R.number_mm(oval, 'bangle') - 60.0) < 0.2, R.number_mm(oval, 'bangle')
+turned = oval.copy().apply_transform(rotation_matrix(np.radians(37), (1, 2, 3)))
+assert abs(R.number_mm(turned, 'bangle') - 60.0) < 0.2
+strip = trimesh.creation.box((190, 12, 4)).apply_transform(rotation_matrix(np.radians(33), (1, 1, 1)))
+assert abs(R.number_mm(strip, 'bracelet') - np.linalg.norm((190, 12, 4))) < 0.3, R.number_mm(strip, 'bracelet')
+stations = trimesh.util.concatenate([trimesh.creation.box((30, 8, 3)), trimesh.creation.box((12, 8, 3)).apply_translation((80, 0, 0))])
+assert abs(R.number_mm(stations, 'station') - np.linalg.norm((30, 8, 3))) < 0.2, R.number_mm(stations, 'station')
+assert abs(R.number_mm(piece(), 'ring') - 17.0) < 0.1
+for kind, ours, ok in (('bangle', 60.5, True), ('bangle', 60.7, False), ('ring', 60.11, False), ('ring', 60.09, True)):
+    said = R.judge(same | {'outline_overlap': 1.0, 'number': {'kind': kind, 'ours': ours, 'told': 60.0, 'by_hand': False}})
+    assert {w: o for w, o, _ in said}['told number'] == ok, (kind, ours)
 
 # the same numbers in plain words, the seen and the hidden side kept apart
 said = '\n'.join(R.words(missing))
