@@ -110,6 +110,13 @@ def scale_of(order: dict, spec: dict, mask: np.ndarray) -> tuple[float, str, str
         'one real dimension of the piece (add `scale:` to elements.yaml). Every size below is assumed until then')
 
 
+def lean_from_loop(outer, inner) -> float:
+    """Degrees a round loop of wire (bail, jump ring, hoop) is seen from off its face: from the two ellipses of its rims.
+    The wire's own thickness cancels: (outer + inner minor axes) / (outer + inner major axes) is the cosine."""
+    a, b = (flat_camera.fit_outline(rim)[0] for rim in (outer, inner))
+    return float(np.degrees(np.arccos(min(1.0, (a.minor_px + b.minor_px) / (a.major_px + b.major_px)))))
+
+
 def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.Camera, str]:
     """The camera that the marks in elements.yaml allow, and what to say about it."""
     size = mask.shape[::-1]
@@ -127,9 +134,14 @@ def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.
     elif length := marks.get('length'):
         tilt = (flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
                 if 'round' in marks else None)
+        if loop := marks.get('loop'):
+            if loop.get('seen_from') not in ('above', 'below'):
+                raise ValueError('camera: loop needs `seen_from: above` or `below`: a loop looks the same both ways')
+            lean = lean_from_loop(loop['outer'], loop['inner'])
+            tilt = (lean if loop['seen_from'] == 'above' else -lean, 0.0)
         cam = flat_camera.camera_from_length(size, length['ends'], length['mm'], tilt_deg=tilt)
     else:
-        raise ValueError(f'camera: give ring, stone or length, got {sorted(marks)}')
+        raise ValueError(f'camera: give ring, stone or length (with round or loop for the lean), got {sorted(marks)}')
     return cam, f"flat_camera: tilted {cam.band['tilt_deg']} deg, lengths to {cam.band['scale_error_pct']} %"
 
 

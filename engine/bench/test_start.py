@@ -16,6 +16,8 @@ import yaml
 from PIL import Image, ImageDraw
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
+from scipy import ndimage as ndi
+from skimage.measure import find_contours
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import camera, fit_photo, start  # noqa: E402
@@ -411,6 +413,23 @@ def test_on_a_round_band_an_element_stands_on_its_outside_at_the_angle_seen():
     mid = made.bounds.mean(0)
     assert made.is_watertight and np.linalg.norm(mid - (spot + np.array([np.sin(a), 0, np.cos(a)]) * .25)) < .5, mid
     assert abs(np.ptp(made.vertices @ along) - 4) < .2 and abs(np.ptp(made.vertices[:, 1]) - 4) < .2
+
+
+def test_the_lean_is_read_from_a_loop_of_wire_seen_in_the_photo():
+    from cad.pendants import torus
+    for lean in (35.0, -25.0):
+        cam = camera.facing((900, 900), .03, (450, 450), (lean, 0.0))
+        loop = torus(4.0, 1.2, 'Z', (0.0, 0.0, 0.0))
+        m = trimesh.Trimesh(loop.to_mesh().vert_properties[:, :3], loop.to_mesh().tri_verts)
+        have = fit_photo.shadow(cam, m, 900)
+        rims = [max(find_contours(np.pad(part, 1).astype(float), .5), key=len)[::6, ::-1] - 1
+                for part in (ndi.binary_fill_holes(have), ndi.binary_fill_holes(have) & ~have)]
+        got = start.lean_from_loop(rims[0], rims[1])
+        assert abs(got - abs(lean)) < 5, (lean, got)
+    folder_marks = {'loop': {'outer': rims[0].tolist(), 'inner': rims[1].tolist(), 'seen_from': 'below'},
+                    'length': {'ends': [[0, 450], [900, 450]], 'mm': 27.0}}
+    made, note = start.camera_of_marks({'kind': 'pendant'}, folder_marks, have)
+    assert abs(np.degrees(np.arcsin(made.towards_viewer[1])) + 25) < 5 and 'tilted' in note, (made.towards_viewer, note)
 
 
 if __name__ == '__main__':

@@ -63,3 +63,6 @@ on an outline, so that shape, count and place are wrong only where the reading i
   nothing like a claw setting. Turn it in the live bench and build the real parts.
 - **Stone boxes, motifs and heads on a band**: `{shape: plate, on: band, points: its outline, thick_mm: how far it stands out}`.
   It is seated flat where the camera sees it, on an oval band or a ring's. For a bangle, ask the wearer's size (`inner_mm:`).
+- **A flat or domed piece seen at a slant: read the lean, do not assume face-on.** A stone's girdle: `camera: {round: [..],
+  nearer: [..], length: ..}`. A bail or jump ring: `camera: {loop: {outer: [rim], inner: [rim], seen_from: above}, length:
+  {ends: [[x, y], [x, y]], mm: ..}}`. An oval outline alone says nothing about the lean.
