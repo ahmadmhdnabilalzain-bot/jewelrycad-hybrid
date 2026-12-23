@@ -26,6 +26,7 @@ from PIL import Image
 
 import contract as C
 import field_report as FR
+from jeweller import handbook
 import handed_over as H
 import render as R
 import saved_work
@@ -194,6 +195,8 @@ def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path)
     attempt = job / 'handover/try_1'
     for name in ('build.py', 'reading.yaml'):
         assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
+    told = handbook.order_text(json.loads((again / 'order.json').read_text()))     # and the agent is told of them
+    assert 'build.py' in told and 'accepted' in told, told
     assert json.loads((again / 'order.json').read_text())['wishes'] == ['thinner scrolls']
 
     work = root / 'older'
@@ -382,6 +385,22 @@ def test_a_replaced_run_makes_no_more_model_calls(root: Path):
     print('ok test_a_replaced_run_makes_no_more_model_calls')
 
 
+def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
+    """A change round must edit the accepted piece: the talk log shows whether it was read before it was written over."""
+    def talk(name, *calls):
+        (root / name / 'log').mkdir(parents=True)
+        lines = [{'message': {'role': 'assistant', 'content': [{'type': 'tool_use', 'name': tool, 'input': given}]}}
+                 for tool, given in calls]
+        (root / name / 'log/talk_1.jsonl').write_text(''.join(json.dumps(x) + '\n' for x in lines))
+        return C.accepted_piece_opened(root / name)
+
+    mine = {'path': 'build.py'}
+    assert talk('read_first', ('read', mine), ('edit', mine))
+    assert not talk('written_over', ('write', mine), ('read', mine))
+    assert not talk('never', ('look', {'path': 'photo.png'}))
+    print('ok test_the_record_says_whether_the_accepted_piece_was_opened')
+
+
 def test_a_mistyped_setting_is_not_taken_for_off():
     os.environ['ENGINE_AGENT_BUILD'] = 'yes'
     try:
@@ -448,6 +467,7 @@ if __name__ == '__main__':
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
         test_a_replaced_run_makes_no_more_model_calls(root)
+        test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)

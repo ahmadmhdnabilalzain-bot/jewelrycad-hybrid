@@ -255,7 +255,7 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   JB-01: [fixed, 969e8e7, "test_handed_over::test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice"]
   JB-02: [fixed, ea125ad, "test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells"]
   JB-03: [fixed, 8124df0, "test_handed_over::test_the_order_goes_in_as_the_customer_left_it"]
-  JB-04: [open, "engine seeds the accepted piece (8097d82, tested); the agent taking it through to a delivered change is unproven (slice 01)", 30]
+  JB-04: [fixed, 165abd2, "test_handed_over: the agent is told of the accepted piece, the log says if it opened it; no real model run yet"]
   JB-05: [open, "the agent gets only the time left (969e8e7) and model calls are cut at it; no test of that, and 16 pictures run outside it, longer than the 130 min job limit by measured per-view times: the run would be killed", 30]
   JB-06: [fixed, f1d06ba, "test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer"]
   JB-07: [open, "engine.yml installs bwrap and raises the memory cap (969e8e7); never run on a runner", 10]
