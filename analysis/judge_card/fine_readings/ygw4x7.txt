@@ -1,0 +1,9 @@
+SAME | main | overall outline and proportions | small square-set solitaire hanging at the bottom of a V-shaped chain | same outline and proportions
+SAME | main | centre stone | 1 large round brilliant | 1 large round brilliant, same size
+SAME | main | upper left prong | square corner prong with a full pyramid tip lying over the stone | same full pyramid tip
+WRONG | main | upper right prong | square corner prong with a full pyramid tip lying over the stone, mirror of the left one | tip is cut away in a round hollow along the stone, only the outer corner is left and the stone edge shows bare
+SAME | main | lower two prongs | two square corner prongs with full pyramid tips | same two prongs with full pyramid tips
+SAME | main | basket sides and feet | straight flat corner posts turning inward at the foot, open gap in the middle | same posts, inward feet and gap
+SAME | minor | side rings | 1 small round ring at each upper corner | 1 small round ring at each upper corner
+SAME | main | chain | fine cable chain of oval links, alternately face-on and edge-on, on both sides | same chain, links and count on both sides
+WORST: the upper right prong: rebuild its full pyramid tip over the stone, it is hollowed out and does not hold the stone

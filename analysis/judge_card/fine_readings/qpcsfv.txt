@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | thin round band carrying a leaf-shaped openwork head set across it | same band and head, same proportions
+SAME | main | leaf-shaped rim of the head | two round wires sweeping in opposite curves, overlapping at both pointed ends | same two sweeping wires and overlapping ends
+SAME | main | flower cluster of stones | 7 round brilliants, one in the middle and six around it | 7 round brilliants, one in the middle and six around it
+WRONG | main | cups under the front stones | joined scalloped cup wall standing under the front and left stones | cup wall eaten away, the front stones hang on bare stumps over ragged metal
+WEAK | minor | prongs of the cluster | round straight wire prongs with ball tips | same ball tips, but the front and left prongs are thinned to short tapering spikes
+WRONG | main | openwork plate at the lower left of the cluster | crisp lattice with a small polygon window beside the cluster | lattice melted, the window has grown to a large rounded hole reaching under the cluster
+SAME | minor | other openings in the plate | irregular polygon windows along the rim | same windows
+WRONG | main | front shoulder of the band | smooth even band up to the head | inner side eaten away and ragged from the head down the shoulder, band thinned to a sliver
+WRONG | minor | joint of head and band | clean joint under the head | post and band end eroded, band cut through with a gap at the post
+SAME | main | rest of the band | thin plain band, rounded outside, flat inside, even width | same thin plain band
+WORST: the front shoulder of the band and its joint under the head: rebuild the eaten-away inner side to full even thickness and close the gap at the post

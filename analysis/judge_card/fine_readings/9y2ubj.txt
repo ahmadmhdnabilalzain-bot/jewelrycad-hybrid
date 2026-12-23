@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | slim flat band with a second arm splitting off at the left and carrying a flower | same band, split arm and flower in the same place
+SAME | main | flower of open kite petals | three flat kite-shaped petals, one up, one right, one down, nothing on the left | same three flat kite petals
+SAME | main | kite openings in the petals | one kite-shaped opening in each petal, broad flat border | same openings and border width
+SAME | main | centre stone | 1 round brilliant at the meeting point of the petals | 1 round brilliant in the same place
+SAME | minor | prongs of the centre stone | three ball-tipped prongs, upper left, lower left and right | same three ball-tipped prongs
+SAME | main | row of small stones on the band | 11 visible round stones in one line, passing behind the upper petal | 11 visible round stones in the same line
+SAME | minor | prongs of the stone row | paired tiny balls above and below between the stones | same paired tiny balls
+SAME | main | split arm | flat plain arm leaving the band at the left and running to the centre stone | same flat plain arm
+SAME | minor | opening between arm and band | long narrow pointed gap | same long pointed gap
+SAME | main | band | flat-faced with crisp square edges | same flat face and crisp edges
+WORST: nothing

@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | slim ring with an eye-shaped open head on a narrow band | same eye-shaped head and same proportions
+SAME | main | open eye-shaped frame of two curved wires | two smooth round wires bowing apart and meeting in points at both shoulders | same two wires, same bow and same thickness
+SAME | main | lattice of stones inside the frame | diamond-shaped grid standing free in the opening, attached at top and bottom tips | same diamond-shaped grid, same place and attachment
+SAME | main | round stones | 13 small round brilliants in rows 1-3-5-3-1 | 13 small round brilliants in the same rows
+SAME | main | round pin prongs | thick flat-topped cylindrical pins at the corners of every stone, shared between neighbours | same flat-topped pins, same count and size
+SAME | minor | square openings between the stones | small see-through gaps between neighbouring settings | same see-through gaps
+SAME | minor | large side openings of the head | empty pointed areas left and right of the lattice | same empty pointed areas
+SAME | minor | right shoulder junction | the two wires run together in a V and flow into the band with a slight notch | same V and slight notch
+WEAK | minor | left shoulder where the wires join the band | smoothly rounded outer bend flowing into the band | outer bend is slightly pinched to a corner with a faint ridge below it
+SAME | main | band | narrow plain band, flat inside, softly rounded outside | same narrow plain band
+WORST: the left shoulder: round off the pinched corner on the outer bend so the wires flow smoothly into the band

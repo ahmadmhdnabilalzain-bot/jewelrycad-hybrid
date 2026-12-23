@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | thin round band carrying a leaf-shaped openwork head set across it | same band and head, same proportions
+SAME | main | leaf-shaped rim of the head | two round wires sweeping in opposite curves, overlapping past each other at both pointed ends | same two sweeping wires and overlapping ends
+SAME | main | flower cluster of stones | 7 round brilliants, one in the middle and six around it | 7 round brilliants, one in the middle and six around it
+SAME | main | prongs of the cluster | round wire prongs with ball tips standing outside and between the stones | same ball-tipped prongs in the same places
+SAME | minor | cups under the stones | joined scalloped cup wall following the flower outline | same joined scalloped wall
+SAME | main | openwork plate between cluster and rim | thin irregular lattice with struts running to the rim | same lattice and struts
+SAME | minor | openings in the plate | irregular polygon windows along the rim, small ones at the ends | same windows in the same places
+WEAK | minor | underside of the openwork plate | the visible folds are clean metal | same folds, but a small black pit shows in the plate beside the cluster and from below
+SAME | minor | post joining head and band | short post hidden under the head | short post under the head
+SAME | main | band | thin plain band, rounded outside, flat inside, even width | same thin plain band
+WORST: the small black pit in the openwork plate beside the cluster, seen from the side and from below: close it to clean metal

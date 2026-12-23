@@ -1,0 +1,9 @@
+SAME | main | overall outline and proportions | single-stone square pendant fixed between two chain ends in a V | same pendant and V chain, same proportions
+SAME | main | stone | 1 large round brilliant | 1 large round brilliant, same size
+SAME | main | corner prongs | four broad square corner claws with faceted pyramid tops and crisp edges | same four faceted pyramid claws
+SAME | main | square block setting | square cage with straight sides, stone filling it to the edges | same square cage
+SAME | minor | lower edge opening | the two lower corners bend inward and leave a gap in the middle | same inward bends and gap
+SAME | minor | side rings | one small round ring at each upper corner | same small round rings
+SAME | main | chain | fine cable chain of long oval links, alternate links edge on | same fine oval cable chain
+SAME | minor | number of links shown | 9 face-on links on each side | 9 face-on links on each side
+WORST: nothing

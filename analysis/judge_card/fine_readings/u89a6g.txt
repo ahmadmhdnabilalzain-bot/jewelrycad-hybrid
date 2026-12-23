@@ -1,0 +1,12 @@
+SAME | main | overall outline and proportions | key pendant hanging from the middle of a fine chain | same key pendant and chain, same proportions
+SAME | main | round key head | flat round openwork disc in a plain rim | same round openwork disc and rim
+SAME | main | star tracery in the head | eight-pointed star of thin bars with a small eight-petal rosette inside | same eight-pointed star and rosette
+SAME | main | centre stone | 1 small round white stone | 1 small round white stone
+SAME | main | key shaft | slim round shaft, waisted, swelling at the middle | same slim waisted shaft
+SAME | minor | rings on the shaft | stacked turned rings at the middle and a collar at the top | same rings and collar
+SAME | main | key bit | square flag with cut corners, star-shaped cut-out open to the right | same flag, cut corners and open cut-out
+SAME | minor | relief line on the bit | fine angular line around the cut-out | same fine angular line
+SAME | minor | end knob of the shaft | small rounded tip below a ring | same rounded tip
+WEAK | minor | connecting link between chain and key ring | narrow link standing edge on between the chain and the round ring | link turned face on, reads as a wider open oval
+SAME | main | chain | fine cable chain of small oval links, higher at the left than at the right | same fine cable chain and curve
+WORST: the connecting link above the key: turn it edge on so it passes cleanly through the round ring of the key

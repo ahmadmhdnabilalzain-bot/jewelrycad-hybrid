@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | thin plain band with scrollwork spreading to one side of the top | same band and one-sided scrollwork
+SAME | main | round stone | 1 round brilliant | 1 round brilliant
+SAME | main | tube setting | tall smooth tube standing on the band, thin rim | same tall smooth tube and rim
+SAME | main | front scroll | round wire curling into a volute that sits on the band | same volute on the band
+SAME | main | far left scroll | round wire ending in an inward curl with a rounded tip | same inward curl and tip
+SAME | main | small top curl | small closed curl on the upper side of the long wire | same small curl
+SAME | minor | middle hook curl beside the tube | short C-shaped curl with blunt end | same C-shaped curl with blunt end
+SAME | main | leaf at the right end | narrow split leaf of two wires with a short cross fold, running onto the band | same split leaf with cross fold
+SAME | minor | free wire ends toward the stone | blunt ends stopping just short of the tube | same blunt ends and small gaps
+SAME | main | band | thin, softly rounded outside, flat inside, even | same thin even band
+WORST: nothing

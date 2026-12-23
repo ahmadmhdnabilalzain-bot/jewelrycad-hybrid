@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | oval hinged bangle of even round tube | same oval hinged bangle and tube thickness
+SAME | main | square blocks on the front | 4 square plaques spaced along the front | 4 square plaques in the same places
+SAME | main | stones | 4 round brilliants, one in the middle of each block | 4 round brilliants, one in the middle of each block
+SAME | minor | claw settings | tall fine claws holding each stone in a round hole of the block | same tall fine claws in round holes
+SAME | main | beads on the blocks | three small balls along the top and three along the bottom edge of each block | same three and three small balls
+SAME | main | twisted wire around the tube | fine rope wire winding diagonally between the blocks and past the outer ones | same fine rope wire on the same path
+SAME | minor | hinge end | squared collar with rounded corners at the left | same squared collar
+SAME | minor | clasp end | squared collar with rounded corners at the right | same squared collar
+SAME | minor | rings for the safety chain | two small loops at the clasp, one up and one sideways | same two small loops
+SAME | main | back half of the bangle | plain smooth polished tube | same plain smooth tube
+WORST: nothing

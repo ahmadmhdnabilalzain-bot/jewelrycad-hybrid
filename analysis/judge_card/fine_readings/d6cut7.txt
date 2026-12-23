@@ -1,0 +1,10 @@
+SAME | main | overall outline and proportions | pair of solitaire studs with round stones in four-prong heads | same pair and proportions
+SAME | main | stones | 1 large round brilliant in each stud | 1 large round brilliant in each stud
+SAME | main | prongs of the left stud | four thick round prongs with ball tips | same four prongs with ball tips
+WRONG | main | upper left prong of the right stud | one whole thick prong with a single ball tip hugging the stone | prong broken up into displaced lumps: two tips, a cut flat face and a loose stub sticking out to the left
+SAME | main | other three prongs of the right stud | thick round prongs with ball tips | same three prongs
+WRONG | main | wire basket of the right stud at the left side | round wire ring running unbroken under the stone to the prong | ring cut off at the left with a blunt end, a gap beside the stone up to the broken prong
+SAME | minor | wire basket of the left stud | two curved round wires between the prongs | same two curved wires
+SAME | main | post of the left stud | long straight threaded post | same long threaded post
+SAME | minor | post of the right stud | straight post showing above the head | same straight post
+WORST: the upper left corner of the right stud: remove the broken lumps and stub, and rebuild one whole ball-tipped prong joined to an unbroken basket wire

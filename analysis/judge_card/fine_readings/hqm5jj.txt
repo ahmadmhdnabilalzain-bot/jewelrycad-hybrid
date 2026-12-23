@@ -1,0 +1,13 @@
+WRONG | main | domed top | one unbroken dome with all motifs centred on the flower | dome torn on the right front: a piece is shifted outward, with a jagged see-through hole beside the flower
+SAME | main | centre of the dome | raised cluster of small balls | same raised ball cluster
+WRONG | main | flower and saw-tooth collar around the centre | full unbroken rings of petals and points | rings cut off at the right front, the missing part sits displaced further right
+WRONG | main | radiating rays | beaded and roped loops fanning evenly all round | fan broken at the right front, the rays there are displaced and overlap
+SAME | main | side panels at the shoulders | half-round framed panels filled with granulation, long oval grains and stripes | same framed panels, grains and stripes
+WEAK | minor | granulated drop shape at the lower right edge | one smooth curved drop packed with fine balls | same drop, but its upper end is overrun by the displaced dome piece
+SAME | minor | small rosette discs | small spoked round disc with central ball | same spoked disc with ball
+SAME | minor | small wire curls | thin open curls along the lower edge | same thin curls
+SAME | main | openwork gallery edge | row of long narrow windows under the dome, turning to small ovals round the band | same windows and ovals
+SAME | minor | beaded edge wires | fine rope wire along both band edges | same fine rope wire
+SAME | minor | slots inside the band | paired rows of tiny rectangular cuts | same rows of cuts
+SAME | main | band outside | wide, ribbed lengthwise | same lengthwise ribs
+WORST: the right front of the dome: move the displaced piece back and close the jagged hole so the petal rings, points and rays run unbroken round the flower

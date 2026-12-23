@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | flat band with crossed ends forming an open wire loop and a small stone-set wave | same band, loop and wave
+WRONG | main | row of stones on the wave | 6 round brilliants in an unbroken wavy row | only 5 round brilliants, the third from the left is missing and leaves an open round hole
+SAME | main | wave-shaped setting bar | curved bar with pointed left end and a bend down at the right | same curved bar, pointed end and bend
+SAME | minor | prongs of the row | small ball prongs above and below between the stones | same small ball prongs
+SAME | main | large open wire loop | round wire sweeping from top left under the row to the right shoulder | same round wire loop
+SAME | main | pointed peak | flat strip rising to a sharp tip and turning down to the stone bar | same strip and sharp tip
+SAME | main | left band arm | flat strip passing behind the loop and rising into the peak | same flat strip
+SAME | main | right band arm | flat strip narrowing to a point and joining under the stone bar | same narrowing strip
+SAME | minor | small gap under the right end of the row | small open triangle with short posts | same small triangle and posts
+SAME | minor | back of the band | flat and even with crisp edges | same flat even band
+WORST: the row of stones: set the missing third stone from the left into its empty hole

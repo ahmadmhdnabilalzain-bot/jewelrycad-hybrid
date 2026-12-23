@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | round line bracelet of equal square links | same round line of equal square links
+SAME | main | stones | one princess-cut square stone per link, close together all round | same princess-cut square stones, one per link
+SAME | main | corner prongs | four small square blocks at the corners of each stone | same square corner blocks
+SAME | main | box links | square box frames with thin gaps between them | same box frames and gaps
+SAME | minor | rectangular openings in the link sides | one rectangular window in the upper side of each link | same rectangular windows
+SAME | minor | open backs of the links | rectangular frame open to the stone | same open frames
+SAME | minor | link joints | small tongue and loop joining each pair of links | same tongue and loop joints
+SAME | main | clasp links | closed plate with a round hole beside a slotted clasp link | same plate, round hole and slotted link
+SAME | minor | safety catch bar | flat upright bar with hinge knuckles on top, hanging past the lower edge | same bar and hinge knuckles
+SAME | minor | push button | small ribbed oval knob above the clasp | same ribbed oval knob
+WORST: nothing

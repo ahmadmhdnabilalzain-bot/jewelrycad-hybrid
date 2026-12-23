@@ -1,0 +1,9 @@
+SAME | main | overall outline and proportions | pair of solitaire studs with round stones in four-prong heads | same pair and proportions
+SAME | main | stones | 1 large round brilliant in each stud | 1 large round brilliant in each stud
+SAME | main | prongs of the left stud | four thick round prongs with ball tips | same four prongs with ball tips
+SAME | main | prongs of the right stud | four thick round prongs with ball tips | same four prongs with ball tips
+SAME | minor | wire basket of the left stud | two curved round wires between the prongs | same two curved wires
+SAME | minor | wire basket of the right stud | round wire ring showing at the top and left of the stone | same round wire ring
+SAME | main | post of the left stud | long straight threaded post | same long threaded post
+SAME | minor | post of the right stud | straight post showing above the head | same straight post
+WORST: nothing

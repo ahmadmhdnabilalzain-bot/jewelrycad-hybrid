@@ -1,0 +1,11 @@
+SAME | main | overall outline and proportions | thin open band whose two ends pass each other at a large and a small round setting | same open band and same two settings
+SAME | main | large round disc setting | deep round cup with a smooth raised rounded rim | same deep cup and rim
+SAME | main | stones in the disc | 7 round brilliants, one in the middle and six around it | 7 round brilliants, one in the middle and six around it
+SAME | minor | bead prongs in the disc | small ball prongs between the stones and at the rim | same ball prongs in the same places
+SAME | main | small round tube setting | thick-walled tube at the end of the left band arm | same thick-walled tube
+SAME | main | stone in the small tube | 1 round brilliant filling the tube | 1 round brilliant filling the tube
+SAME | minor | bridge between disc and tube | short thin bar joining the two settings | same short thin bar
+SAME | main | left band arm | plain rounded arm running into the side of the tube | same plain rounded arm
+SAME | main | right band arm | plain rounded arm curving up to the side of the disc | same plain rounded arm
+WEAK | main | back of the band | flat inside, full width kept all the way round the back | slightly narrower and thinner at the back than in the photo
+WORST: the back of the band: bring it to the same width and thickness as the rest, it is slightly too thin there

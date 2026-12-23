@@ -1,0 +1,12 @@
+SAME | main | overall outline and proportions | wide straight band with raised edges and a relief-filled middle | same wide band, same proportions
+SAME | main | two plain edge rails | flat smooth raised borders along both sides, crisp edges | same flat raised borders
+SAME | minor | fine line beside each rail | narrow groove between rail and recessed middle | same narrow groove
+SAME | main | large scroll motif beside the stone | paired mirrored volutes with inner tendrils, clearly raised | same paired volutes and tendrils, equally crisp and raised
+SAME | main | leaf sprays at the scroll ends | feathered acanthus tips fanning toward the stone | same feathered tips
+SAME | main | middle fleuron between the scrolls | small ornament with a central stem, curls and three-pronged tip | same ornament, stem, curls and tip
+WEAK | main | blue stone at the lower left | round blue stone filling the space between its prongs | round blue stone, very slightly smaller, with a little more space to the prongs and seat
+SAME | main | blue stone at the upper right | round blue stone in the same row | same round blue stone in the same place
+SAME | minor | prongs | four thick flat-topped round posts per stone | same four flat-topped posts
+SAME | minor | culet holes inside the band | small round hole behind each stone with blue showing | same round holes
+SAME | minor | inside of the band | smooth and plain | smooth and plain
+WORST: the blue stone at the lower left: use a slightly larger round stone so it fills the space between the four prongs
