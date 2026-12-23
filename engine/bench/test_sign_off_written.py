@@ -178,3 +178,26 @@ if __name__ == '__main__':
         if name.startswith('test_'):
             test()
             print('ok', name, flush=True)
+
+
+def test_a_stone_missing_from_the_count_of_the_reading_is_refused():
+    plate = seats.manifold_to_trimesh(m3d.Manifold.cube([8, 8, 2], True))
+    stones = [export.Stone('round', (1.5,), (x, 0.0, 1.0), setting='pave', material='cz') for x in (-2.0, 2.0)]
+    for counts, told in ((None, False), ({'pave': (2, 0)}, False), ({'pave': (1, 1)}, False),
+                         ({'pave': (2, 0), 'centre': (1, 0)}, True)):
+        order = checklist.Order('pendant', length_mm=8, stone_counts=counts)
+        with tempfile.TemporaryDirectory() as d:
+            failing = checklist.sign_off(plate, stones, order, d, photo_stones=[])['failing']
+        assert any(f.startswith('stones: 2 in the piece') for f in failing) is told, (counts, failing)
+
+
+def test_a_bought_chain_is_named_and_the_cast_part_is_measured_in_the_file():
+    head = seats.manifold_to_trimesh(m3d.Manifold.cube([8.8, 6, 2], True))
+    for cast_mm, ok in ((8.8, True), (12.0, False)):
+        order = checklist.Order('necklace', length_mm=cast_mm, chain_bought_mm=441.0)
+        with tempfile.TemporaryDirectory() as d:
+            rep = checklist.sign_off(head, [], order, d, photo_stones=[])
+            text = final_check.pdf_text(Path(rep['files']['pdf']))
+        sized = [f for f in rep['failing'] if 'necklace.length' in f or f.startswith(('size:', 'sheet:'))]
+        assert (not sized) is ok, (cast_mm, sized)
+        assert 'bought chain 441 mm' in ' '.join(text.split()), text[-600:]
