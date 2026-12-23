@@ -1,0 +1,58 @@
+"""Run: uv run python tools/test_knowledge_agrees.py (the knowledge pages say what the code builds)."""
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'engine'))
+import seats  # noqa: E402
+from cad import shanks  # noqa: E402
+
+TOOLS = yaml.safe_load((ROOT / 'knowledge/expert/cad_workflow/tools.yaml').read_text())
+
+
+def read(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding='utf-8')
+
+
+def test_one_pave_gap():
+    """TD-12: the gap a new field is laid with is the one the engine builds."""
+    gap = seats.RULES['pave_gap']
+    surface = TOOLS['ops']['gem_on_surface']['params']['gap']['value']
+    assert surface == gap, (surface, gap)
+    for rel in ('knowledge/expert/cad_workflow/README.md', 'knowledge/expert/cad_workflow/tools.yaml'):
+        assert 'new layouts **0.10**' not in read(rel) and 'new layouts use 0.10' not in read(rel), rel
+        assert '= 0.10 for new layouts' not in read(rel), rel
+
+
+def test_claw_text_says_the_table():
+    """TD-13: no page gives a claw of 0.15 x stone, or 0.2 x stone past the sizes the table has it."""
+    assert seats.prong_diameter(10.0) == 1.3
+    assert 'about 0.15 × stone' not in read('knowledge/expert/bench_setting/README.md')
+    assert '3–6 mm: **0.2 × D**' not in read('knowledge/expert/gems_settings/README.md')
+
+
+def test_a_shank_the_engine_builds_is_not_missing():
+    """TD-14"""
+    blocks = yaml.safe_load(read('knowledge/coverage/building_blocks.yaml'))['blocks']
+    for name, style in (('shank.split', 'split'), ('shank.split', 'bypass'), ('shank.twisted', 'twist')):
+        assert style in shanks.STYLES
+        assert blocks[name]['status'] == 'built' and 'engine/cad/shanks.py' in blocks[name]['engine'], name
+
+
+def test_every_named_module_exists():
+    """TD-15"""
+    gone = []
+    for name, op in TOOLS['ops'].items():
+        for module in str(op.get('module', '')).replace(',', ' ').split():
+            if module.endswith('.py') and not (ROOT / module).is_file():
+                gone.append((name, module))
+    assert not gone, gone
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print(f'ok {name}')

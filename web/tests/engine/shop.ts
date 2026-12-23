@@ -1,6 +1,6 @@
 // Drives the app the way the real engine, Stripe and a customer do, against the stand-ins in tests/fakes.
 import { createHash, randomUUID } from "node:crypto";
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import Stripe from "stripe";
 import { FAKE_URL } from "../../playwright.config";
 import { createJob, PNG } from "../helpers";
@@ -92,6 +92,32 @@ export async function approved(request: APIRequestContext) {
   expect(await (await finishBuild(request, run)).json()).toMatchObject({ status: "review" });
   await request.post(`/api/jobs/${id}/review`, { data: { action: "approve" } });
   return { id, run };
+}
+
+/** The browser follows the app's signed link to the storage host, which no test may reach: the fake answers it. */
+export async function servePictures(page: Page) {
+  await page.route("**/api/jobs/*/files/*", async (route) => {
+    const res = await route.fetch({ maxRedirects: 0 });
+    const signed = res.headers()["location"];
+    if (!signed) return route.fulfill({ response: res });
+    const to = new URL(signed);
+    const stored = await fetch(`${FAKE_URL}${to.pathname}${to.search}`, { headers: { "x-fake-host": to.hostname } });
+    await route.fulfill({ status: stored.status, contentType: stored.headers.get("content-type") ?? undefined, body: Buffer.from(await stored.arrayBuffer()) });
+  });
+}
+
+/** Every picture on the page is really there: asked for, answered, and an image. */
+export async function picturesLoad(page: Page) {
+  const broken = await page.locator("img").evaluateAll(async (images) => {
+    const failed: string[] = [];
+    for (const img of images as HTMLImageElement[]) {
+      img.loading = "eager";
+      await img.decode().catch(() => failed.push(img.getAttribute("src") ?? ""));
+    }
+    return { count: images.length, failed };
+  });
+  expect(broken.count).toBeGreaterThan(0);
+  expect(broken.failed).toEqual([]);
 }
 
 /** The webhook Stripe sends when a session was paid, signed with the test secret. */

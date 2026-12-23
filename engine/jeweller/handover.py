@@ -18,6 +18,7 @@ import json
 import re
 import shutil
 import sys
+import time
 import traceback
 from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
@@ -255,6 +256,8 @@ class Handover:
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
                                                *(['light'] if light else [])], 30, writable=packed)
         try:
+            if code is None and self.workshop.deadline is not None and time.monotonic() >= self.workshop.deadline:
+                raise Refused("the job's time ran out while the checker was rebuilding the piece; build.py is not at fault")
             if code != 0:
                 raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
             if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):

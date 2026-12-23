@@ -91,7 +91,7 @@ nothing else is bought for this design: a person looks it up in the provider's h
 
 ```jsonc
 {
-  "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | finalizing | failed
+  "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | cannot_be_made | finalizing | failed
   "progress": 0.4,          // 0..1
   "step": "Adding stone holders",   // plain words for the customer, at most 140 characters
   "message": "…",           // needs_attention: shown to the customer. finalizing, failed: for us only
@@ -119,6 +119,10 @@ Sending a report twice does no harm.
 - **`failed`** is for `analyze` and `variations`: the customer may start the stage again, up to 3 times, on one credit
   budget. We are alerted. A `failed` build is taken as
   `finalizing`.
+- **`cannot_be_made`** (a build): taken as `finalizing`. The customer is never told (founder rule 50). `message` is the
+  reason, for us only: it is kept on the order, returned by §2 as `escalation.reason`, logged, and sent with an urgent
+  alert to `ALERT_WEBHOOK_URL`. The public GitHub issue carries only the reference. A change that cannot be made is
+  `unchanged`, not this.
 - **`unchanged`**: none of the requested changes can be made. Nothing was built, and the customer keeps the design they
   had, with `result.changes` telling them so.
 

@@ -300,3 +300,11 @@ Ledger #95.
 > judging is also opus 5.6
 
 Ledger #92.
+
+> our blender and agent combination need to be stronger and sharper and better than a combination of the most senior jewelry designer using matrix gold or any similar software. if the current plan is not able to reach that then you need to find a solution
+
+Answer: the fixes alone do not reach it. The way there is `analysis/audit_2026-12-23/MASTER_BENCH.md`; four sessions build it since 06:42 UTC (ledger #96).
+
+> (in the Blender session, with 11 photos) these rings will be the test. / these pendants for tests / these earrings for test / these bracelets for tests / of course all after you confirm all audit, fixes, upgrades, and the standards are met
+
+Ledger #97: the founder's own test. It starts only after the coordinator confirms, and stays blind until then.

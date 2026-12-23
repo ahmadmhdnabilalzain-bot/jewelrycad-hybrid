@@ -40,6 +40,10 @@ findings:
     fix: >-
       A terminal status "cannot be made" carrying the agent's `needed` text, and a decision for not_finished and
       standard_only. Test: a cannot_be_made report shows that text and no ETA.
+    lead_decision: >-
+      Not this fix: FOUNDER_INSTRUCTIONS.md row 50 allows only a poor photo as a reason to decline and never shows a customer a
+      failure. cannot_be_made is taken as finalizing, with an urgent alert and the reason for us only; a person or a fresh
+      session takes the piece over, and the page says honestly when the expected time has passed.
     minutes_saved: 0
     effort: M
   - id: WB-03
