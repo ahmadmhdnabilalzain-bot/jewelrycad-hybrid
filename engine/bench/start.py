@@ -109,7 +109,8 @@ def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.
         if not order.get('inner_diameter_mm'):
             raise ValueError('camera: ring needs "inner_diameter_mm" in order.json: it is the only size in the fit')
         more = {k: ring[k] for k in ('ignore', 'inner_px', 'outer_px', 'thickness_mm') if k in ring}
-        cam = camera.fit_ring(mask, order['inner_diameter_mm'], ring['head_foot'], ring['head_top'], **more)[0]
+        # a camera under the gate comes back to be shown: start() builds nothing on it
+        cam = camera.fit_ring(mask, order['inner_diameter_mm'], ring['head_foot'], ring['head_top'], accept_low=True, **more)[0]
         note = (f"fit_ring: outline overlap {cam.overlap}" + (' BELOW ' + str(camera.MIN_OVERLAP) + ', check the marks'
                 if cam.overlap < camera.MIN_OVERLAP else '') + f", head lean {cam.band['head_lean_deg']} deg, band "
                 f"{cam.band['width_mm']} x {cam.band['thickness_mm']} mm; LOOK at camera.png (green and red on the band's edges)")
