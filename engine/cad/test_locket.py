@@ -99,8 +99,8 @@ def test_the_job_pictures_and_judges_the_locket_shut():
     assert abs(job.pictured(steps, cast).extents[2] - (cast.extents[2] - 4.0)) < 1e-3
     assert job.pictured(types.SimpleNamespace(records=[]), cast) is cast  # every other piece is shown as cast
 
-def test_the_handed_over_locket_is_drawn_shut():
-    """The catalogue pictures of the agent's folder: cast with the lid laid clear (the entry's shut_mm), drawn shut."""
+def drawn_from(told_more: dict, kind: str) -> list:
+    """What handed_over.render draws from a delivered folder of this reading and hand-over."""
     case = m3d.Manifold.cube([10, 10, 2], True)
     cast = seats.manifold_to_trimesh(case + case.translate([0, 0, 6]))
     with tempfile.TemporaryDirectory() as tmp:
@@ -109,7 +109,8 @@ def test_the_handed_over_locket_is_drawn_shut():
         folder.mkdir(parents=True)
         cast.export(folder / "locket.stl")
         (folder / "manifest.json").write_text(json.dumps({"stone_placements": []}))
-        told = {"accepted": True, "shut_mm": 4.0, "files": {"stl": "locket.stl", "manifest": "manifest.json"}}
+        told = {"accepted": True, **told_more, "files": {"stl": "locket.stl", "manifest": "manifest.json"}}
+        (job / "handover/try_1/reading.yaml").write_text(f"kind: {kind}\n")
         (job / "handover/try_1/handover.json").write_text(json.dumps(told))
         (job / "result.json").write_text(json.dumps({"status": "delivered", "folder": "try_1"}))
         (job / "order.json").write_text(json.dumps({"kind": "pendant", "karat": "18k"}))
@@ -120,7 +121,22 @@ def test_the_handed_over_locket_is_drawn_shut():
             handed_over.render(job)
         finally:
             render.render_job = kept
-    assert abs(drawn[0].extents[2] - (cast.extents[2] - 4.0)) < 1e-3, drawn[0].extents
+    return [m.extents[2] - cast.extents[2] for m in drawn]
+
+
+def test_the_handed_over_locket_is_drawn_shut():
+    """The catalogue pictures of the agent's folder: cast with the lid laid clear (the entry's shut_mm), drawn shut."""
+    [shorter] = drawn_from({"shut_mm": 4.0}, "pendant.locket")
+    assert abs(shorter + 4.0) < 1e-3, shorter
+
+
+def test_a_locket_nobody_can_shut_is_refused():
+    try:
+        drawn_from({}, "pendant.locket")
+    except handed_over.NotDeliverable as e:
+        assert "shut_mm" in str(e), e
+    else:
+        raise AssertionError("a locket with no shut position was delivered")
 
 
 if __name__ == "__main__":
