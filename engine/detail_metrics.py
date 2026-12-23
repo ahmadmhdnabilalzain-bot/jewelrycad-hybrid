@@ -13,7 +13,8 @@ STL. Every length is in mm; lower is better unless stated.
     turn_wide_deg          the same over facets wider across the curve than the printer's detail edge (PRINTER, 0.1 mm;
                            a flat facet cut into many triangles is as wide as the whole of it, not as one triangle):
                            the CAD standard lets a small radius (a bead) turn more between facets narrower than the
-                           printer resolves. Under WIDE_MIN_SHARE of the pairs wide, it reads 0.
+                           printer resolves. Under WIDE_MIN_SHARE of the pairs wide, it reads 0. The printer grade reads
+                           it with and without the flat facets' width and takes the worse p95 (turn_surface_deg).
     turn_surface_deg       turn_wide_deg away from designed edges and boolean seams (#312): the printer bar grades this
                            one. A feature line is a chain of edges that turn more than SEAM_DEG and SEAM_RATIO x the
                            lower other edge of each face beside them (a ridge on two smooth sides), at least SEAM_MIN_MM
@@ -280,12 +281,19 @@ def _wide(h) -> np.ndarray:
     return wide if wide.sum() >= WIDE_MIN_SHARE * len(h) else np.zeros(len(h), bool)
 
 
+def _turn_pairs(t, h, off, wide) -> np.ndarray:
+    """The pairs the printer's turn grade reads: facets wide by their own extent `h`, or also by the flat facet they are
+    part of (`wide`, PC-10), whichever p95 is worse. Counting more pairs must never make a surface read better: the flat
+    facets' narrow triangles once thinned a ring's share of bad pairs from refused to passed."""
+    return max((_wide(x) & off for x in (h, wide)), key=lambda sel: _pct(t[sel], GRADE_PCT))
+
+
 def _graded(t, kappa, h, off, wide) -> dict:
     """What each printer grade reads over smooth pairs: {grade: (which pairs, a value per pair in PRINTER's unit)}."""
     return {'chord': (np.ones(len(h), bool), kappa * h ** 2 / 8.0 * 1e3),
             # facet size across the curvature: a long side along a straight ruling is not a print problem
             'edge': (kappa >= 1.0 / DETAIL_R_MM, h),
-            'turn': (_wide(wide) & off, np.degrees(t))}
+            'turn': (_turn_pairs(t, h, off, wide), np.degrees(t))}
 
 
 def graded_pairs(m: trimesh.Trimesh) -> dict:
