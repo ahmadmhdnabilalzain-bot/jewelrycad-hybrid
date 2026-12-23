@@ -79,7 +79,8 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 |---|---|
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
 | Prongs, bezels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`: exact CAD, never traced |
-| A row of large stones on a ring (shared claws, bar) | `engine/cad/row_head.py` ([page](skills/stones.md)); no builder makes a two-wall channel |
+| A row of large stones on a ring (shared claws, bar) | `engine/cad/row_head.py` ([page](skills/stones.md)) |
+| A channel eternity, full or half (two walls) | `engine/channel_band.py` ([page](skills/stones.md)) |
 | Two heads on the ends of a bypass band (toi et moi) | `engine/cad/end_heads.py` ([page](skills/heads.md)) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |

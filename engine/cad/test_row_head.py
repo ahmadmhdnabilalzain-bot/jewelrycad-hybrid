@@ -7,6 +7,7 @@
 - stones read too large for their count step down with the count kept; a row nothing can fit is a named gap
 Run: cd engine && uv run python cad/test_row_head.py"""
 import json
+import re
 import warnings
 from pathlib import Path
 
@@ -115,12 +116,15 @@ def test_the_agent_page():
     root = Path(__file__).resolve().parents[2]
     section = (root / "agent/skills/stones.md").read_text().split("## A row of large stones across a ring")[1]
     seen = {}
-    exec(section.split("```python\n")[1].split("```")[0], seen)
+    block = re.search(r"\n((?:    .*\n|\n)+)", section).group(1)     # the first indented example
+    exec("\n".join(line[4:] for line in block.split("\n")), seen)
     assert seen["report"]["pass"] and bodies(seen["metal"]) == 1, seen["report"]["problems"][:3]
     assert seen["mesh"].is_watertight and len(seen["stones"]) == 3 and not seen["lay"].note
     parts = yaml.safe_load((root / "agent/brief_map.yaml").read_text())["parts"]
-    for element in ("head.shared_prong", "shank.shared_prong", "head.bar", "shank.channel"):
-        assert any(element in p["match"] and "engine/cad/row_head.py" in p.get("tools", []) for p in parts), element
+    tools = lambda element: [t for p in parts if element in p["match"] for t in p.get("tools", [])]
+    for element in ("head.shared_prong", "shank.shared_prong", "head.bar"):
+        assert "engine/cad/row_head.py" in tools(element), element
+    assert "engine/channel_band.py#build" in tools("shank.channel")
 
 
 def test_claw_tips_stand_as_high_as_the_trade_rule():
@@ -139,6 +143,25 @@ def test_claw_tips_stand_as_high_as_the_trade_rule():
             near = np.linalg.norm(rel - height[:, None] * up, axis=1) < lay.pitch / 2 + RH.holder_radius(lay, 18)
             over = float(height[near].max()) - pr["girdle"] / 2
             assert abs(over - rule) < 0.06, (size, round(over, 3), round(rule, 3))
+
+
+def test_the_agents_pages_run():
+    """The examples of agent/skills (row_head, channel_band, heads) run as written (CC-05)."""
+    skills = Path(__file__).resolve().parents[2] / "agent" / "skills"
+    ran = 0
+    for page in ("stones.md", "heads.md"):
+        lines = (skills / page).read_text(encoding="utf-8").split("\n")
+        blocks, code = [], []
+        for line in lines + [""]:
+            if line.startswith("    ") or (code and not line):
+                code.append(line[4:])
+            elif code:
+                blocks, code = blocks + ["\n".join(code)], []
+        for block in blocks:
+            if any(k in block for k in ("row_head", "channel_band.build", "heads as H")):
+                exec(compile(block, page, "exec"), {})
+                ran += 1
+    assert ran == 3, ran
 
 
 def test_recorded_rings():
@@ -174,6 +197,7 @@ if __name__ == "__main__":
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
     test_stepped_down_stones_are_said()
+    test_the_agents_pages_run()
     test_a_bar_past_the_finger_is_refused()
     test_large_stones_held()
     test_the_agent_page()
