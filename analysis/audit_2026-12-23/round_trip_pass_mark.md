@@ -69,6 +69,14 @@ faults:
 | a sharp edge taken down 0.12 mm over 3 mm, three files | 0.50 / 0.44 / 0.16 | 0.61 / 0.66 / 0.78 | all caught |
 | low relief missing: a bar 0.15 proud, a disc 0.25 proud | 3.84 / 2.67 | 3.92 / 2.79 | caught |
 
+Claws per stone are not counted by the tool: seats found from geometry read 5 for 5 stones, 10 for 7, 5 for 1 and 2
+for 1 on four training files. A lost claw is caught as a local patch; the count is for the eye (line 4).
+
+What a good independent build reads on lines 8 and 9 is still not known. No training file is a plain band or a bezel
+pendant. A copy of the simplest one, a fan of rods, built from measured lengths and radii read 40 to 120 mm2, because
+its rods are not straight round rods, so it was not a faithful copy and says nothing either way. Needed: one simple
+piece with its numbers written down (or drawn twice), built by someone who never sees the file.
+
 Where the numbers come from: two earlier hand-made builds of practice designs, which were not told the finger size,
 read medians of about 0.4 mm on the seen side (the sunflower: 0.44 mm over the whole piece) and size errors of 6 to
 9 %. Neither would pass. No two hand-made
