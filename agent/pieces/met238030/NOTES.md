@@ -6,7 +6,7 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
 
 - **Castable: yes, both versions**, nothing failing. Standard 26.68 g, lightweight 21.98 g (shell 0.80 / 0.55 mm), 18k yellow,
   41.34 x 35.15 x 11.10 mm with hinge and catch. The museum: 41.3 x 34.9 x 11.2 mm.
-- Casting machines: all 10, both versions. Printers, standard: 5 of 10 (Asiga Max X27, DWS XFAB, Solidscape S300, MJP 2500W,
+- Casting machines: all 10, both versions. Printers, standard: 5 of 10 (Asiga Max X27, DWS DW 029MKIII HR, Solidscape S300, MJP 2500W,
   FlashForge WJ530); lightweight: 4 (not the Max X27). The other five refuse details of 0.03-0.05 mm and a V cut 0.08 mm wide.
   The slits are **not** all cleared: 319 under 0.17 mm were counted just before the grains were set in solder, which took away
   the narrowest at the ears; not counted again. `bench.crevices.close` was not run.

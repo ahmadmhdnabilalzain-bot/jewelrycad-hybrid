@@ -90,6 +90,8 @@ each layer:
 
 1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
 2. `look.outline` and `bench.edges.compare` (lines of the photo missing from the build, and lines too many): red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
+   Rows of domes or beads: `repeats.compare` (mark each row on the photo; it names a row missing, broken, packed or of
+   another size before a reader does).
    A hoop, a link or any pierced piece: `openings.compare`. The outline can be right while the see-through hole is a third as
    wide (the section along the sight line decides it); change the section until no problem is left. It needs the photo cut
    out (`bench.cutout`).
@@ -114,6 +116,12 @@ Balls and capsules made with manifold (beads, granules, a disc's edge) need thei
 between facets wider than 0.1 mm, so 48 round a 2 mm edge and 80 round a 0.7 mm bead; the default 20 fails it. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
 Every note that stays is explained in words the caster understands.
+**Closing slits (`bench.crevices`) is not a routine step**: it costs minutes per casting. Sign off without it first. Run it
+only when the sign-off's `machines:` line (no route: nobody can make the piece) names a slit, and then only at the places it
+names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit that only loses some printers is no reason.
+Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
+overlaps, fills and coarse turns at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
+a pass is not a sign-off, and it lists what it left out.
 
 ## 7. Hand over
 

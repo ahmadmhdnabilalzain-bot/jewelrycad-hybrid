@@ -38,7 +38,8 @@ evidence, confidence, source_access, note`
 **No page could be opened this time either.** This cloud session's network policy denies direct fetches:
 - `WebFetch` returned DNS ENOTFOUND, and `curl` got 403 from the proxy, on legor.com, cooksongold.com, formlabs.com, dwssystems.com, stuller.com, bis.gov.in, uaelegislation.gov.ae, ganoksin.com and cdn.shopify.com.
 - Web search worked, so every row cites a real URL the search returned, with its quoted text in `evidence`.
-- Totals: **0 opened**, 594 search-excerpt, 79 derived.
+- Totals: 594 search-excerpt, 79 derived. **Opened since:** the 12 `printer.table.*` rows, the machines a sign-off names; each
+  number was read again on the maker's page on 2026-12-22 and matches.
 - To open the pages, the environment's network access must allow those hosts (cloud environment settings → Network access). Then re-run the research on the `search-excerpt` rows and upgrade or fix them.
 
 The search budget (200 per turn) also ran out before some searches; they are listed in the gaps below.

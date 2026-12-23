@@ -4,7 +4,7 @@
 3. Size: US 7 assumed (none given). Stones read 1.13 mm, set as 1.15; the tube's stone reads 1.3. Outline of the build 0.936, 1.37 g in 18k rose.
 4. Hidden sides decided: cup and tube open to the finger; cup hollowed to a 0.59 wall under its stone floor; both heads run down to the finger hole.
 5. Cast changes: the arms' fronts read 0.76 x 0.85 and are built 1.01 x 1.01 (floor 1.0); the back is as read, 1.33 x 1.13.
-6. Cast changes: inner beads 0.45 (photo 0.37), outer 0.50 at 1.48 from the middle (photo 0.42 at 1.53) so that they hold; gaps under 0.4 beside the rim are closed. A 0.09 detail in the cup is too fine for 5 of the 10 printers listed: print on asiga_max_x27, dws_xfab or a wax printer.
+6. Cast changes: inner beads 0.45 (photo 0.37), outer 0.50 at 1.48 from the middle (photo 0.42 at 1.53) so that they hold; gaps under 0.4 beside the rim are closed. A 0.09 detail in the cup is too fine for 5 of the 10 printers listed: print on asiga_max_x27, DWS DW 029MKIII HR or a wax printer.
 7. Differs most: the front arms are up to a quarter of a millimetre heavier than the photo's, by rule 5.
 8. Differs: the pockets round the stones are shallower, and the rim's lower step sits about 0.1 mm off the photo's line.
 9. Differs: the band's sides have a narrow flat where the photo rolls softly; faint facet streaks there want polishing.

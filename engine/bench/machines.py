@@ -333,13 +333,21 @@ def table(metal, order, field=None) -> dict:
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
 
 
+def usable_printers(answers: dict) -> list[str]:
+    """The printers whose pattern casting can also fill. A printer's own `yes` says only that it can print the piece: a wax
+    printer is no use to a piece that fills from resin alone. answers: `table`."""
+    patterns = pattern_machines()
+    return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
+            if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
+
+
 def no_route(answers: dict) -> list[str]:
     """Why nobody can make the piece: 'castable' names a machine, so a piece needs a printer whose pattern a casting
     machine can fill. Empty when there is such a pair. answers: `table`."""
     patterns = {n: p['pattern'] for n, p in pattern_machines().items()}
     filled = {p for p, a in answers['casting_process'].items() if a['answer'] == 'yes'}
     printed = {patterns[n] for n, a in answers['printers'].items() if a['answer'] == 'yes'}
-    if printed & filled and any(a['answer'] == 'yes' for a in answers['casters'].values()):
+    if usable_printers(answers) and any(a['answer'] == 'yes' for a in answers['casters'].values()):
         return []
     def why(answered) -> str:
         return '; '.join(sorted({w for a in answered for w in a['why']})[:3])

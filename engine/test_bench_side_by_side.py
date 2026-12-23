@@ -34,9 +34,9 @@ def test_runs_here_when_it_does_not_fit():
 def test_a_running_branch_keeps_its_claim():
     import time
     most = 0.6 * side_by_side.free_gb()                      # one fits, two do not, though the first takes nothing yet
-    with side_by_side.start(lambda: time.sleep(1), 'first', gb=most):
-        with side_by_side.start(os.getpid, 'second', gb=most) as second:
-            assert second.result() == os.getpid()
+    with (side_by_side.start(lambda: time.sleep(1), 'first', gb=most),
+          side_by_side.start(os.getpid, 'second', gb=most) as second):
+        assert second.result() == os.getpid()
 
 
 def _refuses():

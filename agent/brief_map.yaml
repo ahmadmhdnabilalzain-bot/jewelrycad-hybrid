@@ -14,6 +14,7 @@ everything:                    # said for every piece
   photo:                       # reading the photo, before any geometry
     - engine/bench/cutout.py
     - engine/bench/openings.py
+    - engine/bench/repeats.py
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/views.py
@@ -23,6 +24,7 @@ everything:                    # said for every piece
     - engine/bench/lens.py
     - engine/bench/edges.py
     - engine/bench/checklist.py
+    - engine/bench/quick_check.py
   clean:                       # what makes a built skin castable and printable
     - engine/bench/crevices.py
     - engine/bench/tidy.py
@@ -169,7 +171,9 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-110'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
-    tools: ['engine/joints/hinge.py']
+    bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
+    skills: [agent/skills/pendants.md]
+    tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
 # rules, by the order of agent/KNOWLEDGE.md; where that order ties, `why` says what settles it. `rules` and `over` are

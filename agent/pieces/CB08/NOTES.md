@@ -6,7 +6,7 @@
 - Decided, not seen: size US 7 (none ordered), head about 20 mm across, plain domed shank 3.3 x 1.45 mm, smooth finger hole; heights over the ground: letters about 0.7 mm, body and head about 1 to 2 mm, net ridges about 0.35 to 0.45 mm, ruling about 0.1 mm deep, worked swells 0.1 mm up and down.
 - Changed for casting: ribs and slots narrower than about 0.3 mm are held to 0.2 mm high or deep, B openings enlarged a little, ruling slightly coarser than the photo's.
 - Standard 10.39 g and lightweight 8.51 g as cast; least wall over the scoop 0.71 mm, median 0.98 mm. Both pass the sign-off (base c42d857); feeders: 3 heavy places standard, 1 lightweight.
-- Machines: every listed caster accepts both, resin or wax. Form 3, Form 4, Asiga Pro 4K, Asiga Max 2 and B9 Core XL refuse both: the finest V cut is 0.08 mm at half depth (Form 3 also: finest detail 0.15 mm). Asiga Max X27, DWS XFAB, Solidscape S300, MJP 2500W and FlashForge WJ530 accept both.
+- Machines: every listed caster accepts both, resin or wax. Form 3, Form 4, Asiga Pro 4K, Asiga Max 2 and B9 Core XL refuse both: the finest V cut is 0.08 mm at half depth (Form 3 also: finest detail 0.15 mm). Asiga Max X27, DWS DW 029MKIII HR, Solidscape S300, MJP 2500W and FlashForge WJ530 accept both.
 - too_fine under 0.13 / 0.17 mm: standard 2 / 4 (finest 0.12 mm), lightweight 2 / 8 (finest 0.12 mm).
 - Still differs: face not a likeness, hair smoother and more orderly than the worn original, letters flat-topped and even where the photo's are faceted, tail scales shallow, ornament beads partly merge, ground more regular than the hand-worked one.
 - Finish: oxidise the grooves only, not whole floors.
