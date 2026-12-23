@@ -91,7 +91,7 @@ monogram_composition:
   basis: trade opinion, no source
   sources: [gk]
 seal_and_signet_intaglio:
-  text: "A seal meant to print in wax is cut mirrored (reversed) and deep, with sloping walls that release the wax; check it as a negative (the impression must read). Surface crests not meant to seal are traditionally not reversed. A working depth of about 0.5 to 1 mm is a trade opinion; follow the photo and keep the table thick enough under the cut."
+  text: "A seal meant to print in wax is cut mirrored (reversed) and deep, with sloping walls that release the wax; check it as a negative (the impression must read). Surface crests not meant to seal are traditionally not reversed. Signet engraving depth for a seal: about 0.5 to 1 mm (trade opinion); follow the photo and keep the table thick enough under the cut."
   sources: [bentleyskinner.seal, gk]
 
 # ---- houses and periods beyond techniques.yaml and brand_markers.yaml ----------------------------------------------------

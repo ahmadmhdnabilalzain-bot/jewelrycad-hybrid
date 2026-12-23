@@ -205,7 +205,8 @@ sheet should prefer palladium-white or yellow heads (PR-064).
   - **The engine does not thicken designer gauges.** Their files are the pre-finish CAD and already
     absorb this loss. Prong tips and bead pins are left long instead (CD-049–054).
 - **Shrinkage:**
-  - The numbers are forum anecdotes: 6–8 % from master to metal, about 5 % for sterling, 2.5–7 % for wax, and up to 10 % reported for Castable Wax 40.
+  - Casting shrinkage of 18k and other gold: about 1 % from wax or resin pattern to metal (`metals_casting` vs.shrink_comp; `gold_production` gen.shrinkage.aog_cast, ganoksin_rule 1–2 %).
+  - The other numbers are forum anecdotes: 6–8 % from master to metal, about 5 % for sterling, 2.5–7 % for wax, and up to 10 % reported for Castable Wax 40.
   - Post-cure resin shrinks under 1 % (Formlabs).
   - **The engine ships at nominal size;** the factory scales for its own process. This agrees with `gems_settings` VS-36 and `metals_casting` vs.shrink_comp. The forum habit of upsizing ¼–½ ring size conflicts with the designer files, which are sized exactly (CD-059–065).
 - **Stone-in-place:**
