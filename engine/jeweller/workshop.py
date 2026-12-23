@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import io
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -19,14 +20,16 @@ from pathlib import Path
 
 from PIL import Image
 
-from bench import brief, know, lessons, reading, refs
+from bench import brief, brief_page, coarse_look, know, lessons, reading, refs
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
 CLOSED = ('BLIND_HOLDOUT', 'holdout')
 MAX_TEXT = 24_000                      # characters of one answer
+BENCH_TOOL = re.compile(r'bench\.[a-z_]+')
 LOOK_PX = 1568                         # the longest side the model sees without being scaled down
 RUN_MINUTES, MEMORY_GB = 15, 14
+COARSE_LOOKS = 4                       # a reader for the shapes, not a judge to be asked until it says yes
 
 
 class ToolError(Exception):
@@ -53,11 +56,15 @@ TOOLS = [
           path=TEXT, text=TEXT),
     _spec('edit', 'Replace one passage in a file of your job folder. `old` must stand there exactly once.',
           ['path', 'old', 'new'], path=TEXT, old=TEXT, new=TEXT),
-    _spec('run', f'Run a Python script of your job folder with the engine importable. At most {RUN_MINUTES} minutes; gives '
-          'back what it printed and which files it made or changed.', ['script'],
+    _spec('run', f'Run a Python script of your job folder with the engine importable, or a tool of the workshop that the '
+          f'pages call as `python -m bench.<name>` (script `bench.quick_check`, arguments `build.py photo.png`). At most '
+          f'{RUN_MINUTES} minutes; gives back what it printed and which files it made or changed.', ['script'],
           script=TEXT, arguments={'type': 'array', 'items': TEXT}, minutes={'type': 'number'}),
     _spec('look', 'See a picture of your job folder. With `box` (left, top, right, bottom in pixels of the picture) that '
           'part is enlarged.', ['path'], path=TEXT, box={'type': 'array', 'items': {'type': 'number'}}),
+    _spec('coarse_look', 'Build `build.py` as it is and show it, beside the photo, to one jeweller who has not seen it: which '
+          'shapes, counts, places and depths are wrong. For the rough build, before any casting work, and again after casting '
+          f'fixes. At most {COARSE_LOOKS} times a job. Not a verdict: only `hand_over` decides.', []),
     _spec('form', 'Buy a rough 3D form of what one picture of your job folder shows, for sculpted parts only: animal, '
           'figure, petal, drapery. It is clay, not the piece: read agent/skills/sculpting.md first. The picture shows one '
           'piece or part, sharp and whole. Takes minutes and money, a few per job; the same picture again is free.',
@@ -105,6 +112,8 @@ class Workshop:
     deadline: float | None = None                   # time.monotonic() when the job must end
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
+    reader: object = None                           # callable(sheet) -> words, see judge.coarse
+    looks: int = 0                                  # coarse looks used so far
     outcome: dict | None = field(default=None)      # set when the job is over
 
     def __post_init__(self):
@@ -156,7 +165,7 @@ class Workshop:
             raise ToolError(f'no file {path} in your job folder: write your reading first')
         try:
             return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
-        except (reading.ReadingError, refs.BrokenRef) as e:
+        except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
 
     def _lessons_written(self) -> None:
@@ -199,11 +208,14 @@ class Workshop:
         return _text(f'{path}: changed')
 
     def _run(self, script, arguments=(), minutes=RUN_MINUTES):
-        p = self._mine(script)
-        if not p.is_file():
+        if BENCH_TOOL.fullmatch(script) and (ROOT / 'engine' / f'{script.replace(".", "/")}.py').is_file():
+            what = ['-m', script]
+        elif self._mine(script).is_file():
+            what = [str(self._mine(script))]
+        else:
             raise ToolError(f'no script {script} in your job folder')
         before = self._stamps()
-        code, said, took = self.program([sys.executable, str(p), *map(str, arguments)], min(minutes, RUN_MINUTES))
+        code, said, took = self.program([sys.executable, *what, *map(str, arguments)], min(minutes, RUN_MINUTES))
         made = [f for f, s in self._stamps().items() if before.get(f) != s]
         end = {0: 'finished', None: 'STOPPED: out of time'}.get(code, f'FAILED with code {code}')
         return _text(f'{end} after {took:.0f} s\n{_cut(said)}\nfiles made or changed: {", ".join(made[:40]) or "none"}')
@@ -227,6 +239,20 @@ class Workshop:
         white = Image.new('RGBA', im.size, 'white')
         white.alpha_composite(im)
         return [picture(white.convert('RGB'))]
+
+    def _coarse_look(self):
+        if self.reader is None or self.looks >= COARSE_LOOKS:
+            raise ToolError('no more coarse looks in this job; compare with the photo yourself')
+        if not self._mine('build.py').is_file():
+            raise ToolError('there is no build.py in your job folder yet')
+        shutil.rmtree(self._mine('coarse'), ignore_errors=True)        # never a sheet of an earlier build
+        code, said, _ = self.program([sys.executable, '-m', 'bench.coarse_look', 'build.py', 'photo.png', 'coarse'], RUN_MINUTES)
+        sheet = self._mine(f'coarse/{coarse_look.SHEET}')
+        if code != 0 or not sheet.is_file():
+            raise ToolError(f'build.py {"ran out of time" if code is None else "gave no picture"}:\n{_cut(said)}')
+        shown = picture(Image.open(sheet).convert('RGB'))
+        self.looks += 1
+        return [shown, *_text(f'{self.reader(shown)}\n({COARSE_LOOKS - self.looks} coarse looks left)')]
 
     def _form(self, picture, path):
         source, target = self._mine(picture), self._mine(path)

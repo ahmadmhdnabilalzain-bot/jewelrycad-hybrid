@@ -1,7 +1,9 @@
 """bench/repeats.py: the build's domes and beads against the photo's.  uv run python engine/bench/test_repeats.py"""
 import sys
+from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -51,12 +53,41 @@ def test_an_empty_row_is_refused():
         raise AssertionError('accepted an empty row')
 
 
-def test_what_faces_away_or_lies_behind_metal_is_not_seen():
-    cam = camera.facing((200, 200), .05, (100, 100))                              # looks along -Z, 20 px per mm
-    elements = [((0, 0, 1.0), (0, 0, 1), 1.0), ((0, 0, -1.0), (0, 0, -1), 1.0), ((2, 0, -1.0), (0, 0, 1), 1.0)]
-    plate = trimesh.creation.box((2, 2, 0.2)).apply_translation((2, 0, 0))        # in front of the third
-    built = repeats.seen(cam, elements, plate)
-    assert len(built) == 1 and abs(built[0].width - 20) < 1 and abs(built[0].x - 100) < 1, built
+def domed_plate(rise: float) -> trimesh.Trimesh:
+    """A flat plate, top at z = 0, with one dome of a ball of radius 0.7 standing `rise` mm over it."""
+    plate = trimesh.creation.box((6, 6, 1)).apply_translation((0, 0, -.5))
+    ball = trimesh.creation.icosphere(subdivisions=5, radius=.7).apply_translation((0, 0, rise - .7))
+    return trimesh.boolean.union([plate, ball])
+
+
+def dome(rise: float) -> tuple:
+    return (0, 0, rise), (0, 0, 1), 2 * (0.49 - (0.7 - rise) ** 2) ** .5              # top, normal, mm across its foot
+
+
+def view(turn: float):
+    """20 px per mm at the plate, looking down, turned `turn` degrees about Y."""
+    cam = camera.facing((200, 200), .05, (100, 100))
+    about_y = trimesh.transformations.rotation_matrix(np.radians(turn), (0, 1, 0))[:3, :3]
+    return replace(cam, rot=cam.rot @ about_y)
+
+
+def test_a_dome_shows_as_wide_as_it_stands_over_the_skin():
+    (mark,) = repeats.seen(view(0), [dome(.5)], domed_plate(.5))
+    over = 2 * (0.49 - (0.2 + repeats.FOOT_SHARE * .5) ** 2) ** .5 * 20
+    assert abs(mark.width - over) < 1.0 and abs(mark.x - 100) < 1, (mark, over)
+
+
+def test_a_dome_seen_from_the_side_shows_smaller_than_its_footprint():
+    (flat,) = repeats.seen(view(0), [dome(.25)], domed_plate(.25))
+    (side,) = repeats.seen(view(65), [dome(.25)], domed_plate(.25))
+    assert side.width < 0.85 * flat.width, (flat, side)
+
+
+def test_what_is_not_there_or_lies_behind_metal_is_not_seen():
+    bare = trimesh.creation.box((6, 6, 1)).apply_translation((0, 0, -.5))
+    assert repeats.seen(view(0), [dome(.5)], bare) == []
+    cover = trimesh.creation.box((3, 3, .2)).apply_translation((0, 0, 2))
+    assert repeats.seen(view(0), [dome(.5)], trimesh.util.concatenate([domed_plate(.5), cover])) == []
 
 
 if __name__ == '__main__':

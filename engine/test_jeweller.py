@@ -352,6 +352,34 @@ def test_a_pose_moves_a_casting_but_never_reshapes_it():
     raise AssertionError('a stretched picture was allowed')
 
 
+def test_a_forged_camera_never_leaves_the_sandbox():
+    """The script's camera sets the scale of every comparison with the photo, so false numbers are refused as they arrive."""
+    from jeweller import handover
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'build.py').write_text(BUILD % 17.35)
+        handover.pack(d / 'build.py', d / 'photo.png', d)
+        true = json.loads((d / 'piece.json').read_text())
+        assert handover.unpack(d, (400, 400)).camera.width == 400
+        with np.load(d / 'solids.npz') as solids:
+            v, f = solids['metal.v'], solids['metal.f']
+        np.savez(d / 'solids.npz', **{'metal.v': np.vstack([v, np.full((9 * len(v), 3), 1e6)]), 'metal.f': f})
+        metal = handover.unpack(d, (400, 400)).metal
+        assert len(metal.vertices) == len(v) and np.allclose(metal.vertices[metal.faces], v[f]), 'stray vertices came along'
+        forged = [({name: v}, f'camera {name}') for name in ('focal', 'dist', 'width', 'height') for v in (0, -1, float('nan'), float('inf'))]
+        forged += [({'rot': np.diag((1., 1, -1)).tolist()}, 'rotation'), ({'rot': (np.eye(3) * 2).tolist()}, 'rotation'),
+                   ({'cx': 1e20}, 'camera cx'), ({'cy': float('nan')}, 'camera cy'),
+                   ({'width': 40, 'height': 40}, '40 x 40 px, the photo has 400 x 400')]
+        for fields, why in forged:
+            (d / 'piece.json').write_text(json.dumps(true | {'camera': true['camera'] | fields}))
+            try:
+                handover.unpack(d, (400, 400))
+            except ValueError as e:
+                assert why in str(e), (fields, e)
+            else:
+                raise AssertionError(f'taken: {fields}')
+
+
 def test_a_planted_link_reaches_nothing_outside():
     """The agent's scripts can leave symbolic links in its folder; this process must neither write nor read through them."""
     from types import SimpleNamespace
@@ -406,6 +434,37 @@ def test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons():
         shop.use('write', {'path': 'lessons.yaml', 'text': '[]\n'})
         shop.use('stop', {'reason': 'photo', 'needed': 'x'})
         assert shop.outcome['status'] == 'needs_better_photo'
+
+
+def test_the_workshops_own_tools_and_the_coarse_look():
+    """What the Method calls `python -m bench.<name>` runs for the agent, and a rough build gets its fresh reader."""
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [
+            call('coarse_look'),
+            call('write', path='build.py', text=BUILD % 17.35),
+            call('run', script='bench.quick_check', arguments=['build.py', 'photo.png']),
+            call('run', script='bench.no_such_tool'),
+            call('coarse_look'),
+            text('WRONG | shank | a twisted band | a plain band\nWORST: twist the band'),      # the reader's answer
+            call('stop', reason='unsafe', needed='x')])
+        assert j.run()['status'] == 'cannot_be_made'
+        first, checked, unknown, reader, after = (client.requests[i] for i in (1, 3, 4, 5, 6))
+        assert 'no build.py' in said(first), said(first)
+        assert 'thin metal: ok' in said(checked) and 'not checked:' in said(checked), said(checked)
+        assert 'no script bench.no_such_tool' in said(unknown), said(unknown)
+        assert 'ROUGH build' in reader['system'][0]['text']
+        assert [b['type'] for b in reader['messages'][0]['content']] == ['image'], 'the reader sees the sheet, not the talk'
+        assert 'twist the band' in said(after) and '3 coarse looks left' in said(after), said(after)
+        assert json.loads((j.folder / 'state.json').read_text())['looks'] == 1
+        again = loop.Job(j.folder, RING, j.model, sandbox=WALLS)
+        assert again.shop.looks == 1, 'a stopped job starts counting again'
+        again.shop.looks = workshop.COARSE_LOOKS
+        try:
+            again.shop.use('coarse_look', {})
+        except workshop.ToolError as e:
+            assert 'no more coarse looks' in str(e)
+        else:
+            raise AssertionError('a fifth coarse look')
 
 
 def test_the_handbook_is_whole_and_steady():

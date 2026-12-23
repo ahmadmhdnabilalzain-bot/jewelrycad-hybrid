@@ -4,7 +4,9 @@
  "notes": [
   "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
   "casting: flow: 3 masses need their own feeder (0 severe)",
-  "stones.count: 441 stones (limit 377 stones; the photo reading, +-75): +64 stones"
+  "stones.count: 441 stones (limit 377 stones; the photo reading, +-75): +64 stones",
+  "holes through the outside were not checked against a photo",
+  "stones: stone 4 (round 1.1 mm) and stone 238 (round 1.2 mm) are 0.050 mm apart; 367 pairs under 0.1 mm"
  ],
  "grams": 28.624,
  "findings": [],
@@ -223,6 +225,26 @@
     65.79,
     10.97,
     64.93
+   ],
+   "cut": {
+    "mm": 0.074,
+    "open_deg": 90,
+    "surface_mm": 0.149,
+    "depth_mm": 0.047
+   },
+   "unmeasured_cuts": [
+    {
+     "mm": 0.165,
+     "open_deg": 137,
+     "surface_mm": 0.292,
+     "depth_mm": 0.055
+    },
+    {
+     "mm": 0.166,
+     "open_deg": 132,
+     "surface_mm": 0.3,
+     "depth_mm": 0.069
+    }
    ]
   },
   "printers": {
@@ -233,41 +255,47 @@
     ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
     "risks": [
      "a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
-   "dws_xfab": {
+   "dws_029mkiii_hr": {
     "answer": "yes",
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
@@ -277,11 +305,11 @@
      "casting: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
@@ -291,27 +319,31 @@
      "casting: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
@@ -321,11 +353,11 @@
      "casting: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -488,7 +520,9 @@
   "notes": [
    "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
    "casting: flow: 2 masses need their own feeder (0 severe)",
-   "stones.count: 441 stones (limit 377 stones; the photo reading, +-75): +64 stones"
+   "stones.count: 441 stones (limit 377 stones; the photo reading, +-75): +64 stones",
+   "holes through the outside were not checked against a photo",
+   "stones: stone 4 (round 1.1 mm) and stone 238 (round 1.2 mm) are 0.050 mm apart; 367 pairs under 0.1 mm"
   ],
   "grams": 26.809,
   "findings": [],
@@ -772,7 +806,7 @@
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
-    "dws_xfab": {
+    "dws_029mkiii_hr": {
      "answer": "yes",
      "why": [],
      "risks": [],
@@ -1036,7 +1070,7 @@
     "asiga_pro4k": "no",
     "formlabs_form4": "no",
     "formlabs_form3": "no",
-    "dws_xfab": "yes",
+    "dws_029mkiii_hr": "yes",
     "solidscape_s300": "yes",
     "mjp_2500w": "yes",
     "asiga_max2_62": "no",

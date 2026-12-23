@@ -400,6 +400,9 @@ def _note_lines(lines: list[str], folder: Path) -> Iterator[Line]:
     """What the notes say still differs; a line that only opens a list gives the list's items."""
     opened = False
     for i, line in enumerate(lines):
+        if line.startswith('**Scoreboard:**'):              # a copy of sign_off.json by hand, which goes stale: never quoted
+            opened = False
+            continue
         item = re.match(r'\s*(?:[-*]|\d+\.)\s', line)
         listed = opened and item
         if not listed and HARD.search(line):
@@ -503,6 +506,14 @@ def _museum_set() -> list[str]:
     return sorted(f.name for f in PIECES.glob('met*') if f.is_dir())
 
 
+def _same_stones(data: dict, light: dict) -> bool:
+    """The lighter version carries the standard's stones: records keep their weight, which moves with one stone more or
+    less. A record that says nothing of stones is not refused for it."""
+    whole = data['standard'] if isinstance(data.get('standard'), dict) else data
+    a, b = ((v.get('weight') or {}).get('stones_g') for v in (whole, light))
+    return a is None or b is None or abs(a - b) <= 0.0015          # rounded to 0.001 g each
+
+
 def _both_weights(piece: Finished) -> bool:
     """agent/EXAM.md asks for standard and lightweight; brief 21 lets the reason why not stand for the second."""
     folder = PIECES / piece.id
@@ -512,7 +523,7 @@ def _both_weights(piece: Finished) -> bool:
         return pair
     light = data.get('lightweight')
     if isinstance(light, dict):
-        return light.get('castable') is True
+        return light.get('castable') is True and _same_stones(data, light)
     return bool(data.get('lightweight_reason'))
 
 
@@ -580,17 +591,19 @@ def _lighter(data: dict) -> str:
     light = data.get('lightweight')
     if isinstance(light, dict) and light.get('castable') is True:
         return f"{light['grams']:g}"
-    return 'none safe' if data.get('lightweight_reason') else 'not signed'
+    standing = data.get('castable') is True                          # a refused standard has no lighter one to speak of
+    return 'none safe' if standing and data.get('lightweight_reason') else 'not signed'
 
 
 def _public_row(piece: Finished) -> str:
     data, _ = _sign_off(PIECES / piece.id)
     judged = data.get('judged') if piece.judged != 'not judged by the card' else None
+    worst = (judged or {}).get('worst') or data.get('failing') or ['-']
     cells = [piece.id, _standing(piece), 'withdrawn' if piece.withdrawn else {True: 'yes', False: 'no'}.get(piece.castable, '-'),
              f'{piece.grams:g}' if piece.grams else '-', _lighter(data), _makers(data, 'printers'),
              _makers(data, 'casters'), f"{judged['yes']}/{judged['of']}" if judged else '-',
              'yes' if 'machines' in data else 'old record',
-             str((judged or {}).get('worst') or (data.get('failing') or ['-'])[0])]
+             str(worst[0] if isinstance(worst, list) else worst)]
     return '| ' + ' | '.join(c.replace('|', '/').replace('\n', ' ')[:110] for c in cells) + ' |'
 
 

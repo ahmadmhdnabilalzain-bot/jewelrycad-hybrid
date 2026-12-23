@@ -2,16 +2,16 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
   "casting: flow: 6 masses need their own feeder (0 severe)"
  ],
- "grams": 1.411,
+ "grams": 1.41,
  "findings": [
   "screw post 1",
   "screw post 2"
  ],
  "remarks": [],
- "faces": 551872,
+ "faces": 861972,
  "size_mm": [
   17.7,
   6.7,
@@ -64,43 +64,43 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.679,
+    "mm": 0.68,
     "at": [
-     6.37,
+     6.38,
      -2.07,
-     -3.77
+     -3.74
     ]
    },
    "wire": {
-    "mm": 0.48,
+    "mm": 0.476,
     "at": [
-     5.46,
-     -0.07,
-     -3.73
+     -5.39,
+     -0.03,
+     -3.74
     ]
    },
    "gap": {
-    "mm": 0.646,
+    "mm": 0.65,
     "at": [
-     -6.8,
-     0.01,
-     -4.2
+     -5.54,
+     -1.3,
+     -4.19
     ]
    },
    "detail": {
-    "mm": 0.63,
+    "mm": 0.628,
     "at": [
-     6.79,
-     0.02,
-     -4.22
+     -5.5,
+     -1.29,
+     -4.2
     ]
    },
    "spot": {
     "mm": 0.466,
     "at": [
-     5.84,
-     -0.37,
-     -3.73
+     5.22,
+     -0.31,
+     -3.74
     ]
    },
    "size_mm": [
@@ -323,17 +323,17 @@
   }
  },
  "weight": {
-  "cast_g": 1.411,
+  "cast_g": 1.41,
   "stones_g": 0.675,
-  "total_g": 2.086,
-  "polished_g": 1.379,
+  "total_g": 2.085,
+  "polished_g": 1.378,
   "polished_g_range": [
-   1.369,
-   1.39
+   1.368,
+   1.389
   ],
   "melt_g": [
-   2.822,
-   3.104
+   2.82,
+   3.102
   ]
  },
  "lightweight_reason": "no lighter safe option than recommended",

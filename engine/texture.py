@@ -54,12 +54,8 @@ import trimesh
 from scipy import sparse
 from scipy.spatial import cKDTree
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import finish as Fi
-    import surface_detail as SD
-except ImportError:  # pragma: no cover
-    from . import finish as Fi
-    from . import surface_detail as SD
+import finish as Fi
+import surface_detail as SD
 
 # --- Rules -----------------------------------------------------------------------------------------------------
 
