@@ -1,4 +1,4 @@
-"""Clay seen through a photo's camera: matt grey, one key light, a little sky, crevices darkened."""
+"""Clay seen through a photo's camera: matt grey, one key light from above, a broad soft one from the camera's side (as the museum's), a little sky, crevices darkened; the same in every view."""
 import numpy as np, numba as nb
 from scipy import ndimage as nd
 from PIL import Image
@@ -45,7 +45,8 @@ def picture(F, cam, box, scale=1., tone=(205, 200, 192), occl=True):
     p = X[hit]; q = nd.spline_filter(nd.gaussian_filter(F.f, 1.), output=np.float32); at = (p-F.lo)/F.step      # slopes from an evened copy: read straight off thin walls they show the grid as rings (under .01 mm in the clay itself)
     n = np.stack([nd.map_coordinates(q, (at+d).T, order=3, prefilter=False)-nd.map_coordinates(q, (at-d).T, order=3, prefilter=False) for d in np.eye(3)], 1); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     key = cam.R.T@np.array([-.30, .74, .60]); fill = cam.R.T@np.array([.75, .15, .65])
-    sh = .20+.58*np.clip(n@(key/np.linalg.norm(key)), 0, 1)+.24*np.clip(n@(fill/np.linalg.norm(fill)), 0, 1)+.06*n[:, 1]
+    front = cam.R.T@np.array([.1, .2, 1.])
+    sh = .12+.44*np.clip(n@(key/np.linalg.norm(key)), 0, 1)+.30*np.clip(n@(front/np.linalg.norm(front)), 0, 1)+.18*np.clip(n@(fill/np.linalg.norm(fill)), 0, 1)+.06*n[:, 1]
     if occl:
         m = np.zeros(T.shape); m[hit] = sky(F, p, n); z = np.where(hit, T, 1e3); num, den = np.zeros(T.shape), np.zeros(T.shape)      # smoothed over neighbours at the same depth
         r = max(2, int(4*scale))
@@ -54,7 +55,7 @@ def picture(F, cam, box, scale=1., tone=(205, 200, 192), occl=True):
         calm = (num/den)[hit]
         ao = 0
         for r in (.25, .6, 1.2): ao = ao+np.clip((r-F(p+n*r))/r, 0, 1.5)/3
-        sh = sh*(1-.45*np.clip(ao, 0, 1))*(.25+.75*calm)*1.12
+        sh = sh*(1-.45*np.clip(ao, 0, 1))*(.45+.55*calm)*1.12
     im[hit] = np.clip(sh[:, None]*np.array(tone)*1.12, 0, 255)
     return Image.fromarray(im)
 def beside(photo, clay): 

@@ -19,7 +19,7 @@ def courses():
     for p, k in ((i, (29, 28, 27)), (o, (29, 28, 27)), (u, (11, 12, 13))): p[list(k), 0] += .95, .45, .15
     for p, k in ((i, (1, 2)), (o, (1, 2)), (u, (9, 8))): p[list(k), 0] += .35, .2      # beside the tip on the left the sight lines run almost along the lip and leave its depth open: eased toward the right side's run (a guess)
     return i, o, u, (a, b, c)
-HOLE = [(1675,1800),(2600,1800),(2600,1876),(2545,1887),(2500,1915),(2450,1948),(2350,1970),(2250,1990),(2190,2005),(2155,2036),(2130,2033),(2100,2015),(2050,2012),(1990,2003),(1950,1980),(1900,1962),(1830,1953),(1760,1952),(1700,1957),(1690,1905),(1668,1870)]
+HOLE = [(1675,1800),(2600,1800),(2600,1876),(2550,1895),(2480,1928),(2400,1955),(2300,1982),(2200,2003),(2110,2013),(2020,2008),(1920,1990),(1820,1968),(1750,1955),(1700,1945),(1688,1905),(1668,1870)]      # its lower edge is torn in the photo; built clean
 FINE = .17       # mm, how deep the fine groove goes: a guess, no photo shows it
 def lips_on(f, lo, h):
     """Groove and band laid on the closed skin."""
