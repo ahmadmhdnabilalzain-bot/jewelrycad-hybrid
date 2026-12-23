@@ -289,6 +289,7 @@ def test_a_style_a_figure_and_the_back_bring_their_pages():
     gulf = brief.brief(parse(reading_of(kind='necklace', elements=[element('style.gulf_bridal')]), 'r.yaml'))
     assert 'agent/skills/styles_eastern.md' in gulf and 'murta' in gulf
     assert 'agent/skills/styles_western.md' not in gulf and 'agent/skills/back.md' in gulf
+    assert 'Bahrain' in gulf and 'Oman' in gulf, 'the countries with no record must be named in the brief'
     deco = brief.brief(parse(reading_of(kind='pendant', elements=[element('style.art_deco')]), 'r.yaml'))
     assert 'agent/skills/styles_western.md' in deco and 'calibr' in deco
     figure = brief.brief(parse(reading_of(kind='pendant', elements=[element('motif.human')]), 'r.yaml'))

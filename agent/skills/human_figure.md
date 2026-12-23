@@ -62,8 +62,8 @@ Christian gestures yet: copy the photo's fingers exactly.
   folds between those points; clinging drapery follows the planes of the body and shows its twist
   ([Drapery](https://en.wikipedia.org/wiki/Drapery), after Kenneth Clark).
 - Build the body first, then the cloth as a skin over it, then folds as cuts and ridges that start at a point of pull
-  (shoulder, hip, gathered hand) and fade out: `clay.trace_line`, then `clay.carve`; a fold, lock or cheek that is a body of its own is a `clay.masses` part
-  (see [animals](animals.md), "Mane in large locks").
+  (shoulder, hip, gathered hand) and fade out: `clay.trace_line`, then `clay.carve`; for locks of hair see
+  [animals](animals.md), "Mane in large locks".
 - Few deep folds of unequal width beat many equal ones (judgement). Wrong: parallel grooves like a comb, folds that ignore
   the knee, cloth that hides where the body is.
 

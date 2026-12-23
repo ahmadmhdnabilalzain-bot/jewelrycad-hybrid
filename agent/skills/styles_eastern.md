@@ -9,7 +9,9 @@ Lines marked (judgement) have no source. No size here is a build size: take size
   (murtaʿasha), longer necklaces, a forehead or head ornament, belt, hand ornament, spiked cuffs (bu shouk)
   ([Bakker and McKeown](https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry),
   [UAE Ministry of Culture](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/)).
-- **Shared by the neck pieces below:** 4 of 4 are a row of units that move on each other, never one rigid collar;
+- **Gaps:** no record was read for **Bahrain**, and no **gold** piece from **Oman**: nothing below speaks for either,
+  so build theirs from the photo alone and say so.
+- **Shared by the neck pieces below (Qatar and UAE):** 4 of 4 are a row of units that move on each other, never one rigid collar;
   3 of the 3 with a description hang things from the row (chains, pendants, bells); pearls or beads in 3 of 3.
 - **Layout:** repeated units either side of the neck, the larger or set unit at the centre (murtaʿasha: stones on the
   central squares), hanging rows below; pendants end in pearls, small crescents or almonds (UAE).
@@ -23,17 +25,36 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 
 ## Gulf reference pieces
 
-Read through search results; open the record before quoting more. No Bahraini record and no gold Omani one was found:
-the British Museum's Omani necklaces found are silver with amulet cases.
+Read through search results; open the record before quoting more.
+
+### Qatar
 
 | Piece, date | What it is | Size as recorded |
 |---|---|---|
-| [Qatar, Merta'asha necklace, 20th c.](https://artsandculture.google.com/asset/gold-necklace-unkown/AgFdFFJFJ3OGVA) | bridal: jewelled openwork plaques joined by seven chains, seed pearls | 65 x 27 cm (units as listed) |
-| [Qatar, marriya QNM.2012.237.1](https://collections.qm.org.qa/en/objects/marriya-qnm20122371) | gold necklace | 463 x 145 x 13 mm |
-| [Qatar, mariyya misbah](https://collections.qm.org.qa/en/objects/marriat-misbah-qnm20115921) | everyday necklace: small oval gold beads, granulated ends | bead 44.5 x 21.2 x 10.6 mm as listed |
-| [UAE, murtaʿisha](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/) | squares side by side, circles on short chains below | ornament up to 15 cm wide |
-| [Saudi, kaffa forehead ornament, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/453252) | gold, turquoise, garnets, pearls (Najd) | 12 x 9.8 x 1.5 cm |
-| [Saudi, hollow bead, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/452961) | sheet, wire, granulation, turquoise; strung with coral and turquoise | 4.1 cm high, 2 cm across |
+| [Merta'asha necklace, 20th c.](https://artsandculture.google.com/asset/gold-necklace-unkown/AgFdFFJFJ3OGVA) | bridal: jewelled openwork plaques joined by seven chains, seed pearls | 65 x 27 cm (units as listed) |
+| [marriya QNM.2012.237.1](https://collections.qm.org.qa/en/objects/marriya-qnm20122371) | gold necklace | 463 x 145 x 13 mm |
+| [mariyya misbah](https://collections.qm.org.qa/en/objects/marriat-misbah-qnm20115921) | everyday necklace: small oval gold beads, granulated ends | bead 44.5 x 21.2 x 10.6 mm as listed |
+
+### UAE
+
+| Piece, date | What it is | Size as recorded |
+|---|---|---|
+| [murtaʿisha](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/) | squares side by side, circles on short chains below | ornament up to 15 cm wide |
+
+### Saudi
+
+| Piece, date | What it is | Size as recorded |
+|---|---|---|
+| [kaffa forehead ornament, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/453252) | gold, turquoise, garnets, pearls (Najd) | 12 x 9.8 x 1.5 cm |
+| [hollow bead, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/452961) | sheet, wire, granulation, turquoise; strung with coral and turquoise | 4.1 cm high, 2 cm across |
+
+### Bahrain
+
+Gap: no record read.
+
+### Oman
+
+Gap for gold: the British Museum necklaces found are silver with amulet cases.
 
 ## Ottoman and Turkish
 
@@ -45,8 +66,8 @@ Two different things: the old court and bridal work, and today's Turkish 22 k wo
   fine twisted wire bent into small motifs and soldered together (Mardin, Midyat; also silver).
 - **Layout** (judgement): old work has one rosette or blossom leading, sprays or a crescent round it, drops below; a
   girdle clasp is wide and low (12.1 x 4.4 cm, Met 881755). Modern bands repeat without a centre.
-- **Build, flowers:** domed blossoms and separate leaves over one another (`clay.masses` where on the branch, else
-  `bench.foliage`); cabochons in collets, never faceted stones where the photo has domes.
+- **Build, flowers:** domed blossoms and separate leaves over one another (`bench.foliage`);
+  cabochons in collets, never faceted stones where the photo has domes.
 - **Build, filigree:** a frame wire, then the infill one gauge thinner (`bench.patterns`, `bench.strands`, gauge ladder in
   `analysis/CONVENTIONS.md`); every wire soldered to its neighbour along a length.
 - **Build, hasır:** the real wire is 31 to 32 microns, far below any casting: model the band solid-backed with the weave

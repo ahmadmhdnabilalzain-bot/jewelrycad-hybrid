@@ -45,7 +45,7 @@ before reads as another animal.
 2. **Big planes:** skull, muzzle block, lower jaw, cheek, as `forms.Facets` (`Facets.around` from corner points), not balls.
 3. **Brow and eye sockets:** the brow is the lower edge of the forehead, one form; the socket a flat-floored almond cut
    into it; the eyeball a round form that leaves the corners open. A cheek, brow or lip that is a body of its own is a
-   mass (see "Mane in large locks"), not a stroke.
+   `clay.masses` part (not approved for locks or blossoms), not a stroke.
 4. **Muzzle:** two whisker pads as low swellings either side of a shallow middle groove; the nose leather a flat triangle
    plane on top; nostrils at its **sides**, under its edge; the mouth line one crisp cut running back under the eye.
 5. **Upper lid:** a narrow ridge over the eyeball, carried past both corners; the lower lid only on a large head (table
@@ -84,17 +84,15 @@ A 4 mm head has no room for soft lids ([figures](figures.md), "Not solved"): the
 
 ## Mane in large locks
 
-- **Raised strokes do not make a mane:** `clay.raise_` along lines reads as strips stuck on a pebble. Each lock is a
-  domed body from its own closed outline, lying over its neighbour and meeting it in a crisp valley: `clay.masses` with
-  one `clay.Mass` (outline, height, crest) per lock, listed from the lowest to the highest. The same for cheeks, brow
-  lobes and large feathers. `masses` is on branch `claude/master-b-sculpting-surface` (7f6c832a): check it is in your
-  checkout.
+- **Raised strokes do not make a mane:** `clay.raise_` along lines reads as strips stuck on a pebble. `clay.masses` gave
+  sausages and is not approved for locks or blossoms. Use `lion.Row` for a lion and `bench.foliage` for other locks and
+  large feathers, and judge the render against the photo before going on.
 - A lock is a broad S or C shaped form with a pointed end, a midrib groove and a clear valley to its neighbour. Big first:
   decide the number of locks and rows from the photo, shortest at the face, longer toward neck and chest.
 - Each row lies over the roots of the next. Vary length and curl; never a comb of equal stripes, never noise texture.
 - On a small head use few large locks: each wide enough for its midrib groove and a valley to its neighbour, both at the
   groove sizes of [relief](relief.md), step 8.
-- Tool: `clay.masses`, then `clay.carve` for the midrib grooves; `lion.Row` for the ready lion head; `bench.foliage`.
+- Tool: `lion.Row` for the ready lion head; `bench.foliage`; `clay.carve` for the midrib grooves.
 
 ## Feathers and wings
 
