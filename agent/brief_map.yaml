@@ -328,7 +328,7 @@ parts:
       - 'agent/CHECKLIST.md#Metal?fillet'
     skills: [agent/skills/cage.md, agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
              agent/LIBRARY.md]
-    tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/part_library/star_rosette.py#rosette', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
@@ -361,8 +361,8 @@ parts:
     stage: 5
     fine: true
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.texture.scale']
-    skills: [agent/skills/surface.md, agent/skills/colour_and_finish.md, agent/skills/scales.md]
-    tools: ['engine/texture.py#apply_layers', 'engine/bench/scales.py', 'engine/bench/feathering.py', 'engine/bench/patterns.py', 'engine/surface_detail.py', 'engine/bench/studded.py', 'engine/bench/units.py']
+    skills: [agent/skills/surface.md, agent/skills/colour_and_finish.md, agent/skills/scales.md, agent/LIBRARY.md]
+    tools: ['engine/bench/part_library/region.py#textured', 'engine/texture.py#apply_layers', 'engine/bench/scales.py', 'engine/bench/feathering.py', 'engine/bench/patterns.py', 'engine/surface_detail.py', 'engine/bench/studded.py', 'engine/bench/units.py']
   - match: [blind_pocket]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.blind_pocket.cutout']

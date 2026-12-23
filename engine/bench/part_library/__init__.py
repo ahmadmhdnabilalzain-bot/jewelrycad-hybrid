@@ -6,6 +6,8 @@
     shank       an openwork ring shank: rails, lattice, sizing plate
     gallery     a looped or arcaded ring of wire work under a head
     border      a milgrain or rope border along a traced line
+    region      a surface texture inside a traced outline
+    star_rosette  a ribbed rosette by size and petal count
     lace_dome   a dome pierced with openings traced on the photo
 
 One page with an example of each: agent/LIBRARY.md.

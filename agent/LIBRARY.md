@@ -106,10 +106,34 @@ metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.
 
 Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises.
 Range: bead 0.4 to 1.2, rope 0.5 to 1.8 over all. `normal` is the way out of the face (default +Z).
-`cad.ornaments.rope` is the exact CAD form, but takes minutes on a long edge (227 s for 33 mm).
+Do not use `cad.ornaments.rope` for long lines (227 s for 33 mm): `border.rope` is built on `lattice.rope`.
 
 ```python
 line = np.column_stack([pierced.closed_curve(traced_mm), np.full(n, top)])
 metal = border.milgrain(metal, line, bead=.5, closed=True)
 metal = border.rope(metal, line, diameter=.8, closed=True)
+```
+
+## Texture inside a traced outline (`region.textured`)
+
+Hammered, florentine, rigato, bark, diamond_cut, scale, brushed or fur inside the outline, seen from the top (+Z);
+the rest stays polished. Gauges as in `texture.TEXTURES`. Outline at least 3 mm², wall behind the cut as
+`texture.apply_layers` keeps it. For a band, use `texture.apply_layers` with a region name.
+
+```python
+traced = trace.to_chart(cam, trace.Flat(), px)
+metal = region.textured(metal, traced, 'hammered')
+metal = region.textured(metal, traced, 'florentine', angle_deg=30)
+```
+
+## Ribbed rosette (`star_rosette.rosette`)
+
+Ribbed petals round a folded star with a bead, by size and petal count; one star tip under each petal. Range: 9 to
+25 mm over the tips, 6 to 16 petals. Smaller or with fewer petals they come off the star. A stone seat in the middle:
+`cad.rosette.ribbed_rosette(centre='seat')`. Flat star and quatrefoil outlines: `bench.straps.star`.
+
+```python
+metal = star_rosette.rosette(14, 8)
+metal = star_rosette.rosette(9, 6)
+metal = star_rosette.rosette(25, 16)
 ```
