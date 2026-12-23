@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import sys
+import warnings
 from pathlib import Path
 
 import manifold3d as m3d
@@ -14,6 +15,7 @@ from skimage.measure import find_contours
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import cage as G
+from cad import sculpt as S
 from bench.camera import Camera
 
 UP, AROUND = (0, 1, 0), 12
@@ -118,6 +120,73 @@ def test_refusals_say_what_is_wrong():
     raises('no loop', c.move, 'jowl', (0, 0, 1))
     raises('not joined', c.line, 'x', [('neck', 0), ('brow', 0)])
     raises('next to each other', c.split, 'neck', 'brow', .5, 'mid')
+
+
+# ---------------------------------------------------------------- folds
+
+def flipped(before: G.Cage, after: G.Cage) -> int:
+    was, now = (S.poly_normals(c.V, c.F)[1] for c in (before, after))
+    return int(((was * now).sum(1) < 0).sum())
+
+
+def test_a_move_that_would_turn_a_face_over_is_held_and_named():
+    c = head()
+    before = c.copy()
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter('always')
+        c.move('brow', (-12, 0, 0))                          # past the cheek ring, 4 mm behind it
+    assert flipped(before, c) == 0 and mirrored(c.V)
+    went = before.V[c.names['brow'], 0] - c.V[c.names['brow'], 0]
+    assert 2 < went.max() < 4.01, went.max()
+    assert 'brow' in c.held[-1] and 'held' in str(said[-1].message)
+
+
+def test_a_push_through_the_far_side_stops_a_wall_short_of_it():
+    c = head()
+    c.inset('cheek', 'muzzle', cols=(1, 3), by=.3, name='pit')
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        c.extrude('pit', out=-8, name='floor')                      # the head is 6 mm thick
+    assert any('floor' in h for h in c.held), c.held
+    assert closed(c).volume() > 0 and c.solid(step=.3, wall=.5).volume() > 0
+
+
+def test_an_edit_within_its_room_is_not_held():
+    c = head()
+    c.extrude('neck', 'cheek', cols=(1, 3), by=(0, 1.5, 1.0), shrink=.5, name='ear')
+    c.move('brow', (0, .5, 0))
+    assert c.held == []
+
+
+def test_a_fit_that_would_fold_is_held_and_says_where():
+    start = head()
+    far = head()
+    far.V[far.names['brow'], 0] -= 6                          # the traces want the brow and cheek rings swapped
+    far.V[far.names['cheek'], 0] += 6
+    views = [G.View(FRONT, lines={n: loop_px(far, n, FRONT) for n in ('brow', 'cheek')})]
+    fitted, report = G.fit(start, views, within=99)
+    assert flipped(start, fitted) == 0 and mirrored(fitted.V)
+    assert report.held and 'fold limit' in str(report), report
+
+
+# ---------------------------------------------------------------- held sizes
+
+def test_a_held_width_stays_through_the_fit_and_the_miss_is_reported():
+    wide = head([(n, at, u, d, w * 1.3) for n, at, u, d, w in TRUE])
+    mesh = wide.mesh(step=.2)
+    views = [G.View(cam, outline=silhouette(mesh, cam)) for cam in (FRONT, TOP)]
+    start = head()
+    start.hold('z', 6.0)
+    assert abs(np.ptp(start.mesh(.3).vertices[:, 2]) - 6.0) < .03
+    fitted, report = G.fit(start, views, within=99)
+    assert abs(np.ptp(fitted.mesh(.2).vertices[:, 2]) - 6.0) < .03
+    assert mirrored(fitted.V) and 'held: z 6.00 mm' in str(report), report
+    free = G.fit(head(), views, within=99)[1]
+    assert max(p.after_max for p in report.parts.values()) > max(p.after_max for p in free.parts.values())
+
+
+def test_hold_refuses_an_axis_that_would_break_the_mirror():
+    raises('mirror', head().hold, (0, 1, 1), 6.0)
 
 
 # ---------------------------------------------------------------- walls
