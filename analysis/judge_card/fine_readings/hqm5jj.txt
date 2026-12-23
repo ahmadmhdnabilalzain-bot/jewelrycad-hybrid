@@ -1,0 +1,13 @@
+SAME | main | overall outline | wide openwork dome on a band that dips at the front and narrows to the back | same outline and proportions
+WRONG | main | domed flower at the front right | one unbroken round flower dome with complete rings of rays | a large torn gap runs from the centre down to the rim, a segment is pushed inward and turned, forming a second broken fan beside it
+SAME | main | beaded flower centre | round cluster of beads with pointed petals round it | same bead cluster and petals
+WRONG | main | zigzag ring round the centre | closed ring of small open triangles | ring is broken at the front right and its cut piece sits displaced to the right
+WRONG | main | beaded and twisted rays | even fan of bead and rope rays all round the dome | rays broken off at the gap, a displaced block of rays overlaps the others at the right
+SAME | main | rest of the dome, left and back | regular rays with pierced gaps | same rays and gaps
+SAME | minor | granulated leaves beside the dome | drop-shaped leaves filled with beads | same leaves
+SAME | minor | end panels on the shoulders | bordered panels with grains, oval drops and slanting bars | same panels
+SAME | minor | small wheel rosettes and scrolls | little spoked wheels and curled wires near the edge | same wheels and scrolls
+SAME | main | slotted front edge | wavy rail with a row of upright oval slots and a rope border | same rail, slots and rope
+SAME | minor | sides of the shank | row of small cells along the edge with beaded border | same cells and border
+SAME | minor | slots inside the shank | rows of small rectangular slots | same rows
+WORST: domed flower: close the torn gap at the front right and put the displaced segment of rays and zigzag ring back in line.

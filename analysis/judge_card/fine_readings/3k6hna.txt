@@ -1,0 +1,13 @@
+SAME | main | overall outline and band | wide domed band tapering to the back, animal lying over the top | same outline, width and taper
+SAME | main | big cat body | smooth arched back and shoulders draped over the shank and ending in a step at the side | same body, arch and end step
+WRONG | main | face of the cat | clear eyes with lids under the brow, nose, muzzle and mouth line | melted smooth: the eyes are gone but for a shallow hollow, nose and mouth no longer read
+WEAK | minor | ears | two small pointed ears standing up with a hollow inside | same place, but thinned to small slivers without a hollow
+SAME | main | forelegs | two bent forelegs, elbow out at the right, reaching forward | same two legs in the same pose
+WEAK | main | right-hand paw | separate slim toes with deep gaps and a clear inner toe | same toes, but the gaps are partly filled and the back of the paw is softened, inner toe shrunk
+SAME | main | left-hand paw | spread toes with claws | same toes and claws
+SAME | main | stone row | five round stones across the band with bead prongs between them | five round stones with the same bead prongs
+SAME | minor | rims beside the stone row | raised rail above and below the stones | same rails
+WEAK | minor | engraved crack lines on the shoulder | irregular winding grooves and scratches | same lines, the small curved one between the paws is almost washed out
+SAME | minor | openings under the chest | two small angular windows in the band floor | same two windows
+WEAK | minor | gap behind the neck | narrow straight-edged sliver of light | wider opening with an uneven edge
+WORST: face of the cat: carve the eyes, nose and mouth again, the face is melted smooth.

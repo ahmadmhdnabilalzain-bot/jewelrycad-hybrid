@@ -1,0 +1,9 @@
+SAME | main | overall outline | slim open ring whose two ends meet at a large round head and a small round one below it | same layout and proportions
+SAME | main | large round head | deep round cup with a smooth raised rim | same cup, depth and rim
+SAME | main | stone cluster | seven round stones, six round one, filling the head | same seven stones, same size and arrangement
+SAME | minor | bead prongs in the cluster | small beads between the stones and round the outside | same beads, all present
+SAME | main | small lower stone | one round stone below the large head | one round stone, same size
+SAME | minor | bezel of the small stone | tall plain tube with a broad flat rim | same tube and rim
+SAME | minor | link between the two heads | short bridge under the rim of the large head | same bridge
+SAME | main | band | slim band, rounded outside and flat inside, sweeping to the head at the right and to the tube at the left | same band and sweep
+WORST: nothing

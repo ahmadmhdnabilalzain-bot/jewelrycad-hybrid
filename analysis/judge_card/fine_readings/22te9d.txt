@@ -1,0 +1,9 @@
+SAME | main | overall outline | slim ring splitting into an eye-shaped open frame across the top | same outline and proportions
+SAME | main | eye-shaped frame | two smooth rounded wires bowing apart and meeting in a point at each side | same two wires and points
+SAME | main | stones | thirteen small round stones in a diamond-shaped lattice, rows of one, three, five, three, one | same thirteen stones, same places and size
+WEAK | main | posts of the lattice | thick flat-topped round posts, all of one thickness, round every stone | same posts and places, but two beside the stone at the right-hand edge are slightly thicker and oval
+SAME | minor | openings in the lattice | small square gaps between the settings | same gaps
+SAME | minor | joints of lattice and frame | lattice touches the frame at its upper and lower corner posts | same two joints
+WRONG | main | shank at the left shoulder | smooth evenly rounded band running into the frame | band is pinched and twisted there, with a sharp corner in the outline and slanting creases, also seen in the side views
+SAME | main | rest of the shank | plain smooth band, flat inside | same plain band
+WORST: shank at the left shoulder: make it a smooth evenly rounded band again, it is pinched and creased.

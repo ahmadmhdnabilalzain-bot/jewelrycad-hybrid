@@ -1,0 +1,10 @@
+SAME | main | overall form | pair of four-prong round solitaire studs | same pair, same head proportions
+SAME | main | stones | one large round brilliant in each stud | one round brilliant in each, same size
+WRONG | main | front lower prong of the left stud | prong comes over the edge of the stone and ends in a round ball tip | the tip is cut off: the prong ends in a flat face at the girdle and does not hold the stone
+SAME | main | other three prongs of the left stud | rounded prongs with ball tips | same prongs and tips
+SAME | main | prongs of the right stud | four rounded prongs with ball tips | same four prongs and tips
+SAME | main | upper gallery ring | round wire under the girdle between the prongs | same wire
+SAME | minor | lower gallery wires | second curved wire ring further back with an open gap | same second ring and gap
+WEAK | minor | posts | straight post behind each head | same posts, reaching slightly further beyond the head than in the photo
+SAME | minor | screw thread | fine thread along the post | same fine thread
+WORST: front lower prong of the left stud: rebuild the missing ball tip over the edge of the stone.

@@ -1,0 +1,12 @@
+SAME | main | overall outline and band | wide domed band tapering to the back, animal lying over the top | same outline, width and taper
+SAME | main | big cat body | smooth arched back and shoulders draped over the shank and ending in a step at the side | same body, arch and end step
+SAME | main | head and face | feline head looking down with brow, eyes, nose, mouth and two small ears | same head, same features readable
+SAME | main | forelegs | two bent forelegs, elbow out at the right, reaching forward | same two legs in the same pose
+SAME | main | paws | spread toes with claws and a thumb-like toe on each paw | same toes and claws in the same place
+SAME | main | stone row | five round stones across the band with bead prongs between them | five round stones with the same bead prongs
+SAME | minor | rims beside the stone row | raised rail above and below the stones | same rails
+SAME | minor | engraved crack lines on the shoulder | irregular winding grooves and scratches under the paws | same lines in the same places
+SAME | minor | openings under the chest | two small angular windows in the band floor under the chest | same two windows
+WRONG | minor | far flank of the body, seen through the gap behind the neck | the flank wall closes the view, only a narrow straight-edged sliver of light passes | a ragged oval hole goes through the flank wall, a wider opening with an uneven edge, also seen from below
+SAME | minor | hollow inside the back of the body | rounded recess behind the body at the side of the shank | same recess
+WORST: the ragged hole through the far flank of the cat's body behind the neck: close the wall.

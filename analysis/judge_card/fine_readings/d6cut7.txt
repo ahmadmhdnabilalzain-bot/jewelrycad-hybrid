@@ -1,0 +1,10 @@
+SAME | main | overall form | pair of four-prong round solitaire studs | same pair, same head proportions
+SAME | main | stones | one large round brilliant in each stud | one round brilliant in each, same size
+WRONG | main | upper left prong of the right stud | one smooth rounded prong with a single ball tip | broken up into displaced lumps: the prong is cut, a second flat-ended stub stands outside it and a loose fragment sticks out to the left
+SAME | main | other three prongs of the right stud | rounded prongs with ball tips | same prongs and tips
+SAME | main | prongs of the left stud | four rounded prongs with ball tips | same four prongs and tips
+WRONG | minor | gallery ring of the right stud, left side | wire ring runs unbroken under the edge of the stone | wire is cut off at the left below the broken prong, a piece is missing
+SAME | minor | gallery wires of the left stud | two curved wire rings with an open gap | same rings and gap
+WEAK | minor | posts | straight post behind each head | same posts, reaching slightly further beyond the head than in the photo
+SAME | minor | screw thread | fine thread along the post | same fine thread
+WORST: upper left prong of the right stud: replace the displaced fragments by one whole ball-tipped prong joined to the gallery ring.

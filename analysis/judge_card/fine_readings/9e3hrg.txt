@@ -1,0 +1,10 @@
+SAME | main | overall outline | slim oval hinged bangle of round tube | same outline and tube thickness
+SAME | main | four square blocks | four square box plates spaced along the front | four blocks, same size and spacing
+SAME | main | stones | one round brilliant in each block, four in all | four round brilliants, same size
+SAME | minor | prong cups | stone in a multi-prong cup standing in a round hole of the block | same cups, prongs and holes
+SAME | minor | bead rows | three small beads on the top and three on the bottom edge of every block | same three and three on all four blocks
+SAME | main | twisted wire | fine rope wire winding round the tube between and beside the blocks | same rope wire, same path, twist readable
+SAME | minor | end caps at hinge and clasp | thick square caps with a curved cut at the front | same caps and curves
+SAME | minor | small rings at the clasp | one ring standing up and one pointing outward at the right | same two rings
+SAME | main | back half of the bangle | plain smooth round tube | same plain tube
+WORST: nothing

@@ -1,0 +1,9 @@
+SAME | main | overall outline and proportions | square solitaire head hanging in the middle of a V of chain | same square head and same V
+SAME | main | centre stone | one large round brilliant filling the square head | one round brilliant of the same size and place
+WRONG | main | upper right corner claw | full pyramid-shaped claw with a pointed facet, covering the corner of the stone | the claw is cut away: a round scoop has removed its inner half and the pyramid, only a thin L-shaped outer rim is left and the stone edge lies bare
+SAME | main | upper left corner claw | faceted pyramid claw over the stone | same pyramid claw, same size
+SAME | main | two lower corner claws | faceted pyramid claws on tall square corner posts | same pyramids on the same posts
+SAME | minor | open lower gallery | corner posts turn inward at the foot with a gap between them | same inward feet with the same gap
+SAME | minor | side rings | one round ring at each upper corner carrying the chain | same two rings, same place and size
+SAME | main | chain | fine oval cable links, alternately face-on and edge-on, nine face-on links each side | same oval links, same count and rhythm
+WORST: upper right corner claw: rebuild the full pyramid claw over the stone; it is cut away to a thin rim.

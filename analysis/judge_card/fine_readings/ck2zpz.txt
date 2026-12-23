@@ -1,0 +1,11 @@
+SAME | main | overall outline | slim ring with a second band swinging out at the left to a flower set beside the main band | same layout and proportions
+WEAK | main | three kite-shaped petals | flat crisp kites with sharp straight edges right up to the stone | same kites, but near the stone their arms are melted, rounded and sagging instead of flat and sharp
+WEAK | main | openings in the petals | kite-shaped windows with straight sides and sharp corners | same windows, sides bulged and corners rounded toward the stone
+SAME | main | centre stone | one round brilliant at the meeting point of the petals | one round brilliant, same size
+WRONG | main | centre prongs and seat | three clear full ball prongs standing on the flat arms, solid metal under the stone | prongs shrunk to small thin tips melted into the arms, metal round and under the stone eaten away so the stone lies open from below
+SAME | main | stone row on the band | row of small round stones along the front, five left of the upper petal, five right and one seen through its window | same count and spacing
+SAME | minor | bead prongs of the row | pairs of small beads between the stones and at both ends | same beads
+WEAK | main | curved second band | flat band running with full width to the stone | same band, its end at the stone is thinned and rounded
+SAME | minor | split at the left | pointed slot where the two bands part | same slot
+SAME | minor | main shank | plain flat-sided band | same band
+WORST: centre prongs and seat: rebuild three full ball prongs and a solid crisp seat, the metal round the stone is melted away.

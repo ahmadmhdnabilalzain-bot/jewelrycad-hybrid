@@ -1,0 +1,9 @@
+SAME | main | overall form | pair of four-prong round solitaire studs | same pair, same head proportions
+SAME | main | stones | one large round brilliant in each stud | one round brilliant in each, same size
+SAME | main | prongs | four rounded prongs with ball-shaped tips on each head | same four prongs and ball tips on each
+SAME | main | upper gallery ring | round wire under the girdle between the prongs | same wire
+SAME | minor | lower gallery wires | second curved wire ring further back with an open gap between | same second ring and gap
+SAME | minor | open basket | prongs tapering back to the post, open between them | same open basket
+WEAK | minor | posts | straight post behind each head | same posts, reaching slightly further beyond the head than in the photo
+SAME | minor | screw thread | fine thread along the post | same fine thread
+WORST: posts: shorten them slightly to the length in the photo.

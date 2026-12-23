@@ -1,0 +1,11 @@
+SAME | main | overall outline | slim ring with a curved leaf-like diamond-shaped frame across the top | same ring and same frame outline
+WRONG | main | shank under and left of the head | smooth even band running cleanly up to the head | the inner side is eaten away with a ragged edge at the left shoulder, the band thins there and is cut through under the head in the side view
+SAME | main | curved outer frame | smooth wavy wire border with two pointed corners | same border and corners
+SAME | main | stones | seven round stones, six round one | seven round stones in the same cluster
+WRONG | main | stone cups | each stone sits in its own solid round cup with a visible wall, front cups standing deep | the cup walls under the stones at the front and left are gone, stones hang on thin prongs over a ragged hollow
+WEAK | minor | prongs | small ball-tipped prongs shared between the stones | same prong tips in place, the outer ones stand free as thin pins without the cup behind them
+WRONG | minor | openwork at the front left of the frame | small angular window with a solid web up to the cluster | web eaten away to a much larger irregular opening
+SAME | minor | openwork at the back and top corner | angular windows with flat bars to the frame | same windows and bars
+WEAK | minor | openwork at the right corner | crisp small cells between thin webs | same cells but uneven, melted webs
+SAME | minor | lower half of the shank | plain rounded band, flat inside | same plain band
+WORST: shank under and left of the head: rebuild it as a solid smooth band up to and under the head; it is eaten away and cut through.

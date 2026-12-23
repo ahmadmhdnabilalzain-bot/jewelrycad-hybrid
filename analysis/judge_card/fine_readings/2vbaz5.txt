@@ -1,0 +1,10 @@
+SAME | main | overall outline | slim ring with a curved leaf-like diamond-shaped frame across the top | same ring and same frame outline
+SAME | main | shank | smooth rounded band, flat inside, running cleanly up to the head | same smooth band, same width
+SAME | main | curved outer frame | smooth wavy wire border with two pointed corners | same border and corners
+SAME | main | stones | seven round stones, six round one | seven round stones in the same cluster, same size
+SAME | main | stone cups | each stone in its own solid round cup with a visible wall | same cups and walls
+SAME | minor | prongs | small ball-tipped prongs shared between the stones | same prongs, all present
+SAME | minor | openwork round the cluster | angular windows with flat bars and webs to the frame | same windows, bars and webs
+SAME | minor | openwork at the right corner | small cells between thin webs | same cells
+SAME | minor | support under the head | short round post joining head and shank | same post
+WORST: nothing

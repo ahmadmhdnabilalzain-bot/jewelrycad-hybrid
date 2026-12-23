@@ -1,0 +1,11 @@
+SAME | main | overall outline | slim band with ends crossing into a looped open front | same outline and proportions
+MISSING | main | third stone from the left in the row | largest round stone in the middle-left of the wavy row | no stone, only an empty drilled seat with a hole through it
+SAME | main | other five stones | five round stones, two left and three right of the third | same five stones, sizes graded alike
+SAME | main | wavy setting bar | curved bar with a pointed left end carrying the stones | same bar and point
+SAME | minor | bead prongs | small beads above and below between the stones | same beads
+SAME | main | round-wire loop | large oval wire loop passing over the left band and joining the right one | same loop, same thickness
+SAME | main | pointed peak | left band rising to a sharp point and turning down to the setting bar | same peak and angle
+SAME | main | right band end | broad flat band sweeping up under the setting bar | same sweep and width
+SAME | minor | small gap with struts at the right end of the row | little pierced opening under the last stones | same opening
+SAME | main | shank | plain flat band | same plain band
+WORST: third stone from the left in the row: set the missing round stone into the empty seat.

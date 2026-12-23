@@ -1,0 +1,11 @@
+WEAK | main | overall outline | closed line bracelet, the loop reads as a flat narrow oval in this view | same line bracelet and height, the loop reads deeper and more open front to back
+SAME | main | row of stones | continuous row of equal square princess-cut stones, one in each link | same row of square princess-cut stones, same size and spacing
+SAME | main | links | square box links standing edge to edge with narrow gaps | same box links and gaps
+SAME | main | corner prongs | small square claw at each corner of every stone | same square claws, all present
+SAME | minor | top gallery openings | rectangular window in the upper edge of every link | same windows
+SAME | minor | open link backs and hinges | rectangular open backs joined by small hinge tongues | same backs and tongues
+SAME | minor | clasp plate | closed link back with a round hole and a fine frame line | same plate, hole and line
+SAME | minor | clasp tongue link | double-width link with a pierced spring tongue inside | same link and tongue
+SAME | minor | safety bar | upright flat bar across the clasp with a hinge at its top | same bar and hinge
+SAME | minor | thumb piece | small ribbed spindle above the clasp | same ribbed spindle
+WORST: overall outline: check the front-to-back depth of the loop, it reads deeper than in the photo.

@@ -1,0 +1,9 @@
+SAME | main | overall outline | wide flat band of even width | same band, same width and thickness
+SAME | main | raised plain rims | broad smooth rail along both edges with a fine step to the middle | same rails and step
+SAME | main | large scroll motifs | pairs of volutes with leaf fronds in raised wire-like relief on both sides of the middle motif | same volutes and fronds, relief clear and crisp
+SAME | main | small middle motif | palmette with curls and a three-stroke tail between the large scrolls | same palmette, curls and tail
+SAME | main | blue stones | round blue stones set at intervals round the band, two in view on the outside | same round blue stones, same places, size agrees
+SAME | main | prongs | four thick cylindrical flat-topped posts round each stone | same four posts
+SAME | minor | field behind the scrolls | plain smooth recessed ground | same plain ground
+SAME | minor | inside of the band | smooth, with a round open seat behind each stone | same smooth inside and round holes
+WORST: nothing

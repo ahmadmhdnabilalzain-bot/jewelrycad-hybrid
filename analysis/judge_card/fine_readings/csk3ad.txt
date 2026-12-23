@@ -1,0 +1,12 @@
+SAME | main | overall outline | wide openwork dome on a band that dips at the front and narrows to the back | same outline
+WEAK | main | back part of the shank | full band, deep at the bottom from the inner edge to the outer beaded edge | same band but slightly slimmer at the bottom, less metal between inner and outer edge
+SAME | main | beaded flower centre | round cluster of beads with pointed petals round it | same bead cluster and petals
+SAME | main | zigzag ring round the centre | closed ring of small open triangles with a pointed edge | same closed ring and openings
+SAME | main | beaded and twisted rays | even fan of bead and rope rays all round the dome with gaps between | same rays and gaps
+SAME | minor | granulated leaves beside the dome | drop-shaped leaves filled with beads | same leaves
+SAME | minor | end panels on the shoulders | bordered panels with grains, oval drops and slanting bars | same panels
+SAME | minor | small wheel rosettes and scrolls | little spoked wheels and curled wires near the edge | same wheels and scrolls
+SAME | main | slotted front edge | wavy rail with a row of upright oval slots and a rope border | same rail, slots and rope
+SAME | minor | sides of the shank | row of small cells along the edge with beaded border | same cells and border
+SAME | minor | slots inside the shank | rows of small rectangular slots | same rows
+WORST: back part of the shank: give it the full thickness of the photo at the bottom, it is slightly too slim.
