@@ -106,6 +106,17 @@ def check(judged: dict, where: str) -> None:
         refuse('same_piece', f'{yes >= NEEDED}, as {yes} of {of} say yes')
 
 
+def recount(judged: dict) -> bool | None:
+    """The rule of today over the faults a checked block keeps for each reader; None when it keeps no readings. It cannot
+    see what a block never held (an unseen main element, how many elements were read)."""
+    readings = judged.get('wrong')
+    if not (isinstance(readings, list) and len(readings) == judged['of'] and all(isinstance(r, list) for r in readings)):
+        return None
+    yes = sum(not any(str(x).endswith(', main)') for x in r)
+              and sum(str(x).endswith(', minor)') for x in r) <= MINOR_FAULTS for r in readings)
+    return yes >= NEEDED
+
+
 def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None) -> dict:
     """Writes the verdict into a piece's sign_off.json and returns the block. build: the digest of the scripts that were
     read (tools/bench_exam.py --digest); a verdict about no known build is refused."""

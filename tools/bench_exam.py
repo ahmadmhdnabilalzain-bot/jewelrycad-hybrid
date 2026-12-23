@@ -256,7 +256,10 @@ def judgement(committed: dict, digest: str) -> tuple[str, str]:
         return 'not judged', str(e)
     worst = j.get('worst_difference') or j.get('worst') or ''
     worst = '; '.join(filter(None, map(str, worst))) if isinstance(worst, list) else str(worst)
-    said = 'yes' if j['same_piece'] else 'no'
+    now = judging.recount(j)
+    if j['same_piece'] and now is None:
+        return 'not judged', 'sign_off.json keeps no readings: read it again'
+    said = 'yes' if j['same_piece'] and now else 'no'
     if not j.get('build'):
         return f'{said}, no build digest', worst
     return (said, worst) if j['build'] == digest else ('judged an older build', worst)

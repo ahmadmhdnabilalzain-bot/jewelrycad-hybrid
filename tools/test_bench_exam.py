@@ -88,6 +88,17 @@ def read_by(yes: int) -> dict:
     return judging.block(judging.tally([reading(i < yes, i) for i in range(3)]))
 
 
+def test_a_recorded_yes_is_counted_again_by_the_rule_of_today():
+    """A yes of an older rule (RJ-07) counts only if its recorded readings still say so."""
+    said = read_by(yes=3) | {'build': 'd1'}
+    minor, main = ['rim (EXTRA, minor)'], ['slats (EXTRA, main)']
+    assert B.judgement({'judged': said | {'wrong': [minor, [], main]}}, 'd1')[0] == 'yes'
+    assert B.judgement({'judged': said | {'wrong': [minor * 2, minor * 2, []]}}, 'd1')[0] == 'no'
+    for kept_nothing in (None, [], ['a lobed collar reads badly (one reader)']):
+        same, why = B.judgement({'judged': said | {'wrong': kept_nothing}}, 'd1')
+        assert same == 'not judged' and 'read it again' in why, (kept_nothing, same, why)
+
+
 def test_a_yes_that_no_reader_wrote_is_not_judged():
     """TD-01: the player who built the piece cannot type its verdict."""
     for typed in ({'same_piece': True, 'build': 'd1'}, {'same_piece': True, 'build': 'd1', 'card': judging.CARD_NAME},
