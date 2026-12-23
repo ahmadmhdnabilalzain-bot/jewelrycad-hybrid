@@ -85,6 +85,22 @@ def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 60) -> tr
     return out
 
 
+PLANE_DEG, FIRM_DEG = 3.0, 20.0         # the skin round a point: leaning less than this from its own mean, a plane; more, firm
+
+
+def planes(mesh: trimesh.Trimesh, over_mm: float = .5, n: int = 20000) -> dict:
+    """How faceted the skin is: the share of it that is `plane` and the share that turns `firm`ly (edges, small forms),
+    read within `over_mm` round n points spread evenly over it. A swell has neither."""
+    pts, face = trimesh.sample.sample_surface(mesh, n, seed=0)
+    normal = mesh.face_normals[face]
+    near = cKDTree(pts).query_ball_point(pts, over_mm)
+    lean = np.empty(n)
+    for i, k in enumerate(near):
+        mean = normal[k].sum(0)
+        lean[i] = np.degrees(np.arccos(np.clip(normal[k] @ (mean / max(np.linalg.norm(mean), 1e-9)), -1, 1))).mean()
+    return {'plane': round(float((lean < PLANE_DEG).mean()), 3), 'firm': round(float((lean > FIRM_DEG).mean()), 3)}
+
+
 def even(mesh: trimesh.Trimesh, form, hold=False, rounds: int = 5) -> trimesh.Trimesh:
     """Each point slid along the form's surface to the middle of its neighbours, and at most one step of the form's grid.
     Marching cubes lays its triangles along the grid, their lean alternating; polished gold shows that as a zigzag,

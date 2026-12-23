@@ -529,6 +529,14 @@ def test_two_planes_meet_in_an_edge_of_the_radius_asked_and_stay_planes_through_
         raise AssertionError('a facet running past its reach would leave a wall')
 
 
+def test_the_measure_of_planes_tells_a_swell_from_faceted_gold():
+    from bench import facets
+    ball, block = trimesh.creation.icosphere(subdivisions=5, radius=4), trimesh.creation.box((6, 6, 6))
+    swell, faceted = facets.planes(ball), facets.planes(block)
+    assert swell['plane'] < .05 and swell['firm'] == 0, swell
+    assert faceted['plane'] > .6 and .05 < faceted['firm'] < .4, faceted
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()

@@ -112,6 +112,7 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
 - Gold is planes meeting in firm edges, not swells: `form = clay.plane(form, points, radius=.1)` cuts what stands proud
   of three or more skin points (`clay.pick(form, cam, pixels)`) to one facet; `bend=12` domes it; radius .05 to .3 is
   the edge. A second plane beside it meets it in that edge. It only cuts, and refuses a facet running past `reach`.
+  Read `facets.planes(metal)`: a designer's wolf head has half its skin on a plane (.49); our refused heads .05 to .23.
 - A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
   `mirrored` as the form is).
   Seen on the kada head: the eye is as the sculptor's.
