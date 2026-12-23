@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 23 December 2026, 22:30 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 23 December 2026, 23:05 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -67,7 +67,8 @@ knowledge pool), 03's hand-over of the setting record `e79103c8`, and CI in 32 s
 Tests on `35cbe4ad`, the same code (only this page, README, one session page, three source lines and the shard count differ): **31 files green**, among
 them test_jeweller (all), test_handed_over, test_job, test_bench, test_flow_steady, test_seat_detect, test_verify, cad/test_quality. On the tip itself:
 ci_shards, image_sources, findings_fixed, knowledge_agrees, workflows. The parts alone: 128 files on f58dbb43, 65 of 68 plus 46 of 47 on 03's merge.
-`engine/cad/test_nonring*` on 35cbe4ad at 22:24 UTC: the tennis bracelet job green; cuff, pendant and earring jobs and the unit file still running, no red. **Not run on this tip:** the web tests, and the whole suite in one go (step 8 of section 5). No GitHub check has run on it.
+All five `engine/test_nonring*` files are green on 35cbe4ad too (cuff 3114 s, earring 2508 s, pendant 2295 s, tennis 1157 s, unit file).
+The rest of the suite was started on 7b1b7e8b at 23:00 UTC on three machines; its result stands here once it is in. **Not run on this tip:** the web tests, and the whole suite in one go (step 8 of section 5). No GitHub check has run on it.
 
 ### Not merged, in the order to merge
 
