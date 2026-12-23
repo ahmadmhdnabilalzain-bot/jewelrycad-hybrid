@@ -147,3 +147,17 @@ Mistakes already made:
 `flat_plate(outline, thickness, holes=(...), round=.2)`: traced (x, y) loops in mm, both faces' edges rounded. It refuses
 a sheet or web under 0.5 mm (filigree sheet: `floor=.25`) and an opening under 0.4 mm. Domed or blended into other metal:
 use `bench.prism.Prism` with `bench.forms`. Test: `engine/bench/test_flat_plate.py`.
+
+## The pin of a brooch (`bench.pin_catch`)
+
+Its first page shows the run and names the source of every number. Test: `engine/bench/test_pin_catch.py`.
+
+1. **Finish the back first**, then `closure(host)`, `fit(host)`, and `failures(metal)` on the finished casting. It swings the
+   stem to 90 degrees and names the part and the angle where something is in the way.
+2. **Only the two pads are cast.** Joint, rivet, stem and catch are bought: `findings=c.findings()` puts them in the 3DM,
+   `c.bought` is the order. Say in the remarks: solder joint and catch in line, rivet the stem in last, away from the heat.
+3. **Place.** Without `at` the pin lies 1 mm over the centre of weight, so the brooch does not tip forward. The back must be
+   26.4 mm long along the pin (shortest pin back 25.4, 0.5 at each end); a shorter one is refused with the missing number.
+4. **Measure the bought joint and catch** before casting: no source gives their sizes, the drawn ones are stand-ins.
+5. **On a hollow back the pads become posts** (`dims['pad_tallest']`): 5 mm posts in a 0.6 mm dome gave two masses that need
+   their own feeder. Move the pin nearer the rim or a rib, or give the feeders' places in the remarks.

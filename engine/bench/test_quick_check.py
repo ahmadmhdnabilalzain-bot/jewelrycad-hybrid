@@ -123,8 +123,8 @@ def test_fills_checked_one_by_one_give_the_sign_offs_answer():
     fills = [('enamel_blue', mesh(c)) for c in cells]
     fills += [('pearl', mesh(m3d.Manifold.sphere(1, 32).translate((x, 12, 9)))) for x in (0, 40)]        # one on a pin
     fills += [('onyx', mesh(_box([1, 1, 1], (3, 5, .75 + .5 + gap)))) for gap in (.1, .3)]
-    findings = [('pin', mesh(_box([.6, .6, 9], (0, 12, 4)))), ('far', mesh(_box([1, 1, 1], (-30, 0, 0)))),
-                ('stem', mesh(_box([.6, 6.4, .6], (0, 9, 0))))]                                    # the pin's way to the metal
+    # the pearl's pin hangs on an arm that meets the metal outside the pearl's neighbourhood
+    findings = [('pin', mesh(_box([.6, .6, 9], (0, 12, 4)))), ('arm', mesh(_box([.6, 9, .6], (0, 9.2, -.2)))), ('far', mesh(_box([1, 1, 1], (-30, 0, 0))))]
     body = mesh(metal - m3d.Manifold.batch_boolean(cells[:6], m3d.OpType.Add))
     whole = finish.fill_problems(body, fills, findings)
     single = quick_check.buried_or_loose(_piece(body, (0, 0, 0), fills, findings))
