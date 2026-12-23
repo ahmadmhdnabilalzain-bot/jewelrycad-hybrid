@@ -53,7 +53,7 @@ everything:                    # said for every piece
 
 stones:                        # when an element or the piece carries stones
   rules: ['agent/skills/stones.md#Which way', 'agent/CHECKLIST.md#Stones?stone']
-  skills: [agent/skills/stones.md]
+  skills: [agent/skills/stones.md, agent/skills/stone_kinds.md]
   tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
