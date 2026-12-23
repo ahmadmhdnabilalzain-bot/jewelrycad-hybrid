@@ -714,71 +714,101 @@ def wing(sx, sy):
     return out
 
 
+# The shoulders' outlines, traced on the main photo laid flat at FLAT_Z (bench.rectify, mm of the built ring).
+# Upper beasts, from the neck's tip to the snout: (outer edge, inner edge, height, half thickness) per station.
+FLAT_Z = 11.3
+UPPER_RIBS = {
+    1: [((12.0, 10.6), (11.35, 10.25), 8.8, .55), ((12.6, 10.0), (11.15, 9.9), 9.6, .7),
+        ((13.05, 9.0), (11.15, 9.0), 10.3, .8), ((13.3, 8.0), (11.05, 8.0), 10.8, .85),
+        ((13.35, 7.0), (10.85, 7.0), 11.0, .95), ((13.2, 6.0), (10.1, 6.0), 11.1, 1.05),
+        ((12.95, 5.0), (10.3, 5.1), 11.1, 1.0), ((12.3, 4.2), (10.7, 4.25), 11.1, .85),
+        ((11.75, 3.6), (11.1, 3.75), 11.0, .5)],
+    -1: [((-10.5, 10.4), (-9.85, 10.1), 8.8, .55), ((-11.3, 9.6), (-9.85, 9.55), 9.6, .7),
+         ((-11.85, 8.6), (-10.1, 8.55), 10.3, .8), ((-12.15, 7.5), (-10.3, 7.5), 10.8, .85),
+         ((-12.35, 6.4), (-10.35, 6.5), 11.0, .95), ((-12.25, 5.3), (-9.6, 5.4), 11.1, 1.05),
+         ((-11.95, 4.4), (-9.7, 4.4), 11.1, 1.0), ((-11.4, 3.5), (-10.2, 3.6), 11.0, .8),
+         ((-10.9, 3.2), (-10.45, 3.25), 10.9, .45)],
+}
+# one eye, the mouth, the hooked snout and the one line down the neck, on the same flat picture
+EYE = {1: (11.45, 5.75), -1: (-11.15, 5.15)}
+MOUTH = {1: [(10.55, 5.3), (10.85, 4.6), (11.45, 3.9), (12.0, 3.8)], -1: [(-9.95, 4.7), (-10.25, 4.0), (-10.9, 3.5), (-11.4, 3.5)]}
+HOOK = {1: [(11.6, 4.1), (11.35, 3.6), (10.85, 3.55)], -1: [(-10.9, 3.7), (-10.5, 3.15), (-10.0, 3.3)]}
+NECK_LINE = {1: [(12.55, 5.2), (12.75, 6.8), (12.65, 8.3), (12.15, 9.5), (11.8, 10.05)],
+             -1: [(-11.75, 5.9), (-11.5, 7.3), (-11.15, 8.6), (-10.6, 9.6), (-10.25, 10.05)]}
+# the lower pair, which the photo shows as one rounded mass a side: (outer, inner, height, half thickness)
+LOWER_RIBS = {
+    1: [((12.6, -2.4), (11.6, -2.3), 11.0, .6), ((12.3, -3.5), (10.6, -3.4), 10.6, .85),
+        ((11.8, -4.7), (9.75, -4.6), 10.5, .95), ((11.1, -6.0), (9.8, -5.7), 10.4, .7)],
+    -1: [((-12.6, -3.0), (-11.0, -2.8), 11.0, .7), ((-13.0, -4.0), (-10.4, -3.9), 10.6, .95),
+         ((-12.4, -5.2), (-10.0, -4.9), 10.5, .95), ((-11.3, -5.9), (-10.1, -5.6), 10.4, .6)],
+}
+
+
+def lift(point, z):
+    """The design place at height z which the main camera sees where the flat trace has `point`."""
+    from bench.camera import Camera
+
+    cam = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
+
+    def see(q):
+        return np.ravel(cam.project(np.array([[q[0], q[1], q[2]]]))[0])[:2]
+
+    want, q = see((point[0], point[1], FLAT_Z)), np.array([point[0], point[1], z], float)
+    for _ in range(4):
+        here = see(q)
+        jac = np.column_stack([(see(q + step) - here) / 1e-3 for step in np.array([[1e-3, 0, 0], [0, 1e-3, 0]])])
+        q[:2] += np.linalg.solve(jac, want - here)
+    return (float(q[0]), float(q[1] / ALONG_FINGER), float(z))
+
+
+def mass(ribs, blend=.2):
+    """One continuous rounded body whose seen outline runs through the traced outer and inner edges."""
+    outer = np.array([lift(o, z) for o, _, z, _ in ribs])
+    inner = np.array([lift(i, z) for _, i, z, _ in ribs])
+    across = outer - inner
+    half = [(float(np.linalg.norm(a) / 2), t) for a, (_, _, _, t) in zip(across, ribs)]
+    return Stroke(Limb([tuple(map(float, q)) for q in (outer + inner) / 2], half,
+                       [tuple(map(float, a)) for a in across], 2.3), blend=blend)
+
+
 def serpent(sx, sy):
-    """A shoulder beast: one solid S-curved serpent chased with chevrons, its blunt curled head pressed up under the
-    table's edge, its tail running down to a point on the band."""
+    """A shoulder beast. The upper one is one broad arching head and neck to its traced outline, a hooked snout and
+    one eye; the lower one is a plain rounded mass. Below them the serpent's body runs down to a point on the band."""
+    down = .6 if sy < 0 else 0.0
     body = [(11.45, 5.65, 11.1), (12.25, 6.55, 10.2), (12.75, 7.55, 8.8), (12.7, 7.95, 6.9), (12.45, 7.55, 5.0),
             (13.05, 7.1, 3.0), (13.3, 6.1, 1.0), (13.3, 4.9, -.6)]
     half = [.95, .9, 1.02, 1.12, 1.05, .8, .5, .2]
-    pts = [(sx * (x - .35 - (1.0 if sy < 0 else 0)), sy * y, z - (.6 if sy < 0 else 0)) for x, y, z in body]
-
-    back, down = (1.45, .8) if sy < 0 else (0.0, 0.0)                    # the lower pair sits back under the table
-
-    def at(x, y, z):
-        return (sx * (x - back), sy * y, z - down)
-
-    out = [
-        Stroke(rod(pts, half), blend=.15),
-        # the head, placed on the main camera's photo: skull under a brow ridge, one big eye, a long blunt muzzle
-        # down and in toward the bezel, and the lower jaw parted from it by the mouth
-        Stroke(Ball(at(11.90, 6.45, 11.1), (1.45, 1.25, 1.15), power=2.4), blend=.2),
-        Stroke(rod([at(11.05, 6.00, 11.4), at(9.4, 5.4, 11.7)], [.8, .65]), blend=.2),                       # to the plate
-        Stroke(Limb([at(11.90, 5.85, 11.25), at(11.45, 5.10, 11.3), at(11.00, 4.25, 11.2)],
-                    [(1.05, .9), (.9, .82), (.72, .7)], [at(.85, -.53, 0)] * 3, 3.0), blend=.1),           # muzzle
-        Stroke(rod([at(13.1, 5.75, 10.9), at(12.65, 4.9, 11.05), at(11.95, 4.1, 11.05)], [.55, .46, .38]),
-               blend=.06),                                                                                  # the jaw
-        Stroke(rod([at(12.75, 5.75, 11.95), at(12.1, 5.0, 11.95), at(11.45, 4.1, 11.7), at(11.2, 3.65, 11.3)], .34),
-               'cut', .02),                                                                                 # the mouth
-        Stroke(rod([at(12.55, 5.1, 11.45), at(12.0, 4.4, 11.3), at(11.55, 3.75, 11.2)], [.3, .34, .34]), 'cut', .02),
-        Stroke(rod([at(10.70, 6.15, 11.95), at(11.40, 6.75, 12.3), at(12.40, 6.75, 12.3), at(13.15, 6.00, 11.8)],
-                   [.22, .38, .38, .22]), blend=.05),                                                        # the brow
-        Stroke(rod([at(10.75, 5.75, 12.15), at(11.55, 6.25, 12.45), at(12.45, 6.30, 12.4), at(13.10, 5.65, 12.0)], .17),
-               'cut', .02),                                                                                 # under it
-        Stroke(Ball(at(12.00, 5.75, 12.0), (.58, .5, .48)), blend=.02),                                    # the eye
-        Stroke(rod([at(12.0 + .64 * np.cos(a), 5.75 + .56 * np.sin(a), 12.15) for a in np.linspace(0, 2 * np.pi, 15)],
-                   .14), 'cut', .02),
-        Stroke(Ball(at(12.00, 5.75, 12.5), (.22, .22, .22)), 'cut', .02),                                  # its pupil
-        Stroke(Ball(at(10.90, 4.40, 11.95), (.22, .26, .25)), 'cut', .02),                                  # nostril
-        Stroke(rod([at(10.45, 5.05, 11.8), at(11.00, 4.85, 12.15), at(11.55, 4.50, 11.95)], .12), 'cut', .02),  # snout fold
-        Stroke(rod([at(12.45, 6.95, 11.9), at(12.90, 7.45, 12.2)], [.34, .12]), blend=.08),                  # the ear
-    ]
-    # the neck, broad and blunt, rising past the head and cross-scored; the lower beasts' stops short
-    run_ = [at(11.9, 6.7, 10.7), at(12.4, 7.8, 10.5), at(12.55, 8.85, 9.8), at(12.5, 9.55, 8.7), at(12.3, 9.6, 7.5)]
-    size = [(1.0, 1.0), (1.45, .9), (1.4, .8), (1.15, .75), (.85, .65)]
+    inset = {(1, 1): .45, (-1, 1): 1.1, (1, -1): 1.6, (-1, -1): 1.2}[sx, sy]   # as far in as the traces stand
+    pts = [(sx * (x - .35 - inset), sy * y, z - down) for x, y, z in body]
+    out = [Stroke(rod(pts, half), blend=.15)]
+    # the web under the table's edge: the head lies on the plate, no daylight between them
+    ys = (3.4, 4.6, 5.8, 6.8) if sy > 0 else (2.6, 3.6, 4.6, 5.4)
+    edge = [(sx * (12.5 - .5626 * v + .35), sy * v / ALONG_FINGER, 10.75) for v in ys]
+    out.append(Stroke(Limb(edge, [(.9, .45)] * len(edge), [(1.0, 0.0, 0.0)] * len(edge), 2.6), blend=.2))
     if sy < 0:
-        run_, size = run_[:3], [(1.0, 1.0), (1.2, .85), (.85, .7)]
-    horn = Limb(run_, size, [(1.0, 0.0, 0.0)] * len(run_), 2.4)        # it arches back and down the shoulder
-    out.append(Stroke(horn, blend=.12))
-    mid = horn.middle
-    wide, tall = (np.interp(np.linspace(0, 1, len(mid)), np.linspace(0, 1, len(size)), [h[k] for h in size])
-               for k in (0, 1))
-    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
-    for place in np.arange(.9, run[-1] - .8, .62):
-        k = int(np.searchsorted(run, place))
-        d = mid[min(k + 3, len(mid) - 1)] - mid[max(k - 3, 0)]
-        d = d / np.linalg.norm(d)
-        across = np.cross(d, (0, 0, 1.0))
-        across /= np.linalg.norm(across)
-        for lean_ in (1, -1):
-            up = np.cross(across, d)
-            up *= np.sign(up[2] + 1e-9)
-            cut = [mid[k] + wide[k] * .97 * np.sin(a) * across + up * tall[k] * .97 * np.cos(a)
-                   + d * lean_ * .42 * a for a in sx * np.array([.05, .4, .75, 1.15])]
-            out.append(Stroke(rod([tuple(q) for q in cut], .13), 'cut', .02))
+        out.append(mass(LOWER_RIBS[sx], .3))
+    else:
+        out.append(mass(UPPER_RIBS[sx], .25))
+
+        def top(path, z):
+            return [lift(q, z) for q in path]
+
+        x, v = EYE[sx]
+        out += [
+            Stroke(rod(top(HOOK[sx][:1], 11.4) + top(HOOK[sx][1:2], 11.2) + top(HOOK[sx][2:], 10.8), [.5, .38, .22]),
+                   blend=.15),
+            Stroke(Ball(lift((x, v), 11.95), (.65, .65, .45)), blend=.2),
+            Stroke(rod(top([(x + .74 * np.cos(a), v + .66 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 15)], 12.1),
+                       .15), 'cut', .05),
+            Stroke(Ball(lift((x, v), 12.4), (.27, .27, .27)), 'cut', .02),
+            Stroke(rod(top(MOUTH[sx], 11.85), .26), 'cut', .05),
+            Stroke(rod(top(NECK_LINE[sx][:2], 12.0) + top(NECK_LINE[sx][2:3], 11.6) + top(NECK_LINE[sx][3:4], 10.9)
+                       + top(NECK_LINE[sx][4:], 10.0), .2), 'cut', .08),
+        ]
     line_ = rod(pts, half).middle
     radius = np.interp(np.linspace(0, 1, len(line_)), np.linspace(0, 1, len(half)), half)
     length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line_, axis=0), axis=1))]
-    for run in np.arange(1.7, length[-1] - 1.4, .95):            # chevrons, each two graver strokes meeting on the back
+    for run in np.arange(4.2, length[-1] - 1.4, .95):            # chevrons, down the body only: the heads stay smooth
         i = min(int(np.searchsorted(length, run)), len(line_) - 4)
         p, d = line_[i], line_[i + 3] - line_[i - 3]
         d /= np.linalg.norm(d)
