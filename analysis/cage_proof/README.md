@@ -16,11 +16,11 @@ the delivered one; nothing in `agent/pieces/met446732` changed. No sign-off and 
 The three locks of view 1 as overlapping domed bodies from outlines and crests, on the same big form: whole, smooth,
 crisp valleys. Closer to the photo than the strokes of `relief.py`; still without the photo's waves and curled tips.
 
-## One lock with `clay.lock` (`lock.py`, `lock.jpg`)
+## Five locks with `clay.lock` (`lock.py`, `lock.jpg`; upper row raking light, lower row gold)
 
-Crest path, widths and heights from view 1: it swells, sinks to a point and curls. Still slimmer than the photo's, no
-curl at its root, no fine groove along it, and it sits more on the skin than the old head's lock grows out of it.
-The three plain masses of `locks.jpg` were judged not passed (even width, round ends).
+They grow out of the skin over a third of their length, overlap, curl and carry a groove. Judged by their builder only:
+still slimmer and flatter than the old head's, the three lower ones read as blades because each cuts into the one under
+it, no shared rounded valley, no curl at any root, and the grooves are uneven in the gold row. Not passed.
 
 ## Big form (cage)
 
