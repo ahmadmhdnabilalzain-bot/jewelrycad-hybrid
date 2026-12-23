@@ -1,7 +1,8 @@
 # Skill: composition: the leading element and its supports, rhythm, graduation, empty space, flowing lines, visual weight, top-heavy, what makes a piece look cheap
 
 The photo is the order: these rules say what to **read** on it, what to decide where it hides or blurs something, and
-what to check before sign-off. They never move what the photo shows. Numbers marked (judgement) have no source.
+what to check before sign-off. They never move what the photo shows. Lines marked (judgement) have no source; no size
+here is a build size: take sizes from the photo and the floors.
 Terms: [design fundamentals](https://guides.lib.berkeley.edu/design) (balance symmetrical, asymmetrical or radial; negative space).
 
 ## Read it on the photo before building
@@ -20,12 +21,14 @@ Write these five answers in the notes; each is checked at the end.
 
 1. The long lines as paths (`bench.wires`, `links.tapered_wire`), then the leader at its true size, then supports, then
    ground. Look at each step with the whole piece in view (`bench.look`), not only close up.
-2. **Leader and supports** (judgement): the leader stands highest, biggest or brightest, in at least two of the three.
-   Supports are clearly smaller: a second element at 0.8 of the leader reads as a rival, at 0.6 or less as a support.
-   Height in steps: leader over supports over ground, each step at least 0.3 so it casts a shadow.
+2. **Leader and supports** (judgement; head widths and heights measured on our pairs:
+   `analysis/pairs/GROUP_figurative.md`, section 4): the leader stands highest, biggest or brightest, in at least two of the three.
+   Supports are clearly smaller: if you hesitate which is the leader, the second is a rival. Height in steps: leader over
+   supports over ground, each step casting its own shadow in the render.
 3. **Graduation:** largest at the centre or front, each next one smaller by an even share, mirrored about the centre. Set
-   it as a law (size = start x share^n, or a straight line of size against length), not by eye. Neighbours that differ by
-   under about 0.1 look like a mistake, by over about a quarter like a jump (judgement). Spacing shrinks with size.
+   it as a law (size = start x share^n, or a straight line of size against length), not by eye. Neighbours that differ too
+   little to see look like a mistake, one pair that differs more than the others like a jump (judgement). Spacing shrinks
+   with size.
 4. **Rhythm:** a whole number of units on the run; adjust the pitch, never cut a unit. Odd units and seams go under the
    clasp or at the back. Organic runs (leaves, petals) repeat a **type**, not a copy: vary size, turn and curl a little
    along the same line ([lotus collar](../examples/lotus_collar.md)). Set rows (stones, beads, links) are exactly equal.

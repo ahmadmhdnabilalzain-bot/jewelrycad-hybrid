@@ -369,3 +369,19 @@ styles:
     name: Figurative human / mythological
     markers: ["human figure, mermaid, deity"]
     sources: [repo.group_figurative]
+  style.gulf_bridal:
+    name: Gulf bridal (Khaleeji, Emirati)
+    markers: ["layered yellow gold", "choker of hinged squares with streaming flat pieces", "coin chains", "crescent centre", "head, hand and belt ornaments"]
+    sources: [bakker.emirati_bride]
+  style.ottoman:
+    name: Ottoman / Turkish
+    markers: ["floral gold with turquoise and red cabochons", "twisted-wire filigree (telkari)"]
+    sources: [met.ottoman_pendant]
+  style.kundan_meenakari:
+    name: Kundan / meenakari
+    markers: ["unclawed stones framed in bands of pure gold", "enamel on the back and inner faces"]
+    sources: [vam.kundan]
+  style.indian_temple:
+    name: Indian temple jewellery
+    markers: ["gold relief of deities and birds", "red and green stones", "coin and mango link chains"]
+    sources: [wiki.nagercoil, wiki.tamil_jewellery]

@@ -12,7 +12,7 @@ everything:                    # said for every piece
   floors: [agent/CHECKLIST.md#Metal]
   design:                      # how a designer composes it, finishes it and completes what the photo hides
     - agent/skills/composition.md
-    - 'knowledge/expert/design_vocabulary/design_craft.yaml#hidden_back_of_a_piece'
+    - agent/skills/back.md
     - 'knowledge/expert/design_vocabulary/design_craft.yaml#polish_access'
     - 'knowledge/expert/design_vocabulary/design_craft.yaml#depth_and_thickness_from_one_photo'
   usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one']
@@ -377,6 +377,27 @@ parts:
   - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, head.figurative, shank.figure]
     stage: 2
     skills: [agent/skills/animals.md]
+  - match: [motif.human, relief.figurative]
+    stage: 2
+    skills: [agent/skills/human_figure.md]
+  - match: [style.gulf_bridal]
+    skills: ['agent/skills/styles_eastern.md#Gulf bridal']
+  - match: [style.ottoman]
+    skills: ['agent/skills/styles_eastern.md#Ottoman and Turkish']
+  - match: [style.kundan_meenakari]
+    skills: ['agent/skills/styles_eastern.md#Kundan and meenakari']
+  - match: [style.indian_temple]
+    skills: ['agent/skills/styles_eastern.md#Indian temple jewellery']
+  - match: [style.victorian]
+    skills: ['agent/skills/styles_western.md#Victorian']
+  - match: [style.art_nouveau]
+    skills: ['agent/skills/styles_western.md#Art Nouveau']
+  - match: [style.art_deco]
+    skills: ['agent/skills/styles_western.md#Art Deco']
+  - match: [style.retro]
+    skills: ['agent/skills/styles_western.md#Retro']
+  - match: [style.contemporary, style.minimal]
+    skills: ['agent/skills/styles_western.md#Modern house style']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
@@ -385,7 +406,6 @@ parts:
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#human_face_proportions'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#relief_depth_for_faces_and_figures'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#thin_sculpted_parts'
-      - 'knowledge/expert/design_vocabulary/design_craft.yaml#drapery_fold_carving'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
     skills: [agent/skills/cage.md, agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md, agent/skills/foliage.md]

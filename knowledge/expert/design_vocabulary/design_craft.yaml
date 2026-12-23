@@ -42,10 +42,6 @@ leaf_sculpting:
   text: "A living leaf: midrib ridge or groove, side veins running toward the tip, blade cupped and slightly twisted, one edge turned, root thick and tip thin but rounded."
   basis: trade opinion, no source
   sources: [gk]
-drapery_fold_carving:
-  text: "Folds start at tension points (shoulder, knee, clasp, gathering) and fan out from them; vary their width and depth; deep narrow valleys between soft broad ridges; the body under the cloth still shows where cloth lies on it. Block the large folds first, then the small ones."
-  basis: trade opinion, no source
-  sources: [gk]
 thin_sculpted_parts:
   text: "Ears, tails, antennae, horns, tongues, leaf tips: make them as thick as the casting floors ask, round the tips, and tie a long one to the body at a second point. The casting checks decide."
   basis: trade opinion, no source
@@ -82,15 +78,8 @@ seal_and_signet_intaglio:
 cartier_panthere_construction:
   text: "Cartier Panthere: a sculpted naturalistic cat, often articulated or wrapping the finger or wrist; pave diamonds (white gold) or plain gold skin with onyx or black lacquer spots, emerald (some tsavorite) eyes, onyx or lacquer nose. Carve the anatomy first; spots are inset stones laid with the pave."
   sources: [cartier.panthere]
-kundan_and_meenakari:
-  text: "Indian kundan: stones (often flat uncut polki) held by burnished bands of very soft 24k foil in a gold frame, no claws. Meenakari: coloured enamel in engraved or champleve cells, classically on the back, so the reverse is as designed as the front (floral, often red and green on white)."
-  sources: [met.south_asia, gk]
 indian_jhumka:
   text: "Jhumka: a stud top, a hinged or ringed bell or dome below it (often open underneath, decorated with grain, filigree or stones), and a fringe of small beads or drops on the rim; the dome swings."
-  basis: trade opinion, no source
-  sources: [gk]
-turkish_ottoman_work:
-  text: "Turkish work: Trabzon hasir, gold or silver wire woven into flexible bracelets and sets; filigree (telkari, Mardin); tulip and crescent motifs; cabochons in raised collets; granulation."
   basis: trade opinion, no source
   sources: [gk]
 gulf_khaleeji_gold:
@@ -202,10 +191,6 @@ scale_from_one_photo:
 completing_the_far_side_of_a_ring:
   text: "What one view does not show: shoulders and head are mirrored; a pattern continues at the same pitch; the bottom third of the shank is usually plain or simpler so the ring can be resized and sits comfortably; the inside is flat or rounded and smooth. Write each as a decision."
   sources: [repo.conventions, gk]
-hidden_back_of_a_piece:
-  text: "A jeweller finishes the back: open (ajour) under every stone, hollowed where thick, the edge stepped in, a flat smooth place for the hallmark, bail or post placed on it, and nothing sharp against skin. Fine pieces may carry a pierced pattern or enamel there."
-  basis: trade opinion, no source
-  sources: [gk]
 depth_and_thickness_from_one_photo:
   text: "Read depth from highlights, shadows, what overlaps what, and the usual gauges of that kind of piece; where unsure take the thicker value that casts, and say so."
   basis: trade opinion, no source

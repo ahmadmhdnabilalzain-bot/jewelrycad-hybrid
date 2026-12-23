@@ -11,6 +11,13 @@
 #       C = small retailer blogs, forums (PriceScope), marketplace listings.
 schema_version: 1
 sources:
+  # ---------------- regional styles ----------------
+  bakker.emirati_bride: {title: "Bakker and McKeown: From Cradle to Grave, a life story in jewelry (Brill, 2019)", url: "https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry", tier: A, access: snippet}
+  met.ottoman_pendant: {title: "The Met: Pendant, late 18th century, probably Turkey or Iraq", url: "https://www.metmuseum.org/art/collection/search/881757", tier: A, access: snippet}
+  vam.kundan: {title: "V&A: Traditional Indian jewellery making", url: "https://www.vam.ac.uk/articles/traditional-indian-jewellery-making", tier: A, access: snippet}
+  wiki.nagercoil: {title: "Wikipedia: Temple jewellery of Nagercoil", url: "https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil", tier: B, access: snippet}
+  wiki.tamil_jewellery: {title: "Wikipedia: Jewellery of Tamil Nadu", url: "https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu", tier: B, access: snippet}
+
   # ---------------- repo (measured) ----------------
   repo.conventions: {title: "CONVENTIONS.md: designer build rules measured on 50 STLs", url: "analysis/CONVENTIONS.md", tier: A, access: repo}
   repo.group_classic: {title: "GROUP_classic.md: classic ring photo->STL playbook", url: "analysis/pairs/GROUP_classic.md", tier: A, access: repo}
@@ -189,7 +196,6 @@ sources:
   kalimah.non_connectors: {title: "Kalimah Center: Arabic non-connecting letters", url: "https://kalimah-center.com/non-connecting-letters/", tier: C, access: snippet}
   bentleyskinner.seal: {title: "Bentley and Skinner: seal and surface engraving on signet rings", url: "https://www.bentley-skinner.co.uk/?p=47444", tier: C, access: snippet}
   cartier.panthere: {title: "Cartier: Panthere product pages", url: "https://www.cartier.com/en-sa/jewellery/necklaces/panthere-de-cartier-necklace-paved-H7000525.html", tier: A, access: snippet}
-  met.south_asia: {title: "Met Museum: Three jewels from South Asia", url: "https://www.metmuseum.org/fr/perspectives/three-jewels-from-south-asia", tier: A, access: snippet}
   alromaizan.gulf_gold: {title: "Al Romaizan: Gulf gold motifs", url: "https://www.alromaizan.com/blog/the-hidden-symbolism-in-gulf-gold-motifs-what-your-jewelry-secretly-communicates", tier: C, access: snippet}
   robinsons.earring_weight: {title: "Robinson's Jewelers: average earring weight", url: "https://robinsonsjewelers.com/blogs/news/what-is-the-average-weight-of-earrings", tier: C, access: snippet}
   wirejewelry.toggle: {title: "Wire Jewelry: Designing a toggle clasp that works", url: "https://www.wirejewelry.com/jewelry_making_tips_techniques/Designing-a-Toggle-Clasp-That-Works_527.html", tier: C, access: snippet}
