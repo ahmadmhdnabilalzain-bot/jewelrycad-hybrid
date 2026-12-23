@@ -23,21 +23,24 @@ from final_check import ReadStones
 BORE = 17.35                                    # US 7
 SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
 FOOT, TOP = (1160, 519), (1151, 350)            # the tube: where it meets the finger, and its rim
-TIPS, BALL = 'ABCDE', 0.9                        # the curls whose last point is a ball, and its mm (a wire is 0.7)
+TIPS, BALL = 'ABCE', 0.82                        # the curls whose last point is a ball, and its mm (a wire is 0.7)
 # Crevices where two forms all but touch (under 0.4 mm they fill in the casting): closed with a pad inside each, as the
 # photo shows them meet. (s, v, its mm) on the finger.
-JOINS = [(-4.55, -1.75, 0.6), (-1.55, -1.85, 0.6), (-0.54, -1.04, 0.6), (0.77, -4.73, 0.5), (-2.2, -4.1, 0.7),
-         (-0.95, -1.5, 0.5), (-1.7, -1.12, 0.6), (-1.02, -1.17, 0.5), (1.3, -4.7, 0.6), (-0.68, -1.45, 0.5)]
-STONE = 1.5                                     # mm, a brilliant: 126 px across at 102 px/mm, less the bezel's lip
+JOINS = [(2.25, -0.45, 0.45), (-4.55, -1.45, 0.55), (-4.18, -0.93, 0.5), (-3.97, -0.69, 0.5), (0.9, -4.76, 0.55),
+         (-0.65, -1.66, 0.5), (-1.03, -3.5, 0.5), (1.17, -3.76, 0.45),
+         (-4.72, -1.22, 0.5), (-4.24, -1.8, 0.45), (-4.36, -0.62, 0.5), (0.47, -4.72, 0.45), (1.36, -4.85, 0.45), (-4.8, -1.22, 0.55), (1.23, -4.63, 0.4)]
+STONE = 1.4                                     # mm, a brilliant: the tube's opening is 144 px at 102 px/mm
+RIM = 0.36                                      # mm, the tube's wall at the lip: it is 216 px across outside
+WIRE = 0.62                                     # mm across, measured on the photo (A, B, C: 0.72 to 0.83 with shading)
 TRACE = {  # middle lines read on the photo, px
-    'A': [(1008, 395), (964, 400), (878, 416), (815, 455), (755, 498), (717, 560), (712, 630), (737, 685), (790, 718),
+    'A': [(1058, 397), (1008, 395), (964, 400), (878, 416), (815, 455), (755, 498), (717, 560), (712, 630), (737, 685), (790, 718),
           (853, 722), (915, 690), (948, 636), (940, 581), (903, 551), (852, 547), (831, 586)],
     'C': [(968, 397), (907, 393), (868, 375), (846, 336), (879, 306), (934, 287), (995, 291), (1030, 312), (1029, 343)],
     'B': [(1236, 248), (1142, 256), (1058, 258), (961, 244), (873, 229), (780, 235), (681, 264), (608, 318), (591, 375),
           (619, 416), (683, 422), (745, 383), (794, 336), (765, 309), (724, 303), (716, 328)],
     'E': [(896, 226), (886, 197), (910, 175), (962, 171), (1021, 179), (1057, 199), (1051, 224), (1012, 231)],
-    'D': [(1236, 248), (1268, 246), (1310, 254), (1352, 268), (1396, 287), (1436, 306), (1474, 327), (1482, 338),
-          (1452, 330), (1418, 308), (1385, 292)],
+    'D': [(1486, 340), (1446, 318), (1396, 291), (1352, 272), (1310, 258), (1268, 250), (1236, 248)],
+    'H': [(1392, 352), (1345, 336), (1294, 311), (1256, 286), (1236, 256)],       # the upper side of the V behind the tube
     'F': [(1140, 330), (1185, 297), (1236, 248)],
     'G': [(1445, 336), (1400, 319), (1345, 303), (1290, 284), (1236, 256)]}
 
@@ -46,11 +49,11 @@ def curves(cam) -> list[wires.Wire]:
     out = []
     for name, px in TRACE.items():
         p, lift = trace.to_chart(cam, SCROLL, px), 0.0
-        if name == 'G':                          # this vine grows out of the band: it starts inside it and rises
+        if name in 'DGH':                        # these grow out of the band: each starts inside it and rises
             away = np.sign(p[0, 0])
             p = np.vstack([[p[0, 0] + away * 0.9, 0.0], [p[0, 0] + away * 0.2, 0.05], p])
             lift = np.interp(np.arange(len(p)), [0, 1, 4], [-0.45, -0.4, 0])
-        out.append(wires.Wire(name, p, width=0.70, height=0.92, lift=lift))
+        out.append(wires.Wire(name, p, width=WIRE, height=0.86, lift=lift))
     return out
 
 
@@ -61,7 +64,7 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
 
     def miss(q):
         p = foot.place(q[0], q[1], np.array([0.0, q[2]]))
-        return (cam.project(p)[0] - [FOOT, TOP]).ravel()
+        return (cam.project(p)[0] - [(TOP[0], FOOT[1]), TOP]).ravel()     # the tube stands straight in the photo
     s, v, h = least_squares(miss, [0, 0, 2]).x
     return np.array([s, v]), BORE / 2 + h, float(np.abs(miss([s, v, h])).max())
 
@@ -75,7 +78,7 @@ def solid(cam, step: float = 0.04):
     (s, v), rim, _ = tube(cam)
     foot = trace.Finger(BORE / 2 - 0.12)
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
-    setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.5, lip_wall=0.5)
+    setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.46, lip_wall=RIM)
     man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), [setting], max_faces=None)
     man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
     seat = setting.stones[0][1]
