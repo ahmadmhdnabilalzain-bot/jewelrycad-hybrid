@@ -98,11 +98,15 @@ def honest(design: str, claimed: bool) -> bool:
 # ---------------------------------------------------------------- one side
 
 def shade(cam: Camera, mesh: trimesh.Trimesh, width: int) -> np.ndarray:
-    """A quick grey picture of the solid from the camera (painter's order, one side light): for the fit, not for eyes."""
+    """A quick grey picture of the solid from the camera (painter's order, one side light, nearer is brighter): for the
+    fit, not for eyes."""
     k = width / cam.width
     at, depth = cam.project(mesh.vertices)
     light = np.array((-.5, .6, .62)) @ cam.rot
-    grey = (40 + 215 * np.clip(mesh.face_normals @ (light / np.linalg.norm(light)), 0, 1)).astype(np.uint8)
+    near = depth[mesh.faces].mean(1)
+    near = (near - near.min()) / max(np.ptp(near), 1e-9)       # a step between two faces that look one way still shows
+    lit = np.clip(mesh.face_normals @ (light / np.linalg.norm(light)), 0, 1)
+    grey = (30 + 110 * lit + 100 * near).astype(np.uint8)
     im = Image.new('L', (width, round(cam.height * k)), 255)
     d = ImageDraw.Draw(im)
     for i in np.argsort(depth[mesh.faces].mean(1)):
@@ -151,9 +155,13 @@ def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[
     def fit(solid, starts):
         """(score, x, turn) of each start, refined."""
         out = []
+        how = {'method': 'Powell', 'options': {'xtol': 1e-3, 'maxiter': 20}}
         for turn in starts:
-            x = minimize(miss, np.zeros(7), args=(turn, solid), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}).x
-            out.append((score(x, turn, solid), x, turn))
+            # first move and scale only: where the outline says nothing about the turn, a free turn drifts
+            held = np.zeros(7)
+            held[3:] = minimize(lambda t: miss(np.r_[0, 0, 0, t], turn, solid), np.zeros(4), **how).x
+            free = minimize(miss, held, args=(turn, solid), **how).x
+            out.append(min(((score(x, turn, solid), x, turn) for x in (held, free)), key=lambda f: f[0]))
         return sorted(out, key=lambda f: f[0])
 
     def nearest(solid, n):
