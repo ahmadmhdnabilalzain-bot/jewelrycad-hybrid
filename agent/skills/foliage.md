@@ -1,0 +1,38 @@
+# Skill: leaves, feathers and scrolls in layers (`bench.foliage`)
+
+For shapes that are flat-backed blades lying over one another: scalloped feathers, leaves, S and C scrolls with a
+rolled edge. Trace each blade's two edges on the photo, root first, and say which lies over which.
+
+```python
+from bench import foliage as F
+
+feather = lambda x, layer: F.Blade(left=[(x, 30), (x + 20, 40), (x + 50, 30)],      # photo pixels, root first
+                                   right=[(x, 30), (x + 20, 0), (x + 50, 30)], layer=layer, roll_mm=(.25, .25))
+left, right = F.rails([(0, 60), (35, 48), (70, 62), (105, 50)], [8, 16, 14, 6])    # a scroll: middle line, widths in px
+blades = [feather(0, 0), feather(30, 1), feather(60, 2), F.Blade(left, right, roll_mm=(.3, 0), layer=1)]
+
+metal = F.build(blades, px_per_mm=10, origin_px=(55, 35), style=F.Style(tilt_mm=(0, .6)),
+                plate=[(0, 20), (105, 20), (105, 56), (0, 56)])                    # joins what does not touch
+print(F.outline_miss(metal, [(20, 0), (50, 0)], 10, (55, 35)))                     # mm from the traced points
+```
+
+The result lies in the photo's plane: x right, y up, z to the viewer, mm. Then run `bench.quick_check`, as for any piece.
+
+| To get | Set |
+|---|---|
+| what lies over what | `Blade(layer=)`; `Style(layer_mm=)` is the step between layers |
+| shingles: each tip over the next root | `tilt_mm=(0, .6)` |
+| a domed face | a negative `cup_mm` |
+| a sharp midrib; grooves beside it | `ridge_mm`; `flutes`, `flute_mm` |
+| a rolled edge, or a wire rim | `Blade(roll_mm=(left, right))` |
+| a shadow under an edge | `lip_mm` (the only undercut), `wall_mm` its thickness |
+
+Traps:
+- One blade cannot cross itself or curl tighter than it is wide: it is refused. Split it and give the upper part a higher layer.
+- `outline_miss` compares the build with your trace, never the trace with the photo. Look at both side by side.
+- Heights are your choice; the photo does not give them. Look at a side view.
+- It makes flat-backed relief. It does not make domed volume (a head, a bead): use `bench.forms` for that.
+- Narrow grooved blades can fail the sign-off's surface-detail bar, and many heavy masses on a thin back its casting-flow
+  check. Passing `castability.analyse` on a small field (the test) does not mean the sign-off passes.
+
+Not proven yet: no piece traced from a photo has passed `sign_off` with this tool.

@@ -160,6 +160,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
+    failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
@@ -177,7 +178,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
-           'stone_plan': {k: v for k, v in plan.items() if k != 'casting'},
+           'stone_plan': plan,
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = made_by
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')

@@ -535,6 +535,54 @@ def _thin_out(skin: _Skin, bed: _Bed, fields) -> _Bed:
     raise RuntimeError('stones did not settle')
 
 
+def _lay_as_clicked(skin: _Skin, first: _Bed, fields) -> _Bed:
+    """`_thin_out`, but clicked stones read wider than their places allow take the next size down before any of them is
+    pushed further than it gives, or dropped. Of two that crowd each other the one that gives less keeps its size."""
+    clicked = np.array([fields[k].lay == 'centres' for k in first.field], bool)
+    d = first.d.copy()
+    while True:
+        bed = _thin_out(skin, replace(first, d=d.copy()), fields)
+        kept = cKDTree(bed.home).query(first.home)[0] < 1e-6 if len(bed) else np.zeros(len(first), bool)
+        drift = np.linalg.norm(bed.p - bed.home, axis=1) > bed.gives
+        bad = set(first.field[clicked & ~kept]) | {bed.field[k] for k in np.flatnonzero(drift) if fields[bed.field[k]].lay == 'centres'}
+        if not bad:
+            return bed
+        seen = replace(first, d=d)
+        i, j, _, _ = _neighbours(skin, seen, skin.least_gap)
+        tight = set(i[seen.gives[i] >= seen.gives[j]]) | set(np.flatnonzero(seen.d / 2 + EDGE_MM - skin.edge(seen.p)[0] > .05))
+        smaller = d.copy()
+        for k in tight:
+            if clicked[k] and first.field[k] in bad:
+                smaller[k] = max((s for s in fields[first.field[k]].sizes if s < d[k]), default=d[k])
+        if (smaller == d).all():
+            return bed
+        d = smaller
+
+
+def _against_clicks(fields, first: _Bed, bed: _Bed, laid: _Seats) -> tuple[list[str], list[dict]]:
+    """Each clicked stone against what was set: (problems: not set, or further from its click than its field gives;
+    stones set smaller than seen: [{at, field, size, now}])."""
+    still = cKDTree(laid.p).query(bed.p)[0] < 1e-6
+    problems, resized = [], []
+    for home, size, k in zip(first.home, first.d, first.field):
+        field = fields[k]
+        if field.lay != 'centres':
+            continue
+        here = f'field {field.name}: the clicked {size} mm stone at {home.round(2).tolist()}'
+        match = np.flatnonzero(still & (bed.field == k) & (np.linalg.norm(bed.home - home, axis=1) < 1e-6))
+        if not len(match):
+            problems.append(f'{here} is not set (see left_out_* in the report): trace the outline round the stones\' girdles, '
+                            'thicken the metal or give smaller sizes')
+            continue
+        m = match[0]
+        moved = float(np.linalg.norm(bed.p[m] - home))
+        if moved > field.gives_mm + .005:
+            problems.append(f'{here} is {moved:.2f} mm from its click, {field.gives_mm} allowed: give smaller sizes')
+        if bed.d[m] < size:
+            resized.append({'at': home.round(2).tolist(), 'field': field.name, 'size': float(size), 'now': float(bed.d[m])})
+    return problems, resized
+
+
 def _open_places(skin: _Skin, field: Field, region, size: float) -> tuple[np.ndarray, np.ndarray]:
     """Places of a field where a stone of this size keeps off the outline: (places, on the mirror plane)."""
     q = region.rpts[::max(1, len(region.rpts) // 30_000)]
@@ -1033,7 +1081,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     skin = _Skin(clay, fields, free, mirror, gap_mm)
     first = _bed(skin, fields)
     hanging = _over_outline(skin, first)
-    bed = _thin_out(skin, first, fields)
+    bed = _lay_as_clicked(skin, first, fields)
     no_room = first.home[cKDTree(bed.home).query(first.home)[0] > 1e-6] if len(bed) else first.home
     bed, thin = _keep_off_thin(skin, bed, fields, normal_mm)
     laid_first = len(_whole(skin, bed.p, bed.d, bed.mid)[0])
@@ -1073,18 +1121,21 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
     man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
     stones = _set_stones(laid)
+    lost, resized = _against_clicks(fields, first, bed, laid)
+    if lost:                                            # on the stones themselves, so that the sign-off fails the piece
+        stones = [replace(s, extra={**s.extra, 'photo_problems': tuple(lost)}) for s in stones]
     gaps = _girdle_gaps(laid)
     report = {'stones': len(stones), 'laid_as_seen': laid_first, 'left_out_no_room': no_room.round(2).tolist(),
               'clicked_over_the_outline': hanging,
               'left_out_unheld': left_out, 'left_out_thin': [c for c in thin if not c['now']],
-              'changed_for_gap': crowded,
+              'changed_for_gap': crowded, 'resized': resized,
               'smaller_for_metal': [c for c in thin + thin_fillers if c['now']],
               'sizes': {float(k): int(v) for k, v in zip(*np.unique(laid.d, return_counts=True))},
               'beads': len(beads.p), 'grains': len(at), 'open_holes': int(through.sum()), 'blind_holes': int((~through).sum()),
               'cover': round(float((np.pi / 4 * laid.d ** 2).sum()) / skin.area, 3), 'region_mm2': round(skin.area, 1),
               'girdle_gap_mm': dict(zip(('least', 'median', 'p90'), np.percentile(gaps, (0, 50, 90)).round(3).tolist())),
               'crevices_elsewhere': elsewhere}
-    report['problems'] = check(man, stones) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
+    report['problems'] = lost + check(man, stones) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
     report['problems'] += [f'crevice {g["mm"]} mm at {g["at"]}, outside the fields: widen it, or crevices.close fills it'
                            for g in elsewhere]
     report['problems'] += [f'grain lost at {q}' for q in _lost(man, at, way, over)]

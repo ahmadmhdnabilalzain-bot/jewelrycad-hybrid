@@ -209,9 +209,10 @@ def _web(name: str, openings, wire: float) -> Dots:
 
 
 def lattice(panel: Panel, cell: float, pattern: str = 'flower_of_life', wire: float = INFILL,
-            height: float | None = None) -> list:
+            height: float | None = None, ribs=()) -> list:
     """The wires that fill the panel, and the web over the openings too small to cast. On a whole turn the cell is
-    changed a little so that the pattern comes round even."""
+    changed a little so that the pattern comes round even. ribs: (s, v) polylines of inner rails of the frame's width
+    (their wires are the caller's); what they cut off too small is webbed as at the frame."""
     if pattern not in REPEAT:
         raise ValueError(f'{panel.name}: no pattern {pattern!r}; known: {sorted(REPEAT)}')
     height = wire if height is None else height
@@ -226,6 +227,8 @@ def lattice(panel: Panel, cell: float, pattern: str = 'flower_of_life', wire: fl
         cell = turn / (n * REPEAT[pattern])
         beside = [shapely.affinity.translate(field, k * turn) for k in (-1, 0, 1)]
         field = shapely.union_all([*beside, *(box(e - 1e-6, v0, e + 1e-6, v1) for e in (s0, s1))])
+    if ribs:
+        field = field.difference(shapely.union_all([LineString(q).buffer(1e-3) for q in ribs]))
     lines = _inside(_curves(pattern, cell, field), field)
     small = np.array(_slivers(field, lines, panel, wire), dtype=object)
     if turn:

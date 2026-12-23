@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 STEP_DEG = 0.25               # the radius is tabulated this finely, then read between the rows
+OFF = .08                     # of the middle radius: further off than this the clay is not this kind of form
 STIFF = 2e-4                  # weight that keeps the form calm where the clay was left out
 
 
@@ -52,6 +53,10 @@ class Form:
         b = _basis(q / r[:, None], degree)
         stiff = np.array([(n * (n + 1)) ** 2 for n, _ in _terms(degree)], float) * STIFF / (degree * (degree + 1))
         c = np.linalg.solve(b.T @ b / len(r) + np.diag(stiff), b.T @ r / len(r))
+        miss = float(np.percentile(np.abs(b @ c - r), 95))
+        if miss > OFF * np.median(r):
+            raise ValueError(f'the form is {miss:.2f} mm off the clay at 1 point in 20 (limit {OFF * np.median(r):.2f} mm): a '
+                             'Form is left-right mirrored and seen from one centre. Fit one mirrored, rounded part, or use bench.clay')
         return cls(tuple(float(v) for v in centre), degree, tuple(np.round(c, 4).tolist()))
 
     def radius(self, directions) -> np.ndarray:
