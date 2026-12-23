@@ -533,6 +533,33 @@ def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept
     print('ok test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept')
 
 
+def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
+    """JB-05: a late hand-over is stopped at the hour; what is finished is kept and we are told the step it was in."""
+    real = (Handover.check, L.Workshop._lessons_written, L.Workshop._unused)
+
+    def never_signs(self, out, notes):
+        with self._timed('sign_off'):
+            subprocess.run(['sleep', '120'])                        # the planted slow step
+
+    Handover.check, L.Workshop._lessons_written, L.Workshop._unused = never_signs, lambda self: None, lambda self: None
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - 60 * 60 + 20)      # 20 s of the hour are left
+    turns = [[('write', {'path': 'build.py', 'text': 'x = 1'})], [('hand_over', {'notes': ''})]]
+    try:
+        began = time.time()
+        server, out = build_run(root, 'cut', Scripted(*turns))
+    finally:
+        Handover.check, L.Workshop._lessons_written, L.Workshop._unused = real
+        os.environ.pop('ENGINE_STARTED_AT')
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s past the hour'
+    assert out['report']['status'] == 'cannot_be_made', out      # the app shows the customer `finalizing` (rule 50)
+    told = [r['message'] for r in server.reports if r.get('status') == 'cannot_be_made']
+    assert told and all(w in told[-1] for w in ('not_finished', 'hand_over', 'sign_off')), server.reports
+    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
+        assert {'agent/bench/build.py', 'agent/result.json', 'agent/times.json'} <= set(z.namelist()), z.namelist()
+    print('ok test_a_hand_over_that_runs_past_the_hour_is_cut_there')
+
+
 def test_a_mistyped_setting_is_not_taken_for_off():
     os.environ['ENGINE_AGENT_BUILD'] = 'yes'
     try:
@@ -602,6 +629,7 @@ if __name__ == '__main__':
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
         test_a_replaced_run_makes_no_more_model_calls(root)
+        test_a_hand_over_that_runs_past_the_hour_is_cut_there(root)
         test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
         test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()

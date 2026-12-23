@@ -256,7 +256,7 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   JB-02: [fixed, ea125ad, "test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells"]
   JB-03: [fixed, 8124df0, "test_handed_over::test_the_order_goes_in_as_the_customer_left_it"]
   JB-04: [fixed, "165abd2 d026f5eb 2a32cfc3", "test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL. No real model run yet"]
-  JB-05: [open, "the run now stops late pictures and keeps the checked files; test_handed_over slow-step test; times.json per order. Open: no timed real run yet, the split of the hour waits for heavy-piece times, a hand-over that starts late is not stopped mid-way", 30]
+  JB-05: [open, "the run now stops late pictures and keeps the checked files; test_handed_over slow-step test; times.json per order. Open: no timed real run yet, the split of the hour waits for heavy-piece times, a late hand-over is cut at the hour with the step named", 20]
   JB-06: [fixed, f1d06ba, "test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer"]
   JB-07: [prepared, 969e8e7, "unproven until the first run: engine.yml installs bwrap, gives the sandbox its 14 GB; test_contract section 13 reads it. No JEWELLER_MODEL needed: model.py defaults to the founder's model"]
   JB-08: [fixed, 055c625, "test_contract, 'Checking the piece' once the agent has handed over"]
