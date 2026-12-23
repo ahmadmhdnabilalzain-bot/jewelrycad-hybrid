@@ -6,6 +6,9 @@ from scipy import ndimage as nd
 from core import *
 from places import C, lines
 from solid import field
+from base import edge_px, over_px
+from cams import meet
+from marks import MARKS
 from hulls import *
 from scipy.spatial import cKDTree
 BOWL = dict(L=('L', [(1440,885),(1500,892),(1600,955),(1750,990),(1870,1040),(1980,1110),(2080,1190),(2150,1290),(2160,1360),(2120,1398),(2030,1388),(1900,1348),(1800,1290),(1680,1190),(1560,1080),(1490,1000)]),
@@ -20,17 +23,18 @@ WALL_BACK, WALL_FRONT = .3, .55
 def box(lo, hi, h): return Field(None, h, lo), grid(h, lo, hi)
 def ear(s, h, L):
     z = 1 if s == 'R' else -1; lo = LO+np.round((np.array([-14., -2., .5 if z > 0 else -12.])-LO)/h)*h; X = grid(h, lo, np.array([5., 11.5, 12. if z > 0 else 1.5]))
-    f = body(X, EAR_R if s == 'R' else EAR_L, .5)
+    f = body(X, EAR_R if s == 'R' else EAR_L, .75)-.13      # what the soft joining takes off
     loop = np.concatenate([L[f'ear {s} outer rim'], L[f'ear {s} inner rim'][::-1]]); loop = loop[thin(loop, .5)]; t, _ = splprep(np.r_[loop, loop[:1]].T, per=1, s=len(loop)*.02); loop_all = np.stack(splev(np.linspace(0, 1, 500), t), 1); loop = loop_all[::6]
     c = loop.mean(0); u, _, vt = np.linalg.svd(loop-c); n = vt[2]; view, px = BOWL[s]; n = n*np.sign(n@(C[view].eye-c)); A = np.stack([vt[0], vt[1]])
     skin = RBFInterpolator((loop-c)@A.T, (loop-c)@n, kernel='thin_plate_spline', smoothing=1.5)
     g = np.stack(np.meshgrid(np.linspace(-9, 9, 73), np.linspace(-9, 9, 73), indexing='ij'), -1); m = skin(g.reshape(-1, 2)).reshape(73, 73)
     rimd = cone(X, view, [tuple(q) for q in C[view].project(loop_all)[0][:-1:10]]); q = (X-c)@A.T; up = (X-c)@n-nd.map_coordinates(m, np.moveaxis((q+9)*4, -1, 0), order=1, mode='nearest')
-    hull = f; f = smax(f, np.minimum(up, 1.5)-.1-np.maximum(rimd, 0)*3, .3);  t = np.clip(-cone(X, view, px)/1.0, 0, 1); deep = DEEP[s]*np.sin(np.pi/2*t)
-    f = smax(f, -np.maximum(np.maximum(cone(X, view, px), -(up+deep)/1.6), hull+.35), .18)
+    hull = f; f = smax(f, np.minimum(up, 1.5)-.1-np.maximum(rimd, 0)*3, .3);  inside = cone(X, view, px)+.1; t = np.clip(-inside/1.0, 0, 1); deep = DEEP[s]*np.sin(np.pi/2*t)
+    f = smax(f, -np.maximum(np.maximum(inside, -(up+deep)/1.6), hull+.45-4*np.clip(up+.7*deep, 0, 2)), .18)
     f = nd.gaussian_filter(f, .09/h)
+    d = nd.distance_transform_edt(f > -.2)*h-.3; f = smax(f, d, .1)      # skins thinner than .4 mm go; no sheet that thin is seen at the ears
     # the rim itself, a full round
-    f = smin(f, cKDTree(loop_all-n*.2).query(X.reshape(-1, 3), workers=-1)[0].reshape(f.shape)-.24, .2)
+    f = smin(f, cKDTree(loop_all-n*.2).query(X.reshape(-1, 3), workers=-1)[0].reshape(f.shape)-.28, .3)
     root = body(X, ROOT_R if s == 'R' else ROOT_L, .6); root = smax(root, X[..., 0]+3.6, .5)      # behind the brows only: over them the ear stands free, with a dark crease
     print('ear', s, 'opens to', n.round(2), 'rim loop off its smooth surface', np.abs((loop-c)@n-skin((loop-c)@A.T)).max().round(2)); return lo, f, root
 def relief(F, D):
@@ -42,6 +46,20 @@ def relief(F, D):
         full = np.interp(np.arange(len(q))/len(q), [0, .12, .88, 1], [.55, 1, 1, .7]); full = full if n.startswith('ruff') or 'ring' not in n else full*0+1
         g = np.zeros(len(d)); g[ok] = np.exp(-(d[ok]/w)**2)*full[i[ok]]; f[s] -= (hi*g.reshape(X.shape[:3])).astype(np.float32)
     return Field(nd.gaussian_filter(f, .11/F.step), F.step, F.lo)
+MOST = .4      # mm, the most the skin may be eased
+def true_to_outlines(F, D, turns=3):
+    """The rolls stand over the mass and carry its outline past the photo's: ease the skin back (or out), broadly, where a sight line along an outline cuts in or misses."""
+    M = np.load(f'{D}/masks.npz'); O, d = [], []
+    for v, (px, _) in edge_px({v: M[v] for v in 'FRLB'}, 'core').items(): o, e = C[v].rays(px); O.append(np.broadcast_to(o, e.shape)); d.append(e)
+    o, e = C['F'].rays(over_px()['F'][0]); O.append(np.broadcast_to(o, e.shape)); d.append(e); O, d = np.concatenate(O), np.concatenate(d)
+    mid = -(O*d).sum(1); T = mid[:, None]+np.arange(-22, 22, .12); q = .5; n = np.ceil((HI-LO)/q).astype(int)+1; X = LO+np.stack(np.meshgrid(*[np.arange(k) for k in n], indexing='ij'), -1)*q; f = F.f; tot = 0
+    for i in range(turns):
+        G = Field(f, F.step, F.lo); P = O[:, None]+d[:, None]*T[..., None]; val = G(P.reshape(-1, 3)).reshape(T.shape); val[~((P > LO) & (P < HI)).all(-1)] = 9; k = val.argmin(1); a = np.arange(len(k)); m = val[a, k]; p = P[a, k]; ok = np.abs(m) < 1.2
+        print('outlines before turn', i, 'median, 95 %:', np.percentile(np.abs(m[ok]), [50, 95]).round(3))
+        ok &= np.abs(m) < .7; at = tuple(np.clip(np.round((p[ok]-LO)/q).astype(int), 0, n-1).T); w, c = np.zeros(n), np.zeros(n); np.add.at(w, at, 1.); np.add.at(c, at, m[ok])
+        w, c = (nd.gaussian_filter(a, 1.1/q) for a in (w, c)); tot = np.clip(tot+c/(w+.02), -MOST, MOST)      # spread evenly over about 1 mm: a sharper spread leaves pits and steps
+        at = np.stack(np.meshgrid(*[np.arange(k)*F.step/q for k in F.f.shape], indexing='ij')); f = F.f-nd.map_coordinates(tot, at, order=1, mode='nearest').astype(np.float32)
+    return Field(f, F.step, F.lo)
 def eye(s, h, L, X):
     p = round_loop(L[f'ring {s}'][:-1:3], 80, .02); c = p.mean(0); vt = np.linalg.svd(p-c)[2]; n = vt[2]*np.sign(vt[2]@(C[s].eye-c)); return c, n, p
 def put(f, lo, g, at, op):
@@ -50,17 +68,17 @@ def join(D, h):
     t = time.time(); m = trimesh.load(f'{D}/core.ply', process=False); m = trimesh.Trimesh(*trimesh.remesh.subdivide_loop(m.vertices, m.faces, 1), process=False); L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}
     say = lambda w: print(w, round(time.time()-t, 1), flush=True)
     with ThreadPoolExecutor(4) as ex:
-        core = ex.submit(lambda: relief(field(np.array(m.vertices), np.array(m.faces), h), D)); ears = [ex.submit(ear, s, h, L) for s in 'RL']
+        core = ex.submit(lambda: true_to_outlines(relief(field(np.array(m.vertices), np.array(m.faces), h), D), D)); ears = [ex.submit(ear, s, h, L) for s in 'RL']
         lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; X = grid(h, lo, np.array([1., 11.8, 6.5])); cr = [ex.submit(body, X, b, r) for b, r in ((FRONT, .3), (REAR, .3), (WEB, .5), (STEP, .4))]
-        F = core.result(); cr = [c.result() for c in cr]; ears = [e.result() for e in ears]
+        F = core.result(); cr = [c.result()-.06 for c in cr]; ears = [e.result() for e in ears]
     f = F.f.copy(); at = (LO, h); say('parts')
     # the crest's front piece: its right flank runs back and outward from the front face's edge, a little under the rear piece's edge
     e = L['crest front face, R edge']; o = np.argsort(e[:, 1]); X = grid(h, lo, np.array([1., 11.8, 6.5])); y = X[..., 1]; xr, zr = (np.interp(y, e[o, 1], e[o, k]) for k in (0, 2)); print('front edge of the crest', e[::max(1, len(e)//4)].round(1).tolist())
-    zb = np.interp(y, [6., 7.5, 9., 10.2], [4.4, 3.5, 2.25, 1.25]); cr[0] = smax(cr[0], (X[..., 2]-zr-np.clip((xr-X[..., 0])/2.6, -1, 1.5)*(zb-.5-zr))*.85, .15)
-    web = np.maximum(cr[2]+.25, -9); crest = smin(smin(smin(cr[0], cr[1], .15), web, .3), cr[3], .4)
+    zb = np.interp(y, [6., 7.5, 9., 10.2], [4.4, 3.5, 2.25, 1.25]); flank = (X[..., 2]-zr-np.clip((xr-X[..., 0])/2.6, -1, 1.5)*(zb-.5-zr))*.85; cr[0] = smax(cr[0], flank, .15)
+    web = smax(smax(cr[2]-.25, flank+.05, .2), cone(X, 'R', WEB['R'])+.05, .15); crest = smin(smin(smin(cr[0], cr[1], .15), web, .3), cr[3], .4)
     put(f, at, crest, lo, lambda a, b: smin(a, b, .7))
     for l, g, r in ears:
-        soft = (.15+.8*np.clip((-6.-(l[0]+np.arange(g.shape[0])*h))/2.5, 0, 1))[:, None, None]
+        soft = (.15+1.5*np.clip((-5.5-(l[0]+np.arange(g.shape[0])*h))/3.5, 0, 1))[:, None, None]
         put(f, at, r, l, lambda a, b: smin(a, b, .7)); put(f, at, g, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     say('crest and ears')
     # hollow: the inside follows the outside, calmer (seen from behind)
@@ -78,16 +96,19 @@ def join(D, h):
     # from the lower lip's edge the metal slopes inward to the dark opening; only that opening goes through into the hollow
     e = np.concatenate([lip['jaw R edge'], lip['jaw L edge']]); e = e[np.argsort(e[:, 2])]; edge = nd.gaussian_filter1d(np.interp(np.linspace(-9, 9, 181), e[:, 2], e[:, 0]), 4); edge = np.interp(X[..., 2], np.linspace(-9, 9, 181), edge)
     low = cone(X, 'F', LOW); slope = (edge-.1+2.*np.minimum(low, 0)-X[..., 0])/2.2
-    mo = smin(smax(mo, slope, .1), smax(smax(cone(X, 'F', HOLE), cone(X, 'F', MOUTH['F']), .1), smax(-1-X[..., 0], X[..., 0]-edge+.3, .2), .2), .3); say('mouth')
+    mo = smin(smax(mo, slope, .1), smax(smax(cone(X, 'F', HOLE), cone(X, 'F', MOUTH['F']), .1), smax(-1-X[..., 0], X[..., 0]-edge+.3, .2), .2), .3); mo = nd.gaussian_filter(mo, .1/h); say('mouth')
     cut = inner; put(cut, at, mo, l, lambda a, b: smin(a, b, .2))
     # the torn neck edge
     rim = np.concatenate([L['rim L'], L['rim R']]); mid = np.array([rim[:, 1].mean(), rim[:, 2].mean()]); a = np.arctan2(rim[:, 2]-mid[1], rim[:, 1]-mid[0]); o = np.argsort(a); ang = np.linspace(-np.pi, np.pi, 361)
     xr = np.interp(ang, a[o], rim[o, 0], period=2*np.pi); xr = nd.gaussian_filter1d(xr, 1.5, mode='wrap'); th = np.arctan2(G[..., 2]-mid[1], G[..., 1]-mid[0]); behind = np.interp(th.ravel(), ang, xr).reshape(th.shape)-x
     f = smax(smax(f, -cut, .06), behind, .06)
+    # the tear in the rim on the left: a slit from the edge forward
+    p0 = np.array(meet(C, MARKS['rim tear L'])[0]); T = np.clip((x-(p0[0]-1))/2.1, 0, 1); r0 = p0[1:]-mid; r0 /= np.linalg.norm(r0); u, w = G[..., 1]-p0[1], G[..., 2]-p0[2]; d = np.abs(u*r0[1]-w*r0[0]+.4*T)-.24*(1-T)+.02
+    f = np.where(np.hypot(u, w) < 1.3, smax(f, -np.maximum(d, x-p0[0]-1.1), .05), f)
     # the metal's edge along both lips, a full round, so that the sheet does not run out to a knife edge
     J = np.load(f'{D}/lips.npz')
-    for n, r in (('jaw R edge', .3), ('jaw L edge', .3), ('lip R lower edge', .3), ('lip L lower edge', .3)):
-        q = J[n]; a = np.maximum(((q.min(0)-1-LO)/h).astype(int), 0); b = np.minimum(((q.max(0)+1-LO)/h).astype(int), f.shape); s = tuple(slice(i, j) for i, j in zip(a, b)); d = cKDTree(q).query(G[s].reshape(-1, 3), workers=-1)[0].reshape(G[s].shape[:3])-r; f[s] = smin(f[s], d, .3)
+    for n, r in (('jaw R edge', .2), ('jaw L edge', .2), ('lip R lower edge', .25), ('lip L lower edge', .25)):
+        q = J[n]; a = np.maximum(((q.min(0)-1-LO)/h).astype(int), 0); b = np.minimum(((q.max(0)+1-LO)/h).astype(int), f.shape); s = tuple(slice(i, j) for i, j in zip(a, b)); d, i = cKDTree(q).query(G[s].reshape(-1, 3), workers=-1); d = (d-(r*np.clip((1-i/len(q))/.25, 0, 1)-.3*np.clip(1-(1-i/len(q))/.12, 0, 1))).reshape(G[s].shape[:3]); f[s] = smin(f[s], d, .3)
     say('hollow')
     bx = -16.6; ends = []
     for px in ((1470, 1690), (2705, 1430)): o_, d = C['B'].rays(np.array(px, float)); ends.append(o_+d*((bx-o_[0])/d[0]))

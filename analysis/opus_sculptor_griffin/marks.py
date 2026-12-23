@@ -53,6 +53,10 @@ MARKS = {
  # just as tight, yet the head's depth comes out sheared by up to 1.5 mm)
  'ear R tip~': dict(F=(1600,850), R=(2686,1080), L=(1421,740)),
  'ear L tip~': dict(F=(2650,830), R=(2781,835), L=(1407,870)),
+ # highest and lowest outlines, front against back
+ 'ear L top~': dict(F=(2510,744), R=(2430,725), B=(1545,677)),
+ 'ear R top~': dict(F=(1575,787), L=(1515,673), B=(2490,750)),
+ 'ruff foot~': dict(F=(2350,2241), B=(1720,2305)),
 }
 # not in the fit: outline places seen from both sides, to check the turn of the side cameras
 CHECK = {
