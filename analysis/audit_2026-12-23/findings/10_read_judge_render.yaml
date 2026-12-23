@@ -171,6 +171,18 @@ findings:
     fix: Skip uv venv when the venv imports bpy, or pass --allow-existing.
     minutes_saved: 0
     effort: S
+  - id: RJ-13
+    severity: P1
+    state: CONFIRMED
+    title: The photo check counts the file's pixels, not what can be seen on the jewel.
+    where: engine/photo_gate.py
+    evidence: |
+      Both Met 15.95.33 photos passed (2221 and 3264 px files); the founder could not judge the head on them. They show
+      25 and 30 px per mm of the bracelet, and their blur is like that of the sharp Met photos.
+    effect: A piece is built and judged on a photo too unclear to judge on.
+    fix: Refuse on resolved pixels per mm of the piece where its size is known; table in analysis/PHOTO_GATE.md.
+    minutes_saved: 0
+    effort: M
 earlier:
   JUDGE-01: [open, "engine/design_spec.py:482; 26 anyOf counted"]
   JUDGE-06: [open, "engine/variations.py:547 parse_request returns attribute names only; 'white gold' -> ['metal_colour']"]
@@ -212,6 +224,7 @@ status:   # 2026-12-23, after the fixes on claude/audit-10-read-judge-render
   RJ-09: [fixed, 91fb4d8, engine/test_upright.py]   # and c7be953; the sheet scripts in tools/ still open photos raw
   RJ-10: [fixed, fd5843e, engine/test_render_judge.py]
   RJ-11: [fixed, 80646b5, tools/test_render_setup.py]
+  RJ-13: [open, "check(size_mm=) added, engine/test_photo_gate.py; no caller passes a size yet, the 32 px/mm limit rests on one ruling and waits for the founder (refused list in analysis/PHOTO_GATE.md)", 60]
   PC-09: [fixed, 51002e78, engine/bench/test_judging.py]   # the finish is recorded; drawing from the delivered file is 9867613 on fix 26
 rj04_measured:   # analysis/judge_card/cases.py set: 56 blind cases, four fresh readers, on the card before 1730e87
   true_builds: "14 of 14 said same piece (stand-in photos rendered from the build itself, so no real-photo noise)"
