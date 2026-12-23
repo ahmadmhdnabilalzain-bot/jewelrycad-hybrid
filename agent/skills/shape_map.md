@@ -15,10 +15,10 @@ map: shape from the photo and say nothing is missing. Never ask for another view
 3. `look` at `shape_map/normal.png`. Light blue faces the camera, pink leans left, teal right, light green up, purple
    down. A sudden change of colour is an edge; a slow one is a round surface. In `depth.png` lighter is nearer.
 4. After building, measure: `run` script `bench.shape_map`, arguments `compare`, `build.py`, `photo.png`. Then `look` at
-   `shape_map/compare.png`: your build beside the map, the three worst regions boxed. Angle error in degrees: under 15
-   agrees well (two rings measured 9 to 11 against their designers' files), over 30 look hard at that place. Depth error
-   is in mm after the best straight line from map brightness to your depth, so a build stretched evenly in depth shows in
-   the angles only.
+   `shape_map/compare.png`: your build beside the map, the three worst regions boxed. A correct build still scores a
+   median of 8 to 14 degrees (three designer files measured as builds); a region over 30 is worth a hard look. Depth
+   error is in mm after the best straight line from map brightness to your depth, so a build stretched evenly in depth
+   shows in the angles only.
 5. Change what the photo also shows. Where map and photo disagree, the photo wins.
 
 ## What it cannot know
@@ -27,5 +27,6 @@ map: shape from the photo and say nothing is missing. Never ask for another view
 - Millimetres. Sizes come from your camera and the order (`measuring.md`).
 - Counts, stones, openings and the outline: from the photo only. A map may lose fine beads or an engraved line, or
   turn a line into a hole.
-- It is no proof. It can be wrong with every check passed (checked on two rings only), and a low error does not make the
-  piece right. It never replaces `coarse_look`, `bench_look` or the sign-off.
+- It is no proof. It can be wrong with every check passed, and a low error does not make the piece right. Where parts
+  overlap (a paw over a body) the depth check often flags depth that is in fact right: then go by the normals.
+- Thin engraved lines and tiny detail score high angle errors even on a correct build. It never replaces `coarse_look`, `bench_look` or the sign-off.

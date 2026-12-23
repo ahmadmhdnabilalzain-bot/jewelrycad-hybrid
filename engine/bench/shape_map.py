@@ -515,7 +515,7 @@ def compare(maps: Checked, cam, metal, stones=None, picture=None) -> dict:
     k = cam.width / mine.shape[1]
     for name, cell in _cells(maps.fg | mine):
         part = cell & seen
-        if not part.any():
+        if part.sum() < MIN_REGION * maps.fg.sum():          # a sliver must not rank among the worst places
             continue
         ys, xs = np.nonzero(cell)
         row = {'region': name, 'box': [round(float(v * k)) for v in (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)],

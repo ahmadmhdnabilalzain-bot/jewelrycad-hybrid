@@ -298,6 +298,16 @@ def test_the_worst_place_is_the_wrong_one_and_nothing_passes_or_fails():
     assert not any(word in said for word in ('pass', 'fail', 'accept', 'refus', 'verdict'))
 
 
+def test_a_sliver_is_not_ranked_as_a_worst_place():
+    mesh, cam = a_build()
+    bead = trimesh.creation.icosphere(3, .2).apply_translation((6.5, -6.5, 0))
+    flat = bead.copy()
+    flat.vertices = flat.vertices * (1, 1, .05)
+    got = shape_map.compare(maps_of(trimesh.util.concatenate([mesh, bead]), cam), cam,
+                            trimesh.util.concatenate([mesh, flat]))
+    assert not any(r['box'][0] > 190 and r['box'][1] > 190 and r['angle_deg'] > 20 for r in got['worst']), got['worst']
+
+
 def test_no_gate_of_the_workshop_reads_the_measure():
     for gate in ('jeweller/handover.py', 'jeweller/judge.py', 'bench/checklist.py', 'bench/quick_check.py', 'bench/judging.py'):
         assert 'shape_map' not in (ROOT / 'engine' / gate).read_text(encoding='utf-8'), gate
