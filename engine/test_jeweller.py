@@ -656,6 +656,21 @@ def test_lettering_without_the_customers_words_is_a_question_for_the_customer():
         assert not rep['accepted'] and 'ask the customer' in rep['reasons'][0], rep['reasons']
 
 
+def test_a_page_the_brief_only_points_to_is_opened_too():
+    real = workshop.brief.brief
+    workshop.brief.brief = lambda *a: real(*a) + ('- (not quoted, read there) agent/CHECKLIST.md: Metal: walls\n'
+                                                  '- (not quoted, read there) engine/nothing_here.yaml: x\n')
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            briefed(j)
+            assert 'agent/CHECKLIST.md' in j.shop._unused() and 'nothing_here' not in j.shop._unused()
+            j.shop.use('read', {'path': 'agent/CHECKLIST.md'})
+            assert j.shop._unused() is None, j.shop._unused()
+    finally:
+        workshop.brief.brief = real
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])

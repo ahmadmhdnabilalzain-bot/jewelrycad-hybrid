@@ -198,6 +198,12 @@ class Workshop:
             said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
+        for path in re.findall(r'^- \(not quoted, read there\) (.+?): ', said, re.M):     # pushed out of a full brief
+            try:
+                self._any(path)
+            except ToolError:
+                continue                                     # what the agent cannot open cannot be asked of it
+            pages = [*pages, path] if path not in pages else pages
         self._record('brief', reading_sha256=_sha256(p), pages=pages)
         return _text(said)
 
