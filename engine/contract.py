@@ -878,7 +878,9 @@ def take_up_saved_work(order: dict, stage: str, work: Path):
 def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
                 guard=None, vision=None, model=None, **_):
     if agent_build_on():
-        return agent_build(photo, params, progress, work, deadline or Deadline.start(), model)
+        deadline = deadline or Deadline.start()
+        with _module('job_cost').counted(saved_work.folder('build', work) / saved_work.AGENT, deadline.started):
+            return agent_build(photo, params, progress, work, deadline, model)
     order, wishes, outcomes = plan_changes(params)
     # what the design cannot answer is said before anything is built: a wish that was not understood changes nothing
     unread = [w for w in wishes if not run_job_takes('changes') or not _module('changes').read(w['text'])]
@@ -1071,7 +1073,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         if not progress.app.running(progress.last, progress.at, progress.stage):
             raise NotCurrent('progress')
         return ask(*a, **k)
-    model.say = ask_while_wanted
+    model.say = _module('job_cost').metered(model, ask_while_wanted, job_dir)
     since = time.time()
     job = L.Job(job_dir, order, model, L.Limits(minutes=minutes))
     try:

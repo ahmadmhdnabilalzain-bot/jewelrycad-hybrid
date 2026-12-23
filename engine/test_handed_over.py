@@ -612,6 +612,10 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     assert out['report']['status'] == 'done', (out, (root / 'second/engine.log').read_text()[-3000:])
     assert len(bought) == 1, bought
     assert again.seen[0] > 1, 'the first turn was paid for again'
+    with zipfile.ZipFile(io.BytesIO(second.files['work.zip'])) as kept:       # both runs' cost, in the saved work
+        cost = json.loads(kept.read(next(n for n in kept.namelist() if n.endswith('/cost.json'))))
+    assert cost['model']['designer']['calls'] == 3 and cost['outcome'] == 'delivered', cost
+    assert cost['sketch_3d']['count'] == 1 and cost['machine_minutes'] > 0 and cost['piece']['kind'], cost
     stages = [r['stage'] for r in second.reports if 'stage' in r]
     assert stages[0] == 'building' and stages[-1] == 'pictures', second.reports
     result = json.loads((root / 'second/build/agent/result.json').read_text())
