@@ -113,3 +113,15 @@ line = np.column_stack([pierced.closed_curve(traced_mm), np.full(n, top)])
 metal = border.milgrain(metal, line, bead=.5, closed=True)
 metal = border.rope(metal, line, diameter=.8, closed=True)
 ```
+
+## Texture inside a traced outline (`region.textured`)
+
+Hammered, florentine, rigato, bark, diamond_cut, scale, brushed or fur inside the outline, seen from the top (+Z);
+the rest stays polished. Gauges as in `texture.TEXTURES`. Outline at least 3 mm², wall behind the cut as
+`texture.apply_layers` keeps it. For a band, use `texture.apply_layers` with a region name.
+
+```python
+traced = trace.to_chart(cam, trace.Flat(), px)
+metal = region.textured(metal, traced, 'hammered')
+metal = region.textured(metal, traced, 'florentine', angle_deg=30)
+```
