@@ -112,8 +112,8 @@ def test_a_lean_and_a_turn_can_be_given_and_nothing_else_is_guessed():
 def test_stones_seen_are_never_cast_as_metal():
     from bench import pair, stones_on_photo
     found = stones_on_photo.find_stones
-    stones_on_photo.find_stones = lambda photo, points: type('Got', (), dict(
-        pixels=[(250, 250), (650, 250)], seen_px=[30, 30], why='read'))()
+    stones_on_photo.find_stones = lambda photo, points: stones_on_photo.Found(
+        np.asarray([(250, 250), (650, 250)], float).reshape(-1, 2), np.asarray([30, 30], float), np.ones(2), 'read')
     try:
         with tempfile.TemporaryDirectory() as tmp:
             folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
@@ -134,7 +134,8 @@ def test_stones_seen_are_never_cast_as_metal():
 def test_a_stone_field_that_reads_nothing_is_reported_not_a_crash():
     from bench import stones_on_photo
     found = stones_on_photo.find_stones
-    stones_on_photo.find_stones = lambda photo, points: type('Got', (), dict(pixels=[], seen_px=[], why='too few edges'))()
+    stones_on_photo.find_stones = lambda photo, points: stones_on_photo.Found(
+        np.asarray([], float).reshape(-1, 2), np.asarray([], float), np.ones(0), 'too few edges')
     try:
         with tempfile.TemporaryDirectory() as tmp:
             folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
