@@ -51,7 +51,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 | Gems on curve / between two curves / on ring rail [gvGemsOnCurve] | rows of stones following a curve | `cad/rows.lay:120`, `cad/rows.field:159`, `bench/pave` `lay='rows'` | `cad/test_row_head`, `bench/test_pave` | PARTLY: track or pavé only, no one call from a curve | row 5, line 2 | B |
 | Pavé freeform, several sizes (4.1 Advanced Pavé) | fill a surface | `bench/pave.pave:1090`, `cad/heads.pave_field:911`, `surface_pave` | 0.8-2 mm, `bench/test_pave`, `test_pave_held` | HAVE (rounds) | 14 | pave |
 | Locked stones, border distance | keep clicked stones, margin to the edge | `bench/pave.Field` `lay='centres'`, `gives_mm` (pave.py:82) | `bench/test_pave` | PARTLY: border set by rule, not asked | - | pave |
-| Fancy-cut pavé | pavé of baguette, princess, pear | none | - | **MISSING** | 0 (CB17 asks pear pavé drops, rounds) | B |
+| Fancy-cut pavé | pavé of baguette, princess, pear | `cad/fancy_pave.build` (square cuts), `cad/channel_path` (baguette) | 1.3-3 mm, 1-4 rows, 30-200 deg, `cad/test_fancy_pave` | PARTLY: no pear | 0 (CB17 asks pear pavé drops, rounds) | B |
 | Invisible / mystery | no metal seen between stones | none | - | **MISSING** | 0 | B, last |
 | Eternity | full / half row round the band | `channel_band.build:179`, `cad/heads.pave_band:982`, `cad/eternity.build`, `row_head.ring` (half) | shared prong: 1.5-3.5 mm, inside 14-22, `cad/test_eternity` | HAVE | 1 | B |
 

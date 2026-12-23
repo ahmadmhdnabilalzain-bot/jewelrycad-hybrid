@@ -67,6 +67,11 @@ geometry, not the stones the factory bought; buy them before printing and test-f
 claws at every joint, seats open to the finger. It cannot be resized after: order the finger's size. A half row
 across the top is `head.shared_prong` (`cad.row_head.ring`).
 
+## Fancy-cut pave (`cad.fancy_pave`)
+`fancy_pave.build(shape, L, W, id_mm, rows=2, arc_deg=120)`: princess, radiant, asscher or emerald stones (sides 1.3
+to 3 mm, L round the finger) in 1 to 4 rows over 30 to 200 deg of the top, a shared claw at every corner. The band it
+returns is as wide as the rows and their claws need. Baguettes go in a channel; rounds in `heads.pave_band`.
+
 ## A channel along any line (`cad.channel_path`)
 Trace the middle of the channel in 3D at the wall top and give the surface's outward normal at each point:
 `channel_path.build(points, up, 'round', 2.0)`; `count=` for the photo's number, `closed=True` for an eternity,

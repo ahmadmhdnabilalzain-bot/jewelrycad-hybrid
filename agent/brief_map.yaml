@@ -260,7 +260,7 @@ parts:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Pavé beads'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.border'
     skills: [agent/skills/stones.md]
-    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/cad/row_head.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py']
+    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/cad/row_head.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py', 'engine/cad/fancy_pave.py#build']
   - match: [shank.channel]
     stage: 3
     stones: true
