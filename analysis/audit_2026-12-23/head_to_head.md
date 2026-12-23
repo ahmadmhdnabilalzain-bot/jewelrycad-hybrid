@@ -91,3 +91,24 @@ and the unit rule (`analysis/units`), and castability floors and gauges cite the
 | TAKIM 6, TAKIM 6 R | castability, lattice, dome, relief |
 
 None of the 11 has a build of ours yet. To use one, a builder gets the render only.
+
+## Practice comparison on delivered files: sunflower (2026-12-23)
+
+Practice only: the design fed a tool, so nothing here says "better than a senior". Verdict: NOT SHOWN.
+Read from the files (ours = the STL the caster gets; the designer's as given):
+
+| | ours | designer's |
+|---|---|---|
+| weight, 18k (g) | 5.49 | 4.21 |
+| thinnest wall, 1st percentile (mm) | 0.163 | 0.151 |
+| surface area (mm²) | 2502 | 2968 |
+| edge crispness | 0.86 | 0.75 |
+| surface noise (µm) | 4.5 | 19.3 |
+| shells / open edges | 1 / 0 | 20 / 0 |
+| castability | warn | warn |
+| openings in the photo view | unmeasured | unmeasured |
+| minutes | unmeasured | unmeasured |
+
+We lose on weight and surface area. Outline and detail are left out until the pictures are rerun with the corrected fit.
+The first pictures turned our ring the wrong way (an outline cannot tell a ring's turns apart) and are withdrawn.
+Panther and scrollband are held back while their pilot builders work.
