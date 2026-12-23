@@ -12,8 +12,10 @@
 
 ## Next (round 5 under way, 2026-12-23)
 
-- **Done:** camera refitted to the photo; faceted pointed head and peaked flared scales built (silhouette now close), fin gone; `pave.pave(fill=False)` added so rows stay even.
-- **Visible stones counted from the fitted camera** (build / reader): head nose 15/26, upper 17/24, 17/17, 12/11; lower 4/10, 12/12, 12/15, 11/13, 12/9; panel 3/6; total about 132/143 (limit 182).
-- **Tried and failed:** 1.0 to 1.2 mm on most faces: rows overlap or lack metal beside them and counts fall far under the reading (0.8 to 1.0 mm used); hull faces that bulge lose the stones on their folds (flattened); stones on a scale's ridge have no metal beside them (rows kept off it).
-- **Next step:** full build with every check, standard and lightweight; stones_compare lines; sign_off.json.
+- **Done:** camera refitted; faceted pointed head, peaked flared scales, fin gone; `pave.pave(fill=False)` for even rows. About 130 of 143 photo stones visible from the camera (limit 182), 235 to 239 built.
+- **First full build:** 239 stones, 13.0 g; NOT castable: 2 stones sunk about 10 % (limit 8), skin turn p95 5.35 deg (limit 5), bore 17.17 mm (the new panel under the head stood into it). Lightweight not built.
+- **Since then:** bore fixed (17.349); sunk places left polished. Next layout: turn p95 7 deg after the pave, 18.6 after crevices.close, one more stone sunk, two slits left at the head.
+- **Tried and failed:** 1.0 to 1.2 mm on most faces (counts fall far under the reading); bulging hull faces lose stones on folds.
+- **Now:** smoothing the crevice fillers (their grid steps read as rough skin); not yet proven.
+- **Next step:** if turn p95 is under 5, full build (about 40 min, standard and lightweight from the same stones), stones_compare, sign_off.json. If not, sign as it is and record castable false.
 - **Running:** round 5, a helper of session 16. Build script outside git.
