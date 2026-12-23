@@ -2146,15 +2146,15 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     if d is not None:
         colour_stones(d, spec, stone_type)
         built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
-    general = built is None
+    general, placed = built is None, None
     if general:  # a named gap in the exact CAD: the general body builds the whole piece (cad.freeform_piece)
         F = module('cad.freeform_piece')
         body = spec is not None and F.is_gap(steps.records) and steps.run(
             'general_body', F.step_general_body, spec, framed if framed is not None else mesh, d, fit, target_id,
-            karat, {}, lambda c: gem_material(stone_type, c), required=False, module_name='cad.freeform_piece')
+            karat, order or {}, lambda c: gem_material(stone_type, c), required=False, module_name='cad.freeform_piece')
         if not body:
             return None
-        built = body[0], body[1], cad_stone_rows(body[1], stones), body[2]
+        built, placed = (body[0], body[1], cad_stone_rows(body[1], stones), body[2]), body[3]
         steps.records[-1]['report']['stone_rows'] = built[2]  # verify reads how the stones are cast from them
     overrides = {}
     if judge is not None and photo is not None:
@@ -2197,7 +2197,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'category': category,
                                                 'expected_stones': expected,
                                                 'reading': spec, 'sketch': mesh, 'reference': framed,
-                                                'rebuilt_from': framed if general else None,
+                                                'rebuilt_from': placed,
                                                 'claims': claims if general or d.get('counts') else None,
                                                 'changes': said}
 
