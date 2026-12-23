@@ -102,6 +102,48 @@ def test_the_cluster_posts_stay_out_from_round_its_stones():
         assert (metal ^ girdle).volume() < 0.02, (stone.position, (metal ^ girdle).volume())
 
 
+def test_the_row_beads_are_round_in_close_up():
+    import seats
+    from cad.types import StonePlacement
+    row = [StonePlacement("round", (1.0,), (i * 1.1, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(3)]
+    for bead in SL._row_beads(row):
+        ball = seats.manifold_to_trimesh(bead)
+        top = ball.face_adjacency_angles[ball.triangles_center[ball.face_adjacency][:, 0, 2] > ball.bounds[1, 2] - 0.15]
+        assert np.degrees(top.max()) < 9, np.degrees(top.max())
+
+
+def test_the_star_row_stones_stand_one_pitch_apart():
+    from cad import shank_star as SS
+    _, it, _, _ = build("rg154", 7)
+    row = [s for s in it.stones if s.setting == "pave"]
+    at = np.array([s.position for s in row])
+    gaps = sorted(np.linalg.norm(a - b) for a, b in zip(at, at[1:]))[: len(at) - 3]  # not the two leaps over the leaf
+    stone = max(row[0].size_mm)
+    assert max(gaps) <= stone + SS.ROW_GAP + 0.03, (gaps, stone)
+
+
+def test_an_outer_claw_tapers_as_it_bends_over_the_girdle():
+    from cad import clusters as C
+    claw = C._prong((0.0, 0.0), 0.6, 2.0, (0.4, 0.0))
+    across = [np.ptp(np.asarray(claw.slice(z).to_polygons()[0])[:, 1]) for z in (0.5, 1.75)]
+    assert across[1] < 0.85 * across[0], across
+
+
+def test_the_smoothed_fillet_has_no_pits():
+    import manifold3d as m3d
+    import seats
+    from cad import blend
+    band = m3d.Manifold.cube((3.0, 3.0, 1.0), center=True)
+    post = m3d.Manifold.cylinder(1.5, 0.4, circular_segments=64).rotate((25.0, 0.0, 0.0))
+
+    def rough(smooth):
+        t = seats.manifold_to_trimesh(blend.fillet(band, post, 0.4, smooth=smooth))
+        long = np.linalg.norm(np.diff(t.vertices[t.face_adjacency_edges], axis=1)[:, 0], axis=1)
+        return float(long[np.degrees(t.face_adjacency_angles) > 8].sum() / long.sum())  # the share that shows a step
+
+    assert rough(True) < 0.7 * rough(False), (rough(True), rough(False))
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

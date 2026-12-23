@@ -199,7 +199,7 @@ def _row_beads(placed: list) -> list:
     toward, out = [[] for _ in placed], []
 
     def stand(q, n, d):
-        out.append(seats.place(_bead(bd, BEAD_LIFT * d), stone_frame(q, n)))
+        out.append(seats.place(_bead(bd, BEAD_LIFT * d, fine=True), stone_frame(q, n)))
 
     for i, j in near:
         step = P[j] - P[i]

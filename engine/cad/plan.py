@@ -1468,13 +1468,13 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
     return cutters, retainers, placed
 
 
-def _bead(bd: float, lift: float):
+def _bead(bd: float, lift: float, fine: bool = False):
     """A domed bead on a stem into the metal, raised `lift` over the girdle, as a setter raises it over the crown's
     edge (at the girdle it sank under the band's surface: H6's pavé read as drilled holes)."""
     import manifold3d as m3d
 
     stem = m3d.Manifold.cylinder(BEAD_STEM_MM, 0.3 * bd, 0.3 * bd, K.segments(0.3 * bd, strict=False))
-    return (K.ball(bd / 2, strict=False) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
+    return (K.ball(bd / 2, strict=fine) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
 def _shared_beads(placed: list[StonePlacement], field: bool = False,
@@ -1811,9 +1811,10 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
         asm.add(posts)
         report.append({"element": name, "built": f"{posts.meta['posts']} posts into the band"})
         fillets = [blend.fillet(K.union([robust_manifold(p.shape) for p in asm.parts if p.role == "shank"]), K.union(posts.retainers),
-                                POST_FILLET_MM)]
+                                POST_FILLET_MM, smooth=kind == "cluster")]
         if kind != "claw":  # a claw runs on into its own leg: no corner there
-            fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM))
+            fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM,
+                                        smooth=kind == "cluster"))
         posts.shape = K.union(fillets)
     seat_loose(d, asm, seated, karat, report)
     return asm
