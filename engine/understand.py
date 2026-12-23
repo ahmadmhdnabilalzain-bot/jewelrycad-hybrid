@@ -269,7 +269,7 @@ class AnthropicProvider:
         if resp.stop_reason == "refusal":
             raise RuntimeError(f"vision reader refused: {getattr(resp, 'stop_details', None)}")
         text = next(b.text for b in resp.content if b.type == "text")
-        return parse_spec(json.loads(text))
+        return parse_spec(D.from_wire(json.loads(text)))
 
 
 def understand(image_path: str | Path | None = None, key: str | None = None,
