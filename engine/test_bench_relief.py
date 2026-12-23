@@ -242,6 +242,23 @@ def test_an_earlier_fault_is_not_reported_twice():
     named(refusals(relief.plaque, Flat(), Motif((field,), (out,))), 'runs out of the field')
 
 
+def test_a_sunk_level_deeper_than_the_metal_is_not_grown_out_of_the_back():
+    def plate(t):
+        m = trimesh.creation.box([12, 10, t])
+        m.apply_translation([0, 0, -t / 2])
+        return m
+    box = lambda w, h: [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+    motif = Motif(levels=(Level('field', box(8, 6), 0.0), Level('panel', box(6, 4), -0.5)))
+    try:
+        relief.laid(plate(0.6), Flat(0.0), motif)
+    except ValueError as e:
+        assert 'under the field' in str(e) and 'below' in str(e), e
+    else:
+        raise AssertionError('a patch was grown on the back of a thin plate')
+    assert relief.laid(plate(2.0), Flat(0.0), motif).bounds[0][2] == -2.0
+    assert relief.laid(plate(0.9), Flat(0.0), motif, below=0.9).bounds[0][2] > -0.91     # said by the builder: trusted
+
+
 def test_a_shadow_gives_the_depth():
     assert np.isclose(relief.depth_from_shadow(1.0, 45), 1.0) and np.isclose(relief.depth_from_shadow(2.24, 15), .6, atol=.01)
 

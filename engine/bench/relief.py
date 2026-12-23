@@ -35,6 +35,7 @@ from .wires import Wire, one_body
 
 SECTIONS = ('chisel', 'round', 'flat')
 ENDS = ('square', 'round')
+SKIN, MISSING_MM3 = 0.05, 0.02     # a check this far inside the metal, and the grid error it may find missing
 WALL_LEAN = math.tan(math.radians(6))    # mm a wall leans outwards per mm down: the pattern leaves the mould, no undercut
 STEP = 0.025                 # grid step, mm: a 0.3 mm stroke is 12 steps wide
 FOOT = 0.03                  # mm, fillet where a wall meets its ground: a crease that investment keeps, still crisp
@@ -604,7 +605,7 @@ def _checked(chart, motif: Motif, below: float | None, step: float,
              metal: trimesh.Trimesh | None = None) -> tuple[list[_Line], float | None]:
     """Everything that can be refused before a solid is built, all at once: the worked strokes and how deep to reach.
     metal: the piece that the relief is laid into; None: the relief stands alone."""
-    faults = _level_faults(motif.levels)
+    faults, told = _level_faults(motif.levels), below is not None
     if metal is None and not motif.levels:
         faults.append('strokes alone hold nothing together: give the motif a first level at height 0 to stand on')
     worked, stroke_faults = _work(motif, contained=True)
@@ -622,6 +623,8 @@ def _checked(chart, motif: Motif, below: float | None, step: float,
             faults += long
             if metal is not None and not field.height and not long:
                 faults += _flush_faults(metal, chart, area)
+            if metal is not None and not told and not faults:
+                faults += _back_faults(metal, chart, area, below)
     else:
         for group in ([q for q in worked if q.groove], [q for q in worked if not q.groove]):
             faults += _length_faults(chart, _bare_box(group)) if group else []
@@ -666,6 +669,16 @@ def _flush_faults(metal: trimesh.Trimesh, chart, area: Polygon) -> list[str]:
         return [(f'the metal round the field lies {np.median(off):.2f} mm off the chart: give the chart the height of '
                  'the metal\'s face, or raise the field')]
     return []
+
+
+def _back_faults(metal: trimesh.Trimesh, chart, area: Polygon, below: float) -> list[str]:
+    """The relief's block reaches `below` under the chart: metal thinner than that would get a patch on its back."""
+    reach = _prism(chart, area.buffer(-OVERLAP), SKIN - below, -SKIN)
+    missing = (reach - seats.trimesh_to_manifold(metal)).volume()
+    if missing <= MISSING_MM3:
+        return []
+    return [f'the metal under the field is thinner than the {below:.2f} mm the relief takes ({missing:.2f} mm3 would '
+            'stand out of the back): thicken the metal, cut less deep, or give `below` yourself']
 
 
 def recess(chart, motif: Motif, level: str, share: float = KEEP) -> trimesh.Trimesh:
