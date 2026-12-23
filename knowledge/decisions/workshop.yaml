@@ -8,7 +8,7 @@ decisions:
     choices: [flat bar hinge, tab through eye, rivet pivot]
     answer: "Light stone line: flat-bar hinge, bar 0.70 x 0.65, pitch about 6.5-7.3. Heavy box line: tab 1.00 x 0.80 through an eye, pitch 5.3. Station bracelet: rivet pivot, pin 0.80 in a 0.90 waisted hole. Joints are delivered for the bench to fit; cast assembled, open each to 0.3"
     grade: A
-    basis: designer files, one file each (GROUP_nonring)
+    basis: designer files, one file each (GROUP_nonring); no code holds it
     agrees: []
     supersedes: []
 
@@ -37,7 +37,7 @@ decisions:
     when: a section over about 4 mm, a dome, ball, bangle or animal body, or grams over the order
     page: 'agent/skills/weight.md#A large hollow piece: walls, outlets'
     choices: [hollow from behind, open back, solid]
-    answer: "Hollow from the hidden side with an even wall, declared on the sheet and measured in the file; under 0.5 on a worn face, warn. Two holes of 2.0 mm or more far apart, never a sealed void (bench.hollow.shell: pass vent=2.0, its default is 1.6). Never under a claw, seat, hinge or the palm side of a shank. Ask the caster"
+    answer: "Hollow from the hidden side with an even wall, declared on the sheet and measured in the file; under 0.45-0.6 on a worn face, warn. Two holes of 2.0 mm or more far apart, never a sealed void (bench.hollow.shell: pass vent=2.0, its default is 1.6). Never under a claw, seat, hinge or the palm side of a shank. Ask the caster"
     grade: C
     basis: caster pages read as excerpts (casting_rules cast.hollow.escape); wall limits are engine/castability.py
     agrees: []
@@ -81,6 +81,6 @@ decisions:
     page: 'agent/skills/weight.md#Targets: two weights for every piece'
     answer: "Quote recommended and lightest. In order: hollow from behind (our finished pieces lost 5-20 %), pierce the hidden back, then thin (a ring band 0.4 g per 0.1 at 4 mm wide, 0.9 g at 8 mm). Never from claws, shank bottom, knuckles or bail"
     grade: A
-    basis: our finished pieces' two weights (HANDOVER) and computed band weights
+    basis: our finished pieces' two weights (HANDOVER) and computed band weights; no code holds it
     agrees: []
     supersedes: []

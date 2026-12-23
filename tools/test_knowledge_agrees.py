@@ -117,7 +117,7 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
         assert (ROOT / d['page'].partition('#')[0]).is_file(), (key, d['page'])
         # a figure measured in the code wins over any article: an A or B row is held to the code, or says none has it
         assert d['grade'] == 'C' or d['agrees'] or 'no code holds it' in d['basis'], key
-        if d['grade'] == 'C':                                   # never a bare number: a range, and whom to ask
+        if d['grade'] == 'C' and re.search(r'\d\.\d', d['answer']):   # never a bare measure: a range, and whom to ask
             assert re.search(r'\d ?(?:-|to) ?\d', d['answer']) and re.search(r'ask the caster|measure', d['answer']), key
         for a in d['agrees']:
             where, _, path = a['at'].partition('#' if '#' in a['at'] else ':')

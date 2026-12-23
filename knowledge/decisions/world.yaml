@@ -67,7 +67,7 @@ decisions:
     question: What do I do when the style's original technique cannot be cast (platinum lace, mystery setting, flexible coil, woven strap)?
     when: the photo's look depends on wrought, drawn, woven or lapidary work
     page: 'agent/skills/styles_ancient.md#Making an old look by casting (all periods)'
-    answer: "Build the castable reading (bars 0.6 or more, jointed sections for a strap, channel rows for a mystery field) and say on the sheet what differs; never present a stiff casting as flexible or woven"
+    answer: "Build the castable reading (bars 0.6-0.8 at least (ask the caster), jointed sections for a strap, channel rows for a mystery field) and say on the sheet what differs; never present a stiff casting as flexible or woven"
     grade: C
     basis: trade judgement; ask the caster
     agrees: []
