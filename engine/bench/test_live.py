@@ -85,6 +85,21 @@ def test_the_picture_stands_beside_the_photo_and_says_what_changed():
                 assert Image.open(bench.look(d / 'photo.png', view=view, matt=True, size=200)['path']).width >= 200
 
 
+def test_the_zoom_shows_the_same_place_as_the_photo():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = job(Path(tmp))
+        live.build(d / 'build.py', d / 'photo.png', d / 'live')
+        with live.Bench(d / 'live') as bench:
+            zoom = Image.open(bench.look(d / 'photo.png', box=(64, 120, 184, 200), size=600)['path']).convert('RGB')
+            half = (zoom.width - 10) // 2
+            boxes = []
+            for panel in (zoom.crop((0, 30, half, zoom.height)), zoom.crop((half + 10, 30, zoom.width, zoom.height))):
+                dark = np.asarray(panel).astype(int).sum(-1) < 700          # metal against white
+                y, x = np.nonzero(dark)
+                boxes.append(np.array([x.min(), y.min(), x.max(), y.max()]))
+            assert np.abs(boxes[0] - boxes[1]).max() <= 25, boxes             # 5 photo px in the 600 px zoom
+
+
 def test_a_dropped_part_is_gone_and_a_put_part_is_there():
     with tempfile.TemporaryDirectory() as tmp:
         d = job(Path(tmp))

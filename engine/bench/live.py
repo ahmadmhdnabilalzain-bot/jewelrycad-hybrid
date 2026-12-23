@@ -452,6 +452,7 @@ class Bench:
             if view != 'photo':
                 raise LiveError('a box belongs to the photo view')
             box = [max(0, box[0]), max(0, box[1]), min(cam['width'], box[2]), min(cam['height'], box[3])]
+            box = [round(v) for v in box]
             if box[0] >= box[2] or box[1] >= box[3]:
                 raise LiveError(f'box is left, top, right, bottom inside the photo, {cam["width"]} x {cam["height"]}')
         shot = {'view': 'photo' if from_camera else view, 'size': size, 'samples': SAMPLES, 'box': box,
