@@ -26,7 +26,7 @@ FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging fi
 ENV = os.environ | {'PYTHONPATH': os.pathsep.join(filter(None, [str(ROOT / 'engine'), os.environ.get('PYTHONPATH')]))}
 # these need Blender (test_render skips its render without)
 BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_blender.py', 'engine/bench/test_lens.py',
-                 'engine/test_jeweller_handover.py', 'tools/test_head_to_head.py')
+                 'engine/test_jeweller_handover.py', 'tools/test_head_to_head.py', 'engine/bench/test_live.py')
 
 
 def all_tests() -> list[str]:
