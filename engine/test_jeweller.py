@@ -155,6 +155,27 @@ def test_a_stopped_machine_goes_on_where_it_was():
         assert out['turns'] == 2 and len(j2._load()) == 5, 'the broken line is gone and the rest can be read again'
 
 
+def test_a_resumed_talk_keeps_the_pages_and_tools_it_began_with():
+    """AG-15: the API refuses replayed thinking after the system prompt or the tools changed."""
+    real = handbook.system_prompt, loop.TOOLS
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, first = job(d, [call('write', path='a.txt', text='one'), KeyboardInterrupt()])
+            try:
+                j.run()
+            except KeyboardInterrupt:
+                pass
+            handbook.system_prompt, loop.TOOLS = lambda: 'a changed page', real[1][:2]        # the repository was updated
+            j2, client = job(d, [call('write', 400_000, path='b.txt', text='two'), call('write', path='c.txt', text='three'),
+                                 call('stop', reason='unsafe', needed='x')])
+            assert j2.run()['status'] == 'cannot_be_made'
+            was, resumed, fresh = first.requests[0], client.requests[0], client.requests[2]
+            assert (resumed['system'], resumed['tools']) == (was['system'], was['tools']), 'the history was edited'
+            assert fresh['system'][0]['text'] == 'a changed page' and len(fresh['tools']) == 2, 'a new talk reads anew'
+    finally:
+        handbook.system_prompt, loop.TOOLS = real
+
+
 def test_a_full_conversation_starts_again_from_the_files():
     with tempfile.TemporaryDirectory() as d:
         j, client = job(d, [call('write', 9_000, path='build.py', text='x = 1'),
@@ -295,6 +316,32 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert j.run()['status'] == 'delivered', (name, j.run())
                 asked = [r['max_tokens'] for r in client.requests[1:3]]
                 assert asked == ([32_000, 32_000] if name == 'schema' else [32_000, 64_000]), (name, asked)
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_the_records_name_the_models_that_answered_not_the_one_asked():
+    """AG-13: the server may hand a refused request to a fallback model."""
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    same = text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
+        {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]}))
+    handed = call('hand_over', notes='x')
+    handed['content'].insert(0, {'type': 'fallback'})
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [{**call('write', path='a.txt', text='x'), 'model': 'first'}, {**handed, 'model': 'second'},
+                           {**same, 'model': 'third'}, {**same, 'model': 'third'}])
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            out = j.run()
+            assert out['status'] == 'delivered', out
+            kept = json.loads((Path(out['folder']) / 'handover.json').read_text())
+            written = json.loads((j.folder / 'result.json').read_text())
+            for record in (kept, written):
+                assert record['designed_by'] == ['first', 'second'] and record['judged_by'] == ['third'], record
     finally:
         look.beside_photo, look.matt = real, matt
 

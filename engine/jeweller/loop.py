@@ -9,6 +9,7 @@ new one at the same bench: its files are its memory, not the talk.
     <job>/forms/          rough forms bought for sculpted parts, and what was paid
     <job>/handover/try_N  files, pictures and report of each time it handed over
     <job>/log/talk_N.jsonl   every message, with tokens and dollars so far
+    <job>/log/talk_N.pages.json   the system prompt and tools that talk began with
     <job>/log/errors.txt     tracebacks of the workshop's own faults
     <job>/result.json     how it ended
 """
@@ -72,7 +73,20 @@ class Job:
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
-                                      lambda *a: judge(self.judging, *a), tries=self.state['tries'])
+                                      self._judge, tries=self.state['tries'], records=self._records)
+
+    # ---- who answered ----
+    def _credit(self, role: str, models: list) -> None:
+        self.state[role] = list(dict.fromkeys([*self.state.get(role, []), *filter(None, models)]))
+
+    def _records(self) -> dict:
+        """The models that answered, which after a refusal is not the one that was asked."""
+        return {role: self.state.get(role, []) for role in ('designed_by', 'judged_by')}
+
+    def _judge(self, photo, pictures: dict, facts: dict) -> dict:
+        verdict = judge(self.judging, photo, pictures, facts)
+        self._credit('judged_by', verdict['models'])
+        return verdict
 
     # ---- disk ----
     def _read(self, name: str, default):
@@ -101,6 +115,15 @@ class Job:
         if len(out) < len(lines) or (lines and not lines[-1].endswith('\n')):
             self.talk.write_text(''.join(line.rstrip('\n') + '\n' for line in lines[:len(out)]), encoding='utf-8')
         return out
+
+    def _pages(self) -> tuple[str, list]:
+        """The system prompt and tools this talk began with: the API refuses replayed thinking after either changed."""
+        name = f'log/talk_{self.state["talk"]}.pages.json'
+        pages = self._read(name, None)
+        if pages is None:
+            pages = {'system': handbook.system_prompt(), 'tools': TOOLS}
+            self._write(name, pages)
+        return pages['system'], pages['tools']
 
     def _say(self, messages: list, role: str, content: list) -> None:
         messages.append({'role': role, 'content': content})
@@ -179,13 +202,14 @@ class Job:
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
                   'dollars': round(self.spent(), 2), 'turns': self.state['turns'],
-                  'hand_overs': self.shop.handover.tries, 'model': self.model.name, 'limits': asdict(self.limits)}
+                  'hand_overs': self.shop.handover.tries, 'model': self.model.name, **self._records(),
+                  'limits': asdict(self.limits)}
         self._write('result.json', result)
         return result
 
     def _work(self) -> dict:
         """What comes next follows from the last message alone, so a job that was stopped anywhere goes on the same way."""
-        system, messages = handbook.system_prompt(), self._load()
+        messages = self._load()
         while not self.shop.outcome:
             if not messages:
                 self._say(messages, 'user', self._opening())
@@ -202,10 +226,11 @@ class Job:
                 share, words = self.used()
                 if share >= 1:
                     return {'status': 'not_finished', 'why': f'the allowance is used up {words}'}
-                got = self.model.say(messages, system, TOOLS)
+                got = self.model.say(messages, *self._pages())
                 if got['stop_reason'] == 'max_tokens':               # its tool call is cut: never run it
                     raise NoAnswer('an answer was longer than the model may give')
                 self.state['turns'] += 1
+                self._credit('designed_by', [got.get('model')])
                 self.state['talk_tokens'] = sum(got['usage'].get(k) or 0 for k in (
                     'input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'))
                 self._say(messages, 'assistant', got['content'])
