@@ -5,7 +5,7 @@ is not an answer.
 A piece that no printer and casting machine can make between them fails the sign-off (`machines.no_route`).
 
 ```python
-rep = sign_off(metal, stones, order, out_dir)
+rep = sign_off(metal, stones, order, out_dir, photo_stones=[])   # the count from the photo: required
 m = rep['machines']
 m['measures']                      # thinnest wall, wire, gap, detail, cut ({mm, at}) and size_mm, measured once
 m['printers']['formlabs_form4']    # {'answer': 'yes' | 'no', 'why': [...], 'unknown': [...]}

@@ -150,7 +150,7 @@ def main(photo: str, out: str, sign: bool) -> int:
         return 0
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=band.BORE, design='foliage_scroll')
     start = time.time()
-    rep = checklist.sign_off(metal, [], order, out / 'signoff', remarks=(HATCHING,))
+    rep = checklist.sign_off(metal, [], order, out / 'signoff', photo_stones=[], remarks=(HATCHING,))
     print(f'sign_off {time.time() - start:.0f} s, castable {rep["castable"]}, failing {rep["failing"]}, notes {rep["notes"]}')
     return 0 if rep['castable'] else 1
 

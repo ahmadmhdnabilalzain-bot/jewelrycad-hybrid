@@ -91,7 +91,7 @@ def picture(sketch, body, path: Path, title: str) -> None:
     img.save(path, quality=85)
 
 
-def check_stl(path: Path, bodies: int, placed, stones=()) -> dict:
+def check_stl(path: Path, bodies: int, placed, stones=(), band=None) -> dict:
     """The delivered file read back: closed, no pinch edge (engine/export.py), the named number of bodies,
     castability, and the job's blemish gate against the placed sketch (cad.freeform_blemish)."""
     from cad import freeform_blemish
@@ -106,7 +106,7 @@ def check_stl(path: Path, bodies: int, placed, stones=()) -> dict:
     found = len(solid.decompose()) if solid is not None else 0
     rep, _ = castability.analyse(path, max_points=1_200_000)
     checks = {k: {"verdict": v["verdict"], "reasons": v.get("reasons", [])[:3]} for k, v in rep["checks"].items()}
-    blemish = freeform_blemish.check(mesh, placed, stones)
+    blemish = freeform_blemish.check(mesh, placed, stones, band=band)
     return {"closed": closed, "pinch_edges": pinches, "bodies_read": found, "bodies_wanted": bodies, "castability": rep["verdict"],
             "checks": checks, "blemish": blemish, "ok": closed and not pinches and found == bodies and blemish["pass"]}
 
@@ -127,10 +127,11 @@ def run_one(pid: str, folder: Path, out: Path) -> None:
         stl = out / f"{pid}.stl"
         result.mesh.export(stl)
         placed, stones = result.placed, [s.to_export() for s in result.stones]
+        band = result.band
         del result                             # the checks read the file: the build's meshes (GBs) are not needed
         gc.collect()
         t_gate = time.time()
-        rec["stl"] = check_stl(stl, request.bodies, placed, stones)
+        rec["stl"] = check_stl(stl, request.bodies, placed, stones, band)
         rec["gate_s"] = round(time.time() - t_gate, 1)
         picture(placed, trimesh.load(str(stl), force="mesh"), out / f"{pid}.jpg", pid)
         rec["status"] = "solid" if rec["stl"]["ok"] else "refused"

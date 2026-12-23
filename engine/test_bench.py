@@ -259,6 +259,7 @@ def _finished(width=1.6):
 def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='bench')
     metal, gems = _finished()
+    from final_check import ReadStones
     seen = checklist.read_stones(gems)      # the synthetic ring is its own photo
     with tempfile.TemporaryDirectory() as d:
         good = checklist.sign_off(metal, gems, order, f'{d}/good', photo_stones=seen)
@@ -271,7 +272,6 @@ def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
         small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size',
                                    photo_stones=seen)
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
-        from final_check import ReadStones
         two = checklist.sign_off(metal, gems, order, f'{d}/two', photo_stones=[ReadStones('centre', 'round', 2, 1.5)])
         assert not two['castable'] and any('stones.count' in f for f in two['failing']), two['failing']
         thin, stones = _finished(width=.55)
