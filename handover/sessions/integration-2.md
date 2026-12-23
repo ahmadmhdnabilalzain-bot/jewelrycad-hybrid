@@ -2,25 +2,21 @@
 
 ## Branch and hashes
 Branch `claude/fix-28-proof-run`.
-- **67c0d5ff, safe to merge** (see Tests): published second tip f58dbb43 + 30 0b0913af (has 0f5dd783) and b6ee6c88
-  (#114, no total time) + 01 80650a5f and d92d3bd2. 01, 30 and the knowledge pool up to 97551eb0 were merged before.
-- Above it: only this file. No WIP commit.
+- **4f853b06, safe to merge**: second tip f58dbb43 + 30 0b0913af + 01 bcebefd6, `fits` named in the handbook,
+  `bench.estimate` renamed `bench.grams` (lead said design_time, but the module gives grams; it hid engine/estimate.py,
+  which does design time), single-file widths out of `agent/skills/openwork.md` (they remain in git history).
+- **Left out: 30's b6ee6c88** (#114, no total time): it left the hour-cut test in `test_handed_over` red and 30 sent no
+  mend. It IS in the history but not in the files, so merging it again brings nothing: re-apply it (take
+  `git diff 0b0913af b6ee6c88`), with that test re-aimed. 01's job-clock test is back with it gone.
+- Above 4f853b06: only this file.
 
 ## Tests
-Set up: `export PYTHONPATH=engine:tools; .venv/bin/python <file>` (plain scripts, no pytest).
-On 67c0d5ff, the 33 files touched since f58dbb43 (exit codes; 3 at a time on 4 CPUs): **30 green, 3 red.**
-`engine/test_jeweller.py` is green, all 58.
-- RED `engine/test_bench_brief.py` (`test_any_living_thing_brings_the_reading_method`): from 01's 80650a5f; 01's
-  **1ce07738 mends it** (not merged here; that one test checked green on it).
-- RED `engine/test_jeweller_play.py` (`test_a_session_builds_hands_over_and_gets_the_same_folder`): the hand-over asks
-  to `read` pages where the test expects `knows`. Red on 80650a5f and 1ce07738 alone, green on 0b0913af. 01's to answer.
-  Tests after it in that file did not run.
-- RED `engine/test_handed_over.py` (`test_a_hand_over_that_runs_past_the_hour_is_cut_there`, "waited 125 s"): 30's
-  b6ee6c88 (#114) removed the job clock and left this test. Retire or re-aim: 30's. Its later tests, run separately,
-  all pass.
-- Not run on 67c0d5ff: the whole suite (ruled: once, on the final tip, shared over machines); only the 33 files the
-  merges since f58dbb43 touch.
-- Before the last merges: `analysis/audit_2026-12-23/tip2_test_runs.tsv` (file, hash, seconds, exit).
+Set up: `export PYTHONPATH=engine:tools; .venv/bin/python <file>` (plain scripts, no pytest, run from their folder).
+On 4f853b06, **all green**: engine/test_jeweller.py (60/60, in three parts), test_jeweller_play, test_bench_brief,
+test_handed_over, test_knowledge_pages, test_grams; tools/test_ci_shards, test_knowledge_agrees.
+- Earlier, on 67c0d5ff: 33 files, 29 green, 4 red (test_bench_brief, test_jeweller_play, test_handed_over,
+  test_ci_shards). I first reported 3: I had missed test_ci_shards. All four are settled on 4f853b06.
+- Not run on 4f853b06: the other files of that 33, and the whole suite (ruled: once, on the final tip).
 
 ## Done
 - TD-06, TD-07 (the proof score cannot be bettered by leaving a failed job out).
@@ -35,6 +31,7 @@ On 67c0d5ff, the 33 files touched since f58dbb43 (exit codes; 3 at a time on 4 C
   guards it, until the general check does (audit 04); then the two must agree within 0.05 mm.
 - No bending or wear check exists for a lightened thin band.
 - No finer pass above `FINE_MAX_AREA_MM2` (1500 mm2): such a piece can be refused a light version for its mesh alone.
+- `engine/bench/grams.py` was `bench.estimate`: anything outside the repo calling the old name breaks.
 - 30's notes speak of a finer cut at level_set_frac 0.35; the merged `FINE_CAVITY` is 0.4 (mine kept).
 
 ## Pending, in order
