@@ -106,7 +106,7 @@ metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.
 
 Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises.
 Range: bead 0.4 to 1.2, rope 0.5 to 1.8 over all. `normal` is the way out of the face (default +Z).
-`cad.ornaments.rope` is the exact CAD form, but takes minutes on a long edge (227 s for 33 mm).
+Do not use `cad.ornaments.rope` for long lines (227 s for 33 mm): `border.rope` is built on `lattice.rope`.
 
 ```python
 line = np.column_stack([pierced.closed_curve(traced_mm), np.full(n, top)])
