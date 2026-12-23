@@ -10,10 +10,8 @@
 9. Hidden sides decided: smooth finger side, far-side scales like their front neighbours, side openings all round. A coiled stone-set band is rebuilt, not resized.
 10. Build script and pictures are kept out of the public repository. Rounds three and four were judged 0 of 3; round five is not judged.
 
-## Next (round 5 signed, 2026-12-23)
+## Next (round 6, shapes, 2026-12-23)
 
-- **Tried and failed:** 1.0 to 1.2 mm stones (rows overlap or lack metal beside them); bulging hull faces lose stones on folds (flattened); stones on a ridge; finer or smoothed crevice fillers do not reliably bring turn p95 under 5 (it flips between about 5 and 20 with the layout).
-- **Coarse look:** sheet made (`bench.coarse_look.pack` on the signed metal); no fresh reader has read it yet. Do that first.
-- **Next step, shape:** pull the panel's corners back inside the head's outline (no shard); blunt the lip corners (no spikes); head to 26 and lower scales to 10, 12, 15, 13, 9 visible.
-- **Then casting:** feeders came from the thicker block behind the panel (15 before, a warning; 17 now, a fail): thin or core it. Turn p95: the crevice mend inside pave takes the share of facet pairs over 5 deg from about 1.5 % to 6 %; 5 % is the limit.
+- **Done:** every scale and the head rebuilt from joints and side edges read on the photo through the saved camera (tapered chevron head with ridge, raised rims, five lower scales, slots, smooth band); the thin shards are gone. Coarse sheet looked at by the builder only.
+- **Next step:** pavé to the rims on the new plates (laid once), then the coarse sheet again, then a fresh reader BEFORE any casting work.
 - **Running:** nothing.
