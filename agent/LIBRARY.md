@@ -149,3 +149,8 @@ metal, fills = cells.field(outline_mm, [cell_mm, other_mm], depth=.5, fill='enam
 problems = finish.fill_problems(metal, fills)          # empty
 table = finish.fill_table(fills)                       # as export.deliver takes them
 ```
+
+## Not ring styles: `cad.shank_star`, `cad.shank_wire`, `cad.shank_loop`
+
+Each was traced on one training photo (rg154, rg190/rg230, rg158) and finds no other ring. Do not pick them for a new
+ring.

@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 12:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 13:15 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #108),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #111),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -59,6 +59,15 @@ Found: outline overlap is not likeness (02: stud .75 outline but .54 side; penda
 `hollow_back`); soft edges come from the carving's 0.10 mm blend (11). Auto camera refuses below .95 overlap, so real photos need the agent's hand marks (24). Stones: hand marks place 38 of 38, but white stone sizes are up to 26 % off (03).
 Knowledge pool 99344942 (design 572f5eb5 to follow): the brief must carry the ten deciding facts, then examiner round 2. An Opus sculptor tries five hair locks (`claude/opus-sculptor`).
 
+**13:15 UTC, change of plan:** group 6 is NOT published alone. Measured on `bc5fc7bb`: four of the five stone tests and `test_nonring` (90 min) green, `test_seat_detect` red (5 of 93 stones on two beads). Groups 6, 7 and 8 land as ONE tip with 08's bead layout as its last commit.
+Group 8 = `38f7740f` (session 12; contains group 6 without SP-09; red: four pave tests and `test_jeweller_handover`, for which 23 mends the ring fixture). Group 7 (session 28) d2ca59db plus 30 bdf2606e or its next hash; its four clashes with group 8 are settled in a trial.
+08 = 8ee85bb (WIP): red in `test_seat_detect` (job row) and `parts.pave_drop` (one stone; 21 has it); its `surface_pave` must report `left_out_at`. 05 = c2eb527; the one hold rule (`quality.bare_arc_deg`, 150 degrees) comes right after the merge, with the builders it finds short.
+`test_nonring` needs up to 90 min: final_run's limit goes to 3 h, for CI it is split in five files (51 checks kept).
+Round trip (#105): six fair pieces, in this order: 011, 91, 5 (7), 50, 51, 20 (EE1, EE2, TAKIM 6, TAKIM 6 R, KOCANLi are out: our tools hold their sizes). Pass mark: line 3 patch limit 0.25 mm; a ring is given its inner diameter, the others one length a customer knows. `compare` refuses a build that does not say what was hidden.
+Knowledge: `1703983a` frozen, examiner round 3 runs on it; next pool hash b0cc124b. 01 wires the forced search at each part's gate.
+Stone sizes: right within 1.7 % from 100 px across; below that the agent asks for a closer photo, else the sheet says "estimated". Blind set 16 of 16 ranges right but 52 of 68 not readable: 03 calibrates each setting on 4000 px pictures.
+Judges on fine faults: thirty cases (9be7ec9c), two Opus readers created (`claude/reader-fine-1`, `-2`); the account's limit of sessions at once held them back: wake them with one message, never create them again. The key is with the lead only.
+
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
 Merged since 07:00: head to head tool with a practice class, clasps and pins (07), the app that starts a stopped run again and never shows a failed
@@ -95,7 +104,7 @@ piece that skipped it. Library (C 514f772d, 15 parts) waits for four mends and o
 
 ## 1. The goal
 
-One photo of **any** jewelry becomes a **castable, checked gold STL**, plus 3DM and spec sheet, within **one hour**, at the
+One photo of **any** jewelry becomes a **castable, checked gold STL**, plus 3DM and spec sheet, within **three hours at most**, with an estimate given beforehand (#110), at the
 level of the best luxury houses. Prove it, do not claim it: 60 sealed never-seen photos with zero failures.
 
 In the end an **agent through the API** ("an agent with api using opus 5.6") does the whole conversion alone, on a permanent rented machine with
@@ -108,7 +117,7 @@ Blender and every tool, using only what is in this repo. The work sessions build
 | Rule | Ledger |
 |---|---|
 | Any jewelry, not only rings; the bar is luxury and sculptural work, simple pieces do not count | #74, #80 |
-| At most one hour per design | #72 |
+| At most three hours per design, estimated beforehand; #72 said one hour | #110 |
 | Exact weight as cast; always two options, standard and lightweight | #81 |
 | "Castable" always names the machines: which of ten printers and ten casting machines | #82 |
 | A plan for setting stones before or after casting; zirconia is the default | #83 |
