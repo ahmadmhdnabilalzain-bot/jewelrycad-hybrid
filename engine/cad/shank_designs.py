@@ -1,5 +1,8 @@
 """Rings designed as one piece (brief 16): band and motif drawn together, where no separate head stands on a band.
 
+Each module of MODULES was traced on one or two training photos (analysis/retired_path, finding FF-09): a ring it has
+not seen is not recognised, and a passing test says nothing about new rings.
+
 A design module declares `TEMPLATE_PREFIX`, `matches(spec)`, `design(ctx) -> Design` and
 `build(intent_dict, element_dict, karat) -> list[Part]`, and is listed in MODULES. cad.intent asks `designer_for`
 before it composes a band and a head; cad.plan asks `builder_for` when an element's template is one of these.
