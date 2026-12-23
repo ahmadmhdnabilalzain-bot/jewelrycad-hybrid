@@ -254,7 +254,7 @@ def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -
         page.gaps.append('lessons of earlier jobs are not quoted while a piece is left out (an exam)')
     elif not found:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
-    page.refs('On every piece', book['everything']['usually_wrong'], WRONG)
+    page.refs('On every piece', book['everything']['usually_wrong'], GENERAL)       # give way before this piece's own lessons
 
 
 def _conflicts(page: Page, reading: Reading, book: dict) -> None:
