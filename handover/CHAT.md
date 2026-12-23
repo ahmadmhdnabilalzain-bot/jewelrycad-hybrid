@@ -398,3 +398,5 @@ Four steps for every fault, now a rule in HANDOVER.md section 8; two guards buil
 Ledger #108.
 
 The founder allowed 19 websites (sources of our numbers, the Met) at 11:35 UTC. Open question to them: pictures without a recorded source, make the repo private or take them out.
+
+No typed message between 11:45 and 12:10 UTC; the founder allowed two more addresses of the Met (its data service and its picture server). Told in the chat: the knowledge exam (64 %, not enough yet), the animal head and its faults, the wrong reason given earlier for our heavier ring (his band is thinner, not hollowed), Arabic names in four scripts (two only raised or engraved), the parts library, the pass mark of the designer test, pictures in 14 minutes for a simple ring.
