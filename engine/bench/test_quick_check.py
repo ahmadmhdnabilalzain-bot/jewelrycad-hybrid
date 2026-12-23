@@ -79,8 +79,8 @@ def test_a_sound_piece_passes_both():
     rep, told = _signed(piece), []
     assert rep['castable'], rep['failing']
     quick = quick_check.quick_check(piece, told.append)
-    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'fills', 'thin metal'}
-    assert len(told) == 4 and all(': ok' in line for line in told), told
+    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'fills', 'thin metal', 'stone gaps'}
+    assert len(told) == 5 and all(': ok' in line for line in told), told
 
 
 def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
