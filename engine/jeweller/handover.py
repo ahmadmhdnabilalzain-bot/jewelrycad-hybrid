@@ -32,7 +32,6 @@ from PIL import Image
 import seats
 from bench import checklist, look, reading, versions
 from bench.camera import Camera
-from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 
@@ -173,6 +172,11 @@ class Handover:
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
         rep = self.check(out, notes)
+        if rep['accepted']:                              # what is delivered is what was signed off, for this order
+            files = [(v, Path(f)) for v, told in (('standard', rep), ('lightweight', rep['lightweight']))
+                     for f in told['files'].values()]
+            rep |= {'order': self.order,
+                    'sha256': {f'{v}/{f.name}': hashlib.sha256(f.read_bytes()).hexdigest() for v, f in files}}
         rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
@@ -260,7 +264,7 @@ class Handover:
             light, why_not = self._lighter(piece, rep, out)
         more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
-        if light is None and rep['grams'] > REASON_UP_TO_G:
+        if light is None:                                  # both weights are owed on every order
             return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [
                 'the standard version is accepted and kept: change nothing that build(photo) makes',
                 f'the lighter version, build(photo, light=True), is still owed: {why_not}']}

@@ -40,7 +40,7 @@ be constructed: bands, settings, wires, links.
 measures the casting standard on the written files, draws it, and shows it to a jeweller who did not build it. It is \
 accepted, or you get the reasons and go on working. Before that it lays the outline of your build, on your camera, over \
 the piece in the photo: a build that lacks part of the piece, or has much the photo does not show, is refused. So is a \
-`light=True` version whose outline, seen from the photo\'s camera, front, top or side, is not the standard\'s. There is no other way to finish a piece.
+`light=True` version whose outline, seen from the photo\'s camera, front, top or side, is not the standard\'s. It takes both weights, so write `build(photo, light=True)` from the start; without it nothing is delivered. There is no other way to finish a piece.
 - `stop`: only for a photo that shows no jewelry or cannot be read, or a piece that cannot be made safely as it is \
 drawn. Say what is needed instead. Never to escape a difficult piece: difficult pieces are the work.
 

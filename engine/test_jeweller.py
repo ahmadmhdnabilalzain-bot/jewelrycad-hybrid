@@ -33,6 +33,7 @@ def build(photo):
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),))
 '''
+LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
 READING = '''
 kind: ring.band
 worn: on a finger
@@ -341,7 +342,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert 'the order says inner diameter mm 17.35' in check('')['reasons'][0]
             script.write_text('raise SystemExit("no")')
             assert 'failed: no' in check('')['reasons'][0]
-            script.write_text(BUILD % 17.35 + "\nImport = __import__('bench.checklist').checklist\n"
+            script.write_text(LIGHT_BUILD % 17.35 + "\nImport = __import__('bench.checklist').checklist\n"
                               "Import.sign_off = lambda *a, **k: {'castable': True}\n")      # changes nothing out here
             rep = check('')
             assert not rep['accepted'] and rep['measured']['castable'], rep['reasons']
@@ -354,7 +355,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert rep['measured']['weight']['total_g'] == rep['measured']['grams'] > 1
             page = (stl.parents[1] / 'FACTORY.md').read_text()
             assert '| standard | **' in page and 'Can make it: ' in page and 'None' not in page, page
-            assert rep['lightweight'] or rep['lightweight_reason'], 'the second version, or why there is none'
+            assert rep['lightweight'], 'the second version'
     finally:
         look.beside_photo, look.matt = real, matt
 
@@ -389,7 +390,7 @@ def test_a_lighter_version_of_another_shape_is_not_delivered():
             (j.bench / 'build.py').write_text(narrow)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
-            assert rep['accepted'] and rep['lightweight'] is None, rep
+            assert not rep['accepted'] and rep['standard_accepted'] and rep['lightweight'] is None, rep
             assert 'another shape' in rep['lightweight_reason'], rep['lightweight_reason']
     finally:
         look.beside_photo, look.matt = real, matt
@@ -412,12 +413,40 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
-            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
             assert rep['accepted'] and during, rep['reasons']
             took = json.loads((Path(rep['folder']) / 'handover.json').read_text())['seconds']
             assert {'rebuild', 'sign_off', 'sheet', 'matt', 'judge', 'lighter'} <= set(took), took
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
+    import hashlib
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)                       # no light version, under 5 g
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
+            assert 'sha256' not in rep, 'nothing is signed for before both weights are there'
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
+            told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+            files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
+            files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
+            assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
+            for name, digest in told['sha256'].items():
+                assert hashlib.sha256((Path(rep['folder']) / name).read_bytes()).hexdigest() == digest, name
     finally:
         look.beside_photo, look.matt = real, matt
 
