@@ -17,3 +17,16 @@ mm = trace.to_chart(cam, trace.Flat(z), petal_px)        # round the petal, base
 metal = filigree.petal(mm, base, tip, cup=1.2, curl=2.0, cell=1.6, pattern='diamond', rail=.7, wire=.28)
 metal = filigree.petal(mm, base, tip, ribs=[[base, tip]], pattern='flower_of_life', cell=3.6)
 ```
+
+## Granulation (`granules.dome`, `granules.field`)
+
+A thin carrier covered with packed grain: a granulated dome (open below), or a field inside a rail round a traced shape,
+flat or on a cupped face. The part packs the grain; read off the photo only the size, the outline and the granule.
+Range: dome 4 to 30 mm across over the grain, rise 0.5 mm to a hemisphere, granules 0.4 mm to a sixth of the dome;
+plate at least 0.5 mm, rail at least the plate. Grain at places of its own (a row, a flower): `strands.granules`.
+
+```python
+metal, centres = granules.dome(across=12, rise=5, granule=.6)
+metal, centres = granules.field(mm, granule=.6, rail=.7)              # mm: the outline traced on the photo
+metal, centres = granules.field(mm, face=filigree.surface(mm, base, tip, cup=1.0))
+```
