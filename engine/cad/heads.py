@@ -291,7 +291,7 @@ def _claw_solid(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m
     for step cuts, two arms along the edges from a point or a sharp corner). The tube is the hull of consecutive spheres
     along that path, so it has no knuckle where the post and the bend meet and only the tip's dome is a cap."""
     tip = np.asarray(tip, float)
-    strict = kind != "tab"  # see contour.segments
+    strict = True
     pts, _tans, posts = _claw_path(line, tip)
     arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     radii = d_base / 2 + (d_tip / 2 - d_base / 2) * arc / arc[-1]
@@ -308,12 +308,13 @@ def _claw_solid(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m
     ring = pts[0] + radii[0] * (np.cos(a) * u + np.sin(a) * w)
     balls[0] = m3d.Manifold.hull_points(np.vstack([ring, ring + 0.01 * t1]).tolist())
     pieces = [m3d.Manifold.batch_hull([balls[i], balls[i + 1]]) for i in range(len(balls) - 1)]
+    fine = 3 * K.segments(0.8 * d_tip) // 2  # a sphere's facets turn up to 1.35 x its nominal step (CS-07)
     if kind == "tab":  # a flattened dome over the step cut's corner
-        pieces.append(m3d.Manifold.sphere(1.0, K.segments(0.8 * d_tip, strict))
+        pieces.append(m3d.Manifold.sphere(1.0, fine)
                       .scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip]).translate(tip.tolist()))
     elif kind == "v":
-        root = K.ball(0.4 * d_tip, tip)
-        pieces += [m3d.Manifold.batch_hull([root, K.ball(0.3 * d_tip, end)]) for end in arms]
+        ball = lambda r, at: m3d.Manifold.sphere(r, fine).translate([float(x) for x in at])  # noqa: E731
+        pieces += [m3d.Manifold.batch_hull([ball(0.4 * d_tip, tip), ball(0.3 * d_tip, end)]) for end in arms]
     return K.union(pieces)
 
 
@@ -341,6 +342,7 @@ def _claw_path(line, tip, n_arc: int = 5):
     nrm = perp / np.linalg.norm(perp)
     phi = math.atan2(float(np.linalg.norm(perp)), float(v @ t1))  # half the arc's angle
     r = c / (2 * math.sin(phi))
+    n_arc = max(n_arc, math.ceil(2 * phi / K.TURN))  # 5 pieces round a 34 deg bend turned 6.7 deg each (CS-07)
     centre = mid + r * nrm
     for k in range(n_arc + 1):
         a = 2 * phi * k / n_arc
