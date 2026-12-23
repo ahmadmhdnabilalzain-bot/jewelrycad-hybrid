@@ -149,6 +149,7 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
     placed, info = place_sketch(sketch, request)
     done("place", **info)
     volume, info = W.solidify(placed, request.shape_floor_mm, request.bodies, _mirror_plane(placed, request),
+                              hold=request.hold,
                               **({"pitch": DRAFT_PITCH_MM} if request.draft else {}))
     done("walls", **info)
     if info["thickened_mm3"] > MAX_ADDED_SHARE * info["volume_in_mm3"]:

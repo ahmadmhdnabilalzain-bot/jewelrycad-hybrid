@@ -17,6 +17,9 @@ report['p99_from_sketch_mm'], report['sketch_missed_p99_mm']   # the body's dist
 `general(..., draft=True)` takes about half the time: look at it and read its distances, then build without it.
 A draft is not checked for blemishes and is never delivered or signed off.
 
+A hole, wire or claw that comes out closed or swollen: name it, `general(..., hold=[((x, y, z), radius)])` (mm, piece
+frame). Nothing is thickened inside that sphere; the sign-off still judges what is there.
+
 ## Use it for
 Chunky sculpted solids: a heavy figure or beast head ring, a domed or faceted mass, sections of 1 mm and more.
 
