@@ -444,6 +444,17 @@ def test_a_mass_runs_out_softly_where_its_trace_is_open():
     assert abs(proud(soft, [0.0], .45 + .5 / 8)[0] - proud(firm, [0.0], .45 + .5 / 8)[0]) < .05
 
 
+def test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away():
+    az = np.linspace(-.8, .8, 160)
+    lock = np.concatenate([px(az, .6), px(az[::-1], .3)])
+    c = C.masses(dome(), DOWN, [C.Mass(lock, .8, crest=px(az, .45))])
+    assert np.abs(proud(c, [-.6, -.3, 0, .3, .6], .45) - .8).max() < .03          # whole, to both sides of the ball
+    along = np.linspace(-.6, .6, 900)
+    for el in (.45, .45 + .7 / 8):                                                # the crest and a flank
+        h = proud(c, along, el)
+        assert np.ptp(h - np.polyval(np.polyfit(along, h, 6), along)) < .008, (el, np.ptp(h))
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()

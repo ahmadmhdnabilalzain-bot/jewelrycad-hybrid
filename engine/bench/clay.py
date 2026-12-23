@@ -660,18 +660,25 @@ def _near_surface(clay: Clay, bounds, within: float) -> tuple[tuple, np.ndarray]
     return at, clay.lo + np.stack(at, -1) * clay.step
 
 
-def _distances(clay: Clay, at: tuple, p: np.ndarray, reach: float) -> np.ndarray:
-    """The field at these cells, measured again from the skin. Away from the skin the grid's own distances are off by some
-    0.03 mm and ripple with the grid, and whatever moves those cells out to be the new skin prints that on the metal."""
+def _skin(clay: Clay, p: np.ndarray, reach: float) -> tuple[np.ndarray, np.ndarray]:
+    """For places near the skin: their distance from it, measured on the skin itself, and its outward normal there. The
+    grid's own values away from the skin are off by some 0.03 mm and ripple with the grid."""
     from skimage.measure import marching_cubes
     win = _window(clay, np.stack([p.min(0) - reach, p.max(0) + reach]))
     v, f, _, _ = marching_cubes(clay.field[win], 0, spacing=(clay.step,) * 3)
     skin = trimesh.Trimesh(v + clay.lo + np.array([w.start for w in win]) * clay.step, f, process=False)
     _, i = cKDTree(skin.vertices).query(p, workers=-1)
-    normals = skin.vertex_normals
-    true = ((p - skin.vertices[i]) * normals[i]).sum(1)
+    normals = skin.vertex_normals[i]
+    distance = ((p - skin.vertices[i]) * normals).sum(1)
+    way = np.sign((distance * clay.distance(p)).sum() or 1)          # whichever way round the mesh came out
+    return distance * way, normals * way
+
+
+def _distances(clay: Clay, at: tuple, p: np.ndarray, reach: float) -> np.ndarray:
+    """The field at these cells, measured again from the skin: whatever moves cells far from it out to be the new skin
+    must, or it prints the grid's ripple on the metal."""
+    true, _ = _skin(clay, p, reach)
     old = clay.field[at]
-    true = true * np.sign((true * old).sum() or 1)                    # whichever way round the mesh came out
     # next to the skin the grid is exact, and in a sharp fold the nearest vertex's plane is not the distance
     blend = np.clip(np.abs(old) / clay.step - .5, 0, 1) * (np.abs(true - old) < clay.step)
     return (old + blend * (true - old)).astype(np.float32)
@@ -934,19 +941,26 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
             edges.append(LineString(np.roll(curve, -b, 0)[:(a - b) % len(curve) + 1]))       # the firm run, j round to i
             fades.append(LineString(np.roll(curve, -a, 0)[:(b - a) % len(curve) + 1]))
         curves.append(curve)
-    seen = pick(clay, cam, np.concatenate([Polygon(c).representative_point().coords for c in curves]))
-    rim = _hits(clay, cam, np.concatenate(curves))
-    rim = np.vstack([rim[np.isfinite(rim[:, 0])], seen])
+    pick(clay, cam, np.concatenate([Polygon(c).representative_point().coords for c in curves]))    # names a miss
+    rim = _hits(clay, cam, np.concatenate(curves + [c.mean(0) + .5 * (c - c.mean(0)) for c in curves]))
+    rim = rim[np.isfinite(rim[:, 0])]
     top = max(part.height for part in parts)
     if min(part.height for part in parts) <= 0:
         raise ValueError('a mass stands out of the skin: its height is above 0 (`press` sinks a patch)')
     reach = top + 4 * clay.step
     at, p = _near_surface(clay, np.stack([rim.min(0) - top - .5, rim.max(0) + top + .5]), reach + 4 * clay.step)
     old = _distances(clay, at, p, reach + 4 * clay.step)
-    normal = clay.normal(p)
-    foot = p - old[:, None] * normal
+    true, normal = _skin(clay, p, reach + 4 * clay.step)
+    foot = p - true[:, None] * normal
     xy, depth = cam.project(foot)
-    facing = (clay.normal(foot) @ cam.towards_viewer > .1) & (np.abs(foot @ cam.towards_viewer - np.median(seen @ cam.towards_viewer)) < PATCH_DEEP)
+    # how far towards the viewer the skin seen at each pixel lies: a mass stays on it, however the form curves away
+    box = np.stack([np.min([c.min(0) for c in curves], 0) - mm, np.max([c.max(0) for c in curves], 0) + mm])
+    grid = np.stack(np.meshgrid(np.arange(box[0, 0], box[1, 0], 2.), np.arange(box[0, 1], box[1, 1], 2.)), -1)
+    skin = _hits(clay, cam, grid).reshape(grid.shape[:2] + (3,))
+    hole = ndimage.distance_transform_edt(~np.isfinite(skin[..., 0]), return_indices=True)[1]
+    height = (skin @ cam.towards_viewer)[tuple(hole)]
+    there = ndimage.map_coordinates(height, ((xy - box[0]) / 2)[:, ::-1].T, order=1, mode='nearest')
+    facing = (normal @ cam.towards_viewer > .05) & (np.abs(foot @ cam.towards_viewer - there) < PATCH_DEEP)
     rise = np.zeros(len(p))
     for part, curve, edge, fade in zip(parts, curves, edges, fades):
         poly = Polygon(curve)
