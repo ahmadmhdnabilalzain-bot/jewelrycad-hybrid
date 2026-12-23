@@ -3,57 +3,57 @@ rings_shanks-01:
 - engine/shank.py:1371
 - engine/handed_over.py:34
 rings_shanks-02:
-- agent/skills/shanks.md:19
 - knowledge/expert/design_vocabulary/proportions.yaml:37
 - knowledge/expert/design_vocabulary/taxonomy.yaml:79
+- knowledge/expert/design_vocabulary/design_craft.yaml:110
 rings_shanks-03:
 - knowledge/expert/sizing_findings/vs_designer_files.csv:9
 - agent/skills/shanks.md:47
 - agent/skills/shanks.md:60
-rings_shanks-04:
-- analysis/CONVENTIONS.md:34
-- knowledge/expert/design_vocabulary/taxonomy.yaml:312
-- knowledge/coverage/building_blocks.yaml:148
 rings_shanks-05:
 - analysis/CONVENTIONS.md:36
 - knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:8
 - knowledge/coverage/building_blocks.yaml:89
-rings_shanks-06:
-- agent/METHOD.md:82
-- knowledge/expert/design_vocabulary/taxonomy.yaml:326
-- knowledge/expert/design_vocabulary/taxonomy.yaml:367
-rings_shanks-07:
-- agent/skills/shanks.md:19
-- knowledge/design_grammar/grammar.yaml:66
-- analysis/OPEN_SHANKS.md:277
 rings_shanks-08:
 - agent/skills/relief.md:3
 - knowledge/expert/cad_workflow/recipes.yaml:109
 - analysis/RING_DELIVERY_FIXES.md:162
-rings_shanks-09:
-- knowledge/coverage/building_blocks.yaml:148
-- knowledge/expert/design_vocabulary/taxonomy.yaml:332
-- knowledge/expert/design_vocabulary/design_craft.yaml:128
 rings_shanks-10:
-- knowledge/expert/design_vocabulary/taxonomy.yaml:68
+- knowledge/expert/design_vocabulary/design_craft.yaml:233
 - analysis/pairs/stark.md:7
-- analysis/pairs/panther.md:47
+- engine/cad/dome.py:268
 rings_shanks-11:
 - agent/skills/filigree.md:3
-- agent/skills/filigree.md:23
+- knowledge/expert/design_vocabulary/design_craft.yaml:236
 - knowledge/expert/design_vocabulary/taxonomy.yaml:329
 rings_shanks-12:
 - knowledge/expert/design_vocabulary/taxonomy.yaml:104
 - analysis/LATTICE_CASTABLE.md:278
 - analysis/LATTICE_CASTABLE.md:328
-rings_shanks-13:
-- knowledge/expert/design_vocabulary/taxonomy.yaml:113
-- knowledge/expert/design_vocabulary/brand_markers.yaml:388
-- knowledge/expert/design_vocabulary/variation_grammar.yaml:76
 rings_shanks-14:
 - analysis/CONVENTIONS.md:41
 - analysis/CONVENTIONS.md:40
 - knowledge/expert/cad_workflow/recipes.yaml:21
+rings_shanks-c01:
+- knowledge/expert/metals_casting/vs_designer_files.csv:5
+- agent/METHOD.md:135
+- knowledge/coverage/building_blocks.yaml:81
+rings_shanks-c02:
+- knowledge/expert/cad_workflow/tools.yaml:50
+- knowledge/coverage/building_blocks.yaml:89
+- knowledge/expert/cad_workflow/recipes.yaml:21
+rings_shanks-c03:
+- knowledge/coverage/building_blocks.yaml:222
+- agent/pieces/rehearsal_r1/NOTES.md:3
+- analysis/pairs/GROUP_classic.md:41
+rings_shanks-c04:
+- analysis/CONVENTIONS.md:38
+- agent/LIBRARY.md:50
+- analysis/CONVENTIONS.md:35
+rings_shanks-c05:
+- analysis/CONVENTIONS.md:33
+- agent/skills/sculpting.md:9
+- knowledge/expert/design_vocabulary/proportions.yaml:102
 settings-01:
 - knowledge/expert/design_vocabulary/brand_markers.yaml:125
 - knowledge/expert/gems_settings/settings_prong_bezel.csv:25
@@ -82,34 +82,10 @@ settings-07:
 - agent/skills/pendants.md:57
 - knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:2
 - knowledge/expert/gems_settings/README.md:195
-settings-08:
-- knowledge/expert/bench_setting/rules_prong_head.csv:21
-- knowledge/expert/gems_settings/vs_designer_files.csv:10
-- knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:56
 settings-09:
 - agent/skills/stones.md:28
 - knowledge/expert/gems_settings/cuts_mm_carat.csv:115
 - knowledge/expert/gems_settings/cuts_mm_carat.csv:116
-settings-10:
-- agent/skills/stones.md:28
-- knowledge/expert/bench_setting/rules_prong_head.csv:21
-- knowledge/expert/gems_settings/settings_prong_bezel.csv:63
-settings-11:
-- agent/skills/stones.md:28
-- knowledge/expert/bench_setting/rules_prong_head.csv:17
-- analysis/pairs/glbr0013.md:7
-settings-12:
-- agent/skills/stones.md:28
-- knowledge/expert/gems_settings/cut_proportions.csv:147
-- knowledge/expert/gems_settings/calibrated_sizes.csv:248
-settings-13:
-- knowledge/expert/bench_setting/rules_pave_bead.csv:46
-- agent/skills/prongs_and_studs.md:13
-- agent/skills/pendants.md:104
-settings-14:
-- agent/skills/sculpting.md:77
-- knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:15
-- knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:12
 settings-15:
 - knowledge/expert/gold_production/engine_defaults.yaml:195
 - knowledge/coverage/building_blocks.yaml:213
@@ -134,6 +110,30 @@ settings-20:
 - agent/skills/stones.md:257
 - agent/skills/pendants.md:150
 - agent/skills/pendants.md:147
+settings-c01:
+- agent/skills/stones.md:92
+- knowledge/expert/cad_workflow/tools.yaml:157
+- knowledge/expert/cad_workflow/tools.yaml:180
+settings-c02:
+- agent/skills/prongs_and_studs.md:13
+- knowledge/expert/design_vocabulary/variation_grammar.yaml:42
+- knowledge/expert/bench_setting/rules_prong_head.csv:20
+settings-c03:
+- knowledge/expert/bench_setting/engine_defaults.yaml:142
+- agent/skills/measuring.md:124
+- agent/skills/measuring.md:93
+settings-c04:
+- agent/skills/measuring.md:70
+- knowledge/expert/bench_setting/engine_defaults.yaml:160
+- agent/skills/petals.md:9
+settings-c05:
+- agent/skills/shanks.md:51
+- agent/skills/shanks.md:57
+- agent/skills/shanks.md:60
+settings-c06:
+- knowledge/expert/bench_setting/rules_prong_head.csv:17
+- knowledge/expert/bench_setting/engine_defaults.yaml:52
+- knowledge/expert/bench_setting/rules_prong_head.csv:21
 pave-01:
 - knowledge/expert/bench_setting/rules_pave_bead.csv:46
 - knowledge/expert/bench_setting/engine_defaults.yaml:140
@@ -150,46 +150,34 @@ pave-04:
 - knowledge/expert/bench_setting/engine_defaults.yaml:80
 - agent/skills/sculpting.md:55
 - knowledge/expert/cad_workflow/tools.yaml:123
-pave-05:
-- agent/skills/stones.md:257
-- knowledge/expert/design_vocabulary/design_craft.yaml:186
-- knowledge/expert/cad_workflow/README.md:153
 pave-06:
 - agent/skills/scales.md:25
 - agent/skills/pendants.md:90
 - knowledge/expert/design_vocabulary/taxonomy.yaml:357
-pave-07:
-- knowledge/expert/gems_settings/README.md:231
-- knowledge/expert/gems_settings/settings_pave_channel.csv:58
-- knowledge/expert/gems_settings/settings_pave_channel.csv:56
-pave-08:
-- agent/METHOD.md:135
-- agent/skills/stones.md:92
-- engine/complex_seats.py:84
-pave-09:
-- knowledge/expert/bench_setting/rules_pave_bead.csv:2
-- knowledge/expert/bench_setting/rules_pave_bead.csv:3
-- knowledge/expert/bench_setting/engine_defaults.yaml:123
 pave-10:
 - agent/skills/stones.md:38
 - agent/skills/stones.md:111
 - agent/skills/stones.md:181
-stones-01:
-- knowledge/expert/gems_settings/cuts_mm_carat.csv:79
-- knowledge/expert/gems_settings/cuts_mm_carat.csv:80
-- knowledge/expert/gems_settings/cuts_mm_carat.csv:81
-stones-02:
-- knowledge/expert/gems_settings/settings_prong_bezel.csv:155
-- knowledge/expert/gems_settings/cuts_mm_carat.csv:161
-- knowledge/expert/gems_settings/cuts_mm_carat.csv:162
+pave-c01:
+- knowledge/expert/metals_casting/vs_designer_files.csv:6
+- knowledge/expert/bench_setting/rules_pave_bead.csv:2
+- agent/skills/colour_and_finish.md:38
+pave-c02:
+- knowledge/expert/bench_setting/engine_defaults.yaml:132
+- knowledge/expert/bench_setting/rules_pave_bead.csv:47
+- agent/skills/stones.md:195
+pave-c03:
+- agent/skills/stones.md:92
+- knowledge/expert/bench_setting/engine_defaults.yaml:132
+- knowledge/expert/bench_setting/rules_pave_bead.csv:3
+pave-c04:
+- agent/skills/sculpting.md:55
+- agent/skills/stones.md:103
+- agent/skills/stones.md:92
 stones-03:
 - knowledge/expert/cad_workflow/tools.yaml:93
 - knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:23
 - knowledge/expert/gems_settings/cuts_mm_carat.csv:98
-stones-04:
-- agent/skills/stones.md:42
-- agent/skills/stones.md:49
-- agent/skills/stones.md:41
 stones-05:
 - knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:10
 - knowledge/expert/gems_settings/settings_prong_bezel.csv:178
@@ -202,10 +190,18 @@ stones-07:
 - agent/skills/stones.md:28
 - knowledge/expert/cad_workflow/tools.yaml:93
 - knowledge/expert/gems_settings/cut_proportions.csv:100
-earrings-01:
-- agent/skills/prongs_and_studs.md:17
-- knowledge/expert/cad_workflow/tools.yaml:345
-- knowledge/expert/sizing_findings/earring_findings.csv:3
+stones-c01:
+- agent/skills/stones.md:137
+- agent/skills/stones.md:83
+- agent/skills/stones.md:92
+stones-c02:
+- agent/skills/colour_and_finish.md:8
+- agent/skills/stones.md:92
+- agent/skills/stones.md:142
+stones-c03:
+- analysis/CONVENTIONS.md:49
+- knowledge/design_grammar/grammar.yaml:66
+- knowledge/expert/cad_workflow/recipes.yaml:88
 earrings-02:
 - agent/skills/prongs_and_studs.md:40
 - knowledge/expert/design_vocabulary/taxonomy.yaml:259
@@ -215,33 +211,37 @@ earrings-03:
 - agent/examples/lotus_collar.md:72
 - agent/CHECKLIST.md:37
 earrings-04:
-- knowledge/expert/design_vocabulary/design_craft.yaml:117
+- knowledge/expert/design_vocabulary/design_craft.yaml:115
 - knowledge/expert/sizing_findings/earring_findings.csv:40
 - knowledge/expert/sizing_findings/earring_findings.csv:37
-earrings-05:
-- knowledge/expert/sizing_findings/earring_findings.csv:52
-- knowledge/expert/sizing_findings/earring_findings.csv:50
-- knowledge/expert/sizing_findings/earring_findings.csv:51
 earrings-06:
 - agent/skills/prongs_and_studs.md:45
 - knowledge/expert/design_vocabulary/taxonomy.yaml:284
 - knowledge/expert/sizing_findings/earring_findings.csv:64
-earrings-07:
-- agent/skills/pendants.md:138
-- analysis/pairs/earring122.md:25
-- agent/pieces/CB14/NOTES.md:9
 earrings-08:
-- agent/JUDGE.md:28
-- knowledge/expert/design_vocabulary/design_craft.yaml:117
+- knowledge/expert/design_vocabulary/design_craft.yaml:115
 - knowledge/expert/cad_workflow/recipes.yaml:208
+- knowledge/expert/design_vocabulary/README.md:117
 earrings-09:
 - agent/CHECKLIST.md:38
 - knowledge/expert/design_vocabulary/taxonomy.yaml:274
-- knowledge/expert/design_vocabulary/design_craft.yaml:117
+- knowledge/expert/design_vocabulary/design_craft.yaml:115
 earrings-10:
 - agent/skills/prongs_and_studs.md:40
 - agent/skills/prongs_and_studs.md:42
 - agent/skills/prongs_and_studs.md:39
+earrings-c01:
+- agent/JUDGE.md:28
+- knowledge/expert/design_vocabulary/design_craft.yaml:115
+- knowledge/expert/cad_workflow/recipes.yaml:208
+earrings-c02:
+- agent/skills/measuring.md:95
+- agent/pieces/CB18/NOTES.md:5
+- agent/pieces/CB18/NOTES.md:12
+earrings-c03:
+- agent/skills/prongs_and_studs.md:20
+- agent/skills/prongs_and_studs.md:40
+- knowledge/expert/cad_workflow/tools.yaml:345
 pendants_necklaces-01:
 - knowledge/expert/sizing_findings/vs_designer_files.csv:22
 - agent/skills/pendants.md:3
@@ -249,107 +249,95 @@ pendants_necklaces-01:
 pendants_necklaces-02:
 - agent/skills/pendants.md:24
 - knowledge/expert/cad_workflow/tools.yaml:332
-- knowledge/expert/design_vocabulary/design_craft.yaml:148
-pendants_necklaces-03:
-- agent/CHECKLIST.md:35
-- knowledge/expert/sizing_findings/other_sizes.csv:67
-- knowledge/expert/sizing_findings/other_sizes.csv:68
+- knowledge/expert/design_vocabulary/design_craft.yaml:145
 pendants_necklaces-04:
 - agent/CHECKLIST.md:36
 - agent/CHECKLIST.md:38
 - agent/skills/pendants.md:75
 pendants_necklaces-05:
 - analysis/CONVENTIONS.md:77
+- agent/skills/pendants.md:124
 - knowledge/expert/cad_workflow/recipes.yaml:170
-- knowledge/expert/cad_workflow/tools.yaml:332
 pendants_necklaces-06:
 - agent/skills/necklaces.md:21
 - agent/skills/pendants.md:24
 - agent/skills/pendants.md:3
-pendants_necklaces-07:
-- agent/skills/measuring.md:53
-- knowledge/expert/cad_workflow/recipes.yaml:150
-- engine/joints/tennis.py:118
 pendants_necklaces-08:
-- knowledge/expert/design_vocabulary/design_craft.yaml:124
+- knowledge/expert/design_vocabulary/design_craft.yaml:122
 - knowledge/expert/design_vocabulary/techniques.yaml:344
-- knowledge/expert/design_vocabulary/design_craft.yaml:112
-pendants_necklaces-09:
-- knowledge/expert/design_vocabulary/design_craft.yaml:140
-- knowledge/expert/design_vocabulary/taxonomy.yaml:193
-- knowledge/expert/design_vocabulary/techniques.yaml:308
-pendants_necklaces-10:
-- agent/skills/pendants.md:112
-- agent/skills/pendants.md:33
-- agent/skills/pendants.md:59
-pendants_necklaces-11:
-- agent/skills/live_bench.md:46
-- agent/skills/live_bench.md:28
-- agent/skills/live_bench.md:49
+- analysis/README_history.md:42
 pendants_necklaces-12:
-- agent/skills/pendants.md:93
-- agent/skills/pendants.md:141
-- knowledge/expert/design_vocabulary/design_craft.yaml:124
-bracelets_bangles-01:
-- agent/CHECKLIST.md:35
-- knowledge/expert/design_vocabulary/taxonomy.yaml:165
-- knowledge/expert/sizing_findings/README.md:20
-bracelets_bangles-02:
-- knowledge/expert/sizing_findings/vs_designer_files.csv:29
-- knowledge/expert/sizing_findings/other_sizes.csv:56
-- knowledge/expert/sizing_findings/other_sizes.csv:57
+- knowledge/expert/sizing_findings/other_sizes.csv:112
+- knowledge/expert/sizing_findings/findings.csv:56
+- engine/cad/pendant_size.py:1
+pendants_necklaces-c01:
+- agent/skills/pendants.md:5
+- agent/skills/pendants.md:21
+- agent/skills/pendants.md:3
+pendants_necklaces-c02:
+- agent/skills/pendants.md:76
+- agent/skills/pendants.md:168
+- agent/skills/pendants.md:53
+pendants_necklaces-c03:
+- agent/skills/necklaces.md:30
+- agent/skills/necklaces.md:21
+- agent/skills/necklaces.md:6
+pendants_necklaces-c04:
+- analysis/CONVENTIONS.md:80
+- agent/skills/pendants.md:67
+- agent/skills/pendants.md:88
+pendants_necklaces-c05:
+- agent/skills/pendants.md:24
+- agent/skills/necklaces.md:24
+- agent/skills/pendants.md:3
 bracelets_bangles-03:
 - knowledge/coverage/building_blocks.yaml:359
 - knowledge/expert/design_vocabulary/taxonomy.yaml:161
 - agent/pieces/rehearsal_r5/NOTES.md:9
-bracelets_bangles-04:
-- analysis/CONVENTIONS.md:78
-- knowledge/expert/design_vocabulary/taxonomy.yaml:165
-- knowledge/expert/sizing_findings/other_sizes.csv:41
-bracelets_bangles-05:
-- knowledge/expert/cad_workflow/recipes.yaml:150
-- engine/joints/tennis.py:64
-- engine/joints/tennis.py:34
 bracelets_bangles-06:
 - agent/skills/animal_heads.md:37
 - knowledge/expert/metals_casting/vs_designer_files.csv:7
 - knowledge/expert/metals_casting/vs_designer_files.csv:8
 bracelets_bangles-07:
 - knowledge/expert/design_vocabulary/proportions.yaml:122
+- knowledge/expert/design_vocabulary/design_craft.yaml:256
 - knowledge/expert/sizing_findings/other_sizes.csv:97
-- knowledge/expert/sizing_findings/other_sizes.csv:64
 bracelets_bangles-08:
-- knowledge/expert/design_vocabulary/design_craft.yaml:112
+- knowledge/expert/design_vocabulary/design_craft.yaml:110
 - knowledge/expert/design_vocabulary/proportions.yaml:37
 - engine/bench/heads/ram.py:1
 bracelets_bangles-09:
 - agent/skills/animal_heads.md:41
 - agent/skills/animal_heads.md:13
 - agent/skills/animal_heads.md:38
-other_kinds-01:
-- agent/skills/figures.md:71
-- agent/skills/figures.md:140
-- agent/skills/relief.md:91
-other_kinds-02:
-- knowledge/expert/design_vocabulary/design_craft.yaml:159
-- knowledge/expert/design_vocabulary/taxonomy.yaml:242
-- knowledge/expert/design_vocabulary/design_craft.yaml:152
+bracelets_bangles-c01:
+- analysis/CONVENTIONS.md:78
+- knowledge/expert/sizing_findings/findings.csv:36
+- engine/cad/bracelets/sizing.py:46
+bracelets_bangles-c02:
+- knowledge/expert/sizing_findings/other_sizes.csv:36
+- analysis/pairs/GROUP_nonring.md:108
+- analysis/pairs/GROUP_nonring.md:109
+bracelets_bangles-c03:
+- analysis/CONVENTIONS.md:76
+- knowledge/expert/cad_workflow/tools.yaml:358
+- knowledge/expert/cad_workflow/recipes.yaml:150
+bracelets_bangles-c04:
+- agent/skills/animal_heads.md:37
+- agent/METHOD.md:135
+- agent/skills/pendants.md:70
 other_kinds-03:
-- knowledge/expert/design_vocabulary/design_craft.yaml:159
+- knowledge/expert/design_vocabulary/design_craft.yaml:155
 - knowledge/expert/design_vocabulary/taxonomy.yaml:242
 - knowledge/expert/cad_workflow/tools.yaml:345
 other_kinds-04:
-- knowledge/expert/design_vocabulary/design_craft.yaml:162
+- knowledge/expert/design_vocabulary/design_craft.yaml:158
 - knowledge/expert/design_vocabulary/taxonomy.yaml:247
-- knowledge/expert/design_vocabulary/design_craft.yaml:65
+- knowledge/expert/design_vocabulary/design_craft.yaml:63
 other_kinds-05:
 - knowledge/expert/design_vocabulary/taxonomy.yaml:247
-- knowledge/expert/design_vocabulary/design_craft.yaml:162
+- knowledge/expert/design_vocabulary/design_craft.yaml:158
 - analysis/UNDERSTANDING_CALIBRATION.md:361
-other_kinds-06:
-- agent/skills/pendants.md:170
-- agent/skills/pendants.md:164
-- agent/skills/pendants.md:172
 other_kinds-07:
 - agent/skills/pendants.md:173
 - agent/skills/pendants.md:166
@@ -370,18 +358,26 @@ other_kinds-11:
 - knowledge/expert/design_vocabulary/taxonomy.yaml:252
 - knowledge/expert/sizing_findings/README.md:3
 - knowledge/expert/sizing_findings/other_sizes.csv:90
-other_kinds-12:
-- agent/skills/sculpting.md:70
-- agent/skills/figures.md:70
-- agent/skills/stones.md:215
-findings-01:
-- knowledge/expert/sizing_findings/vs_designer_files.csv:19
-- knowledge/expert/gold_production/vs_existing.csv:15
-- knowledge/expert/sizing_findings/findings.csv:69
+other_kinds-c01:
+- agent/skills/figures.md:140
+- agent/skills/pendants.md:76
+- agent/skills/pendants.md:168
+other_kinds-c02:
+- agent/skills/pendants.md:170
+- agent/skills/pendants.md:166
+- agent/skills/pendants.md:173
+other_kinds-c03:
+- agent/skills/measuring.md:44
+- agent/skills/pendants.md:170
+- agent/skills/pendants.md:168
+other_kinds-c04:
+- agent/skills/measuring.md:55
+- agent/skills/necklaces.md:9
+- agent/JUDGE.md:28
 findings-02:
-- knowledge/expert/sizing_findings/vs_designer_files.csv:22
-- knowledge/expert/design_vocabulary/design_craft.yaml:155
-- knowledge/expert/design_vocabulary/taxonomy.yaml:406
+- knowledge/expert/design_vocabulary/design_craft.yaml:151
+- knowledge/expert/sizing_findings/findings.csv:55
+- knowledge/expert/sizing_findings/other_sizes.csv:114
 findings-03:
 - knowledge/expert/sizing_findings/vs_designer_files.csv:30
 - analysis/MULTIPART.md:33
@@ -394,26 +390,30 @@ findings-05:
 - knowledge/coverage/building_blocks.yaml:359
 - knowledge/expert/sizing_findings/README.md:190
 - knowledge/expert/sizing_findings/findings.csv:74
-findings-06:
-- agent/skills/pendants.md:168
-- agent/CHECKLIST.md:10
-- knowledge/expert/gold_production/vs_existing.csv:14
 findings-07:
 - agent/skills/stones.md:6
 - agent/skills/necklaces.md:43
 - agent/CHECKLIST.md:37
-findings-08:
-- knowledge/expert/design_vocabulary/design_craft.yaml:152
-- knowledge/expert/design_vocabulary/brand_markers.yaml:295
-- knowledge/expert/sizing_findings/findings.csv:71
-findings-09:
-- agent/skills/clasps.md:26
-- knowledge/expert/design_vocabulary/design_craft.yaml:155
-- knowledge/expert/metals_casting/alloys.csv:70
 findings-10:
-- knowledge/expert/design_vocabulary/design_craft.yaml:155
+- knowledge/expert/design_vocabulary/design_craft.yaml:151
 - knowledge/expert/sizing_findings/vs_designer_files.csv:20
 - agent/pieces/N7/NOTES.md:9
+findings-c01:
+- agent/skills/clasps.md:26
+- knowledge/expert/sizing_findings/cast_vs_bought.csv:4
+- analysis/C_bracelets_pendants/notes.md:54
+findings-c02:
+- knowledge/expert/sizing_findings/vs_designer_files.csv:19
+- knowledge/expert/gold_production/vs_existing.csv:15
+- knowledge/expert/sizing_findings/findings.csv:68
+findings-c03:
+- agent/skills/figures.md:17
+- knowledge/expert/sizing_findings/vs_designer_files.csv:24
+- knowledge/expert/sizing_findings/other_sizes.csv:92
+findings-c04:
+- knowledge/expert/gold_production/vs_existing.csv:15
+- knowledge/expert/gold_production/engine_defaults.yaml:195
+- knowledge/expert/gold_production/karat_min_dimensions.csv:72
 openwork-01:
 - agent/skills/filigree.md:8
 - knowledge/expert/metals_casting/vs_designer_files.csv:2
@@ -430,28 +430,30 @@ openwork-04:
 - knowledge/expert/bench_setting/rules_pave_bead.csv:13
 - agent/skills/units.md:8
 - engine/bench/checklist.py:123
-openwork-05:
-- agent/METHOD.md:114
-- agent/skills/museum_views.md:3
-- analysis/CONVENTIONS.md:137
 openwork-06:
-- knowledge/expert/design_vocabulary/design_craft.yaml:174
+- knowledge/expert/design_vocabulary/design_craft.yaml:170
 - knowledge/expert/design_vocabulary/variation_grammar.yaml:19
 - knowledge/expert/bench_setting/rules_casting_design.csv:75
 openwork-07:
 - agent/skills/filigree.md:45
 - knowledge/coverage/building_blocks.yaml:186
 - analysis/pairs/rg193.md:12
-openwork-08:
-- agent/skills/filigree.md:53
-- agent/LIBRARY.md:50
-- agent/skills/filigree.md:61
-openwork-09:
-- knowledge/expert/design_vocabulary/techniques.yaml:304
-openwork-10:
-- agent/METHOD.md:89
-- agent/skills/sculpting.md:48
-- agent/skills/wires.md:7
+openwork-c01:
+- agent/skills/filigree.md:12
+- knowledge/expert/design_vocabulary/techniques.yaml:58
+- knowledge/expert/design_vocabulary/design_craft.yaml:167
+openwork-c02:
+- agent/skills/wires.md:17
+- agent/skills/scales.md:19
+- agent/skills/sculpting.md:9
+openwork-c03:
+- agent/CHECKLIST.md:14
+- knowledge/expert/bench_setting/rules_casting_design.csv:31
+- agent/skills/wires.md:17
+openwork-c04:
+- agent/skills/filigree.md:12
+- knowledge/expert/metals_casting/vs_designer_files.csv:2
+- knowledge/expert/bench_setting/rules_casting_design.csv:36
 sculpture-01:
 - agent/skills/sculpting.md:85
 - agent/skills/sculpting.md:22
@@ -464,10 +466,6 @@ sculpture-03:
 - knowledge/expert/design_vocabulary/variation_grammar.yaml:106
 - knowledge/expert/design_vocabulary/brand_markers.yaml:177
 - knowledge/expert/design_vocabulary/techniques.yaml:273
-sculpture-04:
-- knowledge/expert/design_vocabulary/design_craft.yaml:39
-- knowledge/expert/design_vocabulary/techniques.yaml:285
-- engine/judge.py:63
 sculpture-05:
 - agent/skills/relief.md:146
 - agent/skills/relief.md:101
@@ -476,125 +474,117 @@ sculpture-06:
 - knowledge/expert/design_vocabulary/design_craft.yaml:35
 - knowledge/expert/design_vocabulary/taxonomy.yaml:367
 - engine/cad/shanks.py:466
-sculpture-07:
-- agent/skills/foliage.md:43
-- agent/skills/pendants.md:151
-- knowledge/expert/design_vocabulary/design_craft.yaml:46
 sculpture-08:
 - agent/METHOD.md:83
 - agent/METHOD.md:96
 - agent/examples/lotus_collar.md:23
 sculpture-09:
-- agent/KNOWLEDGE.md:42
-- agent/skills/sculpting.md:85
-- knowledge/expert/design_vocabulary/design_craft.yaml:49
-sculpture-10:
-- agent/skills/sculpting.md:32
-- agent/skills/sculpting.md:45
-- agent/skills/blender.md:22
+- knowledge/expert/design_vocabulary/design_craft.yaml:48
+- knowledge/expert/design_vocabulary/techniques.yaml:298
+- knowledge/expert/design_vocabulary/design_craft.yaml:32
 sculpture-11:
 - agent/skills/necklaces.md:13
 - agent/skills/prongs_and_studs.md:20
 - knowledge/expert/design_vocabulary/brand_markers.yaml:332
 sculpture-12:
-- agent/skills/sculpting.md:55
-- agent/skills/sculpting.md:35
-- agent/skills/cage.md:56
+- knowledge/expert/design_vocabulary/design_craft.yaml:63
+- analysis/SCULPT_CAD.md:19
+- analysis/B_rosegold_rings/notes.md:115
 sculpture-13:
-- knowledge/expert/design_vocabulary/design_craft.yaml:61
+- knowledge/expert/design_vocabulary/design_craft.yaml:60
 - knowledge/expert/design_vocabulary/design_craft.yaml:22
 - knowledge/expert/design_vocabulary/design_craft.yaml:32
 sculpture-14:
 - agent/skills/relief.md:62
-- agent/skills/relief.md:16
-- agent/skills/relief.md:35
+- knowledge/expert/design_vocabulary/design_craft.yaml:42
+- knowledge/expert/design_vocabulary/README.md:127
+sculpture-c01:
+- agent/skills/figures.md:17
+- agent/JUDGE.md:28
+- agent/skills/sculpting.md:9
+sculpture-c02:
+- knowledge/expert/metals_casting/vs_designer_files.csv:10
+- knowledge/expert/metals_casting/README.md:238
+- analysis/E_earrings_figurative_casting/notes.md:112
+sculpture-c03:
+- agent/skills/animal_heads.md:37
+- agent/skills/animal_heads.md:21
+- agent/skills/animal_heads.md:13
 lettering-01:
-- knowledge/expert/bench_setting/rules_casting_design.csv:39
-- agent/skills/surface.md:14
-- knowledge/expert/design_vocabulary/design_craft.yaml:93
-lettering-02:
-- agent/METHOD.md:89
-- agent/skills/surface.md:10
-- knowledge/expert/design_vocabulary/design_craft.yaml:89
-lettering-03:
-- agent/skills/relief.md:55
-- agent/skills/relief.md:19
-- agent/skills/relief.md:53
+- knowledge/expert/design_vocabulary/design_craft.yaml:91
+- knowledge/expert/cad_workflow/recipes.yaml:109
+- knowledge/expert/cad_workflow/tools.yaml:317
 lettering-04:
 - agent/skills/relief.md:54
 - agent/skills/relief.md:35
 - knowledge/expert/metals_casting/casting_rules.csv:57
-lettering-05:
-- agent/skills/relief.md:74
-- knowledge/expert/design_vocabulary/design_craft.yaml:78
-- knowledge/expert/design_vocabulary/design_craft.yaml:75
-lettering-06:
-- agent/skills/relief.md:74
-- knowledge/expert/design_vocabulary/design_craft.yaml:75
-- knowledge/expert/design_vocabulary/design_craft.yaml:78
 lettering-07:
-- agent/CHECKLIST.md:29
-- knowledge/expert/design_vocabulary/design_craft.yaml:81
-- knowledge/expert/design_vocabulary/design_craft.yaml:78
+- knowledge/expert/design_vocabulary/design_craft.yaml:79
+- knowledge/expert/design_vocabulary/design_craft.yaml:76
+- knowledge/expert/design_vocabulary/design_craft.yaml:73
 lettering-08:
-- agent/skills/relief.md:74
-- knowledge/expert/design_vocabulary/design_craft.yaml:78
-- knowledge/expert/design_vocabulary/design_craft.yaml:75
+- knowledge/expert/design_vocabulary/design_craft.yaml:76
+- knowledge/expert/design_vocabulary/design_craft.yaml:73
+- knowledge/expert/design_vocabulary/design_craft.yaml:79
 lettering-09:
 - agent/JUDGE.md:28
 - knowledge/expert/design_vocabulary/techniques.yaml:83
 - knowledge/expert/design_vocabulary/taxonomy.yaml:312
 lettering-10:
-- knowledge/expert/design_vocabulary/design_craft.yaml:93
+- knowledge/expert/design_vocabulary/design_craft.yaml:91
 - engine/parts.py:1555
 - engine/export.py:296
 lettering-11:
 - agent/skills/relief.md:74
-- knowledge/expert/design_vocabulary/design_craft.yaml:85
+- knowledge/expert/design_vocabulary/design_craft.yaml:83
 - engine/lettering.py:529
-finish-01:
-- knowledge/expert/design_vocabulary/design_craft.yaml:194
-- analysis/FULL_CAD.md:3
-- analysis/WEIGHT_VARIANTS.md:41
+lettering-c01:
+- agent/skills/relief.md:74
+- agent/JUDGE.md:28
+- agent/skills/surface.md:9
+lettering-c02:
+- knowledge/expert/design_vocabulary/techniques.yaml:16
+- knowledge/expert/metals_casting/casting_rules.csv:57
+- knowledge/expert/bench_setting/rules_casting_design.csv:41
+lettering-c03:
+- agent/skills/surface.md:14
+- agent/skills/relief.md:103
+- agent/skills/relief.md:91
+lettering-c04:
+- agent/skills/pendants.md:21
+- knowledge/expert/design_vocabulary/taxonomy.yaml:406
+- knowledge/expert/design_vocabulary/design_craft.yaml:141
 finish-02:
 - agent/skills/stones.md:78
-- knowledge/expert/design_vocabulary/design_craft.yaml:197
-- knowledge/expert/design_vocabulary/design_craft.yaml:194
+- knowledge/expert/design_vocabulary/design_craft.yaml:193
+- knowledge/expert/design_vocabulary/design_craft.yaml:190
 finish-03:
 - agent/skills/stones.md:91
 - agent/skills/stones.md:113
 - agent/skills/stones.md:92
 finish-04:
 - agent/skills/surface.md:31
-- knowledge/expert/design_vocabulary/design_craft.yaml:201
+- knowledge/expert/design_vocabulary/design_craft.yaml:197
 - knowledge/coverage/building_blocks.yaml:312
 finish-05:
 - agent/skills/colour_and_finish.md:12
+- knowledge/expert/design_vocabulary/design_craft.yaml:270
 - knowledge/expert/metals_casting/regulations.csv:43
-- knowledge/expert/metals_casting/README.md:78
-finish-06:
-- agent/skills/prongs_and_studs.md:42
-- agent/skills/sculpting.md:22
-- agent/skills/measuring.md:124
+finish-c01:
+- knowledge/expert/design_vocabulary/design_craft.yaml:193
+- knowledge/expert/design_vocabulary/design_craft.yaml:197
+- knowledge/expert/design_vocabulary/design_craft.yaml:22
+finish-c02:
+- agent/skills/surface.md:10
+- agent/skills/surface.md:12
+- agent/skills/surface.md:9
 gold-01:
 - knowledge/expert/gold_production/engine_defaults.yaml:27
 - knowledge/expert/gold_production/vs_existing.csv:7
 - knowledge/expert/gold_production/vs_existing.csv:15
-gold-02:
-- knowledge/expert/gold_production/engine_defaults.yaml:41
-- knowledge/expert/gold_production/engine_defaults.yaml:27
-- knowledge/expert/gold_production/vs_existing.csv:7
-gold-03:
-- knowledge/expert/gold_production/vs_existing.csv:7
-- knowledge/expert/gold_production/engine_defaults.yaml:27
-- knowledge/expert/gold_production/engine_defaults.yaml:93
-gold-04:
-- knowledge/expert/gold_production/engine_defaults.yaml:27
-- knowledge/expert/gold_production/engine_defaults.yaml:17
-- knowledge/expert/gold_production/factory_file_requirements.csv:41
 gold-05:
 - agent/skills/colour_and_finish.md:12
-- knowledge/expert/design_vocabulary/variation_grammar.yaml:23
+- knowledge/expert/design_vocabulary/design_craft.yaml:270
 - knowledge/expert/gold_production/README.md:14
 gold-06:
 - agent/CHECKLIST.md:14
@@ -608,34 +598,22 @@ gold-08:
 - knowledge/expert/gold_production/engine_defaults.yaml:27
 - knowledge/expert/gold_production/engine_defaults.yaml:17
 - knowledge/expert/gold_production/engine_defaults.yaml:288
-casting-01:
-- knowledge/expert/gold_production/engine_defaults.yaml:265
-- agent/skills/stones.md:25
-- knowledge/expert/gems_settings/settings_prong_bezel.csv:125
+gold-c01:
+- knowledge/expert/gold_production/vs_existing.csv:8
+- agent/skills/shanks.md:33
+- knowledge/expert/gold_production/engine_defaults.yaml:288
+gold-c02:
+- knowledge/expert/gold_production/engine_defaults.yaml:288
+- agent/skills/heads.md:6
+- agent/KNOWLEDGE.md:8
+gold-c03:
+- agent/skills/colour_and_finish.md:15
+- agent/skills/necklaces.md:26
+- agent/skills/colour_and_finish.md:12
 casting-02:
 - agent/skills/pendants.md:76
 - agent/skills/figures.md:111
 - agent/skills/pendants.md:53
-casting-03:
-- knowledge/expert/bench_setting/rules_casting_design.csv:8
-- knowledge/expert/bench_setting/engine_defaults.yaml:160
-- knowledge/expert/bench_setting/rules_casting_design.csv:22
-casting-04:
-- knowledge/expert/bench_setting/rules_casting_design.csv:8
-- agent/METHOD.md:170
-- knowledge/expert/stone_types/rules.csv:22
-casting-05:
-- knowledge/expert/metals_casting/vs_designer_files.csv:5
-- knowledge/expert/metals_casting/vs_designer_files.csv:2
-- knowledge/expert/bench_setting/rules_casting_design.csv:32
-casting-06:
-- knowledge/expert/metals_casting/vs_designer_files.csv:2
-- knowledge/expert/bench_setting/rules_pave_bead.csv:15
-- knowledge/expert/bench_setting/engine_defaults.yaml:20
-casting-07:
-- agent/skills/animal_heads.md:37
-- agent/skills/pendants.md:141
-- analysis/CONVENTIONS.md:23
 casting-08:
 - knowledge/expert/metals_casting/vs_designer_files.csv:8
 - knowledge/expert/metals_casting/vs_designer_files.csv:7
@@ -663,63 +641,71 @@ casting-13:
 casting-14:
 - knowledge/expert/bench_setting/rules_prong_head.csv:25
 - knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:8
-- knowledge/expert/design_vocabulary/design_craft.yaml:212
+- knowledge/expert/design_vocabulary/design_craft.yaml:208
+casting-c01:
+- analysis/CONVENTIONS.md:87
+- analysis/CONVENTIONS.md:88
+- agent/skills/necklaces.md:17
+casting-c02:
+- knowledge/expert/gold_production/engine_defaults.yaml:265
+- knowledge/expert/gems_settings/settings_prong_bezel.csv:125
+- knowledge/expert/bench_setting/rules_casting_design.csv:56
+casting-c03:
+- agent/skills/necklaces.md:35
+- agent/CHECKLIST.md:17
+- knowledge/expert/bench_setting/rules_casting_design.csv:8
+casting-c04:
+- agent/pieces/CB18/NOTES.md:5
+- agent/pieces/N6/NOTES.md:7
+- agent/pieces/rg230/NOTES.md:6
+casting-c05:
+- agent/KNOWLEDGE.md:15
+- analysis/CONVENTIONS.md:88
+- agent/KNOWLEDGE.md:39
+casting-c06:
+- analysis/CONVENTIONS.md:96
+- knowledge/expert/metals_casting/vs_designer_files.csv:25
+- knowledge/expert/metals_casting/factory_files.csv:36
 weight_comfort-01:
 - agent/skills/machines.md:42
-- knowledge/expert/design_vocabulary/design_craft.yaml:212
+- knowledge/expert/design_vocabulary/design_craft.yaml:208
 - knowledge/expert/gold_production/README.md:139
-weight_comfort-02:
-- analysis/CONVENTIONS.md:125
-- knowledge/expert/design_vocabulary/taxonomy.yaml:74
-- knowledge/expert/design_vocabulary/taxonomy.yaml:89
-weight_comfort-03:
-- agent/skills/necklaces.md:35
-- knowledge/expert/design_vocabulary/proportions.yaml:122
-- knowledge/expert/design_vocabulary/design_craft.yaml:124
-weight_comfort-04:
-- agent/CHECKLIST.md:34
-- agent/skills/shanks.md:57
-- agent/METHOD.md:58
 weight_comfort-05:
 - agent/LIBRARY.md:50
-- knowledge/expert/design_vocabulary/design_craft.yaml:132
+- knowledge/expert/design_vocabulary/design_craft.yaml:129
 - analysis/pairs/mermaid.md:50
 weight_comfort-06:
 - agent/skills/live_bench.md:46
 - agent/skills/figures.md:120
 - agent/skills/figures.md:114
-design-01:
-- agent/skills/prongs_and_studs.md:13
-- knowledge/expert/design_vocabulary/design_craft.yaml:26
-- knowledge/expert/design_vocabulary/README.md:19
-design-02:
-- analysis/CONVENTIONS.md:64
-- knowledge/expert/design_vocabulary/design_craft.yaml:7
-- knowledge/expert/design_vocabulary/proportions.yaml:114
+weight_comfort-c01:
+- analysis/CONVENTIONS.md:118
+- knowledge/expert/gold_production/engine_defaults.yaml:174
+- analysis/B_rosegold_rings/notes.md:99
+weight_comfort-c02:
+- agent/METHOD.md:135
+- agent/skills/relief.md:10
+- agent/skills/stones.md:195
+weight_comfort-c03:
+- agent/skills/sculpting.md:95
+- knowledge/expert/design_vocabulary/design_craft.yaml:125
+- agent/pieces/CB23/NOTES.md:20
 design-03:
-- agent/JUDGE.md:28
 - knowledge/expert/design_vocabulary/proportions.yaml:11
 - knowledge/expert/design_vocabulary/design_craft.yaml:10
+- knowledge/expert/cad_workflow/tools.yaml:211
 design-04:
 - agent/skills/stones.md:224
 - knowledge/expert/design_vocabulary/design_craft.yaml:13
 - knowledge/expert/design_vocabulary/brand_markers.yaml:368
-design-05:
-- knowledge/expert/design_vocabulary/design_craft.yaml:10
-- knowledge/expert/gems_settings/cut_proportions.csv:122
-- engine/symmetry.py:68
-design-06:
-- knowledge/expert/design_vocabulary/design_craft.yaml:13
-- knowledge/expert/design_vocabulary/README.md:19
-- analysis/COMPLEX_CONSTRUCTION.md:192
 design-07:
 - knowledge/expert/design_vocabulary/design_craft.yaml:16
 - knowledge/expert/design_vocabulary/proportions.yaml:114
 - knowledge/expert/design_vocabulary/design_craft.yaml:13
 design-08:
-- knowledge/expert/gold_production/engine_defaults.yaml:214
 - knowledge/expert/design_vocabulary/design_craft.yaml:19
 - knowledge/expert/design_vocabulary/techniques.yaml:336
+- knowledge/expert/design_vocabulary/techniques.yaml:340
 design-09:
 - agent/JUDGE.md:20
 - knowledge/expert/design_vocabulary/design_craft.yaml:22
@@ -728,14 +714,26 @@ design-10:
 - agent/skills/units.md:22
 - agent/skills/units.md:30
 - agent/skills/relief.md:130
+design-c01:
+- knowledge/expert/design_vocabulary/brand_markers.yaml:323
+- knowledge/expert/design_vocabulary/design_craft.yaml:219
+- knowledge/expert/design_vocabulary/brand_markers.yaml:239
+design-c02:
+- agent/examples/lotus_collar.md:72
+- agent/skills/petals.md:8
+- agent/skills/sculpting.md:9
+design-c03:
+- agent/JUDGE.md:28
+- knowledge/expert/design_vocabulary/techniques.yaml:58
+- knowledge/expert/cad_workflow/README.md:205
+design-c04:
+- agent/METHOD.md:125
+- agent/skills/stones.md:224
+- agent/METHOD.md:135
 periods_houses-01:
 - knowledge/expert/design_vocabulary/techniques.yaml:323
 - knowledge/expert/design_vocabulary/techniques.yaml:290
 - knowledge/expert/design_vocabulary/design_craft.yaml:10
-periods_houses-02:
-- knowledge/expert/design_vocabulary/techniques.yaml:313
-- knowledge/expert/design_vocabulary/techniques.yaml:300
-- knowledge/expert/design_vocabulary/techniques.yaml:292
 periods_houses-03:
 - knowledge/expert/design_vocabulary/techniques.yaml:308
 - knowledge/expert/design_vocabulary/taxonomy.yaml:79
@@ -752,40 +750,36 @@ periods_houses-06:
 - knowledge/expert/design_vocabulary/brand_markers.yaml:177
 - knowledge/expert/design_vocabulary/variation_grammar.yaml:106
 - knowledge/expert/design_vocabulary/techniques.yaml:296
-periods_houses-07:
-- knowledge/expert/design_vocabulary/design_craft.yaml:101
-- knowledge/expert/gold_production/karat_min_dimensions.csv:34
-- knowledge/expert/sizing_findings/other_sizes.csv:3
 periods_houses-08:
-- knowledge/expert/design_vocabulary/design_craft.yaml:104
+- knowledge/expert/design_vocabulary/design_craft.yaml:102
 - knowledge/expert/sizing_findings/other_sizes.csv:3
 - knowledge/expert/sizing_findings/other_sizes.csv:4
 periods_houses-09:
-- knowledge/expert/design_vocabulary/design_craft.yaml:108
+- knowledge/expert/design_vocabulary/design_craft.yaml:106
 - knowledge/expert/design_vocabulary/techniques.yaml:360
 - knowledge/expert/gold_production/hallmarking.csv:47
 periods_houses-10:
-- knowledge/expert/gold_production/engine_defaults.yaml:17
-- knowledge/expert/gold_production/engine_defaults.yaml:27
-- knowledge/expert/design_vocabulary/design_craft.yaml:112
-periods_houses-11:
-- agent/skills/stones.md:163
-- agent/skills/figures.md:101
-- agent/JUDGE.md:54
-photo_completion-01:
-- knowledge/expert/design_vocabulary/design_craft.yaml:217
-- knowledge/expert/design_vocabulary/README.md:16
-- analysis/pairs/GROUP_nonring.md:63
+- knowledge/expert/design_vocabulary/design_craft.yaml:110
+- knowledge/expert/design_vocabulary/design_craft.yaml:263
+- knowledge/expert/gold_production/alloys_gold.csv:53
+periods_houses-c01:
+- knowledge/expert/design_vocabulary/techniques.yaml:323
+- knowledge/expert/design_vocabulary/techniques.yaml:290
+- knowledge/expert/design_vocabulary/design_craft.yaml:10
+periods_houses-c02:
+- agent/skills/measuring.md:49
+- knowledge/expert/design_vocabulary/design_craft.yaml:110
+- knowledge/expert/design_vocabulary/design_craft.yaml:170
+periods_houses-c03:
+- agent/JUDGE.md:28
+- knowledge/expert/design_vocabulary/brand_markers.yaml:368
+- knowledge/expert/design_vocabulary/brand_markers.yaml:378
 photo_completion-02:
 - agent/skills/prongs_and_studs.md:39
 - agent/skills/pendants.md:52
 - agent/METHOD.md:3
-photo_completion-03:
-- agent/skills/pendants.md:7
-- agent/skills/measuring.md:10
-- knowledge/expert/design_vocabulary/design_craft.yaml:220
 photo_completion-04:
-- knowledge/expert/design_vocabulary/design_craft.yaml:220
+- knowledge/expert/design_vocabulary/design_craft.yaml:216
 - knowledge/coverage/building_blocks.yaml:81
 - knowledge/coverage/building_blocks.yaml:89
 photo_completion-05:
@@ -793,6 +787,14 @@ photo_completion-05:
 - agent/JUDGE.md:52
 - agent/skills/relief.md:128
 photo_completion-06:
-- knowledge/expert/design_vocabulary/design_craft.yaml:231
+- knowledge/expert/design_vocabulary/design_craft.yaml:227
 - analysis/pairs/rg158.md:3
 - analysis/pairs/GROUP_rosegold.md:47
+photo_completion-c01:
+- agent/skills/prongs_and_studs.md:15
+- agent/skills/relief.md:10
+- agent/skills/museum_views.md:12
+photo_completion-c02:
+- agent/skills/colour_and_finish.md:26
+- agent/METHOD.md:170
+- agent/pieces/CB14/NOTES.md:5
