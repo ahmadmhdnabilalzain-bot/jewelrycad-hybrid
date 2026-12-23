@@ -26,7 +26,8 @@ be matte because nothing reaches it: **copy it**.
 - A part to be polished before joining is **its own body** with a seat or peg for the joint; say "polish before joining".
   A casting that cannot be split gets the hidden floor designed matte, on purpose, and says so.
 - Matte and polished never on one plane: a step or a border lets the finisher mask (`#matte_and_polished`).
-- A polishing loss comes off the model: add it where detail matters ([relief](relief.md)).
+- Designer gauges are final: do not thicken them for polishing (`vs.finishing`). Only as an option, +0.1 on plain
+  polished surfaces (shank outside, flat faces), never on wire or filigree; a detail that must be seen: [relief](relief.md).
 - Enamel needs a cell with walls and metal under it (`colour_and_finish.md`), and a cell floor the enamel hides.
 - Two tone: separate bodies or a clean groove between the colours, so the plater can mask.
 

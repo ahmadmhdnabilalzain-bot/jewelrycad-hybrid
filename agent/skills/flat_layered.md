@@ -9,7 +9,7 @@
    1830), 19 mm (O382855, the 1800s); a bold one of 1967 reaches 41 mm (O1136495).
 2. **Thickness of a plate**: at least the karat wall floor, [metal_choice](metal_choice.md). A large unsupported sheet
    gets more, or a raised rim or slight dome so it does not warp in casting or bend in wear (judgement).
-3. **Build** with `bench.flat_plate` (outline, holes, rounded edge); openings at least 0.35 (CD-037). A honeycomb:
+3. **Build** with `bench.flat_plate` (outline, holes, rounded edge); openings at least 0.4 (CD-037; the tool refuses less). A honeycomb:
    `bench.pierced`.
 4. **Layered**: front work, then posts or a frame, then the back frame. Layers must either overlap by 0.06 or more
    (CD-044) or stand apart by 0.3 (analysis/CONVENTIONS.md §5) so polish reaches them; anything between is a slot that

@@ -85,7 +85,7 @@ indian_jhumka:
 
 # ---- wearing, weight and hidden sides ----------------------------------------------------------------------------------
 earring_pair_and_drop:
-  text: "A pair is mirrored (left and right), never two copies, when the motif has a direction. A drop swings: join its parts by rings or hidden loops, heaviest part lowest. Post above the centre of weight, about the upper third, or it tips forward. Heavy earrings: omega or screw back, large back discs."
+  text: "A pair is mirrored (left and right), never two copies, when the motif has a direction. A drop swings: join its parts by rings or hidden loops, heaviest part lowest. Post above the centre of weight, about the upper third, or it tips forward; not on an ear climber or cuff: a climber carries its post near its LOWER end (engine/cad/earring_hoop.py climber). Heavy earrings: omega or screw back, large back discs."
   basis: trade opinion, no source
   sources: [gk]
 pendant_and_bangle_weight:

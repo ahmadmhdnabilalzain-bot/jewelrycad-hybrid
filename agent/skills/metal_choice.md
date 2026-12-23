@@ -21,10 +21,10 @@ rows from casting_rules):
 - **One model for two metals**: build to the thicker floor of the two (judgement).
 - **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls
   down to the floor. Never take it from claws, shank bottom or hinges (judgement).
-- **Shrinkage**: files go out at true size, scale 1.000; the factory compensates. Scale only when asked (gold 1.02,
-  bench_setting `casting_design.shrinkage`). Printed resin cast direct shrinks 2 to 3 %, rubber-mould copies 6 to 12 %
+- **Shrinkage**: files go out at true size, scale 1.000; the factory compensates. Scale only when the factory asks, by its figure; typical
+  1 % gold and silver (1.01), 2 % platinum (`vs.shrink_comp`). Printed resin cast direct shrinks 2 to 3 %, rubber-mould copies 6 to 12 %
   (SPB-120, SPB-121).
-- **Polish** takes up to 0.2 (`allow.finish.stuller`): a polished part drawn at its floor ends under it, so give it that
-  much more where the look allows.
+- **Polish** takes up to 0.2 (`allow.finish.stuller`), but designer gauges are final: do not thicken them
+  (`vs.finishing`). Optional +0.1 on plain polished surfaces only, never on wire or filigree.
 - **Print supports** go on the back and inside, never on a polished face or in a seat; touch point about 0.35
   (`resin.supports.touch_form3`).
