@@ -320,3 +320,15 @@ Yes, release `training-data-v1`; they serve as practice for the head to head (le
 > thats all i have. the reason i shared those stil was mainly from the agent to understand the details and quality required to consider an STL file good.
 
 Ledger #100: they become the agent's written and measured standard. No more files will be asked for.
+
+> is the session designing using opus?
+
+No design session had started; two tool sessions on Sonnet 5.6 had drifted into shaping pieces. Changed: tools stay on Sonnet 5.6, every piece is shaped and judged on Opus 5.6.
+
+> is the audit fully done? upgrades? fixes?
+
+The audit is done (165 findings). Fixes: about 60 published, 21 in last tests, 18 on branches, 66 open or not seen. Upgrades: partly built, none proven.
+
+> use more parallel sub sessions. all fixes and upgrades need to finish
+
+Ledger #101: 30 sessions, the most the platform starts.
