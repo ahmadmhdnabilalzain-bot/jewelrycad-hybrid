@@ -126,16 +126,22 @@ def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
         raise ValueError(f'the mask is {mask.shape[1]}x{mask.shape[0]}, the camera {cam.width}x{cam.height}')
     width = min(cam.width, WIDTH)
     want, have = _shrunk(mask, width), shadow(cam, mesh, width)
+    return regions(want, have, cam.width / width / cam.px_per_mm)
+
+
+def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:
+    """`miss` on two masks of one size: the photo's outline `want`, the form's `have`, `mm_px` mm to a pixel."""
+    if want.shape != have.shape:
+        raise ValueError(f'the two masks differ in size: {want.shape} and {have.shape}')
     if not want.any() or not have.any():
         raise ValueError('nothing to compare: the photo outline or the form is outside the picture')
-    mm_px = cam.width / width / cam.px_per_mm
     ys, xs = np.nonzero(want | have)
     far = {}
     for key, shape, other in (('wider_mm', have, want), ('narrower_mm', want, have)):
         edge = shape & ~ndi.binary_erosion(shape)
         y, x = np.nonzero(edge)
         far[key] = (y, x, ndi.distance_transform_edt(~other)[y, x] * mm_px)
-    regions = {}
+    out = {}
     for row in range(3):
         for col in range(3):
             got = {}
@@ -143,10 +149,10 @@ def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
                 here = ((np.minimum((y - ys.min()) * 3 // (np.ptp(ys) + 1), 2) == row)
                         & (np.minimum((x - xs.min()) * 3 // (np.ptp(xs) + 1), 2) == col))
                 got[key] = round(float(np.percentile(d[here], 98)), 3) if here.any() else 0.0
-            regions[NAMES[row][col]] = got
-    worst = max(regions, key=lambda n: max(regions[n].values()))
-    return dict(worst=worst, worst_mm=max(regions[worst].values()), overlap=round(1 - _apart(want, have), 4),
-                regions=regions)
+            out[NAMES[row][col]] = got
+    worst = max(out, key=lambda n: max(out[n].values()))
+    return dict(worst=worst, worst_mm=max(out[worst].values()), overlap=round(1 - _apart(want, have), 4),
+                regions=out)
 
 
 def refuse(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray, limit_mm: float) -> dict:
