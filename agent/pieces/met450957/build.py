@@ -841,9 +841,9 @@ def order() -> Order:
     return Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, design='met450957')
 
 
-def build(photo: Path, step: float = STEP_MM) -> Piece:
+def build(photo: Path) -> Piece:
     camera = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
-    return Piece(cast_solid(step), [], order(), camera, [])
+    return Piece(cast_solid(STEP_MM), [], order(), camera, [])
 
 
 # ---------------------------------------------------------------- pictures and the sign-off

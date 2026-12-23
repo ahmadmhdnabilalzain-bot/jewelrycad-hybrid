@@ -37,6 +37,35 @@ def test_the_builders_own_lightweight_is_taken():
     assert R.own_lighter(one_weight, Path('p')) is None
 
 
+def test_any_other_second_parameter_is_refused_before_anything_is_built():
+    def walls(photo, walls='standard'):
+        raise AssertionError('built')
+
+    def third(photo, light=False, step=0.1):
+        raise AssertionError('built')
+    for build, named in ((walls, 'walls'), (third, 'step')):
+        try:
+            R.own_lighter(build, Path('p'))
+        except TypeError as e:
+            assert 'build(photo, light=False)' in str(e) and named in str(e)
+        else:
+            raise AssertionError(f'{named} was accepted')
+
+
+def test_every_hand_built_piece_keeps_the_contract():
+    pieces = sorted((Path(__file__).resolve().parents[1] / 'agent' / 'pieces').glob('*/build.py'))
+    assert len(pieces) > 20
+    for path in pieces:
+        before, paths = set(sys.modules), list(sys.path)
+        try:
+            R.bench_exam.load_build(path.parent)      # loading checks the signature; nothing is built
+        finally:                                      # pieces have modules of one name (body.py, frame.py)
+            for name in set(sys.modules) - before:
+                if str(path.parents[1]) in str(getattr(sys.modules[name], '__file__', '')):
+                    del sys.modules[name]
+            sys.path[:] = paths
+
+
 def card(build: str) -> dict:
     return {'same_piece': True, 'build': build}
 

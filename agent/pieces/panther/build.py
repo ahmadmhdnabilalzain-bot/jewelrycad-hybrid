@@ -432,11 +432,11 @@ def coat(panther: list, step: float = 0.08) -> trimesh.Trimesh:
     return forms.mesh([Stroke(Shape(lambda p: forms.distance(panther, p) - COAT, box))], step)
 
 
-def build(photo: Path, step: float = 0.045) -> piece.Piece:
+def build(photo: Path) -> piece.Piece:
     cam = figure.ring_from_rims(camera.photo_mask(photo), BORE, NEAR_RIM, FAR_RIM, STONES)[0]
     setting, gems = settings()
     panther = panther_work(cam)
-    clay = seats.trimesh_to_manifold(forms.solid([*ring_work(cam), *panther], step)).simplify(FACET)
+    clay = seats.trimesh_to_manifold(forms.solid([*ring_work(cam), *panther], 0.045)).simplify(FACET)
     rail = seats.trimesh_to_manifold(rails()).simplify(FACET)
     metal = seats.apply_settings(clay, [setting], max_faces=None) + rail - wires.finger_hole(BORE)
     metal = seats.manifold_to_trimesh(max(metal.decompose(), key=lambda m: m.volume()))

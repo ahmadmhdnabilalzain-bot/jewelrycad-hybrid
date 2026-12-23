@@ -119,6 +119,7 @@ class Guard:
 
 
 def load_build(folder: Path):
+    from bench.piece import check_build
     spec = importlib.util.spec_from_file_location('piece_build', folder / 'build.py')
     module = importlib.util.module_from_spec(spec)
     sys.path.insert(0, str(folder))
@@ -126,6 +127,7 @@ def load_build(folder: Path):
     spec.loader.exec_module(module)
     if not callable(getattr(module, 'build', None)):
         raise TypeError('build.py has no build(photo) function (engine/bench/piece.py)')
+    check_build(module.build)                      # before minutes of building, not after the standard sign-off
     return module.build
 
 
