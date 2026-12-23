@@ -123,6 +123,9 @@ names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit t
 Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
 overlaps, fills and coarse turns at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
 a pass is not a sign-off, and it lists what it left out.
+**The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
+reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
+piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
 
 ## 7. Hand over
 
