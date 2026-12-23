@@ -5,6 +5,9 @@
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
+
+import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -32,6 +35,34 @@ def test_the_builders_own_lightweight_is_taken():
         return 'standard'
     assert R.own_lighter(two_weights, Path('p')) == 'light'
     assert R.own_lighter(one_weight, Path('p')) is None
+
+
+def card(build: str) -> dict:
+    return {'same_piece': True, 'build': build}
+
+
+SIGNED = {'castable': True, 'files': {}}
+
+
+def test_the_verdict_is_bound_to_the_shape_not_to_the_scripts():
+    box = trimesh.creation.box((10, 10, 2))
+    moved = box.copy()
+    moved.vertices[0] += (0, 0, 0.5)
+    shape = R.shape_of(SimpleNamespace(metal=box, stones=[]))
+    assert shape == R.shape_of(SimpleNamespace(metal=box.copy(), stones=[]))
+    assert shape != R.shape_of(SimpleNamespace(metal=moved, stones=[]))
+    old = {'shape': shape, 'judged': card(shape)}
+    assert R.merged(old, SIGNED, None, 'x', shape)['judged'] == card(shape)
+    changed = R.merged(old, SIGNED, None, 'x', R.shape_of(SimpleNamespace(metal=moved, stones=[])))
+    assert 'judged' not in changed and changed['shape'] != shape
+
+
+def test_a_verdict_with_no_known_shape_is_kept_but_not_tied():
+    old = {'judged': card('0123456789ab')}                  # a record from before shapes: a digest of the scripts
+    record = R.merged(old, SIGNED, None, 'x', 'abcdef0123456789')
+    assert record['judged'] == old['judged'] and record['judged']['build'] != record['shape']
+    again = R.merged(record, SIGNED, None, 'x', 'abcdef0123456789')        # signed once more: still kept, still untied
+    assert again['judged'] == old['judged']
 
 
 if __name__ == '__main__':

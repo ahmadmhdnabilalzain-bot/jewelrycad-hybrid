@@ -62,6 +62,12 @@ def own_lighter(build, photo) -> Piece | None:
     return build(photo, light=True) if 'light' in inspect.signature(build).parameters else None
 
 
+def shape_of(piece: Piece) -> str:
+    """Of the signed metal and its stones: what a card verdict holds for, whatever the scripts or the engine say."""
+    from cad.compare import build_digest
+    return build_digest(piece.metal, piece.stones)
+
+
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
     return sorted(metal.split(only_watertight=False), key=lambda m: tuple(m.bounds.mean(0).round(3)))
 
