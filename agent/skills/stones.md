@@ -261,6 +261,9 @@ On nine public pieces (38 stones by eye, one empty mount): 32 found, 6 missed, 6
   on yellow gold as stones (6 beside 4). Count the circles on `over_photo` against the stones you see.
 - Pale and rose gold are read relative to the metal's colour, with a higher bar against glints. That bar rests on these
   photos only.
+- **Its size in mm is a reading, not the order's size.** Against designer files: 0.91 for 0.90 (band row), 1.03 for 1.05
+  (cluster), 1.40 for 1.6 (tilted stones under claws: one stone 19% small). Scale from the fitted ring camera. Take the
+  size from the order; without one, round up to a trade size only after comparing with the seat or cup round the stone.
 
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
