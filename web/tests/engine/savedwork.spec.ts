@@ -144,3 +144,34 @@ test("ORCH-02: what a finished build saved is still there after the design was a
   await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "wider band" } });
   expect((await work(request, await lastRun())).records).toEqual({ "tripo/ledger.json": "[1]" });
 });
+
+test("WB-12: every restart by the app and the change round after them get all the paid work, so nothing is bought twice", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  const first = { "tripo/ledger.json": "[1]" };
+  const both = { ...first, "tripo/two.json": "[2]" };
+  await book(request, run, first);
+
+  // silent: looking at the page starts it again
+  await silence(id);
+  await getJob(request, id);
+  const second = await lastRun();
+  expect(second).not.toBe(run);
+  expect(await work(request, second)).toMatchObject({ records: first });
+  await book(request, second, both);
+  const files = await sendFiles(request, second, { "work.zip": Buffer.from("PK mesh"), "engine.log": Buffer.from("log") });
+  await report(request, second, { status: "running", files }); // an archive sent along the way is kept too
+  await report(request, second, { status: "finalizing", files });
+
+  // a later run that saves nothing loses nothing
+  await report(request, second, { status: "done", result: BUILD_RESULT, files: await sendFiles(request, second, BUILD_FILES) });
+  expect((await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "thinner band" } })).status()).toBe(200);
+  const third = await lastRun();
+  await silence(id);
+  await getJob(request, id);
+  const fourth = await lastRun();
+  expect(fourth).not.toBe(third);
+  const w = await work(request, fourth);
+  expect(w).toMatchObject({ stage: "build", records: both });
+  expect(w.saved_files.map((f: { name: string }) => f.name).sort()).toEqual(["engine.log", "work.zip"]);
+  expect(await content(w.saved_files.find((f: { name: string }) => f.name === "work.zip").url)).toBe("PK mesh");
+});
