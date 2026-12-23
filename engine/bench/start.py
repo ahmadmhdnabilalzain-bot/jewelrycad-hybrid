@@ -732,7 +732,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
     if seen:
         lines = [f'    metal, stones, _, _ = start.seated({built}, camera_of(photo), {seen!r}, {kept.get("karat", 18)!r})']
     body += ['def parts(photo):', '    from bench.live import Part', f'    return [{listed}]', '', '',
-             'def build(photo):', *lines, f'    return Piece(metal, stones, Order(**{kept!r}{hangs}), camera_of(photo), [])', '']
+             'def build(photo):', *lines, f'    return Piece(metal, stones, Order(**{kept!r}{hangs}), camera_of(photo), None)', '']
     return '\n'.join(body)
 
 
@@ -780,6 +780,7 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
                if p.get('basket') == 'deep' else
                f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
+             '- the stones on the photo are not counted: write `Piece.photo_stones` (`[]` for none), or hand-over refuses',
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
               'if its back is open (ask, or a photo of the back), `back: hollow`'

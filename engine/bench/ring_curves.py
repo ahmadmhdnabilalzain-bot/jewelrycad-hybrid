@@ -96,7 +96,7 @@ def metal(elements: list, cam: camera.Camera, r_in: float):
 
 def build_piece(elements: list, seen: dict, r_in: float, order: dict) -> Piece:
     cam = camera.Camera(**{**seen, 'rot': np.array(seen['rot'])})
-    return Piece(metal(elements, cam, r_in), [], Order(**order), cam, [])
+    return Piece(metal(elements, cam, r_in), [], Order(**order), cam, None)
 
 
 def run(folder: Path, order: dict, cut, spec: dict) -> dict:

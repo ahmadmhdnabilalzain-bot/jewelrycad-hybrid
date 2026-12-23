@@ -547,6 +547,14 @@ def test_start_seats_nothing_from_a_doubtful_reading():
         stones_on_photo.find_stones = found
 
 
+def test_a_draft_claims_no_stone_count_of_the_photo():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        start.start(folder)
+        assert run_build(folder).photo_stones is None                       # nobody counted: not "none seen"
+        assert 'photo_stones' in (folder / 'start.md').read_text()
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q

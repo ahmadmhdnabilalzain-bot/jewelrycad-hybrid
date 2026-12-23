@@ -334,5 +334,5 @@ def _script(order: dict, cam: camera.Camera, poses: list, stones: list) -> str:
         'def build(photo):',
         "    metal = trimesh.util.concatenate([part('left'), part('right')])",
         "    posts = (('ear post a', part('post_left')), ('ear post b', part('post_right')))",
-        f'    return Piece(metal, [export.Stone(*row) for row in STONES], Order(**{order!r}), camera_of(photo), [], findings=posts,',
+        f'    return Piece(metal, [export.Stone(*row) for row in STONES], Order(**{order!r}), camera_of(photo), None, findings=posts,',
         '                 poses=tuple(np.array(p) for p in POSES))', ''])
