@@ -182,8 +182,9 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
             band = _engine("seats").manifold_to_trimesh(solid - before)
             degrees = info["sectors_filled"] * 360 / FN.BAND_SECTORS
             remarks.append(f"band added round the finger hole over {degrees:.0f} degrees ({info['added_mm3']:.0f} mm3): "
-                           f"the sketch holds less than {request.finger_hole.min_band_mm} mm there; check the photo "
-                           "does not show it open")
+                           f"the sketch holds less than {request.finger_hole.min_band_mm} mm there. Where the photo hides "
+                           "the underside, this plain polished band is our choice: check the photo does not show it open, "
+                           "or show grooves or work on it that the band does not have")
         volume = _engine("seats").manifold_to_trimesh(solid)
         done("band", **info)
     body, infos = _surface(volume, request)
