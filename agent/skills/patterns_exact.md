@@ -96,6 +96,7 @@ Grades: **A** number theory or a textbook, checked here by computing or by a bui
 - **Build:** exact CAD from the construction circle: points at `360/n` degrees, lines extended to their meeting, then
   offset to the strap width (`bench.flat_plate`, `bench.pierced`). Never trace each line by eye.
 - **Mistake:** star points of unequal angle, straps of changing width. **Mend:** build one sector of `360/n`, rotate.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Meander (Greek key) and other bent-line bands
 

@@ -113,7 +113,7 @@ decisions:
     grade: C
     basis: bureau and resin guides read as excerpts; they disagree, so a range
     agrees: []
-    supersedes: [CD-029, CD-030, CD-031, CD-033, CD-034, CD-035, PV-064, file.wall.imaterialise.gold, file.wall.imaterialise.silver, file.wall.shapeways.gold, file.wall.shapeways.silver, file.wall.sculpteo, file.wall.cooksongold, file.wall.formlabs_test, resin.design.min_wall, resin.design.min_prong, resin.design.filigree_wire, resin.form2.wall_generic, resin.facfox.cw_walls, resin.form4.hole]
+    supersedes: [CD-029, CD-030, CD-031, CD-033, CD-034, CD-035, PV-064, file.wall.imaterialise.gold, file.wall.imaterialise.silver, file.wall.shapeways.gold, file.wall.shapeways.silver, file.wall.sculpteo, file.wall.cooksongold, file.wall.formlabs_test, resin.design.min_wall, resin.design.min_prong, resin.design.filigree_wire, resin.form2.wall_generic, resin.facfox.cw_walls, resin.form4.hole, printer.table.dws_029mkiii_hr.wall]
 
   sprues_and_supports:
     question: Do I draw sprues and print supports in the file?
@@ -136,3 +136,179 @@ decisions:
     basis: findings suppliers, read as excerpts
     agrees: []
     supersedes: [FCW-028, FCW-044, FCW-067, FCW-068]
+
+  prong_seat:
+    question: How deep is the seat cut in a claw, and how far up the crown does the claw reach?
+    when: a claw set stone; the setter cuts the seat
+    for: [head.prong, head.double_claw, head.v_prong, head.basket, head.compass, head.crown, head.trellis, head.tulip, head.peg]
+    page: 'agent/skills/stone_kinds.md'
+    answer: "The setter cuts it with a 90 degree bearing bur, one third to one half of the claw thickness deep; claws stand at 70 to 80 degrees, cover 30 to 50 percent of the crown and end from 75 percent of the table height to just under the table. No notch in the STL: draw the claw thick and tall enough to take it"
+    grade: A
+    basis: a GIA bench tip and a Ganoksin article by a bench jeweller, both opened 2026-12-23, round brilliants; no code holds it as the seat is cut at the bench
+    agrees: []
+    supersedes: [SPB-017]
+
+  stones_not_for_channel_or_flush:
+    question: Which stones must not be channel or flush set, or take solder beside them?
+    when: topaz, emerald, tsavorite, tanzanite or any stone with cleavage
+    for: [stones]
+    page: 'agent/skills/stone_kinds.md'
+    answer: "Topaz and other stones that cleave or break easily: no channel and no flush setting. Emerald, tsavorite and tanzanite: no soldering near them once set, so the design lets every joint be soldered first"
+    grade: A
+    basis: GIA durability article in Gems and Gemology 1987, opened 2026-12-23; no code holds it
+    agrees: []
+    supersedes: []
+
+  metal_left_for_the_setter:
+    question: How much metal is left beside the stones for the setter and the bright cut?
+    when: a single row, channel, flush or large claw stone
+    for: [stones]
+    page: 'agent/skills/stones.md'
+    answer: "Single row: at least 0.5 mm of strip each side of the stone for the bright cut, so strip = stone + 1.0. Where metal is pushed or burred add a pad: 0.5 by channel walls and flush stones, 0.6 round a major stone"
+    grade: B
+    basis: two Ganoksin articles by bench and CAD jewellers, opened 2026-12-23; no code holds it
+    agrees: []
+    supersedes: [PV-001, PV-002, PV-039]
+
+  channel_stone_placing:
+    question: Where do stones sit in a channel and how close?
+    when: a channel set row
+    for: [shank.channel, ring.eternity, bracelet.line, bracelet.tennis]
+    page: 'agent/skills/stones.md'
+    answer: "Table level with the wall top or up to 0.2 mm under it; girdles 0.05 to 0.15 mm apart; stones from 1.3 to 1.5 mm up, smaller is rare work; ask the caster and the setter"
+    grade: C
+    basis: maker standard and forum read as search excerpts; engine/seats.py rows are tested against its own spacing
+    agrees: []
+    supersedes: [BZ-037, BZ-038, CH011]
+
+  seat_size_against_the_stone:
+    question: Is a seat drawn larger or smaller than the stone?
+    when: the file carries a seat or bore
+    for: [stones]
+    page: 'agent/skills/stones.md'
+    answer: "Setter cuts it: draw it 0.1 to 0.2 mm under the girdle so there is metal to cut. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. Calibrated stones run 0.02 to 0.05 off. Sources disagree: ask the setter or ask the caster, and keep an open line on the piece"
+    grade: C
+    basis: engine/seats.py and its tests (cast in place +0.03) and forum or vendor excerpts
+    agrees: []
+    supersedes: [SPB-118, PR-070, ST-114, ST-117]
+
+  baguette_bar_and_invisible:
+    question: How close are baguettes in bars, and how is an invisible setting drawn?
+    when: baguette bar or channel work, or invisible set princess stones
+    for: [head.bar, shank.channel, stones]
+    page: 'agent/skills/settings_rare.md'
+    answer: "Baguettes: 0.05 to 0.2 mm between stones, bar width about the stone width plus 0.25. Invisible setting only with grooved stones in hand: the opening 0.01 to 0.05 under the groove spacing; ask the setter or ask the caster, and keep an open line on the piece"
+    grade: C
+    basis: forum, shop and vendor pages read as search excerpts
+    agrees: []
+    supersedes: [BZ-043, BZ-046, BR005]
+
+  micro_pave_and_matching:
+    question: What counts as micro pave, and how closely must stones match?
+    when: pave with very small stones, or a visible uniform row
+    for: [pave, shank.pave, head.dome_pave, head.halo]
+    page: 'agent/skills/stones.md'
+    answer: "Micro pave is under 1.0 to 1.2 mm, set under a microscope: tell the setter. A uniform row keeps stones within 0.1 to 0.2 mm of each other; measure the parcel"
+    grade: C
+    basis: trade encyclopedia and bench pages read as search excerpts
+    agrees: []
+    supersedes: [PV-054, PV-003]
+
+  earlobe_and_drop:
+    question: How long may an earring hang, and how thick is the lobe it goes through?
+    when: any earring
+    for: [earring]
+    page: 'agent/skills/wearing.md'
+    answer: "Lobe 2.5 to 3.6 mm thick at the middle: the post or hoop must pass it with the back on. Small drop 20 to 40 mm, comfortable dangle 40 to 60; ask the wearer and measure on the model from hook top to lowest point"
+    grade: C
+    basis: one anatomy study and a retail guide
+    agrees: []
+    supersedes: [lobe_thickness, earring_drop_small, earring_drop_comfort]
+
+  hoop_tube_and_huggie:
+    question: What tube and inside size has a plain hoop or huggie?
+    when: endless hoop or huggie
+    for: [earring.hoop, earring.huggie]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Endless hoop tube 1.3 to 2.0 mm, growing with the hoop; huggie inside 8 to 12 mm; ask the wearer lobe size and ask the caster for a tube this thin"
+    grade: C
+    basis: findings supplier and retail guides
+    agrees: []
+    supersedes: [hoop_endless_tube, huggie_id_range]
+
+  brooch_pin_parts:
+    question: How long and thick is a brooch pin?
+    when: a brooch or pin
+    for: [brooch]
+    page: 'agent/skills/findings.md'
+    answer: "Bought safety-catch pin back 25.4 to 50.8 mm; pin stem 0.6 to 1.5 mm, the thick end for a heavy brooch; ask the caster which finding will be soldered on"
+    grade: C
+    basis: findings supplier and trade encyclopedia
+    agrees: []
+    supersedes: [FCW-111]
+
+  passing_clearances:
+    question: What must pass through a bail or end ring?
+    when: a bail, or an end jump ring on a fine chain
+    for: [bail, pendant, necklace]
+    page: 'agent/skills/findings.md'
+    answer: "Bail inside at least 0.5 to 1.5 mm over the widest part that must pass it (clasp, end cap); on a 1.5 mm cable chain the end ring wire at most 0.81 mm; measure the chain and clasp in hand"
+    grade: C
+    basis: a chain maker sheet and a shop article
+    agrees: []
+    supersedes: [FCW-027, FCW-042]
+
+  hinge_pin_rivet:
+    question: How long is a hinge pin cut before riveting?
+    when: a riveted hinge
+    for: [bracelet.bangle.hinged, earring.huggie, pendant.locket]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Cut the pin 1.25 to 1.5 mm longer each side than the knuckles, then rivet and dress; it is bench work, not in the STL; measure the knuckle stack and ask the bench"
+    grade: C
+    basis: a bench writer page read as an excerpt
+    agrees: []
+    supersedes: [FCW-077]
+
+  bangle_inside:
+    question: What inside size is a bangle?
+    when: a bangle of any form
+    for: [bracelet.bangle]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Never build from a letter: measure the hand or wrist. Round: 54 to 76 mm inside (Indian 2-6 is 60.3). Hinged oval short axis 42 to 52 mm, small to medium-large. A tight cuff style adds about 10 mm to the wrist girth"
+    grade: C
+    basis: maker size charts and tool listings; they differ by maker
+    agrees: []
+    supersedes: [bangle_gauge_range, bangle_oval_missoma_xss_minor, bangle_oval_missoma_sm_minor, bangle_indian_2_6_id, bangle_cartier_love_tight]
+
+  bracelet_anklet_length:
+    question: How long is a bracelet or anklet?
+    when: a bracelet or anklet with no size given
+    for: [bracelet, anklet]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Bracelet 165.1 to 190.5 mm as sold (6.5 to 7.5 in); anklet 241.3 to 254 mm, or ankle plus 12.7 to 25.4; ask the wearer to measure and say the assumption"
+    grade: C
+    basis: retail guides read as excerpts
+    agrees: []
+    supersedes: [bracelet_std_lengths, anklet_rio_len, anklet_allow]
+
+  line_link_pitch:
+    question: What pitch has a stone line bracelet link?
+    when: a tennis or line bracelet
+    for: [bracelet.tennis, bracelet.line]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Pitch is about the stone diameter plus 0.4 to 0.45 mm for 3 to 3.5 mm stones, inferred and not measured; check it against the joint row and measure on the model"
+    grade: C
+    basis: derived from a shop listing
+    agrees: []
+    supersedes: [FCW-091]
+
+  us_size_to_bore:
+    question: What inside diameter is a US ring size?
+    when: a US or Canadian ring size
+    for: [ring]
+    page: 'agent/skills/start.md'
+    answer: "Inside diameter is 11.63 plus 0.8128 mm per whole size (0.2032 per quarter): so sizes 0 to 13 run about 11.63 to 22.2; measure the bore on the STL"
+    grade: C
+    basis: encyclopedia and GIA size charts read through excerpts
+    agrees: []
+    supersedes: [RS001, RS005, RS006, RS007, RS008, RS009]

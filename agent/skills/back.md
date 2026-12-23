@@ -106,7 +106,7 @@ Grades: **A** measured on designers' training files or plain geometry, **C** our
 | brooch | flat open frame; pin low enough not to show, above the middle ([wearing](wearing.md)) | C |
 | stud or drop | flat quiet back where the post or ring sits, nothing that scratches the neck | C |
 
-- **Check on the STL:** weigh it (the mesh's volume times the alloy's density); see that the worn face is smooth and every stone has its opening.
+- **Check on the STL:** weigh with `weight.weight_g`; see that the worn face is smooth and every stone has its opening.
 - **Wrong:** a solid lump (heavy, shrinks in casting, dark stones); a sealed hollow; an ornate invented back that costs
   weight the customer never asked for.
 

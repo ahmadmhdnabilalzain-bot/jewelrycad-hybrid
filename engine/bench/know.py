@@ -258,8 +258,8 @@ def _read_all():
             continue
         if rel.startswith('knowledge/exam/'):                        # the examiner's answers are not the pool's
             continue
-        if rel == 'knowledge/retired.yaml':                           # a list of ids, no facts
-            continue
+        if rel in ('knowledge/retired.yaml', 'knowledge/open_questions.yaml', 'knowledge/README.md'):
+            continue                                                  # ids, open questions and how-to: no answers
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
