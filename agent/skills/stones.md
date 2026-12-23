@@ -253,6 +253,15 @@ its middle is within half a stone of a counted one.
 
 94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
 
+**"None found, look yourself" is not "no stones".** Then count them on the photo and give their places by hand.
+On nine public pieces (38 stones by eye, one empty mount): 32 found, 6 missed, 66 false.
+
+- **A field is 3 stones or more.** One or two stones alone are usually refused (5 of the 6 misses): place them by hand.
+- **A lone large stone can come back as dozens of small ones** (its facets: 57 for one stud), and beads or bright spots
+  on yellow gold as stones (6 beside 4). Count the circles on `over_photo` against the stones you see.
+- Pale and rose gold are read relative to the metal's colour, with a higher bar against glints. That bar rests on these
+  photos only.
+
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
 then add `p.peg`; give `p.pearl` as a fill (`fills=(('pearl', p.pearl),)`): it is bought, so it is in the 3DM and the

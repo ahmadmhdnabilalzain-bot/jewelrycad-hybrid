@@ -12,8 +12,9 @@ taken at every place, size and tilt; the size that explains the most of the fiel
 chosen the strongest first, none over another, each near the size of its neighbours. Beads drop out by their size, and a
 polished ball as large as a stone by having no facets.
 
-Where the outline shows no such field (fretwork, engraving, burnt-out white on white, too few pixels per stone) nothing
-comes back and `why` says what was measured. Trace the outline on the metal round the stones: ground beyond it is not read.
+Where the outline shows no such field (fretwork, engraving, burnt-out white on white, too few pixels per stone, one or two
+stones alone) nothing comes back and `why` starts "none found, look yourself" and says what was measured: that is never a
+finding that the piece has no stones. Trace the outline on the metal round the stones: ground beyond it is not read.
 """
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ DISC_SEEN = 0.88             # least share of a stone inside the outline
 RING_SEEN = 0.45             # least share of that ring inside the outline
 LEAST_CONTRAST = 3.0         # Lab units between a stone and its ring
 WARM = 12.0                  # Lab chroma of the metal: above it is gold, and colour alone tells the stones
+RICH = 48.0                  # chroma of the yellow gold the contrasts here were set on; paler gold is read relative to it
 METAL_SHARE = 70             # percentile of yellowness above which a pixel is taken for metal
 SIZE_SPREAD = 0.2            # of log size, while the field's own size is looked for
 NEAR_SPREAD = 0.25           # of log size, between a stone and its neighbours
@@ -88,6 +90,7 @@ class _View:
     light: np.ndarray        # Lab lightness
     maps: tuple              # where a stone is a high place: its colour off the metal's, and on white metal its lightness
     inside: np.ndarray
+    stretch: float           # by how much the colour of pale gold was multiplied; 1 otherwise
 
 
 def _checked(rgba, outline_px) -> tuple[np.ndarray, Polygon]:
@@ -124,8 +127,14 @@ def _view(a: np.ndarray, poly: Polygon) -> _View:
     yellow = ab[..., 1]
     metal = np.median(ab[inside & (yellow >= np.percentile(yellow[inside], METAL_SHARE))], axis=0)
     off = np.linalg.norm(ab - metal, axis=-1)
-    maps = (off,) if np.hypot(*metal) > WARM else (off, lab[..., 0])
-    return _View(np.array([x0, y0], float), lab[..., 0], maps, inside)
+    chroma = np.hypot(*metal)
+    stretch = 1.0
+    if chroma > WARM:                              # a clear stone stands out from gold by the gold's own colour
+        stretch = max(RICH / chroma, 1.0)
+        maps = (off * stretch,)
+    else:
+        maps = (off, lab[..., 0])
+    return _View(np.array([x0, y0], float), lab[..., 0], maps, inside, stretch)
 
 
 # ---------------------------------------------------------------- the ring and disc response
@@ -389,7 +398,8 @@ def _confidence(view: _View, c: np.ndarray) -> np.ndarray:
 
 
 def _nothing(why: str) -> Found:
-    return Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), why)
+    """The reader failing is not the photo having no stones, and the words must not say it is."""
+    return Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), f'none found, look yourself: {why}')
 
 
 def find_stones(rgba: np.ndarray, outline_px) -> Found:
@@ -406,9 +416,12 @@ def find_stones(rgba: np.ndarray, outline_px) -> Found:
     explained, contrast = _explained(view, c, sizes)
     best = _field_size(sizes, explained, contrast)
     size, clear = sizes[best], explained[best]
-    if clear < CLEAR:
-        return _nothing(f'the best discs, {size:.0f} px wide, explain {clear:.0f} of the {CLEAR:.0f} a field of stones '
-                        'shows: no stones here, or stone and metal look alike')
+    # The stretch lifts reflections with the stones, so the bar rises with it. TODO: set on 9 public photos, where on pale
+    # gold fields of stones explain 230 and more and bare polished metal 81 and less.
+    bar = CLEAR * view.stretch
+    if clear < bar:
+        return _nothing(f'the best discs, {size:.0f} px wide, explain {clear:.0f} of the {bar:.0f} a field of stones '
+                        'shows; stones that look like the metal are not seen')
     if size < CLUMP * SEARCH_PX:
         tiny = SEARCH_PX / STEP ** np.arange(1, 7)
         below = _explained(view, _seen_on_maps(view, tiny), tiny)[0]

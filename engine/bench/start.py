@@ -259,7 +259,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
-            part['read'] = f'{len(got.pixels)} stones: {got.why}'
+            part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why
         p = np.asarray(part['points'], float)
         part['box_px'] = [*p.min(0).round().tolist(), *p.max(0).round().tolist()] if len(p) else 'the whole band'
         out.append(part)

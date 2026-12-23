@@ -25,6 +25,7 @@ from bench.stones_seen import laid_over
 from export import Stone
 
 GOLD, WHITE = np.array([205., 150, 75]), np.array([95., 95, 97])
+ROSE = np.array([222., 178, 162])                             # pale rose gold: Lab chroma 19, GOLD's is 49
 SIDE, PITCH, EDGE = 400, 50, 35
 BEAD = 13                                                     # px, 0.325 mm
 OUTLINE = [(EDGE, EDGE), (SIDE - EDGE, EDGE), (SIDE - EDGE, SIDE - EDGE), (EDGE, SIDE - EDGE)]
@@ -99,6 +100,45 @@ def test_every_stone_and_no_bead():
         assert np.abs(off).max() < .12, f'{name}: a size is {np.abs(off).max():.0%} off'
         assert _matched(found, bare)[0].min() > 30, f'{name}: a stone in a bare place'
         assert found.confidence.min() > .6 and found.confidence.max() <= 1, f'{name}: {found.confidence.min():.2f}'
+
+
+def test_a_loose_cluster_on_pale_gold_is_found():
+    """Seven stones with metal round them, as a flower head has. A clear stone stands out from gold by the gold's own
+    colour, so on pale gold the same stones must not count as less of a field."""
+    x, y = _grid()
+    rng = np.random.default_rng(3)
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    places = np.array([(200, 200)] + [(200 + 62 * np.cos(a), 200 + 62 * np.sin(a)) for a in np.arange(6) * np.pi / 3])
+    for at in places:
+        _stone(img, x, y, at, 54, rng)
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == len(places), f'{len(found.pixels)} of {len(places)}, {found.why}'
+    assert _matched(found, places)[0].max() < 3 and abs(np.median(found.seen_px) / 54 - 1) < .12, found.why
+
+
+def test_glints_on_pale_gold_are_no_stones():
+    """Reflections are as white as stones, so reading pale gold more strongly must not make stones of a few of them."""
+    x, y = _grid()
+    rng = np.random.default_rng(2)
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    for _ in range(6):                                  # blown patches with broken light in them
+        cx, cy, a, b = rng.uniform(70, 330), rng.uniform(70, 330), rng.uniform(18, 34), rng.uniform(12, 24)
+        here = np.hypot((x - cx) / a, (y - cy) / b) < 1
+        grain = ndimage.gaussian_filter(rng.uniform(150, 255, x.shape), 2)
+        img[here] = np.clip((grain - grain.mean()) * 8 + 215, 140, 255)[here][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert not len(found.pixels), found.why
+
+
+def test_finding_none_never_says_there_are_none():
+    x, y = _grid()
+    plain = np.empty((*x.shape, 3))
+    plain[:] = GOLD
+    plain *= (.8 + .3 * np.sin(x / 60 + y / 90))[..., None]
+    found = S.find_stones(_photo(plain), OUTLINE)
+    assert found.why.startswith('none found, look yourself') and 'no stones' not in found.why, found.why
 
 
 def test_a_tilted_stone_keeps_its_diameter():
