@@ -36,7 +36,7 @@ TRAINING_PAIR_IDS = tuple("""
     sunflower
 """.split())
 # what the app sells (web/lib/types.ts PIECE_TYPES): the fresh set holds at least one design of each
-PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
+PIECES = ('ring', 'bracelet', 'bangle', 'anklet', 'necklace', 'pendant', 'earrings')
 HOLDOUT_IDS = ('H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7')
 
 
@@ -49,13 +49,14 @@ def set_problems(name: str, ids: list[str], expected: tuple[str, ...]) -> list[s
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Time: one hour per design, from the photo to the verified castable STL (founder ledger #72)
+# Time: at most three hours per design, from the photo to the verified castable STL. The founder's ceiling (replaces the
+# one hour of ledger #72): the customer gets an estimate, and no step is stretched to fill the time.
 # ---------------------------------------------------------------------------------------------------------------
-LIMIT_SECONDS = 60 * 60
+LIMIT_SECONDS = 3 * 60 * 60
 # The gate runs on a cached Tripo mesh, so the customer's generation time is added to the measured time:
 # the source's own `tripo_seconds`, or this allowance (slowest of the 53 tasks on the release tripo-cache: 337 s).
 TRIPO_ALLOWANCE_SECONDS = 360
-NEW_ATTEMPT_SECONDS = 50 * 60   # no new attempt starts after this, so a running one can still end inside the limit
+NEW_ATTEMPT_SECONDS = LIMIT_SECONDS - 10 * 60   # no new attempt starts after this, so a running one can still end inside the limit
 KILL_SECONDS = LIMIT_SECONDS + 5 * 60   # a design still running here is over the limit whatever it would deliver
 
 

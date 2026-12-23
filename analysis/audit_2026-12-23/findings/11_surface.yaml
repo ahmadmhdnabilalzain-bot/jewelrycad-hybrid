@@ -174,3 +174,23 @@ earlier:
   SURFACE-19: [partly, "cap fixed in engine/surface_detail.py:1868-1937, test_engrave_floor passes; verdict dropped (SF-04)"]
   SURFACE-25: [fixed, "texture part: engine/texture.py:1332-1333 solid=, 1358-1359 baseline; inlays.run_copies not checked"]
   SURFACE-27: [partly, "only the fine-detail relief case is this slice: engine/test_fine_detail.py:53, 241"]
+status:
+  SF-01: [fixed, "4383e73 + b97508a4 (slice 04)", "test_bench_words.py; test_bench_signet.py (order and sign-off refuse a wrong letter)"]
+  SF-02: [open, "reads fine marks, cannot yet tell a cut from a form edge or read letters by itself; the agent looks, and what it cannot settle is asked of the customer (text) or printed as not checked", 960]
+  SF-03: [fixed, 82a10b9, test_fine_detail.py test_a_word_with_no_strokes_keeps_the_input]
+  SF-04: [fixed, 8882769, "test_fine_detail.py test_a_refused_layer_keeps_the_input; test_texture_geometry.py"]
+  SF-05: [fixed, c8a1266, test_texture.py]
+  SF-06: [fixed, ad198fe, test_bench_relief.py test_a_sunk_level_deeper_than_the_metal_is_not_grown_out_of_the_back]
+  SF-07: [fixed, 0e405cf, test_bench_relief.py test_building_a_relief_says_what_may_not_cast]
+  SF-08: [fixed, dd669b1, test_bench_chase.py test_a_groove_is_found_in_every_metal_colour]
+  SF-09: [fixed, 6be5001, test_fine_detail.py test_what_the_reading_does_not_list_stays]
+  SF-10: [not_worth, "a limit of the retired mesh path, not reached by the agent: lines under the 0.3 mm casting floor lose up to a third of their depth in that polish; 949a983 pins that a floor-width groove keeps its depth"]
+open_items:
+  - what: round leaf blades, flat cuts wanted on the scrollband (edge crispness 0.879, the designers' files 1.00)
+    needs: "carved blades with flat cuts and cupping in place of round tops (radius about 0.2 mm cannot read crisp); rails and stations already read 0.99 to 1.00"
+    owner: B, after the locks
+  - what: nicks where creases meet on a wires solid with a crest (scrollband wing, step 0.04, blend 0.04)
+    size: "12 places of 605,720 faces stand over 0.02 mm off the true surface; deepest 0.055 mm; largest 0.017 mm2, 0.062 mm2 in all (663 places and 1.54 mm2 before the mend). Deepest at (-7.67, -2.23, 8.17) mm"
+    seen_by: "not the 0.40 mm2 blemish check: it grades only rebuilds from a sketch, and each place is far under 0.40 mm2"
+    needs: "not mended: turning edges and re-projecting points left 7 to 11 places, up to 0.047 mm at best; likely needs a finer grid where creases join"
+    owner: B, after the locks

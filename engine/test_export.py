@@ -300,4 +300,15 @@ with tempfile.TemporaryDirectory() as d:
     sheet = Path(X.spec_sheet({'design': bad, 'metal': 'gold_18k_yellow', 'ring_size_us': 7, 'notes': bad, 'handwork': [bad]},
                               box, st_, Path(d) / 'x.pdf', previews=[])).read_bytes()
     assert sheet.startswith(b'%PDF') and b'/Subtype /Image' not in sheet, 'the sheet fetched a file named in the order'
+# CS-16: deliver measures the metal once, on the cleaned mesh it writes (the report has no user before that)
+calls, measure = [], X.metal_report
+X.metal_report = lambda mesh, meta=None: (calls.append(len(mesh.faces)), measure(mesh, meta))[1]
+try:
+    with tempfile.TemporaryDirectory() as d:
+        out = X.deliver(d, ring, stones, {'design': 'once', 'ring_size_us': 7})
+        man = json.loads(Path(out['manifest']).read_text())
+        assert man['metal']['watertight'] and abs(man['metal']['volume_mm3'] - ring.volume) < 1e-3 * ring.volume
+finally:
+    X.metal_report = measure
+assert len(calls) == 1, calls
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

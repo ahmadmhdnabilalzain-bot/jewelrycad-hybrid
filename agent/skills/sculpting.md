@@ -65,6 +65,82 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
+## Lock, mass or stroke
+
+A sculpted head is **forms that overlap**, not lines on a smooth body. Locks for what flows (hair, mane, feathers,
+folds), masses for what is broad (cheek, brow, body); build those first, then cut lines.
+
+- **Hair, mane, folds, a lobe that curls: `bench.locks`**, never `masses`.
+  `field = lay(base, seen, field, [Lock(crest_px, back, lead, high, ...), ...], cam)`, lowest first, then `on(form, field)`.
+  The line is the crest, root to tip; `back` and `lead` are the mm to the edge that lies under and the one that lies over;
+  `back`, `lead`, `high` take one number or several along the lock. `tip`/`heel`: mm over which an end closes to a point.
+  `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
+  `base = ground(form)` first, `on(base, field, even=1.0)` last, then
+  `metal = locks.finish(form)[0]`: it mends the valleys and refuses saw teeth; bore, seats and prongs are cut after it. Name a rosette's cuts in
+  `wanted=[(place, mm)]`, or their rims are rounded.
+  While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},
+  cams, box)` puts photo and clays side by side in seconds.
+- An eye: `locks.eye(base, seen, field, cam, ball_px, lower_px, upper_px, half=1.5)`, each lid's crest drawn corner to
+  corner, the upper's ends beyond the lower's. A mane or a run of leaves: curved parallel locks, each drawn. A cut leaf: two or
+  three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
+- Two photos: `locks.overlay(photo_2, cam_2, base, seen, ls, cam_1)` draws every crest, numbered, over the other one;
+  lay a lock seen better there with its own camera. A thin wall or a tooth: `locks.which(base, seen, ls, cam, places)`
+  names the lock. A pixel to a share of the form's own axis: `locks.share_at(cam, axis, px)`.
+- A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
+  `mirrored` as the form is); a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
+  Seen on the kada head: the eye is as the sculptor's. Rays not yet seen on a piece.
+- `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
+  a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
+  along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
+  points with no edge in the photo, where it runs out softly. About 1 to 6 mm wide.
+- `raise_` / `carve`: what is a line in the metal (a vein, a lid, a lip, a hair cut, a punched dot). A wide `raise_` reads
+  as a hose laid on the body.
+- Widths are read across the line of sight: a face turned far from the camera comes out wider.
+
+## A head of locks: draw the crests, not the outlines
+
+Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as sausages; bars mended with `masses`,
+`raise_` and `carve` read as scars; **locks drawn by their crest won**, and made the whole head. Tool: `bench.locks`
+(`bench.clay` for tool marks). Proven on one head, the Met's 15.95.33.
+
+1. **Ground.** Take the plain form (the head with no detail) twice: `seen`, at the height of the crests, on which pixels
+   are read; and `base`, sunk under it and evened by 0.4 mm, on which locks stand. One form for both: outer pixels miss.
+2. **Order, lowest first:** collar, fan, crown and nose, lips, leaves, folds from the muzzle back to the eye, eyeball,
+   lower lid, upper lid, rim, claws, lobe. What lies over in the photo comes later.
+3. **Each lock is its crest line**, 5 to 10 pixels from root to tip, where the highlight runs. The last two or three points turn
+   the tip. Give at every point: `back` (mm to the edge that dives under), `lead` (to the edge that lies over), `high`.
+4. **Widths swell and taper**: largest at 1/4 to 1/2 of the length, a quarter of that at the tip. Neighbours' `back` + `lead`
+   exceed the distance of their crests by 10 to 20 %; by 50 % the valley is gone. Less than the distance: a deep dark
+   valley. Vary it from fold to fold as the photo does; `ridge=.55` gives a fold a narrow crest, 0 a round one (lobes).
+5. **What the photo loses round the edge** (`run_on=True`) runs on over the skin to the mirror plane.
+6. **Eye** (`locks.eye`): a ball (half 1.5, high 1.0), a lower lid (high 1.0), then the upper lid higher (1.4) with a long outer slope
+   (`back` 1.15) and its `lead` (0.65) over the ball; both lids sink to 0.5 at the corners, and the upper passes both. Even lids are rings.
+7. **A split end** (claws): two or three short locks whose roots lie inside the big one, lower than it, tips past its end.
+8. **Broad low forms** (crown, nose) are locks too: `back` = `lead`, `hollow=0`, low (0.7), edges under the rims.
+9. **Look from every photo at once.** A head right from one side was a row of sausages from the other. Step 0.1 mm to
+   place, 0.06 to judge. Compare places in pixels, not by feeling: the fan was 2.5 mm off.
+
+| Number | Value |
+|---|---|
+| Crest over the base | folds 1.0 to 1.6 mm, lobe 2.1, collar 0.9 |
+| Folds' `back` / `lead` | 1.2 to 1.7 / 0.7 to 1.1 mm |
+| Blend at the root, then `crisp` | 0.5 mm, then 0.18; at 0.07 a 0.06 grid gives saw teeth that look like dirt in the polish, at 0.25 folds go dull |
+| Tip narrows and sinks over | 0.8 to 2.4 mm |
+| Last evening of the field | 1 cell (`locks.on(even=1.0)`), then `locks.finish` |
+
+10. **Tool marks last, on the joined and evened field**: matting is even punching (`clay.punch`: 0.33 mm apart, 0.30 wide,
+    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`clay.rays`, not yet proven on a piece: 0.36 wide, 0.13 deep).
+
+11. **Fetch the original photo before the first crest.** A 527 px copy gave the folds rightly and the nose, lobe end and matting wrongly.
+12. **Size last, with one number**: bring the head to the source's depth by scaling across it (by hand: no tool yet), blended out before the collar, and
+    smooth that blend: read in steps it left ribs in the polish.
+13. **Section the metal yourself where another part runs into the head** (hoop bore, clasp, pin). `clay.sleeve` thickens the form round the bore. Behind the collar the lighter head was 0.38 mm and
+    both the head's own wall table and the first look missed it. And ask what a thin reading is before mending it: 0.58 "wall" was the metal beside a pierced opening.
+    A slimmer head also moves its hollow against the clasp: look for new wedges there.
+
+Did not work: random noise to matt the crown (reads as corrosion), dimples right up to the rim (they bite it), a bead that stands as high
+as it is wide (reads as a pin), cutting the bars of an old build.
+
 ## When the judges say "not the same piece": rebuild what reads first
 
 A figural ring with paved forehead plates and gem eyes (CB04) failed three blind judgements while the chasing was being

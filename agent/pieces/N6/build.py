@@ -19,7 +19,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import camera, checklist, claws, look, rods
+from bench import camera, checklist, claws, look, rods, solids
 from bench.piece import Piece
 from cad import heads
 from final_check import ReadStones
@@ -62,7 +62,7 @@ def stud(step: float = 0.035):
     man -= heads.seat_cutter('round', STONE, STONE, depth=0.1, hole_ratio=None).translate([0, 0, drop])
     back = SEAT_AT - SEAT_D / 2
     man -= m3d.Manifold.cylinder(SEAT_HOLE + 1, (POST_D + 0.05) / 2, (POST_D + 0.05) / 2, 64).translate([0, 0, back - 1])
-    man = max(man.decompose(), key=lambda m: m.volume())
+    man = solids.only_body(man, 'N6')
     post = rods.threaded_post(POST_D, back + SEAT_HOLE, POST_END, THREAD, plain=SEAT_HOLE + SMOOTH)
     return seats.manifold_to_trimesh(man), export.Stone('round', (STONE,), (0, 0, 0), (0, 0, 1), 'prong'), post
 
@@ -91,7 +91,7 @@ def pair(metal, stone, post):
 def build(photo) -> Piece:
     cam = camera.facing((PHOTO_PX, PHOTO_PX), 1 / PX_PER_MM, (PHOTO_PX / 2, PHOTO_PX / 2))
     metal, stones, posts = pair(*stud())
-    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6')
+    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=6.7)
     return claws.open_piece(Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts),
                                   poses=poses()))
 

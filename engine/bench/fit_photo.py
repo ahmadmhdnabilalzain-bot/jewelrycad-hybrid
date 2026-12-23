@@ -4,7 +4,7 @@
     miss(cam, mesh, mask)                                        # {'worst_mm', 'worst', 'overlap', 'regions': ..}
     mesh, (wide, tall) = stretch(cam, mesh, mask)                # proportions across and up the picture, put right
     refuse(cam, mesh, mask, 0.5)                                 # raises with the region and the mm
-    head_miss(rig, outline(cam, head_px), strict=True)            # a bench.heads head against its traced outline
+    head_miss(rig, outline(cam, head_px))                         # a bench.heads head's miss (heads.fit refuses by it)
 
 A part is measured alone by giving its own mesh and its own outline (`outline`). One outline says nothing about depth, and
 a form may look alike from two sides: give `auto_camera` inner marks, or render the camera and look. mm are read through the camera, so a camera from
@@ -24,6 +24,9 @@ from . import camera, forms
 LENS_MM = 2000.0          # lens distance of a camera found here
 OFF = .08                 # of a head's length: an outline further out than this means other proportions (or another animal)
 RIVAL_DEG, RIVAL_APART = 15.0, .002      # a pose this far round that fits within this much is a second answer
+# measured on six ring forms, each spoiled as a first draft is (slab, head missing, 5 % wide), two views each:
+# ... with this many marks all 60 cameras came out right (5 degrees, 0.3 mm) at overlaps .38 to .99
+# ... their mean miss was at most .055 of sqrt(piece px); a wrong camera's was .079 or more
 MARKS_NEEDED, MARK_MISS = camera.MARKS_NEEDED, camera.MARK_MISS     # the hand-over holds them too (Camera.unproven)
 WIDTH = 800               # px: a larger photo is compared at this width
 NAMES = (('top left', 'top', 'top right'), ('left', 'middle', 'right'), ('bottom left', 'bottom', 'bottom right'))
@@ -145,6 +148,26 @@ def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
     return regions(want, have, cam.width / width / cam.px_per_mm)
 
 
+# What the checker refuses a build by (jeweller.likeness), and the live bench shows: the whole outline, not mm. The floors
+# were set on the 13 finished public pieces whose sheet.jpg shows a photo that can be cut out (photo panel against build
+# panel, TOLERANCE as below): the least covered 0.864 (N5's two chain strands hang apart) and the least inside 0.920.
+# rg230 itself covers 1.000; a bare band on rg230's camera covers 0.771.
+TOLERANCE = .015                    # of the photo piece's longer side: camera and tracing slack
+MIN_COVERED, MIN_INSIDE = .82, .87
+
+
+def beyond(a: np.ndarray, b: np.ndarray, px: float) -> float:
+    """The share of `a` that lies more than `px` from `b`."""
+    return float((a & (ndi.distance_transform_edt(~b) > px)).sum() / max(a.sum(), 1))
+
+
+def covered_inside(want: np.ndarray, have: np.ndarray) -> tuple[float, float]:
+    """(share of the photo's outline `want` that the build's `have` covers, share of the build that lies on the photo's)."""
+    ys, xs = np.nonzero(want)
+    px = TOLERANCE * max(np.ptp(ys), np.ptp(xs))
+    return 1 - beyond(want, have, px), 1 - beyond(have, want, px)
+
+
 def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:
     """`miss` on two masks of one size: the photo's outline `want`, the form's `have`, `mm_px` mm to a pixel."""
     if want.shape != have.shape:
@@ -173,8 +196,9 @@ def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:
                 got[key] = round(worst, 3)
             out[NAMES[row][col]] = got
     worst = max(out, key=lambda n: max(out[n].values()))
+    covered, inside = covered_inside(want, have)
     return dict(worst=worst, worst_mm=max(out[worst].values()), overlap=round(1 - _apart(want, have), 4),
-                regions=out)
+                covered=round(covered, 4), inside=round(inside, 4), regions=out)
 
 
 def refuse(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray, limit_mm: float) -> dict:

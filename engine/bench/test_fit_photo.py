@@ -111,13 +111,13 @@ def test_a_head_of_other_proportions_than_its_photo_is_refused():
     cam = camera.facing((800, 800), 0.03, (400, 400), tilt_deg=(70.0, 0.0))
     mask = F.shadow(cam, forms.mesh(heads.head(truth), .09))
     pixels = {n: tuple(cam.project(truth.place(np.asarray(p, float)))[0]) for n, p in panther.landmarks.items()}
-    good = heads.fit(panther, cam, pixels, near=(0, 0, 0))
+    good = heads.fit(panther, cam, pixels, near=(0, 0, 0), outline=mask)
     assert F.head_miss(good, mask)['worst_mm'] < .6
     six = ('brow', 'browL', 'browR', 'nose', 'earL', 'jawL')          # as many as a builder clicks
     squat = {n: (400 + (pixels[n][0] - 400) * 1.5, pixels[n][1]) for n in six}
     big = F.shadow(cam, forms.mesh(heads.head(truth), .09).apply_scale((1.5, 1, 1)))
     try:
-        F.head_miss(heads.fit(panther, cam, squat, near=(0, 0, 0)), big, strict=True)
+        heads.fit(panther, cam, squat, near=(0, 0, 0), outline=big)      # fit refuses it by itself
     except ValueError as e:
         assert 'mm' in str(e), e
     else:
@@ -159,6 +159,19 @@ def test_a_filled_hole_and_a_missing_middle_are_errors():
     assert filled['regions']['middle']['wider_mm'] > 3.0 and filled['worst_mm'] > 3.0, filled
     holed = F.regions(disc, ring, .1)
     assert holed['regions']['middle']['narrower_mm'] > 3.0, holed
+
+
+def test_covered_and_inside_are_the_checkers_two_numbers():
+    photo, build = np.zeros((200, 200), bool), np.zeros((200, 200), bool)
+    photo[50:151, 50:151] = True
+    build[50:151, 51:152] = True                      # one pixel off: within 1.5 % of the photo piece's 100 pixels
+    assert F.covered_inside(photo, build) == (1.0, 1.0)
+    half = photo.copy()
+    half[:, 101:] = False
+    covered, inside = F.covered_inside(photo, half)
+    assert .4 < covered < .6 and inside == 1.0, (covered, inside)
+    got = F.regions(photo, half, .1)
+    assert (got['covered'], got['inside']) == (round(covered, 4), 1.0), got
 
 
 if __name__ == '__main__':

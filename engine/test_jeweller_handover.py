@@ -24,26 +24,39 @@ BUILD = '''
 from dataclasses import replace
 
 import export, seats
-from bench import camera, checklist, trace, wires
+from bench import camera, checklist, sizes, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
 BORE, STONE = 17.35, 1.5
 
 def build(photo, light=False):
+    for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
+        sizes.size(name)
     cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.97)
     camera.photo_mask(photo)                                        # build() measures on a cut-out photo
     band = wires.RingBand(BORE, width=2.4, thickness=1.0 if light else 1.15)
     metal = wires.solid(trace.Finger(BORE / 2 + .5), [], band, step=.04)
     top = seats.frame_at((0, 0, BORE / 2 + .9), (0, 0, 1))
     setting = seats.collet_setting(STONE, top, height=1.4, sink=0.0, host_depth=1.0, base_wall=.4)
-    man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(.0004), [setting], max_faces=None)
+    bare = seats.trimesh_to_manifold(metal).simplify(.0004)
+    man = seats.apply_settings(bare, [setting], max_faces=None)
     man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    own = (('shank.plain', seats.manifold_to_trimesh(man ^ bare)),
+           ('setting.bezel_tube', seats.manifold_to_trimesh(man - bare)))
     seat = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
     return Piece(seats.manifold_to_trimesh(man), [gem], checklist.Order('ring', inner_diameter_mm=BORE, design='solitaire'),
-                 cam, [ReadStones('round', STONE, 1, 'bezel')], built=(('shank.plain', 1), ('setting.bezel_tube', 1)))
+                 cam, [ReadStones('round', STONE, 1, 'bezel')], built=(('shank.plain', 1), ('setting.bezel_tube', 1)),
+                 element_metal=own)
+'''
+SIZES = '''
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.0, source: photo}
+- {name: target weight, g: 4.0, source: own, why: a plain band with one bezel}
+- {name: stone, mm: 1.5, source: photo}
+- {name: bezel wall, mm: 0.4, source: own, why: the thinnest a bezel casts}
 '''
 READING = '''
 kind: ring.band
@@ -59,7 +72,8 @@ elements:
 def photo_on_a_cloth(folder: Path) -> Path:
     """What the customer sends: the piece itself, drawn flat in gold on an off-white cloth, as a JPG."""
     build: dict = {}
-    exec(BUILD, build)
+    (folder / 'sizes.yaml').write_text(SIZES)                        # build() reads them beside its own file
+    exec(compile(BUILD, str(folder / 'build.py'), 'exec'), build)
     blank = folder / 'blank.png'
     Image.new('RGBA', (1200, 1200), (0, 0, 0, 255)).save(blank)
     piece = build['build'](blank)
@@ -79,6 +93,7 @@ def reasons_against(line: str) -> str:
         assert BUILD.count(SCORED) == 1
         (j.bench / 'build.py').write_text(BUILD.replace(SCORED, line))
         (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'sizes.yaml').write_text(SIZES)
         rep = j.shop.handover('set after casting')
         assert not rep['accepted'], rep
         return ' | '.join(rep['reasons'])
@@ -97,7 +112,7 @@ def test_the_hand_over_measures_the_miss_on_marks_itself():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         build: dict = {}
-        exec(BUILD, build)  # noqa: S102 - this file's own text
+        exec(compile(BUILD, str(d / 'build.py'), 'exec'), build)  # noqa: S102 - its sizes.yaml is read beside it
         piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
         photo, cam = d / 'job' / 'photo.png', piece.camera
         def why(**changed):
@@ -119,7 +134,7 @@ def test_an_angle_the_outline_cannot_judge_is_said_unless_inner_marks_hold_it():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         build: dict = {}
-        exec(BUILD, build)  # noqa: S102 - this file's own text
+        exec(compile(BUILD, str(d / 'build.py'), 'exec'), build)  # noqa: S102 - its sizes.yaml is read beside it
         piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
         photo, cam = d / 'job' / 'photo.png', piece.camera
         said = likeness.unproven_angles(photo, piece)
@@ -143,7 +158,7 @@ def test_a_camera_two_degrees_off_is_left_open_whatever_score_the_build_claims()
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         build: dict = {}
-        exec(BUILD, build)  # noqa: S102 - this file's own text
+        exec(compile(BUILD, str(d / 'build.py'), 'exec'), build)  # noqa: S102 - its sizes.yaml is read beside it
         piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
         photo = d / 'job' / 'photo.png'
         said = likeness.camera_open(photo, piece)
@@ -172,6 +187,7 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         j.shop.handover.judge = lambda *_: {'same_piece': True}
         (j.bench / 'build.py').write_text(BUILD)
         (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'sizes.yaml').write_text(SIZES)
         rep = j.shop.handover('set after casting')
         assert rep['accepted'], rep['reasons']
         assert rep['measured']['castable'] and rep['lightweight'], rep['lightweight_reason']

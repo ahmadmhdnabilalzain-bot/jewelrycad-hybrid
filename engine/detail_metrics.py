@@ -10,9 +10,11 @@ STL. Every length is in mm; lower is better unless stated.
                            cylinder; reads ~0.6x on a sphere's equilateral facets, so within 2x of chord_error_vs).
                            Designed creases (turn > CREASE_DEG) are not curvature and are left out.
     turn_deg               p95 turning angle between smooth neighbours: the tessellation's angular tolerance.
-    turn_wide_deg          the same over facets wider across the curve than the printer's detail edge (PRINTER, 0.1 mm):
+    turn_wide_deg          the same over facets wider across the curve than the printer's detail edge (PRINTER, 0.1 mm;
+                           a flat facet cut into many triangles is as wide as the whole of it, not as one triangle):
                            the CAD standard lets a small radius (a bead) turn more between facets narrower than the
-                           printer resolves. Under WIDE_MIN_SHARE of the pairs wide, it reads 0.
+                           printer resolves. Under WIDE_MIN_SHARE of the pairs wide, it reads 0. The printer grade reads
+                           it with and without the flat facets' width and takes the worse p95 (turn_surface_deg).
     turn_surface_deg       turn_wide_deg away from designed edges and boolean seams (#312): the printer bar grades this
                            one. A feature line is a chain of edges that turn more than SEAM_DEG and SEAM_RATIO x the
                            lower other edge of each face beside them (a ridge on two smooth sides), at least SEAM_MIN_MM
@@ -28,6 +30,12 @@ STL. Every length is in mm; lower is better unless stated.
     regions                (with `regions={name: face mask}`) the numbers above per region, over the facet pairs inside
                            it; `printer_ready` grades each region too. `kept_mask(mesh, reference)` marks the faces a
                            paved sculpt kept from its Tripo reference, so the sculpt is graded apart from its CAD.
+    faceting               creases of CREASE_DEG or more that are a curve cut coarsely rather than a designed edge:
+                           both facets are over PRINTER's detail edge, alike in width (under FACET_LIKE), and each runs
+                           on past another such crease to a like facet, in the same sense, turning alike (within
+                           FACET_TURN_DEG) and under COARSE_MAX_DEG (5 sides or more
+                           a turn), over FACET_OUTLINE of each one's outline. {n, places}. Geometry cannot say whether such facets were meant, so any of them
+                           reads "faceting not proven". Square edges and narrow chamfers are designed edges.
     finest                 (with `spots=n`) where the finest curved detail is, for the 100 % zoom crops of the job sheet
                            (export.detail_crops): up to n places, densest fine detail first, each with its centre,
                            viewing normal, median radius and the detail edge there.
@@ -54,6 +62,10 @@ import trimesh
 from scipy import sparse
 
 CREASE_DEG = 40.0      # adjacent facets turning more than this meet on a designed edge, not on a curve
+COARSE_MAX_DEG = 80.0  # a crease turning CREASE_DEG to this may be a coarse curve; 90 deg is a box's edge
+FACET_LIKE = 1.5        # facets of one curve: the wider under this many times the narrower ...
+FACET_TURN_DEG = 10.0   # ... and the turns round one facet within this of each other; chamfers are not such a run
+FACET_OUTLINE = 0.6     # ... and each of its two facets has this share of its outline on such creases
 FLAT_DEG = 0.05        # below this the pair is flat (planar regions say nothing about chord error)
 DETAIL_R_MM = 1.0      # local radius at or below this: fine curved detail (bead Ø0.35-0.65, prong tips, milgrain)
 FEATURE_EDGES = 3      # edges across a feature for it to read as its shape and not a facet
@@ -143,9 +155,10 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
         return out | _stats(*_EMPTY) | {'features': _NO_FEATURES} | ({'finest': []} if spots else {}) | (
             {'regions': {k: _region(m, np.asarray(v, bool), adj, None) for k, v in regions.items()}}
             if regions is not None else {})
-    t, kappa, h, smooth, band, mid, feat, share = _facet_pairs(m)
-    pairs = (t, kappa, h, smooth, band)
+    t, kappa, h, smooth, band, mid, feat, share, wide = _facet_pairs(m)
+    pairs = (t, kappa, h, smooth, band, wide)
     out |= _stats(*_pair_view(pairs, np.ones(len(t), bool)))
+    out['faceting'] = coarse_faceting(m, t)
     out['features'] = feat | {'share': round(share, 4), 'used': share <= SEAM_MAX_SHARE}
     if spots:
         radius = np.full(len(t), np.inf)
@@ -161,7 +174,8 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
 def _facet_pairs(m: trimesh.Trimesh):
     """Per adjacent facet pair (rows of m.face_adjacency): turning angle t (rad), curvature kappa (1/mm) across the
     shared edge, facet extent h (mm) across it, `smooth` (a pair on a curve), `band` (touches a feature line) and the
-    shared edge's midpoint; then the feature lines found and the share of smooth pairs they touch."""
+    shared edge's midpoint; then the feature lines found, the share of smooth pairs they touch and, per pair, the width
+    (mm) of the flat facets it joins (`_flat_width`, never under h)."""
     adj = m.face_adjacency
     t = m.face_adjacency_angles                                   # radians
     e = m.vertices[m.face_adjacency_edges]
@@ -180,7 +194,85 @@ def _facet_pairs(m: trimesh.Trimesh):
     share = float((smooth & band).sum() / max(smooth.sum(), 1))
     if share > SEAM_MAX_SHARE:
         band[:] = False
-    return t, kappa, h, smooth, band, e.mean(axis=1), feat, share
+    wide = np.maximum(h, _flat_width(m, t)[adj].max(axis=1))
+    return t, kappa, h, smooth, band, e.mean(axis=1), feat, share, wide
+
+
+def _flat_width(m: trimesh.Trimesh, t: np.ndarray) -> np.ndarray:
+    """Per face, the width (mm) of the flat facet it is part of: the triangles joined across edges that turn at most
+    FLAT_DEG, measured along the second of their principal axes (a strip's width, a square's side). 0 for a triangle
+    that is a facet of its own: the pair's own extent measures it. Without this, cutting a coarse facet into fine
+    triangles would take it out of the turn grade (PC-10)."""
+    flat = m.face_adjacency[t <= math.radians(FLAT_DEG)]
+    out = np.zeros(len(m.faces))
+    if not len(flat):
+        return out
+    n = len(m.faces)
+    g = sparse.coo_matrix((np.ones(len(flat)), (flat[:, 0], flat[:, 1])), shape=(n, n))
+    _, patch = sparse.csgraph.connected_components(g, directed=False)
+    joined = np.bincount(patch)[patch] > 1
+    if not joined.any():
+        return out
+    ids, patch = np.unique(patch[joined], return_inverse=True)
+    lab = np.repeat(patch.reshape(-1), 3)
+    v = np.asarray(m.triangles)[joined].reshape(-1, 3)
+    count = np.bincount(lab, minlength=len(ids))
+    mean = np.stack([np.bincount(lab, v[:, i], len(ids)) for i in range(3)], axis=1) / count[:, None]
+    d = v - mean[lab]
+    cov = np.stack([np.bincount(lab, d[:, i] * d[:, j], len(ids)) for i in range(3) for j in range(3)], axis=1)
+    axis = np.linalg.eigh(cov.reshape(-1, 3, 3))[1][:, :, 1]     # ascending: the normal, the width, the length
+    along = (d * axis[lab]).sum(axis=1)
+    low, high = np.full(len(ids), np.inf), np.full(len(ids), -np.inf)
+    np.minimum.at(low, lab, along)
+    np.maximum.at(high, lab, along)
+    out[joined] = (high - low)[patch.reshape(-1)]
+    return out
+
+
+def coarse_faceting(m: trimesh.Trimesh, t: np.ndarray) -> dict:
+    """`faceting` of the module docstring: {'n': creases that may be a curve cut coarsely, 'places': up to 5 of the
+    2 mm cells holding the most, [{'at': [x, y, z], 'n': creases there}]}. `t`: m.face_adjacency_angles (rad)."""
+    adj = m.face_adjacency
+    flat = adj[t <= math.radians(FLAT_DEG)]
+    n = len(m.faces)
+    g = sparse.coo_matrix((np.ones(len(flat)), (flat[:, 0], flat[:, 1])), shape=(n, n))
+    count, patch = sparse.csgraph.connected_components(g, directed=False)
+    width = np.zeros(count)
+    width[patch] = _flat_width(m, t)
+    tri = m.triangles                                     # a triangle that is a facet of its own: its least height
+    longest = np.linalg.norm(tri - np.roll(tri, 1, axis=1), axis=2).max(axis=1)
+    alone = np.bincount(patch)[patch] == 1
+    width[patch[alone]] = (2 * m.area_faces / np.maximum(longest, 1e-12))[alone]
+    band = (t >= math.radians(CREASE_DEG)) & (t < math.radians(COARSE_MAX_DEG))
+    a, b = patch[adj[band, 0]], patch[adj[band, 1]]
+    sense = m.face_adjacency_convex[band].astype(int)
+    # per (facet, sense): the facets it meets on such a crease that are like it, and whether their turns agree
+    deg = np.tile(np.degrees(t[band]), 2)
+    ours, theirs, way = np.concatenate([a, b]), np.concatenate([b, a]), np.tile(sense, 2)
+    alike = np.maximum(width[ours], width[theirs]) < FACET_LIKE * np.minimum(width[ours], width[theirs])
+    ours, theirs, way, deg = ours[alike], theirs[alike], way[alike], deg[alike]
+    met = np.unique(np.stack([ours, theirs, way], 1), axis=0)
+    runs = np.zeros((count, 2), int)
+    np.add.at(runs, (met[:, 0], met[:, 2]), 1)
+    least, most = np.full((count, 2), np.inf), np.full((count, 2), -np.inf)
+    np.minimum.at(least, (ours, way), deg)
+    np.maximum.at(most, (ours, way), deg)
+    runs[most - least > FACET_TURN_DEG] = 0
+    # ... and how much of each facet's outline is such creases: a facet of a coarse curve is bounded by them
+    length = np.linalg.norm(np.diff(m.vertices[m.face_adjacency_edges], axis=1)[:, 0], axis=1)
+    turns = t > math.radians(FLAT_DEG)
+    outline, creased = (np.bincount(patch[adj[sel]].ravel(), np.repeat(length[sel], 2), count) for sel in (turns, band))
+    cut = creased >= FACET_OUTLINE * outline
+    low, high = np.minimum(width[a], width[b]), np.maximum(width[a], width[b])
+    coarse = ((runs[a, sense] >= 2) & (runs[b, sense] >= 2) & cut[a] & cut[b] & (low > PRINTER['detail_edge_mm'])
+              & (high < FACET_LIKE * low))
+    mid = m.vertices[m.face_adjacency_edges[band]][coarse].mean(axis=1)
+    if not len(mid):
+        return {'n': 0, 'places': []}
+    _, cell, held = np.unique(np.floor(mid / SPOT_CELL_MM), axis=0, return_inverse=True, return_counts=True)
+    cell = cell.reshape(-1)
+    return {'n': int(len(mid)), 'places': [{'at': [round(float(x), 2) for x in np.median(mid[cell == c], axis=0)],
+                                            'n': int(held[c])} for c in np.argsort(-held)[:5]]}
 
 
 def _wide(h) -> np.ndarray:
@@ -189,12 +281,19 @@ def _wide(h) -> np.ndarray:
     return wide if wide.sum() >= WIDE_MIN_SHARE * len(h) else np.zeros(len(h), bool)
 
 
-def _graded(t, kappa, h, off) -> dict:
+def _turn_pairs(t, h, off, wide) -> np.ndarray:
+    """The pairs the printer's turn grade reads: facets wide by their own extent `h`, or also by the flat facet they are
+    part of (`wide`, PC-10), whichever p95 is worse. Counting more pairs must never make a surface read better: the flat
+    facets' narrow triangles once thinned a ring's share of bad pairs from refused to passed."""
+    return max((_wide(x) & off for x in (h, wide)), key=lambda sel: _pct(t[sel], GRADE_PCT))
+
+
+def _graded(t, kappa, h, off, wide) -> dict:
     """What each printer grade reads over smooth pairs: {grade: (which pairs, a value per pair in PRINTER's unit)}."""
     return {'chord': (np.ones(len(h), bool), kappa * h ** 2 / 8.0 * 1e3),
             # facet size across the curvature: a long side along a straight ruling is not a print problem
             'edge': (kappa >= 1.0 / DETAIL_R_MM, h),
-            'turn': (_wide(h) & off, np.degrees(t))}
+            'turn': (_turn_pairs(t, h, off, wide), np.degrees(t))}
 
 
 def graded_pairs(m: trimesh.Trimesh) -> dict:
@@ -202,31 +301,32 @@ def graded_pairs(m: trimesh.Trimesh) -> dict:
     the very pairs and values its p95 is taken over (um, mm, deg as in PRINTER)."""
     if not len(m.face_adjacency):
         return {g: (np.zeros((0, 3)), np.zeros(0)) for g in PRINTER_GRADES}
-    t, kappa, h, smooth, band, mid, _, _ = _facet_pairs(m)
-    graded = _graded(*_pair_view((t, kappa, h, smooth, band), np.ones(len(t), bool)))
+    t, kappa, h, smooth, band, mid, _, _, wide = _facet_pairs(m)
+    graded = _graded(*_pair_view((t, kappa, h, smooth, band, wide), np.ones(len(t), bool)))
     return {g: (mid[smooth][sel], values[sel]) for g, (sel, values) in graded.items()}
 
 
 def _pair_view(pairs, sel):
     """The smooth pairs among `sel`: their turn (rad), curvature (1/mm), facet extent across the edge (mm) and
-    whether they lie off the feature lines."""
-    t, kappa, h, smooth, band = pairs
+    whether they lie off the feature lines; and the width of the flat facets they join (mm)."""
+    t, kappa, h, smooth, band, wide = pairs
     s = smooth & sel
-    return t[s], kappa[s], h[s], ~band[s]
+    return t[s], kappa[s], h[s], ~band[s], wide[s]
 
 
-_EMPTY = (np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0, bool))
+_EMPTY = (np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0, bool), np.zeros(0))
 _NO_FEATURES = {'lines': 0, 'length_mm': 0.0, 'share': 0.0, 'used': True}
 
 
-def _stats(t, kappa, h, off) -> dict:
+def _stats(t, kappa, h, off, wide=None) -> dict:
     """chord_um, turn_deg, turn_wide_deg, turn_surface_deg, detail_edge_mm, resolvable_mm over smooth facet pairs
-    (module docstring); `off` marks the pairs off the feature lines."""
-    graded = _graded(t, kappa, h, off)
+    (module docstring); `off` marks the pairs off the feature lines. `wide`: the width of the flat facets each pair joins; None: h."""
+    wide = h if wide is None else wide
+    graded = _graded(t, kappa, h, off, wide)
     sag, de, turn = (values[sel] for sel, values in (graded[g] for g in ('chord', 'edge', 'turn')))
     return {'chord_um': {'p95': round(_pct(sag, GRADE_PCT), 2), 'max': round(float(sag.max(initial=0)), 2)},
             'turn_deg': round(math.degrees(_pct(t, GRADE_PCT)), 2),
-            'turn_wide_deg': round(math.degrees(_pct(t[_wide(h)], GRADE_PCT)), 2),
+            'turn_wide_deg': round(math.degrees(_pct(t[_wide(wide)], GRADE_PCT)), 2),
             'turn_surface_deg': round(_pct(turn, GRADE_PCT), 2),
             'detail_edge_mm': {'p95': round(_pct(de, GRADE_PCT), 4), 'max': round(float(de.max(initial=0)), 4),
                                'n': int(len(de))},
@@ -366,6 +466,11 @@ def printer_ready(m: dict, bar: dict = PRINTER) -> dict:
     turn = m.get('turn_surface_deg', m.get('turn_wide_deg', m['turn_deg']))
     if turn > bar['turn_deg']:
         fails.append(f"turn p95 {turn} deg > {bar['turn_deg']}")
+    f = m.get('faceting') or {}
+    if f.get('n'):
+        where = ', '.join(f"{p['n']} at ({p['at'][0]}, {p['at'][1]}, {p['at'][2]})" for p in f['places'])
+        fails.append(f"faceting not proven: {f['n']} creases of {CREASE_DEG:g} to {COARSE_MAX_DEG:g} deg run on "
+                     f"like a curve cut coarsely: {where}")
     for name, r in (m.get('regions') or {}).items():   # every region on its own: dense beads can't buy a coarse sculpt
         if r.get('faces'):
             fails += [f'{name}: {f}' for f in printer_ready(r, bar)['fails']]

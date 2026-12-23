@@ -26,6 +26,7 @@ DELIVERED_R_MM = 0.12     # normals of the delivered surface are averaged over t
 REFERENCE_R_MM = 0.20     # ... of the sketch over this: its voxel stairs vanish too
 MATCH_MM = 0.15           # sketch surface this much further than the nearest still speaks for a point
 MATCH_SAMPLES = 160       # ... at most so many samples of it
+FIRST_SAMPLES = 16        # ... of which these, the nearest, settle every point that is plainly no blemish
 REACH_MM = 1.0            # delivered surface further from the sketch than this is not compared
 BAD_DEG = 30.0            # facing this differently from every sketch surface near it is a blemish
 PATCH_MIN_MM2 = 0.05      # smaller bad patches are sampling noise
@@ -61,17 +62,21 @@ def _sample(mesh: trimesh.Trimesh, radius: float, seed: int):
 
 def _facing(points, normals, ref, ref_normals):
     """(near, best): whether sketch surface lies within REACH_MM of each point, and the largest cosine between the
-    point's normal and any sketch normal as close as the nearest one plus MATCH_MM. Beside an edge of the sketch both
+    point's normal and any sketch normal as close as the nearest one plus MATCH_MM (for a point that faces within
+    BAD_DEG, a cosine that large already, not necessarily the largest). Beside an edge of the sketch both
     of its faces are that close, so a sharp or rounded edge is no blemish; a face no sketch surface there shares is."""
     tree = cKDTree(ref)
-    near, best = np.zeros(len(points), bool), np.ones(len(points))
-    for i in range(0, len(points), 50_000):
-        p = points[i:i + 50_000]
-        d, j = tree.query(p, k=MATCH_SAMPLES, distance_upper_bound=REACH_MM + MATCH_MM, workers=-1)
-        near[i:i + 50_000] = d[:, 0] <= REACH_MM
-        used = d <= d[:, :1] + MATCH_MM
-        dots = np.einsum("nkj,nj->nk", ref_normals[np.where(j < len(ref), j, 0)], normals[i:i + 50_000])
-        best[i:i + 50_000] = np.where(used & (j < len(ref)), dots, -1.0).max(axis=1)
+    near, best = np.zeros(len(points), bool), np.full(len(points), -1.0)
+    todo = np.arange(len(points))
+    for k in (FIRST_SAMPLES, MATCH_SAMPLES):   # more samples only raise the cosine: ask again for the doubtful ones
+        for i in range(0, len(todo), 50_000):
+            at = todo[i:i + 50_000]
+            d, j = tree.query(points[at], k=k, distance_upper_bound=REACH_MM + MATCH_MM, workers=-1)
+            near[at] = d[:, 0] <= REACH_MM
+            used = d <= d[:, :1] + MATCH_MM
+            dots = np.einsum("nkj,nj->nk", ref_normals[np.where(j < len(ref), j, 0)], normals[at])
+            best[at] = np.where(used & (j < len(ref)), dots, -1.0).max(axis=1)
+        todo = todo[near[todo] & (best[todo] < np.cos(np.radians(BAD_DEG)))]
     return near, best
 
 

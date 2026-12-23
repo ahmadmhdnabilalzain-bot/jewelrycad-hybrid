@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 import numba as nb
 import numpy as np
 from PIL import Image, ImageDraw
+import preprocess
 
 FIT_PX = 320                 # the outline is compared at this size first, then at FINE_PX
 FINE_PX = 640
@@ -132,7 +133,7 @@ class Camera:
 
 def photo_mask(photo) -> np.ndarray:
     """The piece in a cut-out photo (its alpha). A photo with a background goes through engine/preprocess.py first."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     if 'A' not in im.getbands():
         raise ValueError('the photo has a background: cut the piece out first (engine/preprocess.py)')
     return np.asarray(im.getchannel('A')) > 128

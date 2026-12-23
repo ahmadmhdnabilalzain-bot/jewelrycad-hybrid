@@ -1,45 +1,36 @@
-# Skill: the general body (a whole piece from a generated form)
+# Skill: a rough 3D form to one castable body
 
-Tool: `bench.general`. A rough 3D form of the piece goes in; one closed solid in the photo's pose and the order's size
-comes out, with the exact finger hole (ring) or bail or post pad (pendant, necklace, earring). It is refused when the
-build grew blemishes the form does not have, or closed a place the form lets you see through.
+Tool: `bench.general`. A rough form (GLB, STL, OBJ) and where it stands on the photo go in; one smooth closed gold body
+in the photo's frame and size comes out, with how far it lies from the form. The raw form is never delivered: this
+rebuilds its surface (walls, finger band, exact bore, subdivision surface).
 
-**Use it** when no builder and no bench tool can make the shape: an organic whole, melted together, chunky. **Do not use
-it** for wires, chains, filigree, pavé or claws: its 0.6 mm wall floor thickens them. Build those element by element
-([METHOD](../METHOD.md), "Choose the construction"). The form itself is never delivered.
-
-## Run it (from `engine/`)
-
+```python
+from bench import clay, general
+sketch = clay.load('form.glb')                              # its own units, open edges and all
+view = clay.look_from(sketch, (0, 0, 1)); clay.picture(sketch.rough, view).save('view.png')   # read pixels off it
+at = clay.pick(sketch.rough, view, clay_px)                 # 4 or more places on the form ...
+pose = clay.fit(sketch, cam, at, photo_px, bore_mm, clay.find_hole(sketch, axis))             # ... and on the photo
+metal, report = general.general(sketch, pose, bore_mm)      # kind='pendant', 'bracelet' ... without a finger
+report['p99_from_sketch_mm'], report['sketch_missed_p99_mm']   # the body's distance from the form, and back
 ```
-python -m bench.general form.glb photo_cut.png out/ --kind pendant --size 32
-python -m bench.general form.glb photo_cut.png out/ --kind ring --id 17.3 --camera camera.json
-```
 
-- `photo_cut.png` is the photo cut out (`bench.cutout`), with alpha.
-- `--size`: the largest extent in mm, read off the photo from a stone or chain of known size; write how in the notes. A
-  bracelet may take the order's length instead (`build(..., order={'length_mm': 180})`). Nothing is guessed.
-- `--id`: the ordered inner diameter of a ring.
-- `--camera`: a ring's camera from `camera.fit_ring`. Without it the camera is searched from the outline. When it says the
-  outline fits two ways, give `--marks marks.json`: `[[[x, y, z], [u, v]], ...]`, a place on the form in mm and where the
-  photo shows it (for a ring, mm in the finger-hole frame: head +Z).
-- `--symmetry mirror`, `--bodies 2` (a pair), `--karat`.
+`general(..., draft=True)` takes about half the time: look at it and read its distances, then build without it.
+A draft is not checked for blemishes and is never delivered or signed off.
 
-A ring with no findable finger hole is placed by clicks: `clay.fit` gives a `Pose`, then
-`general.build(form, mask, 'ring', bore_mm=..., pose=pose, cam=cam)`. Stone seats: `build(..., seats=[Seat(...)])`.
+A hole, wire or claw that comes out closed or swollen: name it, `general(..., hold=[((x, y, z), radius)])` (mm, piece
+frame). Nothing is thickened inside that sphere; the sign-off still judges what is there.
 
-## What comes out
+## Use it for
+Chunky sculpted solids: a heavy figure or beast head ring, a domed or faceted mass, sections of 1 mm and more.
 
-`out/piece.stl` (only when both gates passed), `out/camera.json` (use it for every later comparison), `out/over.png` (the
-photo with the build's outline in red) and `out/report.json`: `refused` with the reasons, `overlap_with_photo`, the
-blemish patches with their places, the closed openings with their view and pixel, the build's stages and seconds.
+## Do not use it for
+- Wire, filigree, chains, lattices, prongs: trace them (`bench.wires`) or build them exactly. Thin work softens here.
+- A round wire shank: the finger band is brought to 1.0 mm and its outside comes out flatter.
+- A hollow head over a finger hole far wider than the order: the band it needs is metal the form never had.
+- Stones: seats, holes and moving parts are exact CAD, cut after.
+- A form you have not compared with the photo: the tool keeps the form's shape, right or wrong.
 
-**Look at `over.png` first.** Under 0.9 overlap the form, the camera or the size is wrong; fix that before anything else.
-A refusal is not tuned away: change the form (`bench.clay`), or build the element with its own tool.
-
-Passing here is not the sign-off: `checklist.sign_off` and the three readers follow as for every piece.
-
-## Cost and limits
-
-On 4 cores: a 24 mm pendant about 1.5 minutes; a large sculpted ring (CB03) about 4.5 minutes and 5 GB. A lean of a flat
-piece cannot be seen in an outline: the piece is stood on its own face and the camera carries the lean. A form with sharp
-CAD corners fails the blemish gate: the surface fit rounds them.
+## When it refuses
+`walls of 0.35 mm would add ... most around (x, y, z)`: the form is a sheet or wire there; give it a body first
+(`bench.blender.thicken`) or build that part another way. `not the sketch's shape: ... mm2 at (x, y, z)`: look there;
+no gate is loosened. A ring takes up to 6 minutes and 6 GB: run one at a time.

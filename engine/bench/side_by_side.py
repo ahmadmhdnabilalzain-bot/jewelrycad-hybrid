@@ -13,19 +13,27 @@ The pipe carries pickle: it is private to this process and its own fork, nothing
 
 A branch gets a copy of the caller's memory: what it changes there is lost, so it must RETURN what it found (picklable)
 or write it to disk. Its exception is raised by `result`, with its own type. Leaving the `with` kills an unread branch.
+
+A fork copies one thread. A lock that another thread held (the geometry libraries keep pools of native threads) stays
+shut in the child, which then hangs; spawn is no way out, as a branch is a closure over live meshes. So `result` waits
+LIMIT_S at most, then asks the child where it stands, kills it, says both on stderr and runs the function here.
 """
 from __future__ import annotations
 
 import ctypes
+import faulthandler
 import multiprocessing
 import os
 import pickle
 import signal
 import sys
+import tempfile
+import time
 import traceback
 from pathlib import Path
 
 LIMIT_ENV = 'SIGN_OFF_GB'
+LIMIT_S = 600.0                          # the longest wait for a branch's answer; the slowest sampling takes minutes
 _claimed: dict[int, float] = {}          # pid -> gb of the branches still running
 _free_before = 0.0                       # free memory when the first of them started
 
@@ -45,10 +53,27 @@ def room_gb() -> float:
     return room if limit is None else min(room, float(limit) - claimed)
 
 
-def _child(fn, send, parent: int):
+def listen(trace) -> None:
+    """In a forked child: SIGUSR1 writes its threads' stacks to `trace`, even when it hangs on a lock."""
+    faulthandler.register(signal.SIGUSR1, file=trace, all_threads=True)
+
+
+def stood(pid: int, trace) -> str:
+    """Where the listening child `pid` stands now: its innermost frames, on one line."""
+    trace.seek(0, os.SEEK_END)
+    start = trace.tell()
+    os.kill(pid, signal.SIGUSR1)
+    time.sleep(0.5)
+    trace.seek(start)
+    frames = [x.strip() for x in trace.read().splitlines() if x.startswith('  File ')]
+    return f'{pid} stood at ' + (' < '.join(frames[:8]) or 'no answer')
+
+
+def _child(fn, send, parent: int, trace):
     ctypes.CDLL(None).prctl(1, signal.SIGKILL)        # PR_SET_PDEATHSIG: a killed caller leaves no orphan
     if os.getppid() != parent:
         os._exit(1)
+    listen(trace)
     try:
         send.send_bytes(pickle.dumps((True, fn())))
     except BaseException as error:  # noqa: BLE001 - every failure crosses to the caller, by its own type
@@ -71,10 +96,11 @@ class Branch:
                   file=sys.stderr)
             return
         context = multiprocessing.get_context('fork')
+        self._trace = tempfile.TemporaryFile('w+')
         self._receive, send = context.Pipe(duplex=False)
         sys.stdout.flush()
         sys.stderr.flush()
-        self._process = context.Process(target=_child, args=(fn, send, os.getpid()), name=name)
+        self._process = context.Process(target=_child, args=(fn, send, os.getpid(), self._trace), name=name)
         if not _claimed:
             _free_before = free_gb()
         self._process.start()
@@ -86,6 +112,13 @@ class Branch:
         if self._process is None:
             return self._fn()
         try:
+            if not self._receive.poll(LIMIT_S):
+                where = stood(self._process.pid, self._trace)
+                self._process.kill()
+                self._process.join()
+                print(f'side_by_side: {self.name} gave no answer in {LIMIT_S:g} s: its process was killed and it runs '
+                      f'in this one (a fork can deadlock on a library thread\'s lock). {where}', file=sys.stderr, flush=True)
+                return self._fn()
             ok, value = pickle.loads(self._receive.recv_bytes())
         except EOFError:
             self._process.join()

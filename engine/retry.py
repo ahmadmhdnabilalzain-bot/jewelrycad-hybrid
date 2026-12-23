@@ -886,7 +886,7 @@ class GuardedRun:
             return f'time budget {self.max_seconds} s spent'
         took = [a['seconds'] for a in self.report['attempts'] if a.get('seconds') is not None]
         if now >= self.deadline.build_by or now + min(took, default=0) > self.deadline.stl_by:
-            return f'the hour is nearly over ({now - self.deadline.started:.0f} s): another attempt would not end in it'
+            return f'the time is nearly over ({now - self.deadline.started:.0f} s): another attempt would not end in it'
         return None
 
     def planned(self, strategy) -> dict | None:
@@ -1239,7 +1239,7 @@ def main(argv=None):
     size = {'us': a.us} if a.us is not None else {'eu': a.eu} if a.eu is not None else {'id_mm': a.id_mm}
     J = module('judge')
     vision = (J.RecordedVisionProvider(a.judgments) if a.judgments else
-              J.AnthropicVisionProvider() if a.anthropic else None)
+              importlib.import_module('card_judge').CardJudge() if a.anthropic else None)
     extra = {k: v for k, v in {'spec_key': a.spec_key, 'design': a.design}.items() if v}
     rep = guarded_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, vision=vision,
                       vision_key=a.key, max_tripo_calls=a.max_tripo, max_attempts=a.max_attempts, **extra)

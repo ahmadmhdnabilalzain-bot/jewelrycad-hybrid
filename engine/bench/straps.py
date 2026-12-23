@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
-from PIL import Image
+import preprocess
 
 MITRE_MAX = 4.0              # a corner sharper than about 29 degrees would throw its point this many half widths out
 PIECE_MM = 0.2               # a straight run is cut this fine, so that it can follow a dome
@@ -104,7 +104,7 @@ def read_profile(photo, cam, y, side: str = 'both', reach: float = 4.0, smooth_p
     y: from, to; side: the side that nothing else stands in front of ('left' = -X, 'right', 'both'). The outline's pixel
     stairs are taken out first: turned as they are, every stair is a groove round the metal."""
     from scipy.ndimage import map_coordinates
-    alpha = np.asarray((photo if isinstance(photo, Image.Image) else Image.open(photo)).getchannel('A'), float) / 255
+    alpha = np.asarray(preprocess.open_photo(photo).getchannel('A'), float) / 255
     px = 1 / cam.px_per_mm
     rows, r = np.linspace(*y, max(3, int(abs(y[1] - y[0]) / px))), np.arange(0, reach, px / 20)
     # the edge that is seen stands square to the view, not along X: a turned camera would read the radius too large
