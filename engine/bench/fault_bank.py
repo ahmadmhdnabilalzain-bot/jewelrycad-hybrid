@@ -179,9 +179,16 @@ def other_weight_sheet(real, meta, mesh_, stones, path, previews, report, *a):
     return real(meta, mesh_, stones, path, previews, wrong, *a)
 
 
+def hair(length: float) -> m3d.Manifold:
+    """A 0.08 mm wire standing off the pendant's right edge."""
+    return m3d.Manifold.cylinder(length + .2, .04, .04, 48).rotate((0, 90, 0)).translate((4.8, 3, 0))
+
+
 # name: (piece, the fault planted into it, a Written fault or None)
 FAULTS = {
     'wall under the floor': ('pendant', lambda p: add(p, box([8, 6, .10], (8.9, 0, 0))), None),
+    'hair wire 0.08 x 3 mm': ('pendant', lambda p: add(p, hair(3.0)), None),
+    'hair wire 0.08 x 0.5 mm': ('pendant', lambda p: add(p, hair(.5)), None),
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
     'self-overlap (two shells)': ('pendant', lambda p: replace(p, metal=trimesh.util.concatenate(
         [p.metal, mesh(box([3, 3, 3], (4.5, 3, 0)))])), None),
