@@ -22,7 +22,9 @@ The result lies in the photo's plane: x right, y up, z to the viewer, mm. Then r
 |---|---|
 | what lies over what | `Blade(layer=)`; `Style(layer_mm=)` is the step between layers |
 | shingles: each tip over the next root | `tilt_mm=(0, .6)` |
-| a domed face | a negative `cup_mm` |
+| a leaf's section: thick midrib, thin edge, dished face | `cup_mm` below 0, `hollow_mm` |
+| a midrib that dies out at the tip | `fade` (share of the length) |
+| a round bud or drop | not a blade: `bench.forms.Limb`, then union |
 | a sharp midrib; grooves beside it | `ridge_mm`; `flutes`, `flute_mm` |
 | a rolled edge, or a wire rim | `Blade(roll_mm=(left, right))` |
 | a shadow under an edge | `lip_mm` (the only undercut), `wall_mm` its thickness |
@@ -38,5 +40,6 @@ Traps:
   `trace.unwrap` of the photo.
 
 Tried once on a photo: one wing and one fleur of `scrollband`, wrapped on its band, passed `sign_off`
-(`analysis/foliage/scrollband.py`). Its close-up is not yet the photo's: the blades look flatter, and round buds and drops
-have no volume (make those with `bench.forms`).
+(`analysis/foliage/scrollband.py`, with round drops from `bench.forms`). Raised relief measured on designer files is
+0.4 to 0.65 mm (`techniques.yaml`, `relief.repousse_style`): aim there. Judge depth under `bench.look.raking`, not the
+polished render.
