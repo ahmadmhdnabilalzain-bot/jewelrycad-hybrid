@@ -672,7 +672,7 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     single claws on the outside; the baskets are joined by the claws, and the cluster stands on posts. No solid plate:
     light reaches every pavilion and the gallery is open, as the photo and the designer files show."""
     from cad import heads as H
-    from cad.quality import STONE, max_angular_gap
+    from cad.quality import STONE
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: no stones")
@@ -732,9 +732,19 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
             if all(np.linalg.norm(q - cp) > 1.6 * pd for cp, _, _ in claws):
                 claws.append((q, n, (i,)))
         # an outer stone of a ring has all its shared claws on the inner side, and those crowd out the two above
-        held = np.array([cp - c for cp, _, owners in claws if i in owners])
-        if max_angular_gap(np.arctan2(held @ side, held @ out)) > STONE["hold_gap_deg"]:
-            claws.append((o[np.argmax((o - c) @ out)], n, (i,)))
+        # only claws that reach over this girdle count: a shared claw midway across a 0.6 gap barely touches it
+        held = [cp - c for cp, _, owners in claws if i in owners and np.linalg.norm(o - cp, axis=1).min()
+                < pd * (1.15 if len(owners) == 2 else 1.0) / 2 - STONE["contact_mm"]]
+        for _ in range(3):  # a claw in the middle of the widest bare arc, until the gate's limit is met
+            turns = np.sort([math.atan2(v @ side, v @ out) for v in held])
+            gaps = np.diff(np.r_[turns, turns[:1] + 2 * math.pi]) if len(turns) else np.array([2 * math.pi])
+            k = int(np.argmax(gaps))
+            if math.degrees(gaps[k]) <= STONE["hold_gap_deg"]:
+                break
+            a = (turns[k] if len(turns) else -math.pi) + gaps[k] / 2
+            q = o[np.argmax((o - c) @ (math.cos(a) * out + math.sin(a) * side))]
+            claws.append((q, n, (i,)))
+            held.append(q - c)
     for q, n, owners in claws:
         dd = pd * (1.15 if len(owners) == 2 else 1.0)
         # the claw's top where the head library puts it (heads.retainer_top, CONVENTIONS §3): 0.6-1.0 over the girdle
@@ -1166,8 +1176,13 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
         return  # a band that stops at the head by design (the butterfly's bypass ends)
     bands = [p for p in asm.parts if p.role == "shank"]
     band = m3d.Manifold.batch_boolean([robust_manifold(p.shape, 0.005, 5.0) for p in bands], m3d.OpType.Add)
+    finished = {}  # each head as its own seats leave it: claw tips over the girdle, which no pocket may trim
     for p in heads:
-        p.cutters = [robust_manifold(c, 0.005, 5.0) - band for c in p.cutters]
+        own = [robust_manifold(c, 0.005, 5.0) for c in p.cutters]
+        finished[id(p)] = robust_manifold(p.shape, 0.005, 5.0)
+        if own:
+            finished[id(p)] -= m3d.Manifold.batch_boolean(own, m3d.OpType.Add)
+        p.cutters = [c - band for c in own]
     r0 = d["id_mm"] / 2
     path = _head_end(sh["path"], sh["params"])
     cuts, notes = [], []
@@ -1211,6 +1226,7 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
                 notes.append(f"{st.shape} {D:.1f}: {max(floor, 0):.2f} under the pocket, opened as a Ø{2 * hole_r:.1f} "
                              "light hole")
             cut = cut ^ band
+            cut -= finished[id(p)]
             cuts.append(cut - keep if keep is not None else cut)
     if cuts:
         left = [q for q in (band - K.union(cuts)).decompose() if q.volume() > DEBRIS_MM3]

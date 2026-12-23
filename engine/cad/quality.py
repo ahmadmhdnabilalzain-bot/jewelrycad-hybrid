@@ -76,8 +76,7 @@ STONE = {
     "spacing_mm": 0.02,    # sampling of the stone surface and of the metal near it
     "clash_mm3": 1e-3,     # two stone bodies overlapping by more than this clash
     "wall_rise_mm": 0.05,  # a wall setting's wall must rise this far past the girdle top to be closed over it
-    "hold_gap_deg": 190.0,  # the metal over the girdle stands round the stone: two claws facing each other hold it
-    #                         (< 180°), two neighbouring claws of four (270°) or one claw of six do not (CC-01)
+    "hold_gap_deg": 150.0,  # the widest bare arc of the metal over the girdle: see bare_arc_deg
 }
 GIRDLE = 0.03  # girdle thickness / W (export.CUTS)
 WALL_SETTINGS = ("bezel", "flush", "channel", "tension")  # the wall past the girdle holds the stone
@@ -254,6 +253,20 @@ def girdle_depth(body: trimesh.Trimesh, position, x, y, u, v) -> np.ndarray:
     return -(np.c_[u, v] @ edges[:, :2].T + edges[:, 2]).max(axis=1, initial=-np.inf)
 
 
+def bare_arc_deg(body: trimesh.Trimesh, stone, points: np.ndarray, rules: dict = STONE) -> float:
+    """The widest arc (deg, about the stone's axis) with no metal over the girdle: the one measure of retention,
+    for every checker. `points`: surface points of the metal touching the stone (n, 3); those above the girdle and
+    more than contact_mm inside the girdle outline hold, edge to edge of the metal. `body`, `stone`: the faceted
+    stone and its export.Stone. When all holding metal lies within a half turn the stone can slide or tip out of the
+    open side, so the arc must stay under 180; STONE['hold_gap_deg'] = 150 keeps a margin (CC-01)."""
+    x, y, d = export_frame(stone)
+    rel = points - np.asarray(stone.position, float)
+    L, W = stone.dims
+    holding = (rel @ d > 0.5 * GIRDLE * W) & (girdle_depth(body, stone.position, x, y, rel @ x, rel @ y)
+                                              > rules["contact_mm"])
+    return max_angular_gap(np.arctan2((rel[holding] @ y) / W, (rel[holding] @ x) / L))
+
+
 def rho_per_mm(shape: str, L: float, W: float) -> float:
     """How much girdle_rho changes over 1 mm square to the girdle's side: one over the side's distance from the axis,
     which is half the width, but nearer on a lozenge."""
@@ -404,7 +417,6 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         T = M[touch]
         x, y, d = export_frame(se)
         rel = T - np.asarray(se.position, float)
-        h = rel @ d
         L, W = se.dims
         rho = girdle_rho(se.shape, (rel @ x) / (L / 2), (rel @ y) / (W / 2))  # 1 on the girdle outline
         gap = max_angular_gap(np.arctan2(rel @ y, rel @ x)[rho > 0.3]) if len(T) else 360.0
@@ -416,8 +428,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         # metal touching it, and it must go round the stone (a wall on one side holds nothing).
         girdle_half = 0.5 * GIRDLE * W
         per_mm = rho_per_mm(se.shape, L, W)
-        holding = (h > girdle_half) & (girdle_depth(b, se.position, x, y, rel @ x, rel @ y) > rules["contact_mm"])
-        hold_gap = max_angular_gap(np.arctan2((rel[holding] @ y) / W, (rel[holding] @ x) / L))
+        hold_gap = bare_arc_deg(b, se, T, rules)
         retained = hold_gap <= rules["hold_gap_deg"]
         if not retained and wall_setting(se.setting) and len(M):
             rm = M - np.asarray(se.position, float)
