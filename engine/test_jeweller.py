@@ -352,6 +352,34 @@ def test_a_pose_moves_a_casting_but_never_reshapes_it():
     raise AssertionError('a stretched picture was allowed')
 
 
+def test_a_forged_camera_never_leaves_the_sandbox():
+    """The script's camera sets the scale of every comparison with the photo, so false numbers are refused as they arrive."""
+    from jeweller import handover
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'build.py').write_text(BUILD % 17.35)
+        handover.pack(d / 'build.py', d / 'photo.png', d)
+        true = json.loads((d / 'piece.json').read_text())
+        assert handover.unpack(d, (400, 400)).camera.width == 400
+        with np.load(d / 'solids.npz') as solids:
+            v, f = solids['metal.v'], solids['metal.f']
+        np.savez(d / 'solids.npz', **{'metal.v': np.vstack([v, np.full((9 * len(v), 3), 1e6)]), 'metal.f': f})
+        metal = handover.unpack(d, (400, 400)).metal
+        assert len(metal.vertices) == len(v) and np.allclose(metal.vertices[metal.faces], v[f]), 'stray vertices came along'
+        forged = [({name: v}, f'camera {name}') for name in ('focal', 'dist', 'width', 'height') for v in (0, -1, float('nan'), float('inf'))]
+        forged += [({'rot': np.diag((1., 1, -1)).tolist()}, 'rotation'), ({'rot': (np.eye(3) * 2).tolist()}, 'rotation'),
+                   ({'cx': 1e20}, 'camera cx'), ({'cy': float('nan')}, 'camera cy'),
+                   ({'width': 40, 'height': 40}, '40 x 40 px, the photo has 400 x 400')]
+        for fields, why in forged:
+            (d / 'piece.json').write_text(json.dumps(true | {'camera': true['camera'] | fields}))
+            try:
+                handover.unpack(d, (400, 400))
+            except ValueError as e:
+                assert why in str(e), (fields, e)
+            else:
+                raise AssertionError(f'taken: {fields}')
+
+
 def test_a_planted_link_reaches_nothing_outside():
     """The agent's scripts can leave symbolic links in its folder; this process must neither write nor read through them."""
     from types import SimpleNamespace
