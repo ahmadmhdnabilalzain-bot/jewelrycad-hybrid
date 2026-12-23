@@ -165,6 +165,8 @@ export type Job = {
   error?: string;
   /** needs_attention (photo request) only: the plain-language requests from the engine's photo check. */
   attention?: { reasons: string[]; attempts?: number };
+  /** The engine could not make it: for the person who takes it over, never for the customer (founder rule 50). */
+  escalation?: { reason: string };
   /** finalizing only: when the engine expects verified files (eta_at, ms) and since when it has been finalizing. */
   finalizing?: { eta_minutes?: number; eta_at?: number; attempts?: number; since: number };
   analysis?: Analysis;
