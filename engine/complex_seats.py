@@ -1474,6 +1474,12 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             stones = [_gem(slot, st, stone_type) for st in sts for slot in st.stones]
             problems += pave.check(seats.trimesh_to_manifold(measured_on), stones)
             row["measured"] = {"fields": ms, "ok": not problems, "problems": problems}
+        if row["role"] and sts and sts[0].kind == "surface_pave":
+            row["left_out_unheld"] = [one for s in sts for one in s.meta["report"]["left_out_at"]]
+            if row["left_out_unheld"]:
+                row["seat"] += (f"; {len(row['left_out_unheld'])} left out, no room for three beads and the gap: "
+                                + ", ".join(f"{o['size_mm']:g} mm at {o['at']}" for o in row["left_out_unheld"][:5])
+                                + (", ..." if len(row["left_out_unheld"]) > 5 else ""))
         row["seats_cut"] = row["count"]
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
