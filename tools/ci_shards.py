@@ -18,17 +18,17 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench')
+FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench', 'agent/pieces/*')
 TIMINGS = ROOT / 'analysis' / 'ci' / 'timings.json'
 DEFAULT_SECONDS = 120
 FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging file is named in the table
-# engine/bench tests sit in a package below the engine's flat modules, so every test finds `engine` on its path
+# engine/bench and agent/pieces tests import the engine's flat modules, so every test finds `engine` on its path
 ENV = os.environ | {'PYTHONPATH': os.pathsep.join(filter(None, [str(ROOT / 'engine'), os.environ.get('PYTHONPATH')]))}
 BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_lens.py')     # need Blender: the first skips its render without
 
 
 def all_tests() -> list[str]:
-    return sorted(str(p.relative_to(ROOT)) for d in FOLDERS for p in (ROOT / d).glob('test_*.py'))
+    return sorted(str(p.relative_to(ROOT)) for d in FOLDERS for p in ROOT.glob(f'{d}/test_*.py'))
 
 
 def plan(files: list[str], seconds: dict[str, float], shards: int) -> list[list[str]]:
