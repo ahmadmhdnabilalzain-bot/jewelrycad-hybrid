@@ -1407,8 +1407,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips, solid=solid, regions=regions, keep_off=taken)
     replated = False
-    from bench import pave as gate
-    from cad import quality
     for _round in range(5 if settings else 0):  # until nothing changes; a stone still faulty after it fails the row
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -1416,6 +1414,8 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         for i, st in enumerate(settings):
             if st.kind != "surface_pave":
                 continue
+            from bench import pave as gate  # only for pave: cad and bench are not loaded for other jobs
+            from cad import quality
             pu = plate_under(metal, st)
             shut = st.meta.get("closed") or [False] * len(pu)
             thin_open = [f[:3, 3] for f, t, c in zip(st.meta["seat_frames"], pu, shut)
