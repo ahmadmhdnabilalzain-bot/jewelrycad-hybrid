@@ -51,8 +51,8 @@ median / 95 % / worst.
 
 | face | ours to theirs | theirs to ours | the piece with our face in place of theirs |
 |---|---|---|---|
-| signet shoulder to head, 48 deg of the ring | .005 / .032 / .048 | .005 / .032 / .050 | one failing line, the same as the designer's own file (turn p95 27.8 deg) |
-| wave band, outer face | .000 / .004 / .006 | .000 / .003 / .006 | fails only lines the designer's own file fails (16 bodies, overlap, size) |
+| signet shoulder to head, one stretch | .005 / .032 / .048 | .005 / .032 / .050 | one failing line, the same as the designer's own file (turn p95) |
+| wave band, outer face | .000 / .004 / .006 | .000 / .003 / .006 | fails only lines the designer's own file fails (bodies, overlap, size) |
 | curled ribbon, top face (nearest to a leaf) | .001 / .002 / .007 | .001 / .002 / .006 | not run: the designer's file is not a closed solid |
 
 **Curves read off the design photo** (pixels traced by eye, camera from `bench.camera.fit_ring`, depth chosen without
@@ -94,4 +94,4 @@ On the shoulder `patch` is far behind `through` (.005 / .032 / .048): where the 
 With a design 1 mm tall `flow` refused the shoulder and the ribbon: their edges bend tighter than that.
 
 **Limit found:** the wall is offset along the normals, so a face that includes an edge rounding tighter than the wall
-(the designers round about 0.2 mm) is refused. Build the top face up to the rounding, or each side as its own surface.
+(an edge rounding on these files is) is refused. Build the top face up to the rounding, or each side as its own surface.
