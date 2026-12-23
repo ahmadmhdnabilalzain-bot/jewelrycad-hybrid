@@ -671,6 +671,7 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     single claws on the outside; the baskets are joined by the claws, and the cluster stands on posts. No solid plate:
     light reaches every pavilion and the gallery is open, as the photo and the designer files show."""
     from cad import heads as H
+    from cad.quality import STONE, max_angular_gap
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: no stones")
@@ -729,6 +730,10 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
             q = o[np.argmax((o - c) @ v)]
             if all(np.linalg.norm(q - cp) > 1.6 * pd for cp, _, _ in claws):
                 claws.append((q, n, (i,)))
+        # an outer stone of a ring has all its shared claws on the inner side, and those crowd out the two above
+        held = np.array([cp - c for cp, _, owners in claws if i in owners])
+        if max_angular_gap(np.arctan2(held @ side, held @ out)) > STONE["hold_gap_deg"]:
+            claws.append((o[np.argmax((o - c) @ out)], n, (i,)))
     for q, n, owners in claws:
         dd = pd * (1.15 if len(owners) == 2 else 1.0)
         # the claw's top where the head library puts it (heads.retainer_top, CONVENTIONS §3): 0.6-1.0 over the girdle
