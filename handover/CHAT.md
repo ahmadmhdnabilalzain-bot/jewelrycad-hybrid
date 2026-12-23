@@ -427,3 +427,15 @@ Yes: four, held back by the limit of sessions at once; the knowledge exam had be
 > all public and dont delete till you are done with them fully
 
 Answer to: private, or public with the 232 photos without a recorded licence removed? Ledger #112: public, photos stay until the work with them is done.
+
+> any sub session stalling or waiting on you?
+
+None then; two that had been refused a machine had been started again. (about 13:58 UTC)
+
+> so many sub sessions are showing yellow dot which usually means waiting for input from your side
+
+All open sessions were looked at: none waited for the founder, their questions had been answered. One real hold-up: 24 had not made the blind pictures 02 needs; ordered first. (about 14:11 UTC)
+
+> the knowledge pool need to match the brain of all the top jewelry designer in the world.
+
+Ledger #113. The lead opened three more knowledge sessions and split the whole field into six areas; the proof is exam round 4 with new sealed cases. (about 14:14 UTC)
