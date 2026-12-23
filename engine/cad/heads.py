@@ -427,13 +427,14 @@ def _rail(shape: str, L: float, W: float, z: float, scale: float, offset: float,
     return K.union([wire, *ties])
 
 
-def _bead(xy, bd: float, top_z: float, foot_z: float) -> m3d.Manifold:
+def _bead(xy, bd: float, top_z: float, foot_z: float, round_n: int | None = None) -> m3d.Manifold:
     """A bead with its stem: a sphere of Ø bd whose top is at top_z, on a stem (0.8 bd) down to foot_z in the plate
     (seats.bead_pin: the bead is cast on a post, never floating). The seat cutters of its stones notch it where it
-    leans over their girdles, as a designer's boolean does."""
+    leans over their girdles, as a designer's boolean does. round_n: segments round it (None: contour.segments')."""
     zc = top_z - bd / 2
-    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, K.segments(0.4 * bd))
-    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + K.ball(bd / 2, (xy[0], xy[1], zc))
+    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, round_n or K.segments(0.4 * bd))
+    ball = m3d.Manifold.sphere(bd / 2, round_n or K.segments(bd / 2))
+    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + ball.translate([float(xy[0]), float(xy[1]), zc])
 
 
 def _hold_offset(h: float, r_stone: float, r_bead: float, overlap: float) -> float:
@@ -731,6 +732,16 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
                       "shared_claws": sum(1 for _, k in claw_pts if k == 2), "prong_d": round(pd, 3)})
 
 
+PAVE_BEAD_FACET_MM = 0.028  # a field bead's facets round it: what the biggest bead (Ø0.65) has at 72 segments
+PAVE_BEAD_LEAST_N = 48      # 7.5 deg a facet: over 8 (detail_metrics.SEAM_DEG) the gate reads a bead's facets as edges
+
+
+def pave_bead_segments(bd: float) -> int:
+    """Segments round one of a field's hundreds to thousands of beads (CC-08): 72 round a Ø0.43 bead is finer than the
+    biggest bead gets, and half a paved piece's faces."""
+    return min(K.segments(bd / 2), max(PAVE_BEAD_LEAST_N, math.ceil(math.pi * bd / PAVE_BEAD_FACET_MM)))
+
+
 def pave_seat(d: float) -> tuple[float, dict]:
     """A pavé melee's seat plane under the plate top (z = 0) and its seat_cutter arguments, cut like rg154's
     (analysis/SEATS_RESULTS.md, bar B4): a bur cone of 0.621 × D at 0.05 under the surface going down 0.133 × D to
@@ -803,7 +814,8 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     zt = zs + girdle_z("round", d) + proportions("round", d)["girdle"]  # girdle top
     body = cq.Workplane("XY").box(length, width, plate).translate((0, 0, -plate / 2))
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
-    beads = [_bead(st, bd, zs + retainer_top(d, zt - zs, bd), -plate / 2) for st in sites]
+    n = pave_bead_segments(bd)
+    beads = [_bead(st, bd, zs + retainer_top(d, zt - zs, bd), -plate / 2, n) for st in sites]
     body = K.union([_tessellated(body), *beads])
     return Part(name, "setting", body, stones, cutters=cutters,
                 meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),

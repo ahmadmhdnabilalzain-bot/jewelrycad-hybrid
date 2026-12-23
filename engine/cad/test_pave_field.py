@@ -10,6 +10,7 @@ sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\",
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import seats  # noqa: E402
 from cad import heads as H, quality as Q  # noqa: E402
 from cad.types import Assembly, PlanGap  # noqa: E402
 
@@ -63,6 +64,19 @@ def test_no_flat_plate_for_a_curved_one():
     except TypeError:
         return
     raise AssertionError("radius accepted")
+
+
+FIELD_FACES_PER_STONE = 4800  # the face budget of a 1.0 mm field (CC-08): 5492 with 72 segments round every bead
+
+
+def test_face_budget():
+    """CC-08: a field of small melee stays within its face budget and still passes the gate's printer bar."""
+    part = H.pave_field(6.0, 12.0, 1.0)
+    metal = finished(part)
+    per_stone = metal.num_tri() / len(part.stones)
+    assert per_stone <= FIELD_FACES_PER_STONE, f"{per_stone:.0f} faces a stone"
+    detail = Q.detail_check(seats.manifold_to_trimesh(metal))
+    assert detail["pass"], detail["failing"]
 
 
 def main():
