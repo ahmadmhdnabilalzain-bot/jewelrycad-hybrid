@@ -17,3 +17,30 @@ mm = trace.to_chart(cam, trace.Flat(z), petal_px)        # round the petal, base
 metal = filigree.petal(mm, base, tip, cup=1.2, curl=2.0, cell=1.6, pattern='diamond', rail=.7, wire=.28)
 metal = filigree.petal(mm, base, tip, ribs=[[base, tip]], pattern='flower_of_life', cell=3.6)
 ```
+
+## Granulation (`granules.dome`, `granules.field`)
+
+A thin carrier covered with packed grain: a granulated dome (open below), or a field inside a rail round a traced shape,
+flat or on a cupped face. The part packs the grain; read off the photo only the size, the outline and the granule.
+Range: dome 4 to 30 mm across over the grain, rise 0.5 mm to a hemisphere, granules 0.4 mm to a sixth of the dome;
+plate at least 0.5 mm, rail at least the plate. Grain at places of its own (a row, a flower): `strands.granules`.
+
+```python
+metal, centres = granules.dome(across=12, rise=5, granule=.6)
+metal, centres = granules.field(mm, granule=.6, rail=.7)              # mm: the outline traced on the photo
+metal, centres = granules.field(mm, face=filigree.surface(mm, base, tip, cup=1.0))
+```
+
+## Rope-wire petal, leaf and petal ring (`rope.petal`, `rope.ring`)
+
+A petal or leaf drawn in twisted wire (2 or 3 strands), with ribs in the same rope and, if wanted, a lattice inside.
+`ring` turns one traced petal round the flower's middle and joins the petals by a rope ring through their bases.
+Range: rope 0.6 to 1.6 mm, 3 to 12 petals, base at least 1 mm from the middle; length, cup and curl as
+`filigree.petal`. Petals that leave slivers under 0.4 mm (too wide for their count) are refused. The outline is followed
+point to point, so trace enough points for a smooth curve.
+
+```python
+metal = rope.petal(mm, base, tip, rope=.9, cup=1.0, ribs=[[base, tip]])   # mm: round the petal on the photo
+metal = rope.petal(mm, base, tip, rope=.8, fill='diamond', cell=1.6)
+metal = rope.ring(mm, base, tip, 5, centre=middle, rope=.8, cup=1.0)      # one petal traced, five built
+```

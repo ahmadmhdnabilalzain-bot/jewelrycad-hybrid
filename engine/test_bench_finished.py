@@ -14,7 +14,7 @@ from bench import (
 
 
 def card(passed: bool) -> dict:
-    return judging.block(judging.tally([{'elements': [], 'worst': '', 'same_piece': passed}] * judging.READERS))
+    return judging.block(judging.tally([{'elements': [], 'worst': str(i), 'same_piece': passed} for i in range(judging.READERS)]))
 
 
 @contextlib.contextmanager

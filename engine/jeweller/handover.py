@@ -34,7 +34,7 @@ from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 
-from . import factory
+from . import factory, likeness
 
 MAX_FACES = 12_000_000
 NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
@@ -204,6 +204,13 @@ class Handover:
     def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
+            wrong, overlay = likeness.against_photo(self.photo, piece)
+        except ValueError as e:
+            raise Refused(str(e)) from e
+        if wrong:
+            overlay.save(out / 'likeness.png')
+            raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        try:
             rep = versions.standard(piece, out, self.photo)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
@@ -245,6 +252,8 @@ class Handover:
             lighter = own and own[0]
             if lighter and (other := _differs(piece, lighter)):
                 return None, f'it has {other} than the standard'
+            if lighter and (other := likeness.other_shape(piece, lighter)):
+                return None, other
             return versions.lightweight(piece, rep, out, lighter, self.photo)
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)

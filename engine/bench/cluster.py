@@ -58,8 +58,8 @@ def _miss(q: np.ndarray, cam, pixels: np.ndarray, ring: bool = True) -> np.ndarr
 def fit_flower(cam, centre_px, petal_px, height_guess: float = 12.0, pitch_guess: float = 1.7,
                ring: bool = True) -> Flower:
     """centre_px: the middle stone's centre; petal_px: the others (four or more, equally spaced), any order. Photo pixels.
-    height_guess (mm above the finger's axis) only starts the search. ring=False: the flower is on no finger (pendant, earring): no pull to the finger's middle
-    plane or to +Z. Raises when the readings are no flower."""
+    height_guess (mm above the finger's axis) only starts the search. ring=False: the flower is on no finger (pendant,
+    earring), with no pull to the finger's middle plane or to +Z. Raises when the readings are no flower."""
     petals = np.asarray(petal_px, float)
     if petals.ndim != 2 or petals.shape[1] != 2 or len(petals) < 4:
         raise ValueError(f'fit_flower needs four or more petal centres (x, y), got an array of shape {petals.shape}')

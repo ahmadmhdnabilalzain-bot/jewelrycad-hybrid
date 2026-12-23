@@ -5,13 +5,15 @@ import { createJob } from "../helpers";
 const PORT = 3190;
 
 /** The same build with other settings, for as long as one test needs it. */
-async function withApp(env: Record<string, string>, run: () => Promise<void>) {
+async function withApp(env: Record<string, string>, run: (log: () => string) => Promise<void>) {
   const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
     env: { ...process.env, ENGINE_MODE: "mock", BLOB_READ_WRITE_TOKEN: "", GITHUB_TOKEN: "", STRIPE_SECRET_KEY: "", ENGINE_CALLBACK_SECRET: "", ...env },
   });
+  let said = "";
+  for (const out of [app.stdout, app.stderr]) out.on("data", (d) => (said += d));
   try {
     await expect.poll(() => fetch(`http://localhost:${PORT}/api/health`).then((r) => r.status, () => 0), { timeout: 30_000 }).toBeGreaterThan(0);
-    await run();
+    await run(() => said);
   } finally {
     app.kill();
   }
@@ -45,5 +47,14 @@ test("WEB-12: production without storage, secrets or alerts is not healthy", asy
     expect(ok).toBe(false);
     for (const name of ["GITHUB_TOKEN", "ENGINE_CALLBACK_SECRET", "STRIPE_WEBHOOK_SECRET", "BLOB_READ_WRITE_TOKEN", "alerts"])
       expect(problems.join("\n")).toContain(name);
+  });
+});
+
+test("WB-12: an engine without an alert webhook is said loudly at start, and in health; it still starts", async ({ request }) => {
+  await withApp({ ENGINE_MODE: "github", GITHUB_TOKEN: "x", ENGINE_CALLBACK_SECRET: "y", ALERT_WEBHOOK_URL: "" }, async (log) => {
+    await expect.poll(log).toContain('"event":"config_problem"');
+    expect(log()).toContain("ALERT_WEBHOOK_URL is not set");
+    const res = await request.get(at("/api/health"));
+    expect((await res.json()).problems.join()).toContain("ALERT_WEBHOOK_URL");
   });
 });

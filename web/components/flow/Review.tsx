@@ -96,7 +96,6 @@ function Facts({ job }: { job: PublicJob }) {
       {job.size.kind !== "none" && <li className="pro">{sizeLabel(job.size)}</li>}
       {!offered && g && <li className="pro">About {grams(g)} of {karat} gold</li>}
       {offered?.map((v) => weights?.[v] && <li key={v} className="pro">{WEIGHT_INFO[v].title}: {grams(weights[v])} of {karat} gold</li>)}
-      {offered?.length === 1 && <li className="pro">This design comes in one weight.</li>}
       {job.build?.checks?.castable && <li className="pro">This exact model passed our casting checks</li>}
     </ul>
   );
