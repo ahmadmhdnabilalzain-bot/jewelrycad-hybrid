@@ -12,7 +12,7 @@ import trimesh
 from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import camera, fit_photo as F  # noqa: E402
+from bench import camera, fit_photo as F, forms, heads  # noqa: E402
 
 SIZE, MM_PX = 600, 0.05
 
@@ -58,6 +58,25 @@ def test_a_form_of_wrong_proportions_is_stretched_back():
     got, (wide, tall) = F.stretch(cam, wrong, mask)
     assert abs(wide * 1.3 - 1) < .04 and abs(tall * .8 - 1) < .04, (wide, tall)
     assert F.miss(cam, got, mask)['worst_mm'] < .25 < F.miss(cam, wrong, mask)['worst_mm']
+
+
+def test_a_head_of_other_proportions_than_its_photo_is_refused():
+    panther = heads.species('panther')
+    truth = heads.stand(panther, (0, 0, 0), (1, 0, 0), (0, 0, 1), 3 * panther.length)
+    cam = camera.facing((800, 800), 0.03, (400, 400), tilt_deg=(70.0, 0.0))
+    mask = F.shadow(cam, forms.mesh(heads.head(truth), .09))
+    pixels = {n: tuple(cam.project(truth.place(np.asarray(p, float)))[0]) for n, p in panther.landmarks.items()}
+    good = heads.fit(panther, cam, pixels, near=(0, 0, 0))
+    assert F.head_miss(good, mask)['worst_mm'] < .6
+    six = ('brow', 'browL', 'browR', 'nose', 'earL', 'jawL')          # as many as a builder clicks
+    squat = {n: (400 + (pixels[n][0] - 400) * 1.5, pixels[n][1]) for n in six}
+    big = F.shadow(cam, forms.mesh(heads.head(truth), .09).apply_scale((1.5, 1, 1)))
+    try:
+        F.head_miss(heads.fit(panther, cam, squat, near=(0, 0, 0)), big, strict=True)
+    except ValueError as e:
+        assert 'mm' in str(e), e
+    else:
+        raise AssertionError('a head 1.5 times as long as the panther was accepted')
 
 
 if __name__ == '__main__':

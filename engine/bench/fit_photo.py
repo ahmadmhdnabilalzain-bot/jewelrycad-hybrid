@@ -4,6 +4,7 @@
     miss(cam, mesh, mask)                                        # {'worst_mm', 'worst', 'overlap', 'regions': ..}
     mesh, (wide, tall) = stretch(cam, mesh, mask)                # proportions across and up the picture, put right
     refuse(cam, mesh, mask, 0.5)                                 # raises with the region and the mm
+    head_miss(rig, outline(cam, head_px), strict=True)            # a bench.heads head against its traced outline
 
 A part is measured alone by giving its own mesh and its own outline (`outline`). One outline says nothing about depth, and
 a form may look alike from two sides: render the found camera and look. mm are read through the camera, so a camera from
@@ -18,9 +19,10 @@ from scipy import ndimage as ndi
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 
-from . import camera
+from . import camera, forms
 
 LENS_MM = 2000.0          # lens distance of a camera found here
+OFF = .08                 # of a head's length: an outline further out than this means other proportions (or another animal)
 WIDTH = 800               # px: a larger photo is compared at this width
 NAMES = (('top left', 'top', 'top right'), ('left', 'middle', 'right'), ('bottom left', 'bottom', 'bottom right'))
 
@@ -157,3 +159,14 @@ def stretch(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> tupl
                               'fatol': 1e-6}).x
     return made(q), (float(np.exp(q[0])), float(np.exp(q[1])))
 
+
+def head_miss(rig, mask: np.ndarray, strict: bool = False, step: float = .09) -> dict:
+    """A bench.heads head (`heads.fit`) against the outline of the head in its photo (`outline`), in piece mm. strict:
+    raise when it is further out than OFF of the head's length: the clicks were bent onto the photo but the proportions
+    between them are still the reference animal's."""
+    from . import heads
+    mesh = forms.mesh(heads.head(rig), step)
+    limit = OFF * rig.species.length * rig.place.scale
+    if strict:
+        return refuse(rig.cam, mesh, mask, limit)
+    return dict(miss(rig.cam, mesh, mask), limit_mm=round(limit, 3))
