@@ -11,7 +11,11 @@ Branch `claude/audit-03-photo-stones`.
 ## Tests
 Run from `engine/` with `PYTHONPATH=. uv run --no-sync python <file>`; files in `engine/cad` and `engine/bench` with
 `python -P` from their own folder and `PYTHONPATH=<engine>`.
-TESTS_HERE
+On **e79103c8**, green: `bench/test_gem_fit.py`, `test_handover_fields.py`, `test_jeweller_handover.py`, `test_bench.py`,
+`bench/test_pave.py`, `bench/test_pair.py`, `bench/test_start.py`, `bench/test_stones_on_photo.py`.
+Did not finish (stopped at the time limit): `test_handed_over.py`, `cad/test_heads.py`, `bench/test_bench_brief.py`.
+Did not run on this hash: the rest of the 104 affected files, `test_seats*.py`.
+Earlier, on 54222bec..33ec7e09: 101 files ran; reds then were since mended, or are the `cad/` four below.
 
 ## Done
 - A gem is held against its seat record for size, height, offset and tilt; no record borne out by the metal = open line.
