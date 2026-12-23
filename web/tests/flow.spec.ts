@@ -78,7 +78,7 @@ test("a customer goes from one photo to downloaded files", async ({ page }) => {
   // 7. the factory reports a casting problem (field report, issue #133)
   await page.getByTestId("report-problem").locator("summary").click();
   await page.getByLabel("What went wrong?").selectOption("broken_prong");
-  await page.getByLabel("Where on the piece? (optional)").selectOption("prong");
+  await page.getByLabel("Where on the piece? (optional)").selectOption("shank"); // a ring has one
   await page.getByLabel("Photos of the problem (up to 4)").setInputFiles({ name: "claw.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("button", { name: "Send report" }).click();
   await expect(page.getByTestId("report-sent")).toBeVisible();

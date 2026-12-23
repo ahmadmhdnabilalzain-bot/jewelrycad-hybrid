@@ -61,5 +61,13 @@ for (const [piece, label, size, shown] of PIECES) {
     await page.reload();
     for (const kind of ["stl", "3dm", "pdf"]) await expect(page.getByTestId(`download-${kind}`)).toBeVisible();
     await fits(page);
+
+    // WB-10: the casting report speaks of this piece, not of a ring
+    await page.getByTestId("report-problem").locator("summary").click();
+    const wrong = page.getByLabel("What went wrong?").locator("option");
+    await expect(wrong.filter({ hasText: "Wrong size" })).toHaveCount(1);
+    await expect(wrong.filter({ hasText: /ring/i })).toHaveCount(0);
+    await expect(page.getByLabel("Where on the piece? (optional)").locator("option").filter({ hasText: "Shank" })).toHaveCount(0);
+    await fits(page);
   });
 }
