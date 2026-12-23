@@ -9,11 +9,11 @@
 9. Shoulders are traced on the main photo laid flat (UPPER_RIBS, LOWER_RIBS) and the built silhouette covers the traces, running up to 0.7 mm past them at the left neck. Finger hole round, not D-shaped; polished.
 10. Round 6 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (stopped after round 6, 2026-12-23)
+## Next (after the round 6 judging, 2026-12-23)
 
-- **Not passed.** Card tallies (`agent/JUDGE.md`), rounds 1 to 6: 0, 0, 1, 1, 0, 0 of 3. Three rounds without gain, so work stops.
+- **Not passed yet.** Card tallies (`agent/JUDGE.md`), rounds 1 to 6: 0, 0, 1, 1, 0, 0 of 3.
 - **Castable:** both versions, signed: 31.72 g, lightweight 28.56 g (18k), 30.1 x 22.4 x 27.0 mm; casting machines 10 of 10, printers 6 of 10.
-- **Round 6 main faults, one per reader:** shoulder carving below the heads reads as smooth lumps; beast heads smooth and dolphin-like (eye low, no brow, jaws or scales); top lobe openwork reads as interlaced loops, not two stacked X letters (a second X is wanted at the bottom too).
-- **What limits it:** the piece is figure sculpture with chased texture. The engine builds sweeps, plates and engraved lines; it has no way to model a carved animal head from one photo. Outlines can be traced (both shoulders match theirs), surface form cannot.
-- **To reopen:** a sculpted-relief tool (depth modelled per traced region, with chased texture), then heads and shoulder carving; the X letters are an ordinary rebuild.
-- **Running:** nothing.
+- **Round 6 main faults, one per reader:** shoulder carving below the heads reads as smooth lumps; beast heads smooth and dolphin-like (eye low, no brow, jaws or scales); top lobe openwork reads as interlaced loops, not two stacked X letters (the bottom lobe wants a second X too).
+- **Not tried yet:** the figure tools. Heads and shoulder carving were built as swept bodies; `bench.forms` (planes and strokes), `bench.figure`, `bench.face` with `bench.warp` and `bench.chase` were never used (see `agent/skills/figures.md`).
+- **Next step (round 7):** model each head with `forms.Facets` in its own frame, trace brow, eye, jaw and scale lines once, check with `face.check` before and after; two X letters per lobe.
+- **Running:** round 7, a helper of session 16.
