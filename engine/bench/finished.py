@@ -219,7 +219,7 @@ def _tokens(text: str) -> list[str]:
     text = text.lower()
     for word in KEPT_APART:
         text = text.replace(word, word + 'x')
-    return [w.rstrip('e') if len(w) > 3 else w for w in words(text)]
+    return [w.rstrip('e') if len(w) > 3 else w for w in words(text, keep=NEGATORS)]      # "no filigree" is not filigree
 
 
 def _derived_phrases(term: vocabulary.Term) -> Iterator[str]:

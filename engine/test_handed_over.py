@@ -28,6 +28,7 @@ import contract as C
 import field_report as FR
 from jeweller import handbook
 import handed_over as H
+from bench import brief, know, reading, searches
 import render as R
 import saved_work
 import jeweller.loop as L
@@ -472,9 +473,21 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     # as the fixture below: the worked example this build reads lies outside what the sandbox shows an agent
     L.Workshop = lambda folder, hide, sandbox, **k: workshop(folder, hide, False, **k)
     try:
+        with tempfile.TemporaryDirectory() as d:          # the hand-over asks for the brief's pages to have been opened
+            (said := Path(d) / 'reading.yaml').write_text(READING)
+            pages = brief.skill_pages(reading.load(said))
+            pointed = re.findall(r'^- \(not quoted, read there\) (.+?): ', brief.brief(reading.load(said)), re.M)
+            pages = [*pages, *(p for p in pointed if (ROOT / p).is_file() and not p.endswith('.py') and p not in pages)]
+            found = {s.key: know.ask(s.question, limit=searches.ANSWERS) for s in searches.questions(reading.load(said))}
+        places = {key: facts[0].where.rsplit(':', 1) for key, facts in found.items() if facts}    # the gate's searches
+        applied = json.dumps({key: f'{path}:{line} the gauge this line gives' for key, (path, line) in places.items()})
         write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
-                 ('write', {'path': 'reading.yaml', 'text': READING}),
                  ('write', {'path': 'sizes.yaml', 'text': SIZES}),
+                 ('write', {'path': 'reading.yaml', 'text': READING}),
+                 ('brief', {}), *(('read', {'path': page}) for page in pages),
+                 ('knows', {}), *(('read', {'path': path, 'first_line': int(line), 'lines': 1})
+                                  for path, line in places.values()),
+                 ('write', {'path': 'applied.yaml', 'text': applied}),
                  ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
         first, out = build_run(root, 'first', Scripted(write, None))
         assert out['report']['status'] == 'finalizing', (out, first.finished)

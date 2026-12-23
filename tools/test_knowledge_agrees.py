@@ -111,7 +111,7 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
     assert not set(closed) - ids, sorted(set(closed) - ids)
     assert len({d['question'] for d in said.values()}) == len(said), 'a question has two answers'
     for key, d in said.items():
-        need = {'question', 'when', 'page', 'answer', 'grade', 'basis', 'agrees', 'supersedes'}
+        need = {'question', 'when', 'page', 'answer', 'grade', 'basis', 'agrees', 'supersedes', 'for'}
         assert need <= set(d) <= need | {'choices'}, (key, need ^ set(d))
         assert d['grade'] in ('A', 'B', 'C'), key
         assert (ROOT / d['page'].partition('#')[0]).is_file(), (key, d['page'])
@@ -131,6 +131,19 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
                 else:
                     node = getattr(node, step)
             assert node == a['value'], f'{key}: {a["at"]} is {node}, the answer says {a["value"]}'
+
+
+def test_every_decision_says_which_pieces_it_is_for():
+    """The brief prints a row where one of its `for` items begins the kind, an element or a technique of the reading."""
+    sys.path.insert(0, str(ROOT / 'engine'))
+    know = importlib.import_module('bench.know')
+    vocabulary = importlib.import_module('bench.vocabulary')
+    names = {*vocabulary.kinds(), *vocabulary.families(), *vocabulary.parts()}
+    words = {'every', 'stones', 'child', 'karat.21', 'karat.22'}
+    for key, (path, row) in know.decisions().items():
+        assert row.get('for'), (path, key, 'no `for`')
+        for item in row['for']:
+            assert item in words or any(n == item or n.startswith((item + '.', item + '_')) for n in names), (path, key, item)
 
 
 def test_a_retired_id_hides_only_its_own_row():

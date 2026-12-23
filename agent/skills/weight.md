@@ -75,6 +75,10 @@ Grades A, B, C: [hang](hang.md). Densities and grams: `engine/weight.py`, `knowl
 - **Do:** even wall; **two** outlets, far apart, at the lowest and least seen places (inside of a bangle, back of a dome,
   inside the finger hole), so investment flows through and the core is held; close by a cast plug or the part over them;
   never a sealed void. `bench.hollow.shell(..., vent=2.0)`: its own default 1.6 is under `cast.hollow.escape`.
+- **Measured (A, practice files):** hollowed signet backs are 1.6 deep under a plate of 1.1 to 1.4 with side walls 0.9 to
+  1.5 (2 files); tall pavé is 0.6 tiles on a 0.6 liner, open through slits and seat holes (1 file); under a small stone the
+  hole is 0.3 to 0.5 of the stone. None of the designs seals a hollow on purpose. Two files carry inside-out shells (1 and
+  8), which a printer reads as voids: look for them.
 - **What fails first (C judgement):** the core shifts and one side of the wall goes to nothing; the polisher breaks
   through where up to 0.2 comes off; investment stays in a pocket behind one hole; a face dents in wear.
 - **Check on the STL:** `parts = mesh.split(only_watertight=False)`; any part with `volume < 0` is a sealed void. Wall by

@@ -14,7 +14,7 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 - **Build:** the centre's dome or cameo, then borders as separate rings of beads, wire and collets (`bench.strands`).
 - **Back** (judgement): closed and smooth; a locket or glazed compartment only if the photo or the order shows one.
 - **Wrong when:** open airy claws, or one flat level where the photo has a tall domed centre.
-- **Build one:** a mourning-style brooch 45 x 35 (C): oval frame 3 wide, centre cabochon 14 x 10 in a closed collet, 16 half-pearls 2.0 round it touching (gap 0.2), a chased scroll shoulder top and bottom, pin and catch on a flat back. Reads false: open claws, one frame with no layering, mirror polish everywhere.
+- **Build one:** a mourning-style brooch 45 x 35 (C): oval frame 3 wide, centre cabochon 14 x 10 in a closed collet, a ring of 25 half-pearl seats 2.0 round it (gap 0.27; 16 cannot surround that stone), a chased scroll shoulder top and bottom, pin and catch on a flat back. Reads false: open claws, one frame with no layering, mirror polish everywhere. **Built and castable, form not judged** (plain form, 45 x 35 x 3.8 mm, 18.3 g in 18k; walls, gaps and print pass, flow asks for extra feeders). Size: no museum brooch of this make opened (C).
 
 ## Art Nouveau
 
@@ -101,7 +101,7 @@ and joints.
 - **Know it (C):** closed backs, stones touching in silver-topped collets, ribbons and sprays, gold in several tones.
 - **Cast:** collet per stone, back closed; cannetille as tight helices, turns overlapping 0.1, wire 0.4 (read as coils,
   not engraved rings). **False when (C):** open claw baskets, equal modern melee, mirror-smooth filigree.
-- **Build one:** a girandole earring 60 high (C): top cluster 12 across, bow 24 wide, three pear drops 14 long on their own loops, the middle one 3 lower; every stone in a closed collet, walls 0.6, stones 0.2 apart, sizes graded down outward. Reads false: identical stones, open backs, drops fused to the bow.
+- **Build one:** a girandole earring 46 high (C): top cluster 12 across, bow 24 wide, three drops 14 long and 6 wide (7 wide collide), each a separate casting hung by a jump ring, the middle one 3 lower; every stone in a closed collet, walls 0.6, stones 0.2 apart, sizes graded down outward. Reads false: identical stones, open backs, drops fused to the bow. **Built and castable, form not judged** (plain form, 46 x 24 mm, 8.5 g in 18k; walls, gaps and print pass, flow asks for extra feeders). Size: recorded girandoles run longer, 55 to 70 ([V&A 417&A-1873](https://collections.vam.ac.uk/item/O144542/), silver and gilt): scaled up in gold it is heavier than an ear should carry.
 
 ## Arts and Crafts (about 1890 to 1920)
 
@@ -122,7 +122,7 @@ and joints.
 - **Cast:** this is the finest of the periods: bars 0.6 at least, millegrain beads 0.4, pierced by exact CAD; the lace of
   the original is thinner than a casting holds, so say so ([machines](machines.md)).
 - **False when (C):** yellow gold, thick rounded frames, no millegrain.
-- **Build one:** a drop pendant 40 x 25 (C): a laurel garland of 2 x 9 leaves 2.5 long on a 0.7 wire, a ribbon bow 14 wide, one centre stone 5.0 and two free drops in collets, millegrain beads 0.4 at 0.5 pitch on every rim, fill no more than 40 percent metal in the front view. Reads false: bars over 1.2, solid ground, yellow metal.
+- **Build one:** a drop pendant 40 x 25 (C): a laurel garland of 2 x 9 leaves 2.5 long on a 1.0 wire, no leaf thicker than its stem (thin stems under fat leaves fail metal flow), a ribbon bow 14 wide, one centre stone 5.0 and two free drops in collets, millegrain beads 0.4 at 0.5 pitch on every rim, fill no more than 40 percent metal in the front view. Reads false: bars over 1.2, solid ground, yellow metal. **Built and castable, form not judged** (plain form, 40 x 25 x 2 mm, 2.8 g in 18k; walls, gaps and print pass, flow asks for extra feeders). Size: as the American platinum brooch 32 x 44 ([Met 53.153.1](https://www.metmuseum.org/art/collection/search/1025)), another kind.
 
 ## Mid-century (about 1945 to 1965) and after
 
@@ -130,7 +130,7 @@ and joints.
   textured gold with lapis and diamonds 84 x 75 x 41 ([M.34-2009](https://collections.vam.ac.uk/item/O1136495/)).
 - **Know it (C):** bark and Florentine texture, free asymmetric clusters, starbursts.
 - **Cast:** textures as real relief 0.1 to 0.3 ([surface](surface.md)). **False when (C):** polished smooth.
-- **Build one:** a cluster brooch 50 across (C): 9 to 13 irregular bark-textured rods 4 to 18 long fanned from one side, 5 stones 3 to 7 in claws set at different heights, texture 0.2 deep, pin on the back. Reads false: mirror symmetry, equal rods, smooth polish.
+- **Build one:** a cluster brooch 48 across (C): 9 to 13 irregular bark-textured rods 4 to 18 long fanned from one side, 5 stones 3 to 7 in claws set at different heights, texture 0.2 deep, pin on the back. Reads false: mirror symmetry, equal rods, smooth polish. **Built and castable, form not judged** (plain form, 48 x 35 x 8 mm, 14.6 g in 18k; walls, gaps and print pass, flow asks for extra feeders). Size: smaller than the records above, 56 to 84.
 
 ## Western reference pieces
 

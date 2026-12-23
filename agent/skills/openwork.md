@@ -3,6 +3,7 @@
 Pierced plates, galleries, lace, trellis. How to build: [filigree](filigree.md) (wire work, panels),
 [flat and layered](flat_layered.md) (first measured plate), [patterns](patterns_exact.md) (counts that close).
 The smallest opening and wire are floors, not choices: `agent/CHECKLIST.md`, Metal.
+Whether the finished file is rich enough against the designers' own: `agent/STANDARD.md`, Openwork.
 
 Grades as on the other workshop pages: **A** measured (designers' training files, museum pieces) or plain geometry,
 **B** a maker's sheet, **C** our judgement. Designer widths are read off a straight projection of the STL (about ±0.05);

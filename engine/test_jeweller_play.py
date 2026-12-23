@@ -68,6 +68,18 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
             assert code == 1 and '`brief`' in said, said
             assert run(job, 'brief')[0] == 0 and run(job, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
+            code, said = run(job, 'hand_over', json.dumps({'notes': 'pool not searched'}))
+            assert code == 1 and '`knows`' in said, said
+            assert run(job, 'knows')[0] == 0
+            known = json.loads((job / 'knowledge.json').read_text(encoding='utf-8'))
+            applied = {}
+            for search in next(r for r in known if r['tool'] == 'knows')['searches']:
+                if search['places']:
+                    path, line = search['places'][0].rsplit(':', 1)
+                    assert run(job, 'read', json.dumps({'path': path, 'first_line': int(line), 'lines': 1}))[0] == 0
+                    applied[search['key']] = f"{search['places'][0]} the gauge this line gives"
+            code, said = run(job, 'write', '-', stdin=json.dumps({'path': 'applied.yaml', 'text': json.dumps(applied)}))
+            assert code == 0, said
             thread = threading.Thread(target=readers, args=(job, stop, answered))
             thread.start()
             code, said = run(job, 'hand_over', json.dumps({'notes': 'one weight'}))

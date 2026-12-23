@@ -127,6 +127,7 @@ at a time, each in a process of its own.
 - **Only ratios are sure** (opening to outside, stone to band), and only across the picture. Say ±5 % at best, and nothing about depth or the back.
 - **Millimetres need one known size:** an ordered inner diameter, ring size, chain or stone. Without one, every size is a guess; say so in the plan.
 - **Never read the opening or the width by eye or off a grey-background picture.** Cut the piece out, fit it (§1, §2), draw the fitted circle back on the photo and look. Readers who skipped this differed by 13 % on one bangle (brief 23 trial, 2026-12-22).
+- **A given size is only as good as its rounding:** a museum's or customer's .75 x .81 x 1 inch is in sixteenths, so each may be off 0.8 mm either way. Match the proportions first; ask before forcing a piece to a rounded number.
 - **Check a second ratio** that did not set the scale (tube width to opening, stone to band). If the two disagree by over 5 %, measure again before building.
 - **Ask the customer:** the inner diameter or ring size, the outside width or height, one thickness, and the weight they expect; ask for a side photo when depth matters.
 

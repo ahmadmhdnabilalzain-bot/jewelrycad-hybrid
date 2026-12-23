@@ -62,7 +62,10 @@ How fast is given only where a source measured it. "No figure known" means: desi
 - **When:** a ring that may change size, or a customer's heirloom piece.
 - **Do:** leave a plain arc at the back with no stones or pattern; say when it cannot be resized (full eternity, tension,
   two-finger, enamel all round). [C] Stones limit the heat a repair may use: `stone_types`.
-- **Number:** plain arc at least a quarter of the circumference, more if size is uncertain. [C]
+- **Number (A, 20 designs of the practice files, `tools/measure_practice.py`):** the unbroken plain arc at the palm (width
+  and thickness within 10 %) runs from 20 to 310 degrees, median about 110; 9 designs leave less than a quarter (90). So
+  designers do not promise resizing by default. A customer who expects it gets 90 degrees or more [C]; under 60, say the
+  ornament will be cut into.
 - **Check on the STL:** which part of the bore has pattern or seats; length of plain arc.
 - **Wrong:** stones set round a band that the customer expects to resize.
 

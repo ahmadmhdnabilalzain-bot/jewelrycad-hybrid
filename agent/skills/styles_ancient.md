@@ -52,7 +52,7 @@ proportion, never as a build size. Old work in the other periods: [western](styl
 - **Know it (C):** tiny fully modelled figures, filigree borders, enamel in small leaves, naturalistic animal heads.
 - **Cast:** carve the figure ([human figure](human_figure.md), [animals](animals.md)); hollow heads; a hoop 2 to 4 wire.
 - **False when (C):** a figure flat like a charm; a modern chunky head on a thick shank.
-- **Build one:** a hoop earring 30 long (C): a tapered hoop 2.0 to 1.2 wire ending in a lion or bull head 8 long, a collar of two beaded wires 0.5 behind the head, the other end plain into the mouth. Reads false: equal thickness all round, a smooth toy head.
+- **Build one:** a hoop earring 30 long (C): a tapered hoop 2.0 to 1.2 wire ending in a lion or bull head 8 long, a collar of two beaded wires 0.5 behind the head, the other end plain into the mouth. Reads false: equal thickness all round, a smooth toy head. **Built and castable, form not judged** (plain form, 29 across mm, 3.5 g in 18k; walls, gaps and print pass). Size: inside the records, 13 to 33 ([Met 74.51.3424](https://www.metmuseum.org/art/collection/search/242859), [V&A 8756-1863](https://collections.vam.ac.uk/item/O111380/)).
 
 ## Etruria
 
@@ -67,7 +67,7 @@ proportion, never as a build size. Old work in the other periods: [western](styl
 - **Cast:** grains 0.4 to 0.6 as geometry in exact rows ([patterns](patterns_exact.md), Granules); say that the fine
   original grain is read coarser. Sheet forms hollow.
 - **False when (C):** random grains, grains of 1 mm and over, bright polished clumps.
-- **Build one:** a disc earring 30 across (C): sheet disc 0.8, a central embossed rosette 10 across with 8 petals, two rings of grains 0.6 (pitch 0.63) and between them a band of 16 triangles of 6 grains each, one beaded rim wire 0.8. Reads false: grains merged to a rough skin, random scatter, printed dots.
+- **Build one:** a disc earring 30 across (C): sheet disc 0.5 (0.8 weighs 10 g, too heavy to wear), a central embossed rosette 10 across with 8 petals, two rings of grains 0.6 (pitch 0.63) and between them a band of 16 triangles of 6 grains each, one beaded rim wire 0.8. Reads false: grains merged to a rough skin, random scatter, printed dots. **Built and castable, form not judged** (plain form, 30 across mm, 6.8 g in 18k; walls, gaps and print pass, flow asks for extra feeders). Size: as a recorded disc of 29, Cypriot not Etruscan ([Met 74.51.3381a](https://www.metmuseum.org/art/collection/search/242814)).
 
 ## Rome
 
@@ -80,7 +80,7 @@ proportion, never as a build size. Old work in the other periods: [western](styl
 - **Cast:** signet body with the intaglio as a separate sunk stone or seat ([relief](relief.md)); snake as one coiled
   body ([wearing](wearing.md) for spring: a cast coil does not spring like wrought gold, say so).
 - **False when (C):** a stone on claws; a snake with a round cross-section all along.
-- **Build one:** an intaglio ring (C): bezel 18 x 15 flat-topped, stone 12 x 9 sunk flush, shoulders swelling from 4 wide at the back to 14 under the bezel, section D, no claws, no engraved ornament on the shoulders. Reads false: thin even shank, raised basket.
+- **Build one:** an intaglio ring (C): bezel 18 x 15 flat-topped, stone 12 x 9 sunk flush, shoulders swelling from 4 wide at the back to 14 under the bezel, section D, no claws, no engraved ornament on the shoulders. Reads false: thin even shank, raised basket. **Built and castable, form not judged** (plain form, bezel 18 x 15, US 7 mm, 17.8 g in 18k; walls, gaps and print pass, flow asks for extra feeders). Size: the bezel inside the records above, 16 to 32.
 
 ## Byzantium
 
