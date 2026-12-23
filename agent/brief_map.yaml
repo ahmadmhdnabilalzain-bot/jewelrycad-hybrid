@@ -464,6 +464,9 @@ parts:
     stage: 3
     stones: true
     skills: [agent/skills/settings_rare.md]
+  - match: [head.bezel, head.v_prong, shank.pave, head.dome_pave, head.signet_table]     # rough stones, cameo, coin, old cuts, tilt
+    stage: 3
+    skills: [agent/skills/uncut_stones.md]
   - match: [bail.hinged]     # parts that move
     stage: 4
     skills: [agent/skills/moving_parts.md]
