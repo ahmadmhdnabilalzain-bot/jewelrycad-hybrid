@@ -10,6 +10,7 @@ import trimesh
 from shapely.geometry import Point, Polygon
 
 import seats
+from scipy.interpolate import PchipInterpolator
 from bench.links import figure_eight, tapered_wire
 from bench.pearls import peg_floor, drilled_pearl
 from cad import chains
@@ -140,7 +141,9 @@ def enamel_ring(outer: float) -> m3d.Manifold:
 
 
 def bell() -> m3d.Manifold:
-    body = turned([(length(r), v) for v, r in BELL])
+    rows, half = np.array(BELL, float).T                  # a smooth profile: straight pieces kink over the detail bar
+    fine = np.linspace(rows[0], rows[-1], 120)
+    body = turned([(length(r), v) for v, r in zip(fine, PchipInterpolator(rows, half)(fine))])
     x = mm(AXIS_U, 0)[0]
     return body.translate([-x, 0, 0]).scale([1, 1, BELL_Z]).translate([x, 0, 0])
 
