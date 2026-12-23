@@ -51,7 +51,7 @@ SOCKET, EYEBALL, LID = .15, (.46, .33, .34), .08                               #
 
 # ---------------------------------------------------------------- the open mouth
 HINGE = (-.5, -1.75)                                                            # x, z the lower jaw turns about
-FANGS = [((1.48, .46, -1.75), (1.50, .47, -2.45), .17), ((1.36, .34, -1.95), (1.42, .33, -1.42), .14)]      # upper, lower: root, tip, radius
+FANGS = [((1.48, .46, -1.75), (1.50, .47, -2.45), .17), ((1.36, .34, -1.95), (1.42, .33, -1.42), .14)]  # upper, lower: root, tip, radius
 TEETH_Y = (.10, .28)
 TONGUE = [(-.2, 0, -1.85), (.7, 0, -1.78), (1.2, 0, -1.90)]
 
@@ -80,7 +80,7 @@ LOCK_THICK = np.array([.44, .52, .49, .38, .22])                                
 LOCK_LIFT = np.array([-.26, -.08, .0, .10, .20])
 LOCK_BEND = np.array([0, -.35, .05, .75, 1])
 LOCK_RIDGE = 1.5                                                               # power under 2: a ridge down its middle
-GROOVE = (.30, .12)                                                             # along each lock: share of its half width off its middle, radius
+GROOVE = (.30, .12)                                   # along each lock: share of its half width off its middle, radius
 TIPS = dict(crown=30, mane=90, beard=145)                                       # landmarks: tips of the first row nearest these degrees
 
 
