@@ -57,7 +57,8 @@ Practice files, mm (`analysis/pairs/GROUP_nonring.md`); each row is one place, s
 - **Check on the STL:** list the sizes of the units in order; ratios of neighbours; left list equals right list reversed.
 - **Wrong:** one unit that jumps (spread the difference over the run); pitch kept while the unit grows, so units collide:
   grow the pitch with the unit.
-- **Measured:** no graded row is in the practice files, so the step above is not measured: judge it on the render.
+- **Measured:** not measured by us (no graded row in the practice files) and no opened source gives a step size:
+  the 8 % is our judgement. Judge it on the render.
 
 ## Clasp and safety: where it sits and what holds if it opens
 - **When:** every necklace and bracelet. Types and sizes: [clasps](clasps.md), [findings](findings.md).
