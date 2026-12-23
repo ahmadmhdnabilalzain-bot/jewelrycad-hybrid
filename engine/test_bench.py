@@ -174,13 +174,30 @@ def test_a_polished_wire_shows_no_zigzag():
     a = [(-.56, -.53), (.43, -1.34), (1.66, -1.67), (2.91, -1.49), (3.73, -.52), (3.6, .74), (2.48, 1.2), (1.73, .23), (2.48, -.33)]
     c = [(.07, -1.12), (.41, -1.49), (.56, -2.03), (.39, -2.51), (-.07, -2.7), (-.6, -2.56), (-1.02, -2.2), (-1.16, -1.74), (-.85, -1.3)]
     coil = [(r * np.cos(t), r * np.sin(t)) for t, r in zip(np.linspace(0, 11, 40), np.linspace(1.6, .35, 40))]
-    pieces = {'a scroll ring': (trace.Finger(9.66), [wires.Wire('A', a, .62, .86), wires.Wire('C', c, .62, .86)]),
+    pieces = {'a plain bent wire': (trace.Flat(), [wires.Wire('bent', [(-3, 0), (0, 0), (2, 1.5), (2, 4)], .7, .9)]),
+              'a scroll ring': (trace.Finger(9.66), [wires.Wire('A', a, .62, .86), wires.Wire('C', c, .62, .86)]),
               'a filigree coil': (trace.Flat(), [wires.Wire('coil', coil, .34, .5)]),
               'a rope border': (trace.Flat(), [strands.Twisted('rope', [(-3, 0), (0, .8), (3, 0)], .9)])}
     said = {name: _shaded(wires.solid(chart, some, step=.04), chart, some, apart=.06 if 'rope' in name else 0)
             for name, (chart, some) in pieces.items()}
     assert all(p95 < 1.2 and p99 < 2 and off < .006 for p95, p99, off in said.values()), \
         {k: np.round(v, 4).tolist() for k, v in said.items()}
+
+
+def test_evening_the_skin_closes_no_opening_and_keeps_wires_and_granules():
+    """Two wires .15 apart, joined at one end, and a row of granules on a bed, the closest a flask takes."""
+    pair = [wires.Wire('left', [(-3, 0), (3, 0)], .6, .8), wires.Wire('right', [(-3, .75), (3, .75)], .6, .8),
+            wires.Wire('end', [(-3, 0), (-3, .75)], .6, .8)]
+    row = [wires.Wire('bed', [(-3, 0), (3, 0)], .7, .7), strands.granules('row', [(x, 0) for x in range(-2, 3)], .7, .9)]
+    a, b = (wires.solid(trace.Flat(), some, fillet=.05, step=.04) for some in (pair, row))
+    loops = sorted(a.section([1, 0, 0], [1, 0, 0]).discrete, key=lambda q: q[:, 1].mean())
+    size = [np.ptp(q, 0)[1:] for q in loops]
+    assert len(loops) == 2 and np.allclose(size, (.6, .8), atol=.02), size
+    gap = loops[1][:, 1].min() - loops[0][:, 1].max()
+    assert abs(gap - .15) < .02, gap
+    top = lambda x: b.section([1, 0, 0], [x, 0, 0]).vertices[:, 2].max()
+    heads, waists = [top(x) for x in (-2, -1, 0, 1, 2)], [top(x) for x in (-1.5, -.5, .5, 1.5)]
+    assert np.ptp(heads) < .02 and min(heads) - max(waists) > .15, (heads, waists)   # five balls, not one bar
 
 
 def test_a_carved_crest_stays_crisp_where_a_round_wire_blurs():
