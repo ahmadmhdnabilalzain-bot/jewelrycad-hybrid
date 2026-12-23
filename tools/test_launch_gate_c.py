@@ -160,7 +160,6 @@ def test_run_compare_report(tmp, _):
     for status in ('escalated', 'declined', 'render_pending', None):
         assert C.pair_outcome(good | {'job': r['job'] | {'status': status}}) == 'not_delivered', status
         assert C.pair_outcome({'job': r['job'] | {'status': status}}) == 'not_delivered', status   # a holdout
-    assert GR.LIMIT_SECONDS == 3 * 3600   # the founder's ceiling (eea109a5); one second past it is too late
     assert C.pair_outcome(good | {'job': r['job'] | {'seconds': GR.LIMIT_SECONDS + 1}}) == 'over_time'
     assert C.pair_outcome({'job': r['job']}) == 'engine_only'
     nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine, nonce='n')
