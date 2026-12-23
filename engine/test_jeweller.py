@@ -1078,6 +1078,26 @@ def test_over_three_percent_without_an_answer_is_said_to_us_first():
         assert misses.to_us(j.folder).startswith('1 of 1 questions had no answer'), misses.to_us(j.folder)
 
 
+def test_a_missed_question_reaches_the_pools_open_list_past_a_crash_and_heads_our_report():
+    sys.path.insert(0, str(workshop.ROOT / 'tools'))
+    import pool_gaps
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})                  # asked before the piece is read
+        (j.folder / 'misses.yaml.part').write_text('cut off mid-wri')       # the process dies here
+        j, _ = job(d, [])                                                   # the job is continued
+        (j.bench / 'reading.yaml').write_text(READING)
+        j.shop.use('ask', {'question': 'qqrt wwxz'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        entries, counts = pool_gaps.merge([], [kept])
+        assert [(e['question'], e['status']) for e in entries] == [('zqxv vbnk plmok', 'open'), ('qqrt wwxz', 'open')], entries
+        assert counts == {kept['kind']: [2, 2, 0]} and kept['kind'].startswith('ring'), counts
+        j.shop.handover.check = lambda out, notes: {'accepted': False, 'reasons': ['checked']}
+        rep = j.shop.handover('')
+        assert list(rep)[0] == 'to_us' and rep['to_us'].startswith('2 of 2'), list(rep)[:3]
+        assert (Path(rep['folder']) / 'misses.yaml').is_file()
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
