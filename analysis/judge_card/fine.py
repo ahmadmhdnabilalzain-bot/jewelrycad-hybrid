@@ -21,17 +21,25 @@ import trimesh
 from scipy.spatial.transform import Rotation
 
 import cases
-from bench import judging
+from bench import edges, judging, look
 from bench.piece import Piece, as_photographed
 
 FAULTS = ('stone_small', 'stone_gone', 'claw_gone', 'shank_thin', 'head_lean', 'loop_turned', 'leaf_mirrored', 'edge_soft')
 SMALLER, THINNER, LEAN_DEG = .92, .90, 5.0
-MIN_PIXELS = .0005          # share of the piece's pixels that must differ from the photo's camera, or nobody can see it
+MIN_PIXELS = .002            # share of the piece's pixels that must differ from the photo's camera, or nobody can see it
 DEPTH_MM = .06
 
 
+def _picture(piece: Piece, width: int = 900) -> tuple[np.ndarray, np.ndarray]:
+    """cases._picture with the bought parts in it: a turned loop is one of them."""
+    cam, k = piece.camera, width / piece.camera.width
+    bodies = [(piece.metal, 1), *((m, 3) for _, m in piece.findings), *((g, 2) for g in look.gems(piece.stones))]
+    ids, depth, _ = edges.raster(cam, bodies, (round(cam.height * k), width), k)
+    return ids, np.where(ids > 0, depth, 0.0)
+
+
 def changed(a: Piece, b: Piece) -> float:
-    (x, dx), (y, dy) = cases._picture(a, 900), cases._picture(b, 900)
+    (x, dx), (y, dy) = _picture(a), _picture(b)
     differs = (x != y) | ((x > 0) & (np.abs(dx - dy) > DEPTH_MM))
     return float(differs.sum() / max(((x > 0) | (y > 0)).sum(), 1))
 
@@ -115,9 +123,10 @@ def _spoiled(p: Piece, fault: str, rng) -> Piece | None:
             return out
         return _deformed(p, lean)
     if fault == 'loop_turned':                       # a bought ring or hook stands a quarter turned
-        if not p.findings:
+        loops = [i for i, (name, _) in enumerate(p.findings) if 'ring' in name]       # not a chain, a pin or a post
+        if not loops:
             return None
-        i = int(rng.integers(len(p.findings)))
+        i = int(rng.choice(loops))
         name, part = p.findings[i]
         turn = trimesh.transformations.rotation_matrix(np.pi / 2, up, part.bounds.mean(axis=0))
         parts = list(p.findings)
@@ -162,7 +171,7 @@ def spoil(piece: Piece, fault: str, seed: int) -> Piece | None:
         if out is None:
             continue
         out = replace(out, plated=tuple(x for x in out.plated if cases._plates(out.metal, x)))
-        if fault == 'loop_turned' or changed(p, out) >= MIN_PIXELS:
+        if changed(p, out) >= MIN_PIXELS:
             return out
     return None
 
