@@ -288,6 +288,7 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
     look.matt = lambda piece, out: {}
     same = text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
         {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]}))
+    same2 = text(same['content'][0]['text'].replace('"build": "b"', '"build": "the same"'))   # a second reader
     thought = {'content': [{'type': 'thinking', 'thinking': '', 'signature': 's'}], 'stop_reason': 'max_tokens', 'usage': {}}
     bad = {'max_tokens': thought, 'cut json': text('{"worst":', 'max_tokens'),
            'schema': text('x', 'schema_enforcement_failed'), 'refusal': text('', 'refusal')}
@@ -310,7 +311,7 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert told['is_error'] and 'judge' in told['content'][0]['text'], (name, told)
         for name in ('max_tokens', 'cut json', 'schema'):                 # asked again, the answer counts
             with tempfile.TemporaryDirectory() as d:
-                j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same])
+                j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same2])
                 (j.bench / 'build.py').write_text(BUILD % 17.35)
                 (j.bench / 'reading.yaml').write_text(READING)
                 assert j.run()['status'] == 'delivered', (name, j.run())
@@ -328,12 +329,13 @@ def test_the_records_name_the_models_that_answered_not_the_one_asked():
     look.matt = lambda piece, out: {}
     same = text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
         {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]}))
+    same2 = text(same['content'][0]['text'].replace('"build": "b"', '"build": "the same"'))   # a second reader
     handed = call('hand_over', notes='x')
     handed['content'].insert(0, {'type': 'fallback'})
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [{**call('write', path='a.txt', text='x'), 'model': 'first'}, {**handed, 'model': 'second'},
-                           {**same, 'model': 'third'}, {**same, 'model': 'third'}])
+                           {**same, 'model': 'third'}, {**same2, 'model': 'third'}])
             (j.bench / 'build.py').write_text(BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             out = j.run()
@@ -585,25 +587,29 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
 
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
-    def reading(*grades):
+    def reading(*grades, worst='the claws'):
         grades = (*grades, *[('SAME', True)] * 3)        # a whole piece: the card asks for six elements at least
-        return text(json.dumps({'worst': 'the claws', 'workmanship': 'nothing', 'elements': [
+        return text(json.dumps({'worst': worst, 'workmanship': 'nothing', 'elements': [
             {'grade': g, 'main': main, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i, (g, main) in enumerate(grades)]}))
     good, bad = reading(('SAME', True), ('WEAK', True), ('MISSING', False)), reading(('SAME', True), ('WEAK', False), ('WRONG', True))
+    good2 = reading(('SAME', True), ('WEAK', True), ('MISSING', False), worst='the claws, again')     # another reader
+    bad2 = reading(('SAME', True), ('WEAK', False), ('WRONG', True), worst='the claws, again')
     with tempfile.TemporaryDirectory() as d:
         Image.new('RGB', (50, 50)).save(f'{d}/p.png')
 
         def ask(*answers):
             client = Recorded(list(answers))
             return judge.judge(model.Model(client, 'recorded'), f'{d}/p.png', {'photo': f'{d}/p.png'}, {}), client.requests
-        no, asked = ask(bad, bad)
+        no, asked = ask(bad, bad2)
         assert (no['same_piece'], no['yes'], no['of'], len(asked)) == (False, 0, 2, 2), no
         assert no['differences'][0]['grade'] == 'WRONG' and no['worst_difference'] == 'the claws', no
         assert asked[0]['output_config']['format']['schema'] == judge.SCHEMA
         assert asked[0]['messages'] == asked[1]['messages'], 'a reader is never told what the first one said'
-        yes, asked = ask(good, bad, good)
+        yes, asked = ask(good, bad, good2)
         assert (yes['same_piece'], yes['yes'], len(asked)) == (True, 2, 3), yes
         assert [e['grade'] for e in yes['differences'][:2]] == ['MISSING', 'MISSING'], yes
+        twice, asked = ask(good, good, good)
+        assert (twice['same_piece'], twice['of'], len(asked)) == (False, 1, 3), twice
 
 
 def test_a_pose_moves_a_casting_but_never_reshapes_it():

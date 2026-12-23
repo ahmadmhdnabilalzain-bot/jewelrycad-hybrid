@@ -61,14 +61,16 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
                     picture(Image.open(path).convert('RGB'))]
     content.append({'type': 'text', 'text': 'Measured on the files: ' + json.dumps(facts, sort_keys=True)})
-    readings: list[dict] = []
-    while len(readings) < judging.READERS:
-        readings.append(_reading(model, content))
+    answered: dict[str, dict] = {}                                    # the same answer twice is one reader
+    for _ in range(judging.READERS):
+        reading = _reading(model, content)
+        answered.setdefault(judging._same(reading), reading)
+        readings = list(answered.values())
         yes = sum(r['same_piece'] for r in readings)
-        if judging.NEEDED in (yes, len(readings) - yes):              # the third reading could not change it
+        if judging.NEEDED in (yes, len(readings) - yes):              # a further reading could not change it
             break
     same = yes >= judging.NEEDED
-    told = [r for r in readings if r['same_piece'] == same]
+    told = [r for r in readings if r['same_piece'] == same] or readings
     found = [e for r in told for e in r['elements'] if e['grade'] in (*judging.FAULTS, 'WEAK')]
     found.sort(key=lambda e: (e['grade'] == 'WEAK', not e['main']))
     return {'same_piece': same, 'yes': yes, 'of': len(readings), 'worst_difference': told[0]['worst'], 'differences': found,
