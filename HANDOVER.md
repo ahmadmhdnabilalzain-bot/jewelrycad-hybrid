@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 23:44 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 00:38 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -67,13 +67,12 @@ says why no lighter one is safe. Print the score from the records:
 | Public pieces outside the 24, read from their records: 19 | 7 done: H5, N6, neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r3 (14.63 / 10.04 g the pair); castable only 7; not signed 5. rehearsal_r1 is also castable in both weights with 3 of 3 readers: its light record only moves into the right file. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
 
 The finished ones, as cast (18k, read from their records). A printer counts only when casting can also fill its kind of pattern: a
-wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). The DWS printer was
-called "XFAB" here until 23:20 UTC: a wrong name, the figures were always the DW 029MKIII HR's. CB18, one earring: 14.9 / 13.4 g.
+wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). CB18 is one earring.
 
 | Piece | Standard g | Lightweight g | Printers whose pattern also casts (of 10) | Casting machines (of 10) |
 |---|---|---|---|---|
 | CB03 | 12.42 | 12.04 | 10 | 10 |
-| CB05 | 37.93 | none safe | 3: Solidscape S300, MJP 2500W, WaxJet 530 | 10 |
+| CB05 | 37.93 | none safe | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 10 |
 | CB06 | 30.58 | 29.00 | 5 | 10 |
 | CB07 | 9.18 | none safe | 2: Asiga Max X27, DWS DW 029MKIII HR | 10 |
 | CB08 | 10.39 | 8.51 | 5 | 10 |
@@ -82,11 +81,13 @@ called "XFAB" here until 23:20 UTC: a wrong name, the figures were always the DW
 | CB13 | 13.04 | 12.35 | 9 | 10 |
 | CB14 | 26.67 | 21.46 | 9 | 10 |
 | CB15 | 36.30 | 31.90 | 10 | 10 |
+| CB18 (one earring) | 14.91 | 13.40 | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 10 |
+| CB21 | 28.62 | 26.81 | 4 | 10 |
 | CB22 | 37.67 | 32.08 | 1: DWS DW 029MKIII HR | 10 |
 | CB23 | 45.10 | none safe | 1: DWS DW 029MKIII HR | 10 |
 | Met 238030 | 26.68 | 21.98 | 5 | 10 |
 | Met 446732 | 53.40 | 42.53 | 5 | 10 |
-| Met 451447 | 304.54 | none safe | 3: Solidscape S300, MJP 2500W, WaxJet 530 | 7 |
+| Met 451447 | 304.54 | none safe | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 7 |
 
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
 
