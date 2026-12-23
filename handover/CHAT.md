@@ -380,3 +380,107 @@ Ledger #107. The app works the other way round today (design first, pay 20 USD a
 > and this whole set up is later. first we need to confirm that the app actually works. these stuff are very simple, what matters is perfect designs first
 
 Session 13 stopped; ledger #107 parked until the designs are proven.
+
+No new message between 10:07 and 10:36 UTC. Told in the chat: the knowledge exam (68 %, not enough), the animal head by the new method failed, the first draft works for one kind of piece, our edges are softer and one ring 56 % heavier than the designer's, pictures take 83 minutes.
+
+No new message between 10:36 and 11:05 UTC. Told in the chat: first drafts match the outline but not the depth, the designer hollows the backs and we do not, why our edges are soft, row settings accepted, the full recheck of old pieces waits for the final merge, a sub session used some Firecrawl credits (stopped).
+
+> Erase it from history
+
+A sheet with cropped test photos had been pushed by the lead's wrong order; `claude/fix-22-row-heads` was rewritten without it (a1b64c85).
+
+> so when you find out there are errors, what solutions are you doing to avoid the same mistake from happening again
+
+Four steps for every fault, now a rule in HANDOVER.md section 8; two guards built.
+
+> the agent cant have a single mistake
+
+Ledger #108.
+
+The founder allowed 19 websites (sources of our numbers, the Met) at 11:35 UTC. Open question to them: pictures without a recorded source, make the repo private or take them out.
+
+No typed message between 11:45 and 12:10 UTC; the founder allowed two more addresses of the Met (its data service and its picture server). Told in the chat: the knowledge exam (64 %, not enough yet), the animal head and its faults, the wrong reason given earlier for our heavier ring (his band is thinner, not hollowed), Arabic names in four scripts (two only raised or engraved), the parts library, the pass mark of the designer test, pictures in 14 minutes for a simple ring.
+
+No typed message between 12:10 and 12:45 UTC; the founder allowed the V&A's data service. Told in the chat: the pave layout is not ready and no longer holds up the rest, stone sizes from phone pictures are not reliable yet and the agent must ask instead of guessing, the lion's mane went from 415 jagged spots to 1, cut-out Arabic names are not good enough. Still open to them: private repo, or public without the photos that have no recorded licence.
+
+No typed message between 12:45 and 13:15 UTC. Told in the chat: the first merge group was not published because one stone test failed (5 of 93 stones on two beads), all three groups land together after the pave layout; stone sizes can be trusted from 100 pixels across; the leaf fan was thrown out; six fair designer pieces remain for the test; the third knowledge exam runs; cut-out Arabic names (picture sent) are much better, four small faults sent back.
+
+> thats not a solution. i need a reason why an hour is needed.
+
+After the lead told that a job is now cut at the hour. Answer from the logs: nothing in the work needs an hour, repeats after late faults do. Ledger #109; fix 30 measures every step, fix 26 the pictures.
+
+> fine so lets give the customer an estimate for the design time it need with a maximum duration of 3 hours.
+> but i need to know the actual cost first to set a price per minute
+
+Ledger #110. The lead answers with what the sessions' own meters show; the true cost of a design is measured on the first complete designs after the merge.
+
+> i need the actual cost once all fixes are done and the design generated is 100% accurate. then we test 5 different designs and check the average cost then divide that to get rate per minute
+
+Ledger #111: the cost is measured on five different designs that pass everything, after the merge and the round-trip test.
+
+No typed message between 13:23 and 13:45 UTC. Told in the chat: two stone-setting tools pass the sign-off on a small ring; a wrong rule of the lead (no claw tip above the stone) is taken out again; the animal head is rebuilt with deeper heads and its fold edges still wobble; stone size ranges are narrow for claws and wide for the rest; our lattice and spray fall short of the designer's in numbers; the merge waits for the last commits.
+
+> any sub session stalling or waiting on you?
+
+Yes: four, held back by the limit of sessions at once; the knowledge exam had been told as running but had not begun. It and a first judge were started.
+
+> all public and dont delete till you are done with them fully
+
+Answer to: private, or public with the 232 photos without a recorded licence removed? Ledger #112: public, photos stay until the work with them is done.
+
+> any sub session stalling or waiting on you?
+
+None then; two that had been refused a machine had been started again. (about 13:58 UTC)
+
+> so many sub sessions are showing yellow dot which usually means waiting for input from your side
+
+All open sessions were looked at: none waited for the founder, their questions had been answered. One real hold-up: 24 had not made the blind pictures 02 needs; ordered first. (about 14:11 UTC)
+
+> the knowledge pool need to match the brain of all the top jewelry designer in the world.
+
+Ledger #113. The lead opened three more knowledge sessions and split the whole field into six areas; the proof is exam round 4 with new sealed cases. (about 14:14 UTC)
+
+> we wont put a limit of hours. we basically quote per minute
+
+Ledger #114. Replaces the three hours. Session 30 changes the code; limits per step stay, to catch a step that hangs. (about 14:24 UTC)
+
+> any sub session waiting on you?
+
+None. All working except the examiner, who waits for the frozen pool, and the Blender session, kept open for the founder. (asked about 15:08 and again about 15:21 UTC)
+
+> so where did you reach with the upgrade of the knowledge pool
+
+57 pages instead of 27; 64 % of the numbers still from weak sources; last exam 44 %, the bar is 95 %. (about 15:13 UTC)
+
+> this picture is too bad too judge on. even with my eyes its not so clear
+
+Ledger #115. Right: the lead stopped the work on that photo; its verdicts do not count. (about 15:33 UTC)
+
+> isnt their any other 3d tough model?
+
+Yes: a ram's head and a griffin head from the Met, gold, four sharp photos each. Two sculptors work on them. (about 15:34 UTC)
+
+> add these to the tests later (two photos of rings, not in git)
+
+Ledger #116: added to the founder's own test, now 13 photos; nobody works on them before everything is confirmed. (about 15:38 UTC)
+
+> any sub session waiting on you? (twice)
+
+None waits on the founder. All 28 looked at, 25 at work, one running tests, two paused on purpose; one waited for the lead's go on #114 and got it. (about 16:05 and 16:10 UTC)
+
+> what is the status of the knowledge pool
+
+Much larger (guide pages 67,000 to 115,000 words), not finished and not at the level of #113: last sealed exam 44 % with the pool, 14 % without, mark 95 %. Open: decision table, weak numbers, hidden sides, makers, examples being tested, Arabic cut-outs. Then freeze, exam round 4. (about 16:13 UTC)
+
+> designers who use matrix gold or rhino. what advantages they have over our agent with blender
+
+The eye and constant correction (88 of 96 recorded misses are shape, count, place, depth), depth, free sculpture and rich openwork, experience, mature tools and parts. We can lead in checking, smoothness, scale, no forgotten mistakes. (about 16:17 UTC)
+
+> is there anything online to fill in the gaps of the tools available in matrix gold and rhino and add them to our disk and blender?
+
+Free: Instant Meshes, ocp-gordon (trial), SAM 3 later (rented machine, price first). JewelCraft duplicates ours. No free parts library or form-to-Rhino-surface tool found. (about 16:21 UTC)
+
+> i wont buy neither softwares, you have to build the gaps.
+> reverse engineer or find something useful online to save you time
+
+Ledger #117. Three sessions started. (about 16:25 UTC)
