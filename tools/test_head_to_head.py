@@ -98,6 +98,29 @@ assert H.compare(D | {'minutes': 75}, D, 0)['minutes'] == 'worse'
 assert H.compare(D | {'minutes': None}, D, 0)['minutes'] == 'unmeasured'
 
 
+# a designer's file in cm: read once, the same factor for every mm on that side
+cm = designer.copy().apply_scale(0.1)
+assert H.file_unit(save(cm, 'cm')) == 10.0 and H.file_unit(save(designer, 'mm')) == 1.0
+C = H.measure_side(save(cm, 'cm'), photo, cam, views=None, unit=10.0)
+assert {v for k, v in H.compare(C, D | {'minutes': None}, 0).items()} <= {'tie', 'unmeasured'}, C
+assert abs(C['grams_18k'] / D['grams_18k'] - 1) < .01 and abs(C['thinnest_mm'] - D['thinnest_mm']) < .01, (C, D)
+
+# piece: our side is the STL the caster gets (what the build's main writes), never the mesh in memory
+fake = tmp / 'fake'
+fake.mkdir()
+(fake / 'build.py').write_text('''import trimesh
+from pathlib import Path
+from bench import camera
+from bench.piece import Piece
+def build(photo):
+    return Piece(trimesh.creation.box(), [], None, camera.facing((600, 600), .04, (300, 300)), [])
+def main(photo, out):
+    Path(out).mkdir(parents=True, exist_ok=True)
+    trimesh.creation.icosphere(1).export(Path(out) / 'x_18k_mm.stl')
+''')
+H.piece(fake, photo, tmp / 'built')
+assert len(trimesh.load(tmp / 'built' / 'ours.stl').faces) == 80
+
 # ---- reading the answers
 def design(i, closer='ours', better='ours', kind='sculpted', honest=True, readers=3, axes=None):
     return {'id': f'd{i}', 'kind': kind, 'honest': honest, 'axes': axes or {'outline': 'tie', 'minutes': 'tie'},

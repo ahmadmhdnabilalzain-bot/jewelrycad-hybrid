@@ -24,6 +24,7 @@ import argparse
 import json
 import math
 import random
+import shutil
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -41,6 +42,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 import castability
 import export
 import finish_metrics
+import units
 from bench import judging, look
 from bench.camera import Camera, photo_mask
 from cad import quality
@@ -167,16 +169,27 @@ def close_window(photo) -> tuple[int, int, int, int]:
     return int(x - side // 2), int(y - side // 2), int(x - side // 2 + side), int(y - side // 2 + side)
 
 
-def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None) -> dict:
+def file_unit(stl) -> float:
+    """10 for a file drawn in cm, 1 for mm (engine/units.py)."""
+    return units.detect(trimesh.load(stl, force='mesh').triangles)[0]
+
+
+def load_mm(stl, unit: float) -> trimesh.Trimesh:
+    return trimesh.load(stl, force='mesh').apply_scale(unit)
+
+
+def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None,
+                 unit=1.0) -> dict:
     """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges. shown: the
     solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
-    mesh = trimesh.load(stl, force='mesh')
+    mesh = load_mm(stl, unit)
     out = {'minutes': minutes,
            'outline': look.outline(Image.open(photo), cam, shown or mesh)['overlap']}
     finish = finish_metrics.measure(mesh, ring=False)
     out |= {'noise_um': finish.get('surface_noise_um'), 'crispness': finish.get('edge_crispness'),
             'seats': finish.get('seat_count') or 0}
-    report, field = castability.analyse(str(stl), kind='ring' if ring else 'pendant', karat=18, designer_file=True)
+    report, field = castability.analyse(mesh.triangles, kind='ring' if ring else 'pendant', karat=18, scale=1.0,
+                                        designer_file=True)
     weight = report['checks'].get('weight') or {}
     out['area_mm2'] = round(float(weight.get('surface_mm2', mesh.area)), 1)     # the union's: no buried faces
     # castability mends what it reads. A capped hole or a surface left out is metal the file does not say: unmeasured
@@ -299,9 +312,11 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     versions = case.get('versions', ['ours', 'designer'])
     if len(versions) not in (2, 3) or versions[-1] != 'designer':
         raise ValueError(f'versions {versions}: two or three, the designer\'s last')
-    meshes, scales = {}, {}
+    meshes, scales, mm = {}, {}, {}
     for who in versions:
-        meshes[who], scales[who] = place(trimesh.load(here / case[who]['stl'], force='mesh'), cam, mask)
+        # our builds are mm; a designer's file may be in cm: read once, the same factor for all its numbers
+        mm[who] = file_unit(here / case[who]['stl']) if who == 'designer' else 1.0
+        meshes[who], scales[who] = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask)
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures, measured = {}, {}
     for who in versions:                                       # one after another: memory
@@ -309,7 +324,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
         pictures[who] = draw(meshes[who], Image.open(photo), cam, work / who, box, size, samples)
         stones = entry.get('stones')
         measured[who] = measure_side(here / entry['stl'], photo, cam, ring=ring, minutes=entry.get('minutes'),
-                                     views=pictures[who], shown=meshes[who], stones=None if stones is None else json.loads((here / stones).read_text()))
+                                     views=pictures[who], shown=meshes[who], unit=mm[who], stones=None if stones is None else json.loads((here / stones).read_text()))
     key = sides(seed, versions)
     sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)
     (out / 'reader.txt').write_text(reader(out / 'sheet.jpg', key), encoding='utf-8')
@@ -322,7 +337,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
         axes = {f'{x} against {y}': against(x, y) for x, y in ((new, old), (old, theirs), (new, theirs))}
     record = {'id': case['id'], 'kind': case['kind'],
               'honest': len(versions) == 2 and honest(case['id'], case.get('honest')),
-              'scale': scales, 'warnings': scale_warnings(scales), 'sheet_dir': str(out),
+              'unit_scale': mm, 'scale': scales, 'warnings': scale_warnings(scales), 'sheet_dir': str(out),
               'axes': axes} | measured
     (keys / f'{case["id"]}.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{case["id"]}.measure.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
@@ -433,17 +448,23 @@ def load_build(folder: Path):
 
 
 def piece(folder, photo, out) -> None:
-    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. Imports and runs that build."""
-    out = outside(out)
-    out.mkdir(parents=True, exist_ok=True)
-    module = load_build(Path(folder).resolve())
-    made = module.build(Path(photo).resolve())
-    from bench.piece import as_photographed
-    made = as_photographed(made)
-    made.metal.export(out / 'ours.stl')
+    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. ours.stl is the delivered STL,
+    what the caster gets: the build's main writes it, into OUT/delivered."""
+    out, folder, photo = outside(out), Path(folder).resolve(), Path(photo).resolve()
+    delivered = out / 'delivered'
+    delivered.mkdir(parents=True, exist_ok=True)
+    if (folder / 'camera.json').exists():                        # the committed fit, not a new one
+        shutil.copy(folder / 'camera.json', delivered)
+    module = load_build(folder)
+    made = module.build(photo)
+    if len(made.poses) > 1:
+        raise ValueError('castings posed one by one: the delivered STL does not lie as the photo shows them')
+    module.main(str(photo), str(delivered))
+    stl, = delivered.glob('*_mm.stl')
+    shutil.copy(stl, out / 'ours.stl')
     made.camera.save(out / 'camera.json')
     (out / 'stones.json').write_text(json.dumps([asdict(s) for s in made.stones], default=float), encoding='utf-8')
-    print(json.dumps({'faces': len(made.metal.faces), 'stones': len(made.stones),
+    print(json.dumps({'faces': len(trimesh.load(stl, force='mesh').faces), 'stones': len(made.stones),
                       'photo_stones': sum(g.count for g in made.photo_stones)}))
 
 
@@ -461,7 +482,7 @@ def main(argv=None):
         piece(a.folder, a.photo, a.out)
     elif a.do == 'run':
         record = run(a.case, a.out, a.keys)
-        print(json.dumps({k: record[k] for k in ('id', 'honest', 'scale', 'warnings', 'axes')}, indent=1))
+        print(json.dumps({k: record[k] for k in ('id', 'honest', 'unit_scale', 'scale', 'warnings', 'axes')}, indent=1))
     else:
         keys = Path(a.keys).resolve()
         print(json.dumps(tally([read_case(Path(s).resolve(), keys) for s in a.sheets]), indent=1))
