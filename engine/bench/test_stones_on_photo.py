@@ -577,6 +577,7 @@ def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one
     for edge, want, doubted in ((41, 40, False), (43, 43, True)):            # 2.05 and 2.15 mm, the pitch says 2.0
         got = S.marked(photo, OUTLINE, [_across(x, 200, edge) for x in (150, 191.5, 233)], px_per_mm=20)
         assert np.allclose(got.seen_px, want) and bool(got.doubt) == doubted, (edge, got.seen_px, got.doubt)
+        assert got.unsure.tolist() == [doubted] * 3, got.unsure
 
 
 def test_a_stone_under_its_setting_is_always_uncertain_even_where_the_measures_agree():

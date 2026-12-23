@@ -85,6 +85,7 @@ class Found:
     why: str
     upto_px: np.ndarray | None = None          # set by find_stones; None on a Found put together by a caller
     doubt: str = ''                            # hand marks: the two measures differ, for the order's questions and the sheet
+    unsure: np.ndarray | None = None           # hand marks: which of the sizes are uncertain
     ask: str = ''                              # what the photo cannot say, for the agent to decide and write down
     ceiling_only: bool = False                 # each size may be far over the stone's: seen_mm gives no number
 
@@ -638,12 +639,12 @@ COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
-def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, setting) -> tuple[np.ndarray, str]:
+def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, setting) -> tuple[np.ndarray, str, np.ndarray]:
     """Each hand-marked edge held against a second measure: the pitch to the neighbours in a row, the table facet, the
     claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. A careful
     mark is never overruled: where a measure disagrees by more than its own uncertainty the size is left as marked and
     flagged. Where all agree, a melee size that close replaces it. Returns the sizes in px and what is uncertain."""
-    sizes, unsure = edge.copy(), []
+    sizes, unsure, flags = edge.copy(), [], np.zeros(len(edge), bool)
     for i in range(len(edge)):
         far = np.linalg.norm(places - places[i], axis=1) * px_per_mm
         like = (np.maximum(edge, edge[i]) < 1.3 * np.minimum(edge, edge[i])) & (far < 1.5 * np.maximum(edge, edge[i]))
@@ -665,17 +666,18 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, sett
                 off.append(least > AGREE * marked_mm)
         if setting or not off or any(off):
             unsure.append((min(values), max(values), not off))
+            flags[i] = True
         if not off or any(off):
             continue
         near = [m for m in seats.MELEE_MM if abs(m - marked_mm) <= PITCH_SURE_MM]
         if near:
             sizes[i] = min(near, key=lambda m: abs(m - marked_mm)) * px_per_mm
     if not unsure:
-        return sizes, ''
+        return sizes, '', flags
     lo, hi = min(u[0] for u in unsure), max(u[1] for u in unsure)
     said = f'one measure only, {hi:.1f} mm' if all(u[2] for u in unsure) else f'{lo:.1f} to {hi:.1f} mm'
     said = f'{setting} setting covers the girdle, {said}' if setting else said
-    return sizes, f'size uncertain: {said} ({len(unsure)} of {len(edge)} stones)'
+    return sizes, f'size uncertain: {said} ({len(unsure)} of {len(edge)} stones)', flags
 
 
 def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None, places=None,
@@ -711,8 +713,8 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
         raise ValueError(f'stones_on_photo.marked: {len(places)} places for {len(at)} stones')
     if setting is not None and setting not in COVERING:
         raise ValueError(f'stones_on_photo.marked: setting {setting!r} is not one of {COVERING}')
-    sizes, doubt = _checked_size(across, px_per_mm, table, claws, places, setting)
-    return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt)
+    sizes, doubt, flags = _checked_size(across, px_per_mm, table, claws, places, setting)
+    return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt, unsure=flags)
 
 
 def over_photo(rgba: np.ndarray, found: Found, outline_px, scale: float = 2.0) -> Image.Image:
