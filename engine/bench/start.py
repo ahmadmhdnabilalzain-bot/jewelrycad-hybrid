@@ -31,6 +31,7 @@ from .flat_plate import FLOOR_MM
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop')
 ROUND_THE_FINGER = ('ring', 'bracelet')
 ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
+STAGGER_MM = 2e-3            # parts are moved apart by this much each before they are joined
 LEVELS = 10                    # steps of a starting dome
 THICK_MM = 1.2                 # a plate's and a dome's starting depth, until a stated size or a second view says
 MARK = '# written by bench.start: '
@@ -239,6 +240,8 @@ def join(solids) -> trimesh.Trimesh:
     made = [m3d.Manifold(m3d.Mesh(np.asarray(s.vertices, np.float32), np.asarray(s.faces, np.uint32))) for s in solids]
     for one in made:
         _mesh(one, 'part')                                                        # an open part would vanish from the sum
+    # flat bases that share one plane leave doubled points in the union, which any vertex merge then tears open
+    made = [one.translate((i * STAGGER_MM, i * STAGGER_MM, i * STAGGER_MM)) for i, one in enumerate(made)]
     return _mesh(m3d.Manifold.batch_boolean(made, m3d.OpType.Add), 'build')
 
 

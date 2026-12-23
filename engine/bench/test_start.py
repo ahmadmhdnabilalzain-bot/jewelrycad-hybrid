@@ -200,6 +200,15 @@ def test_the_live_bench_builds_a_started_piece():
         assert made['changed'] == ['body'], made
 
 
+def test_bases_on_one_plane_join_into_one_closed_body():
+    cam = camera.facing((600, 600), .1, (300, 300))
+    ring = lambda x, y, r: [[x + r * np.cos(a), y + r * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+    parts = [start.solid('dome', ring(x, y, 60), cam, height_mm=4) for x, y in ((200, 200), (310, 200), (200, 330), (310, 330))]
+    parts.append(start.solid('plate', [[170, 220], [350, 220], [350, 310], [170, 310]], cam, thick_mm=3))
+    m = start.join(parts)
+    assert m.is_watertight and len(m.split(only_watertight=False)) == 1
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
