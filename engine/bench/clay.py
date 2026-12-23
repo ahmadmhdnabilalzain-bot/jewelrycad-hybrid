@@ -1065,20 +1065,6 @@ def punch(clay: Clay, only: Clay, apart: float = .33, wide: float = .3, deep: fl
     return _nicked(clay, p, p, radius)
 
 
-def rays(clay: Clay, cam: Camera, centre_px, inner: float, outer: float, n: int, wide: float = .36, deep: float = .13,
-         from_deg: float = 0, to_deg: float = 360) -> Clay:
-    """A rosette of short flat radial cuts round a place on the photo, from `inner` to `outer` mm out, n of them from
-    `from_deg` to `to_deg` (anticlockwise from the photo's right; a whole turn is not cut twice)."""
-    angles = np.radians(np.linspace(from_deg, to_deg, n, endpoint=(to_deg - from_deg) % 360 != 0))
-    way = np.stack([np.cos(angles), -np.sin(angles)], 1) * cam.px_per_mm
-    radius = _tool(wide, deep)
-    ends = []
-    for out in (inner, (inner + outer) / 2, outer):
-        p = pick(clay, cam, np.asarray(centre_px, float) + out * way)
-        ends.append(p + clay.normal(p) * (radius - deep))
-    return _nicked(clay, np.vstack(ends[:-1]), np.vstack(ends[1:]), radius)
-
-
 def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     """The edge or the crease under a line made crisp: the surfaces on both sides, read `reach` mm away from it, are run on
     until they meet. radius: rounding left on the edge, mm. An edge grows, a crease deepens; nothing else moves."""

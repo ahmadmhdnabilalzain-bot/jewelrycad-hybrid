@@ -85,8 +85,8 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   corner, the upper's ends beyond the lower's. A mane or a run of leaves: curved parallel locks, each drawn. A cut leaf: two or
   three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
 - A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
-  `mirrored` as the form is); a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
-  Seen on the kada head: the eye is as the sculptor's. Rays not yet seen on a piece.
+  `mirrored` as the form is).
+  Seen on the kada head: the eye is as the sculptor's.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
@@ -127,7 +127,7 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
 | Last evening of the field | 1 cell (`locks.on(even=1.0)`), then `locks.finish` |
 
 10. **Tool marks last, on the joined and evened field**: matting is even punching (`clay.punch`: 0.33 mm apart, 0.30 wide,
-    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`clay.rays`, not yet proven on a piece: 0.36 wide, 0.13 deep).
+    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (by hand, no tool yet: 0.36 wide, 0.13 deep).
 
 11. **Fetch the original photo before the first crest.** A 527 px copy gave the folds rightly and the nose, lobe end and matting wrongly.
 12. **Size last, with one number**: bring the head to the source's depth by scaling across it (by hand: no tool yet), blended out before the collar, and

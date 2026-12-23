@@ -23,7 +23,7 @@ Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (
 and 137 at .07, with even=.7 0 and 2; a whole head of 23
 locks keeps 202 to 297 at even=.7, 67 to 138 at 1.0 and 46 to 56 at 1.4 (mesh steps .1 and .06); 8 locks on a 25 mm head take about 70 s; a lock
 narrower than 3 steps is not drawn. An eye is `eye`; a mane or a cut leaf is curved parallel locks, a leaf two or three short ones whose
-roots lie inside a big one, lower than it, tips past its end. Punched matting and cut rays: `clay.punch`, `clay.rays`.
+roots lie inside a big one, lower than it, tips past its end. Punched matting: `clay.punch`.
 
       crest (0, high)
         .--.                back: a long hollow flank that dives under the neighbour that lies over it

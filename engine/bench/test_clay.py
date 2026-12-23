@@ -482,18 +482,6 @@ def test_a_masses_flank_runs_into_the_skin_cleanly():
         assert foot < .06, ('the foot is a small radius, not a wall', side, foot)
 
 
-def test_rays_are_short_round_cuts_round_a_place():
-    base = dome()
-    centre = px([0.0], .45)[0]
-    c = C.rays(base, DOWN, centre, inner=1.2, outer=2.0, n=6, wide=.36, deep=.13, from_deg=0, to_deg=300)
-    around_ = np.linspace(0, 2 * np.pi, 720, endpoint=False)
-    el = np.arcsin(np.sin(.45) + 1.6 * np.sin(around_) / 8)
-    h = -proud(c, 1.6 * np.cos(around_) / 8 / np.cos(.45), el)
-    cuts = int(((h[1:] > .06) & (h[:-1] <= .06)).sum() + ((h[0] > .06) & (h[-1] <= .06)))
-    assert cuts == 6 and abs(h.max() - .13) < .02, (cuts, h.max())
-    assert abs(float(proud(c, [0.0], .45)[0])) < .003
-
-
 def test_a_sleeve_thickens_the_form_round_a_bore_and_nothing_else():
     base = dome()
     a, b = 8 * around(0.0, .45) * .9, 8 * around(0.0, .45) * 1.2              # a stub out of the skin, outwards
