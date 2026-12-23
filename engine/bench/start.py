@@ -152,7 +152,11 @@ def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.
 def _under_its_limit(cam: camera.Camera, note: str) -> None:
     """A pixel read through a camera under its limit lands in the wrong place: nothing is built on it."""
     if cam.overlap < camera.MIN_OVERLAP:
-        raise ValueError(f'nothing is built: the camera marks do not fit ({note}). Mend them and run again; see camera.png')
+        raise ValueError(f'nothing is built: the camera marks do not fit ({note}). Do next, running again after each: '
+                         '(1) `ignore:` boxes round everything that is not plain round band (head, shoulders, twists, stones); '
+                         '(2) `head_foot:` and `head_top:` on the head\'s middle line; (3) click 6 or more `inner_px:` on the '
+                         'finger hole\'s nearer rim and `outer_px:` on the band\'s outside. A band that is not round, or hidden '
+                         'for most of the way, cannot fit: ask for another photo')
 
 
 def traced(mask: np.ndarray) -> tuple[list, list]:

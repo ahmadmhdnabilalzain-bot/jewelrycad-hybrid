@@ -266,6 +266,7 @@ def test_a_camera_under_the_gate_is_not_built_on():
             start.start(folder)
         except ValueError as e:                             # refused with the reason: no flat stand-in is handed over
             assert 'BELOW 0.95' in str(e) and 'camera.png' in str(e), e
+            assert all(k in str(e) for k in ('ignore', 'head_foot', 'inner_px', 'outer_px', 'another photo')), e
         else:
             raise AssertionError('built on a camera under its limit')
         assert (folder / 'camera.png').is_file() and not (folder / 'build.py').is_file()

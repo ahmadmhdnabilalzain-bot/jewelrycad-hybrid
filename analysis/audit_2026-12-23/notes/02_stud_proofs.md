@@ -49,3 +49,18 @@ Bar: side view 0.90, median 0.25 mm. Not met.
   shapes were built.
 - The draft's casting carries the post seat; the true shape is the bare head (and a post), so side view is lowered by it
   by an amount not measured. Basket depth was not seen: the bench rule's was used.
+
+## Causes (after the score; `blind_split.py` added then, the frozen scorer unchanged)
+
+| | stud 1 draft / true | stud 2 draft / true |
+|---|---|---|
+| lean, degrees | 33.4 / 34.2 | 19.2 / 20.3 |
+| basket floor under girdle, mm | 2.44 / 1.60 | 2.84 / 2.08 |
+| lowest metal (post seat in), mm | 3.41 / 1.95 | 3.74 / 2.43 |
+| claw top over girdle, mm | 0.70 / 1.28 | 0.68 / 1.38 |
+| seen surface, median / worst mm | 0.30 / 1.35 | 0.34 / 1.59 |
+| unseen surface, median / worst mm | 0.24 / 1.32 | 0.32 / 1.69 |
+
+- Tilt is not the cause. The basket is 0.8 mm too deep (the bench rule, not a reading), and the post's bridge bar stands
+  under and beyond it. The claws are 0.6-0.7 mm lower than the true ones, which stand 0.5 mm over their own table.
+- Seen surface is over the 0.25 mm bar on both: the depth has to be read, or asked.
