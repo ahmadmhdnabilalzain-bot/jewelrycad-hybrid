@@ -139,6 +139,8 @@ def cluster_links():
     piece = K.build(design)
     print(f"  CB23: {len(piece.stones)} stones, {piece.notes[1]} (build {time.monotonic() - t0:.1f} s)")
     assert len(piece.stones) == 200 and solid_failures(piece) == [], solid_failures(piece)
+    links = station._cluster_link.cache_info()
+    assert links.hits > links.misses, f"the repeated cluster links are built again each time: {links}"
     link = piece.solid("station_2")
     lo, hi = link.bounding_box()[0], link.bounding_box()[3]
     stones = [s for s in piece.stones if lo + 1.5 < s.position[0] < hi - 1.5]

@@ -3,8 +3,10 @@ cannot separate, stones in seats. Run: cd engine && uv run python cad/test_brace
 import resource
 import sys
 import time
+from functools import lru_cache
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -19,6 +21,7 @@ from cad import quality  # noqa: E402
 from cad.bracelets import chain, check, ends  # noqa: E402
 
 KINDS = ("curb", "cable")
+build = lru_cache(maxsize=None)(chain.build)  # one build per design; no test changes a built piece
 
 
 def design(kind, length=None, karat=18, gems=()):
@@ -55,7 +58,7 @@ def centrelines_are_linked():
 
 def neighbours_cannot_separate():
     for kind in KINDS:
-        piece = chain.build(design(kind))
+        piece = build(design(kind))
         links = [m for _, m in piece.parts]
         for i in (0, 1, 2, len(links) - 2):
             assert holds_alone(links[i], links[i + 1]), f"{kind}: link {i + 1} comes off link {i}"
@@ -93,7 +96,7 @@ def is_the_ordered_length_taut(piece, ordered, karat=18) -> float:
 def builds_to_the_ordered_length(kind, length, karat=18):
     order = design(kind, length, karat)
     t0 = time.monotonic()
-    piece = chain.build(order)
+    piece = build(order)
     built = time.monotonic() - t0
     report = check.verify(piece, order)
     assert abs(report["size_mm"] - (length or 179.0)) <= check.SIZE_TOL, report
@@ -108,7 +111,7 @@ def builds_to_the_ordered_length(kind, length, karat=18):
 def sets_stones(kind):
     gems = (K.Gem("accent", "round", 2.0, 2.0, 5, "prong", "line"),)
     order = design(kind, gems=gems)
-    piece = chain.build(order)
+    piece = build(order)
     report = check.verify(piece, order)
     assert report["stones"] == 5, report
     is_the_ordered_length_taut(piece, 179.0)
@@ -117,7 +120,7 @@ def sets_stones(kind):
 def passes_the_delivery_gates(kind, karat=18, gems=()):
     """What the job grades on the delivered metal (a short chain: every link is the same solid): print detail, a clean
     STL, the CAD quality gate's wall, surface and detail, and castability's 0.3 mm between bodies."""
-    piece = chain.build(design(kind, 80.0, karat, gems))
+    piece = build(design(kind, 80.0, karat, gems))
     mesh = seats.manifold_to_trimesh(piece.metal())
     detail = detail_metrics.printer_ready(detail_metrics.measure(mesh))
     assert detail["pass"], (kind, karat, detail["fails"])
@@ -127,9 +130,19 @@ def passes_the_delivery_gates(kind, karat=18, gems=()):
     assert topology["degenerate"] == 0, (kind, karat, topology)
     graded = quality.gate(mesh, kind="bracelet", karat=karat, checks=("gauges", "surface", "detail"))
     assert graded["verdict"] == "pass", (kind, karat, graded["failing"], graded["rejects"][:3])
-    gap = min(a.min_gap(b, 1.0) for (_, a), (_, b) in zip(piece.parts, piece.parts[1:]))
+    gap = min(a.min_gap(b, 0.5) for (_, a), (_, b) in zip(piece.parts, piece.parts[1:]))
     assert gap >= 0.3, f"{kind} {karat}k: links {gap:.4f} mm apart, the castability rule is 0.3"
     print(f"  {kind} {karat}k{' with stones' if gems else ''}: gates pass, {len(mesh.faces)} faces, gap {gap:.3f}")
+
+
+def reports_a_close_gap():
+    """check.clearance_failures searches only as far as its rule: a gap under it is still reported exactly."""
+    cube = m3d.Manifold.cube([1.0, 1.0, 1.0])
+    for gap, said in ((0.05, "gap 0.050 < 0.1"), (0.11, None), (0.6, None)):
+        parts = [("a", cube), ("b", cube.translate([1.0 + gap, 0, 0]))]
+        found = check.clearance_failures(K.Piece("curb", parts, 0.0, 0.0))
+        assert (not found) if said is None else (len(found) == 1 and said in found[0]), (gap, found)
+        assert abs(check.gap_under(parts[0][1], parts[1][1], 0.1) - min(gap, 0.1)) < 1e-6, gap
 
 
 def refuses_what_does_not_fit():
@@ -145,6 +158,7 @@ def refuses_what_does_not_fit():
 
 
 def main():
+    reports_a_close_gap()
     centrelines_are_linked()
     neighbours_cannot_separate()
     for kind in KINDS:
