@@ -278,6 +278,9 @@ techniques:
     sources: [repo.group_figurative]
 
 motifs:
+  motif.fish: {name: Fish, definition: "A fish, whole or as a repeated unit.", sources: [gk]}
+  motif.sea_life: {name: Sea life, definition: "Shell, seahorse, octopus, crab and other sea forms.", sources: [gk]}
+  motif.seed_head: {name: Seed head, definition: "A disc or cone of packed seeds: sunflower, pine cone, pod.", sources: [gk]}
   motif.clasped_hands: {name: Clasped hands, definition: "Two hands clasping as a ring's bezel: fede, claddagh, gimmel.", sources: [vam.fede_ring]}
   motif.buckle: {name: Buckle and strap, definition: "A belt or garter with buckle, tongue and strap end.", sources: [vam.buckle_ring]}
   motif.coil: {name: Coiled wire, definition: "Flat spirals and tubes of tightly coiled wire.", sources: [vam.coiled_wire]}
