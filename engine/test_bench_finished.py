@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 from bench import (
+    checklist,
     finished,
     judging,
     vocabulary,
@@ -18,7 +19,7 @@ def card(passed: bool) -> dict:
 
 
 @contextlib.contextmanager
-def pieces_in(files: dict[str, dict[str, str]]):
+def pieces_in(files: dict[str, dict[str, str]], stamped: bool = True):
     """A temporary pieces folder holding the given files, in place of the real one."""
     real = finished.PIECES
     with tempfile.TemporaryDirectory() as tmp:
@@ -27,6 +28,9 @@ def pieces_in(files: dict[str, dict[str, str]]):
         for piece, contents in files.items():
             (root / piece).mkdir()
             for name, text in contents.items():
+                if name == 'sign_off.json' and text != '{':             # signed under the rules as they are now
+                    data = json.loads(text)
+                    text = json.dumps({'rules': checklist.rules_version()} | data if stamped else data)
                 (root / piece / name).write_text(text, encoding='utf-8')
         finished.PIECES = root
         try:
@@ -190,6 +194,22 @@ def test_a_withdrawn_piece_is_neither_castable_nor_offered():
         assert [(p.castable, p.withdrawn) for p in finished.index()] == [(None, 'the claws changed'), (True, None)]
         assert ranked('ring', {'milgrain'}) == ['kept']
     assert not [p.id for p in finished.index() if p.withdrawn and p.castable is True]
+
+
+def test_a_record_signed_under_other_rules_is_no_verdict():
+    signed = {'castable': True, 'grams': 2.0, 'judged': card(True), 'lightweight_reason': 'no lighter safe option'}
+    for old in (signed, signed | {'rules': 'other'}):
+        with pieces_in({'CB02': {'sign_off.json': json.dumps(old)}}, stamped=False):
+            (piece,) = finished.index()
+            assert piece.outdated and piece.withdrawn is None, piece
+            assert finished.hard_set_score()[finished.DONE] == [] and 'CB02' in finished.hard_set_score()[finished.NOT_SIGNED]
+    with pieces_in({'ringx': {'sign_off.json': json.dumps(signed)}}, stamped=False):
+        assert finished.public_table().splitlines()[4].startswith('| ringx | not signed | outdated, sign again |')
+
+
+def test_a_record_signed_under_these_rules_stands():
+    with pieces_in({'new1': {'NOTES.md': NOTES, 'sign_off.json': json.dumps({'castable': True})}}):
+        assert not finished.index()[0].outdated
 
 
 def test_the_score_of_the_hard_set_comes_from_the_blocks():
