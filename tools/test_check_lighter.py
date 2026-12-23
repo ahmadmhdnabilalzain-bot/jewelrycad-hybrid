@@ -42,7 +42,7 @@ def test_the_two_files_are_compared_through_the_build(tmp: Path):
         metal.export(tmp / f'{name}.stl')
     common = tmp / 'build.py', tmp / 'standard.stl'
     code, said = ran(*common, tmp / 'back.stl', '--photo', tmp / 'photo.png')
-    assert code == 0 and said['shows'] == [] and said['views'][0] == 'photo', said
+    assert code == 0 and said['shows'] == [] and said['views']['judged'][0] == 'photo', said
     code, said = ran(*common, tmp / 'front.stl', '--photo', tmp / 'photo.png')
     assert code == 1 and [x['view'] for x in said['shows']] == ['photo', '+Z'], said
     assert np.isclose(said['shows'][0]['area_mm2'], 16, atol=.5) and said['shows'][0]['deepest_mm'] == 1.0, said

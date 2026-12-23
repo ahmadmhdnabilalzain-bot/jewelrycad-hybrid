@@ -13,7 +13,8 @@ files with two names. Where the taken gold would show, that metal stays in and t
 times at most. A builder's own lighter piece is built by their code: it is refused with the views that show the difference.
 
 Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, what was kept
-because a view would have seen it go (lightening.kept_visible: view, mm2 and depth of each round) and every failing check
+because a view would have seen it go (lightening.kept_visible: view, mm2 and depth of each round), from which views that was
+judged (lightweight_views: without a camera the photo's is not among them) and every failing check
 of a version that was not delivered.
 """
 from __future__ import annotations
@@ -125,8 +126,16 @@ def lighter_metal(piece: Piece) -> tuple:
     return None, f'after {KEEP_ROUNDS} rounds of keeping what shows, taken metal is still seen to be gone ({kept[-1]["seen"]})'
 
 
+def _clear(folder: Path) -> None:
+    if folder.exists():
+        shutil.rmtree(folder)
+
+
 def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None) -> tuple[dict | None, str | None]:
-    """(report, None) or (None, reason)."""
+    """(report, None) or (None, reason). What an earlier run left in out_dir/lightweight goes first: a refused version must not
+    lie there as if it were delivered."""
+    folder = Path(out_dir) / 'lightweight'
+    _clear(folder)
     if not standard_rep['castable']:
         return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
     if lighter is None:
@@ -142,10 +151,9 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
                           f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
-    folder = Path(out_dir) / 'lightweight'
     rep = _signed(lighter, folder)
     if not rep['castable']:
-        shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
+        _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     return rep | {'lightening': how}, None
 
@@ -155,6 +163,7 @@ def two_versions(piece: Piece, out_dir, lighter: Piece | None = None) -> dict:
     std = standard(piece, out_dir)
     light, reason = lightweight(piece, std, out_dir, lighter)
     rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
-           'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
+           'standard': std, 'lightweight': light, 'lightweight_reason': reason,
+           'lightweight_views': shown_loss.judged(piece), 'estimate_sources': SOURCES}
     (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
     return rep
