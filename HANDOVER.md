@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 01:55 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 02:09 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -60,10 +60,10 @@ says why no lighter one is safe. Print the score from the records:
 |---|---|
 | **Done: 16** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
 | **Same piece, something is missing: 3** | CB01 panther ring (3 of 3, castable at 13.65 g with 165 stones; its light version of 12.10 g is castable too, but its recess walls are ragged, so it is made again; stone count not yet checked against the photo); CB16 panther pendant (3 of 3, castable at 21.38 g with 211 stones; its light version is built again with the same stones); CB06 skull and snake ring (3 of 3, but taken off the done list on 2026-12-23: 26 pairs of stones are closer than 0.05 mm, the pave is to be spaced again, session 17) |
-| **Castable, not yet the same piece: 4** | CB04, CB10, CB17, Met 450957 (light one castable too now, 28.18 g) |
-| **Stones too close** | since 01:20 UTC on 2026-12-23 the sign-off refuses stones closer than 0.05 mm (`bench.stone_gap`). CB21 failed by 0.003 mm and is mended and signed again. CB06 fails and is off the list. CB03, 07, 09, 10, 11, 22, 23 and CB04 pass; CB05, CB18 and the signets CB08, 13, 14, 15 are still to be checked by the sessions that hold them |
+| **Castable, not yet the same piece: 3** | CB04, CB10, Met 450957 |
+| **Stones too close** | since 01:20 UTC on 2026-12-23 the sign-off refuses stones closer than 0.05 mm (`bench.stone_gap`). Every piece of this table was checked: CB21 failed by 0.003 mm and is mended and signed again; CB06 (26 pairs) and CB17 (11 pairs an earring) fail and must be laid again; all others pass or carry no small stones |
 | **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the 16 is firm for the standard versions only |
-| **Not castable today: 1** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
+| **Not castable today: 2** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) and CB17 (stones too close; round 4 is being built) |
 | Dropped | CB19 |
 | Public pieces outside the 24, read from their records: 19 | 10 done: H5, N6, panther ring (12.48 / 11.13 g), glbr0031 (26.8 g, its zirconias cast in place), neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); castable only 5; not signed 4. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
 
@@ -106,8 +106,8 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | CB04 double lion ring | 0 of 3 (round 4) | castable, 27.57 g, no safe lighter version; the manes are only weak now. Wrong: the upper diamond plate (too many small stones), the right band shoulder (flat slabs, not a rounded coil) |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
 | CB16 panther pendant | **3 of 3** (round 3) | castable, 21.38 g, 211 stones; light version being built again with the same 211 stones |
-| CB17 panther tassel earrings | 0 of 3 (round 3) | castable in both weights, 9.86 / 9.39 g an earring, resin patterns only; muzzle and mouth, the plain top links |
-| Met 450957 ring | 0 of 3 (round 5; rounds 3 and 4: 1 of 3) | castable in both weights, 31.9 / 28.7 g; the shoulder heads are built from too many small parts; one last narrow round, then stop |
+| CB17 panther tassel earrings | 0 of 3 (round 3) | 9.86 / 9.39 g an earring, resin patterns only, but 11 pairs of stones are too close; muzzle and mouth, the plain top links. Round 4 building |
+| Met 450957 ring | 0 of 3 (round 6; rounds 3 and 4: 1 of 3) | castable in both weights, 31.7 / 28.6 g; the shoulder heads read as smooth lumps. Stopped until the animal-head tool of session 03 is there |
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour: five tried on 2026-12-22 (brief 22), none passed.
@@ -122,7 +122,8 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
   with beast heads: 0 of 3 after 57 minutes, 221 g, not yet castable (one casting reads a facet turn of 5.06 degrees against 5.0): the
   chased scrolls came out shallow and equal, the heads as cones. Both go on, for the tools they show to be missing. **The lesson:
   castable inside the hour is near; the same piece is not.** The readers came after 40 and 57 minutes, too late to rebuild.
-- The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
+- The API agent has only run on recorded answers, never live. Since 02:00 UTC it can call the workshop's own tools (`bench.quick_check` and
+  the others the Method names) and has a reader for its rough build (`coarse_look`); before, the Method asked for both and it had neither. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
 - About 98 % likeness: the outline overlaps by 96 to 97 % where measured. That is the outline only.
@@ -158,21 +159,23 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
 | `proof-05-earrings` | CB18 done; CB17 round 4 |
 | `proof-06-necklaces` | `bench.hanging` is in the base (it warns, it never decides "castable"). Now: the three bracelet tests of over 900 s; faster engine code found, same answers on 219 records, being timed |
-| `proof-10-reader-judges` | a dry run of the whole proof chain with spoiled deliveries: six readings recorded, last re-check running |
+| `proof-07-filigree` | a wire lying on a curved skin and chased ornament with real depth, as tools: both were missing in the rehearsals |
+| `proof-10-reader-judges` | a dry run of the whole proof chain with spoiled deliveries. It found that every white or rose piece would have failed (weighed as yellow gold): fixed and in the base. The table is still to come |
 | `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
 | `proof-13-proof-runner` | glbr0031 and the panther ring are done; N7 is being redesigned |
-| `proof-16-ring-bands` | CB02, Met 450957 |
-| `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): last review running, do not merge before it says so. Then CB06: pave spaced again. Decided: metal seen only through a stone is no loss |
+| `proof-16-ring-bands` | CB02 round 5 |
+| `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): its second review found a crash on earring pairs and losses that still pass; being fixed, do not merge before it says so. Then CB06: pave spaced again. Decided: metal seen only through a stone is no loss |
 | `proof-18-design-brief` | the design brief has a budget per section, nothing is dropped unsaid. Now a blind pilot: does a builder with the brief do better than one without, and which pointers does nobody open |
 | `rehearsal-r1` | ring done in 155 minutes. It then read all 96 faults of the first reader rounds: the largest known cause is volume (17: too flat, a cone read as a dome), and a rough build already shows 88 of them. So `bench.coarse_look` (one reader at minute 18, no verdict) is in METHOD.md. Now: a check by numbers for volume, without a reader |
 | `rehearsal-r2` | its hour is over (failed). `bench.quick_check` and `bench.feathering` came out of it and are in the base; now the parrot pendant again with them |
 | `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |
-| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet: hour over, not passed (see "Not proven"); round 2 running, each missing tool goes into the bench |
+| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet: hour over, not passed (see "Not proven"); each missing tool goes into the bench |
+| `rehearsal-r6` | started 02:04 UTC on 2026-12-23: a never-seen pendant full of stones, the first with the new order of work (rough build and one reader by minute 18). Five more photos wait (ring with heads, necklace, brooch, earrings, cuff); their links are only in the photo bank's and the coordinator's sessions |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` has a fix, not committed: its permission check refused, and it waits for the owner's
 yes in that session. It lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
-Finished: 07, 09, 12 (photo bank: 159 unused
+Finished: 09, 12 (photo bank: 159 unused
 never-seen photos, 60 of them sealed for the proof), 14, 15.
 
 **If this account is lost,** these are lost with it, because they live only in its cloud sessions:

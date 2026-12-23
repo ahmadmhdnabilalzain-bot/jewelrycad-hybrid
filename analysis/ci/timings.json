@@ -62,6 +62,8 @@
   "engine/cad/test_ornaments.py": 179,
   "engine/cad/test_necklaces.py": 300,
   "engine/cad/test_pendant_types.py": 100,
+  "engine/cad/test_reading_heads.py": 120,
+  "engine/cad/test_relief.py": 15,
   "engine/cad/test_pendants.py": 12,
   "engine/cad/test_pendant_build.py": 7,
   "engine/cad/test_pendant_forms.py": 43,
