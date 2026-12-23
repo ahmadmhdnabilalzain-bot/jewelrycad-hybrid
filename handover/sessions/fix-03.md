@@ -40,7 +40,7 @@ Earlier, on 54222bec..33ec7e09: 101 files ran; reds then were since mended, or a
    each red is shown red on f58dbb43 too.
 2. The four `cad/` reds above: run them on f58dbb43. Done when each is named as old or mended.
 3. Lost record must fail in the builder's own run (lead's order), `bench/piece.py` `Piece.__post_init__`: raise when
-   library seats were cut and the metal carries no record. It breaks `N6` until `pair()` carries the record; lead to decide.
+   library seats were cut and the metal carries no record. Lead: yes, together with `N6`'s edit, so that `pair()` carries the record.
 4. Rebuild `N7`, `glbr0031`, `met238030` with the library cutters (after the third merge).
 5. Camera scale with session 02: compare a second known length (bore or overall width) in photo and build.
 6. Name why the rim compare missed 2 of 68 stones; band width at 5 places.
