@@ -462,14 +462,16 @@ def dome(x, y):
     z0, z1 = TABLE_Z
     d = np.array([x, y, 0.0]) / np.hypot(x, y)
     t = np.array([-d[1], d[0], 0.0])
-    c = np.array([x, y, 0.0]) - (.3 if y == 0 else .55) * d            # seated on the plate's corner
+    c = np.array([x, y, 0.0]) - (.1 if y == 0 else .55) * d            # seated on the plate's corner
+    g = 1.22 if y == 0 else 1.0                                       # the side corners' knobs are the biggest
 
     def at(out_, side, z):
         return tuple(c + out_ * d + side * t + (0, 0, z))
 
     axes = (tuple(d), tuple(t), (0, 0, 1))
     drop = [at(-1.55, 0, z1 - .45), at(-.75, 0, z1 - .25), at(.05, 0, z1 - .2), at(.45, 0, z1 - .25)]
-    out = [Stroke(Limb(drop, [(.42, .45), (.82, .7), (1.38, .92), (1.18, .8)], tuple(t)), blend=.25),
+    out = [Stroke(Limb(drop, [(a * g, b * g) for a, b in ((.6, .55), (1.1, .85), (1.62, 1.05), (1.42, .95))], tuple(t)),
+                  blend=.25),
            Stroke(rod([at(.15, 0, z0 + .85), at(.05, 0, z1 - .35)], [.85, 1.05]), blend=.4)]
     for k in (1, -1):
         out.append(Stroke(rod([at(1.3, .75 * k, z0 + 1.2), at(1.34, .3 * k, z0 + .7), at(1.25, .5 * k, z0 + .45)], .11),
@@ -642,7 +644,7 @@ def lean(sx, x, y, z):
     return (sx * (x + TILT * (HEAD[2] - z)), y, z)
 
 
-CAP_AT, CAP_HALF = (12.1, 11.05), (2.45, 3.3, 1.8)   # the cap: its middle (from the axis, height) and half sizes
+CAP_AT, CAP_HALF = (11.8, 10.45), (2.3, 3.2, 1.7)   # the cap: its middle (from the axis, height) and half sizes
 
 
 def face_x(y, z, lift=0.0, at=(HEAD[0], HEAD[2]), half=HEAD_HALF):
@@ -670,8 +672,8 @@ def figure(sx):
         Stroke(Ball(lean(sx, 12.35, 0, 6.95), (1.6, 1.6, 2.1), tilted), blend=.5),              # jaw and chin
         Stroke(rod([(sx * 12.6, 0, 6.3), (sx * 12.2, 0, 4.4)], [1.45, 1.3]), blend=.3),          # neck, into the band
         Stroke(Ball(lean(sx, CAP_AT[0], 0, CAP_AT[1]), CAP_HALF, tilted), blend=.1),          # the cap
-        Stroke(Ball(lean(sx, 12.45, 1.5, 11.75), (.95, 1.05, .8)), blend=.1),
-        Stroke(Ball(lean(sx, 12.45, -1.5, 11.75), (.95, 1.05, .8)), blend=.1),
+        Stroke(Ball(lean(sx, 12.2, 1.5, 11.05), (.95, 1.05, .8)), blend=.1),
+        Stroke(Ball(lean(sx, 12.2, -1.5, 11.05), (.95, 1.05, .8)), blend=.1),
         Stroke(rod([(sx * 11.6, -3.2, 10.35)] + on_face(sx, [(-2.0, 10.3), (-1.0, 10.4), (0, 10.45), (1.0, 10.4),
                    (2.0, 10.3)], .05) + [(sx * 11.6, 3.2, 10.35)], .36), blend=.05),                       # its brim
         Stroke(rod(on_face(sx, [(0, 9.6), (0, 8.55)], .05) + on_face(sx, [(0, 7.6)], .2),
@@ -691,7 +693,7 @@ def figure(sx):
     # the cap's chasing: its crest folded over to one side, and two short strokes
     for path, half in (([(-.4, 12.5), (.15, 11.9), (.9, 11.55), (2.0, 11.35)], .17), ([(-2.1, 11.2), (-1.4, 11.8)], .14),
                        ([(-1.45, 10.95), (-.8, 11.45)], .14), ([(1.3, 12.2), (1.9, 11.85)], .13)):
-        pts = [(sx * face_x(y, z, -.02, CAP_AT, CAP_HALF), y, z) for y, z in path]
+        pts = [(sx * face_x(y, z - .6, -.02, CAP_AT, CAP_HALF), y, z - .6) for y, z in path]
         out.append(Stroke(rod(pts, half), 'cut', .04))
     return out
 
@@ -719,10 +721,12 @@ def serpent(sx, sy):
     body = [(11.45, 5.65, 11.1), (12.25, 6.55, 10.2), (12.75, 7.55, 8.8), (12.7, 7.95, 6.9), (12.45, 7.55, 5.0),
             (13.05, 7.1, 3.0), (13.3, 6.1, 1.0), (13.3, 4.9, -.6)]
     half = [.95, .9, 1.02, 1.12, 1.05, .8, .5, .2]
-    pts = [(sx * (x - .35), sy * y, z) for x, y, z in body]
+    pts = [(sx * (x - .35 - (1.0 if sy < 0 else 0)), sy * y, z - (.6 if sy < 0 else 0)) for x, y, z in body]
+
+    back, down = (1.45, .8) if sy < 0 else (0.0, 0.0)                    # the lower pair sits back under the table
 
     def at(x, y, z):
-        return (sx * x, sy * y, z)
+        return (sx * (x - back), sy * y, z - down)
 
     out = [
         Stroke(rod(pts, half), blend=.15),
@@ -750,11 +754,11 @@ def serpent(sx, sy):
         Stroke(rod([at(12.45, 6.95, 11.9), at(12.90, 7.45, 12.2)], [.34, .12]), blend=.08),                  # the ear
     ]
     # the neck, broad and blunt, rising past the head and cross-scored; the lower beasts' stops short
-    run_ = [at(12.0, 6.8, 10.6), at(12.45, 7.9, 11.0), at(12.4, 9.0, 11.0), at(12.0, 9.9, 10.8), at(11.7, 10.3, 10.7)]
-    size = [(1.0, 1.0), (1.45, .9), (1.4, .75), (1.15, .65), (.8, .55)]
+    run_ = [at(11.9, 6.7, 10.7), at(12.4, 7.8, 10.5), at(12.55, 8.85, 9.8), at(12.5, 9.55, 8.7), at(12.3, 9.6, 7.5)]
+    size = [(1.0, 1.0), (1.45, .9), (1.4, .8), (1.15, .75), (.85, .65)]
     if sy < 0:
         run_, size = run_[:3], [(1.0, 1.0), (1.2, .85), (.85, .7)]
-    horn = Limb(run_, size, [(1.0, 0.0, 0.0)] * len(run_), 2.4)
+    horn = Limb(run_, size, [(1.0, 0.0, 0.0)] * len(run_), 2.4)        # it arches back and down the shoulder
     out.append(Stroke(horn, blend=.12))
     mid = horn.middle
     wide, tall = (np.interp(np.linspace(0, 1, len(mid)), np.linspace(0, 1, len(size)), [h[k] for h in size])
@@ -767,7 +771,9 @@ def serpent(sx, sy):
         across = np.cross(d, (0, 0, 1.0))
         across /= np.linalg.norm(across)
         for lean_ in (1, -1):
-            cut = [mid[k] + wide[k] * .97 * np.sin(a) * across + np.array([0, 0, tall[k] * .97 * np.cos(a)])
+            up = np.cross(across, d)
+            up *= np.sign(up[2] + 1e-9)
+            cut = [mid[k] + wide[k] * .97 * np.sin(a) * across + up * tall[k] * .97 * np.cos(a)
                    + d * lean_ * .42 * a for a in sx * np.array([.05, .4, .75, 1.15])]
             out.append(Stroke(rod([tuple(q) for q in cut], .13), 'cut', .02))
     line_ = rod(pts, half).middle
