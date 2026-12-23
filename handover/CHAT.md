@@ -352,3 +352,49 @@ Ledger #103. One top view was already on its way; it was deleted unopened.
 > Build it in
 
 To the question whether the shape reading goes into the agent's tools, sending photos to Google (ledger #102).
+
+> any sub session stalling?
+
+Three judging sessions had never started (limit of 30 sessions); started one after another as places got free. Readers 1 to 3: 11 of 11 true pieces accepted, 28 of 31 planted faults named.
+
+> the easiest way to test the agent is rendering a picture from the STL files made from my designer. then let him convert that image into an  STL then compare those 2
+
+> but first make sure the aUDITS AND FIXES AND UPGRADES ARE DONE AND MERGED
+
+Ledger #105. Closing round sent to all sessions at 09:55 UTC: no new scope, final push by 10:30 UTC, a `status:` line for every finding.
+
+> and confirm that the agent is actually having the access and using the knowledge pool.
+
+> and confirm the knowledge pool is suffucient for the agent to be the best jewelry designer otherwise keep upgrading the pool
+
+Ledger #106. Access yes, use not enforced (being fixed), enough not proven: exam and upgrade on `claude/knowledge-pool`.
+
+> what do you mean? when does this even happen? (about the message "You haven't been charged" shown to a customer who has paid)
+
+Explained: almost never; only when payment and a change request cross in the same moment and a better photo is then asked for. Waiting for the yes.
+
+> customers pay in advance anyway. so they attach their picture then the agent asks them questions like an open chat. the same way i talk you. once the details needed are taken, the customer pays and the agent begins the work. once done, the customer will get notified on email and on his profile page on the app.
+
+Ledger #107. The app works the other way round today (design first, pay 20 USD after approval); session 13 plans the new flow. WB-14's message is no longer needed.
+
+> and this whole set up is later. first we need to confirm that the app actually works. these stuff are very simple, what matters is perfect designs first
+
+Session 13 stopped; ledger #107 parked until the designs are proven.
+
+No new message between 10:07 and 10:36 UTC. Told in the chat: the knowledge exam (68 %, not enough), the animal head by the new method failed, the first draft works for one kind of piece, our edges are softer and one ring 56 % heavier than the designer's, pictures take 83 minutes.
+
+No new message between 10:36 and 11:05 UTC. Told in the chat: first drafts match the outline but not the depth, the designer hollows the backs and we do not, why our edges are soft, row settings accepted, the full recheck of old pieces waits for the final merge, a sub session used some Firecrawl credits (stopped).
+
+> Erase it from history
+
+A sheet with cropped test photos had been pushed by the lead's wrong order; `claude/fix-22-row-heads` was rewritten without it (a1b64c85).
+
+> so when you find out there are errors, what solutions are you doing to avoid the same mistake from happening again
+
+Four steps for every fault, now a rule in HANDOVER.md section 8; two guards built.
+
+> the agent cant have a single mistake
+
+Ledger #108.
+
+The founder allowed 19 websites (sources of our numbers, the Met) at 11:35 UTC. Open question to them: pictures without a recorded source, make the repo private or take them out.
