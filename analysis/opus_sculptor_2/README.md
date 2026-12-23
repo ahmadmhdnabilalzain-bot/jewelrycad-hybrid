@@ -1,5 +1,9 @@
 # Met 15.95.33, one head: form first
 
+**Unfinished, photo refused.** The photos are too soft and too full of reflections to judge the form on. In the originals the head is only about
+583 x 404 px (view 1, 2221 x 2141) and 817 x 539 px (view 2, 3264 x 2448). Do not mend further against them. The two judges' last list (nostril in view 1, rear of the
+near horn's rim and its curl, lip slit, hair fan, lid) is NOT done. The method carries over: trace, masses in clay, one mend at a time, both views.
+
 Photos (CC0): `https://images.metmuseum.org/CRDImages/is/original/15_95_33.jpg` and `15_95_33_2.jpg` (`curl -L`).
 
 - Stage A: `traces.py` (every main form, in the photos' pixels), `tracing.jpg` (over the photos). Some lines were redrawn in stage B after a closer look.
