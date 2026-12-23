@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 05:31 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 06:18 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -22,6 +22,13 @@ them, write the plan in `analysis/audit_2026-12-23/README.md`, send the fixes to
 **First diagnosis, before the findings:** the agent (`engine/jeweller`) has never run live; the web app and the workflows
 still start the older pipeline, not the agent; the first shape of sculpted pieces is wrong (88 of 96 reader misses are shape,
 count, place or depth); no never-seen photo passed within the hour.
+
+
+**Audit so far (2026-12-23 06:18 UTC): 9 of 14 slices merged in `analysis/audit_2026-12-23/findings/`** (02 03 04 07 08 09 10 13 14; still out: 01 05 06 11 12).
+Fix sessions running on their own audit branches: 04 (castable check: size, drains, stones off their seat, unjoined parts),
+10 (the "same piece" rule and its test cases), 14 (verdict tied to the shape, shared shapes); Blender skills on `claude/blender-skills`.
+**Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
+a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 
 ## 1. The goal
 
