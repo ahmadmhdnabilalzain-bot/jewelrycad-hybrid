@@ -4,6 +4,12 @@
 
 ratio: photo over build for each stone, 1.09 when our stone is 8 % small. Both pictures are read the same way at the same
 places, so what the reading gets wrong on one side it gets wrong on the other; the camera's own error moves both alike.
+
+Measured on renders of 8 pieces (halo, pave, shared prong, bezel row, lone prong), one renderer for both pictures: true
+stones read within 0.2 % of 1; a build 3 % small, seats and lips with it, showed on 66 of 68 stones (ratio over 1.01), per piece
+median 1.026 to 1.037. Limits: a gem small inside a seat or lip of full size reads as 1 (the metal's edge is the rim
+seen) except in lone claws. A camera of the wrong scale does NOT cancel: check the metal's outline first. nan is "not
+checked", never a pass. No pass band yet: no real photo has been tried.
 """
 from __future__ import annotations
 
