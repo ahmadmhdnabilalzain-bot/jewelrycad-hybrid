@@ -9,11 +9,14 @@
 9. Shoulders are traced on the main photo laid flat (UPPER_RIBS, LOWER_RIBS) and the built silhouette covers the traces, running up to 0.7 mm past them at the left neck. Finger hole round, not D-shaped; polished.
 10. Round 6 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after the round 6 judging, 2026-12-23)
+## Next (parked after the round 6 judging, 2026-12-23)
 
-- **Not passed yet.** Card tallies (`agent/JUDGE.md`), rounds 1 to 6: 0, 0, 1, 1, 0, 0 of 3.
+- **Not passed.** Card tallies (`agent/JUDGE.md`), rounds 1 to 6: 0, 0, 1, 1, 0, 0 of 3.
 - **Castable:** both versions, signed: 31.72 g, lightweight 28.56 g (18k), 30.1 x 22.4 x 27.0 mm; casting machines 10 of 10, printers 6 of 10.
-- **Round 6 main faults, one per reader:** shoulder carving below the heads reads as smooth lumps; beast heads smooth and dolphin-like (eye low, no brow, jaws or scales); top lobe openwork reads as interlaced loops, not two stacked X letters (the bottom lobe wants a second X too).
-- **Not tried yet:** the figure tools. Heads and shoulder carving were built as swept bodies; `bench.forms` (planes and strokes), `bench.figure`, `bench.face` with `bench.warp` and `bench.chase` were never used (see `agent/skills/figures.md`).
-- **Next step (round 7):** model each head with `forms.Facets` in its own frame, trace brow, eye, jaw and scale lines once, check with `face.check` before and after; two X letters per lobe.
-- **Running:** round 7, a helper of session 16.
+- **The three main WRONG elements of round 6, as the readers described them:**
+  1. Carved ornament below the shoulder heads. Photo: "textured sculpted forms with incised detail, continuing from the heads down the shoulders". Build: "a stack of smooth rounded lumps whose parts do not read as carving".
+  2. Beast heads on the shoulders. Photo: "a carved animal head on each side rising beside the bezel, with brow, jaws and scale or fur texture, the eye high up near the top of the head". Build: "smooth, plain dolphin- or bird-like heads with a ringed eye low on the head, a long beak-like snout and almost no carved texture".
+  3. Top and bottom crosses in the openwork. Photo: "two small separate X letters, one above the other" in each lobe. Build: an interlaced loop lattice at the top, a single framed X at the bottom.
+- **Tried and did not work:** swept bodies for the heads, rounds 3 to 6 (detailed parts read as hardware, one broad sweep as another animal).
+- **Next step:** wait for the animal and mask head tool from landmarks (session 03, from the panther head that passed); this piece is its second test. The X letters are an ordinary rebuild.
+- **Running:** nothing.
