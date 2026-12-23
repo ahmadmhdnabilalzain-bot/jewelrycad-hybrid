@@ -1,10 +1,13 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 14:17 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 19:29 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
+**When the founder opens a session** (ledger #119): say how many questions the agent could not answer from the knowledge pool are open in
+`knowledge/open_questions.yaml` (once merged; `tools/pool_gaps.py --list`), and start closing them together, worst first.
+
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #114),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #119),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -113,6 +116,40 @@ Group 7 (28) starts again from `792b25eb`: 30 2537fcdb (dilution mended), 09 e10
 Findings: three machines with the runner of `claude/findings-table` (56d029c3 or newer; a "no" from before is not real). Knowledge pool freezes 12:55 for examiner round 3 (design d02a5955 final; rows known only from a search preview print UNCONFIRMED).
 **Stone sizes from phone-like pictures FAIL** (03 f367c0f4: real pieces median 8.4 %, worst 41 %, the shown range right in 15 of 25): the tool must say "not readable" and ask; bar 95 of 100 ranges on a new blind set. Lion head: `locks.finish` (B 2908b10e) takes 415 jagged teeth to 1; sign_off must refuse a sculpted
 piece that skipped it. Library (C 514f772d, 15 parts) waits for four mends and one sheet. Arabic cut-out names wait: dots must touch their letters, no pins, two blind readers.
+
+**17:55 UTC:** first tip is in (`543759db`; web tests 118 of 118; `tools/test_launch_gate_c.py` runs again alone, its first run hit a time limit with every printed check ok).
+Second tip (28, `claude/fix-28-proof-run`, `6e7e41c7`): waits for a ray check that refuses a lightened band under the wall floor, and `test_jeweller`; then 30's `f96d1d7d` (a refused scoop is cut again finer).
+Third tip (about 20:30): newest since 17:32 are 11 `0daccb3f` (suites run again), 08 `4c240554`, 02 `1f3b0d48` (not frozen), 24 `089c95b3`, workshop `85a1f45` (final, into the pool). NOT yet: gaps B `3616a09` (corner claws like sticks, foot in the air, 0.09 mm slivers under the light hole), gaps A `b540fd6`, 10 `176e980f` (photo gate refuses 15 clear photos; becomes a check per part).
+Measured: from one photo, within 3 %: stone 16 of 20, band width 10 of 20, thickness 3 of 20, so the builder chooses thickness inside a range and the sheet says so. A wrong stone size: claws from 3 %, bezel 5 %, 27 of 37 pavé stones not checked (03's seat record closes it). A part 5 % too big is not seen by the camera score (24 tries a signed edge measure).
+The wall check does not see a hollow from the inside (reads 1.256 for a real 0.72): 04 mends it. Gaps A was refused the designer files in `training_originals.zip` by its permission check: only the founder can allow it, by typing in that session; do not work round it.
+
+**18:25 UTC:** the second tip is `23814dd1` (`claude/fix-28-proof-run`): merged without conflict in the lead's worktree, tests running (lead 78 files, 23 passed so far; session 12 the job and picture tests; 28 `test_jeweller`). Then published to the work branch.
+It refuses a lighter band whose metal over the scoop is under the floor. A band of 21.0 x 1.3 mm gets no lighter version: the customer must see one weight before paying (30). After it 28 takes 30's `17cc038d` (memory, two readers), 01, the pool.
+**Third tip, newest:** 02 `405a5d36` (frozen; its conflict solution with tip 1 and page lines follow), 05 not final (bead chooser, holding rule also for long stones; a heart needs both lobes held; seven real fields left), 08 waits for 05, 06 b7004b53 + 058d692e,
+26 68be5ed, 24 19c4a518 (when green), 03 about 20:30, gaps C 63f4ad3 + acb8c1c (when green), knowledge workshop d81bba9 (session closed, merged by the pool). The other hashes stand in the entries above.
+**Found:** the link bracelet glbr0031 is about 172.6 mm long, ordered 180, and was signed: the pitch was laid outside the joint line and the ruler measured along a similar wrong line. Gaps C builds the ruler through the joints, a second way from the metal and a list of all linked pieces; the bracelet is rebuilt after the third tip.
+The stricter holding rule refuses 25 stones of H5 and 5 of rg173: work list of the rebuild. Marbled wires came from slivers in `wires.solid`, mended in the shared tool (B), hash to follow.
+**Round trip:** a ring built from a drawing alone by a second session passes lines 8 and 9 with no patch at all, so another kernel or facets don't trip the mark. It does not show that a build from a picture passes. An original with open edges is closed on a copy for weighing only.
+**Sculpting:** griffin b9a61a4 seen by the lead, a big step; brows, lids, lower lip, locks and bags go back, then two new judges. Ram: new pictures awaited.
+**Knowledge:** 59 decision rows (29 still on a weak source). New rule #119: no question without an answer. Every job lists its misses (01), a sweep finds holes first (masters), the pool closes them with a test. Freeze about 20:00, then exam round 4.
+**Founder** typed the go-ahead for `training_originals.zip` in the surfaces session at 18:14; it measures the designer's files now. Blind test of the size reader on five pictures (24 gives, 02 reads) is running. Nothing waits for the founder.
+
+**18:57 UTC:** second tip: `test_jeweller` 42/42 (28); lead's files 51 green, three things mended on the way and not yet published: `bench/pair.py` still called the draft the old way, so every
+earring draft with its own parts crashed in the published first tip (its test was in nobody's list; the fix is 03's `5f8340af`); four clay tests were written and never called (`tools/test_ci_shards.py` found it); one stood-in check left no sizes behind.
+**Lesson:** a list of "files the change can affect" missed one. The whole suite on the final tip stays a must.
+**Knowledge gap, first number (masters, `tools/pool_sweep.py`, `cb2216e`): 38.7 % (within 10) of the agent's questions get an answer beside the point, 50.6 % rest on a weak source.** The founder's mark is 3 %, overall and per kind. Worst: casting and metal, thickness,
+weight and size by kind; being filled. Then a new random sample, never the repaired one. `knowledge/open_questions.yaml` is on `claude/knowledge-pool` since `1f658a0d` with 47 rows. No freeze before the number is right.
+**Thin spots:** rg193 was signed castable with patches of 0.16 mm and only a note "the factory may refuse it". With no refunds that may not pass: 04 finds out what decides, then the rule gets stricter.
+**Surfaces (gaps A `27ce9bba`):** from a designer's file our surfaces match within 0.05 mm at worst, from a photo they are 0.8 to 2.5 mm off: the reading is the limit, not the tool.
+Third tip, newest: 27 3c6578f4 (final), 06 1392fe1e, 10 8f4ff32f (close step for remarks), 24 19c4a518 (green), gaps C 990780b7, gaps A 27ce9bba, 11 0daccb3f, 08 5af53f95 and 05 a27b7da7 (05 final about 20:25), 03 5f8340af. Heads: griffin 60ae1e0 and ram 29e4480 seen, both one more round, then two new judges each.
+
+**19:29 UTC:** second tip: 12's 21 files green, lead's 61 green (three red ones were faults in fixtures and lists, mended). 17 files left with 12, then it is published. The lead also runs about 200 files that stood in nobody's list. `tools/test_launch_gate_c.py`
+is NOT RUN: cut at two hours after eight full customer renders; 12 makes the test render small without changing the product.
+**Heads:** ram `b9d3f68` and griffin `fb9b56f` each went to two new Opus judges: MEND FIRST four times, "outline right, planes and edges melted". **Cause measured by sculptor 3:** smoothing passes after the forms are laid (a .3 mm ledge falls from 83 to 37 degrees) and
+forms that are bell-shaped (never steeper than 23 degrees); locks thin because distance was measured through space, not along the skin. Mended in `clay.py` by session B (smooth only the bare mass, a fold with a real edge, distance along the skin); one merged list per head.
+**Knowledge pool:** `ask` says NOT IN THE POOL (`121e1994`; 3 of 15 still slipped through, so the agent must also answer "fits: yes / beside / weak") and writes the miss into `<job>/misses.yaml` (01: `80650a5f`, `d92d3bd2`), which `tools/pool_gaps.py` lists. The 38.7 % is being worked off; no new number yet.
+**No hour limit:** 30 `b6ee6c88`, first part. **Arabic name pendants:** `8c891a89` not good enough (stalks, bars, scalloped underside); redone with letters and dots in direct contact, about 21:00.
+Third tip, new: 04 9cba76cd, gaps A 98a25e8c + 0423a872 (Patch, FlowAlongSrf), D 991eebae (final), 10 1bf67f73, 06 e5d0e183. Closed: 11, D. A stray branch `claude/eloquent-mccarthy-i5h0l3-tip2` was pushed by the lead by mistake; it can't be deleted from here; nothing uses it.
 
 ## 1. The goal
 
@@ -272,35 +309,25 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 ## 5. What is running now
 
-One coordinating session reviews, merges and tests; the others each own one topic and push to their own branch.
+One coordinating session reviews, merges and tests; each other session owns one topic and pushes only to its own branch. The state of each is in the dated entries above, newest last.
 
-| Branch `claude/…` | Work now |
+| Session | Work now |
 |---|---|
-| `proof-01-general-body` | CB01: light version and record |
-| `proof-02-figures` | a sign-off in both weights on 2.2 million faces takes 521 s instead of 695 (panther ring), same files to the byte: in the base. Now CB09's lighter version by hand |
-| `proof-03-bracelets` | `bench.stone_gap` in the base, CB21 mended. Now: a tool that makes convincing animal heads from landmarks on the photo, because both rehearsals R4 and R5 failed there |
-| `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
-| `proof-05-earrings` | CB18 done; CB17 round 4 |
-| `proof-06-necklaces` | `bench.hanging` is in the base (it warns, it never decides "castable"). Now: the three bracelet tests of over 900 s; faster engine code found, same answers on 219 records, being timed |
-| `proof-07-filigree` | a wire lying on a curved skin and chased ornament with real depth, as tools: both were missing in the rehearsals |
-| `proof-10-reader-judges` | a dry run of the whole proof chain with spoiled deliveries. It found that every white or rose piece would have failed (weighed as yellow gold): fixed and in the base. The table is still to come |
-| `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
-| `proof-13-proof-runner` | glbr0031 and the panther ring are done; N7 is being redesigned |
-| `proof-16-ring-bands` | CB02 round 5 |
-| `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): its second review found a crash on earring pairs and losses that still pass; being fixed, do not merge before it says so. Then CB06: pave spaced again. Decided: metal seen only through a stone is no loss |
-| `proof-18-design-brief` | the design brief has a budget per section, nothing is dropped unsaid. Now a blind pilot: does a builder with the brief do better than one without, and which pointers does nobody open |
-| `rehearsal-r1` | ring done in 155 minutes. Its study of 96 reader faults led to `bench.coarse_look` (one reader at minute 18). It tested four measurements that could find a wrong volume without a reader: none is good enough. Now: compare the depth of the build with what the reading says |
-| `rehearsal-r2` | the never-seen parrot pendant: castable, 18.02 g, 3 of 3 in round two. Now its lighter version, built by hand |
-| `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |
-| `rehearsal-r4` | never-seen bangle, round two |
-| `rehearsal-r7` | started 02:35 UTC on 2026-12-23: a never-seen pair of cluster earrings. r5 is closed: bracelet castable, 0 of 3 on its carved leaf collars; its tool `bench.wrapped_leaf` is in the base |
-| `rehearsal-r6` | started 02:04 UTC on 2026-12-23: a never-seen pendant full of stones, the first with the new order of work (rough build and one reader by minute 18). Four more photos wait (ring with heads, necklace, brooch, cuff); their links are only in the photo bank's and the coordinator's sessions |
-
-A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
-pushed yet". `proof-08-relief` has a fix, not committed: its permission check refused, and it waits for the owner's
-yes in that session. It lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
-Finished: 09, 12 (photo bank: 159 unused
-never-seen photos, 60 of them sealed for the proof), 14, 15.
+| 01 agent | the "Decided" section of the brief: decisions and lessons reach the agent |
+| 02 bench form | blind reading of five pictures, then its merge with tip 1 |
+| 03 stones | a record of every seat, so every gem is compared with its own seat |
+| 04 castable | wall check from inside, short wires, bending and wear, separate bodies |
+| 05 cad core | one bead chooser, one measure of how a stone is held |
+| 06 freeform | shank joins, rg154 (its gap stays open) |
+| 08 seats | three holding points in every builder, then closed |
+| 10 judges | closing of remarks, photo check per part |
+| 11, 24, 26, 27 | last tests; camera proof; faster pictures; flow count |
+| 28, 12 | merges of the second and third tip; plan of the final test run (`analysis/ci/final_run.py`) |
+| 30 order flow | no limit of hours (#114), then weight range, cost and time before payment (#118) |
+| B, C, D | wire skin and joints; scroll ring rg230; round-trip mark |
+| gaps A, B, C | surfaces, stone settings, worn parts that MatrixGold has and we lacked (#117) |
+| two sculptors | griffin and ram heads |
+| pool, craft, masters | knowledge without holes (#119), Arabic cut-outs; freeze about 20:00, then the examiner's sealed round 4 |
 
 **If this account is lost,** these are lost with it, because they live only in its cloud sessions:
 - the build scripts of the CB pieces (their notes, weights and lessons are in the repo);
@@ -314,15 +341,14 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 ## 6. Next steps, in order
 
-1. The records of CB01 and CB16, then the 5 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
-   new readers.
-2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
-   guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
-3. The design brief and the lessons (brief 23) are in the code; prove blind that a build with the brief is better than one without.
-4. Tripo comparison, after the yes.
-5. The proof pieces, designed and judged by Claude sessions with the agent's own pages and tools (#95). A live run through the Claude API only once the app is fully working, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
-6. Learning rounds of 30 never-seen photos until a round has no failure, then the 60 sealed ones.
-7. The launch gate ([analysis/LAUNCH_GATE.md](analysis/LAUNCH_GATE.md)), then the web app: app and `engine.yml` go live together.
+1. Second and third tip merged and tested; every finding of the audit gets its true status.
+2. All finished pieces rebuilt and judged again (none counts as proven now); then the whole suite once, 15 shards.
+3. Knowledge pool frozen, exam round 4 (bar 95 %, no wrong answer).
+4. Round trip on six reserved designer pieces (#105), with the frozen pass mark.
+5. Five different designs for the real cost per minute (#111), one real API run only after a price and a yes.
+6. The founder's 13 photos (#97, #116), only once the lead has confirmed 1 to 4.
+7. Learning rounds of never-seen photos, then the 60 sealed ones with no failure (#108); the launch gate; the web pages (#107, #118).
+8. Merging into `main` and anything that costs money: only with the founder's yes. The photos without a recorded licence go at the very end (#112).
 
 Known engineering debts, none hidden:
 - Signing a large piece needs 6 to 12 GB and up to 20 minutes; on 16 GB run one at a time.
@@ -373,6 +399,9 @@ of what uses it, look at the pictures yourself, then push. Never push red.
 - **Taking outline overlap for likeness.** Drafts scored .96 from the front and .18 from the side. Measure depth on shapes whose truth is known.
 - **Ordering sheets "photo beside ours" into this public repo.** One was pushed and erased. Only our own renders go in.
 
+- **Smoothing a sculpted form after its folds are laid**, and making folds out of bell curves: every edge melts. Smooth the bare mass first, then lay forms with a real edge.
+- **Testing only "the files a change can affect"**: the broken earring draft stood in nobody's list.
+
 **Rule for every fault found:** mend the cause in the shared tool, not in the one piece; add a test that fails on the old code; look for the same pattern
 elsewhere; if the agent could repeat it, write it into the page it must read. Not closed until all four are done or a reason is written down.
 
@@ -405,3 +434,72 @@ sculptor 2 works in the new order: traced lines, masses in clay, judge, detail, 
 a stone on two beads, one stone missing. Findings: 146 of 165 rechecked, none with a test that also passes on the old code.
 
 **14:25 UTC, #114: no limit of hours on a design, the customer is quoted per minute.** Every "three hours" and "one hour" as a cut-off in older lines of this page is void. The code still has it (`LIMIT_SECONDS`) until session 30's change lands in the next tip.
+
+**14:47 UTC, three merges in a row.** First tip: 12's `claude/audit-12-tools-docs` (05982063, groups 6, 7, 8 and the guards, plus 08's 1f10145f being tested); the lead checks and publishes it here, nothing red goes in.
+Second tip: 28 on `claude/fix-28-proof-run`, on top of the first (01, knowledge pool, 09, 26, 30, B). Third tip: 30's #114, 06 (e1d22922, stone count, exact shank), 05's 150 degrees, 02 e74bd83c, 24, 27, 04 262b1ce4,
+03 after 02, 08's holding check on the finished mesh, 11, C, the knowledge branches. After the third tip ALL finished pieces are rebuilt and checked once; some that passed will fail.
+**New rules:** the holding check of every stone runs on the FINISHED mesh (it was read before the finish; corrected 17:24: the R6 stone "open by more than 190 degrees" was a sampling miss of the check, it reads 146.7, 08). A hollow or thin wall must be declared by the design:
+undeclared 0.38 mm in the bore is refused, declared is printed on the sheet with a warning when worn and under 0.5. A band we add ourselves is judged as a declared plain polished face, join included, and still counts (CB03, 06).
+Pool sources carry a grade: A measured, standard, patent or trade school; B maker's data sheet; C forum, shop or judgement, always a range with "ask the caster".
+**Sculptor 2** (`claude/opus-sculptor-2`): masses in clay clearly the same animal, but a fresh judge says MEND FIRST (nose, crown, front bead); eight mends run, then the same judge and a new one look.
+**Findings:** shards 1 and 3 done (48 of 48 each), shard 2 at 46 of 48, then one joined table. **Exam round 4:** 60 cases at the examiner, 32 being rewritten, not sealed yet.
+
+**15:17 UTC:** tip 1 = `4360ba8c` (session 12, 08's bead layout and all guards in); its last tests run in 12 and in the lead's `wt5` (22 files, 16 done, all green). Green there: publish on the working branch. Never merge `fbcf3a1`, `b33ed80b`, `0104a2a6`, `725004d1`.
+Tip 2 (28) takes 01 `102e02cf` in place of 0875589b. Tip 3 adds 03 `1496dbe7` (rim compare: a build 3 % small seen on 66 of 68 stones), 10 `305e0401` (flat faces lit so honest ones pass; `dark_share` stays .40, 26's .50 is wrong), 06 `7306296f`.
+Findings: `claude/findings-table`, `findings_table.md`: 165 = 140 fixed, 13 partly, 8 open, 2 founder, 2 switch; all 11 P0 fixed.
+Rules set: round trip line 8 (no patch over 0.15 mm2 more than 0.12 mm off) is pass or fail; line 9 (fine lines, soft edges) is being built (D). A gem must fit its own seat, checked without a photo (03). `judging.py` still passes on 2 of 3 judges: 10 makes any open remark hold the piece.
+An added band is graded against the sketch with that same band on it, and by itself as a polished face (06). CB03 and rg154 stay refused until then; rg154's gap under the curl must stay open.
+Knowledge pool `a3f16cbb`: every figure shows its grade; 818 of 1279 figures in mm are weak (C). Ordered: ONE decision table, one answer a question, for all that breaks a piece or loses a stone; the pool is frozen for exam round 4 only after that. New pages wait for the merge: workshop, masters `729089af`, world `09b2452f`.
+Arabic cut-out names: two blind readers refused two of seven (letters that never join were joined, dot pairs melt, rings swallow letters). No name plate passes until the tool is mended and new readers accept seven new names. Kufic: engraving only.
+
+**15:39 UTC. First merge blocked by one red test** (`test_pave_held` on 4360ba8c): the bead layout accepts a bead that only just reaches the gate's 0.06 mm (0.012 over), and the gate's sampling sometimes misses it. 08 gives every
+bead a margin (hash to 12 about 16:30), then makes the gate exact. The lead's own 22 files there: 21 green, test_jeweller still running. 12 runs all other files. `HOLE_PAST` and the test stay as they are.
+**Second merge** (28): without 01 and the pool, which clash; 01 sends ONE green hash of 102e02cf plus the pool. In `engine/bench/words.py` session 11's mirroring of a seal stays, the pool drops its own.
+**Third merge, newest hashes:** 06 04c46697, 24 725afcc1, 08 391f0663 (stones held on the finished mesh, 94 of 94), B 9244e894, C 74c67e8e, 10 305e0401; the rest as listed under 14:47 and 15:17.
+**#115: the founder refused the head photo (Met 15.95.33): too unclear to judge on.** The head is only 583 px wide in it. Its judges' verdicts do not count. New sculpting tests, sharp and from four sides: ram's head Met 547771
+(sculptor 2, `claude/opus-sculptor-2`, `analysis/opus_sculptor_ram`) and griffin head Met 324171 (sculptor 3, session_013JoX2ebEVTAaxhNgLwh8Sr, `claude/opus-sculptor-3`): clay masses, then two fresh judges, then detail, then metal.
+10 mends the photo check (what is resolved on the jewel, not the size of the file) and lists every refused photo; pieces judged on one are judged again.
+**Rulings:** the fitted camera is worked out again by the hand-over from saved inputs, the build's own word is not accepted (24). What a check cannot read holds the sign-off, a note is not enough (03, open claws). Every remark of every judge is
+settled before a piece passes, in the code too (10). No bar between Arabic letters that do not join; name plates stay refused until new readers accept a new sheet (craft).
+**Judges of the head** (archived, for a new sheet use fresh ones): session_013JoX2fjJSqkyWBuz7ZosZV, session_013JoX2focQTyA4QE7N4yg53.
+**#116:** two more photos for the founder's own test (13 now); given in the coordinating session's chat, not in git, nobody opens them before the confirmation of #97.
+
+**16:20 UTC. First tip = 12's `f500ac1a`** (4360ba8c plus two test fixtures: a thin band as the case without a light version, a 3DM in the locket's made-up hand-over; no assertion weaker). Tests on it: all files nothing of 08's touches are green
+(61 split between 12 and the lead, one of each side still running), test_jeweller 40 of 40 (39, plus the mended one run alone). Missing: 08's bead margin 0.083 mm (about 16:50; no stone left out silently: larger beads, better places, pitch, else
+refused by number), then 15 files only: pave_held, pave_groups, surface_pave, surface_pave_batch, sculpt_pave, single_seats, main_stone, pave_args, petals, parts, seat_detect, bench/test_pave, job, handed_over, bench_finished.
+The whole suite (about 14.6 h in one line) runs once, on the final tip, dealt over about 8 machines (12 writes the plan in `analysis/ci`).
+**Second tip = 28's `31ee9082` + `9620d8d5`.** Red there: the lighter version of a plain 1.7 mm band (printer turn 5.03 against 5.0, seen since PC-10 reads stricter, which is right); 28 cuts the scoop finer. 01 with the pool joins it if green by 17:30, else third tip.
+A test that turns red because the product answers differently is reported with the reason, never rewritten to go round it.
+**Third tip, new hashes:** 04 a075b6b4 (free wires), 24 fcea9eae (angle not proven is said on the sheet), 27 d2f6d486 (flow count steady when turned; 04's yes missing), 30 #114 started. A length read off the photo carries the error of its unproven direction;
+over 2 % on a deciding size it is an open line. Open planted faults: stone missing, wire 0.12 at its root (04), beads on one side, stone on two beads (08).
+**Knowledge pool `66f36d36`** (all writers' pages, one red: enamel line, 01). Decision table: five sessions write their rows, the pool edits. New: stones e368831, heads and carving depths 26c955d, styles b0f882a (examples being built and checked). Then C numbers, freeze, exam round 4.
+
+**16:52 UTC. First tip = 12's `6116f128`** (f500ac1a plus 08's `def73500`: the stone gate samples at 0.01 instead of 0.02 mm; no limit moved, layout unchanged). The bead margin of 0.083 mm is WITHDRAWN: it left stones out or sank them; a margin is only a
+wish between layouts that hold all stones. `test_pave_held` is green. Still running: 27 files dealt over 12 and the lead (`wt6`), then `test_verify`. All green: publish here.
+**Second tip (28), `f93a4ada`:** takes 6116f128. The scoop of the lighter version gets a finer surface only where the normal one fails the turn grade (memory under 6 GB, limit 5 degrees untouched; still rough = no lighter version, with the reason). 01 joins only with a green joint hash.
+**Third tip, new hashes:** 03 a5d1a3a5 (gem in its own seat; next: a gem whose height or tilt is not read is an open line, then a record of the seat made in `seats.py`), 04 569d7d8e (stone counts, bought chain; next: count per part of the piece, from the reading), 24 73fe226f (replaces 85008292;
+its 1.3 % rests on one photo until five are measured), 02 c4284aa3 not final (width in 26 and thickness in 10 of 54 rings within 3 %; what stays over 3 % is asked), 11 98d1cc35, C 1823e5ef, gaps B a8028df0, world 3ef50d1. 05 a5b9197 not yet. 06 058d692e not alone (it lets rg154 pass by filling its curl gap).
+**#117, gaps to MatrixGold, built by us** (table: `analysis/audit_2026-12-23/matrixgold_gaps.md`, 18 have, 19 partly, 5 missing): A `claude/gaps-a-surfaces` (both free packages dropped, our own 20 lines are as good or better; surface through curves, then blend), B `claude/gaps-b-settings` (free prongs and channel on any path done;
+gallery, more cuts, fancy pave, invisible follow), C `claude/gaps-c-follow-and-worn` (changing ring size, length or melee breaks three of four pieces: photo size and ordered size are one constant; being parted). Open to our machines since today: gemvision.com, docs.mcneel.com, www.riogrande.com.
+**#118:** what the customer is asked and shown before paying, no refunds, every order is done. Engine part queued with 30 after #114.
+**Knowledge pool `b482bc1d`:** 40 decisions (23 A, 2 B, 15 C). Freeze waits for three things: the 86 weak figures that decide breaking, losing a stone or fit; `brief.py` printing decisions and lessons in 20 of 20 pieces (was 1 of 20, session 01's first job); all pool tests green. Then exam round 4. Figures session closed at 43020b7.
+**Practice rings rg193 and rg230** (C, `claude/master-c-library`): close, not the same yet; the lead's list first, then two fresh judges each.
+**Sculpting:** griffin `bae9df7`: judge 1 MEND FIRST (mouth, beak planes, crest front, ear knob, nine packed locks; surface looks inflated, gold has planes and firm edges), judge 2 running; 5 % too long, sculptor checks. Ram: MEND FIRST earlier, mends run, next version to two new judges.
+Cameras from several photos: leaving marks out one at a time did NOT see a camera 9 to 15 degrees off; marks kept out from the start did (0.85 against 0.04 mm). That is the check from now on (24).
+A nick found by `bench.nicks` refuses once it shows no false one on all practice files and finished meshes (11).
+
+**17:22 UTC. First tip 6116f128:** the lead's side 13 of 14 files and `test_verify` green; `cad/test_heads`, `tools/test_launch_gate_c` (long render, on f500ac1a, may hit its 90 minutes) and session 12's 12 files still run. No red.
+**Second tip (28):** 6116f128 merged in. Decided: the 1.3 mm band MAY get a lighter version (6.6 %) if it passes the whole sign-off; then the "nothing to take out" case of the test becomes a band where a rule leaves nothing, and 1.3 mm becomes a new case of its own.
+**Third tip, new hashes:** B f6f7cada then dbd956e1 (`clay.plane`), 11 98d1cc35 (long suites green), 27 b2905c10 (replaces d2f6d486; from 8 thin spots up four poses, the worst decides), 10 91606f1e, D d97a1849, gaps A 617326d, gaps B 785c884, gaps C af939f5, 03 a5d1a3a5 (NOT 4613b417 or 358fb145 before the seat record is in).
+**No piece is a pass now:** `judging.py` holds on any open remark; all 29 stored passes are held. The loop gets a closing step (10): a separate judge looks at one remark on the new build; twice "still there" = another way of building it; four times = held and the lead is told.
+**Comparison with the original (D):** line 9 frozen (no seen patch over 0.05 mm2 more than 0.07 mm off): 8 of 8 fresh faults caught, 1 of 18 honest copies fails (even skin on fine granulation; goes to an eye). Proof that an honest build can pass: D's drawing, built blind by gaps B.
+**Resize:** `python -m bench.follow` and `agent/skills/resize.md`; three of four pieces follow a new size. It does not refuse a hand-over; the sheet names what follows. Chain and bracelet length is to come from the pitch, never typed.
+**Sculpting rule, corrected:** planes where the light breaks in a line, domes where it rolls. "Planes and firm edges" everywhere was wrong (it made a board of the ram's forehead). Griffin: joint list of two judges is being mended, halfway pictures to the lead, size .982. Ram 316d43c: seven mends by the lead, not to judges yet.
+**Arabic cut-outs:** second sheet not sent to readers (hamza a lump, dots of shin melt, letters on posts). Next: two dots a dash, three a caret, a pen-stroke line the letters touch, or a bar set back behind; first look about 19:30.
+**Knowledge pool `bcf81c76`:** all branches in, 369 weak figures in mm on show (923 before). Freeze 19:30 if 01's "Decided" section is in by 18:30. 16 recipes nobody has built are marked so; the six that move go to gaps C. World session closed (aecce99: 11 of 11 built, five wrong numbers found).
+**New check (04):** parts meant to be separate must stay apart in the final mesh. **Weekly limit of the account:** 23 % used at 16:50, resets 30 December about 04:00 UTC; close sessions when their job is done.
+
+**17:32 UTC. FIRST TIP IS IN:** 6116f128 merged and pushed on `claude/eloquent-mccarthy-i5h0l3` (543759db). 13 of 13 files of session 12 and 14 of 14 plus `test_verify` of the lead exit 0; web tsc and lint clean, web tests running; `tools/test_launch_gate_c.py` hit its 90 minutes on a shared machine and runs again alone. Plan of the final run: 01e0003d (`analysis/ci/final_run.py`, 15 machines, about 90 minutes), nothing starts before the final hash is named.
+**Third tip, more:** 08 0494978d (then: stone on two beads, beads on one side), B 8691076a (lean check dropped), gaps C a6eedb3 (nine worn parts, after its test_jeweller), 02 8e281b52 NOT frozen (thickness is the builder's decision inside a measured range, never a question to the customer).
+**Pool 1245a627.** Before the freeze: `for:` on all decisions, "Decided" in 20 of 20 briefs (01, 18:30), melee/sieve table checked against an opened trade table.
+**Griffin 490fe8c:** mouth right; crest and ears too hard, back to the sculptor; back camera stays the OLD one (24 marks left out in turn show no gain). Four views about 18:30. **Scroll ring rg230 9a468210:** outline and sizes within 0.07 mm, seven faults of form sent back. **Arabic:** letters free, bar set back behind them (5775b356, B); dots become real dots on set-back necks; renders about 19:00.
