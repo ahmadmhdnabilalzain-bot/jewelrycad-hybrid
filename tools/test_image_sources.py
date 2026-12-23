@@ -4,12 +4,14 @@ Every image git tracks has one line in tools/image_sources.tsv: path, a tab, the
   own render or plot
   designer piece rendered
   photo; <licence>; <file>:<line>    the tracked file and line that records the licence
-  unrecorded                         a photo, or a sheet holding one, with no licence recorded in the repository
-  not sure
-`unrecorded` and `not sure` are only for pictures that were there when the list was made; their number may fall, never rise.
+  no licence recorded; kept until done (#112)
+                                     a photo, or a sheet holding one; only for the closed list in tools/kept_photos.tsv,
+                                     which says what still needs each. They go in one step when the work is done.
+  not sure                           only for pictures that were there when the list was made; their number may only fall
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
 import tempfile
@@ -18,8 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LIST = 'tools/image_sources.tsv'
 OURS = ('own render or plot', 'designer piece rendered')
-OPEN = ('unrecorded', 'not sure')
-UNRECORDED_AT_MOST = 241     # counted when each picture was looked at; lower it as licences are recorded, never raise it
+KEPT = 'no licence recorded; kept until done (#112)'
+KEPT_LIST = 'tools/kept_photos.tsv'
+KEPT_CLOSED = '3e32c0a8bb3d93162d90c9bfbac18787d657549e5d4d8f9069a76fccf38cec18'     # of its paths: new only when lines leave
+NOT_SURE_AT_MOST = 9
 SUFFIXES = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.svg', '.ico', '.avif', '.heic'}
 STARTS = (b'\x89PNG', b'\xff\xd8\xff', b'GIF8')          # an image under another name
 
@@ -56,18 +60,19 @@ def recorded(root: Path, word: str) -> bool:
     return record.is_file() and int(match[2]) <= len(record.read_text().splitlines())
 
 
-def problems(root: Path, listed: dict[str, str], unrecorded_at_most: int) -> list[str]:
+def problems(root: Path, listed: dict[str, str], kept: set[str], not_sure_at_most: int) -> list[str]:
     out = []
     for name in images(root):
         word = listed.get(name)
         if word is None:
             out.append(f'{name}: no line in {LIST}')
-        elif word not in OURS + OPEN and not recorded(root, word):
-            out.append(f'{name}: say one of {OURS + OPEN} or `photo; <licence>; <file>:<line>`, not {word!r}')
-    count = sum(word in OPEN for word in listed.values())
-    if count > unrecorded_at_most:
-        out.append(f'{count} lines say unrecorded or not sure, at most {unrecorded_at_most} may: '
-                   'a new picture needs its licence')
+        elif word == KEPT and name not in kept:
+            out.append(f'{name}: {KEPT!r} is only for the pictures in {KEPT_LIST}; a new picture needs its source')
+        elif word not in (*OURS, KEPT, 'not sure') and not recorded(root, word):
+            out.append(f'{name}: say one of {OURS} or `photo; <licence>; <file>:<line>`, not {word!r}')
+    count = sum(word == 'not sure' for word in listed.values())
+    if count > not_sure_at_most:
+        out.append(f'{count} lines say not sure, at most {not_sure_at_most} may: a new picture needs its source')
     return out
 
 
@@ -87,7 +92,7 @@ PNG = b'\x89PNG\r\n\x1a\n' + bytes(8)
 
 def test_an_image_without_a_line_is_named():
     root = repo({'a.png': PNG, 'b.JPG': b'x', 'c.txt': b'x', 'hidden.dat': PNG})
-    assert sorted(problems(root, {'a.png': 'own render or plot'}, 0)) == [
+    assert sorted(problems(root, {'a.png': 'own render or plot'}, set(), 0)) == [
         'b.JPG: no line in tools/image_sources.tsv', 'hidden.dat: no line in tools/image_sources.tsv']
 
 
@@ -95,25 +100,43 @@ def test_a_line_must_be_one_of_the_words():
     root = repo({'a.png': PNG, 'NOTES.md': b'first\nPublic domain\n'})
     subprocess.run(['git', 'rm', '-q', '--cached', 'NOTES.md'], cwd=root, check=True)     # a record need not be a picture
     for bad in ('', 'found on the web', 'own render', 'photo', 'photo; CC0', 'photo; ; NOTES.md:2',
-                'photo; CC0; NOTES.md', 'photo; CC0; NOTES.md:3', 'photo; CC0; gone.md:1'):
-        assert problems(root, {'a.png': bad}, 1), bad
-    for good in ('own render or plot', 'designer piece rendered', 'unrecorded', 'not sure',
-                 'photo; Public domain; NOTES.md:2'):
-        assert not problems(root, {'a.png': good}, 1), good
+                'photo; CC0; NOTES.md', 'photo; CC0; NOTES.md:3', 'photo; CC0; gone.md:1', 'unrecorded'):
+        assert problems(root, {'a.png': bad}, {'a.png'}, 1), bad
+    for good in ('own render or plot', 'designer piece rendered', KEPT, 'not sure', 'photo; Public domain; NOTES.md:2'):
+        assert not problems(root, {'a.png': good}, {'a.png'}, 1), good
 
 
-def test_no_new_picture_may_be_unrecorded_or_not_sure():
+def test_only_a_picture_on_the_closed_list_may_be_kept_without_a_licence():
     root = repo({'a.png': PNG, 'b.png': PNG})
-    listed = {'a.png': 'unrecorded', 'b.png': 'not sure'}
-    assert not problems(root, listed, 2)
-    assert 'unrecorded' in problems(root, listed, 1)[0]
+    listed = {'a.png': KEPT, 'b.png': KEPT}
+    assert not problems(root, listed, {'a.png', 'b.png'}, 0)
+    assert problems(root, listed, {'a.png'}, 0) == [f'b.png: {KEPT!r} is only for the pictures in {KEPT_LIST}; '
+                                                    'a new picture needs its source']
+
+
+def test_no_new_picture_may_be_not_sure():
+    root = repo({'a.png': PNG, 'b.png': PNG})
+    listed = {'a.png': 'not sure', 'b.png': 'not sure'}
+    assert not problems(root, listed, set(), 2)
+    assert 'not sure' in problems(root, listed, set(), 1)[0]
 
 
 # ---- this repository ----
 
 def test_every_tracked_image_is_listed():
-    found = problems(ROOT, read_list(ROOT / 'tools/image_sources.tsv'), UNRECORDED_AT_MOST)
+    found = problems(ROOT, read_list(ROOT / 'tools/image_sources.tsv'), set(read_list(ROOT / KEPT_LIST)),
+                     NOT_SURE_AT_MOST)
     assert not found, '\n'.join(found)
+
+
+def test_the_kept_list_is_closed_and_says_what_needs_each_picture():
+    kept = read_list(ROOT / KEPT_LIST)
+    assert hashlib.sha256('\n'.join(sorted(kept)).encode()).hexdigest() == KEPT_CLOSED, \
+        'the list of pictures kept without a licence changed; it may only lose lines (#112)'
+    assert set(kept) == {name for name, word in read_list(ROOT / 'tools/image_sources.tsv').items() if word == KEPT}
+    for name, need in kept.items():
+        reader = need.removeprefix('read by ')
+        assert need.startswith('nothing reads it') or (need != reader and (ROOT / reader).is_file()), (name, need)
 
 
 if __name__ == '__main__':
