@@ -29,3 +29,7 @@
 | 80 | decision | round 3 is the first full result: sign both weights, then fix at the root, then build once more (22_rehearsal) |
 | 100-102 | trap | the container restarted and killed the light sign-off part way; a sign-off keeps no checkpoint, so it starts again |
 | 113-133 | root fix + round 4 | `bench.wrapped_leaf` (tool + test), METHOD rows (`ruby_cz`, wrapped leaves), brief_map; collars rebuilt with it. Step 1b (ask for the brief) was never run: it points to the petals page. `test_bench_brief` already fails on the base (ring_halo 30107 characters) |
+| 138-142 | compared, three readers (round 4) | 0 of 3: collars WRONG for all three; chains WRONG for one |
+| 145 | signed off, round 4 standard | castable, 71.57 g |
+| 157 | signed off, round 4 light | castable, 60.427 g. Stopped here: the one rebuild after the root fix is done |
+| 157 | cost, the three largest | sign-off runs (8.5 to 13 min each, seven run, one lost and one killed by memory); four invented collar constructions, each judged only by readers; the print-detail bar on hand-built surfaces (wires, leaves, petals), found by trial |

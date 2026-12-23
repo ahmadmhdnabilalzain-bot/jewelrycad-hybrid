@@ -9,13 +9,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import export
 import manifold3d as m3d
 import numpy as np
-from scipy.interpolate import CubicSpline
-
-import export
 import seats
 from bench.wrapped_leaf import Leaf, leaf
+from scipy.interpolate import CubicSpline
 
 # The centre line of the right half, read on the photo: crown, hinge, arm, arm's end (mm)
 PATH = ((0.0, 36.0), (8.0, 35.1), (15.5, 32.9), (21.5, 29.2), (26.0, 24.6), (27.6, 22.2), (29.7, 17.3),
@@ -175,7 +174,7 @@ def loft(line: Line, stations, outline_at) -> m3d.Manifold:
 
 
 def stations(s0: float, s1: float, step: float = .25):
-    return np.linspace(s0, s1, max(2, int(math.ceil(abs(s1 - s0) / step)) + 1))
+    return np.linspace(s0, s1, max(2, math.ceil(abs(s1 - s0) / step) + 1))
 
 
 # ------------------------------------------------------------------------------------------------ collars

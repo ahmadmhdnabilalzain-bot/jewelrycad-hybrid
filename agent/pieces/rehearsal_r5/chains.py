@@ -15,8 +15,8 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 sys.path.insert(0, str(Path(__file__).parent))
-import body  # noqa: E402
-import clasp  # noqa: E402
+import body
+import clasp
 
 ARM_END = {'left': np.array([-27.6, -1.7, 0.0]), 'right': np.array([26.5, -1.7, 0.0])}
 WIRE, LINK_OD, END_OD = 1.0, 3.1, 4.2                  # photo: solid rolo links with a small hole; END_OD clears the rail

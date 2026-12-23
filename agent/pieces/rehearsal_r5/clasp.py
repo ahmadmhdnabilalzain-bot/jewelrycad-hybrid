@@ -7,10 +7,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import export
 import manifold3d as m3d
 import numpy as np
-
-import export
 import seats
 
 PX_PER_MM, CENTRE_PX = 27.2, (1733.0, 1190.0)
