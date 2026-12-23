@@ -401,6 +401,27 @@ def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
     print('ok test_the_record_says_whether_the_accepted_piece_was_opened')
 
 
+def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Path, root: Path):
+    """The customer sees first what changed without being asked: how much of the surface moved, and where."""
+    band = trimesh.creation.annulus(8.0, 9.5, 2.0, sections=128)
+    bead = trimesh.creation.icosphere(subdivisions=3, radius=1.0)
+    bead.apply_translation((0.0, 9.5, 0.0))
+    same, added = H.moved(band, band), H.moved(band, trimesh.util.concatenate([band, bead]))
+    assert all(same[k]['share'] == 0 and same[k]['box'] is None for k in ('new_or_moved', 'gone_or_moved')), same
+    assert added['gone_or_moved']['share'] == 0 and 0 < added['new_or_moved']['share'] < 0.2, added
+    low, high = added['new_or_moved']['box']
+    assert low[1] > 8 and high[1] > 10 and -1.1 < low[0] < high[0] < 1.1, 'and it says where'
+
+    H.keep_accepted(job, root / 'kept')                       # the next round needs the accepted file itself
+    stl = next((job / 'handover/try_1/standard').glob('*.stl'))
+    assert (root / 'kept/piece.stl').read_bytes() == stl.read_bytes()
+    again = root / 'measured'
+    shutil.copytree(job, again, symlinks=True)
+    shutil.copyfile(root / 'kept/piece.stl', again / 'accepted.stl')
+    assert H.moved_since_accepted(again)['new_or_moved']['share'] == 0
+    print('ok test_what_a_change_round_moved_is_measured_against_the_accepted_file')
+
+
 def test_a_mistyped_setting_is_not_taken_for_off():
     os.environ['ENGINE_AGENT_BUILD'] = 'yes'
     try:
@@ -474,3 +495,4 @@ if __name__ == '__main__':
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
+        test_what_a_change_round_moved_is_measured_against_the_accepted_file(job, root)
