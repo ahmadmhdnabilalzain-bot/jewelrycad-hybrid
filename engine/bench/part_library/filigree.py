@@ -78,6 +78,22 @@ def _woven(wire_list, wire: float) -> list:
     return out
 
 
+def _end_balls(outline, base, tip, rail: float) -> list:
+    """A small ball where the frame closes at the base and the tip: a traced end is rarely sharp, and a cut-off frame
+    reads as unfinished. An end that is a straight edge wider than three rails was meant, and gets none."""
+    b, u, length, _ = _axis(outline, base, tip)
+    o = np.asarray(outline, float) - b
+    along = o @ u
+    shape = Polygon(outline)
+    out = []
+    for name, end, inward in (('foot', along.min(), 1), ('point', along.max(), -1)):
+        flat = (o @ (-u[1], u[0]))[np.abs(along - end) < 0.05]
+        at = b + ((0 if inward > 0 else length) + inward * rail / 2) * u
+        if np.ptp(flat) <= 3 * rail and shape.contains(Point(at)):
+            out.append(strands.granules(name, [tuple(at)], rail, 1.5 * rail))
+    return out
+
+
 def petal(outline, base, tip, *, cup: float = 0.0, curl: float = 0.0, cell: float = 1.0,
           pattern: str = 'diamond', wire: float = 0.28, rail: float = 0.7, ribs=(), cord: float | None = None,
           grain: float | None = None, step: float = 0.05) -> trimesh.Trimesh:
@@ -105,6 +121,7 @@ def petal(outline, base, tip, *, cup: float = 0.0, curl: float = 0.0, cell: floa
                             wires.Wire(f'cord core {i}', ring, cord, max(CORD_CORE * cord, WIRE_FROM), smooth=None)]
     fill = _woven(patterns.lattice(panel, cell, pattern, wire, ribs=ribs, merge=True), wire)
     metal_wires += fill
+    metal_wires += _end_balls(outline, base, tip, rail)
     if grain:
         ends = [tuple(np.round(w.points[k], 3)) for w in fill if isinstance(w, wires.Wire) for k in (0, -1)]
         met = Counter(ends)
