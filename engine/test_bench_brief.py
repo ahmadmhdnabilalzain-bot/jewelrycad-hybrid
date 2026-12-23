@@ -300,6 +300,15 @@ def test_any_living_thing_brings_the_reading_method():
         {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
 
 
+def test_each_kind_of_living_thing_brings_its_page():
+    for name, page in (('motif.fish', 'living_creatures'), ('motif.sea_life', 'living_creatures'),
+                       ('motif.wing', 'living_creatures'), ('motif.leaf', 'living_plants'),
+                       ('motif.seed_head', 'living_plants')):
+        element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+        text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
+        assert f'agent/skills/{page}.md' in text, name
+
+
 def test_old_and_regional_types_bring_their_pages():
     def page(kind, name):
         element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}

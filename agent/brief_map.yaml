@@ -379,9 +379,15 @@ parts:
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
             'engine/bench/part_library/shank.py#lattice']
-  - match: [motif.flower]
-    stage: 4
+  - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, motif.fish, motif.sea_life]
+    stage: 2
+    skills: [agent/skills/living_creatures.md]
+  - match: [motif.fish, motif.sea_life]
+    stage: 2
     skills: [agent/skills/living_form.md]
+  - match: [motif.flower, motif.leaf, motif.garland, motif.seed_head, motif.sea_life]
+    stage: 4
+    skills: [agent/skills/living_form.md, agent/skills/living_plants.md]
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
