@@ -15,7 +15,9 @@ import numpy as np
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 
+import export  # noqa: E402
 import seats  # noqa: E402
+import weight  # noqa: E402
 from bench import checklist  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
@@ -101,6 +103,14 @@ def test_a_length_is_measured_on_the_assembly_not_taken_from_the_script():
             found = about(signed(man, order, assembly=assembly), f'{kind}.length', 'size: not measured')
             assert [f.startswith(w) for f, w in zip(found, wanted)] == [True] * len(wanted) and len(found) == len(wanted), (
                 kind, built, open_by, found)
+
+
+def test_the_alloy_filed_is_the_alloy_weighed():
+    for karat in ('14k', '18k'):
+        for colour in ('yellow', 'white', 'rose'):
+            name = checklist.Order('ring', karat, colour).metal
+            assert export.METALS[name]['density'] == weight.density(karat, colour), (name, karat, colour)
+    assert checklist.Order('ring', '14k', 'white').metal.endswith('_pd')     # engine_defaults: palladium is the default
 
 
 if __name__ == '__main__':

@@ -52,7 +52,8 @@ class Order:
 
     @property
     def metal(self) -> str:
-        names = [n for n in export.METALS if n.startswith(f'gold_{self.karat}_{self.colour}')]
+        names = sorted((n for n in export.METALS if n.startswith(f'gold_{self.karat}_{self.colour}')),
+                       key=lambda n: n.endswith('_ni'))     # white: palladium first, as weight.density weighs it
         if not names:
             raise ValueError(f'no {self.karat} {self.colour} gold; known: {sorted(export.METALS)}')
         return names[0]
