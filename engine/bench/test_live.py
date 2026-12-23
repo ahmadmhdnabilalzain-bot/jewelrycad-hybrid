@@ -94,8 +94,9 @@ def test_the_picture_stands_beside_the_photo_and_says_what_changed():
             im = Image.open(shot['path'])
             assert im.width >= 800, 'photo and build side by side'
             # the right box and the stone are not in the photo: too much metal there, none missing on the left
-            assert shot['regions']['middle right']['too_much_mm'] > 1 and shot['regions']['middle left']['missing_mm'] < .3
-            assert 'middle right' in shot['words'] and 'mm' in shot['words'] and 'changed: left, right, stone' in shot['words']
+            assert shot['regions']['right']['wider_mm'] > 1 and shot['regions']['left']['narrower_mm'] < .3
+            assert 'top left' in shot['regions'] and 0 < shot['overlap'] < 1
+            assert 'right: wider' in shot['words'] and 'mm' in shot['words'] and 'changed: left, right, stone' in shot['words']
             again = bench.look(d / 'photo.png', view='over', size=400)
             assert again['changed'] == [] and set(again['outlined']) == {'left', 'right', 'stone'}
             zoom = bench.look(d / 'photo.png', box=(90, 120, 190, 180), size=400)
@@ -185,7 +186,7 @@ def build(photo):
         assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == []
         with live.Bench(d / 'live') as bench:
             shot = bench.look(d / 'photo.png', size=300)
-            assert shot['regions']['middle left']['too_much_mm'] < .3
+            assert shot['regions']['left']['wider_mm'] < .3
 
 
 if __name__ == '__main__':

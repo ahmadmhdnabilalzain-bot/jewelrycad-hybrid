@@ -187,6 +187,15 @@ P, _ = trimesh.sample.sample_surface(out, 400_000, seed=1)
 low = P[(P[:, 2] < -5) & (np.hypot(P[:, 0], P[:, 2]) > RI + 1.0) & (np.abs(P[:, 1]) < 2.5)]
 assert np.percentile(11 - np.hypot(low[:, 0], low[:, 2]), 99) >= T.TEXTURE_MIN, "the shank is hammered"
 
+# --- SF-04: an engraving refused for thin metal is not a pass -----------------------------------------------------
+thin = trimesh.creation.box([14, 11, 0.8])
+thin.apply_translation((0, 0, 10))
+spec_thin = {"piece": {"category": "ring", "type": "ring.signet"}, "head": {"style": "head.signet"},
+             "shank": {}, "techniques": ["enamel.champleve"]}
+_, rep = T.step_texture(thin, spec_thin, check_castability=False)
+assert [ly["verdict"] for ly in rep["layers"]] == ["fail"] and rep["verdict"] == "fail", rep
+print("thin signet table: the refused channel is a fail")
+
 # --- SURFACE-25: castability runs only where they decide something ------------------------------------------------
 calls = []
 real = T.castability_of

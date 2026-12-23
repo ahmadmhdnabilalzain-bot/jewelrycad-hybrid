@@ -19,8 +19,9 @@ As the agent: the `bench_look` tool. From a shell, in the job folder (engine env
 | `front` `top` `side` `back` `under` | free views | what floats, ends nowhere or is flat |
 
 `matt` (`light`) is matt metal under one low light: relief that is flat looks flat. Every picture says its seconds and
-which parts changed. The text gives the outline error in mm for nine regions (95th percentile); it needs a cut-out photo
-and reads the outline only, never depth.
+which parts changed. The text gives the outline error in mm for nine regions, `wider` or `narrower` than the photo (98th percentile,
+the same measure as `bench.fit_photo`; a region without a line is at 0). It needs a cut-out photo and reads the
+outline only, never depth.
 
 ## Name the parts, so that only the changed one is built again
 
@@ -46,6 +47,10 @@ def build(photo):      # as ever: unite the same functions' solids, cut seats an
   the build takes its usual time. So name the parts first, before the shapes are right.
 - Parts are shown as they are: cuts made only in `build` (seats, finger hole) are not in them unless a part makes them.
 - Make a part no larger than what you change together: one head, one leaf field, the band.
+
+Worked example: `agent/pieces/scrollband/build.py`. A wing edit there computes one repeat of the wing and nothing
+else: split by what you change together, compute a repeat once and turn it, leave out what no view can see, and use a
+coarse step (`LOOK_STEP`) for the look.
 
 Coarse parts (step 0.07 mm) while shaping. The sign-off and the hand-over do not use this bench: they build afresh.
 
