@@ -45,6 +45,16 @@ def test_a_free_claw_tip_fails():
     assert got['verdict'] == 'fail' and free(got), got['reasons']
 
 
+def test_short_wires_the_rule_was_not_tuned_on():
+    import trimesh
+    loop = seats.trimesh_to_manifold(trimesh.creation.torus(1.0, .06, major_sections=160, minor_sections=48))
+    side = m3d.Manifold.cylinder(.7, .06, .06, 48).rotate((0, 90, 0)).translate((3.8, 0, 0))     # out of the edge
+    for name, part in (('0.10x0.4', post(.1, .4)), ('0.14x0.6', post(.14, .6)),
+                       ('loop of 0.12', loop.rotate((90, 0, 0)).translate((0, 0, 1.7))), ('side 0.12x0.5', side)):
+        got = thickness(part)
+        assert got['verdict'] == 'fail' and free(got), (name, got['reasons'])
+
+
 def test_a_hair_along_a_surface_a_blade_edge_and_rope_do_not_stand_free():
     lying = m3d.Manifold.cylinder(4, .05, .05, 48, True).rotate((0, 90, 0)).translate((0, 0, .77))
     blade = m3d.Manifold.extrude(m3d.CrossSection([[(0, 0), (1.2, 0), (0, .5)]]), 4).rotate((90, 0, 0)).translate((-.6, 2, .7))
