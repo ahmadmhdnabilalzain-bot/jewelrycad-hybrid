@@ -32,10 +32,7 @@ PLATE_MM = 1.2       # the flat pendant plate a head is tried on
 PLATE_MARGIN_MM = 1.5
 
 # recorded ring reading -> the stones its finished piece holds
-RINGS = {"rg180": 7, "ring008": 16, "rg190": 1, "rg230": 1, "rg193": 7, "rg154": 12}
-# readings whose head builds, but whose band does not yet: tried on a plate only, until the band does (move to RINGS)
-PLATE_ONLY = {"rg168": 11}
-BAND_GAPS = {"rg168": {"shank.style", "motif:custom:eye", "openwork"}}  # the crossover strands, which frame the eye
+RINGS = {"rg180": 7, "ring008": 16, "rg190": 1, "rg230": 1, "rg193": 7, "rg154": 12, "rg168": 11}
 
 
 def reading(key: str):
@@ -86,23 +83,20 @@ def test_every_head_in_a_whole_ring_and_on_a_plate():
             t = time.time()
             print(f"  {key} US {us}: {whole_ring(key, us)} ({time.time() - t:.1f} s)")
         print(f"  {key} on a plate: {on_plate(key)}")
-    for key in PLATE_ONLY:
-        t = time.time()
-        print(f"  {key} on a plate: {on_plate(key)} ({time.time() - t:.1f} s)")
 
 
 def test_a_head_without_its_band_names_the_band_and_builds_no_ring():
-    for key, gaps in BAND_GAPS.items():
-        for us in US_SIZES:
-            it = I.design_intent(reading(key), None, us_size=us)
-            assert {m["key"] for m in it.missing} == gaps, f"{key} US {us}: {it.missing}"
-            assert any(e.template == eye_halo.EYE_HALO for e in it.elements), f"{key} US {us}: not its own head"
-            try:
-                plan.build(it)
-            except PlanGap as gap:
-                assert "shank.style" in str(gap), f"{key} US {us}: {gap}"
-            else:
-                raise AssertionError(f"{key} US {us}: a ring was built without its band")
+    spec = reading("rg168")
+    spec.shank.style = "custom:no_such_band"
+    it = I.design_intent(spec, None, us_size=7)
+    assert "shank.style" in {m["key"] for m in it.missing}, it.missing
+    assert any(e.template == eye_halo.EYE_HALO for e in it.elements), "not its own head"
+    try:
+        plan.build(it)
+    except PlanGap as gap:
+        assert "shank.style" in str(gap), gap
+    else:
+        raise AssertionError("a ring was built without its band")
 
 
 def test_heads_of_one_style_are_told_apart_by_their_motif():

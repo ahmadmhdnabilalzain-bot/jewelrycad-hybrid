@@ -94,13 +94,16 @@ def same_metal(built, delivered) -> None:
 
 
 def held_to_order(piece, order: dict):
-    """The piece's order with the run's kind, karat, colour and size: the customer's order, not the builder's."""
-    kind = bench_exam.ORDER_KIND[order['kind']]
+    """The piece's order with the run's kind, karat and size: the customer's order, not the builder's. The colour of the gold
+    stays the build's: it is read on the photo, as an order (tools/proof_run.py) names none."""
+    kind = bench_exam.ORDER_KIND.get(order['kind'])
+    if kind is None:
+        raise Refused(f"a {order['kind']} is not one of the proof's kinds")
     if piece.order.kind != kind or piece.order.bangle != (order['kind'] == 'bangle'):
         raise Refused(f"built as a {'bangle' if piece.order.bangle else piece.order.kind}, the order is a {order['kind']}")
     if order.get('length_mm') and not piece.order.bangle and piece.order.built_length_mm is None:
         raise Refused(f"a {order['kind']} of {order['length_mm']} mm, and the build does not say what length it built")
-    return replace(piece.order, karat=order['karat'], colour=order['colour'], design=DESIGN,      # it names the files
+    return replace(piece.order, karat=order['karat'], design=DESIGN,      # it names the files
                    inner_diameter_mm=order.get('inner_diameter_mm') or piece.order.inner_diameter_mm,
                    length_mm=order.get('length_mm') or piece.order.length_mm)
 
@@ -120,12 +123,23 @@ def lighter_than(light, standard) -> None:
         raise Refused('is not the same piece with metal taken out')
 
 
+def read_metal(stl: Path):
+    """The delivered metal; refused in plain words when it is no closed solid, which the sign-off cannot even weigh."""
+    metal = final_check.read_stl(stl)
+    if not len(metal.faces):
+        raise Refused('the STL does not read')
+    closed = final_check.check_closed(export.stl_topology(stl))
+    if closed.status == final_check.FAIL:
+        raise Refused(f'not castable: {closed.line()}')
+    return metal
+
+
 def check_version(piece, folder: Path, scratch: Path, standard_metal=None) -> dict:
     """One weight: its files read from disk, then the whole sign-off on that metal."""
     stl, threedm = one_file(folder, '*.stl'), one_file(folder, '*.3dm')
     manifest = json.loads(one_file(folder, '*_manifest.json').read_text(encoding='utf-8'))
     pdf = one_file(folder, '*_spec.pdf')
-    metal = final_check.read_stl(stl)
+    metal = read_metal(stl)
     stones = final_check.placements(manifest) or []
     same_stones(as_exported(piece), stones)
     if standard_metal is None:
@@ -134,8 +148,7 @@ def check_version(piece, folder: Path, scratch: Path, standard_metal=None) -> di
     else:
         lighter_than(metal, standard_metal)
         read = replace(piece, as_set=versions._set_form(piece, metal))      # the same claws, less the metal taken out
-    files = [final_check.check_closed(export.stl_topology(stl)),
-             *final_check.check_3dm(metal, final_check.read_3dm(threedm), stones),
+    files = [*final_check.check_3dm(metal, final_check.read_3dm(threedm), stones),
              *final_check.check_casting(manifest, pdf, piece.order.before_casting)]
     signed = versions.standard(replace(read, metal=metal), scratch)
     failing = [f'delivered files: {r.line()}' for r in files if r.status == 'fail'] + signed['failing']
