@@ -463,6 +463,31 @@ def proud(metal: trimesh.Trimesh, stones: list) -> list[float]:
     return out
 
 
+def _cups(metal: trimesh.Trimesh, cam: camera.Camera, px: np.ndarray, origin, d) -> trimesh.Trimesh:
+    """A stone seen within one of its own widths of the body, but off it, stands in a cup the outline did not draw: the
+    cup rises to the stone, level with the body's metal nearest to it in the photo. Farther off, it stays a miss."""
+    off = np.flatnonzero(~metal.ray.intersects_any(origin, d))
+    if not len(off):
+        return metal
+    skin = trimesh.sample.sample_surface(metal, 40000, seed=0)[0]
+    at_px, depth = cam.project(skin)
+    cups = []
+    for i in off:
+        gap = np.linalg.norm(at_px - px[i, :2], axis=1)
+        k = int(np.argmin(gap))
+        if gap[k] > px[i, 2]:
+            continue
+        size = px[i, 2] * (cam.dist - depth[k]) / cam.focal
+        top = origin[i] + d[i] * ((skin[k] - origin[i]) @ d[i])                  # on its ray, at that depth
+        face = trimesh.creation.cylinder(radius=size * .75, height=size * .9, sections=32)
+        face.apply_transform(trimesh.geometry.align_vectors((0, 0, 1), -d[i]))
+        face.apply_translation(top + d[i] * size * .45)                                   # its front face at the stone
+        foot = trimesh.creation.icosphere(2, .5)
+        foot.apply_translation(skin[k] + d[i] * .3)
+        cups.append(trimesh.util.concatenate([face, foot]).convex_hull)
+    return join([metal, *cups]) if cups else metal
+
+
 def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
@@ -476,8 +501,9 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
     px = np.asarray(seen, float)
     origin, d = cam.rays(px[:, :2])
     origin = np.broadcast_to(origin, d.shape)
+    metal = _cups(metal, cam, px, origin, d)
     hits, ray, face = metal.ray.intersects_location(origin, d, multiple_hits=False)
-    melee, big, where = [], [], []
+    melee, big = [], []
     for at, i, f in sorted(zip(hits.tolist(), ray.tolist(), face.tolist()), key=lambda q: q[1]):
         at = np.array(at)
         size = round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2)

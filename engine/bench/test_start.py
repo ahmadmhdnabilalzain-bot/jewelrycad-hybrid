@@ -467,6 +467,20 @@ def test_read_stones_become_seats_and_the_ones_not_held_are_counted():
     assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1 and metal.volume < body.volume
 
 
+def test_a_cup_rises_under_a_stone_seen_just_past_the_body():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    px = lambda at: [*cam.project(np.array([at], float))[0][0].tolist(), 1.3 / .025]
+    near, far = [0.0, 3.6, 1.25], [4.0, 6.0, 1.25]                                   # 0.6 and 3 mm past the edge
+    metal, stones, missed, loose = start.seated(body, cam, [px(near), px(far)])
+    assert len(stones) == 1 and len(missed) == 1 and np.allclose(missed[0], px(far)[:2], atol=.1) and loose == [], (len(stones), missed, loose)
+    seen = cam.project(np.array([stones[0].position]))[0][0]
+    assert np.linalg.norm(seen - px(near)[:2]) < 6, (seen, px(near)[:2])                    # where the photo shows it
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q
