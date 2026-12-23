@@ -77,16 +77,29 @@ def test_a_graded_row_shares_its_bead_in_the_gap():
     assert all(abs(q[0] - 0.76) < 0.02 for q, _, _ in beads), [q[0] for q, _, _ in beads]
 
 
-def test_no_two_row_beads_run_into_one():
+def test_a_row_junction_has_a_bead_on_each_side():
     from cad.types import StonePlacement
-    import seats
-    for pitch in (1.07, 1.27):  # the ribbon's and the star row's: each stone's own four beads overlapped in pairs
+    for pitch in (1.07, 1.27):  # the ribbon's and the star row's
         row = [StonePlacement("round", (1.0,), (i * pitch, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(4)]
         boxes = [b.bounding_box() for b in SL._row_beads(row)]
         at = np.array([[(b[0] + b[3]) / 2, (b[1] + b[4]) / 2] for b in boxes])
-        gaps = [np.linalg.norm(a - b) for i, a in enumerate(at) for b in at[i + 1:]]
-        assert min(gaps) >= seats.bead_diameter(1.0) - 0.01, (pitch, min(gaps))
-        assert len(at) == 7, (pitch, len(at))  # three between, two on each end's free side
+        bd = max(b[3] - b[0] for b in boxes)
+        assert min(b[3] - b[0] for b in boxes) > bd - 0.01, "one bead size a row"
+        assert min(np.linalg.norm(a - b) for i, a in enumerate(at) for b in at[i + 1:]) >= 0.88 * bd, "doubled"
+        for i in range(4):  # four points a stone, on both sides of the row line and both ways along it
+            touching = [a - (i * pitch, 0.0) for a in at if np.linalg.norm(a - (i * pitch, 0.0)) < 0.5 + bd / 2 - 0.05]
+            assert len({(u > 0, v > 0) for u, v in touching}) == 4, (pitch, i, touching)
+
+
+def test_the_cluster_posts_stay_out_from_round_its_stones():
+    import manifold3d as m3d
+    _, _, asm, _ = build("rg188", 11)
+    posts = next(p for p in asm.parts if p.name == "cluster_posts")
+    metal = sum(posts.retainers[1:], posts.retainers[0])
+    for stone in next(p for p in asm.parts if p.name == "cluster").stones:
+        x, y, z = stone.position
+        girdle = m3d.Manifold.cylinder(1.0, max(stone.size_mm) / 2 + 0.1, circular_segments=64).translate([x, y, z - 0.2])
+        assert (metal ^ girdle).volume() < 0.02, (stone.position, (metal ^ girdle).volume())
 
 
 if __name__ == "__main__":

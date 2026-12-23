@@ -174,31 +174,44 @@ def design(ctx: Context) -> Design:
 
 
 def _row_beads(placed: list) -> list:
-    """One bead midway between two neighbours, biting both, and a stone's own beads on the diagonals of its free sides
-    (a run's end, a wide gap): no two beads run into one. cad.plan's shared beads merged to one side at this pitch and
-    left the next stone open for ~250 degrees."""
+    """At each junction a pair of beads, one each side of the row line, each biting both neighbours; on a stone's open
+    side (a run's end, a wide gap) its own pair on the diagonals. One bead size a row, grown from the rule's only as
+    far as the pair needs to stand apart: smaller beads doubled into lumps, one bead left two opposite points."""
     import seats
     from cad.plan import _bead, _own_beads, stone_frame, BEAD_BITE_MM, BEAD_LIFT
     P = [np.asarray(s.position, float) for s in placed]
     D = [min(s.size_mm) for s in placed]
+    bd = max(seats.bead_diameter(d) for d in D)
+    largest = 1.35 * bd  # a junction that asks for more is a gap, not two neighbours
+
+    def pair(i: int, j: int, bd: float):
+        """(from stone i along the row, off the row line) of the pair's beads, or None where they would not bite both
+        stones and stand apart."""
+        pitch = float(np.linalg.norm(P[j] - P[i]))
+        at = pitch / 2 + (D[i] - D[j]) / 4  # midway between the girdles
+        off2 = min((w / 2 + bd / 2 - BEAD_BITE_MM) ** 2 - x ** 2 for w, x in ((D[i], at), (D[j], pitch - at)))
+        return (at / pitch, math.sqrt(off2)) if off2 >= (0.45 * bd) ** 2 else None
+
+    near = [(i, j) for i in range(len(placed)) for j in range(i + 1, len(placed)) if pair(i, j, largest)]
+    for i, j in near:
+        while not pair(i, j, bd):
+            bd = min(bd + 0.01, largest)
     toward, out = [[] for _ in placed], []
 
     def stand(q, n, d):
-        out.append(seats.place(_bead(seats.bead_diameter(d), BEAD_LIFT * d), stone_frame(q, n)))
+        out.append(seats.place(_bead(bd, BEAD_LIFT * d), stone_frame(q, n)))
 
-    for i in range(len(placed)):
-        for j in range(i + 1, len(placed)):
-            step = P[j] - P[i]
-            pitch, d = float(np.linalg.norm(step)), 0.5 * (D[i] + D[j])
-            at = pitch / 2 + (D[i] - D[j]) / 4  # midway between the girdles, from stone i
-            over = seats.bead_diameter(d) / 2 - BEAD_BITE_MM
-            if at > D[i] / 2 + over or pitch - at > D[j] / 2 + over:
-                continue  # one bead cannot reach both
-            stand(P[i] + step * at / pitch, np.add(placed[i].direction, placed[j].direction), d)
-            toward[i].append(step)
-            toward[j].append(-step)
+    for i, j in near:
+        step = P[j] - P[i]
+        part, off = pair(i, j, bd)
+        n = np.add(placed[i].direction, placed[j].direction)
+        side = np.cross(n, step)
+        for sign in (1, -1):
+            stand(P[i] + step * part + sign * off * side / np.linalg.norm(side), n, 0.5 * (D[i] + D[j]))
+        toward[i].append(step)
+        toward[j].append(-step)
     for s, p, d, held in zip(placed, P, D, toward):
-        for q in _own_beads(s, seats.bead_diameter(d)):
+        for q in _own_beads(s, bd):
             if all(np.dot(q - p, t) <= 0 for t in held):
                 stand(q, s.direction, d)
     return out
