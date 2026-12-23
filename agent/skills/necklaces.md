@@ -40,7 +40,8 @@ examples: `pieces/neck10010/worn.py` (pendant), `pieces/rehearsal_r3/worn.py` (e
   weight than the metal (a pearl 2.7 against 18k gold 15.5). A cast bail: `from_bail`.
 - **Count the rings.** The chain runs across the wearer and each ring through a ring is a quarter turn: a bail opening
   front to back needs one jump ring, or the pendant hangs edge on.
-- Roll over 5 degrees or nod over 10 fails. Nod: move the bail or the post towards the centre of mass in depth (a post
+- Roll over 5 degrees or nod over 10 is reported as failing. The 10 and the 20 degrees of swing are our own choice, no
+  source: a warning to look at, never a reason to call a piece not castable. Nod: move the bail or the post towards the centre of mass in depth (a post
   higher or a longer drop also lowers the angle). The body behind the piece and friction backs are not modelled.
 - The pivot and which hinges are free are your reading of the joint: say them.
 

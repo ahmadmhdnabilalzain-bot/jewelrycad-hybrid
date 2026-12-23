@@ -125,16 +125,16 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-061'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-027'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-093'
-    hangs: ['agent/CHECKLIST.md#Worn?Bracelet, bangle, chain']
+    hangs: ['agent/skills/necklaces.md#Does it hang right', 'agent/CHECKLIST.md#Worn?Bracelet, bangle, chain']
     bought:
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
     skills: [agent/skills/necklaces.md]
-    hangs: ['agent/skills/necklaces.md#Does it hang right']
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py']
   pendant:
     hangs:
+      - 'agent/skills/necklaces.md#Does it hang right'
       - 'agent/CHECKLIST.md#Worn?Pendant'
       - 'knowledge/expert/design_vocabulary/proportions.yaml#non_ring.bail_opening'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-042'
@@ -145,7 +145,6 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.hidden']
     skills: [agent/skills/pendants.md]
     tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py', 'engine/bench/hanging.py']
-    hangs: ['agent/skills/necklaces.md#Does it hang right']
   earring:
     comfort:
       - 'agent/CHECKLIST.md#Worn?Earrings'
