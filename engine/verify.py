@@ -11,10 +11,10 @@ Every check below must pass. A check that cannot run (a missing file, module or 
 "could not verify": an unverified file is never delivered. castability, ring_id, weight, stone_seats and watertight
 include the final gate (engine/final_check.py): the written STL and 3DM read back and measured.
 
-    design_match    the vision rubric (engine/judge.py; rubric v2 when merged) on the renders vs the customer's
-                    photo, combined by judge.judge_design_match. MATCH passes; PARTIAL and DIFFERENT fail.
+    design_match    a customer's job: agent/JUDGE.md's card over the delivered renders (engine/card_judge.py).
+                    Recorded judgments (development): the old rubric of engine/judge.py; only MATCH passes.
                     Provider: recorded/session judgments during development (founder #35), the Anthropic API at
-                    launch (AnthropicVisionProvider). A recorded judgment counts only for the files it was made
+                    launch (card_judge.CardJudge, which reads the files each time). A recorded judgment counts only for the files it was made
                     on (`judged_sha256`, see judged_digest); any other is "not judged", which fails.
     castability     castability.analyse on the delivered STL (or the job's own castability step): PASS, or WARN
                     when every warning sub-check names its reason (thin spots, feeders, print notes). FAIL fails.
@@ -54,6 +54,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import numpy as np
+import preprocess
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -355,6 +356,9 @@ def judgment_key(v: JobView, vision, vision_key):
     return vision_key
 
 
+JOB_PICTURES = 8       # with-stones renders the card's readers see: the hero and the other sides, the back included
+
+
 def check_design_match(v: JobView, vision=None, vision_key=None, offline=False, **_):
     J = module('judge')
     if J is None:
@@ -368,9 +372,11 @@ def check_design_match(v: JobView, vision=None, vision_key=None, offline=False, 
     renders = v.renders(with_stones_only=True)  # the photo shows its stones: compare the with-stones set
     if not renders:
         raise Unverifiable('no renders to show the judge')
+    if getattr(vision, 'reads_card', False):
+        return card_design_match(v, J, vision, renders)
     key = judgment_key(v, vision, vision_key)
     require_judged(v, vision, key, offline)
-    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=key)
+    vj = vision.judge([Image.open(r) for r in renders[:6]], preprocess.open_photo(v.photo), key=key)
     sil = (v.step_report('judge') or {}).get('silhouette')
     seats = pave = None
     stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
@@ -396,6 +402,30 @@ def check_design_match(v: JobView, vision=None, vision_key=None, offline=False, 
     weak = [k for k, s in vj.scores.items() if k != 'piece_type' and s < 3]
     return FAIL, (f'vision rubric {dv.verdict} (weighted {vj.weighted:.2f}/4; weak: {", ".join(weak) or "none"})'
                   + ('; extraneous geometry' if flag else '')), data
+
+
+def card_design_match(v: JobView, J, vision, renders):
+    """The card's verdict (RJ-03). The pavé seats measured on the STL can still veto it (#78): a picture cannot show them."""
+    try:
+        got = vision.read(renders[:JOB_PICTURES], preprocess.open_photo(v.photo))
+    except module('jeweller.workshop').ToolError as e:
+        raise Unverifiable(f'the judge gave no verdict: {e}') from e
+    stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
+    pave = None
+    if sum(int(g.get('count') or 0) for g in stones if g.get('setting') in J.PAVE_SEAT_SETTINGS) >= J.PAVE_SEAT_MIN_READ:
+        pts, _ = J.sample_surface(v.mesh, J.SEAT_POINTS)
+        pave = J.compare_pave_seats(J.pave_seat_layout(pts), stones)
+    vetoed = pave is not None and pave.verdict == J.DIFFERENT
+    passed = got['same_piece'] and not vetoed
+    named = '; '.join(f'{e["element"]} ({e["grade"]})' for e in got['differences'][:5])
+    data = {'verdict': J.MATCH if passed else J.DIFFERENT, 'provider': vision.name, 'yes': got['yes'], 'of': got['of'],
+            'worst': got['worst_difference'], 'differences': got['differences'], 'models': got['models'],
+            'pave_seats': None if pave is None else asdict(pave),
+            'rules': ['far fewer pavé seats than stones read'] if vetoed else []}
+    if passed:
+        return PASS, f'card: {got["yes"]} of {got["of"]} readers say the same piece', data
+    return FAIL, (f'card: {got["yes"]} of {got["of"]} readers say the same piece'
+                  + (f'; {named}' if named else '') + ('; pavé seats missing' if vetoed else '')), data
 
 
 def castability_reasons(rep: dict) -> tuple[list[str], list[str]]:
@@ -841,7 +871,7 @@ def main(argv=None):
         return 0
     J = module('judge')
     vision = (J.RecordedVisionProvider(a.judgments) if a.judgments else
-              J.AnthropicVisionProvider() if a.anthropic else None)
+              module('card_judge').CardJudge() if a.anthropic else None)
     v = verify(a.job_dir, photo=a.photo, vision=vision, vision_key=a.key, offline=a.offline_test)
     print(('PASSED' if v.passed else f'FAILED: {", ".join(v.failing)}') + '\n' + summary(v))
     return 0 if v.passed else 1

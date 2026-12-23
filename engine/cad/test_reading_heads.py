@@ -10,6 +10,7 @@ import sys
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
 
 import json
+import re
 import time
 import warnings
 from pathlib import Path
@@ -113,6 +114,31 @@ def test_motifs_are_open_through():
     openings = motif_heads._leaf("leaf").genus()
     veins = len(motif_heads.GINKGO_LEAF["veins_deg"])
     assert openings >= veins - 1, f"{openings} openings in a ginkgo leaf of {veins} veins"
+
+
+def test_old_path_heads_are_marked():
+    """agent/METHOD.md names every module of the old path, so no one takes a training piece's head for a general one;
+    nothing the workbench builds with imports the heads it marks."""
+    method = (ENGINE.parent / "agent" / "METHOD.md").read_text(encoding="utf-8")
+    table = method.split("**Old path, not for the workbench.**")[1].split("\n## ")[0]
+    marked = ("motif_heads", "eye_head", "eye_halo", "dome", "rosette", "reading_heads", "clusters", "side_stones",
+              "band_field", "blend", "intent", "plan", "fit", "coverage", "content", "compare", "categories", "isolate",
+              "rows")
+    assert all(f"`{m}`" in table for m in marked), [m for m in marked if f"`{m}`" not in table]
+    assert motif_heads.__doc__.startswith("Old path, not for the workbench")
+    heads_only = marked[:marked.index("intent")]
+    users = [*(ENGINE / "bench").rglob("*.py"), *(ENGINE.parent / "agent" / "pieces").rglob("*.py")]
+    imports = re.compile(rf"^\s*(?:from cad import [^#\n]*\b|from cad\.|import cad\.)(?:{'|'.join(heads_only)})\b", re.M)
+    assert not [str(f) for f in users if imports.search(f.read_text(encoding="utf-8"))]
+
+
+def test_the_toi_et_moi_page():
+    """The heads page's two-head example runs as written: one body, both stones held."""
+    section = (ENGINE.parent / "agent" / "skills" / "heads.md").read_text(encoding="utf-8").split("## Two heads on")[1]
+    seen = {}
+    exec(section.split("```python\n")[1].split("```")[0], seen)
+    assert seen["report"]["pass"], seen["report"]["problems"][:3]
+    assert seen["mesh"].is_watertight and sum(b.volume() > 1e-3 for b in seen["metal"].decompose()) == 1
 
 
 if __name__ == "__main__":

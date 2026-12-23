@@ -14,7 +14,8 @@ finger, unless the row turns its stones (east-west is along the row, the way a r
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import warnings
+from dataclasses import dataclass, replace
 
 import manifold3d as m3d
 import numpy as np
@@ -23,7 +24,7 @@ from scipy.ndimage import gaussian_filter1d
 import seat_rules
 from cad import contour as K
 from cad import heads as H
-from cad.types import Part, PlanGap, StonePlacement
+from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 SHARED, BAR = "head.shared_prong", "head.bar"
 TEMPLATES = (SHARED, BAR)
@@ -47,6 +48,7 @@ SMOOTH_SAMPLES = 2.4     # the band's own samples are smoothed over this many be
 FOOT_MM = 0.6            # a claw starts this deep in the metal
 SHARED_CLAW = 1.3        # a claw that holds two stones over the one-stone claw (pairs/adcad323 0.9 along the row)
 CLAW_FOOT = 1.2          # a claw's foot over its tip
+CLAW_MARGIN = 1.15       # a claw thickened to reach is this much over the least that does, so the pair stands apart
 
 
 @dataclass(frozen=True)
@@ -67,6 +69,15 @@ class Layout:
     girdle: float        # girdle centre over the finger, at the top of the ring
     pitch: float         # girdle centre to girdle centre
     seats: tuple
+    asked: tuple | None = None  # (row_mm, across_mm) as ordered, when `fitted` had to step the stones down
+
+    @property
+    def note(self) -> str:
+        """The line the maker must read when the row is not the one asked for; "" when it is."""
+        if not self.asked:
+            return ""
+        return (f"{len(self.seats)} stones of {self.asked[0]:g} x {self.asked[1]:g} mm asked, too long for this finger; "
+                f"set at {self.row_mm:g} x {self.across_mm:g} mm")
 
     @property
     def width(self) -> float:
@@ -116,6 +127,9 @@ def layout(template: str, shape: str, count: int, row_mm: float, across_mm: floa
         xs = (np.arange(count) - (count - 1) / 2) * pitch
         up, along = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
         seats = [Seat(np.array([x, 0.0, r]), up, along) for x in xs]
+        if xs[-1] > r_in:  # its light hole would come down beside the finger and cut the ring through (3 x 10 mm)
+            raise PlanGap(f"{count} x {shape} {row_mm:g} mm in a bar: the end stones stand {xs[-1]:.1f} mm from the "
+                          f"middle, past the finger ({r_in:.1f} mm); order a shared-prong row")
     else:
         step = 2 * math.asin(min(1.0, pitch / 2 / r))
         seats = []
@@ -143,6 +157,8 @@ def fitted(template: str, shape: str, count: int, row_mm: float, across_mm: floa
             except PlanGap:
                 continue
             if lay.half_deg <= ROW_FIT_DEG:
+                lay = replace(lay, asked=(row_mm, across_mm))
+                warnings.warn(lay.note, stacklevel=2)
                 return lay
         raise
 
@@ -159,13 +175,36 @@ def carry(lay: Layout, path: dict, floor_t: float) -> dict:
     return {**path, "w": np.round(wide, 3).tolist(), "t": np.round(np.maximum(thick, floor_t), 3).tolist()}
 
 
+def ring(lay: Layout, band_w: float, band_t: float, karat: int, material: str = "diamond") -> Assembly:
+    """A plain half-round band of `band_w` x `band_t` carrying the row: the band widened and thickened by `carry`, then
+    the row `build` makes over it. Union, mesh and stones: cad.plan.union / to_mesh, Assembly.stones()."""
+    from cad.plan import _closed_loop, _tube
+    deg = list(range(0, 181, 5))
+    flat = {"theta": deg, "w": [band_w] * len(deg), "t": [band_t] * len(deg), "y": [0.0] * len(deg),
+            "r_in": [lay.r_in] * len(deg), "mirror": True}
+    path = carry(lay, flat, band_t)
+    asm = Assembly(meta={"intent": {"id_mm": 2 * lay.r_in}})
+    asm.add(Part("shank", "shank", _tube(_closed_loop(path), "d", 0.15, closed=True)[0]),
+            build("row", lay, path, karat, material))
+    return asm
+
+
+def _reach_x(lay: Layout, radius: float) -> float:
+    """How far along the row from a stone's middle a joint's holder stands, at the height it closes over the girdle."""
+    if lay.template != SHARED:
+        return lay.pitch / 2
+    top = H.retainer_top(lay.width, H.proportions(lay.shape, lay.width)["girdle"] / 2, 2 * radius)
+    # the stones of a row round the finger lean apart upwards: at the claw's dome the joint is further from them
+    return (lay.r_in + lay.girdle + top - radius) * math.tan(math.radians(lay.pitch_deg / 2))
+
+
 def _holder_offset(lay: Layout, radius: float) -> float:
     """How far off the row's centre line a claw or bead of `radius` stands at a joint, so that it leans BITE_MM over the
     girdles on both sides. PlanGap when no place does."""
     c = H.outline(lay.shape, max(lay.row_mm, lay.across_mm), lay.width)
     outline = c.at(0.0) if lay.row_mm >= lay.across_mm else c.at(0.0)[:, ::-1]
     v = np.arange(0.0, lay.across_mm / 2 + radius, 0.005)
-    q = np.c_[np.full(len(v), lay.pitch / 2), v]
+    q = np.c_[np.full(len(v), _reach_x(lay, radius)), v]
     near = np.linalg.norm(q[:, None] - outline[None], axis=2).min(axis=1)
     held = np.flatnonzero(near <= radius - BITE_MM[lay.template])
     if not len(held):
@@ -184,7 +223,7 @@ def _joints(lay: Layout) -> list[tuple[np.ndarray, np.ndarray]]:
     out = []
     for a in np.linspace(-a0, a0, len(s) + 1):
         up = np.array([math.sin(a), 0.0, math.cos(a)])
-        # the edges of the two girdles stand lower than their centres' circle here
+        # between the two stones' middles: a claw's foot is measured from here, its tip from `_lift` higher
         out.append((r * math.cos(math.radians(lay.pitch_deg / 2)) * up, up))
     return out
 
@@ -193,22 +232,34 @@ def holder_radius(lay: Layout, karat: int) -> float:
     """The tip radius of the row's claws or beads."""
     if lay.template == BAR:
         return BEAD_OVER_W * lay.width / 2
-    return SHARED_CLAW * seat_rules.prong_diameter(lay.width, lay.shape, karat) / 2
+    radius = SHARED_CLAW * seat_rules.prong_diameter(lay.width, lay.shape, karat) / 2
+    for _ in range(3):  # large stones lean further apart: a claw thick enough to reach both
+        radius = max(radius, CLAW_MARGIN * (_reach_x(lay, radius) - lay.row_mm / 2 + BITE_MM[lay.template]))
+    return radius
+
+
+def _lift(lay: Layout) -> float:
+    """How far over its joint point the girdles of a shared-prong row meet: each girdle plane touches the stones'
+    circle at its stone's middle, so its edge stands outside it (0.1 mm at 2.5 mm stones, 0.8 mm at 6: CC-03)."""
+    if lay.template != SHARED:
+        return 0.0
+    c = math.cos(math.radians(lay.pitch_deg / 2))
+    return (lay.r_in + lay.girdle) * (1 / c - c)
 
 
 def _holders(lay: Layout, karat: int) -> m3d.Manifold:
     """The claws or beads: a pair at every joint, each a round post from inside the metal to its tip over the crowns."""
     radius = holder_radius(lay, karat)
-    off = _holder_offset(lay, radius)
     pr = H.proportions(lay.shape, lay.width)
     top = H.retainer_top(lay.width, pr["girdle"] / 2, 2 * radius)  # over the girdle's middle
+    off = _holder_offset(lay, radius)
     foot = lay.under - lay.girdle - FOOT_MM
     wide = CLAW_FOOT if lay.template == SHARED else 1.0
     out = []
     for q, up in _joints(lay):
         for side in (-1.0, 1.0):
             p = q + np.array([0.0, side * off, 0.0])
-            out.append(m3d.Manifold.batch_hull([K.ball(wide * radius, p + up * foot), K.ball(radius, p + up * (top - radius))]))
+            out.append(m3d.Manifold.batch_hull([K.ball(wide * radius, p + up * foot), K.ball(radius, p + up * (_lift(lay) + top - radius))]))
     return K.union(out)
 
 
@@ -247,4 +298,9 @@ def build(name: str, lay: Layout, path: dict, karat: int, material: str = "diamo
                                      tuple(s.normal), setting, None if lay.shape in H.SQUARE else tuple(x), material, name))
     return Part(name, "head", metal, stones, cutters, meta={
         "kind": "row", "template": lay.template, "holders": 2 * (len(stones) + 1),
-        "holder_d": round(2 * holder_radius(lay, karat), 3)})
+        "holder_d": round(2 * holder_radius(lay, karat), 3),
+        "stock_mm": round(H.retainer_top(lay.width, H.proportions(lay.shape, lay.width)["girdle"] / 2,
+                                         2 * holder_radius(lay, karat))
+                          - H.proportions(lay.shape, lay.width)["girdle"] / 2
+                          - H.proportions(lay.shape, lay.width)["crown"], 2),
+        **({"said": lay.note} if lay.asked else {})})

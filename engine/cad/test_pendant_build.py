@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
@@ -108,6 +109,30 @@ def test_cluster_follows_an_elongated_centre():
     for s in ring:
         over = (gem ^ _gem(s)).volume()
         assert over < 0.02, f"a cluster stone overlaps the centre by {over:.3f} mm3"
+
+
+def test_a_figure_that_is_not_the_sketchs_shape_is_refused():
+    """pendant.figure had no shape check: a rebuilt body with pits its sketch never had was delivered."""
+    import trimesh
+    from cad import freeform as FF
+    from cad.types import PlanGap
+    sketch = trimesh.creation.icosphere(subdivisions=6, radius=8.0)
+    v = np.asarray(sketch.vertices).copy()
+    for at in ((8, 0, 0), (0, 8, 0), (0, 0, 8)):
+        v *= (1 - 0.08 * np.exp(-(np.linalg.norm(v - at, axis=1) / 0.35) ** 2))[:, None]
+    pitted = trimesh.Trimesh(v, sketch.faces, process=False)
+    build = FF.build
+    try:
+        for body, refused in ((pitted, True), (sketch, False)):
+            FF.build = lambda *a, _body=body: SimpleNamespace(mesh=_body, solid="solid", placed=sketch, report={})
+            try:
+                PB._figure({"size": 16.0}, "body", SimpleNamespace(mesh=sketch))
+            except PlanGap as e:
+                assert refused and "mm2" in str(e), e
+            else:
+                assert not refused, "a pitted figure was delivered"
+    finally:
+        FF.build = build
 
 
 if __name__ == "__main__":

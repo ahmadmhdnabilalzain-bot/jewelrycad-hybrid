@@ -38,6 +38,8 @@ import numpy as np
 import trimesh
 from PIL import Image
 from scipy import ndimage
+import preprocess
+import model_answer
 
 MATCH, PARTIAL, DIFFERENT = "match", "partial", "different"
 
@@ -948,7 +950,7 @@ def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: in
 def load_rgb(path_or_img, background=(255, 255, 255)) -> tuple[np.ndarray, np.ndarray | None]:
     """RGB float array in [0,1] composited on `background`, and the alpha channel when the image has a
     meaningful one (otherwise None)."""
-    im = path_or_img if isinstance(path_or_img, Image.Image) else Image.open(path_or_img)
+    im = preprocess.open_photo(path_or_img)
     alpha = None
     if im.mode in ("RGBA", "LA", "P"):
         im = im.convert("RGBA")
@@ -1350,7 +1352,7 @@ class RecordedVisionProvider:
 
 
 def _png_b64(im: Image.Image, max_side: int = 1024) -> str:
-    im = im.convert("RGB")
+    im = preprocess.open_photo(im).convert("RGB")
     im.thumbnail((max_side, max_side))
     buf = io.BytesIO()
     im.save(buf, "PNG")
@@ -1392,13 +1394,8 @@ class AnthropicVisionProvider:
         }
 
     def judge(self, candidate_images, reference_image, key: str | None = None) -> VisionJudgment:
-        resp = self._get_client().messages.create(**self.build_request(candidate_images, reference_image))
-        if resp.stop_reason == "refusal":
-            raise RuntimeError(f"vision judge refused: {getattr(resp, 'stop_details', None)}")
-        if resp.stop_reason == "schema_enforcement_failed":
-            raise RuntimeError("vision judge gave an answer outside the rubric's form")
-        text = next(b.text for b in resp.content if b.type == "text")
-        return parse_judgment(json.loads(text), self.name)
+        return model_answer.ask(self._get_client().messages.create, self.build_request(candidate_images, reference_image),
+                                lambda text: parse_judgment(json.loads(text), self.name), "vision judge")[0]
 
 
 # ---------------------------------------------------------------------------------------------------------

@@ -2,9 +2,16 @@
 
     python tools/test_sign_record.py
 """
+import datetime as dt
+import json
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
+
+import trimesh
+
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -32,6 +39,145 @@ def test_the_builders_own_lightweight_is_taken():
         return 'standard'
     assert R.own_lighter(two_weights, Path('p')) == 'light'
     assert R.own_lighter(one_weight, Path('p')) is None
+
+
+def test_any_other_second_parameter_is_refused_before_anything_is_built():
+    def walls(photo, walls='standard'):
+        raise AssertionError('built')
+
+    def third(photo, light=False, step=0.1):
+        raise AssertionError('built')
+    for build, named in ((walls, 'walls'), (third, 'step')):
+        try:
+            R.own_lighter(build, Path('p'))
+        except TypeError as e:
+            assert 'build(photo, light=False)' in str(e) and named in str(e)
+        else:
+            raise AssertionError(f'{named} was accepted')
+
+
+def test_every_hand_built_piece_keeps_the_contract():
+    pieces = sorted((Path(__file__).resolve().parents[1] / 'agent' / 'pieces').glob('*/build.py'))
+    assert len(pieces) > 20
+    for path in pieces:
+        before, paths = set(sys.modules), list(sys.path)
+        try:
+            R.bench_exam.load_build(path.parent)      # loading checks the signature; nothing is built
+        finally:                                      # pieces have modules of one name (body.py, frame.py)
+            for name in set(sys.modules) - before:
+                if str(path.parents[1]) in str(getattr(sys.modules[name], '__file__', '')):
+                    del sys.modules[name]
+            sys.path[:] = paths
+
+
+def card(build: str) -> dict:
+    return {'same_piece': True, 'build': build}
+
+
+SIGNED = {'castable': True, 'files': {}}
+
+
+def test_the_verdict_is_bound_to_the_shape_not_to_the_scripts():
+    box = trimesh.creation.box((10, 10, 2))
+    moved = box.copy()
+    moved.vertices[0] += (0, 0, 0.5)
+    shape = R.shape_of(SimpleNamespace(metal=box, stones=[]))
+    assert shape == R.shape_of(SimpleNamespace(metal=box.copy(), stones=[]))
+    assert shape != R.shape_of(SimpleNamespace(metal=moved, stones=[]))
+    old = {'shape': shape, 'judged': card(shape)}
+    assert R.merged(old, SIGNED, None, 'x', shape)['judged'] == card(shape)
+    changed = R.merged(old, SIGNED, None, 'x', R.shape_of(SimpleNamespace(metal=moved, stones=[])))
+    assert 'judged' not in changed and changed['shape'] != shape
+
+
+def test_a_verdict_with_no_known_shape_is_kept_but_not_tied():
+    old = {'judged': card('0123456789ab')}                  # a record from before shapes: a digest of the scripts
+    record = R.merged(old, SIGNED, None, 'x', 'abcdef0123456789')
+    assert record['judged'] == old['judged'] and record['judged']['build'] != record['shape']
+    again = R.merged(record, SIGNED, None, 'x', 'abcdef0123456789')        # signed once more: still kept, still untied
+    assert again['judged'] == old['judged']
+
+
+def signed_again(tmp: Path, shapes: list[str]) -> list[dict]:
+    """sign() once per shape, the two building processes replaced by their result files."""
+    (tmp / 'pieces' / 'p').mkdir(parents=True)
+
+    def steps(command, **_):
+        name = command[4]
+        result = {'shape': shape, 'report': {'castable': True, 'files': {}}} if name == 'standard' else \
+            {'report': None, 'reason': 'x'}
+        (tmp / 'out' / 'p' / f'{name}.json').write_text(json.dumps(result), encoding='utf-8')
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    real = R.PIECES, R.OUT, R.subprocess.run
+    R.PIECES, R.OUT, R.subprocess.run = tmp / 'pieces', tmp / 'out', steps
+    try:
+        out = []
+        for shape in shapes:
+            out.append(R.sign('p'))
+        return out
+    finally:
+        R.PIECES, R.OUT, R.subprocess.run = real
+
+
+def test_each_sign_off_is_stamped_with_its_round_and_minutes():
+    with tempfile.TemporaryDirectory() as t:
+        first, same, moved = (r['stamp'] for r in signed_again(Path(t), ['a' * 16, 'a' * 16, 'b' * 16]))
+    assert (first['round'], same['round'], moved['round']) == (1, 1, 2)
+    assert first['first_signed'] == same['first_signed'] == moved['first_signed']
+    assert first['minutes'] == 0 and moved['minutes'] >= 0 and moved['sign_minutes'] >= 0
+
+
+def test_minutes_run_from_the_first_sign_off():
+    old = {'shape': 'a', 'stamp': {'round': 3, 'first_signed': '2026-12-23T10:00:00+00:00'}}
+    now = dt.datetime(2026, 12, 23, 11, 30, tzinfo=dt.timezone.utc)
+    assert R.stamp(old, 'b', 7.25, now) == {'round': 4, 'first_signed': '2026-12-23T10:00:00+00:00',
+                                             'signed': '2026-12-23T11:30:00+00:00', 'minutes': 90.0, 'sign_minutes': 7.2}
+
+
+def test_a_card_verdict_carries_the_round_it_judged():
+    with tempfile.TemporaryDirectory() as t:
+        folder = Path(t) / 'p'
+        folder.mkdir()
+        (folder / 'sign_off.json').write_text(json.dumps({'shape': 'c' * 16, 'stamp': {'round': 2}}), encoding='utf-8')
+        readings = Path(t) / 'r.json'
+        readings.write_text(json.dumps([{'name': 'k', 'answers': [{'elements': [], 'worst': str(i), 'same_piece': True} for i in range(3)]}]),
+                            encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(t)
+        try:
+            R.card(readings, {'k': 'p'})
+        finally:
+            R.PIECES = real
+        assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
+
+
+BAND = """import trimesh, numpy as np
+from bench.camera import facing
+from bench.checklist import Order
+from bench.piece import Piece
+def build(photo):
+    metal = trimesh.creation.annulus(r_min=8.675, r_max=9.9, height=2.5, sections=192)
+    metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    return Piece(metal, [], Order('ring', '18k', inner_diameter_mm=17.35, design='band'), facing((100, 100), 0.1, (50, 50)), [])
+"""
+
+
+def test_the_record_is_signed_with_the_pieces_reading():
+    pieces, out = R.PIECES, R.OUT
+    with tempfile.TemporaryDirectory() as t:
+        R.PIECES, R.OUT = Path(t) / 'pieces', Path(t) / 'out'
+        try:
+            (R.PIECES / 'p1').mkdir(parents=True)
+            (R.PIECES / 'p1' / 'build.py').write_text(BAND)
+            (R.PIECES / 'p1' / 'reading.yaml').write_text(
+                'kind: ring.band\nworn: on a finger\nmetal: 18k yellow\nsize: US 7\n'
+                'elements:\n  - {name: openwork.lattice, count: 1, technique: openwork.lattice, role: main}\n')
+            Image.new('RGB', (100, 100), 'white').save(Path(t) / 'photo.png')
+            R.step('p1', 'standard', Path(t) / 'photo.png')
+            notes = json.loads((R.OUT / 'p1' / 'standard.json').read_text())['report']['notes']
+            assert any(n.startswith('standard: ') and 'openings_per_cm2' in n for n in notes), notes
+        finally:
+            R.PIECES, R.OUT = pieces, out
 
 
 if __name__ == '__main__':

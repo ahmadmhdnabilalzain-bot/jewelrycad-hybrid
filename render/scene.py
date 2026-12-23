@@ -164,6 +164,8 @@ def opaque_gem_material(name: str, g: dict):
     p.inputs["Base Color"].default_value = (*g["body"], 1.0)
     p.inputs["Roughness"].default_value = g["roughness"]
     p.inputs["IOR"].default_value = g["n"]
+    if g.get("polarised"):  # cross-polarised: a flat fill mirrors the tent as one sheet (black enamel read grey)
+        p.inputs["Specular IOR Level"].default_value = 0.0
     if g.get("translucent"):
         p.inputs["Subsurface Weight"].default_value = g["translucent"]
         p.inputs["Subsurface Radius"].default_value = (0.6, 0.5, 0.4)
@@ -706,7 +708,8 @@ def render_object_mask(path: str, pieces, cyc):
     for ob in list(pieces) + ([cyc] if cyc is not None else []):
         saved.append((ob, list(ob.data.materials)))
         ob.data.materials.clear()
-        ob.data.materials.append(paint["sweep" if ob is cyc else "gem" if ob.name.startswith("gem_") else "metal"])
+        set_in = ob.name.startswith(("gem_", "inlay_"))  # a fill is no metal: its colour is its own
+        ob.data.materials.append(paint["sweep" if ob is cyc else "gem" if set_in else "metal"])
     w = bpy.data.worlds.new("mask_world")
     sc.world = w
     c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0

@@ -12,6 +12,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seats as S
 
+PETAL_Z = 12.28        # rg193's outer girdles
+
 TOL = 0.02
 R_IN, T, W = 8.65, 1.6, 8.0  # US 7 band, 1.6 thick, 8 wide
 R_OUT = R_IN + T
@@ -328,6 +330,21 @@ def centre_stones():
     print(f"centre stones OK: {len(S.FANCY_SHAPES)} cuts seated and galleried, {ai.volume() - done.volume():.0f} mm³ "
           f"removed, castability {rep['verdict']}")
 
+def test_a_hole_as_deep_as_its_metal_opens_it():
+    """rg193: seat cups as deep as their wall left a skin of zero thickness under every stone, which the general body
+    thickened into a plug."""
+    foot = 11.32
+    for seat_z in (PETAL_Z - S.girdle_height(1.6, "seat"), 12.1, 12.0968):
+        wall = m3d.Manifold.extrude(m3d.CrossSection.circle(2.0, 96), seat_z - foot).translate((0.0, 0.0, foot))
+        frame = S.frame_at((0.0, 0.0, seat_z), (0.0, 0.0, 1.0))
+        for cast in (False, True):
+            st = S.cluster_head([(1.6, frame)], cup_height=seat_z - foot, cast_in_place=cast)
+            cut = S.apply_settings(wall, [st], max_faces=None)
+            through = cut.ray_cast((0.01, 0.02, seat_z + 2.0), (0.01, 0.02, foot - 2.0))
+            assert not through, (seat_z, cast, [h.distance for h in through])
+
+
 if __name__ == "__main__":
     main()
     centre_stones()
+    test_a_hole_as_deep_as_its_metal_opens_it()

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
 import gate_rules as GR  # noqa: E402
+import preprocess  # noqa: E402
 
 METAL = '18k yellow gold'      # the benchmark order (launch_gate_c.KARAT); both sides rendered metal-only
 MAX_REFS = 4                   # house reference images shown next to the engine piece
@@ -105,7 +106,7 @@ def judge_all(inputs: Path, house: Path | None, out: Path, vision=None, render=N
 
     save()
     for pid, ent in man['pairs'].items():
-        photo = Image.open(inputs / ent['photo']).convert('RGB')
+        photo = preprocess.open_photo(inputs / ent['photo']).convert('RGB')
         for slot, side in sorted(ent['sides'].items()):
             key = side['record_as']
             sha = [GR.file_sha256(inputs / v) for v in side['views']]  # what was judged: launch_gate_c.bound_judgment
