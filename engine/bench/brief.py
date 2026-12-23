@@ -207,6 +207,16 @@ def _raised(reading: Reading) -> tuple[set[str], set[str]]:
 
 
 DECIDED, UNMATCHED = 12, 4                              # rows a brief prints; the rank of a row that is not for the piece
+SHEET_ONLY = {'sprues_and_supports'}                    # a sentence for the spec sheet, no choice of the designer
+SOFT_OR_POINTED = r'princess|emerald|pear|marquise|heart|baguette|trillion|opal|tanzanite|topaz|cornered'
+# rows the pool marks for every piece or every stone that only some readings raise: what the reading must name
+NAMED = {
+    'flush_setting_metal': lambda r, said: bool(re.search(r'flush|gypsy', said)),
+    'stone_corners_and_brittle': lambda r, said: bool(re.search(SOFT_OR_POINTED, said)),
+    'stone_takes_no_heat_or_bath': lambda r, said: any('diamond' not in e.words.lower() for e in r.elements if e.stones),
+    'cast_apart_and_locate': lambda r, said: bool(re.search(r'\band\b|two|/', r.metal.lower())
+                                                  or re.search(r'hinge|link|swivel|moving|charm', said)),
+}
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
 
 
@@ -224,21 +234,24 @@ def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> i
 def _decided(page: Page, reading: Reading) -> None:
     """The answers already decided for the questions this piece raises (knowledge/decisions/). They never give way."""
     names, plain = _raised(reading)
-    page.head('## Decided: do not choose these again', 'decided')
+    page.head('## Decided', 'decided')
+    page.add('A proven row (grade A or B) is not chosen again. A row "our choice (not proven)" is used unless the photo or '
+             'a measurement says otherwise; then write in applied.yaml `file#key: did: what; measured: with what`.')
     page.add('(file#key: knowledge/decisions/<file>.yaml, where each row names the page with its reasons)')
     raised = []                                              # (rank, key, file, row): the piece's own elements first
+    said_of = ' '.join(f'{e.name} {e.technique} {e.words}' for e in reading.elements).lower()
     for key, (path, row) in know.decisions().items():
         if 'for' not in row:
             raise ValueError(f'{path}: decision {key} names no `for`, so no brief can tell whether to show it')
         rank = min((_matched(f, reading, names, plain) for f in row['for']), default=UNMATCHED)
-        if rank < UNMATCHED:
+        if rank < UNMATCHED and key not in SHEET_ONLY and NAMED.get(key, lambda *_: True)(reading, said_of):
             raised.append((rank, key, path, row))
     # what holds a stone or a wall before what is about looks, then the piece's own elements, then settings.yaml;
     # stable, so the file's order after that
     raised.sort(key=lambda r: (r[2].stem in LOOKS, r[0], r[2].stem != 'settings'))
     for _, key, path, row in raised[:DECIDED]:
-        chosen = re.sub(r'[;,. ]*ask the caster\.?$', '', row['answer'])
-        answer = (f'our choice (not proven): {chosen} - ask the caster' if row['grade'] == 'C'
+        chosen = re.sub(r'[;,. ]*ask the caster\.?$', '', row['answer'], flags=re.IGNORECASE)
+        answer = (f"our choice (not proven): {chosen} - use this value; the sheet says 'ask the caster'" if row['grade'] == 'C'
                   else f'{row["answer"]} [grade {row["grade"]}]')
         said = f'- {row["question"]} -> {answer} ({path.stem}#{key})'
         if page.is_closed(Line(said, f'{path.relative_to(know.ROOT).as_posix()}#decisions.{key}', 'rule')):

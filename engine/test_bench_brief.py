@@ -305,6 +305,23 @@ def test_a_row_about_holding_or_strength_is_never_cut_before_one_about_looks():
     assert not (set(shown) & looks and set(cut) - looks), (shown, cut)
 
 
+def test_a_decided_row_is_shown_for_what_the_reading_names():
+    plain = _decided(_piece('ring.band', 'shank.pave', stones=40))
+    for row in ('flush_setting_metal', 'cast_apart_and_locate', 'sprues_and_supports'):
+        assert row not in plain, row
+    diamonds = [{'name': 'shank.pave', 'words': 'diamond pave', 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': 40}]
+    assert 'stone_takes_no_heat' not in _decided(brief.brief(parse(reading_of(kind='ring.band', elements=diamonds), 'x')))
+    opals = [diamonds[0] | {'words': 'opal drops'}]
+    assert '#stone_takes_no_heat_or_bath' in _decided(brief.brief(parse(reading_of(kind='ring.band', elements=opals), 'x')))
+    assert '#cast_apart_and_locate' in _decided(_piece('ring.band', 'shank.pave', stones=40, metal='18k yellow and white'))
+
+
+def test_an_unproven_answer_says_what_to_do_with_it():
+    text = _decided(_piece('pendant.drop', 'openwork.pierced_sheet', 'bail.fixed'))
+    assert "use this value; the sheet says 'ask the caster'" in text and 'applied.yaml' in text
+    assert 'ask the caster - ' not in text.lower() and 'do not choose these again' not in text
+
+
 def test_a_row_for_another_kind_is_not_shown():
     real = know.decisions
     planted = dict(real()) | {'planted': (real()['claw_diameter'][0], {
