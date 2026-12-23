@@ -26,7 +26,7 @@ import manifold3d as m3d
 import numba as nb
 import numpy as np
 import trimesh
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -275,6 +275,21 @@ def picture(clay: Clay, cam: Camera, box=None, scale: float = 1.0, every: int = 
     im = Image.fromarray(np.clip(img, 0, 255).reshape(h, w, 3).astype(np.uint8))
     lines = [[(m, (m - a) * scale) for m in range(int(-(-a // every) * every), int(b), every)] for a, b in ((x0, x1), (y0, y1))]
     return _ruler(im, *lines, str)
+
+
+def sheet(photos: dict, clays: dict, cams: dict, box: dict) -> Image.Image:
+    """The quick look: one row a view, the photo and then each clay as `picture` draws it, over the same box of photo
+    pixels. photos, cams, box: by the view's name; clays: by the column's. Seconds, no mesh and no Blender."""
+    rows = [[photos[v].convert('RGB').crop(box[v])] + [picture(c, cams[v], box[v]) for c in clays.values()] for v in photos]
+    wide, high = max(r[0].width for r in rows), sum(r[0].height + 30 for r in rows)
+    out = Image.new('RGB', ((wide + 10) * (len(clays) + 1) - 10, high), 'white')
+    draw, y = ImageDraw.Draw(out), 0
+    for view, row in zip(photos, rows):
+        for i, (name, im) in enumerate(zip([f'photo, {view}', *clays], row)):
+            draw.text((i * (wide + 10) + 4, y + 8), name, fill='black')
+            out.paste(im.crop((0, 0, *row[0].size)), (i * (wide + 10), y + 30))
+        y += row[0].height + 30
+    return out
 
 
 # ---------------------------------------------------------------- fitting to the photo
@@ -843,8 +858,7 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     at, p, i, d = tuple(k[ok] for k in at), p[ok], i[ok], d[ok]
     same = (clay.normal(p) * line.normals[i]).sum(1) > -.5                # not the far side of a thin wall
     at, p, i = tuple(k[same] for k in at), p[same], i[same]
-    raising = h.max() <= 0
-    old = _distances(clay, at, p, reach) if raising else clay.field[at]      # TODO: a cut's floor has the same grid ripple
+    old = _distances(clay, at, p, reach)
     off = p - line.points[i]
     flat = np.linalg.norm(off - (off * line.normals[i]).sum(1)[:, None] * line.normals[i], axis=1)
     round_ = np.sqrt(np.maximum(d[same] ** 2 - old ** 2, 0))              # along the skin where it turns a corner;
@@ -857,7 +871,8 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
         amount = _section(across, w[i], profile, sharp, clay.step)
     amount = amount * h[i] * np.clip((reach - np.abs(old)) / (reach - full), 0, 1)
     was = clay.field[at]
-    taken = np.clip(np.abs(amount) / clay.step, 0, 1)                   # what the stroke does not move stays as it was
+    # only what the stroke moves, and only where the new skin will be, takes the measured distance: the rest stays
+    taken = np.clip(np.abs(amount) / clay.step, 0, 1) * np.clip(2 - np.abs(was + amount) / clay.step, 0, 1)
     return _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
 
 
@@ -897,7 +912,8 @@ class Mass:
 
     height: mm at the crest. crest: photo pixels of its own crest line, else it is highest furthest from the edge.
     flank: 'full', steep at the edge and round on top, or 'flat', a plate with rounded shoulders. open_at: (i, j), the
-    outline's points from i to j are no edge in the photo: there it runs out softly into the skin."""
+    outline's points from i to j are no edge in the photo: there it runs out softly into the skin. A lock of hair is
+    not one of these: `bench.locks`."""
     outline: object
     height: float
     crest: object = None
@@ -906,6 +922,7 @@ class Mass:
 
 
 FLANKS = {'full': 3, 'flat': 6}
+FOOT_MM = .1                 # over this a flank turns into the skin, as a chaser leaves it: no crease
 RUN_OUT_MM = 1.5             # over this an open end fades
 VALLEY = 3.0                 # how fast a mass falls towards one that lies over it, in that one's heights per mm
 
@@ -972,13 +989,15 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
         falls = np.where(inside, 0, distance(here, poly.exterior) / mm) * VALLEY * part.height
         rise[near] = np.minimum(rise[near], falls)
         d = distance(here, edge)[inside] / mm
-        if not len(d):
-            continue
-        half = distance(here, poly.exterior)[inside].max() / mm      # of the whole outline, open or not
-        if part.crest is None:
-            u = d / half
+        half = distance(here, poly.exterior)[inside].max(initial=0) / mm      # of the whole outline, open or not
+        c = None if part.crest is None else distance(here, LineString(np.asarray(part.crest, float)))[inside] / mm
+        # measured from the edge as if the last mm were shorter: the flank leaves the skin level, then rises. A body
+        # under half a mm wide gets none: the grid cannot draw it and the tip would go missing
+        foot_mm = np.clip((half if c is None else d + c) - 3 * clay.step, 1e-9, FOOT_MM)
+        d = np.where(d < foot_mm, d ** 2 / (2 * foot_mm), d - foot_mm / 2)
+        if c is None:
+            u = d / (half - np.clip(half - 3 * clay.step, 0, FOOT_MM) / 2)
         else:
-            c = distance(here, LineString(np.asarray(part.crest, float)))[inside] / mm
             u = d / np.maximum(d + c, 1e-9)
         h = part.height * (1 - (1 - np.clip(u, 0, 1)) ** FLANKS[part.flank])
         if fade is not None:
@@ -988,6 +1007,76 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
     was = clay.field[at]
     taken = np.clip(rise / clay.step, 0, 1)
     return _moved(clay, at, (was + taken * (old - was) - rise).astype(np.float32))
+
+
+def sleeve(clay: Clay, a, b, radius: float, blend: float = .4) -> Clay:
+    """A round sleeve with flat ends from a to b (mm) joined to the clay, soft over `blend`: where a bore enters a form
+    (a hoop, a clasp, a pin) and the wall beside it would be thin, `radius` = the bore's radius and the wall wanted."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    long = np.linalg.norm(b - a)
+    w = (b - a) / long
+    win = _window(clay, np.stack([np.minimum(a, b) - radius - 2 * blend, np.maximum(a, b) + radius + 2 * blend]))
+    g = np.stack(np.meshgrid(*(clay.lo[k] + clay.step * np.arange(clay.field.shape[k])[win[k]] for k in range(3)),
+                             indexing='ij'), -1)
+    t = (g - a) @ w
+    tube = np.maximum(np.linalg.norm(g - a - t[..., None] * w, axis=-1) - radius, np.maximum(-t, t - long))
+    field = clay.field.copy()
+    was = field[win]
+    field[win] = np.minimum(was, tube) - np.maximum(blend - np.abs(was - tube), 0) ** 2 / (4 * blend)
+    return replace(clay, field=field)
+
+
+def _nicked(clay: Clay, a: np.ndarray, b: np.ndarray, radius: float) -> Clay:
+    """Round cuts from a[i] to b[i] with a tool of this radius; a = b: a punched dimple."""
+    field = clay.field.copy()
+    for p, q in zip(a, b):
+        win = _window(clay, np.stack([np.minimum(p, q) - radius - 3 * clay.step, np.maximum(p, q) + radius + 3 * clay.step]))
+        g = np.stack(np.meshgrid(*(clay.lo[k] + clay.step * np.arange(field.shape[k])[win[k]] for k in range(3)), indexing='ij'), -1)
+        w = q - p
+        t = np.clip(((g - p) @ w) / max(w @ w, 1e-12), 0, 1)
+        field[win] = np.maximum(field[win], radius - np.linalg.norm(g - p - t[..., None] * w, axis=-1))
+    return replace(clay, field=field)
+
+
+def _tool(wide: float, deep: float) -> float:
+    """The radius of the round tool that cuts `wide` mm across when it is `deep` mm in."""
+    return (wide ** 2 / 4 + deep ** 2) / (2 * deep)
+
+
+def punch(clay: Clay, only: Clay, apart: float = .33, wide: float = .3, deep: float = .028, rim: float = .45,
+          seed: int = 0) -> Clay:
+    """A matt ground of close punching: dimples at least `apart` mm from one another wherever the clay's skin is the skin
+    of `only` (the form to be matted, alone: a crown's own lock), so all of it from every side, and none within `rim` mm
+    of skin that is something else, so the rim stays crisp and bright. The sizes are the sculptor's crown."""
+    skin = clay.mesh().triangles_center
+    own = np.abs(only.distance(skin)) < clay.step / 2
+    if own.any() and not own.all():
+        own &= cKDTree(skin[~own]).query(skin, workers=-1)[0] > rim + wide / 2
+    skin = skin[own]
+    if not len(skin):
+        raise ValueError(f'no skin of `only` further than {rim} mm from the rest: a smaller rim, or is it under other forms?')
+    tree, free, chosen = cKDTree(skin), np.ones(len(skin), bool), []
+    for i in np.random.default_rng(seed).permutation(len(skin)):
+        if free[i]:
+            chosen.append(i)
+            free[tree.query_ball_point(skin[i], apart)] = False
+    radius = _tool(wide, deep)
+    p = skin[chosen] + clay.normal(skin[chosen]) * (radius - deep)
+    return _nicked(clay, p, p, radius)
+
+
+def rays(clay: Clay, cam: Camera, centre_px, inner: float, outer: float, n: int, wide: float = .36, deep: float = .13,
+         from_deg: float = 0, to_deg: float = 360) -> Clay:
+    """A rosette of short flat radial cuts round a place on the photo, from `inner` to `outer` mm out, n of them from
+    `from_deg` to `to_deg` (anticlockwise from the photo's right; a whole turn is not cut twice)."""
+    angles = np.radians(np.linspace(from_deg, to_deg, n, endpoint=(to_deg - from_deg) % 360 != 0))
+    way = np.stack([np.cos(angles), -np.sin(angles)], 1) * cam.px_per_mm
+    radius = _tool(wide, deep)
+    ends = []
+    for out in (inner, (inner + outer) / 2, outer):
+        p = pick(clay, cam, np.asarray(centre_px, float) + out * way)
+        ends.append(p + clay.normal(p) * (radius - deep))
+    return _nicked(clay, np.vstack(ends[:-1]), np.vstack(ends[1:]), radius)
 
 
 def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:

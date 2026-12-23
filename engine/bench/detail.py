@@ -23,8 +23,9 @@ Build only what you have seen on the overlay.
 """
 from __future__ import annotations
 
+import itertools
 import json
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -60,6 +61,8 @@ BEAD_ACROSS_MM = 0.2        # half the band across a row whose light is averaged
 BEAD_MATCH = 0.4             # the profile along a row repeats at least this well (autocorrelation)
 BUILD, HAND, UNRESOLVED, DOUBTFUL, CHECK = 'build', 'hand', 'unresolved', 'doubtful', 'check'
 METALS = ('flat', 'relief', 'pierced', 'unclear')
+_WAITING: dict = {}                     # per reading of this build: the sheet's line while marks wait for a check
+_ORIGINS = itertools.count()
 GOOD_FOR = {'flat': 'flat cut work: the traces are usable; look at the overlay'}
 NOT_FLAT = ('metal: most traces here are form edges or shadow (by eye, 0 right of 41 on a pierced table and 0 of 37 on '
             'a scroll band). They are to check on the overlay; none is ready to cut')
@@ -170,6 +173,16 @@ class Reading:
     lines: tuple = ()
     shapes: tuple = ()
     metal: str = 'unclear'
+    origin: int = field(default=None, compare=False)      # carried by checked, drop and keep
+
+    def __post_init__(self):
+        if self.origin is None:
+            object.__setattr__(self, 'origin', next(_ORIGINS))
+        said = [r for r in self.remarks() if r.startswith('NOT CHECKED')]
+        if said:
+            _WAITING[self.origin] = said[0]
+        else:
+            _WAITING.pop(self.origin, None)
 
     @property
     def good_for(self) -> str:
@@ -562,3 +575,9 @@ def read_beads(crop: Crop, line) -> BeadRow:
     pitch = (k + 0.5 * (a - c) / (a - 2 * b + c)) * step
     return BeadRow(path, float(round(pitch, 3)), float(round(pitch + OVERLAP_MM, 3)),
                    int(round(length / pitch)) + 1, float(round(min(1.0, seen[k]), 2)))
+
+
+def unchecked() -> tuple:
+    """The spec sheet's lines for every reading of this build that was never settled with `checked`. `sign_off` prints them
+    whether or not the piece passes any remarks."""
+    return tuple(dict.fromkeys(_WAITING.values()))

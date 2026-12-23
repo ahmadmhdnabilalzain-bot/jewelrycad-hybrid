@@ -256,7 +256,7 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   JB-02: [fixed, ea125ad, "test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells"]
   JB-03: [fixed, 8124df0, "test_handed_over::test_the_order_goes_in_as_the_customer_left_it"]
   JB-04: [fixed, "165abd2 d026f5eb 2a32cfc3", "test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL. No real model run yet"]
-  JB-05: [open, "the agent gets only the time left (969e8e7) and model calls are cut at it; no test of that, and 16 pictures run outside it, longer than the 130 min job limit by measured per-view times: the run would be killed", 30]
+  JB-05: [open, "the run now stops late pictures and keeps the checked files; test_handed_over slow-step test; times.json per order. Open: no timed real run yet, the split of the hour waits for heavy-piece times, a late hand-over is cut at the hour with the step named", 20]
   JB-06: [fixed, f1d06ba, "test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer"]
   JB-07: [prepared, 969e8e7, "unproven until the first run: engine.yml installs bwrap, gives the sandbox its 14 GB; test_contract section 13 reads it. No JEWELLER_MODEL needed: model.py defaults to the founder's model"]
   JB-08: [fixed, 055c625, "engine/test_contract.py, 'Checking the piece' once the agent has handed over"]
@@ -267,6 +267,14 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   NOTESB-04: [not_worth, "moot: customers do not take the mesh path"]
   KNOWDATA-08: [not_worth, "only the old CAD path, which goes with JB-11"]
   TOOLS-01: [fixed, "6d1ab188 f0052b1a e15208e9", "test_contract sections 7 and 13 hold on this tip; web/tests/engine/contract.spec.ts 25 passed"]
+
+founder_order_3h:    # 2026-12-23, after the one hour of #72: at most three hours, an estimate, the real cost per job
+  limit: "eea109a5: LIMIT_SECONDS 3 h; the agent's Limits, engine.yml timeouts and tests follow"
+  cost: "90d1ed23: <job>/cost.json {model: {designer|judge|coarse_look: {calls, dollars, tokens}}, sketch_3d, picture_model, machine_minutes, total_dollars, dollar_limit: {dollars, reached}, outcome, design_minutes, piece: {kind, stones, sculpted, castings, size_mm}}"
+  estimate: "d981f2e8: engine/estimate.py; reads cost.json rows; no number with fewer than 5 delivered runs of the same kind, sculpted or not"
+  later:
+    - "web (parked): show the estimate before the work starts; Waiting.tsx still says up to an hour; nothing calls estimate() yet"
+    - "no timed real run exists, so no row can fill the estimate"
 
 after_switch:    # JB-11. Nothing here is deleted before the switch.
   goes:
