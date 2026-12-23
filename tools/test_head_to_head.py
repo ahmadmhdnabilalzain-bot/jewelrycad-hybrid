@@ -24,11 +24,11 @@ tmp = Path(tempfile.mkdtemp())
 
 def ring(granules=8) -> trimesh.Trimesh:
     """A 1.6 mm band round a 17 mm finger (axis Y) with a row of 1.4 mm granules on its head (+Z)."""
-    band = trimesh.creation.torus(major_radius=9.3, minor_radius=0.8, major_sections=160, minor_sections=40)
+    band = trimesh.creation.torus(major_radius=9.3, minor_radius=0.8, major_sections=96, minor_sections=24)
     band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     parts = [band]
     for a in np.linspace(-0.55, 0.55, 8)[:granules]:
-        ball = trimesh.creation.icosphere(subdivisions=3, radius=0.7)
+        ball = trimesh.creation.icosphere(subdivisions=2, radius=0.7)
         ball.apply_translation((10.3 * np.sin(a), 0, 10.3 * np.cos(a)))
         parts.append(ball)
     return trimesh.boolean.union(parts, engine='manifold')
@@ -58,29 +58,28 @@ D = side(designer, 'designer')
 # the same file twice is a tie on every axis
 same = H.compare(D, side(designer.copy(), 'again'), 0)
 assert set(same.values()) <= {'tie', 'unmeasured'}, same
-assert same['outline'] == same['area'] == same['thinnest'] == same['noise'] == 'tie', same
+assert same['outline'] == same['area'] == same['thinnest'] == same['noise'] == same['weight'] == 'tie', same
 
 # damaged copies are caught
-for name, mesh, axis in (('shifted', shifted, 'outline'), ('coarse', coarse, 'noise'), ('missing', ring(0), 'area')):
-    v = H.compare(side(mesh, name), D, 0)
+M = side(ring(0), 'missing')
+for name, got, axis in (('shifted', side(shifted, 'shifted'), 'outline'), ('coarse', side(coarse, 'coarse'), 'noise'),
+                        ('missing', M, 'area')):
+    v = H.compare(got, D, 0)
     assert v[axis] == 'worse', (name, axis, v)
 
 # a dropped stone is caught: two stones listed where the photo has three
 stone = {'shape': 'round', 'size_mm': [1.0], 'position': [0, 0, 11.2]}
 three = [stone | {'position': [x, 0, 11.2]} for x in (-2, 0, 2)]
-v = H.compare(side(designer, 'two', three[:2]), side(designer, 'three', three), 3)
-assert v['stones'] == 'worse', v
-v = H.compare(side(designer, 'three2', three), side(designer, 'two2', three[:2]), 3)
-assert v['stones'] == 'better', v
+two, all3 = side(designer, 'two', three[:2]), side(designer, 'three', three)
+assert H.compare(two, all3, 3)['stones'] == 'worse' and H.compare(all3, two, 3)['stones'] == 'better'
 
 # swapping the sides mirrors every axis
 flip = {'better': 'worse', 'worse': 'better', 'tie': 'tie', 'unmeasured': 'unmeasured'}
-M = side(ring(0), 'm2')
 assert H.compare(D, M, 0) == {k: flip[v] for k, v in H.compare(M, D, 0).items()}
 
 # too slow is worse, unrecorded minutes are not measured
-assert H.compare(side(designer, 'slow', minutes=75), D, 0)['minutes'] == 'worse'
-assert H.compare(side(designer, 'notime', minutes=None), D, 0)['minutes'] == 'unmeasured'
+assert H.compare(D | {'minutes': 75}, D, 0)['minutes'] == 'worse'
+assert H.compare(D | {'minutes': None}, D, 0)['minutes'] == 'unmeasured'
 
 
 # ---- reading the answers
