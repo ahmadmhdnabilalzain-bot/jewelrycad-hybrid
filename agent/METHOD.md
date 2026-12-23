@@ -17,7 +17,7 @@ One finished piece in 60 minutes. Look at the clock at each mark and write the m
 | 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
 
 **The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
-draws one sheet and prints the text for one reader who has not built the piece. It asks for shape, count, place and depth
+draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
 only. It is **not** the verdict: the rule of `agent/JUDGE.md` with its three readers is unchanged. Do no casting work
 before it: a wrong shape found later costs a rebuild. **Look again after casting fixes**: a floor, a smoothing or a
 widened slit can erase what passed, so draw the sheet again and hold what the fix touched against the photo.

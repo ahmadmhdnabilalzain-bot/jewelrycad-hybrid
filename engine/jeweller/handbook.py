@@ -25,6 +25,10 @@ exactly this piece. Read it before you build. `build.py` sets `Piece.built` to t
 - `write`, `edit`: your own files in the job folder, nothing else.
 - `run`: a Python script of yours. The engine is importable (`from bench import camera, trace, wires, rods, forms, \
 figure, clay, finish, look, checklist`). Print what you need to know; save pictures and then look at them.
+It also runs the workshop's own tools that the pages write as `python -m bench.<name>`: script `bench.quick_check`, \
+arguments `build.py`, `photo.png`.
+- `coarse_look`: shows your rough build beside the photo to a jeweller who has not seen it. Use it before any casting work \
+and again after casting fixes; correct what it names first. Its silence is not a pass.
 - `look`: a picture, whole or a part of it enlarged. Look after every layer. You cannot judge what you did not look at.
 - `form`: a rough 3D form of a sculpted part from one picture. Clay to carve, never the piece. Not for anything that can \
 be constructed: bands, settings, wires, links.
