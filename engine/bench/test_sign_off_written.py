@@ -21,6 +21,10 @@ import seats  # noqa: E402
 from bench import break_through, checklist, stone_plan  # noqa: E402
 from jeweller import __main__ as jeweller  # noqa: E402
 from test_break_through import drill, piece as drilled  # noqa: E402
+import design_spec  # noqa: E402
+import final_check  # noqa: E402
+from cad import bracelets  # noqa: E402
+from cad.bracelets import chain  # noqa: E402
 from test_sign_off_complete import about, signed, sheet, ring  # noqa: E402
 
 
@@ -109,6 +113,15 @@ def test_ordered_lettering_the_piece_does_not_declare_stops_the_sign_off():
     order = checklist.Order('pendant', length_mm=20, ordered_text='AMIR')
     failing = signed(m3d.Manifold.cube([12, 20, 2], True), order, photo_stones=[])
     assert about(failing, 'lettering: the order asks for "AMIR"'), failing
+
+
+def test_a_chain_laid_straight_is_measured_end_to_end_with_its_play_and_clasp():
+    for kind in ('curb', 'cable'):
+        spec = design_spec.from_dict({'piece': {'category': 'bracelet', 'type': 'bracelet.link'}, 'notes': f'{kind} chain'})
+        read = bracelets.read(spec, bracelets.Order(length_mm=180), karat=18)
+        built = chain.build(bracelets.Design(read.kind, read.order, (), 18))
+        got = checklist.loop_length(built)
+        assert got is not None and abs(got - built.size_mm) <= final_check.LENGTH_TOL_MM, (kind, got, built.size_mm)
 
 
 if __name__ == '__main__':

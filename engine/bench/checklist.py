@@ -28,7 +28,8 @@ from bench.flat_camera import camera_line
 from bench import words as lettered
 from bench.bail import Bail, check_bail
 from cad import quality
-from cad.bracelets import check as bracelet_check
+from cad.bracelets import chain, ends, check as bracelet_check
+from cad.bracelets.model import BraceletError
 
 
 @dataclass(frozen=True)
@@ -147,12 +148,39 @@ def expected(order: Order, reading, grams: float | None = None,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
+PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further
+
+
+def straight_length(assembly) -> float | None:
+    """A chain cast laid straight along X (cad.bracelets.chain): pulled taut, as a jeweller measures it, it is its span
+    end to end, plus the play of every joint between the cast links, plus the bought clasp. None: not such a run."""
+    bodies = [m for _, m in (*assembly.parts, *assembly.hardware)]
+    box = np.array([m.bounding_box() for m in bodies])
+    mid = (box[:, :3] + box[:, 3:]) / 2
+    if np.ptp(mid[:, 1:], axis=0).max() > 0.05 * np.ptp(mid[:, 0]):
+        return None
+    links = sorted((m for _, m in assembly.parts), key=lambda m: m.bounding_box()[0])
+    plays: dict = {}
+    for a, b in zip(links, links[1:]):
+        key = bracelet_check.shape_key(a, b)
+        if key not in plays:
+            try:
+                plays[key] = chain.joint_play(a, b, PLAY_REACH_MM)
+            except BraceletError:       # two links that overlap or do not hold each other: no length can be read
+                return None
+    clasp = ends.LOBSTER_MM if any('clasp' in b['item'] for b in assembly.bought) else 0.0
+    return float(box[:, 3].max() - box[:, 0].min()
+                 + sum(plays[bracelet_check.shape_key(a, b)] for a, b in zip(links, links[1:])) + clasp)
+
+
 def loop_length(assembly) -> float | None:
     """Around the closed loop an assembly's cast and bought bodies make: an ellipse through their middles, seen flat.
     None: they make no loop (fewer than 8 bodies, or a gap of a quarter turn), so nothing shows the length."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
     if len(bodies) < 8:
         return None
+    if (straight := straight_length(assembly)) is not None:
+        return straight
     mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for m in bodies])
     mid -= mid.mean(0)
     q = mid @ np.linalg.eigh(np.cov(mid.T))[1][:, [2, 1]]       # the two widest directions: the plane it lies in
