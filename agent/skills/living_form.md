@@ -31,21 +31,48 @@ the first step the size cannot hold.
 - **Mistake:** every part of nature copied at one depth, a grey texture. **Mend:** delete the finest level, deepen the first.
 
 ## Depth per creature
-Depth of a whole jewel as a share of the shorter side of its outline (**A**, computed from the recorded sizes of 43 museum
-pieces: `knowledge/expert/design_vocabulary/animal_depth.yaml`; a brooch's depth includes its pin).
+Depth of the whole jewel as a share of the shorter side of its outline (**A**, computed from the recorded sizes of 52 museum
+pieces: `knowledge/expert/design_vocabulary/animal_depth.yaml`). **The pin or bail is included, so the body alone is
+less**; it could be taken off none of them (no side picture was measured). It tells a flat plate from a full body, no more.
 
-| Family | Pieces | Usual (median) | Range |
-|---|---|---|---|
-| Bird | 14 | 0.41 | 0.19 to 0.54; one round owl 1.31 |
-| Fish | 9 | 0.53 | 0.30 to 0.83 |
-| Insect | 9 | 0.36 | 0.14 to 1.07; flat butterflies low, a solid bee high |
-| Frog | 5 | 0.50 | 0.25 to 0.54; one crouching in the round 2.14 |
-| Big cat | 3 | 0.63 | 0.21 flat pendant, 1.5 head in the round |
-| Snake, lizard, crocodile, crab, shell, flower, leaf | under 3 | measure the photo | |
+| Kind | Pieces | Depth share |
+|---|---|---|
+| Butterfly, moth, flat wings | 6 | median 0.27, 0.15 to 0.54 |
+| Bee, beetles (full body) | 3 | by piece: bee 1.07, beetle on a leaf 0.47, stag beetle 0.14 |
+| Bird, spread wings | 4 | by piece: 0.19, 0.22, 0.44, 0.47 |
+| Bird, pose not in the record | 10 | median 0.41, 0.19 to 0.54; one round owl 1.31 |
+| Fish | 9 | median 0.53, 0.30 to 0.83 |
+| Frog | 5 | median 0.50, 0.25 to 0.54; one crouching in the round 2.14 |
+| Lion, head or body in the round | 5 | median 0.63, 0.43 to 1.50 |
+| Lion, flat pendant | 1 | 0.21 |
+| Crocodile, double pendant | 5 | median 0.50, 0.20 to 0.75 |
+| Snake | 2 | 0.38, 0.46 |
+| Lizard | 1 | 0.16 |
+| Shell (a gold cowrie) | 1 | 0.56 |
 
-Use it to check a model: depth (mesh extent along the view) / shorter outline side. Far under the range is a flat plate.
-Groove depth and undercut cannot be read from one museum picture: take them from the photo, within [relief](relief.md).
-Relief heights and steps measured on our figurative practice pairs: `analysis/pairs/GROUP_figurative.md`, section 4.
+Not 5 found with a recorded depth for snake, lizard, shell or crab (none): measure the photo. Far under the range is a
+flat plate.
+
+## How deep things are carved
+**A**, sections across height maps of designer practice meshes (one model per row; 10th to 90th percentile; pixel 0.045 mm;
+script and section lines: `analysis/pairs/scripts_figurative/grooves.py`). Adds grooves, eyes and edges to the relief
+heights in `analysis/pairs/GROUP_figurative.md`, section 4. Share = depth / the element's own width (crest to crest).
+
+| Feature | Places | Depth mm | Width mm | Share | V angle | Crest radius mm |
+|---|---|---|---|---|---|---|
+| Groove between toes (cat paw) | 9 | 0.12 (0.06 to 0.39) | 0.92 | 0.19 | 139° | 0.24 |
+| Between and along petals | 101 | 0.29 (0.06 to 1.18) | 0.74 | 0.33 | 113° | 0.12 |
+| Between seed granules | 13 | 0.12 (0.04 to 0.34) | 0.58 | 0.19 | 139° | 0.28 |
+| Scale over its neighbour | 25 | 0.19 (0.05 to 0.73) | 0.80 | 0.29 | 120° | 0.06 |
+| Grooves of a low-relief scroll | 25 | 0.22 (0.19 to 0.34) | 1.00 | 0.28 | 122° | 0.10 |
+
+Scales lie on a curved flank measured from above, so their depth may read high.
+
+Eyes (one big cat head 5 mm wide, 2 eyes, 3 sections each): the eye is 1.3 mm, 0.26 of the head; the brow stands 0.52 mm
+(0.38 to 0.58) over the lid groove, 0.40 of the eye's width; the eyeball rises only 0.08 mm (0.01 to 0.12), 0.06 of it.
+So cut the socket under a strong brow; do not set a ball on the face.
+
+Not measured: undercut, feathers (no practice model), a second animal for any row.
 
 ## Measured proportions
 **A**, measured on the picture; pixels, errors and object numbers in `knowledge/expert/design_vocabulary/animal_measures.yaml`.

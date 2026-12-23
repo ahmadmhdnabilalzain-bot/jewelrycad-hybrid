@@ -44,3 +44,12 @@ pieces:
   - {family: frog, object: "Met 313511", url: "https://www.metmuseum.org/art/collection/search/313511", short_side_mm: 44.5, depth_mm: 95.3, share: 2.14}
   - {family: big cat, object: "Met 312428", url: "https://www.metmuseum.org/art/collection/search/312428", short_side_mm: 38.1, depth_mm: 57.1, share: 1.50}
   - {family: big cat, object: "Met 245966", url: "https://www.metmuseum.org/art/collection/search/245966", short_side_mm: 15, depth_mm: 9.5, share: 0.63}
+  - {family: crocodile, object: "Met 312366", url: "https://www.metmuseum.org/art/collection/search/312366", short_side_mm: 95.3, depth_mm: 19.1, share: 0.20}
+  - {family: crocodile, object: "Met 312921", url: "https://www.metmuseum.org/art/collection/search/312921", short_side_mm: 72.9, depth_mm: 28.4, share: 0.39}
+  - {family: crocodile, object: "Met 312920", url: "https://www.metmuseum.org/art/collection/search/312920", short_side_mm: 38.1, depth_mm: 28.4, share: 0.75}
+  - {family: crocodile, object: "Met 310266", url: "https://www.metmuseum.org/art/collection/search/310266", short_side_mm: 22.1, depth_mm: 15.9, share: 0.72}
+  - {family: crocodile, object: "Met 316677", url: "https://www.metmuseum.org/art/collection/search/316677", short_side_mm: 76.2, depth_mm: 38.1, share: 0.50}
+  - {family: big cat, object: "Met 312427", url: "https://www.metmuseum.org/art/collection/search/312427", short_side_mm: 38.1, depth_mm: 57.1, share: 1.50}
+  - {family: big cat, object: "Met 248631", url: "https://www.metmuseum.org/art/collection/search/248631", short_side_mm: 11.2, depth_mm: 4.8, share: 0.43}
+  - {family: big cat, object: "Met 245965", url: "https://www.metmuseum.org/art/collection/search/245965", short_side_mm: 11.9, depth_mm: 7, share: 0.59}
+  - {family: shell, object: "Met 544114", url: "https://www.metmuseum.org/art/collection/search/544114", short_side_mm: 9, depth_mm: 5, share: 0.56}
