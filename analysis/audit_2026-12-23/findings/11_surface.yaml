@@ -176,7 +176,7 @@ earlier:
   SURFACE-27: [partly, "only the fine-detail relief case is this slice: engine/test_fine_detail.py:53, 241"]
 status:
   SF-01: [fixed, "4383e73 + b97508a4 (slice 04)", "test_bench_words.py; test_bench_signet.py (order and sign-off refuse a wrong letter)"]
-  SF-02: [open, "in part: bench.detail (26c596f) reads flat cut work (by eye right/false: stripes 2/2, shield lettering 20/4, rays 7/14); on relief and pierced metal 0 right of 37 and 0 of 41, so those traces now come back as check and cannot cut until named (bench/test_detail.py). No letters are recognised. Telling form edges from cuts needs a reader that sees shape", 960]
+  SF-02: [open, "reads fine marks, cannot yet tell a cut from a form edge or read letters by itself; the agent looks, and what it cannot settle is asked of the customer (text) or printed as not checked", 960]
   SF-03: [fixed, 82a10b9, test_fine_detail.py test_a_word_with_no_strokes_keeps_the_input]
   SF-04: [fixed, 8882769, "test_fine_detail.py test_a_refused_layer_keeps_the_input; test_texture_geometry.py"]
   SF-05: [fixed, c8a1266, test_texture.py]
@@ -185,3 +185,7 @@ status:
   SF-08: [fixed, dd669b1, test_bench_chase.py test_a_groove_is_found_in_every_metal_colour]
   SF-09: [fixed, 6be5001, test_fine_detail.py test_what_the_reading_does_not_list_stays]
   SF-10: [not_worth, "a limit of the retired mesh path, not reached by the agent: lines under the 0.3 mm casting floor lose up to a third of their depth in that polish; 949a983 pins that a floor-width groove keeps its depth"]
+open_items:
+  - what: flat-cut leaf blades on the scrollband (edge crispness 0.88, the designers' files 1.00)
+    needs: "carved blades with flat cuts and cupping in place of round tops (radius about 0.2 mm cannot read crisp); rails and stations already read 0.99 to 1.00"
+    owner: B, after the locks
