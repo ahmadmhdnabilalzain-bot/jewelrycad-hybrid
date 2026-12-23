@@ -42,6 +42,7 @@ SAME = [
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
@@ -68,7 +69,7 @@ _CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' 
 
 
 def words(text: str) -> list[str]:
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ')))
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ').replace('-', ' ')))
     return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP]
 
 
