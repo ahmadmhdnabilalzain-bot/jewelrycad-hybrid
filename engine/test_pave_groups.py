@@ -50,6 +50,18 @@ def test_many_small_fields():
     assert "more than 10 fields" in problem and "left without stones" in problem, problem
 
 
+def test_field_says_it_is_set_after_casting():
+    """surface_pave cuts setter-set seats only (audit SP-02): the row and every gem must say so, though the policy
+    would set a CZ pavé in the wax."""
+    mesh = plate(10, 10)
+    out = CS.build(mesh, sd.Detection([field(mesh, 0, 0, 5.0)], [], [group(1, 1.2)]), None, stone_type="cz", karat=18,
+                   guard=False)
+    row = out.rows[0]
+    assert row["seats_cut"] >= 4 and row["cast_in_place"] is False, row
+    assert "after casting" in row["seat"], row["seat"]
+    assert out.gems and not any(g.extra["cast_in_place"] for g in out.gems)
+
+
 def test_one_stone_alone():
     mesh = plate(8, 8)
     det = sd.Detection([field(mesh, 0, 0, 2.6)], [], [group(1, 1.5)])
