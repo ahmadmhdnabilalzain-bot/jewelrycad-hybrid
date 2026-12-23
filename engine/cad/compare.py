@@ -299,7 +299,7 @@ class Refused(RuntimeError):
 class AnthropicProvider:
     """Launch judge: the same questions through the API (ANTHROPIC_API_KEY). Not used in development."""
 
-    def __init__(self, model: str = "claude-opus-5-5", client=None):
+    def __init__(self, model: str = "claude-opus-5-6", client=None):
         self.model, self.name, self._client = model, f"anthropic-v3:{model}", client
 
     def answer(self, design: str, rnd: int, sheet_path, digest: str) -> dict:
@@ -322,6 +322,8 @@ class AnthropicProvider:
                 {"type": "text", "text": text}]}])
         if getattr(resp, "stop_reason", None) == "refusal":
             raise Refused("the API judge refused the sheet")
+        if getattr(resp, "stop_reason", None) == "schema_enforcement_failed":
+            raise RuntimeError("the API judge gave an answer outside the questions' form")
         ans = json.loads(next(b.text for b in resp.content if b.type == "text"))
         return {**ans, "judge": "anthropic-v3", "judge_id": f"anthropic-v3:{self.model}:{getattr(resp, 'id', '')}"}
 

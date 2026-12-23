@@ -359,7 +359,7 @@ class AnthropicRenderProvider:
     """Production provider: Claude through the Anthropic API with RENDER_RUBRIC and a JSON-schema output. Needs
     ANTHROPIC_API_KEY at launch (ledger #35); `anthropic` is imported lazily."""
 
-    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", client=None):
+    def __init__(self, model: str = "claude-opus-5-6", effort: str = "high", client=None):
         self.model, self.effort, self.name = model, effort, f"anthropic:{model}"
         self._client = client
 
@@ -382,6 +382,8 @@ class AnthropicRenderProvider:
         resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
         if resp.stop_reason == "refusal":
             raise RuntimeError("render judge refused")
+        if resp.stop_reason == "schema_enforcement_failed":
+            raise RuntimeError("render judge gave an answer outside the rubric's form")
         text = next(b.text for b in resp.content if b.type == "text")
         return parse_render_judgment(json.loads(text), self.name)
 

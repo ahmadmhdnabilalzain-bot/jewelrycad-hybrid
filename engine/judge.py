@@ -1365,7 +1365,7 @@ class AnthropicVisionProvider:
     output. Needs ANTHROPIC_API_KEY (a GitHub secret). The `anthropic` package is imported lazily so the
     offline engine does not depend on it."""
 
-    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", client=None):
+    def __init__(self, model: str = "claude-opus-5-6", effort: str = "high", client=None):
         self.model, self.effort, self.name = model, effort, f"anthropic:{model}"
         self._client = client
 
@@ -1395,6 +1395,8 @@ class AnthropicVisionProvider:
         resp = self._get_client().messages.create(**self.build_request(candidate_images, reference_image))
         if resp.stop_reason == "refusal":
             raise RuntimeError(f"vision judge refused: {getattr(resp, 'stop_details', None)}")
+        if resp.stop_reason == "schema_enforcement_failed":
+            raise RuntimeError("vision judge gave an answer outside the rubric's form")
         text = next(b.text for b in resp.content if b.type == "text")
         return parse_judgment(json.loads(text), self.name)
 

@@ -172,7 +172,7 @@ def test_rubric_rules_and_providers():
     im = Image.new("RGB", (64, 64), "white")
     j = prov.judge([im, im], im)
     req = FakeClient.messages.last
-    assert req["model"] == "claude-opus-5-5" and req["system"] == J.RUBRIC
+    assert req["model"] == "claude-opus-5-6" and req["system"] == J.RUBRIC
     assert req["output_config"]["format"]["schema"] == J.RUBRIC_JSON_SCHEMA
     assert sum(b["type"] == "image" for b in req["messages"][0]["content"]) == 3
     assert j.scores["motif"] == 3 and J.rubric_verdict(j) == J.MATCH

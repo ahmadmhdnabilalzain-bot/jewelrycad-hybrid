@@ -168,7 +168,8 @@ def test_colours_survive_the_sandbox():
         (d / 'build.py').write_text(f'import sys\nsys.path.insert(0, {str(Path(__file__).parent)!r})\nimport test_looks\n'
                                     'def build(photo):\n    return test_looks.plaque()\n')
         handover.pack(d / 'build.py', d / 'photo.png', d)
-        back = handover.unpack(d)
+        cam = plaque().camera                 # stands in for the photo, which this test does not have
+        back = handover.unpack(d, (cam.width, cam.height))
     assert back.stones[0].material == 'emerald' and back.fills[0][0] == 'enamel_red' and back.plated[0][0] == 'rhodium'
     assert np.isclose(back.fills[0][1].volume, plaque().fills[0][1].volume)
 

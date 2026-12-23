@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 05:31 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 06:18 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #94),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #95),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -22,6 +22,21 @@ them, write the plan in `analysis/audit_2026-12-23/README.md`, send the fixes to
 **First diagnosis, before the findings:** the agent (`engine/jeweller`) has never run live; the web app and the workflows
 still start the older pipeline, not the agent; the first shape of sculpted pieces is wrong (88 of 96 reader misses are shape,
 count, place or depth); no never-seen photo passed within the hour.
+
+
+**Audit so far (2026-12-23 06:40 UTC): 13 of 14 slices merged in `analysis/audit_2026-12-23/findings/`** (still out: 11; 12 finishes its test run).
+Fix sessions, each on its own `claude/audit-NN-*` branch and its own files: 02 forms fitted to the photo, 03 pave and camera, 04 castable check,
+05 stones held and claws at every size, 07 clasps, brooch, locket, 08 seats, 10 the "same piece" rule, 12 exam, CI, README, 13 the app
+(no payments), 14 verdict tied to the shape; 06 thin work in the general body; 01 the agent
+itself (a stone crashed the hand-over; a measured likeness to the photo), 09 the join from the app to the agent
+([app_to_agent.md](analysis/audit_2026-12-23/app_to_agent.md)). Row 50 of the founder's list holds there: a piece that cannot be made
+yet is "being finalized" for the customer and an urgent alert for us, never a refusal.
+Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blender.md`): good for leaves, curls and cords; heads stay with
+`bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
+**The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
+[MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:50 UTC, then a pilot on r4 and r5.
+**Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
+a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 
 ## 1. The goal
 
@@ -43,6 +58,7 @@ Blender and every tool, using only what is in this repo. The work sessions build
 | "Castable" always names the machines: which of ten printers and ten casting machines | #82 |
 | A plan for setting stones before or after casting; zirconia is the default | #83 |
 | The API agent is not run until it is proven strong enough | #79 |
+| No Claude API until the app is fully working: Claude sessions design and judge instead | #95 |
 | Everything the agent needs is in the repo, organised, each fact with its source, so it never has to invent | #84 |
 | The app later has nobody beside it: the setup must work alone | #85 |
 | The agent works like a senior designer with a knowledge pool: recognises the item, gets its rules, keeps the design | #86 |
@@ -213,7 +229,7 @@ A new account then opens its own sessions: one per open row above, on the model 
    guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
 3. The design brief and the lessons (brief 23) are in the code; prove blind that a build with the brief is better than one without.
 4. Tripo comparison, after the yes.
-5. One capped live run of the agent on a rented machine, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
+5. The proof pieces, designed and judged by Claude sessions with the agent's own pages and tools (#95). A live run through the Claude API only once the app is fully working, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
 6. Learning rounds of 30 never-seen photos until a round has no failure, then the 60 sealed ones.
 7. The launch gate ([analysis/LAUNCH_GATE.md](analysis/LAUNCH_GATE.md)), then the web app: app and `engine.yml` go live together.
 

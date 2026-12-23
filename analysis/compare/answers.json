@@ -3467,6 +3467,8 @@
     "petals": 10,
     "stones_per_petal": 0
    },
+   "judge": "unverified-self",
+   "judge_id": null,
    "notes": "Judged by the building session (track J agent 17): ledger #66 R2 asks for a separate judge. Differences that are not structural: the designer's rosette petals are fuller and curl at the tips, its star is larger; its gallery fans are more open (hole share ~0.35 against ~0.3); the CAD's plate lattice reads finer at sheet size; the CAD's inside shows the U channel's lips more.",
    "photo": {
     "band_layout": "single",
