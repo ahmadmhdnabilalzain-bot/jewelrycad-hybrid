@@ -2,6 +2,8 @@
 
     python tools/test_sign_record.py
 """
+import datetime as dt
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -92,6 +94,59 @@ def test_a_verdict_with_no_known_shape_is_kept_but_not_tied():
     assert record['judged'] == old['judged'] and record['judged']['build'] != record['shape']
     again = R.merged(record, SIGNED, None, 'x', 'abcdef0123456789')        # signed once more: still kept, still untied
     assert again['judged'] == old['judged']
+
+
+def signed_again(tmp: Path, shapes: list[str]) -> list[dict]:
+    """sign() once per shape, the two building processes replaced by their result files."""
+    (tmp / 'pieces' / 'p').mkdir(parents=True)
+
+    def steps(command, **_):
+        name = command[4]
+        result = {'shape': shape, 'report': {'castable': True, 'files': {}}} if name == 'standard' else \
+            {'report': None, 'reason': 'x'}
+        (tmp / 'out' / 'p' / f'{name}.json').write_text(json.dumps(result), encoding='utf-8')
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    real = R.PIECES, R.OUT, R.subprocess.run
+    R.PIECES, R.OUT, R.subprocess.run = tmp / 'pieces', tmp / 'out', steps
+    try:
+        out = []
+        for shape in shapes:
+            out.append(R.sign('p'))
+        return out
+    finally:
+        R.PIECES, R.OUT, R.subprocess.run = real
+
+
+def test_each_sign_off_is_stamped_with_its_round_and_minutes():
+    with tempfile.TemporaryDirectory() as t:
+        first, same, moved = (r['stamp'] for r in signed_again(Path(t), ['a' * 16, 'a' * 16, 'b' * 16]))
+    assert (first['round'], same['round'], moved['round']) == (1, 1, 2)
+    assert first['first_signed'] == same['first_signed'] == moved['first_signed']
+    assert first['minutes'] == 0 and moved['minutes'] >= 0 and moved['sign_minutes'] >= 0
+
+
+def test_minutes_run_from_the_first_sign_off():
+    old = {'shape': 'a', 'stamp': {'round': 3, 'first_signed': '2026-12-23T10:00:00+00:00'}}
+    now = dt.datetime(2026, 12, 23, 11, 30, tzinfo=dt.timezone.utc)
+    assert R.stamp(old, 'b', 7.25, now) == {'round': 4, 'first_signed': '2026-12-23T10:00:00+00:00',
+                                             'signed': '2026-12-23T11:30:00+00:00', 'minutes': 90.0, 'sign_minutes': 7.2}
+
+
+def test_a_card_verdict_carries_the_round_it_judged():
+    with tempfile.TemporaryDirectory() as t:
+        folder = Path(t) / 'p'
+        folder.mkdir()
+        (folder / 'sign_off.json').write_text(json.dumps({'shape': 'c' * 16, 'stamp': {'round': 2}}), encoding='utf-8')
+        readings = Path(t) / 'r.json'
+        readings.write_text(json.dumps([{'name': 'k', 'answers': [{'elements': [], 'worst': '', 'same_piece': True}] * 3}]),
+                            encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(t)
+        try:
+            R.card(readings, {'k': 'p'})
+        finally:
+            R.PIECES = real
+        assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
 
 
 if __name__ == '__main__':
