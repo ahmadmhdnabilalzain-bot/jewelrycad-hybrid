@@ -286,4 +286,5 @@ if __name__ == "__main__":
     test_a_crown_stands_on_pulled_up_shoulders()
     test_h3_motif()
     test_h3_stones_stand_clear()
+    test_a_row_at_any_pitch_holds_every_stone()
     print("PASS")
