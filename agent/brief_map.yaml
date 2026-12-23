@@ -287,8 +287,9 @@ parts:
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.twisted_wire.rope'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
-    skills: [agent/skills/wires.md]
-    tools: ['engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/rods.py', 'engine/bench/snap.py']
+    skills: [agent/skills/wires.md, agent/LIBRARY.md]
+    tools: ['engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/rods.py', 'engine/bench/snap.py',
+            'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring']
   - match: [filigree, openwork.motif_frame, head.none_openwork, gallery.filigree_scroll, motif.scroll, motif.whiplash,
             motif.swirl, motif.garland, motif.fleur_de_lis, motif.flower_of_life]
     stage: 2
@@ -313,8 +314,9 @@ parts:
     rules:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
       - 'agent/CHECKLIST.md#Metal?fillet'
-    skills: [agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md]
-    tools: ['engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    skills: [agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
+             agent/LIBRARY.md]
+    tools: ['engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
