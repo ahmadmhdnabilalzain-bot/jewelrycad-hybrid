@@ -64,9 +64,13 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     if linked is not None:
         for group in ('parts', 'hardware'):
             solids |= {f'{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
+    cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
+    if linked is not None:
+        cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
-    facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
+    facts = {'seats': [[*spec[:4], spec[4], pose.tolist()] for spec, pose in cuts],   # where to look, never a verdict
+             'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
@@ -106,6 +110,7 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']]},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
+    metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})
               for s in facts['stones']]

@@ -11,7 +11,8 @@ import trimesh
 from PIL import Image
 
 import test_jeweller as at
-from bench import look
+from bench import gem_fit, look
+from jeweller import handover
 
 BUILD = '''
 import export, seats
@@ -73,6 +74,18 @@ def photo_on_a_cloth(folder: Path) -> Path:
     rgb[mask] = (188, 148, 62)
     Image.fromarray(rgb).save(folder / 'sent.jpg', quality=95)
     return folder / 'sent.jpg'
+
+
+def test_the_seat_record_crosses_from_the_sandbox_as_data():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'sizes.yaml').write_text(SIZES)
+        (d / 'build.py').write_text(BUILD)
+        blank = d / 'blank.png'
+        Image.new('RGBA', (1200, 1200), (0, 0, 0, 255)).save(blank)
+        handover.pack(d / 'build.py', blank, d)
+        piece = handover.unpack(d, (1200, 1200))
+        assert gem_fit.check(piece.metal, piece.stones) == ([], [])
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():

@@ -35,6 +35,9 @@ SURROUND = math.radians(150)             # widest opening between claws that sti
 HIGH_MM = .05                            # most a gem may sit off the height its seat was cut for; planted: 0.1
 ON_MM = .01                              # a point of the recorded cutter this close to the metal lies on it
 SHOWN = .03                              # of the seat the metal must still show: true ones 0.05 and more, filled 0.01
+BESIDE_MM = .1                            # most a gem may sit off its seat's axis; planted: 0.3
+FILLED, RESTS = .002, .001                 # share of a cutter full of metal: at its pose at most, pushed in at least
+SEATED_MM = .1
 SEAT_DEPTHS = tuple(np.arange(.04, .40, .012))   # x size under the girdle's middle: where a seat's axis is read
 ROUND = .012                             # x size a seat may be off round and still give its axis
 TILT_DEG = 2.5                           # true seats read under 0.1 degree; 5 planted reads 4.9 and more
@@ -175,44 +178,71 @@ def _on_metal(surface: trimesh.Trimesh, points: np.ndarray) -> float:
     return float((trimesh.proximity.closest_point(crop, points)[1] < ON_MM).mean())
 
 
-def _recorded(metal: trimesh.Trimesh, stones, record) -> dict[int, tuple[list[str], bool]]:
-    """Stone index -> (faults against the seat cut for it, True) for each gem whose seat record the metal still shows:
-    its size, its height along the seat's axis and its tilt. A gem without one is left to the readings off the metal."""
-    out = {}
-    for k, s in enumerate(stones):
+def _pressed(metal: m3d.Manifold, body: m3d.Manifold, pose: np.ndarray) -> float:
+    """The share of the cutter that is full of metal."""
+    return (body.transform(pose) ^ metal).volume() / body.volume()
+
+
+def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
+    """Whether this record's seat really is cut in the metal, there and to that height: its surface lies on the metal,
+    nothing fills it, and pushed SEATED_MM further in it would meet metal (a record set too high would not)."""
+    kind, _, _, W, _ = spec
+    low, top = -.25 * W, 0.0 if kind in ('round', 'pave', 'collet') else 20.0        # not the light hole; not the beads
+    body = seats.seat_body(spec)
+    mesh = body.to_mesh()
+    whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
+    points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
+    points = points[points[:, 2] > low]
+    if _on_metal(surface, points @ pose[:, :3].T + pose[:, 3]) < SHOWN:
+        return False
+    part = body ^ m3d.Manifold.cube((100, 100, top - low), True).translate((0, 0, (top + low) / 2))
+    deeper = pose.copy()
+    deeper[:, 3] -= SEATED_MM * pose[:, 2]
+    return _pressed(metal, part, pose) <= FILLED and _pressed(metal, part, deeper) > RESTS
+
+
+def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> tuple[dict, list[str]]:
+    """(stone index -> faults against the seat cut for it) for each gem whose seat record the metal bears out, and a
+    fault for every seat borne out that no stone was handed over for. The rest is left to the readings off the metal."""
+    out, spare, shown = {}, [], {}
+    for n, (spec, pose) in enumerate(record):
+        kind, shape, cut_l, cut_w, _ = spec
+        axis = pose[:, 2] / np.linalg.norm(pose[:, 2])
+        middle = pose[:, :3] @ (0, 0, seats.seat_level(spec)) + pose[:, 3]
+        near = [(float(np.linalg.norm(np.asarray(s.position, float) - middle)), k) for k, s in enumerate(stones)]
+        near = sorted(q for q in near if q[0] < .5 * cut_w)
+        if not near:
+            if _seat_cut(surface, metal, spec, pose):
+                spare.append(f'a seat for a {shape} {cut_w:g} mm stone is cut at '
+                             f'{"(" + ", ".join(f"{v:.2f}" for v in middle) + ")"} and no stone is handed over for it')
+            continue
+        for far, k in near:
+            s = stones[k]
+            if shape == s.shape and .9 < s.dims[1] / cut_w < 1.1:
+                shown.setdefault(k, []).append((far, n, axis, middle, cut_l, cut_w, spec, pose))
+    for k, found in shown.items():
+        s = stones[k]
         L, W = s.dims
-        at, direction = np.asarray(s.position, float), np.asarray(s.direction, float)
-        direction = direction / np.linalg.norm(direction)
-        found = []
-        for tag, pose in record:
-            if tag not in seats.CUTS:                      # cut by another process (a pickled mesh): unread, an open line
+        direction = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        for _, _, axis, middle, cut_l, cut_w, spec, pose in sorted(found, key=lambda f: f[:2]):
+            if not _seat_cut(surface, metal, spec, pose):
                 continue
-            shape, cut_l, cut_w, z, cutter = seats.CUTS[tag]
-            if shape != s.shape or not .9 < W / cut_w < 1.1:
-                continue
-            axis = pose[:, 2] / np.linalg.norm(pose[:, 2])
-            off = at - (pose[:, :3] @ (0, 0, z) + pose[:, 3])
-            if np.linalg.norm(off) < .5 * W:
-                found.append((float(np.linalg.norm(off)), off @ axis, axis, cut_l, cut_w, pose, cutter))
-        for _, high, axis, cut_l, cut_w, pose, cutter in sorted(found, key=lambda f: f[0]):
-            local = cutter.to_mesh()
-            v, t = np.asarray(local.vert_properties)[:, :3], np.asarray(local.tri_verts)
-            seat = trimesh.Trimesh(v, t, process=False)
-            points, _ = trimesh.sample.sample_surface_even(seat, 3000, seed=0)
-            points = points[points[:, 2] > -.25 * cut_w]              # the seat itself, not the light hole under it
-            if _on_metal(metal, points @ pose[:, :3].T + pose[:, 3]) < SHOWN:
-                continue
+            off = np.asarray(s.position, float) - middle
+            high = float(off @ axis)
+            beside = float(np.linalg.norm(off - high * axis))
             faults, name = [], f'stone {k} ({s.name})'
             if max(abs(L - cut_l), abs(W - cut_w)) > .01 * cut_w:
                 faults.append(f'{name}: the seat was cut for {cut_l:g} x {cut_w:g} mm, the gem is another size')
             if abs(high) > HIGH_MM:
                 faults.append(f'{name} sits {abs(high):.2f} mm {"above" if high > 0 else "below"} where its seat was cut for')
+            if beside > BESIDE_MM:
+                faults.append(f'{name} sits {beside:.2f} mm beside the seat cut for it')
             lean = math.degrees(math.acos(min(1.0, float(axis @ direction))))
             if lean > TILT_DEG:
                 faults.append(f'{name} sits tilted {lean:.1f} degrees to the axis its seat was cut on')
-            out[k] = (faults, True)
+            out[k] = faults
             break
-    return out
+    return out, spare
 
 
 def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
@@ -258,13 +288,14 @@ def check(metal, stones, as_set=None) -> tuple[list[str], list[str]]:
     else:
         surface, metal = metal, seats.trimesh_to_manifold(metal)
     cuts = surface.metadata.get('seats') or (as_set.metadata.get('seats', ()) if as_set is not None else ())
-    record = _recorded(surface, stones, cuts)
+    record, spare = _recorded(surface, metal, stones, cuts)
     seating, tilt = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
     read = _read(metal, stones)
     faults = seating + [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm '
                         f'off it, {most:.3f} is allowed' for k, s, gap, most in read if gap is not None and gap > most]
     small = {k for k, _, gap, most in read if gap is not None and gap > most}
-    faults += [line for k, (faulty, _) in record.items() for line in faulty if not (k in small and 'another size' in line)]
+    faults += [line for k, faulty in record.items() for line in faulty if not (k in small and 'another size' in line)]
+    faults += spare
     sized = {k for k, _, gap, _ in read if gap is not None} | set(record)
     high, tilt = set(record), tilt | set(record)
     unread: dict[tuple, list[int]] = {}

@@ -213,11 +213,10 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
     `depth`. clear_above: an extra drop-in column above the girdle (for a seat cut into a plate). bur: (z_rim,
     rim_ratio, cone_depth) a round bur cone from rim_ratio × D at z_rim down cone_depth to the hole (rg154's pavé
     seats are cut steeper than the pavilion)."""
-    level = girdle_z(shape, W) + proportions(shape, W)["girdle"] / 2      # the gem's middle, as stone() places it
     if bur is not None:
         if shape != "round" or clear_above or not hole_ratio:
             raise ValueError(f"a bur cone is a round stone's seat with a light hole, not {shape!r}")
-        return seats.tag_seat(_turned_seat(W, depth, fit, hole_ratio, bur), shape, L, W, level)
+        return seats.tag_seat(_turned_seat(W, depth, fit, hole_ratio, bur), "head", shape, L, W, bur)
     c = outline(shape, L, W)
     zg = girdle_z(shape, W)
     out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
@@ -228,7 +227,7 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
         out.append(K.slab(c, z - 0.01, z + clear_above, fit))
     if hole_ratio:
         out.append(K.loft([(c.at(0.0, hole_ratio), -float(depth)), (c.at(0.0, hole_ratio), 0.05)]))
-    return seats.tag_seat(K.union(out), shape, L, W, level)
+    return seats.tag_seat(K.union(out), "head", shape, L, W)
 
 
 def stone(shape: str, L: float, W: float, setting: str, material: str = "diamond", part: str | None = None,

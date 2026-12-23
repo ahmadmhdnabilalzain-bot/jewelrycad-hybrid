@@ -1,4 +1,5 @@
 """Run from engine/: PYTHONPATH=. uv run --no-sync python bench/test_gem_fit.py"""
+import pickle
 import tempfile
 from dataclasses import replace
 from types import SimpleNamespace
@@ -229,9 +230,9 @@ def test_a_pave_field_names_the_small_the_large_and_the_unrecorded_stone():
 def test_a_mesh_nothing_has_moved_turns_into_a_trimesh_and_keeps_its_seat():
     plain = seats.manifold_to_trimesh(m3d.Manifold.cube((1, 1, 1)))          # the kernel gives it no transforms
     assert plain.metadata['seats'] == []
-    cutter = seats.tag_seat(m3d.Manifold.cube((1, 1, 1)), 'round', 1.0, 1.0, 0.1)
-    (tag, pose), = seats.manifold_to_trimesh(cutter).metadata['seats']
-    assert tag == cutter.original_id() and np.allclose(pose, np.eye(3, 4))
+    cutter = seats.tag_seat(m3d.Manifold.cube((1, 1, 1)), 'round', 'round', 1.0, 1.0)
+    (spec, pose), = seats.manifold_to_trimesh(cutter).metadata['seats']
+    assert spec == ('round', 'round', 1.0, 1.0, ()) and np.allclose(pose, np.eye(3, 4))
 
 
 def _seat_only(d):
@@ -259,12 +260,47 @@ def test_every_library_cutter_of_a_round_seat_is_recorded():
         assert any('above where its seat was cut for' in line for line in gem_fit.check(metal, [up])[0]), make.__name__
 
 
-def test_a_record_from_another_process_is_an_open_line_not_a_crash():
+def test_a_pickled_mesh_keeps_its_record():
     metal, stone = _pave(1.5)
-    loaded = seats.manifold_to_trimesh(metal)                          # a pickled mesh: its tags name nothing here
-    loaded.metadata['seats'] = [(10 ** 9, pose) for _, pose in loaded.metadata['seats']]
-    faults, still_open = gem_fit.check(loaded, [stone])
-    assert not faults and still_open and 'height' in still_open[0], (faults, still_open)
+    assert gem_fit.check(pickle.loads(pickle.dumps(seats.manifold_to_trimesh(metal))), [stone]) == ([], [])
+
+
+def _forged(metal, stone, shift):
+    """The record and the gem both moved by `shift` mm; the metal is as cut."""
+    mesh = seats.manifold_to_trimesh(metal)
+    mesh.metadata['seats'] = [(spec, pose + np.column_stack([np.zeros((3, 3)), shift])) for spec, pose in mesh.metadata['seats']]
+    return mesh, replace(stone, position=tuple(np.add(stone.position, shift)))
+
+
+def test_a_record_the_metal_does_not_bear_out_passes_nothing():
+    for make in (_seat_only, _collet, _pave):
+        metal, stone = make(1.5)
+        assert gem_fit.check(seats.manifold_to_trimesh(metal), [stone]) == ([], []), make.__name__
+        for shift in ((0, 0, .7), (0, 0, .1), (0, 0, -.1), (.3, 0, 0)):          # higher, lower, beside
+            faults, still_open = gem_fit.check(*[(m, [s]) for m, s in [_forged(metal, stone, shift)]][0])
+            assert faults or still_open, (make.__name__, shift)
+
+
+def test_a_seat_cut_with_no_stone_handed_over_is_refused_by_name():
+    (one, gem), (two, _) = _collet(1.5), _pave(1.5, (8.0, 0.0))
+    faults, _ = gem_fit.check(seats.manifold_to_trimesh(one + two), [gem])
+    assert any('1.5' in line and 'no stone' in line for line in faults), faults
+
+
+def test_a_record_from_outside_is_checked_at_the_edge():
+    metal, _ = _collet(1.5)
+    spec, pose = seats.manifold_to_trimesh(metal).metadata['seats'][0]
+    good = [*spec[:4], list(spec[4]), pose.tolist()]
+    (got, at), = seats.seats_from_data([good])
+    assert got == spec and np.allclose(at, pose)
+    for bad in (['mould', *good[1:]], [good[0], 'blob', *good[2:]], [*good[:2], float('nan'), *good[3:]],
+                [*good[:5], (np.asarray(pose) * 1.3).tolist()], good[:3], 'seat'):
+        try:
+            seats.seats_from_data([bad])
+        except ValueError as e:
+            assert 'seat record' in str(e), e
+        else:
+            raise AssertionError(bad)
 
 
 def _as_export(stone):
