@@ -110,3 +110,4 @@ relief is deep enough to read. A weak file is a smooth lump, or a relief flatten
   its kind falls outside the others' range by its nature.
 - The photo comes first: at 0.8 or more of the photo's lines found (`bench.edges.compare`, `photo_found`), less detail
   than the designers is told as the photo's own. The 0.8 is not calibrated against readers.
+  Pass the stones to that comparison (`gems=`), and count bought chains as built: left out, they read as missing lines.
