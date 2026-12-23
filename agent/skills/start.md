@@ -17,6 +17,17 @@ makes separately, write them into `elements.yaml` (the template says how), and r
    outline of one field: the stones in it are found, `bench.stones_on_photo`), `hoop` (the band the ring camera found,
    no points). Count what you see; give each a name. Round a finger, `plate`, `dome` and `wire` lie on the head's top
    plane or on the plane across the finger, whichever the camera sees better (column `plane` of the table).
+   - **Heights from the photo's own symmetry** (flat piece, mirrored or repeating, seen 20 deg or more aside; `camera:` with
+     the real `focal_px`): name places and their twins and say which part stands on which:
+
+     ```yaml
+     depth: {mirror: true, zero: base, need_mm: 0.5, places: {base: [[412,633],[655,640]], tip: [[420,310],[610,305]]}}
+     elements: [{name: boss, shape: dome, points: [...], base: base, top: tip}]
+     ```
+
+     `start.md` lists each height with its error, and by name each place left out and each part that therefore keeps its own
+     size. A cage takes them with `twin_form.raise_rings(cage, kept)` (rings named like places). Read the warning about wrong
+     twins in [measuring](measuring.md) first.
 4. **Read the table** (mm the shape is wider or narrower than the photo, nine regions) and mend the outlines that miss.
 5. **Then work on `build.py`:** one `part_<name>` per element. See it with
    `python -m bench.live look <job>/build.py <job>/cutout.png --folder <job>/live`. Replace each
@@ -25,7 +36,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 
 ## What it does not read (yours to settle)
 
-- **Depth and thickness:** one face-on photo shows none. Set `thick_mm`, `height_mm`, `z_mm` from a second view, the
+- **Depth and thickness:** one face-on photo shows none (a piece seen aside and repeating itself does: `depth:` above). Set `thick_mm`, `height_mm`, `z_mm` from a second view, the
   order or the kind of piece.
 - **A hoop is whole:** where a head takes the top of the band out of the round, cut it away yourself.
 - **A chain** has no camera here.
