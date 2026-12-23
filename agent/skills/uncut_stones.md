@@ -66,6 +66,10 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
 - **When:** stones down a shoulder, or a three-stone or five-stone head.
 - **Do:** each side stone's table follows the surface under it: take its seat frame from the shoulder's own normal, never
   parallel to the centre stone's table. Left and right mirrored. The angle is read from the side photo; no sourced degree.
+- **Measured [A]** (stone bodies in the designers' practice files, one ring and one bracelet only): on a small dome,
+  stones of 1.65 lean 6.6 to 7.9 degrees from their neighbours at a pitch of 1.54 to 1.58 (7 stones); on a flat bracelet
+  link, 3.75 stones stay parallel (0.6 degree) at a pitch of 3.77 (5 stones). No practice file has side stones on a
+  shoulder, a graduated pavé or a shell: tilt on a shoulder, pavé step and shell thickness stay unmeasured.
 - **Check:** angle between each seat's axis and the surface normal about zero; gap to the neighbour the same at girdle
   height on both sides; the finger hole untouched by culets.
 - **Mistake → mend:** all tables level, a wedge gap under the side stone → turn the seat, not the stone alone.
