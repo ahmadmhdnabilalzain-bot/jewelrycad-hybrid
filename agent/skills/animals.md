@@ -23,6 +23,18 @@ Name the species from marks, not from the pose. One wrong mark turns a tiger int
 upright slits, horses and other grazers level bars ([Berkeley](https://news.berkeley.edu/2015/08/07/pupil-shape-and-ecological-niche/)).
 Snakes: day species mostly round, many night species slit ([Wikipedia](https://en.wikipedia.org/wiki/Snake)).
 
+## How makers simplify an animal head
+
+Carvers of small lion heads put the modelling on the forehead, round the eyes and on top of the snout; the eyeballs are
+raised domes with the upper lids undercut; muzzle wrinkles are a few engraved lines; the mane is a raised collar of long
+feather-shaped hanks with shorter triangular fillers between them, flatter at the sides and not detailed underneath
+(Getty amber lion heads, [no. 33](https://www.getty.edu/publications/ambers/objects/33/) and
+[no. 34](https://www.getty.edu/publications/ambers/objects/34/)). So: exaggerate the brow until it throws a shadow line,
+spend the detail where the eye goes, and let the far and hidden sides go quiet.
+
+Relief and scale-skin sizes measured on our figurative pairs: `analysis/pairs/GROUP_figurative.md`, section 4. No mane
+lock or height step has been measured: take them from the photo.
+
 ## Order of carving a head at jewelry size
 
 Look after each step from the photo's camera and from front and side (`bench.look`). Do not start a step while the one
@@ -32,11 +44,12 @@ before reads as another animal.
    names the species more than any detail. `figure.place` turns the pixels into mm.
 2. **Big planes:** skull, muzzle block, lower jaw, cheek, as `forms.Facets` (`Facets.around` from corner points), not balls.
 3. **Brow and eye sockets:** the brow is the lower edge of the forehead, one form; the socket a flat-floored almond cut
-   into it; the eyeball a round form that leaves the corners open.
+   into it; the eyeball a round form that leaves the corners open. A cheek, brow or lip that is a body of its own is a
+   mass (see "Mane in large locks"), not a stroke.
 4. **Muzzle:** two whisker pads as low swellings either side of a shallow middle groove; the nose leather a flat triangle
    plane on top; nostrils at its **sides**, under its edge; the mouth line one crisp cut running back under the eye.
 5. **Upper lid:** a narrow ridge over the eyeball, carried past both corners; the lower lid only on a large head (table
-   below). Cut with `clay.carve`, raise with `clay.raise_`, along a line from `clay.trace_line`; never thin tubes.
+   below). Cut creases with `clay.carve` along a line from `clay.trace_line`; never thin tubes.
 6. **Ears:** a thick cup with a rim, its root wider than its opening, set back behind the eyes. Ears are a species mark:
    do them before any fur.
 7. **Mane or feathers or scales**, then the finest lines last. After polish-risk fixes look at the bare form again.
@@ -71,12 +84,17 @@ A 4 mm head has no room for soft lids ([figures](figures.md), "Not solved"): the
 
 ## Mane in large locks
 
+- **Raised strokes do not make a mane:** `clay.raise_` along lines reads as strips stuck on a pebble. Each lock is a
+  domed body from its own closed outline, lying over its neighbour and meeting it in a crisp valley: `clay.masses` with
+  one `clay.Mass` (outline, height, crest) per lock, listed from the lowest to the highest. The same for cheeks, brow
+  lobes and large feathers. `masses` is on branch `claude/master-b-sculpting-surface` (7f6c832a): check it is in your
+  checkout.
 - A lock is a broad S or C shaped form with a pointed end, a midrib groove and a clear valley to its neighbour. Big first:
   decide the number of locks and rows from the photo, shortest at the face, longer toward neck and chest.
 - Each row lies over the roots of the next. Vary length and curl; never a comb of equal stripes, never noise texture.
 - On a small head use few large locks: each wide enough for its midrib groove and a valley to its neighbour, both at the
   groove sizes of [relief](relief.md), step 8.
-- Tool: `lion.Row` for a lion; for any other, `clay.raise_` then `clay.carve` along traced lines, or `bench.foliage`.
+- Tool: `clay.masses`, then `clay.carve` for the midrib grooves; `lion.Row` for the ready lion head; `bench.foliage`.
 
 ## Feathers and wings
 

@@ -21,7 +21,8 @@ Write these five answers in the notes; each is checked at the end.
 
 1. The long lines as paths (`bench.wires`, `links.tapered_wire`), then the leader at its true size, then supports, then
    ground. Look at each step with the whole piece in view (`bench.look`), not only close up.
-2. **Leader and supports** (judgement): the leader stands highest, biggest or brightest, in at least two of the three.
+2. **Leader and supports** (judgement; head widths and heights measured on our pairs:
+   `analysis/pairs/GROUP_figurative.md`, section 4): the leader stands highest, biggest or brightest, in at least two of the three.
    Supports are clearly smaller: if you hesitate which is the leader, the second is a rival. Height in steps: leader over
    supports over ground, each step casting its own shadow in the render.
 3. **Graduation:** largest at the centre or front, each next one smaller by an even share, mirrored about the centre. Set
