@@ -34,8 +34,15 @@ Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (w
 has .088. The marks seen in both side photos all lay near the middle plane, which leaves the turn free. The ear tips, far out and seen from both sides, cured it; the brow marks, never in either fit,
 went from .85 and .42 mm to .04 and .01. A small left-out miss alone does not prove a camera. Both fits with their marks: `camera_test_case.json`.
 
-Size: length 26.6, width 20.4, height 18.7 mm; the museum gives 25.4, 20.6, 19.1. The photos do not allow all three: the clay is 5 % too long by the record,
-1 % too narrow, 2 % too low. Not forced; which is wrong, the record or the depth, is open. Head and bar are two bodies, each closed: 952 and 28 mm3, together about 18.9 g in fine gold if the walls are as guessed
+Size: length 26.6, width 20.4, height 18.7 mm; the museum gives 25.4, 20.6, 19.1 (depth, width, height; 1 x .81 x .75 in). The photos give only ratios, no absolute size, so:
+- No likely resting pose turns the clay's box into the record within 1 % (on chin and ruff: 26.5 x 20.3 x 18.4). Free tilts about all three axes with a free scale can, as they could for almost any three numbers.
+- The right photo alone, no camera fitted, neck level: outline height over length is .723. The record needs .752, and that camera stands about 16 degrees high, which can only make the height look larger.
+- Forcing the record's ratios on the cameras (`size_check.py`) turns front and back by about 23 degrees, right 8, left 7; the spare brow marks then miss by 1.19 and .76 mm instead of .04 and .01.
+  A quarter of the way (head 1.5 % shorter against its height) they still allow; half way they begin to object (.24).
+- The inches look rounded to sixteenths (3/4, 13/16, 1). If so, the clay as it is agrees with all three at a scale of .980 to .984: about 26.1 x 20.0 x 18.3 mm. That the museum rounded so is our reading, not stated.
+So the depth stays, and a scale of .982 for the whole is proposed; not applied yet.
+
+Head and bar are two bodies, each closed: 952 and 28 mm3, together about 18.9 g (17.9 at that scale) in fine gold if the walls are as guessed
 (the museum page's weight, if it gives one, would test this).
 
 ## Known weak places, for the judges
