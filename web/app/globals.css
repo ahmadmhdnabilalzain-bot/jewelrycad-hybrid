@@ -129,7 +129,7 @@ select:focus, input:not([type="radio"]):focus, textarea:focus, button:focus-visi
 @media (max-width: 520px) { .stepper li span { display: none; } .stepper li.current span { display: inline; } }
 
 /* progress */
-.progress-wrap { text-align: center; padding: 16px 0; }
+.progress-wrap { text-align: center; padding-block: 16px; }
 .work-stages { display: inline-block; text-align: left; margin: 16px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
 .work-stages li::before { content: "○"; display: inline-block; width: 1.6em; }
 .work-stages li.done::before { content: "✓"; color: var(--gold); }

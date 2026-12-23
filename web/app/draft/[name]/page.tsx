@@ -16,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
         <p className="notice" role="note">DRAFT. Not in force, not legal advice. The founder and a lawyer decide.</p>
         <h1 style={{ fontFamily: "var(--serif)", fontWeight: 500 }}>{draft.title}</h1>
         {draft.sections.map((s) => (
-          <section key={s.heading}>
+          <section key={s.heading} className="section">
             <h2>{s.heading}</h2>
             {s.text.map((t) => <p key={t}>{t}</p>)}
             {s.open?.map((q) => <p key={q} className="hint"><strong>To decide:</strong> {q}</p>)}
