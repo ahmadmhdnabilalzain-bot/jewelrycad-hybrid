@@ -1,5 +1,5 @@
-"""Run: uv run python engine/bench/test_wire_closing.py"""
-from wires import closes
+"""Run: PYTHONPATH=engine uv run python -P engine/bench/test_wire_closing.py"""
+from bench.wires import closes
 
 
 def refused(*args, **kw) -> str:

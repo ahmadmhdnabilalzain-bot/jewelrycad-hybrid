@@ -108,6 +108,9 @@ expectation settled first ([fix-30](handover/sessions/fix-30.md)). Until then a 
 | `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
 | `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
 
+No fault, but it looks like one: `engine/bench/part_library/test_shank.py` was killed at 9.8 GB of memory with two tests beside it (15 GB
+machine); alone it is green in 1166 s. Run it alone.
+
 A trap: a worktree whose `render/.venv` is a **link** makes `engine/test_jeweller_handover.py` fail with "bwrap: Can't bind
 mount". Copy it (`cp -al`), never link it.
 <!-- code:end -->
