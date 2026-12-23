@@ -77,6 +77,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
 | Prongs, bezels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`: exact CAD, never traced |
 | A row of large stones on a ring (shared claws, bar) | `engine/cad/row_head.py` ([page](skills/stones.md)); no builder makes a two-wall channel |
+| Two heads on the ends of a bypass band (toi et moi) | `engine/cad/end_heads.py` ([page](skills/heads.md)) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
 | Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
@@ -98,6 +99,18 @@ Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDG
 
 Rules of construction: the finger hole, stone seats and moving parts are always exact CAD, cut or added last. Settings
 are placed whole, never scaled or bent. All metal is added before anything is cut. Stones are never in the cast STL.
+
+**Old path, not for the workbench.** These `engine/cad` modules serve the old automatic reading-to-ring path. Some heads
+in them are one training piece at its own size: do not take them for your piece.
+
+| Module | What it is fixed to |
+|---|---|
+| `motif_heads` | star, loop, scroll and ginkgo heads at the sizes of rg154, rg190, rg230, rg193 |
+| `eye_head`, `eye_halo` | ring008's eye head, rg168's eye halo |
+| `dome`, `rosette` | TAKIM 6R's oval dome and rosette |
+| `reading_heads`, `clusters`, `side_stones`, `band_field`, `blend` | parts `plan.build` calls from a reading |
+| `intent`, `plan`, `fit`, `coverage`, `content`, `compare`, `categories`, `isolate` | the path itself; of `plan` take only `union` and `to_mesh` |
+| `rows` | where stones of a row sit; it builds no metal |
 
 ## 5. Build in layers and look after each one
 
