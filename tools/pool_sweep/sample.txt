@@ -1,0 +1,792 @@
+## ring | ring east west worn comfort catches
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - taxonomy.yaml:118 | piece types > ring.east west | name: East-west solitaire; parent: ring.solitaire; definition: Elongated stone set across the finger instead of along it.; sources
+## ring | figurative head round
+  - composition.md:24 | Skill: composition: the leading element and its supports, rh | 2. **Leader and supports** (judgement; head widths and heights measured on our pairs: `analysis/pairs/GROUP_figurative.md`, sectio
+  - taxonomy.yaml:367 | heads > head.figurative | name: Figurative head; definition: Sculpted figure replaces the head.; sources: repo.group_figurative
+  - techniques.yaml:374 | styles > style.figurative animal | name: Figurative animal; markers: animal body or head over the head of the ring; sources: repo.group_figurative
+  - techniques.yaml:133 | techniques > relief.figurative | name: Full-round figure; definition: Sculpted animal or human body (the only layer sent to image-to-3D).; build: modelled; designe
+  - hidden_sides.py:131 | hidden_sides.estimate_holes(mesh: trimesh.Trimesh, pose, spe | Candidate finger holes for a ring whose AI mesh has no closed one (a face over an open scoop, a C-shaped stub). The head points to
+## ring | style minimal thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - styles_western.md:66 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Know it** (judgement): few elements, clean continuous curves, open space, pavé against mirror polish, one idea repeated exactl
+  - techniques.yaml:350 | styles > style.minimal | name: Minimal; markers: thin bands 1.2-2.0 (respect 1.0 floor), bezel, flush or tension settings, polish/satin contrast, no milgra
+  - README.md:118 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`crossrod`](../../../analysis/pairs/crossrod.md) | piece type: Geometric pendant | shank / head: – | techniques & motifs: –
+  - README.md:93 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`fivestone`](../../../analysis/pairs/fivestone.md) | piece type: Five-stone | shank / head: Plain / Bar | techniques & moti
+## ring | ring five stone worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - CHECKLIST.md:39 | The casting standard > Worn | - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
+  - notes.md:48 | 2. Per-file construction observations > Five-Stone Bar (Pham | - ID 17.33 (comfort-dome 0.07 mm, i.e. essentially flat inside).
+## ring | ring fashion wire weight grams
+  - weight.md:32 | Skill: weight before design, heavy and hollow work: grams of | Piece: Plain or thin fashion ring | Recommended g: 1.3 to 2.2 (our files) | Lightest g: 1.4 for a 1.0 x 1.1 wire, US 8.5 | Move, a
+  - taxonomy.yaml:127 | piece types > ring.fashion.wire | name: Wire fashion ring; definition: Light ring built from round/D wire; the motif is the wire path itself (loops, eyes, interlace
+  - variation_grammar.yaml:79 | families > ring.fashion.motif | concept: the motif (leaf, scroll, heart), motif count; surface: stone_colour, pave on/off, metal_colour, wire gauge within limits
+  - WEIGHT_VARIANTS.md:445 | 4. Early estimate from the photo (before any 3D) > Per pair: | pair: rg190 | type: ring.fashion.wire | class: light | size mm (source): 16.53 (inscribed bore) | true rec 18k g: 1.48 | est. rec 
+  - WEIGHT_VARIANTS.md:447 | 4. Early estimate from the photo (before any 3D) > Per pair: | pair: rg230 | type: ring.fashion.wire | class: light | size mm (source): 17.11 (inscribed bore) | true rec 18k g: 1.23 | est. rec 
+## ring | style korean
+  - styles_asia_americas.md:18 | Skill: style: Chinese, Korean, Japanese, South East Asian, p | - **False when (C):** dragons and characters invented (characters only as supplied, proofread).
+  - styles_asia_americas.md:27 | Skill: style: Chinese, Korean, Japanese, South East Asian, p | - **Made (C, excerpt):** assembled from several parts; grain patterns on the main ring; many small moving spangles.
+  - styles_asia_americas.md:30 | Skill: style: Chinese, Korean, Japanese, South East Asian, p | - **Measure:** weight of each earring against [wearing](wearing.md). **False when:** spangles fused (C).
+  - techniques.yaml:458 | styles > style.korean | name: Korean; markers: gold earrings of linked rings and pendants, norigae, binyeo; sources: met.silla_earring
+  - master_reviews.md:54 | Worked reviews of museum pieces: what a master sees first, s | - Source: https://www.metmuseum.org/art/collection/search/44764 (public domain); 9.5 x 2.9 cm, gold.
+## ring | 18k yellow ring halo hidden casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - settings_rare.md:49 | Skill: less common settings: fanned tapered baguettes, woven | - **See:** stone held between two ends of the band, no head, open below. **Only** Mohs 9 or more without flaws (diamond, sapphire,
+  - masters.yaml:130 | How thick is the metal of a halo, cluster, shared-prong, bar | Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3
+  - NOTES.md:3 | CB05: tiger ring, the body as the shank, black enamel stripe | **Done (2026-12-22): castable and the same piece.** Sign-off: castable, nothing failing, 37.9 g 18k as cast, all 10 casting machin
+  - NOTES.md:6 | CB05: tiger ring, the body as the shank, black enamel stripe | 1. Start from the generated form: true finger hole, camera fitted to the one photo (22.3 px per mm), melted collar and cabochon cu
+## ring | ring stacking weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - flat_layered.md:26 | Skill: flat and layered pieces: thin plate, disc pendant, pl | One designer piece only (a key with a layered rosette bow about 5 across), so a sample, not a house rule: front layer 8 holes roun
+  - taxonomy.yaml:104 | piece types > ring.stacking | name: Stacking ring; definition: Thin ring intended to be worn with others (1.0-2.0 wide).; sources: hellonoemie.chevron, gk
+  - LATTICE_CASTABLE.md:528 | Stacked petal layers (item 4: `engine/petals.py`) > CB09 res | 18k weight, recommended / lightest | #226 (run 39612999464): 9.54 / = recommended | **#279 (local, `5bd0321`)**: **10.18 / = recom
+  - LATTICE_CASTABLE.md:536 | Stacked petal layers (item 4: `engine/petals.py`) > CB09 res | **Weight-versions runtime.** `weights.py` took 2.9 h here on 4 cores, against 57–66 min for #223's STL. The time goes in `lighten.
+## ring | head bar round thickness
+  - heads.md:32 | Heads: clusters, grilles and what sits under them > A pierce | A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows with fillet
+  - settings_rare.md:76 | Skill: less common settings: fanned tapered baguettes, woven | On the photo: **Cabochon, rubbed-over bezel** (rub-over, collet) | Build: wall all round on a flat ledge, height about 0.33 x ston
+  - settings_rare.md:13 | Skill: less common settings: fanned tapered baguettes, woven | - **Check:** every stone touches its two bars or walls, none touches another; gaps even all round the fan. **Wrong:** all stones p
+  - masters.yaml:130 | How thick is the metal of a halo, cluster, shared-prong, bar | Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3
+  - scales.md:16 | Skill: overlapping scales and faceted heads (serpents, fish, | 6. **The head is one solid peak** (`head`): a convex hull with flat faces, a slotted jaw wall under them, and a low lip and ridge 
+## ring | head shared-prong row round thickness
+  - masters.yaml:130 | How thick is the metal of a halo, cluster, shared-prong, bar | Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3
+  - settings_rare.md:27 | Skill: less common settings: fanned tapered baguettes, woven | - **Check:** lobes as many as stones, equal; the wall round each girdle stays at the floor. **Wrong:** a round halo where the phot
+  - row_head.py:166 | cad.row_head.carry(lay: Layout, path: dict, floor_t: float) | The band's path made to carry the row: as wide as the head and as thick as the stones need under it, back to its own section BLEND
+  - heads.py:634 | cad.heads.halo_head(shape: str, L: float, W: float, melee_d: | A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by halo_gap + melee/2 (row 2 further out)
+  - row_head.py:178 | cad.row_head.ring(lay: Layout, band_w: float, band_t: float, | A plain half-round band of `band_w` x `band_t` carrying the row: the band widened and thickened by `carry`, then the row `build` m
+## ring | motif sunburst round thickness
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - settings_rare.md:13 | Skill: less common settings: fanned tapered baguettes, woven | - **Check:** every stone touches its two bars or walls, none touches another; gaps even all round the fan. **Wrong:** all stones p
+  - settings_rare.md:9 | Skill: less common settings: fanned tapered baguettes, woven | - **Build:** find that point, then give each stone its own frame turned about it, pitch even by angle. Straight baguette: `seats.f
+  - techniques.yaml:300 | motifs > motif.sunburst | name: Sunburst; definition: Radiating rays from a centre; Art Deco and mid-century.; sources: gia.art_deco, berganza.1950, repo.gr
+  - README.md:95 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`stark`](../../../analysis/pairs/stark.md) | piece type: Men's signet | shank / head: Tapered / Signet table | techniques &
+## ring | ring signet worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - CHECKLIST.md:39 | The casting standard > Worn | - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+## ring | style kundan / meenakari
+  - styles_eastern.md:109 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Layout** (judgement): stones in rows and flowers, a border of small drops or pearls, symmetry about one axis.
+  - styles_eastern.md:115 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Wrong when:** prongs; brilliant-cut sparkle; bare metal between stones; a blank back.
+  - styles_eastern.md:113 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Back:** the second face, a floral or leaf drawing in enamel cells with gold walls. No back photo: say the drawing is a decisio
+  - back.md:19 | Skill: the back of a piece: gallery that suits the style, un | Style: Kundan | Back or gallery: enamel drawing on the back and inner faces | Source: [V&A](https://www.vam.ac.uk/articles/traditi
+  - techniques.yaml:498 | styles > style.kundan meenakari | name: Kundan / meenakari; markers: unclawed stones framed in bands of pure gold, enamel on the back and inner faces; sources: vam.
+## ring | ring signet mens size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - weight.md:35 | Skill: weight before design, heavy and hollow work: grams of | Piece: Signet (two files) | Recommended g: 7.2 and 15.5, back already hollow | Lightest g: thinner plate, only by measuring | Move
+  - taxonomy.yaml:74 | piece types > ring.signet.mens | name: Men's signet; parent: ring.signet; definition: Heavy signet; bottom width about 0.26 x ID in the decoded files.; sources: re
+  - GROUP_classic.md:41 | GROUP classic: photo + ring size → STL playbook (classic, so | pair: stark | archetype: men's signet with crenels and relief | ID: 19.47 | bottom W × T: 5.01 × 1.58 → 11.75 | head (circumf × ax
+  - GROUP_classic.md:48 | GROUP classic: photo + ring size → STL playbook (classic, so | ratio: bottom W / ID | values: wire 0.054 · signet women's 0.092 · row band 0.114–0.16 · solitaire flat band 0.171 · R46 0.22 · me
+## ring | motif star and strap geometry thickness
+  - patterns_exact.md:98 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Mistake:** star points of unequal angle, straps of changing width. **Mend:** build one sector of `360/n`, rotate.
+  - patterns_exact.md:94 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Sizes (C):** strap width 1/8 to 1/5 of the star's radius; a raised strap 0.3 to 0.6 high over its ground; openings 0.4 mm at l
+  - patterns_exact.md:92 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Weave (A):** where every crossing is of two straps, the whole drawing can always be woven alternately over and under. Walk eac
+  - motif.md:33 | Skill: simplifying a motif from nature, school by school > G | - **Schools of geometry:** Art Deco nests arcs, steps and fans about an axis; Islamic strapwork interlaces from a star grid, the b
+  - techniques.yaml:286 | motifs > motif.star strap | name: Star and strap geometry; definition: Star polygons and straight straps woven into a tiling: Islamic, Mudejar.; sources: repo
+## ring | 21k yellow ring fashion motif casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - settings.yaml:175 | How thick is a ring shank? | Fashion band at least 1.0 mm in 18k (21k 1.25, 22k 1.4); classic solitaire 1.7 or more (21k 2.15, 22k 2.35) [grade A] (designer fi
+  - DESIGN_INTENT.md:46 | Per design: what the photo shows, what Tripo gave, what the  | No sketch (no cached GLB at 0 credits): the intent is the reading's and the designer's alone.
+  - DESIGN_INTENT.md:59 | Per design: what the photo shows, what Tripo gave, what the  | Joints: shank → arm_1: fork at 58 deg; shank → arm_2: fork at 58 deg; shank → arm_3: fork at 58 deg; shank → arm_4: fork at 58 deg
+  - DESIGN_INTENT.md:53 | Per design: what the photo shows, what Tripo gave, what the  | element: motif | the photo shows (reading): custom:five_petal_flower | Tripo gave (fit): no sketch | the intent decided: custom:fi
+## ring | motif flower of life
+  - techniques.yaml:308 | motifs > motif.flower of life | name: Flower of life; definition: Overlapping circles on a triangular lattice: six-petal rosettes of vesicas; pierced or carved as
+  - techniques.yaml:187 | techniques > openwork.pierced sheet | name: Pierced sheet (filigree plate); definition: A thin sheet pierced with a repeating motif (flower-of-life crescents and triang
+  - techniques.yaml:282 | motifs > motif.sea life | name: Sea life; definition: Shell, seahorse, octopus, crab and other sea forms.; sources: gk
+  - dome.py:70 | cad.dome.relief_height(kind: str, U, V, du: float, depth: fl | A raised (depth > 0) / sunk (< 0) relief motif on a (u, v) grid: petals (the flower-of-life's vesicas), scales, a hex or diamond g
+  - lattice.py:203 | lattice.flower_of_life(lo, hi, cell: float, step: float=0.2) | Circles of radius `cell` centred on a hex lattice of spacing `cell` (TAKIM 6 / 6 R, 011): every circle passes through six neighbou
+## ring | head 4-prong round
+  - rules_prong_head.csv:17 | PR-016 GIA's pear benchmark uses a five-prong platinum mount | 5 count [grade C] | for: pear shape center stone | our decision: Follow the photo. GIA's 5-prong pear is the default for an open p
+  - prongs_and_studs.md:17 | Skill: prong heads, baskets and stud earrings from a photo | 5. **Behind the stone** (never in the photo): each claw runs on under the basket as one bar, bending in from its foot to a round b
+  - stone_kinds.md:50 | Skill: what each stone allows: diamond, sapphire, ruby, emer | Cut: Round, oval | Must be covered: 4 claws; 6 from 5 mm on a brittle stone (`bench_setting` soft_gems, our threshold) | Wrong: 3 
+  - engine_defaults.yaml:52 | prong head > v prong | use_for: pear point, marquise points, heart point; princess_default: round corner prong tangent to the corner (designer); V only w
+  - taxonomy.yaml:344 | heads > head.prong 4 | name: 4-prong; definition: Four prongs; makes a round look slightly squarer.; sources: gia.settings_vs_styles
+## ring | ring east west size diameter length
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - taxonomy.yaml:118 | piece types > ring.east west | name: East-west solitaire; parent: ring.solitaire; definition: Elongated stone set across the finger instead of along it.; sources
+  - proportions.yaml:11 | head vs band | rule: Calibrated stones set the head: head W = stone W + 2 x (0.45-0.6).; sources: repo.group_classic, rule: head W / stone W: 1.3
+  - GROUP_classic.md:53 | GROUP classic: photo + ring size → STL playbook (classic, so | ratio: head W / stone W | values: 1.36 (ADCAD, east-west emerald) · channel 1.07 (Five-Stone)
+## ring | ring east west weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:118 | piece types > ring.east west | name: East-west solitaire; parent: ring.solitaire; definition: Elongated stone set across the finger instead of along it.; sources
+  - proportions.yaml:11 | head vs band | rule: Calibrated stones set the head: head W = stone W + 2 x (0.45-0.6).; sources: repo.group_classic, rule: head W / stone W: 1.3
+  - GROUP_classic.md:53 | GROUP classic: photo + ring size → STL playbook (classic, so | ratio: head W / stone W | values: 1.36 (ADCAD, east-west emerald) · channel 1.07 (Five-Stone)
+  - UNDERSTANDING_CALIBRATION.md:163 | Phase 2 calibration: photo → DesignSpec → recommended dimens | - Adcad323's east-west emeralds were read along their length (4.9 vs 2.6 across).
+## ring | 21k yellow ring band chevron casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - assembly.md:73 | Skill: building in parts and in series: what is cast apart,  | 1. **Look:** flower head, five petals, stone centre, shank split under it. Two castings: head (white), shank (yellow).
+  - assembly.md:77 | Skill: building in parts and in series: what is cast apart,  | 5. **Series of 30:** make the head and shank masters, two moulds; weigh the castings.
+  - taxonomy.yaml:89 | piece types > ring.band.chevron | name: Chevron / wishbone / contour band; parent: ring.band; definition: Band with an inverted-V point that nests against an engage
+  - karat_min_dimensions.csv:46 | min.shank.18k.derived Minimum ring shank thickness | 1.20 mm [grade A] | for: 18k | when: cast, not heat treated; equal yield-load to 18k baseline (rectangular section, width fixed: M
+## ring | halo head baguette thickness
+  - settings_rare.md:9 | Skill: less common settings: fanned tapered baguettes, woven | - **Build:** find that point, then give each stone its own frame turned about it, pitch even by angle. Straight baguette: `seats.f
+  - masters.yaml:130 | How thick is the metal of a halo, cluster, shared-prong, bar | Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3
+  - settings_rare.md:27 | Skill: less common settings: fanned tapered baguettes, woven | - **Check:** lobes as many as stones, equal; the wall round each girdle stays at the floor. **Wrong:** a round halo where the phot
+  - workshop.yaml:195 | How close are baguettes in bars, and how is an invisible set | Baguettes: 0.05 to 0.2 mm between stones, bar width about the stone width plus 0.25. Invisible setting only with grooved stones in
+  - vs_designer_files.csv:33 | VS-32 halo gap | 0.05 mm [grade A] | for: centre girdle to halo girdle (plate-set halo) | our decision: Plate-set halo: gap 0.05 (designer); prong-
+## ring | shank pave round
+  - stones.md:252 | Stones: set before or after casting > Is the pave the photo' | **Read only the count against hand marks.** CB22's marks were one width per stone typed by eye, and the finder draws stones 4 to 2
+  - stones.md:87 | Stones: set before or after casting > A row of large stones  | `fitted` keeps the count. Stones that would run too far round the finger step down, and `lay.note` says from what to what. A row n
+  - stones.md:191 | Stones: set before or after casting > Is the pave the photo' | Number: rows turned | Pass band: up to 10 degrees | True copies (9): no rows | Petals graded WEAK (2 rounds): no rows | Leaves, 1 
+  - recipes.yaml:88 | recipes > pave band | piece: ring; pro_sequence: MG: gvRingRail, Profile Placer + Sweep (band), gvGemOnSurface / Pave Builder (Offset Distance = half th
+  - variation_grammar.yaml:131 | examples | family: tiffany.setting; concept: six-prong high-set round solitaire; observed_variations: centre carat, platinum vs gold, pave ba
+## ring | 18k yellow ring signet casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - NOTES.md:2 | CB13: intaglio signet ring with a sunk trench, 18k yellow, U | 1. Both versions sign off castable: standard 13.04 g, lightweight 12.35 g as cast. Round 5 is the same piece for 3 of 3 readers on
+  - NOTES.md:7 | CB13: intaglio signet ring with a sunk trench, 18k yellow, U | 6. Trench and cuts oxidised soft black after casting, the rest polished. The outer banner lines are under the 0.2 that surely outl
+  - NOTES.md:3 | rehearsal_r1: swivel signet ring | One order photo, US 8, 18k yellow gold. **Castable by the checklist in both weights, and judge rule met (3 of 3, round 7, on the s
+## earring | style edwardian / belle epoque (c.1895/1901-1915)
+  - techniques.yaml:328 | styles > style.edwardian | name: Edwardian / Belle Epoque (c.1895/1901-1915); markers: platinum lace openwork, milgrain edges, knife-edge bars, pierced galle
+  - techniques.yaml:307 | motifs > motif.garland | name: Garland / bow; definition: Wreaths, swags, bows, laurel; Edwardian garland style.; sources: adin.garland, gia.edwardian
+  - techniques.yaml:318 | styles > style.victorian | name: Victorian (1837-1901); phases: romantic: 1837, 1861; grand_mourning: 1861, 1880; aesthetic: 1880, 1901; markers: serpents, h
+  - README.md:168 | Design vocabulary, styles and variation rules > Conflicts be | - Edwardian 1890s–1915 vs 1900–1915, on two GIA pages
+  - shanks.py:715 | cad.shanks.fit(ref, region=None, style=None) | Measure a reference ring (FULL_CAD Ref: .mesh in the canonical frame, .id_mm, .spec) into ShankParams: the style from the DesignSp
+## earring | earring stud martini worn comfort catches
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:7 | Skill: limits for wearing: how heavy, how comfortable: earri | - One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy, shor
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:267 | piece types > earring.stud.martini | name: Martini stud; parent: earring.stud; definition: 3-prong conical head; sits closest to the lobe; recommended under about 1 ct
+## earring | earring stud basket size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - prongs_and_studs.md:17 | Skill: prong heads, baskets and stud earrings from a photo | 5. **Behind the stone** (never in the photo): each claw runs on under the basket as one bar, bending in from its foot to a round b
+  - CHECKLIST.md:36 | The casting standard > Worn | - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diamete
+  - prongs_and_studs.md:13 | Skill: prong heads, baskets and stud earrings from a photo | 3. **Draw circles, not lines, over the photo:** the bar's true diameter at five places along each prong. The bar must fill them ed
+  - prongs_and_studs.md:45 | Skill: prong heads, baskets and stud earrings from a photo > | 5. **Bought instead.** A bought hinged hoop brings its own tested snap; no row of `findings.csv` gives a snap alone to solder into
+## earring | raised relief (repousse/chased look) thickness
+  - techniques.yaml:120 | techniques > relief.repousse style | name: Raised relief (repousse/chased look); definition: Ornament raised above a field (scrolls, acanthus) on a band or table.; bui
+  - design_craft.yaml:34 | relief depth for faces and figures | text: In small relief the forms read by overlapping steps and shadow, not by true depth: separate planes by clear steps (for cast 
+  - surface_detail.py:1588 | surface_detail.emboss(face: Face, rings, height: float, embe | Raised strokes `height` proud of h with a stepped draft (no undercut), embedded `embed` below.
+  - surface_detail.py:1740 | surface_detail.crisp_relief(face: Face, grid: Grid, hm: np.n | Rebuild soft raised bars as crisp ones on their own field (a sculpt keeps its sculpt).
+  - surface_detail.py:641 | surface_detail.align_shift(tex_hp: np.ndarray, relief_hp: np | Residual registration on the face: the shift (rows, cols) of the photo texture that best matches the AI mesh's own soft relief (FF
+## earring | motif butterfly pear
+  - brand_markers.yaml:332 | markers > graff.butterfly | brand: Graff; design: Butterfly; introduced: year: 1975; piece_types: pendant.charm, earring.stud, ring.fashion.motif; distinctive
+  - techniques.yaml:293 | motifs > motif.butterfly | name: Butterfly; definition: Two pairs of wings round a body.; sources: repo.pieces
+  - design_craft.yaml:49 | butterfly and insect composition | text: Butterfly: forewings larger and pointed outward-up, hindwings rounder below, mirrored; veins as metal ribs making cells for 
+  - ornaments.py:1291 | cad.ornaments.butterfly_head(d: dict, e: dict) | The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height, their pavé replacing t
+  - ornaments.py:1079 | cad.ornaments.butterfly_pave(count: int, stone_d: float, hal | The melee size that carries `count` stones on the pave wings, stepping down from `stone_d` to pave_min_mm (the count is what the p
+## earring | earring stud martini weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:267 | piece types > earring.stud.martini | name: Martini stud; parent: earring.stud; definition: 3-prong conical head; sits closest to the lobe; recommended under about 1 ct
+  - taxonomy.yaml:272 | piece types > earring.stud.basket | name: Basket stud; parent: earring.stud; definition: 4- or 6-prong basket head; more secure, sits further from the lobe.; sources:
+  - building_blocks.yaml:59 | blocks > piece.earring stud | slot: piece; taxonomy: earring.stud, earring.stud.martini, earring.stud.basket; engine: null (head block + ear post from engine/fi
+  - taxonomy.yaml:346 | heads > head.prong 3 | name: 3-prong; definition: Three prongs (martini studs, small accents).; sources: ritani.studs, repo.group_rosegold
+## earring | earring jacket worn comfort catches
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:7 | Skill: limits for wearing: how heavy, how comfortable: earri | - One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy, shor
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:303 | piece types > earring.jacket | name: Jacket; definition: Front stud plus a decorative piece behind the lobe.; sources: gabrielny.earrings
+## earring | finding kidney wire
+  - taxonomy.yaml:440 | findings | finding.french_hook: name: French / shepherd hook; definition: Open curve held by shape and weight; wire about 0.6-0.8.; sources: 
+  - building_blocks.yaml:350 | blocks > finding.ear hook | slot: finding; taxonomy: finding.french_hook, finding.kidney_wire, finding.lever_back, finding.omega; engine: engine/findings.py f
+  - brand_markers.yaml:168 | markers > tiffany.peretti | brand: Tiffany & Co. (Elsa Peretti); design: Bone Cuff / Open Heart / Bean; introduced: year: 1970; designer: Elsa Peretti; note: 
+  - design_craft.yaml:215 | leverback construction | text: A leverback is an ear wire closed by a sprung lever hinged at the back, which snaps onto the wire behind the lobe; drops han
+  - findings.py:208 | findings.jump_ring(inner_d: float=RULES['jump_ring_id'], wir | Round jump ring, OD = ID + 2 × wire. The wire is karat-scaled as a round part (min.jumpring.*.derived).
+## earring | style art deco (c.1920-1939) thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - styles_western.md:115 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Cast:** wire 0.8 to 1.2 with leaves as thin cupped forms; hammer marks 0.05 to 0.1 deep, not a noise texture.
+  - styles_western.md:116 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Measure:** stones in collets with no claws; surface not mirror. **False when (C):** pave, knife-exact symmetry.
+  - styles_western.md:114 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Know it (C):** hand-made wire leaves and tendrils, hammered surface, blister pearls and cabochons in plain collets.
+  - techniques.yaml:333 | styles > style.art deco | name: Art Deco (c.1920-1939); markers: geometry and strict symmetry, stepped settings, calibre rails, baguettes, step and emerald 
+## earring | motif flower round
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - motif.md:18 | Skill: simplifying a motif from nature, school by school > B | School: Art Deco | What is kept: arc, fan, step, chevron; a flower as a basket of straight parts | What is dropped: organic irregu
+  - motif.md:23 | Skill: simplifying a motif from nature, school by school > B | School: Mughal and Indian (judgement) | What is kept: flower and leaf flat in profile, rows about one axis | What is dropped: natu
+  - techniques.yaml:292 | motifs > motif.flower | name: Flower; definition: A blossom of petals round a centre.; sources: repo.pieces, repo.group_rosegold
+  - techniques.yaml:308 | motifs > motif.flower of life | name: Flower of life; definition: Overlapping circles on a triangular lattice: six-petal rosettes of vesicas; pierced or carved as
+## earring | 21k yellow earring climber casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - findings.md:65 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Stud:** `findings.ear_post`, friction or screw back; post above the centre of weight (`bench.hanging`); an ear climber instead
+  - taxonomy.yaml:295 | piece types > earring.climber | name: Climber / crawler; definition: Runs up the ear edge from the lobe.; sources: brilliantearth.earrings
+  - design_craft.yaml:87 | earring pair and drop | text: A pair is mirrored (left and right), never two copies, when the motif has a direction. A drop swings: join its parts by ring
+  - earring_hoop.py:143 | cad.earring_hoop.hoop_parts(name: str, p: dict, karat: int) | (castings, closure, bought parts, report) of one hoop.
+## earring | 18k white earring stud basket casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - prongs_and_studs.md:42 | Skill: prong heads, baskets and stud earrings from a photo > | 4. **Two castings and two bought parts an earring**: hoop, arm, drawn-wire post, pin. Say in the remarks: solder the post into the
+  - prongs_and_studs.md:22 | Skill: prong heads, baskets and stud earrings from a photo | 8. **Draw closed, cast open** (stones set after casting): draw the claws or beads pushed over, as the photo shows them, then `benc
+  - NOTES.md:11 | CB09: flower and two-leaf ring, pavé, US 7, 18k white (hand- | 10. Differs most: bare gold beside the leaf ribs, beads too large, the basket under the centre heavier than the photo's. Script, t
+  - NOTES.md:20 | CB17, pair of panther-head tassel earrings (18k white) > Nex | - Rule from the coordinator: the lightweight must be the same design with the same stones in the same places. Until round 3 each h
+## earring | earring jacket size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - CHECKLIST.md:36 | The casting standard > Worn | - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diamete
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:303 | piece types > earring.jacket | name: Jacket; definition: Front stud plus a decorative piece behind the lobe.; sources: gabrielny.earrings
+  - tools.yaml:345 | ops > ear post | what: Stud earring post seat. Posts and backs are bought and soldered after casting.; pro_tools: MG: gvPearlCup 'Add Post'; params
+## earring | earring hoop size diameter length
+  - CHECKLIST.md:36 | The casting standard > Worn | - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diamete
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - taxonomy.yaml:282 | piece types > earring.hoop | name: Hoop; definition: Circular or oval open loop. Store the numeric outer diameter, not small/medium/large.; dims: outer_diamete
+  - other_sizes.csv:99 | earring_hoop_convention Hoop size reference | inner diameter text [grade C] | for: hoop | note: outer-diameter listings add ~1-2 mm | confidence: M | from: Blue Nile
+  - final_check.py:692 | final_check.check_earring_length(metal: trimesh.Trimesh, exp | The cast length of a drop (its height as it hangs, +Y) or the outer diameter of a hoop: the ordered one, else what can be worn. Th
+## earring | open gallery thickness
+  - back.md:50 | Skill: the back of a piece: gallery that suits the style, un | Piece: `gpd0006` | What is behind: two square gallery rings, the bail fused to their back and hidden behind the stone | Wall, dept
+  - LIBRARY.md:102 | Parts library > Looped, arcaded, trellis or scroll gallery ( | The open wire work under a head: a foot rail, a top rail, and loops, round arches, a crossed-bar trellis or mirrored pairs of curl
+  - back.md:45 | Skill: the back of a piece: gallery that suits the style, un | Piece: `mermaid` | What is behind: solid sizing segment, two edge rails, open-backed scale lattice, open U under the head and ston
+  - back.md:49 | Skill: the back of a piece: gallery that suits the style, un | Piece: `adcad323` | What is behind: a window under every stone, open band ends | Wall, depth, openings: windows about 1.1 to 2.2 m
+  - seats.py:1142 | seats.open_gallery(shape: str, L: float, W: float, seat_fram | Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above z = −floor_depth (the shank top, whi
+## earring | head basket baguette stone seat setting
+  - settings_rare.md:9 | Skill: less common settings: fanned tapered baguettes, woven | - **Build:** find that point, then give each stone its own frame turned about it, pitch even by angle. Straight baguette: `seats.f
+  - prongs_and_studs.md:3 | Skill: prong heads, baskets and stud earrings from a photo | Tools: `bench.rods` for the bars, `cad.heads.seat_cutter` for the seat, `bench.checklist` with `bodies=2` for a pair. Worked examp
+  - prongs_and_studs.md:21 | Skill: prong heads, baskets and stud earrings from a photo | 7. **Order of work:** all bars as one filleted solid, then the seat cut with the stone's own shape, then the post hole.
+  - workshop.yaml:195 | How close are baguettes in bars, and how is an invisible set | Baguettes: 0.05 to 0.2 mm between stones, bar width about the stone width plus 0.25. Invisible setting only with grooved stones in
+  - heads.py:536 | cad.heads.claw_head(shape: str, L: float, W: float, n_claws: | A claw (prong) head for any faceted cut: the claws, `rails` basket rails under the girdle, an optional gallery rail at the basket'
+## earring | cloisonne enamel
+  - techniques.yaml:153 | techniques > enamel.cloisonne | name: Cloisonne enamel; definition: Enamel between flat wire walls (cloisons) fixed on a base.; build: modelled; dims: wire_thickn
+  - techniques.yaml:406 | styles > style.migration | name: Migration period (Frankish, Gothic, Anglo-Saxon); markers: garnet cloisonne on foil, bow and disc brooches, animal-head ends
+  - techniques.yaml:146 | techniques > enamel.champleve | name: Champleve enamel; definition: Enamel fired into cells cut/cast into the base metal.; build: modelled; dims: cell_depth: 0.5,
+  - versions.py:59 | bench.versions.enamel_grams(fills) | [low, high] weight of the enamel laid in after casting; [] without any.
+  - cells.py:38 | bench.part_library.cells.field(outline, cells, *, depth: flo | outline: the plate's edge; cells: one ring of (x, y) each; depth: of every cell; fill: a `finish.material`.
+## earring | earring stud martini size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - CHECKLIST.md:36 | The casting standard > Worn | - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diamete
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:267 | piece types > earring.stud.martini | name: Martini stud; parent: earring.stud; definition: 3-prong conical head; sits closest to the lobe; recommended under about 1 ct
+  - taxonomy.yaml:272 | piece types > earring.stud.basket | name: Basket stud; parent: earring.stud; definition: 4- or 6-prong basket head; more secure, sits further from the lobe.; sources:
+## earring | granulation thickness
+  - light_and_stone.md:27 | Skill: planning polish, texture and granulation; how metal h | Way, who: metal is a fine line (Art Deco platinum) (judgement) | The metal's job: knife edges and milled rails draw the geometry |
+  - light_and_stone.md:23 | Skill: planning polish, texture and granulation; how metal h | Way, who: metal frames (collet, rub-over: antique, Etruscan, Bulgari cabochons) (judgement) | The metal's job: a bright ring that 
+  - light_and_stone.md:26 | Skill: planning polish, texture and granulation; how metal h | Way, who: metal is shadow (JAR) | The metal's job: darkened alloy under tight pavé so colour reads, shades graded ([Met essay](htt
+  - LIBRARY.md:45 | Parts library > Granulation (`granules.dome`, `granules.fiel | A thin carrier covered with packed grain: a granulated dome (open below), or a field inside a rail round a traced shape, flat or o
+  - world.yaml:38 | What diameter is a granule of a granulation field or a beade | 0.4 mm at least, grouped larger rather than shrunk; in a row, pitch 1.05 x the grain's diameter. Grains stay separate domes, never
+## earring | earring stud worn comfort catches
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:7 | Skill: limits for wearing: how heavy, how comfortable: earri | - One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy, shor
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - CHECKLIST.md:39 | The casting standard > Worn | - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
+  - necklaces.md:36 | Skill: necklaces, stations, chains and charms from a photo > | `bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+## earring | earring drop size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - CHECKLIST.md:36 | The casting standard > Worn | - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diamete
+  - earring122.md:13 | earring122: drop earring: two interlocked filigree tube hoop | - Photo, right earring: big hoop about 280 px wide, hook about 210 px tall, so the hoop is about 1.3 x the hook, about 20 mm (STL 
+  - earring122.md:40 | earring122: drop earring: two interlocked filigree tube hoop | - FIXED: no size parameter beyond the hoop diameters.
+  - final_check.py:692 | final_check.check_earring_length(metal: trimesh.Trimesh, exp | The cast length of a drop (its height as it hangs, +Y) or the outer diameter of a hoop: the ordered one, else what can be worn. Th
+## earring | motif butterfly round
+  - techniques.yaml:293 | motifs > motif.butterfly | name: Butterfly; definition: Two pairs of wings round a body.; sources: repo.pieces
+  - brand_markers.yaml:332 | markers > graff.butterfly | brand: Graff; design: Butterfly; introduced: year: 1975; piece_types: pendant.charm, earring.stud, ring.fashion.motif; distinctive
+  - design_craft.yaml:49 | butterfly and insect composition | text: Butterfly: forewings larger and pointed outward-up, hindwings rounder below, mirrored; veins as metal ribs making cells for 
+  - ornaments.py:1291 | cad.ornaments.butterfly_head(d: dict, e: dict) | The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height, their pavé replacing t
+  - ornaments.py:1161 | cad.ornaments.butterfly_placer(R: float | None, tilt_deg: fl | The butterfly's flat frame → the ring frame: bent round the finger on a foot of radius R (tilt 0), or turned up about X by tilt_de
+## earring | earring drop worn comfort catches
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:7 | Skill: limits for wearing: how heavy, how comfortable: earri | - One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy, shor
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - CHECKLIST.md:45 | The casting standard > Worn | - [ ] M Necklace, pendant, drop earring: every free part rests facing forward, nothing crosses there, every drop can swing (`bench
+  - necklaces.md:36 | Skill: necklaces, stations, chains and charms from a photo > | `bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+## earring | twisted_wire round-wire loops / interlace
+  - patterns_exact.md:16 | Skill: exact patterns: knots, plaits, interlace, rope, star  | 4. **Family:** strands that leave the band and return at the other edge = plait; round strands lying at a slant, all one way = twi
+  - techniques.yaml:208 | techniques > twisted wire.round wire loop | name: Round-wire loops / interlace; definition: Plain round wire swept along a decorative path (loops, hearts, interlaced rings).;
+  - taxonomy.yaml:127 | piece types > ring.fashion.wire | name: Wire fashion ring; definition: Light ring built from round/D wire; the motif is the wire path itself (loops, eyes, interlace
+  - README.md:103 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg190`](../../../analysis/pairs/rg190.md) | piece type: Wire fashion ring | shank / head: Plain / Bezel (full/half) | tech
+  - README.md:98 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg158`](../../../analysis/pairs/rg158.md) | piece type: Motif fashion ring | shank / head: Plain / No head (wire/openwork 
+## pendant | motif fleur-de-lis
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:299 | motifs > motif.fleur de lis | name: Fleur-de-lis; definition: Stylised three-petal lily, heraldic.; sources: repo.group_figurative
+  - techniques.yaml:366 | styles > style.baroque revival | name: Baroque / acanthus revival; markers: acanthus scroll panels, fleur-de-lis, plain rims around a relief field; sources: vam.ac
+  - README.md:108 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`scrollband`](../../../analysis/pairs/scrollband.md) | piece type: Wide ornamental band | shank / head: Plain / No head (ba
+  - README.md:135 | Taxonomy ↔ decoded designer pairs > Which pairs show each te | - acanthus and fleur-de-lis: `scrollband`
+## pendant | pendant bar weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - flat_layered.md:26 | Skill: flat and layered pieces: thin plate, disc pendant, pl | One designer piece only (a key with a layered rosette bow about 5 across), so a sample, not a house rule: front layer 8 holes roun
+  - other_pieces.md:56 | Skill: pieces that are not ring, pendant, earring, bracelet, | - **Wrong:** a hollow or thin bar that bends at first pull; a buckle too heavy for the strap, sagging.
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - notes.md:148 | Group C: bracelets GLBR-0013 / 0020 / 0031, pendant GPD-0006 | #: C5 | rule: **Hinge = eye block + tab bar.** The eye's hole equals the bar section (line-to-line). Bar section is 1.00 × 0.80 (h
+## pendant | setting bezel tube (stock) round thickness
+  - engine_defaults.yaml:80 | bezel tube flush | seat_diameter: value: 0.0; unit: mm over stone; melee_bezel: -0.05; rules: PR-070; designer: cup OD = stone; GS VS-01; wall_above_
+  - settings.yaml:73 | How thick is a bezel, collet or tube wall in a cast piece? | Stone up to 5 mm: 0.45 mm at the base, 0.25 at the lip. 5-8 mm: 0.45-0.8 at the base, 0.3 at the lip. Over 8 mm: 0.8 and 0.4. In 2
+  - techniques.yaml:221 | techniques > setting.bezel tube | name: Bezel tube (stock); definition: Stock round tube used as a bezel or hidden post.; build: modelled; designer_measured: od: 2.
+  - tools.yaml:195 | ops > bezel | what: Bezel / collet / tube setting.; pro_tools: MG: gvBezel (Girdle Offset, Position, Angle, Top/Bottom Thickness, Seat Angle, Do
+  - README.md:198 | 3. Settings: metal vs stone size > 3.3 Bezel, half-bezel, tu | - **Tube:** wall 0.4–0.5 at the base, thinning to 0.25 at the lip; OD ≈ D + 0.8–1.0. Stock tube Ø2.0 / bore 1.2 holds 1.2–1.5 mm s
+## pendant | milgrain
+  - LIBRARY.md:116 | Parts library > Milgrain or rope border (`border.milgrain`,  | **Draft, not for a finished piece:** `border.rope` only: strands break up and bunch at sharp corners (a star's points). `border.mi
+  - LIBRARY.md:118 | Parts library > Milgrain or rope border (`border.milgrain`,  | Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises. Range: bead 0.4 to 1.2, ro
+  - LIBRARY.md:221 | Parts library > Against the designers' files (`bench.standar | - granules.dome, border.milgrain, woven.claws: short by nature. A small part is held against a whole piece's range: a grain dome h
+  - techniques.yaml:47 | techniques > milgrain | name: Milgrain; definition: Row of tiny beads along an edge, rolled with a knurled wheel over a raised ridge; vintage marker.; bui
+  - lattice.py:429 | lattice.milgrain(points, bead_d: float=GAUGES['milgrain'], p | Bead positions along a polyline (milgrain): one bead every `pitch` (default 1.0 × bead Ø).
+## pendant | style maghreb (moroccan) thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:494 | styles > style.maghreb | name: Maghreb (Moroccan); markers: gold with red and green stones and pearls, deep ear and head ornaments, silver fibula pairs on 
+  - techniques.yaml:442 | styles > style.african | name: African beyond the Maghreb (Asante, Ethiopian, Amazigh); markers: cast gold with beaded edges, repousse discs, enamelled sil
+  - techniques.yaml:370 | styles > style.ethnic filigree | name: Dense filigree (shared by Turkish, Middle-Eastern and Indian work); markers: dense constant-gauge lattice tubes and sheets, 
+  - bracelet.py:95 | bracelet.line_link(stone_mm: float=5.0, shape: str='princess | Build one link. The eye is opened to tab + 2 × 0.3 and its walls kept at ≥ the karat minimum wall; the tab is cut to reach 0.5 pas
+## pendant | pendant charm key worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - necklaces.md:36 | Skill: necklaces, stations, chains and charms from a photo > | `bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+## pendant | pendant charm key weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - pendants.md:21 | Skill: pendants from a photo | 8. **Hang last**, on the finished metal with the setting: `hang` finds the line through the centre of gravity. A bit or a charm on
+  - necklaces.md:36 | Skill: necklaces, stations, chains and charms from a photo > | `bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+  - taxonomy.yaml:209 | piece types > pendant.charm.key | name: Key charm; parent: pendant.charm; definition: Key-shaped pendant: bow (head), shaft, bit.; sources: repo.group_nonring
+  - brand_markers.yaml:157 | markers > tiffany.return to tiffany | brand: Tiffany & Co.; design: Return to Tiffany; introduced: year: 1969; note: key tags 1966; jewelry 1980; heart tag reimagined 1
+## pendant | guilloche (engine turning)
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:139 | techniques > guilloche | name: Guilloche (engine turning); definition: Machine-cut repeating grooves from a rose engine or straight-line engine, often unde
+  - building_blocks.yaml:303 | blocks > engraving.groove | slot: ornament; taxonomy: engraving.machine, engraving.bright_cut, engraving.laser, guilloche; engine: engine/surface_detail.py bu
+  - hanging.py:108 | bench.hanging.ring_turn(opening_axis: str, rings_between: in | Degrees the face turns round the vertical. The chain runs across the wearer (X), and each ring through a ring is a quarter turn on
+  - detail_metrics.py:475 | detail_metrics.printer_regressions(before: dict, after: dict | The printer bar no worse: the grades (chord, detail edge, turn; whole mesh) the `before` measure passed and the `after` one fails,
+## pendant | head trellis / woven round stone seat setting
+  - settings_rare.md:34 | Skill: less common settings: fanned tapered baguettes, woven | - **Build:** `seats.cabochon_seat(L, W, ..)` then `seats.stone_rim` for the bezel: about a third of the stone's height inside it (
+  - settings_rare.md:76 | Skill: less common settings: fanned tapered baguettes, woven | On the photo: **Cabochon, rubbed-over bezel** (rub-over, collet) | Build: wall all round on a flat ledge, height about 0.33 x ston
+  - settings_rare.md:9 | Skill: less common settings: fanned tapered baguettes, woven | - **Build:** find that point, then give each stone its own frame turned about it, pitch even by angle. Straight baguette: `seats.f
+  - LIBRARY.md:184 | Parts library > Woven claws (`woven.claws`) | Claws for a round stone whose bars cross on the way up, closed over the stone, seat cut. Range: stone 3 to 10 mm, 4 or 6 claws, wi
+  - taxonomy.yaml:354 | heads > head.trellis | name: Trellis / woven; definition: Prongs cross each other in a lattice (X in side view).; sources: withclarity.heads
+## pendant | pendant charm key size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - pendants.md:21 | Skill: pendants from a photo | 8. **Hang last**, on the finished metal with the setting: `hang` finds the line through the centre of gravity. A bit or a charm on
+  - CHECKLIST.md:36 | The casting standard > Worn | - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diamete
+  - taxonomy.yaml:209 | piece types > pendant.charm.key | name: Key charm; parent: pendant.charm; definition: Key-shaped pendant: bow (head), shaft, bit.; sources: repo.group_nonring
+  - brand_markers.yaml:157 | markers > tiffany.return to tiffany | brand: Tiffany & Co.; design: Return to Tiffany; introduced: year: 1969; note: key tags 1966; jewelry 1980; heart tag reimagined 1
+## pendant | style art deco (c.1920-1939)
+  - styles_western.md:116 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Measure:** stones in collets with no claws; surface not mirror. **False when (C):** pave, knife-exact symmetry.
+  - styles_western.md:114 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Know it (C):** hand-made wire leaves and tendrils, hammered surface, blister pearls and cabochons in plain collets.
+  - styles_western.md:110 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Pieces:** pendants, brooches and necklaces of silver wire, enamel and cabochons.
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:333 | styles > style.art deco | name: Art Deco (c.1920-1939); markers: geometry and strict symmetry, stepped settings, calibre rails, baguettes, step and emerald 
+## pendant | chain mariner / anchor thickness
+  - masters.yaml:163 | How thick is a chain, cable, curb, rope, box, snake, mariner | A chain is a bought finding, not cast: take its width from the photo against a known size, name the type on the spec sheet and ask
+  - taxonomy.yaml:411 | chains > chain.mariner | name: Mariner / anchor; definition: Oval links with a centre bar.; sources: bluenile.chains
+  - brand_markers.yaml:295 | markers > hermes.chaine d ancre | brand: Hermes; design: Chaine d'Ancre; introduced: year: 1938; designer: Robert Dumas; piece_types: bracelet.link; distinctive: an
+  - crossrod.md:11 | crossrod: crossed-rod (hyperboloid) pendant on a rolo chain  | - Anchors: rod diameter vs chain link; rod length / diameter ratio; bail ring
+  - pendants.py:701 | cad.pendants.tube_bail(anchor, chain_width: float | None, wa | A tube bail across the top (axis X; the chain runs through it side to side): bore = chain + 0.5, ≥ 1.5 (and ≥ the catalogue 2.4 wh
+## bracelet | style botanical thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:362 | styles > style.botanical | name: Botanical; markers: leaves, petals, flowers, polar-arrayed repeated motif; sources: repo.group_rosegold
+  - README.md:101 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg180`](../../../analysis/pairs/rg180.md) | piece type: Cluster | shank / head: Tapered / Flower cluster | techniques & mo
+  - README.md:104 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg193`](../../../analysis/pairs/rg193.md) | piece type: Cluster | shank / head: Plain / Cluster head | techniques & motifs
+  - README.md:97 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg154`](../../../analysis/pairs/rg154.md) | piece type: Motif fashion ring | shank / head: Split / 3-prong | techniques & 
+## bracelet | style mughal and court india thickness
+  - styles_eastern.md:272 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Build one:** an enamel-back ring (C): flat octagon head 19 x 22, one foiled stone 9 x 11 in a kundan-style seat flush with 0.5
+  - styles_eastern.md:271 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Measure:** thumb ring length / width about 1.3.
+  - styles_eastern.md:269 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Cast:** a thumb ring is one solid form with a tongue; a jade body is carved by a lapidary, not cast in gold: offer the gold mo
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:446 | styles > style.mughal | name: Mughal and court India; markers: jade thumb rings, enamelled backs, foiled stones; sources: vam.mughal_thumb
+## bracelet | 21k yellow bracelet bangle hinged casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - settings.yaml:214 | How thick is a hinge tube wall, and what pin, by the size of | Bangle or cuff (hinge 12 mm or longer): pin 2.0 in a 2.21 hole, wall 0.9. Links and pendants: pin 0.8, wall 0.74. Small hoop: pin 
+  - NOTES.md:10 | rehearsal_r5: hinged hollow bangle with four-strand chains a | standard, 18k yellow | first full result (round 3): castable, 71.129 g | built once more (round 4): castable, 71.57 g
+  - NOTES.md:44 | rehearsal_r5: hinged hollow bangle with four-strand chains a | - Delivered as photographed: clasp open. Chains, end bars and hinge pins are bought; castings are five.
+  - NOTES.md:42 | rehearsal_r5: hinged hollow bangle with four-strand chains a | - The back face mirrors the front. The tube is open towards the wrist (hollowed from inside; castable, drains, lighter).
+## bracelet | head tulip round
+  - taxonomy.yaml:355 | heads > head.tulip | name: Tulip; definition: Shoulders pull up into petal-like claws around the stone.; sources: repo.group_classic
+  - proportions.yaml:60 | head width axial over id | eye: 0.48; tulip: 0.43; signet: 0.55, 0.60; pear_basket_with_scrolls: 1.15; figurative: 0.31, 1.09; sources: repo.group_classic, r
+  - notes.md:90 | 2. Per-file construction observations > Ring021: claw/tulip  | - A lower round gallery wire, Ø≈1.1, at r 10.45–11.5. That is only 0.55 mm above the finger line.
+  - ring021.md:7 | ring021: photo → STL > 1. Photo | - Visible: flat rectangular band with square edges, the shoulders pull up into a high 'tulip' head, 12 ball-tipped claws: 4 single
+  - notes.md:87 | 2. Per-file construction observations > Ring021: claw/tulip  | **Shoulders:** the shank rises into a "tulip" cathedral. In the ring plane the arms leave the finger circle at about ±150° and mee
+## bracelet | bracelet bolo weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:183 | piece types > bracelet.bolo | name: Bolo / slider; definition: Adjustable by sliding a bead or clasp along the chain.; sources: gk
+  - design_craft.yaml:91 | pendant and bangle weight | text: Weights of shop listings, not limits: an 18k hollow bangle 3 to 5 mm wide about 4.5 to 7 g, a solid flat half bangle 3 to 7 
+  - design_craft.yaml:225 | bracelet comfort under wrist | text: Bracelet comfort under the wrist: a low flat clasp and smooth links with rounded edges, small links that bend closely so the
+  - design_craft.yaml:228 | animal head bangle balance | text: Open bangle with two animal heads: equal visual weight either side of the gap (mirrored heads, or head against tail), heads 
+## bracelet | 21k yellow bracelet tennis casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - clasps.md:26 | Clasps, earring backs and whole bracelets > A whole bracelet | One call from the counted stones; no `DesignSpec` is needed. Kinds: `cad/bracelets/model.py` `KINDS`. A tennis or line bracelet ca
+  - tennis.py:118 | joints.tennis.tennis_chain(n: int, pitch: float, karat: int= | n links in their worn (straight) places along +Y, joint k's axis at y = (k + 0.5) * pitch. The two end links carry one joint half;
+  - ends.py:55 | cad.bracelets.ends.end(x: float, z: float, direction: int, k | The fitting at the run's end x (direction -1: the start, +1: the finish), at height z.
+## bracelet | texture pebble / bubble
+  - techniques.yaml:261 | techniques > texture.pebble | name: Pebble / bubble; definition: Close-packed domed bubbles over a field (the TAKIM 6 cuff's leaves); smooth valleys, no crease.
+  - building_blocks.yaml:312 | blocks > texture.surface | slot: ornament; taxonomy: texture.hammered, texture.satin_brushed, texture.florentine, texture.scale, texture.sandblasted; status:
+  - masters.md:38 | The masters and schools: what each settles first, what the m | Who, when: Torun | Settles first: the line as worn on neck and arm (j) | Metal, stone, surface: open wire forms, a single stone or
+  - relief.py:546 | cad.relief.pebble(U, V, pitch: float=0.9, depth: float=0.22, | Pebble / bubble texture: close-packed domed bubbles on a jittered hex lattice (`pitch` apart), each a smooth cap of its own size (
+  - relief.py:683 | cad.relief.surface_height(kind: str, U, V, du: float, depth: | Any decoration as a height field on a (u, v) grid: kind is a relief motif ('fol_petals', 'fol_lines', 'scales', 'hex', 'diamond', 
+## bracelet | bracelet bolo worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - taxonomy.yaml:183 | piece types > bracelet.bolo | name: Bolo / slider; definition: Adjustable by sliding a bead or clasp along the chain.; sources: gk
+## bracelet | bracelet station worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - necklaces.md:36 | Skill: necklaces, stations, chains and charms from a photo > | `bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+## bracelet | motif knotwork / interlace
+  - patterns_exact.md:71 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **When:** a rectangle or a long border woven all round, no open ends.
+  - patterns_exact.md:78 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Round a circle:** the same grid bent into a ring of B repeats; B from the photo, then gcd with the strand count.
+  - patterns_exact.md:81 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Mistake:** three cords through one point. It cannot be woven over and under. **Mend:** move them into three crossings (the pho
+  - techniques.yaml:285 | motifs > motif.knotwork | name: Knotwork / interlace; definition: One or more cords woven over and under filling a panel or ring, with bights and breaks: Ce
+  - pool.yaml:109 | lesson on motif.knotwork (checked) | A plait or braid with a strand count that does not fit the ring falls apart into several cords. Cure: check the counts with bench.
+## bracelet | head crown / coronet round thickness
+  - masters.yaml:130 | How thick is the metal of a halo, cluster, shared-prong, bar | Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3
+  - taxonomy.yaml:353 | heads > head.crown | name: Crown / coronet; definition: Many prongs (6-12) on a scalloped crown-like gallery.; sources: gk
+  - settings_prong_bezel.csv:70 | SPB-069 bearing height vs crown | 0.5 ratio [grade C] | for: round faceted | when: bezel bearing should reach >=50% of crown height (cut/proportion dependent) | not
+  - seats.py:1016 | seats.stone_rim(shape: str, L: float, W: float, seat_frame:  | A collar of the stone's outline + walls[0] from RIM_BELOW under the seat plane to the bezel lip over the girdle top. Union it befo
+  - ram.py:126 | bench.heads.ram.horn(h: Rig) | One curl on a bed that fills the gap to the head, thick at the crown and thin beside the eye, notched across all but its tip.
+## bracelet | style kundan / meenakari
+  - styles_eastern.md:109 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Layout** (judgement): stones in rows and flowers, a border of small drops or pearls, symmetry about one axis.
+  - styles_eastern.md:115 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Wrong when:** prongs; brilliant-cut sparkle; bare metal between stones; a blank back.
+  - styles_eastern.md:113 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Back:** the second face, a floral or leaf drawing in enamel cells with gold walls. No back photo: say the drawing is a decisio
+  - back.md:19 | Skill: the back of a piece: gallery that suits the style, un | Style: Kundan | Back or gallery: enamel drawing on the back and inner faces | Source: [V&A](https://www.vam.ac.uk/articles/traditi
+  - techniques.yaml:498 | styles > style.kundan meenakari | name: Kundan / meenakari; markers: unclawed stones framed in bands of pure gold, enamel on the back and inner faces; sources: vam.
+## necklace | texture satin / brushed
+  - surface.md:94 | Skill: engraving on a face, hammered and bark surfaces > Ham | - Kinds: `hammered` (dimples), `bark` (wavy cracks), `florentine`, `rigato`, `diamond_cut`, `brushed`, `scale`, `fur`. `satin` and
+  - techniques.yaml:239 | techniques > texture.satin brushed | name: Satin / brushed; definition: Fine parallel or random micro-scratches, matte sheen.; build: post_cast; dims: finish_microns: 
+  - building_blocks.yaml:312 | blocks > texture.surface | slot: ornament; taxonomy: texture.hammered, texture.satin_brushed, texture.florentine, texture.scale, texture.sandblasted; status:
+  - variation_grammar.yaml:51 | attributes > texture finish | class: free; values: high_polish, satin, brushed, hammered, sandblast, florentine, oxidised
+  - TEXTURE_RESULTS.md:47 | Textures and engraving (#141 `texture.surface`, #143 `engrav | - **Finishes**: satin, brushed, sandblast (1.5–5 µm) are spec-sheet notes plus a per-face finish map, never geometry.
+## necklace | motif scroll thickness
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - motif.md:24 | Skill: simplifying a motif from nature, school by school > B | School: Islamic vegetal scroll (judgement) | What is kept: a continuous stem branching in mirrored spirals | What is dropped: figu
+  - figures.yaml:27 | How deep and how wide are the grooves between toes, petals,  | Median depth x width in mm: petals 0.29 x 0.74; low scroll 0.22 x 1.00; scale over neighbour 0.19 x 0.80; hair strands 0.21 x 1.05
+  - variation_grammar.yaml:79 | families > ring.fashion.motif | concept: the motif (leaf, scroll, heart), motif count; surface: stone_colour, pave on/off, metal_colour, wire gauge within limits
+  - taxonomy.yaml:131 | piece types > ring.fashion.motif | name: Motif fashion ring; definition: Small decorative head (leaf, scroll, heart, flower) on a thin shank, with or without melee.;
+## necklace | chain curb / cuban
+  - taxonomy.yaml:403 | chains > chain.curb | name: Curb / Cuban; definition: Twisted links that lie flat and interlock.; dims: width: 3, 12; sources: struga.chains, bluenile.c
+  - taxonomy.yaml:409 | chains > chain.singapore | name: Singapore; definition: Flat diamond-cut twisted curb links.; sources: kay.chains
+  - taxonomy.yaml:404 | chains > chain.figaro | name: Figaro; definition: Curb pattern of 3 short links then 1 long (variants 2:1).; sources: bluenile.chains
+  - chains.py:273 | cad.chains.figaro(size: Size) | Curb links, every fourth one long: the same ends with a straight piece between, so every joint is a curb's.
+  - chain.py:48 | cad.bracelets.chain.curb_link(wire: float) | 9.0 x 9.0 at 1.8 wire, from a clearance search: >= 0.3 to the links one and two away, <= 0.4 of pull per joint. Every length grows
+## necklace | style heraldic / crest thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - medals.md:23 | Skill: medal, medallion, coin pendant, seal and signet crest | - A small face carries the shield alone, at most with the crest; mantling and motto become noise ([heraldic engraver](https://pro-
+  - techniques.yaml:358 | styles > style.heraldic | name: Heraldic / crest; markers: signet table, crest, sigil, shield, crenellation, relief over a field; sources: repo.group_classi
+  - README.md:95 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`stark`](../../../analysis/pairs/stark.md) | piece type: Men's signet | shank / head: Tapered / Signet table | techniques &
+  - README.md:107 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`dragon`](../../../analysis/pairs/dragon.md) | piece type: Signet | shank / head: Tapered / Signet table | techniques & mot
+## necklace | chain snake
+  - masters.yaml:163 | How thick is a chain, cable, curb, rope, box, snake, mariner | A chain is a bought finding, not cast: take its width from the photo against a known size, name the type on the spec sheet and ask
+  - taxonomy.yaml:407 | chains > chain.snake | name: Snake; definition: Tight flexible tube of wavy plates.; dims: width: 1.5, 3; sources: struga.chains
+  - brand_markers.yaml:305 | markers > pandora.moments | brand: Pandora; design: Moments charm bracelet; introduced: year: 2000; piece_types: bracelet.charm; distinctive: snake chain with
+  - brand_markers.yaml:177 | markers > bulgari.serpenti | brand: Bulgari; design: Serpenti; introduced: year: 1948; piece_types: bracelet.bangle.slip_on, ring.figurative; distinctive: snak
+  - chains.py:370 | cad.chains.snake(size: Size) | Segments turned from a hook profile: a band with a lip at its front, and behind it a neck whose flange sits behind the lip of the 
+## necklace | machine / cnc engraving thickness
+  - techniques.yaml:106 | techniques > engraving.machine | name: Machine / CNC engraving; definition: Pantograph or CNC engraving (inside-ring text, patterns).; build: post_cast; dims: prec
+  - factory_file_requirements.csv:59 | ffr.protolabs.stl_cnc STL/OBJ not accepted for CNC (mesh lac | STEP for machining text [grade C] | for: Protolabs Network / Hubs (online, CNC) | when: machining only, not wax printing | note: R
+  - README.md:184 | Design vocabulary, styles and variation rules > Known gaps | - hand, laser or CNC engraving **depth**
+  - surface_detail.py:796 | surface_detail.glyph_monoline(ch: str, font=None, width: flo | Single-stroke version of a glyph at cap height 1: the outline's centre line (skeleton, spurs pruned) swept to a uniform stroke `wi
+  - machines.py:161 | bench.machines.too_fine(metal, order, limit_mm: float) | All grooves and crevices narrower than limit_mm at once, narrowest first: [{mm, at}]. A sign-off names only the narrowest and take
+## necklace | guilloche (engine turning) thickness
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:139 | techniques > guilloche | name: Guilloche (engine turning); definition: Machine-cut repeating grooves from a rose engine or straight-line engine, often unde
+  - building_blocks.yaml:303 | blocks > engraving.groove | slot: ornament; taxonomy: engraving.machine, engraving.bright_cut, engraving.laser, guilloche; engine: engine/surface_detail.py bu
+  - SELF_VERIFICATION.md:77 | Self-verification: no job is ever delivered unverified (ledg | **Four small parameters would turn on the rest of the ladder:** `regions`, `lighten_walls`, `holder` and `render_kwargs` on `run_j
+  - MULTIPART.md:30 | Multi-part, articulated and paired pieces (#68) > 1. What th | step: segment | what: `segment` cuts a fused AI mesh at thin necks: manifold3d slices → voxels → erode by 0.45 → label → each labe
+## necklace | style greek / hellenistic thickness
+  - styles_ancient.md:54 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **False when (C):** a figure flat like a charm; a modern chunky head on a thick shank.
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - styles_ancient.md:55 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Build one:** a hoop earring 30 long (C): a tapered hoop 2.0 to 1.2 wire ending in a lion or bull head 8 long, a collar of two 
+  - techniques.yaml:390 | styles > style.greek | name: Greek / Hellenistic; markers: animal-head hoops, small modelled Eros or dove earrings, filigree borders; sources: vam.greek_
+  - ram.py:126 | bench.heads.ram.horn(h: Rig) | One curl on a bed that fills the gap to the head, thick at the crown and thin beside the eye, notched across all but its tip.
+## necklace | filigree
+  - masters.yaml:49 | How is a pierced lattice laid on a dome or curved band? | Lay the pattern on the surface's own chart and cut along the normal, with a rail at the foot. A sheet pressed by moving points in 
+  - masters.yaml:27 | How many bars meet at a node of a lattice, and how is the co | Three or four at a node; where more arrive, end them on a ring, boss or bead, never a point. Round each inside corner 0.1 to 0.15 
+  - settings.yaml:188 | What is the thinnest filigree wire, wall and opening that ca | Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening: aim 0.5, never under 0.4 (a s
+  - masters.yaml:16 | How wide is a bar of a pierced field, by what it carries? | Infill 0.3-0.5 mm (1 lattice hoop); plate work of a pierced head 0.5-0.75 in a plate about 1 thick (2 pieces); looped wire gallery
+  - openwork.md:96 | Skill: openwork: pierced fields, bars, azures > Lattice on a | - **Wrong:** a flat lattice projected straight down, stretched into slots on the sides.
+## necklace | style figurative animal
+  - techniques.yaml:374 | styles > style.figurative animal | name: Figurative animal; markers: animal body or head over the head of the ring; sources: repo.group_figurative
+  - README.md:106 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`panther`](../../../analysis/pairs/panther.md) | piece type: Figurative ring | shank / head: Tapered / Figurative head | te
+  - README.md:107 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`dragon`](../../../analysis/pairs/dragon.md) | piece type: Signet | shank / head: Tapered / Signet table | techniques & mot
+  - SCULPT_LIGHTENING.md:23 | Sculpt lightening: designer-style lightening and feeding of  | What: Hook | Where: `engine/lighten.py` `versions(..., figurative=None)`: a figurative DesignSpec (piece `ring.figurative` / `ring
+  - sculpt.py:86 | sculpt.is_figurative(spec=None, piece_type: str | None=None) | The design is a sculpted figure or a solid signet (DesignSpec piece type, head style, styles, motifs).
+## necklace | necklace lariat worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - taxonomy.yaml:222 | piece types > necklace.lariat | name: Lariat; definition: Open-ended necklace without clasp, 30-50 in, looped or tied.; sources: robinsons.lariat; conflicts: Y-ne
+  - taxonomy.yaml:417 | chains > lengths in | choker: 14, 16; princess: 18; matinee: 20, 24; opera: 28, 36; lariat: 30, 50; sources: bluenile.necklace_length, robinsons.lariat;
+## necklace | necklace station worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - necklaces.md:36 | Skill: necklaces, stations, chains and charms from a photo > | `bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+## brooch | style dense filigree (shared by turkish, middle-eastern and indian work)
+  - techniques.yaml:370 | styles > style.ethnic filigree | name: Dense filigree (shared by Turkish, Middle-Eastern and Indian work); markers: dense constant-gauge lattice tubes and sheets, 
+  - techniques.yaml:482 | styles > style.ottoman | name: Ottoman / Turkish; markers: floral gold with turquoise and red cabochons, twisted-wire filigree (telkari); sources: met.otto
+  - techniques.yaml:502 | styles > style.indian temple | name: Indian temple jewellery; markers: gold relief of deities and birds, red and green stones, coin and mango link chains; source
+  - masters.md:52 | The masters and schools: what each settles first, what the m | Who: Ottoman, Turkish, Arabian | Settles first: see [styles eastern](../../../agent/skills/styles_eastern.md) | Metal, stone, surf
+  - LATTICE_CASTABLE.md:144 | Lattice, filigree and repeated segments made castable (issue | - Every skeleton node's gauge is measured against the true surface: - dense surface samples are taken; - the node climbs the dista
+## brooch | head signet table round
+  - surface.md:68 | Skill: engraving on a face, hammered and bark surfaces > A s | - Read off the photo: `shape` (oval, round, cushion, hexagon), the table's size (8 to 18 mm a side), `shoulder` (`soft` rounded, `
+  - surface.md:74 | Skill: engraving on a face, hammered and bark surfaces > A s | - Initials: pick the letter height that leaves 0.5 mm of table round the letters (two letters: 5 mm on a 12 x 10 table); nothing c
+  - building_blocks.yaml:222 | blocks > head.signet | slot: head; taxonomy: head.signet_table, ring.signet, ring.signet.mens; engine: engine/seats.py signet_table (flat / cushion / ova
+  - taxonomy.yaml:364 | heads > head.signet table | name: Signet table; definition: Flat or domed plate for engraving/relief.; sources: repo.group_classic
+  - recipes.yaml:109 | recipes > signet | piece: ring; pro_sequence: MG: Advanced Signet Ring (auto/manual Profile Editor) or gvRingRail + Profile Placer + Sweep + loft to 
+## brooch | gallery hidden halo round thickness
+  - recipes.yaml:44 | recipes > halo | piece: ring; pro_sequence: MG: gvRingRail, gvGemOnRingRail, gvHead, gvHalo (on the centre gem; round/princess), Prong Placer insid
+  - taxonomy.yaml:371 | galleries | gallery.open: name: Open gallery; definition: Pavilion visible and open to light under the stone.; sources: brilliantearth.anatomy
+  - taxonomy.yaml:47 | piece types > ring.halo.hidden | name: Hidden halo (under-halo); parent: ring.solitaire.accented; definition: Pave set on the gallery rail under the centre stone; 
+  - grammar.yaml:118 | heads > head.halo | elements: centre_setting, halo_frame, under_gallery; halo: gap_to_centre: 0.1; frame_t: 0.95; od: centre + 2 x halo stone + 0.2; f
+  - building_blocks.yaml:186 | blocks > head.halo | slot: head; taxonomy: head.halo, ring.halo, ring.halo.double, ring.halo.hidden, gallery.hidden_halo; engine: engine/seats.py halo_
+## brooch | style contemporary
+  - styles_western.md:66 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Know it** (judgement): few elements, clean continuous curves, open space, pavé against mirror polish, one idea repeated exactl
+  - techniques.yaml:346 | styles > style.contemporary | name: Contemporary; markers: clean lines, negative space, mixed fashion motifs on thin shanks, pave accents; sources: gia.negative
+  - README.md:118 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`crossrod`](../../../analysis/pairs/crossrod.md) | piece type: Geometric pendant | shank / head: – | techniques & motifs: –
+  - README.md:113 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`glbr0020`](../../../analysis/pairs/glbr0020.md) | piece type: Station bracelet | shank / head: – | techniques & motifs: – 
+  - README.md:91 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`ring021`](../../../analysis/pairs/ring021.md) | piece type: Solitaire | shank / head: Plain / Tulip | techniques & motifs:
+## brooch | raised relief (repousse/chased look)
+  - techniques.yaml:120 | techniques > relief.repousse style | name: Raised relief (repousse/chased look); definition: Ornament raised above a field (scrolls, acanthus) on a band or table.; bui
+  - design_craft.yaml:34 | relief depth for faces and figures | text: In small relief the forms read by overlapping steps and shadow, not by true depth: separate planes by clear steps (for cast 
+  - surface_detail.py:1588 | surface_detail.emboss(face: Face, rings, height: float, embe | Raised strokes `height` proud of h with a stepped draft (no undercut), embedded `embed` below.
+  - surface_detail.py:1740 | surface_detail.crisp_relief(face: Face, grid: Grid, hm: np.n | Rebuild soft raised bars as crisp ones on their own field (a sculpt keeps its sculpt).
+  - surface_detail.py:641 | surface_detail.align_shift(tex_hp: np.ndarray, relief_hp: np | Residual registration on the face: the shift (rows, cols) of the photo texture that best matches the AI mesh's own soft relief (FF
+## brooch | motif butterfly round
+  - techniques.yaml:293 | motifs > motif.butterfly | name: Butterfly; definition: Two pairs of wings round a body.; sources: repo.pieces
+  - brand_markers.yaml:332 | markers > graff.butterfly | brand: Graff; design: Butterfly; introduced: year: 1975; piece_types: pendant.charm, earring.stud, ring.fashion.motif; distinctive
+  - design_craft.yaml:49 | butterfly and insect composition | text: Butterfly: forewings larger and pointed outward-up, hindwings rounder below, mirrored; veins as metal ribs making cells for 
+  - ornaments.py:1291 | cad.ornaments.butterfly_head(d: dict, e: dict) | The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height, their pavé replacing t
+  - ornaments.py:1161 | cad.ornaments.butterfly_placer(R: float | None, tilt_deg: fl | The butterfly's flat frame → the ring frame: bent round the finger on a foot of radius R (tilt 0), or turned up about X by tilt_de
+## brooch | gallery peek-a-boo / windows
+  - taxonomy.yaml:371 | galleries | gallery.open: name: Open gallery; definition: Pavilion visible and open to light under the stone.; sources: brilliantearth.anatomy
+  - README.md:191 | Design vocabulary, styles and variation rules > Known gaps | - the definitions of compass prong, illusion plate, peek-a-boo and rabbit-ear bail
+  - rules_prong_head.csv:46 | PR-050 Center the gallery wire on the middle third of the gi | 0.333 ratio [grade C] | for: CAD prong heads | our decision: Place the upper gallery in the middle third of girdle-to-culet height
+  - rules_prong_head.csv:26 | PR-030 The culet is typically seen above the bottom gallery  | 1 bool [grade C] | for: prong heads with two rails | our decision: Lower gallery rail sits below the culet height. | verdict: AGRE
+  - seats.py:1142 | seats.open_gallery(shape: str, L: float, W: float, seat_fram | Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above z = −floor_depth (the shank top, whi
+## brooch | filigree thickness
+  - settings.yaml:188 | What is the thinnest filigree wire, wall and opening that ca | Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening: aim 0.5, never under 0.4 (a s
+  - masters.yaml:49 | How is a pierced lattice laid on a dome or curved band? | Lay the pattern on the surface's own chart and cut along the normal, with a rail at the foot. A sheet pressed by moving points in 
+  - masters.yaml:38 | How deep may an opening be, and how are its inside walls fin | Walls straight through or opening toward the back, no floor behind a hole; depth at most 2 to 2.5 times the opening's width; what 
+  - openwork.md:69 | Skill: openwork: pierced fields, bars, azures > Inner walls | - **When:** always: the walls of holes show in three-quarter view and catch dirt.
+  - openwork.md:74 | Skill: openwork: pierced fields, bars, azures > Inner walls | - **Check on the STL:** `bench.quick_check`; render the back matt: every wall continuous.
+## brooch | motif flower of life
+  - techniques.yaml:308 | motifs > motif.flower of life | name: Flower of life; definition: Overlapping circles on a triangular lattice: six-petal rosettes of vesicas; pierced or carved as
+  - techniques.yaml:187 | techniques > openwork.pierced sheet | name: Pierced sheet (filigree plate); definition: A thin sheet pierced with a repeating motif (flower-of-life crescents and triang
+  - techniques.yaml:282 | motifs > motif.sea life | name: Sea life; definition: Shell, seahorse, octopus, crab and other sea forms.; sources: gk
+  - dome.py:70 | cad.dome.relief_height(kind: str, U, V, du: float, depth: fl | A raised (depth > 0) / sunk (< 0) relief motif on a (u, v) grid: petals (the flower-of-life's vesicas), scales, a hex or diamond g
+  - lattice.py:203 | lattice.flower_of_life(lo, hi, cell: float, step: float=0.2) | Circles of radius `cell` centred on a hex lattice of spacing `cell` (TAKIM 6 / 6 R, 011): every circle passes through six neighbou
+## brooch | style ancient near east (sumer, assyria, iran)
+  - techniques.yaml:382 | styles > style.mesopotamian | name: Ancient Near East (Sumer, Assyria, Iran); markers: hammered sheet, leaves and rosettes, large lunate earrings, lapis and car
+  - techniques.yaml:466 | styles > style.southeast asian | name: South East Asian; markers: plaited gold, dragon-head ends, high gold colour; sources: vam.burma_bracelet
+  - taxonomy.yaml:118 | piece types > ring.east west | name: East-west solitaire; parent: ring.solitaire; definition: Elongated stone set across the finger instead of along it.; sources
+  - chains.py:194 | cad.chains.taut_pitch(style: str, near: Callable[[float], fl | The longest pitch that keeps `gap` between neighbours (`near`) and between links two apart (`far`).
+  - job.py:821 | job.step_shank(mesh, target_id, rec=None, mode='fit', spec=N | The AI ring's shank at the exact ordered ID with the recommended section. mode 'fit' (default): attach near-touching parts, then f
+## brooch | head double claw round
+  - taxonomy.yaml:348 | heads > head.double claw | name: Double claw; definition: Two thin prongs per position (8 tips on 4 positions); for large or cornered stones.; sources: bluen
+  - settings_prong_bezel.csv:171 | SPB-170 prong count | 8 count [grade C] | for: round double-claw head | when: 4 prongs split into 8 tines sharing a base | note: tines slender, closely 
+  - settings_prong_bezel.csv:45 | SPB-044 double prong diameter max | 0.5 ratio [grade C] | for: emerald cut corners | when: double prong dia <= 1/2 length of corner facet at girdle | note: forum stat
+  - heads.py:289 | cad.heads.claw_layout(shape: str, L: float, W: float, n: int | Where the claws hold each cut: evenly round a round; on an oval's and a cushion's diagonals; on the corners of a cornered cut (tab
+  - heads.py:362 | cad.heads.double_d(d: float, double: bool | str=True) | Each claw of a head with pairs, against the single claw it replaces (a crown's are all as thick: ring021).
+## brooch | 21k yellow brooch pin casting finishing
+  - masters.yaml:94 | What do I allow for casting and finishing in 14k, 18k, 21k o | Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower t
+  - pendants.md:166 | Skill: pendants from a photo > The pin of a brooch (`bench.p | 1. **Finish the back first**, then `closure(host)`, `fit(host)`, and `failures(metal)` on the finished casting. It swings the stem
+  - findings.md:43 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Build:** `bench.pin_catch.closure(host)` casts two pads for one stem, `failures` checks it swings ([pendants](pendants.md)). *
+  - old_types.md:34 | Skill: old and regional types: clasped hands (fede), buckle  | - **Build:** the bow hollow, the pin sheath a real slot, the pin a separate part; a cast pin has no spring, so give it a hinge or 
+  - pendants.md:174 | Skill: pendants from a photo > The pin of a brooch (`bench.p | 4. **Measure the bought joint and catch** before casting: no source gives their sizes, the drawn ones are stand-ins.
+## cufflinks | motif acanthus
+  - techniques.yaml:298 | motifs > motif.acanthus | name: Acanthus; definition: Deeply lobed leaf scroll; essential goldsmith ornament mid-17th to late 18th c., revived 19th c.; sour
+  - techniques.yaml:366 | styles > style.baroque revival | name: Baroque / acanthus revival; markers: acanthus scroll panels, fleur-de-lis, plain rims around a relief field; sources: vam.ac
+  - README.md:108 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`scrollband`](../../../analysis/pairs/scrollband.md) | piece type: Wide ornamental band | shank / head: Plain / No head (ba
+  - TEXTURE_RESULTS.md:112 | Textures and engraving (#141 `texture.surface`, #143 `engrav | 3. A photo-traced motif on curved bands (`surface_detail` does it on planar tables only): CB05's champlevé stripes, CB14's acanthu
+  - texture.py:1245 | texture.signet_layers(spec, face) | surface_detail layers for a signet table from the reading: an enamel channel round the table (enamel.champleve: 0.4 × 0.4, inset 0
+## cufflinks | cufflinks swivel size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - findings.md:19 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Check:** the back turns in line with the stem to pass a buttonhole (no wider than the stem in that pose), then turns across; t
+  - findings.md:13 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Sizes:** swivel or chain about 12.7 mm long, swivel 12.7 to 16 mm (one bench forum, low confidence: <https://orchid.ganoksin.c
+  - findings.md:18 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Which back:** swivel (torpedo) or whale tail to pass one-handed, fixed back most secure and hardest to put in (C).
+  - taxonomy.yaml:246 | piece types > cufflinks.swivel | name: Cufflinks; definition: A pair of faces, each on a post with a back that passes both buttonholes and turns across them.; phot
+## cufflinks | style chinese
+  - styles_asia_americas.md:54 | Skill: style: Chinese, Korean, Japanese, South East Asian, p | - **Cast:** plait by [patterns](patterns_exact.md) (5 strands: bights not a multiple of 5 for one cord); rosettes as joints betwee
+  - styles_asia_americas.md:18 | Skill: style: Chinese, Korean, Japanese, South East Asian, p | - **False when (C):** dragons and characters invented (characters only as supplied, proofread).
+  - styles_asia_americas.md:27 | Skill: style: Chinese, Korean, Japanese, South East Asian, p | - **Made (C, excerpt):** assembled from several parts; grain patterns on the main ring; many small moving spangles.
+  - lettering.md:97 | Skill: lettering as design: Arabic calligraphy (khatt), name | Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very font and s
+  - techniques.yaml:454 | styles > style.chinese | name: Chinese; markers: gold filigree hairpins, jade, cloud, phoenix and lotus forms; sources: vam.china_hairpin
+## cufflinks | style arabian amulet case (hirz)
+  - styles_eastern.md:206 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Build:** a case with a real wall and a real opening or an honestly closed one; danglers as separate linked parts.
+  - styles_eastern.md:191 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | Devotional work: a case that holds a written text, worn on a necklace. The records are silver; a gold order is a translation, say 
+  - styles_eastern.md:205 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Order of design:** case, its end caps, hanging loops, the front field (frame, centre rosette, rows), danglers, back.
+  - techniques.yaml:486 | styles > style.arabian amulet | name: Arabian amulet case (hirz); markers: tube or box case worn crosswise, danglers or bells hung below, filigree and grains; sou
+  - techniques.yaml:450 | styles > style.himalayan | name: Nepali and Tibetan; markers: amulet boxes, turquoise mosaic, coral beads; sources: vam.gau
+## cufflinks | motif flower marquise thickness
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - styles_western.md:76 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Also:** openwork pattern of one repeated cell; the clasp hidden or shaped as a motif; a pear or marquise drop.
+  - taxonomy.yaml:131 | piece types > ring.fashion.motif | name: Motif fashion ring; definition: Small decorative head (leaf, scroll, heart, flower) on a thin shank, with or without melee.;
+  - techniques.yaml:292 | motifs > motif.flower | name: Flower; definition: A blossom of petals round a centre.; sources: repo.pieces, repo.group_rosegold
+  - techniques.yaml:308 | motifs > motif.flower of life | name: Flower of life; definition: Overlapping circles on a triangular lattice: six-petal rosettes of vesicas; pierced or carved as
+## cufflinks | blind_pocket blind pocket cut-out
+  - back.md:86 | One front photo and no back: read the hints, then choose > R | - **Number:** a cut that looks open may be blind: a training ring's teardrops read as holes and are 0.5 deep pockets over 1.0 of s
+  - techniques.yaml:227 | techniques > blind pocket.cutout | name: Blind pocket cut-out; definition: Teardrop/eye shape that reads as a hole in a photo but is a blind pocket in the casting.; 
+  - proportions.yaml:96 | small stone details | rule: Cluster of 7: hex pattern, pitch = stone + 0.05-0.07; bead or ball diameter about 0.38 x D, tips 0.6-1.0 above the cup rim, 
+  - building_blocks.yaml:204 | blocks > head.bar | slot: head; taxonomy: head.bar, head.shared_prong, pendant.bar, ring.five_stone; engine: engine/seats.py bar_head (pocket stone + 
+  - complex_seats.py:263 | complex_seats.bore_drains(mesh, st, bore, skin, back_max=sp. | Blind seats on a solid ring head (the back is far and not hidden along the stone's normal, CB05's tiger): a pocket under the skin 
+## cufflinks | setting bezel tube (stock) round
+  - vs_designer_files.csv:2 | VS-01 seat cup od vs stone | 0 (-0.05 to 0) mm [grade A] | for: small round seats (<=2 mm), cast-in cups | our decision: Model the seat at the stone Ø (0) for 
+  - engine_defaults.yaml:80 | bezel tube flush | seat_diameter: value: 0.0; unit: mm over stone; melee_bezel: -0.05; rules: PR-070; designer: cup OD = stone; GS VS-01; wall_above_
+  - techniques.yaml:221 | techniques > setting.bezel tube | name: Bezel tube (stock); definition: Stock round tube used as a bezel or hidden post.; build: modelled; designer_measured: od: 2.
+  - README.md:198 | 3. Settings: metal vs stone size > 3.3 Bezel, half-bezel, tu | - **Tube:** wall 0.4–0.5 at the base, thinning to 0.25 at the lip; OD ≈ D + 0.8–1.0. Stock tube Ø2.0 / bore 1.2 holds 1.2–1.5 mm s
+  - README.md:200 | 3. Settings: metal vs stone size > 3.3 Bezel, half-bezel, tu | - **Hand-made stock** (bench only): 0.25–0.51 (24–30 ga fine silver).
+## cufflinks | motif animal
+  - motif.md:3 | Skill: simplifying a motif from nature, school by school | Decides how far to simplify what the photo shows, and how to complete a blurred part. Carving order and anatomy: [animals](animals
+  - motif.md:9 | Skill: simplifying a motif from nature, school by school > D | - **Living form is not here:** masses, depths, silhouette, what survives at small size and how repeats differ are in [living form]
+  - masters.yaml:83 | How big is the leading stone or motif against a framed piece | 0.31-0.43 of the piece's shorter side (4 museum pieces, straight-on views). The photo decides; far outside this, look again. Not f
+  - motif.md:20 | Skill: simplifying a motif from nature, school by school > B | School: Toussaint's great cats and Webb's animals | What is kept: the mass of head, shoulder and haunch, the pose over the body | 
+  - techniques.yaml:294 | motifs > motif.animal | name: Animal; definition: An animal or its head, sculpted: cat, lion, owl, hedgehog.; sources: repo.pieces, repo.group_figurative
+## cufflinks | style dense filigree (shared by turkish, middle-eastern and indian work)
+  - techniques.yaml:370 | styles > style.ethnic filigree | name: Dense filigree (shared by Turkish, Middle-Eastern and Indian work); markers: dense constant-gauge lattice tubes and sheets, 
+  - techniques.yaml:482 | styles > style.ottoman | name: Ottoman / Turkish; markers: floral gold with turquoise and red cabochons, twisted-wire filigree (telkari); sources: met.otto
+  - techniques.yaml:502 | styles > style.indian temple | name: Indian temple jewellery; markers: gold relief of deities and birds, red and green stones, coin and mango link chains; source
+  - masters.md:52 | The masters and schools: what each settles first, what the m | Who: Ottoman, Turkish, Arabian | Settles first: see [styles eastern](../../../agent/skills/styles_eastern.md) | Metal, stone, surf
+  - LATTICE_CASTABLE.md:144 | Lattice, filigree and repeated segments made castable (issue | - Every skeleton node's gauge is measured against the true surface: - dense surface samples are taken; - the node climbs the dista
+## cufflinks | style georgian (1714-1837) thickness
+  - styles_western.md:100 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Sizes (A):** citrine brooch 27 x 38 x 16 ([M.44-1939](https://collections.vam.ac.uk/item/O121189/)); cannetille cross 49 x 45 
+  - styles_western.md:106 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Build one:** a girandole earring 46 high (C): top cluster 12 across, bow 24 wide, three drops 14 long and 6 wide (7 wide colli
+  - styles_western.md:97 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Pieces:** girandole earrings (three drops), rivière necklaces, cluster and mourning rings, bow brooches, cannetille.
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:314 | styles > style.georgian | name: Georgian (1714-1837); markers: rose-cut and old-mine-cut stones, closed-back foiled collets, silver-topped gold, cluster ros
+## cufflinks | cufflinks chain weight grams
+  - masters.yaml:108 | What weight in grams does a ring, band, signet, pendant, bra | 18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7
+  - findings.md:69 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - Box clasp with tongue: `joints.box_clasp(width, safety=True)`, the bought figure-8 lever closes over a button on the other half 
+  - findings.md:13 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Sizes:** swivel or chain about 12.7 mm long, swivel 12.7 to 16 mm (one bench forum, low confidence: <https://orchid.ganoksin.c
+  - findings.md:8 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Photo:** face, stem, and the back that goes through the two buttonholes: swivel bar (T-bar), whale tail, or a chain with a sec
+  - taxonomy.yaml:381 | bench kinds | cufflinks.toggle: name: Toggle (whale back) cufflinks; definition: A pair; each a face on a post with a bar that turns through the
+## cufflinks | cufflinks toggle size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - findings.md:74 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - Toggle and magnets: `design_craft.yaml#toggle_clasp_proportion`, `#magnetic_clasp_limit`.
+  - findings.md:51 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - Listed rigid collars run about 125 to 150 mm across inside (<https://www.rocklove.com/products/star-wars-x-rocklove-ahsoka-tano-
+  - taxonomy.yaml:381 | bench kinds | cufflinks.toggle: name: Toggle (whale back) cufflinks; definition: A pair; each a face on a post with a bar that turns through the
+  - dress.py:128 | cad.dress.cufflinks(face: float, back: str='toggle', stem: f | A pair of round cufflinks, side by side. back: "toggle" (cast ears for a bought swivel), "fixed" (all cast) or "chain" (two faces 
+## tie_bar | style botanical thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:362 | styles > style.botanical | name: Botanical; markers: leaves, petals, flowers, polar-arrayed repeated motif; sources: repo.group_rosegold
+  - README.md:101 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg180`](../../../analysis/pairs/rg180.md) | piece type: Cluster | shank / head: Tapered / Flower cluster | techniques & mo
+  - README.md:104 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg193`](../../../analysis/pairs/rg193.md) | piece type: Cluster | shank / head: Plain / Cluster head | techniques & motifs
+  - README.md:97 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`rg154`](../../../analysis/pairs/rg154.md) | piece type: Motif fashion ring | shank / head: Split / 3-prong | techniques & 
+## tie_bar | figurative head round stone seat setting
+  - settings.yaml:112 | How much metal under and round a flush-set stone? | Metal deeper than the whole stone, else a through-hole of 0.75 x stone so the culet clears; seat ledge 0.2-0.3 mm; ask the caster 
+  - settings_rare.md:34 | Skill: less common settings: fanned tapered baguettes, woven | - **Build:** `seats.cabochon_seat(L, W, ..)` then `seats.stone_rim` for the bezel: about a third of the stone's height inside it (
+  - uncut_stones.md:63 | Skill: stones not cut to standard, and their settings > Star | - **Do:** the flush seat of [settings_rare](settings_rare.md), then 6 to 8 rays (count the photo's) as tapered V grooves that wide
+  - building_blocks.yaml:251 | blocks > pave.freeform | slot: pave; taxonomy: head.dome_pave, ring.figurative, pavé over a sculpted figure (mermaid, panther); engine: engine/seat_detect.
+  - seats.py:144 | seats.pave_bead_height(stone_d: float) | Bead pin height over the seat plane for figurative/curved pavé (a1): girdle top + 0.39 × stone, so the bead stands a1's 0.31 over 
+## tie_bar | laser engraving / marking
+  - engine_defaults.yaml:229 | hallmarking > mark area | value: reserve a flat >= 3 x 1 mm patch on a concealed face (inside shank bottom) for the karat stamp / laser mark; India also nee
+  - techniques.yaml:98 | techniques > engraving.laser | name: Laser engraving / marking; definition: Fibre-laser marking of text or patterns.; build: post_cast; dims: min_line_width: 0.0
+  - regulations.csv:17 | reg.uk.lasermark.flat Laser hallmark needs flat or shallow-c | flat preferred text [grade C] | for: UK laser hallmarking | when: limited depth of focus | note: [search-excerpt] WebFetch failed 
+  - vs_designer_files.csv:36 | vs.hallmark_area Space for the hallmark | UK laser marks 0.5-6 mm high; flat or gently curved area preferred mm [grade A] | for: pieces above exemption weight (UK gold 1 g,
+  - README.md:197 | Metals, castable-resin printing and casting: expert knowledg | - Laser marks are 0.5–6 mm high and need a flat or gently curved area.
+## tie_bar | style mid-century (c.1945/50-1965) thickness
+  - styles_western.md:135 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Build one:** a cluster brooch 48 across (C): 9 to 13 irregular bark-textured rods 4 to 18 long fanned from one side, 5 stones 
+  - styles_western.md:133 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Know it (C):** bark and Florentine texture, free asymmetric clusters, starbursts.
+  - styles_western.md:134 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Cast:** textures as real relief 0.1 to 0.3 ([surface](surface.md)). **False when (C):** polished smooth.
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:342 | styles > style.mid century | name: Mid-century (c.1945/50-1965); markers: textured yellow gold (Florentine, bark, hammered, braided, mesh), free-form asymmetri
+## tie_bar | champleve enamel
+  - pendants.md:135 | Skill: pendants from a photo > CB15: a flat figure, one enam | - **Enamel over relief:** lower the gold by the cell depth, divided by the slope, and let `tiles` fill between the two maps, one b
+  - colour_and_finish.md:17 | Skill: more than one colour (plated fields, enamel, stone in | 5. **Enamel, onyx, mother-of-pearl:** cut the cell into `metal` (flat floor; depth by what fills it, so the fill sits flush: ename
+  - techniques.yaml:146 | techniques > enamel.champleve | name: Champleve enamel; definition: Enamel fired into cells cut/cast into the base metal.; build: modelled; dims: cell_depth: 0.5,
+  - pool.yaml:2 | lesson on enamel.champleve (checked) | Enamel cells cut in the clay grid failed the facet-turn check. Cure: cut the cells last, as exact solids (bench.photo_cells.exact_
+  - inlays.py:80 | inlays.inlay_rules() | Cell depth and wall per inlay material. enamel: champlevé, cad_default cell_depth 0.5 (range 0.5–0.7), cell_wall 0.45 (ganoksin.ch
+## tie_bar | motif fleur-de-lis
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:299 | motifs > motif.fleur de lis | name: Fleur-de-lis; definition: Stylised three-petal lily, heraldic.; sources: repo.group_figurative
+  - techniques.yaml:366 | styles > style.baroque revival | name: Baroque / acanthus revival; markers: acanthus scroll panels, fleur-de-lis, plain rims around a relief field; sources: vam.ac
+  - README.md:108 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`scrollband`](../../../analysis/pairs/scrollband.md) | piece type: Wide ornamental band | shank / head: Plain / No head (ba
+  - README.md:135 | Taxonomy ↔ decoded designer pairs > Which pairs show each te | - acanthus and fleur-de-lis: `scrollband`
+## tie_bar | guilloche (engine turning) thickness
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:139 | techniques > guilloche | name: Guilloche (engine turning); definition: Machine-cut repeating grooves from a rose engine or straight-line engine, often unde
+  - building_blocks.yaml:303 | blocks > engraving.groove | slot: ornament; taxonomy: engraving.machine, engraving.bright_cut, engraving.laser, guilloche; engine: engine/surface_detail.py bu
+  - SELF_VERIFICATION.md:77 | Self-verification: no job is ever delivered unverified (ledg | **Four small parameters would turn on the rest of the ladder:** `regions`, `lighten_walls`, `holder` and `render_kwargs` on `run_j
+  - MULTIPART.md:30 | Multi-part, articulated and paired pieces (#68) > 1. What th | step: segment | what: `segment` cuts a fused AI mesh at thin necks: manifold3d slices → voxels → erode by 0.45 → label → each labe
+## tie_bar | tie bar clip size diameter length
+  - masters.yaml:119 | What size, diameter or length is a ring, pendant, earring, b | Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, ea
+  - findings.md:25 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - A face bar with a clip or slide behind it gripping tie and shirt placket. Length: `design_craft.yaml#tie_bar_construction` (neve
+  - findings.md:63 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - **Omega back** (post plus sprung clip): the one for wide or heavy earrings; `joints.omega_back(size=...)` with a post (`joints/e
+  - findings.md:51 | Skill: findings beyond rings: cufflinks, tie bar (tie clip), | - Listed rigid collars run about 125 to 150 mm across inside (<https://www.rocklove.com/products/star-wars-x-rocklove-ahsoka-tano-
+  - taxonomy.yaml:251 | piece types > tie bar.clip | name: Tie bar / tie clip; definition: A narrow bar worn across the tie, holding it to the shirt by a sprung clip or slide behind.;
+## tie_bar | style medieval european thickness
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - styles_ancient.md:139 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Know it (C):** irregular polished stones held in a deep box bezel with small claws from the wall; the shape of the ring rises 
+  - styles_ancient.md:13 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | When: hammered sheet (diadem, bracelet, plaque) | Do: a plate of even wall with shallow soft relief, edges slightly rolled | Numbe
+  - styles_ancient.md:104 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Know it (C):** flat mosaic of red stones in thin walls, stepped and mushroom-shaped cells, animal heads at the ends.
+  - techniques.yaml:418 | styles > style.medieval | name: Medieval European; markers: stirrup and cabochon rings, ring brooches with inscriptions, irregular polished stones; sources:
+## tie_bar | style ottoman / turkish thickness
+  - styles_eastern.md:71 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Build, filigree:** a frame wire, then the infill one gauge thinner (`bench.patterns`, `bench.strands`, gauge ladder in `analys
+  - styles_eastern.md:81 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Wrong when:** filigree read as flat lace of one gauge; wires that only touch; the weave as a smooth band.
+  - styles_eastern.md:61 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | Two different things: the old court and bridal work, and today's Turkish 22 k work. Say which the photo shows.
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:482 | styles > style.ottoman | name: Ottoman / Turkish; markers: floral gold with turquoise and red cabochons, twisted-wire filigree (telkari); sources: met.otto
+## tie_bar | style yemeni silver thickness
+  - styles_eastern.md:221 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Build one:** a necklace front (C): one crosswise cylinder case 60 x 12, wall 0.8, two 2.0 drain holes, a loop at each end, 5 r
+  - styles_eastern.md:213 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Know it (A):** necklaces of small bead rows with spacers and terminals of plain sheet carrying applied filigree, and hanging c
+  - styles_eastern.md:257 | Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenak | - **Amazigh (Berber):** fibulae 145 to 185 high, 5 thick, silver with enamel and coral ([Met 67.145.10](https://www.metmuseum.org/
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:430 | styles > style.yemeni | name: Yemeni silver; markers: filigree on sheet, cylindrical amulet cases, rows of small beads with spacers; sources: vam.yemen_ne
+## tie_bar | motif butterfly round stone seat setting
+  - techniques.yaml:293 | motifs > motif.butterfly | name: Butterfly; definition: Two pairs of wings round a body.; sources: repo.pieces
+  - brand_markers.yaml:332 | markers > graff.butterfly | brand: Graff; design: Butterfly; introduced: year: 1975; piece_types: pendant.charm, earring.stud, ring.fashion.motif; distinctive
+  - taxonomy.yaml:369 | heads > head.none openwork | name: No head (wire/openwork motif); definition: The motif itself is the top; no stone seat or only a tiny one.; sources: repo.gro
+  - COMPLEX_SEATS.md:229 | Complex seats: stone detection and seats on the complex benc | id: CB05 | type / sil / motif / stones / prop / details: 4 / 3 / 3 / 3 / 3 / 2 | legibility, signature: 4, 2 | weighted: 2.90 | ru
+  - ornaments.py:1291 | cad.ornaments.butterfly_head(d: dict, e: dict) | The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height, their pavé replacing t
+## anklet | style migration period (frankish, gothic, anglo-saxon) thickness
+  - styles_ancient.md:104 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Know it (C):** flat mosaic of red stones in thin walls, stepped and mushroom-shaped cells, animal heads at the ends.
+  - styles_ancient.md:105 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Cast:** cell walls 0.4 to 0.5, floor 0.6, wall tops flush with the stone tables; stones are cut to the cells, so give the cell
+  - styles_ancient.md:98 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Pieces:** bow brooches in pairs, disc and rosette brooches, garnet buckles, pendants.
+  - world.yaml:72 | What do I do when the style's original technique cannot be c | Build the castable reading (bars 0.6-0.8 at least (ask the caster), jointed sections for a strap, channel rows for a mystery field
+  - techniques.yaml:406 | styles > style.migration | name: Migration period (Frankish, Gothic, Anglo-Saxon); markers: garnet cloisonne on foil, bow and disc brooches, animal-head ends
+## anklet | motif clasped hands
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:288 | motifs > motif.clasped hands | name: Clasped hands; definition: Two hands clasping as a ring's bezel: fede, claddagh, gimmel.; sources: vam.fede_ring
+  - variation_grammar.yaml:86 | examples | family: cartier.love; concept: flat oval band + row of flat screw-head motifs (+ screw closure); observed_variations: width Classi
+  - brand_markers.yaml:148 | markers > tiffany.hardwear | brand: Tiffany & Co.; design: HardWear; introduced: year: 2017; note: from a 1962 archive bracelet; launch year unconfirmed; piece
+  - design_craft.yaml:182 | scale from one photo | text: No ruler: take scale from known things, in order of trust: the ordered size; a stated finger size and the hole; a bought par
+## anklet | motif flower round
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - motif.md:18 | Skill: simplifying a motif from nature, school by school > B | School: Art Deco | What is kept: arc, fan, step, chevron; a flower as a basket of straight parts | What is dropped: organic irregu
+  - motif.md:23 | Skill: simplifying a motif from nature, school by school > B | School: Mughal and Indian (judgement) | What is kept: flower and leaf flat in profile, rows about one axis | What is dropped: natu
+  - techniques.yaml:292 | motifs > motif.flower | name: Flower; definition: A blossom of petals round a centre.; sources: repo.pieces, repo.group_rosegold
+  - techniques.yaml:308 | motifs > motif.flower of life | name: Flower of life; definition: Overlapping circles on a triangular lattice: six-petal rosettes of vesicas; pierced or carved as
+## anklet | anklet chain worn comfort catches
+  - wearing.md:29 | Skill: limits for wearing: how heavy, how comfortable: earri | - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips blunted, brooc
+  - wearing.md:64 | Skill: limits for wearing: how heavy, how comfortable: earri | - **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above t
+  - wearing.md:60 | Skill: limits for wearing: how heavy, how comfortable: earri | - **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the w
+  - other_pieces.md:79 | Skill: pieces that are not ring, pendant, earring, bracelet, | - **When:** worn at the ankle or on a toe.
+  - taxonomy.yaml:256 | piece types > anklet.chain | name: Anklet; definition: A chain or line bracelet worn round the ankle, longer than a wrist bracelet and with a sturdy clasp.; ph
+## anklet | granulation thickness
+  - light_and_stone.md:27 | Skill: planning polish, texture and granulation; how metal h | Way, who: metal is a fine line (Art Deco platinum) (judgement) | The metal's job: knife edges and milled rails draw the geometry |
+  - light_and_stone.md:23 | Skill: planning polish, texture and granulation; how metal h | Way, who: metal frames (collet, rub-over: antique, Etruscan, Bulgari cabochons) (judgement) | The metal's job: a bright ring that 
+  - light_and_stone.md:26 | Skill: planning polish, texture and granulation; how metal h | Way, who: metal is shadow (JAR) | The metal's job: darkened alloy under tight pavé so colour reads, shades graded ([Met essay](htt
+  - LIBRARY.md:45 | Parts library > Granulation (`granules.dome`, `granules.fiel | A thin carrier covered with packed grain: a granulated dome (open below), or a field inside a rail round a traced shape, flat or o
+  - world.yaml:38 | What diameter is a granule of a granulation field or a beade | 0.4 mm at least, grouped larger rather than shrunk; in a row, pitch 1.05 x the grain's diameter. Grains stay separate domes, never
+## anklet | motif fleur-de-lis thickness
+  - masters.yaml:152 | How thick is a motif or ornament, and how deep is its engrav | A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0
+  - techniques.yaml:299 | motifs > motif.fleur de lis | name: Fleur-de-lis; definition: Stylised three-petal lily, heraldic.; sources: repo.group_figurative
+  - techniques.yaml:366 | styles > style.baroque revival | name: Baroque / acanthus revival; markers: acanthus scroll panels, fleur-de-lis, plain rims around a relief field; sources: vam.ac
+  - README.md:108 | Design vocabulary, styles and variation rules > Taxonomy ↔ d | pair: [`scrollband`](../../../analysis/pairs/scrollband.md) | piece type: Wide ornamental band | shank / head: Plain / No head (ba
+  - README.md:135 | Taxonomy ↔ decoded designer pairs > Which pairs show each te | - acanthus and fleur-de-lis: `scrollband`
+## anklet | style migration period (frankish, gothic, anglo-saxon)
+  - styles_ancient.md:98 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Pieces:** bow brooches in pairs, disc and rosette brooches, garnet buckles, pendants.
+  - styles_ancient.md:99 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Made:** garnet cells: gold strips on a base, stones flat-cut to the cell, patterned gold foil beneath (C, excerpt).
+  - styles_ancient.md:104 | Skill: style: ancient and early work: Mesopotamia, Egypt, Gr | - **Know it (C):** flat mosaic of red stones in thin walls, stepped and mushroom-shaped cells, animal heads at the ends.
+  - world.yaml:72 | What do I do when the style's original technique cannot be c | Build the castable reading (bars 0.6-0.8 at least (ask the caster), jointed sections for a strap, channel rows for a mystery field
+  - techniques.yaml:406 | styles > style.migration | name: Migration period (Frankish, Gothic, Anglo-Saxon); markers: garnet cloisonne on foil, bow and disc brooches, animal-head ends
+## anklet | motif star and strap geometry thickness
+  - patterns_exact.md:98 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Mistake:** star points of unequal angle, straps of changing width. **Mend:** build one sector of `360/n`, rotate.
+  - patterns_exact.md:94 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Sizes (C):** strap width 1/8 to 1/5 of the star's radius; a raised strap 0.3 to 0.6 high over its ground; openings 0.4 mm at l
+  - patterns_exact.md:92 | Skill: exact patterns: knots, plaits, interlace, rope, star  | - **Weave (A):** where every crossing is of two straps, the whole drawing can always be woven alternately over and under. Walk eac
+  - motif.md:33 | Skill: simplifying a motif from nature, school by school > G | - **Schools of geometry:** Art Deco nests arcs, steps and fans about an axis; Islamic strapwork interlaces from a star grid, the b
+  - techniques.yaml:286 | motifs > motif.star strap | name: Star and strap geometry; definition: Star polygons and straight straps woven into a tiling: Islamic, Mudejar.; sources: repo
+## anklet | granulation
+  - world.yaml:38 | What diameter is a granule of a granulation field or a beade | 0.4 mm at least, grouped larger rather than shrunk; in a row, pitch 1.05 x the grain's diameter. Grains stay separate domes, never
+  - light_and_stone.md:13 | Skill: planning polish, texture and granulation; how metal h | - **Granules in grades:** granulation reads when grains sit in ordered grades (large boss, middle, rim grain), not as random sand 
+  - light_and_stone.md:3 | Skill: planning polish, texture and granulation; how metal h | Judgement for what the photo shows but does not explain. Tools and depths of textures: [surface](surface.md). Seats, claws and flo
+  - light_and_stone.md:10 | Skill: planning polish, texture and granulation; how metal h | - **Bright beside broken needs a step:** model the polished frame higher than the textured ground so the jeweller can polish one w
+  - techniques.yaml:72 | techniques > granulation | name: Granulation; definition: Tiny metal spheres fused on a surface in patterns or fields (Etruscan revival).; build: modelled; d
+## anklet | setting bezel tube (stock) round thickness
+  - engine_defaults.yaml:80 | bezel tube flush | seat_diameter: value: 0.0; unit: mm over stone; melee_bezel: -0.05; rules: PR-070; designer: cup OD = stone; GS VS-01; wall_above_
+  - settings.yaml:73 | How thick is a bezel, collet or tube wall in a cast piece? | Stone up to 5 mm: 0.45 mm at the base, 0.25 at the lip. 5-8 mm: 0.45-0.8 at the base, 0.3 at the lip. Over 8 mm: 0.8 and 0.4. In 2
+  - techniques.yaml:221 | techniques > setting.bezel tube | name: Bezel tube (stock); definition: Stock round tube used as a bezel or hidden post.; build: modelled; designer_measured: od: 2.
+  - tools.yaml:195 | ops > bezel | what: Bezel / collet / tube setting.; pro_tools: MG: gvBezel (Girdle Offset, Position, Angle, Top/Bottom Thickness, Seat Angle, Do
+  - README.md:198 | 3. Settings: metal vs stone size > 3.3 Bezel, half-bezel, tu | - **Tube:** wall 0.4–0.5 at the base, thinning to 0.25 at the lip; OD ≈ D + 0.8–1.0. Stock tube Ø2.0 / bore 1.2 holds 1.2–1.5 mm s
+## anklet | laser engraving / marking
+  - engine_defaults.yaml:229 | hallmarking > mark area | value: reserve a flat >= 3 x 1 mm patch on a concealed face (inside shank bottom) for the karat stamp / laser mark; India also nee
+  - techniques.yaml:98 | techniques > engraving.laser | name: Laser engraving / marking; definition: Fibre-laser marking of text or patterns.; build: post_cast; dims: min_line_width: 0.0
+  - regulations.csv:17 | reg.uk.lasermark.flat Laser hallmark needs flat or shallow-c | flat preferred text [grade C] | for: UK laser hallmarking | when: limited depth of focus | note: [search-excerpt] WebFetch failed 
+  - vs_designer_files.csv:36 | vs.hallmark_area Space for the hallmark | UK laser marks 0.5-6 mm high; flat or gently curved area preferred mm [grade A] | for: pieces above exemption weight (UK gold 1 g,
+  - README.md:197 | Metals, castable-resin printing and casting: expert knowledg | - Laser marks are 0.5–6 mm high and need a flat or gently curved area.
+## anklet | style mid-century (c.1945/50-1965) thickness
+  - styles_western.md:135 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Build one:** a cluster brooch 48 across (C): 9 to 13 irregular bark-textured rods 4 to 18 long fanned from one side, 5 stones 
+  - styles_western.md:133 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Know it (C):** bark and Florentine texture, free asymmetric clusters, starbursts.
+  - styles_western.md:134 | Skill: style: Renaissance, Georgian, Victorian, Arts and Cra | - **Cast:** textures as real relief 0.1 to 0.3 ([surface](surface.md)). **False when (C):** polished smooth.
+  - masters.yaml:141 | How thick is the metal in a piece of a named style, Georgian | A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2
+  - techniques.yaml:342 | styles > style.mid century | name: Mid-century (c.1945/50-1965); markers: textured yellow gold (Florentine, bark, hammered, braided, mesh), free-form asymmetri
