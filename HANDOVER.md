@@ -163,7 +163,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-13-proof-runner` | glbr0031 is done (stones cast in place). Now the panther ring's head, then N7 redesigned |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): do not merge before its own review is answered |
-| `proof-18-design-brief` | swivel rings, hoop closures, `bench.pin_catch`, `bench.break_through` are in the base. Now: the design brief is full (30,000 characters); it gets a budget per section and a ranking |
+| `proof-18-design-brief` | the design brief has a budget per section: what does not fit is named with its place, never dropped, and no must-line is cut. Next: whether builders really read the places it points to |
 | `rehearsal-r1` | ring: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Its time plan is in METHOD.md, and the sign-off now runs its parts side by side (313 to 159 s on that ring, same answers) |
 | `rehearsal-r2` | its hour is over (failed). `bench.quick_check` and `bench.feathering` came out of it and are in the base; now the parrot pendant again with them |
 | `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |
