@@ -33,7 +33,7 @@ import repair
 import symmetry
 from bench import checklist, clay, even_skin, look, versions
 from bench.camera import Camera, facing
-from bench.live import Part
+from bench.live import Part, kept
 from bench.piece import Piece
 from cad.bracelets import model
 
@@ -586,11 +586,17 @@ def rough_clay(step: float) -> clay.Clay:
     return clay.smooth(form, clay.Box(*form.bounds), .25)
 
 
-def head_clay(step: float = STEP) -> clay.Clay:
-    plain = rough_clay(step)
+def rolled_clay(step: float) -> tuple[clay.Clay, clay.Clay]:
+    """(the rough head, the head up to the frill): the long first steps of head_clay."""
+    plain = kept(rough_clay, step)
     form = modelled(plain, ROLLS)
     form = clay.smooth(form, clay.Box(*form.bounds), .05)
-    form = eye(punches(frill(form, plain), plain), plain)
+    return plain, frill(form, plain)
+
+
+def head_clay(step: float = STEP) -> clay.Clay:
+    plain, form = kept(rolled_clay, step)  # the live bench keeps it: a change of the punches or marks starts from here
+    form = eye(punches(form, plain), plain)
     for mark in SMALL:
         form = chase(form, mark, plain)
     return hammered(form)

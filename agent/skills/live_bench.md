@@ -54,6 +54,10 @@ Worked example: `agent/pieces/scrollband/build.py`. A wing edit there computes o
 else: split by what you change together, compute a repeat once and turn it, leave out what no view can see, and use a
 coarse step (`LOOK_STEP`) for the look.
 
+A part that is slow by itself (a sculpted head): wrap its long early steps in `live.kept(step, args)`. It gives what
+`step(args)` gave before while its code and inputs are the same, so a later change starts from there
+(`agent/pieces/met446732/build.py`, `rolled_clay`).
+
 Coarse parts (step 0.07 mm) while shaping. The sign-off and the hand-over do not use this bench: they build afresh.
 
 Blender stays open in its own process and is reached by files only. If it dies the next picture says so and rebuilds the

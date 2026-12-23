@@ -5,6 +5,7 @@ Needs Blender (bash render/setup.sh).
 import os
 import shutil
 import signal
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -68,6 +69,45 @@ def test_only_a_part_whose_code_or_inputs_changed_is_computed_again():
         assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['left'] and made(d) == ['-3']
         job(d, BUILD.replace('(wide, 2, 1)', '(wide, 2, 1.2)'))               # the code both boxes run
         assert sorted(live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed']) == ['left', 'right']
+
+
+KEPT = '''
+import trimesh
+from bench import camera
+from bench.live import Part, kept
+
+SIDE, TALL = 4.0, 1.0
+
+def rough(side):
+    with open(LOG, 'a') as f:
+        f.write('rough\\n')
+    return trimesh.creation.box((side, 2, 1))
+
+def head():
+    return kept(rough, SIDE).apply_scale((1, 1, TALL))
+
+def parts(photo):
+    return [Part('head', head)]
+
+def camera_of(photo):
+    return camera.facing((400, 300), .05, (200, 150))
+'''
+
+
+def test_a_long_step_inside_a_part_is_kept_until_what_it_uses_changes():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = job(Path(tmp), KEPT)
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['head'] and made(d) == ['rough']
+        job(d, KEPT.replace('TALL = 4.0, 1.0', 'TALL = 4.0, 2.0'))       # what comes after the step
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['head'] and made(d) == []
+        job(d, KEPT.replace('(side, 2, 1)', '(side, 2, 1.5)'))           # the step itself
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['head'] and made(d) == ['rough']
+        assert live.kept(sorted, (2, 1)) == [1, 2], 'outside a bench build it just runs'
+        job(d, KEPT.replace('TALL = 4.0, 1.0', 'TALL = 4.0, 3.0'))       # from the command line, as the agent builds
+        env = os.environ | {'PYTHONPATH': str(Path(__file__).resolve().parents[1])}
+        subprocess.run([sys.executable, '-m', 'bench.live', 'build', 'build.py', 'photo.png'], cwd=d, env=env,
+                       check=True, capture_output=True)
+        assert made(d) == []
 
 
 def test_different_inputs_never_share_a_digest():
