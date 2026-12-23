@@ -73,7 +73,7 @@ Run `bash render/setup.sh` once before any render.
 | 7 (swivel declared) | **3 of 3** | none | none: the build signed off |
 
 Round 5 used a different reader model from rounds 1 to 4; rounds 6 and 7 used one same model. Round 7 is recorded
-in both sign-off files. Its WEAK grades: scarab, crocodile scales, the two discs, the three short strokes, knob ends.
+in `sign_off.json`. Its WEAK grades: scarab, crocodile scales, the two discs, the three short strokes, knob ends.
 
 ## Known faults
 
