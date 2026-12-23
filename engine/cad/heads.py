@@ -773,14 +773,18 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     # beads: at the centres of the lattice triangles and along the border between edge stones
     from scipy.spatial import Delaunay
     sites = []
-    if len(pts) >= 3:
-        tri = Delaunay(pts)
-        for t in tri.simplices:
+    line = np.linalg.matrix_rank(pts - pts.mean(0), tol=1e-6) < 2  # one row, or one stone to a row: no triangles
+    if line:  # a bead each side of every gap and one past each end
+        # each bead at least as close to its stone as a full field's, at the lattice's triangle centres
+        bite = max(seats.RULES["halo_bead_overlap"] * bd, (d + bd) / 2 - pitch / math.sqrt(3))
+        sites = list(gap_beads(pts, d, bd, bite))
+    else:
+        for t in Delaunay(pts).simplices:
             c = pts[t].mean(0)
             if np.max(np.linalg.norm(pts[t] - c, axis=1)) < pitch * 0.75:
                 sites.append(c)
     hx, hy = length / 2 - edge * 0.6, width / 2 - edge * 0.6
-    for x, y in pts:
+    for x, y in ([] if line else pts):
         for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             q = np.array([x + dx * (d / 2 + bd * 0.3), y + dy * (d / 2 + bd * 0.3)])
             if abs(q[0]) > hx or abs(q[1]) > hy:

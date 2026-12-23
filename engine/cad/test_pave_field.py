@@ -1,0 +1,49 @@
+"""Self-checks for heads.pave_field (audit 2026-12-23: CC-04, CC-08, CC-09). Offline, plain asserts, on the finished solid.
+
+    uv run python engine/cad/test_pave_field.py
+"""
+import sys
+
+# engine/cad/types.py would shadow the standard library's `types` (see test_heads.py)
+sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\", "/").rstrip("/").endswith("engine/cad")]
+
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cad import heads as H, quality as Q  # noqa: E402
+from cad.types import Assembly  # noqa: E402
+
+SPECK_MM3 = 0.05  # a union's slivers are not bodies (plan.SPECK_MM3)
+
+
+def finished(part):
+    """The cast metal of a part, one body, every stone passing the gate's stone check."""
+    metal = Assembly([part]).union()
+    bodies = [q for q in metal.decompose() if q.volume() > SPECK_MM3]
+    assert len(bodies) == 1, f"{len(bodies)} bodies"
+    rep = Q.stone_checks(metal, part.stones, expected=len(part.stones))
+    assert rep["pass"], rep["problems"][:3]
+    return metal
+
+
+def test_single_row_strips():
+    """CC-04: a strip that holds one row of stones (collinear sites) builds, and holds every stone."""
+    for width, length, d, stones in ((2.0, 4.0, 0.8, 3), (2.0, 6.0, 0.8, 6), (2.5, 8.0, 1.0, 6), (1.5, 10.0, 0.8, 10),
+                                     (4.0, 2.0, 0.9, 2)):
+        part = H.pave_field(width, length, d)
+        assert len(part.stones) == stones, (width, length, d, len(part.stones))
+        finished(part)
+    for width, length, d in ((10.0, 1.8, 0.9), (24.0, 4.0, 3.0)):  # one stone to a row: collinear across the width
+        finished(H.pave_field(width, length, d))
+
+
+def main():
+    for name, f in list(globals().items()):
+        if name.startswith("test_"):
+            f()
+            print(f"  ok   {name}")
+    print("PASS")
+
+
+if __name__ == "__main__":
+    main()
