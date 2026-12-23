@@ -47,7 +47,7 @@ STEP_MM = .6                     # no cage point moves further than this in one 
 SAMPLE_MM = .2                   # trace points are spaced this far apart
 MASK_PX = 1600                   # the silhouette is drawn no larger than this
 MARK_WEIGHT, REF_WEIGHT = 1.0, .25
-BLIND = .03                      # a direction with less than this share of the best one's information is not seen
+ONE_WAY_DEG = 25.0               # photos whose lines of sight differ by less than this do not show depth
 
 
 class NotFitted(Exception):
@@ -446,10 +446,10 @@ def _nearest_compatible(points, normals, tree: cKDTree, their_normals, k: int = 
 # ------------------------------------------------------------------------------------------ pairs: model point, direction, miss
 
 def _pairs(cage: Cage, views, poly, normals, loops, marks_at, traces, far_mm: float):
-    """Groups of (surface point ids, directions a with a . move = miss, miss in mm), one group per trace."""
+    """Groups of (view number, surface point ids, directions a with a . move = miss, miss in mm), one per trace."""
     faces = poly.triangles()
     out = []
-    for view, (outlines, lines) in zip(views, traces):
+    for number, (view, (outlines, lines)) in enumerate(zip(views, traces)):
         cam = view.camera
         seen = _seen(cam, poly, faces, normals)
 
@@ -457,7 +457,7 @@ def _pairs(cage: Cage, views, poly, normals, loops, marks_at, traces, far_mm: fl
             miss = np.einsum('nj,nj->n', n2, target - seen.u[ids])
             direction = np.einsum('nj,njk->nk', n2, seen.jac[ids])
             s = seen.scale[ids]
-            return ids, direction / s[:, None], miss / s
+            return number, ids, direction / s[:, None], miss / s
         rim = seen.rim
         rim_tree = cKDTree(seen.u[rim])
         for p, pn, closed in outlines:
@@ -483,23 +483,30 @@ def _pairs(cage: Cage, views, poly, normals, loops, marks_at, traces, far_mm: fl
             ids = np.array([marks_at[name] for name in view.marks])
             px = np.array([view.marks[name] for name in view.marks], float)
             both = [rows(ids, np.tile(axis, (len(ids), 1)), px) for axis in np.eye(2)]
-            out.append(tuple(np.concatenate(q) for q in zip(*both)))
+            out.append((number, *(np.concatenate(q) for q in list(zip(*both))[1:])))
     return out
 
 
 # ------------------------------------------------------------------------------------------ the error, named
 
-def _errors(cage: Cage, views, traces) -> dict[str, np.ndarray]:
-    """mm from every traced point to the model in that photo, under the part or loop it belongs to."""
+def _errors(cage: Cage, views, traces) -> tuple[dict[str, np.ndarray], dict[str, str]]:
+    """mm from every traced point to the model in that photo, under the part or loop it belongs to, and for each the
+    words for where its worst one is."""
     poly, matrix = cage.surface(FIT_LEVEL)
     normals = S.poly_normals(poly.V, poly.F)[0]
     label = cage.labels(matrix)
     faces = poly.triangles()
     out: dict[str, list] = {}
 
-    def add(name, values):
-        out.setdefault(str(name), []).extend(np.abs(values).tolist())
-    for view, (outlines, lines) in zip(views, traces):
+    worst: dict[str, tuple] = {}
+
+    def add(name, values, at):
+        values, name = np.abs(values), str(name)
+        out.setdefault(name, []).extend(values.tolist())
+        k = int(np.argmax(values))
+        if values[k] > worst.get(name, (-1,))[0]:
+            worst[name] = (values[k], number, at[k])
+    for number, (view, (outlines, lines)) in enumerate(zip(views, traces), 1):
         cam = view.camera
         seen = _seen(cam, poly, faces, normals)
         mm = 1 / np.median(seen.scale)
@@ -508,12 +515,12 @@ def _errors(cage: Cage, views, traces) -> dict[str, np.ndarray]:
             d = seen.edge_tree.query(p)[0] * mm
             part = label[seen.rim[rim_tree.query(p)[1]]]
             for name in np.unique(part):
-                add(name, d[part == name])
+                add(name, d[part == name], p[part == name])
             if closed:
                 back = cKDTree(p).query(seen.edge)[0] * mm
                 part = label[seen.rim[rim_tree.query(seen.edge)[1]]]
                 for name in np.unique(part):
-                    add(name, back[part == name])
+                    add(name, back[part == name], seen.edge[part == name])
         for name, (p, _, _) in lines.items():
             ids = cage._refined(name, FIT_LEVEL)
             shown = ((cam.rays(np.zeros(2))[0] - poly.V[ids]) * normals[ids]).sum(1) > 0
@@ -521,10 +528,11 @@ def _errors(cage: Cage, views, traces) -> dict[str, np.ndarray]:
             if name in cage.closed:
                 u, shown = np.vstack([u, u[:1]]), np.append(shown, shown[0])
             u = u[shown]
-            add(name, _to_line(p, u) * mm)
+            add(name, _to_line(p, u) * mm, p)
         for name, px in view.marks.items():
-            add(name, [np.linalg.norm(seen.u[cage.loop(name)[0]] - px) * mm])
-    return {k: np.array(v) for k, v in out.items()}
+            add(name, [np.linalg.norm(seen.u[cage.loop(name)[0]] - px) * mm], [px])
+    where = {k: f'photo {n} at px ({at[0]:.0f}, {at[1]:.0f})' for k, (_, n, at) in worst.items()}
+    return {k: np.array(v) for k, v in out.items()}, where
 
 
 @dataclass
@@ -606,7 +614,7 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
                        {name: _resample(np.asarray(q, float), px) for name, q in view.lines.items()}))
     if not any(o or lines or v.marks for v, (o, lines) in zip(views, traces)) and reference is None:
         raise ValueError('nothing to fit to: give a view an outline, lines or marks')
-    before = _errors(fitted, views, traces)
+    before = _errors(fitted, views, traces)[0]
 
     n = len(cage.V)
     matrix = fitted.surface(FIT_LEVEL)[1]
@@ -631,10 +639,10 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
         groups = [(g, 1.0) for g in _pairs(fitted, views, poly, normals, loops, marks_at, traces, far)]
         seen_rows = [g for g, _ in groups]
         if ref is not None:
-            groups.append((_reference_pairs(poly, normals, ref, ref_tree, far), REF_WEIGHT))
+            groups.append(((None, *_reference_pairs(poly, normals, ref, ref_tree, far)), REF_WEIGHT))
         H = fair * smooth + DAMP * size
         g = -(H @ q)
-        for (ids, a, miss), weight in groups:
+        for (_, ids, a, miss), weight in groups:
             if not len(ids):
                 continue
             rows = matrix[ids]
@@ -650,17 +658,17 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
         q += dq
         fitted.V = start + np.asarray(B @ q).reshape(3, n).T
 
-    after = _errors(fitted, views, traces)
+    after, where = _errors(fitted, views, traces)
     rms = lambda v: float(np.sqrt(np.mean(v ** 2)))
     parts = {name: Error(round(rms(before[name]), 3) if name in before else math.nan,
                          round(float(before[name].max()), 3) if name in before else math.nan,
                          round(rms(v), 3), round(float(v.max()), 3)) for name, v in after.items()}
-    report = Report(parts, _not_seen(fitted, seen_rows, matrix, reference is not None),
+    report = Report(parts, _not_seen(fitted, seen_rows, views, matrix, reference is not None),
                     round(float(np.linalg.norm(fitted.V - start, axis=1).max()), 3), round(time.time() - t0, 1))
     if folded := _turned(fitted, start):
         raise NotFitted(f'the cage folded over itself at {", ".join(folded)}: check the traces there, or add a ring.\n'
                         f'{report}')
-    missed = [f'{name} {e.after_rms:.2f} mm (worst {e.after_max:.2f})' for name, e in parts.items()
+    missed = [f'{name} {e.after_rms:.2f} mm (worst {e.after_max:.2f}, {where[name]})' for name, e in parts.items()
               if e.after_rms > within or e.after_max > 4 * within]
     if missed:
         raise NotFitted(f'not converged: over {within} mm rms at {", ".join(missed)}. Build those rings nearer the photo, '
@@ -675,21 +683,19 @@ def _surface_faces(cage: Cage, it: int) -> np.ndarray:
     return cage._faces
 
 
-def _not_seen(cage: Cage, groups, matrix, referenced: bool) -> dict[str, str]:
-    """Which directions of each part no photo constrains."""
+def _not_seen(cage: Cage, groups, views, matrix, referenced: bool) -> dict[str, str]:
+    """Parts that no photo traces, or only photos looking one way (their depth along that line of sight is unknown)."""
     label = cage.labels(matrix)
-    info = {name: np.zeros((3, 3)) for name in dict.fromkeys(cage.part)}
-    for ids, a, _ in groups:
+    lenses: dict[str, list] = {name: [] for name in dict.fromkeys(cage.part)}
+    for view, ids, _, _ in groups:
         for name in np.unique(label[ids]):
-            mine = a[label[ids] == name]
-            info[str(name)] += mine.T @ mine
+            lenses[str(name)].append(views[view].camera.towards_viewer)
+    source = 'from the reference form, not from a photo' if referenced else 'kept as you built it'
     out = {}
-    for name, H in info.items():
-        values, vectors = np.linalg.eigh(H)
-        source = 'from the reference form, not from a photo' if referenced else 'kept as you built it'
-        if values[-1] < 1e-9:
+    for name, ways in lenses.items():
+        if not ways:
             out[name] = f'not seen on any photo: {source}'
-        elif values[0] < BLIND * values[-1]:
-            way = vectors[:, 0] * np.sign(vectors[np.argmax(np.abs(vectors[:, 0])), 0])
-            out[name] = f'depth not seen along ({way[0]:.1f}, {way[1]:.1f}, {way[2]:.1f}): {source}'
+        elif (np.array(ways) @ ways[0]).min() > math.cos(math.radians(ONE_WAY_DEG)):
+            x, y, z = ways[0]
+            out[name] = f'depth not seen along ({x:.1f}, {y:.1f}, {z:.1f}): {source}'
     return out

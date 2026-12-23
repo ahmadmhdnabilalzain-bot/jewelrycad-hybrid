@@ -142,6 +142,7 @@ def test_fit_lands_on_two_photos_and_stays_mirrored():
     assert report.parts['cheek'].before_max > .7, report
     assert all(p.after_rms < .12 for p in report.parts.values()), report
     assert 'browline' in report.parts
+    assert not {'neck', 'cheek', 'brow'} & set(report.not_seen), f'two photos at 90 degrees see the depth: {report}'
     assert report.moved_mm > .5 and report.seconds < 60
     closed(fitted)
     assert start.V[start.names['cheek']][:, 1].max() == 3        # the agent's cage is not changed
@@ -166,7 +167,7 @@ def test_a_rough_form_gives_the_depth_the_photo_cannot():
 def test_an_unreachable_trace_is_refused_in_words():
     wild = np.array([[800 + 40 * x, 600 - 40 * 9 * (x % 2)] for x in range(-8, 8)], float)   # a saw blade of 9 mm
     said = raises('not converged', G.fit, head(), [G.View(FRONT, outline=wild)])
-    assert 'mm' in said
+    assert 'mm' in said and 'photo 1 at px (' in said, 'where to look is not said'
 
 
 def main():
