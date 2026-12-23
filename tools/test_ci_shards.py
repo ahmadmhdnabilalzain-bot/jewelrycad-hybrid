@@ -12,7 +12,7 @@ from pathlib import Path
 import ci_shards as S
 import yaml
 
-SHARDS = 20
+SHARDS = 24
 SECONDS = json.loads(S.TIMINGS.read_text())['seconds']
 
 
@@ -64,6 +64,32 @@ def test_a_shard_runs_on_after_a_failure():
         finally:
             S.ROOT, S.FILE_LIMIT_SECONDS = root, limit
     assert [r[1] for r in rows] == ['FAIL', 'TIMEOUT', 'ok'], rows
+
+
+# A script run from engine/bench has that folder first on sys.path: a name there hides the same name elsewhere.
+# The exceptions are open faults that no test or sign-off reaches today, not harmless names.
+SAME_NAME_IN_BENCH = {
+    'finish': 'engine/texture.py imports engine/finish.py; engine/cad imports texture only when a piece asks for one',
+    'units': 'engine/castability.py and repair.py import engine/units.py only to guess a scale; the sign-off gives one',
+}
+
+
+def _modules(folder) -> set[str]:
+    return {p.stem if p.suffix == '.py' else p.name for p in folder.iterdir()
+            if p.suffix == '.py' or (p.is_dir() and not p.name.startswith(('.', '_')) and any(p.glob('*.py')))}
+
+
+def test_nothing_in_bench_hides_a_module_that_is_imported():
+    imported = set()
+    for path in (f for d in ('engine', 'render', 'tools') for f in (S.ROOT / d).rglob('*.py') if '.venv' not in f.parts):
+        for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+            if isinstance(node, ast.Import):
+                imported |= {a.name.split('.')[0] for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                imported.add(node.module.split('.')[0])
+    elsewhere = set().union(*(_modules(S.ROOT / d) for d in ('engine', 'render', 'tools')))
+    hidden = _modules(S.ROOT / 'engine' / 'bench') & elsewhere & imported
+    assert hidden == set(SAME_NAME_IN_BENCH), f'engine/bench hides (or no longer does): {hidden ^ set(SAME_NAME_IN_BENCH)}'
 
 
 def test_the_workflow_runs_every_shard():

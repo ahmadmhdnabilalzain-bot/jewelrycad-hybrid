@@ -50,6 +50,7 @@ class FreeformResult:
     solid: object                                  # manifold3d.Manifold
     stones: list[StonePlacement] = field(default_factory=list)
     report: dict = field(default_factory=dict)
+    placed: trimesh.Trimesh | None = None          # the sketch in the delivered frame: what `mesh` is compared with
 
     def to_part(self, name: str, role: str = "ornament") -> Part:
         """The body as one part of a cad.types.Assembly (its functional CAD already applied)."""
@@ -172,4 +173,4 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
               "sketch_missed_p99_mm": distances(placed, body)["p99"], "volume_mm3": round(float(solid.volume()), 1),
               "faces": len(mesh.faces), "seal": seal, "extents_mm": np.round(mesh.extents, 2).tolist(),
               "seconds": round(time.time() - t0, 1)}
-    return FreeformResult(mesh, solid, stones, report)
+    return FreeformResult(mesh, solid, stones, report, placed)

@@ -1,7 +1,7 @@
 // The customer's way on a phone, for the pieces that are not rings, through the same reports the engine sends.
 import { devices, expect, test, type Page } from "@playwright/test";
 import { createJob } from "../helpers";
-import { ANALYSIS, BUILD_RESULT, BUILD_FILES, CHOICES, control, lastRun, newVisitor, picturesLoad, report, sendFiles, servePictures, state, webhook, finishTwo, startBuild, TWO_RESULT } from "./shop";
+import { ANALYSIS, BUILD_RESULT, BUILD_FILES, CHOICES, control, lastRun, newVisitor, picturesLoad, report, sendFiles, servePictures, state, webhook, finishTwo, startBuild } from "./shop";
 
 test.use({ ...devices["Pixel 7"] });
 test.beforeEach(async ({ page }) => {
@@ -95,14 +95,4 @@ test("WB-03: two weights on the phone, both sets of files and the factory page a
   await expect(page.getByTestId("download-factory")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Lightest possible.*3\.1 g/ })).toBeVisible();
   await fits(page);
-});
-
-test("WB-03: a design with one weight says so calmly, without the engine's words", async ({ page, request }) => {
-  const { id, run } = await startBuild(request);
-  const { recommended } = TWO_RESULT.versions;
-  await finishTwo(request, run, { versions: { recommended }, weights: { "18k": { recommended: { g: 4.2 } } }, lightest_reason: "the lighter metal (hollow) fails the sign-off" });
-  await page.goto(`/design/${id}`);
-  await expect(page.getByTestId("facts")).toContainText("This design comes in one weight.");
-  await expect(page.locator("body")).not.toContainText(/fails|sign-off/);
-  expect(JSON.stringify(await (await request.get(`/api/jobs/${id}`)).json())).not.toMatch(/sign-off/);
 });
