@@ -40,10 +40,10 @@ everything:                    # said for every piece
 stones:                        # when an element or the piece carries stones
   rules: ['agent/skills/stones.md#Which way', 'agent/CHECKLIST.md#Stones?stone']
   skills: [agent/skills/stones.md]
-  tools: ['engine/bench/stone_plan.py#plan', 'engine/stone_policy.py#construction_rules']
+  tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, finished, judging, know, lessons, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
+left_out: [brief, brief_page, must, finished, judging, know, lessons, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
