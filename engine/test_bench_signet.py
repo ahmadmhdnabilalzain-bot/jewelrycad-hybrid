@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import shapely
 import trimesh
 from PIL import Image, ImageDraw
 
@@ -33,9 +34,7 @@ def test_a_round_finger_hole_a_flat_table_and_one_body():
 
 def _area(shape, wide, long):
     return {'oval': np.pi / 4, 'round': np.pi / 4, 'cushion': 1 - (4 - np.pi) * 0.09 * min(wide, long) ** 2 / (wide * long),
-            'hexagon': 0.75, 'octagon': 1 - 2 * 0.09 * min(wide, long) ** 2 / (wide * long),
-            'rectangle': 1 - (4 - np.pi) * (max(1.0, (min(wide, long) + 0.3) / 8) + 0.2) ** 2 / (wide * long),
-            'shield': 5 / 6, 'marquise': 2 / 3}[shape] * wide * long
+            'hexagon': 0.75}[shape] * wide * long
 
 
 def test_every_top_at_the_corners_of_its_range():
@@ -48,12 +47,12 @@ def test_every_top_at_the_corners_of_its_range():
                 r = np.hypot(metal.vertices[:, 0], metal.vertices[:, 2])
                 assert abs(r.min() - inner_d / 2) < 0.02, what
                 top = metal.area_faces[(metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .01)].sum()
-                # a point is rounded and drawn longer to keep the asked length: fuller than the sharp outline
-                most = 1.10 if shape in signet.POINTED else 1.02
-                assert 0.95 < top / _area(shape, table[0] - 2 * signet.EDGE, table[1] - 2 * signet.EDGE) < most, (what, top)
-                if shape in ('rectangle', 'octagon', *signet.POINTED):
+                if shape in signet.DRAWN:                              # the drawn outline itself, facets under the bar
+                    assert abs(top / _drawn(shape, *table).area - 1) < 0.01, (what, top / _drawn(shape, *table).area)
                     said = facets.report(metal)
                     assert said['turn_p95_deg'] <= said['bar_deg'], (what, said['turn_p95_deg'])
+                else:
+                    assert 0.95 < top / _area(shape, table[0] - 2 * signet.EDGE, table[1] - 2 * signet.EDGE) < 1.02, (what, top)
 
 
 def _corners(shape):
@@ -61,14 +60,43 @@ def _corners(shape):
     return [(low, low), (high, high), (low, low)] if shape == 'round' else [(low, high - 4), (high, high - 2), (high, low)]
 
 
-def test_the_table_is_as_wide_and_long_as_asked():
-    for shape in ('rectangle', 'octagon', 'shield', 'marquise'):
-        for table in ((14.0, 10.0), (10.0, 14.0)):
-            metal, chart = signet.ring(ID, table, shape=shape)
-            top = (metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .01)
-            across = np.ptp(metal.triangles[top].reshape(-1, 3)[:, :2], axis=0)
-            assert np.all(np.abs(across - (np.array(table) - 2 * signet.EDGE)) < 0.35), (shape, table, across)
-            assert facets.report(metal)['turn_p95_deg'] <= facets.report(metal)['bar_deg'], (shape, table)
+def _drawn(shape, wide, long):
+    """The table a buyer sees in the photo, written out here: its outline with 0.2 mm corners."""
+    a, b = wide / 2, long / 2
+    t = np.linspace(-1, 1, 400)
+    if shape == 'rectangle':
+        points = [(a, -b), (a, b), (-a, b), (-a, -b)]
+    elif shape == 'marquise':
+        side = np.c_[a * t, -b * (1 - t ** 2)]
+        points = np.vstack([side, -side[1:-1]])
+    elif shape == 'octagon':
+        c = 0.3 * min(wide, long)
+        points = [(a, c - b), (a, b - c), (a - c, b), (c - a, b), (-a, b - c), (-a, c - b), (c - a, -b), (a - c, -b)]
+    else:                                                               # shield: flat on top, pointed below
+        left = np.c_[-a * (1 - t[t <= 0] ** 2), b * t[t <= 0]][::-1]
+        points = np.vstack([[(a, b), (-a, b)], left, (left * (-1, 1))[::-1][1:]])
+    return shapely.Polygon(points).buffer(-0.2, join_style='mitre').buffer(0.2, quad_segs=32)
+
+
+def _table_edge(metal, chart):
+    """The rim of the flat top, as a polygon in (x, y)."""
+    top = (metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .001)
+    flat = shapely.union_all(shapely.polygons(metal.triangles[top][:, :, :2])).buffer(1e-4).buffer(-1e-4)
+    return flat
+
+
+def test_the_table_is_the_drawn_one_and_the_ring_passes_the_sign_off():
+    for shape, table in (('rectangle', (14.0, 10.0)), ('marquise', (8.0, 4.0)), ('shield', (10.0, 12.0)),
+                         ('octagon', (12.0, 10.0))):
+        metal, chart = signet.ring(ID, table, shape=shape)
+        said, drawn = _table_edge(metal, chart), _drawn(shape, *table)
+        off = said.exterior.hausdorff_distance(drawn.exterior)
+        assert off < 0.05, (shape, table, off)
+        assert abs(said.area / drawn.area - 1) < 0.01, (shape, table, said.area / drawn.area)
+        order = checklist.Order('ring', inner_diameter_mm=ID, design='signet-' + shape)
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(metal, [], order, out, photo_stones=[])
+        assert rep['castable'], (shape, table, rep['failing'])
 
 
 def test_a_top_outside_its_range_is_refused():
