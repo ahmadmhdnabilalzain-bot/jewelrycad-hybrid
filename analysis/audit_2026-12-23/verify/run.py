@@ -73,8 +73,15 @@ def judge(i, v, say):
     if added.returncode:
         raise RuntimeError(f'{i}: no worktree (are all claude/ branches fetched, unshallowed?): {added.stderr}')
     try:
-        out['new'] = run(wt, v['tests'], 900, say)
-        good = {f: v['tests'][f] for f, s, _ in out['new'] if s == 'pass'}
+        tests = dict(v['tests'])
+        out['new'] = run(wt, tests, 900, say)
+        alone = [f for f, s, _ in out['new'] if s != 'pass' and tests[f]]
+        if alone:           # some pass only in CI's order (an earlier test imports first): the whole file, as CI runs it
+            tests.update(dict.fromkeys(alone, []))
+            again = {f: row for row in run(wt, {f: [] for f in alone}, 900, say) for f in row[:1]}
+            out['new'] = [again.get(row[0], row) for row in out['new']]
+            out['whole_test_files'] = alone
+        good = {f: tests[f] for f, s, _ in out['new'] if s == 'pass'}
         if not good:
             return {**out, 'verdict': 'cannot tell: does not pass at the fix commit'}
         for h, src in reversed(fixes):
