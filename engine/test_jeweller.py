@@ -451,6 +451,43 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_hand_over_answers_every_wish_of_the_customer_by_name():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    wishes = ['add a second row of leaves', 'engrave Sara', 'a thinner band']
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [], order=RING | {'wishes': wishes})
+            assert all(w in j._opening()[1]['text'] for w in wishes)
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            (j.bench / 'lessons.yaml').write_text('[]')
+            j.shop.use('hand_over', {'notes': '', 'changes': [
+                {'text': wishes[0], 'applied': True}, {'text': wishes[1], 'applied': False, 'note': 'no engraving tool'},
+                {'text': 'something nobody asked', 'applied': True}]})
+            told = json.loads((j.folder / 'handover' / 'try_1' / 'handover.json').read_text())
+            assert told['accepted'] and told['changes'] == [
+                {'text': wishes[0], 'applied': True},
+                {'text': wishes[1], 'applied': False, 'note': 'no engraving tool'},
+                {'text': wishes[2], 'applied': False, 'note': 'the jeweller did not say it was made'}], told['changes']
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [], order=RING | {'wish': 'a thinner band'})
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'lessons.yaml').write_text('[]')
+            try:
+                j.shop.use('hand_over', {'notes': '', 'changes': [{'text': 'a thinner band', 'applied': 'yes'}]})
+            except workshop.ToolError as e:
+                assert 'applied' in str(e), e
+            else:
+                raise AssertionError('"yes" is not true or false')
+            assert j.shop.handover.wishes == ['a thinner band']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])

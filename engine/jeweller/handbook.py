@@ -73,10 +73,18 @@ def system_prompt() -> str:
     return '\n\n'.join([ROLE, *pages, _skills(), '# What build.py must define\n```python\n' + contract + '```'])
 
 
+def wishes(order: dict) -> list[str]:
+    """The customer's wishes about the design, one string each."""
+    return [w for w in order.get('wishes') or [order.get('wish')] if w]
+
+
 def order_text(order: dict, uncut: bool = False) -> str:
     """The customer's order as the first message, beside the photo."""
     return ('The photo is `photo.png` in your job folder. The order:\n'
-            + '\n'.join(f'- {k.replace("_", " ")}: {v}' for k, v in order.items() if v not in (None, ''))
+            + '\n'.join(f'- {k.replace("_", " ")}: {v}' for k, v in order.items() if v not in (None, '') and k not in ('wish', 'wishes'))
+            + ''.join(f'\n- wish: {w}' for w in wishes(order))
+            + ('\nAnswer each wish in `hand_over`\'s `changes`, `text` word for word; one you do not name counts as not made.'
+               if wishes(order) else '')
             + '\n\nWhat the order does not say is your decision. Write the piece as `build.py`.'
             + ('\n\nThe background of this photo is too busy to be cut out by itself. Before anything else trace the piece '
                'with the `cut` tool.' if uncut else ''))

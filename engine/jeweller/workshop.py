@@ -78,7 +78,8 @@ TOOLS = [
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
-          ['notes'], notes=TEXT),
+          ['notes'], notes=TEXT, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
+              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}}),
     _spec('cut', 'Cut the piece out of `photo.png` by lines you trace: `outline`, a list of closed polygons [[x, y], ..] '
           'round the metal and stones in photo pixels, `holes`, those round what shows background through them. Gives back '
           'the photo with your cut. Only before there is a build.py.', ['outline'],
@@ -342,11 +343,15 @@ class Workshop:
             raise ToolError('no forms can be bought in this job; build the part by hand')
         return _text(f'{path}: {self.forms(source, target)}')
 
-    def _hand_over(self, notes):
+    def _hand_over(self, notes, changes=()):
+        for c in changes:
+            if not (isinstance(c, dict) and isinstance(c.get('text'), str) and isinstance(c.get('applied'), bool)
+                    and isinstance(c.get('note', ''), str)):
+                raise ToolError('a change is {text, applied: true or false, note}, note a text the customer reads')
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
         self._lessons_written()
-        rep = self.handover(notes)
+        rep = self.handover(notes, *([list(changes)] if changes else []))
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
             return _text('Accepted. The piece is handed over.')

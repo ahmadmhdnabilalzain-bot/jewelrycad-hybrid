@@ -72,7 +72,8 @@ class Job:
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
-                                      lambda *a: judge(self.judging, *a), tries=self.state['tries'])
+                                      lambda *a: judge(self.judging, *a), tries=self.state['tries'],
+                                      wishes=handbook.wishes(order))
 
     # ---- disk ----
     def _read(self, name: str, default):
