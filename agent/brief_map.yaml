@@ -315,7 +315,7 @@ parts:
       - 'agent/CHECKLIST.md#Metal?Openings'
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
-            'engine/bench/part_library/shank.py#lattice']
+            'engine/bench/part_library/shank.py#lattice', 'engine/bench/part_library/lace_dome.py#dome']
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -350,7 +350,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation.cad_default'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
     skills: [agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/cad/ornaments.py',
+    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/bench/part_library/border.py#milgrain', 'engine/bench/part_library/border.py#rope', 'engine/cad/ornaments.py',
             'engine/surface_detail.py', 'engine/bench/units.py']
   - match: [texture]
     stage: 5
@@ -379,7 +379,7 @@ parts:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger'
     skills: [agent/skills/heads.md]
-    tools: ['engine/cad/heads.py']
+    tools: ['engine/cad/heads.py', 'engine/bench/part_library/gallery.py#ring']
   - match: [chain]
     stage: 4
     rules:

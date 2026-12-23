@@ -284,8 +284,26 @@ def hatch(lo, hi, pitch: float, angle_deg: float = 0.0, step: float = 0.2):
             for o in np.arange(-span / 2, span / 2, pitch)], np.zeros((0, 2))
 
 
+def star(lo, hi, cell: float, step: float = 0.2):
+    """Hemp-leaf stars (011): triangles of side `cell` and a spoke from the middle of each to its three corners, so
+    twelve wires meet at every corner."""
+    h = cell * math.sqrt(3) / 2
+    out, cells = [], []
+    rows = np.arange(lo[1] - h, hi[1] + 2 * h, h)
+    xs = np.arange(lo[0] - 2 * cell, hi[0] + 2 * cell, cell)
+    for j, y in enumerate(rows):
+        for x in xs + (cell / 2 if j % 2 else 0):
+            a = np.array((x, y))
+            cells.append(a)
+            for corners in ((a, a + (cell, 0), a + (cell / 2, h)), (a, a + (cell, 0), a + (cell / 2, -h))):
+                middle = sum(corners) / 3
+                out += [_densify(np.array([middle, c]), step) for c in corners]
+            out += [_densify(np.array([a, a + d]), step) for d in ((cell, 0), (cell / 2, h), (-cell / 2, h))]
+    return out, np.array(cells)
+
+
 PATTERNS = {"flower_of_life": flower_of_life, "hex": hex_grid, "diamond": diamond, "grid": grid, "scales": scales,
-            "hatch": hatch}
+            "hatch": hatch, "star": star}
 
 
 def _densify(poly, step):
