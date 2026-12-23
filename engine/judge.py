@@ -39,8 +39,6 @@ import trimesh
 from PIL import Image
 from scipy import ndimage
 
-import claude_answer
-
 MATCH, PARTIAL, DIFFERENT = "match", "partial", "different"
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1394,8 +1392,13 @@ class AnthropicVisionProvider:
         }
 
     def judge(self, candidate_images, reference_image, key: str | None = None) -> VisionJudgment:
-        request = self.build_request(candidate_images, reference_image)
-        return parse_judgment(claude_answer.of_response(self._get_client().messages.create, request), self.name)
+        resp = self._get_client().messages.create(**self.build_request(candidate_images, reference_image))
+        if resp.stop_reason == "refusal":
+            raise RuntimeError(f"vision judge refused: {getattr(resp, 'stop_details', None)}")
+        if resp.stop_reason == "schema_enforcement_failed":
+            raise RuntimeError("vision judge gave an answer outside the rubric's form")
+        text = next(b.text for b in resp.content if b.type == "text")
+        return parse_judgment(json.loads(text), self.name)
 
 
 # ---------------------------------------------------------------------------------------------------------

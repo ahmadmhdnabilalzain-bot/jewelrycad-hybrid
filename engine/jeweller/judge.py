@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 
-import claude_answer
 from bench import coarse_look, judging
 
 from .workshop import picture
@@ -23,10 +22,8 @@ SCHEMA = {
 
 
 def _reading(model, content: list[dict]) -> dict:
-    def ask(tokens):
-        got = model.say([{'role': 'user', 'content': content}], judging.card(), schema=SCHEMA, max_tokens=tokens)
-        return got['stop_reason'], next((b['text'] for b in reversed(got['content']) if b['type'] == 'text'), None)
-    said = claude_answer.answer(ask, 32_000)
+    got = model.say([{'role': 'user', 'content': content}], judging.card(), schema=SCHEMA, max_tokens=32_000)
+    said = json.loads(next(b['text'] for b in reversed(got['content']) if b['type'] == 'text'))
     return said | {'same_piece': judging.verdict(said['elements'])}
 
 

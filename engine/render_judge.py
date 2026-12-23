@@ -31,7 +31,6 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-import claude_answer
 import judge as J
 
 CATALOGUE, ACCEPTABLE, REJECT = "CATALOGUE", "ACCEPTABLE", "REJECT"
@@ -380,8 +379,13 @@ class AnthropicRenderProvider:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        request = self.build_request(image, metal, has_stones)
-        return parse_render_judgment(claude_answer.of_response(self._client.messages.create, request), self.name)
+        resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
+        if resp.stop_reason == "refusal":
+            raise RuntimeError("render judge refused")
+        if resp.stop_reason == "schema_enforcement_failed":
+            raise RuntimeError("render judge gave an answer outside the rubric's form")
+        text = next(b.text for b in resp.content if b.type == "text")
+        return parse_render_judgment(json.loads(text), self.name)
 
 
 # ---------------------------------------------------------------------------------------------------------

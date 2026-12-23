@@ -21,7 +21,6 @@ from typing import Protocol
 
 from PIL import Image
 
-import claude_answer
 import design_spec as D
 import stone_count
 
@@ -266,7 +265,11 @@ class AnthropicProvider:
         return self._ask(req)
 
     def _ask(self, req: dict) -> D.DesignSpec:
-        return parse_spec(claude_answer.of_response(self._get_client().messages.create, req))
+        resp = self._get_client().messages.create(**req)
+        if resp.stop_reason == "refusal":
+            raise RuntimeError(f"vision reader refused: {getattr(resp, 'stop_details', None)}")
+        text = next(b.text for b in resp.content if b.type == "text")
+        return parse_spec(json.loads(text))
 
 
 def understand(image_path: str | Path | None = None, key: str | None = None,
