@@ -624,13 +624,19 @@ def test_a_traced_bezel_is_drafted_as_a_bezel_that_reaches_the_band_and_the_post
         raise AssertionError('took a setting it has no head for')
 
 
-def test_a_drafted_band_asks_for_its_thickness_and_says_what_was_not_measured():
+def test_a_drafted_band_leaves_its_sizes_to_the_builder_inside_the_range_the_view_allows():
     band = [{'name': 'band', 'shape': 'hoop', 'args': {}}]
-    lines = '\n'.join(start.unfinished(band, 'the camera'))
-    assert '**ASK**' in lines and 'thickness in mm' in lines and 'were not measured' in lines
-    given = '\n'.join(start.unfinished(band, 'the camera', thickness_given=True))
-    assert 'thickness in mm' not in given and 'width was not measured' in given
-    assert 'ASK' not in '\n'.join(start.unfinished([], 'the camera'))
+    said = lambda **k: '\n'.join(start.unfinished(band, 'the camera', band=dict(width=2.2, thick=1.2, given=False) | k))   # noqa: E731
+    mid = said(angle=55)
+    assert 'DECIDE' in mid and 'customer' not in mid.split('DECIDE')[1].split('\n')[0].replace('not a question to the customer', '')
+    assert 'thickness chosen, not read' in mid and '1.0 mm' in mid
+    assert '1.00 to 1.52' in mid and '2.00 to 2.44' in mid                           # thickness under its floor is cut off
+    low = said(angle=20)
+    assert '1.18 to 1.29' in low and '2.20 to 2.97' in low                           # looking down the finger
+    assert 'not to be trusted' in said(angle=75)
+    given = said(angle=55, given=True)
+    assert 'DECIDE** the band\'s thickness' not in given and 'thickness 1.20 mm was given' in given and 'DECIDE** the band\'s width' in given
+    assert 'DECIDE' not in '\n'.join(start.unfinished([], 'the camera'))
 
 
 def test_a_second_known_length_on_a_ring_reports_how_far_the_camera_misses_it():

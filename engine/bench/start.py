@@ -845,7 +845,32 @@ def length_check(cam: camera.Camera, r_top: float, given: dict) -> str:
             (': **do not trust the sizes** until one of the two is explained' if abs(off) > 2 else ''))
 
 
-def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_given: bool = False) -> list[str]:
+# Fitted over true, (width lo, hi), (thickness lo, hi), on drawn rings, by the degrees between the finger and the line of
+# sight (up to the first number). 6 rings under 38, 80 up to 64; past that one ring of three read 83 % too thick.
+BAND_ERROR = ((38, (.74, 1.0), (.93, 1.02)), (64, (.90, 1.10), (.79, 1.23)))
+SHANK_MM, SHANK_FAIL_MM = 1.0, 0.8                  # castability: a solid shank under the first warns, under the second fails
+
+
+def band_decisions(width: float, thick: float, angle: float, given: bool) -> list[str]:
+    """The start.md lines for a band's two sizes: the builder decides them inside what the view allows. Never a
+    question to the customer: nobody knows a ring's thickness from a photo."""
+    row = next((r for r in BAND_ERROR if angle <= r[0]), None)
+    seen = f'the finger is {angle:.0f} degrees off the line of sight'
+    span = lambda read, lo_hi, floor: (f'between {max(floor, read / lo_hi[1]):.2f} to {max(floor, read / lo_hi[0]):.2f} mm'   # noqa: E731
+                                       if row else 'not to be trusted at this view: take a lower one, or judge by the overlay')
+    lines = [f"- band thickness {thick:.2f} mm was given (`thickness_mm:`): if you chose it and did not read it, the sheet says "
+             "'thickness chosen, not read'" if given else
+             f"- **DECIDE** the band's thickness (not a question to the customer): read {thick:.2f} mm, {seen}, so it is "
+             f"{span(thick, row and row[2], SHANK_MM)}; never under {SHANK_MM} mm ({SHANK_FAIL_MM} fails). A light order takes "
+             'the lower end, a standard one the reading. Give it as `thickness_mm:` under `camera: ring:`, draft again, and '
+             "the outline on the photo must still agree. The sheet says 'thickness chosen, not read'. A second angle narrows it"]
+    lines.append(f"- **DECIDE** the band's width: read {width:.2f} mm, so it is {span(width, row and row[1], 0.0)}. Set "
+                 "CAMERA['band']['shape'][0] in build.py and keep what lies on the photo; a second angle narrows it. "
+                 "The sheet says 'width chosen, not read'")
+    return lines
+
+
+def unfinished(parts, scale_from: str, setting: tuple | None = None, band: dict | None = None) -> list[str]:
     """The start.md lines that keep a draft from being taken for the piece."""
     seen = sum(len(p['args'].get('stones', ())) for p in parts if p['shape'] == 'stones')
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
@@ -870,11 +895,7 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_g
              *(f"- {p['name']}: a ring head: the library's {'bezel' if p.get('setting') == 'bezel' else 'claws and basket'} down to the band; its own form was not read"
                for p in parts if p['shape'] == 'head' and 'side' not in p),
              '- the stones on the photo are not counted: write `Piece.photo_stones` (`[]` for none), or hand-over refuses',
-             *((['- the band\'s width was not measured: with the thickness given, 21 of 74 drawn rings came within 3 %, the worst 7 % off']
-                if thickness_given else
-                ['- **ASK** the customer: the band\'s thickness in mm at the bottom (or a side photo), then `thickness_mm:` under '
-                 '`camera: ring:` and draft again. The band\'s width and thickness were not measured: one outline puts the '
-                 'thickness up to 23 % off and the width up to 10 %']) if any(p['shape'] == 'hoop' for p in parts) else []),
+             *(band_decisions(**band) if band and any(p['shape'] == 'hoop' for p in parts) else []),
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
               'if its back is open (ask, or a photo of the back), `back: hollow`'
@@ -1047,7 +1068,9 @@ def start(folder) -> dict:
         lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
     if ringed and spec.get('scale'):
         lines.append(length_check(cam, float(top), spec['scale']))
-    lines += unfinished(parts, scale_from, setting, ringed and 'thickness_mm' in marks['ring'])
+    lines += unfinished(parts, scale_from, setting, dict(
+        width=float(cam.band['shape'][0]), thick=float(cam.band['shape'][3]), given='thickness_mm' in marks['ring'],
+        angle=float(np.degrees(np.arccos(min(1.0, abs(cam.towards_viewer[1])))))) if ringed else None)
     lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
     library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
     lines += ['', '## Library parts (agent/LIBRARY.md)', '']
