@@ -104,6 +104,11 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **A ring's band:** its width and thickness are yours to decide inside the range start.md prints for this view
   (never a question to the customer), and the sheet says `chosen, not read`. A thickness goes in `thickness_mm:`
   under `camera: ring:`. A second known length (a stone) goes in `scale:`: start.md says how far the camera misses it.
+  What one view can give depends on the angle between the finger and the line of sight (drawn rings): at 15 to 30 deg
+  the width reads short (down to 0.74) and the thickness within 7 %; at 45 the width within 4 %, the thickness within
+  8 %; at 58 the width within 10 %, the thickness -21/+23 %; past 64 do not trust either. With a second angle, read the
+  thickness from the view that shows it (finger along the line of sight) and the width from the one that shows the
+  band's side.
 - **Shoulders that swell towards the head:** box them in `camera: ring: ignore` with the head (they are not plain band),
   then `{shape: hoop, shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}}`. `outside`: points on the outline of
   both shoulders, where no head covers it (thickness). `across`: the two edges of the band at one swollen place, near the
