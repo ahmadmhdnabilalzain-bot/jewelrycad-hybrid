@@ -791,6 +791,20 @@ def finalizing(report: dict) -> dict:
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
 
 
+def not_delivered(made: dict) -> dict:
+    """An agent job that ended without both versions -> the build's report. Only a poor photo is ever said to the
+    customer (FOUNDER_INSTRUCTIONS row 50); the rest is `finalizing` to them and a reason for us."""
+    status, why = made.get('status'), str(made.get('needed') or made.get('why') or '')
+    if status == 'needs_better_photo' and why:
+        return {'status': 'needs_attention', 'message': why, 'result': {'needs_attention': {'photo': True, 'reasons': [why]}}}
+    if status in ('cannot_be_made', 'not_finished'):
+        say('TAKE_THIS_PIECE_OVER', agent=status, why=why)
+        return {**finalizing({}), 'status': 'cannot_be_made', 'message': f'{status}: {why}'[:300]}
+    if status == 'standard_only':
+        return {**finalizing({}), 'message': 'only the standard version is done: the lightweight version is still owed'}
+    raise SystemExit(f'not delivered: an agent job that ended {status!r} is not understood')
+
+
 def take_up_saved_work(order: dict, stage: str, work: Path):
     """Put back what earlier runs of this stage left. When there is something and it cannot be had, this raises: the
     stage ends before anything is bought, and the app alerts a person."""
@@ -1004,6 +1018,10 @@ def deliver(app: App, job_dir: Path, work: Path):
     if order['stage'] != 'build':
         raise SystemExit('only a build can be delivered')
     if (job_dir / 'result.json').exists():
+        made = json.loads((job_dir / 'result.json').read_text())
+        if made.get('status') != 'delivered':
+            app.finish(**not_delivered(made))
+            return
         out = handed_over_build(job_dir, order['params'], work)
     else:
         out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)

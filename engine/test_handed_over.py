@@ -224,11 +224,32 @@ def test_the_order_goes_in_as_the_customer_left_it(root: Path):
     print('ok test_the_order_goes_in_as_the_customer_left_it')
 
 
+def test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root: Path):
+    ends = (({'status': 'needs_better_photo', 'needed': 'the sides of the ring do not show'}, 'needs_attention'),
+            ({'status': 'cannot_be_made', 'needed': 'x' * 400}, 'cannot_be_made'),
+            ({'status': 'not_finished', 'why': 'the allowance is used up'}, 'cannot_be_made'),
+            ({'status': 'standard_only', 'folder': 'handover/try_1'}, 'finalizing'))
+    for n, (made, said) in enumerate(ends):
+        job = root / f'ended_{n}'
+        job.mkdir()
+        photo(job / 'photo.png')
+        (job / 'result.json').write_text(json.dumps(made))
+        _, report = deliver(job, PARAMS, root / f'work_ended_{n}')
+        assert report['status'] == said and not report.get('files'), (made['status'], report)
+        if said == 'needs_attention':
+            assert report['message'] == made['needed'] and report['result']['needs_attention']['photo'] is True
+        else:
+            assert report['result']['finalizing']['eta_minutes'] > 0 and 0 < len(report['message']) <= 300
+    assert 'lightweight' in report['message'], 'what is still owed is said'
+    print('ok test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer')
+
+
 if __name__ == '__main__':
     R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
+        test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
