@@ -1,0 +1,31 @@
+# Skill: the shape read from the photo (a guide for depth and form)
+
+A surface normal map and a relative depth map of the visible side, read from the photo by an image model, 1:1 with the
+photo's pixels. Use it where the photo hides depth from your eye: animals, faces, figures, petals, domes, leaves,
+which part lies over which. Not for plain bands, settings or wires, which you construct.
+
+**Only if the tool `shape_map` is in your tools** (or, in a work session, `JEWELLER_SHAPE_MAP=1` is set). No tool, no
+map: shape from the photo and say nothing is missing. Never ask for another view or a new picture.
+
+1. Call `shape_map` once, early (a second call is free). Work session, from the job folder, outside the sandbox:
+   `python -m bench.shape_map get photo.png`. Two maps, one to three minutes, about $0.20 to $0.50.
+2. **Read the report first.** `normals.use` false: no map at all. `unmirrored`: already turned back, nothing to do.
+   `regions`: where it says `not to be used`, the depth there is wrong or unchecked (white in `unusable.png`); the
+   normals there are kept but nothing confirms them.
+3. `look` at `shape_map/normal.png`. Light blue faces the camera, pink leans left, teal right, light green up, purple
+   down. A sudden change of colour is an edge; a slow one is a round surface. In `depth.png` lighter is nearer.
+4. After building, measure: `run` script `bench.shape_map`, arguments `compare`, `build.py`, `photo.png`. Then `look` at
+   `shape_map/compare.png`: your build beside the map, the three worst regions boxed. Angle error in degrees: under 15
+   agrees well (two rings measured 9 to 11 against their designers' files), over 30 look hard at that place. Depth error
+   is in mm after the best straight line from map brightness to your depth, so a build stretched evenly in depth shows in
+   the angles only.
+5. Change what the photo also shows. Where map and photo disagree, the photo wins.
+
+## What it cannot know
+
+- Anything nobody sees: backs, insides, far sides. Those stay your decision, marked as assumed.
+- Millimetres. Sizes come from your camera and the order (`measuring.md`).
+- Counts, stones, openings and the outline: from the photo only. A map may lose fine beads or an engraved line, or
+  turn a line into a hole.
+- It is no proof. It can be wrong with every check passed (checked on two rings only), and a low error does not make the
+  piece right. It never replaces `coarse_look`, `bench_look` or the sign-off.

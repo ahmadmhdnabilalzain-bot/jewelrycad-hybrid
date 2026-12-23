@@ -21,6 +21,7 @@ everything:                    # said for every piece
     - engine/bench/link_cameras.py
     - engine/bench/views.py
     - engine/bench/trace.py
+    - engine/bench/shape_map.py  # only when switched on: agent/skills/shape_map.md
   compare:                     # after each layer, and before the sign-off
     - engine/bench/look.py
     - engine/bench/lens.py
@@ -406,5 +407,5 @@ constructions:
   plain: {}                     # no technique of its own: the element's own entry says how
   sculpted:
     rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
-    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md]
+    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/shape_map.md]
     tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
