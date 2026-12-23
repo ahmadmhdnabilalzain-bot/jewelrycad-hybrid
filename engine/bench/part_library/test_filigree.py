@@ -1,6 +1,6 @@
 """Filigree petals: fine wire fill inside rails, on a flat, cupped or curled petal traced in mm.
 
-    cd engine && PYTHONPATH=. ../.venv/bin/python bench/library/test_filigree.py
+    cd engine && PYTHONPATH=. ../.venv/bin/python bench/part_library/test_filigree.py
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 
 from bench import patterns, wires
-from bench.library import filigree
+from bench.part_library import filigree
 from bench.patterns import check_openings
 
 STEP = .07

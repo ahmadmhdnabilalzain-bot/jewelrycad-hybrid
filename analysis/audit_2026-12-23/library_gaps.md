@@ -95,7 +95,7 @@ rings, cutters, custom prong guides, gem maps). Nothing was copied. Against that
 we had not listed anywhere are: **under-bezel / gallery under a bezel, custom prong placement on a stone's outline,
 award ring, cufflink, tie bar, toggle clasp, slide pendant, ring guard / enhancer, stopper beads and charm beads**.
 
-## The ten most needed from this session (`engine/bench/library/`)
+## The ten most needed from this session (`engine/bench/part_library/`)
 
 Order by two records: the parts counted in the 30 recorded readings of real photos
 (`analysis/bench_complex/readings.json`: pavé 14, pavé fields 11, figurative relief 11, hand engraving 8, figurative
