@@ -2,7 +2,10 @@
 against a stand-in photo of the true piece. Largest round stone facing the camera of each piece.
 
     PYTHONPATH=engine python analysis/judge_card/seat_small.py PIECES_DIR NAME ..."""
-import pickle, sys, tempfile, time
+import pickle
+import sys
+import tempfile
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -27,6 +30,13 @@ def shrunk(mesh, stone, k):
     out.vertices = mesh.vertices - radial * ((1 - k) * w)[:, None]
     return out
 
+def read(photo, piece, stone, cam, k0, k, work):
+    """(photo over build of the stone's rim, its width in px) with the girdle drawn at k of the true size."""
+    g = np.array(RI.girdle(stone, cam, k0, k))
+    drawn = np.array(RI.built(piece, cam, work))
+    return float(rim.rim_ratios(np.array(photo), drawn, [g])[0]), np.ptp(g, axis=0).max()
+
+
 for i, path in enumerate(sorted(Path(sys.argv[1]).glob('*.pkl'))):
     if path.stem not in sys.argv[2:]:
         continue
@@ -42,14 +52,11 @@ for i, path in enumerate(sorted(Path(sys.argv[1]).glob('*.pkl'))):
     with tempfile.TemporaryDirectory() as work:
         photo = cases.stand_in_photo(p, np.random.default_rng([RI.SEED, i]), Path(work) / 'photo')[0]
         k0 = photo.width / cam.width
-        def read(piece, k, name):
-            g = np.array(RI.girdle(stone, cam, k0, k))
-            return float(rim.rim_ratios(np.array(photo), np.array(RI.built(piece, cam, Path(work) / name)), [g])[0]), np.ptp(g, axis=0).max()
-        true, px = read(p, 1.0, 'true')
+        true, px = read(photo, p, stone, cam, k0, 1.0, Path(work) / 'true')
         row = [f'{path.stem}: stone {stone.size_mm[0]:.2f} mm {stone.setting} {px:.0f} px, true {true:.3f}']
         for k in (.97, .95, .92):
             small = replace(p, metal=shrunk(p.metal, stone, k),
                             stones=[*p.stones[:j], replace(stone, size_mm=tuple(x * k for x in stone.size_mm)), *p.stones[j + 1:]])
-            v, _ = read(small, k, f'k{int(k * 100)}')
+            v, _ = read(photo, small, stone, cam, k0, k, Path(work) / f'k{int(k * 100)}')
             row.append(f'{round((1 - k) * 100)}%: {v:.3f}')
         print(' | '.join(row), f'| {time.time() - t:.0f} s', flush=True)
