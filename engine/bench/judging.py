@@ -156,13 +156,14 @@ def recount(judged: dict) -> bool | None:
 
 def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None,
            finish: str | None = None) -> dict:
-    """Writes the verdict into a piece's sign_off.json and returns the block. build: the digest of the scripts that were
-    read (tools/bench_exam.py --digest); a verdict about no known build is refused. finish: what the pictures showed on top
-    of the delivered files (patina, satin, painted inlay, bought parts), or that they showed none (PC-09)."""
+    """Writes the verdict into a piece's sign_off.json and returns the block. build: the shape the readers saw, "shape" in that
+    sign_off.json (bench.piece.shape_of, written by tools/sign_record.py); a verdict about no known shape is refused. finish:
+    what the pictures showed on top of the delivered files (patina, satin, painted inlay, bought parts), or that they showed
+    none (PC-09)."""
     path = Path(sign_off)
     if not build:
-        raise ValueError(f'{path}: judged.build is missing: give the digest of the scripts the readers saw '
-                         '(tools/bench_exam.py --digest)')
+        raise ValueError(f'{path}: judged.build is missing: give the "shape" of the signed build the readers saw '
+                         '(tools/sign_record.py sign writes it)')
     if not finish:
         raise ValueError(f'{path}: judged.finish is missing: say which finish the pictures showed (patina, satin, painted '
                          'inlay, bought parts), or "as delivered"')

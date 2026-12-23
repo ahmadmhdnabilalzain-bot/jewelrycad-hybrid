@@ -1,10 +1,10 @@
-"""One hour from the photo to a verified castable STL: the clock of a job, and the stop that works inside an attempt.
+"""At most LIMIT_SECONDS from the photo to a verified castable STL: the clock of a job, and the stop that works inside an attempt.
 
     clock      started ──────── build_by ──────── stl_by ──────── pictures_by
                geometry, export   check renders      catalogue      upload
                                   and final check    pictures
 
-- Deadline: the four moments of one job. LIMIT_SECONDS (tools/gate_rules.py) is the only place the hour is written.
+- Deadline: the four moments of one job. LIMIT_SECONDS (tools/gate_rules.py) is the only place the limit is written.
 - StepClock: asked before every step (engine/job.py Steps): no step begins once its time is over, and the step that
   runs is written to STEP_FILE with its own limit.
 - watched: runs an attempt in a child process and kills it, with everything it started (Blender, the CAD child), when
@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 from gate_rules import LIMIT_SECONDS, NEW_ATTEMPT_SECONDS  # noqa: E402
 
-PICTURES_SECONDS = 15 * 60  # after the verified STL: the catalogue pictures that do not fit in the hour
+PICTURES_SECONDS = 15 * 60  # after the verified STL: the catalogue pictures that do not fit in the design time
 UPLOAD_SECONDS = 5 * 60     # the last minutes of a run: previews, files, the final report
 STEP_FILE = 'step_now.json'
 

@@ -144,6 +144,33 @@ def digest(*values, root: Path) -> str:
     return h.hexdigest()[:20]
 
 
+# ---- long steps inside a part ----
+
+_kept: tuple[Path, Path] | None = None        # (where results are kept, the job's code folder), while build() runs
+KEEP = 4                                      # results of one function kept: a few values tried in turn, not every one
+
+
+def kept(make, *args):
+    """make(*args), or what it gave before for the same code and inputs: for a long step inside a part, so that a change
+    after the step does not compute it again. Outside a bench build it just runs. The files are pickles the job's own
+    code wrote; only that code's build reads them."""
+    if _kept is None:
+        return make(*args)
+    folder, root = _kept
+    file = folder / f'{make.__name__}-{digest(make, args, root=root)}.pkl'
+    if file.is_file():
+        os.utime(file)
+        return pickle.loads(file.read_bytes())
+    made = make(*args)
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = file.with_suffix('.tmp')
+    tmp.write_bytes(pickle.dumps(made))
+    tmp.replace(file)
+    for old in sorted(folder.glob(f'{make.__name__}-*.pkl'), key=lambda f: f.stat().st_mtime_ns)[:-KEEP]:
+        old.unlink()
+    return made
+
+
 # ---- the scene on disk ----
 
 def _read(folder: Path) -> dict:
@@ -235,6 +262,7 @@ def _load(build_py: Path):
 
 def build(build_py, photo, folder) -> dict:
     """Bring the scene on disk up to date with build.py: {'changed': names, 'seconds': s}. Runs the job's code."""
+    global _kept
     start = time.monotonic()
     build_py, photo, folder = Path(build_py).resolve(), Path(photo).resolve(), Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
@@ -249,11 +277,15 @@ def build(build_py, photo, folder) -> dict:
         if not hasattr(module, 'camera_of'):
             raise LiveError('build.py has parts(photo) but no camera_of(photo): the photo\'s camera, a bench.camera.Camera')
         cam = module.camera_of(photo)
-        for part in module.parts(photo):
-            key = digest(part.make, part.args, part.material, part.smooth, root=root)
-            kept = {n: e for n, e in old.items() if e['digest'] == key and e['by'] == 'build'
-                    and (n == part.name or n.startswith(f'{part.name}:')) and (folder / 'parts' / e['file']).is_file()}
-            new |= kept or _part(folder, part, key)
+        _kept = folder / 'kept', root
+        try:
+            for part in module.parts(photo):
+                key = digest(part.make, part.args, part.material, part.smooth, root=root)
+                same = {n: e for n, e in old.items() if e['digest'] == key and e['by'] == 'build'
+                        and (n == part.name or n.startswith(f'{part.name}:')) and (folder / 'parts' / e['file']).is_file()}
+                new |= same or _part(folder, part, key)
+        finally:
+            _kept = None
     else:
         source = digest(*sorted(root.rglob('*.py')), photo, root=root)
         if source == had['source']:
@@ -470,7 +502,10 @@ class Bench:
                 mask = np.asarray(Image.fromarray(photo_mask(photo)).resize((w, h)))
                 mm = 1 / (cam['focal'] / cam['dist'] * w / cam['width'])
                 measured = fit_photo.regions(mask, ids > 0, mm)
-                out['regions'], out['overlap'] = measured['regions'], measured['overlap']
+                out |= {k: measured[k] for k in ('regions', 'overlap', 'covered', 'inside')}
+                lines.append(f'covered {100 * out["covered"]:.0f} % of the photo, inside it {100 * out["inside"]:.0f} % of '
+                             f'the build (the checker refuses under {100 * fit_photo.MIN_COVERED:.0f} and '
+                             f'{100 * fit_photo.MIN_INSIDE:.0f}, measured on the finished casting)')
                 lines.append(f'outline against the photo, mm (98th percentile), overlap {out["overlap"]}, '
                              f'worst {measured["worst"]}:')
                 lines += [f'  {name}: wider {v["wider_mm"]}, narrower {v["narrower_mm"]}'
@@ -540,4 +575,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    from bench import live      # under -m this file is __main__: build.py's `from bench.live import kept` is this other one
+    sys.exit(live.main())

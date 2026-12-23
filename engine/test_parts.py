@@ -456,7 +456,17 @@ def test_drop_stones_leave_the_head_reading():
     assert [g.role for g in PT.head_reading(spec, None, None, graph, 2)[0].stones] == ['melee', 'eye', 'accent']
 
 
+def test_pave_drop_holds_every_stone():
+    """A narrow outline keeps the beads of one side only: a border stone still takes metal on its open side."""
+    from cad import quality as Q
+    for shape in ('pear', 'marquise', 'oval'):
+        part = PT.pave_drop(shape)
+        g = Q.stone_checks(part.man, part.stones, expected=len(part.stones))
+        assert g['pass'], (shape, g['problems'])
+
+
 def main():
+    test_pave_drop_holds_every_stone()
     test_plain_bar_is_closed()
     test_top_eye_on_notched_tops()
     test_refusals_name_step_and_part()

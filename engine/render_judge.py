@@ -24,6 +24,7 @@ with a re-run of `analysis/render_judge/calibrate.py`.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Protocol, Sequence
 
@@ -380,7 +381,15 @@ class AnthropicRenderProvider:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        return model_answer.ask(self._client.messages.create, self.build_request(image, metal, has_stones),
+
+        def create(**request):
+            resp = self._client.messages.create(**request)
+            if usage := os.environ.get('JOB_PICTURE_USAGE'):               # engine/job_cost.py: paid for, whatever it says
+                with open(usage, 'a', encoding='utf-8') as f:
+                    f.write(json.dumps(resp.usage.model_dump()) + '\n')
+            return resp
+
+        return model_answer.ask(create, self.build_request(image, metal, has_stones),
                                 lambda text: parse_render_judgment(json.loads(text), self.name), "render judge")[0]
 
 

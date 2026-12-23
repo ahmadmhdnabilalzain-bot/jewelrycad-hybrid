@@ -4,6 +4,7 @@ files, the same checker and the same handed-over folder. Only the pictures of th
     PYTHONPATH=engine python engine/test_jeweller_play.py
 """
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
@@ -16,6 +17,7 @@ from PIL import Image
 import test_jeweller as at
 from bench import look
 from jeweller import play
+from jeweller.loop import Limits
 
 SIX = [{'grade': 'SAME', 'main': i == 0, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]
 
@@ -44,7 +46,8 @@ def readers(job: Path, stop: threading.Event, answered: list):
         for ask in sorted(job.glob('readers/ask_*')):
             if (ask / 'prompt.md').is_file() and not (ask / 'answer.json').exists():
                 assert list(ask.glob('picture_*')), ask
-                text = json.dumps({'elements': SIX, 'worst': 'nothing', 'workmanship': 'nothing'})
+                six = [SIX[0] | {'build': f'b, as reader {len(answered)} saw it'}, *SIX[1:]]   # RJ-07: one answer twice is one reader
+                text = json.dumps({'elements': six, 'worst': 'nothing', 'workmanship': 'nothing'})
                 assert run('answer', ask, '-', stdin=text)[0] == 0
                 answered.append((ask / 'prompt.md').read_text(encoding='utf-8'))
         time.sleep(.1)
@@ -60,9 +63,12 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             job = a_job(Path(d))
             pages = (job / 'pages.md').read_text(encoding='utf-8')
             assert 'hand_over' in pages and 'inner diameter mm: 17.35' in pages
-            for name, text in (('build.py', at.BUILD % 17.35), ('reading.yaml', at.READING), ('lessons.yaml', '[]\n')):
+            for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('sizes.yaml', at.SIZES), ('lessons.yaml', '[]\n')):
                 code, said = run(job, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))
                 assert code == 0, said
+            code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
+            assert code == 1 and '`brief`' in said, said
+            assert run(job, 'brief')[0] == 0 and run(job, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
             thread = threading.Thread(target=readers, args=(job, stop, answered))
             thread.start()
             code, said = run(job, 'hand_over', json.dumps({'notes': 'one weight'}))
@@ -79,6 +85,32 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
         look.beside_photo, look.matt = real, matt
 
 
+def test_a_start_names_its_photo_and_its_clock_cannot_be_reset():
+    with tempfile.TemporaryDirectory() as d:
+        job = a_job(Path(d))
+        info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
+        assert info['photo_sha256'] == hashlib.sha256((Path(d) / 'sent.png').read_bytes()).hexdigest(), info
+        code, said = run('start', job, '--photo', Path(d) / 'sent.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code != 0 and 'already' in said, said
+        assert json.loads((job / 'play.json').read_text(encoding='utf-8')) == info
+
+
+def test_a_refused_photo_leaves_a_job_that_can_be_counted():
+    """No background declines a job at the start (the founder's row 50); the session declines a photo it cannot read, and
+    that answer is on disk with the job's clock and photo."""
+    with tempfile.TemporaryDirectory() as d:
+        Image.effect_noise((600, 600), 90).convert('RGB').save(Path(d) / 'noise.png')
+        job = Path(d) / 'job'
+        code, said = run('start', job, '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code == 0, said
+        assert run(job, 'write', '-', stdin=json.dumps({'path': 'lessons.yaml', 'text': '[]\n'}))[0] == 0
+        code, said = run(job, 'stop', json.dumps({'reason': 'photo', 'needed': 'a sharp photo'}))
+        assert 'closed' in said, (code, said)
+        assert json.loads((job / 'play.json').read_text(encoding='utf-8'))['photo_sha256']
+        result = json.loads((job / 'result.json').read_text(encoding='utf-8'))
+        assert result['status'] == 'needs_better_photo' and result['needed'] == 'a sharp photo', result
+
+
 def test_the_session_is_held_to_the_agents_limits():
     with tempfile.TemporaryDirectory() as d:
         job = a_job(Path(d))
@@ -89,10 +121,53 @@ def test_the_session_is_held_to_the_agents_limits():
         code, said = run('answer', job / 'readers' / 'ask_001', '-', stdin='x')
         assert code != 0, 'an answer to nothing'
         info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
-        (job / 'play.json').write_text(json.dumps(info | {'started': info['started'] - 3601}), encoding='utf-8')
+        (job / 'play.json').write_text(json.dumps(info | {'started': info['started'] - Limits.minutes * 60 - 1}), encoding='utf-8')
         code, said = run(job, 'read', json.dumps({'path': 'photo.png'}))
         assert code == 3 and 'time' in said, said
         assert json.loads((job / 'result.json').read_text(encoding='utf-8'))['status'] == 'not_finished'
+
+
+def test_one_blender_stays_open_between_commands_until_the_job_ends():
+    from bench import live
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        at.a_photo(d / 'ring.png')
+        folder = d / 'job'
+        play.main(['start', str(folder), '--photo', str(d / 'ring.png'), '--kind', 'ring', '--diameter', '17.35'])
+        (folder / 'bench' / 'build.py').write_text(at.BUILD % 17.35)
+        (folder / 'bench' / 'sizes.yaml').write_text(at.SIZES)
+        bench = live.Bench(folder / 'bench' / 'live', folder / 'bench_live')
+        try:
+            assert play.main([str(folder), 'bench_look']) == 0
+            pid = bench.pid()
+            assert bench.alive(), 'the next command finds it open'
+            assert play.main([str(folder), 'bench_look', '{"view": "top"}']) == 0 and bench.pid() == pid
+            (folder / 'bench' / 'lessons.yaml').write_text('[]')
+            assert play.main([str(folder), 'stop', '{"reason": "unsafe", "needed": "a test"}']) == 0
+            assert (folder / 'result.json').exists() and not bench.alive(), 'the job has ended, so has its Blender'
+        finally:
+            bench.close()
+
+
+def test_a_readers_question_can_travel_to_another_machine():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        readers = play.Readers(d / 'readers')
+        readers.until = time.monotonic()                        # nobody answers here
+        picture = {'type': 'image', 'source': {'media_type': 'image/png', 'data': 'iVBORw0KGgo='}}
+        try:
+            readers.say([{'content': [picture, {'type': 'text', 'text': 'which is it?'}]}], 'You are a jeweller.')
+        except play.NoAnswer:
+            pass
+        ask = d / 'readers' / 'ask_001'
+        assert play.main(['ask-pack', str(ask), str(d / 'out')]) == 0
+        names = sorted(f.name for f in (d / 'out').iterdir())
+        assert names == ['picture_00.png', 'prompt.md', 'schema.json'], names
+        prompt = (d / 'out' / 'prompt.md').read_text()
+        assert '[look at picture_00.png]' in prompt and str(d) not in prompt, prompt
+        (d / 'out' / 'answer.txt').write_text('the first')
+        assert play.main(['answer', str(ask), str(d / 'out' / 'answer.txt')]) == 0
+        assert play.main(['ask-pack', str(ask), str(d / 'out')]) == 1, 'nothing is packed over another question'
 
 
 if __name__ == '__main__':

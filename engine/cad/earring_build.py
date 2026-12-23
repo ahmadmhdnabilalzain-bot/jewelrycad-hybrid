@@ -19,6 +19,9 @@ PAIR_GAP = 3.0      # engine/earring.PAIR_GAP
 # No formal standard exists. Retailer guidance (Robinsons Jewelers, AJ Luxe jewelry guides, read 2026-12-22): 1-4 g is
 # all-day wear, 5-7 g statement wear, 8 g and more is heavy.
 HEAVY_G = 7.0
+# a hoop with drops is refused past what an ear carries: 8 g and more is heavy (the guidance above), and from about
+# 2.5 inches a hanging earring is a shoulder duster (thesize-net.pages.dev/earrings, read 2026-12-23)
+MAX_DROPS_G, MAX_DROPS_MM = 8.0, 64.0
 CARAT_PER_MM3 = 0.00364   # a brilliant's weight from its size: 6.5 mm round = 1.00 ct
 BUILDERS = {"earring.stud": EB.stud, "earring.drop": EB.drop, "earring.chandelier": EB.chandelier,
             "earring.hoop": EH.hoop, "earring.cuff": EH.cuff, "earring.climber": EH.climber}
@@ -29,7 +32,19 @@ def one_earring(element: dict, karat: int, ref: Ref | None = None) -> Made:
     template = element["template"]
     if template not in BUILDERS:
         raise PlanGap(f"no builder for {template} ({element['name']})")
-    return BUILDERS[template](element["name"], dict(element.get("params") or {}), karat, ref)
+    p = dict(element.get("params") or {})
+    made = BUILDERS[template](element["name"], p, karat, ref)
+    if template == "earring.hoop" and p.get("drops"):
+        grams = weights(made.items, karat)["total_g"]
+        boxes = np.array([i.solid.bounding_box() for i in made.items])
+        tall = float(boxes[:, 4].max() - boxes[:, 1].min())
+        if tall > MAX_DROPS_MM:
+            raise PlanGap(f"{element['name']}: {tall:.0f} mm from the top of the hoop to the end of the drop, over "
+                          f"{MAX_DROPS_MM:g} mm is a shoulder duster: a smaller hoop or a shorter drop")
+        if grams >= MAX_DROPS_G:
+            raise PlanGap(f"{element['name']}: one earring is {grams} g, {MAX_DROPS_G:g} g and more is heavy for an "
+                          "ear: a smaller drop or stone")
+    return made
 
 
 def pair(made: Made) -> tuple[list, list]:

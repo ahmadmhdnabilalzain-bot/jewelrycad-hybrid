@@ -7,9 +7,11 @@ that a test can afford them. It needs Blender and Node 22.6 or newer.
 
     PYTHONPATH=engine uv run python engine/test_handed_over.py
 """
+import functools
 import hashlib
 import io
 import json
+import zipfile
 import math
 import os
 import re
@@ -26,12 +28,16 @@ from PIL import Image
 
 import contract as C
 import field_report as FR
+from jeweller import handbook
 import handed_over as H
 import render as R
 import saved_work
+from deadline import LIMIT_SECONDS, PICTURES_SECONDS
+import jeweller.loop as L
 from jeweller.form import Forms
 from jeweller.handover import Handover
 from jeweller.loop import ORDER_FIELDS
+from jeweller.model import Meter
 from jeweller.workshop import Workshop
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,23 +60,34 @@ elements:
 BUILD = """import importlib.util
 from dataclasses import replace
 
+from bench import sizes
+
 _spec = importlib.util.spec_from_file_location('rg230', {example!r})
 m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
 
 def build(photo, light=False):
+    for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
+        sizes.size(name)
     if light:
         band = m.wires.RingBand
         m.wires.RingBand = lambda bore, **k: band(bore, **k | {{'thickness': 0.9, 'back_thickness': 0.95}})
     return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
-VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': ''}
+SIZES = """
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.0, source: photo}
+- {name: target weight, g: 5.0, source: photo}
+- {name: stone, mm: 1.5, source: photo}
+- {name: bezel wall, mm: 0.4, source: photo}
+"""
+VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': '', 'models': []}
 
 
 def photo(to: Path) -> Path:
-    """The example's photo: the left half of its committed sheet (bench.look.sheet pastes it at 980/2212), cut out."""
-    half = Image.open(RG230 / 'sheet.jpg').convert('RGB').crop((10, 48, 990, 1040))
+    """The example's photo, stood in for by our own render of it from the photo's camera (980 px of its 2212), cut out."""
+    half = Image.open(RG230 / 'own_render.png').convert('RGB')
     im = np.asarray(half.resize((2212, round(992 * 2212 / 980)), Image.LANCZOS))
     alpha = ((im.min(2) < 243) & (im.max(2) > 30)).astype(np.uint8) * 255
     Image.fromarray(np.dstack([im, alpha]), 'RGBA').save(to)
@@ -86,6 +103,7 @@ def handed_over(root: Path) -> Path:
     order = {k: v for k, v in order.items() if k in ORDER_FIELDS}
     (job / 'bench/build.py').write_text(BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
     (job / 'bench/reading.yaml').write_text(READING, encoding='utf-8')
+    (job / 'bench/sizes.yaml').write_text(SIZES, encoding='utf-8')
     shop = Workshop(job / 'bench', sandbox=False)
     hand_over = Handover(shop, job / 'photo.png', order, job / 'handover', lambda *a: VERDICT)
     rep = hand_over('the worked example, for the adapter test')
@@ -196,7 +214,9 @@ def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path)
     attempt = job / 'handover/try_1'
     for name in ('build.py', 'reading.yaml'):
         assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
-    assert json.loads((again / 'order.json').read_text())['wishes'] == [{'id': 'c1', 'text': 'thinner scrolls'}]
+    told = handbook.order_text(json.loads((again / 'order.json').read_text()))     # and the agent is told of them
+    assert 'build.py' in told and 'accepted' in told and '`brief`' in told, told
+    assert json.loads((again / 'order.json').read_text())['wishes'] == ['thinner scrolls']
 
     work = root / 'older'
     (work / 'build/accepted').mkdir(parents=True)
@@ -227,12 +247,18 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
     for wrong in ({'gold_colour': 'white'}, {'karat': '14k'}, us9):
         refused(job, PARAMS | wrong, root / 'refused', 'not this order')
 
-    heavier = copy_of(job, root / 'heavier')
-    stl = next((heavier / 'handover/try_1/standard').glob('*.stl'))
-    mesh = trimesh.load(stl, force='mesh')
-    mesh.apply_scale(1.1)
-    mesh.export(stl)
-    refused(heavier, PARAMS, root / 'refused', 'weighs')
+    edited = copy_of(job, root / 'edited')                    # order.json rewritten after the hand-over to fit
+    order = json.loads((edited / 'order.json').read_text()) | {'inner_diameter_mm': 18.95}
+    (edited / 'order.json').write_text(json.dumps(order))
+    refused(edited, PARAMS | us9, root / 'refused', 'changed after')
+
+    heavier, moved = copy_of(job, root / 'heavier'), copy_of(job, root / 'moved')
+    for folder, change in ((heavier, lambda m: m.apply_scale(1.1)), (moved, lambda m: m.apply_translation((1, 0, 0)))):
+        stl = next((folder / 'handover/try_1/standard').glob('*.stl'))
+        mesh = trimesh.load(stl, force='mesh')
+        change(mesh)
+        mesh.export(stl)
+        refused(folder, PARAMS, root / 'refused', 'changed after')
 
     lone = copy_of(job, root / 'lone')
     told = lone / 'handover/try_1/handover.json'
@@ -290,7 +316,7 @@ def test_the_order_goes_in_as_the_customer_left_it(root: Path):
     order = json.loads((job / 'order.json').read_text())
     assert abs(order.pop('inner_diameter_mm') - 180 / math.pi) < 0.01
     assert order == {'kind': 'bracelet', 'bangle': True, 'karat': '21k', 'colour': 'white', 'stone': 'cz',
-                     'wishes': [{'id': 'c2', 'text': 'add a second row of leaves'}]}, order
+                     'wishes': ['add a second row of leaves']}, order
     assert (job / 'bench/photo.png').is_file()
     assert Image.open(job / 'photo.png').tobytes() == Image.open(io.BytesIO(picture)).tobytes()
     os.environ['ENGINE_CALLBACK_SECRET'] = server.secret                    # main() takes it out of the environment
@@ -347,6 +373,272 @@ def test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root: Path)
     print('ok test_a_form_bought_for_a_design_is_booked_and_never_bought_again')
 
 
+class Scripted:
+    """Stands where the model stands: each turn is the next list of tool calls, a dollar apiece; None is a lost machine."""
+    name, until = 'scripted', None
+
+    def __init__(self, *turns):
+        self.turns, self.meter, self.seen = list(turns), Meter((0, 0, 0)), []
+
+    def say(self, messages, system, tools=(), schema=None, max_tokens=0):
+        self.seen.append(len(messages))
+        calls = self.turns.pop(0)
+        if calls is None:
+            raise RuntimeError('the machine is lost')
+        self.meter.dollars += 1
+        return {'content': [{'type': 'tool_use', 'id': f'c{len(messages)}_{i}', 'name': name, 'input': given}
+                            for i, (name, given) in enumerate(calls)], 'stop_reason': 'tool_use', 'usage': {}}
+
+
+def build_run(root: Path, name: str, model, **saved) -> tuple[LoopbackApp, dict]:
+    server = LoopbackApp()
+    saved_zip = saved.pop('zip', None)
+    if saved_zip:
+        saved['saved_files'] = [{'name': 'work.zip', 'sha256': hashlib.sha256(saved_zip).hexdigest(), 'url': f'{server.url}/saved'}]
+        server.public['saved'] = saved_zip
+    run = server.offer('build', photo(root / 'cut.png').read_bytes(), PARAMS, **saved)
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret, ENGINE_AGENT_BUILD='on')
+    work = root / name
+    work.mkdir()
+    out = C.run_stage(C.App(run, work=work), work, model=model)
+    os.environ.pop('ENGINE_AGENT_BUILD')
+    return server, out
+
+
+def test_a_replaced_run_makes_no_more_model_calls(root: Path):
+    """The customer started again while the agent worked: the app says so, and the next turn is never asked."""
+    servers, offer = [], LoopbackApp.offer
+
+    def offered(self, *a, **k):
+        servers.append(self)
+        return offer(self, *a, **k)
+
+    class Replaced(Scripted):
+        def say(self, *a, **k):
+            got = super().say(*a, **k)
+            servers[-1].current = False
+            return got
+
+    turn = [('write', {'path': 'reading.yaml', 'text': READING})]
+    model, LoopbackApp.offer = Replaced(turn, turn), offered
+    try:
+        build_run(root, 'replaced', model)
+    except C.NotCurrent:
+        pass
+    else:
+        raise AssertionError('the replaced run went on')
+    finally:
+        LoopbackApp.offer = offer
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert len(model.seen) == 1, f'{len(model.seen)} turns were paid for'
+    print('ok test_a_replaced_run_makes_no_more_model_calls')
+
+
+def test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root: Path):
+    """JB-05: the files are checked and stamped and the piece saved before the drawing, which gets the run's limit."""
+    seen = []
+
+    def late(job_dir, version, by=None):
+        seen.append(('drawn', by))
+        raise H.PicturesLate('the recommended pictures are not finished; the signed-off files are kept')
+
+    real = H.render, H.keep_accepted, L.Job.run, H.signed_off_files
+    H.signed_off_files = lambda job_dir, order, size: seen.append(('verified', None))
+    events, say = [], C.say
+    C.say = lambda event, **k: events.append(event) or say(event, **k)
+    H.render, H.keep_accepted = late, lambda job_dir, to: seen.append(('kept', None))
+    L.Job.run = lambda self: {'status': 'delivered'}
+    began = time.time()
+    try:
+        _, out = build_run(root, 'late', Scripted())
+    finally:
+        H.render, H.keep_accepted, L.Job.run, H.signed_off_files = real
+        C.say = say
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert out['report']['status'] == 'finalizing', out
+    assert 'PICTURES_LATE' in events and 'stage_broke' not in events, events
+    assert [what for what, _ in seen] == ['verified', 'kept', 'drawn'], seen
+    times = json.loads(next((root / 'late').rglob('times.json')).read_text())
+    assert times['files_verified_at'].endswith('Z') and 'pictures' in times['seconds'], times
+    assert began < seen[2][1] <= time.time() + LIMIT_SECONDS + PICTURES_SECONDS, seen
+    print('ok test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept')
+
+
+def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
+    """A change round must edit the accepted piece: the talk log shows whether it was read before it was written over."""
+    def talk(name, *calls):
+        (root / name / 'log').mkdir(parents=True)
+        lines = [{'message': {'role': 'assistant', 'content': [{'type': 'tool_use', 'name': tool, 'input': given}]}}
+                 for tool, given in calls]
+        (root / name / 'log/talk_1.jsonl').write_text(''.join(json.dumps(x) + '\n' for x in lines))
+        return C.accepted_piece_opened(root / name)
+
+    mine = {'path': 'build.py'}
+    assert talk('read_first', ('read', mine), ('edit', mine))
+    assert not talk('written_over', ('write', mine), ('read', mine))
+    assert not talk('never', ('look', {'path': 'photo.png'}))
+    print('ok test_the_record_says_whether_the_accepted_piece_was_opened')
+
+
+def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Path, root: Path):
+    """The customer sees first what changed without being asked: how much of the surface moved, and where."""
+    band = trimesh.creation.annulus(8.0, 9.5, 2.0, sections=128)
+    bead = trimesh.creation.icosphere(subdivisions=3, radius=1.0)
+    bead.apply_translation((0.0, 9.5, 0.0))
+    same, added = H.moved(band, band), H.moved(band, trimesh.util.concatenate([band, bead]))
+    assert all(same[k]['share'] == 0 and same[k]['box'] is None for k in ('new_or_moved', 'gone_or_moved')), same
+    assert added['gone_or_moved']['share'] == 0 and 0 < added['new_or_moved']['share'] < 0.2, added
+    low, high = added['new_or_moved']['box']
+    assert low[1] > 8 and high[1] > 10 and -1.1 < low[0] < high[0] < 1.1, 'and it says where'
+
+    (job / 'handover/try_1/sizes.yaml').write_text('- {name: band.width, mm: 2.0}\n')
+    H.keep_accepted(job, root / 'kept')                       # the next round needs the accepted file itself
+    assert (root / 'kept/sizes.yaml').is_file(), 'and the sizes its build.py takes its figures from'
+
+    stl = next((job / 'handover/try_1/standard').glob('*.stl'))
+    assert (root / 'kept/piece.stl').read_bytes() == stl.read_bytes()
+    again = root / 'measured'
+    shutil.copytree(job, again, symlinks=True)
+    shutil.copyfile(root / 'kept/piece.stl', again / 'accepted.stl')
+    assert H.moved_since_accepted(again)['new_or_moved']['share'] == 0
+    print('ok test_what_a_change_round_moved_is_measured_against_the_accepted_file')
+
+
+def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job: Path, root: Path):
+    """JB-05: pictures that outlast the job's clock are stopped by the run itself, which hands the order to us,
+    says what is missing; the record says where the time went."""
+    class Delivered:                                                # the agent is done: what it handed over is there
+        def __init__(self, folder, *a):
+            self.folder = folder
+
+        def run(self):
+            shutil.copytree(job / 'handover', self.folder / 'handover')
+            shutil.rmtree(self.folder / 'handover/try_1/catalogue', ignore_errors=True)
+            attempt = str(self.folder / 'handover/try_1')
+            (self.folder / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': attempt}))
+            return {'status': 'delivered'}
+
+    real_job, real_render = L.Job, R.render_job
+
+    def slow(*a, **k):
+        subprocess.run(['sleep', '90'])                             # the planted slow step
+        return real_render(*a, **k)
+
+    events, said = [], C.say
+    C.say = lambda event, **k: (events.append(event), said(event, **k))
+    L.Job, R.render_job = Delivered, slow
+    before = LIMIT_SECONDS + PICTURES_SECONDS - 40                  # the job's clock: 40 s of picture time are left
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - before)
+    try:
+        began = time.time()
+        server, out = build_run(root, 'slow_run', Scripted())
+    finally:
+        L.Job, R.render_job, C.say = real_job, real_render, said
+        os.environ.pop('ENGINE_STARTED_AT')
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s for the slow step'
+    assert out['report']['status'] == 'finalizing', out               # never a failure to the customer
+    assert 'PICTURES_LATE' in events, events                          # written in the run's log
+    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
+        names = z.namelist()
+        times = json.loads(z.read('agent/times.json'))
+    assert any(n.startswith('agent/handover/try_1/standard/') and n.endswith('.stl') for n in names), names
+    assert {'photo_check', 'design', 'pictures'} <= set(times['seconds']), times
+    assert {'sign_off', 'judge', 'lighter'} <= set(times['hand_overs'][0]), times
+    print('ok test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept')
+
+
+def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
+    """JB-05: a late hand-over is stopped at the limit; what is finished is kept and we are told the step it was in."""
+    real = (Handover.check, L.Workshop._lessons_written, L.Workshop._unused)
+
+    def never_signs(self, out, notes):
+        with self._timed('sign_off'):
+            subprocess.run(['sleep', '120'])                        # the planted slow step
+
+    Handover.check, L.Workshop._lessons_written, L.Workshop._unused = never_signs, lambda self: None, lambda self: None
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - LIMIT_SECONDS + 20)   # 20 s of the limit are left
+    turns = [[('write', {'path': 'build.py', 'text': 'x = 1'})], [('hand_over', {'notes': ''})]]
+    try:
+        began = time.time()
+        server, out = build_run(root, 'cut', Scripted(*turns))
+    finally:
+        Handover.check, L.Workshop._lessons_written, L.Workshop._unused = real
+        os.environ.pop('ENGINE_STARTED_AT')
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s past the limit'
+    assert out['report']['status'] == 'cannot_be_made', out      # the app shows the customer `finalizing` (rule 50)
+    told = [r['message'] for r in server.reports if r.get('status') == 'cannot_be_made']
+    assert told and all(w in told[-1] for w in ('not_finished', 'hand_over', 'sign_off')), server.reports
+    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
+        assert {'agent/bench/build.py', 'agent/result.json', 'agent/times.json'} <= set(z.namelist()), z.namelist()
+    print('ok test_a_hand_over_that_runs_past_the_hour_is_cut_there')
+
+
+def test_a_mistyped_setting_is_not_taken_for_off():
+    os.environ['ENGINE_AGENT_BUILD'] = 'yes'
+    try:
+        C.agent_build_on()
+    except ValueError:
+        print('ok test_a_mistyped_setting_is_not_taken_for_off')
+    else:
+        raise AssertionError('a mistyped setting chose a builder')
+    finally:
+        os.environ.pop('ENGINE_AGENT_BUILD')
+
+
+def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: Path):
+    bought = []
+
+    def buy(picture, name, folder):
+        bought.append(name)
+        (folder / f'{name}.task.json').write_text(json.dumps({'task_id': 't-1'}))
+        sys.modules['tripo_generate'].keep_records()                 # what tripo_generate does before it sends
+        assert f'tripo/forms/{name}.task.json' in server_booked(), 'bought before it was booked'
+        shutil.copy(ROOT / 'engine/test_handed_over.py', folder / f'{name}.glb')
+
+    servers = []
+    server_booked = lambda: servers[-1].booked[-1]
+    real, offer, workshop, judge = L.Forms, LoopbackApp.offer, L.Workshop, L.judge
+    L.judge = lambda *a: VERDICT
+
+    def offered(self, *a, **k):
+        servers.append(self)
+        return offer(self, *a, **k)
+
+    L.Forms, LoopbackApp.offer = functools.partial(Forms, buy=buy), offered
+    # as the fixture below: the worked example this build reads lies outside what the sandbox shows an agent
+    L.Workshop = lambda folder, hide, sandbox, **k: workshop(folder, hide, False, **k)
+    try:
+        write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
+                 ('write', {'path': 'reading.yaml', 'text': READING}),
+                 ('write', {'path': 'sizes.yaml', 'text': SIZES}),
+                 ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
+        first, out = build_run(root, 'first', Scripted(write, None))
+        assert out['report']['status'] == 'finalizing', (out, first.finished)
+        assert len(bought) == 1 and first.booked, bought
+        again = Scripted([('form', {'picture': 'photo.png', 'path': 'form.glb'}),
+                          ('write', {'path': 'lessons.yaml', 'text': '[]'}),
+                          ('brief', {}),                                  # no hand-over without it and its pages
+                          *(('read', {'path': f'agent/skills/{n}.md'}) for n in ('shanks', 'stones', 'heads')),
+                          ('hand_over', {'notes': 'the worked example'})])
+        second, out = build_run(root, 'second', again, records=first.booked[-1], zip=first.files['work.zip'])
+    finally:
+        L.Forms, LoopbackApp.offer, L.Workshop, L.judge = real, offer, workshop, judge
+    assert out['report']['status'] == 'done', (out, (root / 'second/engine.log').read_text()[-3000:])
+    assert len(bought) == 1, bought
+    assert again.seen[0] > 1, 'the first turn was paid for again'
+    with zipfile.ZipFile(io.BytesIO(second.files['work.zip'])) as kept:       # both runs' cost, in the saved work
+        cost = json.loads(kept.read(next(n for n in kept.namelist() if n.endswith('/cost.json'))))
+    assert cost['model']['designer']['calls'] == 3 and cost['outcome'] == 'delivered', cost
+    assert cost['sketch_3d']['count'] == 1 and cost['machine_minutes'] > 0 and cost['piece']['kind'], cost
+    stages = [r['stage'] for r in second.reports if 'stage' in r]
+    assert stages[0] == 'building' and stages[-1] == 'pictures', second.reports
+    result = json.loads((root / 'second/build/agent/result.json').read_text())
+    assert result['turns'] == 2 and result['dollars'] >= 2, result   # one bill, the lost run's turn in it
+    print('ok test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice')
+
+
 if __name__ == '__main__':
     for name in ('final', 'catalogue'):
         R.PRESETS[name] = R.PRESETS[name] | {'size': 512, 'samples': 8}
@@ -355,7 +647,15 @@ if __name__ == '__main__':
         test_the_order_goes_in_as_the_customer_left_it(root)
         test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
+        test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
+        test_a_replaced_run_makes_no_more_model_calls(root)
+        test_a_hand_over_that_runs_past_the_hour_is_cut_there(root)
+        test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
+        test_the_record_says_whether_the_accepted_piece_was_opened(root)
+        test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
+        test_what_a_change_round_moved_is_measured_against_the_accepted_file(job, root)
         test_pictures_that_run_out_of_time_keep_the_stl(job, root)
+        test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job, root)

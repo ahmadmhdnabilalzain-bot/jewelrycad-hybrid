@@ -179,3 +179,6 @@ sources:
   ufes.golden_ratio: {title: "UFES thesis (Dias 2019): golden ratio preference in jewelry", url: "https://gemologia.ufes.br/sites/gemologia.ufes.br/files/field/anexo/tcc_2019-1_gabriela_rossi_dias.pdf", tier: A, access: snippet}
   nivara.resizing: {title: "Nivara: Diamond ring resizing", url: "https://nivara.diamonds/blogs/jewellery-care-guide/diamond-ring-resizing-how-it-works-what-it-costs-and-when-not-to-do-it", tier: C, access: snippet}
   skyjems.iso8653: {title: "Skyjems encyclopedia: ISO 8653 ring sizes", url: "https://skyjems.ca/pages/encyclopedia-iso-8653", tier: C, access: snippet}
+  atolea.anklet: {title: "Atolea: average length of an anklet", url: "https://atoleajewelry.com/blogs/waterproof-jewelry-blog/average-length-of-an-anklet", tier: C, access: snippet}
+  sizecharts.cufflinks: {title: "size-charts.com: cufflinks size chart", url: "https://size-charts.com/size-charts/cufflinks-size-chart-and-buying-guide", tier: C, access: snippet}
+  otaa.tie_bar: {title: "OTAA: correct tie bar length", url: "https://otaa.com/blogs/gentlemans-guide/correct-tie-bar-length", tier: C, access: snippet}

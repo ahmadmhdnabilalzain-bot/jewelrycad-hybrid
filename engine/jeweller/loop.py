@@ -15,6 +15,7 @@ new one at the same bench: its files are its memory, not the talk.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import time
@@ -25,19 +26,20 @@ from pathlib import Path
 from PIL import Image
 
 import preprocess
-from bench import cutout
+from deadline import LIMIT_SECONDS
+from bench import cutout, shape_map
 
 from . import handbook
 from .form import Forms
 from .handover import Handover
 from .judge import close, coarse, judge
 from .model import Model, NoAnswer
-from .workshop import TOOLS, ToolError, Workshop, picture
+from .workshop import SHAPE_TOOL, TOOLS, ToolError, Workshop, picture
 
 
 @dataclass(frozen=True)
 class Limits:
-    minutes: float = 60
+    minutes: float = LIMIT_SECONDS / 60          # the ceiling (tools/gate_rules.py), not a time to fill
     dollars: float = 25
     turns: int = 400
     forms: int = 3                               # rough 3D forms it may buy
@@ -65,16 +67,22 @@ class Job:
         self.state = self._read('state.json', {'seconds': 0.0, 'dollars': 0.0, 'turns': 0, 'reminders': 0, 'talk': 1,
                                                'talk_tokens': 0, 'tries': 0, 'looks': 0})
         self.model.meter.dollars = self.state['dollars']
+        # what every run of this job hid: the result carries it, and a blind build is read only if it is not empty
+        kept = self.state.get('hide', [] if self.talk.exists() else hide)
+        self.state['hide'] = [h for h in kept if h in hide]
         self.start = clock() - self.state['seconds']
         until = time.monotonic() + limits.minutes * 60 - self.state['seconds']
         self.model.until = self.judging.until = until
         self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=until)
         self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
+        self.tools = TOOLS
+        if shape_map.enabled():                                  # decided once, so that the model's cache holds
+            self.tools, self.shop.shapes = [*TOOLS, SHAPE_TOOL], self._shapes
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
                                       self._judge, tries=self.state['tries'], records=self._records,
-                                      closer=self._close)
+                                      closer=self._close, wishes=handbook.wishes(order))
 
     # ---- who answered ----
     def _credit(self, role: str, models: list) -> None:
@@ -127,7 +135,7 @@ class Job:
         name = f'log/talk_{self.state["talk"]}.pages.json'
         pages = self._read(name, None)
         if pages is None:
-            pages = {'system': handbook.system_prompt(), 'tools': TOOLS}
+            pages = {'system': handbook.system_prompt(), 'tools': self.tools}
             self._write(name, pages)
         return pages['system'], pages['tools']
 
@@ -141,9 +149,23 @@ class Job:
         self._write('state.json', self.state)
 
     # ---- limits ----
+    def _shapes(self) -> str:
+        """Bought outside the sandbox, kept where the agent's code cannot write, then laid on the bench."""
+        store, mine = self.folder / 'shape', self.shop._mine('shape_map')
+        report = shape_map.get(self.folder / 'photo.png', store)
+        mine.mkdir(exist_ok=True)
+        for name in ('report.json', 'normal.png', 'depth.png', 'unusable.png'):
+            if (store / name).is_file():
+                shutil.copyfile(store / name, self.shop._mine(f'shape_map/{name}'))
+        if report['status'] != 'maps':
+            return f'No shape map: {report["why"]}. Go on without it and say so in your notes.'
+        return ('shape_map/: normal.png, depth.png, unusable.png (white: do not use the depth there), report.json.\n'
+                + json.dumps({k: report[k] for k in ('normals', 'depth', 'regions')}))
+
     def spent(self) -> float:
         judging = 0 if self.judging is self.model else self.judging.meter.dollars
-        return self.model.meter.dollars + judging + self.shop.forms.dollars
+        shapes = self._read('shape/report.json', {}).get('dollars', 0.0)
+        return self.model.meter.dollars + judging + self.shop.forms.dollars + shapes
 
     def used(self) -> tuple[float, str]:
         """(share of the tightest limit used, all of it in words)."""
@@ -154,8 +176,9 @@ class Job:
 
     # ---- the work ----
     def _opening(self) -> list[dict]:
-        content = [picture(Image.open(self.folder / 'photo.png').convert('RGB')),
-                   {'type': 'text', 'text': handbook.order_text(self.order)}]
+        photo = Image.open(self.folder / 'photo.png')
+        content = [picture(photo.convert('RGB')),
+                   {'type': 'text', 'text': handbook.order_text(self.order, uncut=photo.mode != 'RGBA')}]
         if self.state['talk'] > 1:
             notes = self.bench / 'notes.md'
             files = sorted(self.shop._stamps())[:200]
@@ -206,7 +229,9 @@ class Job:
         """result.json: what the job ends with, whoever played it."""
         if outcome['status'] == 'not_finished' and (kept := self.shop.handover.kept()):
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
-        result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
+        hid = sorted(self.state['hide'])                    # how many and which list, never the names
+        mark = {'names': len(hid), 'sha256': hashlib.sha256('\n'.join(hid).encode()).hexdigest()} if hid else {}
+        result = {**outcome, 'hide': mark, 'minutes': round((self.clock() - self.start) / 60, 1),
                   'dollars': round(self.spent(), 2), 'turns': self.state['turns'],
                   'hand_overs': self.shop.handover.tries, 'model': self.model.name, **self._records(),
                   'limits': asdict(self.limits)}
@@ -261,7 +286,8 @@ ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'ba
 
 def new_job(folder, photo, order: dict) -> Path:
     """Lay the photo on the bench. Upright, as a plain PNG: nothing of the customer's camera or place stays in it. A photo
-    with a background is cut out here, once, so agent and checker work on one file; raises cutout.NotPlain when it cannot."""
+    with a background is cut out here, once, so agent and checker work on one file. Where the background is too busy for
+    that, the job starts with the whole photo and the agent traces the piece (the `cut` tool): a background declines nothing."""
     folder = Path(folder)
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
     target = folder / 'photo.png'
@@ -270,11 +296,15 @@ def new_job(folder, photo, order: dict) -> Path:
             clean = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
             clean.info = {}
         if preprocess.load(clean)[1] is None:
-            res = cutout.cut(clean.convert('RGB'))
             clean.save(folder / 'photo_sent.png')
-            cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
-            clean = res.image
+            try:
+                res = cutout.cut(clean.convert('RGB'))
+                cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
+                clean = res.image
+            except cutout.NotPlain:
+                pass
         clean.save(target)
         shutil.copy(target, folder / 'bench' / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
+        for where in (folder, folder / 'bench'):          # the agent's copy is what bench.start reads
+            (where / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
     return folder

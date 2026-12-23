@@ -246,7 +246,8 @@ PRESETS = {
     # the catalogue hero (#194: 3000 px or more, the piece ~3300 px across): 4000 px on the long side with
     # OpenImageDenoise on albedo and normal passes. 32 samples to a 0.05 noise floor: against 64 to 0.02 the denoised
     # pictures differ by 0.32/255 on average, for half the time (RJ-01, on a 1536 px hero; 16 darkened the stones)
-    "final": {"size": 4000, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
+    # sweep_px: the paper behind it, drawn finer than the other views' (render/scene.py SWEEP_PX)
+    "final": {"size": 4000, "sweep_px": 768, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
               "transmission": 16, "denoise": True},
     # the other catalogue views: FOUNDER_INSTRUCTIONS row 53 wants every customer picture 3000 px or more
     "catalogue": {"size": 3000, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16,

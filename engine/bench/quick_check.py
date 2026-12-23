@@ -10,6 +10,7 @@ rest). Every place is named: which casting, and the fill or bought part nearest 
 from __future__ import annotations
 
 import re
+import io
 import sys
 import time
 from collections.abc import Callable
@@ -96,6 +97,9 @@ def stray_and_overlap(piece: Piece) -> list[str]:
 def coarse_turns(metal: trimesh.Trimesh) -> list[str]:
     """The gate's detail check on the whole mesh, as the sign-off runs it; a refusal carries detail_report's worst
     places, casting by casting. A casting is not refused on its own: the sign-off could pass what that refuses."""
+    # graded as the sign-off grades it: as a reader gets it back from an STL (else equal places are named differently)
+    cleaned = export.clean_for_stl(metal)[0]
+    metal = trimesh.load(io.BytesIO(cleaned.export(file_type='stl')), file_type='stl')
     rejects = quality.detail_check(metal)['rejects']
     if not rejects:
         return []

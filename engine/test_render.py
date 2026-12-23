@@ -494,6 +494,12 @@ with tempfile.TemporaryDirectory() as tmp:
         big = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_big", views=["hero"], name="smoke_big",
                                    studio="matrix"), tmp / "smoke_big")["views"][0]
         assert big["sweep_px"] == 384, big.get("sweep_px")
+        # the hero's paper is drawn finer: its faint mirror of the piece is seen full size
+        assert R.PRESETS["final"]["sweep_px"] == 768 and "sweep_px" not in R.PRESETS["catalogue"]
+        R.PRESETS["smoke_hero"] = {**R.PRESETS["smoke"], "size": 512, "sweep_px": 256}
+        fine = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_hero", views=["hero"],
+                                    name="smoke_hero", studio="matrix"), tmp / "smoke_hero")["views"][0]
+        assert fine["sweep_px"] == 256, fine.get("sweep_px")
         # a flat polished side face square to the lens mirrors the front card: graded, so it does not read as paint
         band = trimesh.creation.annulus(r_min=9.4, r_max=10.4, height=5.0, sections=256)
         band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))

@@ -185,4 +185,49 @@ for k, graded in ((3, False), (int(0.01 * n), True)):
     assert (st['turn_surface_deg'] == st['turn_wide_deg'] == 20.0) == graded, (k, st)
     assert graded or st['turn_wide_deg'] == 0.0, (k, st)
 
+# PC-10: a ball of flat facets about 3 mm wide, cut into triangles under 0.1 mm, is as faceted as before
+ball = trimesh.creation.icosphere(subdivisions=1, radius=5.0)
+for _ in range(6):
+    ball = ball.subdivide()                     # midpoints stay on the flat facets
+got = D.measure(ball)
+assert got['turn_surface_deg'] > D.PRINTER['turn_deg'], got
+assert any(f.startswith('turn p95') for f in D.printer_ready(got)['fails']), got
+assert len(D.graded_pairs(ball)['turn'][1])
+
+# ... and counting more flat pairs never makes a verdict better: triangles too narrow for the printer, on flat facets wide
+# enough to count since PC-10, turning 0.2 deg, leave the same coarse surface refused (a ring passed on 4.95 that was
+# refused on 5.03)
+def _stats_of(easy):
+    t = np.radians(np.r_[np.full(1000, 1.0), np.full(100, 10.0), np.full(easy, 0.2)])
+    h, wide = np.r_[np.full(1100, 0.3), np.full(easy, 0.05)], np.full(1100 + easy, 0.3)
+    return D._stats(t, t / h, h, np.ones(len(t), bool), wide)
+
+
+assert _stats_of(0)['turn_surface_deg'] == _stats_of(5000)['turn_surface_deg'] == 10.0, (_stats_of(0), _stats_of(5000))
+
+# PC-10: creases of 40 deg or more that run on like a curve cut coarsely are not proven, by name; real edges are
+def _split(m, n):
+    for _ in range(n):
+        m = m.subdivide()
+    return m
+
+
+for name, mesh in (('icosahedron', _split(trimesh.creation.icosphere(subdivisions=0, radius=5), 4)),
+                   ('hex wire', trimesh.creation.cylinder(radius=1.0, height=10, sections=6))):
+    got = D.printer_ready(D.measure(mesh))
+    assert any(f.startswith('faceting not proven') and ' at (' in f for f in got['fails']), (name, got)
+collet = trimesh.boolean.difference([trimesh.creation.box((4, 4, 2)), trimesh.creation.box((3, 3, 3))])
+chamfered = trimesh.convex.convex_hull([(x * a, y * b, z * c) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)
+                                        for a, b, c in ((3, 2.8, .8), (2.8, 3, .8), (2.8, 2.8, 1))])
+stroke = trimesh.convex.convex_hull([(x, y, z) for x in (0, 8) for y, z in (
+    (-.5, 0), (.5, 0), (.5, .3), (-.5, .3), (.3, .5), (-.3, .5))])          # a chamfered letter stroke (met451447)
+for name, mesh in (('princess collet', collet), ('chamfered plate', chamfered), ('chamfered stroke', stroke)):
+    assert D.measure(mesh)['faceting']['n'] == 0, (name, D.measure(mesh)['faceting'])
+# ... and the quality gate's reject names the faceting's own place and count, not the coarsest chord cell
+from cad import quality
+
+ico = _split(trimesh.creation.icosphere(subdivisions=0, radius=5), 4)
+[r] = [r for r in quality.detail_check(ico)['rejects'] if 'faceting not proven' in r['what']]
+found = D.measure(ico)['faceting']
+assert (r['value'], r['bar']) == (found['n'], 0) and np.allclose(r['where'], found['places'][0]['at'], atol=0.05), r
 print('detail_metrics ok')
