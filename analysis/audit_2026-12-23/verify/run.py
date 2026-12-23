@@ -1,6 +1,6 @@
 """Would each audit finding's test fail on the code from before its fix?
 
-For every finding of all.json (frozen: its fix commits and the tests that keep it): the tests at the last fix commit, then
+For every finding of all.json (frozen: its fix commits and the tests that keep it): the tests at the last fix commit (or `tip`, the first commit holding them all), then
 the same tests with the source files as they were before the fix commits. Run from a full clone with every claude/ branch
 fetched, the engine environment (`uv sync --locked`) and Blender (`bash render/setup.sh`). The tests run with no network:
 `unshare -rn` (Linux, root or user namespaces), because old code run here must not reach a paid service.
@@ -42,8 +42,8 @@ def run(wt, tests, seconds, say):
     env.setdefault('JEWELRY_BPY_PYTHON', str(REPO / 'render/.venv/bin/python'))
     out = []
     for f, fns in tests.items():
-        path = wt / f                       # as tools/ci_shards.py: from the file's folder, -P for engine/cad only
-        flags = ['-P'] if path.parent == wt / 'engine/cad' else []
+        path = wt / f       # as tools/ci_shards.py command(): from the file's folder, -P in engine/cad and engine/bench
+        flags = ['-P'] if any(path.is_relative_to(wt / 'engine' / d) for d in ('cad', 'bench')) else []
         cmd = ['unshare', '-rn', 'python3', str(HERE / 'lo.py'), sys.executable, *flags,
                *(['-c', DRIVER, path.name, *fns] if fns else [path.name])]
         try:
@@ -69,12 +69,19 @@ def judge(i, v, say):
     if not v['tests']:
         return {**out, 'verdict': 'no python test'}
     wt = Path(tempfile.mkdtemp(prefix=f'verify-{i}-'))
-    added = git('worktree', 'add', '-q', '-f', '--detach', str(wt), v['commits'][-1])
+    added = git('worktree', 'add', '-q', '-f', '--detach', str(wt), v.get('tip') or v['commits'][-1])
     if added.returncode:
         raise RuntimeError(f'{i}: no worktree (are all claude/ branches fetched, unshallowed?): {added.stderr}')
     try:
-        out['new'] = run(wt, v['tests'], 900, say)
-        good = {f: v['tests'][f] for f, s, _ in out['new'] if s == 'pass'}
+        tests = dict(v['tests'])
+        out['new'] = run(wt, tests, 900, say)
+        alone = [f for f, s, _ in out['new'] if s != 'pass' and tests[f]]
+        if alone:           # some pass only in CI's order (an earlier test imports first): the whole file, as CI runs it
+            tests.update(dict.fromkeys(alone, []))
+            again = {f: row for row in run(wt, {f: [] for f in alone}, 900, say) for f in row[:1]}
+            out['new'] = [again.get(row[0], row) for row in out['new']]
+            out['whole_test_files'] = alone
+        good = {f: tests[f] for f, s, _ in out['new'] if s == 'pass'}
         if not good:
             return {**out, 'verdict': 'cannot tell: does not pass at the fix commit'}
         for h, src in reversed(fixes):

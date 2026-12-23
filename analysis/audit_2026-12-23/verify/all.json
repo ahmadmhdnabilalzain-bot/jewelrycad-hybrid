@@ -38,11 +38,15 @@
 "test_beads_on_one_side_hold_nothing",
 "test_retention_is_counted_round_the_stone"
 ],
-"engine/cad/test_shank_designs.py": [],
+"engine/cad/test_shank_designs.py": [
+"test_a_row_junction_has_a_bead_on_each_side",
+"test_the_cluster_posts_stay_out_from_round_its_stones"
+],
 "engine/cad/test_band_field.py": [
 "test_no_stone_is_held_at_two_points_only"
 ]
-}
+},
+"tip": "ca8dff84aab3aa28d6d22949e2b71531f9ba8053"
 },
 "CS-01": {
 "sev": "P0",
@@ -97,7 +101,8 @@
 "engine/bench/test_sign_off_complete.py": [
 "test_castability_is_judged_on_the_written_file_not_the_built_mesh"
 ]
-}
+},
+"tip": "82eca4f247ed74bb333bc3f8dc917344ebe67475"
 },
 "CS-03": {
 "sev": "P0",
@@ -241,8 +246,12 @@
 ],
 "tests": {
 "engine/test_jeweller.py": [],
-"engine/test_handed_over.py": []
-}
+"engine/test_handed_over.py": [],
+"engine/test_jeweller_handover.py": [
+"test_a_ring_with_a_stone_is_handed_over_in_two_weights"
+]
+},
+"tip": "32021b09e6f56343285ed2009ea0499620b01ac5"
 },
 "AG-03": {
 "sev": "P1",
@@ -323,7 +332,8 @@
 "test_fit_finds_the_head_and_bends_to_a_moved_click",
 "test_wrong_input_names_what_is_wrong"
 ]
-}
+},
+"tip": "5c64ad32c0591d20d131b577e9250f27aacbe350"
 },
 "BF-03": {
 "sev": "P1",
@@ -442,8 +452,12 @@
 "tests": {
 "engine/cad/test_heads.py": [
 "test_a_pave_field_one_stone_wide_is_built"
+],
+"engine/cad/test_pave_field.py": [
+"test_single_row_strips"
 ]
-}
+},
+"tip": "6dac7e8dc3cf344d4028cd7461f5579f802725ee"
 },
 "CC-05": {
 "sev": "P1",
@@ -458,9 +472,11 @@
 ],
 "tests": {
 "engine/cad/test_row_head.py": [
+"test_the_agent_page",
 "test_the_agents_pages_run"
 ]
-}
+},
+"tip": "52558366844b4c4bc6640a869a6b266c9ff5faba"
 },
 "CC-06": {
 "sev": "P1",
@@ -736,7 +752,8 @@
 ],
 "tests": {
 "engine/test_handed_over.py": []
-}
+},
+"tip": "ea125ad2727823a1aca83bcb60e61d64e3be590f"
 },
 "JB-04": {
 "sev": "P1",
@@ -774,8 +791,11 @@
 "engine/test_jeweller.py": [
 "test_a_model_that_keeps_talking_is_stopped_at_the_time_limit"
 ],
-"engine/test_handed_over.py": []
-}
+"engine/test_handed_over.py": [
+"test_a_mistyped_setting_is_not_taken_for_off"
+]
+},
+"tip": "130e2fe36ad113eb5f41676ff65e9aebfd7e1b85"
 },
 "JB-06": {
 "sev": "P1",
@@ -1064,8 +1084,14 @@
 "tests": {
 "engine/cad/test_compare.py": [
 "test_the_judge_is_told_which_tiles_are_the_photo"
+],
+"engine/test_model_answer.py": [
+"test_a_cut_off_answer_is_asked_for_again_with_more_room",
+"test_a_refusal_is_not_asked_again",
+"test_two_unusable_answers_are_one_typed_error"
 ]
-}
+},
+"tip": "7dd1ab0e7d154495e7fec6a43631b9ecc4f6c726"
 },
 "SF-01": {
 "sev": "P1",
@@ -1102,7 +1128,26 @@
 "fa781fbe3aaf6ab59bd7795b815bbccb75391830",
 "98494387471f78ffc18aa0afb0974aa50ba220ca"
 ],
-"tests": {}
+"tests": {
+"engine/bench/test_detail.py": [
+"test_a_busy_surface_is_read_in_seconds",
+"test_a_coarse_photo_says_what_it_cannot_resolve_and_builds_none_of_it",
+"test_a_filled_motif_comes_back_as_its_outline",
+"test_a_letter_with_an_opening_keeps_it",
+"test_a_line_under_the_casting_floor_is_hand_engraving_and_is_not_built",
+"test_a_milgrain_row_gives_pitch_and_count",
+"test_a_reading_is_saved_and_loaded_for_build_py",
+"test_a_soft_line_on_uneven_metal_is_traced_smooth",
+"test_bare_gold_gives_no_line",
+"test_blotches_are_not_offered_for_building",
+"test_blotches_give_no_shape_to_build",
+"test_crossing_hatch_lines_come_back_whole",
+"test_lines_are_traced_in_mm_from_a_band",
+"test_lines_are_traced_in_mm_from_a_slanted_flat_face",
+"test_the_strokes_build_a_closed_relief"
+]
+},
+"tip": "5415f9e2c5a259ba3652e2d675833d1a33969769"
 },
 "SF-03": {
 "sev": "P1",
@@ -1295,7 +1340,8 @@
 "703d6a6ee3bbce9393b1e39e016b4dca981b8238",
 "1d3f578ac05e9cd7009061b75bf447caf354ad1b"
 ],
-"tests": {}
+"tests": {},
+"tip": "29fa7176c7f01de118b248d2dc16707e30b022f4"
 },
 "WN-02": {
 "sev": "P1",
@@ -1329,7 +1375,8 @@
 "tools/test_bench_exam.py": [
 "test_mismatches_and_judgement"
 ]
-}
+},
+"tip": "1a3852151d98a664ba5bad30e989c1ebf7f5085b"
 },
 "WN-03": {
 "sev": "P1",
@@ -1583,7 +1630,9 @@
 ],
 "tests": {
 "engine/bench/test_sign_off_complete.py": [],
-"engine/bench/test_break_through.py": [],
+"engine/bench/test_break_through.py": [
+"test_a_photo_that_cannot_be_used_fails_the_piece_and_names_the_tool"
+],
 "engine/bench/test_fit_photo.py": [
 "test_a_head_of_other_proportions_than_its_photo_is_refused"
 ],
@@ -1595,7 +1644,8 @@
 "test_wrong_input_names_what_is_wrong"
 ],
 "tools/test_proof_score.py": []
-}
+},
+"tip": "b23c626a753b6ef7a89a8b69ca615a25b8e12806"
 },
 "BF-08": {
 "sev": "P2",
@@ -1633,7 +1683,8 @@
 "test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count",
 "test_sizes_that_cannot_be_made_are_refused"
 ]
-}
+},
+"tip": "95abc5a66a6f69a4178152879a3e6de63a7d3d91"
 },
 "CC-08": {
 "sev": "P2",
@@ -1653,8 +1704,14 @@
 "6ecc2dfc536b2809325e1b954a6e705bd30f312a"
 ],
 "tests": {
-"engine/cad/test_heads.py": []
-}
+"engine/cad/test_heads.py": [],
+"engine/cad/test_pave_field.py": [
+"test_face_budget",
+"test_printer_detail_at_every_size",
+"test_rim_rails"
+]
+},
+"tip": "6dac7e8dc3cf344d4028cd7461f5579f802725ee"
 },
 "CC-09": {
 "sev": "P2",
@@ -1674,8 +1731,13 @@
 ],
 "engine/cad/test_row_head.py": [
 "test_stepped_down_stones_are_said"
+],
+"engine/cad/test_pave_field.py": [
+"test_no_flat_plate_for_a_curved_one",
+"test_sizes_that_cannot_be_made"
 ]
-}
+},
+"tip": "6dac7e8dc3cf344d4028cd7461f5579f802725ee"
 },
 "CC-10": {
 "sev": "P2",
@@ -1703,8 +1765,12 @@
 "a5cd2742bd4fe00e7627b8d31ba5cca7580a5bd1"
 ],
 "tests": {
-"engine/cad/test_reading_heads.py": []
-}
+"engine/cad/test_reading_heads.py": [
+"test_old_path_heads_are_marked",
+"test_the_toi_et_moi_page"
+]
+},
+"tip": "52558366844b4c4bc6640a869a6b266c9ff5faba"
 },
 "CS-09": {
 "sev": "P2",
@@ -1858,7 +1924,8 @@
 "tests": {
 "engine/test_contract.py": [],
 "engine/test_handed_over.py": []
-}
+},
+"tip": "30a450f43edd4bbbbd4f8bb793025175246feadd"
 },
 "JB-09": {
 "sev": "P2",
@@ -2077,8 +2144,10 @@
 ],
 "engine/bench/test_stones_on_photo.py": [
 "test_stones_marked_by_hand_are_stones_like_any_other"
-]
-}
+],
+"engine/bench/test_sign_off_complete.py": []
+},
+"tip": "4b43519925c58e92683c7a87abeb4809cfcf293b"
 },
 "PS-09": {
 "sev": "P2",
@@ -2165,9 +2234,11 @@
 "engine/test_render_check.py": [
 "test_a_mostly_black_ring_blocks",
 "test_a_stone_that_lost_its_look_blocks",
+"test_stones_painted_over_block_the_view",
 "test_the_view_verdict_looks_at_each_stone"
 ]
-}
+},
+"tip": "4e8ee0febf81ce8c8251b95f868e82517019fae7"
 },
 "RJ-09": {
 "sev": "P2",
@@ -2360,7 +2431,8 @@
 "test_a_third_bead_on_the_line_of_two_does_not_hold",
 "test_job_pave_passes_the_agents_gate"
 ]
-}
+},
+"tip": "18205cb8ef2eea68d714a0272ebf779a4f837baa"
 },
 "SP-10": {
 "sev": "P2",
@@ -2373,7 +2445,10 @@
 "code": [
 "cd9c6fa95970181c4182f7e94a3b047e88a6d033"
 ],
-"tests": {}
+"tests": {
+"engine/test_petals.py": []
+},
+"tip": "6d3c5880d58c5b7f5dbbc6c7b205b3229d9cb986"
 },
 "SP-11": {
 "sev": "P2",
@@ -2629,8 +2704,15 @@
 "9777a7ca60462b6e59c6d6fe297cbae7cba8ce7a"
 ],
 "tests": {
-"engine/cad/test_shanks.py": []
-}
+"engine/cad/test_shanks.py": [],
+"engine/cad/test_no_silent.py": [
+"test_a_clamped_engraving_says_what_it_cut",
+"test_a_cuff_opens_at_the_head_by_what_was_asked",
+"test_a_shank_that_cannot_be_built_as_asked_says_why",
+"test_an_open_milgrain_run_is_one_piece"
+]
+},
+"tip": "29fa7176c7f01de118b248d2dc16707e30b022f4"
 },
 "FF-12": {
 "sev": "P3",
@@ -2644,8 +2726,15 @@
 "3122011939202d500243eb2d8fdfcafcf1526168"
 ],
 "tests": {
-"engine/cad/test_ornaments.py": []
-}
+"engine/cad/test_ornaments.py": [],
+"engine/cad/test_no_silent.py": [
+"test_a_clamped_engraving_says_what_it_cut",
+"test_a_cuff_opens_at_the_head_by_what_was_asked",
+"test_a_shank_that_cannot_be_built_as_asked_says_why",
+"test_an_open_milgrain_run_is_one_piece"
+]
+},
+"tip": "29fa7176c7f01de118b248d2dc16707e30b022f4"
 },
 "PC-12": {
 "sev": "P3",
