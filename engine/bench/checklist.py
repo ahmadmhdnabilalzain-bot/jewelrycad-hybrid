@@ -24,6 +24,7 @@ import final_check
 import weight
 from bench import claws, finish, machines, stone_gap, stone_plan, swivel
 from bench.bail import Bail, check_bail
+from bench.pin_catch import PinBack, brooch_failures
 from cad import quality
 from cad.bracelets import check as bracelet_check
 
@@ -47,6 +48,7 @@ class Order:
     stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
+    pin: PinBack | None = None                # a brooch's: without it the piece is not signed off
 
     def __post_init__(self):
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
@@ -247,6 +249,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
+    if order.kind == 'brooch':
+        failing += brooch_failures(sent, order.pin, findings, grams, karat)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     failing += [f'holes: {problem}' for problem in holes['problems']]
     if holes.get('unchecked'):      # a photo was given and could not be compared
