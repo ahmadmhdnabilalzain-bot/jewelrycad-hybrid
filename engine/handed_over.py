@@ -22,7 +22,7 @@ DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
                'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
-PRESET = 'final'          # every view at the hero's size: FOUNDER_INSTRUCTIONS row 53 wants 3000 px or more
+PRESET = 'final'          # what the delivery's report names: the hero's preset; the other views are 3000 px (RJ-01)
 SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01
 
@@ -137,7 +137,7 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
             from cad import locket
             mesh = locket.shut(mesh, rep['shut_mm'])
         R.render_job(mesh, R.stones_from_manifest(manifest), out,
-                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
+                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
                      invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
 
     if by is None:

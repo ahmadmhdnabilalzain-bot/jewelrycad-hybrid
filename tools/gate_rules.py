@@ -36,7 +36,7 @@ TRAINING_PAIR_IDS = tuple("""
     sunflower
 """.split())
 # what the app sells (web/lib/types.ts PIECE_TYPES): the fresh set holds at least one design of each
-PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
+PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings', 'anklet')
 HOLDOUT_IDS = ('H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7')
 
 
