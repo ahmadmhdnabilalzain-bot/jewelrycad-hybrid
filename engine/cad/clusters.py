@@ -34,7 +34,7 @@ CLAW_WEB = 0.8              # the web behind a claw, x its leg: inside the claw'
 STEM_OVER = 0.02            # an inner bead's stem at the girdles: this over the circle the three stones leave
 WEB_MM = 0.24               # a claw's inner end stops where the metal between its two seats is this thick
 CLAW_ROUND = 80.0           # deg: a claw's lobe, round its petal from the petal's outward line
-CLAW_BEND = 1.8             # ... and only its tip bends, from this many leg radii under its crown
+CLAW_BEND = 1.0             # ... and only its tip bends, from this many leg radii under its crown
 PITCH_GAP = 0.05            # metal between two girdles (CONV §3: pitch >= stone + 0.05)
 CUP_FUSE = 0.04             # neighbouring cups overlap by this much, so the head is one body
 RIM = CUP_HEIGHT - CUP_SINK  # the cup's rim over the band top: the girdles rest on it
