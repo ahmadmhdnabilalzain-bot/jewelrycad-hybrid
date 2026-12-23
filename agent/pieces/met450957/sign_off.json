@@ -1236,5 +1236,58 @@
    "specks_dropped_mm3": 0.0
   }
  },
- "lightweight_reason": null
+ "lightweight_reason": null,
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-23",
+  "round": 5,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "upper shoulder heads (WRONG, main)"
+   ],
+   [
+    "upper shoulder heads (WRONG, main)",
+    "lower shoulder carving (WRONG, main)"
+   ],
+   [
+    "shoulder beast heads (WRONG, main)",
+    "side carving below heads (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "hexagonal head (WEAK, main)",
+    "pierced quatrefoil centre (WEAK, main)",
+    "diagonal cross bands (WEAK, main)",
+    "letter openwork (WEAK, main)",
+    "scrollwork fields (WEAK, main)",
+    "top edge ornament (WEAK, minor)",
+    "lower shoulder carving (WEAK, minor)"
+   ],
+   [
+    "top edge ornament (WEAK, minor)",
+    "engraved scrollwork (WEAK, main)",
+    "diagonal cross bands (WEAK, main)",
+    "openwork lettering (WEAK, main)",
+    "pierced openings (WEAK, main)"
+   ],
+   [
+    "hexagonal outline (WEAK, main)",
+    "six corner knobs (WEAK, main)",
+    "pierced openwork (WEAK, main)",
+    "two X motifs (WEAK, main)",
+    "two U letters (WEAK, main)",
+    "diagonal bands (WEAK, minor)",
+    "top edge ornament (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "remodel the upper shoulder figures as broad smooth curving beast heads that hug the hexagon.",
+   "one large smooth arching head and neck with a hooked snout and eye on each side.",
+   "two upper heads as large smooth single animal heads with long curved snouts."
+  ]
+ }
 }

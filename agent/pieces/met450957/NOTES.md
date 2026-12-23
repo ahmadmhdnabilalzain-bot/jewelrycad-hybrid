@@ -9,9 +9,12 @@
 9. Also: built openings against the traced ones IoU 0.77 to 0.97 (windows lowest); lower beasts set back 1.45 mm under the table; finger hole round, not D-shaped; polished, not worn.
 10. Round 5 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after round 5 was signed, 2026-12-23)
+## Next (after the round 5 judging, 2026-12-23)
 
-- **Done:** U hooks compact (`u_hook`); upper beasts with brow, ringed eye, muzzle, nostril, parted jaw and a broad cross-scored neck arching down the shoulder; side-corner knobs bigger, all knobs drop-shaped; scroll leaves wider (`LEAF_HALF` .7); 20-microradian turn removed (engine fixed). Both versions signed castable: 31.92 g and 28.72 g.
-- **Tried, failed:** a head grown about its middle stayed small blobs; muzzle at x 10.55 ran under the table edge; a neck level at z 11 up to y 10.3 stuck out as prongs in view a.
-- **Next step:** judge by `agent/JUDGE.md`. Likely faults: scrolls and engraving shallower and more regular than the photo; lower beasts busy at the lower side corners (set `back` further in).
-- **Running:** nothing.
+- **Last tally** (round 5, `agent/JUDGE.md`): 0 of 3 (rounds 3 and 4: 1 of 3). Both versions signed castable: 31.92 g, lightweight 28.72 g, 30.1 x 22.4 x 27.0 mm.
+- **All three readers, one main WRONG:** the upper shoulder heads. The detailed head (comb, ringed eye on a strut, separate jaw) reads as stacked small parts. Wanted: one broad smooth arching head and neck with a hooked snout and an eye, hugging the upper side of the hexagon.
+- **Also named:** the lower side carving reads as loose small knobs and discs (one reader main): wanted rounded continuous masses.
+- **Tried and did not work:** adding brow, muzzle, jaw and cross-scoring as separate small forms. At picture size they break the silhouette.
+- **Fixed by round 5:** the side hooks are U shapes (no longer a main fault).
+- **Next step:** trace the shoulder silhouettes from the main photo (`bench.rectify`), build each as ONE mass to that outline, few large features; compare the outlines before sign-off.
+- **Running:** round 6, a helper of session 16.
