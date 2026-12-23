@@ -63,8 +63,10 @@ def pave_ring() -> tuple[Piece, Path]:
 
 def plain(piece: Piece) -> Piece:
     """The same piece with a big plain slab fused to it: easy surface that must not soften any verdict."""
-    at = {'pendant': box([12, 8, 1.5], (-10, 0, 0)), 'ring': box([4, 3, 8], (12, 0, 0))}[piece.order.kind]
-    return add(piece, at)
+    # the pendant's two wings are a pair, inside its ordered length: one slab to the side made it 5 mm too long and
+    # tipped it 21 degrees, faults of the fixture's own
+    at = {'pendant': [box([3, 4, 1.5], (x, -4, 0)) for x in (-6.35, 6.35)], 'ring': [box([4, 3, 8], (12, 0, 0))]}
+    return add(piece, *at[piece.order.kind])
 
 
 # ---- planting ---------------------------------------------------------------------------------------------------------
