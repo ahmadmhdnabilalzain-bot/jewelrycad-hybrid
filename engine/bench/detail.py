@@ -1,0 +1,450 @@
+"""Fine detail read off the photo: a part of the piece pulled flat and enlarged, its lines and motifs traced in mm.
+
+    crop = detail.crop(photo, s=(-4, 4), v=(-3, 3), cam=cam, chart=Flat(9.8))      # or face=rectify.from_corners(..)
+    crop.ruled(1.0).save('face.png')                                               # LOOK at it first
+    reading = detail.read_lines(crop)                    # engraved lines, letters, hatching; dark=False: bright ridges
+    motifs = detail.read_shapes(crop)                    # solid letters and small motifs as outlines
+    row = detail.read_beads(crop, [(-3, 2), (3, 2)])     # milgrain or a bead row along a line you give
+    reading.overlay(crop).save('read.png'); print(reading.report())                # LOOK: drop what is not a line
+    reading = reading.drop('l7', 'l9')
+    reading.save('face.json')                            # build.py: reading = detail.load('face.json')
+
+    relief.laid(metal, chart, relief.Motif(strokes=tuple(reading.strokes(0.25))))  # or levels(), or chase.on_clay
+    Piece(..., remarks=reading.remarks())                # what goes to the spec sheet as hand engraving
+
+s, v are mm on the chart, as everywhere in the bench. Nothing is invented: a mark thinner than the photo resolves is
+counted and not drawn, and a line under the casting floor goes to the spec sheet, not into the metal. Light decides what
+a photo shows (a groove's lit wall can read as a second line), so the overlay is always looked at.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+
+import numpy as np
+import shapely
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+from scipy.ndimage import map_coordinates
+from shapely.geometry import MultiLineString, Polygon
+
+from . import relief, trace
+from .chase import LUMA, paths_of
+
+SIDE = 2400                  # px, the longest side of an enlarged crop
+CROP_PER_PHOTO = 3.0         # enlargement over the photo's own pixels
+CROP_LEAST = 60.0            # px/mm: a 0.3 mm stroke is 18 px wide at least
+RESOLVE_PX = 2.5             # photo px: a mark thinner than this has no width that can be read
+WIDEST_MM = 0.8              # a wider dark band is a form or a shadow, not a line
+CONTRAST = 25.0              # of 255: a fainter mark is not told from the metal's own shading
+NOISE_TIMES = 5.0            # a line stands this far over the crop's grain
+SURE = 0.35                  # confidence under this: shown for a look, never built and never put on the sheet
+RIM_MM = 0.12                # left out along the edge of what is seen: an outline is not an engraved line
+SHORT_MM = 0.3               # a shorter run is a speck or the spur of a skeleton
+JOIN_MM, JOIN_DEG = 0.35, 35.0       # two ends this near that run on in one direction are one line, cut by a crossing
+FIT_MM = 0.015               # how far a simplified line may leave the traced one
+OVERLAP_MM = 0.05            # a milgrain bead over the next (techniques.yaml: pitch = bead, overlap 0.05)
+BEAD_ACROSS_MM = 0.2        # half the band across a row whose light is averaged
+BEAD_MATCH = 0.4             # the profile along a row repeats at least this well (autocorrelation)
+BUILD, HAND, UNRESOLVED, DOUBTFUL = 'build', 'hand', 'unresolved', 'doubtful'
+COLOURS = {BUILD: (0, 200, 60), HAND: (255, 140, 0), UNRESOLVED: (230, 0, 0), DOUBTFUL: (200, 0, 200)}
+
+
+@dataclass(frozen=True)
+class Crop:
+    """A part of the photo seen square on, +v up. photo_px: where each of its pixels lies in the photo.
+    photo_px_per_mm: the photo's own detail where it has least; the enlargement adds none."""
+    image: Image.Image
+    s: tuple[float, float]
+    v: tuple[float, float]
+    px_per_mm: float
+    photo_px_per_mm: float
+    seen: np.ndarray
+    photo_px: np.ndarray
+
+    def mm(self, px) -> np.ndarray:
+        p = np.asarray(px, float)
+        return np.stack([self.s[0] + p[..., 0] / self.px_per_mm, self.v[1] - p[..., 1] / self.px_per_mm], -1)
+
+    def px(self, mm) -> np.ndarray:
+        p = np.asarray(mm, float)
+        return np.stack([p[..., 0] - self.s[0], self.v[1] - p[..., 1]], -1) * self.px_per_mm
+
+    def ruled(self, grid_mm: float = 1.0) -> Image.Image:
+        return trace.mm_grid(self.image.copy(), self.s, self.v, self.px_per_mm, grid_mm)
+
+
+def crop(photo, s, v, cam=None, chart=None, face=None) -> Crop:
+    """The part s × v mm of a surface, flattened: by a camera and its chart, or by a `rectify.Face` (four corners clicked
+    on a flat face). A photo taken square on: `camera.facing` and `Flat()`."""
+    if (face is None) == (cam is None or chart is None):
+        raise ValueError('give either cam and chart, or face')
+    if s[1] <= s[0] or v[1] <= v[0]:
+        raise ValueError(f's {tuple(s)} and v {tuple(v)}: give (low, high) in mm')
+    image = photo if isinstance(photo, Image.Image) else Image.open(photo)
+
+    def to_photo(ss, vv):
+        if face is not None:
+            return face.photo_px(np.stack([ss, vv], -1))
+        return cam.project(chart.place(ss, vv))[0]
+
+    resolution = _resolution(to_photo, s, v)
+    scale = min(max(CROP_PER_PHOTO * resolution, CROP_LEAST), SIDE / max(s[1] - s[0], v[1] - v[0]))
+    ss, vv = np.meshgrid(np.arange(s[0], s[1], 1 / scale), np.arange(v[1], v[0], -1 / scale))
+    at = to_photo(ss, vv)
+    inside = ((at >= 0) & (at <= np.array(image.size) - 1)).all(-1)
+    if 'A' in image.getbands():
+        alpha = np.asarray(image.getchannel('A'), float)
+        inside &= map_coordinates(alpha, [at[..., 1], at[..., 0]], order=1) > 128
+    if face is None:
+        lens, _ = cam.rays(np.zeros(2))
+        inside &= ((lens - chart.place(ss, vv)) * chart.normal(ss, vv)).sum(-1) > 0
+    if not inside.any():
+        raise ValueError(f'nothing of s {tuple(s)}, v {tuple(v)} is seen in the photo: check the camera and the chart')
+    return Crop(Image.fromarray(trace.sampled(image, at, order=3)), tuple(s), tuple(v), float(scale), resolution,
+                inside, at)
+
+
+def _resolution(to_photo, s, v, d: float = 1e-3) -> float:
+    """Photo px per mm of the surface, in the direction that has least, at the place that has least."""
+    ss, vv = np.meshgrid(np.linspace(*s, 9), np.linspace(*v, 9))
+    columns = [(to_photo(ss + ds, vv + dv) - to_photo(ss, vv)) / d for ds, dv in ((d, 0), (0, d))]
+    return float(np.linalg.svd(np.stack(columns, -1), compute_uv=False).min())
+
+
+@dataclass(frozen=True)
+class Trace:
+    """One traced line. points: its middle, (s, v) mm. photo: the same places in photo pixels."""
+    name: str
+    points: np.ndarray
+    width: float
+    confidence: float
+    state: str
+    photo: np.ndarray
+
+    @property
+    def length(self) -> float:
+        return float(np.linalg.norm(np.diff(self.points, axis=0), axis=1).sum())
+
+
+@dataclass(frozen=True)
+class Shape:
+    """One filled mark. outline and openings: closed rings, (s, v) mm. widest: of the largest circle inside it."""
+    name: str
+    outline: np.ndarray
+    openings: tuple
+    widest: float
+    confidence: float
+    state: str
+
+
+@dataclass(frozen=True)
+class Reading:
+    photo_px_per_mm: float
+    lines: tuple = ()
+    shapes: tuple = ()
+
+    @property
+    def resolved_mm(self) -> float:
+        return RESOLVE_PX / self.photo_px_per_mm
+
+    def _are(self, items, state) -> tuple:
+        return tuple(q for q in items if q.state == state)
+
+    @property
+    def lines_to_build(self) -> tuple:
+        return self._are(self.lines, BUILD)
+
+    @property
+    def lines_by_hand(self) -> tuple:
+        return self._are(self.lines, HAND)
+
+    @property
+    def shapes_to_build(self) -> tuple:
+        return self._are(self.shapes, BUILD)
+
+    def strokes(self, depth: float, section: str = 'round', raised: bool = False) -> list:
+        """relief.Stroke per line that casts: grooves `depth` deep, or wires that high when raised. The photo gives no
+        depth: it is a decision."""
+        return [relief.Stroke(t.name, t.points, t.width, depth if raised else -depth, section)
+                for t in self.lines_to_build]
+
+    def levels(self, height: float, ground: float = 0.0) -> list:
+        """relief.Level per filled mark that casts, its openings at `ground`."""
+        out = []
+        for q in self.shapes_to_build:
+            out.append(relief.Level(q.name, q.outline, height))
+            out += [relief.Level(f'{q.name}.{i}', ring, ground) for i, ring in enumerate(q.openings, 1)]
+        return out
+
+    def photo_paths(self) -> list:
+        """The read lines in photo pixels, for `chase.on_clay` on a sculpted form."""
+        return [t.photo for t in self.lines_to_build + self.lines_by_hand]
+
+    def drop(self, *names: str) -> Reading:
+        missing = set(names) - {q.name for q in self.lines + self.shapes}
+        if missing:
+            raise ValueError(f'no such mark in this reading: {sorted(missing)}')
+        return replace(self, lines=tuple(t for t in self.lines if t.name not in names),
+                       shapes=tuple(q for q in self.shapes if q.name not in names))
+
+    def remarks(self) -> tuple:
+        """Lines for the spec sheet (Piece.remarks)."""
+        out, photo = [], f'photo {self.photo_px_per_mm:.0f} px/mm'
+        hand = self.lines_by_hand
+        if hand:
+            widths = [t.width for t in hand]
+            out.append(f'hand engraving after casting, not in the file: {len(hand)} lines, '
+                       f'{sum(t.length for t in hand):.0f} mm in all, {min(widths):.2f} to {max(widths):.2f} mm wide, '
+                       f'under the {relief.STROKE_MIN} mm casting floor ({photo}); follow the customer\'s photo')
+        small = self._are(self.shapes, HAND)
+        if small:
+            out.append(f'hand engraving after casting, not in the file: {len(small)} marks under the '
+                       f'{relief.STROKE_MIN} mm casting floor ({photo}); follow the customer\'s photo')
+        faint = self._are(self.lines + self.shapes, UNRESOLVED)
+        if faint:
+            out.append(f'{len(faint)} marks finer than {self.resolved_mm:.2f} mm show in the photo ({photo}) and '
+                       'cannot be read: nothing is modelled for them; a hand engraver decides them from the piece')
+        return tuple(out)
+
+    def report(self) -> str:
+        rows = [f'photo {self.photo_px_per_mm:.1f} px/mm here: marks under {self.resolved_mm:.2f} mm are not resolved; '
+                f'the casting floor is {relief.STROKE_MIN} mm', 'mark   state        confidence   width mm   length mm']
+        rows += [f'{t.name:<6} {t.state:<12} {t.confidence:>10.2f} {t.width:>10.2f} {t.length:>11.1f}' for t in self.lines]
+        rows += [f'{q.name:<6} {q.state:<12} {q.confidence:>10.2f} {q.widest:>10.2f}           -' for q in self.shapes]
+        return '\n'.join(rows)
+
+    def overlay(self, crop: Crop) -> Image.Image:
+        """The crop with every mark in its state's colour and its name: green built, orange by hand, red not resolved,
+        magenta doubtful."""
+        out = crop.image.copy()
+        d = ImageDraw.Draw(out)
+        marks = [(t, [t.points]) for t in self.lines] + [(q, [q.outline, *q.openings]) for q in self.shapes]
+        for q, rings in marks:
+            for ring in rings:
+                d.line([tuple(p) for p in crop.px(ring)], fill=COLOURS[q.state], width=2)
+            d.text(tuple(crop.px(rings[0][0])), q.name, fill=COLOURS[q.state], font_size=16)
+        return out
+
+    def save(self, path) -> None:
+        data = asdict(self)
+        Path(path).write_text(json.dumps(data, default=lambda a: np.round(a, 4).tolist()), encoding='utf-8')
+
+
+def load(path) -> Reading:
+    d = json.loads(Path(path).read_text(encoding='utf-8'))
+    lines = tuple(Trace(**{**t, 'points': np.array(t['points']), 'photo': np.array(t['photo'])}) for t in d['lines'])
+    shapes = tuple(Shape(**{**q, 'outline': np.array(q['outline']),
+                            'openings': tuple(np.array(r) for r in q['openings'])}) for q in d['shapes'])
+    return Reading(d['photo_px_per_mm'], lines, shapes)
+
+
+# ---------------------------------------------------------------- reading
+
+def _light(crop: Crop) -> np.ndarray:
+    """The crop's brightness, its grain below the photo's pixel taken out."""
+    return nd.gaussian_filter(np.asarray(crop.image, float) @ LUMA, 0.5 * crop.px_per_mm / crop.photo_px_per_mm)
+
+
+def _inside(crop: Crop) -> np.ndarray:
+    return nd.binary_erosion(crop.seen, iterations=max(1, int(RIM_MM * crop.px_per_mm)), border_value=1)
+
+
+def _noise(light: np.ndarray, inside: np.ndarray, crop: Crop) -> float:
+    step = max(1, round(crop.px_per_mm / crop.photo_px_per_mm))          # one photo pixel apart
+    diff = np.abs(light[:, step:] - light[:, :-step])[inside[:, step:] & inside[:, :-step]]
+    return float(np.median(diff)) if diff.size else 0.0
+
+
+def _confidence(contrast: float, noise: float, wide_px: float) -> float:
+    """From how far the mark stands over the grain and how many photo pixels it has across."""
+    over = (contrast / max(noise, 1.0) - 3) / 7
+    across = (wide_px - 1) / 2
+    return float(np.clip(min(over, across), 0, 1))
+
+
+def _state(width: float, confidence: float, resolved: float) -> str:
+    if width < resolved:
+        return UNRESOLVED
+    if confidence < SURE:
+        return DOUBTFUL
+    return BUILD if width >= relief.STROKE_MIN - 0.02 else HAND
+
+
+def read_lines(crop: Crop, dark: bool = True) -> Reading:
+    """The lines of the crop: dark grooves, or bright ridges with dark=False."""
+    from skimage.morphology import remove_small_objects, skeletonize
+    light, inside = _light(crop), _inside(crop)
+    scale = crop.px_per_mm
+    size = int(WIDEST_MM * scale) | 1
+    other = nd.grey_closing(light, size=size) if dark else nd.grey_opening(light, size=size)
+    depth = np.where(inside, np.abs(other - light), 0.0)          # how far each place is darker (lighter) than round it
+    noise = _noise(light, inside, crop)
+    least = max(CONTRAST, NOISE_TIMES * noise)
+    core = (depth > least) & (depth > 0.5 * nd.maximum_filter(depth, size=int(0.4 * scale) | 1))
+    core = remove_small_objects(core, max_size=int((SHORT_MM * scale) ** 2 * 0.2))
+    paths = paths_of(skeletonize(core), int(0.1 * scale))
+    paths = [p for p in _joined(paths, JOIN_MM * scale) if len(p) >= SHORT_MM * scale]
+    traces = []
+    for path in paths:
+        middle, width, contrast = _across(depth, path, scale)
+        points = shapely.get_coordinates(shapely.LineString(crop.mm(middle)).simplify(FIT_MM))
+        confidence = _confidence(contrast, noise, width * crop.photo_px_per_mm)
+        at = crop.px(points)
+        photo = np.stack([map_coordinates(crop.photo_px[..., k], [at[:, 1], at[:, 0]], order=1, mode='nearest')
+                          for k in (0, 1)], 1)
+        traces.append((points, width, confidence, photo))
+    traces.sort(key=lambda t: -np.linalg.norm(np.diff(t[0], axis=0), axis=1).sum())
+    reading = Reading(crop.photo_px_per_mm)
+    return replace(reading, lines=tuple(
+        Trace(f'l{i}', points, round(width, 3), round(confidence, 2), _state(width, confidence, reading.resolved_mm), photo)
+        for i, (points, width, confidence, photo) in enumerate(traces, 1)))
+
+
+def _heading(path: np.ndarray, end: int, reach: int = 12) -> np.ndarray:
+    """The direction in which a path leaves at its first (end 0) or last (end -1) point."""
+    p = path if end == 0 else path[::-1]
+    way = p[0] - p[min(reach, len(p) - 1)]
+    return way / max(np.linalg.norm(way), 1e-9)
+
+
+def _joined(paths: list, gap_px: float) -> list:
+    """Paths whose ends meet and run on in one direction made one: a crossing or a fork had cut them."""
+    paths = [p for p in paths if len(p) > 1]
+    least = np.cos(np.radians(JOIN_DEG))
+    while True:
+        best = None
+        for i, a in enumerate(paths):
+            for j in range(i + 1, len(paths)):
+                for ea in (0, -1):
+                    for eb in (0, -1):
+                        gap = paths[j][eb] - a[ea]
+                        far = np.linalg.norm(gap)
+                        if far > gap_px:
+                            continue
+                        out, back = _heading(a, ea), _heading(paths[j], eb)
+                        on = -out @ back
+                        if on >= least and (far < 3 or (out @ gap / far >= least)) and (best is None or far < best[0]):
+                            best = far, i, j, ea, eb
+        if best is None:
+            return paths
+        _, i, j, ea, eb = best
+        first = paths[i][::-1] if ea == 0 else paths[i]
+        second = paths[j] if eb == 0 else paths[j][::-1]
+        paths = [p for k, p in enumerate(paths) if k not in (i, j)] + [np.r_[first, second]]
+
+
+def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarray, float, float]:
+    """(the line's middle in crop px, its width mm, its contrast), measured across it at half its depth."""
+    smooth = nd.gaussian_filter1d(path.astype(float), 3, axis=0, mode='nearest')
+    way = np.gradient(smooth, axis=0)
+    way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
+    normal = np.stack([-way[:, 1], way[:, 0]], 1)
+    t = np.arange(-WIDEST_MM * scale, WIDEST_MM * scale + .5, .5)
+    at = smooth[:, None] + normal[:, None] * t[None, :, None]
+    cut = map_coordinates(depth, [at[..., 1], at[..., 0]], order=1)
+    zero = len(t) // 2
+    near = slice(zero - 4, zero + 5)
+    peak = cut[:, near].max(1)
+    top = zero - 4 + cut[:, near].argmax(1)
+    under = cut < 0.5 * peak[:, None]
+    under[:, [0, -1]] = True
+    k = np.arange(len(t))
+    low = np.where(under & (k < top[:, None]), k, 0).max(1)
+    high = np.where(under & (k > top[:, None]), k, len(t) - 1).min(1)
+    width = (t[high] - t[low] - .5) / scale
+    middle = smooth + normal * ((t[low] + t[high]) / 2)[:, None]
+    middle = nd.median_filter(middle, size=(5, 1), mode='nearest')
+    return middle, float(np.median(width)), float(np.median(peak))
+
+
+def read_shapes(crop: Crop, dark: bool = True) -> Reading:
+    """The filled marks of the crop that are darker (lighter) than the metal round them: solid letters, small motifs.
+    A mark that runs out of the crop or of what is seen has no outline and is left out."""
+    from skimage import filters, measure, morphology
+    light, inside = _light(crop), _inside(crop)
+    noise = _noise(light, inside, crop)
+    reading = Reading(crop.photo_px_per_mm)
+    cut = filters.threshold_otsu(light[inside])
+    mark = inside & ((light < cut) if dark else (light >= cut))
+    if not mark.any() or (mark == inside).all():
+        return reading
+    contrast = abs(float(np.median(light[mark]) - np.median(light[inside & ~mark])))
+    if contrast < max(CONTRAST, NOISE_TIMES * noise):
+        return reading                                   # one even metal: Otsu splits its grain too
+    mark = morphology.remove_small_objects(mark, max_size=int((0.15 * crop.px_per_mm) ** 2))
+    lab = measure.label(mark)
+    open_sides = nd.binary_dilation(~inside) | _frame(inside.shape)
+    shapes = []
+    for k, at in enumerate(nd.find_objects(lab), 1):
+        piece = np.pad(lab[at] == k, 2)
+        if (open_sides[at] & piece[2:-2, 2:-2]).any():
+            continue
+        origin = np.array([at[1].start, at[0].start]) - 2
+        rings = measure.find_contours(piece.astype(float), 0.5)
+        area = shapely.build_area(MultiLineString([crop.mm(ring[:, ::-1] + origin) for ring in rings])).simplify(0.02)
+        for part in shapely.get_parts(area):
+            widest = float(2 * nd.distance_transform_edt(piece).max() / crop.px_per_mm)
+            confidence = _confidence(contrast, noise, widest * crop.photo_px_per_mm)
+            shapes.append((part, widest, confidence))
+    shapes.sort(key=lambda q: -q[0].area)
+    return replace(reading, shapes=tuple(
+        Shape(f's{i}', np.array(part.exterior.coords), tuple(np.array(r.coords) for r in part.interiors),
+              round(widest, 3), round(confidence, 2), _state(widest, confidence, reading.resolved_mm))
+        for i, (part, widest, confidence) in enumerate(shapes, 1)))
+
+
+def _frame(shape) -> np.ndarray:
+    out = np.zeros(shape, bool)
+    out[[0, -1]], out[:, [0, -1]] = True, True
+    return out
+
+
+@dataclass(frozen=True)
+class BeadRow:
+    """A row of beads. path: the line given, (s, v) mm. diameter: the trade's, from the pitch; the photo's light does
+    not show a bead's own edge. Build with cad.ornaments.milgrain(chart.place(*path.T), diameter, closed=False,
+    pitch=pitch): under 0.4 mm it models nothing and gives the spec sheet's note."""
+    path: np.ndarray
+    pitch: float
+    diameter: float
+    count: int
+    confidence: float
+
+
+def read_beads(crop: Crop, line) -> BeadRow:
+    """Pitch and count of the beads along `line`, (s, v) mm from the first bead's middle to the last's."""
+    from scipy.signal import find_peaks
+    path = np.asarray(line, float)
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    step, pad = 1 / crop.px_per_mm, 0.3
+    length = float(along[-1])
+    t = np.arange(-pad, length + pad, step)
+    ends = [(path[0] - path[1]), (path[-1] - path[-2])]
+    ends = [e / np.linalg.norm(e) * pad for e in ends]
+    walk = np.r_[[path[0] + ends[0]], path, [path[-1] + ends[1]]]
+    along = np.r_[-pad, along, length + pad]
+    at = crop.px(np.stack([np.interp(t, along, walk[:, k]) for k in (0, 1)], 1))
+    way = np.gradient(at, axis=0)
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    across = np.linspace(-BEAD_ACROSS_MM, BEAD_ACROSS_MM, 9) * crop.px_per_mm
+    band = at[None] + np.stack([-way[:, 1], way[:, 0]], 1)[None] * across[:, None, None]
+    light = _light(crop)                                    # averaged across: touching beads barely dip in the middle
+    profile = map_coordinates(light, [band[..., 1], band[..., 0]], order=1, mode='nearest').mean(0)
+    wave = profile - nd.uniform_filter1d(profile, int(1.0 / step), mode='nearest')
+    seen = np.correlate(wave, wave, 'full')[len(wave) - 1:]
+    seen = seen / np.maximum(len(wave) - np.arange(len(wave)), 1) / max(wave.var(), 1e-9)
+    least = max(2, int(RESOLVE_PX / crop.photo_px_per_mm / step))
+    most = int(length / 2 / step) + 1
+    peaks, _ = find_peaks(seen[:most])
+    peaks = peaks[(peaks >= least) & (seen[peaks] > BEAD_MATCH)]
+    noise = _noise(light, _inside(crop), crop)
+    if not len(peaks) or np.percentile(wave, 90) - np.percentile(wave, 10) < max(CONTRAST, NOISE_TIMES * noise):
+        raise ValueError(f'no row of beads along this line: nothing repeats in the photo at {RESOLVE_PX} photo px '
+                         'or more; look at the crop, and write what is there as hand work')
+    k = int(peaks[0])
+    a, b, c = seen[k - 1:k + 2]
+    pitch = (k + 0.5 * (a - c) / (a - 2 * b + c)) * step
+    return BeadRow(path, float(round(pitch, 3)), float(round(pitch + OVERLAP_MM, 3)),
+                   int(round(length / pitch)) + 1, float(round(min(1.0, seen[k]), 2)))

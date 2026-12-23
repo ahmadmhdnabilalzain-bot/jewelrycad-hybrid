@@ -1,0 +1,200 @@
+"""bench.detail on photos made from known lines: what is traced lies where it was drawn, and nothing else is made up.
+
+    uv run python engine/bench/test_detail.py            # no Blender, no network; about a minute
+
+The photos are rendered from a drawing in mm through a camera onto a chart (supersampled, with noise), so every place and
+width has a true value.
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+import shapely
+from PIL import Image, ImageDraw
+from shapely.geometry import LineString, Point, Polygon
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench import detail, relief
+from bench.camera import facing
+from bench.trace import Finger, Flat
+
+GOLD, DARK, LIGHT = (212, 170, 90), (60, 42, 20), (250, 228, 170)
+S, V = (-5.0, 5.0), (-3.0, 3.0)
+TRUTH_PX = 200                                    # px/mm of the drawing the photos are made from
+PHOTO = (720, 520)
+LINES = {                                         # middle line, width mm
+    'bar': (np.array([(-4.0, 1.8), (0.5, 1.8)]), 0.40),
+    'arc': (np.array([(-2.5 + 1.5 * np.cos(a), -0.9 + 1.5 * np.sin(a)) for a in np.linspace(0.3, 2.8, 60)]), 0.35),
+    'hair': (np.array([(-4.0, -2.3), (0.5, -2.3)]), 0.12),
+}
+ELL = Polygon([(1.6, 2.2), (2.6, 2.2), (2.6, -0.2), (4.2, -0.2), (4.2, -1.2), (1.6, -1.2)])
+ROW_V, ROW_PITCH, ROW = -2.3, 0.6, (1.4, 4.4)     # a milgrain row right of the hair line
+
+
+def _px(mm):
+    p = np.asarray(mm, float)
+    return [tuple(q) for q in np.stack([(p[..., 0] - S[0]) * TRUTH_PX, (V[1] - p[..., 1]) * TRUTH_PX], -1)]
+
+
+def drawing(lines=(), ell=False, row=False) -> np.ndarray:
+    im = Image.new('RGB', (int((S[1] - S[0]) * TRUTH_PX), int((V[1] - V[0]) * TRUTH_PX)), GOLD)
+    d = ImageDraw.Draw(im)
+    for name in lines:
+        line, width = LINES[name]
+        d.polygon(_px(shapely.get_coordinates(LineString(line).buffer(width / 2, cap_style='flat'))), fill=DARK)
+    if ell:
+        d.polygon(_px(ELL.exterior.coords), fill=DARK)
+    if row:
+        d.polygon(_px([(ROW[0] - .4, ROW_V + .4), (ROW[1] + .4, ROW_V + .4), (ROW[1] + .4, ROW_V - .4),
+                       (ROW[0] - .4, ROW_V - .4)]), fill=DARK)
+        for s in np.arange(ROW[0], ROW[1] + 1e-6, ROW_PITCH):
+            d.polygon(_px(shapely.get_coordinates(Point(s, ROW_V).buffer(0.29).exterior)), fill=LIGHT)
+    return np.asarray(im, float)
+
+
+def photograph(art, cam, chart, seed: int = 1, over: int = 3, noise: float = 2.0) -> Image.Image:
+    """The drawing on the chart as the camera sees it; transparent beside it."""
+    w, h = cam.width, cam.height
+    y, x = np.mgrid[0:h * over, 0:w * over]
+    o, d = cam.rays(np.stack([(x + .5) / over - .5, (y + .5) / over - .5], -1))
+    at = chart.read(chart.hit(o, d))
+    col, row = (at[..., 0] - S[0]) * TRUTH_PX, (V[1] - at[..., 1]) * TRUTH_PX
+    on = np.isfinite(col) & (col >= 0) & (row >= 0) & (col < art.shape[1] - 1) & (row < art.shape[0] - 1)
+    out = np.zeros((h * over, w * over, 4))
+    out[on] = np.c_[art[row[on].astype(int), col[on].astype(int)], np.full(on.sum(), 255)]
+    out = out.reshape(h, over, w, over, 4).mean((1, 3))
+    out[..., :3] += np.random.default_rng(seed).normal(0, noise, out[..., :3].shape)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def camera(px_per_mm: float = 45, tilt=(25.0, 10.0)):
+    size = (int(PHOTO[0] * px_per_mm / 45), int(PHOTO[1] * px_per_mm / 45))
+    return facing(size, 1 / px_per_mm, (size[0] / 2, size[1] / 2), tilt, dist=120)
+
+
+@lru_cache(maxsize=None)
+def read_on(chart_name: str, px_per_mm: float = 45, lines=('bar', 'arc', 'hair')):
+    chart = {'flat': Flat(0), 'finger': Finger(9.0)}[chart_name]
+    cam = camera(px_per_mm)
+    photo = photograph(drawing(lines), cam, chart)
+    crop = detail.crop(photo, (S[0] + .3, S[1] - .3), (V[0] + .2, V[1] - .2), cam=cam, chart=chart)
+    return crop, detail.read_lines(crop)
+
+
+def near(traces, name) -> tuple[float, float, float]:
+    """(share of the drawn line that a trace runs along, mean distance mm of those traces from it, their width mm)."""
+    line, width = LINES[name]
+    true = LineString(line)
+    mine = [t for t in traces if np.median([true.distance(Point(p)) for p in t.points]) < width]
+    if not mine:
+        return 0.0, np.inf, 0.0
+    cover = shapely.union_all([LineString(t.points).buffer(width / 2 + .08) for t in mine])
+    off = np.mean([true.distance(Point(p)) for t in mine for p in t.points])
+    return true.intersection(cover).length / true.length, float(off), float(np.median([t.width for t in mine]))
+
+
+def check_lines(chart_name: str):
+    _, reading = read_on(chart_name)
+    for name in ('bar', 'arc'):
+        cover, off, width = near(reading.lines_to_build, name)
+        print(f'  {chart_name} {name}: cover {cover:.2f}, off {off:.3f} mm, width {width:.3f} (true {LINES[name][1]})')
+        assert cover > .9 and off < .05 and abs(width - LINES[name][1]) < .08, (name, cover, off, width)
+    for t in reading.lines:                                  # nothing is invented: every trace lies on a drawn line
+        far = min(LineString(l).distance(Point(p)) - w / 2 for l, w in LINES.values() for p in t.points)
+        assert far < .1, (t.name, far)
+
+
+def test_lines_are_traced_in_mm_from_a_slanted_flat_face():
+    check_lines('flat')
+
+
+def test_lines_are_traced_in_mm_from_a_band():
+    check_lines('finger')
+
+
+def test_a_line_under_the_casting_floor_is_hand_engraving_and_is_not_built():
+    crop, reading = read_on('flat')
+    cover, off, width = near(reading.lines_by_hand, 'hair')
+    print(f'  hair: cover {cover:.2f}, off {off:.3f} mm, width {width:.3f} (true 0.12), photo {crop.photo_px_per_mm:.0f} px/mm')
+    assert cover > .8 and off < .05 and width < .25
+    assert near(reading.lines_to_build, 'hair')[0] == 0
+    assert all(s.width >= relief.STROKE_MIN for s in reading.strokes(0.25))
+    said = ' | '.join(reading.remarks())
+    assert 'hand engrav' in said and 'px/mm' in said, said
+
+
+def test_a_coarse_photo_says_what_it_cannot_resolve_and_builds_none_of_it():
+    crop, reading = read_on('flat', px_per_mm=9)
+    assert near(reading.lines_to_build, 'hair')[0] == 0 and near(reading.lines_by_hand, 'hair')[0] == 0
+    assert reading.resolved_mm > .2 and f'{reading.resolved_mm:.2f} mm' in reading.report()
+
+
+def test_bare_gold_gives_no_line():
+    _, reading = read_on('flat', lines=())
+    assert not reading.lines and not reading.strokes(0.25), [t.name for t in reading.lines]
+
+
+def test_the_strokes_build_a_closed_relief():
+    _, reading = read_on('flat')
+    field = relief.Level('field', [(-4.7, -2.8), (4.7, -2.8), (4.7, 2.8), (-4.7, 2.8)], 0)
+    body = relief.plaque(Flat(), relief.Motif((field,), tuple(reading.strokes(0.25))))
+    assert body.is_watertight
+    at = [(-2.0, 1.8), (-2.0, 0.9)]                      # on the drawn bar, and on bare gold
+    deep = relief.skin_height(body, Flat(), np.array(at))
+    assert deep[0] < -.2 and abs(deep[1]) < .03, deep
+
+
+def test_a_filled_motif_comes_back_as_its_outline():
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(drawing(ell=True), cam, chart), (0.8, 4.7), (-2.0, 2.8), cam=cam, chart=chart)
+    reading = detail.read_shapes(crop)
+    (shape,) = reading.shapes_to_build
+    got = Polygon(shape.outline)
+    iou = got.intersection(ELL).area / got.union(ELL).area
+    print(f'  ell: overlap {iou:.3f}')
+    assert iou > .93 and not shape.openings
+    levels = reading.levels(0.3)
+    assert [lv.height for lv in levels] == [0.3]
+
+
+def test_a_milgrain_row_gives_pitch_and_count():
+    cam, chart = camera(), Flat(0)
+    photo = photograph(drawing(row=True), cam, chart)
+    crop = detail.crop(photo, (ROW[0] - .5, ROW[1] + .5), (ROW_V - .6, ROW_V + .6), cam=cam, chart=chart)
+    row = detail.read_beads(crop, [(ROW[0] - .02, ROW_V), (ROW[1] + .02, ROW_V)])
+    print(f'  row: pitch {row.pitch:.3f} mm (true {ROW_PITCH}), {row.count} beads, confidence {row.confidence:.2f}')
+    assert abs(row.pitch - ROW_PITCH) < .02 and row.count == 6 and row.confidence > .5
+    bare = detail.crop(photograph(drawing(), cam, chart), (ROW[0] - .5, ROW[1] + .5), (ROW_V - .6, ROW_V + .6), cam=cam,
+                       chart=chart)
+    try:
+        detail.read_beads(bare, [(ROW[0], ROW_V), (ROW[1], ROW_V)])
+    except ValueError as e:
+        assert 'no row of beads' in str(e)
+    else:
+        raise AssertionError('beads were read off bare gold')
+
+
+def test_a_reading_is_saved_and_loaded_for_build_py():
+    crop, reading = read_on('flat')
+    with tempfile.TemporaryDirectory() as out:
+        reading.save(Path(out) / 'face.json')
+        again = detail.load(Path(out) / 'face.json')
+    assert [t.name for t in again.lines] == [t.name for t in reading.lines]
+    assert np.allclose(again.lines[0].points, reading.lines[0].points, atol=1e-3)
+    assert again.remarks() == reading.remarks()
+    kept = again.drop(again.lines[0].name)
+    assert len(kept.lines) == len(again.lines) - 1
+    assert reading.overlay(crop).size == crop.image.size
+    px = reading.photo_paths()
+    assert len(px) == len(reading.lines_to_build) + len(reading.lines_by_hand) and px[0].shape[1] == 2
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name, flush=True)

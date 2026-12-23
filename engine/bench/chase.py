@@ -51,7 +51,7 @@ def dark_lines(photo, mask: np.ndarray, strongest: float = STRONGEST) -> list[np
     """Polylines (n, 2) in photo pixels along the dark grooves inside `mask`, longest first. strongest: percentile of the ridge
     response above which a pixel is a groove; higher gives fewer, surer cuts."""
     from skimage.filters import sato
-    from skimage.measure import approximate_polygon, label
+    from skimage.measure import approximate_polygon
     from skimage.morphology import remove_small_objects, skeletonize
     mask = np.asarray(mask, bool)
     if not mask.any():
@@ -60,16 +60,22 @@ def dark_lines(photo, mask: np.ndarray, strongest: float = STRONGEST) -> list[np
     ridge = sato(lum, sigmas=RIDGE_SIGMAS_PX, black_ridges=True)
     groove = (ridge > np.percentile(ridge[mask], strongest)) & mask
     groove = remove_small_objects(groove, max_size=MIN_PX)
-    bones = skeletonize(groove)
+    paths = [approximate_polygon(p, FIT_PX) for p in paths_of(skeletonize(groove), MIN_PX)]
+    return sorted(paths, key=lambda p: -np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
+
+
+def paths_of(bones: np.ndarray, least_px: int) -> list[np.ndarray]:
+    """A skeleton as simple pixel paths (x, y), cut at its forks."""
+    from skimage.measure import label
     beside = ndimage.convolve(bones.astype(int), np.ones((3, 3), int), mode='constant') - bones
-    bones &= ~(bones & (beside > 2))                                  # cut at forks: every piece is one simple path
+    bones = bones & ~(bones & (beside > 2))
     lab = label(bones, connectivity=2)
     paths = []
     for k, at in enumerate(ndimage.find_objects(lab), 1):
         pts = np.argwhere(lab[at] == k)[:, ::-1] + [at[1].start, at[0].start]
-        if len(pts) >= MIN_PX:
-            paths.append(approximate_polygon(_in_order(pts), FIT_PX))
-    return sorted(paths, key=lambda p: -np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
+        if len(pts) >= least_px:
+            paths.append(_in_order(pts))
+    return paths
 
 
 def _in_order(pts: np.ndarray) -> np.ndarray:
