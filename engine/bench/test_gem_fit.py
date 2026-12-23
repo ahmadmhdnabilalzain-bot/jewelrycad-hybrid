@@ -303,6 +303,15 @@ def test_a_record_from_outside_is_checked_at_the_edge():
             raise AssertionError(bad)
 
 
+def test_a_weld_through_a_trimesh_keeps_the_record():
+    metal, stone = _pave(1.5)
+    welded = seats.trimesh_to_manifold(seats.manifold_to_trimesh(metal)).simplify(.0001)     # as rg154 welds
+    assert gem_fit.check(seats.manifold_to_trimesh(welded), [stone]) == ([], [])
+    moved = welded.translate((2.0, 0, 0))                                                   # and moved after it
+    there = replace(stone, position=tuple(np.add(stone.position, (2.0, 0, 0))))
+    assert gem_fit.check(seats.manifold_to_trimesh(moved), [there]) == ([], [])
+
+
 def _as_export(stone):
     from cad import quality
     return quality._export_stone(stone)

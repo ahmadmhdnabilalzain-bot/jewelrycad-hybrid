@@ -264,12 +264,17 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
     man = m3d.Manifold(mesh)
     if man.status() != m3d.Error.NoError:
         raise ValueError(f"mesh is not manifold: {man.status()}")
+    if record := tm.metadata.get("seats"):
+        # a weld through a trimesh keeps the record: it rides beside the new solid, whose geometry is untouched
+        man = man.as_original()
+        CARRIED[man.original_id()] = record
     return man
 
 
 # The seat record: every library seat cutter is tagged where it is made, the mesh kernel carries the tag and the pose
 # through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
 CUTS: dict[int, tuple] = {}
+CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
 SEAT_KINDS = ("round", "pave", "collet", "fancy", "head")
 PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
 def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
@@ -288,7 +293,14 @@ def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[tuple, np.ndarray]]:
     moved = np.asarray(mesh.run_transform, float)
     # the kernel leaves the transforms out when nothing was moved
     poses = moved.reshape(len(ids), 4, 3) if moved.size else np.tile(np.eye(4, 3), (len(ids), 1, 1))
-    return [(CUTS[tag], pose.T) for tag, pose in zip(ids.tolist(), poses) if tag in CUTS]
+    out = []
+    for tag, moved_by in zip(ids.tolist(), poses):
+        pose = moved_by.T
+        if tag in CUTS:
+            out.append((CUTS[tag], pose))
+        for spec, at in CARRIED.get(tag, ()):
+            out.append((spec, np.column_stack([pose[:, :3] @ at[:, :3], pose[:, :3] @ at[:, 3] + pose[:, 3]])))
+    return out
 
 
 def seat_level(spec: tuple) -> float:
