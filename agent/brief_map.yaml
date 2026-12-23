@@ -240,7 +240,8 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
-    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md]
+    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md,
+             'agent/skills/old_types.md#Fibula (safety-pin brooch, penannular)', 'agent/skills/old_types.md#Disc brooch (cast disc, rosette, medallion brooch)']
     tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
@@ -379,6 +380,9 @@ parts:
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
             'engine/bench/part_library/shank.py#lattice']
+  - match: [motif.flower]
+    stage: 4
+    skills: [agent/skills/living_form.md]
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -394,10 +398,11 @@ parts:
     tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
   - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, head.figurative, shank.figure]
     stage: 2
-    skills: [agent/skills/animals.md]
+    rules: ['agent/skills/living_form.md#5. Typical faults of a carved creature']
+    skills: [agent/skills/living_form.md, agent/skills/animals.md]
   - match: [motif.human, relief.figurative]
     stage: 2
-    skills: [agent/skills/human_figure.md]
+    skills: [agent/skills/human_figure.md, agent/skills/living_form.md]
   - match: [style.gulf_bridal]
     rules: ['agent/skills/styles_eastern.md#Gulf bridal?Layout', 'agent/skills/styles_eastern.md#Gulf bridal?Build']
     skills: ['agent/skills/styles_eastern.md#Gulf bridal']
@@ -416,6 +421,18 @@ parts:
   - match: [style.maghreb]
     rules: ['agent/skills/styles_eastern.md#Maghreb (Morocco)?Wrong']
     skills: ['agent/skills/styles_eastern.md#Maghreb (Morocco)']
+  - match: [motif.clasped_hands]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Clasped-hand ring (fede, claddagh, gimmel)']
+  - match: [motif.buckle]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Buckle ring (garter, belt)']
+  - match: [motif.coil]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Coiled-wire work']
+  - match: [style.najdi]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Central Arabian (Najd) geometry']
   - match: [style.victorian]
     skills: ['agent/skills/styles_western.md#Victorian']
   - match: [style.art_nouveau]
