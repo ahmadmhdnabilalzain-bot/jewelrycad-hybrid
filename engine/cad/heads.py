@@ -439,8 +439,9 @@ def _bead(xy, bd: float, top_z: float, foot_z: float) -> m3d.Manifold:
     (seats.bead_pin: the bead is cast on a post, never floating). The seat cutters of its stones notch it where it
     leans over their girdles, as a designer's boolean does."""
     zc = top_z - bd / 2
-    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, K.segments(0.4 * bd))
-    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + K.ball(bd / 2, (xy[0], xy[1], zc))
+    # facets no narrower than 0.095 mm (strict=False): at 72 a bead a large pave took 8.6 M triangles (CC-08)
+    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, K.segments(0.4 * bd, False))
+    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + K.ball(bd / 2, (xy[0], xy[1], zc), False)
 
 
 def _hold_offset(h: float, r_stone: float, r_bead: float, overlap: float) -> float:
