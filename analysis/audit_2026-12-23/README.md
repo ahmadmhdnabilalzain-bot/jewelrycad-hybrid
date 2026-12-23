@@ -1,4 +1,4 @@
-# What is missing, ranked (2026-12-23, 08:15 UTC)
+# What is missing, ranked (2026-12-23, 08:10 UTC)
 
 The target: one photo of any jewelry in, a castable checked gold STL + 3DM + spec sheet out, the same piece, two weights, within one
 hour, by an agent alone. Proven on sealed photos with zero failures.
@@ -7,7 +7,7 @@ hour, by an agent alone. Proven on sealed photos with zero failures.
 none of those verdicts can be tied to the signed file (14, PC-02/03). They are not lost: each must be signed again and read again. No photo that
 the builders had never seen has been finished within the hour. No piece has been cast in metal.
 
-The audit read every line in 14 slices: 165 findings, 11 of them could let a wrong or uncastable piece out ([findings/](findings/)).
+The audit read every line in 14 slices: 165 findings, 11 of the worst grade ([findings/](findings/)).
 
 ## The gaps, worst first
 
