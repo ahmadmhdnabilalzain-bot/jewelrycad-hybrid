@@ -329,3 +329,13 @@ if __name__ == '__main__':
         if name.startswith('test_'):
             test()
             print(name, 'ok')
+
+
+def test_without_fill_only_the_stones_given_are_set():
+    clay = dome(1.6)
+    at = [(x, y, float(np.sqrt(49 - x * x - y * y)) - 3) for x in (-1.6, 0.0, 1.6) for y in (-.8, .8)]
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), (1.2,), lay='centres', at=at,
+                    seen_mm=np.full(len(at), 1.2))
+    laid = P.pave(clay, [field], ORDER, fill=False)
+    assert len(laid.stones) == len(at) and laid.report['problems'] == [], laid.report
+    assert P.held_beads(repair.to_manifold(laid.metal), laid.stones).min() >= 3
