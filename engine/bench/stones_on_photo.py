@@ -642,10 +642,10 @@ GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in 
 PITCH_SURE_MM = 0.075      # what the pitch cannot say: 0.025 of the gap, and 0.05 of the two marked middles
 COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands over the girdle it holds
 # How far a readable mark's edge is off, 95 times in 100: 90 blind marks on rendered white stones of 40 px and more.
-# Under 40 px a white seat was read as the stone, 27 % large (13 stones, one piece). TODO: renders only; set both again
-# when photos with known stone sizes are marked
+# Under MIN_PX: on phone-like renders errors reached 41 %, at 100 px and more 1.7 % (21 stones). TODO: renders only; set both
+# again when photos with known stone sizes are marked
 RANGE_SHARE = .11
-MIN_PX = 40
+MIN_PX = 100
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 

@@ -254,8 +254,8 @@ part of the girdle, so the size is then always flagged. The mark is never overru
 gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
 table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
 `doubt` says "size uncertain: A to B mm" and the size stays as marked. `range_px`, per stone: the measures, 11 % either
-way (95 in 100 on rendered stones), narrowed to the sizes that are sold. A stone under 40 px across gets no range:
-"size not readable, ask or send a closer photo" (a white seat was read as such a stone, 27 % large). Only where all agree does a melee size within
+way (95 in 100 on rendered stones), narrowed to the sizes that are sold. **A stone under 100 px across gets
+no size from the photo**: ask, or ask for a closer photo. Only where all agree does a melee size within
 0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
 `start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
 
@@ -269,8 +269,20 @@ way (95 in 100 on rendered stones), narrowed to the sizes that are sold. A stone
 | the same, phone-like | 25 | 8.4 % | 41 % |
 
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
-stone. The 11 % and the 40 px were set on the clean renders and a first set of 7 library pieces. No real photo with known stone
+stone. The 11 % was set on the clean renders and a first set of 7 library pieces. No real photo with known stone
 sizes has been tried.
+
+Error against pixels across the stone, phone-like pictures (why the limit is 100 px):
+
+| px | 40-60 | 60-80 | 80-120 | 120-200 | 200+ |
+|---|---|---|---|---|---|
+| stones | 12 | 10 | 19 | 12 | 4 |
+| median | 7 % | 19 % | 4 % | 1 % | 0.4 % |
+| worst | 41 % | 30 % | 17 % | 2 % | 2 % |
+
+**Do not size a row from its pitch** (length divided by count, less a gap): the gap is 0.1 to 0.25 mm in touching rows
+and 0.8 mm in a spaced one, so the size is no better known than the gap. Tried on the marked sets: never better than the
+marks on the library pieces, 41 % off on a bezel row.
 **On the phone-like pictures the range does not hold:** the truth lay inside 25 of 32 (random settings) and 15 of 25
 (library pieces), not 95 in 100. Bezel and pave stones were the misses.
 
