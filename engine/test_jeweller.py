@@ -361,6 +361,33 @@ def test_a_lighter_version_of_another_shape_is_not_delivered():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
+    from bench import look
+    real, matt, during = look.beside_photo, look.matt, []
+
+    def draws(piece, out):
+        for _ in range(200):                            # out is <try>/pictures; the rebuild packs into <try>/packed
+            if (out.parent / 'packed').exists():
+                during.append(1)
+                break
+            time.sleep(.05)
+        return {}
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = draws
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and during, rep['reasons']
+            took = json.loads((Path(rep['folder']) / 'handover.json').read_text())['seconds']
+            assert {'rebuild', 'sign_off', 'sheet', 'matt', 'judge', 'lighter'} <= set(took), took
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
