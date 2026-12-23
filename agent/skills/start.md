@@ -69,7 +69,9 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **A stud with one round stone**: `{shape: head, points: the girdle, claw_tips: [[x, y] of every tip]}` (their count and angle are read; `claws: n` alone
   leaves the angle to the library).
   `claw_px:` the width of a claw on the photo, else the bench rule's diameter. The basket's depth is the rule's: a
-  front photo does not show it instead of a dome or plate: the library's claw
+  front photo does not show it.
+  On a view with the side showing (lean 40 degrees or more), `basket_low: [x, y]` (the foot's point furthest out) gives
+  the depth; else start.md says `depth not seen`: ask the customer instead of a dome or plate: the library's claw
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
 - **Stones**: each `shape: stones` field is seated in the front of the drafted body (beads up to 1.4 mm, the
   library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -231,6 +232,39 @@ def test_a_pairs_stone_fields_are_seated_in_both_castings():
             assert np.all(st.position[:2] > body.bounds[0][:2]) and np.all(st.position[:2] < body.bounds[1][:2])
             assert abs(st.position[2] - body.bounds[1][2]) < .6, (st.position, body.bounds)
         assert 'set in the body' in (folder / 'start.md').read_text()
+
+
+def test_basket_depth_is_read_when_marked_and_named_unseen_when_not():
+    from bench import camera
+    from cad import heads as H
+    size, mm = 7.12, .04                                                     # a stone of 178 px at 25 px a mm
+    for depth, lean, seen in ((1.6, 50.0, True), (3.2, 50.0, True), (2.4, 25.0, False)):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = max(np.hypot(*v[:2]) for v in np.asarray(H.claw_head('round', size, size, n_claws=4, base_mm=depth).shape.to_mesh()
+                    .vert_properties)[:, :3] if v[2] < -depth + .1)
+            elements = []
+            for i, x in enumerate((250, 650)):
+                cam = camera.facing((900, 500), .04, (x, 250), (lean, 0.0))
+                both = cam.project(np.array([[0, r, -depth], [0, -r, -depth]]))[0]
+                low = max(both, key=lambda q: np.linalg.norm(q - (x, 250)))
+                elements.append({'name': f'gem{i}', 'shape': 'head', 'claws': 4, 'points': ring(x, 250, 89, 89 * np.cos(np.radians(lean))),
+                                 'basket_low': low.round(1).tolist()})
+            folder = job(Path(tmp), [('ellipse', (150, 150, 350, 350)), ('ellipse', (550, 150, 750, 350))], {
+                'scale': SCALE, 'camera': {'left': {'tilt_deg': [lean, 0]}, 'right': {'tilt_deg': [lean, 0]}}, 'elements': elements})
+            start.start(folder)
+            assert built(folder).metal.is_watertight
+            text = (folder / 'start.md').read_text()
+            got = [float(t) for t in re.findall(r'basket depth read ([0-9.]+) mm', text)]
+            if seen:
+                assert len(got) == 2 and max(abs(g - depth) for g in got) < .25, (depth, got)
+            else:                                  # too straight on: a small error in the foot's radius doubles
+                assert not got and 'basket depth not seen' in text, (got, text)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), [('ellipse', (170, 170, 330, 330)), ('ellipse', (570, 170, 730, 330))], {
+            'scale': SCALE, 'elements': [{'name': f'gem{i}', 'shape': 'head', 'points': ring(x, 250, 70, 70)}
+                                         for i, x in enumerate((250, 650))]})
+        start.start(folder)
+        assert 'basket depth not seen' in (folder / 'start.md').read_text()
 
 
 if __name__ == '__main__':

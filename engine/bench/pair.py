@@ -25,6 +25,7 @@ SIDES = ('left', 'right')
 SECOND = .2                     # the other earring's patch is at least this share of the larger one
 MIRRORED = .9                   # one outline flipped against the other: their overlap, above which they are a mirror pair
 GAP_MM = 4.0                    # between the two as delivered
+DEPTH_LEAN_DEG = 40.0       # flatter than this, an error in the foot's radius grows (x cot lean) past the depth's use
 TIP_OFF_DEG = 15.0          # a marked claw tip this far from even spacing: the camera or the marks are wrong
 
 
@@ -76,6 +77,27 @@ def _claw_turn(head: m3d.Manifold, seen: np.ndarray) -> float:
     return float(np.degrees(phase(seen) - phase(built[:, :2])))
 
 
+def _basket(head, cam: camera.Camera, low, girdle: np.ndarray) -> float:
+    """How far under the seat plane the basket's foot lies, from `low`: the photo's point of the foot furthest out from
+    under the stone. The foot's radius is the library's for this stone; only the depth is read."""
+    v = np.asarray(head.shape.to_mesh().vert_properties)[:, :3]
+    r = float(np.hypot(*v[v[:, 2] < v[:, 2].min() + .1, :2].T).max())
+    centre = (girdle.min(0) + girdle.max(0)) / 2
+    at = start._cast(cam, [centre], False, 0.0)[0]
+    out = start._cast(cam, [low], False, 0.0)[0] - at
+    u = out / np.linalg.norm(out)
+    origin, d = cam.rays([low])
+    d = np.atleast_2d(d)[0]
+    origin = np.atleast_2d(origin)[0]
+    foot = np.array([at[0] + r * u[0], at[1] + r * u[1], 0.0])                  # the foot's point is foot + (0, 0, z)
+    (_, z), *_ = np.linalg.lstsq(np.column_stack([d, (0.0, 0.0, -1.0)]), foot - origin, rcond=None)
+    deep = -float(z) - (head.meta['basket_z'] - float(v[:, 2].min()))           # the rail's wire hangs below it
+    if not 0.5 <= deep <= 2 * float(np.ptp(v[:, 0])):
+        raise ValueError(f'basket_low puts the basket {deep:.1f} mm under the seat: mark the foot of the basket where '
+                         'it shows past the stone, or leave the mark out')
+    return round(deep, 2)
+
+
 def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones) of the library's claw head for a round stone whose girdle is traced on the photo, facing +Z."""
     from cad import heads as H
@@ -85,9 +107,13 @@ def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trim
     tips = element.get('claw_tips')
     if tips is not None and len(tips) < 2:
         raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
-    item = solidify([H.claw_head('round', width, width, n_claws=len(tips) if tips else element.get('claws'),
-                                 claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None,
-                                 name=element['name'])], element['name'])
+    made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
+                claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'])
+    lean = np.degrees(np.arccos(np.clip(cam.rot[2][2], -1, 1)))
+    if element.get('basket_low') is not None and lean >= DEPTH_LEAN_DEG:
+        made['base_mm'] = _basket(H.claw_head(**made), cam, element['basket_low'], girdle)
+        element['basket_mm'] = made['base_mm']
+    item = solidify([H.claw_head(**made)], element['name'])
     at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
     turn = _claw_turn(item.solid, start._cast(cam, tips, False, item.solid.bounding_box()[5]) - at) if tips else 0.0
     metal = start._mesh(item.solid.rotate((0.0, 0.0, turn)).translate([float(at[0]), float(at[1]), 0.0]), 'claw head')
@@ -177,6 +203,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
                 if p['shape'] == 'head':
                     element = next(e for e in own[i] if e['name'] == p['name'])
                     metal_of_head, its = _head(element, cam, mm_px)
+                    p['basket_mm'] = element.get('basket_mm')
                     p['plane'], p['side'] = ('top', 0.0), side
                     solids.append(metal_of_head)
                     set_stones += its

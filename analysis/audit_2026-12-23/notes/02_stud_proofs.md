@@ -21,3 +21,14 @@ render. One dimension given (overall head width). Not blind: the same session bu
   degrees off on B. Tips that are not evenly round the stone are now refused and the message names `nearer:`.
 - No value was tuned to the truth after marking. `claw_px` was added after the
   first comparison and then read off the same picture.
+
+## Basket depth from a mark (`basket_low:`)
+
+Tried on A and B (lean 22 and 30): read 1.34 mm against 2.6, and 0.84 against 1.7. The foot's radius is assumed, and an
+error in it grows by cot(lean); the arc marked can also be the middle rail. So the depth is read only at a lean of 40
+degrees or more (checked there on the library's own head only, within 0.25 mm: not a fair proof). Otherwise start.md
+says `basket depth not seen` and asks for it.
+
+## Blind proof
+
+`blind_stud.py` (header has the steps): the marker chooses a secret seed, marks, and only then is the truth opened.
