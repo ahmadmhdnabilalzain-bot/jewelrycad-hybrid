@@ -73,7 +73,7 @@ def test_a_set_after_stone_must_sit_on_its_seat() -> None:
     for size in (5.0, 6.5):
         metal, stone = _claw_head(size, opened=True)
         assert stone_plan.plan(metal, [stone], 'cz', 18, 'yellow', False)['problems'] == [], size
-        for opened, lift in [(o, z) for o in (True, False) for z in (0.4, 0.8, -0.5)] + [(True, 0.15), (True, -0.2)]:
+        for opened, lift in [(o, z) for o in (True, False) for z in (0.4, 0.8, -0.5)] + [(True, 0.15)]:
             metal, stone = _claw_head(size, opened)
             x, y, z = stone.position
             moved = dataclasses.replace(stone, position=(x, y, z + lift))
@@ -94,6 +94,16 @@ def test_a_refusal_names_the_stone_the_distance_and_the_way() -> None:
     high = dataclasses.replace(stone, position=(x, y, z + 0.04))
     plan = stone_plan.plan(metal, [high], 'cz', 18, 'yellow', False)
     assert plan['problems'] == [] and any('above its seat' in n for n in plan['notes']), plan
+
+
+def test_beads_over_the_girdle_are_the_burs_to_cut() -> None:
+    """A pavé bead leans over its stone as cast (signed H5 and rehearsal_r6); the same overlap on a claw is refused."""
+    metal, stone = _claw_head(5.0, opened=False)
+    x, y, z = stone.position
+    moved = dataclasses.replace(stone, position=(x, y, z + 0.4))
+    for setting, refused in (('prong', True), ('pave', False)):
+        said = stone_plan.plan(metal, [dataclasses.replace(moved, setting=setting)], 'cz', 18, 'yellow', False)
+        assert any('reach in over' in p for p in said['problems']) is refused, (setting, said['problems'])
 
 
 def test_stones_that_cannot_take_the_flask_are_refused() -> None:

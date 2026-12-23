@@ -33,6 +33,8 @@ HANG_MM3 = 1e-3             # claw metal reaching in over the girdle past what s
 SEARCH_MM = 2.0             # mm: how far a refusal looks for where the stone would sit
 SEARCH_STEP = 0.02          # mm
 SUNK_LIFT = 0.3             # mm: if raising a stone this far frees most of what is buried, it is drawn below its seat
+SUNK_SHARE = 0.05           # ... asked only past this share: seats drawn for the bur on signed pieces bury up to 0.042
+BEADS = ('pave', 'bead')    # beads stand over the girdle as cast; the bur of the stone's size cuts them (BENCH_TOOL)
 SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
           'request (export shrink_factor)')
 BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against the stone's
@@ -169,7 +171,7 @@ def _seat_fault(man, stone) -> str | None:
     half = 0.5 * quality.GIRDLE * min(stone.dims)
     body = _body(stone)
     seat = body.trim_by_plane(tuple(-axis), -float(at @ axis + half))       # the girdle and all below it
-    if not quality.wall_setting(stone.setting) and _overhang(man, stone) > HANG_MM3:
+    if not quality.wall_setting(stone.setting) and stone.setting not in BEADS and _overhang(man, stone) > HANG_MM3:
         return 'claws or beads already reach in over its girdle; a setter cannot put the stone in'
     buried = (man ^ seat).volume() / body.volume()
     if buried > quality.STONE['sunk']:
@@ -179,7 +181,7 @@ def _seat_fault(man, stone) -> str | None:
     def at_height(lift: float) -> float:
         return (man ^ seat.translate(tuple(lift * axis))).volume() / body.volume()
     drop = quality.STONE['contact_mm']
-    if at_height(drop) > quality.STONE['culet'] and at_height(SUNK_LIFT) < buried / 2:
+    if buried > SUNK_SHARE and at_height(drop) > quality.STONE['culet'] and at_height(SUNK_LIFT) < buried / 2:
         rise = _first(lambda h: at_height(h) <= quality.STONE['culet'])
         return (f'{100 * buried:.1f} % of it, below the girdle, is inside metal: it is drawn below its seat; '
                 f'move it up its axis by {rise:.2f} mm')
