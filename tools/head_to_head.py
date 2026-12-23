@@ -233,13 +233,9 @@ def load_mm(stl, unit: float) -> trimesh.Trimesh:
     return trimesh.load(stl, force='mesh').apply_scale(unit)
 
 
-def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None,
-                 unit=1.0) -> dict:
-    """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges. shown: the
-    solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
-    mesh = load_mm(stl, unit)
-    out = {'minutes': minutes,
-           'outline': look.outline(Image.open(photo), cam, shown or mesh)['overlap']}
+def solid_numbers(mesh: trimesh.Trimesh, ring=True) -> dict:
+    """What a solid's file says about itself, the same way for every file (mm)."""
+    out = {}
     finish = finish_metrics.measure(mesh, ring=False)
     out |= {'noise_um': finish.get('surface_noise_um'), 'crispness': finish.get('edge_crispness'),
             'seats': finish.get('seat_count') or 0}
@@ -258,6 +254,17 @@ def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=No
     out['castable'] = report['verdict'] if whole else None
     out['thinnest_mm'] = round(float(np.percentile(field['T'], 1)), 3) if whole and field is not None else None
     out['grams_18k'] = weight.get('grams', {}).get('gold_18k_yellow') if whole else None
+    return out
+
+
+def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None,
+                 unit=1.0) -> dict:
+    """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges. shown: the
+    solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
+    mesh = load_mm(stl, unit)
+    out = {'minutes': minutes,
+           'outline': look.outline(Image.open(photo), cam, shown or mesh)['overlap']}
+    out |= solid_numbers(mesh, ring)
     if stones is not None:
         held = 0
         if stones and mesh.is_volume:
