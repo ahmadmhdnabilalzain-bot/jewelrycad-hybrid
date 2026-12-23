@@ -125,7 +125,7 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
 Tools: `bench.stones_on_photo` finds the stones of the photo, `bench.stones_compare` lays ours beside them, `bench.stones_ground`
 measures the metal between them (first page of each shows the run). One element, as a reader would name it, in as many
 outlines as it has parts: a leaf split by its rib is two. Trace round the stones; bright metal inside the outline makes false
-stones. The build's side is read from the model through the photo's camera, not from a render.
+stones (plain gold round rows of stones no longer does). The build's side is read from the model through the photo's camera, not from a render.
 
 - **A FAIL means look, not that a reader would refuse it**: fields that readers passed fail too (below).
 - **A PASS speaks only of the numbers in its line.** `NOT READ` in the line names what the photo could not tell. Light, bead
