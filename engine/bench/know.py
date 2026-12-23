@@ -110,8 +110,10 @@ def decisions() -> dict[str, tuple[Path, dict]]:
 
 @functools.lru_cache(maxsize=1)
 def superseded() -> frozenset[str]:
-    """Ids of the rows that a decision replaces: neither `ask` nor `brief` shows them."""
-    return frozenset(i for _, row in decisions().values() for i in row['supersedes'])
+    """Ids of the rows neither `ask` nor `brief` shows: replaced by a decision, or in knowledge/retired.yaml."""
+    retired = yaml.safe_load((ROOT / 'knowledge/retired.yaml').read_text(encoding='utf-8'))
+    return frozenset([i for _, row in decisions().values() for i in row['supersedes']]
+                     + [i for ids in retired.values() for i in ids])
 
 
 def _decision_facts():
@@ -130,7 +132,7 @@ def _csv_facts(path: Path, rel: str):
             rows.append((reader.line_num, {k: (v or '').strip() for k, v in row.items() if isinstance(v, str) or v is None}))
     closed = superseded()
     for line, r in rows:
-        if next(iter(r.values()), '') in closed:      # answered once in knowledge/decisions/
+        if next(iter(r.values()), '') in closed:      # answered once, or retired
             continue
         name = r.get('rule') or r.get('parameter') or r.get('part') or r.get('topic') or next(iter(r.values()), '')
         low, high = r.get('value_min', ''), r.get('value_max', '')
@@ -254,6 +256,8 @@ def _read_all():
         if rel.startswith(DECISIONS):                                # read together below
             continue
         if rel.startswith('knowledge/exam/'):                        # the examiner's answers are not the pool's
+            continue
+        if rel == 'knowledge/retired.yaml':                           # a list of ids, no facts
             continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
