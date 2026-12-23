@@ -1,7 +1,9 @@
 """The fault bank (ledger #108): one known fault at a time in a piece that signs off, then the whole sign-off as the
 agent runs it (bench.versions.standard). Caught: the sign-off fails on a line the clean piece does not have.
 
-    uv run python bench/fault_bank.py [--jobs 3] [--only name,name] [--out table.md]     (from engine/)
+    PYTHONPATH=. uv run python -P bench/fault_bank.py [--jobs 3] [--only name,name] [--out table.md]     (from engine/)
+
+-P as tools/ci_shards.py runs things: without it engine/bench/units.py and finish.py hide engine's own.
 
 Every fault ever found gets a row here. "Not the same piece as the photo" is the judges' and is not here. The pieces
 are our own: a pendant and a plain ring made below, and the pave ring agent/pieces/rg154 (its photo is fetched once).
@@ -179,16 +181,16 @@ def other_weight_sheet(real, meta, mesh_, stones, path, previews, report, *a):
     return real(meta, mesh_, stones, path, previews, wrong, *a)
 
 
-def hair(length: float) -> m3d.Manifold:
-    """A 0.08 mm wire standing off the pendant's right edge."""
-    return m3d.Manifold.cylinder(length + .2, .04, .04, 48).rotate((0, 90, 0)).translate((4.8, 3, 0))
+def hair(length: float, d: float) -> m3d.Manifold:
+    """A wire `d` mm thick standing off the pendant's right edge."""
+    return m3d.Manifold.cylinder(length + .2, d / 2, d / 2, 48).rotate((0, 90, 0)).translate((4.8, 3, 0))
 
 
 # name: (piece, the fault planted into it, a Written fault or None)
 FAULTS = {
     'wall under the floor': ('pendant', lambda p: add(p, box([8, 6, .10], (8.9, 0, 0))), None),
-    'hair wire 0.08 x 3 mm': ('pendant', lambda p: add(p, hair(3.0)), None),
-    'hair wire 0.08 x 0.5 mm': ('pendant', lambda p: add(p, hair(.5)), None),
+    **{f'hair wire {d:g} x {n:g} mm': ('pendant', lambda p, d=d, n=n: add(p, hair(n, d)), None)
+       for d in (.08, .12) for n in (.5, 1.0, 3.0)},
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
     'self-overlap (two shells)': ('pendant', lambda p: replace(p, metal=trimesh.util.concatenate(
         [p.metal, mesh(box([3, 3, 3], (4.5, 3, 0)))])), None),
