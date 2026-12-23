@@ -54,6 +54,7 @@ HOLDOUTS = tuple(f'H{i}' for i in range(1, 8))     # spent (analysis/BLIND_HOLDO
 OUTLINE, DETAIL, AREA, THIN_MM, CRISP, NOISE_RATIO, NOISE_UM, WEIGHT_RATIO = .01, .10, .95, .02, .05, 1.25, 1.0, 1.10
 CAST = {'pass': 2, 'warn': 1, 'fail': 0}
 MAX_MINUTES = 60
+TURN_MARGIN = .01            # two turns this close in score cannot be told apart
 SCALE_WARN = .10             # a file that needs more than this to lie on the photo is named
 EDGE = 60                   # Sobel magnitude (0-255 grey) that counts as an edge
 EDGE_PX = 700               # both pictures are read at this width
@@ -114,8 +115,9 @@ def _edges(grey: np.ndarray) -> np.ndarray:
     return ndimage.gaussian_filter(np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1)), 2)
 
 
-def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[trimesh.Trimesh, float]:
-    """A copy turned, moved and uniformly scaled until its outline lies best on the photo's; and that scale."""
+def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[trimesh.Trimesh, float, list[str]]:
+    """A copy turned, moved and uniformly scaled until its outline and what is inside it lie best on the photo's; that
+    scale; and what cannot be trusted about the fit."""
     small = mesh.simplify_quadric_decimation(face_count=8000) if len(mesh.faces) > 8000 else mesh
     width = 300
     target = np.asarray(Image.fromarray(mask).resize((width, round(width * cam.height / cam.width))))
@@ -134,22 +136,38 @@ def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[
     seen = _edges(np.asarray(look.on_white(shot).convert('L').resize(target.shape[::-1])))
     inside = ndimage.binary_erosion(target, iterations=4)
 
-    def miss(x, turn) -> float:
-        b = look.silhouette(cam, small.copy().apply_transform(transform(turn, x)), width)
+    def miss(x, turn, solid) -> float:
+        b = look.silhouette(cam, solid.copy().apply_transform(transform(turn, x)), width)
         return 1 - (b & target).sum() / max((b | target).sum(), 1)
 
-    def score(x, turn) -> float:
+    def score(x, turn, solid) -> float:
         """The outline's miss, less what the insides agree on: a ring turned about itself keeps its outline."""
-        drawn = _edges(shade(cam, small.copy().apply_transform(transform(turn, x)), width))
+        drawn = _edges(shade(cam, solid.copy().apply_transform(transform(turn, x)), width))
         agree = np.corrcoef(drawn[inside], seen[inside])[0, 1]
-        return miss(x, turn) - .3 * float(np.nan_to_num(agree))
+        return miss(x, turn, solid) - .3 * float(np.nan_to_num(agree))
 
     turns = list(Rotation.create_group('O'))
-    starts = sorted(turns, key=lambda turn: score(np.zeros(7), turn))[:4] + [Rotation.identity()]   # its own frame
-    found = [(minimize(miss, np.zeros(7), args=(turn,), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}), turn)
-             for turn in starts]
-    best, turn = min(found, key=lambda f: score(f[0].x, f[1]))
-    return mesh.copy().apply_transform(transform(turn, best.x)), round(math.exp(best.x[6]), 3)
+
+    def fit(solid, starts):
+        """(score, x, turn) of each start, refined."""
+        out = []
+        for turn in starts:
+            x = minimize(miss, np.zeros(7), args=(turn, solid), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}).x
+            out.append((score(x, turn, solid), x, turn))
+        return sorted(out, key=lambda f: f[0])
+
+    def nearest(solid, n):
+        return sorted(turns, key=lambda turn: score(np.zeros(7), turn, solid))[:n]
+
+    found = fit(small, nearest(small, 4) + [Rotation.identity()])                # the last: the file's own frame
+    best, x, turn = found[0]
+    pose = Rotation.from_rotvec(x[:3]) * turn
+    others = [f[0] for f in found[1:] if ((Rotation.from_rotvec(f[1][:3]) * f[2]) * pose.inv()).magnitude() > math.radians(20)]
+    doubts = ['turn not certain'] if others and others[0] - best < TURN_MARGIN else []
+    mirrored = small.copy().apply_transform(np.diag((-1.0, 1, 1, 1)))
+    if fit(mirrored, nearest(mirrored, 1))[0][0] < best - TURN_MARGIN:
+        doubts.append('fits the photo better mirrored')
+    return mesh.copy().apply_transform(transform(turn, x)), round(math.exp(x[6]), 3), doubts
 
 
 def scale_warnings(scales: dict) -> list[str]:
@@ -341,11 +359,12 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     versions = case.get('versions', ['ours', 'designer'])
     if len(versions) not in (2, 3) or versions[-1] != 'designer':
         raise ValueError(f'versions {versions}: two or three, the designer\'s last')
-    meshes, scales, mm = {}, {}, {}
+    meshes, scales, mm, doubts = {}, {}, {}, []
     for who in versions:
         # our builds are mm; a designer's file may be in cm: read once, the same factor for all its numbers
         mm[who] = file_unit(here / case[who]['stl']) if who == 'designer' else 1.0
-        meshes[who], scales[who] = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask, photo)
+        meshes[who], scales[who], unsure = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask, photo)
+        doubts += [f'{who}: {d}' for d in unsure]
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures, measured = {}, {}
     for who in versions:                                       # one after another: memory
@@ -366,7 +385,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
         axes = {f'{x} against {y}': against(x, y) for x, y in ((new, old), (old, theirs), (new, theirs))}
     record = {'id': case['id'], 'kind': case['kind'],
               'honest': len(versions) == 2 and honest(case['id'], case.get('honest')),
-              'unit_scale': mm, 'scale': scales, 'warnings': scale_warnings(scales), 'sheet_dir': str(out),
+              'unit_scale': mm, 'scale': scales, 'warnings': scale_warnings(scales) + doubts, 'sheet_dir': str(out),
               'axes': axes} | measured
     (keys / f'{case["id"]}.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{case["id"]}.measure.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
