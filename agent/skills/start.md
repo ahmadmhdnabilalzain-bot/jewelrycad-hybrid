@@ -27,7 +27,10 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 
 - **Depth and thickness:** one face-on photo shows none. Set `thick_mm`, `height_mm`, `z_mm` from a second view, the
   order or the kind of piece.
-- **A hoop is whole:** where a head takes the top of the band out of the round, cut it away yourself.
+- **A head** (a plate or dome over the finger's middle line) takes the band away from its underside up and welds into it.
+  Its thickness along the finger starts as the band's width: a guess too large smears the outline once the view leans.
+- **The ring camera** needs a round band: a hand-made, out-of-round one can stay just under 0.95. Box figured shoulders
+  out; do not use its depth while the page says BELOW.
 - **A chain** has no camera here.
 - **A photo that is not on a plain ground** is refused: `python preprocess.py <original> <job>/photo.png`.
 
@@ -36,3 +39,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 One command, no new dependency. Reused: `bench.cutout`, `camera.facing`, `camera.fit_ring`, `flat_camera`, `stones_on_photo.find_stones`,
 `fit_photo.regions`, `finished.most_like` (give `vocabulary:` ids), `agent/LIBRARY.md`. Solids are the simplest that lie
 on an outline, so that shape, count and place are wrong only where the reading is, and depth is visibly a placeholder.
+- **Outlines are what you see.** A plate's or dome's points are its outline on the photo, walls included; the solid stays
+  inside it on a slant. A part thinner than its own depth vanishes there: give a smaller `thick_mm`, or a `wire`.
+- **Welds** in the page are metal nobody saw (a 1 mm wire between parts that did not touch): move the parts until they meet.
+- **A camera under 0.95 is not built on:** you get the flat outline and the question. Fix the marks, look at camera.png.
