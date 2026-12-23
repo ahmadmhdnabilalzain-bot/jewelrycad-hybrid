@@ -29,7 +29,9 @@ BORE_SPARE = 0.4             # mm of metal inside the finger hole, so that the e
 BLOCK = 32                   # the grid is worked in cubes of this many cells, only where metal has a surface
 PINHOLE = 0.005              # mm3: a sealed hollow under this (a ball of 0.2 mm) is where two surfaces nearly
                              # touched on the grid; it is filled, a larger one is the design's and is refused
+ARM_DEG = 90.0               # a wire is read in stretches that turn at most this much, the closest one counting
 BENT_DEG = 25.0              # `_mend` moves a point onto a crease where its faces turn more than this
+NICK_MM = 0.015              # a face this far off the true surface by a sharp line is split (the grid left a nick)
 MEND_PULL = 0.2              # how much `_mend` holds a point where it is, against its faces' tangent planes
 MAX_CELLS = 120_000_000      # cells in those cubes: about four minutes on four cores
 SLAB = 40                    # grid layers worked at once by a dense field (bench.rods)
@@ -46,10 +48,17 @@ class Path:
     shape: float = SHAPE
     fillet: float = np.inf
     tree: cKDTree = field(init=False, repr=False)
+    arms: tuple = field(init=False, repr=False)      # (first sample, tree) of each stretch that turns at most ARM_DEG
     radius: float = field(init=False)        # no metal of this wire is further from its middle
 
     def __post_init__(self):
         object.__setattr__(self, 'tree', cKDTree(self.xyz))
+        along = np.diff(self.xyz, axis=0)
+        along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-12)
+        turned = np.r_[0, 0, np.cumsum(np.degrees(np.arccos(np.clip((along[1:] * along[:-1]).sum(1), -1, 1))))]
+        cuts = np.searchsorted(turned, np.arange(ARM_DEG, turned[-1], ARM_DEG))
+        ends = np.unique(np.r_[0, cuts, len(self.xyz) - 1])
+        object.__setattr__(self, 'arms', tuple((a, cKDTree(self.xyz[a:b + 1])) for a, b in zip(ends[:-1], ends[1:])))
         object.__setattr__(self, 'radius', float(np.hypot(self.half_width, self.half_height).max()))
 
 
@@ -154,17 +163,26 @@ def blend(a, b, k: float):
 
 
 def _wire_distance(p: np.ndarray, path: Path, reach: float) -> tuple[np.ndarray, np.ndarray]:
-    """First-order distance to a wire of superellipse section: (rows of p within reach, their distance)."""
-    d, i = path.tree.query(p, distance_upper_bound=reach)
-    ok = np.isfinite(d)
-    d, i = d[ok], i[ok]
+    """First-order distance to a wire of superellipse section: (rows of p within reach, their distance). The closest of
+    its arms counts: a wire that curls back would else jump from one width to the other halfway between."""
+    best = np.full(len(p), np.inf, np.float32)
+    for first, tree in path.arms:
+        d, i = tree.query(p, distance_upper_bound=reach)
+        rows = np.flatnonzero(np.isfinite(d))
+        best[rows] = np.minimum(best[rows], _section(p[rows], path, d[rows], i[rows] + first))
+    ok = np.isfinite(best)
+    return ok, best[ok]
+
+
+def _section(p: np.ndarray, path: Path, d: np.ndarray, i: np.ndarray) -> np.ndarray:
+    """The distance to the wire's section at sample i, d the distance to that sample."""
     w, h = path.half_width[i], path.half_height[i]
-    dh = np.abs(((p[ok] - path.xyz[i]) * path.up[i]).sum(1))
+    dh = np.abs(((p - path.xyz[i]) * path.up[i]).sum(1))
     d = np.sqrt(np.maximum(d * d - dh * dh, 0))
     g = ((d / w) ** path.shape + (dh / h) ** path.shape) ** (1 / path.shape)
     k1 = np.sqrt((d / w) ** 2 + (dh / h) ** 2) + 1e-6
     k2 = np.sqrt((d / w ** 2) ** 2 + (dh / h ** 2) ** 2) + 1e-6
-    return ok, ((g - 1) * k1 / k2).astype(np.float32)
+    return ((g - 1) * k1 / k2).astype(np.float32)
 
 
 def _box(paths: list[Path], base, pad: float) -> tuple[np.ndarray, np.ndarray]:
@@ -305,7 +323,44 @@ def _mend(m: trimesh.Trimesh, distance, step: float, rounds: int = 2) -> trimesh
             np.add.at(r, faces[:, k], onto[:, None] * n)
         move = np.linalg.solve(A[bent] + MEND_PULL * np.eye(3), (r[bent] + MEND_PULL * V[bent])[..., None])[..., 0] - V[bent]
         V[bent] += move * np.minimum(1, step / 2 / np.maximum(np.linalg.norm(move, axis=1, keepdims=True), 1e-12))
-    return trimesh.Trimesh(V, F, process=False)
+    return trimesh.Trimesh(*_split_nicks(V, np.array(F), np.flatnonzero(bent[F].any(1)), distance, h), process=False)
+
+
+def _onto(p: np.ndarray, distance, h: float) -> np.ndarray:
+    """The places moved onto the true surface."""
+    g = np.stack([distance(p + e) - distance(p - e) for e in np.eye(3) * h], 1)
+    return p - distance(p)[:, None] * g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+
+
+def _split_nicks(V: np.ndarray, F: np.ndarray, look: np.ndarray, distance, h: float, rounds: int = 3) -> tuple:
+    """(V, F): where a face of `look` still stands NICK_MM off the true surface, its longest edge is split, with the face
+    on the other side, at a point put on that surface."""
+    for _ in range(rounds):
+        T = V[F[look]]
+        at = np.stack([T.mean(1)] + [(T[:, i] + T[:, (i + 1) % 3]) / 2 for i in range(3)], 1)
+        bad = look[np.abs(distance(at.reshape(-1, 3))).reshape(-1, 4).max(1) > NICK_MM]
+        if not len(bad):
+            break
+        longest = np.linalg.norm(V[F[bad]] - V[np.roll(F[bad], -1, 1)], axis=2).argmax(1)
+        u, v = F[bad, longest], F[bad, (longest + 1) % 3]
+        side = F[:, [0, 1, 2]] * len(V) + F[:, [1, 2, 0]]                       # every face's three edges, directed
+        rows = np.flatnonzero(np.isin(side, v * len(V) + u).ravel())
+        other = dict(zip(side.ravel()[rows].tolist(), (rows // 3).tolist()))
+        used, pairs = set(), []
+        for f, a, b in zip(bad.tolist(), u.tolist(), v.tolist()):
+            g = other.get(b * len(V) + a)
+            if g is not None and f not in used and g not in used:
+                used |= {f, g}
+                pairs.append((f, g, a, b))
+        f, g, a, b = np.array(pairs).T
+        mid = _onto((V[a] + V[b]) / 2, distance, h)
+        m = len(V) + np.arange(len(mid))
+        c, d = F[f].sum(1) - a - b, F[g].sum(1) - a - b                         # the far corner of each face
+        F[f], F[g] = np.stack([a, m, c], 1), np.stack([b, m, d], 1)
+        more = np.r_[np.stack([m, b, c], 1), np.stack([m, a, d], 1)]
+        look = np.r_[look, len(F) + np.arange(len(more))]
+        V, F = np.r_[V, mid], np.r_[F, more]
+    return V, F
 
 
 def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> trimesh.Trimesh:

@@ -46,7 +46,7 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 
 ## 1b. Ask for the brief
 
-Write what you saw as `reading.yaml` (kind, how worn, metal, size, every element with its count, technique and role, and
+Write what you saw as `reading.yaml` (kind, how worn, metal, size, `writing: yes | no | cannot tell` — any letters, name or mark on the piece — every element with its count, technique and role, and
 for each what it is made of, its relief against its width, and what it lies over; format: [`engine/bench/reading.py`](../engine/bench/reading.py)) and get the brief: `python -m bench.brief reading.yaml`
 (as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
 and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
