@@ -1009,6 +1009,57 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
     return _moved(clay, at, (was + taken * (old - was) - rise).astype(np.float32))
 
 
+def _nicked(clay: Clay, a: np.ndarray, b: np.ndarray, radius: float) -> Clay:
+    """Round cuts from a[i] to b[i] with a tool of this radius; a = b: a punched dimple."""
+    field = clay.field.copy()
+    for p, q in zip(a, b):
+        win = _window(clay, np.stack([np.minimum(p, q) - radius - 3 * clay.step, np.maximum(p, q) + radius + 3 * clay.step]))
+        g = np.stack(np.meshgrid(*(clay.lo[k] + clay.step * np.arange(field.shape[k])[win[k]] for k in range(3)), indexing='ij'), -1)
+        w = q - p
+        t = np.clip(((g - p) @ w) / max(w @ w, 1e-12), 0, 1)
+        field[win] = np.maximum(field[win], radius - np.linalg.norm(g - p - t[..., None] * w, axis=-1))
+    return replace(clay, field=field)
+
+
+def _tool(wide: float, deep: float) -> float:
+    """The radius of the round tool that cuts `wide` mm across when it is `deep` mm in."""
+    return (wide ** 2 / 4 + deep ** 2) / (2 * deep)
+
+
+def punch(clay: Clay, part: Patch, apart: float = .33, wide: float = .3, deep: float = .028, rim: float = .45,
+          seed: int = 0) -> Clay:
+    """A matt ground of close punching on the skin inside a patch: dimples at least `apart` mm from one another, none
+    within `rim` mm of the outline, so the rim stays crisp and bright. The sizes are the sculptor's crown."""
+    skin = clay.mesh().triangles_center
+    at = np.moveaxis(part.cam.project(skin)[0] - .5 - part.corner, -1, 0)[::-1]
+    inside = ndimage.map_coordinates(part.inside, at, order=1, mode='constant', cval=-1e3)
+    skin = skin[(inside > rim + wide / 2) & (part.weight(skin) > .9)]
+    if not len(skin):
+        raise ValueError(f'no skin further than {rim} mm inside the patch: a smaller rim, or a larger outline')
+    tree, free, chosen = cKDTree(skin), np.ones(len(skin), bool), []
+    for i in np.random.default_rng(seed).permutation(len(skin)):
+        if free[i]:
+            chosen.append(i)
+            free[tree.query_ball_point(skin[i], apart)] = False
+    radius = _tool(wide, deep)
+    p = skin[chosen] + clay.normal(skin[chosen]) * (radius - deep)
+    return _nicked(clay, p, p, radius)
+
+
+def rays(clay: Clay, cam: Camera, centre_px, inner: float, outer: float, n: int, wide: float = .36, deep: float = .13,
+         from_deg: float = 0, to_deg: float = 360) -> Clay:
+    """A rosette of short flat radial cuts round a place on the photo, from `inner` to `outer` mm out, n of them from
+    `from_deg` to `to_deg` (anticlockwise from the photo's right; a whole turn is not cut twice)."""
+    angles = np.radians(np.linspace(from_deg, to_deg, n, endpoint=(to_deg - from_deg) % 360 != 0))
+    way = np.stack([np.cos(angles), -np.sin(angles)], 1) * cam.px_per_mm
+    radius = _tool(wide, deep)
+    ends = []
+    for out in (inner, (inner + outer) / 2, outer):
+        p = pick(clay, cam, np.asarray(centre_px, float) + out * way)
+        ends.append(p + clay.normal(p) * (radius - deep))
+    return _nicked(clay, np.vstack(ends[:-1]), np.vstack(ends[1:]), radius)
+
+
 def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     """The edge or the crease under a line made crisp: the surfaces on both sides, read `reach` mm away from it, are run on
     until they meet. radius: rounding left on the edge, mm. An edge grows, a crease deepens; nothing else moves."""

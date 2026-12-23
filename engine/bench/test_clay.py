@@ -482,6 +482,29 @@ def test_a_masses_flank_runs_into_the_skin_cleanly():
         assert foot < .06, ('the foot is a small radius, not a wall', side, foot)
 
 
+def test_punching_mats_a_patch_and_leaves_its_rim_clean():
+    base = dome()
+    el = np.arcsin(np.sin(.45) + np.array([-2, 2]) / 8)
+    part = C.patch(base, DOWN, px(np.array([-.25, .25, .25, -.25]), np.repeat(el, 2)))
+    c = C.punch(base, part, apart=.33, wide=.3, deep=.028, rim=.45)
+    az = np.linspace(-.1, .1, 300)
+    pitted = -np.stack([proud(c, az, .45 + d / 8) for d in np.linspace(-.6, .6, 25)])
+    assert .02 < pitted.max() < .034 and .15 < (pitted > .008).mean() < .7, (pitted.max(), (pitted > .008).mean())
+    assert np.abs(proud(c, az, el[0] + .2 / 8)).max() < .003, 'no dimple within the rim'
+
+
+def test_rays_are_short_round_cuts_round_a_place():
+    base = dome()
+    centre = px([0.0], .45)[0]
+    c = C.rays(base, DOWN, centre, inner=1.2, outer=2.0, n=6, wide=.36, deep=.13, from_deg=0, to_deg=300)
+    around_ = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    el = np.arcsin(np.sin(.45) + 1.6 * np.sin(around_) / 8)
+    h = -proud(c, 1.6 * np.cos(around_) / 8 / np.cos(.45), el)
+    cuts = int(((h[1:] > .06) & (h[:-1] <= .06)).sum() + ((h[0] > .06) & (h[-1] <= .06)))
+    assert cuts == 6 and abs(h.max() - .13) < .02, (cuts, h.max())
+    assert abs(float(proud(c, [0.0], .45)[0])) < .003
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()

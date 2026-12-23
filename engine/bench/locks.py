@@ -22,7 +22,8 @@ One example, two locks of a mane, the second over the first:
 
 Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); unevened, two locks keep 13 edges over 60 degrees at CRISP
 and 137 at .07; with even=.7 they keep 0 and 2; 8 locks on a 25 mm head take about 70 s; a lock
-narrower than 3 steps is not drawn. Not for: an eye, cut leaves, punched texture.
+narrower than 3 steps is not drawn. An eye is `eye`, a mane's row `fan`; a cut leaf is two or three short locks whose
+roots lie inside a big one, lower than it, tips past its end. Punched matting and cut rays: `clay.punch`, `clay.rays`.
 
       crest (0, high)
         .--.                back: a long hollow flank that dives under the neighbour that lies over it
@@ -61,6 +62,7 @@ class Lock:
     root: float = .5          # mm of blend at the root
     grow: float = .3          # share of the length over which the root's blend runs out into the crisp one
     hollow: float = .5        # 0: the back flank is full; 1: a deep hollow
+    ridge: float = 0          # 0: a round crest; 1: both flanks run straight up to a narrow one
     under: float = .22        # share of `lead` that the edge turns back under itself
     strands: tuple = ()       # (place on the back flank 0..1, depth as a share of high)
     crisp: float = CRISP
@@ -75,12 +77,14 @@ def _template(k: Lock) -> tuple[np.ndarray, np.ndarray]:
     full = np.sqrt(np.clip(1 - x ** 2, 0, 1))
     s = 1 + x
     hollow = s * s * (3 - 2 * s) ** 1.0
+    hollow = (1 - k.ridge) * hollow + k.ridge * s ** 1.6
     up = (1 - k.hollow) * full + k.hollow * hollow
     for at, deep in k.strands:
         up = up - deep * np.exp(-((x + at) / .075) ** 2) * np.minimum(1, 4 * s)
     a = np.linspace(0, np.pi / 2, 16)[1:]
     knee = .38                                                                  # the widest place of the lead, share of the height
-    lx, ly = np.sin(a), knee + (1 - knee) * np.cos(a)
+    lx = np.sin(a)
+    ly = knee + (1 - knee) * ((1 - k.ridge) * np.cos(a) + k.ridge * (1 - lx))
     b = np.linspace(0, 1, 7)[1:]
     tx, ty = 1 - k.under * b ** 1.5, knee * (1 - b)
     return np.r_[x, lx, tx], np.r_[up, ly, ty]
@@ -260,6 +264,48 @@ def ball(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, px, half: flo
         d = np.hypot(side * r / half, v - (high - r)) - r
         old = out[at]
         out[at] = np.minimum(old, d) - np.maximum(crisp - np.abs(old - d), 0) ** 2 / (4 * crisp)
+    return out
+
+
+# The sculptor's eye on the kada head, for a ball of 1.5 mm half width: (back, lead, high) along each lid
+LOWER_LID = ([.4, .8, 1.0, 1.0, .8, .4], [.12, .3, .4, .4, .3, .12], [.5, .85, 1.0, 1.0, .85, .5])
+UPPER_LID = ([.35, .7, 1.05, 1.15, 1.0, .7, .3], [.15, .4, .6, .65, .5, .3, .12], [.55, .95, 1.3, 1.42, 1.3, .95, .5])
+
+
+def _towards(line, place) -> str:
+    """The side of a line drawn on the photo on which a place lies, seen going to the line's end."""
+    p = np.asarray(line, float)
+    way = p[len(p) // 2 + 1] - p[len(p) // 2 - 1]
+    return 'right' if np.dot([-way[1], way[0]], np.asarray(place, float) - p[len(p) // 2]) > 0 else 'left'   # y runs down
+
+
+def eye(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, ball_px, lower_px, upper_px, half: float = 1.5,
+        mirrored: bool = False) -> np.ndarray:
+    """An eye: a ball `half` mm across its middle sunk into the base, the lower lid, then the upper lid, higher, over the
+    ball and past both corners. Draw each lid's crest from corner to corner; its lead turns to the ball by itself. The
+    lids' sizes are the sculptor's, in step with the ball. Draw the upper lid's ends beyond the lower's."""
+    times = half / 1.5
+    field = ball(base, seen, field, cam, ball_px, half, times, mirrored=mirrored)
+    lids = []
+    for line, (back, lead, high), rest in ((lower_px, LOWER_LID, dict(hollow=.45, under=.3, root=.15, heel=1.5, tip=1.8)),
+                                           (upper_px, UPPER_LID, dict(hollow=.35, under=.35, root=.2, heel=2.0, tip=2.0))):
+        rest['heel'], rest['tip'] = rest['heel'] * times, rest['tip'] * times
+        lids.append(Lock(line, *(list(np.multiply(q, times)) for q in (back, lead, high)), side=_towards(line, ball_px), **rest))
+    return lay(base, seen, field, lids, cam, mirrored=mirrored)
+
+
+def fan(root_px, from_deg: float, to_deg: float, n: int, long: float, px_per_mm: float, high: float) -> list:
+    """n alike locks from one root, turning from `from_deg` to `to_deg` (anticlockwise from the photo's right), `long`
+    photo pixels, listed from the first angle (lay them in this order, or reversed). Their widths come from their spacing
+    at the tips, a tenth over, so that the valleys between them stay open."""
+    angles = np.radians(np.linspace(from_deg, to_deg, n))
+    wide = 1.15 * 2 * long * np.sin(abs(angles[1] - angles[0]) / 2) / px_per_mm
+    taper = np.array([.6, 1.0, 1.0, .7, .25])
+    out = []
+    for a in angles:
+        line = np.asarray(root_px, float) + np.linspace(0, long, 5)[:, None] * [np.cos(a), -np.sin(a)]
+        out.append(Lock([tuple(q) for q in line], back=list(.6 * wide * taper), lead=list(.4 * wide * taper),
+                        high=list(high * np.array([.6, 1.0, 1.0, .85, .6]))))
     return out
 
 

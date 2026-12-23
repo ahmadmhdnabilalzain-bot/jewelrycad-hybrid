@@ -78,6 +78,11 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   `base = ground(form)` first, `on(base, field, even=.7)` last, then `facets.teeth(metal)` before any render.
   While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},
   cams, box)` puts photo and clays side by side in seconds.
+- An eye: `locks.eye(base, seen, field, cam, ball_px, lower_px, upper_px, half=1.5)`, each lid's crest drawn corner to
+  corner, the upper's ends beyond the lower's. A mane's or a crown of petals' row: `locks.fan(...)`. A cut leaf: two or
+  three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
+- A matt ground: `clay.punch(clay, patch)`; a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
+  These four are tested on a dome only: look at them on the piece before you trust them.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline

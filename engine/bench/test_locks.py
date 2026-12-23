@@ -121,6 +121,41 @@ def test_one_sheet_shows_every_view_beside_its_photo():
     assert sheet.size == (3 * 400 + 2 * 10, 300 + 30) and time.time() - start < 10
 
 
+def test_a_ridge_gives_the_originals_narrow_crest():
+    c = laid(exact_dome(), lock(high=1.0, ridge=.55))                       # the numbers: lock.py of 8896ffaf
+    off = [float(c.distance(((8 + h) * around(0.0, .45 + a / 8))[None])[0]) for a, h in zip((-.3, 0, .4, .9), [0.826, 0.988, 0.82, 0.502])]
+    assert np.abs(off).max() < .01, off
+
+
+def eyed():
+    """An eye on the dome, as seen from in front: the ball, the lower lid left to right, the upper right to left."""
+    ball = px([0.0], .45)[0]
+    lower = px(np.array([-.3, -.15, 0, .15, .3]), np.array([.45, .29, .26, .29, .45]))
+    upper = px(np.array([.34, .17, 0, -.17, -.34]), np.array([.46, .63, .66, .63, .46]))
+    base = dome()
+    return locks.on(base, locks.eye(base, base, base.field, DOWN, ball, lower, upper))
+
+
+def test_an_eye_is_a_ball_with_two_lids_the_upper_one_higher():
+    c = eyed()
+    ball = float(proud(c, [0.0], .45)[0])
+    low = max(float(proud(c, [0.0], el)[0]) for el in np.linspace(.22, .31, 10))
+    up = max(float(proud(c, [0.0], el)[0]) for el in np.linspace(.58, .70, 13))
+    assert abs(ball - 1.0) < .06 and up > low + .2 and low > .7, (ball, low, up)
+    corner = max(float(proud(c, [a], .455)[0]) for a in (-.34, .34))
+    assert corner < ball, 'the lids sink at the corners'
+
+
+def test_a_fan_is_alike_locks_whose_neighbours_overlap():
+    made = locks.fan((400, 400), from_deg=60, to_deg=120, n=4, long=200, px_per_mm=50, high=.8)
+    assert len(made) == 4
+    tips = np.array([k.line[-1] for k in made], float)
+    apart = np.linalg.norm(np.diff(tips, axis=0), axis=1) / 50               # mm between neighbouring tips
+    widest = np.array([max(k.back) + max(k.lead) for k in made])
+    assert (widest[:-1] > apart).all() and (widest[:-1] < 1.3 * apart).all(), (widest, apart)
+    assert all(np.allclose(k.line[0], made[0].line[0], atol=80) for k in made)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
