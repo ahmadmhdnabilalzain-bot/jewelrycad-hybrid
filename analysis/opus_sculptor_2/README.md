@@ -11,6 +11,9 @@ Photos (CC0): `https://images.metmuseum.org/CRDImages/is/original/15_95_33.jpg` 
 
 What the code can not show:
 - View 1 shows the +Z cheek, view 2 the top and the -Z cheek: the bracelet was turned over. They are two pieces of handwork, not mirrored.
+- Checked with fixed marks: both photos show the same (left) head, hinge pin to the right. The fitted cameras stand on opposite sides of the
+  bracelet's plane (z +167 and -40 mm). With a mark left out of the fit, its two sight lines still pass this close: ball of the pin 0.18 mm,
+  nose tongue 0.14, palmette tip 0.65 (`cams.PAIRS`).
 - View 1's camera leans about 21 degrees; it is not a facing view.
 - The jaw's underside and the low -Z cheek are in neither photo: they are the +Z cheek mirrored, a guess.
 - The skin is one height field: no undercuts.
