@@ -14,7 +14,7 @@ import castability
 import repair
 
 from bench import pierced
-from bench.part_library import border
+from bench.part_library import border, chart
 
 TOP = 1.0      # mm, the plate's face
 
@@ -48,6 +48,20 @@ def test_rope_on_a_traced_edge():
         metal, line = plate(across)
         out = border.rope(metal, line, diameter, closed=True)
         casts(out, (1 - border.SINK) * diameter)
+
+
+def test_a_corner_is_rounded_to_one_and_a_half_ropes():
+    a = np.linspace(0, 1, 21)[:, None]
+    corners = np.array([(0, 0, 0), (8, 0, 0), (8, 8, 0), (0, 8, 0.0)])
+    square = np.vstack([p + a[:-1] * (q - p) for p, q in zip(corners, np.roll(corners, -1, 0))])
+    out = chart.rounded(square, 1.2, closed=True)
+    d0, d1 = out - np.roll(out, 1, 0), np.roll(out, -1, 0) - out
+    turn = np.arccos(np.clip((d0 * d1).sum(1) / np.linalg.norm(d0, axis=1) / np.linalg.norm(d1, axis=1), -1, 1))
+    assert (turn / np.linalg.norm(d0, axis=1)).max() < 1.15 / 1.2, 1 / (turn / np.linalg.norm(d0, axis=1)).max()
+    assert np.abs(out - (4, 0, 0)).sum(1).min() < .06                  # the straights stay put
+    assert np.linalg.norm(out - (8, 8, 0), axis=1).min() > .3          # the corner is cut
+    held = chart.rounded(square, 1.2, closed=True, keep=[(8, 8, 0)])
+    assert np.linalg.norm(held - (8, 8, 0), axis=1).min() < .1
 
 
 def test_outside_the_range_it_says_why():
