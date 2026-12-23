@@ -22,6 +22,8 @@ FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench')
 TIMINGS = ROOT / 'analysis' / 'ci' / 'timings.json'
 DEFAULT_SECONDS = 120
 FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging file is named in the table
+# engine/bench tests sit in a package below the engine's flat modules, so every test finds `engine` on its path
+ENV = os.environ | {'PYTHONPATH': os.pathsep.join(filter(None, [str(ROOT / 'engine'), os.environ.get('PYTHONPATH')]))}
 BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_lens.py')     # need Blender: the first skips its render without
 
 
@@ -54,7 +56,7 @@ def run(tests: list[str]) -> list[tuple[str, str, float]]:
         print(f'::group::{test}', flush=True)
         t0 = time.monotonic()
         try:
-            code = subprocess.run(cmd, cwd=cwd, timeout=FILE_LIMIT_SECONDS).returncode
+            code = subprocess.run(cmd, cwd=cwd, env=ENV, timeout=FILE_LIMIT_SECONDS).returncode
             state = 'ok' if code == 0 else 'FAIL'
         except subprocess.TimeoutExpired:
             state = 'TIMEOUT'

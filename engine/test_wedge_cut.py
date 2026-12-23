@@ -10,7 +10,7 @@ def test_outline_is_narrower_at_its_inner_end():
     p = seats.stone_outline('wedge', 4.0, 4.0, 400)
     near = lambda x: np.abs(p[np.abs(p[:, 0] - x) < 0.1, 1]).max()
     assert near(-1.5) < 0.85 * near(1.5)
-    assert np.allclose(np.ptp(p[:, 0]), 4.0, atol=1e-3) and np.ptp(p[:, 1]) <= 4.0
+    assert np.allclose(np.ptp(p, axis=0), 4.0, atol=0.01)      # as long and as wide as ordered
 
 
 def test_girdle_rho_agrees_with_the_outline():
@@ -29,3 +29,11 @@ def test_seat_takes_the_stone():
     frame = seats.frame_at((0, 0, -seats.girdle_level('wedge', 3.8)), (0, 0, 1), (1, 0, 0))
     setting = seats.fancy_seat('wedge', 4.0, 3.8, frame, 3.0, hole_ratio=0.6)
     assert setting.cutters[0].volume() > 0 and not setting.cutters[0].is_empty()
+
+
+if __name__ == '__main__':
+    test_outline_is_narrower_at_its_inner_end()
+    test_girdle_rho_agrees_with_the_outline()
+    test_stone_is_a_closed_body_with_a_weight()
+    test_seat_takes_the_stone()
+    print('wedge cut tests passed')

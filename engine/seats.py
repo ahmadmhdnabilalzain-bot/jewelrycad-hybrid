@@ -788,9 +788,17 @@ def _ccw(p: np.ndarray) -> np.ndarray:
 WEDGE_TAPER = 0.3  # share of its width that a wedge cut loses from its +x end to its -x end
 
 
-def wedge_taper(u):
-    """The wedge cut's width at u = x / half-length, as a share of its full width W."""
+def _taper(u):
     return 1.0 - WEDGE_TAPER * (1.0 - np.asarray(u, float)) / 2
+
+
+_U = np.linspace(-1.0, 1.0, 4001)
+_WEDGE_WIDEST = float(((1.0 - _U ** 4) ** 0.25 * _taper(_U)).max())  # the cushion's rounded square, once narrowed
+
+
+def wedge_taper(u):
+    """What narrows a cushion outline to the wedge cut at u = x / half-length, so that its widest place is W."""
+    return _taper(u) / _WEDGE_WIDEST
 
 
 def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
