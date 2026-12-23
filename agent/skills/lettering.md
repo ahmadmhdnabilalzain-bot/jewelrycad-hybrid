@@ -39,35 +39,28 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   one `height` gives the same alif in each. **No thuluth, no diwani, no stacked composition:** say so in the remarks;
   offer a traced drawing (`bench.rectify`, strokes checked sign by sign) only when the photo is sharp and the word is
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
-- **Cut-out plates: naskh and `script`; never kufic** (two outside readers took a ha's foot for a dot). `name_plate` builds:
-  - **No false joins.** Alif, dal, dhal, ra, zay, waw and a hamza on the line never join on their left: they stay 0.55 apart,
-    and the word is held by a level 0.8 rail **under all the writing**, one 0.6 neck up to each joined group. A bar along
-    the baseline reads as lam: a spelling fault.
-  - **Dots** stay whole diamonds with 0.55 of air, pairs and triples keeping their arrangement, each on its own neck no
-    longer than 3; one group goes over its own tooth.
-  - **Eyes** stand 0.55 off the end letters on their own neck; a jump ring round one of a 0.9 plate needs an inner diameter of 1.2.
-  - It refuses (raise or engrave on a plate, or offer the other construction): kufic, ruqah, nastaliq, a dot, letter or eye
-    with no clear neck, and ؤ, whose hamza in this font hangs on a hairline.
-  - **The other construction, offer it too:** the whole name raised on a plate (`lettered_plate(name, 'raised')`): nothing
-    joins or hangs. The customer chooses.
-  - A stroke's point is ended in a round 0.6 end, never a spike; no inside corner is under radius 0.25. Have someone who is
-    not told the name read it.
-- Kufic (raised or engraved) sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show
-  the customer the render first. Nastaliq needs 4.5 mm letters.
+- **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). No pins: each dot or pair is moved
+  straight up or down over its own tooth until it melts about 0.35 into its letter. `name_plate` refuses ruqah, nastaliq,
+  dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. A stroke's
+  point is ended in a round 0.6 end, never a spike; no inside corner is under radius 0.25, a mouth too narrow
+  for that is widened to 0.5 and never filled, the two dots of a pair stay two touching lozenges; a jump ring round an eye of a 0.9 plate needs an inner diameter of 1.2. Letters
+  that do not join are linked by overlap or a level 0.8 bar at the baseline. Have someone who is not told the name read it.
+- Kufic here sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show the customer
+  the render first. Nastaliq needs 4.5 mm letters.
 - Joins and baseline at 5 to 15 mm: the joins between letters are part of the stroke, as wide as it; keep one baseline
   unless the photo stacks letters; six letters do not join forwards (`design_craft.yaml#arabic_letters_that_do_not_connect`)
-  so a cut-out word is held from under, never along the line. Look at each joint: it must read as script, not as a scar.
+  so a cut-out word needs the joints the tool adds there. Look at each joint: it must read as script, not as a scar.
 
 ## 3. Sizes that cast (the tool's floors; it widens or refuses)
 | | stroke | eye inside a letter | gap between letters | stands up / goes in |
 |---|---|---|---|---|
-| cut-out plate | 0.6 | 0.4 | 0.55, on a rail | plate 1.2 thick as built |
+| cut-out plate | 0.6 | 0.4 | joined | plate 1.2 thick as built |
 | raised | 0.4 | 0.25 | 0.35 | up to 0.45 |
 | engraved | 0.4 | 0.25 | 0.35 | up to 0.5, 0.9 metal left under |
 
 Trade floors for comparison: raised text 0.3 stroke, at most 0.6 high, 0.3 apart; recessed 0.3 stroke, at most 0.5 deep
 (`metals_casting/casting_rules.csv` cast.detail.raised_text, recessed_text). Dots no smaller than the stroke is wide; raised and
-engraved, a clear gap between a dot and its letter, or it reads as a blot; cut out, as section 2 says.
+engraved, a clear gap between a dot and its letter, or it reads as a blot; cut out, the dot touches its letter (judgement).
 
 ## 4. Seal or not: when it is mirrored
 - **Seal or stamp** (the photo shows a sunk, reversed word, or the order says it prints wax or ink): cut it **mirrored**,
@@ -100,12 +93,12 @@ a mirrored word that should read, a word sitting low.
 ## 8. Another script or a foreign sign (Chinese, Japanese, Hebrew, Cyrillic, runes, symbols)
 Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very
 font and size to be cast, and have the customer confirm it character by character before anything is made (jewellers ask
-for this before engraving: grade C, search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
+for this before engraving: grade B search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
 the customer's to vouch for, not yours. The tool refuses a character its font lacks: **no tool**, say so; never swap in a
 look-alike or draw the sign freehand.
 
 ## 9. Smallest safe sizes
-Start from the floors of section 3 (the tool's own); no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
+Start from the floors of section 3 (the tool's own, grade A); no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
 0.2 lines: <https://help.printify.com/hc/en-us/articles/39536650178193-What-are-the-design-guidelines-for-fiber-laser-engraved-jewelry>,
-search result; not a casting rule; grade C: ask the caster). Under the floors, enlarge the word or the piece, or drop to hand engraving after
+search result; not a casting rule; grade B). Under the floors, enlarge the word or the piece, or drop to hand engraving after
 casting and say so. A child's piece: [wearing](wearing.md).
