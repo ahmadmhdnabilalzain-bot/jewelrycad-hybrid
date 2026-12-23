@@ -38,17 +38,20 @@ class Font:
     weight: int | None = None
     arabic: bool = False
     pull: float = 0.5       # how far a cut-out plate may move its pieces together, × the letter height
-    least: tuple[float, float] = (0.0, 0.0)     # the smallest letter height: cut out, raised or engraved
+    least: float = 0.0      # the smallest letter height
+    cut_out: bool = True    # offered as a cut-out plate
+    kufic: bool = False     # its dots are set as rhombs side by side, clear of the letters
 
 
 FONTS = {
     "script": Font("Pacifico-Regular.ttf"),
     "naskh": Font("NotoNaskhArabic.ttf", 700, True),     # Arabic, with a bold Latin serif of the same project
     # their letters and dots stack and cascade: moved far, they slide into each other and the word stops being the script
-    "kufic": Font("ReemKufi.ttf", 700, True, 0.1),
-    "ruqah": Font("ArefRuqaa-Bold.ttf", arabic=True, pull=0.1),
+    "kufic": Font("ReemKufi.ttf", 700, True, 0.1, kufic=True),
+    # no level baseline: a cut-out would need slanted bridges, which read as strokes the word does not have
+    "ruqah": Font("ArefRuqaa-Bold.ttf", arabic=True, cut_out=False),
     # its tapered tails measure under the stroke floor in smaller letters
-    "nastaliq": Font("NotoNastaliqUrdu.ttf", 700, True, 0.1, (9.0, 4.5)),
+    "nastaliq": Font("NotoNastaliqUrdu.ttf", 700, True, least=4.5, cut_out=False),
 }
 ARABIC_FONT = "naskh"       # for the Arabic of a text whose font is a Latin one
 
@@ -227,19 +230,44 @@ def _shape_run(text: str, run: Run, name: str, x: float) -> tuple[list[Glyph], f
     buf.add_str(text, run.start, run.end - run.start)     # the whole text is context, clusters index into it
     buf.guess_segment_properties()
     buf.direction = "rtl" if run.rtl else "ltr"
-    hb.shape(font, buf)
-    out = []
+    # Reem Kufi's required ligatures stack the dots of a yeh over a jeem, where they read as another letter
+    hb.shape(font, buf, {"rclt": False} if FONTS[name].kufic else None)
+    out, dots = [], []
     for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
         c = text[info.cluster]
         if info.codepoint == 0:
             raise LetteringError(f"lettering, glyphs of {text!r}: the font {FONTS[name].file} has no {c!r} "
                                  f"(U+{ord(c):04X} {unicodedata.name(c, 'unnamed')})")
-        shape_ = _glyph_outline(font, info.codepoint)
+        gid, glyph = info.codepoint, font.glyph_to_string(info.codepoint)
+        if FONTS[name].kufic and glyph.startswith("twodotsvertical"):
+            gid = font.glyph_from_string(glyph.split(".")[0].replace("vertical", "horizontal"))
+        shape_ = _glyph_outline(font, gid)
         if not shape_.is_empty():
             at = (x + pos.x_offset / cap, pos.y_offset / cap)
-            out.append(Glyph(info.cluster, shape_.scale((1 / cap, 1 / cap)).translate(at)))
+            placed = Glyph(info.cluster, shape_.scale((1 / cap, 1 / cap)).translate(at))
+            (dots if FONTS[name].kufic and "dot" in glyph and "Dotless" not in glyph else out).append(placed)
+            if dots and dots[-1] is placed:
+                dots[-1] = (placed, -1 if "below" in glyph else 1 if "above" in glyph else 0)
         x += pos.x_advance / cap
-    return out, x
+    return out + _rhombs(dots, out), x
+
+
+def _rhombs(dots: list[tuple[Glyph, int]], letters: list[Glyph]) -> list[Glyph]:
+    """Each round dot as a rhomb, moved up or down (way) until it stands clear of every letter and other dot."""
+    ink = m3d.CrossSection.batch_boolean([g.outline for g in letters], m3d.OpType.Add)
+    out = []
+    for dot, way in dots:
+        boxes = [(r.min(0), r.max(0)) for r in map(np.asarray, dot.outline.to_polygons())]
+        rhombs = []
+        for lo, hi in boxes:
+            (cx, cy), r = (lo + hi) / 2, 0.58 * float((hi - lo).max())
+            rhombs.append(m3d.CrossSection([[(cx + r, cy), (cx, cy + r), (cx - r, cy), (cx, cy - r)]]))
+        placed = m3d.CrossSection.batch_boolean(rhombs, m3d.OpType.Add)
+        while way and not (placed.offset(0.12, m3d.JoinType.Round) ^ ink).is_empty():
+            placed = placed.translate((0, 0.02 * way))
+        ink += placed
+        out.append(Glyph(dot.cluster, placed))
+    return out
 
 
 def _pieces(text: str, glyphs: list[Glyph], breaks: set[int]) -> list[Piece]:

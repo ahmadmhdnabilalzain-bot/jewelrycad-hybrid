@@ -8,7 +8,8 @@
 3. Spoilt pieces are refused: a letter cut off, a dot cut off, Arabic unjoined, Arabic reversed.
 4. The bail eyes are open and at one height above the centre of mass; every limit raises with its number.
 5. The photo path (surface_detail.TextLayout → build_detail → read_text) sets and reads the same texts.
-6. Six names read back in every Arabic script, at one alif height; a seal is the mirror image.
+6. Six names read back in every Arabic script, at one alif height; a seal is the mirror image. A cut-out plate adds
+   no stroke the font does not have; where it would have to, it is refused.
 """
 import sys
 import tempfile
@@ -20,6 +21,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as ndi
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lettering as L  # noqa: E402
@@ -196,7 +198,9 @@ NAMES = ("محمد", "زينب", "خديجة", "يوسف", "زكرياء", "فا
 NOT_IT = {"محمد": "محمر", "زينب": "زينت", "خديجة": "حديجة", "يوسف": "يوسق", "زكرياء": "زكريا", "فاطمة": "فاطمه"}
 SCRIPTS = ("naskh", "kufic", "ruqah", "nastaliq")
 PLATE = {"naskh": 4.0, "kufic": 4.0, "ruqah": 4.0, "nastaliq": 4.5}      # raised and engraved letter height
-CUT = {"naskh": 8.0, "kufic": 8.0, "ruqah": 8.0, "nastaliq": 9.0}
+CUT_OUT = ("naskh", "kufic")                                             # the scripts offered as a cut-out plate
+# in kufic these would hang a dot on a pin long enough to read as an alif
+LONG_PIN = ("زينب", "زكرياء")
 
 
 def alif(script):
@@ -210,15 +214,44 @@ def test_scripts(tmp):
         if script != "naskh":
             assert TS.shape(NAMES[0], script).outline.bounds() != TS.shape(NAMES[0]).outline.bounds(), script
         for name in NAMES:
-            for mode in ("cut_out", "raised", "engraved"):
-                p = (L.name_plate(name, font=script, height=CUT[script]) if mode == "cut_out" else
-                     L.lettered_plate(name, mode, font=script, height=PLATE[script]))
-                check(p, (NOT_IT[name],), tmp)
-            print(f"{script} {name}: reads back cut out, raised and engraved")
+            for mode in ("raised", "engraved"):
+                check(L.lettered_plate(name, mode, font=script, height=PLATE[script]), (NOT_IT[name],), tmp)
+            if script in CUT_OUT and not (script == "kufic" and name in LONG_PIN):
+                p = L.name_plate(name, font=script)
+                mesh, _ = check(p, (NOT_IT[name],), tmp)
+                assert not added_strokes(mesh, p), (script, name, added_strokes(mesh, p))
+            else:
+                refused(f"{script} {name} cut out", lambda name=name, script=script: L.name_plate(name, font=script),
+                        "read as a stroke" if script in CUT_OUT else script)
+            print(f"{script} {name}: ok")
+
+
+def added_strokes(mesh, p):
+    """The patches of the finished outline that the font's letters do not have and that run slanted or long: what is
+    added may only be upright (narrow) or level (low). Bail eyes are fittings, not strokes. → [(wide, high)] in mm"""
+    grid, w = L._surface(mesh, p.chart, 0.04)
+    font = ndi.binary_dilation(L._on(grid, p.strokes.grid, p.strokes.letters), SD._disk(3))
+    U, V = grid.centres()
+    for u, v in p.strokes.bails:
+        font |= np.hypot(U - u, V - v) <= L.EYE_HOLE_R + L.EYE_WALL + 2 * L.EYE_WALL
+    lab, _ = ndi.label(np.isfinite(w) & ~font)
+    sizes = [((s[1].stop - s[1].start) * 0.04, (s[0].stop - s[0].start) * 0.04) for s in ndi.find_objects(lab)]
+    return [(round(a, 1), round(b, 1)) for a, b in sizes if min(a, b) > 2.2 * L.JOINT]
+
+
+def test_added_strokes(tmp):
+    """Latin name plates too add nothing that reads as a stroke, and a slanted bridge is seen."""
+    for name in ("Sara", "José", "Zoë", "Fatima", "1989", f"Sara {SARA}"):
+        p = L.name_plate(name)
+        assert not added_strokes(from_stl(p.solid, tmp), p), name
+    assert len(L.name_plate("فاطمة").strokes.bars) == 2, "the two dots of ة hang on one pin, the dot of ف on another"
+    p = L.name_plate("Sara")
+    u0, (u1, v1) = p.strokes.grid.lo[0], p.strokes.grid.lo + np.array(p.strokes.grid.shape[::-1]) * L.PITCH
+    bridge = m3d.Manifold.cube((8, p.top, 0.8), True).rotate((0, 45, 0)).translate(((u0 + u1) / 2, -p.top / 2, v1 - 1))
+    assert added_strokes(from_stl(p.solid + bridge, tmp), p), "a slanted bridge was not seen"
 
 
 def test_least_height():
-    refused("small nastaliq cut out", lambda: L.name_plate(NAMES[0], font="nastaliq"), "8.00", "9.0", "nastaliq")
     refused("small nastaliq raised", lambda: L.lettered_plate(NAMES[0], "raised", font="nastaliq"), "4.00", "4.5")
 
 
@@ -241,6 +274,7 @@ if __name__ == "__main__":
         test_spoilt(Path(d))
         test_bails(Path(d))
         test_scripts(Path(d))
+        test_added_strokes(Path(d))
         test_seal(Path(d))
     test_limits()
     test_least_height()

@@ -39,9 +39,12 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   one `height` gives the same alif in each. **No thuluth, no diwani, no stacked composition:** say so in the remarks;
   offer a traced drawing (`bench.rectify`, strokes checked sign by sign) only when the photo is sharp and the word is
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
-- Cut-out plates: **naskh is the safe one.** In ruqah and nastaliq dots hang on visible stems and a cascading word
-  (محمد) takes its eyes inside its width; kufic is dense. Nastaliq needs 9 mm cut out, 4.5 mm raised or engraved.
-- Kufic here has round dots, a tall stroke on ة and stacks some dots (خديجة): show the customer the render first.
+- **Cut-out plates: naskh, `script`, and some kufic.** `name_plate` refuses ruqah and nastaliq, and any word that
+  would need a slanted bridge or a long upright pin (kufic زينب, زكرياء): such metal reads as a stroke, so a wrong
+  name. Then raise or engrave it on a plate. Look at what it does add: short upright pins to dots, level bars between
+  letters that do not join.
+- Kufic here sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show the customer
+  the render first. Nastaliq needs 4.5 mm letters.
 - Joins and baseline at 5 to 15 mm: the joins between letters are part of the stroke, as wide as it; keep one baseline
   unless the photo stacks letters; six letters do not join forwards (`design_craft.yaml#arabic_letters_that_do_not_connect`)
   so a cut-out word needs the joints the tool adds there. Look at each joint: it must read as script, not as a scar.
