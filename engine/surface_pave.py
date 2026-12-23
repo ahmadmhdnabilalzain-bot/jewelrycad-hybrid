@@ -42,6 +42,7 @@ from scipy.spatial import cKDTree
 
 import seats
 import stone_policy
+from cad.quality import STONE
 from seats import RULES, Setting, StoneSlot
 
 # --- Measured rules -------------------------------------------------------------------------------
@@ -995,6 +996,7 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
 BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
 HELD_BY = 2        # beads without which a stone is not set at all
+BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
 
 
 def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: SurfaceRegion | None = None,
@@ -1078,6 +1080,39 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                     continue
                 sites.append(c), normals.append(n)
                 count[held(c, n)] += 1
+    # pass 5: a stone held from one side only (cad.quality.STONE's hold_gap_deg) takes a bead on its open side; one
+    # that has no place for it counts as unheld, and the caller leaves it out and says how many
+    for i in range(len(P)):
+        n = N[i]
+        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+        v = np.cross(n, u)
+        r = (sizes[i] + bead_d) / 2 - BEAD_REACH
+        while count[i] >= HELD_BY:
+            turns = np.sort([math.atan2((c - P[i]) @ v, (c - P[i]) @ u) for c, m in zip(sites, normals)
+                             if held(c, m)[i]])
+            gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
+            k = int(np.argmax(gaps))
+            if math.degrees(gaps[k]) <= STONE["hold_gap_deg"]:
+                break
+            middle = turns[k] + gaps[k] / 2
+            for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
+                c = P[i] + r * (math.cos(middle + off) * u + math.sin(middle + off) * v)
+                into = sizes / 2 + bead_d / 2 - np.linalg.norm(P - c, axis=1)  # over each girdle, seen from above
+                into[i] = 0.0
+                if into.max() > BEAD_MOST or not held(c, n)[i] or not (region is None or region.inside(c, n)):
+                    continue
+                # a neighbour's bead just short of this stone is moved in, if it still holds what it held
+                near = [j for j, q in enumerate(sites) if np.linalg.norm(q - c) < bead_d / 2]
+                if any((held(sites[j], normals[j]) & ~held(c, n)).any() for j in near):
+                    continue
+                for j in reversed(near):
+                    count[held(sites[j], normals[j])] -= 1
+                    del sites[j], normals[j]
+                sites.append(c), normals.append(n)
+                count[held(c, n)] += 1
+                break
+            else:
+                count[i] = 0
     return np.array(sites), np.array(normals), count
 
 
