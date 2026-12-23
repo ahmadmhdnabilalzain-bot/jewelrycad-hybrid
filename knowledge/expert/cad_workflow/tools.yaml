@@ -122,7 +122,7 @@ ops:
       GH: Peacock Gems by Curve
     params:
       gap: {value: 0.2, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default, note: "RG6 tutorial uses 0.50; Stuller min girdle-girdle 0.15; measured pave pitch = stone + 0.05 (gap 0.05!)"}
-      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "designer pave rows; tighter than every pro guideline -> engine uses max(0.05, 0.10) = 0.10 for new layouts; see README conflicts"}
+      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "designer pave rows; tighter than every pro guideline -> the engine builds 0.05 (engine/seats.py RULES pave_gap); see README conflicts"}
       diameter: {value: 1.5, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default}
       spacing_method: {value: minimum_scaled, src: [MG19], basis: engine, note: "MG Fixed 'will not line up with the end point'; for closed loops use count rounding (eternity_count)"}
       eternity_count: {value: "N = floor(pi * D_girdle / (stone + gap)); actual gap = pi*D_girdle/N - stone", src: [ETERNITY_CALC, ORCHID_ETERNITY], basis: standard, note: "D_girdle = diameter of the girdle circle, NOT the outer surface (overcounts)"}
@@ -139,7 +139,7 @@ ops:
       GH: Peacock Pave Random (Kangaroo)
     params:
       gem_diameter: {value: 1.3, unit: mm, src: [RA_PAVE_SURF], basis: doc_default, note: "RG6 tutorial 2.0; pave melee 1.5-2.0, micro 1.0-1.5 (PAVE_SIZES); measured designer melee 0.9-1.5"}
-      gap: {value: 0.10, unit: mm, src: [RG6], basis: tutorial_example, note: "RG6 Pave Automatic exercise: 0.10 gap and 0.10 border; RA blog wants >= 0.25 so prongs stay >= 0.45"}
+      gap: {value: 0.05, unit: mm, src: [CONV], basis: measured, note: "what the engine builds; RG6 Pave Automatic exercise: 0.10 gap and 0.10 border; RA blog wants >= 0.25 so prongs stay >= 0.45"}
       border_distance: {value: 0.1, unit: mm, src: [RA_PAVE_SURF, RG6], basis: doc_default}
       min_size_variable: {value: 0.9, unit: mm, src: [RA_PAVE_SURF], basis: doc_default, note: "RG6 tutorial range 1.20-2.0"}
       fill_mode: {value: from_border, src: [RA_PAVE_SURF], basis: doc_default, note: "RA blog: start from centre for mixed sizes, from edge for one size on curved surface"}
