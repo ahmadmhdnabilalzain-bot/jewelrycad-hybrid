@@ -1298,7 +1298,7 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_ou
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
                                           keep_out=keep_out, prefer=prefer, photo_mask=mask)
     kind = lambda d: _need('stone_policy', 'main').construction_rules(  # what the customer ordered, not always diamond
-        stone_type, 'round', d, int(karat.rstrip('k')), 'pave').get('export_stone', {})
+        stone_type, 'round', d, int(karat.rstrip('k')), 'pave', cast_in_place=False).get('export_stone', {})
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_level('round', d)),
                          tuple(f[:3, 2]), s.kind, **kind(float(d))) for s in settings for d, f, _k in s.stones]
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
