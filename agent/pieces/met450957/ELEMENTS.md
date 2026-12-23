@@ -51,3 +51,38 @@ Widths are fractions of **W**, the table's width from side corner to side corner
 | 24 | Seen from B | behind the table | only two dull patches of the band's inner wall, far left and far right; no arc of band above the far edge | 0 | |
 
 No stones, no lettering.
+
+## Centre openwork, recounted from enlarged crops (round 4; to be checked by a fresh reader)
+
+This replaces rows 9 to 14 where they differ. Read from sf48-154-10b enlarged 4 to 8 times, checked against 48.154.10 (b/w, table turned a quarter: the X crosses lie left and right there). Far = top of B. W = table width; sizes are by eye, about ±20 %. The quatrefoil is .61 W across.
+
+**Openings: 23 dark openings in all, of two kinds.**
+
+- 9 plain holes cut through flat metal, round, drop or slot shaped, walls about as deep as the hole is narrow: 1 crescent slot at the far lobe's tip (.09 x .025 W); far lobe 2 ovals (.04 x .065 W), one each side of the far almond; each side lobe 2 (one high, shallow and half hidden under the frame at its upper end .06 x .04 W; one at the outer tip, a narrow drop .035 x .07 W); near lobe 2 round (.05 W).
+- 14 cells of the lace itself: 4 round each X (above, below, left, right of the crossing; 8), and 3 round each U hook (above it, between its arms, below it; 6). These are irregular, not round.
+- The 3 small drop marks on each near strap below the middle are punched, not through.
+
+**Parts.**
+
+| # | Element | Shape | Size |
+|---|---|---|---|
+| C1 | Almond loops, far and near | a thin flat band with an incised line along each edge, a pointed oval standing upright, closed at its outer tip by the two strands meeting; each round one X | .13 W wide, .16 W tall; band .018 W |
+| C2 | X crosses | two thick, smooth, plain bars crossing, proud of and as bright as the top surface, ends curving into the almond band; an incised line down the middle of the far one | bars .03 W thick; the cross .11 x .12 W |
+| C3 | Middle crossing | the almond bands run on to the middle and cross as two diagonal straps (far-left to near-right and the mirror), making a compact knot no wider than an almond | straps .045 W, double incised edges |
+| C4 | Curls | on the two far diagonal straps just above the middle, a mirrored pair of tight spiral volutes, each followed up its strap by a comb of 6 to 8 short parallel cuts (read as a beast's head and mane ?) | curl .06 W; comb .09 W long |
+| C5 | U hooks, left and right | a thick rounded bar bent in a lying U, **open toward the middle**, both arms running into the straps; left one tilts up to the right, right one down to the left; surface mostly smooth, at most a faint incised line along it (not heavy engraving ?) | .12 W long, .11 W tall; bar .038 W |
+| C6 | Wings | in each side lobe, outside the U, long leaf-shaped feather cuts running roughly upright in 2 or 3 overlapping rows, curving with the frame | .08 W wide, .2 W tall |
+| C7 | Upper quarters | between almond and side lobe, flat straps crossing diagonally, filled with long parallel incised lines and short cross cuts; irregular, not a regular grid | |
+| C8 | Near tip | the strands converge to a point at the near lobe's tip, a fan of long cuts between them | .1 W |
+
+**Overall look.** One flat, nearly flush pierced plate, engraved all over: no part is a round wire except the U bars and X bars; hardly any metal is left plain; openings are small compared with the metal between them (openings about a third of the area inside the frame ?).
+
+### The fresh reader's corrections (they govern where the table above differs)
+
+- The 14 cells are not separate holes: **four windows, each with a bar across it** (2 almond windows round the X's; 2 rounded-oval windows round the U's, these with their own engraved rim).
+- 9 plain holes confirmed: the near pair round, the far pair drop-shaped, the upper side pair half-round, the outer tip pair narrow drops; the far-tip slot uncertain.
+- The lace is visibly **sunk below the quatrefoil frame**, inside a wall. Smooth dished surfaces round the two near holes.
+- Far cross: two back-to-back chevrons `> <` with a short upright neck (incised line). Near cross: a true X.
+- The right U mirrors the left: both bends low and outward, both mouths up and in. The left U has a lengthwise line on its upper arm, the right one is smooth.
+- Middle: a crossing knot with both curls, together about .2 W; the curls level with the crossing, flanking it; combs of 4 to 6 short cuts, about .07 W.
+- A small pointed leaf wedge above the middle crossing between the curls; a small three-point mark right of the near almond, with matting to match on the left.

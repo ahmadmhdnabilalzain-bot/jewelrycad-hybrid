@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from unittest import mock
 
 import manifold3d as m3d
 import numpy as np
@@ -116,6 +117,20 @@ def test_beads_do_not_bury_a_small_stone():
     laid, beads, _ = P._hold_all(skin, P._seats(skin, bed), over_mm=.25)
     over = P._reach(laid, beads.p, beads.n, beads.size)[1]
     assert over.max() < .1 and len(laid.d) > 10, f'a bead reaches {over.max():.3f} mm over a 0.8 mm stone'
+
+
+def test_a_stone_short_of_beads_chooses_first_next_time():
+    """Where bead places are scarce, neighbours took those round a stone and it was left out of the coat."""
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(3.4)),), P.fillers(1.2))
+    skin = P._Skin(clay, [field], (), None, .07)
+    laid = P._seats(skin, P._fill(skin, P._thin_out(skin, P._bed(skin, [field]), [field]), [field]))
+    places, size = P._bead_places(skin, laid)
+    for share, seed in ((.3, 4), (.2, 2), (.2, 5), (.12, 0), (.12, 5)):
+        few = np.random.default_rng(seed).random(len(places)) < share
+        with mock.patch.object(P, '_bead_places', lambda *_: (places[few], size[few])):
+            assert (P._bead_plan(skin, laid, over_mm=.15)[1] < P.BEADS).any(), 'the first plan is short here'
+            assert P._hold_all(skin, laid, over_mm=.15)[2] == [], f'a stone was given up: {share}, {seed}'
 
 
 def test_a_thin_rim_does_not_hide_the_outline():

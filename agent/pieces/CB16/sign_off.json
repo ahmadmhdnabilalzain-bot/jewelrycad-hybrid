@@ -81,28 +81,52 @@
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-22",
-  "round": 2,
-  "yes": 1,
+  "round": 3,
+  "yes": 3,
   "of": 3,
-  "same_piece": false,
+  "same_piece": true,
   "wrong": [
-   "face and neck pave: stones small, even and too many",
-   "drop bezels deep heavy drums (1 of 3 readers)",
-   "a thick plain post under the ring"
+   [],
+   [],
+   []
   ],
-  "weak": null,
-  "by": "readers with the workshop card (agent/JUDGE.md)",
-  "round_1": {
-   "by": "by hand, not the product's judge",
-   "same_piece": false,
-   "worst_difference": "face pave: bare polished gaps on muzzle and chin and clustered stones where the photo is solidly paved",
-   "other": [
-    "ears rounded hoops, not pointed and paved",
-    "mouth thin wavy wires, not broad angled whisker bars",
-    "eyes dark and small",
-    "side spikes stubby",
-    "hinge is a large crossbar; bare post below the jump ring"
+  "weak": [
+   [
+    "Head modelling (muzzle, cheeks, chin) (WEAK, main)",
+    "Pav\u00e9 on the head (WEAK, main)",
+    "Green eyes (WEAK, main)",
+    "Polished brow lids (WEAK, main)",
+    "Black nose (WEAK, main)",
+    "Mouth (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Collar band and its diamonds (WEAK, minor)",
+    "Fringe of diamond drops (WEAK, main)",
+    "Clasp bail (WEAK, minor)"
+   ],
+   [
+    "Head modelling (muzzle, cheeks, chin) (WEAK, main)",
+    "Diamond pav\u00e9 on head and neck (WEAK, main)",
+    "Polished eyelids (WEAK, minor)",
+    "Black nose (WEAK, main)",
+    "Mouth (WEAK, main)",
+    "Collar diamonds between the spikes (WEAK, minor)",
+    "Clasp bail and its ring (WEAK, minor)"
+   ],
+   [
+    "Head modelling (muzzle, cheeks, chin) (WEAK, main)",
+    "Diamond pav\u00e9 on head and neck (WEAK, main)",
+    "Polished brow lids over the eyes (WEAK, minor)",
+    "Black nose (WEAK, main)",
+    "Mouth (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Collar band and its diamonds (WEAK, minor)",
+    "Clasp bail (WEAK, main)"
    ]
-  }
+  ],
+  "worst": [
+   "Model the muzzle and mouth: bring the two muzzle pads and the chin forward as separate volumes, and cut the inverted-V lip deeper and slightly wider, with crisp lengthwise ridges, tucked under the pads.",
+   "the mouth and muzzle: cut the mouth deeper and slightly wider with a crisp modelled upper lip, and raise the whisker pads and chin around it so the lower face stops reading as a smooth ball.",
+   "the mouth: cut it deeper and crisper, with fine lengthwise grooves in the lips and the ends carried further into the cheeks, and let the whisker pads and chin swell more around it."
+  ]
  }
 }

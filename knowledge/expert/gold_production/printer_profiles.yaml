@@ -68,20 +68,21 @@ profiles:
     castable: 'Castable Wax, Castable Wax 40'
     minimums:
       wire: {mm: 0.3, basis: 'Formlabs filigree figure, Castable Wax', url: 'https://media.formlabs.com/m/5df7ee4477cb6ea8/original/-ENUS-Introduction-to-Casting-for-3D-Printed-Jewelry-Patterns.pdf'}
-  dws_xfab:
+  dws_029mkiii_hr:
     label: DWS DW 029MKIII HR (laser SLA)
+    was: dws_xfab                # records signed before 2026-12-22 23:20 UTC use this name for this same machine
     xy_um: 20
     layer_um: 10
     formats: [STL, SLC, 3DM, OBJ, PLY, 3DS]
     max_upload_mb: 5
-    rows: [printer.dws_xfab3500.xy, printer.dws_xfab3500.layer, printer.dws.software_formats, printer.table.dws_xfab, printer.table.dws_xfab.wall]
+    rows: [printer.dws_xfab3500.xy, printer.dws_xfab3500.layer, printer.dws.software_formats, printer.table.dws_029mkiii_hr, printer.table.dws_029mkiii_hr.wall]
     table: true
     pattern: resin
     build_mm: [170, 170, 200]
     castable: 'DWS Fusia castables'
     minimums:
-      wall: {mm: 0.1, basis: 'DWS print claim, resin not named', url: 'https://www.dwssystems.com/3d-printer/dw-029mkiii/'}
-    note: 'replaces the XFAB listing (its 10 µm had no maker page); the key is kept for old jobs'
+      wall: {mm: 0.1, basis: 'DWS print claim, on castable materials', url: 'https://www.dwssystems.com/3d-printer/dw-029mkiii/'}
+    note: 'not the XFAB: no maker page of that machine was read, so nothing is said about it'
   phrozen_mini8k:
     label: Phrozen Sonic Mini 8K S
     xy_um: 22
@@ -91,7 +92,7 @@ profiles:
     rows: [printer.phrozen_mini8ks.xy, printer.phrozen_mighty8k.layer, printer.chitubox.input_formats]
     note: layer from the Mighty 8K row; CHITUBOX Basic opens STL (+OBJ)
   solidscape_s300:
-    label: Solidscape S300 (wax jetting + milling)
+    label: Solidscape S325 (S300 series, wax jetting + milling)
     xy_um: 5.08
     layer_um: 6.35
     formats: [STL, SLC]

@@ -44,7 +44,7 @@ def _build(piece_id: str):
         raise KeyError(f'{piece_id}: no photo row in {KNOWN}')
     photo = Path(proof_run.fetch_file(rows[piece_id]['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
     sys.path.insert(0, str(folder))
-    return bench_exam.load_build(folder).build(photo)
+    return bench_exam.load_build(folder)(photo)
 
 
 def step(piece_id: str, name: str) -> None:

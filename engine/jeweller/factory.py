@@ -21,16 +21,22 @@ def _weights(versions: dict[str, dict]) -> list[str]:
     return rows
 
 
-def _answers(found: dict[str, dict], label) -> list[str]:
-    yes = [label(n) for n, a in found.items() if a['answer'] == 'yes']
+def _answers(found: dict[str, dict], label, usable=None) -> list[str]:
+    """usable: the machines that count when a `yes` of their own is not enough (machines.usable_printers)."""
+    said = [n for n, a in found.items() if a['answer'] == 'yes']
+    yes = [label(n) for n in said if usable is None or n in usable]
+    wasted = [label(n) for n in said if usable is not None and n not in usable]
     no = [f'- {label(n)}: {"; ".join(a["why"])}' for n, a in found.items() if a['answer'] == 'no']
-    return ['Can make it: ' + (', '.join(yes) or 'none of the machines we know') + '.', *(['', 'Cannot:', *no] if no else [])]
+    return ['Can make it: ' + (', '.join(yes) or 'none of the machines we know') + '.',
+            *(['', f'Prints it, but its pattern does not fill in casting, so do not use it: {", ".join(wasted)}.'] if wasted else []),
+            *(['', 'Cannot:', *no] if no else [])]
 
 
 def machines_said(table: dict) -> list[str]:
     printers_known = machines.pattern_machines()
     casters = {m['id']: f'{m["maker"].split(" (")[0]} {m["model"]}' for m in machines.casting_data()['machines']}
-    out = ['### Printing the pattern', '', *_answers(table['printers'], lambda n: printers_known[n]['label']), '',
+    out = ['### Printing the pattern', '', *_answers(table['printers'], lambda n: printers_known[n]['label'],
+                                                       machines.usable_printers(table)), '',
            '### Casting', '', *_answers(table['casters'], casters.get)]
     for pattern, a in table['casting_process'].items():
         out += [f'- {pattern} pattern: ' + ('fills' if a['answer'] == 'yes' else 'does NOT fill')

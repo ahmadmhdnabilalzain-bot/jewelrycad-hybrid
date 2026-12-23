@@ -7,7 +7,12 @@ from __future__ import annotations
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from shapely.geometry import Point, Polygon
 
+import seats
+from bench.flat_plate import flat_plate
+from bench.links import figure_eight, tapered_wire
+from bench.pearls import peg_floor, drilled_pearl
 from cad import chains
 from frame import Parts, length, mm
 
@@ -58,27 +63,22 @@ TOP_LOBE_R, LOW_LOBE_R = 0.85, 0.75                       # mm, middle of the wi
 PIN_EYE_V, PIN_EYE_R, PIN_WIRE = 604, 0.55, 0.5           # top wire of the pin's eye
 PEARL_C, PEARL_HALF_W, PEARL_V = (815, 743), 63, (672, 815)
 PEARL_HALF_Z = 2.2
-PIN_DEPTH_V, DRILL_PLAY = 752, 0.03
+PIN_DEPTH_V = 752
+PIN_STEM = peg_floor(18)        # mm: the bought pin's shaft in the pearl, the post floor bench.pearls holds
+RIB_FLOOR = 0.45               # mm: the finest rib end read on the photo (6 px radius), sunk in the bell
 
 
 # --- small solids ----------------------------------------------------------------------------------------
 def mesh_of(solid: m3d.Manifold) -> trimesh.Trimesh:
-    m = solid.to_mesh()
-    return trimesh.Trimesh(np.array(m.vert_properties)[:, :3], np.array(m.tri_verts), process=False)
+    return seats.manifold_to_trimesh(solid)
 
 
 def union(solids) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(list(solids), m3d.OpType.Add)
 
 
-def tube(points, radii, n: int = 72) -> m3d.Manifold:
-    """A round wire through the points, its radius running from one to the next; round ends."""
-    balls = [m3d.Manifold.sphere(r, n).translate(list(p)) for p, r in zip(points, radii)]
-    return union(m3d.Manifold.batch_hull([a, b]) for a, b in zip(balls, balls[1:]))
-
-
 def smooth(points: np.ndarray, per: int = 5) -> np.ndarray:
-    """Catmull-Rom through the rows (any number of columns)."""
+    """Catmull-Rom through the rows (any number of columns): the rows of a leaf's sheet."""
     p = np.vstack([points[0], points, points[-1]])
     out = []
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
@@ -87,23 +87,23 @@ def smooth(points: np.ndarray, per: int = 5) -> np.ndarray:
     return np.array([*out, points[-1]])
 
 
-def cross_section(pixels) -> m3d.CrossSection:
-    return m3d.CrossSection([[mm(u, v)[:2] for u, v in pixels]], m3d.FillRule.NonZero)
+def wire(points, diameters, floor: float = RIB_FLOOR) -> m3d.Manifold:
+    return seats.trimesh_to_manifold(tapered_wire(points, diameters, floor=floor))
 
 
-def circle(pixel, r_px: float) -> m3d.CrossSection:
-    return m3d.CrossSection.circle(length(r_px), SEG).translate(list(mm(*pixel)[:2]))
+def outline(pixels) -> Polygon:
+    return Polygon([mm(u, v)[:2] for u, v in pixels])
 
 
-def plate(shape: m3d.CrossSection, half_z: float, round_r: float = 0.25) -> m3d.Manifold:
-    """A flat cast plate, z = +-half_z, its front and back edges rounded."""
-    layers = []
-    for a in np.linspace(0, np.pi / 2, 7):
-        inset = round_r * (1 - np.cos(a))
-        h = half_z - round_r + round_r * np.sin(a)
-        section = shape.offset(-inset, m3d.JoinType.Round, circular_segments=SEG) if inset else shape
-        layers.append(section.extrude(2 * h).translate([0, 0, -h]))
-    return union(layers)
+def disc(pixel, r_px: float) -> Polygon:
+    return Point(*mm(*pixel)[:2]).buffer(length(r_px), quad_segs=SEG // 4)
+
+
+def plate(shape: Polygon, half_z: float, round_r: float = 0.25) -> m3d.Manifold:
+    """A flat cast plate, z = +-half_z, its front and back edges rounded; the outline's holes stay open."""
+    holes = [np.array(ring.coords)[:-1] for ring in shape.interiors]
+    mesh = flat_plate(np.array(shape.exterior.coords)[:-1], 2 * half_z, holes=holes, round=round_r)
+    return seats.trimesh_to_manifold(mesh)
 
 
 def turned(profile_rv) -> m3d.Manifold:
@@ -116,7 +116,7 @@ def turned(profile_rv) -> m3d.Manifold:
 
 # --- the cartouche ---------------------------------------------------------------------------------------
 def bail_loop() -> m3d.Manifold:
-    return plate(circle(LOOP_C, LOOP_R) - circle(LOOP_C, LOOP_HOLE_R) + cross_section(LOOP_NECK), LOOP_HALF_Z)
+    return plate(disc(LOOP_C, LOOP_R).union(outline(LOOP_NECK)).difference(disc(LOOP_C, LOOP_HOLE_R)), LOOP_HALF_Z)
 
 
 def collar() -> m3d.Manifold:
@@ -149,14 +149,13 @@ def rib_point(u: float, v: float, r: float, side: int, lift: float) -> np.ndarra
 
 def ornament(line, side: int, lift: float = 0.35) -> m3d.Manifold:
     """A leaf rib lying on the bell, sunk into it by part of its radius. side: +1 front, -1 back."""
-    rows = smooth(np.array(line, float))
-    return tube([rib_point(u, v, r, side, lift) for u, v, r in rows], [length(r) for *_, r in rows])
+    return wire([rib_point(u, v, r, side, lift) for u, v, r in line], [2 * length(r) for *_, r in line])
 
 
 def leaf_web(line, side: int) -> m3d.Manifold:
     """Ties a curl to the bell where it runs out past the bell's side."""
     tip = rib_point(*line[len(line) // 2], side, 0.35)
-    return tube([mm(AXIS_U, 385, side * 0.4), tip], [0.45, 0.3])
+    return wire([mm(AXIS_U, 385, side * 0.4), tip], (0.9, 0.6))
 
 
 def leaf_blade(outer, inner, side: int) -> m3d.Manifold:
@@ -177,30 +176,33 @@ def leaves() -> list[m3d.Manifold]:
         out += [ornament(ARCH, side), ornament(DROP, side, 0.8)]
         out += [ornament(line, side) for line in LEAVES] + [leaf_web(line, side) for line in LEAVES]
         out += [leaf_blade(*LEAVES[:2], side), leaf_blade(*LEAVES[2:], side)]
-        out += [tube([mm(u, v, side * 0.5) for u, v, _ in bar], [length(r) for *_, r in bar]) for bar in BARS]
+        out += [wire([mm(u, v, side * 0.5) for u, v, _ in bar], [2 * length(r) for *_, r in bar]) for bar in BARS]
     return out
 
 
 def eyes() -> m3d.Manifold:
-    return union(plate(circle(c, r) - circle(c, hole), EYE_HALF_Z, 0.2) for c, r, hole in EYES.values())
+    return union(plate(disc(c, r).difference(disc(c, hole)), EYE_HALF_Z, 0.2) for c, r, hole in EYES.values())
 
 
 def through_holes() -> m3d.Manifold:
     """Kept open through everything that meets the eyes and the bail."""
     holes = [(c, hole) for c, _, hole in EYES.values()] + [(LOOP_C, LOOP_HOLE_R)]
-    return union(circle(c, hole).extrude(8).translate([0, 0, -4]) for c, hole in holes)
+    return union(m3d.Manifold.cylinder(8, length(hole), length(hole), SEG, center=True).translate(list(mm(*c)))
+                 for c, hole in holes)
 
 
 def cartouche() -> m3d.Manifold:
-    bodies = [bail_loop(), collar(), bell(), plate(cross_section(LEDGE), LEDGE_HALF_Z), eyes(), *leaves()]
+    bodies = [bail_loop(), collar(), bell(), plate(outline(LEDGE), LEDGE_HALF_Z), eyes(), *leaves()]
     return union(bodies) - through_holes()
 
 
 # --- bought parts ----------------------------------------------------------------------------------------
-def jump_ring(centre, inner: float, wire: float, turn_deg: float) -> m3d.Manifold:
+def jump_ring(centre, inner: float, gauge: float, turn_deg: float) -> m3d.Manifold:
     """turn_deg about the upright: 0 faces front, 90 is seen edge-on."""
-    ring = m3d.CrossSection.circle(wire / 2, 24).translate([(inner + wire) / 2, 0]).revolve(SEG)
-    return ring.rotate([0, turn_deg, 0]).translate(list(centre))
+    a, t = np.linspace(0, 2 * np.pi, 24, endpoint=False), np.radians(turn_deg)
+    r = (inner + gauge) / 2
+    points = np.asarray(centre) + r * np.c_[np.cos(a) * np.cos(t), np.sin(a), -np.cos(a) * np.sin(t)]
+    return seats.trimesh_to_manifold(tapered_wire(points, gauge, floor=gauge, closed=True))
 
 
 def upper_ring(eye: str, turn: float) -> tuple[np.ndarray, m3d.Manifold]:
@@ -238,44 +240,32 @@ def chain_side(name: str, eye: str, ring_px, middle, turn: float) -> list:
             (f"jump_ring_{name}_bottom", mesh_of(bottom))]
 
 
-def lobe(wire_end: float, waist: float, radius: float, across: int) -> m3d.Manifold:
-    """One drop-shaped loop of a figure-eight link: pointed at the waist, round at its far end (wire_end y, mm).
-    across: 0 = the loop faces the front (XY), 2 = it is seen edge-on (ZY)."""
-    way = np.sign(wire_end - waist)
-    centre = wire_end - way * radius
-    open_angle = np.arccos(np.clip(radius / abs(centre - waist), -1, 1))
-    angle = np.linspace(-(np.pi - open_angle), np.pi - open_angle, 25)
-    arc = np.c_[radius * np.sin(angle), centre + way * radius * np.cos(angle)]
-    origin = mm(LINK_U, 0)
-    points = [origin + [x if across == 0 else 0, y - origin[1], x if across == 2 else 0]
-              for x, y in np.vstack([[0, waist], arc, [0, waist]])]
-    return tube(points, [LINK_WIRE / 2] * len(points), 16)
-
-
-def figure_eight(top_v: float, waist_v: float, bottom_v: float) -> m3d.Manifold:
-    """Its upper loop is turned a quarter against the lower one, so that each passes through the next."""
+def link(top_v: float, waist_v: float, bottom_v: float) -> trimesh.Trimesh:
+    """A bought figure-eight link: its upper loop turned a quarter so that each passes through the next."""
     top, waist, bottom = (mm(LINK_U, v)[1] for v in (top_v, waist_v, bottom_v))
-    return lobe(top, waist, TOP_LOBE_R, 2) + lobe(bottom, waist, LOW_LOBE_R, 0)
+    over_all = top - bottom + LINK_WIRE
+    mesh, _ = figure_eight(over_all, (2 * TOP_LOBE_R + LINK_WIRE, 2 * LOW_LOBE_R + LINK_WIRE), LINK_WIRE, turn=90,
+                           upper=(top - waist + LINK_WIRE / 2) / over_all, at=mm(LINK_U, waist_v), floor=LINK_WIRE)
+    return mesh
 
 
-def pearl_pin() -> m3d.Manifold:
-    centre = mm(LINK_U, PIN_EYE_V) - [0, PIN_EYE_R, 0]
-    eye = jump_ring(centre, 2 * PIN_EYE_R - PIN_WIRE, PIN_WIRE, 90.0)
-    stem = tube([centre - [0, PIN_EYE_R, 0], mm(LINK_U, PIN_DEPTH_V)], [PIN_WIRE / 2] * 2)
-    return eye + stem
+def pin_eye_centre() -> np.ndarray:
+    return mm(LINK_U, PIN_EYE_V) - [0, PIN_EYE_R, 0]
 
 
-def pearl() -> m3d.Manifold:
-    """A small oval pearl, a little fuller below, drilled from the top for the pin."""
-    half_h = length((PEARL_V[1] - PEARL_V[0]) / 2)
-    body = m3d.Manifold.sphere(1.0, 96).scale([length(PEARL_HALF_W), half_h, PEARL_HALF_Z])
-    body = body.warp(lambda p: (p[0] * (1 - 0.06 * p[1] / half_h), p[1], p[2] * (1 - 0.06 * p[1] / half_h)))
-    body = body.translate(list(mm(*PEARL_C)))
-    hole = PIN_WIRE / 2 + DRILL_PLAY
-    floor = mm(LINK_U, PIN_DEPTH_V)[1] - hole
-    top = mm(LINK_U, PEARL_V[0])[1] + 0.5
-    drill = m3d.Manifold.cylinder(top - floor, hole, hole, 32).rotate([-90, 0, 0])
-    return body - drill.translate([mm(LINK_U, 0)[0], floor, 0])
+def small_pearl():
+    """The oval drop, drilled from the top, and the shaft of its pin. Both from bench.pearls; the shaft is its peg,
+    long enough to reach the pin's eye. The pin is bought: the shaft goes with the findings, not the casting."""
+    across, along = 2 * length(PEARL_HALF_W), length(PEARL_V[1] - PEARL_V[0])
+    centre = mm(*PEARL_C)
+    to_eye = mm(LINK_U, PEARL_V[0])[1] - (pin_eye_centre()[1] - PIN_EYE_R)
+    return drilled_pearl((2 * PEARL_HALF_Z, across, along), centre, axis=(0, -1, 0), peg=PIN_STEM,
+                         depth=length(PIN_DEPTH_V - PEARL_V[0]), root=-to_eye)
+
+
+def pearl_pin(shaft: trimesh.Trimesh) -> m3d.Manifold:
+    eye = jump_ring(pin_eye_centre(), 2 * PIN_EYE_R - PIN_WIRE, PIN_WIRE, 90.0)
+    return eye + seats.trimesh_to_manifold(shaft)
 
 
 def hole_centre() -> np.ndarray:
@@ -287,8 +277,9 @@ def build() -> Parts:
     cell = enamel_ring(length(COLLAR_R) + 0.2)
     findings = chain_side("left", "left", RING_LEFT, CHAIN_LEFT, JR_TURN)
     findings += chain_side("right", "right", RING_RIGHT, CHAIN_RIGHT, -JR_TURN)
-    findings += [(f"figure_eight_{i}", mesh_of(figure_eight(*v))) for i, v in enumerate(LINKS_V, 1)]
-    findings += [("pearl_pin", mesh_of(pearl_pin()))]
+    findings += [(f"figure_eight_{i}", link(*v)) for i, v in enumerate(LINKS_V, 1)]
+    drop = small_pearl()
+    findings += [("pearl_pin", mesh_of(pearl_pin(drop.peg)))]
     return Parts(metal=[mesh_of(cartouche().simplify(0.002))], cuts=[mesh_of(cell)],
-                 fills=[("enamel_blue", mesh_of(enamel_ring(length(COLLAR_R)))), ("pearl", mesh_of(pearl()))],
+                 fills=[("enamel_blue", mesh_of(enamel_ring(length(COLLAR_R)))), ("pearl", drop.pearl)],
                  findings=findings)
