@@ -3,7 +3,7 @@
 Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md` M line); hang and tip from
 `bench.hanging` ([necklaces](necklaces.md)). "judgement" = no source: look, do not build a number from it.
 
-## Earrings (grams per ear)
+## How many grams can an earring weigh (heavy earrings, the ear lobe)
 - One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy,
   short wear only; thin lobes tolerate less ([jeweller's guide](https://robinsonsjewelers.com/blogs/news/is-3-grams-heavy-for-an-earring);
   retail opinion, not a standard). Count stones and pearls in the weight.

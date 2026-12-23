@@ -181,7 +181,6 @@ def _names(reading: Reading) -> set[str]:
 def _sizes(page: Page, book: dict) -> None:
     page.head('## How sure the sizes are', 'sizes')
     page.refs('From a front photo', book['everything']['size'], WRONG, keep=True)
-    page.refs('To wear and finish', book['everything']['wear_and_finish'], GENERAL)
 
 
 def _photo(page: Page, book: dict) -> None:
