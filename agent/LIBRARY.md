@@ -77,3 +77,39 @@ plate 6 mm up to half the ring. The finger hole is cut exactly.
 metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
 metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 ```
+
+## Pierced dome (`lace_dome.dome`)
+
+A shell with openings traced on the photo, seen from the top, each cut towards the sphere's middle so its walls stand
+square to the surface. Trace one sector and `repeat` it. Range: 5 to 40 mm across, rise 1 mm to 0.4 of the width,
+shell 0.5 to 1.2; openings at least 0.4 mm, webs at least 0.25, rim at least 0.6. Honeycomb lace: `bench.pierced`.
+
+```python
+holes = [trace.to_chart(cam, trace.Flat(), px) for px in traced]       # each opening's edge on the photo
+metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10)
+metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
+```
+
+## Looped or arcaded gallery (`gallery.ring`)
+
+The open wire work under a head: a foot rail, a top rail, and loops or round arches between them, on a plan that
+narrows to 0.8 at the foot. Union it with the head; z = 0 is the foot rail. Range: top 3 to 25 mm, oval up to 1.8,
+wire 0.6 to 1.4, rail 0.7 to 2.0, at least 5 bays, height from half the two diameters plus wire plus 0.4. Small loops
+close their corners solid. Windows cut in a wall: `seats.open_gallery`.
+
+```python
+metal = gallery.ring((9, 7), height=3, count=10, style='arches')
+metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.8)
+```
+
+## Milgrain or rope border (`border.milgrain`, `border.rope`)
+
+Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises.
+Range: bead 0.4 to 1.2, rope 0.5 to 1.8 over all. `normal` is the way out of the face (default +Z).
+`cad.ornaments.rope` is the exact CAD form, but takes minutes on a long edge (227 s for 33 mm).
+
+```python
+line = np.column_stack([pierced.closed_curve(traced_mm), np.full(n, top)])
+metal = border.milgrain(metal, line, bead=.5, closed=True)
+metal = border.rope(metal, line, diameter=.8, closed=True)
+```

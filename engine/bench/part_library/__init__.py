@@ -4,6 +4,9 @@
     granules    packed grain: a granulated dome, or a field in a rail, flat or cupped
     rope        petals and leaves of twisted wire, and a ring of them
     shank       an openwork ring shank: rails, lattice, sizing plate
+    gallery     a looped or arcaded ring of wire work under a head
+    border      a milgrain or rope border along a traced line
+    lace_dome   a dome pierced with openings traced on the photo
 
 One page with an example of each: agent/LIBRARY.md.
 """
