@@ -9,7 +9,8 @@ measures; it adds the stone geometry checks no other module made:
                 - floating: no metal within STONE['contact_mm'] of the stone: nothing holds it;
                 - not cradled: the metal touches it from one side only (the contacts' widest angular gap about the
                   table normal is over STONE['max_gap_deg']: a stone a side wall touches falls out the other way);
-                - not retained: no metal over the girdle (prong tip, bead, bezel lip, channel lip, tension notch);
+                - not retained: the metal over the girdle (prong tip, bead, bezel lip, channel lip, tension notch)
+                  leaves more than STONE['hold_gap_deg'] of the stone open, so it can lift out that side;
                 - clash: two stone bodies overlap.
     gauges      engine/castability.py: a FAIL (thickness under the designer floors, open shells, debris, a nested
                 shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine. #194's wall
@@ -62,7 +63,7 @@ import math
 
 import numpy as np
 import trimesh
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, cKDTree
 
 STONE = {
     "sunk": 0.08,          # share of the stone's volume inside metal: prongs and beads bite the crown edge (≈ 1-4 %
@@ -75,6 +76,8 @@ STONE = {
     "spacing_mm": 0.02,    # sampling of the stone surface and of the metal near it
     "clash_mm3": 1e-3,     # two stone bodies overlapping by more than this clash
     "wall_rise_mm": 0.05,  # a wall setting's wall must rise this far past the girdle top to be closed over it
+    "hold_gap_deg": 190.0,  # the metal over the girdle stands round the stone: two claws facing each other hold it
+    #                         (< 180°), two neighbouring claws of four (270°) or one claw of six do not (CC-01)
 }
 GIRDLE = 0.03  # girdle thickness / W (export.CUTS)
 WALL_SETTINGS = ("bezel", "flush", "channel", "tension")  # the wall past the girdle holds the stone
@@ -242,6 +245,15 @@ def girdle_rho(shape, u, v):
     return np.hypot(u, v)
 
 
+def girdle_depth(body: trimesh.Trimesh, position, x, y, u, v) -> np.ndarray:
+    """How far (mm) inside the stone's own girdle outline each point (u, v) lies, negative outside: the outline is
+    the hull of the faceted body seen down its axis. girdle_rho's ellipse for a pear put the claws of its broad end
+    outside the stone."""
+    rel = body.vertices - np.asarray(position, float)
+    edges = ConvexHull(np.c_[rel @ x, rel @ y]).equations  # (n, 3): unit normal outwards, offset
+    return -(np.c_[u, v] @ edges[:, :2].T + edges[:, 2]).max(axis=1, initial=-np.inf)
+
+
 def rho_per_mm(shape: str, L: float, W: float) -> float:
     """How much girdle_rho changes over 1 mm square to the girdle's side: one over the side's distance from the axis,
     which is half the width, but nearer on a lozenge."""
@@ -404,8 +416,9 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         # metal touching it, and it must go round the stone (a wall on one side holds nothing).
         girdle_half = 0.5 * GIRDLE * W
         per_mm = rho_per_mm(se.shape, L, W)
-        over = rho < 1.0 - rules["contact_mm"] * per_mm
-        retained = bool(np.any((h > girdle_half) & over))
+        holding = (h > girdle_half) & (girdle_depth(b, se.position, x, y, rel @ x, rel @ y) > rules["contact_mm"])
+        hold_gap = max_angular_gap(np.arctan2((rel[holding] @ y) / W, (rel[holding] @ x) / L))
+        retained = hold_gap <= rules["hold_gap_deg"]
         if not retained and wall_setting(se.setting) and len(M):
             rm = M - np.asarray(se.position, float)
             rho_m = girdle_rho(se.shape, (rm @ x) / (L / 2), (rm @ y) / (W / 2))
@@ -414,7 +427,8 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
                 "max_gap_deg"]
         row = {"stone": k, "shape": se.shape, "size_mm": list(se.size_mm), "setting": se.setting,
                "metal_share": round(inside / vol, 4) if vol > 0 else None, "contacts": int(touch.sum()),
-               "max_gap_deg": round(gap, 1), "retained": retained}
+               "max_gap_deg": round(gap, 1), "hold_gap_deg": round(hold_gap, 1),
+               "retained": retained}
         why = []
         tag = f"stone {k} ({se.shape} {'×'.join(f'{x:g}' for x in se.size_mm)} {se.setting})"
         pos = se.position
@@ -439,8 +453,9 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
                 rejects.append(reject("stones", f"{tag} not cradled, contact gap", pos, round(gap, 1),
                                       rules["max_gap_deg"], "°"))
             if not retained:
-                why.append("not retained: no metal over the girdle")
-                rejects.append(reject("stones", f"{tag} not retained, metal points over the girdle", pos, 0, ">= 1"))
+                why.append(f"not retained: no metal over the girdle round {hold_gap:.0f}° of it")
+                rejects.append(reject("stones", f"{tag} not retained, gap in the metal over the girdle", pos,
+                                      round(hold_gap, 1), rules["hold_gap_deg"], "°"))
         row["problems"] = why
         rows.append(row)
         problems += [f"stone {k} ({se.shape} {'×'.join(f'{x:g}' for x in se.size_mm)} {se.setting}): {w}" for w in why]
@@ -595,6 +610,10 @@ def detail_check(mesh: trimesh.Trimesh, designer: trimesh.Trimesh | None = None,
         P, sag = coarse_map(mesh)
         at, worst = worst_cell(P, sag)
         for f in fails:
+            if f.startswith("faceting"):      # its own place and count, not the coarsest chord cell (PC-10)
+                seen = m["faceting"]
+                rejects.append(reject("detail", f"less detail: {f}", seen["places"][0]["at"], seen["n"], 0))
+                continue
             val, bar = _value_bar(f)
             rejects.append(reject("detail", f"less detail: {f} (coarsest 2 mm cell: chord {worst:.1f} um)"
                                   if worst is not None else f"less detail: {f}", at, val, bar))

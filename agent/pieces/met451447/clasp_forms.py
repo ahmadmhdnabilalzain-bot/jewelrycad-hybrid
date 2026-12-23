@@ -12,7 +12,9 @@ import manifold3d as m3d
 import numpy as np
 import shapely
 import trimesh
+from bench import solids
 from frame import ball_facets, wire_facets
+from bench.solids import joined as union
 
 GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
@@ -24,7 +26,6 @@ SKIRT = 0.2                     # a small granule's sides go straight down this 
 # facet under 0.1 mm, found by trying
 GRAIN_RINGS = ((24.1, 6, 0.26), (44.5, 12, 0.96), (67.0, 15, 0.06), (90.0, 17, 0.04))
 MIN_SIDES = 80                  # 4.5 degrees a facet: the detail check wants 5 at most between the facets of a round wall
-CRUMB_MM3 = 0.05                # shavings a cut leaves behind; anything larger must hang together
 
 Solid = m3d.Manifold
 
@@ -66,21 +67,9 @@ def solid(vertices, faces, name: str) -> Solid:
     return made
 
 
-def union(solids: Sequence[Solid]) -> Solid:
-    return Solid.batch_boolean(list(solids), m3d.OpType.Add)
-
-
 def one_body(made: Solid, name: str) -> trimesh.Trimesh:
     """The casting as a mesh. Raises when something floats free of it or a hollow in it is closed."""
-    bodies = sorted(made.decompose(), key=lambda b: -b.volume())
-    loose = [round(b.volume(), 3) for b in bodies[1:] if b.volume() > CRUMB_MM3]
-    if loose:
-        where = np.round([np.reshape(b.bounding_box(), (2, 3)).mean(0) for b in bodies[1:len(loose) + 1]], 1).tolist()
-        raise ValueError(f'{name}: {len(loose)} loose bodies of {loose} mm3 at {where}')
-    if bodies[-1].volume() < -CRUMB_MM3:
-        at = np.round(np.reshape(bodies[-1].bounding_box(), (2, 3)).mean(0), 1).tolist()
-        raise ValueError(f'{name}: a closed void of {-bodies[-1].volume():.3f} mm3 at {at} cannot drain')
-    m = bodies[0].to_mesh()
+    m = solids.only_body(made, name).to_mesh()
     return trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=False)
 
 

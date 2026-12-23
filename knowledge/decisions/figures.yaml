@@ -1,0 +1,73 @@
+# Animal and figure work: form, relief, depth. Row format: the header of settings.yaml.
+# Each A rests on the pieces named in `basis`; where that is one piece, the photo comes before the number.
+decisions:
+
+  head_front_to_back:
+    question: How far do nose, forehead and brow of an animal head stand in front of the eyes?
+    when: a face-on animal head, in relief or in the round
+    page: 'agent/skills/living_form.md#Heads: what stands in front of what'
+    answer: "Cat, as a share of head width, from the lid groove: nose tip 0.40, bridge 0.28, forehead 0.13, brow 0.08-0.10, cheek 0, ear tip 0.22 behind. Griffin: beak tip 0.37 ahead of the eye. One piece each: the photo wins"
+    grade: A
+    basis: one designer training mesh (big cat, head 5 mm wide); Met 324171 (griffin, profile picture); no code holds it
+    agrees: []
+    supersedes: []
+
+  carved_eye:
+    question: How deep is an animal's eye cut, and how far does the eyeball stand out?
+    when: before carving any eye
+    page: 'agent/skills/living_form.md#How deep things are carved'
+    answer: "Cut a socket under a brow: brow about 0.40 of the eye's width over the lid groove, eyeball only 0.06 over it. Never a ball set on the face. Eye about 0.26 of head width"
+    grade: A
+    basis: one designer training mesh (big cat, 2 eyes, 3 sections each); no code holds it
+    agrees: []
+    supersedes: []
+
+  carved_groove_depth:
+    question: How deep and how wide are the grooves between toes, petals, scales, granules and scroll leaves?
+    when: before texturing or carving a figure, a flower or a scroll
+    page: 'agent/skills/living_form.md#How deep things are carved'
+    answer: "Median depth x width in mm: petals 0.29 x 0.74; low scroll 0.22 x 1.00; scale over neighbour 0.19 x 0.80; toes and seed granules 0.12 x 0.92 and 0.58. Depth is 0.2-0.33 of the width between crests"
+    grade: A
+    basis: four designer training meshes, one motif each; no code holds it
+    agrees: []
+    supersedes: []
+
+  creature_depth:
+    question: How deep is a whole animal jewel against its outline?
+    when: an animal brooch or pendant seen from the front only
+    page: 'agent/skills/living_form.md#Depth per creature'
+    answer: "Depth / shorter outline side, pin or bail included, medians: flat-winged butterfly 0.27, bird 0.41, fish 0.53, frog 0.50, lion in the round 0.63, double crocodile 0.50. Under 5 pieces: measure the photo"
+    grade: A
+    basis: recorded sizes of museum pieces (animal_depth.yaml); body alone is less, pin not taken off; no code holds it
+    agrees: []
+    supersedes: []
+
+  head_undercut:
+    question: Does a sculpted head need undercut, and how much?
+    when: an animal head meant to read in the round
+    page: 'agent/skills/living_form.md#Heads: what stands in front of what'
+    answer: "Yes: chin, jaw and cheek sides turn back. 0.22 of the front surface faces away, median 31 degrees past upright, 0.39 of head width behind what covers it. A head with none reads as low relief"
+    grade: A
+    basis: one designer training mesh (big cat head, front 4 mm); no code holds it
+    agrees: []
+    supersedes: []
+
+  horns_stand_free:
+    question: Do horns and ears lie on the head or stand clear of it?
+    when: a horned animal head
+    page: 'agent/skills/living_form.md#Heads: what stands in front of what'
+    answer: "Clear: separate coils with air to the face, each standing 0.5 of the face width out beyond the cheek; horn tube 0.23 of head length at the root, 0.07 near the tip; ear 0.69 of face width long"
+    grade: A
+    basis: one piece, Met 547771 (ram, front and profile pictures); no code holds it
+    agrees: []
+    supersedes: []
+
+  wall_under_scroll_relief:
+    question: How much metal stays behind a low scroll relief on a band?
+    when: a carved band
+    page: 'agent/skills/living_form.md#Heads: what stands in front of what'
+    answer: "0.70 mm at the thinnest channel, 0.96 field, 1.42 through the relief: cuts go into the relief, not into the wall. The casting minimum comes from the casting rules"
+    grade: A
+    basis: one designer training mesh (scroll band, radial thickness); no code holds it
+    agrees: []
+    supersedes: []

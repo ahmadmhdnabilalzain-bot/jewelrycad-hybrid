@@ -1,0 +1,238 @@
+# One answer per question a jeweller settles before building, above all what breaks a piece or loses a stone. `ask`
+# shows these and does not show the csv rows in `supersedes` (another number for the same question; they stay in their
+# file with their source). One file per area in this folder; a question stands in one file only. The row's format:
+#   key:                       short, unique over all files
+#     question:                the words a builder would ask
+#     when:                    what about the piece makes him ask it
+#     page: 'file#heading'     where the reasons are
+#     choices: [a, b]          optional, only where there is a choice of construction and not only a number
+#     answer:                  the choice and the number, with the cases that change it
+#     grade: A|B|C             agent/KNOWLEDGE.md; a C says "ask the caster" or "measure"
+#     basis:                   measured where, or whose page; who says otherwise and why we do not follow
+#     agrees:                  [{at: 'file.yaml#key.path' or 'module:NAME', value: n}], or [] where no code holds it
+#     supersedes: []           ids of csv rows (first column)
+# Order of authority: designers' training files measured, then a caster's or gem laboratory's own page opened, else a
+# range marked "ask the caster". tools/test_knowledge_agrees.py checks the format, the ids and `agrees`; where code and
+# a row differ, change neither and tell the lead.
+decisions:
+
+  claw_diameter:
+    question: How thick is a claw (prong), by stone size, 18k or 14k?
+    when: before modelling any claw head
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Stone up to 1.6 mm: 0.35-0.38 x stone, never under 0.53 mm. Up to 3 mm: 0.60. Under 5: 0.70. Up to 8: 0.17 x stone, 0.85-1.08. Over 8: 0.13 x stone, at least 1.2. Cornered stone from 5 mm: 1.07"
+    grade: A
+    basis: designer files (CONVENTIONS §3; smallest measured 0.53, rg173)
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter.table.0.min', value: 0.53}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter.table.1.value', value: 0.60}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter.table.2.value', value: 0.70}
+      - {at: 'seats:RULES.prong_min_d', value: 0.53}
+    supersedes: [PR-069, PR-072, PV-023, PV-024, SPB-033, SPB-034, SPB-035, SPB-036, SPB-037, SPB-038, SPB-039, SPB-041, SPB-042, SPB-169, cast.prong.wire_1ct, cast.prong.micropave]
+
+  claw_diameter_soft_gold:
+    question: How thick is a small stone's claw (prong) in 22k or 21k?
+    when: the order is 22k or 21k and stones are under 1.6 mm
+    page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm'
+    answer: "Stones up to 1.6 mm: 22k 0.65-0.70 mm from waist to tip, 21k 0.60-0.65 (18k and 14k 0.50-0.55; a measured 0.53 still passes); ask the caster"
+    grade: C
+    basis: our scaling of the designer floor by karat hardness; ask the caster
+    agrees:
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.22', value: 0.70}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.21', value: 0.65}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_waist.by_karat.18', value: 0.50}
+    supersedes: []
+
+  claw_height:
+    question: How tall is a claw (prong) over the stone before it is set?
+    when: before modelling any claw head
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Stone under 3 mm: 0.8 mm above the seat (0.6-1.0). From 3 mm: crown height plus 0.3 above the girdle top. The setter trims; do not model it finished"
+    grade: A
+    basis: designer files (CONVENTIONS §3)
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle.above_seat.value', value: 0.8}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle.over_crown', value: 0.3}
+    supersedes: [CD-054, PR-071, PV-026, PV-027, SPB-028, SPB-029, SPB-030, SPB-168]
+
+  claw_over_girdle_edge:
+    question: How far does a claw (prong) overlap the girdle, and is the seat notch in the file?
+    when: before modelling any claw head
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
+    answer: "The claw stands on the girdle outline and overlaps it by 0.5 x its own diameter. No seat notch in the STL: the setter cuts it"
+    grade: A
+    basis: designer files (GROUP_nonring)
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_overlap_into_girdle.value', value: 0.5}
+    supersedes: [PR-031]
+
+  bezel_wall:
+    question: How thick is a bezel, collet or tube wall in a cast piece?
+    when: a stone is held by a bezel, collet or tube
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
+    answer: "Stone up to 5 mm: 0.45 mm at the base, 0.25 at the lip. 5-8 mm: 0.45-0.8 at the base, 0.3 at the lip. Over 8 mm: 0.8 and 0.4. In 22k the base is at least 0.65, in 21k 0.60"
+    grade: A
+    basis: designer files (5 (7) tube 0.4-0.5 to 0.25 lip; R46 collet 0.8); karat bases are our scaling
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.0.base', value: 0.45}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.0.lip', value: 0.25}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.bezel_wall_base.by_karat.22', value: 0.65}
+    supersedes: [BZ-009, BZ-010, BZ-011, BZ-012, BZ-013, BZ-017, BZ-018, BZ-019, SPB-073, SPB-074, SPB-076, SPB-077, SPB-085, SPB-086, SPB-087, SPB-091, SPB-093, SPB-094, SPB-095, SPB-097, SPB-098, SPB-099, SPB-100, SPB-111, SPB-180, SPB-181]
+
+  bezel_height:
+    question: How high does a bezel wall stand over the girdle?
+    when: a stone is held by a bezel, collet or tube
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
+    answer: "0.15-1.0 mm over the girdle by stone size, half the crown height as the start, 0.15 at least on melee; ask the caster"
+    grade: C
+    basis: research rule BZ-001, no designer measure
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle.min_for_melee', value: 0.15}
+    supersedes: [SPB-075, SPB-083, SPB-090, SPB-092]
+
+  channel_wall:
+    question: How thick is a channel wall (rail)?
+    when: stones run in a channel
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel'
+    answer: "Bead-set bar channel, stones up to 1.5 mm: rails 0.55 (designers). Grooved channel: 0.55-0.8 mm, 1.0 for large stones; ask the caster"
+    grade: C
+    basis: rail 0.55 from designer file Five-Stone; grooved channel has no designer file, ask the caster
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.bead_set_bar.rail.value', value: 0.55}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.grooved_channel.wall.min', value: 0.55}
+    supersedes: [BZ-042, CH014, CH015]
+
+  flush_setting_metal:
+    question: How much metal under and round a flush-set stone?
+    when: a stone is flush or gypsy set
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
+    answer: "Metal deeper than the whole stone, else a through-hole of 0.75 x stone so the culet clears; seat ledge 0.2-0.3 mm; ask the caster"
+    grade: C
+    basis: research rules BZ-021, BZ-022, PV-058; no designer file
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.seat_ledge_min.value', value: 0.3}
+    supersedes: [PV-058, FL013, FL015, FL016]
+
+  pave_gap:
+    question: What gap between pave stones, girdle to girdle?
+    when: laying out pave or a stone row
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout'
+    answer: "0.05 mm in a field (up to 0.15 on a curve). A single row with beads between the stones: 0.35 up to 1.1 mm stones, 0.45 up to 1.8, 0.5 above"
+    grade: A
+    basis: designer files (pitch = stone + 0.05-0.15; Five-Stone 0.4 at 1.5)
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout.field_pave_gap.value', value: 0.05}
+      - {at: 'seats:RULES.pave_gap', value: 0.05}
+    supersedes: [PV-013, PV002, PV003]
+
+  pave_bead:
+    question: How big is a pave bead?
+    when: pave with beads
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
+    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45"
+    grade: A
+    basis: designer files (rg154; 50/51; CONVENTIONS §3)
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.min_mm', value: 0.43}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.max_mm', value: 0.65}
+    supersedes: [PV033, PV034, vs.pave_beads]
+
+  metal_under_pave:
+    question: How thick is the plate under pave?
+    when: pave on a plate or a sculpted form
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "0.40 mm plate (0.6-0.9 skin on a sculpted form), a through-hole under each small stone"
+    grade: A
+    basis: designer files 50/51, a1, mermaid
+    agrees:
+      - {at: 'seats:RULES.pave_plate', value: 0.40}
+    supersedes: []
+
+  gallery_and_culet:
+    question: Where do the gallery rails and the culet sit?
+    when: a raised head, or a stone over the finger
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
+    answer: "Upper rail in the middle third between girdle and culet, 0.25-0.4 mm off the pavilion (diamond to coloured); rails at least 0.4 apart; culet 0.5-0.8 over the finger; measure it on the model"
+    grade: C
+    basis: research rules PR-050 to PR-052, CD-046; culet ADCAD-323
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery.rail_gap_min', value: 0.4}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger.min', value: 0.5}
+    supersedes: [SPB-050, SPB-052, SPB-054]
+
+  shank_thickness:
+    question: How thick is a ring shank?
+    when: every ring
+    page: 'analysis/CONVENTIONS.md#2. Ring sizing and shank'
+    answer: "Fashion band at least 1.0 mm in 18k (21k 1.25, 22k 1.4); classic solitaire 1.7 or more (21k 2.15, 22k 2.35)"
+    grade: A
+    basis: designer files (CONVENTIONS §2); karat values are our scaling
+    agrees:
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.18', value: 1.0}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_classic.by_karat.18', value: 1.7}
+    supersedes: []
+
+  thinnest_wire_and_wall:
+    question: What is the thinnest filigree wire, wall and opening that casts?
+    when: filigree, openwork, hollow or thin work
+    page: 'analysis/CONVENTIONS.md#4. Wire and wall gauges'
+    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening 0.4 (a stone's light hole 0.35)"
+    grade: A
+    basis: designer files (CONVENTIONS §4); 0.4 opening is the caster Stuller's figure
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#casting_design.floors.decorative_infill.value', value: 0.25}
+      - {at: 'castability:MIN_OPENING_MM', value: 0.4}
+    supersedes: [cast.wall.abs_min, CD-036, vs.filigree_wire]
+
+  moving_clearance:
+    question: What clearance between parts that move (hinge, interlocked rings, hinge tab)?
+    when: a hinge, a link or two rings that move
+    page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
+    answer: "At least 0.3 mm when cast in place; a soldered pair sits within 0.05"
+    grade: A
+    basis: designer files (CONVENTIONS §5; one file at 0.038 would fuse)
+    agrees:
+      - {at: 'findings:MIN_CLEARANCE', value: 0.3}
+      - {at: 'joints.check:SOLDER_GAP', value: 0.05}
+    supersedes: []
+
+  hinge_wall_and_pin:
+    question: How thick is a hinge tube wall, and what pin, by the size of the hinge?
+    when: a hinged bangle, locket or clip
+    page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
+    answer: "Bangle or cuff (hinge 12 mm or longer): pin 2.0 in a 2.21 hole, wall 0.9. Links and pendants: pin 0.8, wall 0.74. Small hoop: pin 0.6, wall 0.5. Built by joints.hinge.hinge; 21k and 22k scale up"
+    grade: A
+    basis: designer files EE1/EE2 and GLBR-0020 (findings.RULES, joints.hinge.SCALES); the trade article 0.5 wall with 1.0 pin is not followed
+    agrees:
+      - {at: 'findings:RULES.hinge_wall', value: 0.9}
+      - {at: 'findings:RULES.hinge_pin', value: 2.0}
+      - {at: 'joints.hinge:SCALES.rivet.pin', value: 0.8}
+      - {at: 'joints.hinge:SCALES.rivet.wall', value: 0.74}
+      - {at: 'joints.hinge:SCALES.earring.wall', value: 0.5}
+    supersedes: [alloy.min_wall.hinge_by_metal, cast.wall.hinge_tube]
+
+  bail_and_jump_ring:
+    question: What wire and inside size for a bail or jump ring?
+    when: every pendant and drop
+    page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
+    answer: "Jump ring or flat loop: wire 0.6-1.0, inside 1.0-2.1 (findings.jump_ring). Cast loop bail (cad.pendants.loop_bail): inside 2.0 and wire 1.0, never under 1.5 and 0.8. Either passes the chain or clasp by 0.5 or more, so ask which chain"
+    grade: A
+    basis: designer files (12#10010P, 3alola; CONVENTIONS §5)
+    agrees:
+      - {at: 'findings:RULES.jump_ring_wire', value: 0.7}
+      - {at: 'cad.pendants:BAIL_ID_MIN', value: 1.5}
+      - {at: 'cad.pendants:BAIL_WIRE_MIN', value: 0.8}
+      - {at: 'cad.pendants:CHAIN_PASS_MM', value: 0.5}
+    supersedes: []
+
+  ear_post:
+    question: How thick is an earring post?
+    when: a stud or post earring
+    page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter'
+    answer: "Bought, same karat: 0.76-0.80 mm (US, EU); 22k 1.0, 21k 0.95; ask the caster"
+    grade: C
+    basis: bought-part sizes; ask the caster
+    agrees:
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.18', value: 0.80}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.22', value: 1.0}
+    supersedes: [min.earpost.general.ore, min.earpost.14k.derived]

@@ -7,10 +7,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
+import repair
 
 from bench.part_library import shank
 
@@ -18,6 +20,17 @@ CASES = [{'bore': 14.0, 'width': 4.0, 'rail': .8, 'thickness': 1.0, 'cell': 1.6}
          {'bore': 17.3, 'width': 7.0},
          {'bore': 23.0, 'width': 12.0, 'rail': 1.4, 'thickness': 2.0, 'cell': 3.6, 'pattern': 'flower_of_life', 'wire': .4},
          {'bore': 18.0, 'width': 8.0, 'pattern': 'hex', 'cell': 2.2, 'plate': 14.0}]
+
+
+def test_the_plate_runs_out_along_the_rails():
+    bore, width, rail, plate, t = 17.3, 7.0, .9, 10.0, 1.3
+    man = repair.to_manifold(shank.lattice(bore, width))
+    r = bore / 2 + t / 2
+    a = (plate / 2 + .6) / r                                      # past the middle of the plate's end, beside a rail
+    for side in (-1, 1):
+        y = side * (width / 2 - rail - .25)
+        box = m3d.Manifold.cube((.3, .3, .3), center=True).translate((r * np.sin(a), y, -r * np.cos(a)))
+        assert (man ^ box).volume() > .9 * box.volume(), (side, (man ^ box).volume() / box.volume())
 
 
 def refused(words: str, make, *args, **kw):

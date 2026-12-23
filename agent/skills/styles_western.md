@@ -1,4 +1,4 @@
-# Skill: style: Victorian, Art Nouveau, Art Deco, retro, modern house style
+# Skill: style: Renaissance, Georgian, Victorian, Arts and Crafts, Art Nouveau, Edwardian, Art Deco, retro, mid-century, modern
 
 How each style is **built**. The photo is the order: use this to name what it shows and to decide what it hides.
 Lines marked (judgement) have no source. No size here is a build size: take sizes from the photo and the floors.
@@ -14,6 +14,7 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 - **Build:** the centre's dome or cameo, then borders as separate rings of beads, wire and collets (`bench.strands`).
 - **Back** (judgement): closed and smooth; a locket or glazed compartment only if the photo or the order shows one.
 - **Wrong when:** open airy claws, or one flat level where the photo has a tall domed centre.
+- **Build one:** a mourning-style brooch 45 x 35 (C): oval frame 3 wide, centre cabochon 14 x 10 in a closed collet, 16 half-pearls 2.0 round it touching (gap 0.2), a chased scroll shoulder top and bottom, pin and catch on a flat back. Reads false: open claws, one frame with no layering, mirror polish everywhere.
 
 ## Art Nouveau
 
@@ -76,6 +77,60 @@ and joints.
   ([stones](stones.md)).
 - **Back** (judgement): as finished as the front, the openings in a regular pattern ([back](back.md)).
 - **Wrong when:** added ornament "to make it richer", lumpy free-form surfaces, uneven gaps.
+
+## Renaissance
+
+- **Pieces:** figural pendants hung from chains with pearl drops, hat badges, girdles, rings with pointed stones.
+- **Made (C, excerpt):** *ronde-bosse*, figures modelled in gold and covered in opaque enamel; hollow-backed high relief.
+- **Sizes (A, museum records):** pendants 71 x 63 x 10, 2.7 g as recorded ([M.537-1910](https://collections.vam.ac.uk/item/O72004/)),
+  96 x 38 x 24 ([335-1870](https://collections.vam.ac.uk/item/O72012/)); a pendant with table-cut diamonds 42 x 29 x 5
+  ([M.76-1975](https://collections.vam.ac.uk/item/O33885/)); figural pendant around a baroque pearl 111 high ([Met 1982.60.378](https://www.metmuseum.org/art/collection/search/207254)).
+- **Know it (C):** an architectural or figural centre, symmetrical scrollwork, stones in raised box collets, three drops.
+- **Cast:** figure carved ([human figure](human_figure.md)), enamel fields sunk 0.3 with 0.4 walls, drops linked and free.
+- **Measure:** height over width against the photo (1.1 to 2.5 above); each drop its own body. **False when (C):**
+  flat lace openwork; brilliant cuts. 19th century revival pieces copy it closely: do not date from a photo.
+
+## Georgian (1714 to 1837)
+
+- **Pieces:** girandole earrings (three drops), rivière necklaces, cluster and mourning rings, bow brooches, cannetille.
+- **Made (A):** *cannetille*, filigree of coiled spirals with *grainti* granules, popular about 1830
+  ([M.77-1951](https://collections.vam.ac.uk/item/O74481/): bow 79 x 58 x 18). Stones in closed, foiled settings (C).
+- **Sizes (A):** citrine brooch 27 x 38 x 16 ([M.44-1939](https://collections.vam.ac.uk/item/O121189/)); cannetille cross
+  49 x 45 x 12 ([M.25-1996](https://collections.vam.ac.uk/item/O72680/)). Berlin cast iron: bracelet 62 across, 2 thick
+  ([32-1888](https://collections.vam.ac.uk/item/O381334/)).
+- **Know it (C):** closed backs, stones touching in silver-topped collets, ribbons and sprays, gold in several tones.
+- **Cast:** collet per stone, back closed; cannetille as tight helices, turns overlapping 0.1, wire 0.4 (read as coils,
+  not engraved rings). **False when (C):** open claw baskets, equal modern melee, mirror-smooth filigree.
+- **Build one:** a girandole earring 60 high (C): top cluster 12 across, bow 24 wide, three pear drops 14 long on their own loops, the middle one 3 lower; every stone in a closed collet, walls 0.6, stones 0.2 apart, sizes graded down outward. Reads false: identical stones, open backs, drops fused to the bow.
+
+## Arts and Crafts (about 1890 to 1920)
+
+- **Pieces:** pendants, brooches and necklaces of silver wire, enamel and cabochons.
+- **Sizes (A):** Gaskin pendant of silver wire with opals and glass 51 x 32 x 5 ([CIRC.222-1921](https://collections.vam.ac.uk/item/O110888/));
+  necklace of 14 enamelled wire links 408 long, pendant 82 x 32 ([CIRC.359-1958](https://collections.vam.ac.uk/item/O106671/));
+  a London brooch of silver and gold with a blister pearl, 135 x 60 ([M.31-2005](https://collections.vam.ac.uk/item/O107784/)).
+- **Know it (C):** hand-made wire leaves and tendrils, hammered surface, blister pearls and cabochons in plain collets.
+- **Cast:** wire 0.8 to 1.2 with leaves as thin cupped forms; hammer marks 0.05 to 0.1 deep, not a noise texture.
+- **Measure:** stones in collets with no claws; surface not mirror. **False when (C):** pave, knife-exact symmetry.
+
+## Edwardian (about 1895 to 1915)
+
+- **Pieces:** platinum lace pendants and brooches, garlands and bows, negligee pendants, millegrain line pieces.
+- **Sizes (A):** American platinum, diamond and emerald brooch 32 x 44 ([Met 53.153.1](https://www.metmuseum.org/art/collection/search/1025));
+  platinum, diamond and pearl necklace 381 long ([Met 2012.71](https://www.metmuseum.org/art/collection/search/21197)).
+- **Know it (C):** very fine openwork, millegrain edges on every setting, swags and laurel, white metal only.
+- **Cast:** this is the finest of the periods: bars 0.6 at least, millegrain beads 0.4, pierced by exact CAD; the lace of
+  the original is thinner than a casting holds, so say so ([machines](machines.md)).
+- **False when (C):** yellow gold, thick rounded frames, no millegrain.
+- **Build one:** a drop pendant 40 x 25 (C): a laurel garland of 2 x 9 leaves 2.5 long on a 0.7 wire, a ribbon bow 14 wide, one centre stone 5.0 and two free drops in collets, millegrain beads 0.4 at 0.5 pitch on every rim, fill no more than 40 percent metal in the front view. Reads false: bars over 1.2, solid ground, yellow metal.
+
+## Mid-century (about 1945 to 1965) and after
+
+- **Sizes (A):** London textured gold brooch with amethyst 56 x 59 x 22, 1963 ([M.64-2021](https://collections.vam.ac.uk/item/O1613865/));
+  textured gold with lapis and diamonds 84 x 75 x 41 ([M.34-2009](https://collections.vam.ac.uk/item/O1136495/)).
+- **Know it (C):** bark and Florentine texture, free asymmetric clusters, starbursts.
+- **Cast:** textures as real relief 0.1 to 0.3 ([surface](surface.md)). **False when (C):** polished smooth.
+- **Build one:** a cluster brooch 50 across (C): 9 to 13 irregular bark-textured rods 4 to 18 long fanned from one side, 5 stones 3 to 7 in claws set at different heights, texture 0.2 deep, pin on the back. Reads false: mirror symmetry, equal rods, smooth polish.
 
 ## Western reference pieces
 

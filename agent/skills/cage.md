@@ -1,5 +1,10 @@
 # Skill: a sculpted part as a subdivision cage (beast head, face, paw, scroll, petal)
 
+**For the base form of a sculpted head** (skull, muzzle, brow, the big masses) that must land on the photo and on known
+sizes. **Not for relief:** its faces are 2 to 3 mm, so nothing finer, and no line running diagonally across them. Fit the
+form here, hand `fitted.solid()` to `bench.clay` (`load`, `model` with a box 2 mm larger), and work locks, lids, grooves
+and punching there with `trace_line` + `raise_` / `carve`. Worked example: `analysis/cage_proof/head.py`, `relief.py`.
+
 Tool: `bench.cage`. The way a senior models it: a light cage whose rings and loops follow the form, creases where the metal
 is crisp, smooth everywhere else. The cage is yours; `fit` only moves it onto what the photo shows.
 
@@ -14,6 +19,9 @@ is crisp, smooth everywhere else. The cage is yours; `fit` only moves it onto wh
 5. **Fit** and read the table: mm per named part, before → after, and the worst pixel. `NotFitted` says what to repair:
    move those rings nearer, add a ring, or check the trace. A trace line must not run past the end of its loop.
 6. **Look** at the result beside the photo. The numbers cover only what was traced.
+   **Sizes you know** (the trade, a second view, the order): `hold('z', 10)` makes the form 10 mm along z and keeps it
+   through every fit; the photo is then missed where it wants otherwise, and the table says by how much.
+   **Folds:** a `move`, `extrude` or fit that would turn a face over stops short and is named (`cage.held`, the report).
 7. **Deliver** `fitted.solid()`: one closed manifold; a section under 0.5 mm is refused with the part's name.
 
 ## One full example
@@ -53,8 +61,22 @@ def camera_of(photo):
     return CAMERA
 ```
 
-**Rings of a beast head**, neck to nose: `neck`, `mane`, `cheek`, `brow`, `eye` (the socket ring), `muzzle`, `nostril`
-(the tip). The ear and the eye are cut into the patch between two of them.
+**Rings of a beast head**, neck to nose: `neck`, `mane`, `cheek`, `brow`, `eyes`, `muzzle`, `nose`. `around` 16.
+
+## Features of a face
+
+Each is cut into the faces between two rings, over columns `cols` (0 is the top, 4 the side, 8 the underside). Sizes in
+mm; `name` is the loop a traced line follows (`View.lines`) and `move` drags, with all that is inside it. Both sides get it.
+
+| Call | What | Loops |
+|---|---|---|
+| `ridge(a, b, cols, out, name)` | brow ridge, lock of mane; `crease=0`: cheek | `name` |
+| `eye(a, b, cols, depth, ball)` | almond lid, socket, ball. Give it two ring spans | `eye`, `eye_floor`, `eye_ball` |
+| `hollow(a, b, cols, depth, name)` | nostril; mouth between parted lips (one column wide) | `name`, `name_floor` |
+| `ear(a, b, cols, height_mm, depth)` | tapering flap with a hollow | `ear`, `ear_rim`, `ear_floor` |
+
+Cut features before moving anything into them; two features do not share faces. A one-column mouth has little room: about
+0.4 mm before its lips would fold. Pictures: `analysis/cage_proof/features.jpg`.
 
 ## What it does not know
 
@@ -67,3 +89,21 @@ def camera_of(photo):
 - A fit that lands on the outline can still be a smooth lump: its error says nothing about depth or relief. Hold a known
   width (an oblique view inflates it) and judge the bare head by eye before chasing it.
 - Proof on a museum piece, with its numbers and limits: `analysis/cage_proof/README.md`.
+
+## Before you cut features (learned on a real head)
+
+- **Find the faces first.** `cols` counts round the ring from `up`; which columns a photo sees depends on its camera.
+  Lay the loops over the photo and read them off: `cam.project(c.V[c.loop('brow')])[0]` gives each column's pixel.
+- After a feature, check its loop against its trace: `c.curve(name, towards=cam)[0]` projected. Over about 1 mm off, or
+  shorter than the trace, means wrong columns or wrong rings, and the fit will not repair it.
+- Give neighbouring features a column between them. Crowded ones are refused as thin at the wall check.
+- A line that runs across the columns cannot be followed at `around=16`: place it, do not trace it.
+- The features are a base form: locks, scales, teeth and punching are chased on top (`sculpting.md`), not caged.
+- Sides that differ: `mirror=None`, each side gets its own features.
+
+## Against a file (practice and judging only)
+
+`cage.measure(fitted, reference, towards=(0, 1, 0))` gives (rms, worst) mm per part, from the cage to the file, and as
+`file` from the file back to the cage. Cut the file to the form first and put it in mm and in the cage's frame; `towards`
+keeps the visible side of a relief. **Read `file` too:** a flat cage on the plate under a relief scores well on every
+part. Nothing of the file goes into a delivered part.

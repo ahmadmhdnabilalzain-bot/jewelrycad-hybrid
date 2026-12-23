@@ -28,6 +28,7 @@ import importlib
 import time
 from dataclasses import dataclass, field, replace
 
+import fast_simplification
 import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
@@ -37,11 +38,14 @@ from cad import freeform_snap as SN
 from cad import freeform_surface as SF
 from cad import freeform_walls as W
 from cad.freeform_types import Back, FingerHole, FreeformError, Pad, Request, Seat  # noqa: F401 - the public API
+from cad.freeform_types import MAX_ADDED_SHARE
 from cad.types import Part, StonePlacement
 
 SNAP_TOL_MM = 0.12         # a face, tube or edge the sketch holds within this is meant as one (Tripo noise ±0.05)
 DISTANCE_SAMPLES = 200_000
 NOMINAL_MM = 22.0          # a sketch arrives at no size of its own: the ring hole is searched at this extent
+SKETCH_FACES = 400_000     # a sketch is read at this many faces: a 3D model has no detail under 0.5 mm, and at 2 M
+#                            faces the repair, the hole search and the walls took minutes (CB03 270 s)
 
 
 @dataclass
@@ -69,13 +73,25 @@ def load_sketch(path) -> trimesh.Trimesh:
     return mesh
 
 
+def lightened(sketch: trimesh.Trimesh, faces: int = SKETCH_FACES) -> trimesh.Trimesh:
+    """`sketch` at no more than `faces` triangles, the surface within a few microns. Welded by position first: a
+    GLB keeps its texture seams apart, and simplification tears the surface open along them."""
+    if len(sketch.faces) <= faces:
+        return sketch
+    welded = trimesh.Trimesh(sketch.vertices, sketch.faces, process=False)
+    welded.merge_vertices()
+    v, f = fast_simplification.simplify(np.asarray(welded.vertices, np.float32), np.asarray(welded.faces, np.int32),
+                                        target_count=faces, agg=5)
+    return trimesh.Trimesh(np.asarray(v, float), np.asarray(f), process=False)
+
+
 def place_sketch(sketch: trimesh.Trimesh, request: Request) -> tuple[trimesh.Trimesh, dict]:
     """The sketch in the canonical frame at the ordered size. With a finger hole: the engine's own canonicalise
     finds the hole, and the sketch is scaled until that hole is the order's. A sketch without a findable hole (a
     closed or covered bore) is scaled to `size_mm` and the report says so."""
     if len(sketch.faces) < 4 or not np.isfinite(sketch.vertices).all() or sketch.extents.max() <= 0:
         raise FreeformError("place", request.part, f"the sketch has {len(sketch.faces)} faces and no usable extent")
-    mesh = sketch.copy()
+    mesh = lightened(sketch).copy()
     if request.framed:
         return mesh, {"framed": True, "extents_mm": np.round(mesh.extents, 2).tolist()}
     hole = request.finger_hole
@@ -91,6 +107,7 @@ def place_sketch(sketch: trimesh.Trimesh, request: Request) -> tuple[trimesh.Tri
         if not done.get("watertight"):
             raise FreeformError("place", request.part, f"the sketch cannot be repaired to a closed mesh "
                                                        f"({len(sketch.faces)} faces)")
+        mesh = lightened(mesh)                     # the voxel remesh of the repair comes back at millions of faces
         info["repaired_before_frame"] = True
     placed, rep = _engine("pipeline").canonicalise(mesh)
     info["frame"] = rep["source"]
@@ -112,9 +129,13 @@ def _mirror_plane(mesh: trimesh.Trimesh, request: Request):
     return _engine("symmetry").detect(mesh, ring=request.finger_hole is not None)[0][1]
 
 
+DRAFT_EDGE_MM = 0.10           # a draft's delivered edge (full: 0.05) and voxel pitch (full: 0.06)
+DRAFT_PITCH_MM = 0.09
+
+
 def _surface(volume: trimesh.Trimesh, request: Request) -> tuple[trimesh.Trimesh, list[dict]]:
     """Every body of the clean volume as its own subdivision surface."""
-    cage_mm, final_edge = SF.edges_for(volume.area)
+    cage_mm, final_edge = SF.edges_for(volume.area, finest_mm=DRAFT_EDGE_MM if request.draft else 0.0)
     bodies = volume.split(only_watertight=False) if request.bodies > 1 else [volume]
     fitted, infos = [], []
     for i, body in enumerate(bodies):
@@ -143,8 +164,15 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
 
     placed, info = place_sketch(sketch, request)
     done("place", **info)
-    volume, info = W.solidify(placed, request.min_wall_mm, request.bodies, _mirror_plane(placed, request))
+    volume, info = W.solidify(placed, request.shape_floor_mm, request.bodies, _mirror_plane(placed, request),
+                              hold=request.hold,
+                              **({"pitch": DRAFT_PITCH_MM} if request.draft else {}))
     done("walls", **info)
+    if info["thickened_mm3"] > MAX_ADDED_SHARE * info["volume_in_mm3"]:
+        raise FreeformError("walls", request.part,
+                            f"walls of {request.shape_floor_mm} mm would add {info['thickened_mm3']:.1f} mm3 to "
+                            f"{info['volume_in_mm3']:.1f} mm3 ({100 * info['thickened_mm3'] / info['volume_in_mm3']:.0f} %), "
+                            f"most around {tuple(info['thickened_at'] or ())} mm: not built")
     if request.finger_hole is not None:
         solid, info = FN.fill_band(SF._manifold_of(volume), request.finger_hole)
         volume = _engine("seats").manifold_to_trimesh(solid)

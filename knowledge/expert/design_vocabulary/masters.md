@@ -2,7 +2,8 @@
 
 Use: when the photo or order shows a school, build the hidden and unclear parts its way. Facts carry a link; "(j)" marks
 this repository's reading of the school, trade judgement, not a source. No house's protected design is to be copied:
-these are ways of deciding. Proportions measured from their pieces: [reviews](master_reviews.md), [judgement](../../../agent/skills/judgement.md).
+these are ways of deciding. A house's style is learned to read a customer's photo rightly, never to offer a
+copy of a living brand's design under its name. Proportions measured from their pieces: [reviews](master_reviews.md), [judgement](../../../agent/skills/judgement.md).
 
 ## Where the masters disagree
 
@@ -54,3 +55,47 @@ these are ways of deciding. Proportions measured from their pieces: [reviews](ma
 | Egyptian | strict bands of one repeated unit, colour by material (Met 547636) | gold, carnelian, glass; falcon-head ends | graded or mixed units |
 | Greek and Etruscan | a hierarchy of sheet domes, rosettes, figures with wire and grain (Met 253134, 250672) | very thin gold, hollow | solid heavy casting |
 | Byzantine | a repeated pierced panel, hinged (Met 468419) | openwork drawn by the holes | a closed band with lines scratched in |
+
+## At the bench: a museum piece, and what the photo hides
+
+Sizes are from the linked records (A). The last column is this repository's reading (j): check it against the photo.
+
+| Who | Pieces and recorded size, mm | Hidden side: build this (j) |
+|---|---|---|
+| Castellani | necklace 395 long, 34 high, 5 deep [637-1884](https://collections.vam.ac.uk/item/O115883/); pendant 89 x 50 x 18 [M.222-1917](https://collections.vam.ac.uk/item/O105695/) | units hinged or linked behind the border so the row lies on the neck; flat plain backs; hook clasp disguised in the last unit |
+| Giuliano | shield brooch 43 x 84 [166-1900](https://collections.vam.ac.uk/item/O77436/); brooch 33 x 57 x 8 [Met 2014.713.6](https://www.metmuseum.org/art/collection/search/236770) | the back finished as neatly as the front; pin low on a flat plate |
+| Fabergé | box 21 x 39 x 28 in coloured golds with half-pearls [M.30-1994](https://collections.vam.ac.uk/item/O113796/) | hinge let in until the lid line is one hair; inside polished |
+| Lalique | pendant 56 x 51 x 8 [M.521-1924](https://collections.vam.ac.uk/item/O126861/); 76 x 60 [Met 1991.164](https://www.metmuseum.org/art/collection/search/207992) | loops grow out of the drawing; open-backed enamel is seen from behind too |
+| Fouquet (Georges, then Jean) | brooch of about 1903, 35 x 50 x 10 [M.19-1979](https://collections.vam.ac.uk/item/O73049/); 1929 bracelet 25 x 190 x 8 [M.118-2007](https://collections.vam.ac.uk/item/O152948/) | Deco bracelet: equal flat links with hidden pins, box clasp inside one link |
+| Belperron | earring 33 x 21 x 15, gold [M.147-2007](https://collections.vam.ac.uk/item/O142189/) | hollow from behind, clip set deep, no joint seen on the dome |
+| Cartier workshop | geometric brooch 51 long, platinum [M.212-1976](https://collections.vam.ac.uk/item/O71657/); bird brooch 33 x 13 x 17 [M.178-2007](https://collections.vam.ac.uk/item/O142209/) | Deco: openworked back that repeats the front; brooch may split into two clips; cats: many jointed sections |
+| Van Cleef & Arpels | flexible bracelet 191 x 20 x 50 [M.163-2007](https://collections.vam.ac.uk/item/O141719/); 1960 brooch 59 x 38 x 19 [M.135-2007](https://collections.vam.ac.uk/item/O143555/) | overlapping plates each hinged on the next; mystery setting: rails and grooved stones under the surface |
+| Schlumberger | brooches 52 x 42 and 49 x 32 x 14 [M.153-2007](https://collections.vam.ac.uk/item/O143502/) [M.137-2007](https://collections.vam.ac.uk/item/O143494/) | finished all round: the sides and back are modelled, not flat |
+| Verdura | gold and diamond bracelet [M.119-2007](https://collections.vam.ac.uk/item/O141782/) | heavy rounded inside, hinge and tongue clasp hidden in the pattern |
+| Bulgari | steel and gold unit necklace 150 across [M.5-1998](https://collections.vam.ac.uk/item/O7711/); Tubogas bracelet 197 x 25 x 10 [M.6-1998](https://collections.vam.ac.uk/item/O9319/) | Tubogas is strip wound on a core: it flexes; a casting of it does not, say so |
+| Grima | brooch 84 x 75 x 41 [M.34-2009](https://collections.vam.ac.uk/item/O1136495/); 47 x 61 x 12 [M.14-2022](https://collections.vam.ac.uk/item/O1683576/) | stone held from behind in an open cradle; double pin or a bail folded behind for wear as pendant |
+| Jensen house, Koppel | silver brooch 29 x 61 x 9 [CIRC.136-1959](https://collections.vam.ac.uk/item/O73733/) | hollow back following the front; pin let into the hollow |
+| Torun | ring 21 wide, 27.5 deep, amethyst [M.41-2022](https://collections.vam.ac.uk/item/O1719336/) | no hidden clasp: the open form itself holds on; ends rounded |
+| David Webb | zebra bracelet 76 x 79 x 19, 136 g [Met 2018.875](https://www.metmuseum.org/art/collection/search/816244) | hinged, hollowed inside, spring clasp in the body of the animal |
+| Wallace Chan | titanium brooch 80 x 130 x 43 [M.11-2024](https://collections.vam.ac.uk/item/O1771965/) | titanium is not our cast gold: offer a gold reading and say weight and colour differ |
+| Kyoto and Edo metalworkers (Kanō Natsuo) | knife handle 97 x 14 x 5, 34 g, shibuichi with shakudo inlay [Met 36.120.335](https://www.metmuseum.org/art/collection/search/29721) | inlay flush, back with its own small signed scene or plain: never sign |
+| Jaipur, Istanbul and Gulf workshops | no maker record opened: take sizes from the style pages ([eastern](../../../agent/skills/styles_eastern.md)) | Jaipur: enamelled back under closed foil; Istanbul: box clasp and hinged plates; Gulf: many joints, chains and a head or back chain the photo cuts off |
+
+Not filled: Boivin, Buccellati, JAR, Vever's settings and the living Jaipur and Gulf houses have no museum size here;
+build them from the photo's own sizes.
+
+## From a photo sign to the school, and what to look for
+
+| Sign on the photo | Likely school (j) | The photo hides: look for, or ask |
+|---|---|---|
+| colour field with no metal between stones | mystery setting (Van Cleef & Arpels and followers) | grooved calibrated stones on rails: not castable as it is; offer channel rows and say so |
+| granules and rope wire on a smooth ground | revival (Castellani, Giuliano) or ancient | hollow back, links behind the border |
+| enamel with light through it, insect or woman | Art Nouveau (Lalique, Vever, Fouquet) | no backing: a cast back would kill the light |
+| stepped black and white, baguettes | Deco houses | clips that split, hinged links, openworked back |
+| big smooth hollow volume, stones sunk in it | Belperron, Boivin | hollow weight, clip and no visible joint |
+| bark-textured rods round a rough stone | Grima, mid-century London | open cradle, pin and folded bail |
+| woven or ribbed gold that drapes | Van Cleef & Arpels, Cartier after 1945, Buccellati | joints every unit; engraved (Buccellati) or wrought wire |
+| coiled flexible band, no links seen | Bulgari Tubogas | spring core: cannot be cast flexible |
+| flat foiled stones in gold bands | Jaipur, Mughal | the enamelled back |
+| dark metal with bright inlay, empty ground | Japanese metalwork | flush inlay, plain back |
+| one flowing silver line or drop form | Jensen, Torun | how it holds on the body without a clasp |

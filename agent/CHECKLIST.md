@@ -5,9 +5,10 @@ the piece. **E** = looked at in the pictures and answered in words. One rule liv
 the file that owns them, and that file wins.
 
 ## The file
-- [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal (`final_check` stl.*, voids)
+- [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal; a hollow drains by a 2 mm hole or more, or by three or more openings of 6 mm2 together (`final_check` stl.*, voids, hollow.drain)
 - [ ] M Millimetres, true size, no shrinkage added unless ordered (`export.shrink_factor`)
 - [ ] M 3DM holds the same metal, every stone and every bought finding (`final_check` 3dm.*)
+- [ ] E Every RISKY and soft-gold note of the sign-off is passed on with the piece
 - [ ] M Surface fine enough to polish: no facets a customer can see (`cad/quality` detail, surface)
 
 ## Metal
@@ -22,7 +23,7 @@ the file that owns them, and that file wins.
 - [ ] M Weight fits the kind of piece (`analysis/CONVENTIONS.md` §8) and the quoted grams are the file's
 
 ## Stones
-- [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building)
+- [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building; `sign_off(..., photo_stones=)`, `[]` for none: without it the piece is not signed off)
 - [ ] E Every element of small stones: `stones_compare.compare` says PASS, or each FAIL was looked at and explained; what its line calls NOT READ (bare metal, bead size), and light, were judged by eye on its picture
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
 - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
@@ -32,9 +33,13 @@ the file that owns them, and that file wins.
       (`design_vocabulary/techniques.yaml` styles)
 
 ## Worn
+- [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diameter). Nobody ordered one: take `cad.pendant_size.size_of`'s and tell the customer
+- [ ] M Words the customer asked for: `Order.ordered_text` (and `Order.seal` for a seal), and the piece declares them (`Piece.words`)
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart
+- [ ] M Necklace, bracelet: the length is measured round the assembly, never taken from the script: put the whole loop in it, the bought chain and clasp too
+- [ ] M Separate castings of any kind: `sign_off(..., assembly=)` says what holds each, and nothing comes away (a pair of earrings is two things)
 - [ ] M Pendant hangs straight: the bail is over the weight; the chain passes through (`checklist.check_bail`). Faces forward and does not nod: `bench.hanging`
 - [ ] E Earrings: posts at the right height so that they do not tip (`bench.hanging`); the pair is mirrored; weight an ear can carry
 - [ ] M Necklace, pendant, drop earring: every free part rests facing forward, nothing crosses there, every drop can swing (`bench.hanging`)

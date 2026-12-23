@@ -1,4 +1,4 @@
-# Skill: style: Gulf bridal, Khaleeji, Emirati, Ottoman, Turkish, kundan, meenakari, Indian temple jewellery
+# Skill: style: Gulf bridal, Khaleeji, Ottoman, kundan, meenakari, Mughal, Indian temple, Maghreb, African, Yemeni, Levantine, Persian, Central Asian, Nepali, Tibetan
 
 How each style is **built**. The photo is the order: use this to name what it shows and to decide what it hides.
 Lines marked (judgement) have no source. No size here is a build size: take sizes from the photo and the floors.
@@ -203,3 +203,78 @@ translation, say so (judgement).
 - **Build:** a case with a real wall and a real opening or an honestly closed one; danglers as separate linked parts.
 - **Wrong:** a solid bar for a case; danglers cast touching each other; lettering invented on the front. Holy words: copy
   only what the customer gives, and have it proofread.
+
+## Yemeni silver (and Jewish Yemeni filigree)
+
+- **Know it (A):** necklaces of small bead rows with spacers and terminals of plain sheet carrying applied filigree, and
+  hanging cylindrical amulet cases (*lazem*); Jewish goldsmiths made most of the silver until the 1950s and were worn by
+  Muslim and Jewish women alike ([M.98-1909](https://collections.vam.ac.uk/item/O79319/)).
+- **Sizes (A):** necklaces 245 to 325 wide and 80 to 115 high
+  ([357-1904](https://collections.vam.ac.uk/item/O79323/), [M.302-1910](https://collections.vam.ac.uk/item/O79322/), [M.298-1910](https://collections.vam.ac.uk/item/O79307/)).
+- **Cast:** the sheet as a plate 0.7 with filigree wire 0.4 standing on it, beads separate, cases hollow
+  ([filigree](filigree.md)). **Measure:** wire proud of the plate at least 0.3. **False when:** openwork where the
+  original has a backing sheet, or a gold translation not named as one (C).
+- **Build one:** a necklace front (C): one crosswise cylinder case 60 x 12, wall 0.8, end caps with a loop each, 5 rows of filigree scrolls in wire 0.4 on its front, 11 drops of 6 beads 3.0 on separate rings, spacing even. Reads false: a solid bar, drops cast together, lettering made up.
+
+## Levant: Syria, Lebanon, Palestine
+
+- **Sizes and making (A, 1860s):** a strap of woven silver-gilt wire with filigree ends, 160 long
+  ([Syria, 89-1873](https://collections.vam.ac.uk/item/O79631/)); gilded silver filigree bracelets
+  ([Lebanon, 92-1873](https://collections.vam.ac.uk/item/O79675/), [78-1873](https://collections.vam.ac.uk/item/O79671/));
+  hollow repoussé anklets 115 across with loose pieces inside that rattle, worn in pairs
+  ([Syria, 1538&A-1873](https://collections.vam.ac.uk/item/O79639/)).
+- **Know it (C):** plaited and woven wire, filigree ends, hollow forms, coins and hanging discs.
+- **Cast:** a woven strap flexes: cast it in jointed sections and say so; hollow anklet with two drain holes, rattling
+  balls only if ordered. Name the town or people only when the order or the photo's record does.
+- **Build one:** a strap bracelet (C): 7 sections 22 x 14 of three-strand plait in wire 1.0 between two edge wires 1.2, hinged on 1.0 pins, a filigree terminal 18 long each end, box clasp; inside length from the wrist. Reads false: one rigid cuff with engraved plait, no terminals.
+
+## Persia and Central Asia
+
+- **Sizes and making (A):** Qajar earrings of painted enamel, hemisphere and hexagonal drop with pearl and leaf pendants,
+  75 to 120 long ([M.90A-1969](https://collections.vam.ac.uk/item/O75540/), [515&A-1874](https://collections.vam.ac.uk/item/O75531/));
+  12th century sheet-gold bracelet with granulation and twisted wires ([Met 1980.541.2](https://www.metmuseum.org/art/collection/search/453007));
+  Turkmen (Teke) pectoral ornaments of fire-gilded silver with table-cut carnelians and chains, 283 x 165
+  ([Met 2021.39.4](https://www.metmuseum.org/art/collection/search/455444)), stamped beads imitating granules
+  ([2021.39.5](https://www.metmuseum.org/art/collection/search/455358)).
+- **Know it (C):** flower-and-bird enamel on domes; Turkmen work is broad flat plates with flat carnelians and many drops.
+- **Cast:** dome hollow with a smooth field for enamel (0.4 raised walls only if the photo shows cells; painted enamel
+  has none); carnelians in flat collets; drops linked. **False when:** enamel read as raised wire cells.
+- **Build one:** a drop earring 80 long (C): top dome 14 across, wall 0.6, smooth for enamel; hexagonal prism drop 10 x 16 below on a ring; a fringe of 7 pearls 3.0 and leaf plates 6 x 3, 0.5 thick, each on its own loop. Reads false: flat discs for domes, fringe fused.
+
+## Africa beyond the Maghreb
+
+- **Asante (Ghana), cast gold (A):** rings made by lost wax, e.g. three plain oval plaques with beaded edges parted by
+  billets cut with diagonals, 22 across, 12 wide ([V&A M.256-1921](https://collections.vam.ac.uk/item/O116893/)); court
+  ornaments in cast gold and repoussé discs 146 across ([369-1874](https://collections.vam.ac.uk/item/O116883/), [372-1874](https://collections.vam.ac.uk/item/O116886/));
+  rings with a modelled creature 45 x 35 x 54 ([Met 1979.206.152](https://www.metmuseum.org/art/collection/search/312367)).
+  Many motifs carry proverbs: ask what it must say, invent none.
+- **Ethiopia:** silver gilt hair pins 210 long ([V&A M.444-1936](https://collections.vam.ac.uk/item/O75431/)); crosses of the
+  Orthodox church are devotional: copy the given form exactly, never improvise its lattice.
+- **Amazigh (Berber):** fibulae 145 to 185 high, 5 thick, silver with enamel and coral
+  ([Met 67.145.10](https://www.metmuseum.org/art/collection/search/451920), [1981.5.3](https://www.metmuseum.org/art/collection/search/453027));
+  see Maghreb above and [types](old_types.md).
+- **Cast:** Asante work is already a casting: keep crisp beaded edges (bead 0.6), surfaces not polished flat. **False
+  when:** "tribal" zigzags added (C).
+
+## Mughal and court India, beyond kundan
+
+- **Sizes (A):** jade archer's thumb rings 41 to 43 long, 31 to 32 wide, 15 to 25 high, of which one is set with rubies and
+  emeralds by kundan ([V&A 02522(IS)](https://collections.vam.ac.uk/item/O94134/), [IS.36-1956](https://collections.vam.ac.uk/item/O403403/));
+  bracelet with enamel, pearls and stones 171 x 32 x 13 ([Met 64.18](https://www.metmuseum.org/art/collection/search/451738));
+  a ring with a foiled emerald enamelled on the back, 19 x 22 ([Met 41.100.119](https://www.metmuseum.org/art/collection/search/450397)).
+- **Cast:** a thumb ring is one solid form with a tongue; a jade body is carved by a lapidary, not cast in gold: offer
+  the gold mounts and say so (C). Kundan rules above; enamel is fired before stones are set.
+- **Measure:** thumb ring length / width about 1.3.
+- **Build one:** an enamel-back ring (C): flat octagon head 19 x 22, one foiled stone 9 x 11 in a kundan-style seat flush with 0.5 metal borders, 16 small flat stones round it, back and shoulders carved with a flower sunk 0.3 for enamel, shank 3 to 5 wide. Reads false: claw head, blank back, brilliant cuts.
+
+## Nepal and Tibet
+
+- **Know it (A):** amulet boxes (*ga'u*; a Newar *jantar*) worn to hold prayers or relics: embossed silver, or silver gilt
+  with filigree and turquoise; Newar *jarao* work sets cut stones in cells among filigree
+  ([IM.91-1911](https://collections.vam.ac.uk/item/O92307/), [IM.170-1910](https://collections.vam.ac.uk/item/O120187/)); Ladakhi necklaces of coral
+  and paired cylinder cases ([03070(IS)](https://collections.vam.ac.uk/item/O93789/)).
+- **Sizes (A):** boxes 60 x 60 to 95 x 95, 15 deep ([03055(IS)](https://collections.vam.ac.uk/item/O93698/)); Lhasa gold and
+  turquoise earrings 95 x 32 ([Met 15.95.89](https://www.metmuseum.org/art/collection/search/39455)); Kathmandu earrings for
+  a deity 89 x 67 ([15.95.87](https://www.metmuseum.org/art/collection/search/39456)).
+- **Cast:** box with a real lid and back, walls 0.8; turquoise flat-topped in closed cells, tight mosaic with 0.4 walls.
+- **False when (C):** a solid slab for a box; mantras or deities invented: use only what the customer supplies.
