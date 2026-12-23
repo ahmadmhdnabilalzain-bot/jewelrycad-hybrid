@@ -192,6 +192,28 @@ def test_a_round_wire_shank_that_meets_the_floor_is_not_squared():
     assert info["sectors_filled"] == 0 and info["added_mm3"] == 0, info
 
 
+def test_what_stands_beside_the_band_does_not_pull_the_fill_out_to_it():
+    """A hollow head with wings wider than the band, hanging lower than the floor asks: the fill under the head is the
+    band alone, not stretched out to where the wings stand (they are not in its width)."""
+    hole = FingerHole(17.3)
+
+    def sector(r0, r1, a0, a1, z0, z1):
+        a = np.radians(np.linspace(a0, a1, 90))
+        ring = [(r1 * np.cos(t), r1 * np.sin(t)) for t in a] + [(r0 * np.cos(t), r0 * np.sin(t)) for t in a[::-1]]
+        return m3d.CrossSection([ring]).extrude(z1 - z0).translate((0, 0, z0))
+
+    shank = sector(8.7, 10.2, 0, 360, -2, 2) - sector(8.0, 11.0, 40, 140, -3, 3)
+    arch = sector(8.7, 14.5, 30, 45, -2, 2) + sector(8.7, 14.5, 135, 150, -2, 2) + sector(13, 14.5, 30, 150, -2, 2)
+    wings = sector(10.3, 14.5, 45, 135, 3, 5) + sector(13, 14.5, 45, 135, 1.9, 3.1)
+    body = (shank + arch + wings).rotate((90, 0, 0))                    # bore along Y, head +Z
+    filled, info = F.fill_band(body, hole)
+    assert info["sectors_filled"] > 0, info
+    local = filled.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
+    top = np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3, :3] @ np.array([0.0, 0.0, 1.0])
+    spans = F._radial_spans(local, float(np.arctan2(top[1], top[0])), 0.0, 40)
+    assert spans[0][1] <= hole.id_mm / 2 + hole.min_band_mm + F.BAND_MARGIN_MM + 0.05, spans
+
+
 def test_the_fill_runs_on_past_the_place_that_is_under_the_floor():
     """rg154: filling only the sectors under 1.0 left steps beside them; their neighbours get the margin too."""
     hole = FingerHole(17.35)
