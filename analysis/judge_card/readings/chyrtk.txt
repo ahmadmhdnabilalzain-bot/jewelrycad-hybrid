@@ -1,0 +1,13 @@
+SAME | main | outline and band | wide band rising to a high crest at the cat's shoulders, tapering to a plain domed lower band | the same outline, width and taper
+SAME | main | crouching big cat | panther lying over the top, back arched, reaching forward and down the band | the same cat in the same pose and size
+SAME | main | cat's head | broad flat skull, heavy brow, slit eyes, short muzzle, two small ears | the same skull, brow, eyes, muzzle and ears
+SAME | main | front legs | two bent legs, the near one with a sharp elbow standing out over the band edge | the same two legs with the same elbow
+SAME | main | paws | two spread paws with long separate toes and small claws, a dew claw at each wrist | the same spread paws, toes, claws and dew claws
+SAME | main | stone row | five round stones in one row across the band | five round stones in the same row
+SAME | minor | shared bead prongs | round bead prongs in pairs between the stones and at both ends | the same bead prongs in the same places
+SAME | minor | raised rib above the stones | thin raised rib across the band along the stone row | the same rib
+SAME | minor | cracked ground under the paws | shallow irregular crack lines and a small dent on the panel between paws and stones | the same lines in the same places
+WEAK | minor | openings under the cat's chest | two openings in the floor and only a small gap high up beside the near shoulder | the same two floor openings, but the upper gap beside the near shoulder is a larger, longer window
+SAME | minor | hollow at the band's inner side | rounded opening inside the shank below the near elbow | the same rounded opening
+WEAK | main | metal colour of the cat | cat in the same rose metal as the band | cat in white metal on a rose band in A and B; the form is unchanged
+WORST: make the cat in the same rose metal as the band

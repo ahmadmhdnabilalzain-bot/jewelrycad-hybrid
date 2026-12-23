@@ -1,0 +1,9 @@
+SAME | main | band | slim round-topped band, flat inside | the same band
+SAME | main | almond-shaped open frame | band splitting at both shoulders into two smooth arched rails that make a wide pointed eye | the same two rails and the same eye shape
+EXTRA | main | loose ring through the front rail | nothing there: the front rail runs clean | a thick plain ring hooked round the front rail, right of its middle, reaching up to the stones and down past the band
+SAME | main | stone lattice | thirteen small round stones in a diamond lattice, 1-3-5-3-1 | the same thirteen stones in the same lattice
+SAME | main | round posts | thick straight round posts with flat tops at the corners of every stone | the same flat-topped posts, same size and count
+SAME | minor | openings in the lattice | small square gaps between the stones | the same gaps
+SAME | minor | space round the lattice | open space left and right, lattice touching the rails only at its two tips | the same open space and contact at the tips, the front one crowded by the extra ring
+SAME | minor | shoulder joins | rails merging in a sharp crotch at each shoulder | the same crotches
+WORST: remove the thick loose ring hooked round the front rail

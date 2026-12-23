@@ -1,0 +1,9 @@
+SAME | main | pair of studs | two matching stud earrings, one turned to the side, one facing | the same matching pair in the same poses, posts seen from a slightly different tilt
+SAME | main | round stone | one large round brilliant in each stud | one large round brilliant of the same size in each
+SAME | main | four claws | four thick round-wire claws to each stone, evenly spaced | the same four claws in the same places
+SAME | minor | claw tips | full round ball-like tips lying over the stone's edge | the same ball-like tips
+SAME | main | open basket | claws tapering to the back, open gaps between them | the same tapering open basket
+SAME | minor | upper gallery ring | round wire ring just under the stone | the same ring
+SAME | minor | lower gallery ring | second smaller wire ring towards the back | the same second ring
+SAME | main | screw post | straight post with fine thread and rounded end | the same threaded post, same length and thickness
+WORST: nothing

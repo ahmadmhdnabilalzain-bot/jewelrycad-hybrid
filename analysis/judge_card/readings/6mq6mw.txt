@@ -1,0 +1,9 @@
+SAME | main | outline and proportions | small square pendant hung by its two upper corners in a V of chain | the same square pendant in the same V
+SAME | main | centre stone | one large round brilliant filling the square | one large round brilliant of the same size
+SAME | main | corner claws | four heavy square corner claws, each cut as a low pyramid on top | the same four pyramid claws
+SAME | minor | setting sides | corner posts turning in under the stone at the foot, open gap between them | the same posts, feet and gap
+EXTRA | minor | stub at the right side | nothing there: the right side of the stone is clean between the upper and lower claw | a short metal stub sticking out to the right at mid height, with a dark metal patch showing through the stone beside it
+SAME | minor | left hanging loop | round closed eye at the upper left corner | the same round closed eye
+WEAK | minor | right hanging loop | round closed eye at the upper right corner | the same eye, but its lower right is cut away, leaving a blunt open end
+SAME | main | chain | fine cable chain of long oval links | the same chain, same link length and count
+WORST: remove the metal stub sticking out at the right side of the stone, and close the right hanging loop beside it

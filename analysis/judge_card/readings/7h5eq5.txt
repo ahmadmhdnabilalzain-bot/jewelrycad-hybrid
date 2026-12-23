@@ -1,0 +1,11 @@
+SAME | main | band outline | wide straight band, flat inside, even width | the same wide band where the photo shows it
+SAME | main | raised plain borders | broad smooth raised border along both edges, square step to the middle | the same two borders and step
+SAME | minor | fine line beside the borders | thin groove line running along the middle panel next to each border | the same thin line
+SAME | main | paired scroll motif | raised heart-like pair of scrolls with open curls, repeated mirrored | the same scroll pair in the same places, same relief
+SAME | main | leaf flower motif | raised fleur-like leaf with central vein between the two scroll pairs | the same leaf flower with the same vein and curls
+SAME | minor | feathered leaf ends | split leaf tips reaching from the scrolls towards each stone | the same split tips
+SAME | main | round blue stones | round blue stones set apart round the band, two visible outside | the same two round blue stones in the same places and size
+SAME | minor | stone claws | four thick straight round posts with flat tops to each stone | the same four flat-topped posts
+SAME | minor | stone holes inside | small round hole behind the stone, blue seen through it | the same hole in the same place
+UNSEEN | main | far side of the band | not shown by the photo | B shows a large round hole cut right through the band and one border, taking away part of a scroll motif
+WORST: close the large round hole through the far side of the band, seen only in B, and restore the border and scroll there; in the photo's own view nothing needs correcting

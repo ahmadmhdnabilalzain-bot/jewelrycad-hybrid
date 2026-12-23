@@ -1,0 +1,10 @@
+WEAK | main | band | slim flat band, square-edged | the same flat band, but about a fifth wider from edge to edge
+SAME | main | second arm | thin flat arm splitting off at the left and curving forward to the centre stone | the same arm on the same path
+WRONG | main | upper and lower petals | flat pointed diamond shapes, only a little longer than wide (about 1.1 to 1) | same width but far longer and more pointed (about 1.5 to 1), the tips running out of the frame above and below
+WRONG | main | right petal | flat diamond, longer sideways than it is high | stretched upwards: now higher than it is long, close to an upright square standing on its corner
+WEAK | minor | openings in the petals | small diamond opening in each petal, border wide at the outer tip | the same openings, stretched in height with the petals
+SAME | main | centre stone | one round brilliant where the arm and the petals meet | one round brilliant of the same size
+WEAK | minor | centre claws | three round bead claws, upper left, lower left and right, tight against the stone | the same three claws, but oval, the upper and lower ones pushed further apart
+SAME | main | stone row on the band | row of small round stones across the front of the band, one seen through the upper petal, five free on each side | the same row and the same count
+WEAK | minor | bead prongs of the row | small round beads in pairs between the stones | the same beads, slightly oval in height
+WORST: shorten the whole flower across the finger by about a quarter, so that the upper and lower petals are little longer than wide and the right petal is longer than high

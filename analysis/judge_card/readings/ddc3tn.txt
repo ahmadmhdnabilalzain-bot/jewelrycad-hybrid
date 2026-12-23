@@ -1,0 +1,10 @@
+WRONG | main | bracelet outline at the right side | unbroken oval, links following one another evenly all round | the ring is broken at the right: a run of about four links stands out of line, turned away and jutting outwards, with gaps before and after it
+SAME | main | square stones | one line of square princess-cut stones, one to each link | the same square stones, one to each link
+SAME | main | box links | square open box links set edge to edge | the same box links, same size
+SAME | minor | corner prongs | small square prongs at the four corners of each stone | the same square prongs
+SAME | minor | side windows | one rectangular opening in the upper side of each link | the same openings
+SAME | minor | backs of the links | open square frames with a small hinge tongue from link to link | the same frames and tongues away from the broken place
+SAME | main | clasp bar | tall flat bar standing across the clasp link at the back, with a small hinge on top | the same bar and hinge
+SAME | minor | clasp push piece | small ribbed oval knob on top beside the clasp | the same ribbed knob
+SAME | minor | closed clasp links | plain link with a round hole, next to a link with a hook-shaped cutout | the same two links
+WORST: bring the displaced run of links at the right side back into line and close the gaps, so that the bracelet is one unbroken oval

@@ -1,0 +1,8 @@
+SAME | main | open bypass band | slim round-topped band, open at the front, right end swinging up to the disc, left end to the small stone | the same open band with the same two ends
+SAME | main | round disc head | round cup with a rounded raised rim | the same round cup and rim, same size
+WRONG | main | stones in the disc | seven round stones, six around one, filling the disc | only five round stones; the two seats at the upper left are empty with see-through holes
+SAME | minor | bead prongs in the disc | small round beads between and around the stones | the same beads, also standing round the empty seats
+SAME | main | small bezel stone | one round stone in a plain round tube below the disc | the same stone in the same tube
+SAME | minor | link between disc and tube | short thin bar joining the disc to the small tube | the same short bar
+SAME | minor | join of band and heads | left end running smoothly into the small tube, right end into the side of the disc | the same joins
+WORST: set the two missing round stones at the upper left of the disc

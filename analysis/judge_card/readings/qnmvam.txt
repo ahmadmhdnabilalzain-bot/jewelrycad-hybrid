@@ -1,0 +1,10 @@
+SAME | main | band | flat plain band, square-edged, swinging up at the left and down at the right to pass the head | the same flat band with the same swing
+EXTRA | main | thick plain ring on the head | nothing there: the space inside the loop is open | a large thick round ring lying over the head left of centre, covering part of the stone row and of the pointed peak
+SAME | main | wire loop | large round-wire loop, narrow at the upper left, sweeping under the head to the right band end | the same loop on the same path
+SAME | main | pointed peak | flat strip folding into a sharp upright point above the stones, like a cat's ear | the same point; its lower part is covered by the extra ring
+SAME | main | stone row | six round stones in a wavy row, falling at the right | the same row; six stones, the third nearly hidden and the second partly hidden by the extra ring
+SAME | minor | bead prongs | small bead prongs in pairs between the stones | the same bead prongs where the row is visible
+SAME | minor | stone strip | plain wavy strip carrying the stones, pointed at the left, bent down at the right end | the same strip
+SAME | minor | right band end | flat band end tapering up to a point under the stone row | the same tapering end
+WRONG | minor | opening under the peak | large open triangle between the two legs of the peak | nearly closed by the extra ring, only a tiny hole left
+WORST: remove the thick round ring lying over the head

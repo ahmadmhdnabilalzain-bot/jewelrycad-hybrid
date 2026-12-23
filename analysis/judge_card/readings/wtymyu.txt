@@ -1,0 +1,9 @@
+SAME | main | band | slim plain round band, domed outside, flat inside | the same slim domed band
+SAME | main | wavy leaf-shaped frame | round-wire frame with two pointed corners, its sides dipping and rising | the same frame with the same two points and the same wave
+SAME | main | seven-stone flower cluster | seven round stones, six around one | the same seven round stones, six around one, same size
+SAME | minor | prongs | round-headed upright prongs shared between the stones and standing at the outer edge | the same prongs in the same places
+SAME | minor | cluster cups | plain scalloped wall under the stones | the same scalloped wall
+SAME | main | pierced web between frame and cluster | irregular metal web with uneven openings, thin bars running to the frame | the same web, bars and openings
+SAME | minor | crossing at the right point | small tangled cells close to the right front point | the same small cells in the same place
+SAME | minor | post under the head | short round post joining the head to the band | the same short post
+WORST: nothing

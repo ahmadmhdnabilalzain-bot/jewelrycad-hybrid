@@ -1,0 +1,9 @@
+SAME | main | bangle body | oval hinged bangle of smooth round tube, front and back half | the same smooth tube bangle and proportions
+WRONG | main | round stones | four round stones, one in each square block | only two round stones, in the first and last block; the two middle blocks are empty with a see-through hole
+SAME | main | square blocks | four square blocks spaced along the front half | four square blocks in the same places and size
+SAME | minor | beads on the blocks | three small beads along the top and three along the bottom of each block | the same three and three on every block
+SAME | minor | round wells and claws | round well in each block with thin upright claws around the stone | the same wells and thin claws in all four blocks, standing bare in the two middle ones
+SAME | main | twisted wire | fine rope wire winding round the tube between the blocks and out to both ends | the same rope wire on the same path
+SAME | minor | end blocks at hinge and clasp | rounded square collar at the left and right joint | the same collars
+SAME | minor | small rings at the clasp | one ring on top and one at the side of the right collar | the same two rings in the same places
+WORST: set the two missing round stones in the two middle blocks

@@ -1,0 +1,11 @@
+SAME | main | key outline | slim key: round openwork bow on top, turned shaft, bit at lower right | the same key and proportions
+SAME | main | openwork bow | round rim filled with an eight-pointed star and a small flower lattice inside | the same rim, star and lattice where not covered by the extra ring
+EXTRA | main | plain ring on the bow | nothing there: the lattice is free all round | a thick plain ring lying over the lower right of the bow, below the stone, reaching to the rim
+SAME | minor | centre stone | one small round stone in the middle of the bow | one small round stone in the middle of the bow
+SAME | main | shaft | slender turned shaft swelling and narrowing, collar at the top, small round knob at the foot | the same shaft, collar and knob
+SAME | minor | ribbed grip | group of rings round the middle of the shaft | the same group of rings
+SAME | main | bit | flat square bit with cut corners, a star-shaped notch open to the right | the same bit and notch
+UNSEEN | minor | pattern on the bit | faint marks round the notch, too blurred to read | fine star lines round the notch
+SAME | minor | hanging loop | small round eye on top of the bow, hung from a link | the same eye and link
+SAME | main | chain | cable chain of oval links hanging in a V | the same cable chain with the same link size
+WORST: remove the plain ring lying over the lower right of the bow

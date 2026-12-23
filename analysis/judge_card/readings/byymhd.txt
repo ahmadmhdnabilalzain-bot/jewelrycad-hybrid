@@ -1,0 +1,12 @@
+SAME | main | outline | broad domed filigree top on a wide band, the band edge waving up under the dome | the same dome, band and wave
+SAME | main | flower centre | raised round cluster of small beads ringed by pointed wire petals | the same bead cluster and petals
+SAME | main | pointed ring round the flower | open ring of small V-shaped points round the petals | the same ring of points and openings
+SAME | main | beaded rays | outer skirt of long loops of twisted wire, each with a row of beads growing outwards | the same loops and bead rows
+SAME | main | beaded leaf shapes | curved drop shape filled with beads at the side of the dome, with a thin wire curl at its tip | the same beaded drops and curls
+SAME | minor | small wheel rosette | round wire wheel with fine spokes and a centre bead under the drop | the same wheel
+SAME | main | shoulder panel | rounded panel with bead borders, a group of large oval grains and bead filling | the same panel, borders, grains and beads
+SAME | main | pierced band edge | row of upright oval openings, long under the dome and small round the band | the same row of openings with the same change in size
+SAME | minor | rope edge | fine twisted wire along the outer edges of the band | the same twisted wire
+SAME | minor | pierced inside of the band | paired rows of small rectangular slots inside, plain at the bottom | the same rows of slots and plain bottom
+SAME | minor | lined outside of the band | fine lengthwise lines on the outside below the shoulder | the same fine lines
+WORST: nothing

@@ -1,0 +1,10 @@
+SAME | main | band | slim plain round band, softly rounded outer edges, flat inside | the same slim plain band; the whole build stands taller in its frame, band and head alike, which reads as camera framing, not another shape
+SAME | main | round stone | one small round brilliant beside the scrolls, on the line of the band | one small round brilliant in the same place
+SAME | main | tube bezel | tall plain cylinder with a thin smooth rim, standing through the band | the same tall plain cylinder with a thin rim
+SAME | main | large lower scroll at the left shoulder | round-wire scroll from beside the bezel, curling inward on the band | the same scroll with the same inward curl, sitting on the band
+SAME | main | outer left scroll | long wire stem ending in an inward spiral, far from the band | the same stem and spiral, cut by the frame in A but whole in the fourth view of B
+SAME | minor | small C-shaped curl in the centre | small open C of wire between the bezel and the outer scroll | the same small open C in the same place
+SAME | minor | top curl | small loop curling off the back of the long stem | the same small loop, seen in B
+SAME | main | thick branch at the right | thickened, lightly furrowed branch running down to the right shoulder of the band | the same thickened, furrowed branch joining the right shoulder
+SAME | minor | openings between the scrolls | open gaps between scrolls, bezel and band, wire ends free beside the bezel | the same open gaps and free wire ends
+WORST: nothing
