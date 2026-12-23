@@ -10,11 +10,10 @@
 9. Camera not refitted (outline overlap 0.83). Hidden sides decided: smooth finger side, far-side scales like their front neighbours, same side openings all round.
 10. Build script and pictures are kept out of the public repository. Round three was judged 0 of 3; round four is not judged. A coiled stone-set band is rebuilt, not resized.
 
-## Next (after the round 4 judging, 2026-12-22)
+## Next (round 5 under way, 2026-12-23)
 
-- **Last tally** (round 4, `agent/JUDGE.md`): 0 of 3. 10.69 g as cast, 365 stones of 0.8 to 0.9 mm. Castable: no, on `stones.count` only (286 +-57 from a fresh reader's photo count).
-- **Main WRONG, 3 of 3:** pave: stones much too small and many, loose, bare metal and beads; wanted fewer, larger stones packed in even rows to the rims (between round 3's 1.3 mm "too large" and 0.9 mm "too small").
-- **Also:** panel under the head is a bare wedge (wanted small paved facets); scales flatter than the photo's peaked, flared plates; head blunter and rounder than the photo's faceted wedge (2 weak, 1 wrong).
-- **Photo counts, visible** (fresh reader, poor clarity): head 26; upper scales 24, 17, 11; lower 10, 12, 15, 13, 9; panel 6; total 143 (109 to 182).
-- **Next step:** refit the camera; count the build's visible stones from it field by field against the line above (not above 182); about 1.1 to 1.2 mm stones to the rims; pave the panel; sharpen scale peaks and the head.
+- **Done:** camera refitted to the photo; faceted pointed head and peaked flared scales built (silhouette now close), fin gone; `pave.pave(fill=False)` added so rows stay even.
+- **Visible stones counted from the fitted camera** (build / reader): head nose 15/26, upper 17/24, 17/17, 12/11; lower 4/10, 12/12, 12/15, 11/13, 12/9; panel 3/6; total about 132/143 (limit 182).
+- **Tried and failed:** 1.0 to 1.2 mm on most faces: rows overlap or lack metal beside them and counts fall far under the reading (0.8 to 1.0 mm used); hull faces that bulge lose the stones on their folds (flattened); stones on a scale's ridge have no metal beside them (rows kept off it).
+- **Next step:** full build with every check, standard and lightweight; stones_compare lines; sign_off.json.
 - **Running:** round 5, a helper of session 16. Build script outside git.
