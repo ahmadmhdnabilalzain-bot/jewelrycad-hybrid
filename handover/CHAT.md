@@ -320,3 +320,81 @@ Yes, release `training-data-v1`; they serve as practice for the head to head (le
 > thats all i have. the reason i shared those stil was mainly from the agent to understand the details and quality required to consider an STL file good.
 
 Ledger #100: they become the agent's written and measured standard. No more files will be asked for.
+
+> is the session designing using opus?
+
+No design session had started; two tool sessions on Sonnet 5.6 had drifted into shaping pieces. Changed: tools stay on Sonnet 5.6, every piece is shaped and judged on Opus 5.6.
+
+> is the audit fully done? upgrades? fixes?
+
+The audit is done (165 findings). Fixes: about 60 published, 21 in last tests, 18 on branches, 66 open or not seen. Upgrades: partly built, none proven.
+
+> use more parallel sub sessions. all fixes and upgrades need to finish
+
+Ledger #101: 30 sessions, the most the platform starts.
+
+> how about we regenrate the pictures using nano banana 3 first to get them clear? / i have google api / try / test with 1 image first / check nano banana 3 guidelines and how to prompt correctly / dont use higgsfield / which picture you will use for testing?
+
+Ledger #102. One picture (`rg193`, blurred on purpose): it looked clear, but openings changed and a groove was invented.
+
+> but thats so blurry. we never accept such pictures
+
+Ledger #104.
+
+> run few tests with exisitng photos you were struggling with
+
+Six clear photos, shape maps instead of new pictures; two measured against the designer's STL (ledger #102).
+
+> dont generate altenate angle its risky. just the same exact angle
+
+Ledger #103. One top view was already on its way; it was deleted unopened.
+
+> Build it in
+
+To the question whether the shape reading goes into the agent's tools, sending photos to Google (ledger #102).
+
+> any sub session stalling?
+
+Three judging sessions had never started (limit of 30 sessions); started one after another as places got free. Readers 1 to 3: 11 of 11 true pieces accepted, 28 of 31 planted faults named.
+
+> the easiest way to test the agent is rendering a picture from the STL files made from my designer. then let him convert that image into an  STL then compare those 2
+
+> but first make sure the aUDITS AND FIXES AND UPGRADES ARE DONE AND MERGED
+
+Ledger #105. Closing round sent to all sessions at 09:55 UTC: no new scope, final push by 10:30 UTC, a `status:` line for every finding.
+
+> and confirm that the agent is actually having the access and using the knowledge pool.
+
+> and confirm the knowledge pool is suffucient for the agent to be the best jewelry designer otherwise keep upgrading the pool
+
+Ledger #106. Access yes, use not enforced (being fixed), enough not proven: exam and upgrade on `claude/knowledge-pool`.
+
+> what do you mean? when does this even happen? (about the message "You haven't been charged" shown to a customer who has paid)
+
+Explained: almost never; only when payment and a change request cross in the same moment and a better photo is then asked for. Waiting for the yes.
+
+> customers pay in advance anyway. so they attach their picture then the agent asks them questions like an open chat. the same way i talk you. once the details needed are taken, the customer pays and the agent begins the work. once done, the customer will get notified on email and on his profile page on the app.
+
+Ledger #107. The app works the other way round today (design first, pay 20 USD after approval); session 13 plans the new flow. WB-14's message is no longer needed.
+
+> and this whole set up is later. first we need to confirm that the app actually works. these stuff are very simple, what matters is perfect designs first
+
+Session 13 stopped; ledger #107 parked until the designs are proven.
+
+No new message between 10:07 and 10:36 UTC. Told in the chat: the knowledge exam (68 %, not enough), the animal head by the new method failed, the first draft works for one kind of piece, our edges are softer and one ring 56 % heavier than the designer's, pictures take 83 minutes.
+
+No new message between 10:36 and 11:05 UTC. Told in the chat: first drafts match the outline but not the depth, the designer hollows the backs and we do not, why our edges are soft, row settings accepted, the full recheck of old pieces waits for the final merge, a sub session used some Firecrawl credits (stopped).
+
+> Erase it from history
+
+A sheet with cropped test photos had been pushed by the lead's wrong order; `claude/fix-22-row-heads` was rewritten without it (a1b64c85).
+
+> so when you find out there are errors, what solutions are you doing to avoid the same mistake from happening again
+
+Four steps for every fault, now a rule in HANDOVER.md section 8; two guards built.
+
+> the agent cant have a single mistake
+
+Ledger #108.
+
+The founder allowed 19 websites (sources of our numbers, the Met) at 11:35 UTC. Open question to them: pictures without a recorded source, make the repo private or take them out.
