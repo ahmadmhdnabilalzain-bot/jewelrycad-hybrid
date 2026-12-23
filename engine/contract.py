@@ -964,7 +964,8 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
 
 
 EARLIER = ('the customer accepted a piece before this request: your folder holds its `build.py` and `reading.yaml`. '
-           'Read `build.py` first and change only what the wishes ask. Do not start the piece again.')
+           'Read `build.py` first and change only what the wishes ask. Do not start the piece again. '
+           'Before `hand_over`, call `brief` for this `reading.yaml` and `read` the skill pages it names.')
 
 
 def accepted_piece_opened(job_dir: Path) -> bool:

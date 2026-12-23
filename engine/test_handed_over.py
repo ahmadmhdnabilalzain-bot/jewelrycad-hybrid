@@ -196,7 +196,7 @@ def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path)
     for name in ('build.py', 'reading.yaml'):
         assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
     told = handbook.order_text(json.loads((again / 'order.json').read_text()))     # and the agent is told of them
-    assert 'build.py' in told and 'accepted' in told, told
+    assert 'build.py' in told and 'accepted' in told and '`brief`' in told, told
     assert json.loads((again / 'order.json').read_text())['wishes'] == ['thinner scrolls']
 
     work = root / 'older'
@@ -444,6 +444,8 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
         assert len(bought) == 1 and first.booked, bought
         again = Scripted([('form', {'picture': 'photo.png', 'path': 'form.glb'}),
                           ('write', {'path': 'lessons.yaml', 'text': '[]'}),
+                          ('brief', {}),                                  # no hand-over without it and its pages
+                          *(('read', {'path': f'agent/skills/{n}.md'}) for n in ('shanks', 'stones', 'heads')),
                           ('hand_over', {'notes': 'the worked example'})])
         second, out = build_run(root, 'second', again, records=first.booked[-1], zip=first.files['work.zip'])
     finally:
