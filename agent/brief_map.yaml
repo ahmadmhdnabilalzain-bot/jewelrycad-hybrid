@@ -9,7 +9,7 @@ everything:                    # said for every piece
     - 'knowledge/expert/gold_production/engine_defaults.yaml#functional_parts.springs_clasp_tongues_lever_backs'
     - 'knowledge/expert/gold_production/engine_defaults.yaml#karat_multipliers.not_scaled'
   floors: [agent/CHECKLIST.md#Metal]
-  usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one']
+  usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one', 'agent/STANDARD.md#Every piece']
   order_of_building: ['agent/METHOD.md#5. Build in layers and look after each one?Coarse', 'agent/METHOD.md#6. Finish']
   photo:                       # reading the photo, before any geometry
     - engine/bench/start.py
@@ -25,6 +25,7 @@ everything:                    # said for every piece
     - engine/bench/twin_match.py
     - engine/bench/views.py
     - engine/bench/trace.py
+    - engine/bench/shape_map.py  # only when switched on: agent/skills/shape_map.md
   compare:                     # after each layer, and before the sign-off
     - engine/bench/look.py
     - engine/bench/lens.py
@@ -33,6 +34,7 @@ everything:                    # said for every piece
     - engine/bench/checklist.py
     - engine/bench/sizes.py
     - engine/bench/quick_check.py
+    - engine/bench/standard.py
   clean:                       # what makes a built skin castable and printable
     - engine/bench/crevices.py
     - engine/bench/tidy.py
@@ -51,7 +53,7 @@ stones:                        # when an element or the piece carries stones
   tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, brief_page, coarse_look, must, fault_bank, finished, in_solid, judging, know, lessons, live, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
+left_out: [brief, brief_page, check_cache, coarse_look, must, fault_bank, finished, in_solid, judging, know, lessons, live, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -222,6 +224,7 @@ parts:
     stage: 3
     stones: true
     rules:
+      - 'agent/STANDARD.md#Stones'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.{karat}'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_waist.by_karat.{karat}'
@@ -233,6 +236,7 @@ parts:
     stage: 3
     stones: true
     rules:
+      - 'agent/STANDARD.md#Stones'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle'
       - 'analysis/CONVENTIONS.md#3. Stone settings?Tube'
@@ -248,6 +252,7 @@ parts:
     stones: true
     fine: true
     rules:
+      - 'agent/STANDARD.md#Pave'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.plate'
@@ -280,6 +285,7 @@ parts:
             gallery.cathedral_arch, profile]
     stage: 1
     rules:
+      - 'agent/STANDARD.md#Plain'
       - 'agent/skills/shanks.md?Plain band'
       - 'knowledge/expert/design_vocabulary/taxonomy.yaml#profiles.measured_note'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Measure size'
@@ -312,6 +318,7 @@ parts:
     stage: 2
     fine: true
     rules:
+      - 'agent/STANDARD.md#Filigree'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.filigree'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Engine floor'
@@ -321,6 +328,7 @@ parts:
     stage: 2
     fine: true
     rules:
+      - 'agent/STANDARD.md#Openwork'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.lattice'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.pierced_sheet.designer_measured'
       - 'agent/CHECKLIST.md#Metal?Openings'
@@ -338,6 +346,7 @@ parts:
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
+      - 'agent/STANDARD.md#Sculpted'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
     skills: [agent/skills/cage.md, agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/general_body.md]
@@ -345,6 +354,7 @@ parts:
   - match: [relief.repousse_style, relief.sigil, engraving.relief_cast, head.signet_table, head.dome_plate, motif.lettering]
     stage: 4
     rules:
+      - 'agent/STANDARD.md#Sculpted'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md, agent/skills/surface.md]
@@ -420,6 +430,6 @@ parts:
 constructions:
   plain: {}                     # no technique of its own: the element's own entry says how
   sculpted:
-    rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
-    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md]
+    rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted', 'agent/STANDARD.md#Sculpted']
+    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/shape_map.md]
     tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']

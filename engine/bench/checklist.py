@@ -24,7 +24,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import claws, finish, machines, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, finish, machines, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import words as lettered
@@ -276,7 +276,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
-             camera: Camera | None = None, words: tuple = ()) -> dict:
+             camera: Camera | None = None, words: tuple = (), elements=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -286,7 +286,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
     holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
     says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
-    words: Piece.words, each read back from the written file (bench.words)."""
+    words: Piece.words, each read back from the written file (bench.words).
+
+    Each finished stage is kept in <out_dir>.checks (bench.check_cache): a run that was stopped goes on where it was.
+    elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -308,18 +311,22 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
-    early = analyse() if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
+    kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
     if told:
         meta['warnings'] = told
-    files, grams, gate = _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set,
-                                    assembly)
+    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
+    files, grams, gate = kept('files', given, lambda: _delivered(*given),
+                              wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
-    cast, field = castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
-    qual = _quality(sent, as_set, stones, order.kind, karat, cast)
-    made_by = machines.table(sent, order, field)
+    cast, field = kept('analysis', (sent, order.kind, karat),
+                       lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
+    qual = kept('quality', (sent, as_set, stones, order.kind, karat),
+                lambda: _quality(sent, as_set, stones, order.kind, karat, cast))
+    made_by = kept('machines', (sent, order), lambda: machines.table(sent, order, field))
     differs = built_differs(metal, sent, order, made_by, early or analyse)
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
@@ -348,6 +355,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
+    if elements:
+        notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

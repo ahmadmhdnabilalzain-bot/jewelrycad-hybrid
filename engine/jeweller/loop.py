@@ -9,6 +9,7 @@ new one at the same bench: its files are its memory, not the talk.
     <job>/forms/          rough forms bought for sculpted parts, and what was paid
     <job>/handover/try_N  files, pictures and report of each time it handed over
     <job>/log/talk_N.jsonl   every message, with tokens and dollars so far
+    <job>/log/talk_N.pages.json   the system prompt and tools that talk began with
     <job>/log/errors.txt     tracebacks of the workshop's own faults
     <job>/result.json     how it ended
 """
@@ -21,17 +22,17 @@ import traceback
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image
 
 import preprocess
-from bench import cutout
+from bench import cutout, shape_map
 
 from . import handbook
 from .form import Forms
 from .handover import Handover
 from .judge import coarse, judge
 from .model import Model, NoAnswer
-from .workshop import TOOLS, ToolError, Workshop, picture
+from .workshop import SHAPE_TOOL, TOOLS, ToolError, Workshop, picture
 
 
 @dataclass(frozen=True)
@@ -70,10 +71,26 @@ class Job:
         self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=until)
         self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
+        self.tools = TOOLS
+        if shape_map.enabled():                                  # decided once, so that the model's cache holds
+            self.tools, self.shop.shapes = [*TOOLS, SHAPE_TOOL], self._shapes
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
-                                      lambda *a: judge(self.judging, *a), tries=self.state['tries'],
+                                      self._judge, tries=self.state['tries'], records=self._records,
                                       wishes=handbook.wishes(order))
+
+    # ---- who answered ----
+    def _credit(self, role: str, models: list) -> None:
+        self.state[role] = list(dict.fromkeys([*self.state.get(role, []), *filter(None, models)]))
+
+    def _records(self) -> dict:
+        """The models that answered, which after a refusal is not the one that was asked."""
+        return {role: self.state.get(role, []) for role in ('designed_by', 'judged_by')}
+
+    def _judge(self, photo, pictures: dict, facts: dict) -> dict:
+        verdict = judge(self.judging, photo, pictures, facts)
+        self._credit('judged_by', verdict['models'])
+        return verdict
 
     # ---- disk ----
     def _read(self, name: str, default):
@@ -103,6 +120,15 @@ class Job:
             self.talk.write_text(''.join(line.rstrip('\n') + '\n' for line in lines[:len(out)]), encoding='utf-8')
         return out
 
+    def _pages(self) -> tuple[str, list]:
+        """The system prompt and tools this talk began with: the API refuses replayed thinking after either changed."""
+        name = f'log/talk_{self.state["talk"]}.pages.json'
+        pages = self._read(name, None)
+        if pages is None:
+            pages = {'system': handbook.system_prompt(), 'tools': self.tools}
+            self._write(name, pages)
+        return pages['system'], pages['tools']
+
     def _say(self, messages: list, role: str, content: list) -> None:
         messages.append({'role': role, 'content': content})
         self.state |= {'seconds': self.clock() - self.start, 'dollars': self.model.meter.dollars,
@@ -113,9 +139,23 @@ class Job:
         self._write('state.json', self.state)
 
     # ---- limits ----
+    def _shapes(self) -> str:
+        """Bought outside the sandbox, kept where the agent's code cannot write, then laid on the bench."""
+        store, mine = self.folder / 'shape', self.shop._mine('shape_map')
+        report = shape_map.get(self.folder / 'photo.png', store)
+        mine.mkdir(exist_ok=True)
+        for name in ('report.json', 'normal.png', 'depth.png', 'unusable.png'):
+            if (store / name).is_file():
+                shutil.copyfile(store / name, self.shop._mine(f'shape_map/{name}'))
+        if report['status'] != 'maps':
+            return f'No shape map: {report["why"]}. Go on without it and say so in your notes.'
+        return ('shape_map/: normal.png, depth.png, unusable.png (white: do not use the depth there), report.json.\n'
+                + json.dumps({k: report[k] for k in ('normals', 'depth', 'regions')}))
+
     def spent(self) -> float:
         judging = 0 if self.judging is self.model else self.judging.meter.dollars
-        return self.model.meter.dollars + judging + self.shop.forms.dollars
+        shapes = self._read('shape/report.json', {}).get('dollars', 0.0)
+        return self.model.meter.dollars + judging + self.shop.forms.dollars + shapes
 
     def used(self) -> tuple[float, str]:
         """(share of the tightest limit used, all of it in words)."""
@@ -181,13 +221,14 @@ class Job:
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
                   'dollars': round(self.spent(), 2), 'turns': self.state['turns'],
-                  'hand_overs': self.shop.handover.tries, 'model': self.model.name, 'limits': asdict(self.limits)}
+                  'hand_overs': self.shop.handover.tries, 'model': self.model.name, **self._records(),
+                  'limits': asdict(self.limits)}
         self._write('result.json', result)
         return result
 
     def _work(self) -> dict:
         """What comes next follows from the last message alone, so a job that was stopped anywhere goes on the same way."""
-        system, messages = handbook.system_prompt(), self._load()
+        messages = self._load()
         while not self.shop.outcome:
             if not messages:
                 self._say(messages, 'user', self._opening())
@@ -204,10 +245,11 @@ class Job:
                 share, words = self.used()
                 if share >= 1:
                     return {'status': 'not_finished', 'why': f'the allowance is used up {words}'}
-                got = self.model.say(messages, system, TOOLS)
+                got = self.model.say(messages, *self._pages())
                 if got['stop_reason'] == 'max_tokens':               # its tool call is cut: never run it
                     raise NoAnswer('an answer was longer than the model may give')
                 self.state['turns'] += 1
+                self._credit('designed_by', [got.get('model')])
                 self.state['talk_tokens'] = sum(got['usage'].get(k) or 0 for k in (
                     'input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'))
                 self._say(messages, 'assistant', got['content'])
@@ -238,8 +280,7 @@ def new_job(folder, photo, order: dict) -> Path:
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
     target = folder / 'photo.png'
     if not target.exists():
-        with Image.open(photo) as im:
-            im = ImageOps.exif_transpose(im)
+        with preprocess.open_photo(photo) as im:
             clean = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
             clean.info = {}
         if preprocess.load(clean)[1] is None:

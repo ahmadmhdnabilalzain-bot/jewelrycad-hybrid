@@ -2,7 +2,8 @@
 
     uv run python tools/bench_exam.py --out jobs/bench_exam/r1 [--only rg230,CB17]
 
-For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/proof_plan/sets/known.yaml, build.py's
+For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/proof_plan/sets/known.yaml, or else by
+the piece's own photo.yaml ({kind, photo: {url, sha256}}), build.py's
 `build(photo)` (engine/bench/piece.py) runs in a process of its own under the one-hour and memory limits, the result is
 signed off again with the stone count the piece read on the photo, and compared with the committed sign_off.json.
 
@@ -32,6 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
+import yaml  # noqa: E402
+
 import gate_rules as GR  # noqa: E402
 import launch_gate_local as GL  # noqa: E402
 import proof_run as P  # noqa: E402
@@ -133,6 +136,18 @@ def load_build(folder: Path):
     return module.build
 
 
+def reading_of(folder: Path) -> tuple[list | None, list[str]]:
+    """(the elements of the piece's reading.yaml, for the standard's notes; why there are none although it has one)."""
+    from bench import reading
+    said = folder / 'reading.yaml'
+    if not said.is_file():
+        return None, []
+    try:
+        return reading.load(said).elements, []
+    except reading.ReadingError as e:           # an older reading; the standard only tells, so measure without it
+        return None, [f'standard: not said, {e}']
+
+
 def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
     measured so far: a lightening that runs out of time does not lose the standard version's row."""
@@ -148,11 +163,13 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    std = versions.standard(piece, out / 'rerun', photo)
+    elements, unread = reading_of(folder)
+    std = versions.standard(piece, out / 'rerun', photo, elements)
+    std['notes'] += unread
     save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight', 'rules')} | {
         'shape': shape_of(piece), 'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
-    light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo)
+    light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo, elements)
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
     save(draw_sheet(piece, photo, out / 'sheet'))
 
@@ -252,9 +269,14 @@ def judgement(committed: dict, shape: str | None) -> tuple[str, str]:
         judging.check(j, 'sign_off.json')
     except ValueError as e:
         return 'not judged', str(e)
+    if j.get('pictures') == 'not the files':       # the readers saw what no delivered file carries (PC-09)
+        return 'judged on pictures the files do not carry', ''
     worst = j.get('worst_difference') or j.get('worst') or ''
     worst = '; '.join(filter(None, map(str, worst))) if isinstance(worst, list) else str(worst)
-    said = 'yes' if j['same_piece'] else 'no'
+    now = judging.recount(j)
+    if j['same_piece'] and now is None:
+        return 'not judged', 'sign_off.json keeps no readings: read it again'
+    said = 'yes' if j['same_piece'] and now else 'no'
     if not j.get('build'):
         return f'{said}, no build digest', worst
     if not shape:
@@ -277,6 +299,20 @@ def child_command(spec_file: Path) -> list[str]:
     return [sys.executable, str(Path(__file__).resolve()), '_child', str(spec_file)]
 
 
+def photo_row(folder: Path, rows: dict) -> dict | None:
+    """The piece's row of the known set, or else the one it names itself in photo.yaml, or None."""
+    if folder.name in rows:
+        return rows[folder.name]
+    own = folder / 'photo.yaml'
+    if not own.exists():
+        return None
+    row = yaml.safe_load(own.read_text(encoding='utf-8')) or {}
+    photo = row.get('photo') or {}
+    if row.get('kind') not in ORDER_KIND or not photo.get('url') or not GR.is_sha256(photo.get('sha256')):
+        raise ValueError(f'{own}: needs kind (one of {", ".join(ORDER_KIND)}) and photo {{url, sha256 of 64 hex digits}}')
+    return row | {'id': folder.name}
+
+
 def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.LIMIT_SECONDS,
                fetch=P.fetch_file) -> dict:
     """One row of the table. `problems` empty and `same` yes is a pass."""
@@ -291,7 +327,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         return res
     res['problems'] += source_signs(folder)
     if row is None:
-        res['problems'].append('id is not in the set: no photo to rebuild from')
+        res['problems'].append('id is not in the set and has no photo.yaml: no photo to rebuild from')
         return res
     out.mkdir(parents=True, exist_ok=True)
     try:
@@ -313,6 +349,8 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         res['problems'].append(f"the build process exited {m['exit']} without a result")
     if 'rerun' in got:
         rerun = got['rerun']
+        if judgement(committed, rerun['shape'])[0] == 'judged an older build':     # the rebuild can only take a yes away
+            res['same'] = 'judged an older build'
         res['castable'], res['notes'] = rerun['castable'], rerun['notes']
         res.update(weight=rerun['weight'], lightweight=got.get('lightweight'),
                    lightweight_reason=got.get('lightweight_reason'), machines=rerun['machines'],
@@ -367,9 +405,11 @@ def find_pieces(roots: list[Path], only: str) -> list[tuple[Path, str]]:
     return chosen
 
 
-def exam_row(folder: Path, row: dict | None, out: Path) -> dict:
+def exam_row(folder: Path, rows: dict, out: Path) -> dict:
     """exam_piece that never costs the other pieces their rows: the exam's own crash is this piece's problem."""
+    row = None
     try:
+        row = photo_row(folder, rows)
         return exam_piece(folder, row, out)
     except Exception as e:  # noqa: BLE001 - reported in the table, traceback on stderr
         traceback.print_exc()
@@ -448,7 +488,7 @@ def main(argv=None) -> int:
     nonce = f'{int(time.time())}-{os.getpid()}'
     results = []
     for folder, source in chosen:
-        res = exam_row(folder, rows.get(folder.name), a.out / folder.name / nonce) | {'source': source}
+        res = exam_row(folder, rows, a.out / folder.name / nonce) | {'source': source}
         results.append(res)
         print(f"{res['id']}: {'pass' if passes(res) else 'FAIL'} castable={res['castable']} "
               f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)

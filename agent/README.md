@@ -7,6 +7,7 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 |---|---|
 | [METHOD.md](METHOD.md) | How the agent works, step by step, and when it must stop |
 | [CHECKLIST.md](CHECKLIST.md) | The casting standard it signs before a file leaves the bench |
+| [STANDARD.md](STANDARD.md) | What the designers' files measure, per kind of work; told, never a stop |
 | [KNOWLEDGE.md](KNOWLEDGE.md) | How to ask the trade knowledge, and what wins when sources disagree |
 | [brief_map.yaml](brief_map.yaml), `examples/readings/` | The design brief of a new piece: a reading of the photo in, every rule, page, tool and similar piece out |
 | [`lessons/`](lessons) | What finished jobs taught: each job writes its own, `tools/lessons.py` pools them |
@@ -41,7 +42,10 @@ finished and why. Nobody has to
 be there. The same command again goes on where a stopped machine was. To find out why something happened, read
 `log/talk_N.jsonl` from the top: every message, with the minute and the dollars.
 
-Settings are listed in `engine/jeweller/model.py`; `TRIPO_API_KEY` lets it buy rough forms for sculpted parts
+Settings are listed in `engine/jeweller/model.py`; `JEWELLER_SHAPE_MAP=1` (off by default) lets it read the shape of the
+visible side from the photo with Google's image model ([shape_map.md](skills/shape_map.md), `engine/bench/shape_map.py`;
+key `GEMINI_API_KEY` on the runner). It sends the customer's photo to Google: the privacy page must name Google first.
+ `TRIPO_API_KEY` lets it buy rough forms for sculpted parts
 (`engine/jeweller/form.py`), which stay in the job folder. Not yet known: whether a rented container allows the sandbox
 (`machine` tells); if it does not, the agent does not run there.
 
@@ -65,5 +69,8 @@ No key, no paid call; the same pages, tools, checker and handed-over folder. Fro
   only if the folder goes through git), then `answer` with the file it sends back.
 - The clock (`--minutes`, 60) runs from `start`, waiting included. When it ends, `result.json` says so.
 - The `form` tool is off: it is a paid call.
+- The score of the jobs, every photo of the set counted: `uv run python tools/proof_jobs.py <set.yaml or RUN/run.json>
+  <jobs folder>` (from the repo root; the set and the rules are in [tools/proof_jobs.py](../tools/proof_jobs.py)). The jobs of
+  [tools/proof_run.py](../tools/proof_run.py) and the launch gate are the older pipeline's.
 - Use only these commands on the job. Your session has its own shell and files; `--hide` closes a design to the tools,
   not to you, so an exam also needs a session that has not read it.

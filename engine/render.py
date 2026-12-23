@@ -781,6 +781,7 @@ class RenderJob:
     studio: str | None = None  # None = STUDIO
     conventional: bool = False  # the mesh is in the export convention already (a CAD ring, engine/cad FRAME): no
     #                             pose guess (a spiral or an eternity ring has no head for the guess to find)
+    inlays: list = field(default_factory=list)  # (inlay_key, fill mesh): laid in after casting, hidden with the stones
 
 
 def _rig_args(mk: str) -> dict:
@@ -862,6 +863,41 @@ def gem_config(key: str, size: float) -> dict:
     return {"type": "gem", **g, **({"fire": g["fire"] * MELEE_FIRE} if key.endswith("__melee") else {})}
 
 
+def inlay_key(info: dict) -> str:
+    """The look (bench.finish.material) of one fill from its 3DM record: enamel_<colour>, onyx, mother_of_pearl or a
+    stone. engine/inlays.py names the material and the colour apart; a bench fill's material already names both."""
+    from bench import finish
+    material, colour = str(info.get("material") or ""), str(info.get("colour") or "")
+    key = f"enamel_{colour}" if material in ("enamel", "lacquer") else material
+    try:
+        finish.material(key)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"inlay of material {material!r}, colour {colour!r}: no look for it") from e
+    return key
+
+
+def inlay_config(key: str) -> dict:
+    """The scene.py material of the fills of one `inlay_key`."""
+    from bench import finish
+    m = finish.material(key)
+    if "Transmission Weight" in m:
+        return gem_config(LIB.gem_key(key), LIB.GEM_COLOUR_MM)
+    return {"type": "opaque_gem", "body": list(m["Base Color"][:3]), "roughness": m["Roughness"], "n": m["IOR"],
+            "polarised": True}
+
+
+def inlays_from_3dm(path) -> list[tuple[str, trimesh.Trimesh, dict]]:
+    """The fills on layer Inlays of an export.py 3DM, as export takes them: (name, mesh, {material, colour..})."""
+    import rhino3dm
+
+    model = rhino3dm.File3dm.Read(str(path))
+    if model is None:
+        raise ValueError(f"{path}: not a readable 3DM")
+    layers = {i: lay.FullPath for i, lay in enumerate(model.Layers)}
+    return [(o.Attributes.Name, _rhino_mesh_to_trimesh(o.Geometry), dict(o.Attributes.GetUserStrings()))
+            for o in model.Objects if layers.get(o.Attributes.LayerIndex) == "Inlays"]
+
+
 def sweep_camera(c: "Camera", size: float) -> dict:
     """What scene.py needs to place the sweep for one camera. A camera under the table's top looks at the paper's
     underside: the whole frame was blank (RENDER-01: the pendant's low views), so there the sweep is not in the picture
@@ -915,6 +951,16 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
         np.savez(work / f"gem_{g}.npz", V=gm.vertices.astype(np.float32), F=gm.faces.astype(np.int32))
         objects.append({"name": f"gem_{g}", "mesh": str(work / f"gem_{g}.npz"),
                         "material": gem_config(g, float(np.median(across[g])))})
+    by_inlay: dict[str, list] = {}
+    for key, fill in job.inlays:
+        by_inlay.setdefault(key, []).append(fill.copy().apply_transform(M))
+    for key, ms in sorted(by_inlay.items()):
+        im = trimesh.util.concatenate(ms)
+        allpts.append(im.vertices)
+        if not job.show_stones:  # the metal alone: its cells empty, as its seats are
+            continue
+        np.savez(work / f"inlay_{key}.npz", V=im.vertices.astype(np.float32), F=im.faces.astype(np.int32))
+        objects.append({"name": f"inlay_{key}", "mesh": str(work / f"inlay_{key}.npz"), "material": inlay_config(key)})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
     views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {}), **UNDER_VIEWS.get(kind, {})}
@@ -1625,6 +1671,13 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     if across < piece_px:
         fails.append(f"piece {across} px across < {piece_px}")
     if stones:
+        from scipy import ndimage
+        from bench import finish
+        for o in cfg["objects"]:
+            if o["name"].startswith("gem_"):
+                key = o["name"][4:].split("__")[0]
+                own = ndimage.binary_erosion(seen_gems & mesh_silhouette(o["mesh"], cam, (h, w)))
+                fails += [f"{key} stones {why}" for why in RJ.stone_failures(im / 255, own, finish.material(key))]
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
             cont = RJ.gem_containment(gm, mm)
@@ -2026,21 +2079,22 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 
 def job_piece(mesh, gems, metal: str = "yellow", karat=None, name: str = "design", kind: str | None = None,
               stone_material: str | None = None, seats=None, invent_stones: bool = True, exposure: float = 0.0,
-              reframe: bool = False, conventional: bool = False):
-    """The render_schedule.Piece of a job: its metal key, its kind and its stones (`render_job` says how)."""
+              reframe: bool = False, conventional: bool = False, inlays=()):
+    """The render_schedule.Piece of a job: its metal key, its kind, its stones and fills (`render_job` says how)."""
     import render_schedule as RS
     import seat_stones as SS
     material = stone_material or (gems[0].material if gems else "diamond")
-    stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones)
+    stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones,
+                                  **({"fills": [fill for _, fill, _ in inlays]} if inlays else {}))
     return RS.Piece(mesh, stones, metal_key(metal, karat), kind or piece_kind(mesh), name, float(exposure), bool(reframe),
-                    bool(conventional), seats_found)
+                    bool(conventional), seats_found, [(inlay_key(info), fill) for _, fill, info in inlays])
 
 
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
                options=OPTIONS, views: list | None = None, invent_stones: bool = True,
-               conventional: bool = False) -> list[Path]:
+               conventional: bool = False, inlays=()) -> list[Path]:
     """The catalogue renders of a job on this machine (render_schedule.render_catalogue): the cast mesh + its
     `export.Stone` gems → two sets (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and
     out_dir/metal_only/render_01.png … (the metal with its seats, prongs and holes empty by design), hero first, plus
@@ -2053,10 +2107,11 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     from the retry ladder. `vision`: see `vision_provider` (default $JOB_RENDER_VISION). invent_stones=False
     (engine/job.py, #285): only the job's own placements, a seat without one stays empty and fails the gate.
     conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
-    turntable: frames of a turntable GIF, from the first option."""
+    turntable: frames of a turntable GIF, from the first option. inlays: the fills of the cells, as export takes them
+    ((name, mesh, info)); they are drawn with the stones."""
     import render_schedule as RS
     piece = job_piece(mesh, gems, metal, karat, name, kind, stone_material, seats, invent_stones, exposure, reframe,
-                      conventional)
+                      conventional, inlays)
     preset = preset or os.environ.get("JOB_RENDER_PRESET") or None
     files, _ = RS.render_catalogue(piece, out_dir, vision_provider(vision), preset, options, views)
     if turntable:

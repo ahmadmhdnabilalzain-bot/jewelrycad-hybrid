@@ -83,6 +83,7 @@ class Piece:
     reframe: bool = False
     conventional: bool = False
     seats: dict = field(default_factory=lambda: {"seats_found": 0, "stones_placed": 0, "empty_seats": 0})
+    inlays: list = field(default_factory=list)  # (render.inlay_key, fill mesh)
 
     def digest(self) -> str:
         """Everything that changes the picture, as one hash: a stored picture of another build is never reused."""
@@ -91,6 +92,8 @@ class Piece:
             h.update(a.tobytes())
         rows = [(s.shape, tuple(s.dims), tuple(map(float, s.position)), tuple(map(float, s.direction)), s.material)
                 for s in self.stones]
+        for key, fill in self.inlays:
+            h.update(key.encode() + np.asarray(fill.vertices, np.float32).tobytes())
         h.update(repr((rows, self.metal, self.kind, self.exposure, self.reframe, self.conventional)).encode())
         return h.hexdigest()[:16]
 
@@ -101,7 +104,7 @@ class Piece:
     def job(self, option: str, preset: str, views: list[str]) -> R.RenderJob:
         return R.RenderJob(self.mesh, self.stones, self.metal, kind=self.kind, preset=preset, views=views,
                            name=f"{self.name}/{option}", exposure=self.exposure, reframe=self.reframe,
-                           show_stones=option == WITH_STONES, conventional=self.conventional)
+                           show_stones=option == WITH_STONES, conventional=self.conventional, inlays=self.inlays)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -273,7 +276,7 @@ def piece_of_job(job_dir) -> Piece:
     a = pickle.loads((Path(job_dir) / J.RENDER_INPUT).read_bytes())
     kw = dict(a["render_kwargs"] or {})
     return R.job_piece(a["mesh"], a["gems"], metal=a["gold_colour"], karat=a["karat"], name=Path(job_dir).name,
-                       invent_stones=False, **{k: kw[k] for k in ("exposure", "reframe", "kind", "conventional") if k in kw})
+                       invent_stones=False, inlays=a.get("inlays", ()), **{k: kw[k] for k in ("exposure", "reframe", "kind", "conventional") if k in kw})
 
 
 def main(argv=None) -> int:

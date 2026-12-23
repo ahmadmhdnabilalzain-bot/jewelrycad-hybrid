@@ -26,6 +26,13 @@ def test_every_test_file_is_planned_once():
     assert not set(SECONDS) - set(tests), f'times of files that are gone: {set(SECONDS) - set(tests)}'
 
 
+def test_every_test_that_looks_for_blender_gets_it():
+    """A file that skips its renders without Blender must be in BLENDER_TESTS, or CI never runs them (RJ-10)."""
+    asks = [f for f in S.all_tests() if re.search(r'\bfind_blender\(\)', (S.ROOT / f).read_text())]
+    assert 'engine/test_render.py' in asks
+    assert not set(asks) - set(S.BLENDER_TESTS), f'never run with Blender in CI: {set(asks) - set(S.BLENDER_TESTS)}'
+
+
 def test_the_shards_are_balanced():
     got = S.plan(['a', 'b', 'c', 'new'], {'a': 300, 'b': 200, 'c': 90}, 2)
     assert got == [['a', 'c'], ['b', 'new']], got      # `new` counts as 120 s

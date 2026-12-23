@@ -82,17 +82,18 @@ def test_analyze_names_every_piece():
     G = C._module('photo_gate')
     kept, G.check_many = G.check_many, lambda photos, **kw: NS(ok=True)
     live, photo = C.live_reader, TMP / 'nobody_has_seen_this.png'
+    work = lambda: Path(tempfile.mkdtemp(dir=TMP))  # one design each: a design's reading is bought once
     T.Image.new('RGB', (64, 64), 'white').save(photo)
     try:
         for name, (spec, size, _) in ORDERS.items():
             C.live_reader = lambda spec=spec: Reader(spec)
             Reader.notes.clear()
-            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None))['result']
+            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None), work())['result']
             assert (r['piece_type'], r['needs_size']) == (name, size['kind'] != 'none'), (name, r['piece_type'])
             assert Reader.notes == [f'the piece is {pieces.PIECES[name].reading}'], Reader.notes
             assert pieces.PIECES[name].noun in r['summary'] and r['weights']['18k']['recommended']['g'] > 0, r['summary']
             # "not sure": the engine says what it is, without being told
-            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None))['result']
+            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None), work())['result']
             assert r['piece_type'] == name, r['piece_type']
     finally:
         G.check_many, C.live_reader = kept, live

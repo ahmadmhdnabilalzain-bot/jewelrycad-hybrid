@@ -47,9 +47,10 @@ def _photo(piece_id: str, given: Path | None) -> Path:
     if given is not None:
         return given.resolve(strict=True)
     rows = {r['id']: r for r in yaml.safe_load(KNOWN.read_text(encoding='utf-8'))['designs']}
-    if piece_id not in rows:
-        raise KeyError(f'{piece_id}: no photo row in {KNOWN}; give it as {piece_id}=PHOTO')
-    return Path(proof_run.fetch_file(rows[piece_id]['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
+    row = bench_exam.photo_row(PIECES / piece_id, rows)
+    if row is None:
+        raise KeyError(f'{piece_id}: no photo row in {KNOWN} and no photo.yaml; give it as {piece_id}=PHOTO')
+    return Path(proof_run.fetch_file(row['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
 
 
 def step(piece_id: str, name: str, given: Path | None = None) -> None:
@@ -57,11 +58,16 @@ def step(piece_id: str, name: str, given: Path | None = None) -> None:
     out, photo = OUT / piece_id, _photo(piece_id, given)
     build = bench_exam.load_build(PIECES / piece_id)
     piece = build(photo)
+    elements, unread = bench_exam.reading_of(PIECES / piece_id)
     if name == 'standard':
-        result = {'shape': shape_of(piece), 'report': versions.standard(piece, out)}
+        report = versions.standard(piece, out, elements=elements)
+        report['notes'] += unread
+        result = {'shape': shape_of(piece), 'report': report}
     else:
         signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))['report']
-        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo))
+        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), elements=elements)
+        if report:
+            report['notes'] += unread
         result = {'report': report, 'reason': reason}
     _write(out / f'{name}.json', result)
 

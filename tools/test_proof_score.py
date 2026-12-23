@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -16,7 +17,7 @@ import proof_score as S  # noqa: E402
 import numpy as np  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image, ImageDraw  # noqa: E402
+from PIL import Image, ImageDraw
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
 
@@ -49,14 +50,20 @@ def refused(fn, *args, word=''):
 def rows_file(tmp: Path, kinds) -> Path:
     rows = []
     for i, kind in enumerate(kinds):
-        im = Image.new('RGB', (600, 600), (250, 250, 250 - i))     # BUILD's band face on, as its camera sees it: the
-        draw = ImageDraw.Draw(im)                                   # sign-off compares the holes with a photo
-        draw.ellipse((62, 62, 538, 538), fill=(188, 148, 62))
-        draw.ellipse((103, 103, 497, 497), fill=(250, 250, 250 - i))
-        im.save(tmp / f'{i}.png')
+        Image.new('RGB', (600, 600), (250, 250, 250 - i)).save(tmp / f'{i}.png')
         rows.append({'id': f'r{i}', 'kind': kind, 'photo': f'{i}.png', 'size': {'id_mm': 16.91} if kind == 'ring' else None})
     (tmp / 'rows.yaml').write_text(json.dumps(rows))
     return tmp / 'rows.yaml'
+
+
+def ring_photo(path: Path, blue: int):
+    """The band of BUILD as its camera sees it (7000 px focal, 300 mm away, face on): a gold ring on white."""
+    photo = Image.new('RGB', (600, 600), (250, 250, blue))
+    draw = ImageDraw.Draw(photo)
+    for mm, colour in ((10.2, (186, 140, 60)), (8.455, (250, 250, blue))):
+        px = mm * 7000 / 300
+        draw.ellipse([300 - px, 300 - px, 300 + px, 300 + px], fill=colour)
+    photo.save(path)
 
 
 def whole_piece(first: str) -> str:
@@ -79,7 +86,8 @@ def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight=
     (run / 'checks' / code / 'card.txt').write_text('card')
     if yes is not None:
         texts = [whole_piece("SAME" if i < yes else "WRONG") for i in range(3)]
-        texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
+        texts = [t.replace('there | there', f'there | there, as reader {i} saw it')   # one answer twice is one reader
+                 + ('\nWORST: nothing' if i < yes else '\nWORST: element 0') for i, t in enumerate(texts)]
         files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
         for f, text in zip(files, texts):
             f.write_text(text)
@@ -136,8 +144,8 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
            'difficulty': 'complex', 'image_url': SECRET_URL}
     fake = tmp / 'fake_bank.py'
     fake.write_text(f'print({json.dumps(json.dumps(row))})\n')
-    old_tool, old_dir = S.PHOTO_BANK, S.photo_bank.bank_dir
-    S.PHOTO_BANK, S.photo_bank.bank_dir = fake, lambda: bank
+    old_tool, old_dir, old_record = S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT
+    S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT = fake, lambda: bank, tmp / 'spent.txt'
     try:
         run = tmp / 'run'
         S.new(run, 'sealed', None)
@@ -146,7 +154,8 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
             S.main(['start', str(run), 'p01'])
             S.main(['report', str(run)])
     finally:
-        S.PHOTO_BANK, S.photo_bank.bank_dir = old_tool, old_dir
+        spent = S.photo_bank.read_spent()
+        S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT = old_tool, old_dir, old_record
     out = said.getvalue() + (run / 'report.md').read_text()
     for secret in ('999999', 'secret-tiger', SECRET_URL):
         assert secret not in out, secret
@@ -154,6 +163,34 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
     kept = ''.join(f.read_text() for f in run.rglob('*.json'))
     assert '999999' not in kept and SECRET_URL not in kept, kept
     assert SECRET_ID in (bank / 'used.jsonl').read_text()          # shown once: never in another proof
+    assert list(spent) == [row['sha256']], 'and the record that survives the machine'
+
+
+def test_committing_the_spent_record_keeps_the_engine_frozen(tmp):
+    repo = tmp / 'repo'
+    (repo / 'engine').mkdir(parents=True)
+
+    def git(*args):
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=t', '-c', 'user.email=t@t', *args], check=True,
+                       capture_output=True)
+
+    def commit(path, text):
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+        git('add', '-A')
+        git('commit', '-m', path)
+
+    git('init')
+    commit('engine/a.py', '1')
+    root, S.ROOT = S.ROOT, repo
+    try:
+        frozen = S.engine_state()
+        commit('analysis/proof_plan/photos/spent.txt', 'x')
+        assert S.engine_state() == frozen, 'a record of spent photos is not the engine'
+        commit('engine/a.py', '2')
+        assert S.engine_state() != frozen
+    finally:
+        S.ROOT = root
 
 
 def test_the_bar_is_sixty_of_sixty(tmp):
@@ -312,10 +349,8 @@ def test_a_real_delivery(tmp):
     versions.two_versions(C.bench_exam.load_build(good)(None), good)
     run = tmp / 'run'
     rows = rows_file(tmp, ['ring', 'ring', 'ring'])
-    piece = C.bench_exam.load_build(good)(None)             # a photo no piece can be cut from fails a sign-off
-    ring = fit_photo.shadow(piece.camera, piece.metal, 600)
-    for i in range(3):
-        Image.fromarray(np.where(ring, 90, 250 - i).astype(np.uint8)).convert('RGB').save(tmp / f'{i}.png')
+    for i in range(3):      # the photo shows the band BUILD makes: a photo with no piece in it stops the sign-off
+        ring_photo(tmp / f'{i}.png', 250 - i)
     S.new(run, None, rows)
     for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
         folder = tmp / f'd_{code}'

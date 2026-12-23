@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs
+from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, shape_map
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
@@ -82,7 +82,8 @@ TOOLS = [
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
-          ['notes'], notes=TEXT, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
+          ['notes'], notes=TEXT, afresh={'type': 'string', 'description': 'only when a piece was accepted before and you '
+          'did not start from its build.py: why not'}, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
               'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}}),
     _spec('cut', 'Cut the piece out of `photo.png` by lines you trace: `outline`, a list of closed polygons [[x, y], ..] '
           'round the metal and stones in photo pixels, `holes`, those round what shows background through them. Gives back '
@@ -98,12 +99,15 @@ TOOLS = [
           view={'type': 'string', 'enum': list(live.VIEWS)}, light={'type': 'string', 'enum': ['polished', 'matt']},
           box={'type': 'array', 'items': {'type': 'number'}}),
 ]
+SHAPE_TOOL = _spec('shape_map', 'The shape of the visible side read from the photo (surface direction and relative depth), '
+                   'checked, into `shape_map/`. A guide while shaping, never proof: read agent/skills/shape_map.md first. '
+                   'The same photo again is free.', [])
 _TYPES = {'string': str, 'integer': int, 'number': (int, float), 'array': list}
 
 
 def check_input(name: str, given) -> dict:
     """The input against the tool's own schema: a cut or garbled call must not run."""
-    schema = next((t['input_schema'] for t in TOOLS if t['name'] == name), None)
+    schema = next((t['input_schema'] for t in [*TOOLS, SHAPE_TOOL] if t['name'] == name), None)
     if schema is None:
         raise ToolError(f'there is no tool {name!r}')
     if not isinstance(given, dict):
@@ -135,6 +139,7 @@ class Workshop:
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
+    shapes: object = None                           # callable() -> words, see bench/shape_map.py; None: switched off
     looks: int = 0                                  # coarse looks used so far
     outcome: dict | None = field(default=None)      # set when the job is over
     bench: live.Bench | None = None                 # the open Blender of bench_look
@@ -221,6 +226,30 @@ class Workshop:
             return f'open with `read` the skill pages the brief names, before you hand over: {", ".join(unread)}'
         return None
 
+    def _change_round(self) -> bool:
+        p = self.folder.parent / 'order.json'                # the order as taken: not the agent's to write
+        return p.is_file() and 'earlier' in json.loads(p.read_text(encoding='utf-8'))
+
+    def _changing(self, p: Path) -> None:
+        """In a change round, when build.py was written over: a read after that is not of the accepted piece."""
+        if p == self.folder / 'build.py' and self._change_round():
+            self._record('write', path='build.py')
+
+    def _unopened(self, afresh: str) -> str | None:
+        """A change round starts from the accepted build.py, or the jeweller says why it does not."""
+        if not self._change_round():
+            return None
+        if afresh.strip():
+            self._record('afresh', why=afresh.strip())
+            return None
+        first = next((r['tool'] for r in self._known() if r.get('path') == 'build.py'), None)
+        if first == 'read':
+            return None
+        why = ('it was written over before you read it' if first == 'write' else
+               'it was never opened: read it with `read` and keep what the wishes do not ask to change')
+        return f'the customer accepted a piece and you did not start from its build.py ({why}), or say in `afresh` why'
+
+
     def _lessons_written(self) -> None:
         """Every job ends with its lessons, passed or not (analysis/proof_plan/23, B1); an empty list is an answer."""
         p = self._mine('lessons.yaml')
@@ -249,12 +278,14 @@ class Workshop:
 
     def _write(self, path, text):
         p = self._mine(path)
+        self._changing(p)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding='utf-8')
         return _text(f'{path}: {len(text.splitlines())} lines written')
 
     def _edit(self, path, old, new):
         p = self._mine(path)
+        self._changing(p)
         if not p.is_file():
             raise ToolError(f'no file {path} in your job folder')
         text = p.read_text(encoding='utf-8')
@@ -380,7 +411,12 @@ class Workshop:
             raise ToolError('no forms can be bought in this job; build the part by hand')
         return _text(f'{path}: {self.forms(source, target)}')
 
-    def _hand_over(self, notes, changes=()):
+    def _shape_map(self):
+        if self.shapes is None:
+            raise ToolError('shape maps are switched off in this job; shape from the photo')
+        return _text(self.shapes())
+
+    def _hand_over(self, notes, changes=(), afresh=''):
         for c in changes:
             if not (isinstance(c, dict) and isinstance(c.get('text'), str) and isinstance(c.get('applied'), bool)
                     and isinstance(c.get('note', ''), str)):
@@ -388,7 +424,7 @@ class Workshop:
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
         self._lessons_written()
-        if why := self._unused():
+        if why := self._unopened(afresh) or self._unused():
             raise ToolError(why)
         rep = self.handover(notes, *([list(changes)] if changes else []))
         if rep['accepted']:

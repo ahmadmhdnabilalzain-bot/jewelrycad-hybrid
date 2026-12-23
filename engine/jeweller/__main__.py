@@ -33,6 +33,11 @@ def order_arguments(ap: argparse.ArgumentParser) -> None:
 def order_of(a: argparse.Namespace) -> dict:
     if a.kind == 'ring' and not a.diameter:
         raise SystemExit('a ring needs --diameter')
+    try:
+        Order(a.kind, a.karat, a.colour)                  # a gold nobody makes is refused when the order is taken
+    except ValueError as refused:
+        print(f'jeweller: error: {refused}', file=sys.stderr)
+        raise SystemExit(2) from None
     return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
             'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish,
             'ordered_text': a.text, 'seal': a.seal}

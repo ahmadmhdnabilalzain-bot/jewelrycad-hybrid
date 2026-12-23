@@ -35,6 +35,7 @@ from bench import checklist, in_solid, look, reading, sizes, versions
 from bench.camera import Camera
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
+import preprocess
 
 from . import factory, likeness
 
@@ -168,6 +169,7 @@ class Handover:
     seconds: dict = field(default_factory=dict)   # what each stage of the last try took
     _own: object = None                           # the lighter build, started beside the pictures
     wishes: list = field(default_factory=list)    # what the customer asked to be changed, in their words
+    records: object = dict                        # callable() -> what the job knows and the try's record keeps
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
@@ -190,7 +192,7 @@ class Handover:
                      for f in told['files'].values()]
             rep |= {'order': self.order,
                     'sha256': {f'{v}/{f.name}': hashlib.sha256(f.read_bytes()).hexdigest() for v, f in files}}
-        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
+        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds, **self.records()}
         if self.wishes:                                  # a wish the jeweller does not name is not made
             said = {c['text'].strip(): c for c in changes}
             rep['changes'] = [{'text': w} | {k: v for k, v in said.get(w.strip(), {
@@ -272,7 +274,7 @@ class Handover:
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
         try:
             with self._timed('sign_off'):
-                rep = versions.standard(piece, out, self.photo)
+                rep = versions.standard(piece, out, self.photo, elements)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
@@ -331,7 +333,7 @@ class Handover:
                     return None, f'the lighter locket lays its lid {lighter.shut_mm} mm clear, the standard {piece.shut_mm}'
                 if bad := locket_failures('locket', lighter):
                     return None, '; '.join(bad)
-            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
             # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
             if light and lighter and (absent := _absent(seen, lighter, light)):
                 return None, '; '.join(absent)
@@ -356,7 +358,7 @@ class Handover:
             if light and not any(packed.iterdir()):
                 return None
             taken = set(json.loads((packed / TAKEN).read_text(encoding='utf-8')))
-            return unpack(packed, Image.open(self.photo).size), _digest(packed), taken
+            return unpack(packed, preprocess.open_photo(self.photo).size), _digest(packed), taken
         except (OSError, ValueError, TypeError, KeyError) as e:
             raise Refused(f'the piece could not be read: {type(e).__name__}: {e}') from e
         finally:

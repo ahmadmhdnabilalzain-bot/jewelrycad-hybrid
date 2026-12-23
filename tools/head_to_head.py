@@ -46,6 +46,7 @@ import units
 from bench import judging, look
 from bench.camera import Camera, photo_mask
 from cad import quality
+import preprocess  # noqa: E402
 
 MIN_DESIGNS, MIN_READERS = 10, 3
 HARD_KINDS = ('sculpted', 'filigree')
@@ -54,6 +55,7 @@ HOLDOUTS = tuple(f'H{i}' for i in range(1, 8))     # spent (analysis/BLIND_HOLDO
 OUTLINE, DETAIL, AREA, THIN_MM, CRISP, NOISE_RATIO, NOISE_UM, WEIGHT_RATIO = .01, .10, .95, .02, .05, 1.25, 1.0, 1.10
 CAST = {'pass': 2, 'warn': 1, 'fail': 0}
 MAX_MINUTES = 60
+TURN_MARGIN = .01            # two turns this close in score cannot be told apart
 SCALE_WARN = .10             # a file that needs more than this to lie on the photo is named
 EDGE = 60                   # Sobel magnitude (0-255 grey) that counts as an edge
 EDGE_PX = 700               # both pictures are read at this width
@@ -96,8 +98,31 @@ def honest(design: str, claimed: bool) -> bool:
 
 # ---------------------------------------------------------------- one side
 
-def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> tuple[trimesh.Trimesh, float]:
-    """A copy turned, moved and uniformly scaled until its outline lies best on the photo's; and that scale."""
+def shade(cam: Camera, mesh: trimesh.Trimesh, width: int) -> np.ndarray:
+    """A quick grey picture of the solid from the camera (painter's order, one side light, nearer is brighter): for the
+    fit, not for eyes."""
+    k = width / cam.width
+    at, depth = cam.project(mesh.vertices)
+    light = np.array((-.5, .6, .62)) @ cam.rot
+    near = depth[mesh.faces].mean(1)
+    near = (near - near.min()) / max(np.ptp(near), 1e-9)       # a step between two faces that look one way still shows
+    lit = np.clip(mesh.face_normals @ (light / np.linalg.norm(light)), 0, 1)
+    grey = (30 + 110 * lit + 100 * near).astype(np.uint8)
+    im = Image.new('L', (width, round(cam.height * k)), 255)
+    d = ImageDraw.Draw(im)
+    for i in np.argsort(depth[mesh.faces].mean(1)):
+        d.polygon([tuple(q) for q in at[mesh.faces[i]] * k], fill=int(grey[i]))
+    return np.asarray(im)
+
+
+def _edges(grey: np.ndarray) -> np.ndarray:
+    g = np.asarray(grey, float)
+    return ndimage.gaussian_filter(np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1)), 2)
+
+
+def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[trimesh.Trimesh, float, list[str]]:
+    """A copy turned, moved and uniformly scaled until its outline and what is inside it lie best on the photo's; that
+    scale; and what cannot be trusted about the fit."""
     small = mesh.simplify_quadric_decimation(face_count=8000) if len(mesh.faces) > 8000 else mesh
     width = 300
     target = np.asarray(Image.fromarray(mask).resize((width, round(width * cam.height / cam.width))))
@@ -112,15 +137,46 @@ def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> tuple[trimesh
         m[:3, 3] = aim + x[3:6] - m[:3, :3] @ middle
         return m
 
-    def miss(x, turn) -> float:
-        b = look.silhouette(cam, small.copy().apply_transform(transform(turn, x)), width)
+    shot = preprocess.open_photo(photo).convert('RGBA')
+    seen = _edges(np.asarray(look.on_white(shot).convert('L').resize(target.shape[::-1])))
+    inside = ndimage.binary_erosion(target, iterations=4)
+
+    def miss(x, turn, solid) -> float:
+        b = look.silhouette(cam, solid.copy().apply_transform(transform(turn, x)), width)
         return 1 - (b & target).sum() / max((b | target).sum(), 1)
 
-    starts = sorted(Rotation.create_group('O'), key=lambda turn: miss(np.zeros(7), turn))[:4]
-    found = [(minimize(miss, np.zeros(7), args=(turn,), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}), turn)
-             for turn in starts]
-    best, turn = min(found, key=lambda f: f[0].fun)
-    return mesh.copy().apply_transform(transform(turn, best.x)), round(math.exp(best.x[6]), 3)
+    def score(x, turn, solid) -> float:
+        """The outline's miss, less what the insides agree on: a ring turned about itself keeps its outline."""
+        drawn = _edges(shade(cam, solid.copy().apply_transform(transform(turn, x)), width))
+        agree = np.corrcoef(drawn[inside], seen[inside])[0, 1]
+        return miss(x, turn, solid) - .3 * float(np.nan_to_num(agree))
+
+    turns = list(Rotation.create_group('O'))
+
+    def fit(solid, starts):
+        """(score, x, turn) of each start, refined."""
+        out = []
+        how = {'method': 'Powell', 'options': {'xtol': 1e-3, 'maxiter': 20}}
+        for turn in starts:
+            # first move and scale only: where the outline says nothing about the turn, a free turn drifts
+            held = np.zeros(7)
+            held[3:] = minimize(lambda t: miss(np.r_[0, 0, 0, t], turn, solid), np.zeros(4), **how).x
+            free = minimize(miss, held, args=(turn, solid), **how).x
+            out.append(min(((score(x, turn, solid), x, turn) for x in (held, free)), key=lambda f: f[0]))
+        return sorted(out, key=lambda f: f[0])
+
+    def nearest(solid, n):
+        return sorted(turns, key=lambda turn: score(np.zeros(7), turn, solid))[:n]
+
+    found = fit(small, nearest(small, 4) + [Rotation.identity()])                # the last: the file's own frame
+    best, x, turn = found[0]
+    pose = Rotation.from_rotvec(x[:3]) * turn
+    others = [f[0] for f in found[1:] if ((Rotation.from_rotvec(f[1][:3]) * f[2]) * pose.inv()).magnitude() > math.radians(20)]
+    doubts = ['turn not certain'] if others and others[0] - best < TURN_MARGIN else []
+    mirrored = small.copy().apply_transform(np.diag((-1.0, 1, 1, 1)))
+    if fit(mirrored, nearest(mirrored, 1))[0][0] < best - TURN_MARGIN:
+        doubts.append('fits the photo better mirrored')
+    return mesh.copy().apply_transform(transform(turn, x)), round(math.exp(x[6]), 3), doubts
 
 
 def scale_warnings(scales: dict) -> list[str]:
@@ -143,7 +199,7 @@ def draw(mesh: trimesh.Trimesh, photo, cam: Camera, out: Path, box, size: int, s
     how = dict(colour='yellow', size=size, samples=samples)
     made = look.render(mesh, [], cam, out / 'gold', views=('photo',), room=look.photo_room(photo), **how)
     made |= look.render(mesh, [], cam, out / 'free', views=('front', 'top', 'side', 'back'), box=box, **how)
-    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo.filename)), out / 'close', views=('photo',),
+    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo)), out / 'close', views=('photo',),
                                 room=look.photo_room(photo), **how)['photo']
     made['matt'] = look.render(mesh, [], cam, out / 'matt', views=('photo',),
                                light={'clock': 10.5, 'above_deg': look.RAKING_DEG}, **how)['photo']
@@ -159,7 +215,7 @@ def zoom(cam: Camera, window) -> Camera:
 
 def close_window(photo) -> tuple[int, int, int, int]:
     """The square, two fifths of the piece's box wide, where the photo has the most edges."""
-    im = Image.open(photo).convert('RGBA')
+    im = preprocess.open_photo(photo).convert('RGBA')
     x0, y0, x1, y1 = judging._crop(im)
     side = max(x1 - x0, y1 - y0) * 2 // 5
     grey = np.asarray(look.on_white(im).convert('L'), float)
@@ -178,13 +234,9 @@ def load_mm(stl, unit: float) -> trimesh.Trimesh:
     return trimesh.load(stl, force='mesh').apply_scale(unit)
 
 
-def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None,
-                 unit=1.0) -> dict:
-    """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges. shown: the
-    solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
-    mesh = load_mm(stl, unit)
-    out = {'minutes': minutes,
-           'outline': look.outline(Image.open(photo), cam, shown or mesh)['overlap']}
+def solid_numbers(mesh: trimesh.Trimesh, ring=True) -> dict:
+    """What a solid's file says about itself, the same way for every file (mm)."""
+    out = {}
     finish = finish_metrics.measure(mesh, ring=False)
     out |= {'noise_um': finish.get('surface_noise_um'), 'crispness': finish.get('edge_crispness'),
             'seats': finish.get('seat_count') or 0}
@@ -203,6 +255,17 @@ def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=No
     out['castable'] = report['verdict'] if whole else None
     out['thinnest_mm'] = round(float(np.percentile(field['T'], 1)), 3) if whole and field is not None else None
     out['grams_18k'] = weight.get('grams', {}).get('gold_18k_yellow') if whole else None
+    return out
+
+
+def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None,
+                 unit=1.0) -> dict:
+    """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges. shown: the
+    solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
+    mesh = load_mm(stl, unit)
+    out = {'minutes': minutes,
+           'outline': look.outline(preprocess.open_photo(photo), cam, shown or mesh)['overlap']}
+    out |= solid_numbers(mesh, ring)
     if stones is not None:
         held = 0
         if stones and mesh.is_volume:
@@ -213,9 +276,9 @@ def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=No
             out['notes'].append('not a closed solid: no stone checked in it')
         out['stones'] = {'listed': len(stones), 'held': held}
     if views:
-        box = judging._crop(Image.open(photo))
+        box = judging._crop(preprocess.open_photo(photo))
         seen = views['photo'].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
-        shot = Image.open(photo).convert('RGBA').crop(box)
+        shot = preprocess.open_photo(photo).convert('RGBA').crop(box)
         out['detail_vs_photo'] = round(edge_share(seen) / max(edge_share(shot), 1e-6), 3)
     return out
 
@@ -280,15 +343,15 @@ def _cell(im: Image.Image, label: str, side: int) -> Image.Image:
 
 
 def sheet(photo, pictures: dict, key: dict, cam: Camera, side: int = 700) -> Image.Image:
-    box = judging._crop(Image.open(photo))
+    box = judging._crop(preprocess.open_photo(photo))
 
     def seen(letter, view):
         return pictures[key[letter]][view].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
     letters = sorted(key)
-    rows = [[_cell(Image.open(photo).convert('RGBA').crop(box), 'photo', side)]
+    rows = [[_cell(preprocess.open_photo(photo).convert('RGBA').crop(box), 'photo', side)]
             + [_cell(seen(x, 'photo'), x, side) for x in letters],
             [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in letters],
-            [_cell(Image.open(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
+            [_cell(preprocess.open_photo(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
             + [_cell(pictures[key[x]]['close'], f'{x}, close', side) for x in letters]]
     rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in letters]
     out = Image.new('RGB', (4 * side, len(rows) * side), 'white')
@@ -305,23 +368,24 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     case = json.loads(case_path.read_text(encoding='utf-8'))
     here, ring = case_path.parent, case.get('ring', True)
     photo, cam = here / case['photo'], Camera(**{**case['camera'], 'rot': np.array(case['camera']['rot'])})
-    mask = photo_mask(Image.open(photo))
+    mask = photo_mask(preprocess.open_photo(photo))
     work = keys / f'{case["id"]}.work'
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     versions = case.get('versions', ['ours', 'designer'])
     if len(versions) not in (2, 3) or versions[-1] != 'designer':
         raise ValueError(f'versions {versions}: two or three, the designer\'s last')
-    meshes, scales, mm = {}, {}, {}
+    meshes, scales, mm, doubts = {}, {}, {}, []
     for who in versions:
         # our builds are mm; a designer's file may be in cm: read once, the same factor for all its numbers
         mm[who] = file_unit(here / case[who]['stl']) if who == 'designer' else 1.0
-        meshes[who], scales[who] = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask)
+        meshes[who], scales[who], unsure = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask, photo)
+        doubts += [f'{who}: {d}' for d in unsure]
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures, measured = {}, {}
     for who in versions:                                       # one after another: memory
         entry = case[who]
-        pictures[who] = draw(meshes[who], Image.open(photo), cam, work / who, box, size, samples)
+        pictures[who] = draw(meshes[who], preprocess.open_photo(photo), cam, work / who, box, size, samples)
         stones = entry.get('stones')
         measured[who] = measure_side(here / entry['stl'], photo, cam, ring=ring, minutes=entry.get('minutes'),
                                      views=pictures[who], shown=meshes[who], unit=mm[who], stones=None if stones is None else json.loads((here / stones).read_text()))
@@ -337,7 +401,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
         axes = {f'{x} against {y}': against(x, y) for x, y in ((new, old), (old, theirs), (new, theirs))}
     record = {'id': case['id'], 'kind': case['kind'],
               'honest': len(versions) == 2 and honest(case['id'], case.get('honest')),
-              'unit_scale': mm, 'scale': scales, 'warnings': scale_warnings(scales), 'sheet_dir': str(out),
+              'unit_scale': mm, 'scale': scales, 'warnings': scale_warnings(scales) + doubts, 'sheet_dir': str(out),
               'axes': axes} | measured
     (keys / f'{case["id"]}.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{case["id"]}.measure.json').write_text(json.dumps(record, indent=1), encoding='utf-8')

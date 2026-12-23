@@ -161,6 +161,19 @@ def test_a_filled_hole_and_a_missing_middle_are_errors():
     assert holed['regions']['middle']['narrower_mm'] > 3.0, holed
 
 
+def test_covered_and_inside_are_the_checkers_two_numbers():
+    photo, build = np.zeros((200, 200), bool), np.zeros((200, 200), bool)
+    photo[50:151, 50:151] = True
+    build[50:151, 51:152] = True                      # one pixel off: within 1.5 % of the photo piece's 100 pixels
+    assert F.covered_inside(photo, build) == (1.0, 1.0)
+    half = photo.copy()
+    half[:, 101:] = False
+    covered, inside = F.covered_inside(photo, half)
+    assert .4 < covered < .6 and inside == 1.0, (covered, inside)
+    got = F.regions(photo, half, .1)
+    assert (got['covered'], got['inside']) == (round(covered, 4), 1.0), got
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+from bench.solids import joined as union
 
 
 def _manifold(v: np.ndarray, f: np.ndarray, name: str) -> m3d.Manifold:
@@ -82,7 +83,3 @@ def tube(control, radii, name: str, ridges: int = 0, ridge_mm: float = 0.0) -> m
         rr = rr + ridge_mm * np.cos(ridges * a) * (rad / rad.max())[:, None]
     pts = centres[:, None] + rr[..., None] * (np.cos(a)[None, :, None] * s[:, None] + np.sin(a)[None, :, None] * o[:, None])
     return capped(pts, name)
-
-
-def union(solids) -> m3d.Manifold:
-    return m3d.Manifold.batch_boolean(list(solids), m3d.OpType.Add)
