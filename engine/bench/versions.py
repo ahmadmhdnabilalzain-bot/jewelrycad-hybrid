@@ -7,11 +7,15 @@
 Standard is the piece exactly as built (the one that is judged against the photo). Lightweight takes gold out of
 concealed masses only (engine/lighten.py: walls stay at the karat floors), or is `lighter`: the same piece built with a
 thinner wall, for one that is hollow by design or whose balance decides where gold may go. Either way it is delivered
-only when it saves gold AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
-files with two names.
+only when it saves gold, shows none of it (bench.shown_loss: no view meets the metal further off than on the standard, not
+even through an openwork head) AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
+files with two names. Where the taken gold would show, that metal stays in and the lightening is made again, KEEP_ROUNDS
+times at most. A builder's own lighter piece is built by their code: it is refused with the views that show the difference.
 
-Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, and every
-failing check of a version that was not delivered.
+Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, what was kept
+because a view would have seen it go (lightening.kept_visible: view, mm2 and depth of each round), from which views that was
+judged (lightweight_views: without a camera the photo's is not among them) and every failing check
+of a version that was not delivered.
 """
 from __future__ import annotations
 
@@ -26,11 +30,12 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist
+from . import break_through, checklist, shown_loss
 from .piece import Piece
 
 CARAT_G = 0.2
 SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
+KEEP_ROUNDS = 4            # what one lightening shows is kept at once; the next can only show what that uncovered
 MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
 POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
@@ -93,21 +98,39 @@ def standard(piece: Piece, out_dir, photo=None) -> dict:
     return _signed(piece, Path(out_dir) / 'standard', photo)
 
 
-def lighter_metal(piece: Piece) -> tuple:
-    """(metal, how) or (None, why nothing comes out)."""
-    o = piece.order
-    category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
-    found = lighten.versions(piece.metal, karat=o.karat, category=category)
-    found = lighten.printer_guard(piece.metal, found)
+def _lightest(piece: Piece, field: lighten.Field) -> tuple:
+    """(metal, how) or (None, why nothing comes out) of one lightening."""
+    karat = piece.order.karat
+    found = lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=karat, field_=field))
     best = found['lightest']
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
         rejected = [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
                     if isinstance(r, dict) and 'strategy' in r]
         why = best.checks.get('note') or (f'{100 * best.saved_frac:.1f} % could come out: no concealed mass is thicker '
-                                          f'than the {o.karat} wall floor')
+                                          f'than the {karat} wall floor')
         return None, '; '.join([why, *rejected])
     return lighten.to_trimesh(best.manifold), {'strategy': best.strategy,
                                                'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+
+
+def lighter_metal(piece: Piece) -> tuple:
+    """(metal, how) or (None, why no lighter version is safe). Metal that a view would see go is kept, round by round."""
+    field, kept = lighten.prepare(piece.metal, shown_loss.category(piece.order)), []
+    for _ in range(KEEP_ROUNDS):
+        metal, how = _lightest(piece, field)
+        if metal is None:
+            return None, how if not kept else f'{how}, once the metal that would be seen to go is kept ({kept[-1]["seen"]})'
+        seen = shown_loss.find(piece, replace(piece, metal=metal))
+        if not seen:
+            return metal, how | {'kept_visible': [k['views'] for k in kept]}
+        kept.append({'views': [loss.report() for loss in seen], 'seen': shown_loss.words(seen)})
+        lighten.keep_visible(field, np.concatenate([loss.points for loss in seen]))
+    return None, f'after {KEEP_ROUNDS} rounds of keeping what shows, taken metal is still seen to be gone ({kept[-1]["seen"]})'
+
+
+def _clear(folder: Path) -> None:
+    if folder.exists():
+        shutil.rmtree(folder)
 
 
 def stones_changed(standard, lighter) -> str | None:
@@ -128,8 +151,11 @@ def stones_changed(standard, lighter) -> str | None:
 
 def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
                 photo=None) -> tuple[dict | None, str | None]:
-    """(report, None) or (None, reason). A `lighter` with other stones raises: that is the builder's mistake to mend, not a
+    """(report, None) or (None, reason). What an earlier run left in out_dir/lightweight goes first: a refused version must
+    not lie there as if it were delivered. A `lighter` with other stones raises: that is the builder's mistake to mend, not a
     reason why the piece has no lighter version."""
+    folder = Path(out_dir) / 'lightweight'
+    _clear(folder)
     if not standard_rep['castable']:
         return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
     if lighter is None:
@@ -143,11 +169,13 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         saved = 1 - lighter.metal.volume / piece.metal.volume
         if saved < MIN_SAVING:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
+        if seen := shown_loss.find(piece, lighter):
+            return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
+                          f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
-    folder = Path(out_dir) / 'lightweight'
     rep = _signed(lighter, folder, photo)
     if not rep['castable']:
-        shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
+        _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     return rep | {'lightening': how}, None
 
@@ -158,6 +186,7 @@ def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None
     std = standard(piece, out_dir, photo)
     light, reason = lightweight(piece, std, out_dir, lighter, photo)
     rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
-           'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
+           'standard': std, 'lightweight': light, 'lightweight_reason': reason,
+           'lightweight_views': shown_loss.judged(piece), 'estimate_sources': SOURCES}
     (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
     return rep

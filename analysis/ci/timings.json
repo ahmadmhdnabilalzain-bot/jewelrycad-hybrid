@@ -242,6 +242,8 @@
   "tools/test_scoreboard.py": 3,
   "tools/test_tripo_multiview.py": 1,
   "tools/test_tripo_retry.py": 1,
-  "tools/test_workflows.py": 1
+  "tools/test_workflows.py": 1,
+  "engine/bench/test_shown_loss.py": 463,
+  "tools/test_check_lighter.py": 5
  }
 }

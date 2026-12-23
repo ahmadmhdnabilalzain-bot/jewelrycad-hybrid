@@ -135,6 +135,8 @@ Mistakes already made:
 - **Enamel over relief:** lower the gold by the cell depth, divided by the slope, and let `tiles` fill between the two maps,
   one body. Cells of 0.25 mm are encrusted enamel, not champleve: say that a test firing comes first.
 - **Lightweight version** is the same build with a thinner wall: `versions.two_versions(piece, out, lighter=...)`.
+  It is refused where a view sees the difference, also through an opening (`bench.shown_loss`: 0.05 mm deep over 0.10 mm2):
+  keep the full wall behind every opening.
 - **No switch in a height map.** A rim that was turned off inside a circle round an opening left a 0.14 mm fin on the circle;
   the machines table refused the light version. Measure the distance with that opening filled instead.
 - Round the edge between side and back (0.16 mm): the sharp one failed the detail gate.

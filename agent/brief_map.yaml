@@ -35,6 +35,7 @@ everything:                    # said for every piece
     - engine/bench/cuts.py
   versions:
     - engine/bench/versions.py
+    - engine/bench/shown_loss.py
   open_questions: ['agent/METHOD.md#1. Look (before any geometry)?hides', 'agent/METHOD.md#1. Look (before any geometry)?photo']
 
 stones:                        # when an element or the piece carries stones

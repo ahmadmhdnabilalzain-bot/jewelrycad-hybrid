@@ -200,7 +200,7 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 Known engineering debts, none hidden:
 - Signing a large piece needs 6 to 12 GB and up to 20 minutes; on 16 GB run one at a time.
-- `bench.versions` does not yet see when hollowed metal shows through an opening (found on CB06, corrected there by hand; the other lightweight versions are still to be checked for it).
+- `bench.versions` keeps metal whose removal shows (`bench/shown_loss.py`), but lightweight versions signed before that are not all checked: `tools/check_lighter.py` on each piece's own files.
 - `camera.fit_ring` takes the largest hole of a piece, which is not always the finger's.
 - `export.seal_pinches` can push metal into a stone seat.
 - `as_photographed` gave 8 stones of CB23 to the neighbouring link.

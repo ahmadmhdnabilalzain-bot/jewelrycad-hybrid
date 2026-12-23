@@ -58,6 +58,12 @@ def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
     return sorted(metal.split(only_watertight=False), key=lambda m: tuple(m.bounds.mean(0).round(3)))
 
 
+def nearest_casting(castings: list[trimesh.Trimesh], points) -> int:
+    """Whose stone, fill or bought part this is: the casting whose box is nearest to the middle of its points."""
+    at = np.atleast_2d(points).mean(0)
+    return int(np.argmin([np.linalg.norm(np.maximum(0, np.maximum(c.bounds[0] - at, at - c.bounds[1]))) for c in castings]))
+
+
 def as_photographed(piece: Piece) -> Piece:
     """The delivered castings moved to where the photo shows them; each stone, fill, plated area and bought part goes with
     its casting.
@@ -74,10 +80,7 @@ def as_photographed(piece: Piece) -> Piece:
             raise ValueError('a pose may only move, turn and scale a casting as a whole')
 
     def owner(points) -> np.ndarray:
-        """The casting whose box is nearest."""
-        at = np.atleast_2d(points).mean(0)
-        gap = [np.linalg.norm(np.maximum(0, np.maximum(c.bounds[0] - at, at - c.bounds[1]))) for c in castings]
-        return poses[int(np.argmin(gap))]
+        return poses[nearest_casting(castings, points)]
 
     def stone(s: export.Stone) -> export.Stone:
         m = owner(s.position)
