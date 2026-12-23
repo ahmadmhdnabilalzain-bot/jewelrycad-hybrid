@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import castability  # noqa: E402
@@ -120,6 +121,49 @@ def test_flutes_are_cut_beside_the_midrib():
     assert abs(hits(leaf, 6, 0.6)[0] - valley - 0.25) < 0.03
 
 
+def test_the_face_is_hollowed_between_the_midrib_and_the_edge():
+    plain = dict(cup_mm=-.4, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    at = lambda **more: np.array([hits(build([LEAF], F.Style(**plain, **more)), 6, y)[0] for y in (0.0, 1.4, 2.6)])
+    flat, dished = at(), at(hollow_mm=.25)
+    assert abs(flat[0] - dished[0]) < 0.01 and abs(flat[1] - dished[1] - 0.25) < 0.02, (flat, dished)
+    assert flat[0] - flat[2] > 0.25, flat                                     # the thickness falls to the edge
+
+
+def test_the_midrib_dies_out_at_the_tip():
+    s = F.Style(cup_mm=0, ridge_mm=.3, fade=.4, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    leaf = build([LEAF], s)
+    ridge = [hits(leaf, x, 0)[0] - hits(leaf, x, 0.45)[0] for x in (4.0, 9.6, 11.4)]
+    assert abs(ridge[0] - 0.3) < 0.03 and 0.05 < ridge[1] < 0.25 and ridge[2] < 0.06, ridge
+
+
+def test_a_point_brings_a_square_end_down_to_a_tip():
+    left, right = F.rails(px((0, 0), (10, 0)), [20.0, 20.0])                             # 2 wide from end to end
+    plain = dict(cup_mm=0, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0, lip_mm=0, tip_mm=.3)
+    blunt, pointed = build([F.Blade(left, right)], F.Style(**plain)), build([F.Blade(left, right)], F.Style(point_mm=3, **plain))
+    assert hits(blunt, 9.8, 0.8), 'the plain blade is full width to its end'
+    assert not hits(pointed, 9.8, 0.4) and hits(pointed, 5, 0.8), 'narrow only near the tip'
+    assert hits(pointed, 9.8, 0)[0] < hits(pointed, 5, 0)[0] - 0.5 and hits(pointed, 0.2, 0.8), 'low at the tip, not the root'
+
+
+def test_the_traced_edges_are_drawn_on_the_photo_before_anything_is_built():
+    photo = Image.new('RGB', (200, 100), (0, 0, 0))
+    left, right = F.rails([(20, 50), (180, 50)], [30, 30])
+    shown = F.drawn(photo, [F.Blade(left, right)])
+    red = np.argwhere(np.asarray(shown)[:, 100, 0] > 200).ravel()                # the column across its middle
+    assert len(red) >= 2 and abs(red.min() - 35) <= 1 and abs(red.max() - 65) <= 1, red
+    assert np.asarray(photo).max() == 0, 'the photo itself is left alone'
+
+
+def test_a_hollow_that_overhangs_seal_in_is_filled():
+    """Under one blade's lip, walled by a taller neighbour and two blades across: nothing cast can stay empty there."""
+    band = lambda a, b, w, layer=0: F.Blade(*F.rails(px(a, b), [w * PPM, w * PPM]), layer=layer)
+    blades = [band((0, 0), (10, 0), 2.0), band((0, 1.6), (10, 1.6), 2.0, 1), band((3, -2), (3, 3), 1.6, 2),
+              band((7, -2), (7, 3), 1.6, 2)]
+    s = F.Style(tilt_mm=(0, 0), arch_mm=0, cup_mm=0, lip_mm=.4, wall_mm=.7)
+    solid = build(blades, s, plate=px((-.5, -1), (10.5, -1), (10.5, 2.5), (-.5, 2.5)))
+    assert len(solid.split(only_watertight=False)) == 1, 'a sealed hollow is still inside'
+
+
 def test_an_s_scroll_from_a_line_and_widths():
     t = np.linspace(0, 1, 9)
     line = px(*zip(16 * t, 3 * np.sin(2 * np.pi * t)))
@@ -175,6 +219,17 @@ def test_a_tight_narrow_scroll_passes_the_printers_detail_bar():
     mesh = F.build([F.Blade(left, right, roll_mm=(.09, .09))], 1.0, (0, 0), style)
     m = detail_metrics.measure(mesh)
     assert m['detail_edge_mm']['p95'] <= .10 and m['turn_surface_deg'] <= 5.0, (m['detail_edge_mm'], m['turn_surface_deg'])
+
+
+def test_a_narrow_blade_takes_a_shallower_midrib_and_hollow_and_passes_the_detail_bar():
+    a = np.linspace(0, 3 * np.pi, 16)
+    r = np.linspace(1.6, .45, len(a))
+    left, right = F.rails(np.stack([r * np.cos(a), r * np.sin(a)], 1), np.r_[.2, np.full(14, .36), .14])
+    style = F.Style(rise_mm=.24, tilt_mm=(0, .08), arch_mm=.08, cup_mm=-.14, hollow_mm=.07, ridge_mm=.12,
+                    ridge_half_mm=.1, fade=.35, point_mm=.8, wall_mm=.25, lip_mm=0, back_mm=.35, tip_mm=.14)
+    mesh = F.build([F.Blade(left, right, roll_mm=(.06, .06))], 1.0, (0, 0), style)
+    turn = detail_metrics.measure(mesh)['turn_surface_deg']
+    assert turn <= 5.0, turn
 
 
 if __name__ == '__main__':
