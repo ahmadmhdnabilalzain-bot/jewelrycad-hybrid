@@ -221,10 +221,15 @@ def girdle_rho(shape, u, v):
     it. Rounds and ovals are ellipses; square cuts are rectangles, so a corner claw over a princess's corner (an
     ellipse would put it outside, at 1.41) holds it; a cushion is a rounded square (the 4-norm); a lozenge is its own
     four sides (the 1-norm); pears and marquises use the ellipse, an envelope of their outline."""
-    u, v = np.abs(np.asarray(u, float)), np.abs(np.asarray(v, float))
+    signed_u = np.asarray(u, float)
+    u, v = np.abs(signed_u), np.abs(np.asarray(v, float))
     if shape in SQUARE_CUTS:
         return np.maximum(u, v)
     if shape == "cushion":
+        return (u ** 4 + v ** 4) ** 0.25
+    if shape == "wedge":  # the cushion's rounded square, narrowed towards -x as seats.stone_outline draws it
+        import seats
+        v = v / seats.wedge_taper(np.clip(signed_u, -1.0, 1.0))
         return (u ** 4 + v ** 4) ** 0.25
     if shape == "lozenge":
         return u + v
