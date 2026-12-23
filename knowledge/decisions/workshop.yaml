@@ -1,0 +1,86 @@
+# Workshop: what holds, carries, moves and breaks, and stones by kind. Row format: the header of settings.yaml.
+decisions:
+
+  link_joint:
+    question: How are the links of a bracelet or necklace joined, and at what size?
+    when: a line or station bracelet, a necklace of cast links
+    page: 'agent/skills/hang.md#Joints and bails as designers built them'
+    choices: [flat bar hinge, tab through eye, rivet pivot]
+    answer: "Light stone line: flat-bar hinge, bar 0.70 x 0.65, pitch about 6.5-7.3. Heavy box line: tab 1.00 x 0.80 through an eye, pitch 5.3. Station bracelet: rivet pivot, pin 0.80 in a 0.90 waisted hole. Joints are delivered for the bench to fit; cast assembled, open each to 0.3"
+    grade: A
+    basis: designer files, one file each (GROUP_nonring)
+    agrees: []
+    supersedes: []
+
+  link_must_not_turn:
+    question: How do I stop a necklace link or unit from turning over (flipping)?
+    when: a necklace or bracelet whose units have a face
+    page: 'agent/skills/hang.md#A link that must not turn over'
+    answer: "Joints above the unit's centre of mass and toward its back, the weight low and behind the face; two loops or a wide joint, not one round ring. Measure the joint height against the centre of mass on the mesh"
+    grade: C
+    basis: bench forum and plain statics; measure on the model
+    agrees: []
+    supersedes: []
+
+  clasp_safety:
+    question: Which clasp, and what holds the piece if it opens?
+    when: every bracelet, necklace, watch band and brooch of value
+    page: 'agent/skills/hang.md#Clasp and safety'
+    answer: "A bought or wrought clasp on a soldered ring; a piece of value gets a second catch (figure-8, safety lever or chain) that holds alone. A cast spring is never used, and no spring at all in 21k or 22k"
+    grade: C
+    basis: trade practice and findings.csv; ask the caster about a spring alloy
+    agrees: []
+    supersedes: []
+
+  hollow_or_solid:
+    question: When is a part hollowed, what wall, and where do the holes go?
+    when: a section over about 4 mm, a dome, ball, bangle or animal body, or grams over the order
+    page: 'agent/skills/weight.md#A large hollow piece: walls, outlets'
+    choices: [hollow from behind, open back, solid]
+    answer: "Hollow from the hidden side with an even wall, declared on the sheet and measured in the file; under 0.5 on a worn face, warn. Two holes of 2.0 mm or more far apart, never a sealed void (bench.hollow.shell: pass vent=2.0, its default is 1.6). Never under a claw, seat, hinge or the palm side of a shank. Ask the caster"
+    grade: C
+    basis: caster pages read as excerpts (casting_rules cast.hollow.escape); wall limits are engine/castability.py
+    agrees: []
+    supersedes: [cast.hollow.core_bridge]
+
+  cast_apart_and_locate:
+    question: Which parts are cast separately, and how do they find their place?
+    when: two metal colours, a part that moves or must be polished first, a thick mass beyond a thin neck
+    page: 'agent/skills/assembly.md#What is cast apart'
+    choices: [one casting, parts with peg and seat]
+    answer: "One casting unless colour, movement, polish access or feeding needs parts. Each part gets a peg and a seat that go together one way only; peg left long, the workshop fits it. No sourced clearance: ask the caster, state the order of polish, set and join"
+    grade: C
+    basis: a jeweller's account (Ganoksin) and judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  stone_takes_no_heat_or_bath:
+    question: Which stones stand no heat, ultrasonic, steam or rhodium bath?
+    when: any coloured, soft, filled, coated or organic stone
+    page: 'agent/skills/stone_kinds.md#What each stone allows'
+    answer: "Emerald, opal, pearl, tanzanite, topaz, turquoise, coral and every heated, filled or coated stone: no heat, no ultrasonic, no steam, no rhodium bath unless the setter says otherwise. Solder, polish and plate first, set them last and cold"
+    grade: C
+    basis: gem-care pages read as search excerpts; the safe side decides; ask the setter
+    agrees: []
+    supersedes: []
+
+  stone_corners_and_brittle:
+    question: What holds a stone with corners or points, or a soft or brittle one?
+    when: princess, emerald cut, pear, marquise, heart; emerald, opal, tanzanite, topaz
+    page: 'agent/skills/stone_kinds.md#Corners and points by cut'
+    choices: [V claws, bezel, claws on the sides]
+    answer: "Every corner and point covered by a V claw or a bezel; never claws on the long sides alone. Brittle or soft stones in an everyday ring: warn and offer a bezel. Tension never under Mohs 9, never CZ"
+    grade: C
+    basis: bench_setting soft_gems and research rows; ask the setter
+    agrees: []
+    supersedes: []
+
+  lighter_version:
+    question: The piece is too heavy or too dear; what gives, and how much?
+    when: the estimate or the mesh is over the ordered grams
+    page: 'agent/skills/weight.md#Targets: two weights for every piece'
+    answer: "Quote recommended and lightest. In order: hollow from behind (our finished pieces lost 5-20 %), pierce the hidden back, then thin (a ring band 0.4 g per 0.1 at 4 mm wide, 0.9 g at 8 mm). Never from claws, shank bottom, knuckles or bail"
+    grade: A
+    basis: our finished pieces' two weights (HANDOVER) and computed band weights
+    agrees: []
+    supersedes: []
