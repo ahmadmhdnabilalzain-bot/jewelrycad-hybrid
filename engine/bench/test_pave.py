@@ -18,7 +18,7 @@ import symmetry
 from cad import quality
 
 from bench import clay as C
-from bench import machines, trays
+from bench import machines, stone_gap, trays
 from bench import pave as P
 from bench.camera import Camera
 from bench.checklist import Order
@@ -282,6 +282,25 @@ def test_a_closer_gap_covers_more():
     holds_every_rule(laid)
     assert laid.report['cover'] > .6 and laid.report['girdle_gap_mm']['median'] < .09, laid.report
     refused(lambda: P.pave(clay, [field], ORDER, gap_mm=.03), '0.05')
+
+
+def test_finished_stones_keep_the_sign_offs_gap():
+    """Settling reads girdles on the skin. The finished stones are sunk and squared to their seats, which on CB01's head left 22
+    pairs under 0.05 mm, the least 0.031, where 0.06 was asked and the report found no problem."""
+    clay = snout()
+    field = P.Field('snout', (C.Box((-1, -4, .3), (6.5, 4, 4), .05),), P.fillers(1.2))
+    laid = P.pave(clay, [field], ORDER, mirror=MIDDLE, bead_over_mm=.25, gap_mm=.06)
+    assert len(laid.stones) >= 24, len(laid.stones)
+    failing = stone_gap.problems(laid.stones)[0]
+    assert not failing, failing
+    assert not laid.report['problems'], laid.report['problems']
+    print('gap', laid.report['changed_for_gap'], len(laid.stones))
+
+
+def test_the_check_names_stones_too_close():
+    flat = repair.to_manifold(C.finish(C._from_mesh(repair.from_manifold(m3d.Manifold.cube([6, 6, 3], True)), .08, None))[0])
+    pair = [export.Stone('round', (1.0,), (x, 0, 1.5), (0, 0, 1), 'pave') for x in (0, 1.04)]
+    assert any('0.040 mm apart' in line for line in P.check(flat, pair)), P.check(flat, pair)
 
 
 def test_refusals():
