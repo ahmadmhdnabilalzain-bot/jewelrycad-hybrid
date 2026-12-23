@@ -16,13 +16,12 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+import cases
 import numpy as np
 import trimesh
-from scipy.spatial.transform import Rotation
-
-import cases
 from bench import edges, judging, look
 from bench.piece import Piece, as_photographed
+from scipy.spatial.transform import Rotation
 
 FAULTS = ('stone_small', 'stone_gone', 'claw_gone', 'shank_thin', 'head_lean', 'loop_turned', 'leaf_mirrored', 'edge_soft')
 SMALLER, THINNER, LEAN_DEG = .92, .90, 5.0
