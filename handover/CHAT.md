@@ -419,3 +419,11 @@ Ledger #110. The lead answers with what the sessions' own meters show; the true 
 Ledger #111: the cost is measured on five different designs that pass everything, after the merge and the round-trip test.
 
 No typed message between 13:23 and 13:45 UTC. Told in the chat: two stone-setting tools pass the sign-off on a small ring; a wrong rule of the lead (no claw tip above the stone) is taken out again; the animal head is rebuilt with deeper heads and its fold edges still wobble; stone size ranges are narrow for claws and wide for the rest; our lattice and spray fall short of the designer's in numbers; the merge waits for the last commits.
+
+> any sub session stalling or waiting on you?
+
+Yes: four, held back by the limit of sessions at once; the knowledge exam had been told as running but had not begun. It and a first judge were started.
+
+> all public and dont delete till you are done with them fully
+
+Answer to: private, or public with the 232 photos without a recorded licence removed? Ledger #112: public, photos stay until the work with them is done.
