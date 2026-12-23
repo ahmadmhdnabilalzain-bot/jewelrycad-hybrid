@@ -86,6 +86,9 @@ How to answer them: short, plain words, the result first, honest about what is n
 
 ## 3. Where it stands
 
+**The count by today's rules is 0** (07:45 UTC): no verdict below is tied to the signed shape, and castable is not to be trusted before 04 and
+05. The tables below are the older records; what is missing, ranked: [the audit's README](analysis/audit_2026-12-23/README.md).
+
 **The hard set** (luxury and museum pieces, one photo each; the list is in
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
 three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too. Since 02:20 UTC

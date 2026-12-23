@@ -71,7 +71,7 @@ it asks for more, build what the photo shows.
 
 A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
 `over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)).
+`pave.Field` ([page](skills/stones.md)); with every stone given, `pave.pave(.., fill=False)`.
 
 ## 4. Choose the construction for each element
 

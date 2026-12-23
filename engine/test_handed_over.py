@@ -7,6 +7,7 @@ that a test can afford them. It needs Blender and Node 22.6 or newer.
 
     PYTHONPATH=engine uv run python engine/test_handed_over.py
 """
+import hashlib
 import io
 import json
 import math
@@ -23,8 +24,11 @@ import trimesh
 from PIL import Image
 
 import contract as C
+import field_report as FR
 import handed_over as H
 import render as R
+import saved_work
+from jeweller.form import Forms
 from jeweller.handover import Handover
 from jeweller.loop import ORDER_FIELDS
 from jeweller.workshop import Workshop
@@ -159,6 +163,8 @@ def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path)
     assert result['deliverables'] == versions['recommended'] != versions['lightest']
     assert set(versions['lightest'].values()) <= names
     assert result['factory_page'] in names and result['comparison'] in names
+    a_change_round_starts_from_it(job, server, root)
+    a_factory_report_is_checked_against_it(server, result, root)
 
     # the customer who ordered the lighter version gets its files, and renders of that file
     lightest = PARAMS | {'weight_version': 'lightest'}
@@ -168,6 +174,42 @@ def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path)
     assert report['status'] == 'done', report
     assert report['result']['deliverables'] == report['result']['versions']['lightest']
     print('ok test_a_handed_over_folder_is_a_delivery_the_app_sells')
+
+
+def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path) -> None:
+    """The app sends the next round with what the last delivery saved: the accepted piece is on the bench again, and the
+    older pipeline, should it take the design up, leaves it there."""
+    saved = delivered.files['work.zip']
+    server = LoopbackApp()
+    params = PARAMS | {'changes': [{'id': 'c1', 'text': 'thinner scrolls', 'latest': True}]}
+    run = server.offer('build', (job / 'photo.png').read_bytes(), params, saved_files=[
+        {'name': 'work.zip', 'sha256': hashlib.sha256(saved).hexdigest(), 'url': f'{server.url}/saved'}])
+    server.public['saved'] = saved
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    again = root / 'round_2'
+    C.main(['prepare', '--run-id', run, '--job-dir', str(again), '--work', str(root / 'work_round_2')])
+    attempt = job / 'handover/try_1'
+    for name in ('build.py', 'reading.yaml'):
+        assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
+    assert json.loads((again / 'order.json').read_text())['wishes'] == [{'id': 'c1', 'text': 'thinner scrolls'}]
+
+    work = root / 'older'
+    (work / 'build/accepted').mkdir(parents=True)
+    (work / 'build/accepted/build.py').write_text('x')
+    saved_work.same_order(work, 'another order')
+    assert (work / 'build/accepted/build.py').is_file()
+    assert saved_work.archive('build', work, paid_only=True)[0] is not None
+
+
+def a_factory_report_is_checked_against_it(delivered: LoopbackApp, result: dict, root: Path) -> None:
+    """field_report gets what the app keeps of a delivery, the STL and job_report.json, and measures the ordered size."""
+    kept = root / 'reported'
+    kept.mkdir()
+    for name in (result['deliverables']['stl'], 'job_report.json'):
+        (kept / name).write_bytes(delivered.files[name])
+    said = FR.validate({'report_id': 'a1b2c3d4-0001', 'category': 'size_wrong', 'piece': 'ring'})
+    found = FR.run(said, kept)
+    assert found['caught'] == 'file_in_tolerance', (found['caught'], found['candidate'])
 
 
 def copy_of(job: Path, to: Path) -> Path:
@@ -246,12 +288,37 @@ def test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root: Pat
     print('ok test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer')
 
 
+def test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root: Path):
+    """However the job ended, what it bought is booked, comes back to the next job of the design, and counts to its cap."""
+    job = root / 'bought'
+    (job / 'forms').mkdir(parents=True)
+    photo(job / 'photo.png')
+    (job / 'result.json').write_text(json.dumps({'status': 'not_finished', 'why': 'the allowance is used up'}))
+    (job / 'forms/0123456789abcdef.task.json').write_text(json.dumps({'task_id': 't-1'}))
+    (job / 'forms/0123456789abcdef.glb').write_bytes(b'form')
+    server, report = deliver(job, PARAMS, root / 'work_bought')
+    assert 'tripo/forms/0123456789abcdef.task.json' in server.booked[-1], server.booked
+    assert [f['name'] for f in report['files']] == ['work.zip'], report
+
+    saved = server.files['work.zip']
+    again = LoopbackApp()
+    run = again.offer('build', (job / 'photo.png').read_bytes(), PARAMS | {'karat': '21k'}, records=server.booked[-1],
+                      saved_files=[{'name': 'work.zip', 'sha256': hashlib.sha256(saved).hexdigest(), 'url': f'{again.url}/saved'}])
+    again.public['saved'] = saved
+    os.environ.update(ENGINE_APP_URL=again.url, ENGINE_CALLBACK_SECRET=again.secret)
+    C.main(['prepare', '--run-id', run, '--job-dir', str(root / 'next'), '--work', str(root / 'work_next')])
+    assert (root / 'next/forms/0123456789abcdef.glb').read_bytes() == b'form'
+    assert Forms(root / 'next/forms').bought() == {'0123456789abcdef'}
+    print('ok test_a_form_bought_for_a_design_is_booked_and_never_bought_again')
+
+
 if __name__ == '__main__':
     R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
         test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
+        test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)

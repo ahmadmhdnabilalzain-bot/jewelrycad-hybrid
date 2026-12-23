@@ -44,3 +44,15 @@ metal = rope.petal(mm, base, tip, rope=.9, cup=1.0, ribs=[[base, tip]])   # mm: 
 metal = rope.petal(mm, base, tip, rope=.8, fill='diamond', cell=1.6)
 metal = rope.ring(mm, base, tip, 5, centre=middle, rope=.8, cup=1.0)      # one petal traced, five built
 ```
+
+## Lattice shank (`shank.lattice`)
+
+An openwork ring shank: two rails, a lattice between them flush with the outside, and a solid sizing plate at the back.
+It goes once round the finger; fuse the head on top. Read off the photo: width, cell, pattern, rail.
+Range: bore 14 to 23 mm, width 4 to 14, thickness 1.0 to 2.2, rail 0.8 to 1.6, at least 1.5 mm between the rails,
+plate 6 mm up to half the ring. The finger hole is cut exactly.
+
+```python
+metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
+metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
+```
