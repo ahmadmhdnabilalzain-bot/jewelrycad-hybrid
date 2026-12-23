@@ -55,7 +55,9 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     first = exam(tmp, folder)
     assert has(first, 'sign_off.json: grams') and first['same'] == 'not judged' and not B.passes(first), first
     signed = json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())
-    signed['judged'] = read_by(yes=3) | {'worst_difference': 'none', 'build': B.build_digest(folder)}
+    shape = json.loads((tmp / 'run' / 'result.json').read_text())['rerun']['shape']
+    signed['judged'] = read_by(yes=3) | {'worst_difference': 'none', 'build': shape}
+    signed['shape'] = shape
     make(tmp, sign_off=signed)
     res = exam(tmp, folder)
     assert not any(p.startswith(('sign_off', 'read ', 'order')) for p in res['problems']), res
@@ -63,6 +65,9 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     assert B.passes(res) == signed['castable'], res
     make(tmp, sign_off=signed | {'grams': signed['grams'] + 1})
     assert has(exam(tmp, folder), 'sign_off.json: grams')
+    make(tmp, sign_off=signed | {'shape': '0' * 16})
+    other = exam(tmp, folder)
+    assert has(other, 'sign_off.json: shape') and other['same'] == 'judged an older build', other
 
 
 def test_mismatches_and_judgement():
@@ -79,13 +84,14 @@ def test_mismatches_and_judgement():
     assert B.judgement({'judged': said}, 'd1') == ('no', 'one leaf')
     assert B.judgement({'judged': read_by(yes=3) | {'build': 'd1'}}, 'd2')[0] == 'judged an older build'
     assert B.judgement({'judged': read_by(yes=3)}, 'd2')[0] == 'yes, no build digest'
+    assert B.judgement({'judged': said}, None) == ('judged, shape unknown', 'one leaf')
 
 
 def read_by(yes: int) -> dict:
     """The verdict of three readers, as engine/bench/judging.py records it."""
     element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
-    reading = lambda said: {'elements': [element], 'worst': '', 'same_piece': said}
-    return judging.block(judging.tally([reading(i < yes) for i in range(3)]))
+    # each reader's own words: identical readings are one reading (RJ-07)
+    return judging.block(judging.tally([{'elements': [element], 'worst': str(i), 'same_piece': i < yes} for i in range(3)]))
 
 
 def test_a_yes_that_no_reader_wrote_is_not_judged():
