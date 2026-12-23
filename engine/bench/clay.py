@@ -1026,6 +1026,39 @@ def sleeve(clay: Clay, a, b, radius: float, blend: float = .4) -> Clay:
     return replace(clay, field=field)
 
 
+def plane(clay: Clay, points, radius: float = .1, bend: float | None = None, reach: float | None = None) -> Clay:
+    """The swell standing proud of these points cut off to one flat facet, met by what is beside it in a round edge of
+    `radius` mm (.05 to .3: gold's firm edge; under the grid's step it comes out about a step). points: three or more on
+    the skin round the facet (`pick`), not in a line. bend: mm, the facet domed to this radius instead of flat. reach:
+    mm from the points' middle that may be cut (1.3 times their spread); a facet that runs on past it is refused."""
+    pts = np.asarray(points, float)
+    mid = pts.mean(0)
+    _, s, vt = np.linalg.svd(pts - mid)
+    if len(pts) < 3 or s[1] < .05:
+        raise ValueError('a facet needs three points or more, not in a line')
+    n = vt[2] * (1 if vt[2] @ clay.normal(pts).mean(0) > 0 else -1)
+    reach = reach or 1.3 * np.linalg.norm(pts - mid, axis=1).max()
+    win = _window(clay, (mid - reach, mid + reach))
+    at = _places(clay, win)
+    past = (at - mid) @ n if bend is None else np.linalg.norm(at - (mid - n * bend), axis=-1) - bend
+    far = np.linalg.norm(at - mid, axis=-1)
+    f = clay.field[win]
+    g = np.minimum(past, reach - far)                                       # past the reach the facet is not there
+    # the two surfaces cut into each other with a circle's edge between them, whatever angle they meet at
+    across = np.stack(np.gradient(f, clay.step), -1)
+    facet = n if bend is None else _unit(at - (mid - n * bend))
+    c = np.clip((_unit(across) * facet).sum(-1), -.99, .99)                  # cosine of the angle between them
+    u, v = f + radius, g + radius
+    corner = (u - c * v > 0) & (v - c * u > 0)
+    new = np.where(corner, np.sqrt(np.maximum(u * u + v * v - 2 * c * u * v, 0) / (1 - c * c)) - radius, np.maximum(f, g))
+    if ((past > clay.step) & (f < 0) & (np.abs(far - reach) < clay.step)).any():
+        raise ValueError(f'the facet runs on past its reach of {reach:.2f} mm and would leave a wall there: '
+                         'give points further out on the swell, or a larger reach')
+    field = clay.field.copy()
+    field[win] = new
+    return replace(clay, field=field)
+
+
 def _nicked(clay: Clay, a: np.ndarray, b: np.ndarray, radius: float) -> Clay:
     """Round cuts from a[i] to b[i] with a tool of this radius; a = b: a punched dimple."""
     field = clay.field.copy()

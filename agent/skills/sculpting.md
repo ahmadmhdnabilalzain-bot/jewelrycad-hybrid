@@ -109,6 +109,9 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   corner, the upper's ends beyond the lower's. A mane or a run of leaves: curved parallel locks, each drawn. A cut leaf: two or
   three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
 - A thin wall or a tooth `locks.finish` names by place: `locks.which(base, seen, ls, cam, places)` says which lock makes it.
+- Gold is planes meeting in firm edges, not swells: `form = clay.plane(form, points, radius=.1)` cuts what stands proud
+  of three or more skin points (`clay.pick(form, cam, pixels)`) to one facet; `bend=12` domes it; radius .05 to .3 is
+  the edge. A second plane beside it meets it in that edge. It only cuts, and refuses a facet running past `reach`.
 - A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
   `mirrored` as the form is).
   Seen on the kada head: the eye is as the sculptor's.

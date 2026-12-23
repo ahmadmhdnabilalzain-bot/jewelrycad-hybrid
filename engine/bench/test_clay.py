@@ -492,6 +492,43 @@ def test_a_sleeve_thickens_the_form_round_a_bore_and_nothing_else():
     assert np.abs(proud(c, np.linspace(.4, .6, 20), .45)).max() < .003, 'nothing away from it'
 
 
+def test_two_planes_meet_in_an_edge_of_the_radius_asked_and_stay_planes_through_the_hand_over():
+    from bench import locks
+    step = .08
+    g = np.arange(-5.0, 5.0 + step, step)
+    ball = C.Clay((np.linalg.norm(np.stack(np.meshgrid(g, g, g, indexing='ij'), -1), axis=-1) - 4).astype(np.float32),
+                     np.array([-5.0] * 3), step)
+    normals = [C._unit(np.array([x, 0.0, 1.0])) for x in (-.6, .6)]               # 62 degrees apart
+
+    def rim(n, depth=3.4, turns=8):                                            # points of the ball `depth` out along n
+        a = C._unit(np.cross(n, [0.0, 1.0, 0.0]))
+        b, out = np.cross(n, a), np.sqrt(16 - depth ** 2)
+        return [depth * n + out * (np.cos(t) * a + np.sin(t) * b) for t in np.linspace(0, 2 * np.pi, turns, endpoint=False)]
+
+    corner = np.array([0.0, 0.0, 3.4 / normals[0][2]])                        # where the two planes cross
+    for radius in (.1, .4):
+        cut = ball
+        for n in normals:
+            cut = C.plane(cut, rim(n), radius=radius)
+        short = radius * (1 / normals[0][2] - 1)                           # how far a round edge stays inside a sharp one
+        ts = np.linspace(-.2, .2, 401)
+        along = corner + ts[:, None] * [0.0, 0.0, 1.0]
+        skin = ts[np.argmax(cut.distance(along) > 0)]
+        assert abs(-skin - short) < .02, (radius, -skin, short)
+    metal = locks.finish(cut)[0]
+    for n in normals:
+        away = metal.vertices @ n - 3.4
+        flat = metal.vertices[(np.abs(away) < .05) & (np.linalg.norm(metal.vertices - 3.4 * n, axis=1) < 1.2)
+                              & (np.abs(metal.vertices[:, 0]) > .5)]
+        assert len(flat) >= 3 and np.abs(flat @ n - 3.4).max() < .01, 'the facet is a plane'    # few points left on a plane
+    try:
+        C.plane(ball, rim(normals[0]), radius=.1, reach=1.0)
+    except ValueError as e:
+        assert 'reach' in str(e)
+    else:
+        raise AssertionError('a facet running past its reach would leave a wall')
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
