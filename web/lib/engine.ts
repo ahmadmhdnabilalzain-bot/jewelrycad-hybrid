@@ -33,10 +33,13 @@ export async function findRun(id: string): Promise<EngineRun> {
   return run;
 }
 
-/** Statuses in which a run of this stage may still report. A build being finalized waits for its later `done`. */
+/** How often a stage is started again, by the customer or by the app, before a person takes the design. */
+export const MAX_RETRIES = 3;
+
+/** Statuses in which a run of this stage may still report. A stage being finalized waits for its later `done`. */
 const WAITING: Record<Stage, Job["status"][]> = {
-  analyze: ["analyzing"],
-  variations: ["varying"],
+  analyze: ["analyzing", "finalizing"],
+  variations: ["varying", "finalizing"],
   build: ["building", "finalizing"],
 };
 export const isCurrent = (job: Job, runId: string) => job.run?.id === runId && WAITING[job.stage].includes(job.status);

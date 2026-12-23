@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { FINALIZING_MESSAGE } from "@/lib/copy";
 import { prepareImage } from "../client";
 import { useAction, type StepProps } from "./useAction";
@@ -9,9 +8,8 @@ const TITLE = {
   build: ["Making your design", "We build it in 3D at your size, check it for casting and photograph it. This often takes up to an hour, and a detailed piece can take longer."],
 } as const;
 
-export function Progress({ job, onJob }: StepProps) {
+export function Progress({ job }: StepProps) {
   const [title, sub] = TITLE[job.stage];
-  const { busy, error, run } = useAction(onJob);
   return (
     <section className="card progress-wrap" aria-live="polite">
       <h2>{title}</h2>
@@ -22,29 +20,6 @@ export function Progress({ job, onJob }: StepProps) {
         <div style={{ width: `${Math.max(4, job.progress * 100)}%` }} />
       </div>
       <p className="hint">Keep this link, it opens your design: <span style={{ wordBreak: "break-all" }}>{typeof window !== "undefined" ? window.location.href : ""}</span></p>
-      {job.stale && (
-        <div className="notice" style={{ marginTop: 16 }}>
-          This is taking longer than usual.{" "}
-          <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Try again</button>
-        </div>
-      )}
-      {error && <div className="error" role="alert">{error}</div>}
-    </section>
-  );
-}
-
-/** A stage stopped before it was done. (A build never ends here: it goes to a person and shows as finalizing.) */
-export function Stopped({ job, onJob }: StepProps) {
-  const { busy, error, run } = useAction(onJob);
-  return (
-    <section className="card">
-      <h2>Let&apos;s give that another go</h2>
-      <p className="lead">We didn&apos;t get all the way through this step. Your photo and choices are saved, and you haven&apos;t been charged.</p>
-      <div className="actions">
-        <button className="btn btn-primary" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Try again</button>
-        <Link className="btn btn-ghost" href="/">Start over with another photo</Link>
-      </div>
-      {error && <div className="error" role="alert">{error}</div>}
     </section>
   );
 }
@@ -65,8 +40,7 @@ function etaText(etaAt: number | undefined): string {
 }
 
 /** The design is being finished and verified on our side (ledger #50). Never a failure. */
-export function Finalizing({ job, onJob }: StepProps) {
-  const { busy, error, run } = useAction(onJob);
+export function Finalizing({ job }: StepProps) {
   return (
     <section className="card progress-wrap" aria-live="polite" data-testid="finalizing">
       <h2>Your design is being finalized</h2>
@@ -74,13 +48,6 @@ export function Finalizing({ job, onJob }: StepProps) {
       <div className="spinner-ring" aria-hidden="true" />
       <p className="step-text" data-testid="finalizing-eta">{etaText(job.finalizing?.eta_at)}</p>
       <p className="hint">You can close this page and come back to this link any time.</p>
-      {job.stale && (
-        <div className="notice" style={{ marginTop: 16 }}>
-          You can have us start it again.{" "}
-          <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Start it again</button>
-        </div>
-      )}
-      {error && <div className="error" role="alert">{error}</div>}
     </section>
   );
 }
