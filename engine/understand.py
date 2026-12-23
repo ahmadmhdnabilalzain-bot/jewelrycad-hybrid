@@ -24,6 +24,7 @@ from PIL import Image
 import design_spec as D
 import preprocess
 import stone_count
+import model_answer
 
 READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 
@@ -266,11 +267,8 @@ class AnthropicProvider:
         return self._ask(req)
 
     def _ask(self, req: dict) -> D.DesignSpec:
-        resp = self._get_client().messages.create(**req)
-        if resp.stop_reason == "refusal":
-            raise RuntimeError(f"vision reader refused: {getattr(resp, 'stop_details', None)}")
-        text = next(b.text for b in resp.content if b.type == "text")
-        return parse_spec(D.from_wire(json.loads(text)))
+        return model_answer.ask(self._get_client().messages.create, req,
+                                lambda text: parse_spec(D.from_wire(json.loads(text))), "vision reader")[0]
 
 
 def understand(image_path: str | Path | None = None, key: str | None = None,

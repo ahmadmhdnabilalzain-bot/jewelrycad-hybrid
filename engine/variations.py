@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import tripo_generate  # noqa: E402
 from tripo_generate import TripoError, TripoRefused, TripoTaskFailed, TripoUnknownCharge, started_path  # noqa: E402
+import model_answer
 
 GRAMMAR_PATH = ROOT / "knowledge" / "expert" / "design_vocabulary" / "variation_grammar.yaml"
 
@@ -1332,12 +1333,18 @@ class AnthropicVariationJudge:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        resp = self._client.messages.create(**self.request(variation, src_img, cand_img))
-        if resp.stop_reason == "refusal":
-            return None
-        j = json.loads(next(b.text for b in resp.content if b.type == "text"))
         attr = variation["attribute"] if isinstance(variation, dict) else variation.attribute
-        return {**variation_verdict(j, attr), "reason": j.get("reason", ""), "key": key, "judgment": j}
+
+        def read(text):
+            j = json.loads(text)
+            return {**variation_verdict(j, attr), "reason": j.get("reason", ""), "key": key, "judgment": j}
+        try:
+            return model_answer.ask(self._client.messages.create, self.request(variation, src_img, cand_img), read,
+                                    "variation judge")[0]
+        except model_answer.NoAnswer as e:
+            if e.reason == "refusal":
+                return None
+            raise
 
 
 # ---------------------------------------------------------------------------------------------------------

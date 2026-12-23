@@ -77,7 +77,7 @@ def test_the_judge_is_told_which_tiles_are_the_photo():
             def create(**kw):
                 sent.update(kw)
                 side = json.dumps({"photo": {}, "cad": {}, "notes": ""})
-                return SimpleNamespace(content=[SimpleNamespace(type="text", text=side)], id="r")
+                return SimpleNamespace(content=[SimpleNamespace(type="text", text=side)], id="r", stop_reason="end_turn")
     with tempfile.TemporaryDirectory() as tmp:
         img = Path(tmp) / "s.jpg"
         img.write_bytes(b"x")

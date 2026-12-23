@@ -31,6 +31,7 @@ import json
 import time
 from pathlib import Path
 import preprocess
+import model_answer
 
 ROOT = Path(__file__).resolve().parents[2]
 ANSWERS = ROOT / "analysis" / "compare" / "answers.json"
@@ -314,17 +315,17 @@ class AnthropicProvider:
         img = base64.standard_b64encode(Path(sheet_path).read_bytes()).decode()
         text = (SHEET_LAYOUT + " Answer every question for the photo and, separately, for the CAD:\n"
                 + "\n".join(f"- {k}: {v[1]}" for k, v in QUESTIONS.items()))
-        resp = self._client.messages.create(
-            model=self.model, max_tokens=4000,
-            output_config={"format": {"type": "json_schema", "schema": schema}},
-            messages=[{"role": "user", "content": [
-                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
-                {"type": "text", "text": text}]}])
-        if getattr(resp, "stop_reason", None) == "refusal":
-            raise Refused("the API judge refused the sheet")
-        if getattr(resp, "stop_reason", None) == "schema_enforcement_failed":
-            raise RuntimeError("the API judge gave an answer outside the questions' form")
-        ans = json.loads(next(b.text for b in resp.content if b.type == "text"))
+        request = {"model": self.model, "max_tokens": 4000,
+                   "output_config": {"format": {"type": "json_schema", "schema": schema}},
+                   "messages": [{"role": "user", "content": [
+                       {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
+                       {"type": "text", "text": text}]}]}
+        try:
+            ans, resp = model_answer.ask(self._client.messages.create, request, json.loads, "the API judge")
+        except model_answer.NoAnswer as e:
+            if e.reason == "refusal":
+                raise Refused(str(e)) from e
+            raise
         return {**ans, "judge": "anthropic-v3", "judge_id": f"anthropic-v3:{self.model}:{getattr(resp, 'id', '')}"}
 
 
