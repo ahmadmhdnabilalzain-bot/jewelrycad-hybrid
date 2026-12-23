@@ -23,6 +23,13 @@ from .rings import ring_solid
 
 TOGGLE_RING = (6.0, 14.0)
 HOOK_WIRE = (1.2, 2.2)
+# 0.2 % yield of 18k yellow, MPa: as cast (the annealed figure) and hardened (cold worked). Corti, Gold Bulletin, as
+# quoted in karat_min_dimensions.csv ys.18k.corti.gb (grade C: the table's columns are unverified there).
+YIELD = {'cast': 90.0, 'hard': 300.0}
+STRONGER = {22: 1 / 1.86, 21: 1 / 1.54, 18: 1.0, 14: 1 / 0.67}   # ratio.strength.*.derived, against 18k
+TUG_N = 20.0            # a snag on clothing, about 2 kg: our judgement, no source: ask the caster
+HARDEN = {'hard': 'make the hook from hard drawn wire soldered on, or harden it by hammering or tumbling: as cast it is soft',
+          'cast': 'the hook is left as cast: no hardening is counted on'}
 MAGNETS = {'D41-N52': (6.35, 1.59, 0.67), 'D32': (4.76, 3.18, 0.62)}   # diameter, thickness, pull kg
 # what each loose clasp must not do when worn: (the check's words, the ways side b may try to creep)
 _PULL_ONLY = ((0, -1), (0, 1), (1, 1), (2, -1), (2, 1))       # every way but back, -Y
@@ -124,16 +131,31 @@ class _Hook:
         return Release('slacken and pass the eye out of the mouth', {}, Motion('slide', (0, -1, 0), 0.0, self.travel))
 
 
+def _opens_at(h, karat: int, made: str, weight_g: float) -> float:
+    """The pull that starts to unbend the C: the eye bears on the back of the bend, the shank holds it r to the side,
+    so the worst section carries F x r in bending and F in tension."""
+    if made not in YIELD or karat not in STRONGER:
+        raise JointError(f"hook: made {made!r} at {karat}k: made is 'hard' or 'cast', karat one of {sorted(STRONGER)}")
+    d, r = h.wire, h.r
+    opens = YIELD[made] * STRONGER[karat] / (32 * r / (np.pi * d ** 3) + 4 / (np.pi * d ** 2))
+    need = TUG_N + weight_g * 9.81 / 1000
+    if opens < need:
+        raise JointError(f'hook: made {made}, {d} mm wire opens at {opens:.0f} N and must stand {need:.0f} N (a tug and '
+                         'the weight): use a thicker wire, or make it hard')
+    return round(float(opens), 1)
+
+
 def _flip(solid):
     """Turned half round the X axis: the b hook becomes the a hook."""
     return solid.rotate([180, 0, 0])
 
 
-def hook_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
+def hook_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0) -> Joint:
     """Hook (side a) and eye (side b)."""
     _within(wire, HOOK_WIRE, 'hook: wire')
     wire = F.karat_value(wire, 'round', karat)
     h = _Hook(wire)
+    opens = _opens_at(h, karat, made, weight_g)
     a_id, a_y = 2.4, -(h.travel + 1.0)
 
     def hook(mouth):
@@ -144,15 +166,16 @@ def hook_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
                'b': Anchor((0, h.eye_id + 1.5 * wire, 0), (0, 1, 0), h.eye_id, wire)}
     return Joint('hook clasp', (Body('hook', hook(h.mouth), 'a'), Body('eye', h.eye(0.0), 'b')), anchors, CLEARANCE,
                  release=h.release(),
-                 dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id},
-                 notes=('holds only while pulled: for a necklace or a bracelet worn close',))
+                 dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'opens_at_N': opens},
+                 notes=('holds only while pulled: for a necklace or a bracelet worn close', HARDEN[made]))
 
 
-def s_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
+def s_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0) -> Joint:
     """An S between two eyes: the a end is squeezed shut at the bench, the b end is a hook."""
     _within(wire, HOOK_WIRE, 'S clasp: wire')
     wire = F.karat_value(wire, 'round', karat)
     h = _Hook(wire)
+    opens = _opens_at(h, karat, made, weight_g)
     half = h.travel + 2 * h.r                              # the middle bar stays clear of the eye going out
     shut = wire - 2 * MIN_ENGAGE
 
@@ -167,7 +190,8 @@ def s_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
                'b': Anchor((0, half + h.eye_id + 1.5 * wire, 0), (0, 1, 0), h.eye_id, wire)}
     return Joint('S clasp', (Body('eye_a', eye_a, 'a'), Body('s', s(h.mouth), 'a'), Body('eye_b', eye_b, 'b')), anchors,
                  CLEARANCE, release=h.release(),
-                 dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'length': round(2 * (half + h.r), 2)})
+                 dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'length': round(2 * (half + h.r), 2), 'opens_at_N': opens},
+                 notes=(HARDEN[made],))
 
 
 def magnetic_clasp(magnet: str = 'D41-N52', karat: int = 18) -> Joint:
@@ -206,6 +230,9 @@ def magnetic_clasp(magnet: str = 'D41-N52', karat: int = 18) -> Joint:
     release = Release('pull the halves apart against the magnets', {}, Motion('slide', (0, 1, 0), 0.0, skirt + 1.0))
     return Joint('magnetic clasp', bodies, anchors, fit, release=release,
                  dims={'magnet': magnet, 'pull_kg': pull, 'air_gap': round(2 * (recess + face), 2), 'od': round(2 * rb, 2)},
-                 notes=('a magnet is not a lock: add a safety chain on a bracelet of value',
-                        'say on the order that it carries magnets (pacemakers)'),
+                 notes=('only when the photo shows a magnetic clasp or the customer asks for one',
+                        'warn the wearer: keep from a pacemaker; loose magnets are deadly to small children who swallow them',
+                        'magnets are glued in after casting and polishing and never heated',
+                        'open: the pull is not read off the maker\'s data sheet, so it is not promised',
+                        'a magnet is not a lock: add a safety chain on a bracelet of value'),
                  soldered=(('cup_a', 'magnet_a'), ('cup_b', 'magnet_b')))

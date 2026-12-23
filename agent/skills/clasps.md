@@ -32,10 +32,10 @@ from bench import pearls
 
 t = catches.toggle(ring_id=9.0)            # ring inside 6 to 14; the bar is 1.8 x that unless given
 assert catches.failures(t) == []           # clasps here are checked by catches.failures, not J.verify
-h = catches.hook_clasp(wire=1.6)           # wire 1.2 to 2.2; holds by the pull, nothing bends to open it
+h = catches.hook_clasp(wire=1.6)           # wire 1.2 to 2.2; refused if a tug would open it (as cast: 2.2 only)
 s = catches.s_clasp(wire=1.6)              # one end squeezed shut at the bench, the other a hook
 assert catches.failures(h) == [] and catches.failures(s) == []
-m = catches.magnetic_clasp('D41-N52')      # or 'D32'; bought K&J discs; add a safety chain on a bracelet of value
+m = catches.magnetic_clasp('D41-N52')      # or 'D32'; ONLY if the photo shows one or the customer asks
 assert catches.failures(m) == []
 
 clip = worn.clip_back(lobe=2.5)            # ear not pierced, lobe 1.5 to 3.5; z = 0 is the earring's back; spring bought
@@ -48,6 +48,8 @@ assert worn.insert_failures(stop) == []
 guard = worn.ring_guard(bore=17.35, sizes_down=1.0, band_width=2.5)   # .solid, add to the ring; 0.75 to 3 sizes
 p = pearls.drilled_pearl(8.0, at=(0, 0, 0))     # half-drilled pearl: casting += pearls.cup(p) and p.peg
 ```
+
+Put every clasp's `notes` on the sheet: how the hook is made hard, and a magnet's warnings.
 
 A tie bar and cufflinks are in `cad/dress.py`. A brooch pin with its catch is `bench.pin_catch`.
 

@@ -58,12 +58,25 @@ def test_hook_and_s_hold_by_the_pull_and_nothing_cast_has_to_bend():
     refused(lambda: catches.hook_clasp(0.8), '1.2', '2.2')
 
 
+def test_a_cast_hook_that_a_tug_would_open_is_refused():
+    """A hook as cast is soft (18k yield 90 MPa against 300 cold worked). It must stand the piece's weight and a tug."""
+    for make in (catches.hook_clasp, catches.s_clasp):
+        refused(lambda: make(1.6, made='cast'), 'cast', 'opens', 'wire')
+        hard = make(1.6)
+        assert hard.dims['opens_at_N'] > catches.TUG_N and any('drawn wire' in n for n in hard.notes), hard.notes
+        stout = make(2.2, made='cast')
+        assert stout.dims['opens_at_N'] > catches.TUG_N and stout.dims['opens_at_N'] < make(2.2).dims['opens_at_N']
+    refused(lambda: catches.hook_clasp(1.2, weight_g=2000.0), 'opens', 'wire')
+
+
 def test_magnetic_clasp_names_its_magnets_and_cannot_slide_apart():
     for magnet in catches.MAGNETS:
         j = catches.magnetic_clasp(magnet)
         assert catches.failures(j) == [], (magnet, catches.failures(j))
         assert all('K&J' in b['spec'] and 'kg' in b['spec'] for b in j.bought if b['item'] == 'magnet')
     j = catches.magnetic_clasp('D41-N52')
+    for word in ('pacemaker', 'children', 'never heated', 'data sheet', 'customer'):
+        assert word in ' '.join(j.notes), (word, j.notes)
     no_skirt = j.body('cup_b').solid - box((-9, 9), (-9, 0.0), (-9, 9))
     assert any('slide apart' in s for s in catches.failures(with_body(j, 'cup_b', no_skirt)))
     refused(lambda: catches.magnetic_clasp('D11'), 'D41-N52')
