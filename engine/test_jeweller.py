@@ -178,6 +178,19 @@ def test_the_allowance_ends_a_job_and_warns_before():
         assert len(client.requests) == 5
 
 
+def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
+    def broken(self, notes):
+        raise KeyError('casting')
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [call('hand_over', notes='x'), call('stop', reason='unsafe', needed='x')])
+        (j.bench / 'build.py').write_text('x = 1')
+        j.shop.handover = type('H', (), {'tries': 0, '__call__': broken, 'kept': lambda self: None})()
+        assert j.run()['status'] == 'cannot_be_made'
+        told = client.requests[1]['messages'][-1]['content'][0]
+        assert told['is_error'] and "KeyError: 'casting'" in told['content'][0]['text'], told
+        assert 'in broken' in (j.log / 'errors.txt').read_text()
+
+
 def test_broken_and_cut_tool_calls_never_run():
     with tempfile.TemporaryDirectory() as d:
         cut = call('write', path='a.txt', text='half of')

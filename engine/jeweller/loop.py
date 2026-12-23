@@ -9,6 +9,7 @@ new one at the same bench: its files are its memory, not the talk.
     <job>/forms/          rough forms bought for sculpted parts, and what was paid
     <job>/handover/try_N  files, pictures and report of each time it handed over
     <job>/log/talk_N.jsonl   every message, with tokens and dollars so far
+    <job>/log/errors.txt     tracebacks of the workshop's own faults
     <job>/result.json     how it ended
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import json
 import shutil
 import time
+import traceback
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -143,6 +145,13 @@ class Job:
                     result['content'] = self.shop.use(call['name'], call['input'])
                 except ToolError as e:
                     result |= {'content': [{'type': 'text', 'text': str(e)}], 'is_error': True}
+                except NoAnswer:
+                    raise
+                except Exception as e:  # noqa: BLE001 - a fault of the workshop must not end the job; it is logged whole
+                    with (self.log / 'errors.txt').open('a', encoding='utf-8') as f:
+                        f.write(f'{call["name"]} {call["id"]}\n{traceback.format_exc()}\n')
+                    said = f'the workshop itself failed in {call["name"]}, not your files: {type(e).__name__}: {e}'
+                    result |= {'content': [{'type': 'text', 'text': said}], 'is_error': True}
             out.append(result)
         out[-1]['content'] = [*out[-1]['content'], {'type': 'text', 'text': self.used()[1]}]
         return out
