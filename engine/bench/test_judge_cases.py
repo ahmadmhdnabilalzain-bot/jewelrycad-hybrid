@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'analysis' / 'judge_card')]
 import cases
 import export
+import fine
 from bench import camera
 from bench.checklist import Order
 from bench.piece import Piece
@@ -67,6 +68,18 @@ def test_the_cases_are_named_and_packed_so_that_nothing_tells_the_answer():
             assert str(d) not in text and f'{r["case"]}/A.jpg' in text
             words = r['case'] + text.split('Look only at these')[1]
             assert 'one' not in words.split('/') and not any(f in r['case'] for f in cases.FAULTS)
+
+
+def test_each_fine_fault_is_small_and_shows_from_the_photo_camera():
+    true = plate()
+    big = cases.replace(true, stones=[cases.replace(s, size_mm=(5.0,)) for s in true.stones[::3]])
+    small = fine.spoil(big, 'stone_small', seed=2)          # 8 % of a 1.6 mm stone on this face is under what can be seen
+    assert small is not None and sum(a.size_mm != b.size_mm for a, b in zip(big.stones, small.stones)) == 1
+    for name in ('stone_gone', 'edge_soft', 'leaf_mirrored'):
+        bad = fine.spoil(true, name, seed=2)
+        assert bad is not None and fine.changed(true, bad) >= fine.MIN_PIXELS, name
+        assert bad.metal.is_watertight and abs(bad.metal.volume / true.metal.volume - 1) < .1, name
+    assert fine.spoil(true, 'shank_thin', seed=2) is None and fine.spoil(true, 'loop_turned', seed=2) is None
 
 
 if __name__ == '__main__':

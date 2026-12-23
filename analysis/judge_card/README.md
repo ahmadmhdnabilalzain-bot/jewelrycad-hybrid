@@ -17,3 +17,11 @@
 
 How a round is run: make the cases into folders with names that say nothing; give each fresh reader `card.txt` and nothing else;
 save the answer here; run the test. A true case that fails: look at its A.jpg first, the camera is wrong more often than the card.
+
+## The fine-fault set (RJ-04)
+
+`PYTHONPATH=engine:analysis/judge_card python analysis/judge_card/fine.py PIECES_DIR OUT --key KEY.json --seed N`: 30 cases,
+10 of them the piece unchanged, each other one with one small fault. Readers get `fine_brief.md`; the key stays outside the
+repository. Pass mark, fixed before any reading: every fault named, no true piece refused. A reading that refuses a faulty
+case for another reason does not count as naming its fault. Stand-in photos are renders of our own build, so this does not
+measure how often a right build is refused against a real photo.

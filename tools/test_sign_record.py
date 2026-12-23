@@ -145,10 +145,11 @@ def test_a_card_verdict_carries_the_round_it_judged():
                             encoding='utf-8')
         real, R.PIECES = R.PIECES, Path(t)
         try:
-            R.card(readings, {'k': 'p'})
+            R.card(readings, {'k': 'p'}, 'as delivered')
         finally:
             R.PIECES = real
         assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
+        assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['finish'] == 'as delivered'
 
 
 BAND = """import trimesh, numpy as np

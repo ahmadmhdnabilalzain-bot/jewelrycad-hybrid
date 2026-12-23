@@ -129,8 +129,14 @@ def test_the_verdict_is_recorded_in_the_sign_off_and_a_wrong_count_is_refused():
             raise AssertionError('a verdict without the build digest was recorded')
         except ValueError as e:
             assert 'build' in str(e), e
+        try:
+            judging.record(path, counted, date='2026-12-22', round=2, build='0' * 64)
+            raise AssertionError('a verdict that does not say which finish was shown was recorded')
+        except ValueError as e:
+            assert 'finish' in str(e), e
         assert json.loads(path.read_text(encoding='utf-8')) == {'castable': True}
-        judged = judging.record(path, counted, date='2026-12-22', round=2, build='0' * 64)
+        judged = judging.record(path, counted, date='2026-12-22', round=2, build='0' * 64, finish='plain polished gold')
+        assert judged['finish'] == 'plain polished gold'
         assert json.loads(path.read_text(encoding='utf-8')) == {'castable': True, 'judged': judged}
         assert (judged['card'], judged['round'], judged['yes'], judged['of'], judged['same_piece']) == (
             'agent/JUDGE.md', 2, 2, 3, True)

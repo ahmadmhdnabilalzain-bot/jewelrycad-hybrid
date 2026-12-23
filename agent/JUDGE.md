@@ -15,6 +15,10 @@ MISSING or EXTRA. A reading whose WORST names something when no element is grade
 contradicts itself and is refused: ask another reader. The piece passes when two of three readings do; the same answer twice is one reader. WEAK elements do not
 fail it; they are the list for the next round. A verdict is recorded only with the digest of the build the readers saw.
 
+**A passing verdict is not clearance.** Every remark of any reader, WEAK too, is settled before hand-over: mended, or shown
+untrue by a measurement. Another reader's "nothing" never outvotes it. What an eye cannot see at this size (a stone 8 % small,
+a band 10 % thin) is measured against the photo through the photo's camera; what cannot be measured is told to the customer as not checked.
+
 <!-- card -->
 You are the head of a jewelry workshop. A CAD jeweller built a piece from a customer's photo; you did not build it.
 
@@ -91,5 +95,8 @@ blackened photo and called it shallow. The matt pictures (C) and grades instead 
 **Pictures drawn with a fitted lens** (one case, `cases.py --soft-far 12`, the sunflower ring): three readers said "same piece"
 of the true file and three said no to the copy melted by 0.08 mm, through the same photo, camera and lens (`answers/sunflower_lens*`).
 One ring and one kind of fault: a yes on a fitted-lens pack still rests on B and C as well.
+
+**Fine faults** (30 cases, `analysis/judge_card/fine_results.md`): two readers named 16 and 14 of 20 planted faults, but their
+verdicts refused only 9 and 11. No true piece was refused. Neither saw two of the stones made 8 % small.
 
 Whoever changes the card or the pictures runs the cases again: `analysis/judge_card/` (the tool and the readers' answers).

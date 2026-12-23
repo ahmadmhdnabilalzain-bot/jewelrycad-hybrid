@@ -201,18 +201,18 @@ earlier:
   RENDER-22: [fixed, "render/scene.py:94 polish_normal"]
   RENDER-23: [open, "engine/render.py:807 small stones have no dispersion"]
 status:   # 2026-12-23, after the fixes on claude/audit-10-read-judge-render
-  RJ-01: [open, "no GPU host and no customer set approved; needs the founder's choice. Code for a smaller set: 60 minutes", 60]
+  RJ-01: [open, "waits for the founder: a GPU is a question with a price later, no rental now; the time out stands as a known gap (fix 26 works on the render cost)", 0]
   RJ-02: [fixed, eda616c, engine/test_render_inlays.py]   # inlays only; pictures are still drawn from the mesh before export cleaning
   RJ-03: [fixed, a6d9169, engine/test_card_design_match.py]   # recorded answers only; never run on the live model. Recorded judgments still replay the old rubric
-  RJ-04: [open, "the set below shows coarse faults only; fine faults, real photos and a proportion check in code are not done", 180]
+  RJ-04: [open, "fine set read (analysis/judge_card/fine_results.md): verdicts refused only 9 and 11 of 20 planted faults; measured stone and band compare, real photos and the second small set are not done", 180]
   RJ-05: [fixed, bb00613, engine/test_reader_wire.py]
   RJ-06: [fixed, 72f3b1f, engine/test_model_answer.py]   # the A/B judge still asks one order per pair: position bias not addressed
   RJ-07: [fixed, ec73ce5, engine/bench/test_judging.py]   # then 5a34734 (finished count) and 4d4efd7 (the agent's judge)
-  RJ-08: [fixed, a383e6e, engine/test_render_check.py]   # one gate in merge 4e8ee0f; among many stones of one kind a grey or wrong-coloured one still passes
+  RJ-08: [fixed, 5535ac00, engine/test_render_check.py]   # with c034a93e (graded front card). .40 unchanged; measured at the check preset, matrix studio, yellow gold: flat disc, tag, signet, fix 26's brooch and 32 real views all pass, dark share at most 0.18
   RJ-09: [fixed, 91fb4d8, engine/test_upright.py]   # and c7be953; the sheet scripts in tools/ still open photos raw
   RJ-10: [fixed, fd5843e, engine/test_render_judge.py]
   RJ-11: [fixed, 80646b5, tools/test_render_setup.py]
-  PC-09: [open, "from slice 14: record the finish in judged; not done", 20]
+  PC-09: [fixed, 51002e78, engine/bench/test_judging.py]   # the finish is recorded; drawing from the delivered file is 9867613 on fix 26
 rj04_measured:   # analysis/judge_card/cases.py set: 56 blind cases, four fresh readers, on the card before 1730e87
   true_builds: "14 of 14 said same piece (stand-in photos rendered from the build itself, so no real-photo noise)"
   planted_faults: "39 of 42 refused for the planted fault. Missed: back damage on a panther (refused for another reason), a stretched ring put down to framing, back damage named as worst but graded UNSEEN"

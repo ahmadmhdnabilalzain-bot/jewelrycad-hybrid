@@ -269,6 +269,26 @@ def test_stones_painted_over_block_the_view():
             R.piece_mask, R.seen_masks, R.object_masks, R.mesh_silhouette = saved
 
 
+def test_a_broad_flat_face_is_lit_and_nothing_else_is_relit():
+    """A mirror-flat face shows one patch of the tent: on a pendant's hero view that was the black flag (dark .72)."""
+    disc = trimesh.creation.cylinder(radius=10, height=1.4, sections=64)
+    disc.apply_transform(R.pose_matrix(disc, "pendant"))
+    ring = trimesh.creation.torus(9, 1.2, major_sections=64, minor_sections=32)
+    cam = lambda mesh, view: R.fit_camera(mesh.vertices, view, *R.VIEWS["pendant"][view], fill=R.MATRIX_FILL,
+                                          aspect_range=(1.0, 1.0))
+    hero = cam(disc, "hero")
+    before = R.face_levels(disc, hero, np.eye(3))
+    assert (before < R.FACE_DARK).mean() > .5, "the fault this test is about is gone: look again"
+    turn = R.tent_turn(disc, hero)
+    after = R.face_levels(disc, hero, turn)
+    assert (after < R.FACE_DARK).mean() < .05 and R._spread(after) >= R.FACE_GRADIENT_SET, after
+    top = cam(disc, "high")                                                     # one even colour: the white table
+    assert R._spread(R.face_levels(disc, top, np.eye(3))) < R.FACE_GRADIENT
+    assert R._spread(R.face_levels(disc, top, R.tent_turn(disc, top))) >= R.FACE_GRADIENT_SET
+    assert np.allclose(R.tent_turn(disc, cam(disc, "front")), np.eye(3))        # it was lit: left alone
+    assert np.allclose(R.tent_turn(ring, cam(ring, "hero")), np.eye(3))         # no broad flat face
+
+
 if __name__ == "__main__":
     for f in [v for k, v in dict(globals()).items() if k.startswith("test_")]:
         f()
