@@ -33,7 +33,8 @@ LOOP_R, LOOP_WIRE = 1.65, 1.1
 class Work:
     parts: list = field(default_factory=list)
     cuts: list = field(default_factory=list)
-    stones: list = field(default_factory=list)
+    seats: list = field(default_factory=list)          # stones.Seat: one stone, its cutters and bead heads
+    after: list = field(default_factory=list)          # metal added once every seat is cut: no seat may open it
     spots: list = field(default_factory=list)          # places for small stones, sized and set at the end
 
 
@@ -142,7 +143,7 @@ def _bail(work: Work, back: float) -> list:
     for line in read.BAIL_ARMS:
         path = solids.smooth(read.mm(crop, line))
         work.parts += solids.bar(np.c_[path, np.full(len(path), 1.5)], 0.55)
-    work.parts += solids.ring(loop_centre(), LOOP_R, LOOP_WIRE, 'X')
+    work.after += solids.ring(loop_centre(), LOOP_R, LOOP_WIRE, 'X')
     pave = [setting.Spot(*read.mm(c, [(x, y)])[0], read.length(c, d), top + back * 0.5)
             for c, x, y, d in read.BAIL_PAVE]
     collets = [(c, x, y, d, 2.6) for c, x, y, d in read.BAIL_COLLETS]
@@ -176,10 +177,9 @@ def plume(back: float) -> Work:
     work.parts.append(solids.slab(solids.edge(halo_cs, 0.35), read.HALO_TOP - 0.2, read.HALO_TOP + 0.3))
     crop, at, width, length = read.HALO_CENTRE
     cx, cy = read.mm(crop, [at])[0]
-    grips, cut, stone = setting.pear(cx, cy, read.length(crop, length), read.length(crop, width), read.HALO_TOP, back, 8)
+    grips, centre = setting.pear(cx, cy, read.length(crop, length), read.length(crop, width), read.HALO_TOP, back, 8)
     work.parts += grips
-    work.cuts += cut
-    work.stones.append(stone)
+    work.seats.append(centre)
 
     ring = [setting.Spot(*read.mm(c, [(x, y)])[0], read.length(c, d), read.HALO_TOP) for c, x, y, d in read.HALO]
     halo_poly = Polygon(halo)
@@ -197,10 +197,12 @@ def plume(back: float) -> Work:
            if all(np.hypot(s.x - o.x, s.y - o.y) > (s.seen + o.seen) / 2 + setting.GAP_MM for o in pave + top_collets)]
     round_ = setting.calibrated(top_collets) + setting.calibrated(ring, keep_out=centre_outline) \
         + setting.grown(setting.calibrated(pave + row), read.PAVE_GROW) + setting.calibrated(bail)
-    beads, cuts, stones = setting.rounds(round_, back)
+    rooms = _drop_rooms()                     # a stone there would lose its bead stems to the room
+    round_ = [(s, d) for s, d in round_
+              if (m3d.CrossSection.circle(d / 2 + setting.BED_MM, solids.SEG).translate([s.x, s.y]) ^ rooms).area() == 0]
+    beads, fitted = setting.rounds(round_, back)
     work.parts += beads
-    work.cuts += cuts
-    work.stones += stones
+    work.seats += fitted
 
     # the bail stem joins the top bezel, and that bezel joins the crest
     tx, ty = read.mm(read.COLLETS[2][0], [read.COLLETS[2][1:3]])[0]

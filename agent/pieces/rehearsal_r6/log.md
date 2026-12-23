@@ -21,3 +21,5 @@
 | 34 | `quick_check` crashed (IndexError in `Places.name`) on an empty findings mesh, made by my own ring with 0 path segments; the message named neither |
 | 36 | halo stones grown into the centre pear: `stones.grown` does not take `keep_out` |
 | 39 | quick check: overlap and stone gaps clean; still refused: coarse turns (a drop) and thin metal (machines, wire patches). Final sign-off started alone at 40 on this build, knowing it |
+| 44 | FIRST FULL RESULT: not castable, standard 29.16 g cast; 243 stone rejects (seats cut flat, then bent by the dome), bail loop opened by the bail seats, one V cut and one 0.23 mm wire. Lightweight not attempted |
+| 49 | fixed in the construction: seats and bead heads are moved rigidly to each domed stone, the loop is added after the seats; stone checks then 0 rejects on both weights; second sign-off started |

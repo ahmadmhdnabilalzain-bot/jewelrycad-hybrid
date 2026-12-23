@@ -67,6 +67,21 @@ def grown(chosen: list[tuple[Spot, float]], grow: float) -> list[tuple[Spot, flo
     return out
 
 
+@dataclass(frozen=True)
+class Seat:
+    """One stone, what is cut for it and the bead heads that stand over it. Kept together, so that all three can be
+    moved as one when the face is domed."""
+    stone: export.Stone
+    cuts: list
+    heads: list
+
+
+def _head(x: float, y: float, top: float, d: float) -> m3d.Manifold:
+    """A bead's ball alone: added again after the seat is cut, so that metal stands over the girdle."""
+    r = seats.bead_diameter(d) / 2
+    return solids.ball((x, y, top - UNDER_MM + BEAD_OVER_MM - r), r)
+
+
 def _bead(x: float, y: float, top: float, d: float) -> m3d.Manifold:
     r = seats.bead_diameter(d) / 2
     head = top - UNDER_MM + BEAD_OVER_MM - r
@@ -93,22 +108,24 @@ def _bead_places(at: tuple[Spot, float], others: list[tuple[Spot, float]]) -> li
 
 
 def rounds(chosen: list[tuple[Spot, float]], back: float):
-    """(beads, seat cutters, stones) of the round stones."""
-    beads, cuts, stones = [], [], []
+    """(bead stems and beds, seats) of the round stones."""
+    beads, fitted = [], []
     for spot, d in chosen:
         girdle = spot.top - UNDER_MM
         seat = girdle - seats.girdle_level('round', d)
         frame = seats.frame_at((spot.x, spot.y, seat), (0, 0, 1))
-        cuts += seats.seat_only(d, frame, depth=seat - back + 1.0).cutters
-        beads += [_bead(x, y, spot.top, d) for x, y in _bead_places((spot, d), chosen)]
+        places = _bead_places((spot, d), chosen)
+        beads += [_bead(x, y, spot.top, d) for x, y in places]
         bed = m3d.Manifold.cylinder(BEAD_ROOT_MM, d / 2 + BED_MM, d / 2 + BED_MM, solids.segments(d / 2 + BED_MM))
         beads.append(bed.translate([spot.x, spot.y, spot.top - BEAD_ROOT_MM]))
-        stones.append(export.Stone('round', (float(d),), (spot.x, spot.y, girdle), (0, 0, 1), 'pave'))
-    return beads, cuts, stones
+        stone = export.Stone('round', (float(d),), (spot.x, spot.y, girdle), (0, 0, 1), 'pave')
+        fitted.append(Seat(stone, seats.seat_only(d, frame, depth=seat - back + 1.0).cutters,
+                           [_head(x, y, spot.top, d) for x, y in places]))
+    return beads, fitted
 
 
 def pear(x: float, y: float, length: float, width: float, top: float, back: float, beads: int = 6):
-    """(beads, seat cutters, stone) of a pear with its point up."""
+    """(bead stems, seat) of a pear with its point up."""
     girdle = top - UNDER_MM
     seat = girdle - seats.girdle_level('pear', width)
     frame = np.eye(4)
@@ -117,10 +134,12 @@ def pear(x: float, y: float, length: float, width: float, top: float, back: floa
     cut = seats.fancy_seat('pear', length, width, frame, depth=seat - back + 1.0).cutters
     outline = seats.stone_outline('pear', length, width)
     round_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(outline, axis=0, append=outline[:1]), axis=1))]
-    grips = []
+    grips, heads = [], []
     for at in (np.arange(beads) + 0.5) * round_[-1] / beads:
         u, v = outline[np.searchsorted(round_[:-1], at, side='right') - 1]
         out = np.array([u, v]) / np.hypot(u, v) * 0.1
-        grips.append(_bead(x - (v + out[1]), y + u + out[0], top, 1.5))
+        at_x, at_y = x - (v + out[1]), y + u + out[0]
+        grips.append(_bead(at_x, at_y, top, 1.5))
+        heads.append(_head(at_x, at_y, top, 1.5))
     stone = export.Stone('pear', (float(length), float(width)), (x, y, girdle), (0, 0, 1), 'prong', (0, 1, 0))
-    return grips, cut, stone
+    return grips, Seat(stone, cut, heads)

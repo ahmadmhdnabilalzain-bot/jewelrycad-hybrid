@@ -15,6 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
 import trimesh
 
 HERE = Path(__file__).resolve().parent
@@ -37,16 +38,37 @@ DUST_MM3 = 0.05                             # a boolean's zero-volume chips, all
 BACK_MM = {False: 0.0, True: 0.55}          # where the back of the plates lies: standard, lightweight
 
 
-def casting(parts: list, cuts: list, name: str, shape=lambda body: body) -> trimesh.Trimesh:
-    """One casting: its parts fused, its seats cut. Raises when it falls apart."""
-    solid = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+def _frame(stone) -> np.ndarray:
+    z = np.array(stone.direction, float) / np.linalg.norm(stone.direction)
+    x = np.array(stone.x_axis or (1.0, 0.0, 0.0), float)
+    x -= z * float(x @ z)
+    x /= np.linalg.norm(x)
+    frame = np.eye(4)
+    frame[:3, :3], frame[:3, 3] = np.column_stack([x, np.cross(z, x), z]), stone.position
+    return frame
+
+
+def casting(name: str, parts: list, cuts: list, fitted: list, after: list | tuple = (),
+            shape=lambda body: body, place=lambda stone: stone) -> tuple[trimesh.Trimesh, list]:
+    """One casting and its stones. parts and cuts are fused flat and then shaped; each seat is cut and its bead
+    heads are added afterwards, moved rigidly to where its stone lies. Raises when it falls apart."""
+    body = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
     if cuts:
-        solid -= m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+        body -= m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+    stones, seat_cuts, heads = [], [], list(after)
+    for seat in fitted:
+        stone = place(seat.stone)
+        move = (_frame(stone) @ np.linalg.inv(_frame(seat.stone)))[:3]
+        stones.append(stone)
+        seat_cuts += [cut.transform(move) for cut in seat.cuts]
+        heads += [head.transform(move) for head in seat.heads]
+    solid = shape(body) - m3d.Manifold.batch_boolean(seat_cuts, m3d.OpType.Add)
+    solid = m3d.Manifold.batch_boolean([solid, *heads], m3d.OpType.Add)
     bodies = sorted(solid.decompose(), key=lambda m: -m.volume())
     loose = [(round(b.volume(), 3), [round(float(v), 1) for v in b.bounding_box()[:3]]) for b in bodies[1:]]
     if sum(v for v, _ in loose) > DUST_MM3:
         raise ValueError(f'{name}: falls into {len(bodies)} bodies, loose (mm3, corner): {loose[:8]}')
-    return seats.manifold_to_trimesh(shape(bodies[0]).simplify(MERGE_MM))
+    return seats.manifold_to_trimesh(bodies[0].simplify(MERGE_MM)), stones
 
 
 def lens() -> camera.Camera:
@@ -57,13 +79,14 @@ def lens() -> camera.Camera:
 def build(photo: Path, light: bool = False) -> Piece:
     back = BACK_MM[light]
     main = plume.plume(back)
-    castings = [casting(main.parts, main.cuts, 'plume', dome.solid)]
-    findings, stones = [], [dome.stone(s) for s in main.stones]
+    metal, stones = casting('plume', main.parts, main.cuts, main.seats, main.after, dome.solid, dome.stone)
+    castings, findings = [metal], []
     for drop in drops.drops(back):
         lift = float(dome.height(*drop.eye))                # a drop hangs where its leaf tip is
-        castings.append(casting(drop.parts, drop.cuts, drop.name).apply_translation((0, 0, lift)))
+        metal, hung = casting(drop.name, drop.parts, drop.cuts, drop.seats)
+        castings.append(metal.apply_translation((0, 0, lift)))
         findings.append((f'jump ring {drop.name}', drop.ring.apply_translation((0, 0, lift))))
-        stones += [replace(s, position=(*s.position[:2], s.position[2] + lift)) for s in drop.stones]
+        stones += [replace(s, position=(*s.position[:2], s.position[2] + lift)) for s in hung]
     order = checklist.Order('pendant', '18k', 'white', bodies=len(castings),
                             design='rehearsal_r6_light' if light else 'rehearsal_r6',
                             bail=Bail(plume.loop_centre(), 'X', CHAIN_MM))

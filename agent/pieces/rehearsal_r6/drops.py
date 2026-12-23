@@ -25,7 +25,7 @@ class Drop:
     name: str
     parts: list
     cuts: list
-    stones: list
+    seats: list                 # stones.Seat
     ring: trimesh.Trimesh       # the jump ring it hangs on (bought, 3DM only)
     eye: tuple[float, float]    # where the leaf tip's eye is, on the face
 
@@ -42,9 +42,9 @@ def _drop(name, middle, width, height, stone_at, stone_w, stone_l, stem_top, sma
 
     sx, sy = read.mm('drop', [stone_at])[0]
     length, wide = STONE_GROW * read.length('drop', stone_l), STONE_GROW * read.length('drop', stone_w)
-    grips, cuts, stone = setting.pear(sx, sy, length, wide, TOP, low)
+    grips, centre = setting.pear(sx, sy, length, wide, TOP, low)
     parts += grips
-    stones = [stone]
+    fitted_, cuts = [centre], []
 
     ex, ey = read.mm('drop', [stem_top])[0]
     eye = (ex, ey, EYE_Z)
@@ -57,10 +57,10 @@ def _drop(name, middle, width, height, stone_at, stone_w, stone_l, stem_top, sma
         size = chosen[0][1]
         parts.append(solids.slab(m3d.CrossSection.circle(size / 2 + 0.65, solids.SEG).translate([cx, cy]), low, TOP))
         parts += solids.bar([(cx, cy, EYE_Z), (ex, ey - EYE_R, EYE_Z)], 0.45)
-        beads, seat_cuts, rounds = setting.rounds(chosen, low)
-        parts, cuts, stones = parts + beads, cuts + seat_cuts, stones + rounds
+        beads, fitted = setting.rounds(chosen, low)
+        parts, fitted_ = parts + beads, fitted_ + fitted
     ring = solids.trimesh_of(solids.ring(np.array(eye) + (0, LINK_MM, 0), LINK_MM, 0.6, 'X'))
-    return Drop(name, parts, cuts, stones, ring, (ex, ey + 2 * LINK_MM))
+    return Drop(name, parts, cuts, fitted_, ring, (ex, ey + 2 * LINK_MM))
 
 
 def drops(back: float) -> list[Drop]:
