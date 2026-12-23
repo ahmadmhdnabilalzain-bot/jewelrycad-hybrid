@@ -201,11 +201,16 @@ def test_the_live_bench_builds_a_started_piece():
 
 
 def test_bases_on_one_plane_join_into_one_closed_body():
-    cam = camera.facing((600, 600), .1, (300, 300))
-    ring = lambda x, y, r: [[x + r * np.cos(a), y + r * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
-    parts = [start.solid('dome', ring(x, y, 60), cam, height_mm=4) for x, y in ((200, 200), (310, 200), (200, 330), (310, 330))]
-    parts.append(start.solid('plate', [[170, 220], [350, 220], [350, 310], [170, 310]], cam, thick_mm=3))
-    m = start.join(parts)
+    # a boss and a plate of one real reading (Met 451447, CC0): their union doubled a point, and a vertex merge tore it open
+    cam = camera.Camera(np.array([[0.9991888454818482, -0.030461239403572524, -0.02633939936007823],
+                                  [0.016100482710729613, 0.9017092032775056, -0.4320431543042054],
+                                  [0.03691104876771921, 0.431268623503547, 0.9014682184415725]]),
+                        148.07417269582706, 1657.3776426621193, 826.5147794631629, 571.0414140711546, 1586, 1270)
+    boss = [[767, 946], [763, 974], [752, 999], [736, 1021], [714, 1038], [688, 1048], [661, 1052], [633, 1048], [608, 1038],
+            [586, 1021], [569, 999], [559, 974], [555, 946], [559, 919], [569, 893], [586, 872], [608, 855], [633, 844],
+            [661, 841], [688, 844], [714, 855], [736, 872], [752, 893], [763, 919]]
+    m = start.join([start.solid('dome', boss, cam, ('top', 44.775), height_mm=8),
+                    start.solid('plate', [[542, 708], [1057, 708], [1057, 893], [542, 893]], cam, ('top', 44.775), thick_mm=5)])
     assert m.is_watertight and len(m.split(only_watertight=False)) == 1
 
 
