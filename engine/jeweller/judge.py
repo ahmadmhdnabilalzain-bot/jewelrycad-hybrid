@@ -7,6 +7,7 @@ reading grades the elements, the rule says yes or no, two of three readings deci
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 
 from bench import coarse_look, judging
 
@@ -42,12 +43,14 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
                     picture(Image.open(path).convert('RGB'))]
     content.append({'type': 'text', 'text': 'Measured on the files: ' + json.dumps(facts, sort_keys=True)})
-    readings: list[dict] = []
-    while len(readings) < judging.READERS:
+    # the first NEEDED readers are asked side by side: each is blind to the others, and the rule wants them all anyway.
+    # None of them can read the others' prompt cache, so each pays for the pictures once
+    with ThreadPoolExecutor(judging.NEEDED) as beside:
+        readings = list(beside.map(lambda _: _reading(model, content), range(judging.NEEDED)))
+    yes = sum(r['same_piece'] for r in readings)
+    while len(readings) < judging.READERS and judging.NEEDED not in (yes, len(readings) - yes):   # they disagree
         readings.append(_reading(model, content))
         yes = sum(r['same_piece'] for r in readings)
-        if judging.NEEDED in (yes, len(readings) - yes):              # the third reading could not change it
-            break
     same = yes >= judging.NEEDED
     told = [r for r in readings if r['same_piece'] == same]
     found = [e for r in told for e in r['elements'] if e['grade'] in (*judging.FAULTS, 'WEAK')]

@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -496,6 +497,22 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
             raise AssertionError('one form more than the job may buy')
         except workshop.ToolError as e:
             assert 'all 1 forms' in str(e)
+
+
+def test_the_first_two_readers_are_asked_side_by_side():
+    """Neither answer can change the other's question, so waiting for the first only costs the customer time."""
+    both = threading.Barrier(2, timeout=20)
+    said = text(json.dumps({'worst': 'x', 'workmanship': 'y', 'elements': [
+        {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]}))
+
+    def answer(_):
+        both.wait()                                       # breaks when the two are asked one after the other
+        return said
+    with tempfile.TemporaryDirectory() as d:
+        Image.new('RGB', (50, 50)).save(f'{d}/p.png')
+        client = Recorded([answer, answer])
+        got = judge.judge(model.Model(client, 'recorded'), f'{d}/p.png', {'photo': f'{d}/p.png'}, {})
+        assert (got['same_piece'], got['of'], len(client.requests)) == (True, 2, 2), got
 
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():

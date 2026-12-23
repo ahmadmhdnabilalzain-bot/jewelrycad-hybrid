@@ -7,6 +7,7 @@ JEWELLER_EFFORT; JEWELLER_PRICES, dollars per million tokens "input,output,cache
 from __future__ import annotations
 
 import os
+import threading
 import time
 from dataclasses import dataclass, field
 
@@ -27,6 +28,7 @@ class Meter:
     prices: tuple[float, float, float]
     dollars: float = 0.0
     tokens: dict = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)   # readers answer side by side
 
     def add(self, usage: dict) -> None:
         inp, out, read = self.prices
@@ -37,9 +39,10 @@ class Meter:
                'cache_1h': made.get('ephemeral_1h_input_tokens') or 0,
                'cache_5m': (made.get('ephemeral_5m_input_tokens') or 0) + max(rest, 0)}
         cost = {'input': inp, 'output': out, 'cache_read': read, 'cache_1h': 2 * inp, 'cache_5m': 1.25 * inp}
-        for k, n in got.items():
-            self.tokens[k] = self.tokens.get(k, 0) + n
-            self.dollars += n * cost[k] / 1e6
+        with self._lock:
+            for k, n in got.items():
+                self.tokens[k] = self.tokens.get(k, 0) + n
+                self.dollars += n * cost[k] / 1e6
 
 
 def echo(content: list[dict]) -> list[dict]:
