@@ -23,6 +23,7 @@ RISE_FROM = 1.0           # mm
 RISE_PER_ACROSS = 0.4     # higher than this the openings near the rim cannot be read from the top
 THICKNESS = (0.5, 1.2)    # mm
 RIM = 0.6                 # mm of solid metal along the edge
+FOOT = 0.3                # mm of upright face round the foot: a shallow dome cut flat ends in a knife edge there
 SEGMENTS = 360            # of the sphere
 
 
@@ -35,7 +36,8 @@ def dome(across: float, rise: float, holes, *, repeat: int = 1, thickness: float
         raise ValueError(f'a rise of {rise:g} mm: {RISE_FROM:g} to {RISE_PER_ACROSS * across:g} mm on this dome')
     if not THICKNESS[0] <= thickness <= THICKNESS[1]:
         raise ValueError(f'a thickness of {thickness:g} mm: {THICKNESS[0]:g} to {THICKNESS[1]:g} mm are built')
-    r = ((across / 2) ** 2 + rise ** 2) / (2 * rise)
+    up = rise - FOOT
+    r = ((across / 2) ** 2 + up ** 2) / (2 * up)
     # each opening as seen from the sphere's middle, on the plane one unit above it: a straight cut there is a cone here
     flat = []
     for i, hole in enumerate(holes):
@@ -46,10 +48,10 @@ def dome(across: float, rise: float, holes, *, repeat: int = 1, thickness: float
             if np.hypot(*q.T).max() >= across / 2:
                 raise ValueError(f'opening {i} runs off the dome')
             flat.append(Polygon(q / np.sqrt(r * r - (q ** 2).sum(1))[:, None]))
-    _check(flat, r, float(np.arccos(1 - rise / r)))
+    _check(flat, r, float(np.arccos(1 - up / r)))
     shell = m3d.Manifold.sphere(r, SEGMENTS) - m3d.Manifold.sphere(r - thickness, SEGMENTS)
     shell = shell.translate((0, 0, rise - r))
-    shell = shell ^ m3d.Manifold.cube((2 * r, 2 * r, rise + 1)).translate((-r, -r, 0))
+    shell = shell ^ m3d.Manifold.cylinder(rise + 1, across / 2, across / 2, SEGMENTS)
     low = 0.5 * (r - thickness) * (1 - rise / r)                          # below the inside of the rim
     cuts = []
     for opening in flat:
