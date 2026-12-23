@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "engine")]
+import preprocess  # noqa: E402
 
 KEYS = ("H1", "H2", "H3", "H6", "W1", "W2", "W3")
 
@@ -44,7 +45,7 @@ def sheet(job_dir: Path, photo: Path, out: Path):
     """The photo, then the CAD renders with stones, then the metal alone (hero and the next two views)."""
     from PIL import Image, ImageDraw
     S = 560
-    tiles = [("photo", Image.open(photo).convert("RGB"))]
+    tiles = [("photo", preprocess.open_photo(photo).convert("RGB"))]
     for sub, tag in (("renders/with_stones", "CAD, stones"), ("renders/metal_only", "CAD, metal")):
         for p in sorted((job_dir / sub).glob("render_0*.png"))[:3]:
             tiles.append((f"{tag} {p.stem[-2:]}", Image.open(p).convert("RGB")))

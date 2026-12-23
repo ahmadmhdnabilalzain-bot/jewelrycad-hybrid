@@ -212,3 +212,19 @@ earlier:
   STONES-17: [fixed, "engine/seats.py:54, engine/seats.py:527"]
   STONES-20: [fixed, "engine/seat_stones.py:1022"]
   STONES-21: [fixed, "engine/seat_detect.py:737"]
+# Closing round, 2026-12-23. Hashes and tests are from each fix's commit; the red-without-the-fix run was not repeated today.
+status:
+  PS-01: [fixed, f7eab5e4, "engine/bench/test_pave.py::test_a_clicked_stone_moved_past_what_it_gives_is_a_problem"]
+  PS-02: [fixed, f7eab5e4, "engine/bench/test_pave.py::test_a_clicked_stone_left_out_is_a_problem"]
+  PS-03: [fixed, eeecbe2f, "engine/bench/test_flat_camera.py, test_link_cameras.py (also 96b504d2, 55283e15, b1e47941, ffd6d4e9)"]
+  PS-04: [fixed, 96b504d2, "engine/bench/test_flat_camera.py"]
+  PS-05: [fixed, fee240f6, "engine/bench/test_stones_on_photo.py::test_rows_with_bare_gold_round_them"]
+  PS-06: [fixed, 951f1cc2, "engine/bench/test_pave.py::test_a_seen_size_far_outside_the_fields_sizes_is_refused"]
+  PS-07: [fixed, 31d89440, "engine/bench/test_pave.py::test_every_stone_the_photo_does_not_show_is_named"]
+  PS-08: [open, "not fixed on this branch or base b88338f7: the fix 56ab8de1 is on claude/audit-04-castable, -07, -12; merge it from there (my earlier fixed line was wrong)", 0]
+  PS-09: [fixed, e24accbb, "engine/bench/test_camera.py::test_a_camera_that_does_not_fit_the_outline_is_refused"]
+  PS-10: [fixed, 40df6ee8, "engine/bench/test_pave.py (the fill=False test now runs)"]
+  PS-11: [not_worth, "find_stones places and sizes feed lay='centres', which keeps graded rows (f9de1300, pages only); no rows function"]
+  # Found after the audit, same slice. Public photos, stones by eye (b8995fd1):
+  STONE-RATE: [open, "nine photos not used to set the limits: 19 of 38 found, 19 missed, 0 false; the nine used: 37 of 38, 8 false. By hand all 38 are placed. To close it needs held-out photos with stones marked by a person: the two bars that refuse the halo and the flower cannot be moved on the two photos they rest on", 240]
+  STONE-LONE-WHITE: [open, "a lone large stone on white metal is never read as one: refused or partly read (N6 left 2 false)", 240]

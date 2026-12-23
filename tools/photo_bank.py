@@ -9,16 +9,20 @@
     uv run python tools/photo_bank.py verify         # every listed link opens and still has its hash
     uv run python tools/photo_bank.py restore        # lists from the backup zip → check digests, download the photos
     uv run python tools/photo_bank.py scorable SPLIT # the records of one split that may still count in the proof
+    uv run python tools/photo_bank.py spend ID...    # these photos were shown to someone who builds
 
 The bank is a sealed exam. Its queries, photos and lists live in PHOTO_BANK_DIR (default ~/photo_bank), never in
-the repository: the only committed file is analysis/proof_plan/photos/manifest.yaml with counts and digests.
+the repository: what is committed is analysis/proof_plan/photos/manifest.yaml with counts and digests, and spent.txt.
 
 A label is one line of <bank>/labels/*.jsonl:
     {"id", "accept", "kind", "difficulty", "hard", "view", "background", "worn", "phone", "refusal"}
 `refusal` is null for a jewelry photo, else why the engine must answer with a polite request for a better photo.
 
-A photo that was shown to anyone who builds gets one line {"id", ...} in <bank>/used.jsonl. It no longer counts:
-`verify`, `restore` and `scorable` leave its object out, and `build` refuses to deal the lists again.
+A photo that was shown to anyone who builds is spent (`spend`; tools/proof_score.py `start` does it for the sealed
+split): one line {"id"} in <bank>/used.jsonl and one line "<sha256 of the photo> <unix time it was first shown>" in
+analysis/proof_plan/photos/spent.txt, which is committed, so that a lost machine does not make the photo new again. The
+line names nobody and links to nothing. A spent photo no longer counts: `verify`, `restore` and `scorable` leave its
+object out, and no bank deals it again.
 """
 from __future__ import annotations
 
@@ -30,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -41,6 +46,7 @@ from photo_bank_sources import PICTURES, SOURCES, Http, SourceError, Throttled, 
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'analysis' / 'proof_plan' / 'photos' / 'manifest.yaml'
+SPENT = MANIFEST.with_name('spent.txt')
 
 KINDS = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
 DIFFICULTIES = ('very_complex', 'complex', 'simple')
@@ -73,6 +79,38 @@ def read_jsonl(path: Path) -> list[dict]:
 def append_jsonl(path: Path, row: dict) -> None:
     with path.open('a') as out:
         out.write(json.dumps(row) + '\n')
+
+
+def read_spent() -> dict[str, int]:
+    """{sha256 of a spent photo: when it was first shown}. A line that is neither a comment nor one of these stops the
+    run: a damaged record would let a shown photo count as new."""
+    out: dict[str, int] = {}
+    for n, line in enumerate(SPENT.read_text(encoding='utf-8').splitlines() if SPENT.exists() else [], 1):
+        if not line.strip() or line.startswith('#'):
+            continue
+        found = re.fullmatch(r'([0-9a-f]{64}) ([0-9]+)', line.strip())
+        if not found:
+            raise SystemExit(f'photo_bank: {SPENT} line {n} is not "<sha256> <unix time>"')
+        out.setdefault(found[1], int(found[2]))
+    return out
+
+
+def spend(photo_id: str, sha256: str, now: float | None = None) -> None:
+    """The photo was shown to someone who builds. Written to the bank and to the committed record."""
+    append_jsonl(bank_dir() / 'used.jsonl', {'id': photo_id})
+    if sha256 not in read_spent():
+        with SPENT.open('a', encoding='utf-8') as out:
+            out.write(f'{sha256} {int(time.time() if now is None else now)}\n')
+
+
+def spend_listed(ids: list[str]) -> None:
+    listed = {row['id']: row['sha256'] for rows in read_lists(bank_dir()).values() for row in rows}
+    unknown = [i for i in ids if i not in listed]
+    if unknown:
+        raise SystemExit(f'photo_bank: no list names: {", ".join(unknown)}')
+    for photo_id in ids:
+        spend(photo_id, listed[photo_id])
+    print(f'{len(ids)} spent; commit {SPENT} and push it')
 
 
 def to_hex(bits) -> str:
@@ -254,11 +292,13 @@ def records(bank: Path) -> list[dict]:
     known photos grow after a photo was fetched."""
     sources = {r['id']: r for r in read_jsonl(bank / 'candidates.jsonl')}
     labels = read_labels(bank)
-    seen, hashes = seen_objects(), known_hashes(bank)
+    seen, hashes, spent = seen_objects(), known_hashes(bank), read_spent()
     out = []
     for row in read_jsonl(bank / 'fetched.jsonl'):
         label = labels.get(row['id'])
         if 'file' not in row or not label or not label['accept'] or is_seen(sources[row['id']], seen):
+            continue
+        if row['sha256'] in spent:
             continue
         if any(distance(row['dhash'], other) <= NEAR_DUPLICATE_BITS for other in hashes):
             continue
@@ -374,7 +414,7 @@ def read_lists(bank: Path) -> dict[str, list[dict]]:
 
 
 def unused_rows(bank: Path) -> dict[str, list[dict]]:
-    """Every split without the objects named in used.jsonl. A used line that matches nothing stops the run: a typo
+    """Every split without the objects named in used.jsonl or spent in the committed record. A used line that matches nothing stops the run: a typo
     there would let a shown photo count in the proof."""
     lists = read_lists(bank)
     used = read_jsonl(bank / 'used.jsonl')
@@ -382,7 +422,9 @@ def unused_rows(bank: Path) -> dict[str, list[dict]]:
     unknown = sorted(row['id'] for row in used if object_of(row) not in listed)
     if unknown:
         raise SystemExit(f'photo_bank: used.jsonl names photos that are in no list: {", ".join(unknown)}')
+    spent = read_spent()
     out = {object_of(row) for row in used}
+    out |= {object_of(row) for rows in lists.values() for row in rows if row['sha256'] in spent}
     return {name: [row for row in rows if object_of(row) not in out] for name, rows in lists.items()}
 
 
@@ -500,7 +542,7 @@ def scorable(split: str) -> None:
         print(json.dumps(row, default=str))
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('known').add_argument('folders', nargs='+')
@@ -509,7 +551,8 @@ def main() -> None:
     for name in ('sheets', 'build', 'audit', 'verify', 'restore'):
         commands.add_parser(name)
     commands.add_parser('scorable').add_argument('split')
-    args = parser.parse_args()
+    commands.add_parser('spend').add_argument('ids', nargs='+')
+    args = parser.parse_args(argv)
     if args.command == 'known':
         known(args.folders)
     elif args.command == 'search':
@@ -524,6 +567,8 @@ def main() -> None:
         audit()
     elif args.command == 'restore':
         restore(Http())
+    elif args.command == 'spend':
+        spend_listed(args.ids)
     elif args.command == 'scorable':
         scorable(args.split)
     else:

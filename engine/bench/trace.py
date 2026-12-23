@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image, ImageDraw
+import preprocess
 
 BACKGROUND = (120, 170, 255)      # shows holes that go through the piece; a photo's own black or white would hide them
 
@@ -93,7 +94,7 @@ def to_chart(cam, chart, pixels) -> np.ndarray:
 
 
 def _photo(photo) -> Image.Image:
-    im = (photo if isinstance(photo, Image.Image) else Image.open(photo)).convert('RGBA')
+    im = preprocess.open_photo(photo).convert('RGBA')
     bg = Image.new('RGBA', im.size, (*BACKGROUND, 255))
     bg.alpha_composite(im)
     return bg.convert('RGB')

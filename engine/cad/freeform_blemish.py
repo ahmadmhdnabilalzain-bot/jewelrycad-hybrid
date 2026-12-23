@@ -26,12 +26,15 @@ DELIVERED_R_MM = 0.12     # normals of the delivered surface are averaged over t
 REFERENCE_R_MM = 0.20     # ... of the sketch over this: its voxel stairs vanish too
 MATCH_MM = 0.15           # sketch surface this much further than the nearest still speaks for a point
 MATCH_SAMPLES = 160       # ... at most so many samples of it
+FIRST_SAMPLES = 16        # ... of which these, the nearest, settle every point that is plainly no blemish
 REACH_MM = 1.0            # delivered surface further from the sketch than this is not compared
 BAD_DEG = 30.0            # facing this differently from every sketch surface near it is a blemish
 PATCH_MIN_MM2 = 0.05      # smaller bad patches are sampling noise
 BORE_COS = 0.995           # a point of the exact finger hole faces the axis this squarely ...
 BORE_TOL_MM = 0.015        # ... on one radius within this ...
 BORE_SHARE = 0.05          # ... shared by this much of the whole surface: a sketch's own bore is not that round
+PAD_SIDE_MM = 0.3          # a pad's junction with the body, beside and above it
+PAD_BELOW_MM = 0.8         # ... and its footing under the surface
 SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside its stone's half width ...
 SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
 SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
@@ -59,17 +62,21 @@ def _sample(mesh: trimesh.Trimesh, radius: float, seed: int):
 
 def _facing(points, normals, ref, ref_normals):
     """(near, best): whether sketch surface lies within REACH_MM of each point, and the largest cosine between the
-    point's normal and any sketch normal as close as the nearest one plus MATCH_MM. Beside an edge of the sketch both
+    point's normal and any sketch normal as close as the nearest one plus MATCH_MM (for a point that faces within
+    BAD_DEG, a cosine that large already, not necessarily the largest). Beside an edge of the sketch both
     of its faces are that close, so a sharp or rounded edge is no blemish; a face no sketch surface there shares is."""
     tree = cKDTree(ref)
-    near, best = np.zeros(len(points), bool), np.ones(len(points))
-    for i in range(0, len(points), 50_000):
-        p = points[i:i + 50_000]
-        d, j = tree.query(p, k=MATCH_SAMPLES, distance_upper_bound=REACH_MM + MATCH_MM, workers=-1)
-        near[i:i + 50_000] = d[:, 0] <= REACH_MM
-        used = d <= d[:, :1] + MATCH_MM
-        dots = np.einsum("nkj,nj->nk", ref_normals[np.where(j < len(ref), j, 0)], normals[i:i + 50_000])
-        best[i:i + 50_000] = np.where(used & (j < len(ref)), dots, -1.0).max(axis=1)
+    near, best = np.zeros(len(points), bool), np.full(len(points), -1.0)
+    todo = np.arange(len(points))
+    for k in (FIRST_SAMPLES, MATCH_SAMPLES):   # more samples only raise the cosine: ask again for the doubtful ones
+        for i in range(0, len(todo), 50_000):
+            at = todo[i:i + 50_000]
+            d, j = tree.query(points[at], k=k, distance_upper_bound=REACH_MM + MATCH_MM, workers=-1)
+            near[at] = d[:, 0] <= REACH_MM
+            used = d <= d[:, :1] + MATCH_MM
+            dots = np.einsum("nkj,nj->nk", ref_normals[np.where(j < len(ref), j, 0)], normals[at])
+            best[at] = np.where(used & (j < len(ref)), dots, -1.0).max(axis=1)
+        todo = todo[near[todo] & (best[todo] < np.cos(np.radians(BAD_DEG)))]
     return near, best
 
 
@@ -96,6 +103,21 @@ def _in_seats(points: np.ndarray, stones) -> np.ndarray:
     return inside
 
 
+def _on_pads(points: np.ndarray, pads) -> np.ndarray:
+    """Which points lie on a bail, post or clasp pad (its record in the build report: surface, top, diameter_mm):
+    exact CAD the sketch never had."""
+    on = np.zeros(len(points), bool)
+    for pad in pads:
+        foot, top = np.asarray(pad["surface"], float), np.asarray(pad["top"], float)
+        height = np.linalg.norm(top - foot)
+        axis = (top - foot) / height
+        rel = points - foot
+        along = rel @ axis
+        side = np.linalg.norm(rel - along[:, None] * axis, axis=1)
+        on |= (side <= pad["diameter_mm"] / 2 + PAD_SIDE_MM) & (along >= -PAD_BELOW_MM) & (along <= height + PAD_SIDE_MM)
+    return on
+
+
 def _patches(points: np.ndarray, per_point: float) -> list[dict]:
     """Touching bad points as patches of at least PATCH_MIN_MM2, largest first."""
     if not len(points):
@@ -110,25 +132,25 @@ def _patches(points: np.ndarray, per_point: float) -> list[dict]:
             for k in keep]
 
 
-def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, stones=()) -> dict:
+def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, stones=(), pads=()) -> dict:
     """{'patches', 'bad_mm2', 'compared_mm2', 'worst': [{'at', 'mm2'}]} of `mesh` against the sketch `reference`."""
     points, normals, per_point = _sample(mesh, DELIVERED_R_MM, seed=0)
     fine, coarse = (_sample(reference, r, seed=s) for s, r in ((1, DELIVERED_R_MM), (2, REFERENCE_R_MM)))
     # the sketch at both scales: its beads and grooves as they are, and its faces without the voxel stairs
     ref, ref_normals = (np.concatenate([a[::2], b[::2]]) for a, b in zip(fine[:2], coarse[:2]))
     compared, best = _facing(points, normals, ref, ref_normals)
-    compared &= ~_exact_bore(points, normals) & ~_in_seats(points, stones)
+    compared &= ~_exact_bore(points, normals) & ~_in_seats(points, stones) & ~_on_pads(points, pads)
     bad = compared & (best < np.cos(np.radians(BAD_DEG)))
     patches = _patches(points[bad], per_point)
     return {"patches": len(patches), "bad_mm2": round(float(sum(p["mm2"] for p in patches)), 3),
             "compared_mm2": round(float(compared.sum() * per_point), 1), "worst": patches[:10]}
 
 
-def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=()) -> dict:
+def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), pads=()) -> dict:
     """engine/cad/quality.py's shape of a check. Without a reference there is nothing to grade."""
     if reference is None:
         return {"pass": True, "graded": False}
-    found = measure(mesh, reference, stones)
+    found = measure(mesh, reference, stones, pads)
     ok = found["bad_mm2"] <= BAD_MM2
     why = [] if ok else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
     rejects = [] if ok else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",
