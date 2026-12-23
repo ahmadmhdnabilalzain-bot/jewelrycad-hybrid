@@ -149,18 +149,69 @@ def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
         assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
 
 
+def _by_hand(d, at=(0.0, 0.0)):
+    """A seat no library cutter made: a plain wall round the girdle, so no seat record."""
+    ring = m3d.Manifold.cylinder(1, d, d, 96, True) - m3d.Manifold.cylinder(2, d / 2 + .02, d / 2 + .02, 96, True)
+    return ring.translate((*at, 0)), export.Stone('round', (d,), (*at, 0.0), (0, 0, 1), 'bezel')
+
+
 def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
-    lone_metal, lone = _built(1.5)['bezel']
-    pair = [_pave(1.5, (x, 0.0)) for x in (0.0, 5.0)]
-    trio = [_pave(1.5, (x, 0.0)) for x in (0.0, 5.0, 10.0)]
-    for metal, stones, named in ((lone_metal, [lone], 'stone 0'),
+    pair = [_by_hand(1.5, (x, 7.0)) for x in (0.0, 5.0)]
+    for metal, stones, named in ((pair[0][0], [pair[0][1]], 'stone 0'),
                                  (m3d.Manifold.batch_boolean([m for m, _ in pair], m3d.OpType.Add), [s for _, s in pair], 'stones 0, 1')):
         found, still_open = gem_fit.check(metal, stones)
         assert found == [] and len(still_open) == 1, (found, still_open)
         assert still_open[0].startswith(f'open: {named} (round 1.50 mm): height not read'), still_open
         assert 'section picture' in still_open[0] and '1000 px' in still_open[0]
-    metal = m3d.Manifold.batch_boolean([m for m, _ in trio], m3d.OpType.Add)
-    assert gem_fit.check(metal, [s for _, s in trio]) == ([], [])
+
+
+def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
+    for shape, L, W in (('round', 1.5, 1.5), ('round', 6.5, 6.5), ('oval', 6.0, 4.0), ('pear', 6.0, 4.0)):
+        part = heads.bezel_head(shape, L, W)
+        metal, stone = _head(heads.bezel_head, W) if shape == 'round' else (None, None)
+        if metal is None:
+            metal = part.shape if isinstance(part.shape, m3d.Manifold) else seats.cq_to_manifold(part.shape)
+            for cut in part.cutters:
+                metal -= getattr(cut, 'solid', cut)
+            stone = part.stones[0]
+        stone = _as_export(stone)
+        metal = seats.manifold_to_trimesh(metal)                     # what a build hands to the sign-off
+        assert gem_fit.check(metal, [stone]) == ([], []), (shape, W, gem_fit.check(metal, [stone]))
+        for planted in (_moved(stone, up=.1), _moved(stone, up=-.1), _moved(stone, tilt=5),
+                        export.Stone(shape, tuple(v * .97 for v in stone.size_mm), stone.position, stone.direction,
+                                     stone.setting, stone.x_axis)):
+            found, still_open = gem_fit.check(metal, [planted])
+            assert found and still_open == [], (shape, W, planted, found, still_open)
+
+
+def test_a_group_moved_as_a_whole_is_caught_by_the_record():
+    seats_at = [_pave(1.5, (x, 3.0)) for x in (0.0, 5.0, 10.0)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    assert gem_fit.check(metal, stones) == ([], [])
+    found, _ = gem_fit.check(metal, [_moved(s, up=.1) for s in stones])
+    assert sum('seat was cut for' in line for line in found) == 3, found
+
+
+def test_a_seat_the_metal_no_longer_shows_is_an_open_line():
+    metal, stone = _head(heads.bezel_head, 2.0)
+    filled = metal + m3d.Manifold.cylinder(1.6, 1.2, 1.2, 96, True)     # a later tool poured metal into the seat
+    found, still_open = gem_fit.check(seats.manifold_to_trimesh(filled), [_as_export(stone)])
+    assert any('height' in line for line in still_open), (found, still_open)
+
+
+def test_claws_opened_for_casting_keep_the_record_of_the_closed_mesh():
+    metal, stone = _head(heads.bezel_head, 2.0)
+    closed = seats.manifold_to_trimesh(metal)
+    cast = closed.copy()
+    cast.metadata.clear()                                             # claws.open_claws rebuilds the mesh
+    assert gem_fit.check(cast, [_as_export(stone)])[1], 'without the record the height is open'
+    assert gem_fit.check(cast, [_as_export(stone)], closed) == ([], [])
+
+
+def _as_export(stone):
+    from cad import quality
+    return quality._export_stone(stone)
 
 
 def test_an_oval_and_a_pear_are_open_lines_raised_tilted_or_not():
@@ -174,9 +225,9 @@ def test_an_oval_and_a_pear_are_open_lines_raised_tilted_or_not():
 
 
 def test_the_sign_off_holds_a_lone_stone_with_a_named_open_line():
-    metal, stone = _built(1.5)['bezel']
+    metal, stone = _by_hand(1.5)
     with tempfile.TemporaryDirectory() as out:
-        report = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, 1.0)], checklist.Order('brooch'), out)
+        report = checklist.sign_off(seats.manifold_to_trimesh(metal), [stone], checklist.Order('brooch'), out)
     assert any(line.startswith('stones: open: stone 0 ') for line in report['failing']), report['failing']
 
 

@@ -384,7 +384,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
-    faults, still_open = gem_fit.check(metal, stones)
+    faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)

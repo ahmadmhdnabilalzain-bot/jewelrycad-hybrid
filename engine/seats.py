@@ -254,7 +254,8 @@ def cq_to_manifold(obj, tol: float = TESS_TOL, ang: float = TESS_ANG) -> m3d.Man
     v, t = shape.tessellate(tol, ang)
     tm = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(t), process=True)
     tm.merge_vertices()
-    return trimesh_to_manifold(tm)
+    man = trimesh_to_manifold(tm)
+    return tag_seat(man, *obj.seat) if hasattr(obj, "seat") else man
 
 
 def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
@@ -266,10 +267,30 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
     return man
 
 
+# The seat record: every library seat cutter is tagged where it is made, the mesh kernel carries the tag and the pose
+# through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
+CUTS: dict[int, tuple] = {}     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
+def tag_seat(cutter: m3d.Manifold, shape: str, L: float, W: float, z: float) -> m3d.Manifold:
+    cutter = cutter.as_original()
+    CUTS[cutter.original_id()] = (shape, float(L), float(W), float(z), cutter)
+    return cutter
+
+
+def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[int, np.ndarray]]:
+    """(tag, 3x4 pose) of every tagged seat that left a face on this solid."""
+    mesh = man.to_mesh() if mesh is None else mesh
+    ids = np.asarray(mesh.run_original_id)
+    if not len(ids):
+        return []
+    poses = np.asarray(mesh.run_transform, float).reshape(len(ids), 4, 3)
+    return [(tag, pose.T) for tag, pose in zip(ids.tolist(), poses) if tag in CUTS]
+
+
 def manifold_to_trimesh(man: m3d.Manifold) -> trimesh.Trimesh:
+    """metadata['seats'] carries the seat record with its own mesh; a later rebuild of the mesh drops it."""
     mesh = man.to_mesh()
     return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts),
-                           process=False)
+                           metadata={"seats": read_seats(man, mesh)}, process=False)
 
 
 def place(man: m3d.Manifold, frame: np.ndarray) -> m3d.Manifold:
@@ -304,7 +325,9 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
         pavilion = max(GEM["pavilion_deg"], 90 - cone_half_angle_deg)
         bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion))) - HOLE_PAST
         pts += [(r_h, -cd), (r_h, bottom), (0, bottom)]
-    return _revolve(pts)
+    cutter = _revolve(pts)
+    cutter.seat = ("round", d, d, girdle_level("round", d))      # read by cq_to_manifold
+    return cutter
 
 
 def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = RULES["cip_fit"],
@@ -920,7 +943,8 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
         h = cs.scale((hole_ratio, hole_ratio))
         bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg) - HOLE_PAST
         parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
-    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    cutter = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    return tag_seat(cutter, shape, L, W, girdle_level(shape, W, pavilion_deg))
 
 
 def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: float,
