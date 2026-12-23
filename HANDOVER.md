@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 00:44 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 00:49 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -64,7 +64,7 @@ says why no lighter one is safe. Print the score from the records:
 | **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the 17 is firm for the standard versions only |
 | **Not castable today: 1** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
 | Dropped | CB19 |
-| Public pieces outside the 24, read from their records: 19 | 8 done: H5, N6, neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); castable only 6; not signed 5. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
+| Public pieces outside the 24, read from their records: 19 | 9 done: H5, N6, glbr0031 (26.8 g, its zirconias cast in place), neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); castable only 6; not signed 4. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
 
 The finished ones, as cast (18k, read from their records). A printer counts only when casting can also fill its kind of pattern: a
 wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). CB18 is one earring.
@@ -158,9 +158,9 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
 | `proof-05-earrings` | CB18 done; CB17 round 4 |
 | `proof-06-necklaces` | `bench.hanging` (how a pendant, drop or earring hangs) is in the base; it warns, it never decides "castable". Now: the three bracelet tests of over 900 s, faster engine code first |
-| `proof-10-reader-judges` | `tools/proof_score.py`, the command that scores the proof of 60 photos, is in the base; its own test is slow (over 9 minutes) and one full dry run with spoiled deliveries is still to be shown. It is not an operating system sandbox |
+| `proof-10-reader-judges` | the proof scorer's test takes 4 minutes for 9. Now: a dry run of the whole proof chain with spoiled deliveries |
 | `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
-| `proof-13-proof-runner` | records and table of the public pieces are in; now glbr0031 with claws cast open, the panther ring's head, light versions from the tool's own answer |
+| `proof-13-proof-runner` | glbr0031 is done (stones cast in place). Now the panther ring's head, then N7 redesigned |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): do not merge before its own review is answered |
 | `proof-18-design-brief` | swivel rings, hoop closures, `bench.pin_catch`, `bench.break_through` are in the base. Now: the design brief is full (30,000 characters); it gets a budget per section and a ranking |
