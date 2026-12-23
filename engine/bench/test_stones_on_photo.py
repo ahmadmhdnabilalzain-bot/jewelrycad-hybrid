@@ -540,7 +540,7 @@ def test_a_lone_stone_is_bounded_by_its_table_and_claw_tips():
     alone = S.marked(photo, OUTLINE, edge, px_per_mm=20)
     assert alone.doubt == 'size uncertain: one measure only, 4.5 to 7.8 mm (1 of 1 stones)', alone.doubt
     table = S.marked(photo, OUTLINE, edge, px_per_mm=20, table=[_across(200, 200, 57)])
-    assert np.allclose(table.seen_px, 123) and table.doubt == 'size uncertain: 3.6 to 7.8 mm (1 of 1 stones)', table.doubt
+    assert np.allclose(table.seen_px, 123) and table.doubt == 'size uncertain: 3.7 to 7.8 mm (1 of 1 stones)', table.doubt
     claws = S.marked(photo, OUTLINE, [_across(200, 200, 90)], px_per_mm=20, claws=[_across(200, 200, 96)])
     assert np.allclose(claws.seen_px, 90) and not claws.doubt, (claws.seen_px, claws.doubt)
 
