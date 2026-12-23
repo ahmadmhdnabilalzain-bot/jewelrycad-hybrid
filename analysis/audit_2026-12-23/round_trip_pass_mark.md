@@ -25,6 +25,10 @@ same day, also before any real run.
    than 0.15 mm2 lies more than 0.12 mm off the other, after the overall size (line 1's business) is taken out. A lost
    claw, bead or line must not drown in an average. Frozen at the commit that adds this line.
 
+9. Fine miss, added 2026-12-23 before any real run: as line 8, but no patch of more than 0.05 mm2 lies more than
+   0.07 mm off, measured to the other surface, after the size and an even skin of up to 0.05 mm are taken out. It is
+   what catches a lost fine line or a softened edge. Frozen at the commit that adds this line.
+
 The hidden side is reported apart. Time is written down: photo to finished file, target one hour.
 
 Planted on practice files (one each, 2026-12-23): a motif moved 1 mm, a claw cut off, relief 30 % shallower and one

@@ -51,6 +51,8 @@ PATCH_MM = 2.0                  # the pass mark's patch: its side
 PATCH_LIMIT = 0.25              # mm, the pass mark's worst patch
 LOCAL_DEPTH, LOCAL_AREA = 0.12, 0.15    # mm, mm2: the largest patch of the seen side that may lie that far off
 DENSE, LOCAL_POINTS = 2_000_000, 200_000
+FINE_DEPTH, FINE_AREA = 0.07, 0.05      # line 9: the same, finer; measured to the other surface, not to its samples
+FINE_SKIN = 0.05                        # mm: an even skin this thick is the same piece to line 9
 KINDS = {'ring': 'finger size: inner diameter', 'bangle': 'inner width across', 'bracelet': 'worn length',
          'station': 'largest outer width of a station', 'pendant': 'largest outer width'}
 KEEP, CAP = 0.97, 1.0           # a step ignores the worst 3 %; in the score no miss counts for more than CAP mm
@@ -289,43 +291,79 @@ def worst_patch(points, d) -> float | None:
     return round(max(medians), 4) if medians else None
 
 
-def _unsized(ours: trimesh.Trimesh, original: trimesh.Trimesh) -> trimesh.Trimesh:
+def _unsized(ours: trimesh.Trimesh, original: trimesh.Trimesh, skin: float = 0.0) -> trimesh.Trimesh:
     """Ours with its overall size fitted to the original (size is line 1's business, and must not read as a fault of
-    shape everywhere). Beyond the 3 % line 1 allows, it stays as it is."""
+    shape everywhere). Beyond the 3 % line 1 allows, it stays as it is. With `skin`, an even skin of up to that many mm
+    is fitted and taken out too: left to the scale, it would double on every inner face."""
     q, n = _points(original, 100_000, 7)
     tree, middle = cKDTree(q), original.bounds.mean(0)
-    out = ours.copy()
+    out, off = ours.copy(), 0.0
     for _ in range(4):
         p = _points(out, 20_000, 8)[0]
         d, i = tree.query(p)
         keep = d <= np.quantile(d, 0.8)
-        a = np.hstack([np.einsum('ij,ij->i', p - middle, n[i])[:, None], n[i]])[keep]
-        grow, *move = np.linalg.lstsq(a, np.einsum('ij,ij->i', q[i] - p, n[i])[keep], rcond=1e-6)[0]
-        out.vertices = (out.vertices - middle) * (1 + grow) + middle + move
+        a = np.hstack([np.einsum('ij,ij->i', p - middle, n[i])[:, None], n[i], np.full((len(p), 1), float(skin > 0))])[keep]
+        grow, *move, grown = np.linalg.lstsq(a, np.einsum('ij,ij->i', q[i] - p, n[i])[keep], rcond=1e-6)[0]
+        grown = float(np.clip(off + grown, -skin, skin)) - off
+        off += grown
+        out.vertices = (out.vertices - middle) * (1 + grow) + middle + move + grown * out.vertex_normals
     return out if abs(np.linalg.norm(out.extents) / np.linalg.norm(ours.extents) - 1) <= 0.03 else ours
 
 
+def _clusters(points, area_each: float) -> list[np.ndarray]:
+    """The points parted into connected patches, the largest first."""
+    pairs = cKDTree(points).query_pairs(2.5 * math.sqrt(area_each), output_type='ndarray')
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(points), len(points)))
+    label = connected_components(graph, directed=False)[1]
+    return [label == k for k in np.argsort(-np.bincount(label))]
+
+
 def local_miss(ours: trimesh.Trimesh, original: trimesh.Trimesh, towards) -> dict:
-    """The largest connected patch of the seen side, on either surface, that lies more than LOCAL_DEPTH off the other:
-    its area, its depth and its place. An average hides a lost claw; this does not. `ours` is already laid on."""
-    ours = _unsized(ours, original)
-    worst = {'area_mm2': 0.0, 'depth_mm': 0.0, 'at': None, 'on': None}
-    for on, mesh, other in (('original', original, ours), ('ours', ours, original)):
-        p, normals = _points(mesh, LOCAL_POINTS, 9)
-        seen = seen_from(mesh, p, normals, towards)
-        d = cKDTree(_points(other, DENSE, 10)[0]).query(p[seen])[0]      # the sample spacing adds about 0.02 mm
-        off, depth = p[seen][d > LOCAL_DEPTH], d[d > LOCAL_DEPTH]
-        if not len(off):
-            continue
-        each = mesh.area / LOCAL_POINTS                                  # mm2 a point stands for
-        pairs = cKDTree(off).query_pairs(2.5 * math.sqrt(each), output_type='ndarray')
-        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(off), len(off)))
-        label = connected_components(graph, directed=False)[1]
-        big = label == np.bincount(label).argmax()
-        if big.sum() * each > worst['area_mm2']:
-            worst = {'area_mm2': round(float(big.sum() * each), 3), 'depth_mm': round(float(depth[big].max()), 3),
-                     'at': off[big].mean(0).round(2).tolist(), 'on': on}
-    return worst
+    """Lines 8 and 9: connected patches of the seen side, on either surface, lying off the other (an average hides a
+    lost claw; this does not). `ours` is already laid on. Line 8: more than LOCAL_DEPTH off, the largest patch, and
+    every one over LOCAL_AREA with whether it is off across the picture or along the line of sight. Line 9 ('fine'):
+    more than FINE_DEPTH off, which finds a lost fine line or a softened edge."""
+    towards = np.asarray(towards, float) / np.linalg.norm(towards)
+    none = {'area_mm2': 0.0, 'depth_mm': 0.0, 'at': None, 'on': None}
+    patches = []
+
+    def cloud(mesh):
+        points, normals = _points(mesh, DENSE, 10)
+        return cKDTree(points), points, normals
+
+    of_original = cloud(original)
+
+    def largest(skin: float, off_by: float, limit: float, listed: list | None) -> dict:
+        """The largest patch; every patch over `limit` goes into `listed`. Line 9 (`listed` None) measures to the other
+        surface, line 8 to its samples."""
+        sized = _unsized(ours, original, skin)
+        of_ours, worst = cloud(sized), none
+        for on, mesh, (tree, there, facing) in (('original', original, of_ours), ('ours', sized, of_original)):
+            p, normals = _points(mesh, LOCAL_POINTS, 9)
+            p = p[seen_from(mesh, p, normals, towards)]
+            d, i = tree.query(p)                                         # the sample spacing adds about 0.02 mm
+            near = there[i]
+            if listed is None:
+                d = np.where(d < 0.1, np.abs(np.einsum('ij,ij->i', near - p, facing[i])), d)
+            far = d > off_by
+            if not far.any():
+                continue
+            off, depth, way = p[far], d[far], near[far] - p[far]
+            way /= np.maximum(np.linalg.norm(way, axis=1), 1e-9)[:, None]
+            each = mesh.area / LOCAL_POINTS                              # mm2 a point stands for
+            for big in _clusters(off, each):                             # the largest first
+                area = float(big.sum() * each)
+                said = {'area_mm2': round(area, 3), 'depth_mm': round(float(depth[big].max()), 3),
+                        'at': off[big].mean(0).round(2).tolist(), 'on': on}
+                worst = max(worst, said, key=lambda x: x['area_mm2'])
+                if listed is None or area <= limit:
+                    break
+                along = np.median(np.abs(way[big] @ towards)) > math.cos(math.radians(45))
+                listed.append(said | {'off': 'along the line of sight' if along else 'across the picture'})
+        return worst
+
+    worst = largest(0.0, LOCAL_DEPTH, LOCAL_AREA, patches)
+    return worst | {'patches': patches, 'fine': largest(FINE_SKIN, FINE_DEPTH, FINE_AREA, None)}
 
 
 def facts(mesh: trimesh.Trimesh, ring: bool = True) -> dict:
@@ -394,6 +432,9 @@ def judge(record: dict) -> list[tuple[str, bool, str]]:
         ('local miss', record['local']['area_mm2'] <= LOCAL_AREA,
          f"largest patch {record['local']['area_mm2']} mm2 more than {LOCAL_DEPTH} mm off (on {record['local']['on']}, "
          f"depth {record['local']['depth_mm']} mm, at {record['local']['at']}; {LOCAL_AREA} mm2 or less)"),
+        ('fine miss', record['local']['fine']['area_mm2'] <= FINE_AREA,
+         f"largest patch {record['local']['fine']['area_mm2']} mm2 more than {FINE_DEPTH} mm off (on "
+         f"{record['local']['fine']['on']}, at {record['local']['fine']['at']}; {FINE_AREA} mm2 or less)"),
         ('castable', measured and ours['castable'] == 'pass', str(ours['castable'] if measured else 'not measured')),
         ('weight', grams is not None and abs(grams) <= 15.0,
          'unmeasured' if grams is None else f"{grams:+.0f} % (within 15{', give the reason' if abs(grams) > 10 else ''})"),
