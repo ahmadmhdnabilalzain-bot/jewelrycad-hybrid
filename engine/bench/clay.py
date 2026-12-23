@@ -1026,17 +1026,18 @@ def _tool(wide: float, deep: float) -> float:
     return (wide ** 2 / 4 + deep ** 2) / (2 * deep)
 
 
-def punch(clay: Clay, part: Patch, apart: float = .33, wide: float = .3, deep: float = .028, rim: float = .45,
+def punch(clay: Clay, only: Clay, apart: float = .33, wide: float = .3, deep: float = .028, rim: float = .45,
           seed: int = 0) -> Clay:
-    """A matt ground of close punching on the skin inside a patch: dimples at least `apart` mm from one another, none
-    within `rim` mm of the outline, so the rim stays crisp and bright. The sizes are the sculptor's crown. It dimples only
-    what the patch's camera faces: a crown that curves away, or its other half, needs a second patch from another view."""
+    """A matt ground of close punching: dimples at least `apart` mm from one another wherever the clay's skin is the skin
+    of `only` (the form to be matted, alone: a crown's own lock), so all of it from every side, and none within `rim` mm
+    of skin that is something else, so the rim stays crisp and bright. The sizes are the sculptor's crown."""
     skin = clay.mesh().triangles_center
-    at = np.moveaxis(part.cam.project(skin)[0] - .5 - part.corner, -1, 0)[::-1]
-    inside = ndimage.map_coordinates(part.inside, at, order=1, mode='constant', cval=-1e3)
-    skin = skin[(inside > rim + wide / 2) & (part.weight(skin) > .9)]
+    own = np.abs(only.distance(skin)) < clay.step / 2
+    if own.any() and not own.all():
+        own &= cKDTree(skin[~own]).query(skin, workers=-1)[0] > rim + wide / 2
+    skin = skin[own]
     if not len(skin):
-        raise ValueError(f'no skin further than {rim} mm inside the patch: a smaller rim, or a larger outline')
+        raise ValueError(f'no skin of `only` further than {rim} mm from the rest: a smaller rim, or is it under other forms?')
     tree, free, chosen = cKDTree(skin), np.ones(len(skin), bool), []
     for i in np.random.default_rng(seed).permutation(len(skin)):
         if free[i]:

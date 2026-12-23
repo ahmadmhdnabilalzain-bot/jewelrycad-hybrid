@@ -22,7 +22,7 @@ One example, two locks of a mane, the second over the first:
 Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); unevened, two locks keep 13 edges over 60 degrees at CRISP
 and 137 at .07, with even=.7 0 and 2; a whole head of 23
 locks keeps 202 to 297 at even=.7, 67 to 138 at 1.0 and 46 to 56 at 1.4 (mesh steps .1 and .06); 8 locks on a 25 mm head take about 70 s; a lock
-narrower than 3 steps is not drawn. An eye is `eye`, a mane's row `fan`; a cut leaf is two or three short locks whose
+narrower than 3 steps is not drawn. An eye is `eye`; a mane or a cut leaf is curved parallel locks, a leaf two or three short ones whose
 roots lie inside a big one, lower than it, tips past its end. Punched matting and cut rays: `clay.punch`, `clay.rays`.
 
       crest (0, high)
@@ -186,6 +186,7 @@ def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrore
     """The field with the locks joined to it one after another. seen: the form at the height of the crests, on which the
     photo's pixels are read (the base is sunk under it). mirrored: each also on the other side of the plane z = 0.
     keep: a dict of yours, kept between calls on the same base, seen and cam: only a lock that changed is worked out again."""
+    facets._owed.add('locks')
     field = field.copy()
     for k in locks:
         key = pickle.dumps((k, mirrored))
@@ -207,8 +208,9 @@ def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrore
 def which(base: clay.Clay, seen: clay.Clay, locks, cam, places, mirrored: bool = False, keep: dict | None = None) -> list:
     """For each place in mm (a thin wall's, a tooth's): the index of the lock that makes the skin there, the one whose own
     surface runs nearest to it or deepest round it; None where no lock reaches. keep: as for `lay`."""
-    keep = {} if keep is None else keep
+    keep, owed = {} if keep is None else keep, set(facets._owed)
     lay(base, seen, base.field, locks, cam, mirrored, keep)
+    facets._owed.intersection_update(owed)                                    # only asked, nothing sculpted
     cells = np.clip(np.rint((np.asarray(places, float) - base.lo) / base.step).astype(int), 0,
                     np.array(base.field.shape) - 1)
     best, found = np.full(len(cells), np.inf), [None] * len(cells)
@@ -335,22 +337,6 @@ def eye(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, ball_px, lower
     return lay(base, seen, field, lids, cam, mirrored=mirrored)
 
 
-def fan(root_px, from_deg: float, to_deg: float, n: int, long: float, px_per_mm: float, high: float) -> list:
-    """n alike locks from one root, turning from `from_deg` to `to_deg` (anticlockwise from the photo's right), `long`
-    photo pixels, listed from the first angle (lay them in this order, or reversed). A leaf's width at every place is the
-    room there is to its neighbour, a little over, so that they part from the root on and the valleys stay open."""
-    angles = np.radians(np.linspace(from_deg, to_deg, n))
-    wide = 1.15 * 2 * long * np.sin(abs(angles[1] - angles[0]) / 2) / px_per_mm
-    share = np.array([.2, .4, .6, .8, 1.0])
-    taper = np.array([.2, .46, .69, .92, .5])       # of the width at the tips: the room at each place, a sixth over there
-    out = []
-    for a in angles:
-        line = np.asarray(root_px, float) + share[:, None] * long * np.array([np.cos(a), -np.sin(a)])
-        out.append(Lock([tuple(q) for q in line], back=list(.6 * wide * taper), lead=list(.4 * wide * taper),
-                        high=list(high * np.array([.6, 1.0, 1.0, .85, .6]))))
-    return out
-
-
 def finish(form: clay.Clay, wanted=()) -> tuple:
     """The hand-over of a sculpted skin, before any CAD cut (bore, seats, prongs come after): `clay.finish`, its valleys
     mended, refused if saw teeth are left. wanted: [(place, radius mm)] round creases that are meant (a rosette's cuts).
@@ -358,6 +344,7 @@ def finish(form: clay.Clay, wanted=()) -> tuple:
     metal, report = clay.finish(form)
     metal = facets.mend(metal, form.step, wanted)
     facets.refuse_teeth(metal, wanted)
+    facets._owed.clear()
     return metal, report | {'teeth': facets.teeth(metal, wanted=wanted)['count'], 'volume_mm3': round(float(metal.volume), 2)}
 
 

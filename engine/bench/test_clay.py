@@ -482,17 +482,6 @@ def test_a_masses_flank_runs_into_the_skin_cleanly():
         assert foot < .06, ('the foot is a small radius, not a wall', side, foot)
 
 
-def test_punching_mats_a_patch_and_leaves_its_rim_clean():
-    base = dome()
-    el = np.arcsin(np.sin(.45) + np.array([-2, 2]) / 8)
-    part = C.patch(base, DOWN, px(np.array([-.25, .25, .25, -.25]), np.repeat(el, 2)))
-    c = C.punch(base, part, apart=.33, wide=.3, deep=.028, rim=.45)
-    az = np.linspace(-.1, .1, 300)
-    pitted = -np.stack([proud(c, az, .45 + d / 8) for d in np.linspace(-.6, .6, 25)])
-    assert .02 < pitted.max() < .034 and .15 < (pitted > .008).mean() < .7, (pitted.max(), (pitted > .008).mean())
-    assert np.abs(proud(c, az, el[0] + .2 / 8)).max() < .003, 'no dimple within the rim'
-
-
 def test_rays_are_short_round_cuts_round_a_place():
     base = dome()
     centre = px([0.0], .45)[0]

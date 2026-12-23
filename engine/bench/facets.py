@@ -33,6 +33,14 @@ TOOTH_DEG = 60             # edges turned further than this: saw teeth where no 
 TEETH_PER_CM2 = .5
 
 
+_owed = set()                  # sculpting done in this run whose hand-over has not: `locks.lay` owes it, `locks.finish` pays
+
+
+def unfinished() -> list[str]:
+    """For the sign-off: a head laid with locks that never went through `locks.finish` is refused."""
+    return ['sculpted skin not handed over: pass it through locks.finish(form) before the CAD cuts'] if _owed else []
+
+
 def _sharp(mesh: trimesh.Trimesh, over: float, wanted) -> np.ndarray:
     """The edges turned more than `over` degrees, less those within a `wanted` crease: [(place, radius mm)]."""
     sharp = mesh.face_adjacency_angles > math.radians(over)

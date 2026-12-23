@@ -10,7 +10,7 @@ from dataclasses import replace
 import numpy as np
 import trimesh
 
-from bench import clay, facets, locks
+from bench import checklist, clay, facets, locks
 from bench.test_clay import DOWN, around, dome, proud, px, raises
 
 AZ = np.linspace(-.5, .5, 30)
@@ -147,19 +147,6 @@ def test_an_eye_is_a_ball_with_two_lids_the_upper_one_higher():
     assert corner < ball, 'the lids sink at the corners'
 
 
-def test_a_fan_is_alike_locks_whose_neighbours_overlap():
-    made = locks.fan((400, 400), from_deg=60, to_deg=120, n=4, long=200, px_per_mm=50, high=.8)
-    assert len(made) == 4
-    tips = np.array([k.line[-1] for k in made], float)
-    apart = np.linalg.norm(np.diff(tips, axis=0), axis=1) / 50               # mm between neighbouring tips
-    widest = np.array([max(k.back) + max(k.lead) for k in made])
-    assert (widest[:-1] > apart).all() and (widest[:-1] < 1.3 * apart).all(), (widest, apart)
-    assert all(np.allclose(k.line[0], made[0].line[0], atol=80) for k in made)
-    for i in (1, 2, 3):                                                       # all along: wide as the room there is
-        apart = np.linalg.norm(np.subtract(made[0].line[i], made[1].line[i])) / 50
-        assert apart < made[0].back[i] + made[0].lead[i] < 1.35 * apart, (i, apart, made[0].back[i] + made[0].lead[i])
-
-
 def toothed():
     base = locks.ground(dome(), 2.0)
     pair = [lock(line=8 * around(AZ, .45 - d / 8), back=1.4, lead=.9, high=h, root=.3, crisp=.07)
@@ -210,6 +197,33 @@ def test_a_pixel_names_its_share_of_the_forms_axis():
     for point, share in (((0, 0, 0), 1 / 3), ((4, 2, 0), 5 / 6), ((-9, 0, 0), 0.0)):
         px = DOWN.project(np.array([point], float))[0][0]
         assert abs(locks.share_at(DOWN, axis, px) - share) < .01, point
+
+
+def test_punching_mats_the_whole_field_of_a_crown_on_both_halves():
+    base = clay._from_mesh(trimesh.creation.icosphere(subdivisions=5, radius=4.0), .07, np.array([[-4.6] * 3, [4.6] * 3]))
+    crown = lock(line=4 * around(np.linspace(-.7, .7, 30), .7), back=1.0, lead=.9, high=.6, hollow=0, under=0)
+    own = locks.on(base, locks.lay(base, base, np.full(base.field.shape, 10.0, np.float32), [crown], DOWN, mirrored=True))
+    form = locks.on(base, locks.lay(base, base, base.field, [crown], DOWN, mirrored=True))
+    mesh = clay.punch(form, own, rim=.2).mesh()
+    pitted = form.distance(mesh.triangles_center) < -.008
+    at, area = mesh.triangles_center[pitted], mesh.area_faces[pitted]
+    left, right = (area[side].sum() for side in (at[:, 2] > 0, at[:, 2] < 0))
+    assert left > 1 and abs(left - right) < .1 * max(left, right), (left, right)
+    for side in (at[:, 2] > 0, at[:, 2] < 0):                                 # no bare strip from end to end
+        along = np.histogram(np.arctan2(at[side, 0], np.abs(at[side, 2])), 6, (-.55, .55))[0]
+        assert (along > 0).all(), along
+
+
+def test_a_sculpted_piece_that_skipped_the_hand_over_is_refused_by_sign_off():
+    import tempfile
+    base = dome()
+    form = locks.on(base, locks.lay(base, base, base.field, [lock()], DOWN), even=1.0)
+    order = checklist.Order('pendant', design='head')
+    for finished, skin in ((False, lambda: clay.finish(form)[0]), (True, lambda: locks.finish(form, wanted=RIM)[0])):
+        metal = skin()
+        with tempfile.TemporaryDirectory() as out:
+            said = [f for f in checklist.sign_off(metal, [], order, out)['failing'] if 'locks.finish' in f]
+        assert bool(said) != finished, (finished, said)
 
 
 if __name__ == '__main__':
