@@ -93,7 +93,7 @@ def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
     rep = _signed(piece)
     assert not rep['castable'], f'the quick check refuses what the sign-off passes: {refused}'
     for line in refused:
-        bare = re.sub(r' \(fill \d+ of the list.*', '', NAMED.sub('', line))
+        bare = re.sub(r' (\(fill \d+ of the list|; by casting:).*', '', NAMED.sub('', line))
         reject = bare.removeprefix('quality gate: ')           # sign_off puts the gate's rejects on one line
         assert bare in rep['failing'] or (reject != bare and any(reject in f for f in rep['failing'])), (bare, rep['failing'])
 
@@ -106,6 +106,12 @@ def test_stray_overlap_coarse_and_bad_fills_are_refused_by_both():
     _refused_by_both(_many_faults(), {
         'bodies: 3': (9, 4, 0), 'overlap:': (4.5, 3, 0), 'quality gate: detail': (0, -3, 0),
         'fill enamel_red: 100 %': (-3, 4, 0), 'fill pearl: touches no metal': (9, 9, 0)})
+
+
+def test_a_coarse_turn_names_the_casting_and_the_place():
+    metal, _ = _sound()
+    lines = quick_check.coarse_turns(mesh(metal + m3d.Manifold.sphere(4, 40).translate((0, -3, 0))))
+    assert lines and all('; by casting: ' in line and ' turn at (' in line for line in lines), lines
 
 
 def test_a_place_is_named_by_body_and_neighbour():
