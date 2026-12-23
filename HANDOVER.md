@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 23:44 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 00:49 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -59,21 +59,20 @@ says why no lighter one is safe. Print the score from the records:
 | State | Pieces |
 |---|---|
 | **Done: 17** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB06 skull and snake ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
-| **Same piece, last signature running: 2** | CB01 panther ring (3 of 3, castable at 13.65 g, light version being made; stone count not yet checked against the photo) and CB16 panther pendant (3 of 3, castable at 21.38 g, light version being signed). They count when their records are in |
+| **Same piece, the lighter version is missing: 2** | CB01 panther ring (3 of 3, castable at 13.65 g, light version being made; stone count not yet checked against the photo) and CB16 panther pendant (3 of 3, castable at 21.38 g with 211 stones; its light version of 18.30 g is castable too but has 199 stones, so it is another design and is being built again) |
 | **Castable, not yet the same piece: 4** | CB04, CB10, CB17, Met 450957 (light one castable too now, 28.18 g) |
 | **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the 17 is firm for the standard versions only |
 | **Not castable today: 1** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
 | Dropped | CB19 |
-| Public pieces outside the 24, read from their records: 19 | 7 done: H5, N6, neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r3 (14.63 / 10.04 g the pair); castable only 7; not signed 5. rehearsal_r1 is also castable in both weights with 3 of 3 readers: its light record only moves into the right file. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
+| Public pieces outside the 24, read from their records: 19 | 9 done: H5, N6, glbr0031 (26.8 g, its zirconias cast in place), neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); castable only 6; not signed 4. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
 
 The finished ones, as cast (18k, read from their records). A printer counts only when casting can also fill its kind of pattern: a
-wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). The DWS printer was
-called "XFAB" here until 23:20 UTC: a wrong name, the figures were always the DW 029MKIII HR's. CB18, one earring: 14.9 / 13.4 g.
+wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). CB18 is one earring.
 
 | Piece | Standard g | Lightweight g | Printers whose pattern also casts (of 10) | Casting machines (of 10) |
 |---|---|---|---|---|
 | CB03 | 12.42 | 12.04 | 10 | 10 |
-| CB05 | 37.93 | none safe | 3: Solidscape S300, MJP 2500W, WaxJet 530 | 10 |
+| CB05 | 37.93 | none safe | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 10 |
 | CB06 | 30.58 | 29.00 | 5 | 10 |
 | CB07 | 9.18 | none safe | 2: Asiga Max X27, DWS DW 029MKIII HR | 10 |
 | CB08 | 10.39 | 8.51 | 5 | 10 |
@@ -82,11 +81,13 @@ called "XFAB" here until 23:20 UTC: a wrong name, the figures were always the DW
 | CB13 | 13.04 | 12.35 | 9 | 10 |
 | CB14 | 26.67 | 21.46 | 9 | 10 |
 | CB15 | 36.30 | 31.90 | 10 | 10 |
+| CB18 (one earring) | 14.91 | 13.40 | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 10 |
+| CB21 | 28.62 | 26.81 | 4 | 10 |
 | CB22 | 37.67 | 32.08 | 1: DWS DW 029MKIII HR | 10 |
 | CB23 | 45.10 | none safe | 1: DWS DW 029MKIII HR | 10 |
 | Met 238030 | 26.68 | 21.98 | 5 | 10 |
 | Met 446732 | 53.40 | 42.53 | 5 | 10 |
-| Met 451447 | 304.54 | none safe | 3: Solidscape S300, MJP 2500W, WaxJet 530 | 7 |
+| Met 451447 | 304.54 | none safe | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 7 |
 
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
 
@@ -104,18 +105,23 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | CB02 coiled serpent ring | 0 of 3 (round 4) | round 4 (10.69 g, 365 stones) is NOT castable, on the stone count alone; the stones are too small and loose, the head too round. Round 5: stones of 1.1 to 1.2 mm, visible ones counted against the photo's 143 first |
 | CB04 double lion ring | 0 of 3 (round 4) | castable, 27.57 g, no safe lighter version; the manes are only weak now. Wrong: the upper diamond plate (too many small stones), the right band shoulder (flat slabs, not a rounded coil) |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
-| CB16 panther pendant | **3 of 3** (round 3) | castable, 21.38 g, 211 stones; light version being signed |
+| CB16 panther pendant | **3 of 3** (round 3) | castable, 21.38 g, 211 stones; light version being built again with the same 211 stones |
 | CB17 panther tassel earrings | 0 of 3 (round 3) | castable in both weights, 9.86 / 9.39 g an earring, resin patterns only; muzzle and mouth, the plain top links |
 | Met 450957 ring | 1 of 3 (round 4) | castable in both weights, 31.51 / 28.18 g; the side hooks read as S loops, the shoulder beasts show no head; round 5 running |
 
 **Not proven, say so when asked:**
-- No photo the builders had never seen has been finished within the hour: three tried on 2026-12-22 (brief 22), none passed.
+- No photo the builders had never seen has been finished within the hour: five tried on 2026-12-22 (brief 22), none passed.
   Swivel ring: castable in both weights (92.4 / 44.6 g, 4 of 10 printers, all 10 casters) and 3 of 3 readers, but at about minute
   155. Figure pendant: not castable,
   0 of 3 after 81 minutes. Earrings: castable in both weights after 23 minutes, but the
   first delivered files were the same piece for only 1 of 3; the fourth round (14.63 / 10.04 g the pair, 4 of 10 printers, all 10
   casters) has 2 of 3 on the delivered files, after about 225 minutes. The post behind the ear was never tried on an ear.
-  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`); two more photos started at 23:40 UTC: R4 a bangle, R5 a bracelet.
+  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`).
+  Round 1 of the next two (started 23:40 UTC, with all new tools). Bracelet with lion hinges: standard castable after 48 minutes (70.2 g),
+  the first inside the hour, but 0 of 3 readers: smooth collars where the photo has leaves, stones where it has a grain line. Bangle
+  with beast heads: 0 of 3 after 57 minutes, 221 g, not yet castable (one casting reads a facet turn of 5.06 degrees against 5.0): the
+  chased scrolls came out shallow and equal, the heads as cones. Both go on, for the tools they show to be missing. **The lesson:
+  castable inside the hour is near; the same piece is not.** The readers came after 40 and 57 minutes, too late to rebuild.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
@@ -148,20 +154,20 @@ One coordinating session reviews, merges and tests; the others each own one topi
 |---|---|
 | `proof-01-general-body` | CB01: light version and record |
 | `proof-02-figures` | the search for slits reads the metal once in place of three times: the same answers on three more files here, about a third faster there, half the time on its own heavy pieces; in the base. Now: the slowest step of a sign-off |
-| `proof-03-bracelets` | the kada, CB21 and CB22 are done. A small change would open all three wax-jet printers for CB22 (37.68 g), not judged yet |
-| `proof-04-pendants` | CB15 is done; CB16: light version and record |
+| `proof-03-bracelets` | the kada, CB21 and CB22 are done. Now: the sign-off must refuse stones that touch or overlap; today it only notes them |
+| `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
 | `proof-05-earrings` | CB18 done; CB17 round 4 |
-| `proof-06-necklaces` | `bench.hanging`: how a pendant, drop or earring hangs when worn. In the base. Its limits of 10 and 20 degrees are our own choice, so it warns and never decides "castable" |
-| `proof-10-reader-judges` | `tools/proof_score.py`, the command that scores the proof of 60 photos, is in the base; its own test is slow (over 9 minutes) and one full dry run with spoiled deliveries is still to be shown. It is not an operating system sandbox |
+| `proof-06-necklaces` | `bench.hanging` (how a pendant, drop or earring hangs) is in the base; it warns, it never decides "castable". Now: the three bracelet tests of over 900 s, faster engine code first |
+| `proof-10-reader-judges` | the proof scorer's test takes 4 minutes for 9. Now: a dry run of the whole proof chain with spoiled deliveries |
 | `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
-| `proof-13-proof-runner` | records and table of the public pieces are in; now glbr0031 with claws cast open, the panther ring's head, light versions from the tool's own answer |
+| `proof-13-proof-runner` | glbr0031 is done (stones cast in place). Now the panther ring's head, then N7 redesigned |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): do not merge before its own review is answered |
-| `proof-18-design-brief` | swivel rings, hoop closures, `bench.pin_catch` and `bench.break_through` (a hole seen through metal that the photo shows closed) are in the base |
-| `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, a faster sign-off and a time plan in METHOD.md |
+| `proof-18-design-brief` | swivel rings, hoop closures, `bench.pin_catch`, `bench.break_through` are in the base. Now: the design brief is full (30,000 characters); it gets a budget per section and a ranking |
+| `rehearsal-r1` | ring: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Its time plan is in METHOD.md, and the sign-off now runs its parts side by side (313 to 159 s on that ring, same answers) |
 | `rehearsal-r2` | its hour is over (failed). `bench.quick_check` and `bench.feathering` came out of it and are in the base; now the parrot pendant again with them |
-| `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it; now mending the size reading of `repeats` |
-| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet, started 23:40 UTC with all new tools |
+| `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |
+| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet: hour over, not passed (see "Not proven"); round 2 running, each missing tool goes into the bench |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` has a fix, not committed: its permission check refused, and it waits for the owner's

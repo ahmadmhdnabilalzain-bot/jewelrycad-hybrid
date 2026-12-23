@@ -32,8 +32,8 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
 | standard | 92.40 g | 38.33 x 13.40 x 36.56 | 410 s, 5.8 GB peak |
 | lightweight | 44.61 g | 38.33 x 13.40 x 36.56 | 439 s, 8.8 GB peak |
 
-The builder alone takes about 50 s. Full records: `sign_off.json` and
-`sign_off_lightweight.json`.
+The builder alone takes about 50 s. Both weights are in `sign_off.json`, written by
+`tools/sign_record.py sign rehearsal_r1=PHOTO`.
 
 ## First full result and the rebuild after the root fix
 
@@ -73,7 +73,7 @@ Run `bash render/setup.sh` once before any render.
 | 7 (swivel declared) | **3 of 3** | none | none: the build signed off |
 
 Round 5 used a different reader model from rounds 1 to 4; rounds 6 and 7 used one same model. Round 7 is recorded
-in both sign-off files. Its WEAK grades: scarab, crocodile scales, the two discs, the three short strokes, knob ends.
+in `sign_off.json`. Its WEAK grades: scarab, crocodile scales, the two discs, the three short strokes, knob ends.
 
 ## Known faults
 
@@ -81,18 +81,18 @@ in both sign-off files. Its WEAK grades: scarab, crocodile scales, the two discs
 2. Scarab body texture and crocodile scales are simpler than the photo's; the three short strokes read shallow.
 3. Tracing is one person's reading of a photo with about 12 px per mm; all depths are chosen.
 
-## Checklist: passes, with these notes (`sign_off*.json`)
+## Checklist: passes, with these notes (`sign_off.json`)
 
 The order declares `swivel=True`, so the band is checked as a swivel ring's (`bench.swivel`). No limit was changed.
 
 - Flow: some masses need their own feeder (18 standard, one severe; 4 lightweight). The caster must sprue for it.
 - One 0.15 mm gap fuses in casting (the parts in question are meant to be one casting).
 - Shank thickness was **not graded**: the thickness check finds no finger hole along a world axis.
-- Printers that accept both weights: DWS DW 029MKIII HR, Solidscape S300, MJP 2500W, FlashForge WJ530. The other seven refuse a
+- Printers that accept both weights: DWS DW 029MKIII HR, Solidscape S300, MJP 2500W, FlashForge WJ530. The other six refuse a
   gap of 0.04 to 0.05 mm, details of 0.04 mm and, some, a 0.12 mm V cut, all in the wire wrap or at the knobs.
 - Not proven: the bezel clearing the band through a full turn is not measured, and nothing has been cast.
 
 ## Next
 
-1. Open the fine gaps of the wire wrap (positions in the sign-off files) so the pixel printers accept the ring.
+1. Open the fine gaps of the wire wrap (positions in `sign_off.json`) so the pixel printers accept the ring.
 2. Feeders for the heavy masses; a finer scale texture on the crocodile and the scarab.

@@ -1,10 +1,12 @@
 """Writes a finished piece's record, agent/pieces/<id>/sign_off.json, from today's sign-off and a card reading.
 
     uv run python tools/sign_record.py sign H5 N5 ...                      # sign both weights and record them
+    uv run python tools/sign_record.py sign rehearsal_r1=ring.jpg          # a piece with no photo row: give its photo
     uv run python tools/sign_record.py card <readings.json> k01=H5 ...     # record what the card readers answered
 
-`sign` builds the piece from its own build.py and its photo (analysis/proof_plan/sets/known.yaml) and signs the two
-weights in two processes, so a large mesh does not hold both in memory. Its files stay under data/proof/signed/<id>/.
+`sign` builds the piece from its own build.py and its photo (analysis/proof_plan/sets/known.yaml, or ID=PHOTO) and signs
+the two weights in two processes, so a large mesh does not hold both in memory. A build.py that takes `light=True` builds
+its own lightweight; else bench.versions lightens the standard one. Its files stay under data/proof/signed/<id>/.
 A record that was "withdrawn" stays withdrawn until a new sign-off passes. A card verdict is kept only while the piece's
 scripts are those the readers saw (judged.build). `card` reads {name, answers} rows, as the reading workflow returns.
 """
@@ -12,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import inspect
 import json
 import subprocess
 import sys
@@ -37,25 +40,30 @@ def _write(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=1, default=str) + '\n', encoding='utf-8')
 
 
-def _build(piece_id: str):
-    folder = PIECES / piece_id
+def _photo(piece_id: str, given: Path | None) -> Path:
+    if given is not None:
+        return given.resolve(strict=True)
     rows = {r['id']: r for r in yaml.safe_load(KNOWN.read_text(encoding='utf-8'))['designs']}
     if piece_id not in rows:
-        raise KeyError(f'{piece_id}: no photo row in {KNOWN}')
-    photo = Path(proof_run.fetch_file(rows[piece_id]['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
-    sys.path.insert(0, str(folder))
-    return bench_exam.load_build(folder)(photo)
+        raise KeyError(f'{piece_id}: no photo row in {KNOWN}; give it as {piece_id}=PHOTO')
+    return Path(proof_run.fetch_file(rows[piece_id]['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
 
 
-def step(piece_id: str, name: str) -> None:
+def own_lighter(build, photo: Path):
+    """The builder's own lightweight piece, or None when its build() has no `light` switch."""
+    return build(photo, light=True) if 'light' in inspect.signature(build).parameters else None
+
+
+def step(piece_id: str, name: str, given: Path | None = None) -> None:
     """One weight, in this process: writes OUT/<id>/<name>.json."""
-    out = OUT / piece_id
-    piece = _build(piece_id)
+    out, photo = OUT / piece_id, _photo(piece_id, given)
+    build = bench_exam.load_build(PIECES / piece_id)
+    piece = build(photo)
     if name == 'standard':
         result = {'report': versions.standard(piece, out)}
     else:
         signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))['report']
-        report, reason = versions.lightweight(piece, signed, out)
+        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo))
         result = {'report': report, 'reason': reason}
     _write(out / f'{name}.json', result)
 
@@ -81,12 +89,13 @@ def merged(old: dict, standard: dict, light: dict | None, reason: str | None, di
     return record
 
 
-def sign(piece_id: str) -> dict:
+def sign(piece_id: str, photo: Path | None = None) -> dict:
     out = OUT / piece_id
     out.mkdir(parents=True, exist_ok=True)
     for name in STEPS:
         (out / f'{name}.json').unlink(missing_ok=True)
-        run = subprocess.run([sys.executable, __file__, '_step', piece_id, name], cwd=ROOT, check=False,
+        run = subprocess.run([sys.executable, __file__, '_step', piece_id, name, *([str(photo.resolve())] if photo else [])],
+                             cwd=ROOT, check=False,
                              capture_output=True, text=True)
         if run.returncode:
             (out / f'{name}.log').write_text(run.stdout + run.stderr, encoding='utf-8')
@@ -123,16 +132,18 @@ def main(argv: list[str] | None = None) -> int:
     one = sub.add_parser('_step')
     one.add_argument('id')
     one.add_argument('name', choices=STEPS)
+    one.add_argument('photo', type=Path, nargs='?')
     args = parser.parse_args(argv)
     if args.command == '_step':
-        step(args.id, args.name)
+        step(args.id, args.name, args.photo)
     elif args.command == 'card':
         card(args.readings, dict(pair.split('=', 1) for pair in args.names))
     else:
         failed = []
-        for piece_id in args.ids:
+        for given in args.ids:
+            piece_id, _, photo = given.partition('=')
             try:
-                record = sign(piece_id)
+                record = sign(piece_id, Path(photo) if photo else None)
             except RuntimeError as error:                       # one piece stopping does not stop the others
                 print(error, flush=True)
                 failed.append(piece_id)
