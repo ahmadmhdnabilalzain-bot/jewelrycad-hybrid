@@ -249,6 +249,10 @@ class Reading:
     def remarks(self) -> tuple:
         """Lines for the spec sheet (Piece.remarks)."""
         out, photo = [], f'photo {self.photo_px_per_mm:.0f} px/mm'
+        waiting = [q for q in self.lines + self.shapes if q.state == CHECK]
+        if waiting:
+            out.append(f'NOT CHECKED: {len(waiting)} marks traced on {self.metal} metal ({photo}) are not in the file; '
+                       'compare the piece with the customer\'s photo before it is cast')
         hand = self.lines_by_hand
         if hand:
             widths = [t.width for t in hand]
