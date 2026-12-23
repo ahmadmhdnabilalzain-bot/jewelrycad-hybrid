@@ -752,7 +752,8 @@
 ],
 "tests": {
 "engine/test_handed_over.py": []
-}
+},
+"tip": "ea125ad2727823a1aca83bcb60e61d64e3be590f"
 },
 "JB-04": {
 "sev": "P1",
@@ -1833,7 +1834,8 @@
 "test_castability_is_judged_on_the_written_file_not_the_built_mesh",
 "test_what_the_export_changed_is_what_gets_graded"
 ]
-}
+},
+"tip": "ed245dc762c8c1f73f7170995be10798c0b06075"
 },
 "CS-13": {
 "sev": "P2",

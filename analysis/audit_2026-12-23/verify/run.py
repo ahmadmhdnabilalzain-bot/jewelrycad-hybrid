@@ -48,6 +48,10 @@ def run(wt, tests, seconds, say):
                *(['-c', DRIVER, path.name, *fns] if fns else [path.name])]
         try:
             p = subprocess.run(cmd, cwd=path.parent, env=env, capture_output=True, text=True, errors='replace', timeout=seconds)
+            missing = re.search(r"No module named '(\w+)'", p.stderr)
+            if p.returncode and flags and missing and (path.parent / f'{missing[1]}.py').exists():
+                p = subprocess.run([a for a in cmd if a != '-P'],    # an older commit's test imports its neighbour
+                                   cwd=path.parent, env=env, capture_output=True, text=True, errors='replace', timeout=seconds)
         except subprocess.TimeoutExpired:
             out.append((f, 'timeout', ''))
             continue
