@@ -159,6 +159,14 @@ def test_a_row_bead_is_small_and_the_sheet_says_what_the_setter_does():
     assert job.handwork(steps) == [SL.ROW_BEAD_NOTE], job.handwork(steps)
 
 
+def test_the_flower_holds_each_petal_within_150_degrees():
+    from cad import quality as Q
+    for us in (4, 7, 12):
+        _, _, asm, _ = build("rg180", us)
+        rows = Q.stone_checks(asm.union(), asm.stones())["rows"]
+        assert max(r["hold_gap_deg"] for r in rows) <= 150, (us, [r["hold_gap_deg"] for r in rows])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
