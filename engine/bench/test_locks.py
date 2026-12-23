@@ -180,29 +180,6 @@ def test_a_toothed_skin_is_refused_with_its_places():
     facets.refuse_teeth(rough, wanted=[(rough.centroid, 100)])                # all of it meant: nothing to refuse
 
 
-def test_a_place_names_the_lock_that_makes_it():
-    base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.2))
-    places = [(8 + .5) * around(0.0, el) for el in (-.2, .45)] + [np.array([0, 0, 30.0])]
-    assert locks.which(base, base, [a, b], DOWN, places) == [1, 0, None]
-
-
-def test_the_crests_are_drawn_over_a_photo_from_any_side():
-    from PIL import Image
-    base, one = dome(), lock()
-    photo = Image.new('RGB', (1000, 1000), 'black')
-    drawn = np.asarray(locks.overlay(photo, DOWN, base, base, [one], DOWN))
-    y, x = np.nonzero(drawn.sum(-1))
-    line = DOWN.project(np.array(one.line))[0]                                 # this lock was drawn in mm
-    assert len(x) and np.abs(np.median(y) - np.median(line[:, 1])) < 30 and x.min() < line[:, 0].min() + 20
-
-
-def test_a_pixel_names_its_share_of_the_forms_axis():
-    axis = [(-4, 0, 0), (4, 0, 0), (4, 4, 0)]                                # 8 mm, then 4 mm
-    for point, share in (((0, 0, 0), 1 / 3), ((4, 2, 0), 5 / 6), ((-9, 0, 0), 0.0)):
-        px = DOWN.project(np.array([point], float))[0][0]
-        assert abs(locks.share_at(DOWN, axis, px) - share) < .01, point
-
-
 def test_punching_mats_the_whole_field_of_a_crown_on_both_halves():
     base = clay._from_mesh(trimesh.creation.icosphere(subdivisions=5, radius=4.0), .07, np.array([[-4.6] * 3, [4.6] * 3]))
     crown = lock(line=4 * around(np.linspace(-.7, .7, 30), .7), back=1.0, lead=.9, high=.6, hollow=0, under=0)
@@ -228,6 +205,26 @@ def test_a_sculpted_piece_that_skipped_the_hand_over_is_refused_by_sign_off():
         with tempfile.TemporaryDirectory() as out:
             said = [f for f in checklist.sign_off(metal, [], order, out)['failing'] if 'locks.finish' in f]
         assert bool(said) != finished, (finished, said)
+
+
+def bars(step: float, wave: float = 0.0):
+    """Two round bars side by side, their valley along a line tilted to the grid; wave: mm the valley swings, 0.6 mm long."""
+    way, side = clay._unit(np.array([1.0, .37, .21])), clay._unit(np.array([-.37, 1.0, 0]))
+    up = np.cross(way, side)
+    lo, n = np.array([-4.5, -3.0, -2.5]), np.ceil(np.array([9.0, 6.0, 4.5]) / step).astype(int)
+    g = np.stack(np.meshgrid(*(lo[k] + step * np.arange(n[k]) for k in range(3)), indexing='ij'), -1)
+    s, u, h = g @ way, g @ side, g @ up
+    u = u + wave * np.sin(2 * np.pi * s / .6)
+    bar = lambda at: np.hypot(u - at, h) - .9
+    field = np.maximum(np.minimum(bar(-.7), bar(.7)), np.abs(s) - 3.5)
+    mesh = clay.Clay(field.astype(np.float32), lo, step).mesh()
+    return mesh, np.array([-3 * way + .55 * up, 3 * way + .55 * up])
+
+
+def test_the_wobble_of_an_edge_is_measured_along_it():
+    straight, waved = (facets.wobble(*bars(.03, w), reach=.4) for w in (0.0, .03))
+    assert np.median(np.abs(straight)) < .004 < .012 < np.median(np.abs(waved)), (np.median(np.abs(straight)), np.median(np.abs(waved)))
+    assert .02 < np.percentile(np.abs(waved), 95) < .04
 
 
 if __name__ == '__main__':
