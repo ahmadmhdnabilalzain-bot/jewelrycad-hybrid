@@ -44,6 +44,7 @@ SCALLOP = 0.50                                  # radius that runs one scallop i
 PRONG_D = 0.53                                  # read 0.42; seats' designer floor
 PRONG_TIP = 0.6                                 # above the seat: read 0.45; seats' lowest
 SEAT_CONE_DEG = 47.0                            # seats' low-RI angle: 50 matches the pavilion and leaves a metal sliver
+AZURE = (0.6, 10.3)                             # mm across and floor z of the open back under each outer stone
 CORE_R = 1.35                                   # the wall stands on the sheet with this core: hidden
 
 BAND_HEAD, BAND_BACK, BAND_T = 1.03, 1.40, 1.02         # width at the head (photo 0.70) and back, thickness (photo 0.94)
@@ -441,6 +442,11 @@ def casting(cam: camera.Camera, step: float = 0.04):
     setting, gems = setting_of(places)
     man = seats.trimesh_to_manifold(body).simplify(0.0004) + seat_wall(places)
     man = seats.apply_settings(man, [setting], max_faces=None)
+    # the back is pierced under each outer stone, as a setter's work is; the middle one sits on the post
+    across, floor = AZURE
+    hole = m3d.Manifold.cylinder(WALL_FOOT + 0.2 - floor, across / 2, circular_segments=96)
+    for x, y, _ in places[1:]:
+        man -= hole.translate((float(x), float(y), floor))
     bodies = (man - wires.finger_hole(BORE)).decompose()
     if len(bodies) != 1:
         raise ValueError(f'{len(bodies)} separate bodies, volumes {[round(b.volume(), 2) for b in bodies]}')

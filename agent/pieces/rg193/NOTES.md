@@ -18,6 +18,9 @@ Four strips still read 0.28 to 0.36 from straight above: one 1.09 mm window each
 step that deletes thin scraps works at 0.40 so that it leaves them whole. Still unlike the photo: claw tips (0.53 mm is
 the designers' floor, the photo reads about 0.34), stepped edges beside the cluster, a mostly solid middle from below.
 
+The back has a 0.6 mm open hole under each of the six outer stones (the middle one sits on the post). 0.84 mm was
+tried and left slivers of 0.08 mm; with 0.6 the thinnest wall is 0.21. The plate between the holes is still solid.
+
 Clearance through the four windows that read 0.28 to 0.36 mm from straight above (strips at -58, 122, -7 and 173 deg),
 measured on the finished mesh as the widest ball that passes from under the sheet to above the head: 0.73, 0.73, 0.73,
 0.73 mm. Two strips to a side are one window; all clear the 0.40 floor, so nothing was changed.
