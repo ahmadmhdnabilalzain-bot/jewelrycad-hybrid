@@ -80,7 +80,7 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
         where = ", ".join(f"{d['view']} view at {d['at_px']} px" for d in dropped[:3])
         raise ValueError(f"the body closes {len(dropped)} see-through openings of the sketch ({where}): not delivered")
     blemish = freeform_blemish.check(mesh, reference,
-                                     pads=[e for e in report["exact"] if e["element"] == "pad"])
+                                     pads=[e for e in report["exact"] if e["element"] == "pad"], band=result.band)
     if not blemish["pass"]:
         worst = ", ".join(f"{p['mm2']} mm2 at {p['at']}" for p in blemish["worst"][:3])
         struts = report["stages"]["walls"]["bridges"]

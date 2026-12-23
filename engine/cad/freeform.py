@@ -52,6 +52,7 @@ class FreeformResult:
     stones: list[StonePlacement] = field(default_factory=list)
     report: dict = field(default_factory=dict)
     placed: trimesh.Trimesh | None = None          # the sketch in the delivered frame: what `mesh` is compared with
+    band: trimesh.Trimesh | None = None            # the finger band added where the sketch has none: declared, not sketch
 
     def to_part(self, name: str, role: str = "ornament") -> Part:
         """The body as one part of a cad.types.Assembly (its functional CAD already applied)."""
@@ -157,8 +158,16 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
                             f"walls of {request.shape_floor_mm} mm would add {info['thickened_mm3']:.1f} mm3 to "
                             f"{info['volume_in_mm3']:.1f} mm3 ({100 * info['thickened_mm3'] / info['volume_in_mm3']:.0f} %), "
                             f"most around {tuple(info['thickened_at'] or ())} mm: not built")
+    band, remarks = None, []
     if request.finger_hole is not None:
-        solid, info = FN.fill_band(SF._manifold_of(volume), request.finger_hole)
+        before = SF._manifold_of(volume)
+        solid, info = FN.fill_band(before, request.finger_hole)
+        if info["sectors_filled"]:
+            band = _engine("seats").manifold_to_trimesh(solid - before)
+            degrees = info["sectors_filled"] * 360 / FN.BAND_SECTORS
+            remarks.append(f"band added round the finger hole over {degrees:.0f} degrees ({info['added_mm3']:.0f} mm3): "
+                           f"the sketch holds less than {request.finger_hole.min_band_mm} mm there; check the photo "
+                           "does not show it open")
         volume = _engine("seats").manifold_to_trimesh(solid)
         done("band", **info)
     body, infos = _surface(volume, request)
@@ -184,5 +193,5 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
               "max_from_sketch_mm": from_sketch["max"], "p99_from_sketch_mm": from_sketch["p99"],
               "sketch_missed_p99_mm": distances(placed, body)["p99"], "volume_mm3": round(float(solid.volume()), 1),
               "faces": len(mesh.faces), "seal": seal, "extents_mm": np.round(mesh.extents, 2).tolist(),
-              "seconds": round(time.time() - t0, 1)}
-    return FreeformResult(mesh, solid, stones, report, placed)
+              "seconds": round(time.time() - t0, 1), "remarks": remarks}
+    return FreeformResult(mesh, solid, stones, report, placed, band)

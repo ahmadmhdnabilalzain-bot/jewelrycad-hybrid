@@ -27,6 +27,9 @@ A plain polished band, however it was built: declare it on the order, `Order(...
 of the bottom; 180 all round), and the sign-off refuses a ripple over 0.03 mm on it. Hammered, fluted or relief: leave it
 out; the report then says ripple was not measured.
 
+Where the form holds no band round the finger, one is added and `report['remarks']` says so: look at the photo (open
+by design: photo wins, say so), and pass those lines to `sign_off(..., remarks=...)` so the sheet says it.
+
 ## Use it for
 Chunky sculpted solids: a heavy figure or beast head ring, a domed or faceted mass, sections of 1 mm and more.
 
