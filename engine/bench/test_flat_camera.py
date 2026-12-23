@@ -160,6 +160,26 @@ ends, other = (cam.project(np.array(q))[0] for q in ([[-9.0, 0, 0], [9.0, 0, 0]]
 got = camera_from_length(SIZE, ends, 18.0, focal_px=focal, check=(other, 14.0))
 assert got.band['check_mm'] < -1.0 and got.band['scale_error_pct'] >= 100 * abs(got.band['check_mm']) / 14, got.band
 
+# the sign-off prints the camera's error, and warns over 3 % where no second length bears it out
+import trimesh
+
+from bench import checklist
+from bench.camera import Camera
+
+cam = truth((25, 0), 150.0, focal)
+ends, along = (cam.project(np.array(q))[0] for q in ([[-9.0, 0, 0], [9.0, 0, 0]], [[0.0, -7, 0], [0.0, 7, 0]]))
+loose = camera_from_length(SIZE, ends, 18.0, focal_px=focal)
+borne = camera_from_length(SIZE, ends, 18.0, focal_px=focal, tilt_deg=(25, 0), check=(along, 14.0))
+denied = camera_from_length(SIZE, ends, 18.0, focal_px=focal, check=(along, 14.0))
+plate = trimesh.creation.box((12, 16, 1.6))
+for camera, warned, word in ((loose, True, '%'), (borne, False, '%'), (denied, True, '%'),
+                             (facing(SIZE, 0.02, (1500, 1000)), False, 'not stated')):
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(plate, [], checklist.Order('brooch'), out, camera=camera)
+    assert rep['camera'].startswith('camera:') and word in rep['camera'], rep['camera']
+    assert (rep['camera'] in rep['notes']) == warned, (rep['camera'], rep['notes'])
+    assert not any('camera' in f for f in rep['failing']), rep['failing']
+
 # refusals say what to do
 cam = truth((20, 0), 2000.0, 2000.0 * 60)
 good = circle(cam, np.zeros(3), 6.5, 0.0, np.random.default_rng(0))

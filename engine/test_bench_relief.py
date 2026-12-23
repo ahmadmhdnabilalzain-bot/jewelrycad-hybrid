@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import resource
 import tempfile
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 import numpy as np
@@ -162,6 +164,13 @@ def test_floors_are_named():
     assert say(Stroke('a', line, .5, .4)) == ''
 
 
+def test_building_a_relief_says_what_may_not_cast():
+    thin = Motif(levels=(Level('field', disc(3), 0),), strokes=(Stroke('hair', [(-2, 0), (2, 0)], .2, .2),))
+    with redirect_stdout(StringIO()) as said:
+        relief.plaque(Flat(), thin, step=.05)
+    assert 'may not cast: hair' in said.getvalue() and 'CD-042' in said.getvalue(), said.getvalue()
+
+
 def test_a_trench_that_pinches_shut_is_named_not_a_crash():
     waist = ((-4, -2), (-1, -2), (0, -.05), (1, -2), (4, -2), (4, 2), (1, 2), (0, .05), (-1, 2), (-4, 2))
     trench, island = Level('trench', waist, -.8, .1), Level('island', disc(.6, at=(-2.5, 0)), 0)
@@ -240,6 +249,23 @@ def test_an_earlier_fault_is_not_reported_twice():
     named(refusals(relief.plaque, Flat(), Motif((field,), crossing)), 'stroke a: widths over 0')
     out = Stroke('a', [(0, 0), (6, 0)], .4, .4)
     named(refusals(relief.plaque, Flat(), Motif((field,), (out,))), 'runs out of the field')
+
+
+def test_a_sunk_level_deeper_than_the_metal_is_not_grown_out_of_the_back():
+    def plate(t):
+        m = trimesh.creation.box([12, 10, t])
+        m.apply_translation([0, 0, -t / 2])
+        return m
+    box = lambda w, h: [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+    motif = Motif(levels=(Level('field', box(8, 6), 0.0), Level('panel', box(6, 4), -0.5)))
+    try:
+        relief.laid(plate(0.6), Flat(0.0), motif)
+    except ValueError as e:
+        assert 'under the field' in str(e) and 'below' in str(e), e
+    else:
+        raise AssertionError('a patch was grown on the back of a thin plate')
+    assert relief.laid(plate(2.0), Flat(0.0), motif).bounds[0][2] == -2.0
+    assert relief.laid(plate(0.9), Flat(0.0), motif, below=0.9).bounds[0][2] > -0.91     # said by the builder: trusted
 
 
 def test_a_shadow_gives_the_depth():
