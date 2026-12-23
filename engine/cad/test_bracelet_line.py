@@ -142,6 +142,24 @@ def needs_its_joint():
     assert sum(b.startswith("holds: pin_") for b in bad) == joints, f"pins with no heads were accepted: {bad}"
 
 
+def box_clasp_is_built_when_read():
+    """WN-03: a box clasp and safety catch read in the photo are cast and latch; no lobster stands in for them."""
+    design = read("readings.json", "glbr0031")
+    assert {"clasp.box", "safety_catch"} <= design.findings, design.findings
+    piece = build(design)
+    items = [b["item"] for b in piece.bought]
+    assert not {"lobster clasp", "jump ring"} & set(items), items
+    assert any(i.startswith("safety catch") for i in items) and [n for n, _ in piece.hardware].count("safety") == 1, items
+    assert not any("safety" in x for x in design.unbuilt), design.unbuilt
+    assert abs(piece.size_mm - 179.0) < 1e-6, piece.size_mm
+    first, last = piece.parts[0][1], piece.parts[-1][1].translate([-piece.size_mm, 0, 0])
+    assert J.escape_offset(last, first, tilts=False) is None, "the clasp lets go of the tongue"
+    assert J.check.overlap(last, first) < 1e-4, "box and tongue collide when closed"
+    assert metal_failures(piece) == [], metal_failures(piece)
+    K.verify(piece, design)
+    assert [b["item"] for b in build(replace(design, findings=frozenset())).bought].count("lobster clasp") == 1
+
+
 def finds_the_metal_within_reach():
     """quality.within stops its search at the reach, and answers as a full search of every distance does."""
     rng = np.random.default_rng(1)
@@ -168,6 +186,7 @@ def main():
     finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
     needs_its_joint()
+    box_clasp_is_built_when_read()
     links_curl()
     prints_fine()
     checks_the_readings("--full" in sys.argv)
