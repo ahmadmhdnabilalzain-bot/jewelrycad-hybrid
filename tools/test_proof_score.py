@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
 
@@ -48,7 +48,11 @@ def refused(fn, *args, word=''):
 def rows_file(tmp: Path, kinds) -> Path:
     rows = []
     for i, kind in enumerate(kinds):
-        Image.new('RGB', (600, 600), (250, 250, 250 - i)).save(tmp / f'{i}.png')
+        im = Image.new('RGB', (600, 600), (250, 250, 250 - i))     # BUILD's band face on, as its camera sees it: the
+        draw = ImageDraw.Draw(im)                                   # sign-off compares the holes with a photo
+        draw.ellipse((62, 62, 538, 538), fill=(188, 148, 62))
+        draw.ellipse((103, 103, 497, 497), fill=(250, 250, 250 - i))
+        im.save(tmp / f'{i}.png')
         rows.append({'id': f'r{i}', 'kind': kind, 'photo': f'{i}.png', 'size': {'id_mm': 16.91} if kind == 'ring' else None})
     (tmp / 'rows.yaml').write_text(json.dumps(rows))
     return tmp / 'rows.yaml'
