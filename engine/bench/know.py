@@ -207,6 +207,8 @@ def _code_facts(path: Path, rel: str):
 def _read_all():
     for path in sorted((ROOT / 'knowledge').rglob('*')):
         rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith('knowledge/exam/'):                        # the examiner's answers are not the pool's
+            continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
