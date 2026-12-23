@@ -98,3 +98,5 @@ collars; broken, irregular chasing.
 **00:03 UTC:** fifth build is in its early carving rounds (no pictures yet).
 **Next:** check its pictures, sign off standard and lightweight, three fresh readers, record round 5. Stop rule: two rounds
 with no gain.
+
+**00:33 UTC:** fifth build restarted its carving after an early change; no pictures yet. Next step unchanged.
