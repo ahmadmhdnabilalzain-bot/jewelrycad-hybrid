@@ -13,6 +13,7 @@ import numpy as np
 
 import export as E
 import seats
+from cad import locket as LK
 from cad import pendant_forms as PF
 from cad import pendant_hang as PH
 from cad import pendants as PD
@@ -42,6 +43,11 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
         if tp == "pendant.head":
             asm.add(*_head_parts(p, karat, name))
             report.append({"element": name, "built": f"{tp}: {p.get('setting')} {p.get('shape')} {p.get('size_mm')}"})
+            continue
+        if tp == "pendant.form" and p["kind"] == "locket":
+            if any(t in ("pendant.setting", "pendant.pave", "pendant.head") for t, _, _ in elements):
+                raise CP.PlanGap(f"{name}: stones on a locket's lid are not built")
+            report.append({"element": name, "built": f"{tp}: {_locket(asm, p, karat, name)}"})
             continue
         if tp == "pendant.rail" and outline is None:
             raise CP.PlanGap(f"{name}: a rail needs the body's outline")
@@ -74,6 +80,23 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
         if tp.startswith("bail."):
             report.append({"element": name, "built": f"{tp}: {_bail(asm, tp[5:], p, karat, name)}"})
     return asm
+
+
+def _locket(asm: Assembly, p: dict, karat: int, name: str) -> dict:
+    """The lid and the case of a locket that opens (cad.locket), checked; the bail hangs the case."""
+    try:
+        it = LK.build(float(p["size"]), p.get("thickness"), p.get("outline") or "oval", karat)
+    except ValueError as e:
+        raise CP.PlanGap(f"{name}: {e}") from e
+    if bad := LK.failures(it):
+        raise CP.PlanGap(f"{name}: " + "; ".join(bad))
+    dims = {"kind": "locket", "stone_xy": None, "face_z": float(it.lid.bounding_box()[5]),
+            "cavity_mm3": round(it.cavity_mm3), "play_mm": LK.PLAY,
+            "note": "two castings, shown shut: set them apart on the tree, at this gap a print of them shut fuses"}
+    asm.add(Part(name, "ornament", it.lid, meta=dims), Part(f"{name}_case", "ornament", it.case))
+    asm.meta.setdefault("bought", []).extend(it.bought)
+    asm.meta["hang_on"] = f"{name}_case"
+    return dims
 
 
 def _solid(tp: str, p: dict, name: str, outline, ref):
@@ -285,12 +308,17 @@ def _bail(asm: Assembly, kind: str, p: dict, karat: int, name: str) -> dict:
     """The bail on the finished metal; its bought findings go to asm.meta['bought']."""
     placed = asm.stones()  # exact gem solids: the bail and its opening stay out of them
     gems = PD.union([seats.trimesh_to_manifold(E.gem_mesh(q.to_export())) for q in placed]) if placed else None
+    on = asm.meta.get("hang_on")  # a locket's case: a bail on both halves would weld them shut
+    metal = CP.robust_manifold(next(q.shape for q in asm.parts if q.name == on)) if on else CP.union(asm)
     try:
-        hung = PH.hang(CP.union(asm), kind, stones=gems, chain_width=p.get("chain_width"), karat=karat,
+        hung = PH.hang(metal, kind, stones=gems, chain_width=p.get("chain_width"), karat=karat,
                        bridge=p.get("bridge", True), post=p.get("post"), inner_d=p.get("inner_d"), wire=p.get("wire"),
                        plane=p.get("plane", "side"))
     except ValueError as e:
         raise CP.PlanGap(f"{name}: {e}") from e
+    for q in asm.parts if on else ():
+        if q.name != on and not (CP.robust_manifold(q.shape) ^ CP.robust_manifold(hung.bail)).is_empty():
+            raise CP.PlanGap(f"{name}: the bail runs into the {q.name}: the locket would not open")
     asm.add(Part(name, "finding", hung.bail, meta=hung.dims))
     asm.meta.setdefault("bought", []).extend(hung.bought)
     asm.meta["pivot"] = np.round(hung.pivot, 3).tolist()

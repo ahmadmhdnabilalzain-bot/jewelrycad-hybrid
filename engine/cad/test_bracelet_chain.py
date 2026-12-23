@@ -3,6 +3,7 @@ cannot separate, stones in seats. Run: cd engine && uv run python cad/test_brace
 import resource
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -106,6 +107,14 @@ def builds_to_the_ordered_length(kind, length, karat=18):
           f"build {built:.1f} s, verify {time.monotonic() - t0 - built:.1f} s")
 
 
+def names_the_clasp_that_was_read():
+    """The bought list is the order: it names the clasp in the photo, never the lobster the run is sized for."""
+    for finding, item in (("clasp.box", "box clasp"), ("clasp.spring_ring", "spring ring clasp")):
+        piece = chain.build(replace(design("curb"), findings=frozenset({finding})))
+        assert [b["item"] for b in piece.bought] == ["jump ring", item], piece.bought
+        assert "end rings" in piece.bought[-1]["spec"], piece.bought
+
+
 def sets_stones(kind):
     gems = (K.Gem("accent", "round", 2.0, 2.0, 5, "prong", "line"),)
     order = design(kind, gems=gems)
@@ -156,6 +165,7 @@ def refuses_what_does_not_fit():
 
 
 def main():
+    names_the_clasp_that_was_read()
     reports_a_close_gap()
     centrelines_are_linked()
     neighbours_cannot_separate()
