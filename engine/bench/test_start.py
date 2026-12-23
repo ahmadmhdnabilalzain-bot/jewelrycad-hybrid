@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -212,6 +213,12 @@ def test_bases_on_one_plane_join_into_one_closed_body():
     m = start.join([start.solid('dome', boss, cam, ('top', 44.775), height_mm=8),
                     start.solid('plate', [[542, 708], [1057, 708], [1057, 893], [542, 893]], cam, ('top', 44.775), thick_mm=5)])
     assert m.is_watertight and len(m.split(only_watertight=False)) == 1
+
+
+def test_the_ids_the_template_shows_are_real():
+    from bench import vocabulary
+    shown = [i for line in re.findall(r'vocabulary: \[([^\]]*)\]', start.TEMPLATE) for i in line.split(', ')]
+    assert shown and set(shown) <= set(vocabulary.parts()), shown
 
 
 if __name__ == '__main__':

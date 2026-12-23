@@ -47,7 +47,7 @@ TEMPLATE = """# What the photo shows. Fill this in from the photo, then run `pyt
 # A turned flat piece: a round stone of known size, or a known length with the outline of anything round in the face.
 #   camera: {stone: {outline: [[x, y], ..], mm: 6.5, nearer: [x, y]}}
 #   camera: {length: {ends: [[x, y], [x, y]], mm: 18}, round: [[x, y], ..], nearer: [x, y]}
-# vocabulary: [settings.pave]                          # agent design vocabulary ids, for the nearest finished pieces
+# vocabulary: [pave.bead_set]                          # agent design vocabulary ids, for the nearest finished pieces
 elements:
 """
 
@@ -308,6 +308,8 @@ def nearest(order: dict, spec: dict) -> list[str]:
         return ['none looked up: add `vocabulary: [ids]` to elements.yaml']
     if order['kind'] not in finished.FAMILY_WORDS:
         return [f'none looked up: {order["kind"]!r} is no family of the finished pieces {list(finished.FAMILY_WORDS)}']
+    if not any(finished.PIECES.glob('*/build.py')):                               # the jeweller's sandbox empties it
+        return ['none looked up: the finished pieces cannot be seen from here']
     return [f'{p.id}: shares {", ".join(shared)} (agent/pieces/{p.id}/)' for p, shared in finished.most_like(order['kind'], ids)] or [
         'no finished piece shares an element']
 
