@@ -65,7 +65,7 @@ def test_tiles_and_request():
         assert len(t_["photo"]) == 1 and len(t_["renders"]) == 3 and len(t_["photo_zooms"]) == 4 \
             and len(t_["cad_zooms"]) == 4, {k: len(v) for k, v in t_.items()}
         kw, ntok = JS.build_request(base / entries[0]["sheet"])
-        assert kw["model"] == "claude-opus-5-5" and kw["thinking"] == {"type": "adaptive"}
+        assert kw["model"] == "claude-opus-5-6" and kw["thinking"] == {"type": "adaptive"}
         assert kw["output_config"]["effort"] == "high" and "json_schema" == kw["output_config"]["format"]["type"]
         sch = kw["output_config"]["format"]["schema"]
         assert set(sch["required"]) == {"photo", "cad", "notes", "rubric"}
@@ -97,7 +97,7 @@ def test_run_cap_format_and_merge():
         j = json.loads((tmp / "j.json").read_text())
         rec = j["D0"]["sha0"]
         # answers.json format, marked anthropic-v3, with the engine's own rubric v3 verdict
-        assert rec["judge"] == "anthropic-v3" and rec["judge_id"] == "anthropic-v3:claude-opus-5-5:r1"
+        assert rec["judge"] == "anthropic-v3" and rec["judge_id"] == "anthropic-v3:claude-opus-5-6:r1"
         assert rec["photo"]["head"] == "motif" and rec["cad"]["head"] == "none" and rec["rubric_version"] == 3
         assert rec["rubric"]["engine_verdict"] == "partial" and rec["rubric"]["weighted"] == 2.15  # 0.25*2+0.3*1+0.2*4+0.15*3+0.1*1
         assert C.mismatches(rec)  # the job reads it like any answer

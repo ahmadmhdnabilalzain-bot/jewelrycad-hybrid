@@ -296,3 +296,7 @@ Three do, for sculpted parts; none is made for jewelry and none is tested on it 
 > we wont use claude api now, use the sessions here instead. only when the app is fully working we will use the api
 
 Ledger #95.
+
+> judging is also opus 5.6
+
+Ledger #92.

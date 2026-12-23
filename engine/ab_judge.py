@@ -142,7 +142,7 @@ def _b64(im, max_side: int = 1568) -> str:
 class AnthropicABProvider:
     """The launch run: Claude through the Anthropic API (ANTHROPIC_API_KEY), same rubric, JSON out."""
 
-    def __init__(self, model: str = "claude-opus-5-5", client=None):
+    def __init__(self, model: str = "claude-opus-5-6", client=None):
         self.model, self.name, self._client = model, f"anthropic:{model}", client
 
     def _ask(self, content) -> dict:
