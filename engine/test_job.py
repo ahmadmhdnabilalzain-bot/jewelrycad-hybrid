@@ -50,6 +50,7 @@ _s.loader.exec_module(REAL_PRE)
 
 
 REAL_REC, REAL_CAST = (importlib.import_module(m) for m in ('recommend', 'castability'))
+importlib.import_module('bench.pave')  # the gate before export is real: loaded here, before castability is faked
 
 
 def install_fakes():
