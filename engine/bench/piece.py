@@ -47,6 +47,8 @@ class Piece:
     # what was made of the reading, (element name, or its words when outside the vocabulary, count): the checker holds it
     # against reading.yaml
     built: tuple = ()
+    # the words set into the metal (bench.words.Words): the checker reads each back from the finished file
+    words: tuple = ()
 
     def shown(self) -> Piece:
         """The piece as the pictures show it."""

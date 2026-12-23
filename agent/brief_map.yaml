@@ -293,8 +293,8 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.filigree'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Engine floor'
-    skills: [agent/skills/wires.md, agent/skills/filigree.md]
-    tools: ['engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
+    skills: [agent/skills/wires.md, agent/skills/filigree.md, agent/LIBRARY.md]
+    tools: ['engine/bench/library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
   - match: [openwork.lattice, openwork.pierced_sheet, motif.star_rosette, motif.quatrefoil, motif.sunburst]
     stage: 2
     fine: true
@@ -303,7 +303,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.pierced_sheet.designer_measured'
       - 'agent/CHECKLIST.md#Metal?Openings'
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md]
-    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py']
+    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/library/filigree.py#petal']
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -324,7 +324,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md]
-    tools: ['engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/words.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
