@@ -126,7 +126,7 @@ def test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed():
 
 def loop_of_links(length: float, open_by: int = 0):
     """Interlocked links closed round that length, their joints stated; open_by links left out."""
-    built, k = bracelet(180.0), length / 180          # one loop, scaled whole to the length
+    built, k = bracelet(171.0), length / 180          # pulls out to 180 (30 joints of 0.3); scaled whole
     built.parts = [(n, m.scale([k, k, k])) for n, m in built.parts]
     built.joints = [(x, y, tuple(k * v for v in c)) for x, y, c in built.joints]
     if open_by:
@@ -144,6 +144,14 @@ def test_a_length_is_measured_on_the_assembly_not_taken_from_the_script():
             found = about(signed(man, order, assembly=assembly), f'{kind}.length', 'size: not measured')
             assert [f.startswith(w) for f, w in zip(found, wanted)] == [True] * len(wanted) and len(found) == len(wanted), (
                 kind, built, open_by, found)
+
+
+def test_the_sheet_says_the_pulled_length_and_the_play():
+    man, assembly, n = loop_of_links(180)
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(man), [], checklist.Order('bracelet', bodies=n, length_mm=180), d,
+                                 assembly=assembly, photo_stones=[])
+    assert '180 mm pulled straight; 9.0 mm play' in rep['remarks'], rep['remarks']
 
 
 def test_the_alloy_filed_is_the_alloy_weighed():

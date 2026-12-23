@@ -38,9 +38,9 @@ LAND_Z = 0.5  # height of the catch step above the neck; inferred, one leaf thic
 NECK_X = 0.8  # inferred
 PAD = (2.2, 0.7)  # button pad: length along the clasp, thickness; the 0013 clasp button is a 2 mm part (notes.md)
 COVER_ADD = 0.6  # cover plate = wall + 0.6 (findings.box_clasp contract, used by its callers)
-# 18k aged yields at 360-660 MPa (karat_min_dimensions.csv ys.18k.corti.gb); at the middle, 510, with E = 85 GPa
-# (inferred, textbook value; no source in the repo) the spring starts to take a set at 0.6 % strain.
-STRAIN_LIMIT = 0.006
+# A calculation, grade C: 18k hard-worked yields at 300 MPa (karat_min_dimensions.csv ys.18k.corti.gb) and with
+# E = 85 GPa (assumed, no source) the tongue takes a set at 0.35 % strain. 0.25 % leaves a safety of 1.4.
+STRAIN_LIMIT = 0.0025
 EMBED = 0.4  # host overlap at each outer end (bracelet.bangle: 0.4 of band inside the box end)
 BEND_FACET = 0.6  # facet length along a curved clasp: chord error 0.001 at a 65 mm swing radius
 
@@ -256,7 +256,8 @@ def clasp_solids(width: float, karat: int = 18, length: float | None = None, hei
     notes = list(p.grown)
     if p.flex.strain > STRAIN_LIMIT:
         notes.append(f"clasp spring too short: a {p.L:.1f} mm box bends it to {100 * p.flex.strain:.1f} % strain "
-                     f"(limit {100 * STRAIN_LIMIT:.1f} %), it will stay bent; make the box ≥ {spring_length(karat)} mm")
+                     f"(limit {100 * STRAIN_LIMIT:.2f} %), it will stay bent; make the box ≥ {spring_length(karat)} mm")
+    notes.append(f"tongue of drawn, hard-worked strip, not cast (calculated: {100 * STRAIN_LIMIT:.2f} % strain at most)")
     notes.append(f"clasp tongue spring in {karat}k: {F.spring_note(karat)}")
     return ClaspSolids(p, shell, inside, _tongue_solid(p, False), _tongue_solid(p, True), tuple(notes))
 

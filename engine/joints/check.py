@@ -156,7 +156,11 @@ def failures(joint: Joint, reach: float = REACH) -> list[str]:
     bad = sound_failures(joint)
     if bad:
         return bad
-    return closed_failures(joint) + motion_failures(joint) + pull_failures(joint, reach) + release_failures(joint)
+    strain, limit = joint.dims.get('strain'), joint.dims.get('strain_limit')
+    worn_out = [f'the spring stays bent: {100 * strain:.2f} % strain, {100 * limit:.2f} % at most: a longer box'
+                ] if limit is not None and strain > limit else []
+    return (closed_failures(joint) + motion_failures(joint) + pull_failures(joint, reach) + release_failures(joint)
+            + worn_out)
 
 
 def verify(joint: Joint, reach: float = REACH) -> None:

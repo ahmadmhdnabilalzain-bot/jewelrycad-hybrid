@@ -60,8 +60,13 @@ def rejects_a_broken_safety():
 
 
 def says_when_the_spring_is_too_short():
+    # hard-worked 18k strip takes a set at 0.35 % (300 MPa / 85 GPa): the tongue stays under 0.25 %, safety 1.4
+    assert STRAIN_LIMIT <= 0.0025
+    before = box_clasp(10.5, length=8.6, height=3.2, safety=False)       # the shortest box until now: 0.49 %
+    assert any("stays bent" in b for b in J.failures(before)), (before.dims["strain"], J.failures(before))
+    assert any("drawn, hard-worked strip" in n for n in before.notes), before.notes
     j = box_clasp(10.5, length=6.0, height=3.2, safety=False)
-    assert J.failures(j) == [] and j.dims["strain"] > STRAIN_LIMIT
+    assert any("stays bent" in b for b in J.failures(j)) and j.dims["strain"] > STRAIN_LIMIT
     assert any("too short" in n and str(spring_length(18)) in n for n in j.notes), j.notes
     try:
         box_clasp(10.5, length=3.5)
