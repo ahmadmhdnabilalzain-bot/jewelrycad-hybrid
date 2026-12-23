@@ -5,18 +5,35 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 
 ## Gulf bridal
 
-- **Know it:** worn in layers of yellow gold: a close choker of hinged square elements (murtaʿasha) with rows of small
-  flat stamped pieces streaming from them, longer necklaces (a large crescent centre; a coin chain), a head disc with
-  hanging chains, a belt of square or round links with bells or tassels, a hand ornament chaining rings to a bracelet,
-  spiked bangles ([Bakker and McKeown](https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry)).
-  A modern wedding set is a matched necklace, bracelet, ring and earrings (same).
-- **Layout** (judgement): one centre, mirrored halves, each tier wider and longer than the one above; one repeated unit
-  carries the whole set, so every piece is recognisably the same family.
-- **Build:** the repeated unit once, then its copies; hinge or ring every unit (`bench.links`, `engine/joints/rings.py`);
-  fringes are separate flat pieces (`bench.flat_plate`) that swing; hang it and check it (`bench.hanging`).
-- **Back** (judgement): plain, smooth, the joints in one plane so the piece lies flat on skin and cloth.
-- **Wrong when:** the fringe is one stiff plate; units differ by accident; the set's pieces share no unit; the piece is so
-  solid that it cannot be worn at its weight.
+- **Know it:** yellow gold worn in layers: a choker of small squares side by side with strings hanging from them
+  (murtaʿasha), longer necklaces, a forehead or head ornament, belt, hand ornament, spiked cuffs (bu shouk)
+  ([Bakker and McKeown](https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry),
+  [UAE Ministry of Culture](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/)).
+- **Shared by the neck pieces below:** 4 of 4 are a row of units that move on each other, never one rigid collar;
+  3 of the 3 with a description hang things from the row (chains, pendants, bells); pearls or beads in 3 of 3.
+- **Layout:** repeated units either side of the neck, the larger or set unit at the centre (murtaʿasha: stones on the
+  central squares), hanging rows below; pendants end in pearls, small crescents or almonds (UAE).
+- **Build:** one unit, then copies; a ring or hinge between every two (`bench.links`, `engine/joints/rings.py`); each
+  hanging element free on its own ring, a flat piece from `bench.flat_plate` or a bead; prove it hangs
+  (`bench.hanging`). Plaques are openwork (Qatar): pierce them, then weigh.
+- **Gold bead:** hollow, from sheet and wire, with granulation; on Saudi work turquoise set in it (Met 452961).
+- **Back:** not shown by any record found: keep it smooth and the joints in one plane (judgement). Closure on the Qatar
+  necklace: hook and loop on a thick chain, on large conical links added later.
+- **Wrong when:** the fringe is one stiff plate; units differ by accident; the set's pieces share no unit.
+
+## Gulf reference pieces
+
+Read through search results; open the record before quoting more. No Bahraini record and no gold Omani one was found:
+the British Museum's Omani necklaces found are silver with amulet cases.
+
+| Piece, date | What it is | Size as recorded |
+|---|---|---|
+| [Qatar, Merta'asha necklace, 20th c.](https://artsandculture.google.com/asset/gold-necklace-unkown/AgFdFFJFJ3OGVA) | bridal: jewelled openwork plaques joined by seven chains, seed pearls | 65 x 27 cm (units as listed) |
+| [Qatar, marriya QNM.2012.237.1](https://collections.qm.org.qa/en/objects/marriya-qnm20122371) | gold necklace | 463 x 145 x 13 mm |
+| [Qatar, mariyya misbah](https://collections.qm.org.qa/en/objects/marriat-misbah-qnm20115921) | everyday necklace: small oval gold beads, granulated ends | bead 44.5 x 21.2 x 10.6 mm as listed |
+| [UAE, murtaʿisha](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/) | squares side by side, circles on short chains below | ornament up to 15 cm wide |
+| [Saudi, kaffa forehead ornament, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/453252) | gold, turquoise, garnets, pearls (Najd) | 12 x 9.8 x 1.5 cm |
+| [Saudi, hollow bead, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/452961) | sheet, wire, granulation, turquoise; strung with coral and turquoise | 4.1 cm high, 2 cm across |
 
 ## Ottoman and Turkish
 
