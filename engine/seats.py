@@ -175,6 +175,9 @@ def girdle_top(stone_d: float, pavilion_deg: float = GEM["pavilion_deg"]) -> flo
     return girdle_height(stone_d, "seat", pavilion_deg) + GEM["girdle"] * stone_d
 
 
+HOLE_PAST = 0.02  # a through-hole runs this far past its depth: stopping on the metal's underside leaves a skin
+
+
 def open_depth(depth: float, culet: float) -> float:
     """Depth a seat's hole is cut to: `depth` as asked, but never less than the culet's own depth below the seat
     plane plus the culet clearance. A shorter hole leaves the lower pavilion in solid metal, and the stone rides
@@ -299,7 +302,7 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
     else:
         r_h = hole_ratio * d / 2
         pavilion = max(GEM["pavilion_deg"], 90 - cone_half_angle_deg)
-        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion)))
+        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion))) - HOLE_PAST
         pts += [(r_h, -cd), (r_h, bottom), (0, bottom)]
     return _revolve(pts)
 
@@ -322,7 +325,7 @@ def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = R
     crown = crown_height(d, crown_deg)
     r_h = hole_ratio * d / 2
     z_h = zg - (r - r_h) * math.tan(math.radians(pavilion_deg))
-    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg)
+    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg) - HOLE_PAST
     return _revolve([(0, bottom), (r_h, bottom), (r_h, z_h), (r, zg), (r, zc), (rt, zc + crown),
                      (rt, zc + crown + clearance), (0, zc + crown + clearance)])
 
@@ -915,7 +918,7 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
         parts.append(m3d.Manifold.extrude(cs, top).translate((0, 0, zg)))
     if hole_ratio is not None:
         h = cs.scale((hole_ratio, hole_ratio))
-        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg)
+        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg) - HOLE_PAST
         parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
 
