@@ -62,6 +62,16 @@ def test_field_says_it_is_set_after_casting():
     assert out.gems and not any(g.extra["cast_in_place"] for g in out.gems)
 
 
+def test_job_pave_answers_to_the_agents_gate():
+    """Audit SP-09: the job path's pavé is checked by bench.pave.check, as the agent's is: this field has a stone that
+    fewer than three beads hold, which the row's own measurement did not ask."""
+    mesh = plate(10, 10)
+    out = CS.build(mesh, sd.Detection([field(mesh, 0, 0, 6.0)], [], [group(1, 1.0)]), None, stone_type="cz", karat=18,
+                   guard=False)
+    measured = out.rows[0]["measured"]
+    assert not measured["ok"] and any("beads hold" in p for p in measured["problems"]), measured["problems"]
+
+
 def test_count_refit_never_moves_a_stone_against_the_count():
     """Audit SP-04: a 3 mm field is outside the melee table's 0.8-2.0; whichever way its count is off, the refit must
     not cut it down to 2.0."""
