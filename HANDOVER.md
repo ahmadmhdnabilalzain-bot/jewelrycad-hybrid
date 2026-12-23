@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 18:25 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 18:57 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 **When the founder opens a session** (ledger #119): say how many questions the agent could not answer from the knowledge pool are open in
@@ -133,6 +133,15 @@ The stricter holding rule refuses 25 stones of H5 and 5 of rg173: work list of t
 **Sculpting:** griffin b9a61a4 seen by the lead, a big step; brows, lids, lower lip, locks and bags go back, then two new judges. Ram: new pictures awaited.
 **Knowledge:** 59 decision rows (29 still on a weak source). New rule #119: no question without an answer. Every job lists its misses (01), a sweep finds holes first (masters), the pool closes them with a test. Freeze about 20:00, then exam round 4.
 **Founder** typed the go-ahead for `training_originals.zip` in the surfaces session at 18:14; it measures the designer's files now. Blind test of the size reader on five pictures (24 gives, 02 reads) is running. Nothing waits for the founder.
+
+**18:57 UTC:** second tip: `test_jeweller` 42/42 (28); lead's files 51 green, three things mended on the way and not yet published: `bench/pair.py` still called the draft the old way, so every
+earring draft with its own parts crashed in the published first tip (its test was in nobody's list; the fix is 03's `5f8340af`); four clay tests were written and never called (`tools/test_ci_shards.py` found it); one stood-in check left no sizes behind.
+**Lesson:** a list of "files the change can affect" missed one. The whole suite on the final tip stays a must.
+**Knowledge gap, first number (masters, `tools/pool_sweep.py`, `cb2216e`): 38.7 % (within 10) of the agent's questions get an answer beside the point, 50.6 % rest on a weak source.** The founder's mark is 3 %, overall and per kind. Worst: casting and metal, thickness,
+weight and size by kind; being filled. Then a new random sample, never the repaired one. `knowledge/open_questions.yaml` is on `claude/knowledge-pool` since `1f658a0d` with 47 rows. No freeze before the number is right.
+**Thin spots:** rg193 was signed castable with patches of 0.16 mm and only a note "the factory may refuse it". With no refunds that may not pass: 04 finds out what decides, then the rule gets stricter.
+**Surfaces (gaps A `27ce9bba`):** from a designer's file our surfaces match within 0.05 mm at worst, from a photo they are 0.8 to 2.5 mm off: the reading is the limit, not the tool.
+Third tip, newest: 27 3c6578f4 (final), 06 1392fe1e, 10 8f4ff32f (close step for remarks), 24 19c4a518 (green), gaps C 990780b7, gaps A 27ce9bba, 11 0daccb3f, 08 5af53f95 and 05 a27b7da7 (05 final about 20:25), 03 5f8340af. Heads: griffin 60ae1e0 and ram 29e4480 seen, both one more round, then two new judges each.
 
 ## 1. The goal
 
