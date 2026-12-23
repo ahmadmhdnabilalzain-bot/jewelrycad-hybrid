@@ -139,14 +139,24 @@ def cluster_links():
     piece = K.build(design)
     print(f"  CB23: {len(piece.stones)} stones, {piece.notes[1]} (build {time.monotonic() - t0:.1f} s)")
     assert len(piece.stones) == 200 and solid_failures(piece) == [], solid_failures(piece)
-    links = station._cluster_link.cache_info()
-    assert links.hits > links.misses, f"the repeated cluster links are built again each time: {links}"
     link = piece.solid("station_2")
     lo, hi = link.bounding_box()[0], link.bounding_box()[3]
     stones = [s for s in piece.stones if lo + 1.5 < s.position[0] < hi - 1.5]
     rep = Q.stone_checks(link, stones)
     share = 200 // sum(n.startswith("station_") for n, _ in piece.parts)  # the stones are dealt evenly over the links
     assert rep["pass"] and rep["stones"] in (share, share + 1), (rep["stones"], share, rep["problems"])
+
+
+def builds_each_cluster_link_once():
+    """CB23 repeats a few links: each different one is built once in a bracelet, and none is kept for the next."""
+    real, built = station._cluster_link, []
+    station._cluster_link = lambda stones, karat: built.append(stones) or real(stones, karat)
+    try:
+        piece = station.build(reading("readings_r2.json", "CB23"))
+    finally:
+        station._cluster_link = real
+    links = sum(n.startswith("station_") for n, _ in piece.parts)
+    assert len(built) == len(set(built)) and built and links > 0, (len(built), len(set(built)), links)
 
 
 def refusals():
@@ -169,6 +179,7 @@ def main():
     other_karats()
     charms()
     cluster_links()
+    builds_each_cluster_link_once()
     refusals()
     prints_clean("H4 at 180 mm", K.build(reading("readings_r2.json", "H4", 180.0)))
     prints_clean("H4", halos)

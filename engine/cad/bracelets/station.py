@@ -17,8 +17,9 @@ Frame (package docstring): links along +X. z = 0 is the chain's plane and the mi
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import manifold3d as m3d
 import numpy as np
@@ -288,10 +289,8 @@ def _leaf(gem: Gem, up: bool, karat: int) -> Unit:
     return _solitaire(gem, karat).moved(turn=turn)
 
 
-@lru_cache(maxsize=64)
 def _cluster_link(stones: tuple[Gem, ...], karat: int) -> Unit:
-    """Two staggered columns: the roundest stones in the middle, the longest at the edges pointing outwards.
-    A bracelet repeats a few links many times (CB23: 50 links, 3 different), so each is built once."""
+    """Two staggered columns: the roundest stones in the middle, the longest at the edges pointing outwards."""
     rows = (len(stones) + 1) // 2
     slots = sorted(((c, r) for c in range(2) for r in range(rows)),
                    key=lambda s: (abs(s[1] - (rows - 1) / 2 + 0.5 * s[0] - 0.25), s))[:len(stones)]
@@ -311,15 +310,15 @@ def _cluster_link(stones: tuple[Gem, ...], karat: int) -> Unit:
     return _joined(units, pairs + [(i, n + i) for i in range(min(n, len(units) - n))])
 
 
-def _cluster_segments(stones: list[Gem], rows: int, karat: int, run: float) -> list[Unit] | None:
+def _cluster_segments(stones: list[Gem], rows: int, run: float, link: Callable) -> list[Unit] | None:
     """The stones shared out over links `rows` wide, or None when the first two links show that the run is too short."""
     count = math.ceil(len(stones) / (2 * rows))
     cuts = [round(i * len(stones) / count) for i in range(count + 1)]
     shares = [tuple(stones[a:b]) for a, b in zip(cuts, cuts[1:])]
-    links = [_cluster_link(share, karat) for share in shares[:2]]
+    links = [link(share) for share in shares[:2]]
     if count > 2 and count * _spread(links, 0.0)[1].span()[0] > PITCH_SPREAD * run:
         return None
-    return links + [_cluster_link(share, karat) for share in shares[2:]]
+    return links + [link(share) for share in shares[2:]]
 
 
 # --- joints --------------------------------------------------------------------------------------------------------
@@ -535,8 +534,10 @@ def _settings(design: Design) -> list[Unit]:
 def _cluster_core(design: Design, run: float) -> tuple[Core, bool]:
     """The narrowest cluster links that fit the run, and whether they fill it (else a chain takes the rest)."""
     stones = _dealt(design.gems)
+    # a bracelet repeats a few links many times (CB23: 50 links, 3 different): each is built once per bracelet
+    link = lru_cache(maxsize=None)(partial(_cluster_link, karat=design.karat))
     for rows in ROWS:
-        segments = _cluster_segments(stones, rows, design.karat, run)
+        segments = _cluster_segments(stones, rows, run, link)
         if segments is None:
             continue
         tight = _spread(segments, 0.0)
