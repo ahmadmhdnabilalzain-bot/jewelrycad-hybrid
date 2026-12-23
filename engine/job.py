@@ -1495,7 +1495,9 @@ def _render_saved(job_dir, step) -> dict:
     a = pickle.loads((job_dir / RENDER_INPUT).read_bytes())
     report = json.loads((job_dir / 'job_report.json').read_text())
     steps = Steps()
-    renders = steps.run('render', step, a['mesh'], a['gems'], job_dir, a['gold_colour'], a['karat'],
+    stl = (report.get('output', {}).get('files') or {}).get('stl')  # draw what was delivered; a job that wrote none keeps its mesh
+    mesh = trimesh.load(job_dir / stl, force='mesh') if stl else a['mesh']
+    renders = steps.run('render', step, mesh, a['gems'], job_dir, a['gold_colour'], a['karat'],
                         a['render_kwargs'], a.get('inlays', ()),  # a folder saved before the fills were kept has none
                         required=False, module_name='render')
     rec = steps.records[0]
