@@ -53,18 +53,21 @@ row = detail.read_beads(crop, [(-3, 2), (3, 2)])       # then cad.ornaments.milg
 from bench import signet, words
 
 metal, table = signet.ring(inner_d, (12.0, 10.0), shape='oval', band=(3.0, 1.6))   # table: round the finger x along it
-said = words.Words(order.ordered_text, 'engraved', 5.0, table)                      # or a crest: bench.detail, above
+said = words.Words(order.ordered_text, 'engraved', 5.0, table, mirror=order.seal)   # a crest: bench.detail, above
 metal = words.lay(metal, said)                                                      # Piece(..., words=(said,))
 ```
 
-- Read the table's outline (`oval` or `cushion`), its size and the band off the photo. Other shoulders: build by hand.
+- Read off the photo: `shape` (oval, round, cushion, hexagon), the table's size (8 to 18 mm a side), `shoulder` (`soft`
+  rounded, `flat` square-edged, `ridge` rising to a line) and `shoulder_w`, their width at the head (default 0.85 of the
+  table along the finger). Finger holes US 5 to 13. Outside this, or with other shoulders, build by hand (shanks.md).
+- The lighter version: `hollow=True, height=3.4` opens the head from the finger side up to 1.6 under the table.
+- A seal for wax: `mirror=True`, only when the order asks. The sign-off refuses a mirrored word nobody asked for, and
+  the spec sheet says it reads mirrored. Never guess it from the photo.
 - Initials: pick the letter height that leaves 0.5 mm of table round the letters (two letters: 5 mm on a 12 x 10 table);
   nothing checks the margin for you, so look. A letter too small to cast is refused with the height that works.
 - Cut lines: 0.4 wide or more, 0.5 deep, never deeper than wide, 0.35 to 0.4 of metal between two
   (`knowledge/expert/design_vocabulary/techniques.yaml`, engraving.relief_cast; its sources: the casting houses' design
   rules and the designer's Rg112, measured 0.45 to 0.5 deep).
-- A seal for wax is engraved mirrored. Text is not mirrored here: if the order asks for a seal, say it is not built.
-- The head is solid: 8 to 10 g in 18k at US 8.
 
 ## Hammered, bark and other repeating textures: `texture.apply_layers`
 
