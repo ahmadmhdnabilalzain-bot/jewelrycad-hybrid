@@ -11,7 +11,11 @@ Branch `claude/audit-03-photo-stones`.
 ## Tests
 Run from `engine/` with `PYTHONPATH=. uv run --no-sync python <file>`; files in `engine/cad` and `engine/bench` with
 `python -P` from their own folder and `PYTHONPATH=<engine>`.
-TESTS_HERE
+On **e79103c8**, green: `bench/test_gem_fit.py`, `test_handover_fields.py`, `test_jeweller_handover.py`, `test_bench.py`,
+`bench/test_pave.py`, `bench/test_pair.py`, `bench/test_start.py`, `bench/test_stones_on_photo.py`.
+Did not finish (stopped at the time limit): `test_handed_over.py`, `cad/test_heads.py`, `bench/test_bench_brief.py`.
+Did not run on this hash: the rest of the 104 affected files, `test_seats*.py`.
+Earlier, on 54222bec..33ec7e09: 101 files ran; reds then were since mended, or are the `cad/` four below.
 
 ## Done
 - A gem is held against its seat record for size, height, offset and tilt; no record borne out by the metal = open line.
@@ -36,7 +40,7 @@ TESTS_HERE
    each red is shown red on f58dbb43 too.
 2. The four `cad/` reds above: run them on f58dbb43. Done when each is named as old or mended.
 3. Lost record must fail in the builder's own run (lead's order), `bench/piece.py` `Piece.__post_init__`: raise when
-   library seats were cut and the metal carries no record. It breaks `N6` until `pair()` carries the record; lead to decide.
+   library seats were cut and the metal carries no record. Lead: yes, together with `N6`'s edit, so that `pair()` carries the record.
 4. Rebuild `N7`, `glbr0031`, `met238030` with the library cutters (after the third merge).
 5. Camera scale with session 02: compare a second known length (bore or overall width) in photo and build.
 6. Name why the rim compare missed 2 of 68 stones; band width at 5 places.
