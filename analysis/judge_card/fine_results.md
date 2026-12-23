@@ -48,3 +48,18 @@ untrue by a measurement, and what the eye cannot see at this size (stone size, b
 | hqm5jj | sunflower | leaf_mirrored | named, verdict no | named, verdict no |
 | ecspfr | scrollband | stone_small | named, verdict yes | missed, verdict yes |
 | 22te9d | ring008 | head_lean | named, verdict yes | named, verdict no |
+
+## Remarks that are not in the key
+
+The "photo" of these cases is a small soft render of the unchanged build from a slightly turned camera (`cases.py`),
+so on a true case photo and build have the same geometry.
+
+| case | remark | what it is | owner |
+|---|---|---|---|
+| 2vbaz5 (true) | black pit beside the cluster, from below | a round opening in the build; black like the stone backs seen in the two openings next to it. Likely a picture fault (stones drawn black from behind), not yet proven by a render without stones | `bench/look.py` |
+| hfb6vh (true) | loop reads deeper than in the photo | untrue: same geometry as the photo | none |
+| sjt5me (stone 8 % small) | loop reads deeper than in the photo | untrue: the metal is unchanged | none |
+| qxmre4 (true) | posts too long | untrue: same geometry as the photo | none |
+| vnh3up (band thinned) | ragged hole through the cat's far flank | likely the planted thinning, which moves the lower half of the model; not compared mesh to mesh | none if so |
+
+So a settled remark can also be a misreading: it is settled by a measurement, here the geometry itself.
