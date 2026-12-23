@@ -41,7 +41,8 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
 - **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). No pins: each dot or pair is moved
   straight up or down over its own tooth until it melts about 0.35 into its letter. `name_plate` refuses ruqah, nastaliq,
-  dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. Letters
+  dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. A stroke's
+  point is ended in a round 0.6 end, never a spike; a jump ring round an eye of a 0.9 plate needs an inner diameter of 1.2. Letters
   that do not join are linked by overlap or a level 0.8 bar at the baseline. Have someone who is not told the name read it.
 - Kufic here sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show the customer
   the render first. Nastaliq needs 4.5 mm letters.

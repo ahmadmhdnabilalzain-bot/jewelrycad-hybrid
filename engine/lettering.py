@@ -163,6 +163,28 @@ def _widened(thin: np.ndarray, stroke: float) -> np.ndarray:
     return thin | (ndi.distance_transform_edt(~keep) * PITCH <= stroke / 2) if keep.any() else thin
 
 
+def _blunted(mask: np.ndarray, stroke: float, what: str) -> np.ndarray:
+    """A cut-out stroke's point ends where it falls under the floor, in a round end of the floor's width: a spike neither
+    casts nor survives wear. A point longer than a stroke is wide keeps a short stub on its slant, so the letter keeps its shape."""
+    radius = int(0.5 * stroke / PITCH)
+    full = ndi.binary_opening(mask, SD._disk(radius))
+    if not full.any():
+        raise LetteringError(f"lettering, points of {what}: no part of it is {stroke:.2f} wide")
+    far, (row, col) = ndi.distance_transform_edt(~full, return_indices=True)
+    spikes, n = ndi.label(mask & ~full & (far > 1.5), np.ones((3, 3)))
+    out = full.copy()
+    for k in range(1, n + 1):
+        cells = np.argwhere(spikes == k)
+        tip = cells[np.argmax(far[spikes == k])]
+        reach = float(far[tuple(tip)])
+        if reach * PITCH <= stroke:     # a terminal's corner: rounding it is enough, a stub there is a pimple
+            continue
+        base = np.array([row[tuple(tip)], col[tuple(tip)]], float)
+        along = min(reach - radius, stroke / PITCH) / reach
+        out |= _bar(mask.shape, base, base + along * (tip - base), stroke)
+    return out
+
+
 def _rasters(word: TS.Word, style: Style) -> tuple[list[_Raster], float]:
     """Every piece at its size with its strokes at the floor, and the narrowest eye of a letter. Raises when the
     widening closes an eye or runs a dot into its letter."""
@@ -176,8 +198,10 @@ def _rasters(word: TS.Word, style: Style) -> tuple[list[_Raster], float]:
         lo = np.array([col * PITCH, v0])
         grid = SD.Grid(lo, lo + [x1 - x0 + 2 * pad, (rows - 0.5) * PITCH], PITCH)
         thin = SD._raster([np.asarray(r) for r in piece.outline.scale((h, h)).to_polygons()], grid)
-        # a kufic cut-out keeps the font's own outline: thickened, the pointed tip of its dal reads as a kaf
+        # a kufic cut-out is not thickened: the tip of its dal, widened along its whole length, reads as a kaf
         wide = thin if style.mode == "cut_out" and TS.FONTS[style.font].kufic else _widened(thin, style.stroke)
+        if style.mode == "cut_out":
+            wide = _blunted(wide, style.stroke, repr(piece.text))
         body, _ = _split(wide)
         if style.mode != "cut_out":     # on a cut-out plate _joints joins them
             if (body & _split(thin)[1]).any():

@@ -232,6 +232,10 @@ def assert_seated(p):
     for text, mask in p.strokes.pieces:
         assert ndi.label(mask, np.ones((3, 3)))[1] == 1, (p.text, text, "a dot stands apart")
     assert all(angle <= L.SLANT for length, angle in p.strokes.bars if length > L.TOUCH), (p.text, p.strokes.bars)
+    letters = p.strokes.letters     # no spike: nothing reaches far past where a round of the stroke's width fits
+    round_end = ndi.binary_opening(letters, SD._disk(int(0.5 * p.style.stroke / L.PITCH)))
+    out = ndi.distance_transform_edt(~round_end)[letters & ~round_end] * L.PITCH
+    assert not out.size or out.max() <= 0.5 * p.style.stroke + 2 * L.PITCH, (p.text, "a spike", float(out.max()))
     U, V = p.strokes.grid.centres()
     outer = L.EYE_HOLE_R + L.EYE_WALL
     for u, v in p.strokes.bails:     # a loop bites at most 0.45 into a letter, and never a dot or an open eye
