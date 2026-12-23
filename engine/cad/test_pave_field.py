@@ -79,6 +79,15 @@ def test_face_budget():
     assert detail["pass"], detail["failing"]
 
 
+def test_printer_detail_at_every_size():
+    """The gate's `detail` check: seat edges read as edges and no facet coarser than the printer bar, field and band,
+    on both sides of PAVE_FINE_MM. 0.8, 2.0 and 2.5 mm failed it (slivers round every seat)."""
+    for part in (H.pave_field(4.0, 8.0, 0.8), H.pave_field(8.0, 12.0, 1.5), H.pave_field(10.0, 4.0, 3.0),
+                 H.pave_band(17.3, 1.8, 6.4, 90, 1.6), H.pave_band(17.3, 1.8, 10.0, 90, 2.5)):
+        detail = Q.detail_check(seats.manifold_to_trimesh(finished(part)))
+        assert detail["pass"], (part.meta["kind"], part.meta["stone_d"], detail["failing"])
+
+
 def main():
     for name, f in list(globals().items()):
         if name.startswith("test_"):

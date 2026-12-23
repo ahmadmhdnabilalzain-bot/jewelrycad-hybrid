@@ -31,6 +31,7 @@ import cadquery as cq
 import manifold3d as m3d
 import numpy as np
 
+import detail_metrics
 import export
 import seat_rules
 import seats
@@ -127,6 +128,80 @@ def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float
                    (c.at(grow), pr["girdle"]), (c.at(0.0, pr["table"]), pr["girdle"] + pr["crown"] + grow)])
 
 
+def _turned_seat(W: float, depth: float, fit: float, hole_ratio: float, bur: tuple) -> m3d.Manifold:
+    """A round bur seat as one solid of revolution: the outer profile of the stone, the bur cone and the light hole.
+    Unioned as three coaxial solids their facets crossed each other, and the slivers hid the seat's edges from the
+    gate (`detail` read them as a curve turning 37 deg)."""
+    R, pr, zg = W / 2, proportions("round", W), girdle_z("round", W)
+    z_rim, rim_ratio, cdepth = bur
+    top = zg + pr["girdle"]
+    lines = [((zg - pr["pavilion"], CULET * R), (zg, R)), ((zg, R + fit), (top, R + fit)),  # the stone, ((z, r), (z, r))
+             ((top, R + fit), (top + pr["crown"] + fit, pr["table"] * R)),
+             ((z_rim - cdepth, hole_ratio * R), (z_rim, rim_ratio * R)),                    # the bur cone
+             ((-depth, hole_ratio * R), (0.05, hole_ratio * R))]                            # the light hole
+
+    def at(line, z):
+        (a, ra), (b, rb) = line
+        return ra + (rb - ra) * (z - a) / (b - a)
+    knots = {z for line in lines for z, _ in line}
+    for i, p in enumerate(lines):
+        for q in lines[i + 1:]:
+            lo, hi = max(p[0][0], q[0][0]), min(p[1][0], q[1][0])
+            if hi > lo:
+                u, v = at(p, lo) - at(q, lo), at(p, hi) - at(q, hi)
+                if u * v < 0:
+                    knots.add(lo + (hi - lo) * u / (u - v))
+    zs = sorted(knots)
+    profile = []
+    for a, b in zip(zs, zs[1:]):
+        if b - a < 1e-7:
+            continue
+        outer = max((ln for ln in lines if ln[0][0] <= a + 1e-7 and ln[1][0] >= b - 1e-7), key=lambda ln: at(ln, (a + b) / 2))
+        for z in (a, b):
+            ring = (z, at(outer, z))
+            if not profile or abs(profile[-1][0] - z) > 1e-7 or abs(profile[-1][1] - ring[1]) > 1e-6:
+                profile.append(ring)
+    c = outline("round", W, W)
+    profile = _soften(profile)
+    if W > PAVE_FINE_MM:  # a large seat's walls run 0.3-0.5 mm from edge to edge: over the gate's detail edge bar
+        profile = _ringed(profile)
+    return K.loft([(c.at(0.0, r / R), z) for z, r in profile])
+
+
+def _ringed(profile: list) -> list:
+    """The profile with a ring SEAT_FACET_MM inside each end of every longer piece, so that the faces at the seat's
+    edges are finer than the printer's detail edge."""
+    out = [profile[0]]
+    for a, b in zip(profile, profile[1:]):
+        v = np.subtract(b, a)
+        length = np.linalg.norm(v)
+        if length > 2 * SEAT_FACET_MM:
+            out += [tuple(a + v * SEAT_FACET_MM / length), tuple(b - v * SEAT_FACET_MM / length)]
+        out.append(b)
+    return out
+
+
+SEAT_FACET_MM = 0.09
+
+
+def _soften(profile: list) -> list:
+    """The (z, r) profile with every corner that turns more than the printer bar, yet too little to read as an edge,
+    split into two turns by a BREAK_MM facet (a 1.5 mm stone's pavilion meets its bur cone at 6.9 deg)."""
+    out = [profile[0]]
+    for before, here, after in zip(profile, profile[1:], profile[2:]):
+        u, v = np.subtract(before, here), np.subtract(after, here)
+        lu, lv = np.linalg.norm(u), np.linalg.norm(v)
+        turn = 180.0 - math.degrees(math.acos(np.clip(u @ v / (lu * lv), -1.0, 1.0)))
+        if ANGLE_DEG < turn <= detail_metrics.SEAM_DEG:
+            e = min(BREAK_MM, lu / 2, lv / 2)
+            out += [tuple(np.add(here, u * e / lu)), tuple(np.add(here, v * e / lv))]
+        else:
+            out.append(here)
+    return out + [profile[-1]]
+
+
+BREAK_MM = 0.03
+
 def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_RULES["fit"],
                 hole_ratio: float | None = HEAD_RULES["hole_ratio"], clear_above: float | None = None,
                 bur: tuple | None = None) -> m3d.Manifold:
@@ -137,13 +212,15 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
     `depth`. clear_above: an extra drop-in column above the girdle (for a seat cut into a plate). bur: (z_rim,
     rim_ratio, cone_depth) a round bur cone from rim_ratio × D at z_rim down cone_depth to the hole (rg154's pavé
     seats are cut steeper than the pavilion)."""
+    if bur is not None:
+        if shape != "round" or clear_above or not hole_ratio:
+            raise ValueError(f"a bur cone is a round stone's seat with a light hole, not {shape!r}")
+        return _turned_seat(W, depth, fit, hole_ratio, bur)
     c = outline(shape, L, W)
     zg = girdle_z(shape, W)
     out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
     if bur is not None:
         z_rim, rim_ratio, cdepth = bur
-        r0, r1 = rim_ratio * W / 2, (hole_ratio or 0.3) * W / 2
-        out.append(m3d.Manifold.cylinder(cdepth, r1, r0, K.segments(r0)).translate([0, 0, z_rim - cdepth]))
     if clear_above:
         z = zg + proportions(shape, W)["girdle"]
         out.append(K.slab(c, z - 0.01, z + clear_above, fit))
@@ -782,14 +859,14 @@ def bead_top(W: float, zt: float, bd: float) -> float:
     return min(retainer_top(W, zt, bd), centre + r)
 
 
-PAVE_BEAD_FACET_MM = 0.028  # a field bead's facets round it: what the biggest bead (Ø0.65) has at 72 segments
-PAVE_BEAD_LEAST_N = 48      # 7.5 deg a facet: over 8 (detail_metrics.SEAM_DEG) the gate reads a bead's facets as edges
+# CC-08: melee up to this size, whose counts run to thousands, takes beads of PAVE_BEAD_N segments round, 7.5 deg a
+# facet (over 8, detail_metrics.SEAM_DEG, the gate reads a bead's facets as edges); 72 were half a piece's faces.
+# Over it, 48 left facets the gate's detail edge bar refuses: contour.segments'
+PAVE_FINE_MM, PAVE_BEAD_N = 1.3, 48
 
 
-def pave_bead_segments(bd: float) -> int:
-    """Segments round one of a field's hundreds to thousands of beads (CC-08): 72 round a Ø0.43 bead is finer than the
-    biggest bead gets, and half a paved piece's faces."""
-    return min(K.segments(bd / 2), max(PAVE_BEAD_LEAST_N, math.ceil(math.pi * bd / PAVE_BEAD_FACET_MM)))
+def _pave_bead_n(d: float) -> int | None:
+    return PAVE_BEAD_N if d <= PAVE_FINE_MM else None
 
 
 def pave_seat(d: float) -> tuple[float, dict]:
@@ -859,8 +936,7 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     zt = zs + girdle_z("round", d) + proportions("round", d)["girdle"]  # girdle top
     body = cq.Workplane("XY").box(length, width, plate).translate((0, 0, -plate / 2))
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
-    n = pave_bead_segments(bd)
-    beads = [_bead(st, bd, zs + bead_top(d, zt - zs, bd), -plate / 2, n) for st in sites]
+    beads = [_bead(st, bd, zs + bead_top(d, zt - zs, bd), -plate / 2, _pave_bead_n(d)) for st in sites]
     body = K.union([_tessellated(body), *beads])
     return Part(name, "setting", body, stones, cutters=cutters,
                 meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),
@@ -961,7 +1037,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     for q in _close_round(sites, around, reach, bd, within=(np.inf, hy))[len(around):]:
         if all(np.linalg.norm(q - b) > bd / 2 for b in beads):
             beads.append(q)
-    bead = _bead((0.0, 0.0), bd, zs + bead_top(d, zt - zs, bd), -thickness / 2)
+    bead = _bead((0.0, 0.0), bd, zs + bead_top(d, zt - zs, bd), -thickness / 2, _pave_bead_n(d))
     # the band falls away under a bead set between stones: lift it by the sagitta to its nearest stone (3 mm: 0.11)
     along = [min(abs((s_ - t + arc_len / 2) % arc_len - arc_len / 2) if full else abs(s_ - t) for t, _ in sites)
              for s_, _ in beads]
