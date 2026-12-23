@@ -21,6 +21,30 @@ sources:
   vam.coiled_wire: {title: "V&A M.106-1909: necklace with coiled-wire tubes", url: "https://collections.vam.ac.uk/item/O79193/necklace-saudi-arabia/", tier: A, access: snippet}
   met.najd_ornament: {title: "The Met 1985.38: head ornament, Saudi Arabia", url: "https://www.metmuseum.org/art/collection/search/453252", tier: A, access: snippet}
   vam.kundan: {title: "V&A: Traditional Indian jewellery making", url: "https://www.vam.ac.uk/articles/traditional-indian-jewellery-making", tier: A, access: snippet}
+  met.sumer_earring: {title: "The Met 33.35.45: earring, Sumerian", url: "https://www.metmuseum.org/art/collection/search/322907", tier: A, access: snippet}
+  vam.scarab_ring: {title: "V&A M.66-1969: ring with revolving scarab", url: "https://collections.vam.ac.uk/item/O377675/", tier: A, access: snippet}
+  vam.greek_earring: {title: "V&A M.20-1959: Hellenistic earring", url: "https://collections.vam.ac.uk/item/O111382/", tier: A, access: snippet}
+  vam.etruscan_earring: {title: "V&A 8749-1863: Etruscan cluster earring", url: "https://collections.vam.ac.uk/item/O111020/", tier: A, access: snippet}
+  met.roman_intaglio: {title: "The Met 60.55.74: Roman intaglio ring", url: "https://www.metmuseum.org/art/collection/search/255069", tier: A, access: snippet}
+  vam.byzantine_earring: {title: "V&A M.6&A-1970: pierced crescent earrings", url: "https://collections.vam.ac.uk/item/O111110/", tier: A, access: snippet}
+  met.frankish_bow: {title: "The Met 17.191.186: Frankish bow brooch", url: "https://www.metmuseum.org/art/collection/search/464882", tier: A, access: snippet}
+  vam.viking_ring: {title: "V&A 632-1871: plaited gold ring", url: "https://collections.vam.ac.uk/item/O122082/", tier: A, access: snippet}
+  met.celtic_torc: {title: "The Met 2005.366: Celtic gold neck ring", url: "https://www.metmuseum.org/art/collection/search/476552", tier: A, access: snippet}
+  met.stirrup_ring: {title: "The Met 2015.697: stirrup ring", url: "https://www.metmuseum.org/art/collection/search/684497", tier: A, access: snippet}
+  vam.renaissance_pendant: {title: "V&A M.537-1910: Renaissance pendant", url: "https://collections.vam.ac.uk/item/O72004/", tier: A, access: snippet}
+  vam.gaskin_pendant: {title: "V&A CIRC.222-1921: Gaskin pendant", url: "https://collections.vam.ac.uk/item/O110888/", tier: A, access: snippet}
+  vam.yemen_necklace: {title: "V&A M.98-1909: Yemeni necklace", url: "https://collections.vam.ac.uk/item/O79319/", tier: A, access: snippet}
+  vam.syria_strap: {title: "V&A 89-1873: woven wire bracelet, Syria", url: "https://collections.vam.ac.uk/item/O79631/", tier: A, access: snippet}
+  vam.qajar_earring: {title: "V&A M.90A-1969: Qajar enamel earrings", url: "https://collections.vam.ac.uk/item/O75540/", tier: A, access: snippet}
+  vam.asante_ring: {title: "V&A M.256-1921: Asante cast gold ring", url: "https://collections.vam.ac.uk/item/O116893/", tier: A, access: snippet}
+  vam.mughal_thumb: {title: "V&A 02522(IS): Mughal thumb ring", url: "https://collections.vam.ac.uk/item/O94134/", tier: A, access: snippet}
+  vam.gau: {title: "V&A IM.170-1910: amulet case, Tibet", url: "https://collections.vam.ac.uk/item/O120187/", tier: A, access: snippet}
+  vam.china_hairpin: {title: "V&A M.40&A-1935: filigree hairpins, China", url: "https://collections.vam.ac.uk/item/O41062/", tier: A, access: snippet}
+  met.silla_earring: {title: "The Met 43.49.1: earring, Silla", url: "https://www.metmuseum.org/art/collection/search/44763", tier: A, access: snippet}
+  vam.kanzashi: {title: "V&A FE.15-2002: hair ornament, Japan", url: "https://collections.vam.ac.uk/item/O119586/", tier: A, access: snippet}
+  vam.burma_bracelet: {title: "V&A M.39-1939: plaited gold bracelet, Burma", url: "https://collections.vam.ac.uk/item/O76728/", tier: A, access: snippet}
+  met.moche_ear: {title: "The Met 66.196.40: Moche ear ornament", url: "https://www.metmuseum.org/art/collection/search/309427", tier: A, access: snippet}
+  met.hopi_belt: {title: "The Met 2020.316: Hopi belt", url: "https://www.metmuseum.org/art/collection/search/848378", tier: A, access: snippet}
   wiki.nagercoil: {title: "Wikipedia: Temple jewellery of Nagercoil", url: "https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil", tier: B, access: snippet}
   wiki.tamil_jewellery: {title: "Wikipedia: Jewellery of Tamil Nadu", url: "https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu", tier: B, access: snippet}
 
@@ -197,7 +221,7 @@ sources:
 
   # ---------------- design_craft.yaml (2026-12-23, read as web-search extracts) ----------------
   brite.design_principles: {title: "Brite: Jewelry design, principles and history", url: "https://brite.co/education/jewelry-design-principles-and-history/", tier: C, access: snippet}
-  gia.negative_space: {title: "GIA publication FA06A7 (negative space)", url: "https://www.gia.edu/dam/migrated-assets/_assets/a2bdd0467b0c3fbb-FA06A7.pdf", tier: A, access: snippet}
+  gia.negative_space_fa06a7: {title: "GIA publication FA06A7 (negative space)", url: "https://www.gia.edu/dam/migrated-assets/_assets/a2bdd0467b0c3fbb-FA06A7.pdf", tier: A, access: snippet}
   ganoksin.wax_carving: {title: "Ganoksin: Carving a wax model", url: "https://www.ganoksin.com/article/carving-wax-model/", tier: A, access: snippet}
   posemy.face: {title: "Posemy.art: Face proportions guide", url: "https://posemy.art/blog/face-proportions-guide/", tier: C, access: snippet}
   drawinglab.face: {title: "University of Evansville drawing lab: The face", url: "https://drawinglab.evansville.edu/face.html", tier: B, access: snippet}

@@ -31,18 +31,38 @@ letter is C. Copy the photo's counts; numbers here check them.
   ([snake scale](https://en.wikipedia.org/wiki/Snake_scale)). Scales shrink toward neck and tail tip (judgement).
   `heads.species('snake')`, `bench.scales`, `heights.scales`; never pits.
 
+## Lizard
+| | Grade C unless marked |
+|---|---|
+| Side | body low, belly near the ground, head in line with the back (judgement) |
+| Front | head wider than tall: length, width, height about 1.6 : 1 : 0.7 ([24-species study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6579939/), excerpt) |
+| Top | forelegs about 0.3 of snout-to-vent length, hind legs 0.45 to 0.6 ([rock lizard](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588457/), [grass lizard](https://pmc.ncbi.nlm.nih.gov/articles/PMC6700058/), excerpts; measured differently by each); tail longer than the body (judgement) |
+| Three masses | head wedge, body spindle, tail taper |
+| Line that reads | one S from snout to tail tip, four bent legs splayed out from it |
+| Mistake and mend | a sausage with pegs: give each leg an elbow or knee and spread toes, join the toe tips to what it sits on so they cast |
+
 ## Other reptiles
-- **Lizard:** sheet to come; measure the photo.
 - **Turtle:** the usual shell has five scutes down the middle and four pairs beside them, ringed by small ones
   ([turtle shell](https://ucmp.berkeley.edu/anapsids/testudines/testudinesmm.html), excerpt; species differ).
 
 ## Fish
-- **Measure as ichthyologists do:** body length from snout to tail root; head from snout to the rear of the gill cover.
-  Snappers: head 1/3 to 2/5 of that length, depth about 1/3 to 1/2, eye 1/7 to 1/3 of the head
-  ([FAO accounts](https://www.fao.org/docrep/pdf/009/ac481e/ac481e32.pdf), excerpt; one family only).
-- **Order:** body spindle, tail and fins as thin blades, the gill-cover step, mouth line, round lidless eye, scales last.
+| | Grade C unless marked |
+|---|---|
+| Side | head 1/4 to 2/5 of length to the tail root; eye 0.15 to 0.3 of head length; body depth 1/5 to 1/2 of that length by species ([description](https://pmc.ncbi.nlm.nih.gov/articles/PMC3487649/), [another](https://pmc.ncbi.nlm.nih.gov/articles/PMC3964694/), [snappers](https://www.fao.org/docrep/pdf/009/ac481e/ac481e32.pdf), excerpts) |
+| Front, top | much thinner than tall, thickest behind the head (judgement) |
+| Three masses | body spindle, tail blade, head up to the gill-cover step |
+| Line that reads | the gill-cover curve and the forked or round tail |
+| Mistake and mend | a fish-shaped pillow, or scales facing the head: cut the gill cover as a step, turn the rows |
+
+- Measured on the picture (**A**, 3 fish on 2 pieces, error about 5 %): head 0.35 to 0.40 of the length to the tail root,
+  body depth 0.45 to 0.50, tail 0.28 to 0.38; eye 0.19 of the head on one
+  ([Met 1971.272.2](https://www.metmuseum.org/art/collection/search/548409),
+  [Met 2022.463.5](https://www.metmuseum.org/art/collection/search/881760)).
+- Two recorded gold fish brooches are 2.6 to 2.9 times as long as tall (44 x 15 and 51 x 20 mm; **A**, computed from V&A
+  [O117303](https://collections.vam.ac.uk/item/O117303/brooch-unknown/), O73756; the second marks scales with diamonds
+  in granulation lozenges).
+- **Order:** body spindle, tail and fins as thin blades, gill cover, mouth line, round lidless eye, scales last.
 - **Scales** overlap like roof tiles, free edge toward the tail ([Australian Museum](https://australian.museum/learn/animals/fishes/fish-scales/)).
-- **Mistake:** scales facing the head, or a fish-shaped pillow. **Mend:** flip the rows; cut the gill cover as a step.
   Fin rays: a few raised ribs fanning from the fin's root, count from the photo.
 
 ## Sea life
@@ -71,7 +91,7 @@ letter is C. Copy the photo's counts; numbers here check them.
 |---|---|
 | Side | head low and forward, thorax the highest, abdomen curving down (judgement) |
 | Front | head about as wide as the thorax (same studies) |
-| Top | abdomen 1.6 to 1.8 times the thorax's length and 1.1 to 1.2 times its width; head width 1.0 to 1.2 of thorax width; forewing about 1.3 to 1.4 abdomen lengths ([Italian workers](https://www.mdpi.com/2077-0472/14/5/730), [comb study](https://www.mdpi.com/2076-3417/14/11/4566), [wing](https://www.mdpi.com/2075-4450/16/1/104), excerpts) |
+| Top | abdomen about 1.6 times the thorax's length (**A** on one jewel, 1.56; live bees 1.7); head width 1.0 to 1.2 of thorax width; forewing about 1.3 to 1.4 abdomen lengths ([Italian workers](https://www.mdpi.com/2077-0472/14/5/730), [comb study](https://www.mdpi.com/2076-3417/14/11/4566), [wing](https://www.mdpi.com/2075-4450/16/1/104), excerpts) |
 | Three masses | thorax ball, abdomen pointed oval, head |
 | Line that reads | the narrow waist and the bands round the abdomen |
 | Mistake and mend | a fly: lengthen the abdomen, band it, lay the wings back over it |

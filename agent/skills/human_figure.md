@@ -40,6 +40,18 @@ The photo is the order; a canon only fills what the photo hides or blurs. Lines 
   (computed from the means of [a firefighter survey](https://pmc.ncbi.nlm.nih.gov/articles/PMC4681492/), excerpt).
   **Mistake:** a mitten with short stubs, or claw fingers. **Mend:** measure palm and finger on the render and reset.
 
+## Hand and face sheets
+Grades: A measured by us; C search excerpt or judgement. All lines below are C; the numbers are in the section above.
+
+| | Hand | Face |
+|---|---|---|
+| Side | wrist, palm slab, fingers curling more toward the little finger | brow, nose wedge, lips, chin on one profile line; ear behind the middle of the head |
+| Front | knuckles on an arc, not a straight line | thirds and eye fifths |
+| Top | thumb leaves the side of the palm on its own plane | the face wraps a curve: features sit on it, not on a flat |
+| Three masses | back-of-hand slab, thumb wedge, finger group | egg of the skull, jaw, nose wedge |
+| Line that reads | the gesture's outline and the thumb's angle | the brow line and the profile |
+| Mistake and mend | a mitten or a fork: shallow partings, unequal lengths, a knuckle step | a mask with stuck-on features: build sockets and the curve of the teeth first |
+
 ## Stance
 
 - Weight on one leg: that hip rises, the shoulders tilt the other way, the free knee bends

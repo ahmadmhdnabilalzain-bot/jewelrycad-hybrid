@@ -1,0 +1,138 @@
+# Workshop: what holds, carries, moves and breaks, and stones by kind. Row format: the header of settings.yaml.
+decisions:
+
+  link_joint:
+    question: How are the links of a bracelet or necklace joined, and at what size?
+    when: a line or station bracelet, a necklace of cast links
+    for: [bracelet.line, bracelet.link, bracelet.station, bracelet.tennis, necklace]
+    page: 'agent/skills/hang.md#Joints and bails as designers built them'
+    choices: [flat bar hinge, tab through eye, rivet pivot]
+    answer: "Light stone line: flat-bar hinge, bar 0.70 x 0.65, pitch about 6.5-7.3. Heavy box line: tab 1.00 x 0.80 through an eye, pitch 5.3. Station bracelet: rivet pivot, pin 0.80 in a 0.90 waisted hole. Joints are delivered for the bench to fit; cast assembled, open each to 0.3"
+    grade: A
+    basis: designer files, one file each (GROUP_nonring); no code holds it
+    agrees: []
+    supersedes: []
+
+  link_must_not_turn:
+    question: How do I stop a necklace link or unit from turning over (flipping)?
+    when: a necklace or bracelet whose units have a face
+    for: [bracelet, necklace]
+    page: 'agent/skills/hang.md#A link that must not turn over'
+    answer: "Joints above the unit's centre of mass and toward its back, the weight low and behind the face; two loops or a wide joint, not one round ring. Measure the joint height against the centre of mass on the mesh"
+    grade: C
+    basis: bench forum and plain statics; measure on the model
+    agrees: []
+    supersedes: []
+
+  clasp_safety:
+    question: Which clasp, and what holds the piece if it opens?
+    when: every bracelet, necklace, watch band and brooch of value
+    for: [bracelet, necklace, brooch, anklet]
+    page: 'agent/skills/hang.md#Clasp and safety'
+    answer: "A bought or wrought clasp on a soldered ring; a piece of value gets a second catch (figure-8, safety lever or chain) that holds alone. A cast spring is never used, and no spring at all in 21k or 22k"
+    grade: C
+    basis: trade practice and findings.csv; ask the caster about a spring alloy
+    agrees: []
+    supersedes: []
+
+  hollow_or_solid:
+    question: When is a part hollowed, what wall, and where do the holes go?
+    when: a section over about 4 mm, a dome, ball, bangle or animal body, or grams over the order
+    for: [every]
+    page: 'agent/skills/weight.md#A large hollow piece: walls, outlets'
+    choices: [hollow from behind, open back, solid]
+    answer: "Hollow from the hidden side with an even wall, declared on the sheet and measured in the file; under 0.45-0.6 on a worn face, warn. Two holes of 2.0 mm or more far apart, never a sealed void (bench.hollow.shell: pass vent=2.0, its default is 1.6). Never under a claw, seat, hinge or the palm side of a shank. Ask the caster"
+    grade: C
+    basis: caster pages read as excerpts (casting_rules cast.hollow.escape); wall limits are engine/castability.py
+    agrees: []
+    supersedes: [cast.hollow.core_bridge, CD-024, CD-025, CD-027, CD-028, file.shell.formlabs, vs.hollow_shell, vs.hollow_link_vents, vs.solid_figurative]
+
+  cast_apart_and_locate:
+    question: Which parts are cast separately, and how do they find their place?
+    when: two metal colours, a part that moves or must be polished first, a thick mass beyond a thin neck
+    for: [every]
+    page: 'agent/skills/assembly.md#What is cast apart'
+    choices: [one casting, parts with peg and seat]
+    answer: "One casting unless colour, movement, polish access or feeding needs parts. Each part gets a peg and a seat that go together one way only; peg left long, the workshop fits it. No sourced clearance: ask the caster, state the order of polish, set and join"
+    grade: C
+    basis: a jeweller's account (Ganoksin) and judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  stone_takes_no_heat_or_bath:
+    question: Which stones stand no heat, ultrasonic, steam or rhodium bath?
+    when: any coloured, soft, filled, coated or organic stone
+    for: [stones]
+    page: 'agent/skills/stone_kinds.md#What each stone allows'
+    answer: "Emerald, opal, pearl, tanzanite, topaz, turquoise, coral and every heated, filled or coated stone: no heat, no ultrasonic, no steam, no rhodium bath unless the setter says otherwise. Solder, polish and plate first, set them last and cold"
+    grade: C
+    basis: gem-care pages read as search excerpts; the safe side decides; ask the setter
+    agrees: []
+    supersedes: []
+
+  stone_corners_and_brittle:
+    question: What holds a stone with corners or points, or a soft or brittle one?
+    when: princess, emerald cut, pear, marquise, heart; emerald, opal, tanzanite, topaz
+    for: [stones]
+    page: 'agent/skills/stone_kinds.md#Corners and points by cut'
+    choices: [V claws, bezel, claws on the sides]
+    answer: "Every corner and point covered by a V claw or a bezel; never claws on the long sides alone. Brittle or soft stones in an everyday ring: warn and offer a bezel. Tension never under Mohs 9, never CZ"
+    grade: C
+    basis: bench_setting soft_gems and research rows; ask the setter
+    agrees: []
+    supersedes: []
+
+  lighter_version:
+    question: The piece is too heavy or too dear; what gives, and how much?
+    when: the estimate or the mesh is over the ordered grams
+    for: [every]
+    page: 'agent/skills/weight.md#Targets: two weights for every piece'
+    answer: "Quote recommended and lightest. In order: hollow from behind (our finished pieces lost 5-20 %), pierce the hidden back, then thin (a ring band 0.4 g per 0.1 at 4 mm wide, 0.9 g at 8 mm). Never from claws, shank bottom, knuckles or bail"
+    grade: A
+    basis: our finished pieces' two weights (HANDOVER) and computed band weights; no code holds it
+    agrees: []
+    supersedes: []
+
+  engraving_and_text:
+    question: How fine can engraving, raised detail and lettering be?
+    when: text, an engraved pattern or small relief
+    for: [engraving, motif.lettering, relief]
+    page: 'agent/skills/surface.md'
+    answer: "Stroke 0.3 to 0.5 mm, recess 0.15 to 0.5 deep, raised detail 0.1 to 0.5 high; finer is lost in casting and polishing. ask the caster, and print a test if it is a name"
+    grade: C
+    basis: printer and bureau guides read as excerpts; the spread is theirs
+    agrees: []
+    supersedes: [CD-040, CD-042, CD-043, file.detail.sculpteo, file.detail.imaterialise, resin.form4.engraved, resin.form4.embossed, resin.form4l.engraved]
+
+  printed_pattern_minimums:
+    question: What are the smallest wall, claw and hole a printed resin pattern or a casting bureau takes?
+    when: the file goes to a printer or bureau we have not used
+    for: [every]
+    page: 'agent/skills/machines.md'
+    answer: "Structural wall 0.5 to 0.8 mm (ring band 0.8 to 1.0), claw or prong 0.45 to 0.7, printed hole 0.5 or more; the designers cast filigree at 0.25 (thinnest wire and wall), so ask the caster before going under these and check the printer with bench.machines"
+    grade: C
+    basis: bureau and resin guides read as excerpts; they disagree, so a range
+    agrees: []
+    supersedes: [CD-029, CD-030, CD-031, CD-033, CD-034, CD-035, PV-064, file.wall.imaterialise.gold, file.wall.imaterialise.silver, file.wall.shapeways.gold, file.wall.shapeways.silver, file.wall.sculpteo, file.wall.cooksongold, file.wall.formlabs_test, resin.design.min_wall, resin.design.min_prong, resin.design.filigree_wire, resin.form2.wall_generic, resin.facfox.cw_walls, resin.form4.hole]
+
+  sprues_and_supports:
+    question: Do I draw sprues and print supports in the file?
+    when: before the file is handed over
+    for: [every]
+    page: 'agent/skills/assembly.md'
+    answer: "No: the file is the piece; the caster sprues and the printer supports it. Say where not to touch: supports on the back or inside, never a polished face or a seat. If a sprue is asked for: 12.7 mm or longer, 2.5 to 3 mm across, into the heaviest section; ask the caster"
+    grade: C
+    basis: caster and resin guides read as excerpts
+    agrees: []
+    supersedes: [cast.sprue.min_length, CD-010, resin.supports.touch_form3, resin.supports.touch_min]
+
+  clasp_tongue_and_end_ring:
+    question: How thick is a box clasp tongue, and what wire for the end jump ring of a chain?
+    when: a box clasp is made, or a chain is closed with a clasp
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md'
+    answer: "Tongue: wrought sheet 0.4 to 0.7 mm (small to usual). End ring wire at most 0.4 on a 1.1 cable chain and 0.8 on a 1.5 one. Prefer the bought finding; ask the caster or maker"
+    grade: C
+    basis: findings suppliers, read as excerpts
+    agrees: []
+    supersedes: [FCW-028, FCW-044, FCW-067, FCW-068]

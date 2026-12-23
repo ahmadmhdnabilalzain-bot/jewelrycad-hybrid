@@ -9,6 +9,7 @@ wrong: use `crest`, a section with a ridge along its top. Exact parts (bore, sea
 """
 from __future__ import annotations
 
+import math
 import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -392,6 +393,34 @@ def one_body(m: trimesh.Trimesh, names=()) -> trimesh.Trimesh:
     if len(bodies) > 1:
         raise ValueError(f'{len(bodies)} separate bodies: joint missing at {say(bodies[1:])} (wires {", ".join(names)})')
     return m
+
+
+# what each pattern's two numbers are; a star's step runs from 2 (1 is the plain polygon) to under half its points
+CLOSING = {'plait': ('strands', 'bights'), 'rope': ('strands', 'steps'), 'star': ('points', 'step')}
+
+
+def closes(pattern: str, fixed: int, count: int, cords: int = 1, around_mm: float | None = None) -> int:
+    """`count`, when the pattern closes into `cords` separate cords: gcd(fixed, count) == cords. A plait (or Turk's
+    head) of `fixed` strands and `count` bights an edge; a rope of `fixed` strands turned `count`/`fixed` of a turn once
+    round; a star {fixed/count}. Otherwise refused, with the nearest counts that do (and, given the length the pattern
+    runs round, what each then measures). agent/skills/patterns_exact.md has the rules."""
+    if pattern not in CLOSING:
+        raise ValueError(f'no pattern {pattern!r}: {", ".join(CLOSING)}')
+    first, second = CLOSING[pattern]
+    if min(fixed, count, cords) < 1:
+        raise ValueError(f'{pattern}: {first}, {second} and cords are each at least 1')
+    if fixed % cords:
+        raise ValueError(f'{pattern}: {fixed} {first} cannot make {cords} cords')
+    least, most = (2, (fixed - 1) // 2) if pattern == 'star' else (1, count + fixed)
+    if math.gcd(fixed, count) == cords and least <= count <= most:
+        return count
+    fit = [n for n in range(least, most + 1) if math.gcd(fixed, n) == cords]
+    near = [n for n in (max((n for n in fit if n < count), default=None), min((n for n in fit if n > count), default=None))
+            if n is not None]
+    named = ', '.join(f'{n} ({around_mm / n:.2f} mm each)' if around_mm else str(n) for n in near) or 'none'
+    on = f', on {around_mm:g} mm' if around_mm else ''
+    raise ValueError(f'{pattern}: {fixed} {first} and {count} {second} make {math.gcd(fixed, count)} cords, '
+                     f'not {cords}{on}; nearest that close: {named}')
 
 
 def finger_hole(bore_mm: float, length: float = 60.0):

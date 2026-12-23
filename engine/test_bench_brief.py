@@ -310,6 +310,8 @@ def test_any_living_thing_brings_the_reading_method():
         element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
         text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
         assert 'agent/skills/living_form.md' in text, name
+    assert 'animal_depth.yaml' in brief.brief(parse(reading_of(kind='pendant', elements=[
+        {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
     assert 'human eye on an animal' in brief.brief(parse(reading_of(kind='pendant', elements=[
         {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
 

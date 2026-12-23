@@ -1,0 +1,55 @@
+# Depth of whole animal jewels: recorded depth / shorter side of the outline, from museum records (brooches, pendants, earring heads).
+# Depth includes a brooch's pin, so a relief alone is less. Grade A: computed by us from the recorded sizes.
+pieces:
+  - {family: bird, object: "O143736", url: "https://collections.vam.ac.uk/item/O143736/", short_side_mm: 33, depth_mm: 14, share: 0.42}
+  - {family: bird, object: "O142209", url: "https://collections.vam.ac.uk/item/O142209/", short_side_mm: 13, depth_mm: 17, share: 1.31}
+  - {family: bird, object: "O154326", url: "https://collections.vam.ac.uk/item/O154326/", short_side_mm: 51, depth_mm: 24.3, share: 0.48}
+  - {family: bird, object: "O115265", url: "https://collections.vam.ac.uk/item/O115265/", short_side_mm: 27, depth_mm: 5, share: 0.19}
+  - {family: bird, object: "O153763", url: "https://collections.vam.ac.uk/item/O153763/", short_side_mm: 46, depth_mm: 21.5, share: 0.47}
+  - {family: bird, object: "O144689", url: "https://collections.vam.ac.uk/item/O144689/", short_side_mm: 41, depth_mm: 17, share: 0.41}
+  - {family: bird, object: "O127340", url: "https://collections.vam.ac.uk/item/O127340/", short_side_mm: 35, depth_mm: 18, share: 0.51}
+  - {family: bird, object: "O228331", url: "https://collections.vam.ac.uk/item/O228331/", short_side_mm: 63, depth_mm: 14, share: 0.22}
+  - {family: bird, object: "O112995", url: "https://collections.vam.ac.uk/item/O112995/", short_side_mm: 26, depth_mm: 14, share: 0.54}
+  - {family: bird, object: "O382413", url: "https://collections.vam.ac.uk/item/O382413/", short_side_mm: 58, depth_mm: 16, share: 0.28}
+  - {family: bird, object: "O377415", url: "https://collections.vam.ac.uk/item/O377415/", short_side_mm: 47, depth_mm: 12, share: 0.26}
+  - {family: fish, object: "O117303", url: "https://collections.vam.ac.uk/item/O117303/", short_side_mm: 15, depth_mm: 8, share: 0.53}
+  - {family: fish, object: "O87323", url: "https://collections.vam.ac.uk/item/O87323/", short_side_mm: 30, depth_mm: 9, share: 0.30}
+  - {family: fish, object: "O87311", url: "https://collections.vam.ac.uk/item/O87311/", short_side_mm: 38, depth_mm: 14, share: 0.37}
+  - {family: fish, object: "O13443", url: "https://collections.vam.ac.uk/item/O13443/", short_side_mm: 35, depth_mm: 19, share: 0.54}
+  - {family: fish, object: "O382440", url: "https://collections.vam.ac.uk/item/O382440/", short_side_mm: 12, depth_mm: 10, share: 0.83}
+  - {family: insect, object: "O120924", url: "https://collections.vam.ac.uk/item/O120924/", short_side_mm: 15, depth_mm: 16, share: 1.07}
+  - {family: insect, object: "O1771965", url: "https://collections.vam.ac.uk/item/O1771965/", short_side_mm: 80, depth_mm: 43, share: 0.54}
+  - {family: insect, object: "O146783", url: "https://collections.vam.ac.uk/item/O146783/", short_side_mm: 40, depth_mm: 15, share: 0.38}
+  - {family: insect, object: "O374552", url: "https://collections.vam.ac.uk/item/O374552/", short_side_mm: 36, depth_mm: 13, share: 0.36}
+  - {family: insect, object: "O298967", url: "https://collections.vam.ac.uk/item/O298967/", short_side_mm: 73, depth_mm: 11, share: 0.15}
+  - {family: insect, object: "O126495", url: "https://collections.vam.ac.uk/item/O126495/", short_side_mm: 70, depth_mm: 12, share: 0.17}
+  - {family: insect, object: "O86845", url: "https://collections.vam.ac.uk/item/O86845/", short_side_mm: 32, depth_mm: 15, share: 0.47}
+  - {family: insect, object: "O152530", url: "https://collections.vam.ac.uk/item/O152530/", short_side_mm: 22, depth_mm: 3, share: 0.14}
+  - {family: snake, object: "O122845", url: "https://collections.vam.ac.uk/item/O122845/", short_side_mm: 21, depth_mm: 8, share: 0.38}
+  - {family: snake, object: "O1465726", url: "https://collections.vam.ac.uk/item/O1465726/", short_side_mm: 18.5, depth_mm: 8.5, share: 0.46}
+  - {family: big cat, object: "O126608", url: "https://collections.vam.ac.uk/item/O126608/", short_side_mm: 68, depth_mm: 14, share: 0.21}
+  - {family: lizard, object: "O72004", url: "https://collections.vam.ac.uk/item/O72004/", short_side_mm: 63, depth_mm: 10, share: 0.16}
+  - {family: fish, object: "Met 546742", url: "https://www.metmuseum.org/art/collection/search/546742", short_side_mm: 10, depth_mm: 4, share: 0.40}
+  - {family: fish, object: "Met 206159", url: "https://www.metmuseum.org/art/collection/search/206159", short_side_mm: 49.2, depth_mm: 22.2, share: 0.45}
+  - {family: fish, object: "Met 313247", url: "https://www.metmuseum.org/art/collection/search/313247", short_side_mm: 54, depth_mm: 28.6, share: 0.53}
+  - {family: fish, object: "Met 881760", url: "https://www.metmuseum.org/art/collection/search/881760", short_side_mm: 14, depth_mm: 8, share: 0.57}
+  - {family: insect, object: "Met 491266", url: "https://www.metmuseum.org/art/collection/search/491266", short_side_mm: 82.6, depth_mm: 12.7, share: 0.15}
+  - {family: bird, object: "Met 312719", url: "https://www.metmuseum.org/art/collection/search/312719", short_side_mm: 101.6, depth_mm: 19.1, share: 0.19}
+  - {family: bird, object: "Met 309948", url: "https://www.metmuseum.org/art/collection/search/309948", short_side_mm: 108, depth_mm: 47.6, share: 0.44}
+  - {family: bird, object: "Met 316728", url: "https://www.metmuseum.org/art/collection/search/316728", short_side_mm: 34.9, depth_mm: 12.7, share: 0.36}
+  - {family: frog, object: "Met 316661", url: "https://www.metmuseum.org/art/collection/search/316661", short_side_mm: 101.6, depth_mm: 25.4, share: 0.25}
+  - {family: frog, object: "Met 309534", url: "https://www.metmuseum.org/art/collection/search/309534", short_side_mm: 92.1, depth_mm: 31.8, share: 0.35}
+  - {family: frog, object: "Met 309964", url: "https://www.metmuseum.org/art/collection/search/309964", short_side_mm: 23.8, depth_mm: 12.7, share: 0.53}
+  - {family: frog, object: "Met 312705", url: "https://www.metmuseum.org/art/collection/search/312705", short_side_mm: 12.7, depth_mm: 6.4, share: 0.50}
+  - {family: frog, object: "Met 313511", url: "https://www.metmuseum.org/art/collection/search/313511", short_side_mm: 44.5, depth_mm: 95.3, share: 2.14}
+  - {family: big cat, object: "Met 312428", url: "https://www.metmuseum.org/art/collection/search/312428", short_side_mm: 38.1, depth_mm: 57.1, share: 1.50}
+  - {family: big cat, object: "Met 245966", url: "https://www.metmuseum.org/art/collection/search/245966", short_side_mm: 15, depth_mm: 9.5, share: 0.63}
+  - {family: crocodile, object: "Met 312366", url: "https://www.metmuseum.org/art/collection/search/312366", short_side_mm: 95.3, depth_mm: 19.1, share: 0.20}
+  - {family: crocodile, object: "Met 312921", url: "https://www.metmuseum.org/art/collection/search/312921", short_side_mm: 72.9, depth_mm: 28.4, share: 0.39}
+  - {family: crocodile, object: "Met 312920", url: "https://www.metmuseum.org/art/collection/search/312920", short_side_mm: 38.1, depth_mm: 28.4, share: 0.75}
+  - {family: crocodile, object: "Met 310266", url: "https://www.metmuseum.org/art/collection/search/310266", short_side_mm: 22.1, depth_mm: 15.9, share: 0.72}
+  - {family: crocodile, object: "Met 316677", url: "https://www.metmuseum.org/art/collection/search/316677", short_side_mm: 76.2, depth_mm: 38.1, share: 0.50}
+  - {family: big cat, object: "Met 312427", url: "https://www.metmuseum.org/art/collection/search/312427", short_side_mm: 38.1, depth_mm: 57.1, share: 1.50}
+  - {family: big cat, object: "Met 248631", url: "https://www.metmuseum.org/art/collection/search/248631", short_side_mm: 11.2, depth_mm: 4.8, share: 0.43}
+  - {family: big cat, object: "Met 245965", url: "https://www.metmuseum.org/art/collection/search/245965", short_side_mm: 11.9, depth_mm: 7, share: 0.59}
+  - {family: shell, object: "Met 544114", url: "https://www.metmuseum.org/art/collection/search/544114", short_side_mm: 9, depth_mm: 5, share: 0.56}

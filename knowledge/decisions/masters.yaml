@@ -1,0 +1,92 @@
+# Design, openwork and the unseen side. Format: the header of settings.yaml.
+decisions:
+
+  azure_behind_stone:
+    question: How wide is the azure (light hole) behind a set stone?
+    when: any stone on a plate, in pave, in a halo or in a basket
+    for: [stones]
+    page: 'agent/skills/openwork.md#Azures behind stones'
+    answer: "Pave or halo stone on a plate: 0.41-0.55 x stone, take 0.45 (5 designer rings). Centre stone through a disc: up to 0.9 (1 ring). Basket or bezel pendant: 0.35-0.55 (2 pendants). One hole under each stone, never under 0.4 mm"
+    grade: A
+    basis: designers' training files (analysis/pairs rg154, rg168, rg173, rg180, rg188, gpd0006, neck10010)
+    agrees:
+      - {at: 'seats:RULES.hole_ratio', value: 0.45}
+    supersedes: []
+
+  openwork_bar_width:
+    question: How wide is a bar of a pierced field, by what it carries?
+    when: any pierced plate, gallery or lattice
+    for: [openwork, head.none_openwork, gallery, filigree]
+    page: 'agent/skills/openwork.md#Bar width, by span and load'
+    answer: "Infill 0.3-0.5 mm (1 lattice hoop); plate work of a pierced head 0.5-0.75 in a plate about 1 thick (2 pieces); looped wire gallery under a large stone about 0.9 (1); rim of a 9 mm pierced disc 0.6 (1). A bar with a stone, claw or joint goes one rank heavier"
+    grade: A
+    basis: designers' training files measured in projection, one to two pieces each; no code holds it
+    agrees: []
+    supersedes: []
+
+  openwork_nodes:
+    question: How many bars meet at a node of a lattice, and how is the corner finished?
+    when: any lattice or pierced field
+    for: [openwork, head.none_openwork, filigree]
+    page: 'agent/skills/openwork.md#Where bars meet'
+    answer: "Three or four at a node; where more arrive, end them on a ring, boss or bead, never a point. Round each inside corner 0.1 to 0.15 mm on bars of 0.6 to 0.9; measure the photo"
+    grade: C
+    basis: two designer files (honeycomb 3 to a node, 8-fold star on a centre ring); the radius is our judgement
+    agrees: []
+    supersedes: []
+
+  openwork_inner_walls:
+    question: How deep may an opening be, and how are its inside walls finished?
+    when: any pierced part, above all behind a stone or a second layer
+    for: [openwork, gallery, stones]
+    page: 'agent/skills/openwork.md#Inner walls'
+    answer: "Walls straight through or opening toward the back, no floor behind a hole; depth at most 2 to 2.5 times the opening's width; what no tool reaches after assembly is polished before it or left matte; ask the caster"
+    grade: C
+    basis: our judgement; the deepest case seen is one designer disc; ask the caster
+    agrees: []
+    supersedes: []
+
+  openwork_on_a_curve:
+    question: How is a pierced lattice laid on a dome or curved band?
+    when: a pierced dome, bombe head, band or hoop
+    for: [openwork, ring.cocktail.dome, head.dome_plate, head.dome_pave, bracelet.bangle, earring.hoop]
+    page: 'agent/skills/openwork.md#Lattice on a dome or curve'
+    answer: "Lay the pattern on the surface's own chart and cut along the normal, with a rail at the foot. A sheet pressed by moving points in Z thins by the cosine of the slope (45 degrees keeps 0.71 of the wall): thicken it first"
+    grade: A
+    basis: plain geometry, as bench.pierced states; no code holds it
+    agrees: []
+    supersedes: []
+
+  unseen_side_choice:
+    question: What goes behind and under what the one front photo does not show?
+    when: the customer sends a front photo only
+    for: [every]
+    page: 'agent/skills/back.md#No hint: what a senior designer chooses'
+    choices: [closed plate with an azure per stone, open gallery under a raised head, open back with a full rim, hollow behind a sculpted form]
+    answer: "First read the hints (holes, stone height, edges, shadow, joints). With none: cluster plate closed but for azures (3 rings); raised head on open bars; pendant basket or pierced disc open at the back (1 pendant each); sculpted form hollowed; worn face smooth"
+    grade: C
+    basis: designers' training files where a count is given, else our judgement
+    agrees: []
+    supersedes: []
+
+  unseen_side_told:
+    question: What is the customer told about a back that was assumed?
+    when: every hand-over built from one view
+    for: [every]
+    page: 'agent/skills/back.md#Tell the customer'
+    answer: "Three short lines in the notes: the back assumed (open, pierced or closed), the depth, the weight; ask for a back or side photo if it must match. Never present an assumed back as copied"
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+
+  leader_size:
+    question: How big is the leading stone or motif against a framed piece?
+    when: a brooch, pendant, medallion or cluster whose leader the photo blurs or hides
+    for: [brooch, pendant, head.cluster, ring.cluster]
+    page: 'agent/skills/judgement.md#Hierarchy and proportion, measured'
+    answer: "0.31-0.43 of the piece's shorter side (4 museum pieces, straight-on views). The photo decides; far outside this, look again. Not for line pieces, animals or bands"
+    grade: A
+    basis: museum photos against the recorded size, about 5 percent error; no code holds it
+    agrees: []
+    supersedes: []

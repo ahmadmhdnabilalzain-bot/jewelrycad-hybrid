@@ -25,6 +25,8 @@ Grades: **A** number theory or a textbook, checked here by computing or by a bui
   is longer than the inner by `2π x` wall, so draw the pattern at h, not at the bore.
 - **Fit:** the pitch after rounding within 5% of the photo's (C). Further off, the bore or the pitch was misread.
 - **Then redo the cord count**, since N changed.
+- **Check it before building:** `wires.closes('plait' | 'rope' | 'star', strands, count, cords=1, around_mm=C)` refuses a
+  count that does not close and names the nearest that do. Turk's head counts as a plait; a star is `closes('star', n, k)`.
 - **Mistake:** pattern drawn flat and bent round, leaving half a unit. **Mend:** rebuild from the angle `360/N`.
 - **Code:** `wires.Wire` on `trace.Finger(r)` (s mm round, v mm across); `bench.strands` and `bench.patterns` round the
   count by themselves on a closed line.
@@ -94,6 +96,7 @@ Grades: **A** number theory or a textbook, checked here by computing or by a bui
 - **Build:** exact CAD from the construction circle: points at `360/n` degrees, lines extended to their meeting, then
   offset to the strap width (`bench.flat_plate`, `bench.pierced`). Never trace each line by eye.
 - **Mistake:** star points of unequal angle, straps of changing width. **Mend:** build one sector of `360/n`, rotate.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Meander (Greek key) and other bent-line bands
 

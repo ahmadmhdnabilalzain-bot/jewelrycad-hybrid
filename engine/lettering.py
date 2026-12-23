@@ -677,10 +677,10 @@ def _apply(plain: m3d.Manifold, chart, top: float, thickness: float, strokes: St
     return _one_body(plain - _slab(chart, strokes.grid, d2, top - depth, top + 0.5, 0.1), what), depth
 
 
-def _surface_style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
+def _surface_style(mode: str, font: str, height: float, stroke: float | None) -> Style:
     if mode not in ("raised", "engraved"):
         raise LetteringError(f"lettering, mode: {mode!r} is not raised or engraved")
-    return _style(mode, font, height, stroke, mirror)
+    return _style(mode, font, height, stroke)
 
 
 def _ink_size(strokes: Strokes) -> np.ndarray:
@@ -692,7 +692,7 @@ def _ink_size(strokes: Strokes) -> np.ndarray:
 def lettered_plate(text: str, mode: str, height: float = 4.0, thickness: float = 1.5, font: str = "naskh",
                    stroke: float | None = None, mirror: bool = False) -> LetteredPiece:
     """A bar pendant with the word raised or engraved on it and a bail eye at each end. mirror: a seal."""
-    style = _surface_style(mode, font, height, stroke, mirror)
+    style = replace(_surface_style(mode, font, height, stroke), mirror=mirror)
     strokes = set_strokes(text, style)
     a, b = (float(x) for x in _ink_size(strokes) / 2 + 2 * MARGIN)
     x = a + EYE_HOLE_R

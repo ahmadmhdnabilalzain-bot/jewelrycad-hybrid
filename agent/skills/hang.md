@@ -19,6 +19,16 @@ unless opened.
   flip [C, [Orchid](https://orchid.ganoksin.com/t/necklace-that-flips/44160)]; end links that turn up: joint lower or more
   weight low [C, [Orchid](https://orchid.ganoksin.com/t/necklace-links-flipping/58008)].
 
+## Joints and bails as designers built them (measured, A)
+Practice files, mm (`analysis/pairs/GROUP_nonring.md`); each row is one place, so a figure to start from, not a limit.
+- **Flat-bar hinge** (light stone line, 1 file): eye block 2.6 x 2.3 x 1.2, bar 0.70 x 0.65, pitch about 6.5 to 7.3.
+- **Tab-through-eye** (heavy box line, 1 file): tab 1.00 x 0.80, blocks 2.13 x 2.03 x 0.96, pitch 5.3.
+- **Rivet pivot** (station bracelet, 1 file): pin 0.80 in an hourglass hole 0.90 at the waist, 1.10 to 1.16 at the mouths.
+- **Bails** (4 files): round wire 1.0 with 2.0 inside; two splayed wires 1.1 x 0.9 with a 2.8 x 3.6 loop (chains to about
+  2); flat ring 2.2 outside, 1.0 inside, 0.7 thick with a loose jump ring.
+- Designers ship joints **line to line** and leave fitting to the bench. Cast already assembled: open every joint to 0.3
+  or more (`engine/castability.py` clearance).
+
 ## The curve of the neck and the wrist
 - **When:** any necklace, collar or bracelet of cast links.
 - **Do:** count the bend each joint must give: `360 x pitch / circumference` degrees [A geometry]; a 10 mm pitch round a
@@ -47,6 +57,7 @@ unless opened.
 - **Check on the STL:** list the sizes of the units in order; ratios of neighbours; left list equals right list reversed.
 - **Wrong:** one unit that jumps (spread the difference over the run); pitch kept while the unit grows, so units collide:
   grow the pitch with the unit.
+- **Measured:** no graded row is in the practice files, so the step above is not measured: judge it on the render.
 
 ## Clasp and safety: where it sits and what holds if it opens
 - **When:** every necklace and bracelet. Types and sizes: [clasps](clasps.md), [findings](findings.md).

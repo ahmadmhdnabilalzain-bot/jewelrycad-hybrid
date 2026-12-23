@@ -1,4 +1,6 @@
 """Run: uv run python tools/test_knowledge_agrees.py (the knowledge pages say what the code builds)."""
+import csv
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -8,6 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 import seats  # noqa: E402
+from bench import know  # noqa: E402
 from cad import shanks  # noqa: E402
 
 TOOLS = yaml.safe_load((ROOT / 'knowledge/expert/cad_workflow/tools.yaml').read_text())
@@ -95,6 +98,65 @@ def test_no_page_adds_a_polish_allowance_or_forgets_the_climber():
         assert 'comes off the model: add it' not in p.read_text(encoding='utf-8'), p.name
     for rel in ('agent/skills/findings.md', 'knowledge/expert/design_vocabulary/design_craft.yaml'):
         assert 'climber' in read(rel), rel
+
+
+def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
+    said = {key: row for key, (_, row) in know.decisions().items()}     # refuses a key in two files
+    ids = set()
+    for path in (ROOT / 'knowledge/expert').rglob('*.csv'):
+        with path.open(encoding='utf-8', newline='') as f:
+            ids |= {row[0] for row in csv.reader(f) if row}
+    closed = [i for d in said.values() for i in d['supersedes']]
+    assert len(closed) == len(set(closed)), 'a row is replaced by two answers'
+    assert not set(closed) - ids, sorted(set(closed) - ids)
+    assert len({d['question'] for d in said.values()}) == len(said), 'a question has two answers'
+    for key, d in said.items():
+        need = {'question', 'when', 'page', 'answer', 'grade', 'basis', 'agrees', 'supersedes', 'for'}
+        assert need <= set(d) <= need | {'choices'}, (key, need ^ set(d))
+        assert d['grade'] in ('A', 'B', 'C'), key
+        assert (ROOT / d['page'].partition('#')[0]).is_file(), (key, d['page'])
+        # a figure measured in the code wins over any article: an A or B row is held to the code, or says none has it
+        assert d['grade'] == 'C' or d['agrees'] or 'no code holds it' in d['basis'], key
+        if d['grade'] == 'C' and re.search(r'\d\.\d', d['answer']):   # never a bare measure: a range, and whom to ask
+            assert re.search(r'\d ?(?:-|to) ?\d', d['answer']) and re.search(r'ask the caster|measure', d['answer']), key
+        for a in d['agrees']:
+            where, _, path = a['at'].partition('#' if '#' in a['at'] else ':')
+            node = yaml.safe_load((ROOT / where).read_text(encoding='utf-8')) if '#' in a['at'] else \
+                importlib.import_module(where)
+            for step in path.split('.'):
+                if isinstance(node, list):
+                    node = node[int(step)]
+                elif isinstance(node, dict):
+                    node = node[step] if step in node else node[int(step)]
+                else:
+                    node = getattr(node, step)
+            assert node == a['value'], f'{key}: {a["at"]} is {node}, the answer says {a["value"]}'
+
+
+def test_every_decision_says_which_pieces_it_is_for():
+    """The brief prints a row where one of its `for` items begins the kind, an element or a technique of the reading."""
+    sys.path.insert(0, str(ROOT / 'engine'))
+    know = importlib.import_module('bench.know')
+    vocabulary = importlib.import_module('bench.vocabulary')
+    names = {*vocabulary.kinds(), *vocabulary.families(), *vocabulary.parts()}
+    words = {'every', 'stones', 'child', 'karat.21', 'karat.22'}
+    for key, (path, row) in know.decisions().items():
+        assert row.get('for'), (path, key, 'no `for`')
+        for item in row['for']:
+            assert item in words or any(n == item or n.startswith((item + '.', item + '_')) for n in names), (path, key, item)
+
+
+def test_a_retired_id_hides_only_its_own_row():
+    retired = yaml.safe_load((ROOT / 'knowledge/retired.yaml').read_text(encoding='utf-8'))
+    where: dict[str, list[str]] = {}
+    for path in (ROOT / 'knowledge').rglob('*.csv'):
+        with path.open(encoding='utf-8', errors='replace', newline='') as f:
+            for row in csv.reader(f):
+                if row:
+                    where.setdefault(row[0], []).append(path.relative_to(ROOT).as_posix())
+    for file, ids in retired.items():
+        for i in ids:
+            assert where.get(i) and set(where[i]) == {file}, (i, file, where.get(i))
 
 
 if __name__ == '__main__':
