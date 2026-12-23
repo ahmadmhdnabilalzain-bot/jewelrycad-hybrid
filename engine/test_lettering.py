@@ -232,6 +232,14 @@ def assert_seated(p):
     for text, mask in p.strokes.pieces:
         assert ndi.label(mask, np.ones((3, 3)))[1] == 1, (p.text, text, "a dot stands apart")
     assert all(angle <= L.SLANT for length, angle in p.strokes.bars if length > L.TOUCH), (p.text, p.strokes.bars)
+    U, V = p.strokes.grid.centres()
+    outer = L.EYE_HOLE_R + L.EYE_WALL
+    for u, v in p.strokes.bails:     # a loop bites at most 0.45 into a letter, and never a dot or an open eye
+        r = np.hypot(U - u, V - v)
+        assert outer - 0.45 <= r[p.strokes.letters].min() <= outer, (p.text, "loop on the letter", r[p.strokes.letters].min())
+        assert not p.strokes.marks.any() or r[p.strokes.marks].min() > outer, (p.text, "a loop touches a dot")
+        eyes = ndi.binary_fill_holes(p.strokes.letters) & ~p.strokes.letters
+        assert not eyes.any() or r[eyes].min() > outer, (p.text, "a loop covers an eye")
 
 
 def added_strokes(mesh, p):
@@ -253,6 +261,8 @@ def test_added_strokes(tmp):
         p = L.name_plate(name)
         assert not added_strokes(from_stl(p.solid, tmp), p), name
         assert_seated(p)
+    hamza = L.name_plate("زكرياء").strokes.bars
+    assert len(hamza) == 1, ("only ra and ya stand apart: the hamza sits on the alef's foot", hamza)
     p = L.name_plate("Sara")
     u0, (u1, v1) = p.strokes.grid.lo[0], p.strokes.grid.lo + np.array(p.strokes.grid.shape[::-1]) * L.PITCH
     bridge = m3d.Manifold.cube((8, p.top, 0.8), True).rotate((0, 45, 0)).translate(((u0 + u1) / 2, -p.top / 2, v1 - 1))
