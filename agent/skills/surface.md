@@ -7,12 +7,30 @@ Surface comes last: build the form, the seats and the finger hole first, then cu
 | What the photo shows | Tool |
 |---|---|
 | A name or a word, any script | `bench.words` ([relief](relief.md), "A name or a word") |
-| A crest, monogram, scroll or symbol with clean lines | `bench.rectify` to trace it flat, `bench.relief` grooves to cut it ([relief](relief.md)) |
+| A crest, scroll or emblem, lines darker (or lighter) than the metal | `bench.photo_strokes`: reads them off the photo (below) |
+| The same, where the light makes false lines, or every line must be exact | `bench.rectify` to trace it flat, `bench.relief` grooves ([relief](relief.md)) |
 | Many short dark cuts on a sculpted form (mane, feathers) | `bench.chase` ([sculpting](sculpting.md)) |
 | A whole motif that stands up from the face | `bench.relief` levels and strokes |
 
 A groove is 0.3 mm wide or more, 0.2 to 0.5 deep, never deeper than wide, with 0.3 mm of metal between two (the table in
 [relief](relief.md), step 8). A line finer than that in the photo is cast at the floor: say so in NOTES.
+
+## Reading the lines off the photo: `bench.photo_strokes`
+
+```python
+from bench import photo_strokes, rectify, relief
+from bench.trace import Flat
+
+face = rectify.from_corners(rectify.corners(top, right, bottom, left), s=(-6, 6), v=(-5, 5))   # photo pixels, then mm
+flat = rectify.flatten(photo, face)
+motif = photo_strokes.read(flat, field, depth=0.35)        # field: (s, v) mm ring just round the detail; dark=False: raised
+photo_strokes.overlay(flat, motif).save('read.png')        # LOOK: every line read, over the photo
+metal = relief.laid(metal, Flat(z_of_the_face), motif)
+```
+
+It reads contrast, so a shadow, a stone or a reflection inside the field is read as a line: draw the field tightly and
+check the overlay against the photo. Lines can break where they fork; add the missing piece as a `relief.Stroke`. Letters
+come out as shapes: for text use `bench.words`. About 6 s for a signet face.
 
 ## Hammered, bark and other repeating textures: `texture.apply_layers`
 
