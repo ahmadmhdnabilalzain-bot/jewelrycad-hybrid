@@ -87,7 +87,28 @@ all 11 of the worst kind fixed. Without an owner: PC-05, PC-06, JB-07. JB-11, SP
 
 ## 5. The plan, in order
 
-@@PLAN@@
+Each step has its proof. Do not start a step before the one above it is proven, except where it says so.
+
+| # | Step | How | Done when |
+|---|---|---|---|
+| 1 | **Finish the open branches** (table in section 3, "Not merged") | In the order of that table, one at a time into this branch, in a separate worktree. After each: the test files its page names, plus every test a changed file can reach. Red also on the old tip = an old red, listed; new red = mend or leave out | Every branch is merged or closed with a reason |
+| 2 | **Mend the known reds** (section 3, "Known reds") | Cause first, the same pattern elsewhere, never the bar | All green |
+| 3 | **Close the holes in the checks** | 04's small thin patch, 0.12 mm wire and 0.38 mm bore wall; 24's outline that takes the glow of transparent pictures; 26's dark flat faces; 03's lost setting record must stop the build | A planted fault is refused by each; no true designer file is refused |
+| 4 | **Set the findings table right** | `analysis/audit_2026-12-23/findings_table.md`: PC-05, PC-06, JB-07 get an owner; the 13 "partly" are finished or put to the founder | Nothing open but the three that wait for the switch |
+| 5 | **Pool to 3 %**: beside all other steps, together with the founder | [pool.md](handover/sessions/pool.md) lists the open questions by what they can cost (break, lose a stone, not fit, looks) and who can answer: caster, setter, founder, web. Worst first. Short lists of 5 for the founder, in plain words | A NEW random count (new seed, a reader who did not write the rows) shows at most 3 %, overall and per kind |
+| 6 | **Rebuild all pieces once** on the final tip | the 29 held passes and the open pieces; Sonnet sessions build and run the checks, Opus designs and judges; fresh readers | Each piece: sign-off, camera, likeness, casting, both weights, fresh judge "same piece" |
+| 7 | **Sculpted heads, openwork, scroll ring** (can run beside 1 to 5) | ram point 2 rests then muzzle; griffin regions 4 to 7; rg193 openwork; rg230. One form at a time, before/after beside the photo | two fresh judges: READY; then detail and metal |
+| 8 | **Whole suite once** | `analysis/ci/final_run.py run N`, 15 shards on several sessions | all green or an old red named |
+| 9 | **To `main`** | ask the founder for one run of the GitHub check `self-checks` (free on a public repository); base of #548 to `main`, squash, merge `main` back at once | `main` equals the working branch |
+| 10 | **Knowledge exam round 4** (sealed, 60 cases) | [examiner.md](handover/sessions/examiner.md) | 95 % |
+| 11 | **Round trip on the designer's own files** (#105) | render a file as a photo, let the agent build it blind, compare the solids. 011, 91, 5 (7), 50, 51, 20 | limits of section 8 on every one |
+| 12 | **Five designs for the real cost** (#111) | simple ring, pavé ring, sculpted piece, pendant, bracelet; one of them through the API; price and yes first | cost per minute = total cost / total minutes |
+| 13 | **The founder's 13 photos** (#97, #116), then the 60 sealed photos | ask for the photos again only now | 60 of 60 |
+| 14 | One physical casting by a real caster | ask the founder which caster; price and yes first | the caster accepts the file, the piece fits and holds its stones |
+| 15 | Remove the 232 photos without licence and `bench-complex-v1` in one step (#112) | list in `tools/image_sources.tsv` | none left |
+| 16 | The web flow (#118): chat, prepayment, job, email, profile page | only now | an order runs from photo to files |
+
+**Not yet knowable:** how many weeks this takes, and the cost per design. Do not name a figure before steps 6 and 12.
 
 ## 6. Sessions of the first account
 
@@ -209,4 +230,21 @@ new session from the last kept state, alert to us.
 
 ## 12. Open with the founder
 
-@@OPEN@@
+Nothing here stops the next session: steps 1 to 8 need no answer. Ask one thing at a time, when its step comes, with a price.
+
+| Question | When | What I would say |
+|---|---|---|
+| The open pool questions (52 at the close) | at the start of the next session: they asked for it | worst first, five at a time |
+| Who can answer for casting and setting: does the founder know a caster and a setter who would give an hour? | with the pool | 24 of the 52 can only be closed by them |
+| One run of GitHub's `self-checks` | step 9 | yes; free of charge |
+| Closing the old pull requests (section 7) | after step 9 | yes; their work is inside or replaced |
+| A private place for the brand (CB) build files | before pieces are rebuilt | a second, private repository |
+| Rented graphics card for final pictures | after step 6 | price per hour first; without it a set of 16 pictures takes 8 to 20 minutes on an ordinary machine |
+| Sculpt reference through Tripo ($0.40 a piece; comparing their two versions $3.60) | only if a head stays below the judges' bar | not needed now |
+| Better cut-out model (SAM 3): needs a licence click and a graphics card | only if outlines from hard photos stay weak | not needed now |
+| A senior human jeweller to judge the finished pieces | step 6 or 13 | worth it: our judges are the same kind of model as our builders |
+| What if a design needs more minutes than quoted | before the web flow | the customer pays the quoted price, we carry the rest |
+| Which minutes are charged: machine time or only design time | with step 12 | the design's own minutes, as shown in the estimate |
+| Terms: no refunds, privacy, use of Google for photos; read by a lawyer | before the web flow | needed: a no-refund rule is not free everywhere |
+| Address for alarms (`ALERT_WEBHOOK_URL`) | before the first paid job | an email or phone channel |
+| The agent's disk at Runpod, $2.10 a month | any time | keep if GPU pictures come soon, else let it go |
