@@ -1,0 +1,14 @@
+SAME | main | overall outline | small key hanging from the middle of a V of chain, long slim proportions | same outline and proportions
+SAME | main | chain | fine oval cable links, evenly spaced on both sides | same links and spacing
+SAME | minor | bail | small round ring on top of the key head, joined to the chain by one link | same ring and link
+WRONG | main | round rim of the key head | complete circular rim, even width all round | rim broken: cut through at the right with a sharp torn end, and only a thin remnant along the lower right and bottom
+WRONG | main | openwork eight-pointed star lattice in the head | complete symmetric star with a ring of openings around the middle, filling the whole circle | only the top and left part of the lattice remains, ending in broken stubs; the centre, right and lower part are one large ragged hole
+MISSING | main | inner rosette in the centre of the head | small eight-petal openwork rosette around the centre | not there, only a few stubs at its upper edge
+MISSING | main | centre stone | one small round white stone in the middle of the rosette | no stone and no seat, empty hole
+WRONG | minor | joint between head and shaft | rim sits solidly on a full collar at the top of the shaft | top of the shaft is cut off obliquely and the collar is partly gone, touching the thin rim at a point only
+SAME | main | shaft | slim turned baluster shaft, narrowing and swelling | same profile below the collar
+SAME | minor | ringed knop in the middle of the shaft | group of parallel turned rings | same rings in the same place
+SAME | main | key bit | square bit at lower right with cut corners, a star-shaped opening and a slot to the right | same bit, opening and slot
+SAME | minor | relief on the key bit | fine angular star lines around the opening | same lines around the opening
+SAME | minor | end of the shaft | small collar and rounded tip | same collar and tip
+WORST: rebuild the key head: complete round rim, full eight-pointed star lattice with the inner rosette and the round stone in its centre, solidly joined to the shaft; the build has a large ragged hole there.

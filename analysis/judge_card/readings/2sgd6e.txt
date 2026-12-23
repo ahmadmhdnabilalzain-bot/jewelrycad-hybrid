@@ -1,0 +1,12 @@
+SAME | main | ring outline and proportions | tall domed top, tapering plain lower band, stepped end of the body on the back shoulder | same outline, taper and step
+SAME | main | panther body | smooth arched back and shoulder wrapping over the top of the ring | same arch, shoulder and mass
+SAME | main | panther head | lowered cat head with brow, eyes, muzzle and two small ears | same head, same place, features equally readable
+SAME | main | forelegs and paws | two bent forelegs, spread toes with small claws resting on the band | same legs, toes and claws in the same places
+SAME | minor | openings under the body | hollow under the chest with trapezoid and triangular windows | same hollow and windows
+SAME | minor | engraved lines on the front plate | thin irregular crack-like lines and a small rectangle between paws and stone row | same lines in the same places
+SAME | minor | ridge above the stone row | one raised rail across the band | same rail
+WRONG | main | row of round stones | five round brilliants filling the row across the band | only three round stones at the left; the two seats at the right end are empty, with open drill holes
+SAME | minor | prongs of the stone row | round bead prongs in pairs between the stones | same bead prongs in the same places
+SAME | main | lower band | plain, smooth, half-round outside, flat inside | same plain band
+SAME | minor | opening inside the back shoulder | rounded hollow under the body at the back of the band | same hollow
+WORST: set the two missing round stones in the two empty seats at the right end of the stone row, so that it holds five.

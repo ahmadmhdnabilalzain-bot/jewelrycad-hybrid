@@ -1,0 +1,10 @@
+SAME | main | closed round line of links | tennis bracelet of equal square links, all the way round | same line of equal links, same width
+WRONG | main | row of square stones | every link filled with a square brilliant (princess cut), without a gap | the links on the left front and left side, some eight in a row, are empty frames one can look through; only the rest carry stones
+SAME | main | cut and size of the stones that are set | square princess cut, filling the link | same square cut and size
+SAME | minor | corner prongs | small square claw at each corner of a link | same square claws
+SAME | minor | link frames | open box frames with rectangular windows at top and inside | same frames and windows
+SAME | minor | connections between the links | small hinge tabs on the inner side | same tabs in the same places
+SAME | main | box clasp at the back | two solid clasp links, one with a round hole, one with a cut-out tongue | same clasp links, hole and tongue
+SAME | minor | safety latch | upright flat bar with small hinge on top over the clasp | same bar and hinge
+SAME | minor | push button on the clasp | small ribbed oval knob on top | same ribbed knob
+WORST: set square princess-cut stones in all the empty links on the left front and left side, so that the row is full all round.

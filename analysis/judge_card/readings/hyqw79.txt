@@ -1,0 +1,11 @@
+SAME | main | band | thin plain round ring, softly rounded outside, flat inside | same thin plain band
+SAME | main | openwork scroll ornament on one side of the band | group of wire scrolls leaning out from one edge of the band at the top | same group, same size and lean
+SAME | main | large left front scroll | wire coming from beside the stone, curling into a spiral on the band | same scroll and spiral
+SAME | main | outer scroll with spiral | long curved wire ending in an inward spiral at the far left | same scroll and spiral
+SAME | minor | small curl at the top | small loop behind the outer scroll | same small loop
+SAME | minor | small open C between the scrolls | short curl with rounded end beside the bezel | same curl and end
+SAME | minor | pointed leaf or loop on the right | narrow double-wire leaf running down to the band at the right | same leaf in the same place
+SAME | main | bezel | plain smooth upright tube set into the band | same tube, same height
+SAME | main | stone | one small round brilliant | one small round brilliant, same size
+SAME | minor | openings between the scrolls | free gaps between wires, bezel and band | same gaps
+WORST: nothing

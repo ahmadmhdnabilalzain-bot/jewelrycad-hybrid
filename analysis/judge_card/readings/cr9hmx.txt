@@ -1,0 +1,10 @@
+SAME | main | pair of stud earrings | two equal solitaire studs, one turned sideways, one facing front | same pair, same positions
+SAME | main | main stones | one large round brilliant in each stud | one large round brilliant in each stud, same size
+SAME | main | prong tips | four thick rounded claws with ball tips on each stone, set in a square | same four claws and ball tips
+WRONG | main | basket of the left stud | whole open basket, every claw running down to the base ring | looks whole from the photo's camera, but the other sides show it cut through: the hidden claw at the lower left is sawn off flat halfway and hangs free of the base, and the base ring has a gap there
+SAME | main | basket of the right stud | whole open basket with four claws joined at the base | whole basket, four claws joined at the base
+SAME | minor | upper gallery ring under the stone | thin round wire ring just under the girdle, joining the claws | same ring in the same place
+SAME | minor | lower gallery arches seen beside the claws | curved wire between the claws near the base | same curved wire where the photo shows it
+WEAK | minor | posts | straight round posts, the right one standing well above its head | same straight posts, but they show slightly shorter and the right one leans a little more
+SAME | minor | thread on the posts | fine screw thread along the post | same fine thread
+WORST: repair the basket of the left stud: run the sawn-off lower left claw down to the base again and close the gap in the base ring.

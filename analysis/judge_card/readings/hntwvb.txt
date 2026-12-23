@@ -1,0 +1,12 @@
+WRONG | main | domed outline of the head | one low, even, closed dome over the finger | dome cut open: a round piece is lifted and tilted to the right, sticking up beyond the outline, with a large hole at its left
+WRONG | main | beaded flower in the middle of the dome | round beaded centre with rings of pointed petals, sitting level at the top of the dome | the flower is tilted steeply and pushed to the lower right, its beaded centre facing left front, only half of its petals in view
+WRONG | main | zigzag openwork ring round the flower | one closed ring of pointed openings all round the flower | ring torn: one part left on the dome at the left, one part standing up with the tilted piece
+WRONG | main | rays of beaded petals round the dome | even fan of beaded loops radiating all round | even only at the left; at the front and right they are cut through, and a bunch of them stands up at the top right
+SAME | main | side panels at the shoulders | pointed curved panel with beaded edge, oval grains and fine beads | same panel, edge and grains
+SAME | minor | beaded leaf shapes at the corners of the head | leaf fields filled with small beads beside the panels | same leaves with the same beads
+SAME | minor | small wheel rosettes and curls | small round wheel with a middle ball beside the panel, small wire curls next to it | same wheel and curls in the same places
+SAME | main | pierced wavy gallery under the head | wavy edge strip with a row of upright oval openings | same strip and openings
+SAME | main | band | wide band, thinner at the back, with ribbed outside | same band and ribs
+SAME | minor | beaded edges and holes along the band rim | twisted or beaded edge line with a row of small oval holes | same edge and holes
+SAME | minor | small slots inside the band | double rows of short slots at both sides inside | same rows of slots
+WORST: put the cut-out tilted piece of the dome back level into its place and close the hole, so that the beaded flower sits in the middle of one even dome with its petals and rays running all round.

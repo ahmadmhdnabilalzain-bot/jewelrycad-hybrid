@@ -1,0 +1,11 @@
+SAME | main | band | wide flat-sided band, straight profile | same width and profile
+SAME | main | raised plain borders | one smooth raised rail along each edge | same rails, same width
+SAME | minor | sunk middle field with fine line beside the rails | smooth recessed ground with a narrow step or groove along each rail | same ground and groove
+SAME | main | large paired scroll motifs | mirrored open scrolls with leafy ends, on both sides of the middle ornament | same scrolls, same relief, where they are not covered
+WRONG | main | middle leaf ornament between the scrolls | small palmette of leaves and curls, freely visible in the middle of the front | the same ornament is there but largely covered by a thick ring lying on it, so that it no longer reads
+SAME | main | blue stones | one round blue stone at each end of the scroll group, two visible outside | two round blue stones in the same places, same size
+SAME | minor | prongs of the blue stones | four thick straight round posts with flat ends | same four posts
+SAME | minor | blue stone point seen inside the band | small round hole behind the far setting with the blue stone showing | same hole and blue stone
+SAME | minor | inside of the band | plain smooth inside with narrow flat edge | same plain inside
+EXTRA | main | thick plain ring on the front of the band | nothing there | a large smooth open ring, almost as wide as the ornament field, lying over the middle ornament, the end of the left scroll and part of the lower rail
+WORST: remove the thick plain ring lying on the front of the band, so that the middle leaf ornament and the scroll beside it are free again.

@@ -1,0 +1,8 @@
+SAME | main | overall outline | single square-set stone hanging between two straight arms of chain in a V | same outline and proportions
+SAME | main | chain | fine long oval cable links, equal on both sides | same links, same number and spacing
+SAME | main | centre stone | one large round brilliant | one large round brilliant, same size
+WEAK | main | four corner claws | four heavy square corner claws, each with a faceted pyramid top | same four claws; three match, the pyramid of the upper right one is covered by a small ring
+SAME | minor | side eyelets | one small round ring at each upper corner, taking the chain | same two rings in the same places
+SAME | minor | feet of the setting | claws turned inward at the bottom edge with an open gap in the middle | same feet and gap
+EXTRA | minor | small ring on the upper right claw | nothing there: a clean faceted pyramid | a third small round ring lying on the front of the upper right claw, reaching over the edge of the stone
+WORST: remove the small round ring from the front of the upper right claw and leave the faceted pyramid clean like the other three.

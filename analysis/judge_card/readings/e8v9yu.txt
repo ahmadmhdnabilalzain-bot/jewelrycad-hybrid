@@ -1,0 +1,10 @@
+SAME | main | hinged oval bangle outline | slightly oval bangle in two halves | same outline and halves, seen from a marginally lower angle
+SAME | main | tube body | smooth plain round tube, open on the inside of the back half | same plain tube
+SAME | main | four square boxes on the front | four square blocks with cut-in sides, evenly set along the front half | four same blocks in the same spacing
+SAME | main | stones | one round brilliant in each box, four in all | one round brilliant in each box, four in all
+SAME | minor | claw settings of the stones | raised claws standing in a round well in each box | same claws and wells
+SAME | main | beads on the boxes | three small balls along the top edge and three along the bottom edge of every box | same three and three
+SAME | main | twisted wire | thin twisted wire winding diagonally over the tube between the boxes and beyond the outer ones | same twisted wire on the same runs
+SAME | minor | end blocks at hinge and clasp | squared rounded blocks with pointed cut-outs at left and right | same blocks and cut-outs
+SAME | minor | small eyelets at the right end | one ring standing up and one ring pointing outward at the clasp block | same two rings in the same places
+WORST: nothing

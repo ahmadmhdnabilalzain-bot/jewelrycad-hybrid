@@ -1,0 +1,9 @@
+SAME | main | overall ring with raised head | thin ring with a curved four-cornered openwork head standing above it | same ring and head, same size and tilt
+SAME | main | band | thin plain band, rounded outside, flat inside | same thin plain band
+SAME | main | curved frame of the head | two smooth curved wires meeting in points, forming a bent leaf or square | same wires and points, partly covered at the left by a ring
+SAME | main | stone flower | seven round brilliants, one in the middle and six around it | seven round brilliants in the same arrangement, the left one partly covered
+SAME | minor | prongs of the stones | upright round posts with ball tips between and around the stones | same posts and tips
+SAME | minor | openwork between flower and frame | irregular bars with angular openings, joining the flower to the frame | same bars and openings where visible
+SAME | minor | short stem under the head | small round foot between head and band | same foot
+EXTRA | main | thick plain ring at the left corner of the head | nothing there: the frame curves round freely | a large smooth open ring hooked through the left corner of the frame, covering it and reaching over the left stone
+WORST: remove the thick plain ring from the left corner of the head, so that the curved frame and the left stone are free.

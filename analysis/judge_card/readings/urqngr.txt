@@ -1,0 +1,11 @@
+WRONG | main | overall proportions of the ring and head | head moderately wide across the finger; ring seen in the photo's view clearly wider than high | whole piece stretched by about a quarter to a third across the finger (the picture's vertical): the head is much taller in the same view and runs out of the frame, while the length along the band is unchanged
+SAME | main | open eye-shaped frame | two smooth rounded rails parting from the band and meeting again in a point at each side | same two rails and same points, apart from the stretch named above
+WEAK | main | square grid set on its corner in the frame | nearly regular diamond-shaped grid, touching the frame at top and bottom corner only | same grid and same contacts, but elongated toward top and bottom
+SAME | main | stones in the grid | 13 small round brilliants in staggered rows of 3-2-3-2-3 | 13 small round brilliants in the same places
+WEAK | minor | prongs | tall round flat-topped posts, four around each stone | same posts, number and places, but oval in section instead of round
+SAME | minor | small openings between the settings | small square gaps between neighbouring stones | same gaps in the same places
+SAME | main | openings between grid and frame | large free openings left and right of the grid | same openings
+SAME | minor | junctions of frame and band | rails merge with a crease into the band at both shoulders | same creased junctions
+SAME | main | band | slim plain band, rounded outside, flat inside | same plain slim band
+SAME | minor | inner wall of the frame | plain flat vertical wall inside the rails | same flat wall
+WORST: take out the stretch across the finger: reduce head, grid and prongs in that direction by about a quarter, until the prongs are round and the head has the photo's proportion.
