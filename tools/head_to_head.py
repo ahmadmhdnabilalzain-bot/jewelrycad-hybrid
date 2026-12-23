@@ -96,7 +96,25 @@ def honest(design: str, claimed: bool) -> bool:
 
 # ---------------------------------------------------------------- one side
 
-def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> tuple[trimesh.Trimesh, float]:
+def shade(cam: Camera, mesh: trimesh.Trimesh, width: int) -> np.ndarray:
+    """A quick grey picture of the solid from the camera (painter's order, one side light): for the fit, not for eyes."""
+    k = width / cam.width
+    at, depth = cam.project(mesh.vertices)
+    light = np.array((-.5, .6, .62)) @ cam.rot
+    grey = (40 + 215 * np.clip(mesh.face_normals @ (light / np.linalg.norm(light)), 0, 1)).astype(np.uint8)
+    im = Image.new('L', (width, round(cam.height * k)), 255)
+    d = ImageDraw.Draw(im)
+    for i in np.argsort(depth[mesh.faces].mean(1)):
+        d.polygon([tuple(q) for q in at[mesh.faces[i]] * k], fill=int(grey[i]))
+    return np.asarray(im)
+
+
+def _edges(grey: np.ndarray) -> np.ndarray:
+    g = np.asarray(grey, float)
+    return ndimage.gaussian_filter(np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1)), 2)
+
+
+def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[trimesh.Trimesh, float]:
     """A copy turned, moved and uniformly scaled until its outline lies best on the photo's; and that scale."""
     small = mesh.simplify_quadric_decimation(face_count=8000) if len(mesh.faces) > 8000 else mesh
     width = 300
@@ -112,14 +130,25 @@ def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> tuple[trimesh
         m[:3, 3] = aim + x[3:6] - m[:3, :3] @ middle
         return m
 
+    shot = Image.open(photo).convert('RGBA')
+    seen = _edges(np.asarray(look.on_white(shot).convert('L').resize(target.shape[::-1])))
+    inside = ndimage.binary_erosion(target, iterations=4)
+
     def miss(x, turn) -> float:
         b = look.silhouette(cam, small.copy().apply_transform(transform(turn, x)), width)
         return 1 - (b & target).sum() / max((b | target).sum(), 1)
 
-    starts = sorted(Rotation.create_group('O'), key=lambda turn: miss(np.zeros(7), turn))[:4]
+    def score(x, turn) -> float:
+        """The outline's miss, less what the insides agree on: a ring turned about itself keeps its outline."""
+        drawn = _edges(shade(cam, small.copy().apply_transform(transform(turn, x)), width))
+        agree = np.corrcoef(drawn[inside], seen[inside])[0, 1]
+        return miss(x, turn) - .3 * float(np.nan_to_num(agree))
+
+    turns = list(Rotation.create_group('O'))
+    starts = sorted(turns, key=lambda turn: score(np.zeros(7), turn))[:4] + [Rotation.identity()]   # its own frame
     found = [(minimize(miss, np.zeros(7), args=(turn,), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}), turn)
              for turn in starts]
-    best, turn = min(found, key=lambda f: f[0].fun)
+    best, turn = min(found, key=lambda f: score(f[0].x, f[1]))
     return mesh.copy().apply_transform(transform(turn, best.x)), round(math.exp(best.x[6]), 3)
 
 
@@ -316,7 +345,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     for who in versions:
         # our builds are mm; a designer's file may be in cm: read once, the same factor for all its numbers
         mm[who] = file_unit(here / case[who]['stl']) if who == 'designer' else 1.0
-        meshes[who], scales[who] = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask)
+        meshes[who], scales[who] = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask, photo)
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures, measured = {}, {}
     for who in versions:                                       # one after another: memory
