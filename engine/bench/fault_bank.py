@@ -114,6 +114,12 @@ def middle(piece: Piece):
     return piece.stones[int(np.linalg.norm(p - p.mean(0), axis=1).argmin())]
 
 
+def bored(piece: Piece, wall: float) -> Piece:
+    """A boss on each side of the pendant, the right one with a blind bore 4 mm into it, leaving `wall` under its top face."""
+    bore = m3d.Manifold.cylinder(6, 1, 1, 96).rotate((0, 90, 0)).translate((6, 0, .5 - wall))
+    return cut(add(piece, box([5, 5, 3], (7.5, 0, 0)), box([5, 5, 3], (-7.5, 0, 0))), bore)     # twin: it hangs true
+
+
 def shave_beads(piece: Piece, keep_deg: tuple) -> Piece:
     """The metal above one stone's girdle taken off round it, except in the sectors (start, end) degrees kept."""
     stone = middle(piece)
@@ -191,6 +197,7 @@ FAULTS = {
     'wall under the floor': ('pendant', lambda p: add(p, box([8, 6, .10], (8.9, 0, 0))), None),
     **{f'hair wire {d:g} x {n:g} mm': ('pendant', lambda p, d=d, n=n: add(p, hair(n, d)), None)
        for d in (.08, .12) for n in (.5, 1.0, 3.0)},
+    **{f'bore leaves a {w:g} mm wall': ('pendant', lambda p, w=w: bored(p, w), None) for w in (.38, .15)},
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
     'self-overlap (two shells)': ('pendant', lambda p: replace(p, metal=trimesh.util.concatenate(
         [p.metal, mesh(box([3, 3, 3], (4.5, 3, 0)))])), None),

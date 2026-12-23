@@ -53,6 +53,8 @@ THRESHOLDS = {
     'island_volume_mm3': 0.3,
 }
 DEBRIS_FACES = 4        # a shell of fewer faces closes no body: dropped as debris
+SAMPLE_FACE_MM = 0.3    # longest triangle edge the sampler keeps: the spacing is chosen once per triangle, and one as
+                        # large as CAD writes a flat face took a 0.15 wall's from the thick metal beside it (read 0.22)
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
@@ -479,6 +481,7 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
     P, N, L, S = [], [], [], []
     budget = []
+    meshes = [m.subdivide_to_size(SAMPLE_FACE_MM, max_iter=20) for m in meshes]
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
         budget.append(np.clip(Tc[j] / 7, fine, max(0.12, coarse)))
