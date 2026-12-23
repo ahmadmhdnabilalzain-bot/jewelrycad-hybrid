@@ -199,15 +199,13 @@ def build_one(mesh, A, rd):
         for seg in L.get("segments", [L]):
             sm = src & segment_mask(A, centre, seg)
             if sm.sum() * g.pitch ** 2 < 0.2:
-                print(f"lettering {seg['text']!r}: no strokes in its band", flush=True)
-                continue
+                raise Unchanged(f"lettering {seg['text']!r}: no strokes in its band; a piece without one of its "
+                                'words is not delivered')
             # an arc is fitted about the face centre; a line about its own strokes
             words.append({"text": seg["text"], "target": sm, "kind": seg.get("layout", "arc"),
                           "centre": seg.get("centre", centre if seg.get("layout", "arc") == "arc" else None),
                           "font": L.get("font"), "sides": tuple(seg.get("sides", ("outer", "inner"))),
                           "direction_deg": seg.get("direction_deg")})
-        if not words:
-            continue
         # the caps of the words of a reading: opt-in ("shared_cap": true), the second word within 0.8-1.0 x the anchor's
         # (fit_words). Runs 8-9 (#76) pinned every word to one cap and made both real pieces worse, FINE_DETAIL.md §6
         # the fit score: "dice" (default), "centreline" (blind to stroke width) or "cleaned" (letter_mask first;
@@ -303,6 +301,8 @@ def rebuild(mesh, rgb, alpha, rd: dict, kind: str = 'ring', finger_id: float | N
     work.apply_transform(T)
     A = analyse(work, rgb, alpha, rd)
     setting, rep, layouts, _ = build_one(work, A, rd)
+    if rep.get('verdict') == 'fail':                    # a layer the reading asks for was refused (SF-04)
+        raise Unchanged(f"a detail layer was refused: {'; '.join(map(str, rep.get('notes') or []))}")
     built = SD.apply(work, [setting])
     face, g = A['face'], A['grid']
     depth = max([L.get('depth_mm', 0) for L in rep['layers']] + [0.15])

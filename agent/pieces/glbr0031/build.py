@@ -25,6 +25,7 @@ import seats
 import stone_policy
 from bench import checklist, look
 from bench.camera import Camera
+from bench.live import Part
 from bench.piece import Piece
 from cad.bracelets import model, seat
 from final_check import ReadStones
@@ -278,6 +279,11 @@ def seated(solid: m3d.Manifold, stones: list, name: str) -> m3d.Manifold:
     return bodies[0]
 
 
+def clasp_angle() -> float:
+    """The clasp's middle, opposite the front."""
+    return math.pi + (UNITS / 2 - LINKS / 2 - CLASP / PITCH / 2) * PITCH / R0
+
+
 def bracelet() -> model.Piece:
     parts, stones = [], []
     flat, step = link(), PITCH / R0
@@ -287,7 +293,7 @@ def bracelet() -> model.Piece:
         a = (FIRST + i) * step
         parts.append((f'link_{i + 1:02d}', one.rotate([0, math.degrees(a), 0])))
         stones.append(stone_at(PITCH / 2, a))
-    back = math.pi + (UNITS / 2 - LINKS / 2 - CLASP / PITCH / 2) * step      # the clasp's middle, opposite the front
+    back = clasp_angle()
     gems = [stone_at(s, back) for s in clasp_stones()]
     parts.append(('clasp_box', seated(flow(clasp_box(), back), gems[:2], 'clasp box')))
     parts.append(('clasp_tongue', seated(flow(clasp_short(), back), gems[2:], 'clasp tongue')))
@@ -303,6 +309,46 @@ def photo_camera() -> Camera:
     c = CAMERA
     return Camera(Rotation.from_rotvec(c['turn']).as_matrix(), c['dist'], c['px_per_mm'] * c['dist'], c['cx'], c['cy'],
                   PHOTO_PX, PHOTO_PX)
+
+
+# --- the parts of the live bench: each is computed again only when what it is made of changes -----------------------
+
+def links_part() -> m3d.Manifold:
+    one = seated(flow(link(), 0.0), [stone_at(PITCH / 2, 0.0)], 'link')      # one link cut, then turned round the wrist
+    return m3d.Manifold.compose([one.rotate([0, math.degrees((FIRST + i) * PITCH / R0), 0]) for i in range(LINKS)])
+
+
+def clasp_box_part() -> m3d.Manifold:
+    back = clasp_angle()
+    return seated(flow(clasp_box(), back), [stone_at(s, back) for s in clasp_stones()[:2]], 'clasp box')
+
+
+def clasp_tongue_part() -> m3d.Manifold:
+    back = clasp_angle()
+    return seated(flow(clasp_short(), back), [stone_at(clasp_stones()[2], back)], 'clasp tongue')
+
+
+def safety_part() -> m3d.Manifold:
+    return seated(flow(safety()[0], clasp_angle()), [], 'safety')
+
+
+def pin_part() -> m3d.Manifold:
+    return flow(safety()[1], clasp_angle())
+
+
+def stones_part() -> list:
+    step, back = PITCH / R0, clasp_angle()
+    return [*[stone_at(PITCH / 2, (FIRST + i) * step) for i in range(LINKS)], *[stone_at(s, back) for s in clasp_stones()]]
+
+
+def parts(photo) -> list[Part]:
+    made = [('links', links_part), ('clasp_box', clasp_box_part), ('clasp_tongue', clasp_tongue_part),
+            ('safety', safety_part), ('pin', pin_part)]
+    return [*[Part(name, make, material=COLOUR) for name, make in made], Part('stones', stones_part)]
+
+
+def camera_of(photo) -> Camera:
+    return photo_camera()
 
 
 def build(photo) -> Piece:

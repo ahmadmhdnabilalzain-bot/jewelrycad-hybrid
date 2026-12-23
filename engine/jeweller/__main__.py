@@ -25,6 +25,8 @@ def main(argv=None) -> int:
     ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
     ap.add_argument('--bangle', action='store_true')
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
+    ap.add_argument('--hide', action='append', default=[],
+                    help='a finished design (its folder or id) whose pages this job may not read')
     ap.add_argument('--wish', default='', help="the customer's own words")
     ap.add_argument('--minutes', type=float, default=Limits.minutes)
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
@@ -42,7 +44,8 @@ def main(argv=None) -> int:
     except cutout.NotPlain as e:
         print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
         return 3
-    result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars)).run()
+    result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
+                 hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))
     return {'delivered': 0, 'not_finished': 1, 'standard_only': 1}.get(result['status'], 3)
 

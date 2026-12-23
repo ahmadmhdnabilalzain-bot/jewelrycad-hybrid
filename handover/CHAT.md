@@ -320,3 +320,31 @@ Yes, release `training-data-v1`; they serve as practice for the head to head (le
 > thats all i have. the reason i shared those stil was mainly from the agent to understand the details and quality required to consider an STL file good.
 
 Ledger #100: they become the agent's written and measured standard. No more files will be asked for.
+
+> is the session designing using opus?
+
+No design session had started; two tool sessions on Sonnet 5.6 had drifted into shaping pieces. Changed: tools stay on Sonnet 5.6, every piece is shaped and judged on Opus 5.6.
+
+> is the audit fully done? upgrades? fixes?
+
+The audit is done (165 findings). Fixes: about 60 published, 21 in last tests, 18 on branches, 66 open or not seen. Upgrades: partly built, none proven.
+
+> use more parallel sub sessions. all fixes and upgrades need to finish
+
+Ledger #101: 30 sessions, the most the platform starts.
+
+> how about we regenrate the pictures using nano banana 3 first to get them clear? / i have google api / try / test with 1 image first / check nano banana 3 guidelines and how to prompt correctly / dont use higgsfield / which picture you will use for testing?
+
+Ledger #102. One picture (`rg193`, blurred on purpose): it looked clear, but openings changed and a groove was invented.
+
+> but thats so blurry. we never accept such pictures
+
+Ledger #104.
+
+> run few tests with exisitng photos you were struggling with
+
+Six clear photos, shape maps instead of new pictures; two measured against the designer's STL (ledger #102).
+
+> dont generate altenate angle its risky. just the same exact angle
+
+Ledger #103. One top view was already on its way; it was deleted unopened.

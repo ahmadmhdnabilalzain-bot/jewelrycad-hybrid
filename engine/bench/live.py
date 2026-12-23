@@ -39,9 +39,9 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_erosion, distance_transform_edt
+from scipy.ndimage import binary_erosion
 
-from . import finish, look
+from . import finish, fit_photo, look
 from .camera import Camera, photo_mask
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_live.py'
@@ -51,7 +51,6 @@ VIEWS = ('photo', 'over', 'front', 'top', 'side', 'back', 'under')
 LIGHT = {'clock': 10.5, 'above_deg': look.RAKING_DEG}
 COLOURS = [(220, 0, 0), (0, 130, 0), (0, 60, 230), (200, 0, 200), (0, 150, 170), (230, 120, 0), (110, 60, 200), (90, 90, 0)]
 NAME = re.compile(r'[A-Za-z0-9_.:-]{1,60}')
-ROWS, COLUMNS = ('upper', 'middle', 'lower'), ('left', 'middle', 'right')
 
 
 class LiveError(Exception):
@@ -269,33 +268,6 @@ def build(build_py, photo, folder) -> dict:
     return {'changed': changed + [f'-{n}' for n in old if n not in new], 'seconds': round(time.monotonic() - start, 2)}
 
 
-# ---- the outline ----
-
-def outline_regions(photo: np.ndarray, built: np.ndarray, mm_per_px: float) -> dict:
-    """{'upper left': {'missing_mm', 'too_much_mm'}, ...}: how far the two outlines are apart, 95th percentile, in nine
-    regions of the box round both. None: neither outline runs through the region."""
-    edge = [m & ~binary_erosion(m) for m in (photo, built)]
-    if not all(e.any() for e in edge):
-        raise LiveError('nothing to compare: the photo or the build is empty in this picture')
-    to_built, to_photo = (distance_transform_edt(~e) for e in (edge[1], edge[0]))
-    y, x = np.nonzero(edge[0] | edge[1])
-    y0, y1, x0, x1 = y.min(), y.max() + 1, x.min(), x.max() + 1
-    row = np.minimum((y - y0) * 3 // (y1 - y0), 2)
-    col = np.minimum((x - x0) * 3 // (x1 - x0), 2)
-    on_photo, on_built = edge[0][y, x], edge[1][y, x]
-    missing = np.where(on_photo & ~built[y, x], to_built[y, x], 0)
-    missing = np.maximum(missing, np.where(on_built & photo[y, x], to_photo[y, x], 0))
-    too_much = np.where(on_photo & built[y, x], to_built[y, x], 0)
-    too_much = np.maximum(too_much, np.where(on_built & ~photo[y, x], to_photo[y, x], 0))
-    out = {}
-    for i, r in enumerate(ROWS):
-        for j, c in enumerate(COLUMNS):
-            here = (row == i) & (col == j)
-            out[f'{r} {c}'] = {k: round(float(np.percentile(v[here], 95)) * mm_per_px, 2) if here.any() else None
-                               for k, v in (('missing_mm', missing), ('too_much_mm', too_much))}
-    return out
-
-
 # ---- the pictures ----
 
 def _captioned(panels: list, text: str) -> Image.Image:
@@ -496,11 +468,12 @@ class Bench:
             if 'A' in photo.getbands():
                 mask = np.asarray(Image.fromarray(photo_mask(photo)).resize((w, h)))
                 mm = 1 / (cam['focal'] / cam['dist'] * w / cam['width'])
-                out['regions'] = outline_regions(mask, ids > 0, mm)
-                out['overlap'] = round(float((mask & (ids > 0)).sum() / max((mask | (ids > 0)).sum(), 1)), 4)
-                lines.append(f'outline against the photo, mm (95th percentile), overlap {out["overlap"]}:')
-                lines += [f'  {name}: missing {v["missing_mm"]}, too much {v["too_much_mm"]}'
-                          for name, v in out['regions'].items() if v['missing_mm'] is not None]
+                measured = fit_photo.regions(mask, ids > 0, mm)
+                out['regions'], out['overlap'] = measured['regions'], measured['overlap']
+                lines.append(f'outline against the photo, mm (98th percentile), overlap {out["overlap"]}, '
+                             f'worst {measured["worst"]}:')
+                lines += [f'  {name}: wider {v["wider_mm"]}, narrower {v["narrower_mm"]}'
+                          for name, v in out['regions'].items() if max(v.values()) > 0]
             else:
                 lines.append('outline error not measured: the photo is not cut out (bench.cutout)')
         if view == 'over':
