@@ -65,6 +65,24 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
+## Form first, metal last
+
+A passed `locks.finish` and sign-off say nothing about the form: a head passed both and an independent judge refused it
+(9 of 14 elements wrong, not sellable).
+
+1. Trace the photo: every crest, the outlines, the landmarks.
+2. Masses in matt clay.
+3. Compare with the photo's lines, in mm: `said, picture = locks.compare(photo, cam, traced, base, seen, ls, cam, form=form)`.
+   `traced`: {name: [pixels]}, a name beginning `outline` is held against the form's edge. Look at `picture`; mend every
+   line that is off, and every lock in `untraced_locks` (a strand the photo does not have).
+4. A fresh judge who has not seen the work.
+5. Only then the detail.
+6. The judge again.
+7. ONLY then metal (`locks.finish`) and sign-off.
+
+Faults by name, seen on refused heads: even thin strands where the photo has a few broad folds; a lobe laid on like a
+dish; an eye that is a human almond; bare flats between parts; square stubs at lock ends; pits instead of scales.
+
 ## Lock, mass or stroke
 
 A sculpted head is **forms that overlap**, not lines on a smooth body. Locks for what flows (hair, mane, feathers,

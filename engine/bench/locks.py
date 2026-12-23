@@ -39,8 +39,9 @@ from dataclasses import dataclass, replace
 
 import numba as nb
 import numpy as np
+from PIL import ImageDraw
 from scipy.interpolate import PchipInterpolator, splev, splprep
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, zoom
+from scipy.ndimage import binary_erosion, gaussian_filter, gaussian_filter1d, zoom
 from scipy.spatial import cKDTree
 
 from bench import clay, facets
@@ -202,6 +203,64 @@ def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrore
             mix = np.maximum(blend - np.abs(old - dist), 0)
             part[at] = np.minimum(old, dist) - mix ** 2 / (4 * blend)
     return field
+
+
+def compare(photo, cam, traced: dict, base: clay.Clay, seen: clay.Clay, locks, read_on, form: clay.Clay | None = None,
+            mirrored: bool = False) -> tuple:
+    """The lines traced on a photo against the build's own, from that photo's camera, in mm. traced: {name: [pixels]};
+    a name beginning 'outline' is held against the edge of `form` as the camera sees it, every other against the crests
+    of `locks` (drawn on the photo of `read_on`). Returns (report, picture): the report has for each traced line its
+    median_mm and p95_mm and the nearest lock, and `untraced_locks`, those no traced line runs along (strands the photo
+    does not have); the picture is the photo with the traced lines red and the build's cyan, each lock numbered."""
+    def dense(line):
+        line = np.asarray(line, float)
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+        return np.stack([np.interp(np.arange(0, s[-1], 2.0), s, line[:, k]) for k in range(2)], 1)
+
+    crests = []
+    for k in locks:
+        feet, _ = place(base, seen, read_on, k)
+        high = np.atleast_1d(np.asarray(k.high, float))
+        high = np.interp(np.linspace(0, 1, len(feet)), np.linspace(0, 1, len(high)), high)
+        top = feet + seen.normal(feet) * high[:, None]
+        for z in ((1, -1) if mirrored else (1,)):
+            crests.append(dense(cam.project(top * [1, 1, z])[0]))
+    of = np.repeat(np.arange(len(locks)), 2 if mirrored else 1)
+    out = photo.convert('RGB').copy()
+    draw = ImageDraw.Draw(out)
+    for n, line in zip(of, crests):
+        draw.line([tuple(q) for q in line], fill=(0, 255, 255), width=3)
+        draw.text(tuple(line[0]), str(n), fill=(255, 255, 0))
+    trees, rim = [cKDTree(c) for c in crests], None
+    report, along = {}, set()
+    for name, line in traced.items():
+        pts = dense(line)
+        draw.line([tuple(q) for q in pts], fill=(255, 0, 0), width=2)
+        if name.startswith('outline'):
+            if form is None:
+                raise ValueError(f'{name!r}: an outline needs `form`')
+            if rim is None:
+                rim = cKDTree(_rim(form, cam))
+            d, lock = rim.query(pts)[0], None
+        else:
+            each = np.array([tree.query(pts)[0] for tree in trees])
+            best = int(np.median(each, axis=1).argmin())
+            d, lock = each[best], int(of[best])
+            own = cKDTree(pts)
+            along |= {int(n) for n, c in zip(of, crests) if np.median(own.query(c)[0]) < 1.0 * cam.px_per_mm}
+            along.add(lock) if np.median(d) < 1.5 * cam.px_per_mm else None
+        d = d / cam.px_per_mm
+        report[name] = {'median_mm': round(float(np.median(d)), 2), 'p95_mm': round(float(np.percentile(d, 95)), 2), 'lock': lock}
+    return {'traced': report, 'untraced_locks': sorted(set(range(len(locks))) - along)}, out
+
+
+def _rim(form: clay.Clay, cam, px: float = 4.0) -> np.ndarray:
+    """The pixels on the edge of the form as the camera sees it."""
+    ends = cam.project(np.stack(np.meshgrid(*form.bounds.T), -1).reshape(-1, 3))[0]
+    lo, hi = np.floor(ends.min(0)) - px, np.ceil(ends.max(0)) + px
+    xy = np.stack(np.meshgrid(np.arange(lo[0], hi[0], px), np.arange(lo[1], hi[1], px)), -1)
+    inside = np.isfinite(clay._hits(form, cam, xy.reshape(-1, 2))[:, 0]).reshape(xy.shape[:2])
+    return xy[inside & ~binary_erosion(inside)]
 
 
 def _one(base, k: Lock, c, u, side: str) -> tuple:

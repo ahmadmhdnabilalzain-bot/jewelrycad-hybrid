@@ -235,6 +235,20 @@ def test_the_wobble_of_an_edge_is_measured_along_it():
     assert .02 < np.percentile(np.abs(waved), 95) < .04
 
 
+def test_the_photos_lines_are_compared_with_the_builds_own_in_mm():
+    from PIL import Image
+    base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.1))
+    px_ = lambda line: DOWN.project(np.asarray(line, float))[0]
+    crest = px_(np.array(a.line) * (8 + a.high) / 8)
+    arc = [(400 + 400 * np.cos(t), 700 - 400 * np.sin(t)) for t in np.linspace(1.2, 1.9, 9)]      # the ball's own rim
+    traced = {'fold': crest, 'fold, 1 mm off': crest - [0, 50], 'outline top': arc}
+    said, drawn = locks.compare(Image.new('RGB', (800, 900)), DOWN, traced, base, base, [a, b], DOWN, form=base)
+    off = {k: v['median_mm'] for k, v in said['traced'].items()}
+    assert off['fold'] < .1 and abs(off['fold, 1 mm off'] - 1) < .1 and off['outline top'] < .15, off
+    assert said['traced']['fold']['lock'] == 0 and said['untraced_locks'] == [1], 'a strand the photo does not have'
+    assert drawn.size == (800, 900)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
