@@ -2,8 +2,8 @@
 
 Needs Blender (bash render/setup.sh).
 """
-import json
 import os
+import shutil
 import signal
 import sys
 import tempfile
@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import live  # noqa: E402
+from jeweller import workshop  # noqa: E402
 
 BUILD = '''
 import trimesh
@@ -60,6 +61,10 @@ def test_only_a_part_whose_code_or_inputs_changed_is_computed_again():
         assert sorted(first['changed']) == ['left', 'right', 'stone'] and sorted(made(d)) == ['-3', '3']
         assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == [] and made(d) == []
         job(d, BUILD.replace('WIDE = 4.0', 'WIDE = 4.5'))                     # an input of one part
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['left'] and made(d) == ['-3']
+        stamp = (d / 'build.py').stat()                                       # the same size in the same second:
+        job(d, BUILD.replace('WIDE = 4.0', 'WIDE = 4.7'))                     # a cached .pyc would run the old number
+        os.utime(d / 'build.py', ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
         assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['left'] and made(d) == ['-3']
         job(d, BUILD.replace('(wide, 2, 1)', '(wide, 2, 1.2)'))               # the code both boxes run
         assert sorted(live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed']) == ['left', 'right']
@@ -126,6 +131,27 @@ def test_a_crash_is_said_and_the_scene_is_built_again_from_disk():
             os.kill(bench.pid(), signal.SIGKILL)
             shot = bench.look(d / 'photo.png', size=300)
             assert 'Blender stopped' in shot['words'] and shot['changed'] == ['left', 'right', 'stone']
+
+
+def test_the_agent_looks_from_inside_its_walls():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp) / 'bench'
+        d.mkdir()
+        job(d)
+        shop = workshop.Workshop(d, sandbox=bool(shutil.which('bwrap')))
+        try:
+            picture, words = shop.use('bench_look', {})
+            assert picture['type'] == 'image' and 'changed: left, right, stone' in words['text'] and 'mm' in words['text']
+            _, words = shop.use('bench_look', {'view': 'over', 'light': 'matt'})
+            assert 'changed: nothing' in words['text']
+            assert not list(d.rglob('look-*.png')), "Blender's files lie where the job's code cannot write"
+            try:
+                shop.use('bench_look', {'view': 'front', 'box': [0, 0, 9, 9]})
+                raise AssertionError('a box belongs to the photo view')
+            except workshop.ToolError as e:
+                assert 'box' in str(e)
+        finally:
+            shop.close()
 
 
 def test_an_old_build_py_without_parts_works_unchanged():

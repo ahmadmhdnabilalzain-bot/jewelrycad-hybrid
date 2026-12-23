@@ -210,7 +210,8 @@ def _load(build_py: Path):
     if str(build_py.parent) not in sys.path:
         sys.path.insert(0, str(build_py.parent))
     sys.modules[spec.name] = module      # dataclasses look a module up by name while it runs
-    spec.loader.exec_module(module)
+    sys.dont_write_bytecode = True       # a cached .pyc is keyed on the second and the size: 4.0 made 4.5 would run as 4.0
+    exec(compile(build_py.read_bytes(), str(build_py), 'exec'), module.__dict__)
     return module
 
 
@@ -495,7 +496,6 @@ class Bench:
                 panels.append(Image.fromarray(diff))
         elif view == 'photo':
             if box:
-                k = size / max(box[2] - box[0], box[3] - box[1])
                 scale = photo.width / cam['width']
                 crop = look.on_white(photo).crop(tuple(round(v * scale) for v in box))
                 shown = crop.resize((built.width, built.height), Image.LANCZOS)
