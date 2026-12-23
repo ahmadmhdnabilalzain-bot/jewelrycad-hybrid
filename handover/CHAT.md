@@ -524,3 +524,7 @@ Added to ledger #119: improvising is allowed, the measured checks still decide, 
 > but i would accept really low percentage of such gaps. barely 2-3%
 
 The mark of #119: at most 3 % without a fitting answer, overall and per kind of piece; first measured number about 19:00 UTC. (about 18:28 UTC)
+
+> Update on the knowledge
+
+Told: last count 39 % without a fitting answer (mark 3 %), 23 of 132 on the questions under repair (not a valid number), half the answers on weak sources, 46 questions open, exam only at 3 %. (about 19:43 UTC)
