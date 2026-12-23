@@ -17,6 +17,7 @@ import numpy as np
 
 CHUNK = 2_000_000       # ray-triangle candidates tested at once (about 500 MB of temporaries)
 OFFSET = 0.3819660113   # the grid's sub-step offset: no ray runs along a face edge of an axis-aligned model
+TIES = (np.array([0.8191725, 0.6710436, 0.5497004]), np.array([0.2451223, 0.7548777, 0.5698403]))     # see _sides
 
 
 @dataclass
@@ -68,16 +69,28 @@ def _batches(lo, hi):
     return np.split(live, edges)
 
 
+def _sides(direction, b, c):
+    """(edge function of the edge b -> c seen along the ray, its side +1/-1/0). A ray exactly on the edge is put to one
+    side as if it were moved by an endlessly small TIE step, then a smaller one: the triangle beyond the edge holds it
+    reversed and so gets the other side. One of the two is crossed, never both or neither."""
+    e = np.einsum('ij,ij->i', direction, np.cross(b, c))
+    side = np.sign(e)
+    on = np.flatnonzero(side == 0)
+    for tie in TIES if len(on) else ():
+        side[on] = -np.sign(np.cross(c[on] - b[on], direction[on]) @ tie)
+        on = on[side[on] == 0]
+    return e, side
+
+
 def _hit(tri, origin, direction):
     """(hit mask, distance, +1 entering / -1 leaving) of one ray per triangle."""
     a, b, c = tri[:, 0] - origin, tri[:, 1] - origin, tri[:, 2] - origin
-    bc = np.cross(b, c)
-    ea = np.einsum('ij,ij->i', direction, bc)
-    eb = np.einsum('ij,ij->i', direction, np.cross(c, a))
-    ec = np.einsum('ij,ij->i', direction, np.cross(a, b))
-    total = ea + eb + ec    # = direction . (unnormalised face normal)
-    hit = ((ea > 0) & (eb > 0) & (ec > 0)) | ((ea < 0) & (eb < 0) & (ec < 0))
-    dist = np.einsum('ij,ij->i', a, bc)[hit] / total[hit]
+    ea, sa = _sides(direction, b, c)
+    eb, sb = _sides(direction, c, a)
+    ec, sc = _sides(direction, a, b)
+    total = ea + eb + ec    # = direction . (unnormalised face normal); 0: seen edge-on, not crossed
+    hit = (total != 0) & (sa == sb) & (sb == sc)
+    dist = np.einsum('ij,ij->i', a[hit], np.cross(b[hit], c[hit])) / total[hit]
     return hit, dist, np.where(total[hit] < 0, 1, -1)
 
 
