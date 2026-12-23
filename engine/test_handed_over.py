@@ -7,6 +7,7 @@ that a test can afford them. It needs Blender and Node 22.6 or newer.
 
     PYTHONPATH=engine uv run python engine/test_handed_over.py
 """
+import hashlib
 import io
 import json
 import math
@@ -25,6 +26,7 @@ from PIL import Image
 import contract as C
 import handed_over as H
 import render as R
+import saved_work
 from jeweller.handover import Handover
 from jeweller.loop import ORDER_FIELDS
 from jeweller.workshop import Workshop
@@ -157,6 +159,7 @@ def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path)
     assert result['deliverables'] == versions['recommended'] != versions['lightest']
     assert set(versions['lightest'].values()) <= names
     assert result['factory_page'] in names and result['comparison'] in names
+    a_change_round_starts_from_it(job, server, root)
 
     # the customer who ordered the lighter version gets its files, and renders of that file
     lightest = PARAMS | {'weight_version': 'lightest'}
@@ -166,6 +169,31 @@ def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path)
     assert report['status'] == 'done', report
     assert report['result']['deliverables'] == report['result']['versions']['lightest']
     print('ok test_a_handed_over_folder_is_a_delivery_the_app_sells')
+
+
+def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path) -> None:
+    """The app sends the next round with what the last delivery saved: the accepted piece is on the bench again, and the
+    older pipeline, should it take the design up, leaves it there."""
+    saved = delivered.files['work.zip']
+    server = LoopbackApp()
+    params = PARAMS | {'changes': [{'id': 'c1', 'text': 'thinner scrolls', 'latest': True}]}
+    run = server.offer('build', (job / 'photo.png').read_bytes(), params, saved_files=[
+        {'name': 'work.zip', 'sha256': hashlib.sha256(saved).hexdigest(), 'url': f'{server.url}/saved'}])
+    server.public['saved'] = saved
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    again = root / 'round_2'
+    C.main(['prepare', '--run-id', run, '--job-dir', str(again), '--work', str(root / 'work_round_2')])
+    attempt = job / 'handover/try_1'
+    for name in ('build.py', 'reading.yaml'):
+        assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
+    assert json.loads((again / 'order.json').read_text())['wishes'] == [{'id': 'c1', 'text': 'thinner scrolls'}]
+
+    work = root / 'older'
+    (work / 'build/accepted').mkdir(parents=True)
+    (work / 'build/accepted/build.py').write_text('x')
+    saved_work.same_order(work, 'another order')
+    assert (work / 'build/accepted/build.py').is_file()
+    assert saved_work.archive('build', work, paid_only=True)[0] is not None
 
 
 def copy_of(job: Path, to: Path) -> Path:

@@ -142,6 +142,15 @@ def _renders(drawn: Path, stl: Path, into: Path, version: str) -> list[str]:
     return pictures
 
 
+def keep_accepted(job_dir: Path, to: Path) -> None:
+    """The delivered piece's script, reading and order -> `to`, for the next change round."""
+    attempt, _ = _signed_off(job_dir)
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir(parents=True)
+    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json'):
+        shutil.copyfile(source, to / source.name)
+
+
 def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
     """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
     says besides, the files that go with it)."""

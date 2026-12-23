@@ -26,7 +26,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -1027,7 +1029,13 @@ def deliver(app: App, job_dir: Path, work: Path):
         out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':
         raise SystemExit('not delivered: castability or the final renders are missing')
-    app.finish(**{**out, 'files': app.upload(out['files'])})
+    if not (job_dir / 'result.json').exists():
+        app.finish(**{**out, 'files': app.upload(out['files'])})
+        return
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        take_up_saved_work(order, 'build', Path(tmp))            # what the design already bought stays saved
+        _module('handed_over').keep_accepted(job_dir, saved_work.folder('build', Path(tmp)) / saved_work.ACCEPTED)
+        app.finish(**{**out, 'files': app.upload(out['files']) + upload_saved_work(app, 'build', Path(tmp), done=True)})
 
 
 def prepare(app: App, job_dir: Path, work: Path):
@@ -1046,6 +1054,14 @@ def prepare(app: App, job_dir: Path, work: Path):
         asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
     url = (params.get('variation') or {}).get('image_url') or order['photo_url']
     L.new_job(job_dir, download(url, work / 'input' / 'photo'), asked)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:           # a change round edits the piece the customer accepted
+        take_up_saved_work(order, 'build', Path(tmp))
+        accepted = saved_work.folder('build', Path(tmp)) / saved_work.ACCEPTED
+        for name in ('build.py', 'reading.yaml'):
+            if accepted.is_dir():
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if params.get('changes') and not accepted.is_dir():
+            say('NO_ACCEPTED_PIECE', run=app.run_id, what='changes were asked and the piece starts from the photo')
     say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(wishes))
 
 
