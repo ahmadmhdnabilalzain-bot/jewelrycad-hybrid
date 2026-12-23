@@ -130,6 +130,7 @@ class RingBand:
     thickness: float
     back_width: float | None = None
     back_thickness: float | None = None
+    corner: float = BAND_CORNER   # radius of the outside edges; small = faces that meet in a crisp edge
 
     @property
     def bounds(self) -> np.ndarray:
@@ -142,7 +143,7 @@ class RingBand:
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = (self.back_width or self.width) * (1 - f) + self.width * f
         t = (self.back_thickness or self.thickness) * (1 - f) + self.thickness * f
-        c = min(BAND_CORNER, 0.45 * min(self.width, self.back_width or self.width))
+        c = min(self.corner, 0.45 * min(self.width, self.back_width or self.width))
         half = (t + BORE_SPARE) / 2
         a, b = np.abs(p[..., 1]) - (w / 2 - c), np.abs(rr - (r_in - BORE_SPARE + half)) - (half - c)
         return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - c

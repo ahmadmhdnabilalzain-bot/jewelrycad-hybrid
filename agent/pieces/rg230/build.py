@@ -14,21 +14,19 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
+import castability as c
 import export
+import manifold3d as m3d
 import seats
-from bench import camera, checklist, look, solids, strands, trace, wires
+from bench import camera, checklist, crevices, look, solids, strands, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
 SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
 FOOT, TOP = (1160, 519), (1151, 350)            # the tube: where it meets the finger, and its rim
-TIPS, BALL = 'ABCE', 0.82                        # the curls whose last point is a ball, and its mm (a wire is 0.7)
-# Crevices where two forms all but touch (under 0.4 mm they fill in the casting): closed with a pad inside each, as the
-# photo shows them meet. (s, v, its mm) on the finger.
-JOINS = [(2.25, -0.45, 0.45), (-4.55, -1.45, 0.55), (-4.18, -0.93, 0.5), (-3.97, -0.69, 0.5), (0.9, -4.76, 0.55),
-         (-0.65, -1.66, 0.5), (-1.03, -3.5, 0.5), (1.17, -3.76, 0.45),
-         (-4.72, -1.22, 0.5), (-4.24, -1.8, 0.45), (-4.36, -0.62, 0.5), (0.47, -4.72, 0.45), (1.36, -4.85, 0.45), (-4.8, -1.22, 0.55), (1.23, -4.63, 0.4)]
+TIPS, BALL = 'ABCE', 0.95                        # the curls that end in a ball on the wire's last point, and its mm
+PROUD = 0.08                                    # a ball's middle over the wires' middle: it reads above the wire
 STONE = 1.4                                     # mm, a brilliant: the tube's opening is 144 px at 102 px/mm
 RIM = 0.36                                      # mm, the tube's wall at the lip: it is 216 px across outside
 WIRE = 0.62                                     # mm across, measured on the photo (A, B, C: 0.72 to 0.83 with shading)
@@ -71,19 +69,24 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
 
 def solid(cam, step: float = 0.04):
     """(metal, stones, each element's own metal: the shank as built, and what the tube setting adds to it)."""
-    band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
+    # fitted to the photo's silhouette (0.75 at the head, raised to the casting limit); 0.34 is about the crispest corner the gate passes
+    band = wires.RingBand(BORE, width=0.95, thickness=1.05, back_width=1.10, back_thickness=1.00, corner=0.34)
     scrolls = curves(cam)
-    tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL)
-    joins = [strands.Dots(f'join {i}', [(a, b)], d) for i, (a, b, d) in enumerate(JOINS)]
-    metal = wires.solid(SCROLL, [*scrolls, tips, *joins], band, fillet=0.12, step=step)
+    tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL, PROUD)
+    metal = wires.solid(SCROLL, [*scrolls, tips], band, fillet=0.12, step=step)
     (s, v), rim, _ = tube(cam)
     foot = trace.Finger(BORE / 2 - 0.12)
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
     setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.46, lip_wall=RIM)
     bare = seats.trimesh_to_manifold(metal).simplify(0.0004)
     man = seats.apply_settings(bare, [setting], max_faces=None)
-    man = solids.only_body(man - wires.finger_hole(BORE), 'rg230')
     seat = setting.stones[0][1]
+    # the photo's lip is round inside and out: the tube's flat top gives way to a torus as wide as its wall
+    r, top = RIM / 2, setting.meta['lip'] - RIM / 2
+    flat = m3d.Manifold.cylinder(1.0, STONE / 2 + RIM + 0.02, circular_segments=180).translate((0, 0, top))
+    lip = m3d.CrossSection.circle(r, 96).translate((STONE / 2 + r, top)).revolve(180)
+    man = (man - flat.transform(seat[:3])) + lip.transform(seat[:3])
+    man = solids.only_body(man - wires.finger_hole(BORE), 'rg230')
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
     own = (('shank.plain', seats.manifold_to_trimesh(man ^ bare)), ('head.bezel', seats.manifold_to_trimesh(man - bare)))
@@ -94,6 +97,8 @@ def build(photo) -> Piece:
     cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
     metal, gems, own = solid(cam)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
+    # where wires all but touch (under the gap a casting fills in), the photo shows them run into one: closed low down
+    metal = crevices.close(metal, gems, order, c.MIN_OPENING_MM)[0]
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one diamond on the photo
                  built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=own)
 
