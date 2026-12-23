@@ -6,8 +6,8 @@ export default function Home() {
       <section className="hero">
         <h1>Turn one jewelry photo into a piece any gold factory can make</h1>
         <p>
-          Upload a photo of a ring, bracelet, necklace or earrings you love. We design it in 3D at your size, show
-          you lifelike pictures, and give you the files a factory needs.
+          Upload a photo of a ring, bracelet, bangle, necklace, pendant or earrings you love. We design it in 3D at your
+          size, show you lifelike pictures, and give you the files a factory needs.
         </p>
         <ul className="steps-strip">
           <li>One photo</li>

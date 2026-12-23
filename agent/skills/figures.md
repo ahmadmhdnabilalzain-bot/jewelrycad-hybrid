@@ -56,6 +56,9 @@ Its page is [sculpting](sculpting.md).
    all marks in one call and `hold` what must stay. `warp.flatten(clay, cam, outline)` for a face that should be one plane.
    Then `clay.carve` or `clay.sharpen` along the same traced lines, so that the check and the cut cannot disagree.
 
+   **Depth and thickness** (too flat, too deep, a thick leaf): `warp.deepen(clay, cam, {'nose': (place, 1.5)}, reach,
+   hold)` pushes each place that many mm towards the lens (minus: away). One mark moves at most 0.28 of `reach`; hold
+   places on the far face to thicken or thin. It refuses a fold and a wall under 0.5 mm; see it from the side after.
 5. **A face in flat relief** (a height map, no clay): the same check, but `warp` does not apply; see [CB15](pendants.md).
 
 Mistakes already made:

@@ -80,7 +80,9 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    One `Field` per area with a size or lay of its own; all fields are settled together.
 3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
    A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
-   rest and take the ground between. Girdles stand 0.10 mm apart.
+   rest and take the ground between. Girdles stand 0.10 mm apart. Clicked stones read too large for their places take the
+   next size of the field down (`resized` in the report), so give `sizes` under the seen one (`fillers`). A clicked stone
+   that is still lost or past `gives_mm` is in `problems`, and travels on the stones: the sign-off fails the piece.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
@@ -95,7 +97,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
 6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `clicked_over_the_outline` (these are pushed inwards and the row
    behind them loses a stone: widen the outline there by `over_mm`), `left_out_no_room` (stones of the lay
-   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room in six plans;
+   that met a neighbour or the outline: move the click or the outline), `resized` (clicked stones set a size down to stay on their places), `left_out_unheld` (three beads had no room in six plans;
    a stone that fell short chooses first in the next plan),
    `smaller_for_metal` and `left_out_thin` (under 0.35 mm of metal behind the seat: which stone took a smaller size or went; to
    keep it, `pave.thicken` before any line is carved),
