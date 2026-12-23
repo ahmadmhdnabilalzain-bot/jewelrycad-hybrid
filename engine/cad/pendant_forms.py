@@ -281,7 +281,7 @@ def _build_locket(size: float, t: float, *, outline: str = "oval"):
                - m3d.Manifold.cylinder(gap + 1, barrel / 2 - 0.3, barrel / 2 - 0.3, n, True))
         hinge -= cut.rotate([90, 0, 0]).translate([float(x), float(y + dy), 0])
     return PD.union([case, hinge]), {"face_z": t / 2, "stone_xy": (0.0, 0.0), "knuckles": 3,
-                                     "note": "outside shape only: a solid closed case, it does not open"}
+                                     "note": "outside shape only, one solid; the locket that opens is cad.locket"}
 
 
 def _build_cross(size: float, t: float):

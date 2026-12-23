@@ -270,4 +270,4 @@ def build(design: Design) -> Piece:
              (names[0], fittings[0].ring_name), (names[-1], fittings[1].ring_name)]
     return Piece(design.kind, list(zip(names, links)), size_mm=float(taut + closing), target_mm=target,
                  stones=stones, hardware=[(f.ring_name, f.ring) for f in fittings], links=pairs,
-                 bought=ends.bought(design.karat), notes=notes)
+                 bought=ends.bought(design.karat, design.findings), notes=notes)

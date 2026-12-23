@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import design_spec as D  # noqa: E402
 import joints as J  # noqa: E402
 import seats  # noqa: E402
+from joints import rings as JR  # noqa: E402
 from cad import earring_build as EBU, earring_hoop as EH, intent as I, plan, quality as Q  # noqa: E402
 from cad import earring_post as POST  # noqa: E402
 from cad.types import PlanGap  # noqa: E402
@@ -175,6 +176,46 @@ def test_a_motif_nobody_builds_is_a_gap():
     else:
         raise AssertionError("a dragon was dropped in silence")
 
+
+DROPS = reading("earring.hoop", [group("drop", "pear", 1, "bezel")], ["jump_ring"])
+
+
+def test_a_hoop_with_drops_hangs_each_drop_on_its_own_ring_and_it_swings():
+    asm, rep = plan.build(I.design_intent(DROPS, None, karat=18))
+    mesh = plan.to_mesh(asm)
+    assert (len(mesh.split(only_watertight=False)), rep["cast_bodies"]) == (6, 6)  # hoop, arm and drop, twice
+    assert rep["stones"] == 2
+    p = I.design_intent(DROPS, None, karat=18).elements[0].params
+    made = EBU.one_earring({"name": "body", "template": "earring.hoop", "params": p}, 18)
+    hoop, _, drop = made.items
+    z = JR.joint_sizes(18)  # the drop's top eye hangs one ring pitch under the hoop's eye, which it swings about
+    box = drop.solid.bounding_box()
+    eye = np.array([(box[0] + box[3]) / 2, box[4] - z["eye_od"] / 2 + z["pitch"], 0.0])
+    for axis in ((1, 0, 0), (0, 0, 1)):  # front to back, and side to side
+        for deg in (-30.0, -15.0, 15.0, 30.0):
+            moved = drop.solid.translate((-eye).tolist()).rotate([deg * a for a in axis]).translate(eye.tolist())
+            assert (moved ^ hoop.solid).volume() < CLASH_MM3, (axis, deg, (moved ^ hoop.solid).volume())
+    assert any(line["item"] == "jump ring" for line in made.bought), made.bought
+
+
+def test_a_pave_hoop_leaves_the_drop_its_place():
+    spec = reading("earring.hoop", [group("drop", "pear", 1, "bezel"), melee(9, 1.3)], ["jump_ring"])
+    asm, rep = plan.build(I.design_intent(spec, None, karat=18))
+    mesh = plan.to_mesh(asm)
+    assert (len(mesh.split(only_watertight=False)), rep["stones"]) == (6, 20), rep["stones"]
+    graded = Q.stone_checks(seats.trimesh_to_manifold(mesh), asm.stones(), expected=20)
+    assert graded["pass"], graded["problems"]
+
+
+def test_a_drop_too_long_or_too_heavy_for_an_ear_is_refused():
+    for word, change in (("shoulder", {"inner_d": 60.0}), ("heavy", {"drop_stone_mm": 18.0})):
+        p = I.design_intent(DROPS, None, karat=18).elements[0].params | change
+        try:
+            EBU.one_earring({"name": "body", "template": "earring.hoop", "params": p}, 18)
+        except PlanGap as e:
+            assert word in str(e), e
+        else:
+            raise AssertionError(f"{change} was built")
 
 if __name__ == "__main__":
     for test in [v for k, v in list(globals().items()) if k.startswith("test_")]:
