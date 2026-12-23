@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 00:49 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 01:21 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -61,6 +61,7 @@ says why no lighter one is safe. Print the score from the records:
 | **Done: 17** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB06 skull and snake ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
 | **Same piece, the lighter version is missing: 2** | CB01 panther ring (3 of 3, castable at 13.65 g, light version being made; stone count not yet checked against the photo) and CB16 panther pendant (3 of 3, castable at 21.38 g with 211 stones; its light version of 18.30 g is castable too but has 199 stones, so it is another design and is being built again) |
 | **Castable, not yet the same piece: 4** | CB04, CB10, CB17, Met 450957 (light one castable too now, 28.18 g) |
+| **Warning: stones too close** | since 01:20 UTC the sign-off refuses stones closer than 0.05 mm. By that rule CB21 is not done until it is mended (one pair at 0.048 mm), so **16 today**. CB03, CB22 and the Met pieces without stones pass; CB05, 06, 07, 09, 11 and 23 are being checked by the sessions that hold them |
 | **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the 17 is firm for the standard versions only |
 | **Not castable today: 1** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
 | Dropped | CB19 |
@@ -107,7 +108,7 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
 | CB16 panther pendant | **3 of 3** (round 3) | castable, 21.38 g, 211 stones; light version being built again with the same 211 stones |
 | CB17 panther tassel earrings | 0 of 3 (round 3) | castable in both weights, 9.86 / 9.39 g an earring, resin patterns only; muzzle and mouth, the plain top links |
-| Met 450957 ring | 1 of 3 (round 4) | castable in both weights, 31.51 / 28.18 g; the side hooks read as S loops, the shoulder beasts show no head; round 5 running |
+| Met 450957 ring | 0 of 3 (round 5; rounds 3 and 4: 1 of 3) | castable in both weights, 31.9 / 28.7 g; the shoulder heads are built from too many small parts; one last narrow round, then stop |
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour: five tried on 2026-12-22 (brief 22), none passed.
@@ -154,7 +155,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 |---|---|
 | `proof-01-general-body` | CB01: light version and record |
 | `proof-02-figures` | the search for slits reads the metal once in place of three times: the same answers on three more files here, about a third faster there, half the time on its own heavy pieces; in the base. Now: the slowest step of a sign-off |
-| `proof-03-bracelets` | the kada, CB21 and CB22 are done. Now: the sign-off must refuse stones that touch or overlap; today it only notes them |
+| `proof-03-bracelets` | `bench.stone_gap` is in the base: stones closer than 0.05 mm fail the sign-off. Now: CB21 mended (one pair at 0.048 mm) and signed again |
 | `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
 | `proof-05-earrings` | CB18 done; CB17 round 4 |
 | `proof-06-necklaces` | `bench.hanging` (how a pendant, drop or earring hangs) is in the base; it warns, it never decides "castable". Now: the three bracelet tests of over 900 s, faster engine code first |
@@ -163,7 +164,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-13-proof-runner` | glbr0031 is done (stones cast in place). Now the panther ring's head, then N7 redesigned |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): do not merge before its own review is answered |
-| `proof-18-design-brief` | swivel rings, hoop closures, `bench.pin_catch`, `bench.break_through` are in the base. Now: the design brief is full (30,000 characters); it gets a budget per section and a ranking |
+| `proof-18-design-brief` | the design brief has a budget per section: what does not fit is named with its place, never dropped, and no must-line is cut. Next: whether builders really read the places it points to |
 | `rehearsal-r1` | ring: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Its time plan is in METHOD.md, and the sign-off now runs its parts side by side (313 to 159 s on that ring, same answers) |
 | `rehearsal-r2` | its hour is over (failed). `bench.quick_check` and `bench.feathering` came out of it and are in the base; now the parrot pendant again with them |
 | `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |

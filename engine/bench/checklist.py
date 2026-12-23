@@ -21,7 +21,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, side_by_side, stone_plan, swivel
+from bench import claws, finish, machines, side_by_side, stone_gap, stone_plan, swivel
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
@@ -77,9 +77,9 @@ def assembly_failures(order: Order, assembly) -> list[str]:
     return [f'assembly: {f}' for f in failures]
 
 
-def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed) -> dict:
+def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None) -> dict:
     """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form.
-    analysed: castability's report on `metal`, so the gate does not measure it a second time."""
+    analysed: castability's report on `metal`, so the gate does not measure it a second time; None: it measures."""
     if as_set is None:
         return quality.gate(metal, list(stones), kind=kind, karat=karat, castability=analysed)
     claws.check_as_set(as_set, metal, stones)
@@ -158,6 +158,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]
+    crowded, near = stone_gap.problems(stones)
+    failing += crowded
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
@@ -169,7 +171,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes']
+    notes += holes['notes'] + near
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
