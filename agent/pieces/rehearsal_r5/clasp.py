@@ -20,10 +20,10 @@ COLLAR_D, COLLAR_T = 2.6, 0.3                  # wider than a ring is open: a st
 COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
 STRAND_AT = (-4.7, -1.55, 1.55, 4.7)          # mm along a rail, left strand first
 POST_AT = 6.3                                 # mm along a rail: the posts that carry it
-STONE_L, STONE_W = 3.6, 3.0                   # photo: the three cabochons, long axis across the box
+STONE_L, STONE_W = 4.0, 3.1                   # photo: the three cabochons, long axis across the box
 STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
-FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 0.8      # a deep frame: rim and dividers 1 mm over the face
+FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 1.2      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.2)        # the tongue's cavity
 LEAF, LEAF_Z = 0.5, (-1.35, -0.45)            # the folded tongue spring: two leaves, 0.4 apart
 
@@ -153,7 +153,7 @@ def _tongue_bar() -> m3d.Manifold:
 def _stones() -> list:
     r = BOX.frame[:3, :3]
     return [export.Stone('cabochon', (STONE_L, STONE_W), tuple(BOX.at(x, 0, SEAT_Z)), tuple(r @ (0.0, 0.0, 1.0)),
-                         'bezel', tuple(r @ (0.0, 1.0, 0.0)), material='ruby') for x in STONE_AT]
+                         'bezel', tuple(r @ (0.0, 1.0, 0.0)), material='ruby_cz') for x in STONE_AT]
 
 
 def build_clasp() -> Clasp:

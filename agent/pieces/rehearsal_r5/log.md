@@ -15,3 +15,10 @@
 | 15 | built, all bodies | `assembly_failures` takes 95 s with the chains; its links had to be declared crown->arm, a pin alone lets an arm slide |
 | 18 | compared (METHOD 5) | outline overlap 0.80; photo beside build reads as the same piece; chains thinner and clasp flatter than the photo |
 | 19 | second chain/clasp pass | sent back to the second agent; both weights signing off side by side |
+| 25 | trap | a kernel out-of-memory kill: two sign-offs (6.6 GB each) and an agent's script side by side on 15 GB. Sign one at a time here |
+| 29-34 | wrong first choice | sign-off found flow (solid swelling collars), overlapping arm stones and coarse leaf blades; each found only at the end of a 12 minute run |
+| 40 | compared, three readers (round 1) | 0 of 3 pass: collars WRONG (smooth cups, wire outlines), row of stones on the arch EXTRA (it is a grain line in the photo) |
+| 42 | round 2 | two tiers of thick leaves, grain line instead of stones, thicker chains, raised clasp frame |
+| 48 | signed off (METHOD 6), standard, round 1 files | castable, 70.164 g, nothing failing; flow note names 1 severe mass of 34 |
+| 51-58 | trap | thicker chains overlapped; `assembly_failures` says so only after 95 s. Fitted strand depths in a scratch script |
+| 55 | wrong tool output | stone plan read "natural ruby": a red stone must be `ruby_cz`, not `ruby`, or the order's zirconia is lost. METHOD shows only `Stone(material='emerald')` |

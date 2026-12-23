@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import clasp  # noqa: E402
 
 ARM_END = {'left': np.array([-27.6, -1.7, 0.0]), 'right': np.array([26.5, -1.7, 0.0])}
-WIRE, LINK_OD, END_OD = 0.95, 3.0, 4.2                 # photo: solid, packed rolo links with a small hole
+WIRE, LINK_OD, END_OD = 1.0, 3.1, 4.2                  # photo: solid rolo links with a small hole; END_OD clears the rail
 PITCH = 1.3                                            # interlocked links overlap by a hair or more from 1.1 mm
 END_PITCH = 1.78                                       # a rail ring and its neighbour: clear of the rail
 END_REACH = 0.5                                        # mm from a rail to its end ring's middle
