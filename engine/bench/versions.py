@@ -101,8 +101,9 @@ def lighter_metal(piece: Piece) -> tuple:
     found = lighten.printer_guard(piece.metal, found)
     best = found['lightest']
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
-        rejected = [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
-                    if isinstance(r, dict) and 'strategy' in r]
+        rejected = list(best.checks.get('refused') or [])
+        rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
+                     if isinstance(r, dict) and 'strategy' in r]
         why = best.checks.get('note') or (f'{100 * best.saved_frac:.1f} % could come out: no concealed mass is thicker '
                                           f'than the {o.karat} wall floor')
         return None, '; '.join([why, *rejected])
