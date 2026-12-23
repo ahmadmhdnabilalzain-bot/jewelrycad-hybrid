@@ -111,7 +111,7 @@ class Camera:
             return None
         if self.overlap is None and 'scale_error_pct' not in self.band:
             return ('the camera has no recorded score: keep the one it was fitted with, or record its overlap with the '
-                    'photo (dataclasses.replace(cam, overlap=jeweller.likeness.overlap(photo, piece)))')
+                    'photo (dataclasses.replace(cam, overlap=look.outline(photo, cam, metal)[\'overlap\']))')
         return None
 
     def to_dict(self) -> dict:

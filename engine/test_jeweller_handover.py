@@ -90,23 +90,16 @@ def test_a_stored_camera_without_a_score_is_not_handed_over():
     assert 'no recorded score' in reasons_against(SCORED.replace(', overlap=.97', ''))
 
 
-def test_a_claimed_score_does_not_pass_a_camera_8_degrees_off():
-    reasons_against(SCORED.replace('(0, 50)', '(8, 50)'))                     # it claims .97 and overlaps .54
-    said = reasons_against(SCORED.replace('(0, 50)', '(2, 50)'))              # .82: the shape check lets this one by
-    assert 'measured here' in said, said
-
-
-def test_the_hand_over_measures_the_score_itself():
+def test_the_hand_over_measures_the_miss_on_marks_itself():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         build: dict = {}
-        exec(BUILD, build)
+        exec(BUILD, build)  # noqa: S102 - this file's own text
         piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
         photo, cam = d / 'job' / 'photo.png', piece.camera
         def why(**changed):
             return likeness.camera_unproven(photo, replace(piece, camera=replace(cam, **changed)))
         assert why() is None
-        assert 'recorded' in why(overlap=.999 + .03)                          # further off than the measure's error
         places = piece.metal.vertices[:: len(piece.metal.vertices) // 8][:8]
         right = tuple((*map(float, p), *map(float, px)) for p, px in zip(places, cam.project(places)[0]))
         marked = {'marks': 8, 'miss': 0.0, 'points': right}

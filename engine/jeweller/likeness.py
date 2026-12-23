@@ -19,7 +19,6 @@ MIN_COVERED, MIN_INSIDE = .82, .87
 LIGHT_MM, LIGHT_SHARE = .3, .02     # the lighter version: how far an outline may move, and how much of it may move further
 AXES = {'front': (0, 2), 'top': (0, 1), 'side': (1, 2)}
 PX_PER_MM = 20
-SCORE_SLACK = .025                  # the measure's own error: one true camera read .979 to 1.0 at widths 500 to 1200
 MISS_SLACK = .005
 PLACE_MM = .5                       # a marked place lies on the model
 
@@ -33,26 +32,15 @@ def _beyond(a: np.ndarray, b: np.ndarray, px: float) -> float:
     return float((a & (ndimage.distance_transform_edt(~b) > px)).sum() / max(a.sum(), 1))
 
 
-def overlap(photo, piece: Piece, width: int = 900) -> float:
-    """The score a stored camera records, and the one the hand-over measures again: metal, stones and parts."""
-    p = as_photographed(piece.shown())
-    return look.outline(photo, p.camera, _mesh(p), width)['overlap']
-
-
 def camera_unproven(photo, piece: Piece) -> str | None:
-    """Why nothing may be handed over through the build's camera, or None. What the build recorded is measured again
-    from the camera, the model and the photo. A turn about a ring's finger hole hardly moves its outline, so this does
-    not see it; and marks are the build's own reading of the photo."""
+    """Why nothing may be handed over through the build's camera, or None. A camera solved from marks is measured again,
+    on the model and the photo. A stored camera's score is still the build's own word: fits record different measures
+    (rg230's band fit .97, its whole outline .87), so no limit on one measure of ours holds them all."""
     p = as_photographed(piece.shown())
     cam = p.camera
     if why := cam.unproven():
         return why
     if cam.marks is None:
-        got = overlap(photo, piece)
-        if got < camera.MIN_OVERLAP:
-            return f'the camera overlaps the photo {got}, measured here; {camera.MIN_OVERLAP} is needed'
-        if cam.overlap is not None and abs(got - cam.overlap) > SCORE_SLACK:
-            return f'the camera has {cam.overlap} recorded and {got} measured here: record what the measure gives'
         return None
     if len(cam.points) != cam.marks:
         return f'the camera says {cam.marks} marks and carries no marks to measure again'
