@@ -24,6 +24,6 @@
 
 ## Openwork (pierced plate, lattice): what one practice file measures [A]
 One designer piece only (a key with a layered rosette bow about 5 across), so a sample, not a house rule: front layer 8
-openings and a centre, openings 0.64 to 0.72 wide, bars 0.32 to 0.62 (middle value 0.48); the layer behind, openings 0.45,
+holes round a centre, 0.64 to 0.72 wide, bars 0.32 to 0.62 (middle value 0.48); the layer behind, holes of 0.45,
 bars about 0.6; inside corners left nearly sharp, radius 0.1 or less. The floors in `techniques.yaml` (openwork.lattice)
 still decide what is built; bars by span, polish inside a pierced wall, azures and lattice on a curved band: not measured.
