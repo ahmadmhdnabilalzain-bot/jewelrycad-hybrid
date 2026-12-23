@@ -3,6 +3,15 @@
 # Closing one: put the answer in the pool with its source, set status to `answered by <row>`, add the question as the
 # agent asked it under `asked`; the test then checks that `ask` finds that row. `tools/pool_gaps.py --list` prints them.
 questions:
+- row: hook_clasp_load
+  question: What pull must a clasp hook or catch hold before it opens?
+  proposal: 20 N, an assumption with no source
+  matters: breaks
+  kind: necklace, bracelet
+  to_close: a pull test on a cast hook, or a jeweller's standard
+  times: 0
+  improvised: ''
+  status: open
 - row: claw_diameter_soft_gold
   matters: stone lost
   kind: ring

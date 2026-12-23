@@ -3,7 +3,7 @@
     uv run python tools/pool_gaps.py --list                    # the open ones, worst first
     uv run python tools/pool_gaps.py JOB/misses.yaml [...]     # add what jobs asked, then print GAP % and WEAK %
 
-A job's misses.yaml: {kind: ring.halo, asked: 40, misses: [{question, why: none | beside | weak, improvised}]}
+A job's misses.yaml: {asked: 40, misses: [{question, kind, part, why: none | c_only | none_fits, breaks, decided}]}
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = ROOT / 'knowledge/open_questions.yaml'
 SEVERITY = ('breaks', 'stone lost', 'does not fit', 'looks', 'not sorted')     # worst first
-GAP, WEAK = ('none', 'beside'), ('weak',)
+GAP, WEAK = ('none', 'none_fits'), ('c_only',)
 
 
 def _plain(text: str) -> str:
@@ -29,8 +29,10 @@ def merge(entries: list[dict], jobs: list[dict]) -> tuple[list[dict], dict[str, 
     known = {_plain(q): e for e in entries for q in (e.get('question'), e.get('asked')) if q}
     counts: dict[str, list[int]] = {}
     for job in jobs:
-        kind = job['kind']
-        total = counts.setdefault(kind, [0, 0, 0])
+        if job['asked'] < len(job['misses']):
+            raise ValueError(f'asked is all the questions of the job, not fewer than its misses: {job["asked"]}')
+        kinds = [m['kind'] for m in job['misses']]
+        total = counts.setdefault(kinds[0] if kinds else 'no miss', [0, 0, 0])      # one job is one piece
         total[0] += job['asked']
         for miss in job['misses']:
             why = miss['why']
@@ -39,12 +41,14 @@ def merge(entries: list[dict], jobs: list[dict]) -> tuple[list[dict], dict[str, 
             total[1 if why in GAP else 2] += 1
             entry = known.get(_plain(miss['question']))
             if entry is None:
-                entry = {'question': miss['question'], 'proposal': '', 'matters': 'not sorted', 'kind': kind,
+                entry = {'question': miss['question'], 'proposal': '', 'matters': 'not sorted', 'kind': miss['kind'],
                          'to_close': 'sort it', 'times': 0, 'improvised': '', 'status': 'open'}
                 known[_plain(miss['question'])] = entry
                 entries.append(entry)
+            if miss.get('breaks'):
+                entry['matters'] = 'breaks'
             entry['times'] += 1
-            entry['improvised'] = miss.get('improvised') or entry['improvised']
+            entry['improvised'] = miss.get('decided') or entry['improvised']
     return entries, counts
 
 
