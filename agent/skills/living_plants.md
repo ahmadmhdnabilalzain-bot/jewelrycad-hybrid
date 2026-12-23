@@ -41,6 +41,7 @@ Grades: **A** computed from recorded sizes; all other lines C.
   ([Algorithmic Botany](https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf)).
 - **Build:** place beads by that rule, not on rings or a square grid; size up toward the rim. At 0.6 mm pitch a disc of
   D mm holds at most about 2 * D * D seeds (computed: disc area over 0.36 sq mm); take the photo's count below that.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Spirals: shells, tendrils, curls, horns
 - A grown spiral widens by the same ratio every turn (logarithmic). A nautilus grows about threefold per turn, not by the
