@@ -2,20 +2,21 @@
 
 Build scripts, traces and pictures of this piece are kept out of the public repository.
 
-## State (2026-12-22 22:17 UTC)
-- Judged by `agent/JUDGE.md`: round 1 **1 of 3**, round 2 **1 of 3** (2 needed).
-- Round 2's build signed: **not castable**, 13.44 g, 172 stones (0.8: 43, 0.9: 27, 1.0: 34, 1.1: 18, 1.2: 12, 1.25: 2,
-  1.3: 18, 1.4: 10, 1.5: 8). Three checks, all at the two thin ends:
-  - `ring.size` 16.17 (order 16.23, 0.05 allowed): one grain on the chin's lower edge reached 0.07 mm into the hole.
-  - `band.thickness` 0.687 (limit 0.8) on the last angle step of the free end.
-  - `band.width.head` 0.2 (limit 0.6) on the last step of the lip.
-- Lightweight version: not tried, `versions.py` wants the standard one castable first.
+## State (2026-12-23)
+- Judged by `agent/JUDGE.md`: rounds 1, 2 and 3 **1 of 3** each, round 4 **3 of 3, nothing WRONG: passed**.
+- The same build signed: **castable**, no failing check, 13.645 g, 165 stones (0.8: 37, 0.9: 27, 1.0: 35, 1.1: 20, 1.2: 12,
+  1.25: 4, 1.3: 15, 1.4: 11, 1.5: 4). Notes of the sign-off: the shank's thickness was not graded by the casting check (no
+  finger hole along a world axis), 7 masses need a feeder of their own, the stone count was not checked against the photo.
+- Lightweight version: `versions.two_versions` is running on this build.
 
 ## What the readers named wrong
 Round 1: mouth and chin (WRONG, all 3), proud ball beads, bare gold on the cheek, torn free end.
 Round 2: the chin is WEAK now. **Nose bridge WRONG in all 3** (main for 2): loose small stones, bare strips, beads without a
 stone. Free end: pits read as damage (stamps are not copied). WEAK: eye plate edge soft, lip a wide roll, lid line and
 lashes thick, bare gold on forehead and jaw, neck patch wide and ragged.
+Round 3: the bridge passed. **Mouth and chin WRONG** (2 of 3): a pointed tab and a notch under the nose, 3 chin stones.
+Both came from the casting fixes after round 2 (an end cut only part of the way up, the chin row kept off its lower edge).
+Round 4: only WEAK: round ball beads instead of cut grains, cheek stones a little far apart, chin stones small.
 
 ## Tried
 - Camera: `camera.refine` moved the lens from 311 to 805 mm for overlap 0.955 -> 0.960; kept 311 mm (the traces were
@@ -41,10 +42,12 @@ lashes thick, bare gold on forehead and jaw, neck patch wide and ragged.
 - Local smoothing balls on the free end left dents. What worked: unroll the end along the finger, where it is convex, and
   take its hull there (4000 directions), blended into the band.
 
+- What brought round 4: the lip's end cut as one soft face over the whole muzzle, the grooves beside the lip closed, the lip
+  wire back to 0.33 mm, the chin's wall flush with its rim, six 0.8 mm stones on the chin (4 front, 1 each side), no grain
+  further than 0.35 mm from a stone, and the finger hole cut once more after the pave with 0.004 mm less diameter (on the
+  same diameter it left slivers that the quality gate refuses).
+
 ## Next
-1. Coat running: bridge pairs in a field of their own, eye plate raised 0.12 mm with a sharp edge, lip wire 0.26 mm thick,
-   thinner lid line and lashes, clean free end, both ends cut blunt before and after the pave.
-2. Look, pack for the judges, sign off.
-3. Castable: `versions.two_versions` for the lightweight one, or its reason.
-4. Not started: openings under the head.
+1. The lightweight version, or the tool's reason why none is safe.
+2. Optional, only if it cannot cost the pass: cut grains instead of balls, cheek stones closer, chin stones larger.
 Camera: lens 311 mm. Finger hole 16.23 mm. `bead_over_mm` 0.15, `gap_mm` 0.06, `grains` True.
