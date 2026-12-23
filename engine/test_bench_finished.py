@@ -17,8 +17,8 @@ SHAPE = 'f' * 16
 
 
 def card(passed: bool) -> dict:
-    counted = judging.tally([{'elements': [], 'worst': '', 'same_piece': passed}] * judging.READERS)
-    return judging.block(counted) | {'build': SHAPE}
+    readings = [{'elements': [], 'worst': str(i), 'same_piece': passed} for i in range(judging.READERS)]
+    return judging.block(judging.tally(readings)) | {'build': SHAPE}
 
 
 @contextlib.contextmanager

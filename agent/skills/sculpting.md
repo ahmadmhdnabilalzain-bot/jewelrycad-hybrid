@@ -13,6 +13,11 @@ exact CAD, cut after `finish`.
    A generated finger hole is oval by tenths of a mm and off centre: `true_hole` makes it round before `model`, or the exact
    cut only grazes one side. No camera from the band (open, flared or hidden shank)? Clay that is true to the photo gives it: `stand` (from the finger
    hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
+   No clicks yet, or to check what you clicked: `bench.fit_photo`. `auto_camera(sketch.mesh, camera.photo_mask(cut_out))`
+   finds the turn, size and place from the outline alone (about a minute; `.overlap` under 0.9 means the clay is not this
+   shape). `miss(cam, mesh, mask)` gives the error in mm in nine regions of the picture, `refuse(.., limit_mm)` raises on
+   it, `stretch` puts the width and height of a form right (never the depth). One outline can look the same from two
+   sides: give `marks=[(place, pixel), ..]`, two or three points well inside the outline (eye, nostril), and look. mm are read through the camera, so size it from a hard dimension first.
 3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
 4. **Iron, then mirror, then carve.** `smooth` takes melted stones off (0.1 to 0.2 mm; it rounds edges too, so it never
    comes after carving). After carving it is `polish`: points and ridges are worn round, metal only comes off, valleys stay
@@ -41,7 +46,7 @@ exact CAD, cut after `finish`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
    the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
 7. **Fur, mane, hatching**: dozens of short cuts are not traced by hand. `bench.chase.dark_lines(photo,
-   chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones, white metal
+   chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones (white ones on white metal by hand)
    and eyes out, then `chase.on_clay(clay, cam, paths)` and `engrave` them (0.28 wide, 0.18 deep). Single lines that
    carry the face (brow, lip, eyelid) stay hand-traced. Many cuts 0.3 mm or wider go into the clay instead (`carve`,
    'v'): cut into the solid they failed the sign-off's facet-turn bar (31 degrees against 5 on CB04; 2.6 in the clay).

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -42,6 +43,31 @@ def test_a_sealed_hollow_is_not_filled_in_silence():
 
 def test_nothing_is_no_body():
     refused(m3d.Manifold(), 'no metal')
+
+
+def test_a_bar_is_a_closed_round_along_its_line():
+    one = solids.only_body(solids.joined(solids.bar([(0, 0, 0), (4, 0, 0), (4, 3, 0)], 0.5)), 'bar')
+    lo, hi = one.bounding_box()[:3], one.bounding_box()[3:]
+    assert np.allclose(lo, (-0.5, -0.5, -0.5), atol=0.01) and np.allclose(hi, (4.5, 3.5, 0.5), atol=0.01)
+
+
+def test_a_round_is_fine_enough_for_the_gate_and_no_finer():
+    # facets at most 5 degrees apart until they would be narrower than 0.06 mm
+    assert solids.segments(0.1) == 48 and solids.segments(5) == 72
+
+
+def test_a_ring_of_wire_stands_on_its_axis():
+    hoop = solids.only_body(solids.joined(solids.ring((1, 2, 3), 2.0, 0.6, 'X')), 'ring')
+    size = np.subtract(hoop.bounding_box()[3:], hoop.bounding_box()[:3])
+    assert np.allclose(size, (0.6, 4.6, 4.6), atol=0.02) and hoop.genus() == 1
+
+
+def test_the_engines_loft_sweep_and_round_ring_are_found_here():
+    square = np.array([(0, 0), (1, 0), (1, 1), (0, 1)], float)
+    rings = [np.c_[square, np.full(4, z)] for z in (0.0, 2.0)]
+    assert abs(solids.loft(rings).volume() - 2.0) < 1e-9
+    assert solids.sweep([(0, 0, 0), (5, 0, 0)], 1.0).volume() > 3.9
+    assert solids.ring_solid(4.0, 0.8).genus() == 1
 
 
 if __name__ == '__main__':

@@ -9,7 +9,8 @@ the two weights in two processes, so a large mesh does not hold both in memory. 
 its own lightweight; else bench.versions lightens the standard one. Its files stay under data/proof/signed/<id>/.
 A record that was "withdrawn" stays withdrawn until a new sign-off passes. A card verdict is tied to the signed metal and
 stones ("shape", judged.build) and is dropped when they change; one never tied to a shape is kept and counts as
-"judged, shape unknown" (bench.finished). `card` reads {name, answers} rows, as the reading workflow returns.
+"judged, shape unknown" (bench.finished). Each record carries a "stamp": round and minutes (see stamp()).
+`card` reads {name, answers} rows, as the reading workflow returns.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import datetime as dt
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +90,19 @@ def merged(old: dict, standard: dict, light: dict | None, reason: str | None, sh
     return record
 
 
+def stamp(old: dict, shape: str, sign_minutes: float, now: dt.datetime) -> dict:
+    """What makes a piece fast or slow, counted from its first stamped sign-off: the round (a new one each time the signed
+    shape changes), the minutes since that first one, and the minutes this sign-off took."""
+    before = old.get('stamp')
+    first = before['first_signed'] if before else now.isoformat(timespec='seconds')
+    return {'round': before['round'] + (old.get('shape') != shape) if before else 1,
+            'first_signed': first, 'signed': now.isoformat(timespec='seconds'),
+            'minutes': round((now - dt.datetime.fromisoformat(first)).total_seconds() / 60, 1),
+            'sign_minutes': round(sign_minutes, 1)}
+
+
 def sign(piece_id: str, photo: Path | None = None) -> dict:
+    started = time.monotonic()
     out = OUT / piece_id
     out.mkdir(parents=True, exist_ok=True)
     for name in STEPS:
@@ -105,6 +119,8 @@ def sign(piece_id: str, photo: Path | None = None) -> dict:
     path = PIECES / piece_id / 'sign_off.json'
     old = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
     record = merged(old, signed['report'], light['report'], light['reason'], signed['shape'])
+    record['stamp'] = stamp(old, signed['shape'], (time.monotonic() - started) / 60,
+                            dt.datetime.now(dt.timezone.utc).replace(microsecond=0))
     _write(path, record)
     return record
 
@@ -117,10 +133,12 @@ def card(readings: Path, names: dict[str, str]) -> None:
         raise KeyError(f'{readings}: no answers for {missing}')
     for name, piece_id in names.items():
         path = PIECES / piece_id / 'sign_off.json'
-        shape = json.loads(path.read_text(encoding='utf-8')).get('shape')
+        data = json.loads(path.read_text(encoding='utf-8'))
+        shape = data.get('shape')
         if not shape:
             raise ValueError(f'{path}: no signed shape to tie the verdict to; run `sign_record.py sign {piece_id}` first')
-        judged = judging.record(path, judging.tally(rows[name]), date=dt.date.today().isoformat(), build=shape)
+        judged = judging.record(path, judging.tally(rows[name]), date=dt.date.today().isoformat(), build=shape,
+                                round=data.get('stamp', {}).get('round'))
         print(f"{piece_id}: {judged['yes']}/{judged['of']} same piece")
 
 

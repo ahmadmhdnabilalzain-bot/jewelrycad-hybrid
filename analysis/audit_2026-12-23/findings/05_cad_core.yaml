@@ -1,0 +1,229 @@
+slice: 05_cad_core
+files_read: 42   # every file of the slice, 14,116 lines, 16 of them tests; no table was checked by script
+not_read: []
+missing: |
+  1. A retention check that counts each claw, bead or lip arc, so sign-off cannot pass a stone about to fall out.
+  2. A row builder the agent can find and call (cad/row_head.py), with one worked band-path example.
+  3. Retainers that reach the stone at every size a photo asks for (melee 0.8-0.9, stones 3 mm, rows from 5.5 mm).
+  4. A design-content check on the agent's piece (today only the old path grades it).
+  5. A channel-setting builder: a channel row is bead-set on the old path, and no builder makes its two walls.
+  6. A face and memory budget for large pave.
+  7. An agent page for cad/heads.py: which call for which head, and the sizes it is proven at.
+modules:   # the sort the lead asked for
+  used_by_workbench: [heads, quality, contour, types]   # plus coverage/intent/plan/content through job.py imports, not the agent
+  usable_not_offered:
+    row_head: offer in agent/METHOD.md section 4, agent/skills/stones.md and brief_map.yaml shank.channel and shared_prong
+    end_heads: offer for toi-et-moi heads in agent/skills/stones.md
+  old_automatic_path_only: [intent, plan, fit, coverage, content, compare, categories, isolate, rows, clusters, eye_halo,
+    eye_head, motif_heads, reading_heads, rosette, dome, blend, band_field, side_stones]
+findings:
+  - id: CC-01
+    severity: P0
+    state: CONFIRMED
+    title: The stone check behind sign-off passes a 6 mm stone held by one claw of six.
+    where: engine/cad/quality.py:408
+    evidence: |
+      heads.claw_head("round", 6, 6) makes 6 claws. All metal over the girdle was cut away except one claw tip.
+      quality.stone_checks: pass=True retained=True max_gap_deg=43.9 (8808 contacts).
+      final_check.check_stones on the same metal: stones.count pass, stones.seated pass.
+      With all metal over the girdle removed it fails "not retained". l.408 is
+      retained = bool(np.any((h > girdle_half) & over)): one sample anywhere is enough, and the gap counts basket
+      and rail contacts below the girdle. (A bezel lip cut to 90, 30 or 5 degrees does fail.)
+    effect: A head the agent trimmed or half-built is delivered as checked; the stone falls out of the cast ring.
+    fix: |
+      Take the angular gap over the retaining samples only (h > girdle_half and over the girdle) and fail a gap
+      over 180 degrees unless the wall-setting rule applies. Test: claw head with 5 of 6 claws cut must fail;
+      the 14-cut claw and bezel heads and the pave tests must still pass.
+    minutes_saved: 0
+    effort: M
+  - id: CC-02
+    severity: P1
+    state: CONFIRMED
+    title: Bead-set halos and pave from cad.heads leave stones unheld at everyday melee sizes, so the builder's own output is refused.
+    where: engine/cad/heads.py:586
+    evidence: |
+      halo_head with default melee (0.9 mm for every centre up to 5 mm, heads.py:555): centres 1.5, 2, 3, 4, 5 mm
+      all FAIL "not retained" (7 of 10 stones at 1.5; 13 of 17 at 4). Melee 1.0 to 1.5 on a 4 mm centre: 0 problems.
+      pave_band (id 17.3): stone 0.8 and 0.9 FAIL every stone (69 of 69 at width 2, 360 deg); 1.0 to 2.5 pass;
+      3.0 FAILS every stone. pave_field: 0.8 to 2.5 pass, 3.0 fails.
+      Over-girdle metal stops 0.078 mm (halo 0.9), 0.093 mm (band 0.9), 0.219 mm (field 3.0) short of the stone;
+      the gate's contact bar is 0.06. The beads overhang but hover: the gate is right.
+      Same placement at l.867/892 (band) and l.793 (field). test_heads and test_quality build none of these sizes.
+    effect: The agent meets "stones not held" at sign-off and must find the cause inside the builder, or changes the stone size from the photo's.
+    fix: |
+      Set bead height and offset from the stone's actual crown at the bead's position, for every size. Test: halo
+      (centres 2-12), band and field pave at 0.8, 0.9, 1.0, 1.5, 2.5, 3.0 must pass stone_checks.
+    minutes_saved: 15   # estimated, per design with small or large melee
+    effort: M
+  - id: CC-03
+    severity: P1
+    state: CONFIRMED
+    title: Shared claws of a row, and of a large cluster centre, do not reach stones of 5.5 mm and more.
+    where: engine/cad/row_head.py:162
+    evidence: |
+      row_head.fitted + build, three round stones: 3.0 to 5.0 mm pass; 5.5, 6, 6.5, 7 FAIL "not retained".
+      Emerald 5x3 passes, 6x4 and 8x6 fail; oval 10x8 fails. Row of 3x6 mm: the least radius of claw metal above the
+      girdle is 1.004 of the outline, so no claw crosses the girdle at all (5 mm row: 0.974).
+      heads.cluster_head with an 8 mm centre: not retained (3 to 6 mm pass).
+    effect: Three-stone and five-stone rings with main stones over 5 mm, the usual engagement sizes, cannot be built as delivered.
+    fix: |
+      Scale the claw's lean with the stone (BITE_MM is a fixed 0.18/0.12, row_head.py:32) and place it on the
+      outline at the girdle. Test: the sizes above in test_row_head.py.
+    minutes_saved: 15   # estimated
+    effort: M
+  - id: CC-04
+    severity: P1
+    state: CONFIRMED
+    title: pave_field crashes with a raw Qhull error on any narrow field that holds a single row of three or more stones.
+    where: engine/cad/heads.py:777
+    evidence: |
+      pave_field(width, length, stone_d) = (2,4,0.8), (2,6,0.8), (2.5,8,1.0), (1.5,10,0.8): each raises
+      QhullError "QH6154 ... initial simplex is flat". (4,2,0.9) builds. Delaunay is called on collinear sites.
+      gap_beads in the same file already tests matrix_rank before its Delaunay.
+    effect: A narrow pave strip, a common shape on shoulders and bars, stops the agent with a library stack trace.
+    fix: For collinear sites lay beads in pairs between neighbours (as pave_band rows == 1 does). Test the four inputs.
+    minutes_saved: 5   # estimated
+    effort: S
+  - id: CC-05
+    severity: P1
+    state: CONFIRMED
+    title: The only row builder is named on no agent page, and the pages send the agent to modules that make no row.
+    where: agent/brief_map.yaml:242
+    evidence: |
+      grep for row_head in agent/, knowledge/ and brief_map.yaml: no hit. brief_map shank.channel lists one tool,
+      engine/cad/rows.py, which holds Track/lay/field spacing helpers and builds no metal. agent/METHOD.md:74 names
+      "engine/seats.py, engine/cad/heads.py, rows.py, clusters.py: exact CAD"; clusters.py is a 1+6 round flower
+      driven by old-path intent dicts. row_head.build needs a path dict made with row_head.carry, shown nowhere.
+    effect: For a channel or shared-claw row an agent reads two dead ends, then writes its own row or delivers beads instead.
+    fix: Name row_head.fitted/carry/build with a ten-line example in skills/stones.md; point brief_map channel and METHOD at it. A test that every brief_map tool of a setting builds a Part.
+    minutes_saved: 10   # estimated
+    effort: S
+  - id: CC-06
+    severity: P1
+    state: TRACED
+    title: The design-content check never runs on a piece the agent hands over.
+    where: engine/bench/checklist.py:84
+    evidence: |
+      _quality calls quality.gate(metal, stones, kind, karat, castability) with no reading, sketch or claims
+      (l.84-89). quality.py:39 and l.685-690 grade content only when the caller passes them; final_check.py does not
+      import content. The only other check of what was built compares the script's own element counts
+      (bench/reading.py:178 differences).
+    effect: A piece missing a motif, an engraving or a whole element is not refused by any check of its metal.
+    fix: Have the script's elements carry their metal, and ask cad.coverage for each element the reading names. Test a signet delivered as a bare band.
+    minutes_saved: 0
+    effort: L
+  - id: CC-07
+    severity: P2
+    state: CONFIRMED
+    title: Builders change the asked stone size or count without saying so.
+    where: engine/cad/row_head.py:132
+    evidence: |
+      row_head.fitted: 9 stones asked at 5 mm come out 2.90; 11 at 4 -> 2.30; 15 at 3 -> 1.60; Layout has no note.
+      halo_head(count=60) on a 6 mm centre sets 20 (heads.py:572, min(count, n_fit)).
+    effect: The piece carries smaller or fewer stones than the photo, and the agent has no line telling it.
+    fix: Return asked and built values in the Part's meta and have the script print them, or raise PlanGap; test both cases.
+    minutes_saved: 0
+    effort: S
+  - id: CC-08
+    severity: P2
+    state: CONFIRMED
+    title: Large pave takes minutes and up to 9 GB, with no face budget.
+    where: engine/cad/heads.py:748
+    evidence: |
+      4-core box, one build at a time. 15x30 mm field at 1.0: 398 stones, build 6 s + union 6 s + gate 37 s,
+      2.5M triangles, 3.2 GB. 30x30 at 0.8: 1307 stones, 17 s + union 28 s + gate 145 s, 8.6M triangles,
+      8.9 GB. pave_band 17.3 x 10 wide at 0.9: 770 stones, build 58 s, gate 83 s.
+    effect: Each rebuild of a pave-covered piece costs about 3 minutes of the hour, and two runs together can be killed for memory.
+    fix: Coarser bead and cutter tessellation at their size (chord tolerance, not a fixed segment count); test triangles per stone under a limit.
+    minutes_saved: 5   # estimated, heavy pave only
+    effort: M
+  - id: CC-09
+    severity: P2
+    state: CONFIRMED
+    title: Builders accept sizes that cannot be made and answer with a wrong solid or a kernel error.
+    where: engine/cad/heads.py:814
+    evidence: |
+      pave_band width 1.0 with 2.0 mm stones: 7 stones, stone check PASS (stone wider than the band).
+      pave_field 1x1 with a 1.5 stone: 2 bodies, stone check passes. pave_band arc_deg=0: StdFail_NotDone
+      "BRep_API: command not done"; arc_deg=3: 2 bodies. pave_field(8,8,1.2,radius=9) is a flat plate, radius
+      only reaches meta (l.799). halo_head round an 8x8 heart: "stones 17 and 18 overlap (0.002 mm3)".
+    effect: A wrong value read from a photo becomes a broken or unmakeable part, found late or not at all.
+    fix: Check stone against width and length, arc above one pitch, one body out; drop or implement radius. One test each.
+    minutes_saved: 3   # estimated
+    effort: S
+  - id: CC-10
+    severity: P2
+    state: CONFIRMED
+    title: Two test files of the slice fail at HEAD 066d6e5.
+    where: engine/cad/test_heads.py:145
+    evidence: |
+      test_heads.py exit 1: PlanGap "no claw head for the cut 'wedge': a wedge is held by a bezel" (the loop takes
+      every cut; wedge was added to export.CUTS in beab3c9). test_compare.py exit 1 at l.196:
+      AssertionError ('TAKIM6R', 'beb882bb26a6f63b'), a recorded verdict with no judge. ci.yml runs on
+      workflow_dispatch only. The slice's other 14 test files pass.
+    effect: A red suite hides the next break in the claw builders; test_heads stops at the first wedge, so later checks in main() do not run.
+    fix: Loop claw heads over claw-able cuts and assert wedge raises PlanGap; add the judge to that answers record or drop the record.
+    minutes_saved: 0
+    effort: S
+  - id: CC-11
+    severity: P2
+    state: TRACED
+    title: Most of the slice serves only the old automatic path, several heads there fit only the training piece, and no page says so.
+    where: engine/cad/motif_heads.py:33
+    evidence: |
+      The 19 modules under old_automatic_path_only above (9011 lines) are reached from job.py or each other,
+      not from the workbench or bench/. motif_heads STAR_PETAL (l.33) and GINKGO_LEAF (l.55) are fixed absolute
+      sizes of one training piece each; eye_head is ring008's, eye_halo rg168's, dome/rosette TAKIM 6R's.
+    effect: An agent searching engine/cad finds builders that look general, spends time on them and gets another ring's shape.
+    fix: One table in agent/METHOD.md (or a docstring first line each) saying "old path, not for the workbench"; offer row_head and end_heads.
+    minutes_saved: 5   # estimated
+    effort: S
+earlier:   # id: [state, proof]
+  CAD334-02: [partly, "coverage grades by element on the old path (test_content.py:101 passes); not run on the agent path, CC-06"]
+  CADLIB-02: [fixed, "engine/cad/plan.py:1634 PlanGap on missing groups; probe: three-stone 'single' side pair raises"]
+  CADLIB-03: [fixed, "round and other claw heads 0.3-2.4 mm build; rails made in manifold, heads.py K.rail"]
+  CAD334-07: [partly, "probe: 34-stone eternity lays 34 (intent.py:1567); channel is still written as pave, intent.py:1603"]
+  CAD334-13: [fixed, "compare.py corrections() end: every unanswered key is open; job.py:2185 and verify.py:769 fail photo_match"]
+  CAD334-14: [fixed, "engine/cad/compare.py:167 SHEET_LAYOUT names the photo zoom tiles"]
+  CADLIB-04: [fixed, "plan.py:910 head_gap treats enclosed stones apart (DIP_ENCLOSED); read, H1 not rebuilt"]
+  CADLIB-05: [fixed, "engine/cad/plan.py:316 one closed band"]
+  CADLIB-06: [open, "probe: curve_template('solitaire_flat_band') w_rel 4.0 at its second sample (5 deg)"]
+  CADLIB-07: [fixed, "intent.py:1646 takes theta unfolded when the path is not mirrored; bypass 30-stone pave passes"]
+  CADLIB-08: [partly, "row_head builds rows in one body (test_row_head passes); large stones unheld, CC-03"]
+  CADLIB-09: [fixed, "probe: heart, baguette, trillion, cabochon claw and bezel heads build and pass"]
+  CADLIB-10: [fixed, "cathedral differs from plain (349 vs 336 mm3); crossover builds or raises PlanGap; blend.fillet plan.py:1791"]
+  CADLIB-11: [partly, "plan.py:1312 build_motif is still one outline wire; it no longer claims the motif, so coverage fails it"]
+  CADLIB-12: [fixed, "intent.design_intent dispatches by category (cad.categories)"]
+  CADLIB-13: [partly, "dome, signet, flower, figurative have paths in plan.build (l.1629-1760); training-sized, CC-11"]
+  CADLIB-14: [partly, "fillets at posts and legs only, plan.py:1791; claws and halo joints are plain unions"]
+  KNOWDATA-03: [fixed, "plan.py:455-460 passes wall_base/wall_lip to bezel_head"]
+  STONES-02: [fixed, "quality.py:141 culet_in_metal, used at l.425"]
+  STONES-03: [fixed, "plan.py:1132 culet_pockets uses _carrier_at for the arm under each stone and keeps the seat when wider"]
+  STONES-07: [fixed, "plan.py:1413 _loose_placement keeps x_axis"]
+  STONES-24: [moot, "the product is the agent calling builders; the freeform paving path is not its route"]
+  SURFACE-11: [partly, "coverage asks every technique on the old path (coverage.py:51); agent path ungraded, CC-06"]
+  TESTS-01: [partly, "test_heads.py:59 now runs stone_checks on every stone; one claw of six still passes, CC-01"]
+  CAD334-17: [partly, "test_content.py:101 seeds the bare signet; no half-eternity, W-band or partial-claw seed"]
+  CADLIB-15: [open, "probe: cuff asked 27.8 opens 33.0 and on -Y (shanks.py:373)"]
+  CADLIB-16: [open, "probe: multirow head_gap_deg=60 'did not fuse into one solid'; _spiral shanks.py:341 ignores top width"]
+  CADLIB-17: [fixed, "probe: cushion, emerald, oval 8 claws give 8; pear 8 raises PlanGap"]
+  CADLIB-18: [fixed, "heads.py:277 DOUBLE_GAP_MM; test_heads counts 8 tips before its wedge failure"]
+  CADLIB-19: [fixed, "probe: open milgrain 7.77, 10.0, 10.3 mm is one body"]
+  CADLIB-20: [open, "heads.py:799 radius only written to meta, CC-09"]
+  CADLIB-21: [fixed, "heads.py:540 culet_clear_mm; bezel ends below the culet"]
+  CADLIB-22: [partly, "sculpt.py:1533 guards now counts bodies; volume still unchecked for an open reference"]
+  CADLIB-23: [open, "ornaments.py:877 engrave clips silently; plan.py:1294 rope pitch unclipped"]
+  CADLIB-24: [partly, "plan.py:1761 milgrain still skipped; side stones have own heads (side_stones.py)"]
+  CADLIB-26: [partly, "no vocabulary test (no cad/test_vocabulary.py); test_shanks cuff checks size only"]
+  CADLIB-27: [open, "heads.py:603 halo is one flat plate for every row"]
+  CADLIB-28: [open, "no face budget in plan.to_mesh; CC-08"]
+  KNOWDATA-04: [fixed, "heads.py:411 rail_d scales with the stone, 0.55-1.1"]
+  KNOWDATA-05: [fixed, "heads.py:299 waisted claw radii"]
+  KNOWDATA-06: [fixed, "seat_stones uses seats.bead_diameter (plan.py:1449)"]
+  KNOWDATA-07: [open, "no side window in heads.py pave_band or plan.seat_stones"]
+  KNOWDATA-09: [fixed, "heads.py:612 GALLERY_FRAMES two frames, built by plan.py:499"]
+  KNOWDATA-10: [open, "plan.py:1761 'milgrain on edges: not yet placed'"]
+  STONES-18: [partly, "bench/stone_gap holds 0.05 mm at sign-off; quality.stone_checks tests overlap only"]
+  STONES-19: [open, "plan.py:1437 seat_cutter depth=3.0 whatever the band"]
+  STONES-25: [partly, "test_plan.py:101 flare and l.217 turned cluster; no seven-stone risen-shank stone check"]
+  NOTESB-08: [open, "no relief zones in cad/intent.py; grep finds none"]

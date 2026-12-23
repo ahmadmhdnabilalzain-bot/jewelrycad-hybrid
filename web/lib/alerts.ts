@@ -8,7 +8,8 @@ import { log, logError } from "./log";
 
 const KINDS = {
   design_needs_a_person: "A design could not be finished automatically. The customer sees “being finalized”.",
-  stage_stopped: "An engine stage stopped before it was finished. The customer can start it again.",
+  design_cannot_be_made: "URGENT: the engine says it cannot make a design. The customer sees “being finalized”: a person takes it over.",
+  stage_stopped: "An engine stage stopped before it was finished. The app starts it again; the customer sees no failure.",
   paid_twice: "An order was paid more than once. Refund the extra payment in Stripe.",
   paid_while_changing: "A payment arrived while the design was being changed. Check the order.",
   payment_without_order: "Stripe reported a payment for an order we don't have. Look it up in Stripe.",
@@ -32,11 +33,11 @@ async function openIssue(kind: AlertKind, reference: string): Promise<void> {
   if (!res.ok) throw new Error(`GitHub issue: HTTP ${res.status}`);
 }
 
-async function postToWebhook(url: string, kind: AlertKind, reference: string): Promise<void> {
+async function postToWebhook(url: string, kind: AlertKind, reference: string, reason?: string): Promise<void> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: `${KINDS[kind]} Reference: ${reference}`, kind, reference }),
+    body: JSON.stringify({ text: `${KINDS[kind]} Reference: ${reference}${reason ? ` Reason: ${reason}` : ""}`, kind, reference, reason }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`alert webhook: HTTP ${res.status}`);
@@ -49,8 +50,11 @@ export const githubHeaders = () => ({
   "Content-Type": "application/json",
 });
 
-/** Raise an alert once per kind and reference. It never stops the customer's request: a channel that is down is logged. */
-export async function raiseAlert(kind: AlertKind, reference: string): Promise<void> {
+/**
+ * Raise an alert once per kind and reference. It never stops the customer's request: a channel that is down is logged.
+ * `reason` goes to the private webhook only, never into the public issue.
+ */
+export async function raiseAlert(kind: AlertKind, reference: string, reason?: string): Promise<void> {
   try {
     if (!(await createRecord(`alerts/${kind}-${reference}.json`, { kind, reference, at: Date.now() }))) return;
   } catch (e) {
@@ -58,7 +62,7 @@ export async function raiseAlert(kind: AlertKind, reference: string): Promise<vo
   }
   log("alert", { kind, reference });
   const channels: Promise<void>[] = [];
-  if (process.env.ALERT_WEBHOOK_URL) channels.push(postToWebhook(process.env.ALERT_WEBHOOK_URL, kind, reference));
+  if (process.env.ALERT_WEBHOOK_URL) channels.push(postToWebhook(process.env.ALERT_WEBHOOK_URL, kind, reference, reason));
   if (process.env.GITHUB_TOKEN) channels.push(openIssue(kind, reference));
   for (const r of await Promise.allSettled(channels))
     if (r.status === "rejected") logError("alert_not_sent", r.reason, { kind, reference });

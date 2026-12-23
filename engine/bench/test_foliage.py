@@ -1,0 +1,184 @@
+"""bench/foliage.py: leaves, feathers and scrolls from traced edges, in layers.  python engine/bench/test_foliage.py"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import castability  # noqa: E402
+import detail_metrics  # noqa: E402
+from bench import foliage as F  # noqa: E402
+
+PPM = 10.0
+AT = (0.0, 0.0)
+
+
+def px(*mm):
+    """(x, y) mm, y up, as photo pixels."""
+    return [(x * PPM, -y * PPM) for x, y in mm]
+
+
+# a leaf 12 long along x, its upper half wider (3) than its lower (2)
+UPPER = px((0, 0), (3, 2.4), (6, 3), (9, 2.2), (12, 0))
+LOWER = px((0, 0), (3, -1.6), (6, -2), (9, -1.5), (12, 0))
+MIDDLE = px((0, 0), (12, 0))
+LEAF = F.Blade(UPPER, LOWER, MIDDLE)
+
+
+def closed(mesh):
+    assert mesh.is_watertight and mesh.is_winding_consistent and mesh.volume > 0, 'not a closed solid'
+    return mesh
+
+
+def hits(mesh, x, y):
+    """Heights where a line straight down at (x, y) crosses the skin, from the top."""
+    at, _, _ = mesh.ray.intersects_location([(x, y, 50.0)], [(0, 0, -1.0)])
+    return sorted(np.reshape(at, (-1, 3))[:, 2].tolist(), reverse=True)
+
+
+def build(blades, style=F.Style(), plate=None):
+    return closed(F.build(blades, PPM, AT, style, plate))
+
+
+def fails(words, *args):
+    try:
+        F.build(*args)
+    except F.FoliageError as e:
+        assert words in str(e), f'{words!r} is not said: {e}'
+        return
+    raise AssertionError('did not fail')
+
+
+def test_a_blade_has_the_traced_outline():
+    leaf = build([LEAF])
+    trace = UPPER + LOWER[::-1]
+    miss = F.outline_miss(leaf, trace, PPM, AT)
+    # the tips are squared off to the narrowest castable width, so the worst point is at a tip
+    assert miss['mean'] < 0.08 and miss['p95'] < 0.2 and miss['max'] < 0.6, miss
+    assert abs(leaf.bounds[1, 1] - 3) < 0.15 and abs(leaf.bounds[0, 1] + 2) < 0.15, leaf.bounds
+
+
+def test_the_same_trace_gives_the_same_solid():
+    a, b = build([LEAF]), build([LEAF])
+    assert np.array_equal(a.vertices, b.vertices) and np.array_equal(a.faces, b.faces)
+
+
+def test_the_midrib_is_a_crisp_ridge():
+    s = F.Style(cup_mm=0, ridge_mm=0.3, ridge_half_mm=0.3, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    leaf = build([LEAF], s)
+    top = np.array([hits(leaf, 6, y)[0] for y in (-0.45, -0.3, 0.0, 0.3, 0.45)])
+    assert abs(top[2] - top[1] - 0.3) < 0.03 and abs(top[2] - top[3] - 0.3) < 0.03, top
+    assert abs(top[0] - top[1]) < 0.03 and abs(top[3] - top[4]) < 0.03, top      # flat beside it: the ridge has a foot
+
+
+def test_without_a_lip_the_leaf_draws_straight_off_its_back():
+    leaf = build([LEAF], F.Style(lip_mm=0))
+    for x in np.linspace(1, 11, 11):
+        for y in np.linspace(-1.9, 2.9, 25):
+            assert len(hits(leaf, x + 0.013, y + 0.007)) in (0, 2), (x, y)
+
+
+def test_the_lip_overhangs_by_no_more_than_asked_and_is_a_wall_thick():
+    s = F.Style(wall_mm=0.7, lip_mm=0.4, cup_mm=0, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0, rise_mm=1.6)
+    leaf = build([LEAF], s)
+    under = [hits(leaf, 6, 3 - d) for d in (0.2,)]
+    assert len(under[0]) == 2 and abs(under[0][0] - under[0][1] - 0.7) < 0.05, under      # the free edge itself
+    inside = hits(leaf, 6, 3 - 0.6)
+    assert abs(inside[-1] + s.back_mm) < 1e-3, inside                                      # past the lip: metal to the back
+
+
+def test_an_upper_layer_stands_over_the_lower_with_a_gap():
+    over = F.Blade(px((4, 6), (5.5, 1), (6, -4)), px((8, 6), (7.5, 1), (7, -4)), layer=1)
+    s = F.Style(layer_mm=1.3, wall_mm=0.6, lip_mm=0.5, cup_mm=0, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0)
+    pair = build([LEAF, over], s)
+    x = 7.5 - 0.25                                                                        # inside the upper blade's lip
+    found = hits(pair, x, 1.0)
+    assert len(found) == 4, found                       # upper top, its underside, the lower leaf's top, the back
+    assert found[1] - found[2] > 0.3, found             # air between the layers
+
+
+def test_tilt_raises_the_tip_over_the_root():
+    s = F.Style(tilt_mm=(0.0, 1.0), arch_mm=0, cup_mm=0, ridge_mm=0, lip_mm=0)
+    leaf = build([LEAF], s)
+    assert hits(leaf, 10.5, 0)[0] - hits(leaf, 1.5, 0)[0] > 0.65
+
+
+def test_a_rolled_edge_stands_proud_of_the_face_beside_it():
+    rolled = F.Blade(UPPER, LOWER, MIDDLE, roll_mm=(0.5, 0.0))
+    s = F.Style(cup_mm=0, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0)
+    leaf = build([rolled], s)
+    crest, face = hits(leaf, 6, 3 - 0.5)[0], hits(leaf, 6, 3 - 1.6)[0]
+    assert abs(crest - face - 0.5) < 0.05, (crest, face)
+    assert hits(leaf, 6, -2 + 0.5)[0] - hits(leaf, 6, -1.0)[0] < 0.05                    # the other edge is plain
+
+
+def test_flutes_are_cut_beside_the_midrib():
+    s = F.Style(flutes=1, flute_mm=0.25, cup_mm=0, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0)
+    leaf = build([LEAF], s)
+    valley = hits(leaf, 6, 1.5)[0]                                                       # half way to the edge
+    assert abs(hits(leaf, 6, 0.6)[0] - valley - 0.25) < 0.03
+
+
+def test_an_s_scroll_from_a_line_and_widths():
+    t = np.linspace(0, 1, 9)
+    line = px(*zip(16 * t, 3 * np.sin(2 * np.pi * t)))
+    left, right = F.rails(line, np.array([4, 16, 18, 16, 14, 16, 18, 16, 4], float))
+    scroll = build([F.Blade(left, right, roll_mm=(0.4, 0.4))])
+    assert len(scroll.split(only_watertight=False)) == 1
+    assert F.outline_miss(scroll, left + right[::-1], PPM, AT)['p95'] < 0.25
+
+
+def test_a_blade_wider_than_its_curl_is_refused():
+    a = np.linspace(0, np.pi, 12)
+    line = px(*zip(2 * np.cos(a), 2 * np.sin(a)))
+    left, right = F.rails(line, np.full(12, 60.0))                                        # 6 wide round a radius of 2
+    fails('folds', [F.Blade(left, right)], PPM, AT)
+
+
+def test_a_blade_whose_turns_lie_over_each_other_is_refused():
+    a = np.linspace(0, 3 * np.pi, 30)
+    line = px(*zip(3 * np.cos(a), 3 * np.sin(a)))
+    left, right = F.rails(line, np.full(30, 10.0))
+    fails('over itself', [F.Blade(left, right)], PPM, AT)
+
+
+def test_blades_that_do_not_touch_need_a_plate():
+    away = F.Blade(px((0, 9), (6, 11), (12, 9)), px((0, 9), (6, 7), (12, 9)))
+    fails('plate', [LEAF, away], PPM, AT)
+    plate = px((-1, -3), (13, -3), (13, 12), (-1, 12))
+    both = build([LEAF, away], plate=plate)
+    assert len(both.split(only_watertight=False)) == 1
+
+
+def test_a_trace_with_too_few_points_or_a_layer_below_zero_is_refused():
+    fails('at least 2 points', [F.Blade(UPPER[:1], LOWER)], PPM, AT)
+    fails('layer', [F.Blade(UPPER, LOWER, layer=-1)], PPM, AT)
+
+
+def test_a_layered_field_is_castable():
+    feathers = [F.Blade(px((x, 3), (x + 2, 4), (x + 5, 3)), px((x, 3), (x + 2, 0), (x + 5, 3)), roll_mm=(0.25, 0.25))
+                for x in (0.0, 3.0, 6.0)]
+    field = build(feathers, F.Style(tilt_mm=(0.0, 0.9)), px((0, 2), (11, 2), (11, 4), (0, 4)))
+    cast, _ = castability.analyse(field.triangles, kind='pendant', karat=18, scale=1.0)
+    assert cast['verdict'] != 'fail', cast['checks']
+
+
+def test_a_tight_narrow_scroll_passes_the_printers_detail_bar():
+    """The sign-off's surface-detail grades, on a fluted, rolled spiral half a mm wide."""
+    a = np.linspace(0, 3 * np.pi, 16)
+    r = np.linspace(1.4, .45, len(a))
+    line = np.stack([r * np.cos(a), r * np.sin(a)], 1)
+    left, right = F.rails(line, np.r_[.35, np.full(14, .45), .2])
+    style = F.Style(rise_mm=.3, cup_mm=.12, ridge_mm=.12, ridge_half_mm=.1, flutes=1, flute_mm=.09, flute_half_mm=.07,
+                    lip_mm=0, back_mm=.35, tip_mm=.22)
+    mesh = F.build([F.Blade(left, right, roll_mm=(.09, .09))], 1.0, (0, 0), style)
+    m = detail_metrics.measure(mesh)
+    assert m['detail_edge_mm']['p95'] <= .10 and m['turn_surface_deg'] <= 5.0, (m['detail_edge_mm'], m['turn_surface_deg'])
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name, flush=True)
