@@ -436,6 +436,37 @@ def test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons():
         assert shop.outcome['status'] == 'needs_better_photo'
 
 
+def test_the_workshops_own_tools_and_the_coarse_look():
+    """What the Method calls `python -m bench.<name>` runs for the agent, and a rough build gets its fresh reader."""
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [
+            call('coarse_look'),
+            call('write', path='build.py', text=BUILD % 17.35),
+            call('run', script='bench.quick_check', arguments=['build.py', 'photo.png']),
+            call('run', script='bench.no_such_tool'),
+            call('coarse_look'),
+            text('WRONG | shank | a twisted band | a plain band\nWORST: twist the band'),      # the reader's answer
+            call('stop', reason='unsafe', needed='x')])
+        assert j.run()['status'] == 'cannot_be_made'
+        first, checked, unknown, reader, after = (client.requests[i] for i in (1, 3, 4, 5, 6))
+        assert 'no build.py' in said(first), said(first)
+        assert 'thin metal: ok' in said(checked) and 'not checked:' in said(checked), said(checked)
+        assert 'no script bench.no_such_tool' in said(unknown), said(unknown)
+        assert 'ROUGH build' in reader['system'][0]['text']
+        assert [b['type'] for b in reader['messages'][0]['content']] == ['image'], 'the reader sees the sheet, not the talk'
+        assert 'twist the band' in said(after) and '3 coarse looks left' in said(after), said(after)
+        assert json.loads((j.folder / 'state.json').read_text())['looks'] == 1
+        again = loop.Job(j.folder, RING, j.model, sandbox=WALLS)
+        assert again.shop.looks == 1, 'a stopped job starts counting again'
+        again.shop.looks = workshop.COARSE_LOOKS
+        try:
+            again.shop.use('coarse_look', {})
+        except workshop.ToolError as e:
+            assert 'no more coarse looks' in str(e)
+        else:
+            raise AssertionError('a fifth coarse look')
+
+
 def test_the_handbook_is_whole_and_steady():
     prompt = handbook.system_prompt()
     for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path) -> Piece'):
