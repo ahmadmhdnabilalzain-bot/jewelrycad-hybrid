@@ -3,8 +3,10 @@
  "colour": "white",
  "stone": "cz",
  "standard": {
-  "castable": true,
-  "failing": [],
+  "castable": false,
+  "failing": [
+   "stones: 26 pairs under 0.05 mm, the closest 0.029 mm (bench.stone_gap run on the signed manifest, 2026-12-23)"
+  ],
   "notes": [
    "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
    "casting: flow: 7 masses need their own feeder (0 severe); 281 abrupt thick-to-thin steps",
@@ -636,8 +638,10 @@
   }
  },
  "lightweight": {
-  "castable": true,
-  "failing": [],
+  "castable": false,
+  "failing": [
+   "stones: 26 pairs under 0.05 mm, the closest 0.029 mm (bench.stone_gap run on the signed manifest, 2026-12-23)"
+  ],
   "notes": [
    "casting: thickness: 1 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
    "casting: flow: 8 masses need their own feeder (0 severe); 215 abrupt thick-to-thin steps",
