@@ -404,7 +404,8 @@ assert len(job._manifold(gal_mesh).decompose()) == 1
 assert seats.girdle_level('cabochon', 6.0) == 0.0
 assert seats.girdle_level('oval', 6.0) > seats.fancy_girdle_height('oval', 6.0) > 0
 assert seats.girdle_level('round', 6.0) > seats.girdle_height(6.0)
-assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('round', 6.0)
+assert job._level(seats.girdle_level, 'kite', 6.0) == seats.girdle_level('round', 6.0)  # no kite seat: round
+assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('trillion', 6.0)  # it has one (SP-05)
 
 print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')
