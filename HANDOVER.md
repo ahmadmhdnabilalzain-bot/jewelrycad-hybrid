@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 02:36 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 02:50 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -126,7 +126,8 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
   chased scrolls came out shallow and equal, the heads as cones. Both go on, for the tools they show to be missing. **The lesson:
   castable inside the hour is near; the same piece is not.** The readers came after 40 and 57 minutes, too late to rebuild.
 - The API agent has only run on recorded answers, never live. Since 02:00 UTC it can call the workshop's own tools (`bench.quick_check` and
-  the others the Method names) and has a reader for its rough build (`coarse_look`); before, the Method asked for both and it had neither. `agent/machine/setup.sh` was never tried on a rented machine.
+  the others the Method names) and has a reader for its rough build (`coarse_look`); before, the Method asked for both and it had neither. Since 02:50 it hands over two
+  weights: `build(photo, light=True)` is the lighter one; an accepted standard is kept and not judged again while that is missing. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
 - About 98 % likeness: the outline overlaps by 96 to 97 % where measured. That is the outline only.
@@ -157,7 +158,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | Branch `claude/…` | Work now |
 |---|---|
 | `proof-01-general-body` | CB01: light version and record |
-| `proof-02-figures` | the search for slits reads the metal once in place of three times, in the base. Now: the slowest step of a sign-off (not `finish.py`: see the debts in section 6) |
+| `proof-02-figures` | a sign-off in both weights on 2.2 million faces takes 521 s instead of 695 (panther ring), same files to the byte: in the base. Now CB09's lighter version by hand |
 | `proof-03-bracelets` | `bench.stone_gap` in the base, CB21 mended. Now: a tool that makes convincing animal heads from landmarks on the photo, because both rehearsals R4 and R5 failed there |
 | `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
 | `proof-05-earrings` | CB18 done; CB17 round 4 |
