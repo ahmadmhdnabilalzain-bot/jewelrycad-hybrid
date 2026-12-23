@@ -5,7 +5,7 @@ description of the photo, and never from another ring that looks like it.
 
 ## The hour
 
-One finished piece in 60 minutes. Look at the clock at each mark and write the minute in `log.md`
+One finished piece in 60 minutes: the pace to keep. The job is only cut at 3 hours; that is room for a hard piece, not time to fill. Look at the clock at each mark and write the minute in `log.md`
 ([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
 
 **Look after every change**, many small looks and not a few big ones: the live bench ([page](skills/live_bench.md), as the
@@ -168,4 +168,4 @@ Claws and beads of stones set after casting are handed over open (`bench.claws`,
 picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
 
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be
-told apart, a stone has no safe seat, or the hour is nearly used. Say which, with the picture.
+told apart, a stone has no safe seat, or the time is nearly used. Say which, with the picture.

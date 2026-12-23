@@ -1080,7 +1080,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     except OutOfTime:                                                  # what is on disk stays; we are told where it stood
         step = step_cut(job)
         say('CUT_AT_THE_HOUR', run=progress.app.run_id, step=step)
-        made = job.close({'status': 'not_finished', 'why': f'the hour ended during {step}'})
+        made = job.close({'status': 'not_finished', 'why': f'the time limit ended during {step}'})
     took(job_dir, 'design', since, progress.app.run_id)                # its own checks and hand-overs included
     if 'earlier' in order:                                             # a change round: was the accepted piece used?
         say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
@@ -1176,7 +1176,7 @@ def run_stage(app: App, work: Path, **kw) -> dict:
         mask(url)
     say('stage_started', run=app.run_id, stage=stage, attempt=order['attempt'])
     t0, error = time.time(), None
-    # the hour runs from the moment the workflow began (engine.yml), the install included
+    # the clock runs from the moment the workflow began (engine.yml), the install included
     deadline = Deadline.start(os.environ.get('ENGINE_STARTED_AT') or None)
     with private_output(work / 'engine.log'):
         try:
