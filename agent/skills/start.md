@@ -80,7 +80,8 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **Shoulders that swell towards the head:** box them in `camera: ring: ignore` with the head (they are not plain band),
   then `{shape: hoop, shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}}`. `outside`: points on the outline of
   both shoulders, where no head covers it (thickness). `across`: the two edges of the band at one swollen place, near the
-  head (width; without it the plain band's width is kept and start.md says so).
+  head (width; without it the plain band's width is kept and start.md says so). The two sides are read as one
+  mirrored profile; `symmetric: false` where the shoulders differ.
 - **A ring whose shank or top follows curves** (several wires, open ends, crossings, swirls, an outline as the top):
   `camera: {top: {centre: [x, y]}}` (seen from straight above, the finger running up the photo; or `camera: ring:`), then
   per curve `{shape: curve, points, width_px, thick_mm}` (`closed: true`; `smooth: false` for corners) and the plain band

@@ -306,6 +306,12 @@ def _shouldered(v: np.ndarray, shape, r_in: float, cam: camera.Camera, marks: di
     """The band's vertices with the marked shoulders: thickness from the outline, easing back to the fitted band 30
     degrees beyond the outermost marks; width grows with the thickness, by what `across` shows at its place."""
     read, wide, where = _shoulder_marks(shape, r_in, cam, marks['outside'], marks.get('across'))
+    if marks.get('symmetric', True):              # one profile for both shoulders: a mark's error on one side is halved
+        far = np.linspace(0, np.abs(read[:, 0]).max(), 40)
+        sides = [read[read[:, 0] * s >= 0] * (s, 1) for s in (1, -1)]
+        both = [np.interp(far, side[:, 0][np.argsort(side[:, 0])], side[:, 1][np.argsort(side[:, 0])]) for side in sides if len(side)]
+        read = np.array(sorted([*zip(far, np.mean(both, 0)), *zip(-far[1:], np.mean(both, 0)[1:])]))
+        where = None if where is None else abs(where)
     angle = np.arctan2(v[:, 0], v[:, 2])
     r = np.linalg.norm(v[:, [0, 2]], axis=1)
     band_t = shape[3] + shape[4] * np.cos(np.arctan2(v[:, 2], v[:, 0])) + shape[5] * np.sin(np.arctan2(v[:, 2], v[:, 0]))
