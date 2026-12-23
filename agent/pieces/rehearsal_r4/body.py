@@ -3,16 +3,16 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
-from scipy.ndimage import gaussian_filter, minimum_filter
+from scipy.ndimage import gaussian_filter
 
 import layout as L
 import relief as R
-from mesh import torus, capped, union
+from mesh import torus, capped
 
 STEP_PHI, STEP_PSI = .137, .62          # deg: under 0.1 mm on the outer face, the sign-off's facet bar
 SMOOTH = 1.6                            # grid samples the relief is evened by
-SOLID_DEG = 8.5                         # solid metal this far either side of the joints (closure.py)
-CAVITIES = ((25.0, 171.5), (188.5, 346.0))
+BULKHEAD_DEG, PIN_BOSS_R = 2.2, 2.9     # solid metal at the splits (deg of phi) and round the pins (mm): closure.py
+CAVITIES = ((20.0, 176.0), (184.0, 346.0))      # where drain windows may stand
 HOLE_EVERY_DEG, HOLE_R, HOLE_PSI = 11.0, 1.5, 228.0     # low on the inner face, out of sight
 
 _ARC_PHI = np.linspace(0, 180, 3601)
@@ -121,13 +121,10 @@ def outer(phi, psi, h) -> m3d.Manifold:
     return torus(L.surface(p, q, h)[0], 'ring skin')
 
 
-def cavity(phi, psi, h, span, wall: float) -> m3d.Manifold:
-    """The hollow of one stretch: the skin's relief, smoothed downwards, less the wall."""
-    low = gaussian_filter(minimum_filter(h, size=(5, 5), mode='wrap'), 5, mode='wrap')   # follows the chasing
-    rows = np.flatnonzero((phi >= span[0]) & (phi <= span[1]))[::2]
-    cols = np.arange(0, len(psi), 2)
-    p, q = np.meshgrid(phi[rows], psi[cols], indexing='ij')
-    return capped(L.surface(p, q, low[np.ix_(rows, cols)] - wall)[0], f'cavity {span}')
+def sleeve(span, lift: float) -> m3d.Manifold:
+    """The plain tube over a span of phi (deg), `lift` mm fatter: space to keep clear of."""
+    p, q = np.meshgrid(np.linspace(*span, 40), np.linspace(0, 360, 180, endpoint=False), indexing='ij')
+    return capped(L.surface(p, q, lift)[0], 'sleeve')
 
 
 def windows() -> list:
@@ -144,10 +141,18 @@ def windows() -> list:
     return holes
 
 
-def ring(wall: float) -> tuple[m3d.Manifold, m3d.Manifold]:
-    """(the chased solid ring, everything to cut out of it)."""
+def ring() -> m3d.Manifold:
+    """The chased ring, still solid: hollow_skin takes the middle out of the finished union."""
     phi = np.arange(0, 360, STEP_PHI)
     psi = np.arange(0, 360, STEP_PSI)
-    h = heights(phi, psi)
-    voids = union([cavity(phi, psi, h, span, wall) for span in CAVITIES] + windows())
-    return outer(phi, psi, h), voids
+    return outer(phi, psi, heights(phi, psi))
+
+
+def joint_blocks(stacks) -> list:
+    """What stays solid for the joints: a bulkhead at each split and a boss round each pin."""
+    blocks = [sleeve((phi - BULKHEAD_DEG, phi + BULKHEAD_DEG), 2.4) for phi in (L.HINGE_PHI, L.CLASP_PHI)]
+    for stack in stacks:
+        x0, y0, z0, x1, y1, z1 = stack.pin.bounding_box()
+        boss = m3d.Manifold.cylinder(z1 - z0, PIN_BOSS_R, PIN_BOSS_R, 48)
+        blocks.append(boss.translate([(x0 + x1) / 2, (y0 + y1) / 2, z0]))
+    return blocks

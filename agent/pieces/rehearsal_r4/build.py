@@ -25,10 +25,13 @@ import ball                                 # noqa: E402
 import body                                 # noqa: E402
 import closure                              # noqa: E402
 import heads                                # noqa: E402
+import hollow_skin                          # noqa: E402
 import layout as L                          # noqa: E402
 
 CRUMB_MM3 = 3.0             # loose specks a boolean may leave; more is a fault of the design
 BALL_GAP = .4               # round the ball, where the right head's beak and eye dome meet it
+TUBE_REACH = 2.2              # the ring relief stands less than this over the plain tube
+SEAT_SOLID = 2.0             # mm round a stone seat that stays solid
 EMPTY_COLLETS = {+1: (0,), -1: ()}          # the photo's upper right collet has lost its stone
 
 CAMERA = dict(rot=[[0.992555, -0.121366, 0.01024], [0.024404, 0.280539, 0.959532], [-0.119327, -0.952139, 0.281413]],
@@ -46,17 +49,21 @@ def _whole(solid: m3d.Manifold, name: str) -> m3d.Manifold:
 def _reaching() -> m3d.Manifold:
     """The right head's beak and eye dome, which overhang the ball: kept clear of the ball and of the clasp."""
     clasp = closure.stacks()[1]
-    clear = ball.ball(grow=BALL_GAP, widen_mm=BALL_GAP) + clasp.clear['half_head'] + clasp.bore
+    other_tube = body.sleeve((6.0, L.CLASP_PHI + 2), TUBE_REACH) - closure.head_side()      # the ball half's own tube
+    clear = ball.ball(grow=BALL_GAP, widen_mm=BALL_GAP) + other_tube + clasp.clear['half_head'] + clasp.bore
     return heads.eye_dome() + heads.beak_of(+1) - clear
 
 
 def _halves(wall: float) -> tuple[closure.Closure, list, list]:
-    skin, voids = body.ring(wall)
-    solid = m3d.Manifold.batch_boolean([skin, ball.ball(), heads.on_ring(-1), heads.beak_of(-1)], m3d.OpType.Add)
     right = heads.collets(+1, EMPTY_COLLETS[+1])
     left = heads.collets(-1, EMPTY_COLLETS[-1])
     curls = m3d.Manifold.batch_boolean(heads.curls(), m3d.OpType.Add)
-    solid = solid + curls + left.bases + right.bases - voids - ball.hollow() - left.cutters - right.cutters
+    solid = m3d.Manifold.batch_boolean([body.ring(), ball.ball(), heads.on_ring(-1), heads.beak_of(-1), curls,
+                                        left.bases, right.bases], m3d.OpType.Add)
+    drains = [*body.windows(), ball.drain()]
+    seats_solid = [m3d.Manifold.sphere(SEAT_SOLID, 48).translate(list(s.position)) for s in left.stones + right.stones]
+    void = hollow_skin.cavity(solid, wall, body.joint_blocks(closure.stacks()) + seats_solid, drains)
+    solid = solid - void - m3d.Manifold.batch_boolean(drains, m3d.OpType.Add) - left.cutters - right.cutters
     shut = closure.split(solid)
     halves = dict(shut.halves)
     halves['half_head'] = halves['half_head'] + _reaching()

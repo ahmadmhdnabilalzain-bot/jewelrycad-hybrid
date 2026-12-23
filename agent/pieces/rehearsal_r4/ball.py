@@ -50,13 +50,14 @@ def crown() -> list:
     return s
 
 
+CELL_MM = .095                     # under the sign-off's 0.1 mm facet bar
+
+
 def ball(grow: float = 0.0, widen_mm: float = 0.0) -> m3d.Manifold:
     a, out, up = L.BALL_HALF
-    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', grow=grow, widen_mm=widen_mm)
+    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', cell_mm=CELL_MM, grow=grow, widen_mm=widen_mm)
 
 
-def hollow() -> m3d.Manifold:
-    """The ball's cavity with a drain towards the wrist; the metal by the clasp stays solid."""
-    void = m3d.Manifold.sphere(1.0, 144).scale([5.0, 6.6, 9.0]).translate(L.centre(0).tolist())
-    drain = m3d.Manifold.cylinder(12.0, 2.2, 2.2, 96).rotate([-90, 0, 0]).translate(L.centre(0).tolist())
-    return void + drain
+def drain() -> m3d.Manifold:
+    """The ball's window towards the wrist."""
+    return m3d.Manifold.cylinder(12.0, 2.2, 2.2, 96).rotate([-90, 0, 0]).translate(L.centre(0).tolist())

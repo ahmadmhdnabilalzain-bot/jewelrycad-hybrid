@@ -11,3 +11,5 @@
 | 10 | built, first full look (std) | 223 g, 81.3 x 79.9 x 23.7 mm, 12 s build |
 | 12 | quick_check 10 refused | thin ligaments between drain windows, self-crossing curl tubes, facets too wide, heavy masses; fixed by hand, one by one |
 | 18 | size right, halves clear | 80 x 78 x 22 mm, 193 g standard |
+| 25 | quick_check 5 refused: flow | 29 to 33 hot spots a casting, limit 16: the sculpted solids freeze last. `bench.hollow` works only on a ring's clay; wrote `hollow_skin.py` (even wall from the finished union) |
+| 44 | flow measured at walls 1.0 / 1.1 / 1.5 | 33 / 26 / 17 hot spots (3.5 min a reading). Took 1.6 standard, 1.45 light: heavier than a jeweller would like, the price of passing |

@@ -54,7 +54,7 @@ def eye_dome() -> m3d.Manifold:
                     (.6, .85), (.55, .75)) for t in np.linspace(0, 2 * np.pi, 30, endpoint=False)]
     rim = [R.line(R.spiral((0, 0), r * 1.2, r * 1.2, 1, 0), .55, .65)]
     tan, _, _ = L.frame(phi)
-    return orb(point, normal, tan, (r, r, r * .82), base + rim + frill, 'eye dome', cell_mm=.12)
+    return orb(point, normal, tan, (r, r, r * .82), base + rim + frill, 'eye dome', cell_mm=.095)
 
 
 def curls() -> list:
@@ -66,7 +66,7 @@ def curls() -> list:
                          _on(phi, psi, 1.7)], (.9, 1.7, 1.95, 1.75), 'stone curl', ridges=9, ridge_mm=.14))
         out.append(tube([_on(34, psi - 1 * up, -.6), _on(29.5, psi - 9 * up, .9), _on(24.5, psi - 8 * up, 1.0),
                          _on(23.5, psi - 1 * up, .7)], (1.0, 1.4, 1.1, .55), 'under curl', ridges=5, ridge_mm=.07))
-    out.append(tube([_on(39, 30, -.5), _on(34, 58, 1.0), _on(29, 62, 1.2), _on(29, 46, 1.0)],
+    out.append(tube([_on(39, 30, -.5), _on(34, 58, 1.0), _on(29, 62, 1.2), _on(28, 52, 1.1)],
                     (.8, 1.45, 1.4, .9), 'crest curl', ridges=7, ridge_mm=.1))
     out.append(tube([_on(39, -30, -.5), _on(34, -60, 1.0), _on(28, -62, 1.1), _on(27, -45, .9)],
                     (.8, 1.45, 1.35, .9), 'jaw curl', ridges=7, ridge_mm=.1))

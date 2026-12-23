@@ -19,7 +19,7 @@ _PHI = (0, 14, 22, 32, 45, 55, 75, 120, 165, 180)
 _A = (5.6, 5.6, 6.8, 7.6, 7.0, 6.2, 5.8, 5.4, 5.0, 5.0)
 _B = (6.6, 6.6, 7.8, 8.6, 8.1, 7.2, 6.7, 6.3, 6.0, 6.0)
 SECTION_POWER = 2.3          # superellipse of the section: 2 = ellipse
-WALL = {'standard': 1.0, 'light': 0.7}
+WALL = {'standard': 1.6, 'light': 1.45}      # thinner walls fail the casting-flow check: too many hot spots
 
 
 def wrap(phi_deg):
