@@ -20,7 +20,7 @@ def main(argv=None) -> int:
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
-    ap.add_argument('--length', type=float, help='of a bracelet or necklace, mm')
+    ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
     ap.add_argument('--bangle', action='store_true')
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
     ap.add_argument('--wish', default='', help="the customer's own words")

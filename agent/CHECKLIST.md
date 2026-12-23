@@ -30,6 +30,7 @@ the file that owns them, and that file wins.
 - [ ] E Light reaches the back of every transparent stone, and a cloth can clean it
 
 ## Worn
+- [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diameter). Nobody ordered one: take `cad.pendant_size.size_of`'s and tell the customer
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart

@@ -21,6 +21,7 @@ What is measured, and the verify check each result counts under (Result.group):
     ring_id       ring.swivel       a declared swivel ring (Expected.swivel) is a band and a bezel, one casting each; its
                                     size is the largest circle past both, and band and bezel close the opening together
     ring_id       earring.length    a drop's height, a hoop's outer diameter, against the order or the wearable range
+    ring_id       pendant.size      the larger of width and height against the ordered size, plus a cast bail
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
                   band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
                   band.width        the band's width there, at half its thickness
@@ -71,6 +72,7 @@ LENGTH_TOL_MM = math.pi * 0.5  # a bracelet's length or a bangle's inside: cad.b
 EARRING_TOL_MM = 0.5  # an ordered drop or hoop: the same tolerance on a diameter as a bangle's (LENGTH_TOL_MM / pi)
 EARRING_MAX_MM = 90.0  # other_sizes.csv earring_drop_jaw 70-90 mm; no source for anything longer
 EARRING_EYE_MM = F.RULES['drop_eye'][0] + 2 * F.RULES['drop_eye'][1]  # a drop's cast top eye, outside
+PENDANT_BAIL_MM = F.RULES['rabbit_void'][1] + F.RULES['rabbit_wire_eq']  # a cast bail above the body (gpd0006 §3)
 # piece type -> (comfortable from, to, smallest that can be worn) in mm; first prefix that matches wins
 EARRING_MM = {
     # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4; the smallest sold is 6 inside = 8 outside (huggie_id_range)
@@ -650,6 +652,18 @@ def _ordered_earring(name: str, each: np.ndarray, ordered: float, eye: float) ->
                   f'{each[i] - ordered:+.2f} mm off')
 
 
+def check_pendant_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """The largest of the pendant's width and height as worn against the order. An ordered size is the body's
+    (cad.pendant_size), so the height may be longer by a cast bail."""
+    if expected.length_mm is None:  # the job path has no ordered size; bench.checklist.sign_off refuses that
+        return []
+    got = float(max(np.ptp(metal.bounds, 0)[:2]))
+    over = max(got - expected.length_mm - PENDANT_BAIL_MM, 0.0) - max(expected.length_mm - got, 0.0)
+    return [Result('pendant.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
+                   'mm', f'the order, +-{EARRING_TOL_MM} mm and up to {PENDANT_BAIL_MM:.1f} mm of cast bail', '',
+                   f'{got - expected.length_mm:+.2f} mm off')]
+
+
 def _band_section(band: Band, expected: Expected) -> list[Result]:
     t, w = band.per_angle, band.width
     gap = t <= 0
@@ -830,6 +844,8 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
         out += check_earring_length(metal, expected)
+    elif expected.category == 'pendant':
+        out += check_pendant_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     return out + check_stones(metal, stones, expected.stones)
 

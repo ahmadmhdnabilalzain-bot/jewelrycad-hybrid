@@ -1,0 +1,83 @@
+"""What a sign-off must never leave unmeasured (audit 2026-12-23): the size of every kind of piece, what holds separate
+castings, and the stones against the photo.
+
+    uv run python engine/bench/test_sign_off_complete.py
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+import manifold3d as m3d
+
+ENGINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE))
+
+import seats  # noqa: E402
+from bench import checklist  # noqa: E402
+from cad.bracelets import model  # noqa: E402
+
+
+def signed(man, order: checklist.Order, **more) -> list[str]:
+    with tempfile.TemporaryDirectory() as d:
+        return checklist.sign_off(seats.manifold_to_trimesh(man), [], order, d, **more)['failing']
+
+
+def drops(height: float) -> m3d.Manifold:
+    one = m3d.Manifold.cube([6, height, 2], True)
+    return one + one.translate([12, 0, 0])
+
+
+def about(failing: list[str], *names: str) -> list[str]:
+    return [f for f in failing if f.startswith(names)]
+
+
+def test_an_earring_pair_is_held_to_the_ordered_length():
+    order = checklist.Order('earrings', bodies=2, length_mm=40)
+    assert about(signed(drops(150), order), 'earring.length')
+    assert not about(signed(drops(40), order), 'earring.length', 'size')
+
+
+def test_a_pendant_is_held_to_the_ordered_size_bail_or_not():
+    order = checklist.Order('pendant', length_mm=20)
+    assert not about(signed(m3d.Manifold.cube([12, 20, 2], True), order), 'pendant.size', 'size')
+    assert not about(signed(m3d.Manifold.cube([12, 24, 2], True), order), 'pendant.size')     # 4 mm of cast bail
+    for wrong in (2.0, 200.0):
+        assert about(signed(m3d.Manifold.cube([wrong * 0.6, wrong, 2], True), order), 'pendant.size'), wrong
+
+
+def test_a_hung_piece_with_no_ordered_size_is_not_signed_off():
+    for kind, bodies in (('pendant', 1), ('necklace', 1), ('earrings', 2)):
+        man = drops(30) if bodies == 2 else m3d.Manifold.cube([12, 20, 2], True)
+        assert about(signed(man, checklist.Order(kind, bodies=bodies)), 'size: not measured'), kind
+
+
+def assembly_of(parts: list, links: list):
+    return model.Piece('necklace', [(f'part {i}', m) for i, m in enumerate(parts)], 0.0, 0.0,
+                       links=[(f'part {a}', f'part {b}') for a, b in links])
+
+
+def test_separate_castings_that_nothing_joins_are_refused_for_every_kind():
+    disc = m3d.Manifold.cylinder(2, 6, 6, 64, True)
+    two = disc + disc.translate([30, 0, 0])
+    for kind, size in (('necklace', 450), ('pendant', 42), ('ring', None)):
+        order = checklist.Order(kind, bodies=2, length_mm=size, inner_diameter_mm=17.35 if kind == 'ring' else None)
+        assert about(signed(two, order), 'links: not measured'), kind
+    order = checklist.Order('necklace', bodies=2, length_mm=450)
+    apart = [disc, disc.translate([30, 0, 0])]
+    assert about(signed(two, order, assembly=assembly_of(apart, [(0, 1)])), 'assembly: holds')
+
+
+def test_the_two_of_a_pair_need_not_hold_each_other():
+    drop = m3d.Manifold.cube([6, 30, 2], True)
+    pair = drop + drop.translate([12, 0, 0])
+    order = checklist.Order('earrings', bodies=2, length_mm=30)
+    assert not about(signed(pair, order), 'links', 'assembly')
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name, flush=True)

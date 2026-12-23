@@ -43,7 +43,8 @@ class Order:
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
     bangle: bool = False
-    length_mm: float | None = None            # a bracelet's or necklace's
+    # a bracelet's or necklace's length; a pendant's or earring's size (the body, a hoop's outer diameter)
+    length_mm: float | None = None
     built_length_mm: float | None = None
     stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
@@ -94,11 +95,20 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
 
 def expected(order: Order, reading, grams: float | None = None) -> final_check.Expected:
     """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
+    category = 'earring' if order.kind == 'earrings' else order.kind      # final_check names one of the pair
     return final_check.Expected(
-        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
+        category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
         length_mm=order.length_mm,
         built_length_mm=order.built_length_mm)
+
+
+def size_failures(order: Order, gate) -> list[str]:
+    """A hung piece with no ordered size, or one the gate could not measure, is not signed off."""
+    if order.kind in ('pendant', 'necklace', 'earrings') and order.length_mm is None:
+        return ['size: not measured: the order has no size (Order.length_mm)']
+    return [f'size: not measured: {r.reason}' for r in gate.results
+            if r.name == 'earring.length' and r.status == 'warn' and r.value is None]
 
 
 def casting_failures(cast: dict) -> list[str]:
@@ -157,6 +167,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
+    failing += size_failures(order, gate)
     failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
