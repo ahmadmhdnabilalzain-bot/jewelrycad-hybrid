@@ -27,6 +27,8 @@ CUP_HEIGHT = 1.22           # rg180 cup height
 CUP_SINK = 0.21             # cups and prongs sink this far into the band top
 OUTER_PRONG_R = 1.56        # the outer prongs' radius, x the stone
 OUTER_BITE_MM = 0.12        # an outer prong's tip leans this far over the girdles of its two petals
+CLAW_TIP = 0.75             # an outer claw's tip, x its leg
+CLAW_BEND = 3.2             # ... and it bends this many leg radii under its crown
 PITCH_GAP = 0.05            # metal between two girdles (CONV §3: pitch >= stone + 0.05)
 CUP_FUSE = 0.04             # neighbouring cups overlap by this much, so the head is one body
 RIM = CUP_HEIGHT - CUP_SINK  # the cup's rim over the band top: the girdles rest on it
@@ -90,16 +92,22 @@ def _cups(centres: np.ndarray, d: float, rim: float) -> m3d.Manifold:
 def _prong(xy, prong_d: float, top: float, tip=None) -> m3d.Manifold:
     """A ball-topped prong standing in the band at `xy`: its ball's crown at `top`, over `tip` when it leans."""
     r = prong_d / 2
-    foot, tip = np.asarray(xy, float), np.asarray(xy if tip is None else tip, float)
+    foot = np.asarray(xy, float)
     base = m3d.Manifold.cylinder(2 * r, r, r, K.segments(r)).translate([float(foot[0]), float(foot[1]), -CUP_SINK])
-    return K.ball(r, (float(tip[0]), float(tip[1]), top - r)) + m3d.Manifold.batch_hull(
-        [base, K.ball(r, (float(tip[0]), float(tip[1]), top - r))])
+    if tip is None:
+        head = K.ball(r, (float(foot[0]), float(foot[1]), top - r))
+        return head + m3d.Manifold.batch_hull([base, head])
+    # a claw: upright to a knee under the girdle, then tapering as it bends in over the two petals
+    rt = CLAW_TIP * r
+    knee = K.ball(r, (float(foot[0]), float(foot[1]), top - CLAW_BEND * r))
+    point = K.ball(rt, (float(tip[0]), float(tip[1]), top - rt))
+    return m3d.Manifold.batch_hull([base, knee]) + m3d.Manifold.batch_hull([knee, point])
 
 
 def _outer_tips(pitch: float, d: float, prong_d: float) -> np.ndarray:
     """Where the outer prongs end: each foot stands clear of the cups (pairs/rg180), and its tip comes in until it is
     over both its petals' girdles. Standing straight it touched neither, and each petal was held from one side."""
-    reach = d / 2 + prong_d / 2 - OUTER_BITE_MM  # prong axis to petal centre
+    reach = d / 2 + CLAW_TIP * prong_d / 2 - OUTER_BITE_MM  # the claw's tip to a petal's centre
     half = pitch * math.sin(math.pi / PETALS)
     if reach <= half:
         raise PlanGap(f"a {prong_d:g} mm prong between two {d:g} mm petals reaches neither")
@@ -166,7 +174,7 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     up = [0.0, 0.0, base]
     metal = _cups(centres, dia, rim).translate(up)
     places = _prong_places(pitch, dia)
-    tips = [*places[:PETALS], *_outer_tips(pitch, dia, pd)]
+    tips = [None] * PETALS + list(_outer_tips(pitch, dia, pd))
     prongs = [_prong(xy, pd, top, tip).translate(up) for xy, tip in zip(places, tips)]
     seat = H.seat_cutter("round", dia, dia, depth=seat_z + CUP_SINK + 0.3, hole_ratio=H.HEAD_RULES["cup_hole_ratio"])
     cuts = [seat.translate([float(u), float(v), seat_z]).translate(up) for u, v in centres]
