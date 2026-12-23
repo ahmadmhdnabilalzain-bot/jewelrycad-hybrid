@@ -9,11 +9,10 @@
 9. Also: centre engraving more regular than the original's; beast heads simpler; finger hole round, not D-shaped; polished, not worn.
 10. Round 4 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after the round 4 judging, 2026-12-23)
+## Next (round 5 in work, 2026-12-23)
 
-- **Last tally** (round 4, `agent/JUDGE.md`): 1 of 3 (round 3: 1 of 3). Both versions signed castable: 31.51 g, lightweight 28.18 g, 30.3 x 22.6 x 27.0 mm.
-- **Each failing reader names one main fault:** (a) the side hooks read as S-shaped loops: wanted compact thick sideways U shapes; (b) the shoulder beasts show no head from the main camera: wanted brow, eye, muzzle and jaw on a textured neck.
-- **Weak:** scrolls thin like piping; openings flat and clean where the photo is deep and sculpted; knobs are identical balls (photo: drop-shaped, growing from the corners).
-- **Lightweight workaround:** the mesh is turned 20 microradians to avoid a false overlap reading of `mesh_rays.lattice` (rays through mesh edges). The engine bug is open.
-- **Next step:** U hooks, then heads readable in picture A, then fuller scrolls; check picture A before sign-off.
-- **Running:** round 5, a helper of session 16.
+- **Done in build.py, not yet signed:** U hooks redrawn as two straight arms and a round bend (`u_hook`, half section .6 x .5); upper beasts have a new head (brow ridge, ringed eye, muzzle, nostril, parted jaw) and a broad cross-scored neck; lower beasts' necks shortened; side figure lowered to z 7.5; scroll leaves widened (`LEAF_HALF` .7); knobs are drops pointing into the corners.
+- **Tried, failed:** a head grown about its middle stayed small blobs; muzzle at x 10.55 ran under the table edge.
+- **Engine:** `mesh_rays.lattice` is fixed in the base and merged here; the 20-microradian turn is removed.
+- **Next step:** read the full sign-off of both versions, then NOTES, sign_off.json and sheet.jpg.
+- **Running:** full sign-off into the helper's scratch folder.
