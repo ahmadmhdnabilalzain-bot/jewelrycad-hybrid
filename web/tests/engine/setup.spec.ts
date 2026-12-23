@@ -58,3 +58,9 @@ test("WB-12: an engine without an alert webhook is said loudly at start, and in 
     expect((await res.json()).problems.join()).toContain("ALERT_WEBHOOK_URL");
   });
 });
+
+test("WB-09: the live site does not serve the legal drafts", async ({ request }) => {
+  await withApp({ VERCEL_ENV: "production" }, async () => {
+    for (const name of ["terms", "privacy", "retention"]) expect((await request.get(at(`/draft/${name}`))).status(), name).toBe(404);
+  });
+});
