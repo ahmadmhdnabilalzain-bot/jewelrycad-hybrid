@@ -36,6 +36,7 @@ SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measureme
 # a dated source check that did not find the figure; `confirmed ... not reachable` (a second source failed) is not one
 UNCONFIRMED = re.compile(r'\[\d{4}-\d\d-\d\d:(?:[^\]]*\bnot (?:confirmed|found)\b|(?![^\]]*\bconfirmed)[^\]]*\bnot reachable\b)')
 SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
+MEASURED = 'agent/STANDARD.md'         # what finished files measure: a bar to compare with, not a rule of how to build
 
 # words a jeweller uses for the same thing; the first is the one searched
 SAME = [
@@ -231,7 +232,7 @@ def _read_all():
     for path in sorted((ROOT / 'agent').rglob('*.md')):
         rel = path.relative_to(ROOT).as_posix()
         if path.name not in ('README.md', 'EXAM.md') and not rel.startswith('agent/pieces/'):
-            yield from _doc_facts(path, rel, 'rule')
+            yield from _doc_facts(path, rel, 'lesson' if rel == MEASURED else 'rule')
     yield from _doc_facts(ROOT / 'analysis/CONVENTIONS.md', 'analysis/CONVENTIONS.md', 'rule')
     notes = [*(ROOT / 'analysis').glob('*.md'), *(ROOT / 'analysis').glob('[A-E]_*/notes.md'),
              *(ROOT / 'analysis/pairs').glob('*.md'), *(ROOT / 'agent/pieces').glob('*/NOTES.md')]
@@ -305,7 +306,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
             continue
         if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
-        if per_file[source] >= max(3, limit // 2):        # one long page must not push the others out
+        if per_file[source] >= (1 if source == MEASURED else max(3, limit // 2)):   # one long page must not push the others out;
+            # the measured bar repeats one line a kind of work, so it gets one
             continue
         per_file[source] += 1
         out.append(fact)
