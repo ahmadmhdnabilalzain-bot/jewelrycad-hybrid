@@ -133,7 +133,7 @@ assert H.load_build(tmp).P().x == 1
 if find_blender():
     case = {'id': 'synthetic', 'kind': 'sculpted', 'honest': True, 'photo': str(photo), 'camera': cam.to_dict(),
             'photo_stones': 0, 'ours': {'stl': str(save(ring(0), 'o')), 'minutes': 20},
-            'designer': {'stl': str(save(designer, 'd'))}}
+            'designer': {'stl': str(save(designer, 'd')), 'place': True}}
     (tmp / 'case.json').write_text(json.dumps(case))
     H.run(tmp / 'case.json', tmp / 'out0', tmp / 'keys', seed=0, size=300, samples=4)
     out = tmp / 'out0'
@@ -141,6 +141,7 @@ if find_blender():
     assert 'ours' not in text and 'designer' not in text, text
     assert not [p for p in out.iterdir() if 'ours' in p.name or 'designer' in p.name or p.suffix == '.stl']
     measured = json.loads((tmp / 'keys' / 'synthetic.measure.json').read_text())
+    assert measured['placed'] == ['designer'], measured['placed']     # only the file from another frame is moved
     assert measured['axes']['area'] == 'worse' and measured['axes']['detail'] != 'unmeasured', measured['axes']
     assert {H.sides(seed)['A'] for seed in range(20)} == {'ours', 'designer'}
 else:
