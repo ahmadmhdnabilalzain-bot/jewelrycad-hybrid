@@ -251,8 +251,10 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
                                            ) + m3d.CrossSection([_cast(cam, q, side, at + deep / 2)[::-1] for q in holes],
                                                                 m3d.FillRule.Positive)
                 made -= windows.extrude(deep + 2).translate((0, 0, -1))
-        if side:
-            made = made.translate((0.0, 0.0, -made.bounding_box()[5] / 2))        # both ways from its plane
+        if side and shape == 'dome':                        # both ways from its plane: its widest section on the drawing
+            made += made.mirror((0.0, 0.0, 1.0))
+        elif side and shape != 'wire':                      # a wire's balls sit on the plane as they are
+            made = made.translate((0.0, 0.0, -made.bounding_box()[5] / 2))
     if side:                                                                      # (u, v, w) -> (x, y, z) = (u, -w, v)
         made = made.transform([[1, 0, 0, 0], [0, 0, -1, at], [0, 1, 0, 0]])
     else:

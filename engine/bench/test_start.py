@@ -569,6 +569,20 @@ def test_shoulders_take_their_thickness_from_the_outline_and_their_width_from_tw
         assert abs(np.ptp(v[near, 1]) - (2.2 + 3 * f)) < .5, (deg, np.ptp(v[near, 1]), 2.2 + 3 * f)
 
 
+def test_on_a_tilted_ring_a_head_stands_where_its_outline_was_drawn():
+    cam = camera.facing((900, 900), .03, (450, 450), (-55.0, 0.0))
+    t = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    round_ = np.stack([450 + 120 * np.cos(t), 200 + 90 * np.sin(t)], 1)
+    for shape, points, args, edge in (('dome', round_, {'height_mm': 2.0}, 0.0), ('plate', round_, {'thick_mm': 2.0}, 0.0),
+                                      ('wire', [[350, 200], [550, 200]], {'width_px': 60}, 30.0)):
+        m = start.solid(shape, points, cam, ('side', 0.0), **args)
+        px = cam.project(m.vertices)[0]
+        want = np.asarray(points, float)
+        mid, got = (want.min(0) + want.max(0)) / 2, (px.min(0) + px.max(0)) / 2
+        assert np.abs(got - mid).max() < 4, (shape, got, mid)                   # no shift off the drawing
+        assert px[:, 1].min() < want[:, 1].min() - edge + 4, (shape, px[:, 1].min())        # and not short of it
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
