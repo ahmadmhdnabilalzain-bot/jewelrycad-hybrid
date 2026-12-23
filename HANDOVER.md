@@ -403,3 +403,12 @@ sculptor 2 works in the new order: traced lines, masses in clay, judge, detail, 
 a stone on two beads, one stone missing. Findings: 146 of 165 rechecked, none with a test that also passes on the old code.
 
 **14:25 UTC, #114: no limit of hours on a design, the customer is quoted per minute.** Every "three hours" and "one hour" as a cut-off in older lines of this page is void. The code still has it (`LIMIT_SECONDS`) until session 30's change lands in the next tip.
+
+**14:47 UTC, three merges in a row.** First tip: 12's `claude/audit-12-tools-docs` (05982063, groups 6, 7, 8 and the guards, plus 08's 1f10145f being tested); the lead checks and publishes it here, nothing red goes in.
+Second tip: 28 on `claude/fix-28-proof-run`, on top of the first (01, knowledge pool, 09, 26, 30, B). Third tip: 30's #114, 06 (e1d22922, stone count, exact shank), 05's 150 degrees, 02 e74bd83c, 24, 27, 04 262b1ce4,
+03 after 02, 08's holding check on the finished mesh, 11, C, the knowledge branches. After the third tip ALL finished pieces are rebuilt and checked once; some that passed will fail.
+**New rules:** the holding check of every stone runs on the FINISHED mesh (it was read before the finish; one stone of the R6 dome stands open by more than 190 degrees there). A hollow or thin wall must be declared by the design:
+undeclared 0.38 mm in the bore is refused, declared is printed on the sheet with a warning when worn and under 0.5. A band we add ourselves is judged as a declared plain polished face, join included, and still counts (CB03, 06).
+Pool sources carry a grade: A measured, standard, patent or trade school; B maker's data sheet; C forum, shop or judgement, always a range with "ask the caster".
+**Sculptor 2** (`claude/opus-sculptor-2`): masses in clay clearly the same animal, but a fresh judge says MEND FIRST (nose, crown, front bead); eight mends run, then the same judge and a new one look.
+**Findings:** shards 1 and 3 done (48 of 48 each), shard 2 at 46 of 48, then one joined table. **Exam round 4:** 60 cases at the examiner, 32 being rewritten, not sealed yet.
