@@ -18,11 +18,53 @@ def test_a_round_finger_hole_a_flat_table_and_one_body():
     assert abs(r.min() - ID / 2) < 0.02, r.min()
     assert abs(metal.bounds[1][2] - table.z) < 0.01
     top = metal.area_faces[(metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > table.z - .01)].sum()
-    oval = np.pi / 4 * TABLE[0] * TABLE[1]
+    oval = np.pi / 4 * (TABLE[0] - 2 * signet.EDGE) * (TABLE[1] - 2 * signet.EDGE)
     assert 0.95 * oval < top < 1.02 * oval, (top, oval)               # the oval and nothing of the shoulders
     low = metal.vertices[np.abs(metal.vertices[:, 0]) < 0.3]
     low = low[low[:, 2] < 0]
     assert np.ptp(low[:, 1]) < TABLE[1] / 2, np.ptp(low[:, 1])        # narrow at the palm
+
+
+def _area(shape, wide, long):
+    return {'oval': np.pi / 4, 'round': np.pi / 4, 'cushion': 1 - (4 - np.pi) * 0.09 * min(wide, long) ** 2 / (wide * long),
+            'hexagon': 0.75}[shape] * wide * long
+
+
+def test_every_top_at_the_corners_of_its_range():
+    for inner_d in signet.BORE:
+        for shape in signet.SHAPES:
+            for shoulder, table in zip(('soft', 'ridge', 'flat'), _corners(shape)):
+                metal, chart = signet.ring(inner_d, table, shape=shape, shoulder=shoulder)
+                what = (inner_d, shape, shoulder, table)
+                assert metal.is_watertight and metal.body_count == 1, what
+                r = np.hypot(metal.vertices[:, 0], metal.vertices[:, 2])
+                assert abs(r.min() - inner_d / 2) < 0.02, what
+                top = metal.area_faces[(metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .01)].sum()
+                assert 0.95 < top / _area(shape, table[0] - 2 * signet.EDGE, table[1] - 2 * signet.EDGE) < 1.02, (what, top)
+
+
+def _corners(shape):
+    low, high = signet.TABLE
+    return [(low, low), (high, high), (low, low)] if shape == 'round' else [(low, high - 4), (high, high - 2), (high, low)]
+
+
+def test_a_top_outside_its_range_is_refused():
+    for bad in (dict(table=(6.0, 8.0)), dict(table=(12.0, 24.0)), dict(table=(12.0, 10.0), shape='round'),
+                dict(table=(12.0, 10.0), shoulder='wavy')):
+        try:
+            signet.ring(ID, **bad)
+        except ValueError:
+            continue
+        raise AssertionError(f'{bad} was built')
+
+
+def test_the_lighter_one_is_opened_from_the_finger():
+    solid, _ = signet.ring(ID, (14.0, 12.0))
+    light, table = signet.ring(ID, (14.0, 12.0), hollow=True, height=3.4)
+    full, _ = signet.ring(ID, (14.0, 12.0), height=3.4)
+    assert light.is_watertight and light.body_count == 1 and light.volume < full.volume - 100, (light.volume, full.volume)
+    under = light.ray.intersects_location([(0.0, 0.0, 0.0)], [(0.0, 0.0, 1.0)])[0][:, 2].min()
+    assert abs(table.z - under - signet.PLATE_MM) < 0.05, table.z - under
 
 
 def test_initials_are_cut_into_the_table_and_read_back():
