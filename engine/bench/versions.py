@@ -24,7 +24,7 @@ import export
 import lighten
 import seats
 
-from . import checklist
+from . import break_through, checklist
 from .piece import Piece
 
 CARAT_G = 0.2
@@ -75,18 +75,19 @@ def _set_form(piece: Piece, metal):
     return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
 
 
-def _signed(piece: Piece, out_dir: Path) -> dict:
+def _signed(piece: Piece, out_dir: Path, photo) -> dict:
+    holes = None if photo is None else break_through.check(piece, photo)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
-                             plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set)
+                             plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
     return rep
 
 
-def standard(piece: Piece, out_dir) -> dict:
-    return _signed(piece, Path(out_dir) / 'standard')
+def standard(piece: Piece, out_dir, photo=None) -> dict:
+    return _signed(piece, Path(out_dir) / 'standard', photo)
 
 
 def lighter_metal(piece: Piece) -> tuple:
@@ -106,7 +107,8 @@ def lighter_metal(piece: Piece) -> tuple:
                                                'saved_pct': round(100 * best.saved_frac, 1), **best.params}
 
 
-def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None) -> tuple[dict | None, str | None]:
+def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
+                photo=None) -> tuple[dict | None, str | None]:
     """(report, None) or (None, reason)."""
     if not standard_rep['castable']:
         return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
@@ -121,17 +123,18 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
     folder = Path(out_dir) / 'lightweight'
-    rep = _signed(lighter, folder)
+    rep = _signed(lighter, folder, photo)
     if not rep['castable']:
         shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     return rep | {'lightening': how}, None
 
 
-def two_versions(piece: Piece, out_dir, lighter: Piece | None = None) -> dict:
+def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None) -> dict:
+    """photo: the one piece.camera was fitted on; both versions are searched for holes it does not show (break_through)."""
     out_dir = Path(out_dir)
-    std = standard(piece, out_dir)
-    light, reason = lightweight(piece, std, out_dir, lighter)
+    std = standard(piece, out_dir, photo)
+    light, reason = lightweight(piece, std, out_dir, lighter, photo)
     rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
            'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
     (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
