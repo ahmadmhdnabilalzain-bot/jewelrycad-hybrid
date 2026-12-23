@@ -51,6 +51,7 @@ NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 READINGS = (ROOT / 'analysis' / 'understanding' / 'readings.json',
             ROOT / 'analysis' / 'bench_complex' / 'readings.json')
 HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent minutes
+SAVE_S = 300                      # at most this much of an agent's work is lost with its machine
 RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
 MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
 PART_BYTES = 8 * 1024 ** 2
@@ -191,9 +192,10 @@ class App:
     def order(self) -> dict:
         return self._json('order', 'GET', '')
 
-    def running(self, step, progress=None, stage=None):
+    def running(self, step, progress=None, stage=None, files=None):
         """Progress is a courtesy: one that gets lost is replaced by the next."""
         body = {'status': 'running', 'step': step[:140], 'progress': progress} | ({'stage': stage} if stage else {})
+        body |= {'files': files} if files else {}
         try:
             with self._lock:
                 status, _, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
@@ -266,8 +268,9 @@ class Progress:
     """What the customer sees while a stage runs: each new step, and the same step again when one takes long, so the
     app never takes a working run for a lost one."""
 
-    def __init__(self, app: App, every=2.0, heartbeat=HEARTBEAT_S):
-        self.app, self.every, self.heartbeat = app, every, heartbeat
+    def __init__(self, app: App, every=2.0, heartbeat=HEARTBEAT_S, save_every=SAVE_S):
+        self.app, self.every, self.heartbeat, self.save_every = app, every, heartbeat, save_every
+        self.work, self.saved_turns, self.saved_at, self.checkpoints = None, 0, float('-inf'), 0
         self.job_dir, self.last, self.at, self.sent, self.stage = None, None, 0.0, 0.0, None
         self._stop, self._seen = threading.Event(), None
         self.thread = threading.Thread(target=self._loop, daemon=True)
@@ -278,13 +281,35 @@ class Progress:
         self.sent, self.stage = time.monotonic(), stage
         self.app.running(text, self.at, stage)
 
-    def watch(self, job_dir: Path):
-        """Follow a guarded job's own report, or an agent's job folder, from here on."""
-        self.job_dir = job_dir
+    def watch(self, job_dir: Path, work: Path | None = None):
+        """Follow a guarded job's own report, or an agent's job folder, from here on. `work`: the run's work folder,
+        for an agent's job, whose saved work then also goes to the app while it runs."""
+        self.job_dir, self.work = job_dir, work
+
+    def save(self):
+        """Upload the stage's folder when the agent has paid for another turn since the last time."""
+        try:
+            turns = json.loads((self.job_dir / 'state.json').read_text())['turns']
+        except (OSError, ValueError):  # none yet, or caught in the middle of a write: next time
+            return
+        if turns == self.saved_turns or time.monotonic() - self.saved_at < self.save_every:
+            return
+        self.saved_at = time.monotonic()
+        try:
+            zipped, _ = saved_work.archive('build', self.work, paid_only=False, name=f'work-{self.checkpoints + 1}.zip')
+            files = self.app.upload([{'name': zipped.name, 'path': str(zipped)}])
+            self.app.running(self.last, self.at, self.stage, files)
+            zipped.unlink()
+        except (NotAccepted, NotCurrent, OSError) as e:  # the job goes on; the next turn tries again
+            say('work_not_saved', run=self.app.run_id, error=describe(e))
+            return
+        self.saved_turns, self.checkpoints = turns, self.checkpoints + 1
 
     def _loop(self):
         while not self._stop.wait(self.every):
             self.poll()
+            if self.work is not None:
+                self.save()
 
     def poll(self):
         new = self._pipeline_step()
@@ -966,7 +991,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     used = json.loads(state.read_text())['seconds'] if state.exists() else 0
     minutes = min(L.Limits.minutes, (used + max(deadline.stl_by - time.time(), 0)) / 60)
     progress.step('Designing your piece', 0.1, 'building')
-    progress.watch(job_dir)
+    progress.watch(job_dir, work)
     order = json.loads((job_dir / 'order.json').read_text())
     made = L.Job(job_dir, order, model or _module('jeweller.model').Model(), L.Limits(minutes=minutes)).run()
     if made['status'] != 'delivered':

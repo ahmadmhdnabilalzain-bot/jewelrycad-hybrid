@@ -44,15 +44,15 @@ def records(stage: str, work: Path) -> dict[str, str]:
     return {p.relative_to(root).as_posix(): p.read_text() for p in _record_files(root / PAID[stage])}
 
 
-def archive(stage: str, work: Path, paid_only: bool) -> tuple[Path | None, int]:
-    """The stage's folder as <work>/work.zip -> (the file, or None when there is nothing, bytes left out for its size).
+def archive(stage: str, work: Path, paid_only: bool, name: str = 'work.zip') -> tuple[Path | None, int]:
+    """The stage's folder as <work>/<name> -> (the file, or None when there is nothing, bytes left out for its size).
     The smallest files go in first: a mesh that finds no room is fetched again by its task id."""
     root = folder(stage, work)
     parts = [root / PAID[stage], root / ACCEPTED, root / AGENT] if paid_only else [root]
     files = sorted({p for part in parts for p in part.rglob('*') if p.is_file()})
     if not files:
         return None, 0
-    room, out = MAX_BYTES, work / 'work.zip'
+    room, out = MAX_BYTES, work / name
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for p in sorted(files, key=lambda p: p.stat().st_size):
             room -= p.stat().st_size

@@ -464,6 +464,24 @@ with C.Progress(app, every=0.02, heartbeat=0.1) as progress:
 assert APP.reports[0]["stage"] == "building", APP.reports
 assert APP.reports[-1] == {"status": "running", "step": "Checking the piece", "progress": 0.5, "stage": "checks"}, APP.reports
 
+# a machine may be lost before it says goodbye: after a turn the agent paid for, its job folder goes to the app
+app = C.App(APP.offer("build", PHOTO, BUILD), APP.url, APP.secret)
+lost = Path(tempfile.mkdtemp(dir=TMP))
+job = lost / "build" / "agent"
+job.mkdir(parents=True)
+with C.Progress(app, every=0.02, heartbeat=60, save_every=0) as progress:
+    progress.step("Designing your piece", 0.1, "building")
+    progress.watch(job, lost)
+    for turns in (1, 2):
+        (job / "state.json").write_text(json.dumps({"turns": turns}))
+        time.sleep(0.4)
+saved = [b["files"][0]["name"] for b in APP.reports if b.get("files")]
+assert saved == ["work-1.zip", "work-2.zip"], APP.reports
+(lost / "next").mkdir()
+(lost / "work-2.zip").write_bytes(APP.files["work-2.zip"])
+C.saved_work.restore("build", lost / "next", lost / "work-2.zip", {})
+assert json.loads((lost / "next" / "build" / "agent" / "state.json").read_text()) == {"turns": 2}
+
 # 11. a large file goes up in parts
 APP.offer("build", PHOTO, BUILD)
 APP.multipart, big = True, os.urandom(2500)
