@@ -5,6 +5,7 @@ import sys
 import time
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import design_spec as DS  # noqa: E402
 import detail_metrics  # noqa: E402
 import export  # noqa: E402
+import final_check  # noqa: E402
 import joints as J  # noqa: E402
 import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
@@ -115,6 +117,32 @@ def names_the_clasp_that_was_read():
         assert "end rings" in piece.bought[-1]["spec"], piece.bought
 
 
+def an_anklet_is_a_chain_at_ankle_length():
+    """Its own type: with no length ordered it is built for an ankle (240 mm), never for a wrist."""
+    spec = DS.from_dict({"piece": {"category": "bracelet", "type": "bracelet.anklet"}, "notes": "curb chain"})
+    for ordered, want in ((None, 240.0), (260.0, 260.0)):
+        read = K.read(spec, K.Order(length_mm=ordered), karat=18)
+        piece = chain.build(read)
+        assert read.kind == "curb" and abs(piece.target_mm - want) < 1e-6, (read.kind, piece.target_mm)
+        assert abs(piece.size_mm - want) < 4.0, piece.size_mm
+    assert "240" in " ".join(map(str, K.read(spec, K.Order(), karat=18).decisions))
+
+
+def stretched_end_links_hold_no_metal_twice():
+    """The end links take up the remainder: stretched, the twisted curb wire folded into itself and every curb chain
+    failed the sign-off's overlap check."""
+    one = SimpleNamespace(bodies=1, category="bracelet", declared_voids_mm3=[])
+    for kind in KINDS:
+        link = chain.scaled(kind, 18)
+        for stretch in (0.5, 1.0, 2.0):
+            for side in (1, -1):
+                mesh = seats.manifold_to_trimesh(chain.link_solid(link, stretch, side))
+                graded = next(r for r in final_check.check_bodies(mesh, one) if r.name == "overlap")
+                assert graded.status == "pass", (kind, stretch, side, graded.value)
+                width = mesh.extents[0] - (2 * link.half_length + link.wire)
+                assert abs(width - stretch) < 0.02, (kind, stretch, side, width)
+
+
 def sets_stones(kind):
     gems = (K.Gem("accent", "round", 2.0, 2.0, 5, "prong", "line"),)
     order = design(kind, gems=gems)
@@ -166,6 +194,8 @@ def refuses_what_does_not_fit():
 
 def main():
     names_the_clasp_that_was_read()
+    an_anklet_is_a_chain_at_ankle_length()
+    stretched_end_links_hold_no_metal_twice()
     reports_a_close_gap()
     centrelines_are_linked()
     neighbours_cannot_separate()

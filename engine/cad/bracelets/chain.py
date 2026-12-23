@@ -25,6 +25,7 @@ CUT_DEPTH = 0.4  # flat cut: what stays above the highest centreline point, in w
 SEAT_SINK = 0.4  # a basket's lower gallery sinks this far into the link's side
 # the print-detail bar (detail_metrics.PRINTER: edges <= 0.1 mm, turns <= 5 deg): sides round the wire, spacing along it
 SIDES, STEP = 76, 0.095
+SLICE = 0.002  # thickness of the cross-section a stretched link is bridged with
 
 
 CURB_WIRE, CABLE_WIRE = 1.8, 1.4  # round wire at 18k
@@ -130,13 +131,20 @@ def tube(path: np.ndarray, diameter: float, sides: int = SIDES) -> m3d.Manifold:
 
 
 def link_solid(link: Link, stretch: float = 0.0, side: int = 1) -> m3d.Manifold:
-    """One link centred on the origin, lying flat (curb) or as a flat ring (cable)."""
-    out = tube(centreline(link, stretch, side), link.wire)
-    if not link.cut:
+    """One link centred on the origin, lying flat (curb) or as a flat ring (cable). `stretch` lengthens the half on
+    the `side` end by straight pieces cut in at the middle: a swept tube folds into itself where they meet the twist."""
+    out = tube(centreline(link), link.wire)
+    if link.cut:
+        half = float(np.abs(centreline(link)[:, 2]).max()) + CUT_DEPTH * link.wire / 2
+        reach = 4 * (link.half_length + link.half_width)
+        out = out ^ m3d.Manifold.cube([reach, reach, 2 * half], True)
+    if not stretch:
         return out
-    half = float(np.abs(centreline(link)[:, 2]).max()) + CUT_DEPTH * link.wire / 2
-    reach = 4 * (link.half_length + link.half_width + stretch)
-    return out ^ m3d.Manifold.cube([reach, reach, 2 * half], True)
+    moved = [side * stretch, 0.0, 0.0]
+    ends = [out.trim_by_plane((-side, 0.0, 0.0), 0.0), out.trim_by_plane((side, 0.0, 0.0), 0.0).translate(moved)]
+    cut = out ^ m3d.Manifold.cube([SLICE, 4 * (link.half_width + link.wire), 4 * link.wire], True)
+    bridges = [m3d.Manifold.batch_hull([face, face.translate(moved)]) for face in cut.decompose()]
+    return m3d.Manifold.batch_boolean([*ends, *bridges], m3d.OpType.Add)
 
 
 def layout(link: Link, run: float, play: float) -> tuple[int, float]:
