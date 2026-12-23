@@ -195,6 +195,61 @@ def _names(reading: Reading) -> set[str]:
     return {n for e in reading.elements for n in (e.name, e.technique) if n in vocabulary.parts()}
 
 
+def _raised(reading: Reading) -> tuple[set[str], set[str]]:
+    """What a decision's `for` is matched against: the names of the piece, and the plain words about it."""
+    plain = {'every'} | ({'stones'} if reading.stones else set())
+    karat = KARAT.search(reading.metal)
+    if karat:
+        plain.add(f'karat.{karat.group(1)}')
+    if re.search(r'\bchild', reading.worn, re.IGNORECASE):
+        plain.add('child')
+    return _names(reading) | {reading.kind}, plain
+
+
+DECIDED, UNMATCHED = 12, 4                              # rows a brief prints; the rank of a row that is not for the piece
+
+
+def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:
+    """How near one entry of a decision's `for` is: an element, the kind, a word about the piece, every piece."""
+    if any(covers(item, n) for n in names - {reading.kind}):
+        return 0
+    if covers(item, reading.kind):
+        return 1
+    if item in plain:
+        return 3 if item == 'every' else 2
+    return UNMATCHED
+
+
+def _decided(page: Page, reading: Reading) -> None:
+    """The answers already decided for the questions this piece raises (knowledge/decisions/). They never give way."""
+    names, plain = _raised(reading)
+    page.head('## Decided: do not choose these again', 'decided')
+    page.add('(file#key: knowledge/decisions/<file>.yaml, where each row names the page with its reasons)')
+    raised = []                                              # (rank, key, file, row): the piece's own elements first
+    for key, (path, row) in know.decisions().items():
+        if 'for' not in row:
+            raise ValueError(f'{path}: decision {key} names no `for`, so no brief can tell whether to show it')
+        rank = min((_matched(f, reading, names, plain) for f in row['for']), default=UNMATCHED)
+        if rank < UNMATCHED:
+            raised.append((rank, key, path, row))
+    # settings.yaml first within a rank (what breaks a piece or loses a stone); stable, so the file's order after that
+    raised.sort(key=lambda r: (r[0], r[2].stem != 'settings'))
+    for _, key, path, row in raised[:DECIDED]:
+        chosen = re.sub(r'[;,. ]*ask the caster\.?$', '', row['answer'])
+        answer = (f'our choice (not proven): {chosen} - ask the caster' if row['grade'] == 'C'
+                  else f'{row["answer"]} [grade {row["grade"]}]')
+        said = f'- {row["question"]} -> {answer} ({path.stem}#{key})'
+        if page.is_closed(Line(said, f'{path.relative_to(know.ROOT).as_posix()}#decisions.{key}', 'rule')):
+            page.gaps.append(f'decision {key}: it names a sealed or left-out piece, so it is not quoted')
+            continue
+        page.add(said)
+    if raised[DECIDED:]:
+        page.add('Also decided for this piece, read them before choosing: '
+                 + ', '.join(f'{path.stem}#{key}' for _, key, path, _ in raised[DECIDED:]))
+    if not raised:
+        page.gaps.append('no decided answer belongs to this piece')
+
+
 def _sizes(page: Page, book: dict) -> None:
     page.head('## How sure the sizes are', 'sizes')
     page.refs('From a front photo', book['everything']['size'], WRONG, keep=True)
@@ -249,6 +304,18 @@ def _lessons_of(reading: Reading, without: tuple[str, ...]) -> list:
     return [x for x in found.values() if not any(SEALED.search(p) for p in x.pieces)]
 
 
+def _lesson_of_the_family(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
+    """No lesson belongs to an element of this piece: what was hard on a finished piece of the same family."""
+    hard = [p for p in finished.index(without)
+            if p.family == reading.family and p.hard and not (p.withdrawn or SEALED.search(p.id))]
+    if not hard:
+        page.gaps.append(f'no finished {reading.family} recorded what was hard')
+        return
+    piece = min(hard, key=lambda p: (p.judged != 'same piece', p.id))
+    page.add(f'No lesson names an element of this piece. Hard on another {reading.family}, {piece.id}:')
+    page.quote(list(piece.hard), WRONG)
+
+
 def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -> None:
     page.head('## What goes wrong', 'wrong')
     found = _lessons_of(reading, without)
@@ -259,6 +326,8 @@ def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -
         page.gaps.append('lessons of earlier jobs are not quoted while a piece is left out (an exam)')
     elif not found:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
+    if not found and not any(p.hard for p, _ in finished.most_like(reading.family, _names(reading), without, SIMILAR)):
+        _lesson_of_the_family(page, reading, without)
     page.refs('On every piece', book['everything']['usually_wrong'], GENERAL)       # give way before this piece's own lessons
 
 
@@ -296,6 +365,7 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     page.add('Quoted lines, each with its place. The photo and the order come first; then rule, recipe, research, lesson.')
     page.add('Grade of a figure: A measured, standard, museum, laboratory or patent; B a maker\'s or caster\'s data; C forum, '
              'shop or our judgement: ask the caster or measure before it decides the build.')
+    _decided(page, reading)
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
