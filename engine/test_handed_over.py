@@ -2,7 +2,8 @@
 
 The folder is made here by the real hand-over (engine/jeweller/handover.py) from the public worked example
 agent/pieces/rg230, with its stone: the checker builds it, measures it and writes both versions. Only the judge's
-verdict is written down, because it is a model. It needs Blender and Node 22.6 or newer.
+verdict is written down, because it is a model. The catalogue renders are the product's own, only drawn at 512 px so
+that a test can afford them. It needs Blender and Node 22.6 or newer.
 
     PYTHONPATH=engine uv run python engine/test_handed_over.py
 """
@@ -18,9 +19,12 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import trimesh
 from PIL import Image
 
 import contract as C
+import handed_over as H
+import render as R
 from jeweller.handover import Handover
 from jeweller.loop import ORDER_FIELDS
 from jeweller.workshop import Workshop
@@ -119,61 +123,74 @@ def deliver(job: Path, params: dict, work: Path) -> tuple[LoopbackApp, dict]:
     return server, server.reports[-1]
 
 
+def refused(job: Path, params: dict, work: Path, *said: str) -> None:
+    try:
+        deliver(job, params, work)
+    except SystemExit as e:
+        assert all(w in str(e) for w in said), e
+    else:
+        raise AssertionError(f'delivered, and should have been refused: {said}')
+
+
 def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path):
+    refused(job, PARAMS, root / 'unrendered', 'catalogue renders')        # the workshop's pictures are never sold
+    H.render(job, 'recommended')
     server, report = deliver(job, PARAMS, root / 'work')
     assert report['status'] == 'done', report
     result, files = report['result'], report['files']
     assert apps_refusal(result, files) is None
-    assert len(result['renders']) >= C.MIN_RENDERS
-    assert result['pictures'] == 'workshop' and any('workshop' in n for n in result['checks']['notes'])
-    main = Image.open(io.BytesIO(server.files[result['renders'][0]]))
-    assert main.convert('RGBA').getpixel((2, 2)) == (255, 255, 255, 255), 'a see-through picture previews black'
+    assert len(result['renders']) >= C.MIN_RENDERS and all(n.startswith('with_stones_') for n in result['renders'])
+    assert result['renders_metal_only'] and all(n.startswith('metal_only_') for n in result['renders_metal_only'])
     assert all(server.files[f['name']] for f in files), 'every file the report names is uploaded'
+    names = {f['name'] for f in files}
+    assert {'comparison_photo.png', 'comparison_front.png'} <= names
+    assert not any(n.startswith('comparison_') for n in result['renders'] + result['renders_metal_only'])
 
     rep = json.loads((job / 'handover/try_1/handover.json').read_text())
     light = rep['lightweight']['weight']['cast_g']
     for karat in ('14k', '18k', '21k', '22k'):
-        assert set(result['weights'][karat]) == {'recommended', 'lightest'}
         assert result['weights'][karat]['lightest']['g'] < result['weights'][karat]['recommended']['g']
     assert abs(result['weights']['18k']['recommended']['g'] - rep['measured']['grams']) < 0.01
     assert abs(result['weights']['18k']['lightest']['g'] - light) < 0.01
 
-    names = {f['name'] for f in files}
     versions = result['versions']
     assert result['deliverables'] == versions['recommended'] != versions['lightest']
     assert set(versions['lightest'].values()) <= names
     assert result['factory_page'] in names and result['comparison'] in names
 
-    # the customer who ordered the lighter version gets its files
-    _, report = deliver(job, PARAMS | {'weight_version': 'lightest'}, root / 'work_light')
+    # the customer who ordered the lighter version gets its files, and renders of that file
+    lightest = PARAMS | {'weight_version': 'lightest'}
+    refused(job, lightest, root / 'unrendered_light', 'catalogue renders')
+    H.render(job, 'lightest')
+    _, report = deliver(job, lightest, root / 'work_light')
     assert report['status'] == 'done', report
     assert report['result']['deliverables'] == report['result']['versions']['lightest']
     print('ok test_a_handed_over_folder_is_a_delivery_the_app_sells')
 
 
-def test_a_folder_that_is_not_this_order_is_refused(job: Path, root: Path):
-    for wrong in ({'gold_colour': 'white'}, {'karat': '14k'},
-                  {'size': {'kind': 'ring', 'system': 'US', 'value': '9', 'inner_diameter_mm': 18.95}}):
-        try:
-            deliver(job, PARAMS | wrong, root / 'refused')
-        except SystemExit as e:
-            assert 'not this order' in str(e), e
-        else:
-            raise AssertionError(f'delivered against {wrong}')
-    changed = root / 'changed'
-    shutil.copytree(job, changed)
-    stl = next((changed / 'handover/try_1/standard').glob('*.stl'))
-    import trimesh
+def copy_of(job: Path, to: Path) -> Path:
+    shutil.copytree(job, to)
+    return to
+
+
+def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Path):
+    us9 = {'size': {'kind': 'ring', 'system': 'US', 'value': '9', 'inner_diameter_mm': 18.95}}
+    for wrong in ({'gold_colour': 'white'}, {'karat': '14k'}, us9):
+        refused(job, PARAMS | wrong, root / 'refused', 'not this order')
+
+    heavier = copy_of(job, root / 'heavier')
+    stl = next((heavier / 'handover/try_1/standard').glob('*.stl'))
     mesh = trimesh.load(stl, force='mesh')
     mesh.apply_scale(1.1)
     mesh.export(stl)
-    try:
-        deliver(changed, PARAMS, root / 'refused')
-    except SystemExit as e:
-        assert 'weighs' in str(e), e
-    else:
-        raise AssertionError('delivered a file the checker never saw')
-    print('ok test_a_folder_that_is_not_this_order_is_refused')
+    refused(heavier, PARAMS, root / 'refused', 'weighs')
+
+    lone = copy_of(job, root / 'lone')
+    told = lone / 'handover/try_1/handover.json'
+    rep = json.loads(told.read_text()) | {'lightweight': None, 'lightweight_reason': 'nothing comes out of it'}
+    told.write_text(json.dumps(rep))
+    refused(lone, PARAMS, root / 'refused', 'lightweight', 'nothing comes out of it')
+    print('ok test_a_folder_that_is_not_what_was_signed_off_is_refused')
 
 
 def test_the_order_goes_in_as_the_customer_left_it(root: Path):
@@ -208,9 +225,10 @@ def test_the_order_goes_in_as_the_customer_left_it(root: Path):
 
 
 if __name__ == '__main__':
+    R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
-        test_a_folder_that_is_not_this_order_is_refused(job, root)
+        test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)

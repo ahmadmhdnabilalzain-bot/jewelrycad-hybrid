@@ -3,9 +3,15 @@
 Only the folder is read (order.json, result.json, handover/try_N), so it does not matter who worked it: the agent, or a
 session playing it. The delivery it writes is the one `contract.finished_build` reads from the older pipeline, so the
 same rules decide whether it may be sold.
+
+Nothing is sold without the catalogue renders of the delivered file (two sets, 4000 px). Drawing them is a step of its
+own, so a faster machine can take it later; it goes on where it was stopped:
+
+    PYTHONPATH=engine uv run python engine/handed_over.py <job folder> [--version lightest]
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import shutil
@@ -13,9 +19,11 @@ from pathlib import Path
 
 VERSIONS = {'recommended': ('standard', ''), 'lightest': ('lightweight', 'lightest_')}   # app's name: (folder, file prefix)
 DOWNLOADS = ('stl', '3dm', 'pdf')
-# The pictures are the workshop's own (bench/look.py, drawn from the delivered geometry), so nothing waits for catalogue
-# renders. TODO: they are 900 px and one set; FOUNDER_INSTRUCTIONS rows 53 and 58 ask for catalogue renders in two sets.
-NOTE = "The pictures are the workshop's own renders, not catalogue pictures."
+# render.py has no necklace views; a necklace lies flat, as a bracelet does
+RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
+               'earrings': 'earring'}
+PRESET = 'final'          # every view at the hero's size: FOUNDER_INSTRUCTIONS row 53 wants 3000 px or more
+SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01
 
 
@@ -79,56 +87,114 @@ def _version(folder: Path, told: dict, order: dict, out: Path, prefix: str) -> d
     return names | {'grams': {k: v['recommended'] for k, v in grams.items()}}
 
 
-def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
-    """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
-    says besides, the files that go with it)."""
-    from bench.look import on_white
+def _signed_off(job_dir: Path) -> tuple[Path, dict]:
+    """(the accepted try, its handover.json)."""
     made = _read(job_dir / 'result.json')
     if made.get('status') != 'delivered':
         raise NotDeliverable(f'the agent did not deliver: {made.get("status")!r}')
-    worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
-    wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
-    if wrong:
-        raise NotDeliverable(f'the folder is not this order: {"; ".join(wrong)}')
     attempt = job_dir / 'handover' / Path(made['folder']).name      # never a path the folder names elsewhere
     rep = _read(attempt / 'handover.json')
     if rep.get('accepted') is not True:
         raise NotDeliverable('the hand-over was not accepted')
+    return attempt, rep
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def render(job_dir: Path, version: str = 'recommended') -> Path:
+    """Draw the catalogue renders of one signed-off version from its STL and stone placements -> their folder."""
+    import render as R
+    import trimesh
+    attempt, rep = _signed_off(job_dir)
+    worked = _read(job_dir / 'order.json')
+    told = rep if version == 'recommended' else rep.get('lightweight')
+    if not told:
+        raise NotDeliverable(f'no lightweight version: {rep.get("lightweight_reason")}')
+    folder = attempt / VERSIONS[version][0]
+    stl, manifest = (folder / Path(told['files'][k]).name for k in ('stl', 'manifest'))
+    kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
+    out = attempt / 'catalogue' / version
+    # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
+    R.render_job(trimesh.load(stl, force='mesh'), R.stones_from_manifest(manifest), out,
+                 metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
+                 invent_stones=False, seats=[], conventional=kind == 'ring')
+    (out / 'drawn.sha256').write_text(_sha256(stl), encoding='utf-8')
+    return out
+
+
+def _renders(drawn: Path, stl: Path, into: Path, version: str) -> list[str]:
+    """Copy the renders of `stl` that passed the gate into `into`; both sets, or none are sold."""
+    mark = drawn / 'drawn.sha256'
+    if not mark.is_file() or mark.read_text(encoding='utf-8') != _sha256(stl):
+        raise NotDeliverable(f'there are no catalogue renders of the {version} file yet: '
+                             f'run engine/handed_over.py on the folder with --version {version}')
+    pictures = []
+    for which in SETS:
+        found = sorted((drawn / which).glob('render_*.png'))
+        if not found:
+            raise NotDeliverable(f'no catalogue render of the {which} set passed the gate')
+        (into / 'renders' / which).mkdir(parents=True, exist_ok=True)
+        for source in found:
+            pictures.append(f'renders/{which}/{source.name}')
+            shutil.copyfile(source, into / pictures[-1])
+    return pictures
+
+
+def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
+    """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
+    says besides, the files that go with it)."""
+    from bench.look import on_white
+    attempt, rep = _signed_off(job_dir)
+    worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
+    wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
+    if wrong:
+        raise NotDeliverable(f'the folder is not this order: {"; ".join(wrong)}')
+    if not rep.get('lightweight'):
+        raise NotDeliverable(f'no lightweight version, and both weights are owed: {rep.get("lightweight_reason")}')
+    told = {'recommended': rep['measured'] | {'files': rep['files']}, 'lightest': rep['lightweight']}
     shutil.rmtree(out, ignore_errors=True)
     into = out / 'delivery'
     into.mkdir(parents=True)
 
-    told = {'recommended': rep['measured'] | {'files': rep['files']}, 'lightest': rep.get('lightweight')}
     versions = {name: _version(attempt / folder, told[name], worked, into, prefix)
-                for name, (folder, prefix) in VERSIONS.items() if told[name]}
-    ordered = versions.get(order.get('weight_version') or 'recommended', versions['recommended'])
-    grams = {k: {name: versions.get(name, versions['recommended'])['grams'][k] for name in VERSIONS}
-             for k in versions['recommended']['grams']}          # no lighter version: both are the one there is
+                for name, (folder, prefix) in VERSIONS.items()}
+    version = order.get('weight_version') or 'recommended'
+    ordered = versions[version]
+    grams = {k: {name: versions[name]['grams'][k] for name in VERSIONS} for k in ordered['grams']}
+    pictures = _renders(attempt / 'catalogue' / version, attempt / VERSIONS[version][0] / Path(told[version]['files']['stl']).name,
+                        into, version)
 
-    (into / 'renders').mkdir()
-    pictures = []
-    for source in sorted((attempt / 'pictures').glob('*.png'), key=lambda p: (p.stem != 'photo', p.stem)):  # main first
-        pictures.append(f'renders/workshop_{source.name}')
-        on_white(source).save(into / pictures[-1])          # they are see-through, and the app's previews are not
-    if not pictures:
-        raise NotDeliverable('the workshop pictures are missing')
-
-    notes = [*(rep['measured'].get('notes') or []), NOTE]
+    notes = rep['measured'].get('notes') or []
     (into / 'job_report.json').write_text(json.dumps({
-        'output': {'files': {k: ordered[k] for k in DOWNLOADS},
-                   'renders': pictures, 'grams': grams},
-        'steps': [{'step': 'render', 'report': {'preset': 'workshop'}}],
+        'output': {'files': {k: ordered[k] for k in DOWNLOADS}, 'renders': pictures, 'grams': grams},
+        'steps': [{'step': 'render', 'report': {'preset': PRESET}}],
         'changes': rep.get('changes') or []}, indent=1), encoding='utf-8')
-    cast = {'status': 'warn', 'reason': '; '.join(notes)}
+    cast = {'status': 'warn', 'reason': '; '.join(notes)} if notes else {'status': 'pass'}
     report = {'delivered_attempt': 1, 'attempts': [{'attempt': 1, 'verify': {'checks': {'castability': cast}}}]}
 
-    extra = {'pictures': 'workshop', 'versions': {name: {k: v[k] for k in DOWNLOADS} for name, v in versions.items()}}
-    if rep.get('lightweight_reason'):
-        extra['lightest_reason'] = rep['lightweight_reason']
+    extra = {'versions': {name: {k: v[k] for k in DOWNLOADS} for name, v in versions.items()}}
     for key, source in (('factory_page', attempt / 'FACTORY.md'), ('comparison', attempt / 'sheet.png')):
         if not source.is_file():
             raise NotDeliverable(f'{source.name} is missing')
         shutil.copyfile(source, into / source.name)
         extra[key] = source.name
     also = [v[k] for v in versions.values() for k in DOWNLOADS] + [extra['factory_page'], extra['comparison']]
+    for source in sorted((attempt / 'pictures').glob('*.png')):      # the workshop's own: to compare, never as renders
+        also.append(f'comparison_{source.name}')
+        on_white(source).save(into / also[-1])
     return report, extra, [{'name': n, 'path': str(into / n)} for n in also]
+
+
+def main(argv=None) -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description='Draw the catalogue renders of a handed-over job folder.')
+    ap.add_argument('job_dir', type=Path)
+    ap.add_argument('--version', choices=tuple(VERSIONS), default='recommended')
+    a = ap.parse_args(argv)
+    print(render(a.job_dir, a.version))
+
+
+if __name__ == '__main__':
+    main()
