@@ -193,6 +193,19 @@ def test_a_round_bezel_does_not_close_over_a_cabochon() -> None:
     assert stone_plan._closed_over(m3d.Manifold.extrude(lip, 1.0), cab), 'a lip over the dome closes the seat'
 
 
+def test_a_stone_raised_in_straight_claws_passes_only_while_they_stand_over_it() -> None:
+    """The setter cuts the bearing in the claws, so a claw stone drawn high is set where it is drawn as long as the
+    claws still reach the set position of PR-004 over its girdle (0.1 mm under 3 mm stones)."""
+    setting = seats.prong_head(2.0, seats.frame_at((0.0, 0.0, 0.0), (0.0, 0.0, 1.0)))
+    plate = m3d.Manifold.cube((6.0, 6.0, 2.0), True).translate((0.0, 0.0, -1.0))
+    metal = seats.manifold_to_trimesh(seats.apply_settings(plate, [setting], max_faces=None))
+    top = float(setting.meta['seat_frame'][2, 3]) + seats.girdle_level('round', 2.0)
+    for raised, holds in ((0.0, True), (0.15, True), (0.3, True), (0.5, False)):
+        stone = export.Stone('round', (2.0,), (0.0, 0.0, top + raised), (0.0, 0.0, 1.0), 'prong')
+        problems = stone_plan.plan(metal, [stone], 'cz', 18, 'yellow', False)['problems']
+        assert (problems == []) is holds, (raised, problems)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

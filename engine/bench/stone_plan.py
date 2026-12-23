@@ -18,6 +18,7 @@ import factory_notes
 import gem_weight
 import manifold3d as m3d
 import numpy as np
+import seat_rules
 import seats
 import stone_policy
 from cad import quality
@@ -32,7 +33,7 @@ OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the 
 HANG_MM3 = 1e-3             # claw metal reaching in over the girdle past what stands under it: the stone cannot drop in
 SEARCH_MM = 2.0             # mm: how far a refusal looks for where the stone would sit
 SEARCH_STEP = 0.02          # mm
-DEEPEST = 0.3               # mm: no stone is drawn deeper than this below its seat, whatever its size (no source: under 0.4)
+DEEPEST = 0.3               # mm: no stone is drawn deeper than this below its seat, whatever its size (our judgement, no source: under 0.4)
 BEADS = ('pave', 'bead')    # beads lean over the girdle as cast; the bur of the stone's size cuts them (BENCH_TOOL)
 SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
           'request (export shrink_factor)')
@@ -215,11 +216,21 @@ def _seat_fault(man, stone) -> str | None:
     reach = max(0.6, 0.2 * min(stone.dims))
     beside = (m3d.CrossSection([outline.tolist()]).offset(reach, m3d.JoinType.Round, 2.0, 96)
               - m3d.CrossSection([(0.98 * outline).tolist()]))
-    frame = np.column_stack([x, y, axis, at + axis * (half + quality.STONE['wall_rise_mm'])])
+    frame = np.column_stack([x, y, axis, at + axis * (half + holder_rise(stone))])
     wall = m3d.Manifold.extrude(beside, 0.5 * min(stone.dims)).transform(frame)
     if _spread(man ^ wall, stone) > quality.STONE['max_gap_deg']:
         return 'no claw, bead or wall stands beside its girdle for the setter to push over it'
     return None
+
+
+def holder_rise(stone) -> float:
+    """mm the metal beside a stone must still stand over its girdle. A claw stone has no other bound on how high it is
+    drawn (the setter cuts its bearing in the claws), so its claws must reach the set position of rule PR-004
+    (bench_setting prong_length_above_girdle.set_over_girdle); a wall or a bead is closed over from `wall_rise_mm`."""
+    if stone.setting != 'prong':
+        return quality.STONE['wall_rise_mm']
+    rule = seat_rules.bench()['prong_head']['prong_length_above_girdle']
+    return rule['set_over_girdle']['small' if min(stone.dims) < rule['small_below'] else 'value']
 
 
 def _high_notes(man, stones) -> list[str]:
