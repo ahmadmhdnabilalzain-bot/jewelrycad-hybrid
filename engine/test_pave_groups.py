@@ -96,6 +96,30 @@ def test_a_third_bead_on_the_line_of_two_does_not_hold():
     assert sp.own_place(np.array([0.0, 0.9, 0]), two[:1], d)
 
 
+def test_beads_the_finish_shaves_off_get_the_row_refused():
+    """The customer gets the finished mesh, so the holding check reads that one: a finish that takes the bead tops
+    off must not pass on the strength of the mesh before it."""
+    real = CS.finish
+
+    def shaving(metal):
+        done, info = real(metal)
+        man = seats.trimesh_to_manifold(done)
+        top = done.bounds[1][2]
+        slab = m3d.Manifold.cube([40, 40, 2]).translate([-20, -20, top - 0.5])  # down to the girdles (-0.25; bead tops +0.23)
+        return seats.manifold_to_trimesh(man - slab), info
+
+    mesh = plate(10, 10)
+    CS.finish = shaving
+    try:
+        out = CS.build(mesh, sd.Detection([field(mesh, 0, 0, 5.0)], [], [group(1, 1.2)]), None, stone_type="cz",
+                       karat=18, guard=False)
+    finally:
+        CS.finish = real
+    measured = out.rows[0]["measured"]
+    assert not measured["ok"], measured
+    assert any("not retained" in p or "beads hold" in p for p in measured["problems"]), measured["problems"]
+
+
 def test_count_refit_never_moves_a_stone_against_the_count():
     """Audit SP-04: a 3 mm field is outside the melee table's 0.8-2.0; whichever way its count is off, the refit must
     not cut it down to 2.0."""
