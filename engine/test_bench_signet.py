@@ -33,7 +33,9 @@ def test_a_round_finger_hole_a_flat_table_and_one_body():
 
 def _area(shape, wide, long):
     return {'oval': np.pi / 4, 'round': np.pi / 4, 'cushion': 1 - (4 - np.pi) * 0.09 * min(wide, long) ** 2 / (wide * long),
-            'hexagon': 0.75}[shape] * wide * long
+            'hexagon': 0.75, 'octagon': 1 - 2 * 0.09 * min(wide, long) ** 2 / (wide * long),
+            'rectangle': 1 - (4 - np.pi) * (max(1.0, (min(wide, long) + 0.3) / 8) + 0.2) ** 2 / (wide * long),
+            'shield': 5 / 6, 'marquise': 2 / 3}[shape] * wide * long
 
 
 def test_every_top_at_the_corners_of_its_range():
@@ -46,12 +48,27 @@ def test_every_top_at_the_corners_of_its_range():
                 r = np.hypot(metal.vertices[:, 0], metal.vertices[:, 2])
                 assert abs(r.min() - inner_d / 2) < 0.02, what
                 top = metal.area_faces[(metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .01)].sum()
-                assert 0.95 < top / _area(shape, table[0] - 2 * signet.EDGE, table[1] - 2 * signet.EDGE) < 1.02, (what, top)
+                # a point is rounded and drawn longer to keep the asked length: fuller than the sharp outline
+                most = 1.10 if shape in signet.POINTED else 1.02
+                assert 0.95 < top / _area(shape, table[0] - 2 * signet.EDGE, table[1] - 2 * signet.EDGE) < most, (what, top)
+                if shape in ('rectangle', 'octagon', *signet.POINTED):
+                    said = facets.report(metal)
+                    assert said['turn_p95_deg'] <= said['bar_deg'], (what, said['turn_p95_deg'])
 
 
 def _corners(shape):
     low, high = signet.TABLE
     return [(low, low), (high, high), (low, low)] if shape == 'round' else [(low, high - 4), (high, high - 2), (high, low)]
+
+
+def test_the_table_is_as_wide_and_long_as_asked():
+    for shape in ('rectangle', 'octagon', 'shield', 'marquise'):
+        for table in ((14.0, 10.0), (10.0, 14.0)):
+            metal, chart = signet.ring(ID, table, shape=shape)
+            top = (metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .01)
+            across = np.ptp(metal.triangles[top].reshape(-1, 3)[:, :2], axis=0)
+            assert np.all(np.abs(across - (np.array(table) - 2 * signet.EDGE)) < 0.35), (shape, table, across)
+            assert facets.report(metal)['turn_p95_deg'] <= facets.report(metal)['bar_deg'], (shape, table)
 
 
 def test_a_top_outside_its_range_is_refused():

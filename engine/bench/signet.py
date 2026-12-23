@@ -1,4 +1,4 @@
-"""A signet ring: a round finger hole, a flat table (oval, round, cushion, hexagon) and shaped shoulders, one body.
+"""A signet ring: a round finger hole, a flat table (oval, round, cushion, hexagon, rectangle, octagon, shield, marquise) and shaped shoulders, one body.
 
     metal, table = signet.ring(18.1, (12.0, 10.0))                        # table: round the finger (X) x along it (Y)
     metal = words.lay(metal, words.Words('AZ', 'engraved', 5.0, table))   # initials
@@ -25,7 +25,9 @@ import seats
 
 from .trace import Flat
 
-SHAPES = ('oval', 'round', 'cushion', 'hexagon')
+SHAPES = ('oval', 'round', 'cushion', 'hexagon', 'rectangle', 'octagon', 'shield', 'marquise')
+CORNERED = ('rectangle', 'octagon', 'shield')     # corners out at the table's ends: the shoulders hold their width there
+POINTED = ('shield', 'marquise')     # their points are rounded off by CORNER: drawn longer, so the table is as asked
 SHOULDERS = {'soft': 4.0, 'flat': 16.0, 'ridge': 1.5}      # the exponent of the outer face's section at the head
 TABLE = (8.0, 18.0)     # mm a side
 BORE = (15.7, 22.2)     # mm, US 5 and US 13
@@ -43,9 +45,33 @@ LIP = 0.3               # mm the head's side is carried above the table before t
 
 
 def _outline(shape: str, wide: float, long: float) -> np.ndarray:
+    a, b = wide / 2, long / 2
     if shape == 'hexagon':                 # two points round the finger, two flat sides across it
-        return np.array([(1, 0), (.5, 1), (-.5, 1), (-1, 0), (-.5, -1), (.5, -1)]) * (wide / 2, long / 2)
+        return np.array([(1, 0), (.5, 1), (-.5, 1), (-1, 0), (-.5, -1), (.5, -1)]) * (a, b)
+    if shape == 'rectangle':
+        return np.array([(a, -b), (a, b), (-a, b), (-a, -b)])
+    if shape == 'octagon':                 # each corner cut back by 0.3 of the short side
+        c = 0.3 * min(wide, long)
+        return np.array([(a, c - b), (a, b - c), (a - c, b), (c - a, b), (-a, b - c), (-a, c - b), (c - a, -b), (a - c, -b)])
+    if shape in ('shield', 'marquise'):    # parabolas: a shield points down (-y), a marquise along its longer axis
+        t = np.linspace(-1, 1, 97)
+        if shape == 'shield':
+            down = np.c_[-a * (1 - t[t <= 0] ** 2), b * t[t <= 0]]             # the left side, from (-a, 0) to the point
+            left = down[::-1]
+            return np.vstack([[(a, b), (-a, b)], left, (left * (-1, 1))[::-1][1:]])
+        u, half = (a, b) if wide >= long else (b, a)
+        side = np.c_[u * t, -half * (1 - t ** 2)]
+        lens = np.vstack([side, -side[1:-1]])
+        return lens if wide >= long else np.c_[-lens[:, 1], lens[:, 0]]
     return seats._signet_outline('oval' if shape == 'round' else shape, wide, long).to_polygons()[0]
+
+
+def _to_size(oval: np.ndarray, wide: float, long: float, round_off: float) -> np.ndarray:
+    """The outline stretched until, with its points rounded to `round_off`, it still measures wide x long."""
+    for _ in range(4):
+        x0, y0, x1, y1 = shapely.Polygon(oval).buffer(-round_off).buffer(round_off).bounds
+        oval = (oval - ((x0 + x1) / 2, (y0 + y1) / 2)) * (wide / (x1 - x0), long / (y1 - y0))
+    return oval
 
 
 def _most(a, b, soft: float):
@@ -81,9 +107,15 @@ def ring(inner_d: float, table: tuple[float, float], shape: str = 'oval', band: 
     # the head's surface is measured from the table's outline
     oval = _outline(shape, wide, long)
     inset = 2 * EDGE + LIP / SLOPE + 0.05                      # 0.05: the blend carries the edge outwards
-    face = shapely.Polygon(oval).buffer(-inset - CORNER).buffer(CORNER)      # the side turns on CORNER at a corner
+    corner = max(CORNER, min(table) / 8) if shape in ('rectangle', 'shield') else CORNER      # a big square corner
+    if shape in POINTED:
+        oval = _to_size(oval, wide, long, inset + corner)
+    face = shapely.Polygon(oval).buffer(-inset - corner).buffer(corner)      # needs more to pass the facet bar
     along = top * np.tan(np.clip(np.angle(np.exp(1j * theta)), -1.3, 1.3))[:, None]      # where the table's plane is met
     v = np.sin(np.linspace(-np.pi / 2, np.pi / 2, ACROSS))[None, :]    # across the finger, closer at the edges
+    if shape in CORNERED:       # as wide as at the middle out to the table's ends, then in by 1 mm a mm
+        x = top * np.tan(np.clip(np.angle(np.exp(1j * theta)), -1.3, 1.3))[:, None]
+        half = _most(half, at_head / 2 - np.maximum(np.abs(x) - wide / 2, 0), 0.6)
     y = half * v
     power = ROUND + (SHOULDERS[shoulder] - ROUND) * near ** 2
     band = inner + thick * (1 + (1 - np.abs(v) ** power) ** (1 / power)) / 2
