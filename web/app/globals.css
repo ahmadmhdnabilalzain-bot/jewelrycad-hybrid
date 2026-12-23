@@ -98,7 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 select, input[type="number"], input[type="text"], input[type="email"], textarea { border: 1px solid var(--control); border-radius: 10px; background: var(--surface); padding: 10px 12px; min-height: 44px; }
 textarea { width: 100%; min-height: 96px; resize: vertical; }
-select:focus, input:not([type="radio"]):focus, textarea:focus, button:focus-visible, .option:has(input:focus-visible), .chip:has(input:focus-visible), summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+select:focus, input:not([type="radio"]):focus, textarea:focus, button:focus-visible, .option:has(input:focus-visible), .chip:has(input:focus-visible), .btn:has(input:focus-visible), summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--gold-strong); margin-top: 2px; flex: none; }
