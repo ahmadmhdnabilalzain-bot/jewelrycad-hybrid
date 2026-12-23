@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 23 December 2026, 20:57 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 23 December 2026, 21:30 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -60,7 +60,7 @@ anything is needed from them. They check often whether sessions stall and how th
 **The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
 one GitHub check and the founder said no runs yet (#71).
 
-**Code tip: `f58dbb43`** (the second merge of 23 December); every commit after it holds pages only. Test state of f58dbb43, run by hand in
+**Code tip: `ecbc2c55`** = `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a lock, results shard 3 and the mended `test_agent_shapes`; the 13 test files these reach are green. Test state of f58dbb43, run by hand in
 parts on this machine: 128 test files green, the reds are listed below, the last bracelet files were not finished. **The whole suite has not
 been run in one go on this tip** (step 8). No GitHub check has run on it.
 
@@ -94,7 +94,6 @@ been run in one go on this tip** (step 8). No GitHub check has run on it.
 |---|---|---|
 | `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg" | Came with the facet check `2537fcdb` (PC-10). Either the piece is really coarse or the check takes designed edges for coarse ones: look at the 23 places first |
 | `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | as above |
-| `engine/test_agent_shapes.py` | `KeyError: 'order'` in `handed_over.signed_off_files` | Stated by session 24, on the tip as well; not mended |
 | `engine/bench/test_quick_check.py` line 98 | named an old red by session 30 | Not rechecked by me |
 | `engine/cad/test_shanks.py`, `test_locket.py` | red under `python -P` on the older `33ec7e09` | Not rechecked on this tip |
 | `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
