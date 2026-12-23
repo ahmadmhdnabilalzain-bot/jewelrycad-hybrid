@@ -79,7 +79,7 @@ SIZES = """
 - {name: stone, mm: 1.5, source: photo}
 - {name: bezel wall, mm: 0.4, source: photo}
 """
-VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': ''}
+VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': '', 'models': []}
 
 
 def photo(to: Path) -> Path:
@@ -474,6 +474,7 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     try:
         write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
                  ('write', {'path': 'reading.yaml', 'text': READING}),
+                 ('write', {'path': 'sizes.yaml', 'text': SIZES}),
                  ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
         first, out = build_run(root, 'first', Scripted(write, None))
         assert out['report']['status'] == 'finalizing', (out, first.finished)
