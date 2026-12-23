@@ -66,6 +66,8 @@ STEP_RATIO = 3.0        # a section this many times thinner than its neighbour i
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 # the greedy hot-spot count depends on where the 0.3 mm cell grid falls (91.stl: 9-18 for one mesh, issue #66), so
 # it is counted on grids shifted by these offsets (mm) and judged on the median, independent of pose
+FLOW_POSES_FROM = 8      # a grid pose counting this many feeders or more is read in FLOW_POSES too
+FLOW_POSES = ((0, 23), (1, 45), (2, 90))      # (axis, degrees) of the further grid poses
 FLOW_GRID_OFFSETS = ((0, 0, 0), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1), (0.2, 0.2, 0), (0.2, 0, 0.2),
                      (0, 0.2, 0.2), (0.1, 0.1, 0.1), (0.2, 0.2, 0.2))
 MIN_SOLID_MM3 = 0.01
@@ -1186,15 +1188,16 @@ def sp_triu_nonzero(g):
     return u.row[nz].astype(np.int64), u.col[nz].astype(np.int64)
 
 
-def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
+def cell_graph(F, g, cell=0.3, offset=(0, 0, 0), turn=None):
     """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
-    shifts the cell grid."""
+    shifts the cell grid; turn (3x3) lays it on the piece as if the piece were turned."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     P, T, A, L = F['P'], F['T'], F['A'], F['L']
     # one int64 code per (body, cell), ordered as the rows (L, ix, iy, iz): a 1-D unique, not a row-wise one
     # (np.unique(axis=0) on 2.8 M rows x 9 grids was most of 91.stl's flow time, #368)
-    ijk = np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)
+    Q = P if turn is None else P @ np.asarray(turn, float).T
+    ijk = np.floor((Q + np.asarray(offset, float)) / cell).astype(np.int64)
     ijk -= ijk.min(0)
     dims = ijk.max(0) + 1
     key = ((L.astype(np.int64) * dims[0] + ijk[:, 0]) * dims[1] + ijk[:, 1]) * dims[2] + ijk[:, 2]
@@ -1281,6 +1284,15 @@ def _thin_sections(F, g, G, pairs):
     return out
 
 
+def _turn(axis, degrees):
+    """3x3 rotation about a world axis (0 x, 1 y, 2 z)."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    i, j = [a for a in range(3) if a != axis]
+    R = np.eye(3)
+    R[i, i], R[i, j], R[j, i], R[j, j] = c, -s, s, c
+    return R
+
+
 def check_flow(F, g, ring=None, G=None, hot_only=False):
     """Metal flow on a coarse cell graph of the surface (cells ≈ 0.3 mm, value = median local thickness).
     - feed paths: widest-path bottleneck B(v) from a sprue (maximum spanning tree); v is fed if T(v) ≤ 1.3 B(v)
@@ -1288,8 +1300,8 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
       sprue marks a mass fed only through a thinner neck, with a modulus (V/A) comparison against the neck
     - thick-to-thin transitions: ratio and gradient across adjacent cells
     - sprue suggestions: hot-spot sprues plus fill-length coverage (designer study 122).
-    The hot-spot count is judged on its median over FLOW_GRID_OFFSETS; G (a cell graph) with hot_only=True
-    returns just that count for one grid."""
+    The hot-spot count of one grid pose is its median over FLOW_GRID_OFFSETS; from FLOW_POSES_FROM up the FLOW_POSES
+    are read too and the worst pose counts. G (a cell graph) with hot_only=True returns just the count of that grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components, dijkstra
     G = F['cells'] if G is None else G
@@ -1408,11 +1420,18 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
     from concurrent.futures import ThreadPoolExecutor
     _graph_edges(F, g)               # cached once, before the threads read it
     with ThreadPoolExecutor(FLOW_GRID_THREADS) as ex:
-        counts = [max_hot] + list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True),
-                                         FLOW_GRID_OFFSETS[1:]))
+        def grids(offsets, turn=None):
+            return list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o, turn), hot_only=True),
+                               offsets))
+
+        counts = [max_hot] + grids(FLOW_GRID_OFFSETS[1:])
+        poses = [int(np.ceil(np.median(counts)))]
+        # a count on a grid has a spread: near the limit the piece is read on turned grids as well
+        if poses[0] >= FLOW_POSES_FROM:
+            poses += [int(np.ceil(np.median(grids(FLOW_GRID_OFFSETS, _turn(*p))))) for p in FLOW_POSES]
     hot_grid = {'median': float(np.median(counts)), 'min': int(min(counts)), 'max': int(max(counts)),
-                'counts': [int(c) for c in counts]}
-    max_hot = int(np.ceil(np.median(counts)))
+                'counts': [int(c) for c in counts], 'poses': poses}
+    max_hot = max(poses)
     risky = [m_ for m_ in masses if m_['porosity_risk']]
     v = 'pass'
     if risky or trans['abrupt_count']:
@@ -1431,6 +1450,8 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
         reasons.append(f"{trans['abrupt_count']} abrupt thick-to-thin steps")
     if max_hot > limit:
         v = 'fail'
+    if len(poses) > 1:
+        reasons.append(f'hot-spot feeders {min(poses)} to {max(poses)} over {len(poses)} grid poses; the worst counts')
     reasons += _feeder_reasons(max_hot)
     return {'verdict': v, 'reasons': reasons, 'hot_feeder_limit': limit,
             'extremes': {'hot_feeders': int(max_hot)}, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),

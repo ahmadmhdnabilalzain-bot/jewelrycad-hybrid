@@ -103,16 +103,32 @@ BAD = {'balls on arms': balls_on_arms, 'balls just over': lambda: balls_on_arms(
 
 def flow(mesh):
     """(verdict, feeder count) of the flow check, as analyse reads the triangles."""
+    f = flow_report(mesh)
+    return f['verdict'], f['extremes']['hot_feeders']
+
+
+def flow_report(mesh):
     F = C.thickness_field(C.solid_bodies(np.asarray(mesh.triangles, np.float64)))
     g = C.sample_graph(F)
     ring = C.ring_frame(F['P'])
     F['cls'] = C.classify_regions(F, g, ring)[0]
     F['cells'] = C.cell_graph(F, g)
-    f = C.check_flow(F, g, ring)
-    return f['verdict'], f['extremes']['hot_feeders']
+    return C.check_flow(F, g, ring)
+
+
+def near_the_limit_takes_four_poses():
+    """Under 8 feeders one grid pose is read; from 8 up three more, and the worst of the four decides."""
+    for arms, verdict, n_poses in ((6, 'warn', 1), (16, 'fail', 4)):
+        f = flow_report(balls_on_arms(arms))
+        poses, count = f['hot_spot_grid']['poses'], f['extremes']['hot_feeders']
+        print(f'{arms} arms', f['verdict'], count, 'poses', poses, f['reasons'], flush=True)
+        assert (f['verdict'], count, len(poses)) == (verdict, arms + 1, n_poses) and count == max(poses)
+        assert any(f'over {n_poses} grid poses' in r for r in f['reasons']) == (n_poses > 1)
 
 
 def main(names):
+    if not names:
+        near_the_limit_takes_four_poses()
     wrong = []
     for name, build in {**SOUND, **BAD}.items():
         if names and name not in names:
