@@ -99,12 +99,12 @@ edge at its foot (0.056 mm; now an upright foot of 0.3 mm). **A stored or practi
 the hour-cut case of `test_handed_over` red. Merging it again brings nothing. Re-apply it by hand from `git diff 0b0913af b6ee6c88`, with the test's
 expectation settled first ([fix-30](handover/sessions/fix-30.md)). Until then a design may still be cut off by the old total time.
 
-### Known reds on f58dbb43
+### Known reds on eec66eb1
 
 | Test | What it says | Cause known? |
 |---|---|---|
-| `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg", still red on `eec66eb1` | **Cause found 23 Dec 23:55: the check misreads, the piece is right.** All 23 lie in the square stone seats (link_02 at 24.4, 0, -0.15 and the same place in each like link): a mitred corner, wall, ledge, ledge, wall, all flat planes, turning 50.1, 54.8 and 50.1 deg, 0.18 mm long, which `coarse_faceting` (`engine/detail_metrics.py`) takes for a curve cut in few sides. Mend: tell the two apart, never raise a limit. A coarse curve changes when the part is built with twice the segments, a designed edge stays; so the builder can hand over its designed planes, or the grade compares the two builds. The planted coarse curves of `test_detail_metrics.py` must still be refused |
-| `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | as above |
+| `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg", still red on `eec66eb1` | **Cause found 23 Dec 23:50 (looked at in links 02 and 04, the others are copies): the check misreads, the piece is right.** The creases lie where a claw is notched for a stone's pointed corner (24.4, 0, -0.15 and the same place in each like link): wall, ledge, ledge, wall, all flat planes 0.15 mm wide, turning 51, 55 and 51 deg, which `coarse_faceting` (`engine/detail_metrics.py`) takes for a curve cut in few sides. Mend: tell the two apart, never raise a limit. A coarse curve changes when the part is built with twice the segments, a designed edge stays; so the builder can hand over its designed planes, or the grade compares the two builds. The planted coarse curves of `test_detail_metrics.py` must still be refused |
+| `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | The same cause, looked at: the notch at (48.4, -6.5, 1.9), planes 0.12 mm wide, turning 51, 57 and 51 deg. One mend for both |
 | `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
 | `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
 
