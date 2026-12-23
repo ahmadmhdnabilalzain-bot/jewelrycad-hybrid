@@ -17,11 +17,16 @@ one private zip (`lists/*.yaml` and `used.jsonl`, no photos), captioned "Sealed 
 
    It stops if a list differs from its digest or a photo has changed. A source that throttles leaves photos
    missing: run it again later.
-4. Score only what `scorable` prints. It leaves out every object named in `used.jsonl`:
+4. Score only what `scorable` prints. It leaves out every object named in `used.jsonl` or `spent.txt`:
 
        uv run python tools/photo_bank.py scorable sealed
 
-**When a photo is shown to anyone who builds,** add one line to `used.jsonl` (`{"id": "<the id in the list>"}`) and
-give the owner a new zip. Never run `build` on these lists: it would deal the splits again.
+**When a photo is shown to anyone who builds** (`proof_score.py start` does this itself for the sealed split):
+
+    uv run python tools/photo_bank.py spend <the id in the list>
+
+It writes `used.jsonl` (give the owner a new zip) and one line in [`spent.txt`](spent.txt): the photo's SHA-256 and the
+time. **Commit and push `spent.txt`**: it names nobody and links to nothing, and it keeps the photo spent when the
+machine is lost. Never run `build` on these lists: it would deal the splits again.
 
 Never put the zip, a list, a photo, or an id or link from a list in git, a pull request, a message or a release.
