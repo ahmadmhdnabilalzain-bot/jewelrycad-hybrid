@@ -110,30 +110,40 @@ def test_a_lean_and_a_turn_can_be_given_and_nothing_else_is_guessed():
 
 
 def test_stones_seen_are_never_cast_as_metal():
-    from bench import pair
-    # by hand, one element and one mark to each stud: the finder seats nothing by itself
-    gems = [{'name': f'gem{x}', 'shape': 'stones', 'points': ring(x, 250, 60, 60), 'marked': [[[x - 15, 250], [x + 15, 250]]]}
-            for x in (250, 650)]
-    with tempfile.TemporaryDirectory() as tmp:
-        folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
-            'scale': SCALE, 'elements': studs() + gems})
-        start.start(folder)
-        piece = built(folder)
-        assert len(piece.metal.split(only_watertight=False)) == 2 and piece.stones
-        bead = seats.bead_diameter(piece.stones[0].size_mm[0])              # pave: beads are all that may bite
-        for st in piece.stones:
-            below, above = bites(piece.metal, st, pair._gem(st))
-            assert below <= .02 and above <= .25 * bead + .01, (below, above, bead)
-        text = (folder / 'start.md').read_text()
-        assert '## Not finished' in text and '2 stones seen' in text, text
+    from bench import pair, stones_on_photo
+    found = stones_on_photo.find_stones
+    stones_on_photo.find_stones = lambda photo, points: stones_on_photo.Found(
+        np.asarray([(250, 250), (650, 250)], float).reshape(-1, 2), np.asarray([30, 30], float), np.ones(2), 'read')
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
+                'scale': SCALE, 'elements': studs() + [{'name': 'gem', 'shape': 'stones', 'points': ring(250, 250, 60, 60)}]})
+            start.start(folder)
+            piece = built(folder)
+            assert len(piece.metal.split(only_watertight=False)) == 2 and piece.stones
+            bead = seats.bead_diameter(piece.stones[0].size_mm[0])              # pave: beads are all that may bite
+            for st in piece.stones:
+                below, above = bites(piece.metal, st, pair._gem(st))
+                assert below <= .02 and above <= .25 * bead + .01, (below, above, bead)
+            text = (folder / 'start.md').read_text()
+            assert '## Not finished' in text and '2 stones seen' in text, text
+    finally:
+        stones_on_photo.find_stones = found
 
 
 def test_a_stone_field_that_reads_nothing_is_reported_not_a_crash():
-    with tempfile.TemporaryDirectory() as tmp:                                  # named, but nobody marked its stones
-        folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
-            'scale': SCALE, 'elements': studs() + [{'name': 'gem', 'shape': 'stones', 'points': ring(250, 250, 60, 60)}]})
-        start.start(folder)
-        assert 'mark them by hand' in (folder / 'start.md').read_text()
+    from bench import stones_on_photo
+    found = stones_on_photo.find_stones
+    stones_on_photo.find_stones = lambda photo, points: stones_on_photo.Found(
+        np.asarray([], float).reshape(-1, 2), np.asarray([], float), np.ones(0), 'too few edges')
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
+                'scale': SCALE, 'elements': studs() + [{'name': 'gem', 'shape': 'stones', 'points': ring(250, 250, 60, 60)}]})
+            start.start(folder)
+            assert 'too few edges' in (folder / 'start.md').read_text()
+    finally:
+        stones_on_photo.find_stones = found
 
 
 def test_a_stud_with_a_head_is_the_librarys_claw_setting_not_a_slab():
@@ -216,8 +226,7 @@ def test_a_pairs_stone_fields_are_seated_in_both_castings():
             {'name': f'{side}_{what}', 'shape': shape, 'points': pts, **more}
             for side, x in (('l', 150), ('r', 550)) for what, shape, pts, more in (
                 ('tile', 'plate', square(x), {'thick_mm': 2.0}),
-                ('field', 'stones', [[x + 30, 220], [x + 170, 220], [x + 170, 280], [x + 30, 280]],
-                 {'marked': [[[x + at - 16, 250], [x + at + 16, 250]] for at in (50, 100, 150)]}))]}))
+                ('field', 'stones', [[x + 30, 220], [x + 170, 220], [x + 170, 280], [x + 30, 280]], {}))]}))
         start.start(folder)
         piece = built(folder)
         bodies = sorted(piece.metal.split(only_watertight=False), key=lambda b: b.bounds[0][0])
