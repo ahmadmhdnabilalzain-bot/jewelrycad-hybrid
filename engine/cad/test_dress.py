@@ -20,7 +20,8 @@ FAR = np.array([1000.0, 0, 0])
 def signed(piece, kind: str, size: float) -> None:
     order = checklist.Order(kind, design=kind, bodies=piece.solid.decompose().__len__(), length_mm=size)
     with tempfile.TemporaryDirectory() as out:
-        rep = checklist.sign_off(seats.manifold_to_trimesh(piece.solid), [], order, out, photo_stones=[])
+        rep = checklist.sign_off(seats.manifold_to_trimesh(piece.solid), [], order, out, photo_stones=[],
+                                 assembly=piece.assembly)
     assert rep["castable"], rep["failing"]
 
 
@@ -43,6 +44,13 @@ def test_toggle_cufflinks():
     pair = dress.cufflinks(16.0, "toggle")
     assert [b["item"] for b in pair.bought] == ["swivel (toggle) back, riveted"] and pair.bought[0]["qty"] == 2
     assert all((pin ^ pair.solid).volume() < 1e-6 for pin in pair.rivets), "the rivet does not go through the ears"
+    signed(pair, "cufflinks", 16.0)
+
+
+def test_chain_link_cufflinks():
+    pair = dress.cufflinks(16.0, "chain")
+    assert len(pair.solid.decompose()) == 6 and pair.bought == []   # per cufflink two faces and the ring cast through both
+    assert len(pair.assembly.links) == 4
     signed(pair, "cufflinks", 16.0)
 
 
