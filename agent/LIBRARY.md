@@ -13,6 +13,7 @@ leaves, plates and pendants filled with lattice. Scrolls inside a frame are not 
 - Patterns: diamond, grid, hex, scales, flower_of_life (cell from 3 mm) and star (hemp-leaf stars, cell = the
   triangle's side, from 2.6 mm at a 0.25 wire: the densest star the 0.4 mm opening rule allows). The star is for framed shapes, not round a
   whole band.
+- A small ball closes the frame at the base and the tip, unless that end is a straight edge over three rails wide.
 - Wires of different directions lie a little over and under each other. Where a cell is cut too small at a rail, the
   short wire is left out, not webbed over.
 - On request: `cord` (twisted second rail, from 0.6), `grain` (a granule on each crossing, from 0.4).
@@ -57,8 +58,9 @@ metal, centres = granules.field(mm, face=filigree.surface(mm, base, tip, cup=1.0
 A petal or leaf drawn in twisted wire (2 or 3 strands), with ribs in the same rope and, if wanted, a lattice inside.
 `ring` turns one traced petal round the flower's middle and joins the petals by a rope ring through their bases.
 Range: rope 0.6 to 1.6 mm, 3 to 12 petals, base at least 1 mm from the middle; length, cup and curl as
-`filigree.petal`. Petals that leave slivers under 0.4 mm (too wide for their count) are refused. The outline is followed
-point to point, so trace enough points for a smooth curve.
+`filigree.petal`. Petals that leave slivers under 0.4 mm (too wide for their count) are refused. No bend is tighter than
+1.5 ropes (a sharper one bunches the strands): a traced corner comes out round, and a petal narrower than that is
+refused. `border.rope` rounds its line the same way.
 
 ```python
 metal = rope.petal(mm, base, tip, rope=.9, cup=1.0, ribs=[[base, tip]])   # mm: round the petal on the photo
@@ -71,7 +73,8 @@ metal = rope.ring(mm, base, tip, 5, centre=middle, rope=.8, cup=1.0)      # one 
 An openwork ring shank: two rails, a lattice between them flush with the outside, and a solid sizing plate at the back.
 It goes once round the finger; fuse the head on top. Read off the photo: width, cell, pattern, rail.
 Range: bore 14 to 23 mm, width 4 to 14, thickness 1.0 to 2.2, rail 0.8 to 1.6, at least 1.5 mm between the rails,
-plate 6 mm up to half the ring. The finger hole is cut exactly.
+plate 6 mm up to half the ring. The finger hole is cut exactly. The plate runs out 2.5 mm further along each rail
+than in the middle, and the lattice ends on a rail of its own along that edge.
 
 ```python
 metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
@@ -90,16 +93,18 @@ metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10)
 metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
 ```
 
-## Looped or arcaded gallery (`gallery.ring`)
+## Looped, arcaded, trellis or scroll gallery (`gallery.ring`)
 
-The open wire work under a head: a foot rail, a top rail, and loops or round arches between them, on a plan that
+The open wire work under a head: a foot rail, a top rail, and loops, round arches, a crossed-bar
+trellis or mirrored pairs of curls (`scroll`, a bay from 6 wires wide) between them, on a plan that
 narrows to 0.8 at the foot. Union it with the head; z = 0 is the foot rail. Range: top 3 to 25 mm, oval up to 1.8,
 wire 0.6 to 1.4, rail 0.7 to 2.0, at least 5 bays, height from half the two diameters plus wire plus 0.4. Small loops
-close their corners solid. Windows cut in a wall: `seats.open_gallery`.
+close their corners solid. A loop swells at its sides and blends into the rails. Windows cut in a wall: `seats.open_gallery`.
 
 ```python
 metal = gallery.ring((9, 7), height=3, count=10, style='arches')
 metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.8)
+metal = gallery.ring((11, 9), height=3.5, count=6, style='scroll', wire=.6)
 ```
 
 ## Milgrain or rope border (`border.milgrain`, `border.rope`)
@@ -126,11 +131,11 @@ metal = region.textured(metal, traced, 'hammered')
 metal = region.textured(metal, traced, 'florentine', angle_deg=30)
 ```
 
-## Ribbed rosette (`star_rosette.rosette`)
+## Petal rosette (`star_rosette.rosette`)
 
-Ribbed petals round a folded star with a bead, by size and petal count; one star tip under each petal. Range: 9 to
-25 mm over the tips, 6 to 16 petals. Smaller or with fewer petals they come off the star. A stone seat in the middle:
-`cad.rosette.ribbed_rosette(centre='seat')`. Flat star and quatrefoil outlines: `bench.straps.star`.
+Cupped petals with a midrib crease, a groove each side and a turned lip (`bench.wrapped_leaf`) round a beaded dome, by
+size and petal count. Range: 9 to 25 mm over the tips, 6 to 16 petals. The caged ribbed rosette of a dome ring:
+`cad.rosette.ribbed_rosette`. Flat star and quatrefoil outlines: `bench.straps.star`.
 
 ```python
 metal = star_rosette.rosette(14, 8)
@@ -154,3 +159,49 @@ table = finish.fill_table(fills)                       # as export.deliver takes
 
 Each was traced on one training photo (rg154, rg190/rg230, rg158) and finds no other ring. Do not pick them for a new
 ring.
+
+## Scalloped halo (`halo.scalloped`)
+
+`cad.heads.halo_head`'s plate, melee seats and shared beads, with a round lobe about every stone; the seats are cut.
+Range: centre 3 to 14 mm (any shape halo_head takes), melee 0.9 to 2.0. The centre's own head is not here.
+
+```python
+metal, stones = halo.scalloped('round', 5, 5, melee=1.0)
+metal, stones = halo.scalloped('oval', 8, 6, melee=1.3)
+metal, stones = halo.scalloped('cushion', 7, 7, melee=1.6)
+```
+
+## Woven claws (`woven.claws`)
+
+Claws for a round stone whose bars cross on the way up, closed over the stone, seat cut. Range: stone 3 to 10 mm,
+4 or 6 claws, wire 0.6 to 1.2. The casting form with open claws: `bench.claws.open_claws`.
+
+```python
+metal, stones = woven.claws(4, 4, wire=.7)
+metal, stones = woven.claws(6.5, 6)
+metal, stones = woven.claws(9, 6, wire=1.0)
+```
+
+## Against the designers' files (`bench.standard`, ac4d37bb)
+
+One example of each part, graded as the work named. Below a designer range is a shortfall to weigh, not a casting
+failure. A bare plate under a border or texture counts against "detail". "Passes" is inside on every measure read
+(openings, detail, edges, walls, polish, as the work has them); "from" is the low end of the designers' range.
+
+| Part | As | Result |
+|---|---|---|
+| filigree.petal | filigree | passes |
+| granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
+| rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.44 (from 0.73) |
+| shank.lattice | openwork | short: openings 6.0 (from 9.9), detail 0.69 (from 0.73), edges 0.01 (from 0.23) |
+| lace_dome.dome | openwork | short: openings 3.5 (from 9.9), detail 0.31 (from 0.73) |
+| gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
+| gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
+| gallery.ring, scroll | openwork | short: openings 6.4 (from 9.9), edges 0.12 (from 0.23) |
+| halo.scalloped, stones not counted | pave | short: detail 0.61 (from 0.66) |
+| woven.claws | openwork | short: openings 7.7 (from 9.9) |
+| border.milgrain | pave | short: detail 0.23 (from 0.66) |
+| border.rope | plain | passes |
+| region.textured | plain | passes |
+| cells.field | plain | passes |
+| star_rosette.rosette | filigree | short: no openings, fine detail 0.20 (from 0.62), detail 0.58 (from 0.90) |
