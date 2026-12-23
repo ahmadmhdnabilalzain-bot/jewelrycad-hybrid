@@ -62,10 +62,10 @@ def cable_link(wire: float) -> Link:
 LINKS = {"curb": (curb_link, CURB_WIRE), "cable": (cable_link, CABLE_WIRE)}
 
 
-def scaled(kind: str, karat: int) -> Link:
-    """The style with the karat's wire floor."""
-    style, wire = LINKS[kind]
-    return style(F.karat_value(wire, "round", karat))
+def scaled(kind: str, karat: int, wire: float | None = None) -> Link:
+    """The style with the karat's wire floor; `wire`: a finer 18k wire than the style's own."""
+    style, own = LINKS[kind]
+    return style(F.karat_value(wire or own, "round", karat))
 
 
 def evenly(loop: np.ndarray, step: float = STEP) -> np.ndarray:
@@ -88,7 +88,8 @@ def centreline(link: Link, stretch: float = 0.0, side: int = 1, n: int = 4000) -
     xy = xy[np.r_[True, np.linalg.norm(np.diff(xy, axis=0), axis=1) > 1e-9]]
     nominal = xy[:, 0] - np.clip(xy[:, 0], min(shift), max(shift))
     angle = -np.radians(link.twist_deg) / link.pitch * nominal
-    return evenly(np.c_[xy[:, 0], xy[:, 1] * np.cos(angle), xy[:, 1] * np.sin(angle) * link.flatten])
+    return evenly(np.c_[xy[:, 0], xy[:, 1] * np.cos(angle), xy[:, 1] * np.sin(angle) * link.flatten],
+                  STEP * min(1.0, link.wire / CABLE_WIRE))  # a finer wire bends tighter: closer points
 
 
 def _frames(path: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -261,7 +262,7 @@ def _notes(design: Design, link: Link, links: list, joints: list, size_how: str)
 def build(design: Design) -> Piece:
     if design.kind not in LINKS:
         raise BraceletError(f"chain: kind {design.kind!r} is not one of {sorted(LINKS)}")
-    link = scaled(design.kind, design.karat)
+    link = scaled(design.kind, design.karat, design.wire_mm)
     target, size_how = sizing.flexible_length(design)
     closing = ends.closing_length(design.karat)
     links, stones, joints = cast_links(link, target - closing, design.gems, design.karat)

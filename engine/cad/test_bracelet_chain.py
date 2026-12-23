@@ -18,6 +18,7 @@ import export  # noqa: E402
 import final_check  # noqa: E402
 import joints as J  # noqa: E402
 import seats  # noqa: E402
+import weight  # noqa: E402
 from cad import bracelets as K  # noqa: E402
 from cad import quality  # noqa: E402
 from cad.bracelets import chain, check, ends  # noqa: E402
@@ -128,6 +129,18 @@ def an_anklet_is_a_chain_at_ankle_length():
     assert "240" in " ".join(map(str, K.read(spec, K.Order(), karat=18).decisions))
 
 
+def a_plain_anklet_is_a_fine_chain():
+    """With no chain named it is the finest cable a casting can give, not a bracelet's 9 mm links (35 g)."""
+    spec = DS.from_dict({"piece": {"category": "bracelet", "type": "bracelet.anklet"}})
+    piece = chain.build(K.read(spec, K.Order(), karat=18))
+    mesh = seats.manifold_to_trimesh(piece.metal())
+    grams = mesh.volume * weight.density("18k", "yellow") / 1000
+    assert piece.kind == "cable" and mesh.extents[1] < 3.6 and grams < 12.0, (piece.kind, mesh.extents, grams)
+    assert detail_metrics.printer_ready(detail_metrics.measure(mesh))["pass"]
+    cast = quality.gate(mesh, kind="bracelet", karat=18)
+    assert cast["verdict"] == "pass", cast["failing"]
+
+
 def stretched_end_links_hold_no_metal_twice():
     """The end links take up the remainder: stretched, the twisted curb wire folded into itself and every curb chain
     failed the sign-off's overlap check."""
@@ -195,6 +208,7 @@ def refuses_what_does_not_fit():
 def main():
     names_the_clasp_that_was_read()
     an_anklet_is_a_chain_at_ankle_length()
+    a_plain_anklet_is_a_fine_chain()
     stretched_end_links_hold_no_metal_twice()
     reports_a_close_gap()
     centrelines_are_linked()

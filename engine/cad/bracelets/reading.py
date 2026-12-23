@@ -10,6 +10,8 @@ import recommend as R
 from .model import BANGLE_KINDS, BEADED_BOX, BraceletError, Design, Gem, Order
 
 ANKLET_MM = 240.0  # taxonomy bracelet.anklet: 9-10 in fits most adult women
+# the finest cable a casting gives: below 0.87 its links come closer than the 0.3 mm casting gap (chain.cable_link)
+ANKLET_WIRE_MM = 0.9
 
 # words in the piece type / subtypes / techniques / notes / findings -> the surface or family (whole words only)
 _SURFACE_WORDS = {"braid": ("braid", "braided", "plait", "plaited", "woven", "weave"),
@@ -130,5 +132,6 @@ def read(spec, order: Order = Order(), karat: int = 18) -> Design:
     if spec.piece.type.startswith("bracelet.anklet") and order.length_mm is None:
         order = replace(order, default_mm=ANKLET_MM)
         decisions.append(("length", f"{ANKLET_MM:.0f} mm", "an anklet with no size ordered: assumed"))
-    return Design(kind, order, tuple(gems), int(karat), surface, frozenset(f.type for f in spec.findings),
-                  tuple(decisions), _unbuilt(spec, kind, gems))
+    wire = ANKLET_WIRE_MM if spec.piece.type.startswith("bracelet.anklet") and kind == "cable" else None
+    return Design(kind, order, tuple(gems), int(karat), surface=surface, findings=frozenset(f.type for f in spec.findings),
+                  decisions=tuple(decisions), unbuilt=_unbuilt(spec, kind, gems), wire_mm=wire)
