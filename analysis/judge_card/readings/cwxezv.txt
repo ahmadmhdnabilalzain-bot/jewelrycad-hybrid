@@ -1,0 +1,9 @@
+WRONG | main | Setting outline and proportions | square block, about as wide as it is tall, just enclosing the stone | upright rectangle, nearly half taller than wide, reaching above and below the stone
+SAME | main | Stone | one large round brilliant filling the setting | one large round brilliant, same size and place
+WRONG | main | Four corner claws | square pyramid-topped claws, gripping the stone at its four corners close to its edge | claws drawn out to tall rectangles and moved apart, the upper pair standing well above the stone and the lower pair reaching far below it
+WEAK | minor | Pyramid facets on the claws | low four-sided pyramid on each claw | same pyramid, but stretched and with a steeper point
+WRONG | minor | Lower edge of the setting | two short feet turned inwards directly under the stone, with a narrow gap between | the feet hang clearly below the stone with an open space above them
+EXTRA | minor | Ring of the seat under the stone | not visible, the stone covers it | a curved gold ring shows under the lower edge of the stone, and bits of the gallery show above its upper edge
+WEAK | minor | Side loops | small round loop at each upper corner, level with the upper claws | same loops, slightly stretched upright
+SAME | main | Chain | long oval cable links, alternately seen from front and edge, in a straight V on both sides | same links, number and angle
+WORST: reduce the height of the setting by about a quarter so that it is square again and the four claws sit tight on the edge of the stone.

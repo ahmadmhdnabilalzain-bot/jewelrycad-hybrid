@@ -1,0 +1,12 @@
+WRONG | main | Overall outline and proportions | round key head and a stem about one and a half times as long as the head | the whole piece pulled lengthwise by about a third at the same width; the key runs out of the picture at the bottom
+WRONG | main | Outer ring of the key head | true circle, as wide as it is tall | upright oval, about one third taller than wide
+WRONG | main | Openwork star rosette in the head | regular eight-pointed star with an even flower lattice inside | same lattice and number of points, but drawn out into a tall oval, the points at top and bottom long and narrow
+WEAK | main | Centre stone | one small round stone in the middle of the rosette | one small stone in the same place, but its setting is drawn out to an oval
+WEAK | main | Key stem | slender turned stem, thin in the upper part and swelling towards the middle | same turned shape, but longer for its thickness
+SAME | minor | Turned collars on the stem | small collar under the head and a group of rings at mid length | same collar and group of rings
+WEAK | main | Key bit | squarish plate at the lower right with cut corners, a slot from the right and a star-shaped cutout | same plate, slot and cutout, but taller for its width
+SAME | minor | Star engraving on the bit | faint line pattern around the cutout | same line pattern around the cutout
+UNSEEN | minor | Knob at the end of the stem | small rounded knob below a collar | cut off by the edge of the picture in the photo's view
+SAME | minor | Hanging loop on the head | small ring on top of the head, hung in a chain link | same small ring and link
+WEAK | main | Chain | oval cable links falling in a wide open curve | same oval cable links, but the curve falls more steeply on both sides
+WORST: bring the length of the whole piece back by about a quarter so that the key head is a true circle.

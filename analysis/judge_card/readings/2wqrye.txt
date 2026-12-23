@@ -1,0 +1,11 @@
+MISSING | main | Large round centre stone | one round brilliant, clearly the largest, in the middle of the flower below the band | nothing there, only empty space
+MISSING | minor | Prongs of the centre stone | three round bead prongs at upper left, lower left and right of the stone | none
+WRONG | main | Upper open diamond petal | complete diamond outline with a pointed diamond opening, its two legs running down to the centre stone | only the upper half: an arrowhead cut off raggedly at the band, legs and lower half of the opening gone
+WRONG | main | Right open diamond petal | complete broad diamond pointing right, with a diamond opening | only a thin loose sliver floating to the lower right of the band, joined to nothing
+MISSING | main | Lower open diamond petal | complete diamond pointing down, with a diamond opening, hanging below the centre stone | not there
+WRONG | main | Lower branch of the split band | narrow branch leaving the band at the left and running to the centre stone, which it carries | branch is cut off at a slant half way and ends free in the air
+WRONG | main | Overall outline | three-petalled flower reaching far below the band, about twice as tall as the band alone | a narrow band with a small peak on top; nothing of the flower below it
+SAME | main | Main band | slim flat plain band | same slim flat band
+SAME | main | Row of small stones in the band | round brilliants in one row across the front, five clear of the petal at each side | same row of round brilliants, same length and size, five clear at the left and right
+SAME | minor | Bead prongs of the stone row | pairs of small beads between the stones along both edges | same pairs of beads
+WORST: rebuild the whole flower: the large round centre stone with its three prongs and the three complete open diamond petals around it, carried by the lower branch run through to the stone.

@@ -1,0 +1,10 @@
+WEAK | main | Overall outline | closed round line bracelet, seen as a flat ellipse with a narrow opening | same closed line bracelet with links of the same size, but the ellipse is fuller and the opening looks deeper from front to back
+SAME | main | Stones | square princess-cut stones set edge to edge all round | same square princess-cut stones, same size and number in view
+SAME | main | Box links | separate square box settings, one per stone, all of one size, with a fine gap between | same box links, width and gaps
+SAME | minor | Corner claws | small square claws at the four corners of every stone | same square claws
+SAME | minor | Openings in the upper sides of the links | rectangular window in the upper side of each link | same window
+SAME | minor | Backs of the links | open square frames, joined by short hinge pieces | same open frames and hinge pieces
+SAME | main | Clasp box | link with plain plate and round hole beside a longer box with a cutout for the tongue | same plate, round hole and longer box with cutout
+SAME | minor | Safety bar on the clasp | flat upright bar over the clasp, hinged on a small barrel at the top and reaching below the edge | same bar, barrel and length
+SAME | minor | Push button of the clasp | small ribbed oval knob on a short pin above the clasp | same ribbed knob in the same place
+WORST: nothing

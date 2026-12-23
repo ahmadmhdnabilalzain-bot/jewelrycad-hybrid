@@ -1,0 +1,9 @@
+WRONG | main | Band | slim round-backed band closed all the way up to the head on both sides | band is broken: the upper left part up to the head is missing and the band ends in a cut stump, joined to the head only on the right
+WRONG | main | Curved frame of the head | wire frame closed all round, with four sides and pointed corners, one rounded corner at the lower left | the lower left part of the frame is gone; the wire ends abruptly at the left and at the front, leaving a large bite
+WRONG | main | Stone cluster | 7 round stones: one in the middle with six around it | 5 round stones; the two at the lower left of the flower are missing
+SAME | minor | Cut and size of the remaining stones | round brilliants, all the same size | round brilliants of the same size, in the same places
+WRONG | minor | Prongs | round bead-tipped prongs between and around all seven stones | the same prongs round the upper and right stones, those at the lower left missing, so the middle and outer stones stand partly unheld
+WRONG | minor | Openwork between frame and cluster | struts with angular openings on all sides of the cluster | same struts and openings at the top and right, none at the lower left
+WRONG | minor | Base under the head | small rounded base sitting on the band | cut through, with a flat raw face and a sharp point hanging down
+SAME | minor | Upper and right side of the frame | thin rounded wire in a sweeping curve with sharp corner at upper left and lower right | same wire, curve and corners
+WORST: restore the missing piece at the upper left: close the band up to the head, close the frame and put back the two missing stones with their prongs.

@@ -1,0 +1,11 @@
+WRONG | main | Front half of the bangle | one smooth tube curving unbroken from the hinge at the left to the clasp at the right | a section left of centre is cut out and turned upright, standing across the bangle like a post; open tube ends and a wide gap in the front
+WRONG | main | First square setting from the left | square block sitting in line on the tube near the left end, bead rows at top and bottom | block sits on the upright piece, turned a quarter, with its bead rows at left and right
+WRONG | main | Second square setting from the left | complete square block with three beads above and three below | its left part is cut off, with a jagged edge, the stone standing over the cut and the bead rows incomplete; the cut-off part sits at the top of the upright piece
+SAME | main | Third and fourth square settings | two square blocks at even spacing in the right half, three beads above and below | same two blocks, beads and spacing
+SAME | main | Stones | 4 round brilliants, one in each block | 4 round brilliants in view, one in each block
+SAME | minor | Stone settings | round cup with small prongs in the recessed face of each block | same cup and prongs
+WRONG | minor | Twisted wire round the tube | thin rope wire winding round the tube from the left end through all gaps between the blocks to the right end | right half the same, but at the left the wire is interrupted and runs over the upright piece in the wrong direction
+SAME | main | Back half of the bangle | plain smooth round tube | same plain tube
+SAME | minor | Hinge and clasp blocks | plain squarish collars at the left and right end | same collars
+SAME | minor | Small rings at the clasp | two small rings, one standing on top and one at the side of the right collar | same two rings
+WORST: turn the upright section left of centre back into the line of the bangle, so that the tube is closed and all four square settings sit complete in one even row.

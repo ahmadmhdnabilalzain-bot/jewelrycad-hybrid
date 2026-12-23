@@ -1,0 +1,11 @@
+MISSING | main | Large scroll at the far left of the ornament | thick wire sweeping out to the left and curling in to a round end | not there; the wire is cut off just behind the small upper scroll
+WRONG | main | Lower scroll on the band | large open S-shaped scroll left of the stone, curling in to a round end over the band | only a short crescent-shaped stump lying on the band
+MISSING | main | Inner scroll left of the stone | open curl between the far left scroll and the stone setting, touching both | not there
+WEAK | minor | Small scroll at the top | closed curl rising behind the main wire | same curl in the same place, but cut off flat at its left side
+SAME | minor | Double wire to the right of the stone | two wires side by side running down to the band behind the stone, with small slots between | same two wires and slots
+SAME | main | Stone | one small round brilliant | one small round brilliant
+SAME | main | Stone setting | tall plain round tube standing at the edge of the band | same tube, size and height
+WRONG | main | Band left of the stone | even slim band running up to the setting under the scrolls | upper part of the band is cut away in a long hollow, very thin beside the setting and with a sharp step where the full width begins again
+SAME | main | Rest of the band | slim plain band with softly rounded outside | same slim band
+WRONG | main | Outline of the head | wide airy ornament of curls spreading to the left of the stone | a narrow remnant above the stone; the left side is empty
+WORST: rebuild the ornament left of the stone: the large far left scroll, the inner scroll and the lower scroll with its curled end, and fill the band to its full width under them.

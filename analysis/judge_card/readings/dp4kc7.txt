@@ -1,0 +1,12 @@
+WRONG | main | Band outline and wall | one unbroken wide flat ring, even width and height all round | a section of the band at the upper front is cut out, turned and tilted out of the wall: it stands up as a loose block with a step on the right, a gap in the rim below it and a curved edge overlapping the left
+WRONG | main | Small leaf-and-scroll rosette at the front centre | rosette lies in the band surface between the two large scroll motifs, its branching stem pointing to the upper left | rosette sits on the turned block, so its stem points to the lower left, and it no longer sits between the two large motifs
+WRONG | main | Large heart-shaped scroll motif left of centre | complete pair of mirrored C-scrolls with leaf sprays running down to the left stone | cut in two: only the leaf sprays stay in the band by the stone, the scroll half is turned round on the tilted block and cut off at its lower edge
+SAME | main | Large heart-shaped scroll motif right of centre | mirrored C-scrolls with leaf sprays reaching to the right stone | same motif, same place and size
+SAME | main | Round blue stones on the outside | two round faceted blue stones in view, one at the left and one at the far right | two round blue stones, same places and size
+SAME | minor | Stone settings | four heavy round posts around each stone, standing above the band | the same four round posts
+WRONG | main | Lower plain rim | wide smooth raised rim running unbroken along the front edge | rim is interrupted below the centre: a piece is missing between the cut at the left and the step at the right, with the block hanging over it
+WEAK | minor | Upper plain rim | wide smooth raised rim, unbroken | rim runs through, but the tilted block touches and covers its inner edge at the centre
+WRONG | minor | Fine grooves beside the rims | a thin straight line along each rim, following the band | lines stop at the block and one runs crosswise over the band on the turned piece
+SAME | minor | Scrollwork below the left stone | leaf and scroll relief continuing down the left side | same relief in the same place
+SAME | minor | Small round blue stone inside the band | one small round blue stone flush in the inner wall | one small round blue stone in the same place
+WORST: put the cut-out, turned and tilted section at the upper front back into the band, so that wall, lower rim, rosette and left scroll motif run through unbroken.

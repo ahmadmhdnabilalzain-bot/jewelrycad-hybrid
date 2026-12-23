@@ -1,0 +1,13 @@
+WRONG | main | Overall outline and proportions | ring about as tall as it is wide, round finger opening, low broad dome | same width but pulled upwards by roughly a fifth: the finger opening is a tall oval and the head and shank run out of the picture at top and bottom
+WEAK | main | Domed openwork head | low, broad, softly rounded dome | same openwork dome, but steeper and higher for its width
+SAME | main | Beaded flower at the top of the dome | cluster of grains in the middle with rings of pointed petals around it | same grain cluster and pointed petals
+SAME | minor | Zigzag collar around the flower | ring of pointed teeth with openings under it | same toothed ring with the same openings
+SAME | main | Radiating beaded loops | long petals of twisted wire with rows of grains, spread around the flower | same loops, same arrangement and grains
+SAME | main | Grain-filled paisley leaves at the corners | drop-shaped leaf packed with grains, curling into a small scroll | same leaf, grains and scroll in the same place
+SAME | minor | Small wheel rosette under the leaf | round disc with spokes and a centre grain | same disc with spokes and centre grain
+SAME | main | Shoulder panels | pointed panel with beaded border, group of large oval drops, grain field and short bars | same panel with the same drops, grains and bars
+SAME | main | Openwork gallery along the wavy lower edge of the head | wavy strip pierced with a row of upright slots | same wavy strip and slots
+SAME | minor | Pierced side edge of the shank | row of small oval holes running round the band | same row of oval holes
+SAME | minor | Twisted wire and grain borders | fine rope line along gallery and shank edges | same rope and grain lines
+SAME | minor | Pierced slots inside the shank | double rows of small rectangular slots ending in a plain back | same double rows and plain back
+WORST: reduce the height of the whole ring by roughly a fifth so the finger opening is round again and the dome low and broad.

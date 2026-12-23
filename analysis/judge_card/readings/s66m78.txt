@@ -1,0 +1,10 @@
+WEAK | main | Overall outline and proportions | slim ring with an open looped head standing clearly above the back of the band | same outline, but the back of the band sits a little higher behind the head, so the loop and the point rise less above it
+SAME | main | Flat band | plain flat band of even width, bending down on both sides into the head | same band, same width and bends
+SAME | main | Large open wire loop | round wire in a big egg-shaped loop, crossing over the left band end and joining the right one below | same loop, same thickness, crossing and joint
+SAME | main | Pointed peak | left band end rises to a sharp point and folds down in a narrower leg to the stone row | same sharp point and same narrow leg
+SAME | main | Wave-shaped stone row | curved row swelling in the middle, bending down at the right end with a small tip at the left | same wave, same tip and bend
+SAME | main | Stones | 6 round brilliants, largest in the middle, smallest at the right end | 6 round brilliants with the same grading
+SAME | minor | Prongs | small round bead prongs shared between the stones along both edges | same bead prongs in the same places
+SAME | main | Right band end under the stone row | band tapers upwards and passes under the stone row | same taper, passing under the row
+SAME | minor | Small opening under the right end of the row | little triangular opening with a small bar between row and band | same opening and bar
+WORST: nothing

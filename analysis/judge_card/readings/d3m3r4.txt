@@ -1,0 +1,9 @@
+SAME | main | Overall form | pair of single-stone ear studs, one turned to the side and one seen from the front | same pair, same size and position
+SAME | main | Stones | one large round brilliant in each stud | one large round brilliant in each stud
+WRONG | main | Prongs of the left stud | four round prongs with ball tips, the lower right one reaching up over the edge of the stone | only three complete; the lower right prong is cut off flat behind the stone, its ball tip is missing and it does not hold the stone
+SAME | main | Prongs of the right stud | four round prongs with ball tips gripping the stone at four corners | same four prongs and ball tips
+WEAK | minor | Rings of the basket on the left stud | two round wire rings joined to the prongs, running unbroken behind the stone | same two rings, but the front one ends short at the cut lower right prong
+SAME | minor | Rings of the basket on the right stud | round wire ring showing above the stone between the upper prongs | same ring
+SAME | minor | Post of the left stud | straight round post with fine screw thread to a rounded end | same threaded post and rounded end
+WEAK | minor | Post of the right stud | short view of a round post, rising nearly upright from behind the setting | same post, but leaning a little more to the left and showing a little shorter
+WORST: complete the lower right prong of the left stud up over the edge of the stone and give it its ball tip.

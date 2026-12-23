@@ -1,0 +1,13 @@
+SAME | main | Monkey's back and body | smooth arched body forming the top and rear of the ring | same arched body and outline
+SAME | main | Monkey's head and face | rounded head with heavy brow, deep eyes, muzzle and small ears, looking down over the band | same head, face and ears in the same place
+SAME | main | Arm and hand at the left | bent arm reaching down, hand with spread fingers gripping the band | same arm and hand
+WRONG | main | Arm and hand at the right | long forearm running unbroken from the elbow down to the left, the hand spread flat on the band beside the other hand | arm is cut off just below the elbow; the forearm and hand sit on a separate piece turned to point down and to the right, out over the finger opening
+WRONG | main | Band shoulder under the hands | one continuous curved surface from the head down to the stone row, with a clean edge to the finger opening | a large round piece is cut out, turned and tilted: a dark hole at the left, loose curved plate sticking into the finger opening at the right, front edge of the band gone
+WRONG | minor | Engraved crack lines on the shoulder | thin irregular raised lines scattered evenly between the hands and the stone row | the lines break off at the cut and continue in another direction on the turned plate
+WEAK | minor | Raised rim above the stone row | plain double ridge right across the band | same ridge, but ended raggedly at its right end by the cut
+SAME | main | Stone row across the band | 5 round brilliants in view | 5 round brilliants, same size and place
+SAME | minor | Bead prongs of the stone row | round beads in pairs between the stones | same pairs of beads
+SAME | main | Plain lower band | smooth band, wide at the front and tapering to the bottom | same band and taper
+SAME | minor | Openings behind the head and at the rear | small angular openings under the body and a rounded one at the rear side | same openings in the same places
+UNSEEN | minor | Colour of the metal | one rose colour over the whole ring | monkey white and band rose in the polished picture, one rose colour in the matt picture
+WORST: put the cut-out and turned piece of the shoulder back in place, so that the right forearm runs from the elbow to the hand on the band and the band edge is closed again.

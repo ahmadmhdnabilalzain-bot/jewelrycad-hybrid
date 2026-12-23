@@ -1,0 +1,10 @@
+WRONG | main | Left arm of the band | slim round-backed arm sweeping from the left side to the small round setting and joined to it | arm ends in a cut stump soon after the bend at the left; the whole front stretch up to the small setting is missing
+WEAK | main | Rest of the band | slim band, flat inside and rounded outside, closed round the back and seen as a flat ellipse | same band, but the ellipse stands a little fuller, so the back of the band shows clear above the large disc instead of touching it
+SAME | main | Right arm of the band | arm sweeping in a soft wave up to the right side of the large disc | same arm and joint
+SAME | main | Large round disc setting | deep round cup with a smooth rounded rim | same cup and rim, same size
+SAME | main | Stones in the disc | 7 round brilliants, one in the middle and six around it | 7 round brilliants in the same arrangement
+SAME | minor | Bead prongs in the disc | small round beads between the stones | same beads
+SAME | main | Small round setting below the disc | plain round tube with a thick rim, just under the disc | same tube, rim and place
+SAME | main | Stone in the small setting | one round brilliant | one round brilliant
+SAME | minor | Link between disc and small setting | short narrow bridge | same short bridge
+WORST: restore the missing front stretch of the left arm, so that the band runs from the left side to the small round setting and is joined to it.

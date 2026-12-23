@@ -1,0 +1,10 @@
+WEAK | main | Overall outline and proportions | slim ring with a wide eye-shaped head; a narrow slit stays open between the lower frame arm and the back of the band | same outline, but the ring is a touch shallower, so the lower frame arm just meets the back of the band
+SAME | main | Eye-shaped open frame | two rounded bars bowing apart and meeting in a point at each side | same two bars, same bow and points
+SAME | main | Diamond-shaped stone cluster | stones set in a square standing on its corner, 3-2-3-2-3 | same cluster, same pattern, position and size
+SAME | main | Stones | 13 small round brilliants | 13 small round brilliants
+SAME | main | Prongs | tall round flat-topped posts, four around every stone and shared between neighbours | same posts, same height and arrangement
+SAME | minor | Openings between the stones | small gaps between the posts, open to the back | same gaps
+SAME | main | Open space around the cluster | cluster hangs free in the frame, joined only at its upper and lower corner | same free space, joined at the same two corners
+SAME | minor | Joints of the frame with the band | the bars run into each other with a pointed inner corner, one lapping softly over the band | same joints and pointed inner corners
+SAME | main | Band | slim plain polished band, rounded outside and flat inside | same slim plain band
+WORST: nothing
