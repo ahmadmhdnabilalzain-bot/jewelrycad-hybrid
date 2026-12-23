@@ -86,6 +86,11 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
+In `engine/cad`, these serve only the old automatic path (`job.py`) and are not for the workbench: `intent`, `plan`,
+`fit`, `coverage`, `content`, `compare`, `categories`, `isolate`, `eye_halo`, `eye_head`,
+`motif_heads`, `reading_heads`, `rosette`, `dome`, `blend`, `band_field`, `side_stones`. Several of their heads are one
+training ring's own shape. For rows use `row_head`; for a head at each end of an open band, `end_heads`.
+
 Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.
 
 Rules of construction: the finger hole, stone seats and moving parts are always exact CAD, cut or added last. Settings
