@@ -5,8 +5,8 @@
     problems(metal, (word,), ordered='Sara')    # [] when the word stands on the metal and is the one ordered
 
 Any script the fonts hold, joined Arabic included: never trace letters by hand. height: of a capital H. at: (s, v) mm
-of the word's middle on the chart; the word runs along +s and stands upright along +v. font: 'naskh' (Arabic and a bold
-serif) or 'script' (joined Latin). Declare the word in the piece so the checker reads it back. A word is straight on its
+of the word's middle on the chart; the word runs along +s and stands upright along +v. font: a script, 'naskh' (Arabic
+and a bold serif), 'kufic', 'ruqah', 'nastaliq', or 'script' (joined Latin). mirror=True: a seal. Declare the word in the piece so the checker reads it back. A word is straight on its
 chart: letters along an arc of a flat face are not set here.
 """
 from __future__ import annotations
@@ -35,6 +35,7 @@ class Words:
     chart: Flat | Finger
     at: tuple = (0.0, 0.0)
     font: str = 'naskh'
+    mirror: bool = False            # a seal: cut back to front
 
 
 def _set(words: Words) -> lettering.LetteredPiece:
@@ -45,7 +46,7 @@ def _set(words: Words) -> lettering.LetteredPiece:
         chart = relief.BandChart(words.chart.r)
     else:
         raise ValueError(f'words "{words.text}": the chart must be trace.Flat or trace.Finger, the metal\'s own face')
-    style = lettering._surface_style(words.mode, words.font, words.height, None)
+    style = lettering._surface_style(words.mode, words.font, words.height, None, words.mirror)
     strokes = lettering.set_strokes(words.text, style)
     return lettering.LetteredPiece(None, strokes.text, style, lettering.moved(strokes, words.at), chart, 0.0,
                                    lettering.cut_depth(strokes, style), {}, tuple(words.at))

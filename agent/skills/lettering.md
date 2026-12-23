@@ -35,9 +35,16 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 
 - `height` is a capital H (the alif stands near it). At 5 mm `محمد` is about 19 x 3.5 mm, at 10 mm about 33 x 6 mm;
   Latin `Sara` as a cut-out refuses at 5 mm (necks under 0.6) and holds at 8. Read the refusal: it names what to change.
-- **Fonts: one Arabic (naskh, bold) and one joined Latin (`script`).** No tool sets thuluth, diwani, kufic or a stacked
-  composition: say so in the remarks, give the customer the naskh version or a traced drawing (`bench.rectify`, strokes
-  checked sign by sign) only when the photo is sharp and the reading is confirmed. Never pass naskh off as diwani.
+- **Scripts: `font=` `'naskh'`, `'kufic'`, `'ruqah'`, `'nastaliq'`** (joined Latin: `'script'`), on every tool above;
+  one `height` gives the same alif in each. **No thuluth, no diwani, no stacked composition:** say so in the remarks;
+  offer a traced drawing (`bench.rectify`, strokes checked sign by sign) only when the photo is sharp and the word is
+  confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
+- **Cut-out plates: naskh, `script`, and some kufic.** `name_plate` refuses ruqah and nastaliq, and any word that
+  would need a slanted bridge or a long upright pin (kufic زينب, زكرياء): such metal reads as a stroke, so a wrong
+  name. Then raise or engrave it on a plate. Look at what it does add: short upright pins to dots, level bars between
+  letters that do not join.
+- Kufic here sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show the customer
+  the render first. Nastaliq needs 4.5 mm letters.
 - Joins and baseline at 5 to 15 mm: the joins between letters are part of the stroke, as wide as it; keep one baseline
   unless the photo stacks letters; six letters do not join forwards (`design_craft.yaml#arabic_letters_that_do_not_connect`)
   so a cut-out word needs the joints the tool adds there. Look at each joint: it must read as script, not as a scar.
@@ -58,9 +65,8 @@ a clear gap between a dot and its letter, or it reads as a blot (judgement).
   so the print reads right ([seal engraver](https://www.samarajames.com/seal_engraving.html) (UNCONFIRMED: search preview)). Deep, sloped walls.
 - **A word to read on the ring or pendant** (crest, name, verse): never mirrored.
 - Unsure from the photo (a signet with a sunk word): read it in a mirror; if only then it reads, it is a seal. Say which.
-- No mirror switch in the tools: build the lettered table or plate alone, run `lettering.read_back` on it, then mirror the
-  solid across the upright axis (`mesh.apply_transform(np.diag([-1,1,1,1])); mesh.invert()` if the volume turns negative)
-  and union it. Check by flipping the render: it must read.
+- Build it with `lettered_plate(text, 'engraved', mirror=True)` or `words.Words(.., mirror=True)`; `read_back` and
+  `words.problems` then check the mirrored word. In a flat render it must read only when the picture is flipped.
 
 ## 5. Placing: optical centring
 Centre what the eye weighs, not the bounding box: the band of letter bodies between the baseline and the tooth height, with
