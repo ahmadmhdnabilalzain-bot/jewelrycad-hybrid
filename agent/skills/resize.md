@@ -33,6 +33,10 @@ MM = size('photo stone') / PX                   # never size('stone') / PX: that
 | `PAVE_N = 13` | the same run, laid anew: `int(run / seats.pave_pitch(size('stone melee')))`, or a rail `pave_field` over the run |
 | a band width read off the photo beside pavé | `max(read, stone + 2 rails)` |
 
+A curved linked piece: lay the pitch on the joint line (the circle through the pin or bar axes), never on the
+outer or middle circle, and give `model.Piece` its `joints`, one `(part_a, part_b, point)` for every joint round
+the loop, clasp included. Without them the length is not measured and the piece is not signed off.
+
 Stones are laid anew, never scaled. A full channel eternity: `channel_band.build(size('finger'), ..., full=True)` counts
 the stones of the same size; `eternity_stone` resizes the stone instead, use it only when the count is ordered.
 `shank.resize_shank` stretches a mesh and re-lays nothing: rebuild from `build.py`.

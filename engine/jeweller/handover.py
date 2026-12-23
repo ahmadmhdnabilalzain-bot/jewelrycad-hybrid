@@ -71,6 +71,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
+                'joints': linked.joints,
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware]}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
     (out / TAKEN).write_text(json.dumps(sorted(sizes.TAKEN)), encoding='utf-8')
@@ -104,7 +105,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
         if linked:
             bodies = {g: [(n, solid(f'{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
-            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']]},
+            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
+                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']]},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})

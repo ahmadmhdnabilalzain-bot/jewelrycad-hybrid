@@ -73,6 +73,7 @@ GROUPS = ('watertight', 'ring_id', 'castability', 'weight', 'stone_seats')
 
 ID_TOL_MM = 0.05            # PLAN §2 step 7: ring size +-0.05 mm
 LENGTH_TOL_MM = math.pi * 0.5  # a bracelet's length or a bangle's inside: cad.bracelets.check.SIZE_TOL on a diameter
+BRACELET_TOL_MM = 1.5  # a flexible bracelet, clasp included, against the ordered length
 EARRING_TOL_MM = 0.5  # an ordered drop or hoop: the same tolerance on a diameter as a bangle's (LENGTH_TOL_MM / pi)
 EARRING_MAX_MM = 90.0  # other_sizes.csv earring_drop_jaw 70-90 mm; no source for anything longer
 EARRING_EYE_MM = F.RULES['drop_eye'][0] + 2 * F.RULES['drop_eye'][1]  # a drop's cast top eye, outside
@@ -683,9 +684,11 @@ def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Resu
         return [Result(name, 'ring_id', WARN, None, expected.length_mm, 'mm', 'the order', '',
                        'no closed loop to measure the length on')]
     err = got - expected.length_mm
-    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured round the assembly '
+    flexible_bracelet = expected.category == 'bracelet' and not expected.bangle
+    tol = BRACELET_TOL_MM if flexible_bracelet else LENGTH_TOL_MM
+    source = f'the order, +-{tol:.1f} mm' + ('' if expected.bangle else '; measured round the assembly '
                                                     '(bought clasp and chain are not in the files)')
-    return [Result(name, 'ring_id', PASS if abs(err) <= LENGTH_TOL_MM else FAIL, got, expected.length_mm, 'mm', source,
+    return [Result(name, 'ring_id', PASS if abs(err) <= tol else FAIL, got, expected.length_mm, 'mm', source,
                    '', f'{err:+.2f} mm off')]
 
 

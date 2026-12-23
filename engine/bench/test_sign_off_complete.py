@@ -21,6 +21,7 @@ import weight  # noqa: E402
 import final_check  # noqa: E402
 from bench import checklist  # noqa: E402
 from cad.bracelets import model  # noqa: E402
+from bench.test_length_ruler import bracelet  # noqa: E402
 
 
 def signed(man, order: checklist.Order, **more) -> list[str]:
@@ -123,19 +124,22 @@ def test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed():
     assert not about(signed(band, order, photo_stones=[]), 'stones.count')
 
 
-def loop_of_beads(length: float, n: int = 24, open_by: int = 0):
-    """Beads round a circle of that circumference, each declared linked to the next; open_by beads left out."""
-    r, step = length / (2 * np.pi), 2 * np.pi / n
-    beads = [m3d.Manifold.sphere(1.0, 32).translate([r * np.cos(i * step), r * np.sin(i * step), 0])
-             for i in range(n - open_by)]
-    links = [(i, (i + 1) % n) for i in range(n - open_by - (1 if open_by else 0))]
-    return m3d.Manifold.batch_boolean(beads, m3d.OpType.Add), assembly_of(beads, links), len(beads)
+def loop_of_links(length: float, open_by: int = 0):
+    """Interlocked links closed round that length, their joints stated; open_by links left out."""
+    built, k = bracelet(180.0), length / 180          # one loop, scaled whole to the length
+    built.parts = [(n, m.scale([k, k, k])) for n, m in built.parts]
+    built.joints = [(x, y, tuple(k * v for v in c)) for x, y, c in built.joints]
+    if open_by:
+        built.parts = built.parts[:-open_by]
+        names = {n for n, _ in built.parts}
+        built.joints = [j for j in built.joints if j[0] in names and j[1] in names]
+    return built.metal(), built, len(built.parts)
 
 
 def test_a_length_is_measured_on_the_assembly_not_taken_from_the_script():
     for kind in ('necklace', 'bracelet'):
         for built, open_by, wanted in ((180, 0, []), (60, 0, [f'{kind}.length']), (180, 8, ['size: not measured'])):
-            man, assembly, n = loop_of_beads(built, open_by=open_by)
+            man, assembly, n = loop_of_links(built, open_by=open_by)
             order = checklist.Order(kind, bodies=n, length_mm=180, built_length_mm=180)    # the script's claim
             found = about(signed(man, order, assembly=assembly), f'{kind}.length', 'size: not measured')
             assert [f.startswith(w) for f, w in zip(found, wanted)] == [True] * len(wanted) and len(found) == len(wanted), (

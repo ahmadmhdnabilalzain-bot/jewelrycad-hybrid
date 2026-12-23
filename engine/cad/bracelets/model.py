@@ -77,6 +77,9 @@ class Piece:
     bought: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     heads: set = field(default_factory=set)  # the Gem.head kinds really built
+    # a curved lay only: (name_a, name_b, (x, y, z)) where each pair of parts turns, all round the loop, clasp included.
+    # The worn length is the line through these points (bench.checklist.joint_length).
+    joints: list = field(default_factory=list)
 
     def solid(self, name: str):
         for n, m in (*self.parts, *self.hardware):

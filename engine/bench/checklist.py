@@ -16,8 +16,10 @@ import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
+from scipy.spatial.transform import Rotation
 
 import castability
 import export
@@ -188,27 +190,71 @@ def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> float | No
                  + sum(plays[bracelet_check.shape_key(a, b)] for a, b in zip(links, links[1:])) + clasp)
 
 
+JOINT_AGREE_MM = 1.0     # the stated joints and the metal's own contacts must give one length
+
+
 def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
-    """Around the closed loop an assembly's cast and bought bodies make: an ellipse through their middles, seen flat.
-    None: they make no loop (fewer than 8 bodies, or a gap of a quarter turn), so nothing shows the length."""
+    """A linked assembly's worn length, end to end with its clasp. Laid straight: straight_length. Curved: the line
+    through its stated joints (joint_length). None: not measured (fewer than 8 bodies, or neither way applies)."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
     if len(bodies) < 8:
         return None
     if (straight := straight_length(assembly, sent)) is not None:
         return straight
-    mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for m in bodies])
-    mid -= mid.mean(0)
-    q = mid @ np.linalg.eigh(np.cov(mid.T))[1][:, [2, 1]]       # the two widest directions: the plane it lies in
-    q -= (q.min(0) + q.max(0)) / 2
-    turn = np.sort(np.arctan2(q[:, 1], q[:, 0]))
-    if np.diff(turn, append=turn[0] + 2 * np.pi).max() > np.pi / 2:
+    return joint_length(assembly)
+
+
+def joint_length(assembly) -> float | None:
+    """The closed line through the joints the builder states, believed only if the metal bears it out: the pairs make
+    one loop, every point lies within reach of both its bodies, and the line through the places where the metal itself
+    touches, each body turned from its neighbour until it does, has the same length (JOINT_AGREE_MM).
+    None: no joints, or they are not borne out."""
+    joints = getattr(assembly, 'joints', None) or []
+    onward = {a: b for a, b, _ in joints}
+    if len(joints) < 8 or len(onward) != len(joints):
         return None
-    x, y = q[:, 0], q[:, 1]
-    a, c, d, e = np.linalg.lstsq(np.c_[x * x, y * y, x, y], np.ones(len(x)), rcond=None)[0]
-    if a <= 0 or c <= 0:
+    order, name = [], joints[0][0]
+    while name in onward and name not in order:
+        order.append(name)
+        name = onward[name]
+    if len(order) != len(joints) or name != order[0]:
         return None
-    k = 1 + d * d / (4 * a) + e * e / (4 * c)
-    return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
+    solids = dict(assembly.parts)
+    point = {a: np.array(p, float) for a, _, p in joints}
+    centre = np.mean(list(point.values()), 0)
+    normal = np.linalg.svd(np.array(list(point.values())) - centre)[2][2]       # of the plane the loop lies in
+    said, touched = [], []
+    for a in order:
+        b, at = onward[a], point[a]
+        if a not in solids or b not in solids:
+            return None
+        probe = m3d.Manifold.sphere(0.05, 8).translate(at.tolist())
+        if any((solids[n].hull() ^ probe).volume() <= 0 for n in (a, b)):
+            return None
+        if (contact := _contact(solids[a], solids[b], centre, normal, float(np.linalg.norm(at - centre)))) is None:
+            return None
+        said.append(at)
+        touched.append(contact)
+    length, metal = (float(np.linalg.norm(np.diff([*line, line[0]], axis=0), axis=1).sum()) for line in (said, touched))
+    return length if abs(length - metal) <= JOINT_AGREE_MM else None
+
+
+def _contact(a: m3d.Manifold, b: m3d.Manifold, centre, normal, radius: float):
+    """Where b, turned about the loop's middle away from a, first bears on it. None: it never does (not linked), or
+    they already overlap."""
+    if (a ^ b).volume() > 1e-4:
+        return None
+
+    def mid(m):
+        return np.reshape(m.bounding_box(), (2, 3)).mean(0) - centre
+
+    way = np.sign(np.dot(np.cross(mid(a), mid(b)), normal)) or 1.0
+    for step in np.arange(0.02, PLAY_REACH_MM, 0.02):
+        turn = Rotation.from_rotvec(normal * way * step / radius).as_matrix()
+        over = a ^ b.transform(np.c_[turn, centre - turn @ centre])
+        if over.volume() > 1e-4:
+            return np.reshape(over.bounding_box(), (2, 3)).mean(0)
+    return None
 
 
 def _sheet_text(pdf) -> str:
