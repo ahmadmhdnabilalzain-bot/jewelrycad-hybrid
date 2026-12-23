@@ -301,6 +301,21 @@ def test_it_feeds_a_pave_field():
     assert S.over_photo(photo, found, OUTLINE).size == (2 * (SIDE - 2 * EDGE),) * 2
 
 
+def test_stones_marked_by_hand_are_stones_like_any_other():
+    """Where the reader finds none, each stone is marked by the two ends of its long axis on the enlarged photo."""
+    photo = _photo(_lone([(150, 200), (260, 200)], 90, metal=WHITE)[0])
+    big = S.enlarged(photo, OUTLINE)
+    assert max(big.size) >= 1000
+    found = S.marked(photo, OUTLINE, [[(105, 200), (195, 200)], [(260, 155), (260, 245)]])
+    assert np.allclose(found.pixels, [(150, 200), (260, 200)]) and np.allclose(found.seen_px, 90), found.pixels
+    assert found.seen_mm(CAM, np.zeros((2, 3))).shape == (2,) and 'by hand' in found.why
+    assert S.over_photo(photo, found, OUTLINE).getpixel((2 * (150 - EDGE) + 90, 2 * (200 - EDGE))) == (230, 20, 20)
+    _refuses('same stone', lambda: S.marked(photo, OUTLINE, [[(105, 200), (195, 200)], [(110, 205), (190, 205)]]))
+    _refuses('outside the outline', lambda: S.marked(photo, OUTLINE, [[(5, 5), (25, 5)]]))
+    _refuses('two ends', lambda: S.marked(photo, OUTLINE, [(105, 200), (195, 200)]))
+    _refuses('under 3 px', lambda: S.marked(photo, OUTLINE, [[(150, 200), (151, 200)]]))
+
+
 def _refuses(text, call):
     try:
         call()

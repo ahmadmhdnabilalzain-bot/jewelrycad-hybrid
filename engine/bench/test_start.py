@@ -116,6 +116,16 @@ def test_a_field_of_stones_is_counted_and_placed():
         assert run_build(folder).metal.is_watertight
 
 
+def test_stones_marked_by_hand_are_taken_as_marked():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        field = [[252, 157], [348, 157], [348, 223], [252, 223]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
+        part = start.start(folder)['parts'][0]
+        assert part['args']['stones'] == [[275.0, 190.0, 30.0]] and 'by hand' in part['read'], part
+
+
 def shot(folder: Path, order: dict, cam, solids) -> Path:
     """A cut-out photo of `solids` through `cam`."""
     have = np.logical_or.reduce([fit_photo.shadow(cam, m, cam.width) for m in solids])

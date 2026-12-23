@@ -605,6 +605,48 @@ def find_stones(rgba: np.ndarray, outline_px) -> Found:
     return _with_lone(view, _field(view))
 
 
+# ---------------------------------------------------------------- stones marked by hand
+
+BIG_PX = 1600                # long side of the enlarged view a person marks on
+
+
+def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
+    """The photo round the outline blown up, with a grid labelled in the photo's own pixels, to read the two ends of
+    each stone's long axis off for `marked`."""
+    a, poly = _checked(rgba, outline_px)
+    x0, y0, x1, y1 = (int(v) for v in (*np.floor(poly.bounds[:2]), *np.ceil(poly.bounds[2:])))
+    scale = BIG_PX / max(x1 - x0, y1 - y0)
+    im = Image.fromarray(a[y0:y1, x0:x1, :3]).resize((round((x1 - x0) * scale), round((y1 - y0) * scale)), Image.BICUBIC)
+    draw = ImageDraw.Draw(im)
+    step = min((s for s in (5, 10, 20, 50, 100, 200, 500) if s * scale >= 100), default=1000)
+    for x in range((x0 // step + 1) * step, x1, step):
+        draw.line([((x - x0) * scale, 0), ((x - x0) * scale, im.height)], fill=(60, 140, 255))
+        draw.text(((x - x0) * scale + 3, 3), str(x), fill=(0, 0, 0))
+    for y in range((y0 // step + 1) * step, y1, step):
+        draw.line([(0, (y - y0) * scale), (im.width, (y - y0) * scale)], fill=(60, 140, 255))
+        draw.text((3, (y - y0) * scale + 3), str(y), fill=(0, 0, 0))
+    return im
+
+
+def marked(rgba: np.ndarray, outline_px, ends) -> Found:
+    """Stones a person marked, the same `Found` as `find_stones` gives: look at them with `over_photo`. ends: (n, 2, 2),
+    per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises."""
+    _, poly = _checked(rgba, outline_px)
+    pairs = np.asarray(ends, float)
+    if pairs.ndim != 3 or pairs.shape[1:] != (2, 2) or not len(pairs):
+        raise ValueError(f'stones_on_photo.marked: marks of shape {pairs.shape}, give two ends (x, y) for each stone')
+    at, across = pairs.mean(1), np.linalg.norm(pairs[:, 1] - pairs[:, 0], axis=1)
+    out = ~contains_xy(poly, at[:, 0], at[:, 1])
+    if out.any():
+        raise ValueError(f'stones_on_photo.marked: stones at {at[out].round().tolist()} are outside the outline')
+    if (across < 3).any():
+        raise ValueError(f'stones_on_photo.marked: stones at {at[across < 3].round().tolist()} are under 3 px across')
+    for i, j in cKDTree(at).query_pairs(across.max()):
+        if np.linalg.norm(at[i] - at[j]) < (across[i] + across[j]) / 4:
+            raise ValueError(f'stones_on_photo.marked: marks {i} and {j} are on the same stone')
+    return Found(at, across, np.ones(len(at)), f'{len(at)} stones marked by hand', across)
+
+
 def over_photo(rgba: np.ndarray, found: Found, outline_px, scale: float = 2.0) -> Image.Image:
     """The photo round the outline with every stone's girdle on it: red where sure, orange where the confidence is under
     0.6. Look for stones without a circle and circles without a stone."""

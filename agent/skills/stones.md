@@ -254,7 +254,15 @@ its middle is within half a stone of a counted one.
 
 94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
 
-**"None found, look yourself" is not "no stones".** Then count them on the photo and give their places by hand.
+**"None found, look yourself" is not "no stones".** Then mark them by hand, and likewise a missed stone, a lone large
+stone on white metal, and a field whose circles do not sit on its stones:
+
+    stones_on_photo.enlarged(rgba, outline).save('big.png')          # look: the grid is labelled in photo pixels
+    found = stones_on_photo.marked(rgba, outline, [[(x1, y1), (x2, y2)], ...])     # the two ends of each long axis
+    stones_on_photo.over_photo(rgba, found, outline).save('over.png')  # look: every stone ringed, on its girdle
+
+`found` is used like the finder's (`seen_mm`, `bench.stones_compare`). Mark the girdle, not the seat or a white rim round
+it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
 The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 
 | Photos | Stones | Found | Missed | False |
