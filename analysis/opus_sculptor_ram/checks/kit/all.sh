@@ -1,5 +1,5 @@
 #!/bin/bash
-# All checks after a change, about 6 min. Run in analysis/opus_sculptor_ram:  bash checks/kit/all.sh PHOTOS BEFORE
+# All checks after a change, about 8 min. Run in analysis/opus_sculptor_ram:  bash checks/kit/all.sh PHOTOS BEFORE
 # PHOTOS = folder with the four museum photos (absolute). BEFORE = folder with the clay_*.jpg of the state to compare with
 # and before.npy, the points of its form (see handover/sessions/ram.md).
 set -e

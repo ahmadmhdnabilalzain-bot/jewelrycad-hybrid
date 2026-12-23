@@ -12,6 +12,7 @@ Branch `claude/opus-sculptor-2`.
 
 ## Tests
 On the state of `a316c77`, after its last change: outlines, judges' lines, openings, what moved, size (README and `checks/judge_lines.txt`). There are no unit tests for this folder; the engine's tests were not run (engine untouched).
+All of them were run again from the repo files with `checks/kit/all.sh` (20:20 to 20:28 UTC): same numbers. `zoom.py`, `elbow.py`, `grid.py` ran only from the scratchpad, before their paths were changed.
 No judge has seen `a316c77`.
 
 ## Done (the judges' six points; both said MEND FIRST: "The drawing is right; the planes and joints are not")
@@ -30,6 +31,7 @@ No judge has seen `a316c77`.
 Worse than before:
 - Right brow edge above the eye .24 to .41 too narrow (was within .05).
 - Hood up to .29 too wide at front row 340 (was .02): the lighter smoothing. Mend with point 4.
+- Small spots outside the two regions moved more than the allowed .1: muzzle folds up to .55 (at about 2,-13,12 and -1,-13,12), hood edges .20, ear edges .18. Probably the lighter smoothing; not looked into. Right ear's underside up to .84: the guessed fill, on purpose.
 - Front outline worst 2.61 -> 2.69 (small openings by horn and ear).
 
 Still wrong (my eye):
@@ -71,7 +73,7 @@ All in `form.py` unless said. Judges' numbers are by eye: measure on the photo b
 1. Four photos into one folder: names in `marks.py` (`FILES`, plus .jpg), from images.metmuseum.org/CRDImages/eg/original/.
 2. In `analysis/opus_sculptor_ram`: `../../.venv/bin/python look.py PHOTOS out.jpg .12` (quick, about 40 s; use .1 for the pictures).
 3. Before a change save the old state: the four `clay_*.jpg` and `np.save('before.npy', form.build(.15).mesh()[0])` in one folder BEFORE.
-4. After it: `bash checks/kit/all.sh PHOTOS BEFORE` (about 6 min; rewrites clay.txt, before_after.jpg and checks/judge_lines.txt).
+4. After it: `bash checks/kit/all.sh PHOTOS BEFORE` (about 8 min; rewrites clay.txt, before_after.jpg and checks/judge_lines.txt).
 5. Close-ups: `PYTHONPATH=. python checks/kit/zoom.py out.png "[('Q',860,1080,1140,1360)]"` after a build, with `PHOTOS` set. Crops of before_after.jpg: list `W` in `checks/kit/before_after.py` (F, L, R only).
 
 ## Traps
