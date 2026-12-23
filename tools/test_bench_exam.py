@@ -70,6 +70,26 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     assert has(other, 'sign_off.json: shape') and other['same'] == 'judged an older build', other
 
 
+def notes_with_reading(tmp: Path, technique: str) -> list[str]:
+    folder = make(tmp)
+    (folder / 'reading.yaml').write_text(
+        'kind: ring.band\nworn: on a finger\nmetal: 18k yellow\nsize: US 7\n'
+        f'elements:\n  - {{name: openwork.lattice, count: 1, technique: {technique}, role: main}}\n')
+    exam(tmp, folder)
+    return json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())['notes']
+
+
+def test_the_rerun_hands_the_pieces_reading_to_the_sign_off(tmp):
+    notes = notes_with_reading(tmp, 'openwork.lattice')
+    assert any(n.startswith('standard: ') and 'openings_per_cm2' in n for n in notes), notes
+
+
+def test_a_reading_that_does_not_load_is_said_and_the_piece_is_still_measured(tmp):
+    notes_with_reading(tmp, 'no.such.technique')
+    notes = json.loads(next((tmp / 'run').rglob('result.json')).read_text())['rerun']['notes']
+    assert any(n.startswith('standard: not said, ') and 'no.such.technique' in n for n in notes), notes
+
+
 def test_mismatches_and_judgement():
     rerun = {'castable': True, 'failing': [], 'grams': 2.0, 'size_mm': [20.6, 3.0, 20.6]}
     assert B.mismatches(dict(rerun), rerun) == []

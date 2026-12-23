@@ -8,6 +8,7 @@ unpacked release training-data-v1 and are skipped elsewhere; the rest runs on sh
 from __future__ import annotations
 
 import functools
+import hashlib
 import os
 from pathlib import Path
 
@@ -169,10 +170,25 @@ def test_files_given_to_blind_builders_are_not_named():
         assert name not in said
 
 
+# the designer files without a photo are the agent's blind test: by md5, so that no name stands here either
+RESERVED = {'523f6b20d333', '9197809b67dd', '874f8a25c495', '48076ab7a86e', '5baa779b4d6d', 'e3747a9cd8be',
+            '895d5d72cc32', 'b2855eb9a43a', '5501065ce9bb', '45bbd746d406', '52cbd4ee9dfc'}
+
+
+def test_reserved_files_are_known_to_a_builder_by_no_name():
+    held = [r for r in standard.table() if r['md5'] in RESERVED]
+    assert len(held) == len(RESERVED) and all(r['file'].startswith('reserved-') for r in held), [r['file'] for r in held]
+    for r in held:                                              # no description and no size either
+        assert not any(r.get(k) for k in ('note', 'grams_18k', 'area_cm2', 'faces', 'openings', 'beads')), r['file']
+    said = standard.PAGE.read_text(encoding='utf-8')
+    assert 'designer_vs_ours' not in said, 'that page describes one of them'
+
+
 # ---- the designers' own files --------------------------------------------------------------------------------------
 
-def _designer(name: str) -> trimesh.Trimesh:
-    return standard.load(next(Path(DESIGNERS).rglob(name)))
+def _designer(md5: str) -> trimesh.Trimesh:
+    found = (p for p in Path(DESIGNERS).rglob('*.stl') if hashlib.md5(p.read_bytes()).hexdigest().startswith(md5))
+    return standard.load(next(found))
 
 
 def _stripped(m: trimesh.Trimesh, blur_mm: float = 0.3, pitch: float = 0.08) -> trimesh.Trimesh:
@@ -192,8 +208,9 @@ def test_designer_file_is_inside_and_its_stripped_copy_below():
     if not DESIGNERS:
         print('skipped: STANDARD_DESIGNER_DIR not set (the designers\' files are not in the repository)')
         return
-    for name, work in (('5 (7).stl', 'openwork'), ('1 KOCANLi.stl', 'filigree')):
-        original = _designer(name)
+    for md5, work in (('48076ab7a86e', 'openwork'), ('9197809b67dd', 'filigree')):     # reserved: no names here
+        name = next(r['file'] for r in standard.table() if r['md5'] == md5)
+        original = _designer(md5)
         good = standard.grade(standard.measure(original), (work,), without=name)
         bad = standard.grade(standard.measure(_stripped(original)), (work,), without=name)
         below = {r.metric: r for r in bad.rows if r.verdict == 'below'}

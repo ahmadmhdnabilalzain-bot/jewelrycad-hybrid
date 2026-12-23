@@ -24,7 +24,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, finish, machines, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, finish, machines, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import words as lettered
@@ -274,7 +274,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
-             camera: Camera | None = None, words: tuple = ()) -> dict:
+             camera: Camera | None = None, words: tuple = (), elements=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -286,7 +286,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
     words: Piece.words, each read back from the written file (bench.words).
 
-    Each finished stage is kept in <out_dir>.checks (bench.check_cache): a run that was stopped goes on where it was."""
+    Each finished stage is kept in <out_dir>.checks (bench.check_cache): a run that was stopped goes on where it was.
+    elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -352,6 +353,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
+    if elements:
+        notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
