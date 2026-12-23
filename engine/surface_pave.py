@@ -41,6 +41,7 @@ import trimesh
 from scipy.spatial import cKDTree
 
 import seats
+import stone_policy
 from seats import RULES, Setting, StoneSlot
 
 # --- Measured rules -------------------------------------------------------------------------------
@@ -76,8 +77,12 @@ SURFACE_RULES = {
     "clearance": 0.45,
     # Open back: cut away solid deeper than the skin when the back is within this depth.
     "back_max": 4.0,
-    # Girdle-to-girdle gap: designers' pitch D + 0.05 leaves 0.05; never less than 0.02 when tilted.
-    "girdle_gap_min": 0.02,
+    # Girdle-to-girdle gap over the whole girdle, tilted or not: the sign-off's floor (bench.stone_gap).
+    "girdle_gap_min": stone_policy.SEAT["setter_girdle_gap_mm"],
+    # A convex form brings the girdles closer than the lay: the pitch widens in steps, up to stone + pitch_gap_max.
+    "pitch_step": 0.025,
+    "pitch_gap_max": 0.25,
+    "clash_share": 0.02,  # up to this share of the stones is left out instead of widening the whole field
 }
 
 
@@ -949,8 +954,10 @@ def girdle_clashes(P, N, stone_d, gap: float = SURFACE_RULES["girdle_gap_min"],
     for p, n, d in zip(P, N, sizes):
         u = _tangent(np.array([1.0, 0.3, 0.1]), n)
         v = np.cross(n, u)
-        z = seats.girdle_top(d, pavilion_deg) - seat_depth
-        rings.append(p + z * n + d / 2 * (np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v))
+        rim = d / 2 * (np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v)
+        # the girdle's bottom and top edge: on a convex form the bottoms are the nearer, in a hollow the tops
+        rings.append(np.vstack([p + (z - seat_depth) * n + rim for z in
+                                (seats.girdle_height(d, "seat", pavilion_deg), seats.girdle_top(d, pavilion_deg))]))
     tree = cKDTree(P)
     drop = set()
     for i, j in sorted(tree.query_pairs(sizes.max() + 0.5)):
@@ -1138,40 +1145,49 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     bd = min(bhi, max(blo, SURFACE_RULES["bead_ratio"] * D)) if bead_d is None else float(bead_d)
     mg = D / 2 + SURFACE_RULES["edge_margin_add"] if margin is None else float(margin)
 
-    # paving a field again with another back or closed spot starts from the same lattice: remembered on the region
-    key = (D, p, mg, bool(fill), None if fill_sizes is None else tuple(fill_sizes), tuple(row_offsets))
-    known = region.packs.get(key) if size_at is None and seed_point is None and seed_dir is None else None
-    if known is not None:
-        P, N, Dirs, sizes, n_lattice, n_main = known
-    elif size_at is None:
-        P, N, Dirs, n_lattice = best_hex_pack(region, p, mg, seed_point, seed_dir, fill, row_offsets)
-        sizes = np.full(len(P), D)
-    else:
-        P, N, Dirs, sizes, n_lattice = graded_pack(region, size_at, mg - D / 2, seed_dir, row_offsets=row_offsets)
-    if len(P) == 0:  # the region is narrower than one stone and its border
-        return Setting(kind="surface_pave", stone_d=D,
-                       meta={"seat_frames": [], "sizes": [], "bead_frames": [], "pitch": p, "skin": skin,
-                             "report": {"stones": 0, "stone_d": D, "beads": 0, "sizes": {},
-                                        "beads_per_stone": {}, "pitch_nn_p10_p50_p90": [None] * 3,
-                                        "bead_d": round(bd, 3), "hole_d": round(hole_ratio * D, 3),
-                                        "hole_ratio": hole_ratio, "skin": skin,
-                                        "region_area_mm2": round(float(region.area), 2)}})
-    if known is None:
-        n_main = len(P)
-        if fill_sizes is None:
-            lo_d = D if size_at is None else float(sizes.min())
-            fill_sizes = [s for s in seats.MELEE_MM if 0.8 * lo_d - 1e-9 <= s < D - 1e-9]
-        if fill and len(fill_sizes):
-            P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
-                                             mg - D / 2, size_at=size_at)
-        if size_at is None and seed_point is None and seed_dir is None:
-            region.packs[key] = (P, N, Dirs, sizes, n_lattice, n_main)
-    if max_stones is not None and len(P) > max_stones:
-        ref = P[0] if nearest is None else np.asarray(nearest, float)
-        dist = cKDTree(ref).query(P)[0] if ref.ndim == 2 else np.linalg.norm(P - ref, axis=1)
-        near = np.sort(np.argsort(dist, kind="stable")[:max(0, int(max_stones))])
-        n_lattice, n_main = int(np.sum(near < n_lattice)), int(np.sum(near < n_main))
-        P, N, Dirs, sizes = P[near], N[near], Dirs[near], sizes[near]
+    asked_fill = fill_sizes
+    while True:
+        fill_sizes = asked_fill
+        # paving a field again with another back or closed spot starts from the same lattice: remembered on the region
+        key = (D, p, mg, bool(fill), None if fill_sizes is None else tuple(fill_sizes), tuple(row_offsets))
+        known = region.packs.get(key) if size_at is None and seed_point is None and seed_dir is None else None
+        if known is not None:
+            P, N, Dirs, sizes, n_lattice, n_main = known
+        elif size_at is None:
+            P, N, Dirs, n_lattice = best_hex_pack(region, p, mg, seed_point, seed_dir, fill, row_offsets)
+            sizes = np.full(len(P), D)
+        else:
+            P, N, Dirs, sizes, n_lattice = graded_pack(region, size_at, mg - D / 2, seed_dir, row_offsets=row_offsets)
+        if len(P) == 0:  # the region is narrower than one stone and its border
+            return Setting(kind="surface_pave", stone_d=D,
+                           meta={"seat_frames": [], "sizes": [], "bead_frames": [], "pitch": p, "skin": skin,
+                                 "report": {"stones": 0, "stone_d": D, "beads": 0, "sizes": {},
+                                            "beads_per_stone": {}, "pitch_nn_p10_p50_p90": [None] * 3,
+                                            "bead_d": round(bd, 3), "hole_d": round(hole_ratio * D, 3),
+                                            "hole_ratio": hole_ratio, "skin": skin,
+                                            "region_area_mm2": round(float(region.area), 2)}})
+        if known is None:
+            n_main = len(P)
+            if fill_sizes is None:
+                lo_d = D if size_at is None else float(sizes.min())
+                fill_sizes = [s for s in seats.MELEE_MM if 0.8 * lo_d - 1e-9 <= s < D - 1e-9]
+            if fill and len(fill_sizes):
+                P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
+                                                 mg - D / 2, size_at=size_at)
+            if size_at is None and seed_point is None and seed_dir is None:
+                region.packs[key] = (P, N, Dirs, sizes, n_lattice, n_main)
+        if max_stones is not None and len(P) > max_stones:
+            ref = P[0] if nearest is None else np.asarray(nearest, float)
+            dist = cKDTree(ref).query(P)[0] if ref.ndim == 2 else np.linalg.norm(P - ref, axis=1)
+            near = np.sort(np.argsort(dist, kind="stable")[:max(0, int(max_stones))])
+            n_lattice, n_main = int(np.sum(near < n_lattice)), int(np.sum(near < n_main))
+            P, N, Dirs, sizes = P[near], N[near], Dirs[near], sizes[near]
+        # probed with the lay's own normals; the stones left out are decided below, on the smoothed ones
+        drop = girdle_clashes(P, N, sizes, seat_depth=sd, pavilion_deg=pavilion_deg)
+        if (len(drop) <= SURFACE_RULES["clash_share"] * len(P) or size_at is not None
+                or p + SURFACE_RULES["pitch_step"] > D + SURFACE_RULES["pitch_gap_max"] + 1e-9):
+            break
+        p = round(p + SURFACE_RULES["pitch_step"], 3)
     n_total = len(P)
     N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D), outlier_deg)
     Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)
