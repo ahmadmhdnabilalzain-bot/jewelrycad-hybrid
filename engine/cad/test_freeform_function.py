@@ -191,6 +191,16 @@ def test_a_round_wire_shank_that_meets_the_floor_is_not_squared():
     _, info = F.fill_band(ring.rotate((90, 0, 0)), hole)
     assert info["sectors_filled"] == 0 and info["added_mm3"] == 0, info
 
+
+def test_the_fill_runs_on_past_the_place_that_is_under_the_floor():
+    """rg154: filling only the sectors under 1.0 left steps beside them; their neighbours get the margin too."""
+    hole = FingerHole(17.35)
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(0.55, 64).translate((hole.id_mm / 2 + 0.55, 0)), 360)
+    ring = ring.rotate((90, 0, 0))
+    thinned = ring - m3d.Manifold.cube((2.0, 3.0, 2.0), True).translate((0, 0, -(hole.id_mm / 2 + 1.0 + 0.9)))
+    _, info = F.fill_band(thinned, hole)
+    assert 15 <= info["sectors_filled"] <= 60, info
+
 def test_the_fill_keeps_a_split_shank_open():
     """rg154: the sleeve spanned both arms of a split shank and filled the slot between them (FF-04)."""
     arms = [torus(9.6, 0.5).translate((0, y, 0)) for y in (-1.2, 1.2)]

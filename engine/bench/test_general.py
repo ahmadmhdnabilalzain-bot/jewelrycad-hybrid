@@ -57,6 +57,19 @@ def test_surface_the_form_never_had_is_refused_with_its_area_and_place():
         raise AssertionError("delivered a band the form never had")
 
 
+def test_a_loose_part_is_named_with_the_strut_that_would_join_it():
+    """CB16's loose loop was joined by a strut; the refusal spoke only of blemishes."""
+    loose = trimesh.creation.icosphere(subdivisions=4, radius=0.9).apply_translation((0.0, 0.0, 12.55))
+    band = trimesh.creation.torus(9.5, 1.2, major_sections=180, minor_sections=48)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    try:
+        G.general(C.Sketch(trimesh.util.concatenate([band, loose])), C.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), BORE)
+    except ValueError as e:
+        assert "loose" in str(e) and "strut" in str(e), e
+    else:
+        raise AssertionError("delivered with a strut the form never had")
+
+
 def test_a_form_it_would_ruin_is_refused():
     sheet = C.Sketch(trimesh.creation.box((8.0, 8.0, 0.12)))
     pose = C.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0))
