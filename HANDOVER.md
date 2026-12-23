@@ -103,7 +103,7 @@ expectation settled first ([fix-30](handover/sessions/fix-30.md)). Until then a 
 
 | Test | What it says | Cause known? |
 |---|---|---|
-| `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg" | Came with the facet check `2537fcdb` (PC-10). Either the piece is really coarse or the check takes designed edges for coarse ones: look at the 23 places first |
+| `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg", still red on `eec66eb1` | **Cause found 23 Dec 23:55: the check misreads, the piece is right.** All 23 lie in the square stone seats (link_02 at 24.4, 0, -0.15 and the same place in each like link): a mitred corner, wall, ledge, ledge, wall, all flat planes, turning 50.1, 54.8 and 50.1 deg, 0.18 mm long, which `coarse_faceting` (`engine/detail_metrics.py`) takes for a curve cut in few sides. Mend: tell the two apart, never raise a limit. A coarse curve changes when the part is built with twice the segments, a designed edge stays; so the builder can hand over its designed planes, or the grade compares the two builds. The planted coarse curves of `test_detail_metrics.py` must still be refused |
 | `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | as above |
 | `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
 | `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
