@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from bench import locks
+from bench import facets, locks
 from bench.test_clay import DOWN, around, dome, proud, px, raises
 
 AZ = np.linspace(-.5, .5, 30)
@@ -86,6 +86,19 @@ def test_it_gives_the_shapes_of_the_sculptors_original():
         off = [float(c.distance(((8 + h) * around(-.5 + share, .45 + across / 8))[None])[0])
                for across, h in zip((-.3, 0, .4, .9), heights)]
         assert np.abs(off).max() < .01, (share, off)
+
+
+def test_crisp_valleys_come_without_saw_teeth_and_the_teeth_are_counted():
+    base = locks.ground(dome(), 2.0)
+    for crisp in (locks.CRISP, .07):
+        pair = [lock(line=8 * around(AZ, .45 - d / 8), back=1.4, lead=.9, high=h, root=.3, crisp=crisp)
+                for d, h in ((0, 1.2), (1.6, 1.0))]
+        field = locks.lay(base, base, base.field, pair, DOWN)
+        meshes = (locks.on(base, field, even=e).mesh() for e in (0, .7))
+        rough, even = (facets.teeth(m.submesh([np.linalg.norm(m.triangles_center - 8 * around(0, .4), axis=1) < 3],
+                                              append=True)) for m in meshes)          # not the rim of the test's box
+        assert even['count'] <= 3 < rough['count'], (crisp, rough['count'], even['count'])
+        assert rough['places'] and sum(n for _, n in rough['places']) <= rough['count']
 
 
 if __name__ == '__main__':

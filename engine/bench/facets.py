@@ -26,6 +26,17 @@ if __name__ == '__main__':
 import detail_metrics as D  # noqa: E402
 
 CELL_MM = 2.0
+TOOTH_DEG = 60             # edges turned further than this: saw teeth where no sharp edge was meant
+
+
+def teeth(mesh: trimesh.Trimesh, over: float = TOOTH_DEG, places: int = 5) -> dict:
+    """Count the saw teeth before a render does: {'count': edges turned more than `over` degrees, 'places': [(at, n)]},
+    the 2 mm cells that hold the most. A designed sharp edge counts too: look at each place named."""
+    sharp = mesh.face_adjacency_angles > math.radians(over)
+    at = mesh.vertices[mesh.face_adjacency_edges[sharp]].mean(1)
+    cells, inverse, n = np.unique(np.floor(at / CELL_MM).astype(int), axis=0, return_inverse=True, return_counts=True)
+    found = [(np.median(at[inverse.reshape(-1) == c], 0).round(2).tolist(), int(n[c])) for c in np.argsort(-n)[:places]]
+    return {'count': int(sharp.sum()), 'places': found}
 
 
 def _graded(mesh: trimesh.Trimesh):

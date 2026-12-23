@@ -16,11 +16,12 @@ One example, two locks of a mane, the second over the first:
     over = Lock([(642, 905), (700, 735), (850, 612), (948, 495)], back=[1.5, 1.6, .3], lead=[.95, .85, .25],
                 high=[.65, 1.4, .5], side='right', tip=1.5)
     base = ground(form)
-    mane = on(base, lay(base, form, base.field, [under, over], cam))       # lowest first; cam reads the pixels
-    metal, report = clay.finish(mane)
+    field = lay(base, form, base.field, [under, over], cam)                # lowest first; cam reads the pixels
+    metal, report = clay.finish(on(base, field, even=.7))
+    facets.teeth(metal)                                                     # before any render: the places listed
 
-Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); a lock's edge or valley finer than CRISP comes out
-toothed (the sculptor evens the finished field by 0.7 of a cell); 8 locks on a 25 mm head take about 70 s; a lock
+Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); unevened, two locks keep 13 edges over 60 degrees at CRISP
+and 137 at .07; with even=.7 they keep 0 and 2; 8 locks on a 25 mm head take about 70 s; a lock
 narrower than 3 steps is not drawn. Not for: an eye, cut leaves, punched texture.
 
       crest (0, high)
@@ -37,7 +38,7 @@ from dataclasses import dataclass, replace
 import numba as nb
 import numpy as np
 from scipy.interpolate import PchipInterpolator, splev, splprep
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from scipy.spatial import cKDTree
 
 from bench import clay
@@ -251,5 +252,9 @@ def ball(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, px, half: flo
     return out
 
 
-def on(form: clay.Clay, field: np.ndarray) -> clay.Clay:
+def on(form: clay.Clay, field: np.ndarray, even: float = 0.0) -> clay.Clay:
+    """The form with this field. even: cells over which the field is evened, the last step of a head of locks: .7 takes
+    the saw teeth out of the valleys (`facets.teeth` counts them) and rounds every edge as much."""
+    if even:
+        field = gaussian_filter(field.astype(np.float32), even)
     return replace(form, field=field.astype(np.float32))
