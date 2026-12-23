@@ -13,6 +13,15 @@ Tool: `bench.surface` (NetworkSrf, Loft, Sweep2, Patch, BlendSrf and FlowAlongSr
 Not this tool: a closed mass (head, bud): `bench.cage`. Eyes, grooves and locks: it cannot hold what no curve crosses;
 cut them afterwards (`bench.clay`), or trace them as curves. Stones, seats, finger hole: exact CAD, cut after.
 
+## Where the curves come from
+
+**Never trace by eye a face that the bench has a measured reading for.** A ring's band and shoulders: fit the camera
+(`camera.fit_ring`), build the band with `start.hoop(cam.band['shape'], r_in, cam, shoulders={'outside', 'across'})`, and
+take the curves off that mesh. Only the cross section is left to you. On a designer's signet shoulder this took the
+error (median / 95 % / worst) from 0.43 / 1.65 / 2.53 mm by eye to 0.12 / 0.28 / 0.36 mm. The fitted band's thickness can
+vary round the ring from a single view (1.6 mm too thick on the other shoulder there): on a symmetric ring take both
+shoulders from the side that agrees with the outline, and mirror it.
+
 ## Through curves
 
 ```python

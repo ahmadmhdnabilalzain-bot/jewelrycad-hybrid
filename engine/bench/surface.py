@@ -224,7 +224,8 @@ def _wall(face: trimesh.Trimesh, wall: float) -> m3d.Manifold:
     if folded.any() or near.any():
         at = V[F[folded][0, 0]] if folded.any() else V[int(np.flatnonzero(near)[0])]
         raise SurfaceError(f'a wall of {wall} mm folds into itself near {_where(at)}: the face bends tighter than the wall '
-                           'there; give a thinner wall, or ease the curve')
+                           'there. If that is the rounding of an edge, build to the rounding (end the outer curves where it '
+                           'begins, each side its own surface); else give a thinner wall, or ease the curve')
     edges = np.sort(face.edges, axis=1)
     _, inverse, count = np.unique(edges, axis=0, return_inverse=True, return_counts=True)
     rim = face.edges[count[inverse.ravel()] == 1]                          # as the face runs them

@@ -68,5 +68,17 @@ rigidly onto theirs, which is lenient on so small a face (it can slide).
 So the surface is not what limits us: reading one photo is. The shoulder's widths came out wrong (narrowing where the
 designer's widen), and `through` refused its wall (a fold at 0.5 mm); it was measured as a face only.
 
+**The shoulder again, with the measured reading** (audit-02 at 405a5d36: `fit_ring` for the camera, `start.hoop` with
+`shoulders` for widths and thickness; my marks are outline points only; the cross section stays the model's). Same
+stretch, both ways, built to the edge rounding (middle 60 % across):
+
+| shoulder | by eye | measured |
+|---|---|---|
+| the side the reading matches | .43 / 1.65 / 2.53 | .12 / .28 / .36 |
+| the mirrored side | | 1.58 / 1.86 / 1.90 |
+
+The second row is the fitted band's thickness varying round the ring, which one view does not hold. The two rows of the
+first table are not the same width of face, so compare them for placing, not for coverage.
+
 **Limit found:** the wall is offset along the normals, so a face that includes an edge rounding tighter than the wall
 (the designers round about 0.2 mm) is refused. Build the top face up to the rounding, or each side as its own surface.

@@ -281,7 +281,7 @@ def test_a_bend_tighter_than_the_wall_is_refused():
         u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
         return np.stack([8 * u, 1.5 * v, -3.0 * np.exp(-((u - .5) / .04) ** 2)], -1)
     along, across = net(fold, us=(0, .42, .5, .58, 1), k=41)
-    raises(lambda: surface.through(along, across, wall=1.6), 'wall', 'near')
+    raises(lambda: surface.through(along, across, wall=1.6), 'wall', 'near', 'build to the rounding')
 
 
 def test_curves_are_read_off_the_photo_at_a_given_depth():
