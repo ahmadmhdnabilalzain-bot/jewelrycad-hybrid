@@ -10,7 +10,7 @@ from hulls import *
 from scipy.spatial import cKDTree
 BOWL = dict(L=('L', [(1440,885),(1500,892),(1600,955),(1750,990),(1870,1040),(1980,1110),(2080,1190),(2150,1290),(2160,1360),(2120,1398),(2030,1388),(1900,1348),(1800,1290),(1680,1190),(1560,1080),(1490,1000)]),
             R=('F', [(1150,1050),(1200,1005),(1300,962),(1400,912),(1480,892),(1520,920),(1532,1000),(1530,1080),(1490,1122),(1420,1155),(1340,1160),(1270,1142),(1200,1118),(1165,1085)]))
-DEEP = dict(L=1.1, R=1.2)     # mm, guess: no photo shows the depth of the bowls
+DEEP = dict(L=.75, R=.65)     # mm, guess: no photo shows the depth of the bowls
 MOUTH = dict(F=[(1560,1905),(1620,1887),(1750,1886),(1850,1900),(1950,1922),(2050,1942),(2135,1957),(2230,1940),(2320,1918),(2430,1900),(2520,1885),(2600,1876),(2660,1893),(2640,1935),(2600,1962),(2530,1990),(2450,2025),(2350,2042),(2250,2057),(2150,2069),(2060,2081),(1980,2053),(1900,2050),(1800,2042),(1720,2027),(1640,1987),(1580,1945)],
              R=[(3400,1950),(3195,1942),(3080,1956),(2980,1960),(2880,1974),(2770,1997),(2670,2021),(2560,2030),(2300,2010),(2300,2110),(2560,2095),(2640,2074),(2760,2066),(2880,2071),(3000,2063),(3095,2046),(3400,2040)],
              L=[(500,1690),(700,1701),(830,1719),(960,1748),(1090,1785),(1200,1830),(1290,1868),(1400,1890),(1650,1890),(1650,1990),(1400,1975),(1270,1950),(1150,1929),(1050,1904),(950,1874),(850,1849),(765,1834),(500,1815)])
@@ -19,7 +19,7 @@ HOLE = [(1675,1800),(2600,1800),(2600,1885),(2550,1915),(2400,1962),(2200,2003),
 WALL_BACK, WALL_FRONT = .3, .55
 def box(lo, hi, h): return Field(None, h, lo), grid(h, lo, hi)
 def ear(s, h, L):
-    z = 1 if s == 'R' else -1; lo = LO+np.round((np.array([-13., -1.5, 2. if z > 0 else -12.])-LO)/h)*h; X = grid(h, lo, np.array([5., 11.5, 12. if z > 0 else -2.]))
+    z = 1 if s == 'R' else -1; lo = LO+np.round((np.array([-14., -2., .5 if z > 0 else -12.])-LO)/h)*h; X = grid(h, lo, np.array([5., 11.5, 12. if z > 0 else 1.5]))
     f = body(X, EAR_R if s == 'R' else EAR_L, .5)
     loop = np.concatenate([L[f'ear {s} outer rim'], L[f'ear {s} inner rim'][::-1]]); loop = loop[thin(loop, .5)]; t, _ = splprep(np.r_[loop, loop[:1]].T, per=1, s=len(loop)*.02); loop_all = np.stack(splev(np.linspace(0, 1, 500), t), 1); loop = loop_all[::6]
     c = loop.mean(0); u, _, vt = np.linalg.svd(loop-c); n = vt[2]; view, px = BOWL[s]; n = n*np.sign(n@(C[view].eye-c)); A = np.stack([vt[0], vt[1]])
@@ -31,7 +31,7 @@ def ear(s, h, L):
     f = nd.gaussian_filter(f, .09/h)
     # the rim itself, a full round
     f = smin(f, cKDTree(loop_all-n*.2).query(X.reshape(-1, 3), workers=-1)[0].reshape(f.shape)-.24, .2)
-    root = body(X, ROOT_R if s == 'R' else ROOT_L, .6)
+    root = body(X, ROOT_R if s == 'R' else ROOT_L, .6); root = smax(root, X[..., 0]+3.6, .5)      # behind the brows only: over them the ear stands free, with a dark crease
     print('ear', s, 'opens to', n.round(2), 'rim loop off its smooth surface', np.abs((loop-c)@n-skin((loop-c)@A.T)).max().round(2)); return lo, f, root
 def relief(F, D):
     """Every roll and groove as a smooth swell along its line; its rear end stays full, its front end runs out."""
@@ -56,14 +56,11 @@ def join(D, h):
     f = F.f.copy(); at = (LO, h); say('parts')
     # the crest's front piece: its right flank runs back and outward from the front face's edge, a little under the rear piece's edge
     e = L['crest front face, R edge']; o = np.argsort(e[:, 1]); X = grid(h, lo, np.array([1., 11.8, 6.5])); y = X[..., 1]; xr, zr = (np.interp(y, e[o, 1], e[o, k]) for k in (0, 2)); print('front edge of the crest', e[::max(1, len(e)//4)].round(1).tolist())
-    zb = np.interp(y, [6., 7.5, 9., 10.2], [3.9, 3.0, 1.75, .75]); cr[0] = smax(cr[0], (X[..., 2]-zr-np.clip((xr-X[..., 0])/2.6, -1, 1.5)*(zb-.5-zr))*.85, .15)
+    zb = np.interp(y, [6., 7.5, 9., 10.2], [4.4, 3.5, 2.25, 1.25]); cr[0] = smax(cr[0], (X[..., 2]-zr-np.clip((xr-X[..., 0])/2.6, -1, 1.5)*(zb-.5-zr))*.85, .15)
     web = np.maximum(cr[2]+.25, -9); crest = smin(smin(smin(cr[0], cr[1], .15), web, .3), cr[3], .4)
     put(f, at, crest, lo, lambda a, b: smin(a, b, .7))
-    # crest and left ear meet in a crease, not in a slit
-    q = np.stack([(lambda o, d: o+d*((-2.8-o[0])/d[0]))(*C['F'].rays(np.array(a, float))) for a in ((2215, 905), (2270, 960), (2290, 1060))]); l = LO+np.round((q.min(0)-2-LO)/h)*h; X = grid(h, l, q.max(0)+2)
-    put(f, at, cKDTree(np.concatenate([q[0]+(q[1]-q[0])*np.linspace(0, 1, 20)[:, None], q[1]+(q[2]-q[1])*np.linspace(0, 1, 20)[:, None]])).query(X.reshape(-1, 3))[0].reshape(X.shape[:3])-.75, l, lambda a, b: smin(a, b, .5))
     for l, g, r in ears:
-        soft = (.3+.8*np.clip((-6.-(l[0]+np.arange(g.shape[0])*h))/2.5, 0, 1))[:, None, None]
+        soft = (.15+.8*np.clip((-6.-(l[0]+np.arange(g.shape[0])*h))/2.5, 0, 1))[:, None, None]
         put(f, at, r, l, lambda a, b: smin(a, b, .7)); put(f, at, g, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     say('crest and ears')
     # hollow: the inside follows the outside, calmer (seen from behind)
@@ -81,7 +78,7 @@ def join(D, h):
     # from the lower lip's edge the metal slopes inward to the dark opening; only that opening goes through into the hollow
     e = np.concatenate([lip['jaw R edge'], lip['jaw L edge']]); e = e[np.argsort(e[:, 2])]; edge = nd.gaussian_filter1d(np.interp(np.linspace(-9, 9, 181), e[:, 2], e[:, 0]), 4); edge = np.interp(X[..., 2], np.linspace(-9, 9, 181), edge)
     low = cone(X, 'F', LOW); slope = (edge-.1+2.*np.minimum(low, 0)-X[..., 0])/2.2
-    mo = smin(smax(mo, slope, .1), smax(smax(cone(X, 'F', HOLE), cone(X, 'F', MOUTH['F']), .1), -1-X[..., 0], .2), .35); say('mouth')
+    mo = smin(smax(mo, slope, .1), smax(smax(cone(X, 'F', HOLE), cone(X, 'F', MOUTH['F']), .1), smax(-1-X[..., 0], X[..., 0]-edge+.3, .2), .2), .3); say('mouth')
     cut = inner; put(cut, at, mo, l, lambda a, b: smin(a, b, .2))
     # the torn neck edge
     rim = np.concatenate([L['rim L'], L['rim R']]); mid = np.array([rim[:, 1].mean(), rim[:, 2].mean()]); a = np.arctan2(rim[:, 2]-mid[1], rim[:, 1]-mid[0]); o = np.argsort(a); ang = np.linspace(-np.pi, np.pi, 361)

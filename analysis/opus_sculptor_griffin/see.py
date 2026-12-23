@@ -33,7 +33,7 @@ def cast(F, cam, box, scale):
     T = _cast(F.f, F.lo, F.step, np.broadcast_to(o, d.shape).copy(), d, mid-24, mid+24)
     return T.reshape(H, W), (o+d*T[:, None]).reshape(H, W, 3), d.reshape(H, W, 3)
 
-def sky(F, p, n, turns=10, reach=9.):
+def sky(F, p, n, turns=10, reach=25.):
     """How much open sky each place sees."""
     k = np.arange(turns)+.5; z = 1-k/turns*.92; a = k*2.39996; d = np.stack([np.sqrt(1-z*z)*np.cos(a), np.sqrt(1-z*z)*np.sin(a), z], 1)
     u = np.cross(n, np.where(np.abs(n[:, :1]) < .8, [[1., 0, 0]], [[0, 1., 0]])); u /= np.linalg.norm(u, axis=1, keepdims=True); w = np.cross(n, u); s = np.zeros(len(p)); g = np.random.default_rng(0).random(len(p))*2*np.pi; c, e = np.cos(g)[:, None], np.sin(g)[:, None]; u, w = u*c+w*e, w*c-u*e; o = p+n*F.step*1.6

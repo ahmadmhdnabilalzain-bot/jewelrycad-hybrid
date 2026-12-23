@@ -49,4 +49,13 @@ MARKS = {
  'ruff R tip 1~': dict(F=(1162,1510), B=(2952,1580), R=(1680,1692)),
  'ruff R tip 2~': dict(F=(1168,1660), B=(2947,1740), R=(1560,1882)),
  'ruff R tip 3~': dict(F=(1218,1770), B=(2892,1890), R=(1480,2015)),
+ # the ears' foremost outlines, seen in BOTH side photos: they alone fix how far the side cameras are turned (without them the fit is
+ # just as tight, yet the head's depth comes out sheared by up to 1.5 mm)
+ 'ear R tip~': dict(F=(1600,850), R=(2686,1080), L=(1421,740)),
+ 'ear L tip~': dict(F=(2650,830), R=(2781,835), L=(1407,870)),
+}
+# not in the fit: outline places seen from both sides, to check the turn of the side cameras
+CHECK = {
+ 'brow L front': dict(R=(2770,1190), L=(1315,1110)),
+ 'brow R front': dict(R=(2745,1262), L=(1322,1045)),
 }

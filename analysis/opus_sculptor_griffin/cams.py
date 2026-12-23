@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
-from marks import MARKS
+from marks import CHECK, MARKS
 KEPT = Path(__file__).with_name('cams.json')
 VIEWS = 'FRLB'
 SIZE = dict(F=(4000, 3000), R=(4000, 3000), L=(4000, 3000), B=(4000, 2955))
@@ -90,5 +90,6 @@ if __name__ == '__main__':
     for v in VIEWS: print(v, 'away', round(-cams[v].t[2]), 'px/mm', round(cams[v].px_mm,1), 'looks from', (cams[v].R[2]).round(2))
     for n,s in MARKS.items():
         p,m = meet(cams,s); print(f'{n:24}', p.round(2), {q:round(a,2) for q,a in m.items()})
+    for n,s in CHECK.items(): p,m = meet(cams,s); print('not in the fit:', n, p.round(2), 'sight lines pass', round(2*max(m.values()),2), 'mm')
     out = left_out(x); print('left out one at a time, sight lines pass (mm):', {n: round(d,2) for n,d in out.items()}); print('median', round(float(np.median(list(out.values()))),3), 'worst', round(max(out.values()),2))
     KEPT.write_text(json.dumps({v:[c.R.tolist(),c.t.tolist(),c.f,c.c.tolist()] for v,c in cams.items()}))
