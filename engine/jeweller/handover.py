@@ -27,10 +27,11 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, versions
+from bench import checklist, look, reading, sizes, versions
 from bench.camera import Camera
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
@@ -38,6 +39,7 @@ from cad.bracelets import model
 from . import factory, likeness
 
 MAX_FACES = 12_000_000
+TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
 NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
 
 
@@ -69,6 +71,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware]}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
+    (out / TAKEN).write_text(json.dumps(sorted(sizes.TAKEN)), encoding='utf-8')
 
 
 def _plain(x):
@@ -174,6 +177,7 @@ class Handover:
         out.mkdir(parents=True)
         rep = self.check(out, notes)
         if rep['accepted']:                              # what is delivered is what was signed off, for this order
+            rep['sizes'] = sizes.read(out / sizes.FILE)
             files = [(v, Path(f)) for v, told in (('standard', rep), ('lightweight', rep['lightweight']))
                      for f in told['files'].values()]
             rep |= {'order': self.order,
@@ -212,13 +216,17 @@ class Handover:
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
         if self.photo.with_name('photo_sent.png').is_file() and Image.open(self.photo).mode != 'RGBA':
             return no('photo.png is not cut out yet: trace the piece with the `cut` tool, then hand over')
+        listed = self.workshop.folder / sizes.FILE
+        if not listed.is_symlink() and listed.is_file():
+            shutil.copy(listed, out / sizes.FILE)
         try:
             with self._timed('rebuild'):
-                piece, digest = self._rebuilt(out)
+                piece, digest, taken = self._rebuilt(out)
         except Refused as e:
             return no(str(e))
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
+        wrong += self._unsized(out, piece, taken)
         if wrong:
             return no(*wrong)
         if before := self._kept_as(digest, out):
@@ -230,6 +238,18 @@ class Handover:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
         return self._both(piece, rep, more, out, notes)
+
+    def _unsized(self, out: Path, piece: Piece, taken: set) -> list[str]:
+        """Why the sizes that decide this piece are not on record."""
+        if not (out / sizes.FILE).is_file():
+            return [f'{sizes.FILE} is missing: write the sizes that decide the piece, each with its source, and take them '
+                    'in build.py with bench.sizes.size("name")']
+        record = self.workshop.folder.parent / 'knowledge.json'
+        try:
+            return sizes.faults(sizes.read(out / sizes.FILE), taken, piece.order.kind, bool(piece.stones),
+                                json.loads(record.read_text(encoding='utf-8')) if record.is_file() else [])
+        except (ValueError, yaml.YAMLError) as e:
+            return [str(e)]
 
     def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
@@ -287,6 +307,9 @@ class Handover:
         try:
             own = self._own.result() if self._own else self._rebuilt(out, light=True)
             lighter = own and own[0]
+            listed = sizes.read(out / sizes.FILE)
+            if unused := [r['name'] for r in listed if r['name'].startswith('light') and r['name'] not in (own[2] if own else ())]:
+                return None, f'{sizes.FILE} lists {", ".join(unused)}, never taken by build(photo, light=True)'
             if lighter and (other := _differs(piece, lighter)):
                 return None, f'it has {other} than the standard'
             if lighter and (other := likeness.other_shape(piece, lighter)):
@@ -295,8 +318,9 @@ class Handover:
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
 
-    def _rebuilt(self, out: Path, light: bool = False) -> tuple[Piece, str] | None:
-        """(the Piece that build.py makes in the sandbox, a digest of all of it); None when it knows no `light`."""
+    def _rebuilt(self, out: Path, light: bool = False) -> tuple[Piece, str, set] | None:
+        """(the Piece that build.py makes in the sandbox, a digest of all of it, the sizes it took); None when it knows
+        no `light`."""
         packed = out / 'packed'
         packed.mkdir()
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
@@ -310,7 +334,8 @@ class Handover:
                 raise Refused('the script left links in place of the piece')
             if light and not any(packed.iterdir()):
                 return None
-            return unpack(packed, Image.open(self.photo).size), _digest(packed)
+            taken = set(json.loads((packed / TAKEN).read_text(encoding='utf-8')))
+            return unpack(packed, Image.open(self.photo).size), _digest(packed), taken
         except (OSError, ValueError, TypeError, KeyError) as e:
             raise Refused(f'the piece could not be read: {type(e).__name__}: {e}') from e
         finally:
@@ -339,6 +364,8 @@ def _digest(packed: Path) -> str:
     """Of the geometry and the numbers a build left. numpy writes its archive without the time of day."""
     h = hashlib.sha256()
     for f in sorted(packed.iterdir()):
+        if f.name == TAKEN:                              # which rows were read is not the piece
+            continue
         h.update(f.name.encode() + b'\0' + f.read_bytes())
     return h.hexdigest()
 

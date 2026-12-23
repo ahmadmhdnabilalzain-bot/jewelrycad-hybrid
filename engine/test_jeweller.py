@@ -23,10 +23,12 @@ WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
 BUILD = '''
 import numpy as np, trimesh, export
-from bench import camera, checklist
+from bench import camera, checklist, sizes
 from bench.piece import Piece
 from final_check import ReadStones
 def build(photo):
+    for name in ('finger', 'thinnest wall', 'target weight'):
+        sizes.size(name)
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     cam = camera.facing((400, 400), .06, (200, 200))
@@ -34,6 +36,11 @@ def build(photo):
                  built=(('shank.plain', 1),))
 '''
 LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
+SIZES = '''
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.5, source: photo}
+- {name: target weight, g: 4.8, source: own, why: a plain band of this section}
+'''
 READING = '''
 kind: ring.band
 worn: on a finger
@@ -108,6 +115,7 @@ def job(folder, answers, order=RING, limits=loop.Limits(), photo=None, **more):
     j = loop.Job(loop.new_job(Path(folder) / 'job', photo, order), order,
                  model.Model(client, 'recorded', prices=(4, 20, .2)), limits, sandbox=WALLS, **more)
     (j.bench / 'lessons.yaml').write_text('[]\n')              # written by the agent before it ends a job
+    (j.bench / 'sizes.yaml').write_text(SIZES)
     return j, client
 
 
@@ -545,6 +553,39 @@ def test_nothing_is_handed_over_before_the_knowledge_was_used():
         assert 'FAILED' in said and '`ask` tool' in said, said
 
 
+def test_the_checker_holds_the_piece_to_its_recorded_sizes():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            (j.bench / 'sizes.yaml').unlink()
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and 'sizes.yaml' in rep['reasons'][0], rep['reasons']
+            (j.bench / 'sizes.yaml').write_text(SIZES + '- {name: band width, mm: 3, source: photo}\n')
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and any('never takes "band width"' in r for r in rep['reasons']), rep['reasons']
+            (j.bench / 'sizes.yaml').write_text(SIZES.replace('source: photo', "source: 'agent/CHECKLIST.md:1'"))
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and any('not asked or opened' in r for r in rep['reasons']), rep['reasons']
+            j.shop.use('read', {'path': 'agent/CHECKLIST.md', 'lines': 5})
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+            assert [r['name'] for r in told['sizes']] == ['finger', 'thinnest wall', 'target weight'], told['sizes']
+            assert (Path(rep['folder']) / 'sizes.yaml').is_file()
+            (j.bench / 'sizes.yaml').write_text(SIZES + '- {name: light wall, mm: 1.3, source: photo}\n')
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and 'light wall' in rep['reasons'][1], rep['reasons']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
@@ -666,6 +707,7 @@ def test_a_forged_camera_never_leaves_the_sandbox():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         (d / 'build.py').write_text(BUILD % 17.35)
+        (d / 'sizes.yaml').write_text(SIZES)
         handover.pack(d / 'build.py', d / 'photo.png', d)
         true = json.loads((d / 'piece.json').read_text())
         assert handover.unpack(d, (400, 400)).camera.width == 400

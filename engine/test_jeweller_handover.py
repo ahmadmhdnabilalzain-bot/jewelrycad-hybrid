@@ -15,13 +15,15 @@ from bench import look
 
 BUILD = '''
 import export, seats
-from bench import camera, checklist, trace, wires
+from bench import camera, checklist, sizes, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
 BORE, STONE = 17.35, 1.5
 
 def build(photo, light=False):
+    for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
+        sizes.size(name)
     cam = camera.facing((1200, 1200), .022, (600, 600), (0, 50))
     camera.photo_mask(photo)                                        # build() measures on a cut-out photo
     band = wires.RingBand(BORE, width=2.4, thickness=1.0 if light else 1.15)
@@ -35,6 +37,13 @@ def build(photo, light=False):
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
     return Piece(seats.manifold_to_trimesh(man), [gem], checklist.Order('ring', inner_diameter_mm=BORE, design='solitaire'),
                  cam, [ReadStones('round', STONE, 1, 'bezel')], built=(('shank.plain', 1), ('setting.bezel_tube', 1)))
+'''
+SIZES = '''
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.0, source: photo}
+- {name: target weight, g: 4.0, source: own, why: a plain band with one bezel}
+- {name: stone, mm: 1.5, source: photo}
+- {name: bezel wall, mm: 0.4, source: own, why: the thinnest a bezel casts}
 '''
 READING = '''
 kind: ring.band
@@ -50,7 +59,8 @@ elements:
 def photo_on_a_cloth(folder: Path) -> Path:
     """What the customer sends: the piece itself, drawn flat in gold on an off-white cloth, as a JPG."""
     build: dict = {}
-    exec(BUILD, build)
+    (folder / 'sizes.yaml').write_text(SIZES)                        # build() reads them beside its own file
+    exec(compile(BUILD, str(folder / 'build.py'), 'exec'), build)
     blank = folder / 'blank.png'
     Image.new('RGBA', (1200, 1200), (0, 0, 0, 255)).save(blank)
     piece = build['build'](blank)
@@ -68,6 +78,7 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         j.shop.handover.judge = lambda *_: {'same_piece': True}
         (j.bench / 'build.py').write_text(BUILD)
         (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'sizes.yaml').write_text(SIZES)
         rep = j.shop.handover('set after casting')
         assert rep['accepted'], rep['reasons']
         assert rep['measured']['castable'] and rep['lightweight'], rep['lightweight_reason']
