@@ -5,6 +5,7 @@ decisions:
   head_front_to_back:
     question: How far do nose, forehead and brow of an animal head stand in front of the eyes?
     when: a face-on animal head, in relief or in the round
+    for: [motif.animal, head.figurative, style.figurative_animal]
     page: 'agent/skills/living_form.md#Heads: what stands in front of what'
     answer: "Cat, as a share of head width, from the lid groove: nose tip 0.40, bridge 0.28, forehead 0.13, brow 0.08-0.10, cheek 0, ear tip 0.22 behind. Griffin: beak tip 0.37 ahead of the eye. One piece each: the photo wins"
     grade: A
@@ -15,6 +16,7 @@ decisions:
   carved_eye:
     question: How deep is an animal's eye cut, and how far does the eyeball stand out?
     when: before carving any eye
+    for: [motif.animal, motif.human, motif.serpent, motif.fish, motif.butterfly, head.figurative, relief.figurative]
     page: 'agent/skills/living_form.md#How deep things are carved'
     answer: "Cut a socket under a brow: brow about 0.40 of the eye's width over the lid groove, eyeball only 0.06 over it. Never a ball set on the face. Eye about 0.26 of head width"
     grade: A
@@ -25,6 +27,7 @@ decisions:
   carved_groove_depth:
     question: How deep and how wide are the grooves between toes, petals, scales, hair strands, granules and scroll leaves?
     when: before texturing or carving a figure, a flower or a scroll
+    for: [motif.animal, motif.flower, motif.leaf, motif.scroll, motif.acanthus, motif.human, motif.fish, motif.serpent, motif.wing, granulation, relief.figurative]
     page: 'agent/skills/living_form.md#How deep things are carved'
     answer: "Median depth x width in mm: petals 0.29 x 0.74; low scroll 0.22 x 1.00; scale over neighbour 0.19 x 0.80; hair strands 0.21 x 1.05; toes and seed granules 0.12 x 0.92 and 0.58. Depth is 0.2-0.33 of the width between crests"
     grade: A
@@ -35,6 +38,7 @@ decisions:
   creature_depth:
     question: How deep is a whole animal jewel against its outline?
     when: an animal brooch or pendant seen from the front only
+    for: [motif.animal, motif.butterfly, motif.fish, motif.serpent, motif.sea_life]
     page: 'agent/skills/living_form.md#Depth per creature'
     answer: "Depth / shorter outline side, pin or bail included, medians: flat-winged butterfly 0.27, bird 0.41, fish 0.53, frog 0.50, lion in the round 0.63, double crocodile 0.50. Under 5 pieces: measure the photo"
     grade: A
@@ -45,6 +49,7 @@ decisions:
   head_undercut:
     question: Does a sculpted head need undercut, and how much?
     when: an animal head meant to read in the round
+    for: [motif.animal, head.figurative, ring.figurative]
     page: 'agent/skills/living_form.md#Heads: what stands in front of what'
     answer: "Yes: chin, jaw and cheek sides turn back. 0.22 of the front surface faces away, median 31 degrees past upright, 0.39 of head width behind what covers it. A head with none reads as low relief"
     grade: A
@@ -55,6 +60,7 @@ decisions:
   horns_stand_free:
     question: Do horns and ears lie on the head or stand clear of it?
     when: a horned animal head
+    for: [motif.animal]
     page: 'agent/skills/living_form.md#Heads: what stands in front of what'
     answer: "Clear: separate coils with air to the face, each standing 0.5 of the face width out beyond the cheek; horn tube 0.23 of head length at the root, 0.07 near the tip; ear 0.69 of face width long"
     grade: A
@@ -65,6 +71,7 @@ decisions:
   wall_under_scroll_relief:
     question: How much metal stays behind a low scroll relief on a band?
     when: a carved band
+    for: [motif.scroll, motif.acanthus, relief, ring.band]
     page: 'agent/skills/living_form.md#Heads: what stands in front of what'
     answer: "0.70 mm at the thinnest channel, 0.96 field, 1.42 through the relief: cuts go into the relief, not into the wall. The casting minimum comes from the casting rules"
     grade: A
