@@ -30,7 +30,12 @@ Peak memory is the resident memory of all processes added up; forked workers sha
 | machine | 2.5 | 2.4 | 22 | measured, rebuild estimated |
 | agent: read, camera, first draft | 8–10 | 10–15 | 20–40 | from rehearsal logs r1, r4, r5, r7; no log is of a plain ring |
 | judge (2–3 readers) | 1–4 | 1–4 | 3–5 | not measured (paid call); logs: 4 min a round of three side by side |
-| **true need** | **12–17** | **13–22** | **45–67** | |
+| customer picture set (session 26) | 14 | 20 | 39 | their measure, not rerun here: 866 / 1207 / 2345 s |
+| **true need** | **26–31** | **33–42** | **84–106** | |
+
+The picture set is 11 shots of the ordered weight at claude/fix-26-pictures 19856df, 4 cores, no GPU, on other pieces
+(3-stone ring, 240-stone pavé ring, 3.1M-face lattice as a stand-in for a heavy piece). 16 shots are asked for and not
+built, so it gets longer. It is the largest single item of the machine time.
 
 Not in any row: repeats after a fault, and the agent's own sign-off. METHOD has the agent sign off and then hand over;
 the hand-over keeps its own check cache, so it computes the same sign-off again: +1 min small, +14 min large.
