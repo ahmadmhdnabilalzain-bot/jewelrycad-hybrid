@@ -51,6 +51,18 @@ def test_every_named_module_exists():
     assert not gone, gone
 
 
+def test_the_exceptions_an_examiner_found_stay_stated():
+    """analysis/audit_2026-12-23/knowledge_exam.md: six lines that led to a wrong piece."""
+    checklist = read('agent/CHECKLIST.md')
+    assert 'foiled or closed-back setting' in checklist and 'graduated or living row' in checklist
+    soft = yaml.safe_load(read('knowledge/expert/bench_setting/engine_defaults.yaml'))['soft_gems']['rule']
+    assert 'use 6 prongs' not in soft and 'V prongs' in soft
+    joints = read('knowledge/expert/bench_setting/rules_casting_design.csv')
+    assert 'overlap >= 0.06' not in joints and '>= 0.15' in joints
+    assert 'not one style' in read('knowledge/expert/design_vocabulary/techniques.yaml')
+    assert '**top third**' in read('agent/skills/pendants.md')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

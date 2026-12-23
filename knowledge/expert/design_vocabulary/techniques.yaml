@@ -358,8 +358,8 @@ styles:
     markers: ["acanthus scroll panels", "fleur-de-lis", "plain rims around a relief field"]
     sources: [vam.acanthus_cossin, cooperhewitt.acanthus, repo.group_figurative]
   style.ethnic_filigree:
-    name: Regional filigree (Turkish, Middle-Eastern, Indian)
-    markers: ["dense constant-gauge lattice tubes and sheets", "granulation", "rope wire"]
+    name: Dense filigree (shared by Turkish, Middle-Eastern and Indian work)
+    markers: ["dense constant-gauge lattice tubes and sheets", "granulation", "rope wire", "a technique, not one style: three traditions differ in layout, sections, setting and finish; name which one the photo is and do not give them one look"]
     sources: [repo.group_nonring, repo.conventions]
   style.figurative_animal:
     name: Figurative animal

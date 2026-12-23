@@ -205,6 +205,12 @@ def test_it_lies_well():
     only(c.failures(cropped), 'pin stem stands past the outline')
 
 
+def test_without_a_place_the_pin_is_in_the_top_third():
+    host = plate()
+    low, high = host.bounding_box()[1], host.bounding_box()[4]
+    assert closure(host).record.at[1] >= low + 2 / 3 * (high - low) - 0.01
+
+
 def test_anywhere_on_the_piece():
     """The same brooch lying with its face to -Y and its top to +Z."""
     turn = np.array([[1, 0, 0, 5.0], [0, 0, -1, -3.0], [0, 1, 0, 7.0]])

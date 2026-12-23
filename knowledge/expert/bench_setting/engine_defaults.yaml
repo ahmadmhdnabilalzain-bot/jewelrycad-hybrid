@@ -146,7 +146,8 @@ soft_gems:
   rule: >
     Ring + (Mohs < 7, or toughness 'poor', or perfect cleavage, or pointed corners/thin girdle) ->
     full bezel, half bezel or V-prong guards; never a tension setting. If the photo shows prongs on such a
-    stone, keep them but use 6 prongs, guard every point, and raise the spec-sheet warning.
+    stone, keep them, guard every corner and point (a cornered cut such as an emerald cut is held by V prongs
+    at its corners; 6 prongs only for a round or oval, from 5 mm), and raise the spec-sheet warning.
   rules: [BZ-052, BZ-053, BZ-055, BZ-056, BZ-057, BZ-058, BZ-059, BZ-060, BZ-061, PR-061, PR-063, PR-062]
   stones:
     opal: {mohs: [5, 6.5], setting: full bezel}
