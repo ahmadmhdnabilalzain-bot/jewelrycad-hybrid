@@ -1,0 +1,101 @@
+"""Checks of bench.pair, the earring side of bench.start. Run from the repository root:
+
+    PYTHONPATH=engine uv run --no-sync python engine/bench/test_pair.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from bench import start  # noqa: E402
+from bench.piece import as_photographed  # noqa: E402
+
+GOLD = (210, 170, 80, 255)
+
+
+def job(folder: Path, shapes, spec=None) -> Path:
+    im = Image.new('RGBA', (900, 500))
+    d = ImageDraw.Draw(im)
+    for kind, data in shapes:
+        getattr(d, kind)(data, fill=GOLD)
+    im.save(folder / 'photo.png')
+    (folder / 'order.json').write_text(json.dumps({'kind': 'earrings'}))
+    if spec is not None:
+        (folder / 'elements.yaml').write_text(yaml.safe_dump(spec))
+    return folder
+
+
+def built(folder: Path):
+    space = {'__file__': str(folder / 'build.py'), '__name__': 'piece_build'}
+    exec(compile((folder / 'build.py').read_text(), 'build.py', 'exec'), space)
+    return space['build'](folder / 'photo.png')
+
+
+def ring(x, y, rx, ry, n=32):
+    return [[round(float(x + rx * np.cos(a)), 1), round(float(y + ry * np.sin(a)), 1)] for a in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+
+
+SCALE = {'from': [0, 0], 'to': [100, 0], 'mm': 4}                       # 25 px per mm
+
+
+def studs(extra=()):
+    return [{'name': n, 'shape': 'dome', 'points': ring(x, 250, 120, 120), 'height_mm': 3.0} for n, x in (('a', 250), ('b', 650))] + list(extra)
+
+
+def test_a_pair_is_two_castings_each_with_its_post_and_laid_as_photographed():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))],
+                     {'scale': SCALE, 'elements': studs()})
+        got = start.start(folder)
+        assert not got['flat'] and got['regions']['overlap'] > .95, got['regions']
+        piece = built(folder)
+        bodies = piece.metal.split(only_watertight=False)
+        assert piece.order.bodies == 2 and len(bodies) == 2 and all(b.is_watertight for b in bodies)
+        assert [n for n, _ in piece.findings] == ['ear post a', 'ear post b'], piece.findings
+        for (_, post), body in zip(piece.findings, sorted(bodies, key=lambda b: b.centroid[0])):
+            assert post.bounds[0][2] < body.bounds[0][2] - 5                     # the post runs back into the ear
+        shown = as_photographed(piece)
+        xs = sorted(b.centroid[0] for b in shown.metal.split(only_watertight=False))
+        assert abs((xs[1] - xs[0]) - 16) < .5, xs                                # 400 px apart in the photo
+
+
+def test_the_second_is_a_mirror_only_when_the_photo_shows_a_mirror_pair():
+    drop = lambda x, tip: ('polygon', [(x - 80, 120), (x + 80, 120), (x + tip, 400)])
+    with tempfile.TemporaryDirectory() as tmp:
+        mirrored = start.start(job(Path(tmp), [drop(250, 80), drop(650, -80)], {'scale': SCALE, 'elements': [
+            {'name': 'a', 'shape': 'plate', 'thick_mm': 1.5, 'points': [[170, 120], [330, 120], [330, 400]]}]}))
+        assert mirrored['mirrored'] and mirrored['regions']['overlap'] > .9, mirrored['regions']
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), [drop(250, 80), ('ellipse', (570, 170, 730, 330))])
+        got = start.start(folder)
+        assert not got['mirrored'] and got['flat']
+        text = (folder / 'start.md').read_text()
+        assert 'flat draft, no depth' in text and 'overlap' not in text, text
+
+
+def test_each_earring_has_its_own_tilt():
+    with tempfile.TemporaryDirectory() as tmp:                                  # one face on, one turned 60 degrees
+        post = ('rectangle', (410, 205, 650, 224))                              # a turned stud shows its post
+        folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), post, ('ellipse', (581, 130, 719, 370))], {
+            'scale': SCALE, 'camera': {'right': {'round': ring(650, 250, 60, 120), 'nearer': [590, 250]}},
+            'elements': [{'name': 'a', 'shape': 'plate', 'thick_mm': .8, 'points': ring(250, 250, 120, 120)},
+                         {'name': 'b', 'shape': 'plate', 'thick_mm': .8, 'points': ring(650, 250, 69, 120)}]})      # face and wall
+        got = start.start(folder)
+        assert not got['mirrored'] and got['regions']['overlap'] > .9, got['regions']
+        wide = [np.ptp(b.bounds, axis=0)[0] for b in built(folder).metal.split(only_watertight=False)]
+        assert min(wide) > 9.1, wide                     # both are 9.6 mm discs: the narrow one is only seen turned
+
+
+if __name__ == '__main__':
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            fn()
+            print('ok', name)

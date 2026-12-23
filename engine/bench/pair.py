@@ -1,0 +1,194 @@
+"""The earring side of bench.start: two earrings, each read with its own tilt, built upright and laid as the photo shows.
+
+Each patch of the cut-out is one earring. The casting is built with its face to +Z, as it is delivered; `Piece.poses` lays
+it where and how the photo shows it. The second is the first mirrored only when the two outlines are mirror images. Each
+gets the cast post seat and the bought post (`parts.post_on_back`). See agent/skills/start.md.
+"""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+import yaml
+from PIL import Image
+from scipy import ndimage as ndi
+
+from . import camera, fit_photo, flat_camera, start
+from .checklist import Order
+
+SIDES = ('left', 'right')
+SECOND = .2                     # the other earring's patch is at least this share of the larger one
+MIRRORED = .9                   # one outline flipped against the other: their overlap, above which they are a mirror pair
+GAP_MM = 4.0                    # between the two as delivered
+
+
+def patches(mask: np.ndarray) -> list[np.ndarray]:
+    """The one or two earrings in the cut-out, left first."""
+    labels, n = ndi.label(mask)
+    areas = ndi.sum_labels(mask, labels, np.arange(1, n + 1))
+    keep = [i + 1 for i in np.argsort(areas)[::-1][:2] if areas[i] >= SECOND * areas.max()]
+    return sorted((labels == i for i in keep), key=lambda m: np.nonzero(m)[1].mean())
+
+
+def mirror_pair(a: np.ndarray, b: np.ndarray) -> bool:
+    crop = lambda m: m[np.ix_(m.any(1), m.any(0))]
+    a, b = crop(a)[:, ::-1], crop(b)
+    a = np.asarray(Image.fromarray(a).resize(b.shape[::-1]))
+    sizes = np.divide(crop(a).shape, b.shape)
+    return bool(np.all(np.abs(sizes - 1) < .1) and (a & b).sum() / (a | b).sum() >= MIRRORED)
+
+
+def _centre(m: np.ndarray) -> tuple[float, float]:
+    ys, xs = np.nonzero(m)
+    return (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+
+
+def _tilt(marks: dict, size) -> tuple:
+    if not marks:
+        return (0.0, 0.0)
+    if 'round' not in marks:
+        raise ValueError(f'camera: an earring\'s side takes `round:` (the outline of something round in its face), got {sorted(marks)}')
+    return flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
+
+
+def _posted(metal: trimesh.Trimesh, karat: int) -> tuple[trimesh.Trimesh, trimesh.Trimesh]:
+    """(the casting with its post seat, the bought post in place)."""
+    import parts                                                                # the library's own, heavy to import
+    made = m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32)))
+    made, found, _ = parts.post_on_back(made.refine_to_length(.5), karat)          # it looks for the back among the vertices
+    return start._mesh(made, 'casting with its post seat'), parts.S.manifold_to_trimesh(found[0][1])
+
+
+def run(folder: Path, order: dict, cut: Image.Image) -> dict:
+    t0 = time.monotonic()
+    mask = np.asarray(cut.getchannel('A')) > 128
+    seen = patches(mask)
+    spec_path = folder / 'elements.yaml'
+    spec = (yaml.safe_load(spec_path.read_text(encoding='utf-8')) or {}) if spec_path.is_file() else {}
+    mm_px, scale_from, question = start.scale_of(order, spec, mask)
+    mm_px = float(mm_px)
+    one = len(seen) == 1
+    mirrored = not one and mirror_pair(*seen)
+    elements = spec.get('elements') or []
+    flat = not elements
+    if not spec_path.is_file():
+        spec_path.write_text(start.TEMPLATE.replace('camera: {ring:', 'camera: {left: {round: [..]}, right: ..}   # ring:')
+                             + '\n', encoding='utf-8')
+
+    # each element belongs to the earring whose patch is nearest its middle
+    own = [[] for _ in seen]
+    for e in elements:
+        at = np.mean(e['points'], axis=0) if e.get('points') else np.asarray(_centre(seen[0]))
+        own[int(np.argmin([np.linalg.norm(np.subtract(_centre(m), at)) for m in seen]))].append(e)
+    if flat:
+        for m, side, kept in zip(seen, SIDES, own):
+            outer, openings = start.traced(m)
+            kept.append(dict(name=f'body_{side}', shape='plate', points=outer, holes=openings))
+    copy = [one or not kept or (i == 1 and mirrored and not (own[0] and elements and own[1])) for i, kept in enumerate(own)]
+    if not one and not own[0]:
+        raise ValueError('no element lies on the left earring: give it its own, the right one is mirrored or read from it')
+
+    karat = int(str(order.get('metal', order.get('karat', 18))).rstrip('k'))
+    marks = spec.get('camera') or {}
+    main = camera.facing(cut.size, mm_px, (cut.size[0] / 2, cut.size[1] / 2))
+    made, posts, poses, parts_out, welds = [], [], [], [], []
+    for i in range(2):
+        side = SIDES[i]
+        if i < len(seen):
+            # the middle of what was read, not of the patch: a post in view pulls the patch's box off the earring
+            at = [q for e in own[i] for q in e.get('points', ())]
+            centre = tuple((np.min(at, axis=0) + np.max(at, axis=0)) / 2) if at and not copy[i] else _centre(seen[i])
+            tilt = _tilt(marks.get(side), cut.size)
+        else:                                                   # one earring in the photo: the other lies out of the frame
+            centre, tilt = (centre[0] + 3 * cut.size[0], centre[1]), tilt
+        cam = camera.facing(cut.size, mm_px, centre, tilt)
+        if i < len(own) and own[i] and not (i == 1 and copy[1]):
+            described = start._parts_of(dict(elements=own[i]), cut)
+            drawn = [p for p in described if p['shape'] != 'stones' or p['args'].get('stones')]
+            solids = []
+            for p in drawn:
+                if p['shape'] == 'hoop':
+                    raise ValueError('a hoop is a ring\'s band: an earring takes plate, dome, wire and stones')
+                p['plane'], p['side'] = ('top', 0.0), side
+                solids.append(start.solid(p['shape'], p['points'], cam, p['plane'], **p['args']))
+            metal = start.join(solids, welds)
+            parts_out += described
+            upright, post = _posted(metal, karat)
+        else:                                                   # the same casting again, mirrored for a mirror pair
+            upright, post = made[0].copy(), posts[0].copy()
+            if mirrored:
+                for m in (upright, post):
+                    m.vertices = m.vertices * (-1, 1, 1)
+                    m.invert()
+        made.append(upright)
+        posts.append(post)
+        pose = np.eye(4)
+        pose[:3, :3] = cam.rot                                                    # main looks straight on
+        pose[:3, 3] = ((centre[0] - main.cx) * mm_px, -(centre[1] - main.cy) * mm_px, 0)
+        poses.append(pose)
+
+    # delivered side by side, upright; the pose takes each back to where the photo shows it
+    half = [np.ptp(m.vertices[:, 0]) / 2 for m in made]
+    for i in range(2):
+        shift = np.eye(4)
+        shift[0, 3] = (-1 if i == 0 else 1) * (half[i] + GAP_MM / 2) - made[i].bounds.mean(0)[0]
+        back = np.linalg.inv(shift)
+        made[i].apply_transform(shift)
+        posts[i].apply_transform(shift)
+        poses[i] = poses[i] @ back
+
+    shown = [m.copy().apply_transform(p) for i in range(2) for m, p in ((made[i], poses[i]), (posts[i], poses[i]))]
+    width = min(cut.width, fit_photo.WIDTH)
+    have = np.logical_or.reduce([fit_photo.shadow(main, s, width) for s in shown])
+    regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / main.px_per_mm)
+
+    mesh_dir = folder / 'start_parts'
+    mesh_dir.mkdir(exist_ok=True)
+    for i, side in enumerate(SIDES):
+        made[i].export(mesh_dir / f'{side}.ply')
+        posts[i].export(mesh_dir / f'post_{side}.ply')
+    kept = dict(design=order.get('design', 'design'), kind='earrings', karat=f'{karat}k', colour=order.get('colour', 'yellow'), bodies=2)
+    build = start._write_build(folder, _script(kept, main, poses))
+    start.picture(folder, cut, mask, have, parts_out)
+
+    seconds = round(time.monotonic() - t0, 1)
+    lines = [f'# Start of {folder.name}', '']
+    if question:
+        lines += [f'**Ask first: {question}.**', '']
+    lines += [f'- scale: {mm_px:.4f} mm per px, from {scale_from}',
+              f'- earrings in the photo: {len(seen)}; ' + ('the second is the first mirrored (the outlines are a mirror pair)'
+              if mirrored else 'the second is a copy of the first: the photo shows only one' if one else
+              'no mirror pair: each is read from its own outline'),
+              '- posts: cast seat and bought friction post (parts.post_on_back), one per earring',
+              f'- written: {build} in {seconds} s']
+    if welds:
+        lines += [f'- **{len(welds)} weld(s) added** across {welds} mm: metal not read on the photo']
+    lines += ['', '## Parts', '', '| part | earring | shape | box on the photo (px) | read |', '|---|---|---|---|---|']
+    lines += [f"| {p['name']} | {p['side']} | {p['shape']} | {p['box_px']} | {p.get('read', '')} |" for p in parts_out]
+    lines += ['', '## To build by you', '', '- settings round any stone: engine/seats.py, engine/cad/heads.py (never traced)',
+              '- links, drops, hooks: engine/findings.py, engine/parts.py', '']
+    lines += ['## Outline: flat draft, no depth', '', 'The outline was extruded. Read the elements and their depth.'] if flat else [
+        f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}"]
+    (folder / 'start.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return dict(mm_per_px=mm_px, question=question, parts=parts_out, regions=regions, build=build, seconds=seconds,
+                flat=flat, mirrored=mirrored)
+
+
+def _script(order: dict, cam: camera.Camera, poses: list) -> str:
+    return '\n'.join([
+        '"""A starting pair from bench.start: each casting upright in start_parts/, laid as the photo shows it by poses."""',
+        'from pathlib import Path', '', 'import numpy as np', 'import trimesh', '',
+        'from bench import camera', 'from bench.checklist import Order', 'from bench.piece import Piece', '',
+        f'CAMERA = {cam.to_dict()!r}', f'POSES = {json.dumps([p.round(6).tolist() for p in poses])}',
+        "MADE = Path(__file__).resolve().parent / 'start_parts'", '', '',
+        'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '',
+        'def part(name):', "    return trimesh.load(MADE / f'{name}.ply')", '', '',
+        'def build(photo):',
+        "    metal = trimesh.util.concatenate([part('left'), part('right')])",
+        "    posts = (('ear post a', part('post_left')), ('ear post b', part('post_right')))",
+        f'    return Piece(metal, [], Order(**{order!r}), camera_of(photo), [], findings=posts,',
+        '                 poses=tuple(np.array(p) for p in POSES))', ''])

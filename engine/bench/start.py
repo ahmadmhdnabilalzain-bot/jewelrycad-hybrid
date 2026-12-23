@@ -370,6 +370,19 @@ def nearest(order: dict, spec: dict) -> list[str]:
         'no finished piece shares an element']
 
 
+def picture(folder: Path, cut: Image.Image, mask: np.ndarray, have: np.ndarray, parts) -> None:
+    """start.png: the photo, red where the shape and the photo differ, a box round each element."""
+    shot = Image.alpha_composite(Image.new('RGBA', cut.size, 'white'), cut).convert('RGB')
+    red = np.asarray(Image.fromarray(have).resize(cut.size))
+    shot = Image.fromarray(np.where((red ^ mask)[..., None], (np.asarray(shot) * .4 + np.array([255, 0, 0]) * .6),
+                                    np.asarray(shot)).astype(np.uint8))
+    draw = ImageDraw.Draw(shot)
+    for p in (q for q in parts if q['points']):
+        draw.rectangle(p['box_px'], outline=(0, 90, 255), width=2)
+        draw.text((p['box_px'][0] + 3, p['box_px'][1] + 2), p['name'], fill=(0, 90, 255))
+    shot.save(folder / 'start.png')
+
+
 def start(folder) -> dict:
     t0 = time.monotonic()
     folder = Path(folder)
@@ -377,9 +390,13 @@ def start(folder) -> dict:
     mask = np.asarray(cut.getchannel('A')) > 128
     if not mask.any():
         raise ValueError('the cut-out is empty: photo.png shows no piece')
+    if order['kind'] == 'earrings':
+        from . import pair                                                     # it builds on this module
+        return pair.run(folder, order, cut)
     spec_path = folder / 'elements.yaml'
     spec = (yaml.safe_load(spec_path.read_text(encoding='utf-8')) or {}) if spec_path.is_file() else {}
-    if not spec.get('elements'):
+    flat = not spec.get('elements')
+    if flat:
         outer, openings = traced(mask)
         body = dict(name='body', shape='plate', points=outer, holes=openings)
         if not spec_path.is_file():
@@ -392,7 +409,7 @@ def start(folder) -> dict:
         if 'ring' in marks:
             camera.band_over(folder / 'cutout.png', cam, order['inner_diameter_mm']).save(folder / 'camera.png')
             if cam.overlap < camera.MIN_OVERLAP:            # a pixel would land in the wrong place: build nothing on it
-                marks, refused = None, camera_note
+                marks, refused, flat = None, camera_note, True
                 outer, openings = traced(mask)
                 spec = dict(spec, elements=[dict(name='body', shape='plate', points=outer, holes=openings)])
     if not marks:
@@ -444,15 +461,7 @@ def start(folder) -> dict:
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
     build = _write_build(folder, _script(order, parts, cam, None if r_in is None else 2 * r_in, heads))
 
-    picture = Image.alpha_composite(Image.new('RGBA', cut.size, 'white'), cut).convert('RGB')
-    red = np.asarray(Image.fromarray(have).resize(cut.size))
-    picture = Image.fromarray(np.where((red ^ mask)[..., None], (np.asarray(picture) * .4 + np.array([255, 0, 0]) * .6),
-                                       np.asarray(picture)).astype(np.uint8))
-    draw = ImageDraw.Draw(picture)
-    for p in (q for q in parts if q['points']):
-        draw.rectangle(p['box_px'], outline=(0, 90, 255), width=2)
-        draw.text((p['box_px'][0] + 3, p['box_px'][1] + 2), p['name'], fill=(0, 90, 255))
-    picture.save(folder / 'start.png')
+    picture(folder, cut, mask, have, parts)
 
     seconds = round(time.monotonic() - t0, 1)
     lines = [f'# Start of {folder.name}', '']
@@ -472,15 +481,18 @@ def start(folder) -> dict:
                   'trusting the table below']
     lines += ['', '## Parts', '', '| part | shape | plane | box on the photo (px) | read |', '|---|---|---|---|---|']
     lines += [f"| {p['name']} | {p['shape']} | {p['plane'][0]} | {p['box_px']} | {p.get('read', '')} |" for p in parts]
-    lines += ['', f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}",
-              '', '| region | wider mm | narrower mm |', '|---|---|---|']
-    lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
+    if flat:
+        lines += ['', '## Outline: flat draft, no depth', '', 'The outline was extruded as it lies: read the elements and their depth.']
+    else:
+        lines += ['', f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}",
+                  '', '| region | wider mm | narrower mm |', '|---|---|---|']
+        lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
     lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
     library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
     lines += ['', '## Library parts (agent/LIBRARY.md)', '']
     lines += [f'- {h[3:]}' for h in library.read_text(encoding='utf-8').splitlines() if h.startswith('## ')]
     (folder / 'start.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    return dict(mm_per_px=1 / cam.px_per_mm, question=question, parts=parts, regions=regions, build=build, seconds=seconds)
+    return dict(mm_per_px=1 / cam.px_per_mm, question=question, parts=parts, regions=regions, build=build, seconds=seconds, flat=flat)
 
 
 if __name__ == '__main__':
@@ -489,5 +501,6 @@ if __name__ == '__main__':
     done = start(sys.argv[1])
     if done['question']:
         print('ASK FIRST:', done['question'])
-    print(f"{done['build']} and start.md written in {done['seconds']} s; overlap {done['regions']['overlap']}, worst "
-          f"{done['regions']['worst_mm']} mm at the {done['regions']['worst']}")
+    score = 'flat draft, no depth' if done['flat'] else (f"overlap {done['regions']['overlap']}, worst "
+            f"{done['regions']['worst_mm']} mm at the {done['regions']['worst']}")
+    print(f"{done['build']} and start.md written in {done['seconds']} s; {score}")
