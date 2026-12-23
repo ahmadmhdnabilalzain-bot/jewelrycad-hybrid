@@ -463,3 +463,11 @@ Yes: a ram's head and a griffin head from the Met, gold, four sharp photos each.
 > add these to the tests later (two photos of rings, not in git)
 
 Ledger #116: added to the founder's own test, now 13 photos; nobody works on them before everything is confirmed. (about 15:38 UTC)
+
+> any sub session waiting on you? (twice)
+
+None waits on the founder. All 28 looked at, 25 at work, one running tests, two paused on purpose; one waited for the lead's go on #114 and got it. (about 16:05 and 16:10 UTC)
+
+> what is the status of the knowledge pool
+
+Much larger (guide pages 67,000 to 115,000 words), not finished and not at the level of #113: last sealed exam 44 % with the pool, 14 % without, mark 95 %. Open: decision table, weak numbers, hidden sides, makers, examples being tested, Arabic cut-outs. Then freeze, exam round 4. (about 16:13 UTC)
