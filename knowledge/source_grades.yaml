@@ -1,8 +1,5 @@
 # How far a figure's source is to be trusted, by the site it was read on. One place: change a site's grade here.
-#   A  measured by us on the designers' files, a museum record with sizes, a standard or law, a patent, a gem laboratory,
-#      a trade symposium paper
-#   B  a maker's, caster's or supplier's own published data
-#   C  everything not listed (forum, shop, wiki, our judgement): write it as a range and ask the caster, or measure
+# The definition is at the top of agent/KNOWLEDGE.md. A figure read only in a search result is C whatever the site.
 A: [metmuseum.org, vam.ac.uk, britishmuseum.org, gia.edu, santafesymposium.org, patents.google.com, legislation.gov.uk,
     uaelegislation.gov.ae, resmigazete.gov.tr, lbma.org.uk, astm.org, iso.org, cpsc.gov, cameo.mfa.org]
 B: [stuller.com, stuller.scene7.com, cooksongold.com, shapeways.com, formlabs.com, media.formlabs.com,

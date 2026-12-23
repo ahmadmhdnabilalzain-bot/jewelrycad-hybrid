@@ -109,7 +109,7 @@ def _csv_facts(path: Path, rel: str):
         said = [f'{value} {r.get("unit", "")}'.strip()]
         if UNCONFIRMED.search(r.get('note') or r.get('notes') or ''):
             said[0] += ' (UNCONFIRMED, see note)'
-        said[0] += f' [grade {grade.of_text(" ".join(filter(None, (r.get("source_url"), r.get("source_name")))))}]'
+        said[0] += f' [grade {grade.of_text(" ".join(v for v in r.values() if v))}]'
         for label, keys in (('for', ('applies_to', 'applies_when', 'cut', 'stone_type')), ('when', ('condition',)),
                             ('our decision', ('engine_rule', 'engine_decision')), ('verdict', ('verdict',)),
                             ('designers', ('designer_evidence', 'designer_value')), ('note', ('note', 'notes')),

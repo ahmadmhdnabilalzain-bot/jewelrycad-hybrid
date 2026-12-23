@@ -10,6 +10,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 FIGURE = re.compile(r'\d(?:\.\d+)?\s?(?:mm\b|%|g\b|deg\b|°)')
+UNOPENED = re.compile(r'search[ -](?:excerpt|preview|result|summar)|not opened|UNCONFIRMED', re.IGNORECASE)
 _URL = re.compile(r'https?://[^\s)>\]"\'|;,]+')
 _OWN = re.compile(r'\banalysis/|\bdesigners\' files\b|\bdesigner files\b')       # measured by us on the designers' files
 
@@ -27,7 +28,10 @@ def of_url(url: str) -> str:
 
 
 def of_text(text: str, where: str = '') -> str:
-    """The best source a line names; a line that is, or cites, our own measurement of the designers' files is A."""
+    """The best source a line names; our own measurement of the designers' files is A; a figure read only in a search
+    result (the page not opened) is C whoever wrote the page."""
+    if UNOPENED.search(text):
+        return 'C'
     if where.startswith('analysis/') or _OWN.search(text):
         return 'A'
     return min((of_url(u) for u in _URL.findall(text)), default='C')
