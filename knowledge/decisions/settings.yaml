@@ -18,7 +18,7 @@ decisions:
 
   claw_diameter:
     question: How thick is a claw (prong), by stone size, 18k or 14k?
-    when: before modelling any claw head
+    when: before modelling any claw head; thickness of a 3-prong, 4-prong, 6-prong, basket or crown head
     for: [head.prong, head.double_claw, head.v_prong, head.basket, head.compass, head.crown, head.trellis, head.tulip, head.peg]
     page: 'analysis/CONVENTIONS.md#3. Stone settings'
     answer: "Stone up to 1.6 mm: 0.35-0.38 x stone, never under 0.53 mm. Up to 3 mm: 0.60. Under 5: 0.70. Up to 8: 0.17 x stone, 0.85-1.08. Over 8: 0.13 x stone, at least 1.2. Cornered stone from 5 mm: 1.07"

@@ -90,3 +90,83 @@ decisions:
     basis: museum photos against the recorded size, about 5 percent error; no code holds it
     agrees: []
     supersedes: []
+
+  casting_and_finishing:
+    question: What do I allow for casting and finishing in 14k, 18k, 21k or 22k gold, yellow, white or rose?
+    when: casting and finishing metal of any ring, earring, pendant, bracelet, necklace, brooch, cufflinks or tie bar
+    for: [every]
+    page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm'
+    answer: "Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower than that vanish). Floors 18k/14k, 21k, 22k: shank 1.0, 1.25, 1.4; small claw 0.55, 0.65, 0.70; bezel 0.45, 0.60, 0.65. White and rose take the floors of their karat"
+    grade: A
+    basis: designer floors scaled by karat (minimums_mm), CHECKLIST; polish removal from one bench page
+    agrees:
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.21', value: 1.25}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.18', value: 0.55}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.bezel_wall_base.by_karat.22', value: 0.65}
+    supersedes: []
+
+  weight_by_kind:
+    question: What weight in grams does a ring, band, signet, pendant, bracelet, cuff, bangle, brooch or other piece come to?
+    when: weight grams before modelling of a stacking, east-west, bolo, martini, ring, earring stud huggie hoop drop jacket chandelier, pendant charm locket, bracelet tennis bangle, necklace station, brooch, cufflinks, tie bar, anklet
+    for: [every]
+    page: 'agent/skills/weight.md#Targets: two weights for every piece'
+    answer: "18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7; line bracelet 10-31; heavy link bracelet 37-55; cuff 18-38; tube bangle 25-31; kada 43-53; brooch 22-27 (one piece); earring 1-7 each, worn limit. Charm, necklace, anklet, chain, cufflinks, tie bar: none measured, take the model's volume times density and tell the customer"
+    grade: A
+    basis: our finished and measured files (weight.md, HANDOVER.md); no code holds it
+    agrees: []
+    supersedes: []
+
+  size_by_kind:
+    question: What size, diameter or length is a ring, pendant, earring, bracelet, anklet, brooch, cufflink or tie bar when the order gives none?
+    when: size diameter length of any piece the order does not give
+    for: [every]
+    page: 'agent/CHECKLIST.md'
+    answer: "Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, earring, brooch: the ordered length, else cad.pendant_size.size_of. Bracelet 165-191, anklet 241-254, bangle 54-76 inside. Cufflink face 10-25, tie bar 35-55. Say the assumption; measure the wearer"
+    grade: C
+    basis: retail guides and listings; the pendant size from the order or stone is the engine's; ask and measure
+    agrees: []
+    supersedes: []
+
+  head_wall:
+    question: How thick is the metal of a halo, cluster, shared-prong, bar or tension head?
+    when: thickness of a halo, hidden halo, cluster, flower cluster, shared prong row, bar, crown, coronet or tension head
+    for: [ring, pendant, earring, bracelet, necklace, brooch]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3. Cluster and shared-prong row: no wall under 0.5-0.8 between seats. Tension: shank ends at least 2.2, or half the stone plus 0.6 if more, 14k or 18k only; ask the caster and measure on the model"
+    grade: C
+    basis: two designer frames (one piece) and the engine's halo skirt; the tension figure is the engine head.tension block, not measured on a file; ask the caster
+    agrees: []
+    supersedes: []
+
+  thickness_of_a_style:
+    question: How thick is the metal in a piece of a named style, Georgian, Victorian, Art Deco, retro, Egyptian, Viking or Maghreb?
+    when: thickness in any style, georgian, victorian, art nouveau, edwardian, art deco, retro, mid-century, minimal, heraldic, botanical, baroque, greek, roman, medieval, mughal, ottoman, yemeni, maghreb, viking
+    for: [every]
+    page: 'agent/CHECKLIST.md'
+    answer: "A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2 with infill 0.25-0.6, shank by karat, nothing under the casting floor; measure the photo against a known stone or finger and ask the caster below 0.5"
+    grade: C
+    basis: floors from the designer files, the ranges are our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  motif_depth_and_wall:
+    question: How thick is a motif or ornament, and how deep is its engraving or pattern?
+    when: thickness of a motif sunburst, fleur-de-lis, flower, scroll, wing, star, guilloche engine turning, machine or hand engraving
+    for: [every]
+    page: 'agent/CHECKLIST.md'
+    answer: "A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0.9. Pattern depth: engraved and engine-turned lines 0.1-0.3, so they survive polishing; measure on the photo and ask the caster for finer"
+    grade: C
+    basis: texture depths of the surface page and our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  chain_gauge:
+    question: How thick is a chain, cable, curb, rope, box, snake, mariner or figaro?
+    when: thickness or wire of any chain
+    for: [necklace, bracelet, anklet, pendant]
+    page: 'knowledge/expert/design_vocabulary/taxonomy.yaml'
+    answer: "A chain is a bought finding, not cast: take its width from the photo against a known size, name the type on the spec sheet and ask the supplier for the gauge; no gauge per chain type is in the pool. Its end ring passes the clasp by 0.5-1.5; ask the caster and measure the bought chain"
+    grade: C
+    basis: our judgement; the vocabulary records that gauges per chain type were not found
+    agrees: []
+    supersedes: []

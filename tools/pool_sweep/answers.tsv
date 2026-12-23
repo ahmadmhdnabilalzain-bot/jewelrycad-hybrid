@@ -1,9 +1,9 @@
-anklet	14k yellow anklet chain casting finishing	0.6400	breaks	anklet.chain piece.metal	weak
-anklet	18k rose anklet chain casting finishing	0.4000	breaks	anklet.chain piece.metal	weak
-anklet	18k white anklet chain casting finishing	1.2000	breaks	anklet.chain piece.metal	weak
+anklet	14k yellow anklet chain casting finishing	0.6400	breaks	anklet.chain piece.metal	strong
+anklet	18k rose anklet chain casting finishing	0.4000	breaks	anklet.chain piece.metal	strong
+anklet	18k white anklet chain casting finishing	1.2000	breaks	anklet.chain piece.metal	strong
 anklet	18k yellow anklet chain casting finishing	3.2000	breaks	anklet.chain piece.metal	strong
-anklet	21k yellow anklet chain casting finishing	1.6000	breaks	anklet.chain piece.metal	weak
-anklet	22k yellow anklet chain casting finishing	0.9600	breaks	anklet.chain piece.metal	weak
+anklet	21k yellow anklet chain casting finishing	1.6000	breaks	anklet.chain piece.metal	strong
+anklet	22k yellow anklet chain casting finishing	0.9600	breaks	anklet.chain piece.metal	strong
 anklet	anklet chain size diameter length	8.0000	does not fit	anklet.chain piece.size	weak
 anklet	anklet chain weight grams	8.0000	breaks	anklet.chain piece.weight	strong
 anklet	anklet chain worn comfort catches	8.0000	does not fit	anklet.chain piece.wear	weak
@@ -97,10 +97,10 @@ anklet	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	weak
 anklet	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 anklet	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 anklet	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-anklet	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+anklet	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 anklet	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 anklet	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-anklet	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+anklet	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 anklet	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 anklet	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 anklet	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -116,7 +116,7 @@ anklet	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 anklet	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 anklet	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 anklet	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-anklet	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+anklet	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 anklet	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 anklet	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 anklet	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -143,7 +143,7 @@ anklet	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.pa
 anklet	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 anklet	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 anklet	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-anklet	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+anklet	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 anklet	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 anklet	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 anklet	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -240,7 +240,7 @@ anklet	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 anklet	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 anklet	style medieval european	1.0000	looks	style.medieval element1.part	weak
 anklet	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-anklet	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+anklet	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 anklet	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 anklet	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 anklet	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -292,61 +292,61 @@ anklet	twisted_wire round-wire loops / interlace	2.0000	looks	twisted_wire.round
 anklet	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twisted_wire.round_wire_loop element1.sizes	strong
 anklet	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 anklet	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
-bracelet	14k yellow bracelet anklet casting finishing	0.6400	breaks	bracelet.anklet piece.metal	weak
+bracelet	14k yellow bracelet anklet casting finishing	0.6400	breaks	bracelet.anklet piece.metal	strong
 bracelet	14k yellow bracelet bangle hinged casting finishing	0.6400	breaks	bracelet.bangle.hinged piece.metal	strong
-bracelet	14k yellow bracelet bangle slip on casting finishing	0.6400	breaks	bracelet.bangle.slip_on piece.metal	weak
-bracelet	14k yellow bracelet bolo casting finishing	0.6400	breaks	bracelet.bolo piece.metal	weak
-bracelet	14k yellow bracelet charm casting finishing	0.6400	breaks	bracelet.charm piece.metal	weak
+bracelet	14k yellow bracelet bangle slip on casting finishing	0.6400	breaks	bracelet.bangle.slip_on piece.metal	strong
+bracelet	14k yellow bracelet bolo casting finishing	0.6400	breaks	bracelet.bolo piece.metal	strong
+bracelet	14k yellow bracelet charm casting finishing	0.6400	breaks	bracelet.charm piece.metal	strong
 bracelet	14k yellow bracelet cuff casting finishing	0.6400	breaks	bracelet.cuff piece.metal	strong
 bracelet	14k yellow bracelet line bar link casting finishing	0.6400	breaks	bracelet.line.bar_link piece.metal	strong
 bracelet	14k yellow bracelet link casting finishing	0.6400	breaks	bracelet.link piece.metal	strong
 bracelet	14k yellow bracelet station casting finishing	0.6400	breaks	bracelet.station piece.metal	strong
 bracelet	14k yellow bracelet tennis casting finishing	0.6400	breaks	bracelet.tennis piece.metal	strong
-bracelet	18k rose bracelet anklet casting finishing	0.4000	breaks	bracelet.anklet piece.metal	weak
+bracelet	18k rose bracelet anklet casting finishing	0.4000	breaks	bracelet.anklet piece.metal	strong
 bracelet	18k rose bracelet bangle hinged casting finishing	0.4000	breaks	bracelet.bangle.hinged piece.metal	strong
-bracelet	18k rose bracelet bangle slip on casting finishing	0.4000	breaks	bracelet.bangle.slip_on piece.metal	weak
-bracelet	18k rose bracelet bolo casting finishing	0.4000	breaks	bracelet.bolo piece.metal	weak
-bracelet	18k rose bracelet charm casting finishing	0.4000	breaks	bracelet.charm piece.metal	weak
+bracelet	18k rose bracelet bangle slip on casting finishing	0.4000	breaks	bracelet.bangle.slip_on piece.metal	strong
+bracelet	18k rose bracelet bolo casting finishing	0.4000	breaks	bracelet.bolo piece.metal	strong
+bracelet	18k rose bracelet charm casting finishing	0.4000	breaks	bracelet.charm piece.metal	strong
 bracelet	18k rose bracelet cuff casting finishing	0.4000	breaks	bracelet.cuff piece.metal	strong
 bracelet	18k rose bracelet line bar link casting finishing	0.4000	breaks	bracelet.line.bar_link piece.metal	strong
-bracelet	18k rose bracelet link casting finishing	0.4000	breaks	bracelet.link piece.metal	weak
+bracelet	18k rose bracelet link casting finishing	0.4000	breaks	bracelet.link piece.metal	strong
 bracelet	18k rose bracelet station casting finishing	0.4000	breaks	bracelet.station piece.metal	strong
 bracelet	18k rose bracelet tennis casting finishing	0.4000	breaks	bracelet.tennis piece.metal	strong
-bracelet	18k white bracelet anklet casting finishing	1.2000	breaks	bracelet.anklet piece.metal	weak
+bracelet	18k white bracelet anklet casting finishing	1.2000	breaks	bracelet.anklet piece.metal	strong
 bracelet	18k white bracelet bangle hinged casting finishing	1.2000	breaks	bracelet.bangle.hinged piece.metal	strong
-bracelet	18k white bracelet bangle slip on casting finishing	1.2000	breaks	bracelet.bangle.slip_on piece.metal	weak
+bracelet	18k white bracelet bangle slip on casting finishing	1.2000	breaks	bracelet.bangle.slip_on piece.metal	strong
 bracelet	18k white bracelet bolo casting finishing	1.2000	breaks	bracelet.bolo piece.metal	strong
-bracelet	18k white bracelet charm casting finishing	1.2000	breaks	bracelet.charm piece.metal	weak
+bracelet	18k white bracelet charm casting finishing	1.2000	breaks	bracelet.charm piece.metal	strong
 bracelet	18k white bracelet cuff casting finishing	1.2000	breaks	bracelet.cuff piece.metal	strong
 bracelet	18k white bracelet line bar link casting finishing	1.2000	breaks	bracelet.line.bar_link piece.metal	strong
-bracelet	18k white bracelet link casting finishing	1.2000	breaks	bracelet.link piece.metal	weak
+bracelet	18k white bracelet link casting finishing	1.2000	breaks	bracelet.link piece.metal	strong
 bracelet	18k white bracelet station casting finishing	1.2000	breaks	bracelet.station piece.metal	strong
 bracelet	18k white bracelet tennis casting finishing	1.2000	breaks	bracelet.tennis piece.metal	strong
 bracelet	18k yellow bracelet anklet casting finishing	3.2000	breaks	bracelet.anklet piece.metal	strong
-bracelet	18k yellow bracelet bangle hinged casting finishing	3.2000	breaks	bracelet.bangle.hinged piece.metal	weak
+bracelet	18k yellow bracelet bangle hinged casting finishing	3.2000	breaks	bracelet.bangle.hinged piece.metal	strong
 bracelet	18k yellow bracelet bangle slip on casting finishing	3.2000	breaks	bracelet.bangle.slip_on piece.metal	strong
 bracelet	18k yellow bracelet bolo casting finishing	3.2000	breaks	bracelet.bolo piece.metal	strong
-bracelet	18k yellow bracelet charm casting finishing	3.2000	breaks	bracelet.charm piece.metal	weak
+bracelet	18k yellow bracelet charm casting finishing	3.2000	breaks	bracelet.charm piece.metal	strong
 bracelet	18k yellow bracelet cuff casting finishing	3.2000	breaks	bracelet.cuff piece.metal	strong
 bracelet	18k yellow bracelet line bar link casting finishing	3.2000	breaks	bracelet.line.bar_link piece.metal	strong
 bracelet	18k yellow bracelet link casting finishing	3.2000	breaks	bracelet.link piece.metal	strong
 bracelet	18k yellow bracelet station casting finishing	3.2000	breaks	bracelet.station piece.metal	strong
 bracelet	18k yellow bracelet tennis casting finishing	3.2000	breaks	bracelet.tennis piece.metal	strong
-bracelet	21k yellow bracelet anklet casting finishing	1.6000	breaks	bracelet.anklet piece.metal	weak
+bracelet	21k yellow bracelet anklet casting finishing	1.6000	breaks	bracelet.anklet piece.metal	strong
 bracelet	21k yellow bracelet bangle hinged casting finishing	1.6000	breaks	bracelet.bangle.hinged piece.metal	strong
-bracelet	21k yellow bracelet bangle slip on casting finishing	1.6000	breaks	bracelet.bangle.slip_on piece.metal	weak
-bracelet	21k yellow bracelet bolo casting finishing	1.6000	breaks	bracelet.bolo piece.metal	weak
-bracelet	21k yellow bracelet charm casting finishing	1.6000	breaks	bracelet.charm piece.metal	weak
+bracelet	21k yellow bracelet bangle slip on casting finishing	1.6000	breaks	bracelet.bangle.slip_on piece.metal	strong
+bracelet	21k yellow bracelet bolo casting finishing	1.6000	breaks	bracelet.bolo piece.metal	strong
+bracelet	21k yellow bracelet charm casting finishing	1.6000	breaks	bracelet.charm piece.metal	strong
 bracelet	21k yellow bracelet cuff casting finishing	1.6000	breaks	bracelet.cuff piece.metal	strong
 bracelet	21k yellow bracelet line bar link casting finishing	1.6000	breaks	bracelet.line.bar_link piece.metal	strong
 bracelet	21k yellow bracelet link casting finishing	1.6000	breaks	bracelet.link piece.metal	strong
 bracelet	21k yellow bracelet station casting finishing	1.6000	breaks	bracelet.station piece.metal	strong
 bracelet	21k yellow bracelet tennis casting finishing	1.6000	breaks	bracelet.tennis piece.metal	strong
-bracelet	22k yellow bracelet anklet casting finishing	0.9600	breaks	bracelet.anklet piece.metal	weak
-bracelet	22k yellow bracelet bangle hinged casting finishing	0.9600	breaks	bracelet.bangle.hinged piece.metal	weak
-bracelet	22k yellow bracelet bangle slip on casting finishing	0.9600	breaks	bracelet.bangle.slip_on piece.metal	weak
-bracelet	22k yellow bracelet bolo casting finishing	0.9600	breaks	bracelet.bolo piece.metal	weak
-bracelet	22k yellow bracelet charm casting finishing	0.9600	breaks	bracelet.charm piece.metal	weak
+bracelet	22k yellow bracelet anklet casting finishing	0.9600	breaks	bracelet.anklet piece.metal	strong
+bracelet	22k yellow bracelet bangle hinged casting finishing	0.9600	breaks	bracelet.bangle.hinged piece.metal	strong
+bracelet	22k yellow bracelet bangle slip on casting finishing	0.9600	breaks	bracelet.bangle.slip_on piece.metal	strong
+bracelet	22k yellow bracelet bolo casting finishing	0.9600	breaks	bracelet.bolo piece.metal	strong
+bracelet	22k yellow bracelet charm casting finishing	0.9600	breaks	bracelet.charm piece.metal	strong
 bracelet	22k yellow bracelet cuff casting finishing	0.9600	breaks	bracelet.cuff piece.metal	strong
 bracelet	22k yellow bracelet line bar link casting finishing	0.9600	breaks	bracelet.line.bar_link piece.metal	strong
 bracelet	22k yellow bracelet link casting finishing	0.9600	breaks	bracelet.link piece.metal	strong
@@ -363,24 +363,24 @@ bracelet	bracelet bangle hinged worn comfort catches	8.0000	does not fit	bracele
 bracelet	bracelet bangle slip on size diameter length	8.0000	does not fit	bracelet.bangle.slip_on piece.size	weak
 bracelet	bracelet bangle slip on weight grams	8.0000	breaks	bracelet.bangle.slip_on piece.weight	weak
 bracelet	bracelet bangle slip on worn comfort catches	8.0000	does not fit	bracelet.bangle.slip_on piece.wear	weak
-bracelet	bracelet bolo size diameter length	8.0000	does not fit	bracelet.bolo piece.size	weak
-bracelet	bracelet bolo weight grams	8.0000	breaks	bracelet.bolo piece.weight	weak
-bracelet	bracelet bolo worn comfort catches	8.0000	does not fit	bracelet.bolo piece.wear	weak
-bracelet	bracelet charm size diameter length	8.0000	does not fit	bracelet.charm piece.size	weak
-bracelet	bracelet charm weight grams	8.0000	breaks	bracelet.charm piece.weight	weak
-bracelet	bracelet charm worn comfort catches	8.0000	does not fit	bracelet.charm piece.wear	weak
+bracelet	bracelet bolo size diameter length	8.0000	does not fit	bracelet.bolo piece.size	strong
+bracelet	bracelet bolo weight grams	8.0000	breaks	bracelet.bolo piece.weight	strong
+bracelet	bracelet bolo worn comfort catches	8.0000	does not fit	bracelet.bolo piece.wear	strong
+bracelet	bracelet charm size diameter length	8.0000	does not fit	bracelet.charm piece.size	strong
+bracelet	bracelet charm weight grams	8.0000	breaks	bracelet.charm piece.weight	strong
+bracelet	bracelet charm worn comfort catches	8.0000	does not fit	bracelet.charm piece.wear	strong
 bracelet	bracelet cuff size diameter length	8.0000	does not fit	bracelet.cuff piece.size	weak
-bracelet	bracelet cuff weight grams	8.0000	breaks	bracelet.cuff piece.weight	weak
-bracelet	bracelet cuff worn comfort catches	8.0000	does not fit	bracelet.cuff piece.wear	weak
+bracelet	bracelet cuff weight grams	8.0000	breaks	bracelet.cuff piece.weight	strong
+bracelet	bracelet cuff worn comfort catches	8.0000	does not fit	bracelet.cuff piece.wear	strong
 bracelet	bracelet line bar link size diameter length	8.0000	does not fit	bracelet.line.bar_link piece.size	strong
 bracelet	bracelet line bar link weight grams	8.0000	breaks	bracelet.line.bar_link piece.weight	strong
-bracelet	bracelet line bar link worn comfort catches	8.0000	does not fit	bracelet.line.bar_link piece.wear	weak
+bracelet	bracelet line bar link worn comfort catches	8.0000	does not fit	bracelet.line.bar_link piece.wear	strong
 bracelet	bracelet link size diameter length	8.0000	does not fit	bracelet.link piece.size	weak
 bracelet	bracelet link weight grams	8.0000	breaks	bracelet.link piece.weight	strong
 bracelet	bracelet link worn comfort catches	8.0000	does not fit	bracelet.link piece.wear	weak
 bracelet	bracelet station size diameter length	8.0000	does not fit	bracelet.station piece.size	strong
 bracelet	bracelet station weight grams	8.0000	breaks	bracelet.station piece.weight	strong
-bracelet	bracelet station worn comfort catches	8.0000	does not fit	bracelet.station piece.wear	weak
+bracelet	bracelet station worn comfort catches	8.0000	does not fit	bracelet.station piece.wear	strong
 bracelet	bracelet tennis size diameter length	8.0000	does not fit	bracelet.tennis piece.size	strong
 bracelet	bracelet tennis weight grams	8.0000	breaks	bracelet.tennis piece.weight	strong
 bracelet	bracelet tennis worn comfort catches	8.0000	does not fit	bracelet.tennis piece.wear	strong
@@ -470,8 +470,8 @@ bracelet	halo head baguette	0.0201	stone lost	head.halo element1.part	weak
 bracelet	halo head baguette stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
 bracelet	halo head baguette thickness	0.0201	stone lost	head.halo element1.sizes	strong
 bracelet	halo head cabochon	0.0201	stone lost	head.halo element1.part	weak
-bracelet	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	strong
-bracelet	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	strong
+bracelet	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
+bracelet	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	weak
 bracelet	halo head cushion	0.0402	stone lost	head.halo element1.part	strong
 bracelet	halo head cushion stone seat setting	0.0402	stone lost	head.halo element1.stones	strong
 bracelet	halo head cushion thickness	0.0402	stone lost	head.halo element1.sizes	strong
@@ -506,7 +506,7 @@ bracelet	hand engraving	2.0000	looks	engraving.hand element1.technique	weak
 bracelet	hand engraving thickness	1.0000	breaks	engraving.hand element1.sizes	strong
 bracelet	head 3-prong round	0.9917	stone lost	head.prong_3 element1.part	weak
 bracelet	head 3-prong round stone seat setting	0.9917	stone lost	head.prong_3 element1.stones	strong
-bracelet	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	weak
+bracelet	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	strong
 bracelet	head 3-prong trillion	0.0083	stone lost	head.prong_3 element1.part	weak
 bracelet	head 3-prong trillion stone seat setting	0.0083	stone lost	head.prong_3 element1.stones	weak
 bracelet	head 3-prong trillion thickness	0.0083	stone lost	head.prong_3 element1.sizes	weak
@@ -515,10 +515,10 @@ bracelet	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4 
 bracelet	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 bracelet	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 bracelet	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-bracelet	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+bracelet	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 bracelet	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 bracelet	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-bracelet	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+bracelet	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 bracelet	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 bracelet	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 bracelet	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -545,13 +545,13 @@ bracelet	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4 
 bracelet	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 bracelet	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 bracelet	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-bracelet	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+bracelet	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 bracelet	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 bracelet	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 bracelet	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
 bracelet	head 6-prong cabochon	0.0263	stone lost	head.prong_6 element1.part	weak
 bracelet	head 6-prong cabochon stone seat setting	0.0263	stone lost	head.prong_6 element1.stones	weak
-bracelet	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	weak
+bracelet	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	strong
 bracelet	head 6-prong cushion	0.0526	stone lost	head.prong_6 element1.part	strong
 bracelet	head 6-prong cushion stone seat setting	0.0526	stone lost	head.prong_6 element1.stones	strong
 bracelet	head 6-prong cushion thickness	0.0526	stone lost	head.prong_6 element1.sizes	strong
@@ -560,10 +560,10 @@ bracelet	head 6-prong oval stone seat setting	0.1316	stone lost	head.prong_6 ele
 bracelet	head 6-prong oval thickness	0.1316	stone lost	head.prong_6 element1.sizes	weak
 bracelet	head 6-prong round	0.7895	stone lost	head.prong_6 element1.part	weak
 bracelet	head 6-prong round stone seat setting	0.7895	stone lost	head.prong_6 element1.stones	strong
-bracelet	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	weak
+bracelet	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	strong
 bracelet	head bar baguette	0.0294	stone lost	head.bar element1.part	weak
-bracelet	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	strong
-bracelet	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	strong
+bracelet	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	weak
+bracelet	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	weak
 bracelet	head bar princess	0.0882	stone lost	head.bar element1.part	strong
 bracelet	head bar princess stone seat setting	0.0882	stone lost	head.bar element1.stones	strong
 bracelet	head bar princess thickness	0.0882	stone lost	head.bar element1.sizes	weak
@@ -572,13 +572,13 @@ bracelet	head bar round stone seat setting	0.8824	stone lost	head.bar element1.s
 bracelet	head bar round thickness	0.8824	stone lost	head.bar element1.sizes	weak
 bracelet	head basket asscher	0.0101	stone lost	head.basket element1.part	weak
 bracelet	head basket asscher stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-bracelet	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	weak
+bracelet	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	strong
 bracelet	head basket baguette	0.0201	stone lost	head.basket element1.part	weak
 bracelet	head basket baguette stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-bracelet	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	weak
+bracelet	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	strong
 bracelet	head basket cabochon	0.0201	stone lost	head.basket element1.part	weak
 bracelet	head basket cabochon stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-bracelet	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	weak
+bracelet	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	strong
 bracelet	head basket cushion	0.0402	stone lost	head.basket element1.part	strong
 bracelet	head basket cushion stone seat setting	0.0402	stone lost	head.basket element1.stones	strong
 bracelet	head basket cushion thickness	0.0402	stone lost	head.basket element1.sizes	strong
@@ -602,13 +602,13 @@ bracelet	head basket princess stone seat setting	0.0603	stone lost	head.basket e
 bracelet	head basket princess thickness	0.0603	stone lost	head.basket element1.sizes	strong
 bracelet	head basket radiant	0.0101	stone lost	head.basket element1.part	weak
 bracelet	head basket radiant stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-bracelet	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	weak
+bracelet	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	strong
 bracelet	head basket round	0.6030	stone lost	head.basket element1.part	weak
 bracelet	head basket round stone seat setting	0.6030	stone lost	head.basket element1.stones	weak
-bracelet	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	weak
+bracelet	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	strong
 bracelet	head basket trillion	0.0050	stone lost	head.basket element1.part	weak
 bracelet	head basket trillion stone seat setting	0.0050	stone lost	head.basket element1.stones	weak
-bracelet	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	weak
+bracelet	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	strong
 bracelet	head bezel (full/half) asscher	0.0098	stone lost	head.bezel element1.part	strong
 bracelet	head bezel (full/half) asscher stone seat setting	0.0098	stone lost	head.bezel element1.stones	weak
 bracelet	head bezel (full/half) asscher thickness	0.0098	stone lost	head.bezel element1.sizes	weak
@@ -718,7 +718,7 @@ bracelet	head flower cluster marquise	0.0294	stone lost	head.flower_cluster elem
 bracelet	head flower cluster marquise stone seat setting	0.0294	stone lost	head.flower_cluster element1.stones	strong
 bracelet	head flower cluster marquise thickness	0.0294	stone lost	head.flower_cluster element1.sizes	weak
 bracelet	head flower cluster pear	0.0882	stone lost	head.flower_cluster element1.part	weak
-bracelet	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	strong
+bracelet	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	weak
 bracelet	head flower cluster pear thickness	0.0882	stone lost	head.flower_cluster element1.sizes	weak
 bracelet	head flower cluster round	0.8824	stone lost	head.flower_cluster element1.part	weak
 bracelet	head flower cluster round stone seat setting	0.8824	stone lost	head.flower_cluster element1.stones	weak
@@ -742,7 +742,7 @@ bracelet	head shared-prong row oval	0.1250	stone lost	head.shared_prong element1
 bracelet	head shared-prong row oval stone seat setting	0.1250	stone lost	head.shared_prong element1.stones	strong
 bracelet	head shared-prong row oval thickness	0.1250	stone lost	head.shared_prong element1.sizes	strong
 bracelet	head shared-prong row princess	0.0750	stone lost	head.shared_prong element1.part	weak
-bracelet	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	strong
+bracelet	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	weak
 bracelet	head shared-prong row princess thickness	0.0750	stone lost	head.shared_prong element1.sizes	weak
 bracelet	head shared-prong row round	0.7500	stone lost	head.shared_prong element1.part	weak
 bracelet	head shared-prong row round stone seat setting	0.7500	stone lost	head.shared_prong element1.stones	strong
@@ -819,10 +819,10 @@ bracelet	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	we
 bracelet	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 bracelet	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 bracelet	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-bracelet	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+bracelet	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 bracelet	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 bracelet	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-bracelet	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+bracelet	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 bracelet	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 bracelet	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 bracelet	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -838,7 +838,7 @@ bracelet	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 bracelet	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 bracelet	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 bracelet	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-bracelet	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+bracelet	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 bracelet	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 bracelet	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 bracelet	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -865,7 +865,7 @@ bracelet	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.
 bracelet	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 bracelet	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 bracelet	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-bracelet	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+bracelet	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 bracelet	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 bracelet	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 bracelet	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -986,7 +986,7 @@ bracelet	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 bracelet	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 bracelet	style medieval european	1.0000	looks	style.medieval element1.part	weak
 bracelet	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-bracelet	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+bracelet	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 bracelet	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 bracelet	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 bracelet	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -1038,12 +1038,12 @@ bracelet	twisted_wire round-wire loops / interlace	2.0000	looks	twisted_wire.rou
 bracelet	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twisted_wire.round_wire_loop element1.sizes	strong
 bracelet	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 bracelet	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
-brooch	14k yellow brooch pin casting finishing	0.6400	breaks	brooch.pin piece.metal	weak
-brooch	18k rose brooch pin casting finishing	0.4000	breaks	brooch.pin piece.metal	weak
-brooch	18k white brooch pin casting finishing	1.2000	breaks	brooch.pin piece.metal	weak
-brooch	18k yellow brooch pin casting finishing	3.2000	breaks	brooch.pin piece.metal	weak
-brooch	21k yellow brooch pin casting finishing	1.6000	breaks	brooch.pin piece.metal	weak
-brooch	22k yellow brooch pin casting finishing	0.9600	breaks	brooch.pin piece.metal	weak
+brooch	14k yellow brooch pin casting finishing	0.6400	breaks	brooch.pin piece.metal	strong
+brooch	18k rose brooch pin casting finishing	0.4000	breaks	brooch.pin piece.metal	strong
+brooch	18k white brooch pin casting finishing	1.2000	breaks	brooch.pin piece.metal	strong
+brooch	18k yellow brooch pin casting finishing	3.2000	breaks	brooch.pin piece.metal	strong
+brooch	21k yellow brooch pin casting finishing	1.6000	breaks	brooch.pin piece.metal	strong
+brooch	22k yellow brooch pin casting finishing	0.9600	breaks	brooch.pin piece.metal	strong
 brooch	blind_pocket blind pocket cut-out	2.0000	looks	blind_pocket.cutout element1.technique	strong
 brooch	blind_pocket blind pocket cut-out thickness	1.0000	breaks	blind_pocket.cutout element1.sizes	strong
 brooch	brooch pin size diameter length	8.0000	does not fit	brooch.pin piece.size	weak
@@ -1103,8 +1103,8 @@ brooch	halo head baguette	0.0201	stone lost	head.halo element1.part	weak
 brooch	halo head baguette stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
 brooch	halo head baguette thickness	0.0201	stone lost	head.halo element1.sizes	strong
 brooch	halo head cabochon	0.0201	stone lost	head.halo element1.part	weak
-brooch	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	strong
-brooch	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	strong
+brooch	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
+brooch	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	weak
 brooch	halo head cushion	0.0402	stone lost	head.halo element1.part	strong
 brooch	halo head cushion stone seat setting	0.0402	stone lost	head.halo element1.stones	strong
 brooch	halo head cushion thickness	0.0402	stone lost	head.halo element1.sizes	strong
@@ -1139,7 +1139,7 @@ brooch	hand engraving	2.0000	looks	engraving.hand element1.technique	weak
 brooch	hand engraving thickness	1.0000	breaks	engraving.hand element1.sizes	strong
 brooch	head 3-prong round	0.9917	stone lost	head.prong_3 element1.part	weak
 brooch	head 3-prong round stone seat setting	0.9917	stone lost	head.prong_3 element1.stones	strong
-brooch	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	weak
+brooch	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	strong
 brooch	head 3-prong trillion	0.0083	stone lost	head.prong_3 element1.part	weak
 brooch	head 3-prong trillion stone seat setting	0.0083	stone lost	head.prong_3 element1.stones	weak
 brooch	head 3-prong trillion thickness	0.0083	stone lost	head.prong_3 element1.sizes	weak
@@ -1148,10 +1148,10 @@ brooch	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4 el
 brooch	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 brooch	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 brooch	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-brooch	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+brooch	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 brooch	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 brooch	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-brooch	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+brooch	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 brooch	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 brooch	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 brooch	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -1178,13 +1178,13 @@ brooch	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4 el
 brooch	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 brooch	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 brooch	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-brooch	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+brooch	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 brooch	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 brooch	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 brooch	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
 brooch	head 6-prong cabochon	0.0263	stone lost	head.prong_6 element1.part	weak
 brooch	head 6-prong cabochon stone seat setting	0.0263	stone lost	head.prong_6 element1.stones	weak
-brooch	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	weak
+brooch	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	strong
 brooch	head 6-prong cushion	0.0526	stone lost	head.prong_6 element1.part	strong
 brooch	head 6-prong cushion stone seat setting	0.0526	stone lost	head.prong_6 element1.stones	strong
 brooch	head 6-prong cushion thickness	0.0526	stone lost	head.prong_6 element1.sizes	strong
@@ -1193,10 +1193,10 @@ brooch	head 6-prong oval stone seat setting	0.1316	stone lost	head.prong_6 eleme
 brooch	head 6-prong oval thickness	0.1316	stone lost	head.prong_6 element1.sizes	weak
 brooch	head 6-prong round	0.7895	stone lost	head.prong_6 element1.part	weak
 brooch	head 6-prong round stone seat setting	0.7895	stone lost	head.prong_6 element1.stones	strong
-brooch	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	weak
+brooch	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	strong
 brooch	head bar baguette	0.0294	stone lost	head.bar element1.part	weak
-brooch	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	strong
-brooch	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	strong
+brooch	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	weak
+brooch	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	weak
 brooch	head bar princess	0.0882	stone lost	head.bar element1.part	strong
 brooch	head bar princess stone seat setting	0.0882	stone lost	head.bar element1.stones	strong
 brooch	head bar princess thickness	0.0882	stone lost	head.bar element1.sizes	weak
@@ -1205,13 +1205,13 @@ brooch	head bar round stone seat setting	0.8824	stone lost	head.bar element1.sto
 brooch	head bar round thickness	0.8824	stone lost	head.bar element1.sizes	weak
 brooch	head basket asscher	0.0101	stone lost	head.basket element1.part	weak
 brooch	head basket asscher stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-brooch	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	weak
+brooch	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	strong
 brooch	head basket baguette	0.0201	stone lost	head.basket element1.part	weak
 brooch	head basket baguette stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-brooch	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	weak
+brooch	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	strong
 brooch	head basket cabochon	0.0201	stone lost	head.basket element1.part	weak
 brooch	head basket cabochon stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-brooch	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	weak
+brooch	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	strong
 brooch	head basket cushion	0.0402	stone lost	head.basket element1.part	strong
 brooch	head basket cushion stone seat setting	0.0402	stone lost	head.basket element1.stones	strong
 brooch	head basket cushion thickness	0.0402	stone lost	head.basket element1.sizes	strong
@@ -1235,13 +1235,13 @@ brooch	head basket princess stone seat setting	0.0603	stone lost	head.basket ele
 brooch	head basket princess thickness	0.0603	stone lost	head.basket element1.sizes	strong
 brooch	head basket radiant	0.0101	stone lost	head.basket element1.part	weak
 brooch	head basket radiant stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-brooch	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	weak
+brooch	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	strong
 brooch	head basket round	0.6030	stone lost	head.basket element1.part	weak
 brooch	head basket round stone seat setting	0.6030	stone lost	head.basket element1.stones	weak
-brooch	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	weak
+brooch	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	strong
 brooch	head basket trillion	0.0050	stone lost	head.basket element1.part	weak
 brooch	head basket trillion stone seat setting	0.0050	stone lost	head.basket element1.stones	weak
-brooch	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	weak
+brooch	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	strong
 brooch	head bezel (full/half) asscher	0.0098	stone lost	head.bezel element1.part	strong
 brooch	head bezel (full/half) asscher stone seat setting	0.0098	stone lost	head.bezel element1.stones	weak
 brooch	head bezel (full/half) asscher thickness	0.0098	stone lost	head.bezel element1.sizes	weak
@@ -1351,7 +1351,7 @@ brooch	head flower cluster marquise	0.0294	stone lost	head.flower_cluster elemen
 brooch	head flower cluster marquise stone seat setting	0.0294	stone lost	head.flower_cluster element1.stones	strong
 brooch	head flower cluster marquise thickness	0.0294	stone lost	head.flower_cluster element1.sizes	weak
 brooch	head flower cluster pear	0.0882	stone lost	head.flower_cluster element1.part	weak
-brooch	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	strong
+brooch	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	weak
 brooch	head flower cluster pear thickness	0.0882	stone lost	head.flower_cluster element1.sizes	weak
 brooch	head flower cluster round	0.8824	stone lost	head.flower_cluster element1.part	weak
 brooch	head flower cluster round stone seat setting	0.8824	stone lost	head.flower_cluster element1.stones	weak
@@ -1375,7 +1375,7 @@ brooch	head shared-prong row oval	0.1250	stone lost	head.shared_prong element1.p
 brooch	head shared-prong row oval stone seat setting	0.1250	stone lost	head.shared_prong element1.stones	strong
 brooch	head shared-prong row oval thickness	0.1250	stone lost	head.shared_prong element1.sizes	strong
 brooch	head shared-prong row princess	0.0750	stone lost	head.shared_prong element1.part	weak
-brooch	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	strong
+brooch	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	weak
 brooch	head shared-prong row princess thickness	0.0750	stone lost	head.shared_prong element1.sizes	weak
 brooch	head shared-prong row round	0.7500	stone lost	head.shared_prong element1.part	weak
 brooch	head shared-prong row round stone seat setting	0.7500	stone lost	head.shared_prong element1.stones	strong
@@ -1452,10 +1452,10 @@ brooch	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	weak
 brooch	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 brooch	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 brooch	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-brooch	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+brooch	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 brooch	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 brooch	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-brooch	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+brooch	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 brooch	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 brooch	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 brooch	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -1471,7 +1471,7 @@ brooch	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 brooch	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 brooch	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 brooch	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-brooch	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+brooch	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 brooch	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 brooch	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 brooch	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -1498,7 +1498,7 @@ brooch	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.pa
 brooch	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 brooch	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 brooch	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-brooch	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+brooch	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 brooch	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 brooch	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 brooch	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -1607,7 +1607,7 @@ brooch	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 brooch	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 brooch	style medieval european	1.0000	looks	style.medieval element1.part	weak
 brooch	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-brooch	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+brooch	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 brooch	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 brooch	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 brooch	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -1659,30 +1659,30 @@ brooch	twisted_wire round-wire loops / interlace	2.0000	looks	twisted_wire.round
 brooch	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twisted_wire.round_wire_loop element1.sizes	strong
 brooch	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 brooch	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
-cufflinks	14k yellow cufflinks chain casting finishing	0.6400	breaks	cufflinks.chain piece.metal	weak
-cufflinks	14k yellow cufflinks fixed casting finishing	0.6400	breaks	cufflinks.fixed piece.metal	weak
-cufflinks	14k yellow cufflinks swivel casting finishing	0.6400	breaks	cufflinks.swivel piece.metal	weak
-cufflinks	14k yellow cufflinks toggle casting finishing	0.6400	breaks	cufflinks.toggle piece.metal	weak
-cufflinks	18k rose cufflinks chain casting finishing	0.4000	breaks	cufflinks.chain piece.metal	weak
-cufflinks	18k rose cufflinks fixed casting finishing	0.4000	breaks	cufflinks.fixed piece.metal	weak
-cufflinks	18k rose cufflinks swivel casting finishing	0.4000	breaks	cufflinks.swivel piece.metal	weak
-cufflinks	18k rose cufflinks toggle casting finishing	0.4000	breaks	cufflinks.toggle piece.metal	weak
-cufflinks	18k white cufflinks chain casting finishing	1.2000	breaks	cufflinks.chain piece.metal	weak
-cufflinks	18k white cufflinks fixed casting finishing	1.2000	breaks	cufflinks.fixed piece.metal	weak
-cufflinks	18k white cufflinks swivel casting finishing	1.2000	breaks	cufflinks.swivel piece.metal	weak
-cufflinks	18k white cufflinks toggle casting finishing	1.2000	breaks	cufflinks.toggle piece.metal	weak
-cufflinks	18k yellow cufflinks chain casting finishing	3.2000	breaks	cufflinks.chain piece.metal	weak
-cufflinks	18k yellow cufflinks fixed casting finishing	3.2000	breaks	cufflinks.fixed piece.metal	weak
-cufflinks	18k yellow cufflinks swivel casting finishing	3.2000	breaks	cufflinks.swivel piece.metal	weak
-cufflinks	18k yellow cufflinks toggle casting finishing	3.2000	breaks	cufflinks.toggle piece.metal	weak
-cufflinks	21k yellow cufflinks chain casting finishing	1.6000	breaks	cufflinks.chain piece.metal	weak
-cufflinks	21k yellow cufflinks fixed casting finishing	1.6000	breaks	cufflinks.fixed piece.metal	weak
-cufflinks	21k yellow cufflinks swivel casting finishing	1.6000	breaks	cufflinks.swivel piece.metal	weak
-cufflinks	21k yellow cufflinks toggle casting finishing	1.6000	breaks	cufflinks.toggle piece.metal	weak
-cufflinks	22k yellow cufflinks chain casting finishing	0.9600	breaks	cufflinks.chain piece.metal	weak
-cufflinks	22k yellow cufflinks fixed casting finishing	0.9600	breaks	cufflinks.fixed piece.metal	weak
-cufflinks	22k yellow cufflinks swivel casting finishing	0.9600	breaks	cufflinks.swivel piece.metal	weak
-cufflinks	22k yellow cufflinks toggle casting finishing	0.9600	breaks	cufflinks.toggle piece.metal	weak
+cufflinks	14k yellow cufflinks chain casting finishing	0.6400	breaks	cufflinks.chain piece.metal	strong
+cufflinks	14k yellow cufflinks fixed casting finishing	0.6400	breaks	cufflinks.fixed piece.metal	strong
+cufflinks	14k yellow cufflinks swivel casting finishing	0.6400	breaks	cufflinks.swivel piece.metal	strong
+cufflinks	14k yellow cufflinks toggle casting finishing	0.6400	breaks	cufflinks.toggle piece.metal	strong
+cufflinks	18k rose cufflinks chain casting finishing	0.4000	breaks	cufflinks.chain piece.metal	strong
+cufflinks	18k rose cufflinks fixed casting finishing	0.4000	breaks	cufflinks.fixed piece.metal	strong
+cufflinks	18k rose cufflinks swivel casting finishing	0.4000	breaks	cufflinks.swivel piece.metal	strong
+cufflinks	18k rose cufflinks toggle casting finishing	0.4000	breaks	cufflinks.toggle piece.metal	strong
+cufflinks	18k white cufflinks chain casting finishing	1.2000	breaks	cufflinks.chain piece.metal	strong
+cufflinks	18k white cufflinks fixed casting finishing	1.2000	breaks	cufflinks.fixed piece.metal	strong
+cufflinks	18k white cufflinks swivel casting finishing	1.2000	breaks	cufflinks.swivel piece.metal	strong
+cufflinks	18k white cufflinks toggle casting finishing	1.2000	breaks	cufflinks.toggle piece.metal	strong
+cufflinks	18k yellow cufflinks chain casting finishing	3.2000	breaks	cufflinks.chain piece.metal	strong
+cufflinks	18k yellow cufflinks fixed casting finishing	3.2000	breaks	cufflinks.fixed piece.metal	strong
+cufflinks	18k yellow cufflinks swivel casting finishing	3.2000	breaks	cufflinks.swivel piece.metal	strong
+cufflinks	18k yellow cufflinks toggle casting finishing	3.2000	breaks	cufflinks.toggle piece.metal	strong
+cufflinks	21k yellow cufflinks chain casting finishing	1.6000	breaks	cufflinks.chain piece.metal	strong
+cufflinks	21k yellow cufflinks fixed casting finishing	1.6000	breaks	cufflinks.fixed piece.metal	strong
+cufflinks	21k yellow cufflinks swivel casting finishing	1.6000	breaks	cufflinks.swivel piece.metal	strong
+cufflinks	21k yellow cufflinks toggle casting finishing	1.6000	breaks	cufflinks.toggle piece.metal	strong
+cufflinks	22k yellow cufflinks chain casting finishing	0.9600	breaks	cufflinks.chain piece.metal	strong
+cufflinks	22k yellow cufflinks fixed casting finishing	0.9600	breaks	cufflinks.fixed piece.metal	strong
+cufflinks	22k yellow cufflinks swivel casting finishing	0.9600	breaks	cufflinks.swivel piece.metal	strong
+cufflinks	22k yellow cufflinks toggle casting finishing	0.9600	breaks	cufflinks.toggle piece.metal	strong
 cufflinks	blind_pocket blind pocket cut-out	2.0000	looks	blind_pocket.cutout element1.technique	strong
 cufflinks	blind_pocket blind pocket cut-out thickness	1.0000	breaks	blind_pocket.cutout element1.sizes	strong
 cufflinks	cast engraving / recessed relief	2.0000	looks	engraving.relief_cast element1.technique	weak
@@ -1692,16 +1692,16 @@ cufflinks	champleve enamel thickness	1.0000	breaks	enamel.champleve element1.siz
 cufflinks	cloisonne enamel	2.0000	looks	enamel.cloisonne element1.technique	weak
 cufflinks	cloisonne enamel thickness	1.0000	breaks	enamel.cloisonne element1.sizes	weak
 cufflinks	cufflinks chain size diameter length	8.0000	does not fit	cufflinks.chain piece.size	weak
-cufflinks	cufflinks chain weight grams	8.0000	breaks	cufflinks.chain piece.weight	weak
-cufflinks	cufflinks chain worn comfort catches	8.0000	does not fit	cufflinks.chain piece.wear	weak
+cufflinks	cufflinks chain weight grams	8.0000	breaks	cufflinks.chain piece.weight	strong
+cufflinks	cufflinks chain worn comfort catches	8.0000	does not fit	cufflinks.chain piece.wear	strong
 cufflinks	cufflinks fixed size diameter length	8.0000	does not fit	cufflinks.fixed piece.size	strong
-cufflinks	cufflinks fixed weight grams	8.0000	breaks	cufflinks.fixed piece.weight	weak
+cufflinks	cufflinks fixed weight grams	8.0000	breaks	cufflinks.fixed piece.weight	strong
 cufflinks	cufflinks fixed worn comfort catches	8.0000	does not fit	cufflinks.fixed piece.wear	weak
 cufflinks	cufflinks swivel size diameter length	8.0000	does not fit	cufflinks.swivel piece.size	weak
 cufflinks	cufflinks swivel weight grams	8.0000	breaks	cufflinks.swivel piece.weight	weak
 cufflinks	cufflinks swivel worn comfort catches	8.0000	does not fit	cufflinks.swivel piece.wear	weak
-cufflinks	cufflinks toggle size diameter length	8.0000	does not fit	cufflinks.toggle piece.size	strong
-cufflinks	cufflinks toggle weight grams	8.0000	breaks	cufflinks.toggle piece.weight	weak
+cufflinks	cufflinks toggle size diameter length	8.0000	does not fit	cufflinks.toggle piece.size	weak
+cufflinks	cufflinks toggle weight grams	8.0000	breaks	cufflinks.toggle piece.weight	strong
 cufflinks	cufflinks toggle worn comfort catches	8.0000	does not fit	cufflinks.toggle piece.wear	weak
 cufflinks	enamel basse-taille	2.0000	looks	enamel.basse_taille element1.technique	weak
 cufflinks	enamel basse-taille thickness	1.0000	breaks	enamel.basse_taille element1.sizes	weak
@@ -1728,10 +1728,10 @@ cufflinks	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4
 cufflinks	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 cufflinks	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 cufflinks	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-cufflinks	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+cufflinks	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 cufflinks	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 cufflinks	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-cufflinks	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+cufflinks	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 cufflinks	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 cufflinks	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 cufflinks	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -1758,7 +1758,7 @@ cufflinks	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4
 cufflinks	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 cufflinks	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 cufflinks	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-cufflinks	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+cufflinks	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 cufflinks	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 cufflinks	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 cufflinks	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
@@ -1852,10 +1852,10 @@ cufflinks	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	w
 cufflinks	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 cufflinks	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 cufflinks	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-cufflinks	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+cufflinks	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 cufflinks	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 cufflinks	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-cufflinks	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+cufflinks	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 cufflinks	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 cufflinks	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 cufflinks	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -1871,7 +1871,7 @@ cufflinks	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 cufflinks	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 cufflinks	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 cufflinks	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-cufflinks	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+cufflinks	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 cufflinks	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 cufflinks	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 cufflinks	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -1898,7 +1898,7 @@ cufflinks	motif star rosette round	1.0000	stone lost	motif.star_rosette element1
 cufflinks	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 cufflinks	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 cufflinks	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-cufflinks	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+cufflinks	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 cufflinks	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 cufflinks	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 cufflinks	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -1995,7 +1995,7 @@ cufflinks	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 cufflinks	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 cufflinks	style medieval european	1.0000	looks	style.medieval element1.part	weak
 cufflinks	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-cufflinks	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+cufflinks	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 cufflinks	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 cufflinks	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 cufflinks	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -2047,72 +2047,72 @@ cufflinks	twisted_wire round-wire loops / interlace	2.0000	looks	twisted_wire.ro
 cufflinks	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twisted_wire.round_wire_loop element1.sizes	strong
 cufflinks	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 cufflinks	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
-earring	14k yellow earring chandelier casting finishing	0.6400	breaks	earring.chandelier piece.metal	weak
-earring	14k yellow earring climber casting finishing	0.6400	breaks	earring.climber piece.metal	weak
+earring	14k yellow earring chandelier casting finishing	0.6400	breaks	earring.chandelier piece.metal	strong
+earring	14k yellow earring climber casting finishing	0.6400	breaks	earring.climber piece.metal	strong
 earring	14k yellow earring cuff casting finishing	0.6400	breaks	earring.cuff piece.metal	strong
 earring	14k yellow earring drop casting finishing	0.6400	breaks	earring.drop piece.metal	strong
-earring	14k yellow earring hoop casting finishing	0.6400	breaks	earring.hoop piece.metal	weak
+earring	14k yellow earring hoop casting finishing	0.6400	breaks	earring.hoop piece.metal	strong
 earring	14k yellow earring huggie casting finishing	0.6400	breaks	earring.huggie piece.metal	strong
-earring	14k yellow earring jacket casting finishing	0.6400	breaks	earring.jacket piece.metal	weak
-earring	14k yellow earring stud basket casting finishing	0.6400	breaks	earring.stud.basket piece.metal	weak
-earring	14k yellow earring stud casting finishing	0.6400	breaks	earring.stud piece.metal	weak
-earring	14k yellow earring stud martini casting finishing	0.6400	breaks	earring.stud.martini piece.metal	weak
-earring	14k yellow earring threader casting finishing	0.6400	breaks	earring.threader piece.metal	weak
-earring	18k rose earring chandelier casting finishing	0.4000	breaks	earring.chandelier piece.metal	weak
-earring	18k rose earring climber casting finishing	0.4000	breaks	earring.climber piece.metal	weak
+earring	14k yellow earring jacket casting finishing	0.6400	breaks	earring.jacket piece.metal	strong
+earring	14k yellow earring stud basket casting finishing	0.6400	breaks	earring.stud.basket piece.metal	strong
+earring	14k yellow earring stud casting finishing	0.6400	breaks	earring.stud piece.metal	strong
+earring	14k yellow earring stud martini casting finishing	0.6400	breaks	earring.stud.martini piece.metal	strong
+earring	14k yellow earring threader casting finishing	0.6400	breaks	earring.threader piece.metal	strong
+earring	18k rose earring chandelier casting finishing	0.4000	breaks	earring.chandelier piece.metal	strong
+earring	18k rose earring climber casting finishing	0.4000	breaks	earring.climber piece.metal	strong
 earring	18k rose earring cuff casting finishing	0.4000	breaks	earring.cuff piece.metal	strong
 earring	18k rose earring drop casting finishing	0.4000	breaks	earring.drop piece.metal	strong
 earring	18k rose earring hoop casting finishing	0.4000	breaks	earring.hoop piece.metal	strong
 earring	18k rose earring huggie casting finishing	0.4000	breaks	earring.huggie piece.metal	strong
-earring	18k rose earring jacket casting finishing	0.4000	breaks	earring.jacket piece.metal	weak
-earring	18k rose earring stud basket casting finishing	0.4000	breaks	earring.stud.basket piece.metal	weak
-earring	18k rose earring stud casting finishing	0.4000	breaks	earring.stud piece.metal	weak
-earring	18k rose earring stud martini casting finishing	0.4000	breaks	earring.stud.martini piece.metal	weak
-earring	18k rose earring threader casting finishing	0.4000	breaks	earring.threader piece.metal	weak
-earring	18k white earring chandelier casting finishing	1.2000	breaks	earring.chandelier piece.metal	weak
-earring	18k white earring climber casting finishing	1.2000	breaks	earring.climber piece.metal	weak
+earring	18k rose earring jacket casting finishing	0.4000	breaks	earring.jacket piece.metal	strong
+earring	18k rose earring stud basket casting finishing	0.4000	breaks	earring.stud.basket piece.metal	strong
+earring	18k rose earring stud casting finishing	0.4000	breaks	earring.stud piece.metal	strong
+earring	18k rose earring stud martini casting finishing	0.4000	breaks	earring.stud.martini piece.metal	strong
+earring	18k rose earring threader casting finishing	0.4000	breaks	earring.threader piece.metal	strong
+earring	18k white earring chandelier casting finishing	1.2000	breaks	earring.chandelier piece.metal	strong
+earring	18k white earring climber casting finishing	1.2000	breaks	earring.climber piece.metal	strong
 earring	18k white earring cuff casting finishing	1.2000	breaks	earring.cuff piece.metal	strong
 earring	18k white earring drop casting finishing	1.2000	breaks	earring.drop piece.metal	strong
 earring	18k white earring hoop casting finishing	1.2000	breaks	earring.hoop piece.metal	strong
 earring	18k white earring huggie casting finishing	1.2000	breaks	earring.huggie piece.metal	strong
-earring	18k white earring jacket casting finishing	1.2000	breaks	earring.jacket piece.metal	weak
-earring	18k white earring stud basket casting finishing	1.2000	breaks	earring.stud.basket piece.metal	weak
-earring	18k white earring stud casting finishing	1.2000	breaks	earring.stud piece.metal	weak
-earring	18k white earring stud martini casting finishing	1.2000	breaks	earring.stud.martini piece.metal	weak
-earring	18k white earring threader casting finishing	1.2000	breaks	earring.threader piece.metal	weak
-earring	18k yellow earring chandelier casting finishing	3.2000	breaks	earring.chandelier piece.metal	weak
-earring	18k yellow earring climber casting finishing	3.2000	breaks	earring.climber piece.metal	weak
+earring	18k white earring jacket casting finishing	1.2000	breaks	earring.jacket piece.metal	strong
+earring	18k white earring stud basket casting finishing	1.2000	breaks	earring.stud.basket piece.metal	strong
+earring	18k white earring stud casting finishing	1.2000	breaks	earring.stud piece.metal	strong
+earring	18k white earring stud martini casting finishing	1.2000	breaks	earring.stud.martini piece.metal	strong
+earring	18k white earring threader casting finishing	1.2000	breaks	earring.threader piece.metal	strong
+earring	18k yellow earring chandelier casting finishing	3.2000	breaks	earring.chandelier piece.metal	strong
+earring	18k yellow earring climber casting finishing	3.2000	breaks	earring.climber piece.metal	strong
 earring	18k yellow earring cuff casting finishing	3.2000	breaks	earring.cuff piece.metal	strong
 earring	18k yellow earring drop casting finishing	3.2000	breaks	earring.drop piece.metal	strong
 earring	18k yellow earring hoop casting finishing	3.2000	breaks	earring.hoop piece.metal	strong
 earring	18k yellow earring huggie casting finishing	3.2000	breaks	earring.huggie piece.metal	strong
-earring	18k yellow earring jacket casting finishing	3.2000	breaks	earring.jacket piece.metal	weak
+earring	18k yellow earring jacket casting finishing	3.2000	breaks	earring.jacket piece.metal	strong
 earring	18k yellow earring stud basket casting finishing	3.2000	breaks	earring.stud.basket piece.metal	strong
-earring	18k yellow earring stud casting finishing	3.2000	breaks	earring.stud piece.metal	weak
-earring	18k yellow earring stud martini casting finishing	3.2000	breaks	earring.stud.martini piece.metal	weak
-earring	18k yellow earring threader casting finishing	3.2000	breaks	earring.threader piece.metal	weak
-earring	21k yellow earring chandelier casting finishing	1.6000	breaks	earring.chandelier piece.metal	weak
-earring	21k yellow earring climber casting finishing	1.6000	breaks	earring.climber piece.metal	weak
+earring	18k yellow earring stud casting finishing	3.2000	breaks	earring.stud piece.metal	strong
+earring	18k yellow earring stud martini casting finishing	3.2000	breaks	earring.stud.martini piece.metal	strong
+earring	18k yellow earring threader casting finishing	3.2000	breaks	earring.threader piece.metal	strong
+earring	21k yellow earring chandelier casting finishing	1.6000	breaks	earring.chandelier piece.metal	strong
+earring	21k yellow earring climber casting finishing	1.6000	breaks	earring.climber piece.metal	strong
 earring	21k yellow earring cuff casting finishing	1.6000	breaks	earring.cuff piece.metal	strong
 earring	21k yellow earring drop casting finishing	1.6000	breaks	earring.drop piece.metal	strong
 earring	21k yellow earring hoop casting finishing	1.6000	breaks	earring.hoop piece.metal	strong
 earring	21k yellow earring huggie casting finishing	1.6000	breaks	earring.huggie piece.metal	strong
-earring	21k yellow earring jacket casting finishing	1.6000	breaks	earring.jacket piece.metal	weak
-earring	21k yellow earring stud basket casting finishing	1.6000	breaks	earring.stud.basket piece.metal	weak
+earring	21k yellow earring jacket casting finishing	1.6000	breaks	earring.jacket piece.metal	strong
+earring	21k yellow earring stud basket casting finishing	1.6000	breaks	earring.stud.basket piece.metal	strong
 earring	21k yellow earring stud casting finishing	1.6000	breaks	earring.stud piece.metal	strong
-earring	21k yellow earring stud martini casting finishing	1.6000	breaks	earring.stud.martini piece.metal	weak
-earring	21k yellow earring threader casting finishing	1.6000	breaks	earring.threader piece.metal	weak
-earring	22k yellow earring chandelier casting finishing	0.9600	breaks	earring.chandelier piece.metal	weak
-earring	22k yellow earring climber casting finishing	0.9600	breaks	earring.climber piece.metal	weak
+earring	21k yellow earring stud martini casting finishing	1.6000	breaks	earring.stud.martini piece.metal	strong
+earring	21k yellow earring threader casting finishing	1.6000	breaks	earring.threader piece.metal	strong
+earring	22k yellow earring chandelier casting finishing	0.9600	breaks	earring.chandelier piece.metal	strong
+earring	22k yellow earring climber casting finishing	0.9600	breaks	earring.climber piece.metal	strong
 earring	22k yellow earring cuff casting finishing	0.9600	breaks	earring.cuff piece.metal	strong
 earring	22k yellow earring drop casting finishing	0.9600	breaks	earring.drop piece.metal	strong
 earring	22k yellow earring hoop casting finishing	0.9600	breaks	earring.hoop piece.metal	strong
 earring	22k yellow earring huggie casting finishing	0.9600	breaks	earring.huggie piece.metal	strong
-earring	22k yellow earring jacket casting finishing	0.9600	breaks	earring.jacket piece.metal	weak
-earring	22k yellow earring stud basket casting finishing	0.9600	breaks	earring.stud.basket piece.metal	weak
-earring	22k yellow earring stud casting finishing	0.9600	breaks	earring.stud piece.metal	weak
-earring	22k yellow earring stud martini casting finishing	0.9600	breaks	earring.stud.martini piece.metal	weak
-earring	22k yellow earring threader casting finishing	0.9600	breaks	earring.threader piece.metal	weak
+earring	22k yellow earring jacket casting finishing	0.9600	breaks	earring.jacket piece.metal	strong
+earring	22k yellow earring stud basket casting finishing	0.9600	breaks	earring.stud.basket piece.metal	strong
+earring	22k yellow earring stud casting finishing	0.9600	breaks	earring.stud piece.metal	strong
+earring	22k yellow earring stud martini casting finishing	0.9600	breaks	earring.stud.martini piece.metal	strong
+earring	22k yellow earring threader casting finishing	0.9600	breaks	earring.threader piece.metal	strong
 earring	blind_pocket blind pocket cut-out	2.0000	looks	blind_pocket.cutout element1.technique	strong
 earring	blind_pocket blind pocket cut-out thickness	1.0000	breaks	blind_pocket.cutout element1.sizes	strong
 earring	cast engraving / recessed relief	2.0000	looks	engraving.relief_cast element1.technique	weak
@@ -2134,34 +2134,34 @@ earring	cluster head round	0.7692	stone lost	head.cluster element1.part	weak
 earring	cluster head round stone seat setting	0.7692	stone lost	head.cluster element1.stones	weak
 earring	cluster head round thickness	0.7692	stone lost	head.cluster element1.sizes	weak
 earring	earring chandelier size diameter length	8.0000	does not fit	earring.chandelier piece.size	weak
-earring	earring chandelier weight grams	8.0000	breaks	earring.chandelier piece.weight	weak
-earring	earring chandelier worn comfort catches	8.0000	does not fit	earring.chandelier piece.wear	weak
+earring	earring chandelier weight grams	8.0000	breaks	earring.chandelier piece.weight	strong
+earring	earring chandelier worn comfort catches	8.0000	does not fit	earring.chandelier piece.wear	strong
 earring	earring climber size diameter length	8.0000	does not fit	earring.climber piece.size	weak
 earring	earring climber weight grams	8.0000	breaks	earring.climber piece.weight	weak
 earring	earring climber worn comfort catches	8.0000	does not fit	earring.climber piece.wear	weak
-earring	earring cuff size diameter length	8.0000	does not fit	earring.cuff piece.size	strong
-earring	earring cuff weight grams	8.0000	breaks	earring.cuff piece.weight	weak
-earring	earring cuff worn comfort catches	8.0000	does not fit	earring.cuff piece.wear	weak
+earring	earring cuff size diameter length	8.0000	does not fit	earring.cuff piece.size	weak
+earring	earring cuff weight grams	8.0000	breaks	earring.cuff piece.weight	strong
+earring	earring cuff worn comfort catches	8.0000	does not fit	earring.cuff piece.wear	strong
 earring	earring drop size diameter length	8.0000	does not fit	earring.drop piece.size	strong
-earring	earring drop weight grams	8.0000	breaks	earring.drop piece.weight	weak
+earring	earring drop weight grams	8.0000	breaks	earring.drop piece.weight	strong
 earring	earring drop worn comfort catches	8.0000	does not fit	earring.drop piece.wear	weak
 earring	earring hoop size diameter length	8.0000	does not fit	earring.hoop piece.size	weak
-earring	earring hoop weight grams	8.0000	breaks	earring.hoop piece.weight	weak
-earring	earring hoop worn comfort catches	8.0000	does not fit	earring.hoop piece.wear	weak
+earring	earring hoop weight grams	8.0000	breaks	earring.hoop piece.weight	strong
+earring	earring hoop worn comfort catches	8.0000	does not fit	earring.hoop piece.wear	strong
 earring	earring huggie size diameter length	8.0000	does not fit	earring.huggie piece.size	strong
 earring	earring huggie weight grams	8.0000	breaks	earring.huggie piece.weight	strong
-earring	earring huggie worn comfort catches	8.0000	does not fit	earring.huggie piece.wear	weak
+earring	earring huggie worn comfort catches	8.0000	does not fit	earring.huggie piece.wear	strong
 earring	earring jacket size diameter length	8.0000	does not fit	earring.jacket piece.size	strong
 earring	earring jacket weight grams	8.0000	breaks	earring.jacket piece.weight	strong
-earring	earring jacket worn comfort catches	8.0000	does not fit	earring.jacket piece.wear	weak
+earring	earring jacket worn comfort catches	8.0000	does not fit	earring.jacket piece.wear	strong
 earring	earring stud basket size diameter length	8.0000	does not fit	earring.stud.basket piece.size	weak
 earring	earring stud basket weight grams	8.0000	breaks	earring.stud.basket piece.weight	weak
 earring	earring stud basket worn comfort catches	8.0000	does not fit	earring.stud.basket piece.wear	weak
-earring	earring stud martini size diameter length	8.0000	does not fit	earring.stud.martini piece.size	weak
-earring	earring stud martini weight grams	8.0000	breaks	earring.stud.martini piece.weight	weak
-earring	earring stud martini worn comfort catches	8.0000	does not fit	earring.stud.martini piece.wear	weak
+earring	earring stud martini size diameter length	8.0000	does not fit	earring.stud.martini piece.size	strong
+earring	earring stud martini weight grams	8.0000	breaks	earring.stud.martini piece.weight	strong
+earring	earring stud martini worn comfort catches	8.0000	does not fit	earring.stud.martini piece.wear	strong
 earring	earring stud size diameter length	8.0000	does not fit	earring.stud piece.size	strong
-earring	earring stud weight grams	8.0000	breaks	earring.stud piece.weight	weak
+earring	earring stud weight grams	8.0000	breaks	earring.stud piece.weight	strong
 earring	earring stud worn comfort catches	8.0000	does not fit	earring.stud piece.wear	weak
 earring	earring threader size diameter length	8.0000	does not fit	earring.threader piece.size	strong
 earring	earring threader weight grams	8.0000	breaks	earring.threader piece.weight	strong
@@ -2214,8 +2214,8 @@ earring	halo head baguette	0.0201	stone lost	head.halo element1.part	weak
 earring	halo head baguette stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
 earring	halo head baguette thickness	0.0201	stone lost	head.halo element1.sizes	strong
 earring	halo head cabochon	0.0201	stone lost	head.halo element1.part	weak
-earring	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	strong
-earring	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	strong
+earring	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
+earring	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	weak
 earring	halo head cushion	0.0402	stone lost	head.halo element1.part	strong
 earring	halo head cushion stone seat setting	0.0402	stone lost	head.halo element1.stones	strong
 earring	halo head cushion thickness	0.0402	stone lost	head.halo element1.sizes	strong
@@ -2250,7 +2250,7 @@ earring	hand engraving	2.0000	looks	engraving.hand element1.technique	weak
 earring	hand engraving thickness	1.0000	breaks	engraving.hand element1.sizes	strong
 earring	head 3-prong round	0.9917	stone lost	head.prong_3 element1.part	weak
 earring	head 3-prong round stone seat setting	0.9917	stone lost	head.prong_3 element1.stones	strong
-earring	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	weak
+earring	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	strong
 earring	head 3-prong trillion	0.0083	stone lost	head.prong_3 element1.part	weak
 earring	head 3-prong trillion stone seat setting	0.0083	stone lost	head.prong_3 element1.stones	weak
 earring	head 3-prong trillion thickness	0.0083	stone lost	head.prong_3 element1.sizes	weak
@@ -2259,10 +2259,10 @@ earring	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4 e
 earring	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 earring	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 earring	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-earring	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+earring	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 earring	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 earring	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-earring	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+earring	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 earring	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 earring	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 earring	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -2289,13 +2289,13 @@ earring	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4 e
 earring	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 earring	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 earring	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-earring	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+earring	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 earring	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 earring	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 earring	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
 earring	head 6-prong cabochon	0.0263	stone lost	head.prong_6 element1.part	weak
 earring	head 6-prong cabochon stone seat setting	0.0263	stone lost	head.prong_6 element1.stones	weak
-earring	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	weak
+earring	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	strong
 earring	head 6-prong cushion	0.0526	stone lost	head.prong_6 element1.part	strong
 earring	head 6-prong cushion stone seat setting	0.0526	stone lost	head.prong_6 element1.stones	strong
 earring	head 6-prong cushion thickness	0.0526	stone lost	head.prong_6 element1.sizes	strong
@@ -2304,10 +2304,10 @@ earring	head 6-prong oval stone seat setting	0.1316	stone lost	head.prong_6 elem
 earring	head 6-prong oval thickness	0.1316	stone lost	head.prong_6 element1.sizes	weak
 earring	head 6-prong round	0.7895	stone lost	head.prong_6 element1.part	weak
 earring	head 6-prong round stone seat setting	0.7895	stone lost	head.prong_6 element1.stones	strong
-earring	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	weak
+earring	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	strong
 earring	head bar baguette	0.0294	stone lost	head.bar element1.part	weak
-earring	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	strong
-earring	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	strong
+earring	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	weak
+earring	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	weak
 earring	head bar princess	0.0882	stone lost	head.bar element1.part	strong
 earring	head bar princess stone seat setting	0.0882	stone lost	head.bar element1.stones	strong
 earring	head bar princess thickness	0.0882	stone lost	head.bar element1.sizes	weak
@@ -2316,13 +2316,13 @@ earring	head bar round stone seat setting	0.8824	stone lost	head.bar element1.st
 earring	head bar round thickness	0.8824	stone lost	head.bar element1.sizes	weak
 earring	head basket asscher	0.0101	stone lost	head.basket element1.part	weak
 earring	head basket asscher stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-earring	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	weak
+earring	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	strong
 earring	head basket baguette	0.0201	stone lost	head.basket element1.part	weak
 earring	head basket baguette stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-earring	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	weak
+earring	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	strong
 earring	head basket cabochon	0.0201	stone lost	head.basket element1.part	weak
 earring	head basket cabochon stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-earring	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	weak
+earring	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	strong
 earring	head basket cushion	0.0402	stone lost	head.basket element1.part	strong
 earring	head basket cushion stone seat setting	0.0402	stone lost	head.basket element1.stones	strong
 earring	head basket cushion thickness	0.0402	stone lost	head.basket element1.sizes	strong
@@ -2346,13 +2346,13 @@ earring	head basket princess stone seat setting	0.0603	stone lost	head.basket el
 earring	head basket princess thickness	0.0603	stone lost	head.basket element1.sizes	strong
 earring	head basket radiant	0.0101	stone lost	head.basket element1.part	weak
 earring	head basket radiant stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-earring	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	weak
+earring	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	strong
 earring	head basket round	0.6030	stone lost	head.basket element1.part	weak
 earring	head basket round stone seat setting	0.6030	stone lost	head.basket element1.stones	weak
-earring	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	weak
+earring	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	strong
 earring	head basket trillion	0.0050	stone lost	head.basket element1.part	weak
 earring	head basket trillion stone seat setting	0.0050	stone lost	head.basket element1.stones	weak
-earring	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	weak
+earring	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	strong
 earring	head bezel (full/half) asscher	0.0098	stone lost	head.bezel element1.part	strong
 earring	head bezel (full/half) asscher stone seat setting	0.0098	stone lost	head.bezel element1.stones	weak
 earring	head bezel (full/half) asscher thickness	0.0098	stone lost	head.bezel element1.sizes	weak
@@ -2462,7 +2462,7 @@ earring	head flower cluster marquise	0.0294	stone lost	head.flower_cluster eleme
 earring	head flower cluster marquise stone seat setting	0.0294	stone lost	head.flower_cluster element1.stones	strong
 earring	head flower cluster marquise thickness	0.0294	stone lost	head.flower_cluster element1.sizes	weak
 earring	head flower cluster pear	0.0882	stone lost	head.flower_cluster element1.part	weak
-earring	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	strong
+earring	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	weak
 earring	head flower cluster pear thickness	0.0882	stone lost	head.flower_cluster element1.sizes	weak
 earring	head flower cluster round	0.8824	stone lost	head.flower_cluster element1.part	weak
 earring	head flower cluster round stone seat setting	0.8824	stone lost	head.flower_cluster element1.stones	weak
@@ -2486,7 +2486,7 @@ earring	head shared-prong row oval	0.1250	stone lost	head.shared_prong element1.
 earring	head shared-prong row oval stone seat setting	0.1250	stone lost	head.shared_prong element1.stones	strong
 earring	head shared-prong row oval thickness	0.1250	stone lost	head.shared_prong element1.sizes	strong
 earring	head shared-prong row princess	0.0750	stone lost	head.shared_prong element1.part	weak
-earring	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	strong
+earring	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	weak
 earring	head shared-prong row princess thickness	0.0750	stone lost	head.shared_prong element1.sizes	weak
 earring	head shared-prong row round	0.7500	stone lost	head.shared_prong element1.part	weak
 earring	head shared-prong row round stone seat setting	0.7500	stone lost	head.shared_prong element1.stones	strong
@@ -2554,10 +2554,10 @@ earring	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	wea
 earring	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 earring	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 earring	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-earring	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+earring	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 earring	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 earring	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-earring	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+earring	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 earring	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 earring	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 earring	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -2573,7 +2573,7 @@ earring	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 earring	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 earring	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 earring	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-earring	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+earring	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 earring	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 earring	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 earring	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -2600,7 +2600,7 @@ earring	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.p
 earring	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 earring	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 earring	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-earring	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+earring	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 earring	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 earring	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 earring	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -2709,7 +2709,7 @@ earring	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 earring	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 earring	style medieval european	1.0000	looks	style.medieval element1.part	weak
 earring	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-earring	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+earring	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 earring	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 earring	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 earring	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -2761,24 +2761,24 @@ earring	twisted_wire round-wire loops / interlace	2.0000	looks	twisted_wire.roun
 earring	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twisted_wire.round_wire_loop element1.sizes	strong
 earring	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 earring	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
-necklace	14k yellow necklace lariat casting finishing	0.6400	breaks	necklace.lariat piece.metal	weak
+necklace	14k yellow necklace lariat casting finishing	0.6400	breaks	necklace.lariat piece.metal	strong
 necklace	14k yellow necklace station casting finishing	0.6400	breaks	necklace.station piece.metal	strong
-necklace	14k yellow necklace y drop casting finishing	0.6400	breaks	necklace.y_drop piece.metal	weak
-necklace	18k rose necklace lariat casting finishing	0.4000	breaks	necklace.lariat piece.metal	weak
+necklace	14k yellow necklace y drop casting finishing	0.6400	breaks	necklace.y_drop piece.metal	strong
+necklace	18k rose necklace lariat casting finishing	0.4000	breaks	necklace.lariat piece.metal	strong
 necklace	18k rose necklace station casting finishing	0.4000	breaks	necklace.station piece.metal	strong
 necklace	18k rose necklace y drop casting finishing	0.4000	breaks	necklace.y_drop piece.metal	strong
-necklace	18k white necklace lariat casting finishing	1.2000	breaks	necklace.lariat piece.metal	weak
+necklace	18k white necklace lariat casting finishing	1.2000	breaks	necklace.lariat piece.metal	strong
 necklace	18k white necklace station casting finishing	1.2000	breaks	necklace.station piece.metal	strong
-necklace	18k white necklace y drop casting finishing	1.2000	breaks	necklace.y_drop piece.metal	weak
+necklace	18k white necklace y drop casting finishing	1.2000	breaks	necklace.y_drop piece.metal	strong
 necklace	18k yellow necklace lariat casting finishing	3.2000	breaks	necklace.lariat piece.metal	strong
 necklace	18k yellow necklace station casting finishing	3.2000	breaks	necklace.station piece.metal	strong
 necklace	18k yellow necklace y drop casting finishing	3.2000	breaks	necklace.y_drop piece.metal	strong
-necklace	21k yellow necklace lariat casting finishing	1.6000	breaks	necklace.lariat piece.metal	weak
+necklace	21k yellow necklace lariat casting finishing	1.6000	breaks	necklace.lariat piece.metal	strong
 necklace	21k yellow necklace station casting finishing	1.6000	breaks	necklace.station piece.metal	strong
-necklace	21k yellow necklace y drop casting finishing	1.6000	breaks	necklace.y_drop piece.metal	weak
-necklace	22k yellow necklace lariat casting finishing	0.9600	breaks	necklace.lariat piece.metal	weak
+necklace	21k yellow necklace y drop casting finishing	1.6000	breaks	necklace.y_drop piece.metal	strong
+necklace	22k yellow necklace lariat casting finishing	0.9600	breaks	necklace.lariat piece.metal	strong
 necklace	22k yellow necklace station casting finishing	0.9600	breaks	necklace.station piece.metal	strong
-necklace	22k yellow necklace y drop casting finishing	0.9600	breaks	necklace.y_drop piece.metal	weak
+necklace	22k yellow necklace y drop casting finishing	0.9600	breaks	necklace.y_drop piece.metal	strong
 necklace	bail enhancer	1.0000	breaks	bail.enhancer element1.part	strong
 necklace	bail enhancer thickness	1.0000	breaks	bail.enhancer element1.sizes	strong
 necklace	bail fixed	1.0000	breaks	bail.fixed element1.part	weak
@@ -2868,8 +2868,8 @@ necklace	halo head baguette	0.0201	stone lost	head.halo element1.part	weak
 necklace	halo head baguette stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
 necklace	halo head baguette thickness	0.0201	stone lost	head.halo element1.sizes	strong
 necklace	halo head cabochon	0.0201	stone lost	head.halo element1.part	weak
-necklace	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	strong
-necklace	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	strong
+necklace	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
+necklace	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	weak
 necklace	halo head cushion	0.0402	stone lost	head.halo element1.part	strong
 necklace	halo head cushion stone seat setting	0.0402	stone lost	head.halo element1.stones	strong
 necklace	halo head cushion thickness	0.0402	stone lost	head.halo element1.sizes	strong
@@ -2904,7 +2904,7 @@ necklace	hand engraving	2.0000	looks	engraving.hand element1.technique	weak
 necklace	hand engraving thickness	1.0000	breaks	engraving.hand element1.sizes	strong
 necklace	head 3-prong round	0.9917	stone lost	head.prong_3 element1.part	weak
 necklace	head 3-prong round stone seat setting	0.9917	stone lost	head.prong_3 element1.stones	strong
-necklace	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	weak
+necklace	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	strong
 necklace	head 3-prong trillion	0.0083	stone lost	head.prong_3 element1.part	weak
 necklace	head 3-prong trillion stone seat setting	0.0083	stone lost	head.prong_3 element1.stones	weak
 necklace	head 3-prong trillion thickness	0.0083	stone lost	head.prong_3 element1.sizes	weak
@@ -2913,10 +2913,10 @@ necklace	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4 
 necklace	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 necklace	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 necklace	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-necklace	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+necklace	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 necklace	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 necklace	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-necklace	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+necklace	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 necklace	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 necklace	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 necklace	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -2943,13 +2943,13 @@ necklace	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4 
 necklace	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 necklace	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 necklace	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-necklace	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+necklace	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 necklace	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 necklace	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 necklace	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
 necklace	head 6-prong cabochon	0.0263	stone lost	head.prong_6 element1.part	weak
 necklace	head 6-prong cabochon stone seat setting	0.0263	stone lost	head.prong_6 element1.stones	weak
-necklace	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	weak
+necklace	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	strong
 necklace	head 6-prong cushion	0.0526	stone lost	head.prong_6 element1.part	strong
 necklace	head 6-prong cushion stone seat setting	0.0526	stone lost	head.prong_6 element1.stones	strong
 necklace	head 6-prong cushion thickness	0.0526	stone lost	head.prong_6 element1.sizes	strong
@@ -2958,10 +2958,10 @@ necklace	head 6-prong oval stone seat setting	0.1316	stone lost	head.prong_6 ele
 necklace	head 6-prong oval thickness	0.1316	stone lost	head.prong_6 element1.sizes	weak
 necklace	head 6-prong round	0.7895	stone lost	head.prong_6 element1.part	weak
 necklace	head 6-prong round stone seat setting	0.7895	stone lost	head.prong_6 element1.stones	strong
-necklace	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	weak
+necklace	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	strong
 necklace	head bar baguette	0.0294	stone lost	head.bar element1.part	weak
-necklace	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	strong
-necklace	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	strong
+necklace	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	weak
+necklace	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	weak
 necklace	head bar princess	0.0882	stone lost	head.bar element1.part	strong
 necklace	head bar princess stone seat setting	0.0882	stone lost	head.bar element1.stones	strong
 necklace	head bar princess thickness	0.0882	stone lost	head.bar element1.sizes	weak
@@ -2970,13 +2970,13 @@ necklace	head bar round stone seat setting	0.8824	stone lost	head.bar element1.s
 necklace	head bar round thickness	0.8824	stone lost	head.bar element1.sizes	weak
 necklace	head basket asscher	0.0101	stone lost	head.basket element1.part	weak
 necklace	head basket asscher stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-necklace	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	weak
+necklace	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	strong
 necklace	head basket baguette	0.0201	stone lost	head.basket element1.part	weak
 necklace	head basket baguette stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-necklace	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	weak
+necklace	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	strong
 necklace	head basket cabochon	0.0201	stone lost	head.basket element1.part	weak
 necklace	head basket cabochon stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-necklace	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	weak
+necklace	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	strong
 necklace	head basket cushion	0.0402	stone lost	head.basket element1.part	strong
 necklace	head basket cushion stone seat setting	0.0402	stone lost	head.basket element1.stones	strong
 necklace	head basket cushion thickness	0.0402	stone lost	head.basket element1.sizes	strong
@@ -3000,13 +3000,13 @@ necklace	head basket princess stone seat setting	0.0603	stone lost	head.basket e
 necklace	head basket princess thickness	0.0603	stone lost	head.basket element1.sizes	strong
 necklace	head basket radiant	0.0101	stone lost	head.basket element1.part	weak
 necklace	head basket radiant stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-necklace	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	weak
+necklace	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	strong
 necklace	head basket round	0.6030	stone lost	head.basket element1.part	weak
 necklace	head basket round stone seat setting	0.6030	stone lost	head.basket element1.stones	weak
-necklace	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	weak
+necklace	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	strong
 necklace	head basket trillion	0.0050	stone lost	head.basket element1.part	weak
 necklace	head basket trillion stone seat setting	0.0050	stone lost	head.basket element1.stones	weak
-necklace	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	weak
+necklace	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	strong
 necklace	head bezel (full/half) asscher	0.0098	stone lost	head.bezel element1.part	strong
 necklace	head bezel (full/half) asscher stone seat setting	0.0098	stone lost	head.bezel element1.stones	weak
 necklace	head bezel (full/half) asscher thickness	0.0098	stone lost	head.bezel element1.sizes	weak
@@ -3116,7 +3116,7 @@ necklace	head flower cluster marquise	0.0294	stone lost	head.flower_cluster elem
 necklace	head flower cluster marquise stone seat setting	0.0294	stone lost	head.flower_cluster element1.stones	strong
 necklace	head flower cluster marquise thickness	0.0294	stone lost	head.flower_cluster element1.sizes	weak
 necklace	head flower cluster pear	0.0882	stone lost	head.flower_cluster element1.part	weak
-necklace	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	strong
+necklace	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	weak
 necklace	head flower cluster pear thickness	0.0882	stone lost	head.flower_cluster element1.sizes	weak
 necklace	head flower cluster round	0.8824	stone lost	head.flower_cluster element1.part	weak
 necklace	head flower cluster round stone seat setting	0.8824	stone lost	head.flower_cluster element1.stones	weak
@@ -3140,7 +3140,7 @@ necklace	head shared-prong row oval	0.1250	stone lost	head.shared_prong element1
 necklace	head shared-prong row oval stone seat setting	0.1250	stone lost	head.shared_prong element1.stones	strong
 necklace	head shared-prong row oval thickness	0.1250	stone lost	head.shared_prong element1.sizes	strong
 necklace	head shared-prong row princess	0.0750	stone lost	head.shared_prong element1.part	weak
-necklace	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	strong
+necklace	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	weak
 necklace	head shared-prong row princess thickness	0.0750	stone lost	head.shared_prong element1.sizes	weak
 necklace	head shared-prong row round	0.7500	stone lost	head.shared_prong element1.part	weak
 necklace	head shared-prong row round stone seat setting	0.7500	stone lost	head.shared_prong element1.stones	strong
@@ -3208,10 +3208,10 @@ necklace	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	we
 necklace	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 necklace	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 necklace	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-necklace	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+necklace	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 necklace	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 necklace	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-necklace	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+necklace	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 necklace	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 necklace	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 necklace	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -3227,7 +3227,7 @@ necklace	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 necklace	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 necklace	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 necklace	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-necklace	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+necklace	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 necklace	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 necklace	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 necklace	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -3254,7 +3254,7 @@ necklace	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.
 necklace	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 necklace	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 necklace	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-necklace	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+necklace	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 necklace	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 necklace	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 necklace	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -3267,9 +3267,9 @@ necklace	necklace lariat weight grams	8.0000	breaks	necklace.lariat piece.weight
 necklace	necklace lariat worn comfort catches	8.0000	does not fit	necklace.lariat piece.wear	weak
 necklace	necklace station size diameter length	8.0000	does not fit	necklace.station piece.size	strong
 necklace	necklace station weight grams	8.0000	breaks	necklace.station piece.weight	strong
-necklace	necklace station worn comfort catches	8.0000	does not fit	necklace.station piece.wear	weak
+necklace	necklace station worn comfort catches	8.0000	does not fit	necklace.station piece.wear	strong
 necklace	necklace y drop size diameter length	8.0000	does not fit	necklace.y_drop piece.size	weak
-necklace	necklace y drop weight grams	8.0000	breaks	necklace.y_drop piece.weight	weak
+necklace	necklace y drop weight grams	8.0000	breaks	necklace.y_drop piece.weight	strong
 necklace	necklace y drop worn comfort catches	8.0000	does not fit	necklace.y_drop piece.wear	weak
 necklace	no head (wire/openwork motif)	1.0000	looks	head.none_openwork element1.part	strong
 necklace	no head (wire/openwork motif) thickness	1.0000	breaks	head.none_openwork element1.sizes	strong
@@ -3368,7 +3368,7 @@ necklace	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 necklace	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 necklace	style medieval european	1.0000	looks	style.medieval element1.part	weak
 necklace	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-necklace	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+necklace	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 necklace	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 necklace	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 necklace	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -3421,52 +3421,52 @@ necklace	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twist
 necklace	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 necklace	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
 pendant	14k yellow pendant bar casting finishing	0.6400	breaks	pendant.bar piece.metal	strong
-pendant	14k yellow pendant charm casting finishing	0.6400	breaks	pendant.charm piece.metal	weak
-pendant	14k yellow pendant charm key casting finishing	0.6400	breaks	pendant.charm.key piece.metal	weak
+pendant	14k yellow pendant charm casting finishing	0.6400	breaks	pendant.charm piece.metal	strong
+pendant	14k yellow pendant charm key casting finishing	0.6400	breaks	pendant.charm.key piece.metal	strong
 pendant	14k yellow pendant drop casting finishing	0.6400	breaks	pendant.drop piece.metal	strong
 pendant	14k yellow pendant geometric casting finishing	0.6400	breaks	pendant.geometric piece.metal	strong
 pendant	14k yellow pendant locket casting finishing	0.6400	breaks	pendant.locket piece.metal	strong
-pendant	14k yellow pendant medallion casting finishing	0.6400	breaks	pendant.medallion piece.metal	weak
+pendant	14k yellow pendant medallion casting finishing	0.6400	breaks	pendant.medallion piece.metal	strong
 pendant	14k yellow pendant solitaire casting finishing	0.6400	breaks	pendant.solitaire piece.metal	strong
 pendant	18k rose pendant bar casting finishing	0.4000	breaks	pendant.bar piece.metal	strong
-pendant	18k rose pendant charm casting finishing	0.4000	breaks	pendant.charm piece.metal	weak
+pendant	18k rose pendant charm casting finishing	0.4000	breaks	pendant.charm piece.metal	strong
 pendant	18k rose pendant charm key casting finishing	0.4000	breaks	pendant.charm.key piece.metal	strong
 pendant	18k rose pendant drop casting finishing	0.4000	breaks	pendant.drop piece.metal	strong
 pendant	18k rose pendant geometric casting finishing	0.4000	breaks	pendant.geometric piece.metal	strong
 pendant	18k rose pendant locket casting finishing	0.4000	breaks	pendant.locket piece.metal	strong
-pendant	18k rose pendant medallion casting finishing	0.4000	breaks	pendant.medallion piece.metal	weak
+pendant	18k rose pendant medallion casting finishing	0.4000	breaks	pendant.medallion piece.metal	strong
 pendant	18k rose pendant solitaire casting finishing	0.4000	breaks	pendant.solitaire piece.metal	strong
-pendant	18k white pendant bar casting finishing	1.2000	breaks	pendant.bar piece.metal	weak
-pendant	18k white pendant charm casting finishing	1.2000	breaks	pendant.charm piece.metal	weak
+pendant	18k white pendant bar casting finishing	1.2000	breaks	pendant.bar piece.metal	strong
+pendant	18k white pendant charm casting finishing	1.2000	breaks	pendant.charm piece.metal	strong
 pendant	18k white pendant charm key casting finishing	1.2000	breaks	pendant.charm.key piece.metal	strong
-pendant	18k white pendant drop casting finishing	1.2000	breaks	pendant.drop piece.metal	weak
+pendant	18k white pendant drop casting finishing	1.2000	breaks	pendant.drop piece.metal	strong
 pendant	18k white pendant geometric casting finishing	1.2000	breaks	pendant.geometric piece.metal	strong
 pendant	18k white pendant locket casting finishing	1.2000	breaks	pendant.locket piece.metal	strong
-pendant	18k white pendant medallion casting finishing	1.2000	breaks	pendant.medallion piece.metal	weak
+pendant	18k white pendant medallion casting finishing	1.2000	breaks	pendant.medallion piece.metal	strong
 pendant	18k white pendant solitaire casting finishing	1.2000	breaks	pendant.solitaire piece.metal	strong
 pendant	18k yellow pendant bar casting finishing	3.2000	breaks	pendant.bar piece.metal	strong
-pendant	18k yellow pendant charm casting finishing	3.2000	breaks	pendant.charm piece.metal	weak
+pendant	18k yellow pendant charm casting finishing	3.2000	breaks	pendant.charm piece.metal	strong
 pendant	18k yellow pendant charm key casting finishing	3.2000	breaks	pendant.charm.key piece.metal	strong
 pendant	18k yellow pendant drop casting finishing	3.2000	breaks	pendant.drop piece.metal	strong
 pendant	18k yellow pendant geometric casting finishing	3.2000	breaks	pendant.geometric piece.metal	strong
 pendant	18k yellow pendant locket casting finishing	3.2000	breaks	pendant.locket piece.metal	strong
-pendant	18k yellow pendant medallion casting finishing	3.2000	breaks	pendant.medallion piece.metal	weak
+pendant	18k yellow pendant medallion casting finishing	3.2000	breaks	pendant.medallion piece.metal	strong
 pendant	18k yellow pendant solitaire casting finishing	3.2000	breaks	pendant.solitaire piece.metal	strong
 pendant	21k yellow pendant bar casting finishing	1.6000	breaks	pendant.bar piece.metal	strong
-pendant	21k yellow pendant charm casting finishing	1.6000	breaks	pendant.charm piece.metal	weak
-pendant	21k yellow pendant charm key casting finishing	1.6000	breaks	pendant.charm.key piece.metal	weak
+pendant	21k yellow pendant charm casting finishing	1.6000	breaks	pendant.charm piece.metal	strong
+pendant	21k yellow pendant charm key casting finishing	1.6000	breaks	pendant.charm.key piece.metal	strong
 pendant	21k yellow pendant drop casting finishing	1.6000	breaks	pendant.drop piece.metal	strong
-pendant	21k yellow pendant geometric casting finishing	1.6000	breaks	pendant.geometric piece.metal	weak
+pendant	21k yellow pendant geometric casting finishing	1.6000	breaks	pendant.geometric piece.metal	strong
 pendant	21k yellow pendant locket casting finishing	1.6000	breaks	pendant.locket piece.metal	strong
-pendant	21k yellow pendant medallion casting finishing	1.6000	breaks	pendant.medallion piece.metal	weak
+pendant	21k yellow pendant medallion casting finishing	1.6000	breaks	pendant.medallion piece.metal	strong
 pendant	21k yellow pendant solitaire casting finishing	1.6000	breaks	pendant.solitaire piece.metal	strong
 pendant	22k yellow pendant bar casting finishing	0.9600	breaks	pendant.bar piece.metal	strong
-pendant	22k yellow pendant charm casting finishing	0.9600	breaks	pendant.charm piece.metal	weak
-pendant	22k yellow pendant charm key casting finishing	0.9600	breaks	pendant.charm.key piece.metal	weak
+pendant	22k yellow pendant charm casting finishing	0.9600	breaks	pendant.charm piece.metal	strong
+pendant	22k yellow pendant charm key casting finishing	0.9600	breaks	pendant.charm.key piece.metal	strong
 pendant	22k yellow pendant drop casting finishing	0.9600	breaks	pendant.drop piece.metal	strong
-pendant	22k yellow pendant geometric casting finishing	0.9600	breaks	pendant.geometric piece.metal	weak
+pendant	22k yellow pendant geometric casting finishing	0.9600	breaks	pendant.geometric piece.metal	strong
 pendant	22k yellow pendant locket casting finishing	0.9600	breaks	pendant.locket piece.metal	strong
-pendant	22k yellow pendant medallion casting finishing	0.9600	breaks	pendant.medallion piece.metal	weak
+pendant	22k yellow pendant medallion casting finishing	0.9600	breaks	pendant.medallion piece.metal	strong
 pendant	22k yellow pendant solitaire casting finishing	0.9600	breaks	pendant.solitaire piece.metal	strong
 pendant	bail enhancer	1.0000	breaks	bail.enhancer element1.part	strong
 pendant	bail enhancer thickness	1.0000	breaks	bail.enhancer element1.sizes	strong
@@ -3568,8 +3568,8 @@ pendant	halo head baguette	0.0201	stone lost	head.halo element1.part	weak
 pendant	halo head baguette stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
 pendant	halo head baguette thickness	0.0201	stone lost	head.halo element1.sizes	strong
 pendant	halo head cabochon	0.0201	stone lost	head.halo element1.part	weak
-pendant	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	strong
-pendant	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	strong
+pendant	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
+pendant	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	weak
 pendant	halo head cushion	0.0402	stone lost	head.halo element1.part	strong
 pendant	halo head cushion stone seat setting	0.0402	stone lost	head.halo element1.stones	strong
 pendant	halo head cushion thickness	0.0402	stone lost	head.halo element1.sizes	strong
@@ -3604,7 +3604,7 @@ pendant	hand engraving	2.0000	looks	engraving.hand element1.technique	weak
 pendant	hand engraving thickness	1.0000	breaks	engraving.hand element1.sizes	strong
 pendant	head 3-prong round	0.9917	stone lost	head.prong_3 element1.part	weak
 pendant	head 3-prong round stone seat setting	0.9917	stone lost	head.prong_3 element1.stones	strong
-pendant	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	weak
+pendant	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	strong
 pendant	head 3-prong trillion	0.0083	stone lost	head.prong_3 element1.part	weak
 pendant	head 3-prong trillion stone seat setting	0.0083	stone lost	head.prong_3 element1.stones	weak
 pendant	head 3-prong trillion thickness	0.0083	stone lost	head.prong_3 element1.sizes	weak
@@ -3613,10 +3613,10 @@ pendant	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4 e
 pendant	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 pendant	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 pendant	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-pendant	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+pendant	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 pendant	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 pendant	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-pendant	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+pendant	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 pendant	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 pendant	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 pendant	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -3643,13 +3643,13 @@ pendant	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4 e
 pendant	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 pendant	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 pendant	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-pendant	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+pendant	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 pendant	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 pendant	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 pendant	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
 pendant	head 6-prong cabochon	0.0263	stone lost	head.prong_6 element1.part	weak
 pendant	head 6-prong cabochon stone seat setting	0.0263	stone lost	head.prong_6 element1.stones	weak
-pendant	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	weak
+pendant	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	strong
 pendant	head 6-prong cushion	0.0526	stone lost	head.prong_6 element1.part	strong
 pendant	head 6-prong cushion stone seat setting	0.0526	stone lost	head.prong_6 element1.stones	strong
 pendant	head 6-prong cushion thickness	0.0526	stone lost	head.prong_6 element1.sizes	strong
@@ -3658,10 +3658,10 @@ pendant	head 6-prong oval stone seat setting	0.1316	stone lost	head.prong_6 elem
 pendant	head 6-prong oval thickness	0.1316	stone lost	head.prong_6 element1.sizes	weak
 pendant	head 6-prong round	0.7895	stone lost	head.prong_6 element1.part	weak
 pendant	head 6-prong round stone seat setting	0.7895	stone lost	head.prong_6 element1.stones	strong
-pendant	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	weak
+pendant	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	strong
 pendant	head bar baguette	0.0294	stone lost	head.bar element1.part	weak
-pendant	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	strong
-pendant	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	strong
+pendant	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	weak
+pendant	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	weak
 pendant	head bar princess	0.0882	stone lost	head.bar element1.part	strong
 pendant	head bar princess stone seat setting	0.0882	stone lost	head.bar element1.stones	strong
 pendant	head bar princess thickness	0.0882	stone lost	head.bar element1.sizes	weak
@@ -3670,13 +3670,13 @@ pendant	head bar round stone seat setting	0.8824	stone lost	head.bar element1.st
 pendant	head bar round thickness	0.8824	stone lost	head.bar element1.sizes	weak
 pendant	head basket asscher	0.0101	stone lost	head.basket element1.part	weak
 pendant	head basket asscher stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-pendant	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	weak
+pendant	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	strong
 pendant	head basket baguette	0.0201	stone lost	head.basket element1.part	weak
 pendant	head basket baguette stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-pendant	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	weak
+pendant	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	strong
 pendant	head basket cabochon	0.0201	stone lost	head.basket element1.part	weak
 pendant	head basket cabochon stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-pendant	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	weak
+pendant	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	strong
 pendant	head basket cushion	0.0402	stone lost	head.basket element1.part	strong
 pendant	head basket cushion stone seat setting	0.0402	stone lost	head.basket element1.stones	strong
 pendant	head basket cushion thickness	0.0402	stone lost	head.basket element1.sizes	strong
@@ -3700,13 +3700,13 @@ pendant	head basket princess stone seat setting	0.0603	stone lost	head.basket el
 pendant	head basket princess thickness	0.0603	stone lost	head.basket element1.sizes	strong
 pendant	head basket radiant	0.0101	stone lost	head.basket element1.part	weak
 pendant	head basket radiant stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-pendant	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	weak
+pendant	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	strong
 pendant	head basket round	0.6030	stone lost	head.basket element1.part	weak
 pendant	head basket round stone seat setting	0.6030	stone lost	head.basket element1.stones	weak
-pendant	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	weak
+pendant	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	strong
 pendant	head basket trillion	0.0050	stone lost	head.basket element1.part	weak
 pendant	head basket trillion stone seat setting	0.0050	stone lost	head.basket element1.stones	weak
-pendant	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	weak
+pendant	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	strong
 pendant	head bezel (full/half) asscher	0.0098	stone lost	head.bezel element1.part	strong
 pendant	head bezel (full/half) asscher stone seat setting	0.0098	stone lost	head.bezel element1.stones	weak
 pendant	head bezel (full/half) asscher thickness	0.0098	stone lost	head.bezel element1.sizes	weak
@@ -3816,7 +3816,7 @@ pendant	head flower cluster marquise	0.0294	stone lost	head.flower_cluster eleme
 pendant	head flower cluster marquise stone seat setting	0.0294	stone lost	head.flower_cluster element1.stones	strong
 pendant	head flower cluster marquise thickness	0.0294	stone lost	head.flower_cluster element1.sizes	weak
 pendant	head flower cluster pear	0.0882	stone lost	head.flower_cluster element1.part	weak
-pendant	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	strong
+pendant	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	weak
 pendant	head flower cluster pear thickness	0.0882	stone lost	head.flower_cluster element1.sizes	weak
 pendant	head flower cluster round	0.8824	stone lost	head.flower_cluster element1.part	weak
 pendant	head flower cluster round stone seat setting	0.8824	stone lost	head.flower_cluster element1.stones	weak
@@ -3840,7 +3840,7 @@ pendant	head shared-prong row oval	0.1250	stone lost	head.shared_prong element1.
 pendant	head shared-prong row oval stone seat setting	0.1250	stone lost	head.shared_prong element1.stones	strong
 pendant	head shared-prong row oval thickness	0.1250	stone lost	head.shared_prong element1.sizes	strong
 pendant	head shared-prong row princess	0.0750	stone lost	head.shared_prong element1.part	weak
-pendant	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	strong
+pendant	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	weak
 pendant	head shared-prong row princess thickness	0.0750	stone lost	head.shared_prong element1.sizes	weak
 pendant	head shared-prong row round	0.7500	stone lost	head.shared_prong element1.part	weak
 pendant	head shared-prong row round stone seat setting	0.7500	stone lost	head.shared_prong element1.stones	strong
@@ -3926,10 +3926,10 @@ pendant	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	wea
 pendant	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 pendant	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 pendant	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-pendant	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+pendant	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 pendant	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 pendant	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-pendant	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+pendant	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 pendant	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 pendant	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 pendant	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -3945,7 +3945,7 @@ pendant	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 pendant	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 pendant	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 pendant	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-pendant	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+pendant	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 pendant	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 pendant	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 pendant	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -3972,7 +3972,7 @@ pendant	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.p
 pendant	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 pendant	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 pendant	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-pendant	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+pendant	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 pendant	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 pendant	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 pendant	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -4002,22 +4002,22 @@ pendant	peg head round stone seat setting	0.9524	stone lost	head.peg element1.st
 pendant	peg head round thickness	0.9524	stone lost	head.peg element1.sizes	weak
 pendant	pendant bar size diameter length	8.0000	does not fit	pendant.bar piece.size	strong
 pendant	pendant bar weight grams	8.0000	breaks	pendant.bar piece.weight	strong
-pendant	pendant bar worn comfort catches	8.0000	does not fit	pendant.bar piece.wear	weak
-pendant	pendant charm key size diameter length	8.0000	does not fit	pendant.charm.key piece.size	strong
+pendant	pendant bar worn comfort catches	8.0000	does not fit	pendant.bar piece.wear	strong
+pendant	pendant charm key size diameter length	8.0000	does not fit	pendant.charm.key piece.size	weak
 pendant	pendant charm key weight grams	8.0000	breaks	pendant.charm.key piece.weight	strong
-pendant	pendant charm key worn comfort catches	8.0000	does not fit	pendant.charm.key piece.wear	weak
-pendant	pendant charm size diameter length	8.0000	does not fit	pendant.charm piece.size	weak
-pendant	pendant charm weight grams	8.0000	breaks	pendant.charm piece.weight	weak
-pendant	pendant charm worn comfort catches	8.0000	does not fit	pendant.charm piece.wear	weak
+pendant	pendant charm key worn comfort catches	8.0000	does not fit	pendant.charm.key piece.wear	strong
+pendant	pendant charm size diameter length	8.0000	does not fit	pendant.charm piece.size	strong
+pendant	pendant charm weight grams	8.0000	breaks	pendant.charm piece.weight	strong
+pendant	pendant charm worn comfort catches	8.0000	does not fit	pendant.charm piece.wear	strong
 pendant	pendant drop size diameter length	8.0000	does not fit	pendant.drop piece.size	strong
-pendant	pendant drop weight grams	8.0000	breaks	pendant.drop piece.weight	weak
+pendant	pendant drop weight grams	8.0000	breaks	pendant.drop piece.weight	strong
 pendant	pendant drop worn comfort catches	8.0000	does not fit	pendant.drop piece.wear	weak
 pendant	pendant geometric size diameter length	8.0000	does not fit	pendant.geometric piece.size	strong
 pendant	pendant geometric weight grams	8.0000	breaks	pendant.geometric piece.weight	strong
 pendant	pendant geometric worn comfort catches	8.0000	does not fit	pendant.geometric piece.wear	weak
 pendant	pendant locket size diameter length	8.0000	does not fit	pendant.locket piece.size	strong
 pendant	pendant locket weight grams	8.0000	breaks	pendant.locket piece.weight	strong
-pendant	pendant locket worn comfort catches	8.0000	does not fit	pendant.locket piece.wear	weak
+pendant	pendant locket worn comfort catches	8.0000	does not fit	pendant.locket piece.wear	strong
 pendant	pendant medallion size diameter length	8.0000	does not fit	pendant.medallion piece.size	strong
 pendant	pendant medallion weight grams	8.0000	breaks	pendant.medallion piece.weight	weak
 pendant	pendant medallion worn comfort catches	8.0000	does not fit	pendant.medallion piece.wear	weak
@@ -4105,7 +4105,7 @@ pendant	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 pendant	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 pendant	style medieval european	1.0000	looks	style.medieval element1.part	weak
 pendant	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-pendant	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+pendant	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 pendant	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 pendant	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 pendant	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -4160,26 +4160,26 @@ pendant	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.ro
 ring	14k yellow ring band casting finishing	0.6400	breaks	ring.band piece.metal	strong
 ring	14k yellow ring band chevron casting finishing	0.6400	breaks	ring.band.chevron piece.metal	strong
 ring	14k yellow ring band wide casting finishing	0.6400	breaks	ring.band.wide piece.metal	strong
-ring	14k yellow ring bypass casting finishing	0.6400	breaks	ring.bypass piece.metal	weak
+ring	14k yellow ring bypass casting finishing	0.6400	breaks	ring.bypass piece.metal	strong
 ring	14k yellow ring cluster casting finishing	0.6400	breaks	ring.cluster piece.metal	strong
 ring	14k yellow ring cocktail casting finishing	0.6400	breaks	ring.cocktail piece.metal	strong
 ring	14k yellow ring cocktail dome casting finishing	0.6400	breaks	ring.cocktail.dome piece.metal	strong
 ring	14k yellow ring east west casting finishing	0.6400	breaks	ring.east_west piece.metal	strong
-ring	14k yellow ring eternity full casting finishing	0.6400	breaks	ring.eternity.full piece.metal	weak
-ring	14k yellow ring eternity half casting finishing	0.6400	breaks	ring.eternity.half piece.metal	weak
+ring	14k yellow ring eternity full casting finishing	0.6400	breaks	ring.eternity.full piece.metal	strong
+ring	14k yellow ring eternity half casting finishing	0.6400	breaks	ring.eternity.half piece.metal	strong
 ring	14k yellow ring fashion motif casting finishing	0.6400	breaks	ring.fashion.motif piece.metal	strong
 ring	14k yellow ring fashion wire casting finishing	0.6400	breaks	ring.fashion.wire piece.metal	strong
-ring	14k yellow ring figurative casting finishing	0.6400	breaks	ring.figurative piece.metal	weak
+ring	14k yellow ring figurative casting finishing	0.6400	breaks	ring.figurative piece.metal	strong
 ring	14k yellow ring five stone casting finishing	0.6400	breaks	ring.five_stone piece.metal	strong
-ring	14k yellow ring halo casting finishing	0.6400	breaks	ring.halo piece.metal	weak
-ring	14k yellow ring halo double casting finishing	0.6400	breaks	ring.halo.double piece.metal	weak
+ring	14k yellow ring halo casting finishing	0.6400	breaks	ring.halo piece.metal	strong
+ring	14k yellow ring halo double casting finishing	0.6400	breaks	ring.halo.double piece.metal	strong
 ring	14k yellow ring halo hidden casting finishing	0.6400	breaks	ring.halo.hidden piece.metal	strong
-ring	14k yellow ring signet casting finishing	0.6400	breaks	ring.signet piece.metal	weak
+ring	14k yellow ring signet casting finishing	0.6400	breaks	ring.signet piece.metal	strong
 ring	14k yellow ring signet mens casting finishing	0.6400	breaks	ring.signet.mens piece.metal	strong
 ring	14k yellow ring solitaire accented casting finishing	0.6400	breaks	ring.solitaire.accented piece.metal	strong
 ring	14k yellow ring solitaire casting finishing	0.6400	breaks	ring.solitaire piece.metal	strong
-ring	14k yellow ring stacking casting finishing	0.6400	breaks	ring.stacking piece.metal	weak
-ring	14k yellow ring tension casting finishing	0.6400	breaks	ring.tension piece.metal	weak
+ring	14k yellow ring stacking casting finishing	0.6400	breaks	ring.stacking piece.metal	strong
+ring	14k yellow ring tension casting finishing	0.6400	breaks	ring.tension piece.metal	strong
 ring	14k yellow ring three stone casting finishing	0.6400	breaks	ring.three_stone piece.metal	strong
 ring	14k yellow ring toi et moi casting finishing	0.6400	breaks	ring.toi_et_moi piece.metal	weak
 ring	18k rose ring band casting finishing	0.4000	breaks	ring.band piece.metal	strong
@@ -4190,47 +4190,47 @@ ring	18k rose ring cluster casting finishing	0.4000	breaks	ring.cluster piece.me
 ring	18k rose ring cocktail casting finishing	0.4000	breaks	ring.cocktail piece.metal	strong
 ring	18k rose ring cocktail dome casting finishing	0.4000	breaks	ring.cocktail.dome piece.metal	strong
 ring	18k rose ring east west casting finishing	0.4000	breaks	ring.east_west piece.metal	strong
-ring	18k rose ring eternity full casting finishing	0.4000	breaks	ring.eternity.full piece.metal	weak
+ring	18k rose ring eternity full casting finishing	0.4000	breaks	ring.eternity.full piece.metal	strong
 ring	18k rose ring eternity half casting finishing	0.4000	breaks	ring.eternity.half piece.metal	strong
 ring	18k rose ring fashion motif casting finishing	0.4000	breaks	ring.fashion.motif piece.metal	strong
 ring	18k rose ring fashion wire casting finishing	0.4000	breaks	ring.fashion.wire piece.metal	strong
 ring	18k rose ring figurative casting finishing	0.4000	breaks	ring.figurative piece.metal	strong
-ring	18k rose ring five stone casting finishing	0.4000	breaks	ring.five_stone piece.metal	weak
+ring	18k rose ring five stone casting finishing	0.4000	breaks	ring.five_stone piece.metal	strong
 ring	18k rose ring halo casting finishing	0.4000	breaks	ring.halo piece.metal	strong
 ring	18k rose ring halo double casting finishing	0.4000	breaks	ring.halo.double piece.metal	strong
 ring	18k rose ring halo hidden casting finishing	0.4000	breaks	ring.halo.hidden piece.metal	strong
-ring	18k rose ring signet casting finishing	0.4000	breaks	ring.signet piece.metal	weak
-ring	18k rose ring signet mens casting finishing	0.4000	breaks	ring.signet.mens piece.metal	weak
+ring	18k rose ring signet casting finishing	0.4000	breaks	ring.signet piece.metal	strong
+ring	18k rose ring signet mens casting finishing	0.4000	breaks	ring.signet.mens piece.metal	strong
 ring	18k rose ring solitaire accented casting finishing	0.4000	breaks	ring.solitaire.accented piece.metal	strong
 ring	18k rose ring solitaire casting finishing	0.4000	breaks	ring.solitaire piece.metal	strong
-ring	18k rose ring stacking casting finishing	0.4000	breaks	ring.stacking piece.metal	weak
+ring	18k rose ring stacking casting finishing	0.4000	breaks	ring.stacking piece.metal	strong
 ring	18k rose ring tension casting finishing	0.4000	breaks	ring.tension piece.metal	strong
 ring	18k rose ring three stone casting finishing	0.4000	breaks	ring.three_stone piece.metal	strong
 ring	18k rose ring toi et moi casting finishing	0.4000	breaks	ring.toi_et_moi piece.metal	weak
 ring	18k white ring band casting finishing	1.2000	breaks	ring.band piece.metal	strong
 ring	18k white ring band chevron casting finishing	1.2000	breaks	ring.band.chevron piece.metal	strong
 ring	18k white ring band wide casting finishing	1.2000	breaks	ring.band.wide piece.metal	strong
-ring	18k white ring bypass casting finishing	1.2000	breaks	ring.bypass piece.metal	weak
-ring	18k white ring cluster casting finishing	1.2000	breaks	ring.cluster piece.metal	weak
+ring	18k white ring bypass casting finishing	1.2000	breaks	ring.bypass piece.metal	strong
+ring	18k white ring cluster casting finishing	1.2000	breaks	ring.cluster piece.metal	strong
 ring	18k white ring cocktail casting finishing	1.2000	breaks	ring.cocktail piece.metal	strong
 ring	18k white ring cocktail dome casting finishing	1.2000	breaks	ring.cocktail.dome piece.metal	strong
 ring	18k white ring east west casting finishing	1.2000	breaks	ring.east_west piece.metal	strong
-ring	18k white ring eternity full casting finishing	1.2000	breaks	ring.eternity.full piece.metal	weak
-ring	18k white ring eternity half casting finishing	1.2000	breaks	ring.eternity.half piece.metal	weak
+ring	18k white ring eternity full casting finishing	1.2000	breaks	ring.eternity.full piece.metal	strong
+ring	18k white ring eternity half casting finishing	1.2000	breaks	ring.eternity.half piece.metal	strong
 ring	18k white ring fashion motif casting finishing	1.2000	breaks	ring.fashion.motif piece.metal	strong
 ring	18k white ring fashion wire casting finishing	1.2000	breaks	ring.fashion.wire piece.metal	strong
-ring	18k white ring figurative casting finishing	1.2000	breaks	ring.figurative piece.metal	weak
+ring	18k white ring figurative casting finishing	1.2000	breaks	ring.figurative piece.metal	strong
 ring	18k white ring five stone casting finishing	1.2000	breaks	ring.five_stone piece.metal	strong
-ring	18k white ring halo casting finishing	1.2000	breaks	ring.halo piece.metal	weak
+ring	18k white ring halo casting finishing	1.2000	breaks	ring.halo piece.metal	strong
 ring	18k white ring halo double casting finishing	1.2000	breaks	ring.halo.double piece.metal	strong
 ring	18k white ring halo hidden casting finishing	1.2000	breaks	ring.halo.hidden piece.metal	strong
-ring	18k white ring signet casting finishing	1.2000	breaks	ring.signet piece.metal	weak
+ring	18k white ring signet casting finishing	1.2000	breaks	ring.signet piece.metal	strong
 ring	18k white ring signet mens casting finishing	1.2000	breaks	ring.signet.mens piece.metal	strong
 ring	18k white ring solitaire accented casting finishing	1.2000	breaks	ring.solitaire.accented piece.metal	strong
 ring	18k white ring solitaire casting finishing	1.2000	breaks	ring.solitaire piece.metal	strong
-ring	18k white ring stacking casting finishing	1.2000	breaks	ring.stacking piece.metal	weak
+ring	18k white ring stacking casting finishing	1.2000	breaks	ring.stacking piece.metal	strong
 ring	18k white ring tension casting finishing	1.2000	breaks	ring.tension piece.metal	strong
-ring	18k white ring three stone casting finishing	1.2000	breaks	ring.three_stone piece.metal	weak
+ring	18k white ring three stone casting finishing	1.2000	breaks	ring.three_stone piece.metal	strong
 ring	18k white ring toi et moi casting finishing	1.2000	breaks	ring.toi_et_moi piece.metal	weak
 ring	18k yellow ring band casting finishing	3.2000	breaks	ring.band piece.metal	strong
 ring	18k yellow ring band chevron casting finishing	3.2000	breaks	ring.band.chevron piece.metal	strong
@@ -4241,14 +4241,14 @@ ring	18k yellow ring cocktail casting finishing	3.2000	breaks	ring.cocktail piec
 ring	18k yellow ring cocktail dome casting finishing	3.2000	breaks	ring.cocktail.dome piece.metal	strong
 ring	18k yellow ring east west casting finishing	3.2000	breaks	ring.east_west piece.metal	strong
 ring	18k yellow ring eternity full casting finishing	3.2000	breaks	ring.eternity.full piece.metal	strong
-ring	18k yellow ring eternity half casting finishing	3.2000	breaks	ring.eternity.half piece.metal	weak
+ring	18k yellow ring eternity half casting finishing	3.2000	breaks	ring.eternity.half piece.metal	strong
 ring	18k yellow ring fashion motif casting finishing	3.2000	breaks	ring.fashion.motif piece.metal	strong
 ring	18k yellow ring fashion wire casting finishing	3.2000	breaks	ring.fashion.wire piece.metal	strong
 ring	18k yellow ring figurative casting finishing	3.2000	breaks	ring.figurative piece.metal	strong
 ring	18k yellow ring five stone casting finishing	3.2000	breaks	ring.five_stone piece.metal	strong
-ring	18k yellow ring halo casting finishing	3.2000	breaks	ring.halo piece.metal	weak
-ring	18k yellow ring halo double casting finishing	3.2000	breaks	ring.halo.double piece.metal	weak
-ring	18k yellow ring halo hidden casting finishing	3.2000	breaks	ring.halo.hidden piece.metal	weak
+ring	18k yellow ring halo casting finishing	3.2000	breaks	ring.halo piece.metal	strong
+ring	18k yellow ring halo double casting finishing	3.2000	breaks	ring.halo.double piece.metal	strong
+ring	18k yellow ring halo hidden casting finishing	3.2000	breaks	ring.halo.hidden piece.metal	strong
 ring	18k yellow ring signet casting finishing	3.2000	breaks	ring.signet piece.metal	strong
 ring	18k yellow ring signet mens casting finishing	3.2000	breaks	ring.signet.mens piece.metal	strong
 ring	18k yellow ring solitaire accented casting finishing	3.2000	breaks	ring.solitaire.accented piece.metal	strong
@@ -4266,46 +4266,46 @@ ring	21k yellow ring cocktail casting finishing	1.6000	breaks	ring.cocktail piec
 ring	21k yellow ring cocktail dome casting finishing	1.6000	breaks	ring.cocktail.dome piece.metal	strong
 ring	21k yellow ring east west casting finishing	1.6000	breaks	ring.east_west piece.metal	strong
 ring	21k yellow ring eternity full casting finishing	1.6000	breaks	ring.eternity.full piece.metal	strong
-ring	21k yellow ring eternity half casting finishing	1.6000	breaks	ring.eternity.half piece.metal	weak
+ring	21k yellow ring eternity half casting finishing	1.6000	breaks	ring.eternity.half piece.metal	strong
 ring	21k yellow ring fashion motif casting finishing	1.6000	breaks	ring.fashion.motif piece.metal	strong
 ring	21k yellow ring fashion wire casting finishing	1.6000	breaks	ring.fashion.wire piece.metal	strong
 ring	21k yellow ring figurative casting finishing	1.6000	breaks	ring.figurative piece.metal	strong
 ring	21k yellow ring five stone casting finishing	1.6000	breaks	ring.five_stone piece.metal	strong
-ring	21k yellow ring halo casting finishing	1.6000	breaks	ring.halo piece.metal	weak
+ring	21k yellow ring halo casting finishing	1.6000	breaks	ring.halo piece.metal	strong
 ring	21k yellow ring halo double casting finishing	1.6000	breaks	ring.halo.double piece.metal	strong
 ring	21k yellow ring halo hidden casting finishing	1.6000	breaks	ring.halo.hidden piece.metal	strong
 ring	21k yellow ring signet casting finishing	1.6000	breaks	ring.signet piece.metal	strong
 ring	21k yellow ring signet mens casting finishing	1.6000	breaks	ring.signet.mens piece.metal	strong
 ring	21k yellow ring solitaire accented casting finishing	1.6000	breaks	ring.solitaire.accented piece.metal	strong
 ring	21k yellow ring solitaire casting finishing	1.6000	breaks	ring.solitaire piece.metal	strong
-ring	21k yellow ring stacking casting finishing	1.6000	breaks	ring.stacking piece.metal	weak
-ring	21k yellow ring tension casting finishing	1.6000	breaks	ring.tension piece.metal	weak
-ring	21k yellow ring three stone casting finishing	1.6000	breaks	ring.three_stone piece.metal	weak
+ring	21k yellow ring stacking casting finishing	1.6000	breaks	ring.stacking piece.metal	strong
+ring	21k yellow ring tension casting finishing	1.6000	breaks	ring.tension piece.metal	strong
+ring	21k yellow ring three stone casting finishing	1.6000	breaks	ring.three_stone piece.metal	strong
 ring	21k yellow ring toi et moi casting finishing	1.6000	breaks	ring.toi_et_moi piece.metal	weak
 ring	22k yellow ring band casting finishing	0.9600	breaks	ring.band piece.metal	strong
-ring	22k yellow ring band chevron casting finishing	0.9600	breaks	ring.band.chevron piece.metal	weak
+ring	22k yellow ring band chevron casting finishing	0.9600	breaks	ring.band.chevron piece.metal	strong
 ring	22k yellow ring band wide casting finishing	0.9600	breaks	ring.band.wide piece.metal	strong
-ring	22k yellow ring bypass casting finishing	0.9600	breaks	ring.bypass piece.metal	weak
+ring	22k yellow ring bypass casting finishing	0.9600	breaks	ring.bypass piece.metal	strong
 ring	22k yellow ring cluster casting finishing	0.9600	breaks	ring.cluster piece.metal	strong
 ring	22k yellow ring cocktail casting finishing	0.9600	breaks	ring.cocktail piece.metal	strong
 ring	22k yellow ring cocktail dome casting finishing	0.9600	breaks	ring.cocktail.dome piece.metal	strong
 ring	22k yellow ring east west casting finishing	0.9600	breaks	ring.east_west piece.metal	strong
-ring	22k yellow ring eternity full casting finishing	0.9600	breaks	ring.eternity.full piece.metal	weak
-ring	22k yellow ring eternity half casting finishing	0.9600	breaks	ring.eternity.half piece.metal	weak
+ring	22k yellow ring eternity full casting finishing	0.9600	breaks	ring.eternity.full piece.metal	strong
+ring	22k yellow ring eternity half casting finishing	0.9600	breaks	ring.eternity.half piece.metal	strong
 ring	22k yellow ring fashion motif casting finishing	0.9600	breaks	ring.fashion.motif piece.metal	strong
 ring	22k yellow ring fashion wire casting finishing	0.9600	breaks	ring.fashion.wire piece.metal	strong
-ring	22k yellow ring figurative casting finishing	0.9600	breaks	ring.figurative piece.metal	weak
+ring	22k yellow ring figurative casting finishing	0.9600	breaks	ring.figurative piece.metal	strong
 ring	22k yellow ring five stone casting finishing	0.9600	breaks	ring.five_stone piece.metal	strong
-ring	22k yellow ring halo casting finishing	0.9600	breaks	ring.halo piece.metal	weak
+ring	22k yellow ring halo casting finishing	0.9600	breaks	ring.halo piece.metal	strong
 ring	22k yellow ring halo double casting finishing	0.9600	breaks	ring.halo.double piece.metal	strong
 ring	22k yellow ring halo hidden casting finishing	0.9600	breaks	ring.halo.hidden piece.metal	strong
-ring	22k yellow ring signet casting finishing	0.9600	breaks	ring.signet piece.metal	weak
+ring	22k yellow ring signet casting finishing	0.9600	breaks	ring.signet piece.metal	strong
 ring	22k yellow ring signet mens casting finishing	0.9600	breaks	ring.signet.mens piece.metal	strong
 ring	22k yellow ring solitaire accented casting finishing	0.9600	breaks	ring.solitaire.accented piece.metal	strong
 ring	22k yellow ring solitaire casting finishing	0.9600	breaks	ring.solitaire piece.metal	strong
 ring	22k yellow ring stacking casting finishing	0.9600	breaks	ring.stacking piece.metal	strong
-ring	22k yellow ring tension casting finishing	0.9600	breaks	ring.tension piece.metal	weak
-ring	22k yellow ring three stone casting finishing	0.9600	breaks	ring.three_stone piece.metal	weak
+ring	22k yellow ring tension casting finishing	0.9600	breaks	ring.tension piece.metal	strong
+ring	22k yellow ring three stone casting finishing	0.9600	breaks	ring.three_stone piece.metal	strong
 ring	22k yellow ring toi et moi casting finishing	0.9600	breaks	ring.toi_et_moi piece.metal	weak
 ring	blind_pocket blind pocket cut-out	2.0000	looks	blind_pocket.cutout element1.technique	strong
 ring	blind_pocket blind pocket cut-out thickness	1.0000	breaks	blind_pocket.cutout element1.sizes	strong
@@ -4365,8 +4365,8 @@ ring	halo head baguette	0.0201	stone lost	head.halo element1.part	weak
 ring	halo head baguette stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
 ring	halo head baguette thickness	0.0201	stone lost	head.halo element1.sizes	strong
 ring	halo head cabochon	0.0201	stone lost	head.halo element1.part	weak
-ring	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	strong
-ring	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	strong
+ring	halo head cabochon stone seat setting	0.0201	stone lost	head.halo element1.stones	weak
+ring	halo head cabochon thickness	0.0201	stone lost	head.halo element1.sizes	weak
 ring	halo head cushion	0.0402	stone lost	head.halo element1.part	strong
 ring	halo head cushion stone seat setting	0.0402	stone lost	head.halo element1.stones	strong
 ring	halo head cushion thickness	0.0402	stone lost	head.halo element1.sizes	strong
@@ -4401,7 +4401,7 @@ ring	hand engraving	2.0000	looks	engraving.hand element1.technique	weak
 ring	hand engraving thickness	1.0000	breaks	engraving.hand element1.sizes	strong
 ring	head 3-prong round	0.9917	stone lost	head.prong_3 element1.part	weak
 ring	head 3-prong round stone seat setting	0.9917	stone lost	head.prong_3 element1.stones	strong
-ring	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	weak
+ring	head 3-prong round thickness	0.9917	stone lost	head.prong_3 element1.sizes	strong
 ring	head 3-prong trillion	0.0083	stone lost	head.prong_3 element1.part	weak
 ring	head 3-prong trillion stone seat setting	0.0083	stone lost	head.prong_3 element1.stones	weak
 ring	head 3-prong trillion thickness	0.0083	stone lost	head.prong_3 element1.sizes	weak
@@ -4410,10 +4410,10 @@ ring	head 4-prong asscher stone seat setting	0.0101	stone lost	head.prong_4 elem
 ring	head 4-prong asscher thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 ring	head 4-prong baguette	0.0201	stone lost	head.prong_4 element1.part	weak
 ring	head 4-prong baguette stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-ring	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+ring	head 4-prong baguette thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 ring	head 4-prong cabochon	0.0201	stone lost	head.prong_4 element1.part	weak
 ring	head 4-prong cabochon stone seat setting	0.0201	stone lost	head.prong_4 element1.stones	weak
-ring	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	weak
+ring	head 4-prong cabochon thickness	0.0201	stone lost	head.prong_4 element1.sizes	strong
 ring	head 4-prong cushion	0.0402	stone lost	head.prong_4 element1.part	strong
 ring	head 4-prong cushion stone seat setting	0.0402	stone lost	head.prong_4 element1.stones	strong
 ring	head 4-prong cushion thickness	0.0402	stone lost	head.prong_4 element1.sizes	strong
@@ -4440,13 +4440,13 @@ ring	head 4-prong radiant stone seat setting	0.0101	stone lost	head.prong_4 elem
 ring	head 4-prong radiant thickness	0.0101	stone lost	head.prong_4 element1.sizes	strong
 ring	head 4-prong round	0.6030	stone lost	head.prong_4 element1.part	weak
 ring	head 4-prong round stone seat setting	0.6030	stone lost	head.prong_4 element1.stones	strong
-ring	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	weak
+ring	head 4-prong round thickness	0.6030	stone lost	head.prong_4 element1.sizes	strong
 ring	head 4-prong trillion	0.0050	stone lost	head.prong_4 element1.part	weak
 ring	head 4-prong trillion stone seat setting	0.0050	stone lost	head.prong_4 element1.stones	weak
 ring	head 4-prong trillion thickness	0.0050	stone lost	head.prong_4 element1.sizes	weak
 ring	head 6-prong cabochon	0.0263	stone lost	head.prong_6 element1.part	weak
 ring	head 6-prong cabochon stone seat setting	0.0263	stone lost	head.prong_6 element1.stones	weak
-ring	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	weak
+ring	head 6-prong cabochon thickness	0.0263	stone lost	head.prong_6 element1.sizes	strong
 ring	head 6-prong cushion	0.0526	stone lost	head.prong_6 element1.part	strong
 ring	head 6-prong cushion stone seat setting	0.0526	stone lost	head.prong_6 element1.stones	strong
 ring	head 6-prong cushion thickness	0.0526	stone lost	head.prong_6 element1.sizes	strong
@@ -4455,10 +4455,10 @@ ring	head 6-prong oval stone seat setting	0.1316	stone lost	head.prong_6 element
 ring	head 6-prong oval thickness	0.1316	stone lost	head.prong_6 element1.sizes	weak
 ring	head 6-prong round	0.7895	stone lost	head.prong_6 element1.part	weak
 ring	head 6-prong round stone seat setting	0.7895	stone lost	head.prong_6 element1.stones	strong
-ring	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	weak
+ring	head 6-prong round thickness	0.7895	stone lost	head.prong_6 element1.sizes	strong
 ring	head bar baguette	0.0294	stone lost	head.bar element1.part	weak
-ring	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	strong
-ring	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	strong
+ring	head bar baguette stone seat setting	0.0294	stone lost	head.bar element1.stones	weak
+ring	head bar baguette thickness	0.0294	stone lost	head.bar element1.sizes	weak
 ring	head bar princess	0.0882	stone lost	head.bar element1.part	strong
 ring	head bar princess stone seat setting	0.0882	stone lost	head.bar element1.stones	strong
 ring	head bar princess thickness	0.0882	stone lost	head.bar element1.sizes	weak
@@ -4467,13 +4467,13 @@ ring	head bar round stone seat setting	0.8824	stone lost	head.bar element1.stone
 ring	head bar round thickness	0.8824	stone lost	head.bar element1.sizes	weak
 ring	head basket asscher	0.0101	stone lost	head.basket element1.part	weak
 ring	head basket asscher stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-ring	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	weak
+ring	head basket asscher thickness	0.0101	stone lost	head.basket element1.sizes	strong
 ring	head basket baguette	0.0201	stone lost	head.basket element1.part	weak
 ring	head basket baguette stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-ring	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	weak
+ring	head basket baguette thickness	0.0201	stone lost	head.basket element1.sizes	strong
 ring	head basket cabochon	0.0201	stone lost	head.basket element1.part	weak
 ring	head basket cabochon stone seat setting	0.0201	stone lost	head.basket element1.stones	weak
-ring	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	weak
+ring	head basket cabochon thickness	0.0201	stone lost	head.basket element1.sizes	strong
 ring	head basket cushion	0.0402	stone lost	head.basket element1.part	strong
 ring	head basket cushion stone seat setting	0.0402	stone lost	head.basket element1.stones	strong
 ring	head basket cushion thickness	0.0402	stone lost	head.basket element1.sizes	strong
@@ -4497,13 +4497,13 @@ ring	head basket princess stone seat setting	0.0603	stone lost	head.basket eleme
 ring	head basket princess thickness	0.0603	stone lost	head.basket element1.sizes	strong
 ring	head basket radiant	0.0101	stone lost	head.basket element1.part	weak
 ring	head basket radiant stone seat setting	0.0101	stone lost	head.basket element1.stones	strong
-ring	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	weak
+ring	head basket radiant thickness	0.0101	stone lost	head.basket element1.sizes	strong
 ring	head basket round	0.6030	stone lost	head.basket element1.part	weak
 ring	head basket round stone seat setting	0.6030	stone lost	head.basket element1.stones	weak
-ring	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	weak
+ring	head basket round thickness	0.6030	stone lost	head.basket element1.sizes	strong
 ring	head basket trillion	0.0050	stone lost	head.basket element1.part	weak
 ring	head basket trillion stone seat setting	0.0050	stone lost	head.basket element1.stones	weak
-ring	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	weak
+ring	head basket trillion thickness	0.0050	stone lost	head.basket element1.sizes	strong
 ring	head bezel (full/half) asscher	0.0098	stone lost	head.bezel element1.part	strong
 ring	head bezel (full/half) asscher stone seat setting	0.0098	stone lost	head.bezel element1.stones	weak
 ring	head bezel (full/half) asscher thickness	0.0098	stone lost	head.bezel element1.sizes	weak
@@ -4613,7 +4613,7 @@ ring	head flower cluster marquise	0.0294	stone lost	head.flower_cluster element1
 ring	head flower cluster marquise stone seat setting	0.0294	stone lost	head.flower_cluster element1.stones	strong
 ring	head flower cluster marquise thickness	0.0294	stone lost	head.flower_cluster element1.sizes	weak
 ring	head flower cluster pear	0.0882	stone lost	head.flower_cluster element1.part	weak
-ring	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	strong
+ring	head flower cluster pear stone seat setting	0.0882	stone lost	head.flower_cluster element1.stones	weak
 ring	head flower cluster pear thickness	0.0882	stone lost	head.flower_cluster element1.sizes	weak
 ring	head flower cluster round	0.8824	stone lost	head.flower_cluster element1.part	weak
 ring	head flower cluster round stone seat setting	0.8824	stone lost	head.flower_cluster element1.stones	weak
@@ -4637,7 +4637,7 @@ ring	head shared-prong row oval	0.1250	stone lost	head.shared_prong element1.par
 ring	head shared-prong row oval stone seat setting	0.1250	stone lost	head.shared_prong element1.stones	strong
 ring	head shared-prong row oval thickness	0.1250	stone lost	head.shared_prong element1.sizes	strong
 ring	head shared-prong row princess	0.0750	stone lost	head.shared_prong element1.part	weak
-ring	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	strong
+ring	head shared-prong row princess stone seat setting	0.0750	stone lost	head.shared_prong element1.stones	weak
 ring	head shared-prong row princess thickness	0.0750	stone lost	head.shared_prong element1.sizes	weak
 ring	head shared-prong row round	0.7500	stone lost	head.shared_prong element1.part	weak
 ring	head shared-prong row round stone seat setting	0.7500	stone lost	head.shared_prong element1.stones	strong
@@ -4723,10 +4723,10 @@ ring	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	weak
 ring	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 ring	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 ring	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-ring	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+ring	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 ring	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 ring	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-ring	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+ring	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 ring	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 ring	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 ring	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -4742,7 +4742,7 @@ ring	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 ring	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 ring	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 ring	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-ring	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+ring	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 ring	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 ring	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 ring	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -4769,7 +4769,7 @@ ring	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.part
 ring	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 ring	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 ring	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-ring	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+ring	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 ring	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 ring	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 ring	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -4836,7 +4836,7 @@ ring	ring cocktail weight grams	8.0000	breaks	ring.cocktail piece.weight	strong
 ring	ring cocktail worn comfort catches	8.0000	does not fit	ring.cocktail piece.wear	weak
 ring	ring east west size diameter length	8.0000	does not fit	ring.east_west piece.size	strong
 ring	ring east west weight grams	8.0000	breaks	ring.east_west piece.weight	strong
-ring	ring east west worn comfort catches	8.0000	does not fit	ring.east_west piece.wear	weak
+ring	ring east west worn comfort catches	8.0000	does not fit	ring.east_west piece.wear	strong
 ring	ring eternity full size diameter length	8.0000	does not fit	ring.eternity.full piece.size	weak
 ring	ring eternity full weight grams	8.0000	breaks	ring.eternity.full piece.weight	weak
 ring	ring eternity full worn comfort catches	8.0000	does not fit	ring.eternity.full piece.wear	weak
@@ -4868,7 +4868,7 @@ ring	ring signet mens size diameter length	8.0000	does not fit	ring.signet.mens 
 ring	ring signet mens weight grams	8.0000	breaks	ring.signet.mens piece.weight	weak
 ring	ring signet mens worn comfort catches	8.0000	does not fit	ring.signet.mens piece.wear	weak
 ring	ring signet size diameter length	8.0000	does not fit	ring.signet piece.size	strong
-ring	ring signet weight grams	8.0000	breaks	ring.signet piece.weight	weak
+ring	ring signet weight grams	8.0000	breaks	ring.signet piece.weight	strong
 ring	ring signet worn comfort catches	8.0000	does not fit	ring.signet piece.wear	strong
 ring	ring solitaire accented size diameter length	8.0000	does not fit	ring.solitaire.accented piece.size	weak
 ring	ring solitaire accented weight grams	8.0000	breaks	ring.solitaire.accented piece.weight	weak
@@ -5005,7 +5005,7 @@ ring	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 ring	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 ring	style medieval european	1.0000	looks	style.medieval element1.part	weak
 ring	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-ring	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+ring	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 ring	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 ring	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 ring	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
@@ -5057,12 +5057,12 @@ ring	twisted_wire round-wire loops / interlace	2.0000	looks	twisted_wire.round_w
 ring	twisted_wire round-wire loops / interlace thickness	1.0000	breaks	twisted_wire.round_wire_loop element1.sizes	strong
 ring	twisted_wire twisted wire / rope	2.0000	looks	twisted_wire.rope element1.technique	weak
 ring	twisted_wire twisted wire / rope thickness	1.0000	breaks	twisted_wire.rope element1.sizes	weak
-tie_bar	14k yellow tie bar clip casting finishing	0.6400	breaks	tie_bar.clip piece.metal	weak
-tie_bar	18k rose tie bar clip casting finishing	0.4000	breaks	tie_bar.clip piece.metal	weak
-tie_bar	18k white tie bar clip casting finishing	1.2000	breaks	tie_bar.clip piece.metal	weak
-tie_bar	18k yellow tie bar clip casting finishing	3.2000	breaks	tie_bar.clip piece.metal	weak
-tie_bar	21k yellow tie bar clip casting finishing	1.6000	breaks	tie_bar.clip piece.metal	weak
-tie_bar	22k yellow tie bar clip casting finishing	0.9600	breaks	tie_bar.clip piece.metal	weak
+tie_bar	14k yellow tie bar clip casting finishing	0.6400	breaks	tie_bar.clip piece.metal	strong
+tie_bar	18k rose tie bar clip casting finishing	0.4000	breaks	tie_bar.clip piece.metal	strong
+tie_bar	18k white tie bar clip casting finishing	1.2000	breaks	tie_bar.clip piece.metal	strong
+tie_bar	18k yellow tie bar clip casting finishing	3.2000	breaks	tie_bar.clip piece.metal	strong
+tie_bar	21k yellow tie bar clip casting finishing	1.6000	breaks	tie_bar.clip piece.metal	strong
+tie_bar	22k yellow tie bar clip casting finishing	0.9600	breaks	tie_bar.clip piece.metal	strong
 tie_bar	blind_pocket blind pocket cut-out	2.0000	looks	blind_pocket.cutout element1.technique	strong
 tie_bar	blind_pocket blind pocket cut-out thickness	1.0000	breaks	blind_pocket.cutout element1.sizes	strong
 tie_bar	cast engraving / recessed relief	2.0000	looks	engraving.relief_cast element1.technique	weak
@@ -5172,10 +5172,10 @@ tie_bar	motif flower of life	1.0000	looks	motif.flower_of_life element1.part	wea
 tie_bar	motif flower of life thickness	1.0000	breaks	motif.flower_of_life element1.sizes	weak
 tie_bar	motif flower pear	0.0882	stone lost	motif.flower element1.part	weak
 tie_bar	motif flower pear stone seat setting	0.0882	stone lost	motif.flower element1.stones	weak
-tie_bar	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	strong
+tie_bar	motif flower pear thickness	0.0882	stone lost	motif.flower element1.sizes	weak
 tie_bar	motif flower round	0.8824	stone lost	motif.flower element1.part	weak
 tie_bar	motif flower round stone seat setting	0.8824	stone lost	motif.flower element1.stones	weak
-tie_bar	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	strong
+tie_bar	motif flower round thickness	0.8824	stone lost	motif.flower element1.sizes	weak
 tie_bar	motif garland / bow	1.0000	looks	motif.garland element1.part	weak
 tie_bar	motif garland / bow thickness	1.0000	breaks	motif.garland element1.sizes	weak
 tie_bar	motif ginkgo / fan	1.0000	looks	motif.ginkgo element1.part	strong
@@ -5191,7 +5191,7 @@ tie_bar	motif leaf round	0.9677	stone lost	motif.leaf element1.part	weak
 tie_bar	motif leaf round stone seat setting	0.9677	stone lost	motif.leaf element1.stones	weak
 tie_bar	motif leaf round thickness	0.9677	stone lost	motif.leaf element1.sizes	weak
 tie_bar	motif lettering / monogram	1.0000	looks	motif.lettering element1.part	strong
-tie_bar	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	strong
+tie_bar	motif lettering / monogram thickness	1.0000	breaks	motif.lettering element1.sizes	weak
 tie_bar	motif meander / greek key	1.0000	looks	motif.meander element1.part	weak
 tie_bar	motif meander / greek key thickness	1.0000	breaks	motif.meander element1.sizes	weak
 tie_bar	motif plait / braid	1.0000	looks	motif.plait element1.part	strong
@@ -5218,7 +5218,7 @@ tie_bar	motif star rosette round	1.0000	stone lost	motif.star_rosette element1.p
 tie_bar	motif star rosette round stone seat setting	1.0000	stone lost	motif.star_rosette element1.stones	weak
 tie_bar	motif star rosette round thickness	1.0000	stone lost	motif.star_rosette element1.sizes	weak
 tie_bar	motif sunburst round	1.0000	stone lost	motif.sunburst element1.part	strong
-tie_bar	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	strong
+tie_bar	motif sunburst round stone seat setting	1.0000	stone lost	motif.sunburst element1.stones	weak
 tie_bar	motif sunburst round thickness	1.0000	stone lost	motif.sunburst element1.sizes	strong
 tie_bar	motif swirl / crescent	1.0000	looks	motif.swirl element1.part	strong
 tie_bar	motif swirl / crescent thickness	1.0000	breaks	motif.swirl element1.sizes	strong
@@ -5315,7 +5315,7 @@ tie_bar	style maghreb (moroccan)	1.0000	looks	style.maghreb element1.part	weak
 tie_bar	style maghreb (moroccan) thickness	1.0000	breaks	style.maghreb element1.sizes	weak
 tie_bar	style medieval european	1.0000	looks	style.medieval element1.part	weak
 tie_bar	style medieval european thickness	1.0000	breaks	style.medieval element1.sizes	weak
-tie_bar	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	strong
+tie_bar	style mid-century (c.1945/50-1965)	1.0000	looks	style.mid_century element1.part	weak
 tie_bar	style mid-century (c.1945/50-1965) thickness	1.0000	breaks	style.mid_century element1.sizes	weak
 tie_bar	style migration period (frankish, gothic, anglo-saxon)	1.0000	looks	style.migration element1.part	weak
 tie_bar	style migration period (frankish, gothic, anglo-saxon) thickness	1.0000	breaks	style.migration element1.sizes	weak
