@@ -1385,7 +1385,7 @@ def cast_bodies(steps) -> int:
 def handwork(steps) -> list:
     """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
     FN = _need('factory_notes', 'main')
-    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
+    notes = [n for step in ('cad_build', 'texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
     return list(dict.fromkeys(FN.plain_warning(str(n)) for n in notes))
 
 
