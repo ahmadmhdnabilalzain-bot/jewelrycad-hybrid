@@ -306,6 +306,11 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
 
     def at(u, kind="round"):
         (q,), (m,) = c.along(np.array([u]))
+        ring = c.along(np.array([u - 0.1, u - 0.05, u + 0.05, u + 0.1]))[0]
+        sides = [v / np.linalg.norm(v) for v in (ring[1] - ring[0], ring[3] - ring[2])]
+        if sides[0] @ sides[1] < math.cos(math.radians(45)) and (sides[0] - sides[1]) @ m > 0:  # a sharp convex corner: its bisector
+            m = sides[0] - sides[1]  # points out of a convex corner
+            m = m / np.linalg.norm(m)
         arms = tuple(map(tuple, c.along(np.array([u - V_ARM * d, u + V_ARM * d]))[0])) if kind == "v" else ()
         return u, Claw(tuple(q), tuple(m), kind, arms)
 

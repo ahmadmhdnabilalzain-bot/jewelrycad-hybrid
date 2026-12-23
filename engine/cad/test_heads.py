@@ -240,6 +240,13 @@ def test_sizes_that_cannot_be_made_are_refused():
     assert not FAILS, FAILS
 
 
+def test_a_corner_claw_bends_over_its_corner():
+    """A claw on a sharp corner took one side's normal and ran along the edge: a 9.4 x 4.7 baguette was held by two."""
+    for c in H.claw_layout("baguette", 9.4, 4.7, 4):
+        assert abs(abs(c.normal[0]) - abs(c.normal[1])) < 0.01, (c.xy, c.normal)
+    held(H.claw_head("baguette", 9.4, 4.7), "baguette 9.4")
+
+
 def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
     """Stones spaced along the outline met across the heart's cleft (CC-09); 60 asked, 20 set, unsaid (CC-07)."""
     for mm in (6.0, 8.0, 10.0):
