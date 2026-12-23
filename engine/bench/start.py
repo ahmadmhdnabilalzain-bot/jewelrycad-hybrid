@@ -34,6 +34,7 @@ from .flat_plate import FLOOR_MM
 
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
 BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger stone takes claws
+BEAD_STONE_MIN_MM = 0.6   # under it the library's bead seat fails its own stone check: beads are too big for the stone
 HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
@@ -506,7 +507,7 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
     melee, big = [], []
     for at, i, f in sorted(zip(hits.tolist(), ray.tolist(), face.tolist()), key=lambda q: q[1]):
         at = np.array(at)
-        size = round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2)
+        size = max(BEAD_STONE_MIN_MM, round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2))
         near = np.linalg.norm(metal.triangles_center - at, axis=1) < size / 2
         near &= metal.face_normals @ metal.face_normals[f] > .5                   # this face of the body, not its wall
         normal = (metal.face_normals[near] * metal.area_faces[near, None]).sum(0) if near.any() else metal.face_normals[f]
@@ -714,7 +715,7 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
     lines = ['', '## Not finished: a draft, not the piece', '',
              '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
-                             (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above); '
+                             (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above; a smaller stone than {BEAD_STONE_MIN_MM} mm is set at that size); '
                               f'miss the body at photo px {setting[1] or "none"}; not held by the stone check at '
                               f'{setting[2] or "none"}') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +

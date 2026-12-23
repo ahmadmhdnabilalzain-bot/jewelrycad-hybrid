@@ -481,6 +481,16 @@ def test_a_cup_rises_under_a_stone_seen_just_past_the_body():
     assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
 
 
+def test_a_stone_too_small_for_a_bead_seat_is_set_at_the_smallest_one_and_held():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), .5 / .025] for x in (-2.0, 2.0)]
+    metal, stones, missed, loose = start.seated(body, cam, seen)
+    assert [s.size_mm[0] for s in stones] == [start.BEAD_STONE_MIN_MM] * 2 and missed == [] and loose == [], (stones, missed, loose)
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q
