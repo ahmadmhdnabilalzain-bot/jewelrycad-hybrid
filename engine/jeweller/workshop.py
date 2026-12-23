@@ -240,35 +240,66 @@ class Workshop:
 
     def _searched(self) -> list[dict]:
         """The searches of the current reading.yaml with their places; [] when `knows` was not called for it."""
-        sha = _sha256(self.folder / 'reading.yaml')
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return []
+        sha = _sha256(said)
         rows = [r for r in self._known() if r['tool'] == 'knows' and r['reading_sha256'] == sha]
         return rows[-1]['searches'] if rows else []
+
+    def _applied(self) -> dict:
+        """applied.yaml as written: search key -> `path:line, the rule`."""
+        file = self.folder / 'applied.yaml'
+        if file.is_symlink() or not file.is_file():
+            return {}
+        try:
+            named = yaml.safe_load(file.read_text(encoding='utf-8')) or {}
+        except (yaml.YAMLError, UnicodeDecodeError) as e:
+            raise ToolError(f'applied.yaml is not YAML: {e}') from None
+        if not isinstance(named, dict):
+            raise ToolError('applied.yaml is a mapping: `search key: path:line, what you apply from it`')
+        return named
+
+    def named(self) -> list[dict]:
+        """Each search, the place applied.yaml names among its answers, and the pool's own line there. The builder's
+        words stay out: this goes to the second jeweller, who never hears them."""
+        told, out = self._applied(), []
+        for search in self._searched():
+            said = str(told.get(search['key'], ''))
+            for where in search['places']:
+                if (m := re.match(rf'{re.escape(where)}(?!\d)', said)) and len(said[m.end():].split()) >= 3:
+                    path, line = where.rsplit(':', 1)
+                    text = self._any(path).read_text(encoding='utf-8').splitlines()[int(line) - 1]
+                    out.append({'search': search['key'], 'question': search['question'], 'place': where,
+                                'says': text.strip()[:200]})
+                    break
+        return out
+
+    def gaps(self) -> list[str]:
+        return [f'{s["key"]}: the pool knows nothing on {s["question"]}' for s in self._searched() if not s['places']]
 
     def _unapplied(self) -> str | None:
         """Which searches still lack an answer that was read and named in applied.yaml."""
         if not (asked := self._searched()):
             return 'call `knows` for this reading.yaml first: the pool has not been searched for its parts'
-        file = self.folder / 'applied.yaml'
         try:
-            named = yaml.safe_load(file.read_text(encoding='utf-8')) if file.is_file() and not file.is_symlink() else {}
-        except (yaml.YAMLError, UnicodeDecodeError) as e:
-            return f'applied.yaml is not YAML: {e}'
-        if not isinstance(named, dict):
-            return 'applied.yaml is a mapping: `search key: path:line, what you apply from it`'
+            named = {n['search']: n['place'] for n in self.named()}
+        except ToolError as e:
+            return str(e)
         read = [r for r in self._known() if r['tool'] == 'read']
 
         def opened(where):
             path, line = where.rsplit(':', 1)
             return any(r['path'] == path and r['first_line'] <= int(line) < r['first_line'] + r['lines'] for r in read)
 
-        def applied(search):
-            said = str(named.get(search['key'], ''))
-            return any(re.match(rf'{re.escape(w)}(?!\d)', said) and opened(w) for w in search['places'])
-
-        lack = [s['key'] for s in asked if s['places'] and not applied(s)]
-        if lack:
-            return ('these searches have no answer read and named in applied.yaml (`key: path:line, what you apply`, the '
-                    f'line one `knows` answered and you opened with `read`): {", ".join(lack)}')
+        answered = [s for s in asked if s['places']]
+        if lack := [s['key'] for s in answered if s['key'] not in named or not opened(named[s['key']])]:
+            return ('these searches have no answer read and named in applied.yaml (`key: path:line, the rule you apply` '
+                    'in a few words, the line one `knows` answered for that search and you opened with `read`): '
+                    f'{", ".join(lack)}')
+        offered = {where for s in answered for where in s['places']}
+        if len(set(named.values())) < min(math.ceil(len(answered) / 2), len(offered)):
+            return 'one line cannot answer most searches: name for each the answer that is about that part'
         return None
 
     # ---- what the job looked up ----

@@ -196,7 +196,7 @@ class Handover:
             rep['sizes'] = sizes.read(out / sizes.FILE)
             files = [(v, Path(f)) for v, told in (('standard', rep), ('lightweight', rep['lightweight']))
                      for f in told['files'].values()]
-            rep |= {'order': self.order,
+            rep |= {'order': self.order, 'applied': self.workshop.named(), 'pool_gaps': self.workshop.gaps(),
                     'sha256': {f'{v}/{f.name}': hashlib.sha256(f.read_bytes()).hexdigest() for v, f in files}}
         rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
         if self.wishes:                                  # a wish the jeweller does not name is not made
@@ -302,7 +302,8 @@ class Handover:
             with self._timed('matt'):
                 pictures |= look.matt(piece, out / 'pictures')      # a mirror polish hides how deep the relief is
         with self._timed('judge'):
-            verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
+            verdict = self.judge(self.photo, pictures,
+                                 measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()})
         if not verdict['same_piece']:
             raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
                           *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'

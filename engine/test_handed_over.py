@@ -456,7 +456,7 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
             pages = [*pages, *(p for p in pointed if (ROOT / p).is_file() and not p.endswith('.py') and p not in pages)]
             found = {s.key: know.ask(s.question, limit=searches.ANSWERS) for s in searches.questions(reading.load(said))}
         places = {key: facts[0].where.rsplit(':', 1) for key, facts in found.items() if facts}    # the gate's searches
-        applied = json.dumps({key: f'{path}:{line} applied' for key, (path, line) in places.items()})
+        applied = json.dumps({key: f'{path}:{line} the gauge this line gives' for key, (path, line) in places.items()})
         write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
                  ('write', {'path': 'sizes.yaml', 'text': SIZES}),
                  ('write', {'path': 'reading.yaml', 'text': READING}),

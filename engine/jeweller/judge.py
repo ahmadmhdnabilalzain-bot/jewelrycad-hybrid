@@ -17,6 +17,9 @@ SCHEMA = {
     'type': 'object', 'additionalProperties': False, 'required': ['elements', 'worst', 'workmanship'],
     'properties': {
         'elements': judging.elements_schema(),
+        'unrelated_rules': {'type': 'string', 'description': 'of `rules_named` in the measured facts (lines the builder '
+                                                             'says it applied), those that have nothing to do with the '
+                                                             'piece in the photo, by search key; or "nothing"'},
         'worst': {'type': 'string', 'description': 'the one thing to correct first, or "nothing"'},
         'workmanship': {'type': 'string', 'description': 'what a jeweller would object to on any side (floating, melted, '
                                                          'crossing where it should not, sharp on the skin), or "nothing"'}}}
@@ -56,4 +59,5 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
     found = [e for r in told for e in r['elements'] if e['grade'] in (*judging.FAULTS, 'WEAK')]
     found.sort(key=lambda e: (e['grade'] == 'WEAK', not e['main']))
     return {'same_piece': same, 'yes': yes, 'of': len(readings), 'worst_difference': told[0]['worst'], 'differences': found,
-            'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings}
+            'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings,
+            'unrelated_rules': '; '.join(r.get('unrelated_rules', 'nothing') for r in readings)}

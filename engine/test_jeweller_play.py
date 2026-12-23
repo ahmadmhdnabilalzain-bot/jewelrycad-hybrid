@@ -76,7 +76,7 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
                 if search['places']:
                     path, line = search['places'][0].rsplit(':', 1)
                     assert run(job, 'read', json.dumps({'path': path, 'first_line': int(line), 'lines': 1}))[0] == 0
-                    applied[search['key']] = f"{search['places'][0]} applied"
+                    applied[search['key']] = f"{search['places'][0]} the gauge this line gives"
             code, said = run(job, 'write', '-', stdin=json.dumps({'path': 'applied.yaml', 'text': json.dumps(applied)}))
             assert code == 0, said
             thread = threading.Thread(target=readers, args=(job, stop, answered))

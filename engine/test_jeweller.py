@@ -464,8 +464,10 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
-            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            judged = []
+            j.shop.handover.judge = lambda photo, pictures, facts: judged.append(facts) or {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             thin = BUILD.replace('10.4, 3.0', '9.6, 3.0')                        # too thin for the tool to hollow
             (j.bench / 'build.py').write_text(thin % 17.35)                        # no light version, under 5 g
             rep = j.shop.handover('')
@@ -475,6 +477,8 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
             told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+            assert told['applied'] == j.shop.named() == judged[-1]['rules_named'] and told['applied'], told.keys()
+            assert told['pool_gaps'] == j.shop.gaps(), told['pool_gaps']
             files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
             files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
             assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
@@ -551,7 +555,7 @@ def looked_up(j):
         if search['places']:
             path, line = search['places'][0].rsplit(':', 1)
             j.shop.use('read', {'path': path, 'first_line': int(line), 'lines': 1})
-            applied[search['key']] = f"{search['places'][0]} applied"
+            applied[search['key']] = f"{search['places'][0]} the gauge this line gives"
     (j.bench / 'applied.yaml').write_text(yaml.safe_dump(applied), encoding='utf-8')
 
 
@@ -728,6 +732,35 @@ def test_every_bench_name_in_the_pages_imports():
     named = {(p.name, m) for p in pages for m in re.findall(r'\bbench\.([a-z_]+)\b(?![\w.]*\.yaml)', p.read_text(encoding='utf-8'))}
     gone = [f'{page}: bench.{m}' for page, m in sorted(named) if importlib.util.find_spec(f'bench.{m}') is None]
     assert named and not gone, gone
+
+
+def test_the_search_gate_cannot_be_fooled():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        briefed(j)
+        places = {x['key']: x['places'] for x in j.shop._searched() if x['places']}
+
+        def told(named):
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named), encoding='utf-8')
+            for place in {v.split()[0] for v in named.values()}:             # each one really opened
+                path, line = place.rsplit(':', 1)
+                j.shop.use('read', {'path': path, 'first_line': int(line), 'lines': 1})
+            return j.shop._unused()
+
+        good = {k: f'{v[0]} the gauge this line gives' for k, v in places.items()}
+        assert told(good) is None, j.shop._unused()
+        assert 'element1.part' in told(good | {'element1.part': places['element1.part'][0]}), 'a place and no rule'
+        assert 'element1.part' in told(good | {'element1.part': 'agent/STANDARD.md:3 a line the search never gave'})
+        one = places['element1.part'][0]
+        same = {k: f'{one if one in v else v[0]} the same words again' for k, v in places.items()}
+        shared = {k: [one] for k in places}                                  # the worst case: one line answers every search
+        real, j.shop._searched = j.shop._searched, lambda: [{'key': k, 'question': k, 'places': shared[k] + places[k]} for k in places]
+        assert 'one line' in told({k: f'{one} the same words again' for k in places}), j.shop._unused()
+        j.shop._searched = real
+        assert told(good) is None
+        named = j.shop.named()
+        assert [n['search'] for n in named] == list(good) and all(n['says'] for n in named), named
+        assert 'the gauge' not in json.dumps(named), 'the judge gets the pool\'s words, never the builder\'s'
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
