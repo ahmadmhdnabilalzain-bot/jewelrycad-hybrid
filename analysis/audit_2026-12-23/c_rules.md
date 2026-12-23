@@ -1,19 +1,15 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
 Rows in mm: A 86, B 198, C 995. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 314.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 310.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
-## fails or breaks: bench_setting (10)
+## fails or breaks: bench_setting (6)
 
-- BZ-007 bezel_wall_thickness_min: 0.45 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:8)
-- BZ-029 channel_wall_thickness_min: 1.0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:29)
-- BZ-036 pinpoint_channel_wall_min: 0.4 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:36)
 - CD-037 min_opening: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:37)
 - CD-044 min_element_overlap: 0.15 (knowledge/expert/bench_setting/rules_casting_design.csv:44)
 - CD-046 min_gallery_rail_gap: 0.4 (knowledge/expert/bench_setting/rules_casting_design.csv:45)
 - CD-048 min_shank_thickness: 1.2 (knowledge/expert/bench_setting/rules_casting_design.csv:46)
-- PV-019 bead_diameter_min_cad: 0.4 (knowledge/expert/bench_setting/rules_pave_bead.csv:15)
 - PR-023 culet_to_finger_rail_min: 0.5 (knowledge/expert/bench_setting/rules_prong_head.csv:23)
 - PR-042 head_od_minus_stone_dia: 1.2 (knowledge/expert/bench_setting/rules_prong_head.csv:38)
 
