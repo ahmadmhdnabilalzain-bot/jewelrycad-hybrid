@@ -94,3 +94,21 @@ plate (1 of 3: tiny filler stones). Also named: round collars round the eyes, ba
 What worked: lock outlines and groove paths drawn by hand as continuous paths, not read off highlights.
 **Next (running):** 8 upper stones as large as the plate takes, no fillers, fewer beads; one rounded right shoulder; no eye
 collars; broken, irregular chasing.
+
+**00:03 UTC:** fifth build is in its early carving rounds (no pictures yet).
+**Next:** check its pictures, sign off standard and lightweight, three fresh readers, record round 5. Stop rule: two rounds
+with no gain.
+
+**00:33 UTC:** fifth build restarted its carving after an early change; no pictures yet. Next step unchanged.
+
+**01:03 UTC:** fifth build is in its third carving round; no pictures yet. Next step unchanged.
+
+**01:33 UTC:** both signed builds (CB23, CB04 round 4) pass bench.stone_gap (no failing pair; CB04 closest 0.073 mm).
+Fifth build restarted its carving after a change at 01:26; no pictures yet. Check stone_gap on it before signing.
+
+**02:03 UTC:** fifth build finished its second carving round; no pictures yet. Next step unchanged.
+
+**02:33 UTC:** fifth build still carving; no pictures yet.
+**Two weights (new owner rule):** after this round's reading, a lighter build of the same design is due (same stone and bead
+layout, hidden sides thinned to the 18k floor, the wall an argument of the script). Same for CB23 (45.1 g), by hand,
+quick_check before its sign-off.
