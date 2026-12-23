@@ -516,3 +516,7 @@ Answered about 18:18 UTC: 44 % with the pool against 14 % without in the last ex
 > when the pool is missing something then it has to be upgraded. there should be a case where the agent doesnt find an answer in the pool
 
 Ledger #119, read as "should not be"; told so, not corrected so far. Misses listed per job, a sweep for holes, each hole closed with a test; no guessing on strength, stones, fit or movement. (about 18:21 UTC)
+
+> its fine if he improvise a bit but we need to collect all those missing so when i open a session with you we start closing them all.
+
+Added to ledger #119: improvising is allowed, the measured checks still decide, every hole goes into one list that is worked through with the founder at the start of a session. (about 18:26 UTC)

@@ -3,6 +3,9 @@
 **Last refreshed: 2026-12-23 18:25 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
+**When the founder opens a session** (ledger #119): say how many questions the agent could not answer from the knowledge pool are open in
+`knowledge/open_questions.yaml` (once merged; `tools/pool_gaps.py --list`), and start closing them together, worst first.
+
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
 came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #119),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
