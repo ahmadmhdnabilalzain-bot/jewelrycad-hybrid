@@ -24,6 +24,9 @@ of `ask`. Never from memory. If it finds nothing, decide on the safe side and sa
 - `brief`: after you looked, write `reading.yaml` and call it; it brings the rules, pages, tools and earlier pieces of \
 exactly this piece. Read it before you build, then open with `read` every skill page it names: `hand_over` is refused \
 until both are done for your current `reading.yaml`. `build.py` sets `Piece.built` to the elements you made.
+- `knows`: then call it; it searches the pool for every part of your reading and for metal, weight, wearing and size. \
+Open one answer of each search and name it with what you apply in `applied.yaml` (`key: path:line, the rule`). "The pool \
+knows nothing on ..." needs no entry; decide on the safe side and say it in your notes. `hand_over` asks for this.
 - `sizes.yaml`: the sizes that decide the piece, about ten rows of `{name, mm or g, source}`; `build.py` takes each \
 with `bench.sizes.size("name")`, numbers of form stay in the code. Always `finger` (ring, bangle) or `length`, `thinnest \
 wall`, `target weight` (g), and with stones `stone ...` and `claw ...`, `bead ...` or `bezel ...`. `source` is `photo`, \

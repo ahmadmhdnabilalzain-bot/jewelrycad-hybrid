@@ -4,6 +4,7 @@
 """
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+import yaml
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -538,6 +540,19 @@ def briefed(j):
         (j.bench / 'reading.yaml').write_text(READING)
     j.shop.use('brief', {})
     j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+    looked_up(j)
+
+
+def looked_up(j):
+    """The pool searched for every part, one answer of each search read and written down as applied."""
+    j.shop.use('knows', {})
+    applied = {}
+    for search in j.shop._searched():
+        if search['places']:
+            path, line = search['places'][0].rsplit(':', 1)
+            j.shop.use('read', {'path': path, 'first_line': int(line), 'lines': 1})
+            applied[search['key']] = f"{search['places'][0]} applied"
+    (j.bench / 'applied.yaml').write_text(yaml.safe_dump(applied), encoding='utf-8')
 
 
 def test_nothing_is_handed_over_before_the_knowledge_was_used():
@@ -563,10 +578,12 @@ def test_nothing_is_handed_over_before_the_knowledge_was_used():
         assert '`brief`' in refused(), 'another reading needs its own brief'
         assert not seen
         j.shop.use('brief', {})
+        assert '`knows`' in refused()
+        looked_up(j)
         j.shop.use('hand_over', {'notes': ''})
         assert seen == [1]
         record = json.loads((j.folder / 'knowledge.json').read_text())
-        assert [r['tool'] for r in record] == ['ask', 'brief', 'read', 'brief'], record
+        assert [r['tool'] for r in record][:5] == ['ask', 'brief', 'read', 'brief', 'knows'], record
         assert record[0]['question'].startswith('bead') and all(':' in p for p in record[0]['places']), record[0]
         assert record[1]['pages'] == ['agent/skills/shanks.md'] and record[2]['path'] == 'agent/skills/shanks.md'
         (j.bench / 'know.py').write_text("import sys\nfrom bench import know\nknow.ask('bead size')\n")
@@ -659,16 +676,58 @@ def test_lettering_without_the_customers_words_is_a_question_for_the_customer():
 def test_a_page_the_brief_only_points_to_is_opened_too():
     real = workshop.brief.brief
     workshop.brief.brief = lambda *a: real(*a) + ('- (not quoted, read there) agent/CHECKLIST.md: Metal: walls\n'
-                                                  '- (not quoted, read there) engine/nothing_here.yaml: x\n')
+                                                  '- (not quoted, read there) engine/nothing_here.yaml: x\n'
+                                                  '- (not quoted, read there) engine/bench/lens.py: a tool\n')
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
-            briefed(j)
+            (j.bench / 'reading.yaml').write_text(READING)
+            j.shop.use('brief', {})
+            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
             assert 'agent/CHECKLIST.md' in j.shop._unused() and 'nothing_here' not in j.shop._unused()
+            assert 'lens.py' not in j.shop._unused(), 'a tool is run, not read'
             j.shop.use('read', {'path': 'agent/CHECKLIST.md'})
+            looked_up(j)
             assert j.shop._unused() is None, j.shop._unused()
     finally:
         workshop.brief.brief = real
+
+
+def test_the_pool_is_searched_for_every_part_and_the_rule_applied_is_named():
+    real = workshop.know.ask
+    workshop.know.ask = lambda q, **k: [] if 'comfort' in q else real(q, **k)          # one gap in the pool
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            j.shop.use('brief', {})
+            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            assert '`knows`' in j.shop._unused(), j.shop._unused()                       # skipped: stopped
+            said = j.shop.use('knows', {})[0]['text']
+            assert 'element1.part' in said and 'the pool knows nothing on ring band worn' in said, said
+            assert len(said) < 8000, len(said)                                            # places, not pages
+            assert 'element1.part' in j.shop._unused() and 'piece.wear' not in j.shop._unused(), j.shop._unused()
+            places = {x['key']: x['places'] for x in j.shop._searched()}
+            named = {k: f'{v[0]} applied' for k, v in places.items() if v}
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named), encoding='utf-8')
+            assert 'element1.part' in j.shop._unused(), 'named, never read'
+            looked_up(j)
+            assert j.shop._unused() is None, j.shop._unused()
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named | {'element1.part': 'the walls'}), encoding='utf-8')
+            assert 'element1.part' in j.shop._unused(), 'a rule without its place'
+            (j.bench / 'reading.yaml').write_text(READING + '\n')
+            assert '`brief`' in j.shop._unused()
+    finally:
+        workshop.know.ask = real
+
+
+def test_every_bench_name_in_the_pages_imports():
+    import importlib.util
+    agent = workshop.ROOT / 'agent'
+    pages = [agent / 'METHOD.md', agent / 'CHECKLIST.md', *sorted((agent / 'skills').glob('*.md'))]
+    named = {(p.name, m) for p in pages for m in re.findall(r'\bbench\.([a-z_]+)\b(?![\w.]*\.yaml)', p.read_text(encoding='utf-8'))}
+    gone = [f'{page}: bench.{m}' for page, m in sorted(named) if importlib.util.find_spec(f'bench.{m}') is None]
+    assert named and not gone, gone
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
