@@ -109,7 +109,7 @@ def _collets(work: Work, items, back: float) -> list:
     for crop, px, py, dpx, top in items:
         x, y = read.mm(crop, [(px, py)])[0]
         d = read.length(crop, dpx)
-        work.parts.append(_boss(x, y, d, top, under(top, back, 2.8)))
+        work.parts.append(_boss(x, y, d, top, under(top, 0.0, 3.2)))
         spots.append(setting.Spot(x, y, d, top))
     return spots
 
