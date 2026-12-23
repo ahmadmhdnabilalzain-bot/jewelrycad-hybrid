@@ -4,6 +4,7 @@ the factory page, for a ring with a stone, in both weights. Only the model and t
     PYTHONPATH=engine python engine/test_jeweller_handover.py
 """
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,7 @@ from PIL import Image
 
 import test_jeweller as at
 from bench import look
+from jeweller import likeness, loop
 
 # BUILD's camera line, with the score a stored camera must carry to be handed over
 SCORED = 'cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.97)'
@@ -86,6 +88,35 @@ def test_a_camera_solved_from_under_six_marks_is_not_handed_over():
 
 def test_a_stored_camera_without_a_score_is_not_handed_over():
     assert 'no recorded score' in reasons_against(SCORED.replace(', overlap=.97', ''))
+
+
+def test_a_claimed_score_does_not_pass_a_camera_8_degrees_off():
+    reasons_against(SCORED.replace('(0, 50)', '(8, 50)'))                     # it claims .97 and overlaps .54
+    said = reasons_against(SCORED.replace('(0, 50)', '(2, 50)'))              # .82: the shape check lets this one by
+    assert 'measured here' in said, said
+
+
+def test_the_hand_over_measures_the_score_itself():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        build: dict = {}
+        exec(BUILD, build)
+        piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
+        photo, cam = d / 'job' / 'photo.png', piece.camera
+        def why(**changed):
+            return likeness.camera_unproven(photo, replace(piece, camera=replace(cam, **changed)))
+        assert why() is None
+        assert 'recorded' in why(overlap=.999 + .03)                          # further off than the measure's error
+        places = piece.metal.vertices[:: len(piece.metal.vertices) // 8][:8]
+        right = tuple((*map(float, p), *map(float, px)) for p, px in zip(places, cam.project(places)[0]))
+        marked = {'marks': 8, 'miss': 0.0, 'points': right}
+        assert why(**marked) is None, why(**marked)
+        astray = tuple((*row[:3], row[3] + 300, row[4]) for row in right)
+        assert 'misses its marks' in why(**marked | {'points': astray})          # typed miss 0, measured far over
+        assert 'no marks to measure' in why(**marked | {'points': ()})
+        aloft = tuple((row[0], row[1], row[2] + 40, *map(float, cam.project(np.array([row[:3]]) + (0, 0, 40))[0][0]))
+                      for row in right)
+        assert 'not on the model' in why(**marked | {'points': aloft})
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():

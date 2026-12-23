@@ -74,7 +74,9 @@ def turned_to_photo(form: trimesh.Trimesh, cam: camera.Camera, size_mm: float) -
     near = cam.dist - middle[2]
     moved = camera.Camera(turn.T, float(near * k), cam.focal, float(cam.cx + middle[0] * cam.focal / near),
                           float(cam.cy - middle[1] * cam.focal / near), cam.width, cam.height, cam.overlap,
-                          marks=cam.marks, miss=cam.miss)
+                          marks=cam.marks, miss=cam.miss,
+                          points=tuple((*map(float, ((np.asarray(row[:3]) @ cam.rot.T - centre) @ turn.T - off) * k), *row[3:])
+                                       for row in cam.points))
     return placed, moved
 
 

@@ -58,7 +58,7 @@ repeats the elements you made: the checker refuses a piece that is not what its 
 - A ring or bangle: `camera.fit_ring` with the ordered finger size. Take the first reading, check `overlap` >= 0.95 and
   `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
 - A flat piece (pendant, earring, brooch): `camera.facing`, or `bench.flat_camera` when it was taken at a slant; scale from a known stone, chain or ordered size.
-- The hand-over refuses a camera solved from fewer than 6 marks, and any other camera with no recorded score. `camera.facing` states none: record it, `dataclasses.replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])`.
+- The hand-over measures the camera again. It refuses fewer than 6 marks or a miss over .065, and any other camera with no recorded score, one under .95 overlap, or a record the measure does not give. `camera.facing` states none: record `jeweller.likeness.overlap(photo, piece)` into `piece.camera` (`dataclasses.replace`).
 - A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
 - No camera yet and a generated form (`bench.fit_photo.auto_camera`): **you** mark 6 or more places, the customer is
   never asked. Look at two views of the form (`clay.picture`), take places you can name on both (rim corners and tips,

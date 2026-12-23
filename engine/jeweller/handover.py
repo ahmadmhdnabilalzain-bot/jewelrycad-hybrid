@@ -218,8 +218,6 @@ class Handover:
 
     def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
-        if why := piece.camera.unproven():
-            raise Refused(why)
         try:
             wrong, overlay = likeness.against_photo(self.photo, piece)
         except ValueError as e:
@@ -227,6 +225,8 @@ class Handover:
         if wrong:
             overlay.save(out / 'likeness.png')
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        if why := likeness.camera_unproven(self.photo, piece):
+            raise Refused(why)
         try:
             with self._timed('sign_off'):
                 rep = versions.standard(piece, out, self.photo)

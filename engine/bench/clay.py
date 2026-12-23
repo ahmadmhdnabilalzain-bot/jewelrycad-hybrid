@@ -457,7 +457,8 @@ def find_camera(points_mm, photo_px, size_px) -> tuple[Camera, np.ndarray]:
     runs = [least_squares(miss, np.r_[r.as_rotvec(), np.log(8), 0, px.mean(0)], loss='soft_l1', f_scale=.3, x_scale=np.r_[np.ones(5), 100, 100],
                           bounds=(np.r_[[-np.inf] * 3, np.log(1.5), -2, [-np.inf] * 2], np.r_[[np.inf] * 3, np.log(100), 2, [np.inf] * 2]))
             for r in Rotation.create_group('O')]
-    cam = replace(camera(min(runs, key=lambda r: r.cost).x), marks=len(p))
+    cam = replace(camera(min(runs, key=lambda r: r.cost).x), marks=len(p),
+                  points=tuple((*map(float, a), *map(float, b)) for a, b in zip(p, px)))
     return cam, np.linalg.norm(cam.project(p)[0] - px, axis=1) / cam.px_per_mm
 
 

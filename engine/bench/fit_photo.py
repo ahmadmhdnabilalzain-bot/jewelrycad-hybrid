@@ -129,7 +129,8 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 
         raise ValueError(f'no camera found: the best one overlaps the outline {overlap} of {camera.MIN_OVERLAP}. Mark points by hand '
                          f'(marks=): {MARKS_NEEDED} or more places on the form, spread over it, each with its photo pixel')
     return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, overlap,
-                         marks=len(marks) or None, miss=round(astray(best), 4) if len(marks) else None)
+                         marks=len(marks) or None, miss=round(astray(best), 4) if len(marks) else None,
+                         points=tuple((*map(float, p), *map(float, px)) for p, px in zip(places, pixels)))
 
 
 def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:

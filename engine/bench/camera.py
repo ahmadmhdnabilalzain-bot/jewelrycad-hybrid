@@ -60,6 +60,7 @@ class Camera:
     band: dict = field(default_factory=dict)        # the band the outline asks for: width and thickness, mm
     marks: int | None = None                        # places marked by hand it was solved from; None: not from marks
     miss: float | None = None                       # their mean miss against the piece's size on the photo
+    points: tuple = ()                              # the marks: (x, y, z mm on the form, u, v px) each
 
     def project(self, points) -> tuple[np.ndarray, np.ndarray]:
         """Piece coordinates → (photo pixels, depth: larger is nearer the viewer)."""
@@ -95,6 +96,8 @@ class Camera:
             out.append(f'camera marks is {self.marks}, not a count')
         if self.miss is not None and not (np.isfinite(self.miss) and self.miss >= 0):
             out.append(f'camera miss is {self.miss}, not a distance')
+        if self.points and not (np.asarray(self.points, float).shape == (len(self.points), 5) and np.isfinite(self.points).all()):
+            out.append('camera points are not rows of x, y, z, u, v')
         return out
 
     def unproven(self) -> str | None:
@@ -108,13 +111,13 @@ class Camera:
             return None
         if self.overlap is None and 'scale_error_pct' not in self.band:
             return ('the camera has no recorded score: keep the one it was fitted with, or record its overlap with the '
-                    'photo (dataclasses.replace(cam, overlap=look.outline(photo, cam, metal)[\'overlap\']))')
+                    'photo (dataclasses.replace(cam, overlap=jeweller.likeness.overlap(photo, piece)))')
         return None
 
     def to_dict(self) -> dict:
         return {'rot': np.asarray(self.rot).tolist(), 'dist': self.dist, 'focal': self.focal, 'cx': self.cx,
                 'cy': self.cy, 'width': self.width, 'height': self.height, 'overlap': self.overlap, 'band': self.band,
-                'marks': self.marks, 'miss': self.miss}
+                'marks': self.marks, 'miss': self.miss, 'points': [list(map(float, row)) for row in self.points]}
 
     def save(self, path) -> None:
         with open(path, 'w', encoding='utf-8') as f:
