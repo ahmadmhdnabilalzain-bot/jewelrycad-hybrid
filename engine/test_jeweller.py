@@ -321,6 +321,25 @@ def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge
         assert "covers only" in rep['reasons'][0] and Path(rep['sheet']).name == 'likeness.png', rep
 
 
+def test_a_lighter_version_of_another_shape_is_not_delivered():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    narrow = (BUILD % 17.35).replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.4, 1.1 if light else 3.0')
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'build.py').write_text(narrow)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and rep['lightweight'] is None, rep
+            assert 'another shape' in rep['lightweight_reason'], rep['lightweight_reason']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])

@@ -252,6 +252,8 @@ class Handover:
             lighter = own and own[0]
             if lighter and (other := _differs(piece, lighter)):
                 return None, f'it has {other} than the standard'
+            if lighter and (other := likeness.other_shape(piece, lighter)):
+                return None, other
             return versions.lightweight(piece, rep, out, lighter, self.photo)
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
