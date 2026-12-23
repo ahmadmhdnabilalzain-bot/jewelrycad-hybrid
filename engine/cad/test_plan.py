@@ -40,7 +40,7 @@ def test_a_row_at_any_pitch_holds_every_stone():
     from cad.types import StonePlacement
     for d, pitch in ((1.1, 1.355), (1.0, 1.05), (1.3, 1.7)):
         row = [StonePlacement("round", (d,), (i * pitch, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(4)]
-        beads = plan._hold_beads(row, plan._shared_beads(row))
+        beads = plan._close_sides(row, plan._shared_beads(row))
         for s in row:
             near = [q for q, _, _ in beads if np.linalg.norm(q - s.position) < d / 2 + seats.bead_diameter(d) / 2]
             a = np.arctan2([q[1] - s.position[1] for q in near], [q[0] - s.position[0] for q in near])
