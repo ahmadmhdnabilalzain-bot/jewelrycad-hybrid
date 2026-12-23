@@ -244,7 +244,6 @@ parts:
     fine: true
     rules:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Halo'
-      - 'knowledge/expert/design_vocabulary/taxonomy.yaml#heads.head.halo'
     skills: [agent/skills/heads.md]
     tools: ['engine/seats.py#halo_head', 'engine/bench/cluster.py']
   - match: [head.cluster, head.flower_cluster]
