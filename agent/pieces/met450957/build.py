@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -870,27 +869,13 @@ def summary(rep: dict) -> dict:
     return {**rep, 'files': {k: Path(v).name for k, v in rep['files'].items()}}
 
 
-def lighter_piece(piece: Piece) -> Piece | None:
-    """The engine's open back, turned by 20 microradians (0.3 um at the rim). Its flat floors lie along the overlap
-    check's ray lattice, where a ray through an edge miscounts and reports overlapping shells in empty space (winding
-    number 0 there); the turned solid is measured by the same, unchanged check. None: the engine finds nothing to take."""
-    from bench import versions
-
-    metal, _ = versions.lighter_metal(piece)
-    if metal is None:
-        return None
-    c, s = np.cos(2e-5), np.sin(2e-5)
-    turned = trimesh.Trimesh(metal.vertices @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1.0]]), metal.faces, process=False)
-    return replace(piece, metal=turned)
-
-
 def main(photos: Path, out: Path) -> int:
     from bench import versions
 
     piece = build(photos / 'sf48-154-10b.jpg')
     out.mkdir(parents=True, exist_ok=True)
     pictures(piece, photos, out)
-    rep = versions.two_versions(piece, out, lighter=lighter_piece(piece))
+    rep = versions.two_versions(piece, out)
     std, light = rep['standard'], rep['lightweight']
     signed = summary(std) | {'lightweight': summary(light) if light else None,
                              'lightweight_reason': rep['lightweight_reason']}

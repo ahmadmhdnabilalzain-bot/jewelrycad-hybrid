@@ -13,5 +13,6 @@
 
 - **Done in build.py, not yet signed:** U hooks redrawn as two straight arms and a round bend (`u_hook`, half section .6 x .5); upper beasts have a new head (brow ridge, ringed eye, muzzle, nostril, parted jaw) and a broad cross-scored neck; lower beasts' necks shortened; side figure lowered to z 7.5; scroll leaves widened (`LEAF_HALF` .7); knobs are drops pointing into the corners.
 - **Tried, failed:** a head grown about its middle stayed small blobs; muzzle at x 10.55 ran under the table edge.
-- **Next step:** check scrolls and knobs in picture A, then full sign-off of both versions.
-- **Running:** nothing.
+- **Engine:** `mesh_rays.lattice` is fixed in the base and merged here; the 20-microradian turn is removed.
+- **Next step:** read the full sign-off of both versions, then NOTES, sign_off.json and sheet.jpg.
+- **Running:** full sign-off into the helper's scratch folder.
