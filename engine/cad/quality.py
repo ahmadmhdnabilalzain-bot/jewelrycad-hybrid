@@ -73,7 +73,7 @@ STONE = {
     "culet_below": 0.15,   # ... from this far under the girdle, x the stone's width (above it the seat bears on it)
     "contact_mm": 0.06,    # metal this close to the stone's surface touches it (a seat's fit tolerance)
     "max_gap_deg": 150.0,  # the contacts must surround the stone: their widest angular gap about its axis
-    "spacing_mm": 0.02,    # sampling of the stone surface and of the metal near it
+    "spacing_mm": 0.01,    # sampling of the stone and the metal near it; at 0.02 a bead's shallow bite was hit or missed by chance
     "clash_mm3": 1e-3,     # two stone bodies overlapping by more than this clash
     "wall_rise_mm": 0.05,  # a wall setting's wall must rise this far past the girdle top to be closed over it
     "hold_gap_deg": 150.0,  # the widest bare arc of the metal over the girdle: see bare_arc_deg
