@@ -8,9 +8,13 @@ rows from casting_rules):
 | 14k, 18k gold | 0.50 | 0.45 | 0.45 | engine_defaults `metals` | tension only in a hardened alloy |
 | 21k gold | 0.62 | 0.52 | 0.56 | engine_defaults `metals` | no tension setting, no cast spring |
 | 22k gold | 0.68 | 0.55 | 0.61 | engine_defaults `metals` | no tension setting, no cast spring |
-| Platinum 950 | 0.8 (`cast.wall.shapeways_pt`, one caster) | as 18k or over (judgement) | as 18k (judgement) | 20.7 | 7 mm from wax to flask wall |
-| Silver 925 | 0.6 matte, 0.8 high polish (`cast.wall.mat_ag`) | over the gold claw (judgement) | over 0.45 (judgement) | 10.36 | hinge knuckle wall 0.75 |
+| Platinum 950 | 0.8 (`cast.wall.shapeways_pt`, one caster) | 0.5 or more (note below) | as 18k (judgement) | 20.7 | 7 mm from wax to flask wall |
+| Silver 925 | 0.6 matte, 0.8 high polish (`cast.wall.mat_ag`) | 0.5 or more (note below) | over 0.45 (judgement) | 10.36 | hinge knuckle wall 0.75 |
 
+- **Claws in platinum or silver**: one caster asks 0.5 for claws and small bezels and 0.8 for walls
+  (<https://www.cooksongold.com/precious-metal-casting/design-guidelines>, search excerpt). For platinum one jeweller on a
+  forum asks 0.8 to 0.9 (<https://www.pricescope.com/community/threads/platinum-prongs-costs-and-minimum-size-for-security.250877>):
+  build 0.5 at least, and thicker where the look allows.
 - **Weight** of the same model goes with density: platinum 950 is 2.0 x silver. Quote each metal from `weights_g`.
 - **One model for two metals**: build to the thicker floor of the two (judgement).
 - **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls

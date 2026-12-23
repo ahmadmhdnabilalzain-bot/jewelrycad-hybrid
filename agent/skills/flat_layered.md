@@ -2,7 +2,9 @@
 
 1. **One flat plate or several layers?** Look for shadow lines and parts crossing over: each step is a layer. Count
    them before modelling, and state the total depth (a sum of layers and gaps, judgement when the photo is from the
-   front only).
+   front only). Worn brooches measure about 8 to 19 mm front to back, pin fitting and stones included: 10 mm
+   ([V&A O298986](https://collections.vam.ac.uk/item/O298986/), a diamond piece of the 1800s), 17 mm (O115307, about
+   1830), 19 mm (O382855, the 1800s); a bold one of 1967 reaches 41 mm (O1136495).
 2. **Thickness of a plate**: at least the karat wall floor, [metal_choice](metal_choice.md). A large unsupported sheet
    gets more, or a raised rim or slight dome so it does not warp in casting or bend in wear (judgement).
 3. **Build** with `bench.flat_plate` (outline, holes, rounded edge); openings at least 0.35 (CD-037). A honeycomb:
