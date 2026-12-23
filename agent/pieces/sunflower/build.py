@@ -569,7 +569,8 @@ def main(photo: str, out: str) -> int:
     metal = seats.manifold_to_trimesh(man)
     over = look.outline(photo, CAMERA, metal.copy().apply_translation(SHIFT))
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(metal, [], checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower'), out)
+    rep = checklist.sign_off(metal, [], checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower'), out,
+                             photo_stones=[])
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], rep['grams'])
     views = look.render(metal.copy().apply_translation(SHIFT), [], CAMERA, out / 'views', 'yellow', size=1400, samples=48)
     look.sheet(photo, views, 1600).save(out / 'sheet.jpg', quality=50)

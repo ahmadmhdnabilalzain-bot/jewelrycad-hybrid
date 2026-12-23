@@ -1,6 +1,7 @@
 """The casting standard on a finished piece: every check a senior jeweller signs off, measured on the WRITTEN files.
 
-    rep = sign_off(metal, stones, Order('ring', karat='18k', colour='rose', inner_diameter_mm=17.35), out_dir)
+    rep = sign_off(metal, stones, Order('ring', karat='18k', colour='rose', inner_diameter_mm=17.35), out_dir,
+                   photo_stones=[])        # counted on the photo: required
     rep['castable'], rep['failing'], rep['notes']
 
 The rules are the engine's own (castability.py, cad/quality.py, final_check.py) and are not repeated here. Nothing is
@@ -123,8 +124,8 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None) -> dict:
-    """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
-    the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
+    """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO,
+    [] when none are seen there; without it (None) the piece is not signed. findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
     and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together. fills: bench.finish.
     remarks: lines for the bench on the spec sheet. plated: Piece.plated, told to the factory on that sheet too.
@@ -163,6 +164,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]
+    if photo_stones is None:
+        failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
+                       "else photo_stones=[final_check.ReadStones('centre', 'round', 1, size), ...]")
     crowded, near = stone_gap.problems(stones)
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
@@ -178,8 +182,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + ([seen_by] if unsure else [])
-    if photo_stones is None and len(stones):
-        notes.append('the stone count was not checked against the photo')
+    if photo_stones is not None and not photo_stones:
+        notes.append('no stones seen in the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
