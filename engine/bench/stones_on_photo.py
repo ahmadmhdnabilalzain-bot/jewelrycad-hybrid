@@ -641,23 +641,22 @@ def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
 GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in place 0.10 (CIP-029/030)
 PITCH_SURE_MM = 0.075      # what the pitch cannot say: 0.025 of the gap, and 0.05 of the two marked middles
 COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands over the girdle it holds
-# How far a readable mark's edge is off, 95 times in 100: 90 blind marks on rendered white stones of 40 px and more.
-# Under MIN_PX: on phone-like renders errors reached 41 %, at 100 px and more 1.7 % (21 stones). TODO: renders only; set both
-# again when photos with known stone sizes are marked
-RANGE_SHARE = .11
-MIN_PX = 100
+# True size over marked size, the narrowest span holding 95 of 100 blind marks on white renders, clean and phone-like, of
+# stones MIN_PX across and more. A setting is listed only with 20 stones of 3 pieces or more and a span within +-15 %:
+# prong had 40 stones of 6 pieces. pave was +-22 %; bezel (19 stones) and shared_prong (1 piece) were too few.
+# TODO: renders only; measure again when photos with known stone sizes are marked
+CALIBRATED = {'prong': (.957, 1.017)}
+MIN_PX = 100            # under it errors reached 41 % on phone-like renders
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
 def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, setting) -> tuple[np.ndarray, str, np.ndarray, np.ndarray]:
-    """Each hand-marked edge held against a second measure: the pitch to the neighbours in a row, the table facet, the
-    claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. A careful
-    mark is never overruled: where a measure disagrees by more than its own uncertainty the size is left as marked and
-    flagged. Where all agree, a melee size that close replaces it. Returns the sizes in px and what is uncertain."""
-    sizes, unsure, flags, span = edge.copy(), [], np.zeros(len(edge), bool), np.full((len(edge), 2), np.nan)
-    small = edge < MIN_PX
-    flags[small] = True
-    for i in np.flatnonzero(~small):
+    """Each hand-marked size, and a range only where the error has been measured (CALIBRATED). The pitch to the neighbours
+    in a row, the table facet and the claw tips are second measures: where all agree a melee size that close replaces the
+    mark, and where one disagrees the photo is not one the error was measured on, so no range. A careful mark is never
+    overruled. Returns the sizes in px, what to say, which are uncertain and the ranges in px (nan: not readable)."""
+    sizes, flags, span = edge.copy(), np.zeros(len(edge), bool), np.full((len(edge), 2), np.nan)
+    for i in range(len(edge)):
         far = np.linalg.norm(places - places[i], axis=1) * px_per_mm
         like = (np.maximum(edge, edge[i]) < 1.3 * np.minimum(edge, edge[i])) & (far < 1.5 * np.maximum(edge, edge[i]))
         like[i] = False
@@ -676,29 +675,25 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, sett
             if least > min(values):                       # claw tips stand inside the girdle: only a bound from below
                 values.append(least)
                 off.append(least > AGREE * marked_mm)
-        lo, hi = min(values) * (1 - RANGE_SHARE), max(values) * (1 + RANGE_SHARE)
-        inside = seats.MELEE_MM[0] <= lo and hi <= seats.MELEE_MM[-1]     # past the list: as measured, never cut off
-        sold = [m for m in seats.MELEE_MM if lo <= m <= hi] if inside else []  # a stone is one of the sizes sold
-        lo, hi = (sold[0], sold[-1]) if sold else (lo, hi)
-        span[i] = np.array([lo, hi]) * px_per_mm
-        if setting or not off or any(off):
-            unsure.append((lo, hi, not off))
-            flags[i] = True
-        if not off or any(off):
-            continue
-        near = [m for m in seats.MELEE_MM if abs(m - marked_mm) <= PITCH_SURE_MM]
-        if near:
-            sizes[i] = min(near, key=lambda m: abs(m - marked_mm)) * px_per_mm
+        agree = not any(off)
+        if off and agree:
+            near = [m for m in seats.MELEE_MM if abs(m - marked_mm) <= PITCH_SURE_MM]
+            if near:
+                sizes[i] = min(near, key=lambda m: abs(m - marked_mm)) * px_per_mm
+        flags[i] = bool(setting) or not off or not agree
+        if setting in CALIBRATED and edge[i] >= MIN_PX and agree:
+            span[i] = edge[i] * np.asarray(CALIBRATED[setting])
+    unread = np.isnan(span[:, 0])
+    flags |= unread
     said = []
-    if small.any():
-        said.append(f'size not readable, ask or send a closer photo ({small.sum()} of {len(edge)} stones under {MIN_PX} px across)')
-    if unsure:
-        mm = [f'{x:.2f}' for x in (min(u[0] for u in unsure), max(u[1] for u in unsure))]
+    if unread.any():
+        closer = 'send a closer photo, or ' if (edge[unread] < MIN_PX).any() else ''
+        said.append(f'size not readable from this photo: {closer}give the stone size or carat ({unread.sum()} of {len(edge)} stones)')
+    ranged = ~unread & flags
+    if ranged.any():
+        mm = [f'{x / px_per_mm:.2f}' for x in (span[ranged, 0].min(), span[ranged, 1].max())]
         lo, hi = (x.removesuffix('0') for x in mm)
-        ranged = f'{lo} to {hi} mm'
-        ranged = f'one measure only, {ranged}' if all(u[2] for u in unsure) else ranged
-        ranged = f'{setting} setting covers the girdle, {ranged}' if setting else ranged
-        said.append(f'size uncertain: {ranged} ({len(unsure)} of {len(edge)} stones)')
+        said.append(f'size uncertain: {lo} to {hi} mm ({ranged.sum()} of {len(edge)} stones)')
     return sizes, '; '.join(said), flags, span
 
 
@@ -707,10 +702,9 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
     """Stones a person marked, the same `Found` as `find_stones` gives: look at them with `over_photo`. ends: (n, 2, 2),
     per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises.
     px_per_mm: the camera's; with it each edge is held against a second measure (`_checked_size`) and `doubt` says what
-    is uncertain. A stone under MIN_PX across gets no range (nan) and the doubt "size not readable". table, claws: per stone, the two ends of the table facet, of the inner tips of two facing claws; or None.
+    is uncertain. A range is given only for a setting in CALIBRATED, from MIN_PX across; else nan and "not readable". table, claws: per stone, the two ends of the table facet, of the inner tips of two facing claws; or None.
     places: (n, 2 or 3) mm, where the stones' middles sit (clay.pick, or the camera's rays onto their plane), for the
-    pitch: a slanted picture shortens it. None: the picture's own, face-on. setting: one of COVERING; the metal of each
-    hides part of the girdle, so every size is uncertain however well the measures agree."""
+    pitch: a slanted picture shortens it. None: the picture's own, face-on. setting: one of COVERING, else no range."""
     _, poly = _checked(rgba, outline_px)
     pairs = np.asarray(ends, float)
     if pairs.ndim != 3 or pairs.shape[1:] != (2, 2) or not len(pairs):

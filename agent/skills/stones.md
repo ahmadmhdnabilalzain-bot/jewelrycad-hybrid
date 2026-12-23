@@ -247,44 +247,24 @@ nobody may rely on it; `bench.start` no longer calls it. Mark:
 `found` gives `seen_mm` and goes into `bench.stones_compare`. Mark the girdle, not the seat or a white rim round
 it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
 
-**Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), `places=` (where the stones' middles sit, from `clay.pick` or the camera's
-rays onto their plane: a slanted picture shortens the pitch, rg193 read 22 % low without), and per stone, where it shows, `table=` (two
-ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). Always give `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml): each covers
-part of the girdle, so the size is then always flagged. The mark is never overruled. In a row the pitch less the
-gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
-table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
-`doubt` says "size uncertain: A to B mm" and the size stays as marked. `range_px`, per stone: the measures, 11 % either
-way (95 in 100 on rendered stones), narrowed to the sizes that are sold. **A stone under 100 px across gets
-no size from the photo**: ask, or ask for a closer photo. Only where all agree does a melee size within
-0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
-`start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
+**A size is shown only where its error has been measured; otherwise ask, never guess.** Give `marked` the camera's
+`px_per_mm` and `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml). `range_px`
+holds a range only for **prong-set stones 100 px across or more** (true size 0.96 to 1.02 of the mark, 95 in 100 of 40
+blind marks on 6 rendered pieces). Every other stone says "size not readable from this photo": ask for the stone size or
+carat, or for a closer photo when the stone is under 100 px. In a bezel the girdle is under the lip, so a mark on the
+opening reads small (0.23 to 0.37 mm on one row).
 
-**Not proven accurate enough to order by.** Blind readers on rendered white stones; median / worst size error:
-
-| Pictures | Stones | Median | Worst |
-|---|---|---|---|
-| 7 random settings, clean | 32 | 1.4 % | 10 % |
-| the same, phone-like (blur, noise, JPEG, warm light) | 32 | 1.4 % | 17 % |
-| 2 library pieces, clean | 28 | 2.3 % | 13 % |
-| the same, phone-like | 25 | 8.4 % | 41 % |
+Second measures guard the mark: `places=` (where the stones' middles sit, from `clay.pick` or the camera's rays onto
+their plane), and per stone `table=` (two ends of the table facet) and `claws=` (inner tips of two facing claws). Where
+one disagrees there is no range; where all agree a melee size within 0.075 mm replaces the mark. The mark is never
+overruled. `bench.start` passes `marked`, `table`, `claws` and `setting`, and puts the doubt into `start.md` as a question
+for the customer and into the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
 
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
-stone. The 11 % was set on the clean renders and a first set of 7 library pieces. No real photo with known stone
-sizes has been tried.
+stone. All of the above comes from renders; no real photo with known stone sizes has been tried.
 
-Error against pixels across the stone, phone-like pictures (why the limit is 100 px):
-
-| px | 40-60 | 60-80 | 80-120 | 120-200 | 200+ |
-|---|---|---|---|---|---|
-| stones | 12 | 10 | 19 | 12 | 4 |
-| median | 7 % | 19 % | 4 % | 1 % | 0.4 % |
-| worst | 41 % | 30 % | 17 % | 2 % | 2 % |
-
-**Do not size a row from its pitch** (length divided by count, less a gap): the gap is 0.1 to 0.25 mm in touching rows
-and 0.8 mm in a spaced one, so the size is no better known than the gap. Tried on the marked sets: never better than the
-marks on the library pieces, 41 % off on a bezel row.
-**On the phone-like pictures the range does not hold:** the truth lay inside 25 of 32 (random settings) and 15 of 25
-(library pieces), not 95 in 100. Bezel and pave stones were the misses.
+Do not size a row from its length and count: the size is no better known than the gap between the stones (0.1 to 0.25 mm
+in touching rows, 0.8 mm in a spaced one).
 
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
