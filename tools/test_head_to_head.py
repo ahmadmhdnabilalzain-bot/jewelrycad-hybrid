@@ -135,6 +135,9 @@ point = designer.vertices[:5]
 assert (near.width, near.height) == (cam.width, cam.height)
 assert np.allclose(near.project(point)[0], (cam.project(point)[0] - window[:2]) * cam.width / 200)
 
+# a small crop of the photo fills its cell as large as the renders beside it
+assert H._cell(Image.new('RGBA', (50, 50), 'red'), 'x', 200).getpixel((30, 118))[:2] == (255, 0)
+
 # the key: the same letters mean the same thing whichever side each file got
 answer = 'CLOSER: A\nBETTER_MADE: CANNOT TELL\nWHY: crisper'
 assert H.read_answer(answer, {'A': 'ours', 'B': 'designer'}) == {'closer': 'ours', 'better': 'tie'}

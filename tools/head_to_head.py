@@ -240,7 +240,8 @@ def sides(seed=None) -> dict:
 def _cell(im: Image.Image, label: str, side: int) -> Image.Image:
     out = Image.new('RGB', (side, side), 'white')
     fit = look.on_white(im)
-    fit.thumbnail((side - 10, side - 40))
+    k = min((side - 10) / fit.width, (side - 40) / fit.height)     # up as well as down: the photo's crop is small
+    fit = fit.resize((round(fit.width * k), round(fit.height * k)), Image.LANCZOS)
     out.paste(fit, ((side - fit.width) // 2, 36 + (side - 36 - fit.height) // 2))
     ImageDraw.Draw(out).text((12, 6), label, fill='black', font_size=26)
     return out
