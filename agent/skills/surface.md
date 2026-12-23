@@ -25,8 +25,8 @@ metal = words.lay(metal, said)                                                  
 ```
 
 - Read off the photo: `shape` (oval, round, cushion, hexagon), the table's size (8 to 18 mm a side), `shoulder` (`soft`
-  rounded, `flat` square-edged, `ridge` rising to a line) and `shoulder_w`, their width at the head (default 0.85 of the
-  table along the finger). Finger holes US 5 to 13. Outside this, or with other shoulders, build by hand (shanks.md).
+  rounded, `flat` square-edged, `ridge` rising to a line) and `shoulder_w`, their width at the head (default, and the
+  most: 1.2 mm past the table along the finger). Finger holes US 5 to 13. Outside this, or with other shoulders, build by hand (shanks.md).
 - The lighter version: `hollow=True, height=3.4` opens the head from the finger side up to 1.6 under the table.
 - A seal for wax: `mirror=True`, only when the order asks. The sign-off refuses a mirrored word nobody asked for, and
   the spec sheet says it reads mirrored. Never guess it from the photo.

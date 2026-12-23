@@ -4,9 +4,15 @@
 """
 from __future__ import annotations
 
-import numpy as np
+import tempfile
+from pathlib import Path
 
-from bench import signet, words
+import numpy as np
+import trimesh
+
+import export
+
+from bench import facets, signet, words
 
 ID, TABLE = 18.0, (12.0, 10.0)                       # finger hole; table round the finger x along it (rg112: 12.5 x 10)
 
@@ -93,6 +99,41 @@ def test_a_wrong_letter_is_refused():
     assert 'the order asks for "AK"' in words.problems(cut, (built,), 'AK')[0]       # declared what was built
     claimed = words.Words('AK', 'engraved', 5.0, table)                             # declared what was ordered
     assert 'does not read back' in words.problems(cut, (claimed,), 'AK')[0]
+
+
+def _delivered(metal) -> trimesh.Trimesh:
+    """The STL as the delivery writes it, read back from the file."""
+    cast, _ = export.clean_for_stl(metal)
+    with tempfile.TemporaryDirectory() as tmp:
+        export.export_stl(cast, Path(tmp) / 'signet.stl')
+        return trimesh.load(Path(tmp) / 'signet.stl')
+
+
+def test_the_written_stl_refuses_a_wrong_letter_and_a_missing_mirror():
+    metal, table = signet.ring(ID, TABLE)
+    right = words.Words('ALE', 'engraved', 3.5, table)
+    good = _delivered(words.lay(metal, right))
+    assert words.problems(good, (right,), 'ALE') == [], words.problems(good, (right,), 'ALE')
+    # one bar short: F cut where E was ordered, the piece claiming the ordered word
+    bad = _delivered(words.lay(metal, words.Words('ALF', 'engraved', 3.5, table)))
+    assert 'does not read back' in words.problems(bad, (right,), 'ALE')[0]
+    # the order asks for a seal and the word was cut the right way round, claimed as mirrored
+    seal = words.Words('ALE', 'engraved', 3.5, table, mirror=True)
+    assert 'does not read back' in words.problems(good, (seal,), 'ALE', seal=True)[0]
+    cut = _delivered(words.lay(metal, seal))
+    assert words.problems(cut, (seal,), 'ALE', seal=True) == []
+
+
+def test_the_cut_letters_pass_the_surface_bar_and_show_from_the_front():
+    metal, table = signet.ring(signet.BORE[0], (18.0, 16.0))
+    cut = words.lay(metal, words.Words('A', 'engraved', 6.4, table))
+    said = facets.report(cut)
+    assert said['turn_p95_deg'] <= said['bar_deg'], said
+    # a wall seen from above: it leans, neither the table (z up) nor upright (z level)
+    walls = (cut.triangles_center[:, 2] < table.z - 0.05) & (cut.triangles_center[:, 2] > table.z - 0.45) \
+        & (cut.face_normals[:, 2] > 0.1) & (cut.face_normals[:, 2] < 0.5) & (np.abs(cut.triangles_center[:, 0]) < 6) \
+        & (np.abs(cut.triangles_center[:, 1]) < 4)
+    assert cut.area_faces[walls].sum() > 3.0, cut.area_faces[walls].sum()
 
 
 if __name__ == '__main__':
