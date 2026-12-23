@@ -20,6 +20,8 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+from . import facets
+
 SAMPLES = 400                # points along a wire, at least
 SAMPLE_MM = 0.025            # and never further apart than this: a wire is as round as its samples are close
 SHAPE = 2.2                  # section: 2 = ellipse, higher = squarer, 1 = a V
@@ -308,6 +310,18 @@ def _mend(m: trimesh.Trimesh, distance, step: float, rounds: int = 2) -> trimesh
     return trimesh.Trimesh(V, F, process=False)
 
 
+@dataclass(frozen=True)
+class _Skin:
+    """The piece's true surface, as `facets.even` asks for it."""
+    distance: object
+    step: float
+
+    def normal(self, p: np.ndarray) -> np.ndarray:
+        h = self.step / 10
+        g = np.stack([self.distance(p + e) - self.distance(p - e) for e in np.eye(3) * h], 1)
+        return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+
+
 def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> trimesh.Trimesh:
     """One closed mesh of the wires and the base, facets about `step` mm. Raises when it is not one closed body: a wire
     that touches nothing falls off in the flask. Only the blocks of the grid that hold a surface are worked out, so time
@@ -326,8 +340,13 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         pieces = [q for q in pool.map(work, sorted(blocks.items())) if q is not None]
     mesh = _without_pinholes(_joined(pieces))
+    near = partial(_near, blocks=blocks, lo=lo, step=step, paths=paths, base=base, fillet=fillet)
+    held = False
     if any(p.shape < SHAPE for p in paths):          # a crest: its ridge and creases are lines the grid saws
-        mesh = _mend(mesh, partial(_near, blocks=blocks, lo=lo, step=step, paths=paths, base=base, fillet=fillet), step)
+        was = mesh.vertices.copy()
+        mesh = _mend(mesh, near, step)
+        held = (mesh.vertices != was).any(1)         # on the crease now, not on the field
+    mesh = facets.even(mesh, _Skin(near, step), held, rounds=2)
     return one_body(mesh, [w.name for w in wires])
 
 
