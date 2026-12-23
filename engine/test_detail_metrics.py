@@ -194,6 +194,17 @@ assert got['turn_surface_deg'] > D.PRINTER['turn_deg'], got
 assert any(f.startswith('turn p95') for f in D.printer_ready(got)['fails']), got
 assert len(D.graded_pairs(ball)['turn'][1])
 
+# ... and counting more flat pairs never makes a verdict better: triangles too narrow for the printer, on flat facets wide
+# enough to count since PC-10, turning 0.2 deg, leave the same coarse surface refused (a ring passed on 4.95 that was
+# refused on 5.03)
+def _stats_of(easy):
+    t = np.radians(np.r_[np.full(1000, 1.0), np.full(100, 10.0), np.full(easy, 0.2)])
+    h, wide = np.r_[np.full(1100, 0.3), np.full(easy, 0.05)], np.full(1100 + easy, 0.3)
+    return D._stats(t, t / h, h, np.ones(len(t), bool), wide)
+
+
+assert _stats_of(0)['turn_surface_deg'] == _stats_of(5000)['turn_surface_deg'] == 10.0, (_stats_of(0), _stats_of(5000))
+
 # PC-10: creases of 40 deg or more that run on like a curve cut coarsely are not proven, by name; real edges are
 def _split(m, n):
     for _ in range(n):
