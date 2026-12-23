@@ -32,6 +32,8 @@ import trace as read
 
 PHOTO_PX = (3116, 4000)
 CHAIN_MM = 1.0
+MERGE_MM = 0.003                            # faces that differ less than this are one
+DUST_MM3 = 0.05                             # a boolean's zero-volume chips, all together
 BACK_MM = {False: 0.0, True: 0.55}          # where the back of the plates lies: standard, lightweight
 
 
@@ -42,9 +44,9 @@ def casting(parts: list, cuts: list, name: str, shape=lambda body: body) -> trim
         solid -= m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
     bodies = sorted(solid.decompose(), key=lambda m: -m.volume())
     loose = [(round(b.volume(), 3), [round(float(v), 1) for v in b.bounding_box()[:3]]) for b in bodies[1:]]
-    if sum(v for v, _ in loose) > 0.05:
+    if sum(v for v, _ in loose) > DUST_MM3:
         raise ValueError(f'{name}: falls into {len(bodies)} bodies, loose (mm3, corner): {loose[:8]}')
-    return seats.manifold_to_trimesh(shape(bodies[0]))
+    return seats.manifold_to_trimesh(shape(bodies[0]).simplify(MERGE_MM))
 
 
 def lens() -> camera.Camera:

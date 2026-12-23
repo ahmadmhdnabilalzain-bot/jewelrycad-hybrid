@@ -34,6 +34,18 @@ class Work:
     parts: list = field(default_factory=list)
     cuts: list = field(default_factory=list)
     stones: list = field(default_factory=list)
+    spots: list = field(default_factory=list)          # places for small stones, sized and set at the end
+
+
+def _row(path: np.ndarray, tops: np.ndarray) -> list:
+    """A row of small stones along the top of a rolled ribbon."""
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    out = []
+    for at in np.arange(1.0, run[-1] - 0.6, read.RIBBON_STEP_MM):
+        i = min(int(np.searchsorted(run, at)) - 1, len(tops) - 1)
+        x, y = path[i] + (path[i + 1] - path[i]) * (at - run[i]) / (run[i + 1] - run[i])
+        out.append(setting.Spot(float(x), float(y), read.RIBBON_STONE_MM, float(tops[i])))
+    return out
 
 
 def loop_centre() -> tuple[float, float, float]:
@@ -53,7 +65,7 @@ def _halo() -> tuple[np.ndarray, Polygon]:
 
 def _plates(back: float):
     """(outline, field height) of every plate, lowest listed first."""
-    return [(read.mm(crop, points), top) for _, crop, top, points in read.PLATES]
+    return [(solids.smooth_closed(read.mm(crop, points)), top) for _, crop, top, points in read.PLATES]
 
 
 def _field_at(x: float, y: float, plates) -> float:
@@ -94,6 +106,8 @@ def _leaves(work: Work, plates, halo, back: float) -> None:
         path = solids.smooth(read.mm(crop, line))
         for i, top in enumerate(np.linspace(start, end, len(path) - 1)):
             work.parts += solids.ribbon(path[i:i + 2], width, under(top, back, 3.0) if top > 4.5 else 1.5 + back, top)
+        if width > 1.5:
+            work.spots += _row(path, np.linspace(start, end, len(path) - 1))
     for crop, x, y, r, top in read.VOLUTE_FLOOR:
         disc = m3d.CrossSection.circle(read.length(crop, r), solids.SEG).translate(read.mm(crop, [(x, y)])[0].tolist())
         work.parts.append(solids.slab(disc, under(top, back), top))
@@ -147,6 +161,11 @@ def _drop_eyes(work: Work, plates) -> None:
         work.parts += solids.bar([start, start + inward * 1.25], 0.5)
 
 
+def _clear_drops(work: Work) -> None:
+    """Nothing of the plume, ribbon or bead, stands where a drop's eye and stem hang."""
+    work.cuts.append(solids.slab(_drop_rooms(), -5.0, 12.0))
+
+
 def plume(back: float) -> Work:
     work, plates = Work(), _plates(back)
     halo, centre_outline = _halo()
@@ -154,7 +173,7 @@ def plume(back: float) -> Work:
 
     halo_cs = solids.section(halo)
     work.parts.append(solids.slab(halo_cs, under(read.HALO_TOP, back, 2.0), read.HALO_TOP))
-    work.parts.append(solids.slab(solids.edge(halo_cs, 0.55), read.HALO_TOP - 0.2, read.HALO_TOP + 0.45))
+    work.parts.append(solids.slab(solids.edge(halo_cs, 0.35), read.HALO_TOP - 0.2, read.HALO_TOP + 0.3))
     crop, at, width, length = read.HALO_CENTRE
     cx, cy = read.mm(crop, [at])[0]
     grips, cut, stone = setting.pear(cx, cy, read.length(crop, length), read.length(crop, width), read.HALO_TOP, back, 8)
@@ -173,8 +192,11 @@ def plume(back: float) -> Work:
             pave.append(setting.Spot(px, py, read.length(crop, d), _field_at(px, py, plates)))
     top_collets = _collets(work, read.COLLETS, back)
     bail = _bail(work, back)
+    # a generated spot gives way to a stone read on the photo
+    row = [s for s in work.spots
+           if all(np.hypot(s.x - o.x, s.y - o.y) > (s.seen + o.seen) / 2 + setting.GAP_MM for o in pave + top_collets)]
     round_ = setting.calibrated(top_collets) + setting.calibrated(ring, keep_out=centre_outline) \
-        + setting.calibrated(pave) + setting.calibrated(bail)
+        + setting.grown(setting.calibrated(pave + row), read.PAVE_GROW) + setting.calibrated(bail)
     beads, cuts, stones = setting.rounds(round_, back)
     work.parts += beads
     work.cuts += cuts
@@ -185,4 +207,5 @@ def plume(back: float) -> Work:
     work.parts += solids.bar([(tx, ty - 1.5, 2.2), (tx, ty - 3.4, 2.2)], 0.8)
     work.parts += solids.bar([(tx, ty + 1.5, 1.6), (tx, ty + 3.2, 1.6)], 0.7)
     _drop_eyes(work, plates)
+    _clear_drops(work)
     return work
