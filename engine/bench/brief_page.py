@@ -69,11 +69,13 @@ def _place(line: Line) -> tuple[str, str, str]:
     return path, '', re.split(r'[:(\s]', _flat(line.text), maxsplit=1)[0]
 
 
-def _pointers(quotes: list[Quote]) -> list[str]:
-    """One line per file: the headings, and the lines or names under each."""
+def _pointers(quotes: list[Quote], closed: re.Pattern | None) -> list[str]:
+    """One line per file: the headings, and the lines or names under each. A heading naming a left-out piece is dropped."""
     files: dict[str, dict[str, list[str]]] = {}
     for q in quotes:
         path, heading, item = _place(q.line)
+        if closed and closed.search(heading):
+            heading = ''
         files.setdefault(path, {}).setdefault(heading, []).append(item)
     out = []
     for path, headings in files.items():
@@ -154,7 +156,7 @@ class Page:
                 out.append(item.text())
             last = at + 1 == len(self.items) or self.items[at + 1][0] != section
             if last:
-                out += _pointers([q for q in pointed if q.section == section])
+                out += _pointers([q for q in pointed if q.section == section], self.closed)
         if pointed:
             count: dict[str, int] = {}
             for q in pointed:
