@@ -21,7 +21,7 @@ from scipy import ndimage as ndi
 from skimage.measure import find_contours
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import camera, fit_photo, start  # noqa: E402
+from bench import camera, fit_photo, start, stones_on_photo  # noqa: E402
 from bench.bail import check_bail  # noqa: E402
 
 
@@ -519,6 +519,32 @@ def test_marked_stones_are_checked_against_the_marked_beads():
     said = start.beads_of(stones, beads)
     assert said == '2 stones and 5 beads marked; fewer than 3 beads round the stone at [200, 100]: a bead taken for a stone, or a bead not marked'
     assert start.beads_of(stones[:1], beads) == '1 stones and 5 beads marked, 3 or more beads round each'
+
+
+def test_stones_the_finder_reads_too_small_to_set_are_not_placed_and_are_asked_to_be_marked():
+    parts = [{'name': 'cluster', 'shape': 'stones', 'args': {'stones': [[10, 10, 20], [40, 10, 22], [70, 10, 40]]}, 'found': True},
+             {'name': 'marked', 'shape': 'stones', 'args': {'stones': [[10, 90, 20]]}},
+             {'name': 'row', 'shape': 'stones', 'args': {'stones': [[10, 50, 40], [60, 50, 42]]}, 'found': True}]
+    start.doubt_the_finder(parts, px_per_mm=40.0)                                  # 0.55 mm; marked stands; 1.0 mm
+    assert parts[0]['args']['stones'] == [] and parts[0]['read'].startswith('doubtful, mark by hand'), parts[0]
+    assert 'beads' in parts[0]['read'] and len(parts[1]['args']['stones']) == 1 and len(parts[2]['args']['stones']) == 2
+
+
+def test_start_seats_nothing_from_a_doubtful_reading():
+    found = stones_on_photo.find_stones
+    stones_on_photo.find_stones = lambda photo, points: SimpleNamespace(pixels=[(280, 190), (300, 190), (320, 190)], seen_px=[8, 8, 8], why='x')
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+            ring = [[300 + 175 * np.cos(a), 400 + 175 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 40)]
+            (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+                {'name': 'band', 'shape': 'wire', 'points': np.round(ring, 1).tolist(), 'width_px': 50},
+                {'name': 'gems', 'shape': 'stones', 'points': [[260, 170], [340, 170], [340, 210], [260, 210]]}]}))
+            start.start(folder)
+            said = (folder / 'start.md').read_text()
+            assert 'doubtful, mark by hand' in said and 'start.seated(' not in (folder / 'build.py').read_text(), said
+    finally:
+        stones_on_photo.find_stones = found
 
 
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():

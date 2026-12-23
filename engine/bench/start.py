@@ -523,6 +523,18 @@ def beads_of(stones: list, beads: list) -> str:
     return f'{said}; fewer than {BEADS_ROUND} beads round the stone at {", ".join(map(str, bare))}: a bead taken for a stone, or a bead not marked'
 
 
+def doubt_the_finder(parts: list, px_per_mm: float) -> None:
+    """Stones the finder read smaller than anyone sets by hand are not placed: it has cut stones that stand half behind
+    beads into pieces, or read beads or glints. Stones marked in elements.yaml stand as marked."""
+    for p in parts:
+        seen = p['args'].get('stones') if p.get('found') else None
+        if seen and (mm := float(np.median([d for _, _, d in seen])) / px_per_mm) < HAND_SET_MIN_MM:
+            p['args']['stones'] = []
+            p['read'] = (f'doubtful, mark by hand: {len(seen)} read at about {mm:.1f} mm, under the {HAND_SET_MIN_MM} mm anyone '
+                         'sets. Stones cut apart by beads in front of them read like this. Mark `stones: [[x, y, width]]` '
+                         'and `beads: [[x, y]]` on the element')
+
+
 def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
@@ -677,7 +689,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
-            part['read'] = f'{len(got.pixels)} stones: {got.why}'
+            part['read'], part['found'] = f'{len(got.pixels)} stones: {got.why}', True
         if shape == 'plate':
             if found := _openings(np.asarray(cut.getchannel('A')) > 128, e['points'], e.get('holes', ())):
                 made['holes'] = [*e.get('holes', ()), *found]
@@ -865,6 +877,7 @@ def start(folder) -> dict:
         for p in on_parts:
             p['args'] = dict(band=under, thick_mm=p['args'].get('thick_mm', THICK_MM))
             p['plane'] = ('on the band', 0.0)
+    doubt_the_finder(parts, cam.px_per_mm)
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
     heads = []
     for p in drawn if ringed else ():                    # a head stands over the finger's middle line: it takes the band there
