@@ -1642,6 +1642,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
+                 **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),
                  "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
 
 
