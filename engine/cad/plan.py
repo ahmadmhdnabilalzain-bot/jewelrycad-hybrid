@@ -442,6 +442,15 @@ def _crown_depth(d: dict, s: dict, shape: str, W: float) -> float:
     return max(seat - band + CROWN_SINK_MM, pr["pavilion"] - H.girdle_z(shape, W) + H.HEAD_RULES["culet_clear"])
 
 
+def _band_top_w(d: dict) -> float | None:
+    """The shank's width under the head; None for a piece with no shank path."""
+    sh = next((e for e in d.get("elements", []) if e["name"] == "shank" and "path" in e), None)
+    if sh is None:
+        return None
+    path = _head_end(sh["path"], sh["params"])
+    return float(np.interp(0.0, path["theta"], path["w"]))
+
+
 def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     """A claw or bezel head on the intent's centre stone. Returns the placed part and its frame."""
     from cad import heads as H
@@ -465,7 +474,8 @@ def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
                            material=s.get("material") or "diamond", double=p.get("double", False),
                            compass=bool(p.get("compass")), v_tips=bool(p.get("v_tips")), claw_d=p.get("prong_d"),
                            rails=int(p.get("rails", 1)), gallery_rail=bool(p.get("gallery_rail", True)),
-                           crown_depth=_crown_depth(d, s, shape, W) if p.get("crown") and d.get("id_mm") else None)
+                           crown_depth=_crown_depth(d, s, shape, W) if p.get("crown") and d.get("id_mm") else None,
+                           band_w=_band_top_w(d))
     M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"), _local_stone(part))
     return H.place(part, M), M
 

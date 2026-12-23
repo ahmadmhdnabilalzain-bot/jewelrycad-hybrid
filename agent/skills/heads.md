@@ -43,9 +43,11 @@ the window, so look at the side view.
 ## Cornered fancy cuts: hexagon, kite, trapezoid, half-moon
 `heads.claw_head` and `heads.bezel_head` take these names. Length along x and never under the width, 1.2 to 10 mm wide.
 A kite's long point is at +x, a trapezoid's wide end at -x, a half-moon's flat side at -y. Depths are not published
-for these cuts (grade C): measure the real stone and ask the caster. A stone about 5 wide and 9 or more long on a
-narrow band (2.4) shaves the band under its light hole to slivers: widen the band or lift the head. Briolettes are
+for these cuts (grade C): measure the real stone and ask the caster. Briolettes are
 not built.
+
+`claw_head(band_w=)`: give the band's width and the light hole keeps 0.8 mm of band each side of it, or is left out
+(the planner passes it for a ring's centre head).
 
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows

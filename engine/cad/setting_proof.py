@@ -22,20 +22,20 @@ BAND_W, BAND_T = 2.4, 1.9
 SINK = 0.35             # mm the head's foot reaches into the band
 
 
-def _band() -> m3d.Manifold:
-    section = m3d.CrossSection.square((BAND_T, BAND_W), True).offset(-0.4, m3d.JoinType.Round).offset(
+def _band(width: float) -> m3d.Manifold:
+    section = m3d.CrossSection.square((BAND_T, width), True).offset(-0.4, m3d.JoinType.Round).offset(
         0.4, m3d.JoinType.Round, 2.0, 48)
     return m3d.Manifold.revolve(section.translate((R_IN + BAND_T / 2, 0)), 192).rotate((90, 0, 0))
 
 
-def proof_mesh(part: Part):
+def proof_mesh(part: Part, band_w: float = BAND_W):
     """(the metal of a plain ring carrying `part`, as re-read from STL; its stones)."""
     box = part.shape.bounding_box()
     foot, reach = box[2], 0.5 * H.FOOT_SCALE * (box[3] - box[0])  # the band falls away under a wide head's feet
     frame = np.eye(4)
     frame[2, 3] = R_IN + BAND_T - SINK - reach ** 2 / (2 * (R_IN + BAND_T)) - foot
     asm = Assembly()
-    asm.add(Part("shank", "shank", _band()), H.place(part, frame))
+    asm.add(Part("shank", "shank", _band(band_w)), H.place(part, frame))
     return _exported(asm)
 
 

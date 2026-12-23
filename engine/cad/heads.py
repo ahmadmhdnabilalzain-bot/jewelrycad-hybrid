@@ -234,7 +234,8 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
         z = zg + proportions(shape, W)["girdle"]
         out.append(K.slab(c, z - 0.01, z + clear_above, fit))
     if hole_ratio:
-        out.append(K.loft([(c.at(0.0, hole_ratio), -float(depth)), (c.at(0.0, hole_ratio), 0.05)]))
+        bore = outline("oval" if shape == "heart" else shape, L, W)  # its cleft in the bore left a tongue of band
+        out.append(K.loft([(bore.at(0.0, hole_ratio), -float(depth)), (bore.at(0.0, hole_ratio), 0.05)]))
     return K.union(out)
 
 
@@ -553,14 +554,16 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
               rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
               crown_depth: float | None = None, base_mm: float | None = None,
-              layout: list[Claw] | None = None) -> Part:
+              layout: list[Claw] | None = None, band_w: float | None = None) -> Part:
     """A claw (prong) head for any faceted cut: the claws, `rails` basket rails under the girdle, an optional gallery
     rail at the basket's foot, and the seat (cutter) of the stone. The stone sits on the seat plane z = 0; the basket
     foot is at z = -basket_depth × pavilion. n_claws: the photo's count (None: the bench rule's); claw_d: the design's
     claw Ø, a fragile stone's for one (None: the bench rule's). crown_depth: a crown instead of a basket: the claws
     open like a tulip from a small ring this far under the seat plane, with no rail between. base_mm: the basket's
     foot this far under the seat plane, as measured on the piece (None: the bench rule's). layout: the claws where
-    they are (cad.free_prongs), instead of the cut's rule; n_claws, double, compass and v_tips are the rule's."""
+    they are (cad.free_prongs), instead of the cut's rule; n_claws, double, compass and v_tips are the rule's.
+    band_w: the width of the band the head stands on: the light hole is narrowed to leave BAND_WALL_MM each side of it,
+    and left out where that leaves no hole."""
     if layout and (n_claws or double or compass or v_tips):
         raise ValueError("a given layout says where every claw is: drop n_claws, double, compass and v_tips")
     n_claws = len(layout) if layout else claw_count(shape, L, W, n_claws)
@@ -592,7 +595,11 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     # the light hole opens through the basket foot and stops 0.3 under it: 2 mm under it, it cut a slot right across
     # a 2.2 mm shank top wherever the head stood. The stone's own pavilion in the cutter still clears a culet below
     # (a crown is open between its claws: the hole would only cut away the ring they spring from)
-    cut = seat_cutter(shape, L, W, depth=abs(base_z) + 0.3, **({"hole_ratio": None} if crown else {}))
+    hole = None if crown else HEAD_RULES["hole_ratio"]
+    if hole and band_w is not None:  # metal beside the hole, whichever way the stone is turned on the band
+        room = band_w - 2 * BAND_WALL_MM
+        hole = min(hole, room / max(L, W)) if room >= LIGHT_HOLE_LEAST_MM else None
+    cut = seat_cutter(shape, L, W, depth=abs(base_z) + 0.3, hole_ratio=hole)
     return Part(name, "head", K.union(pieces), _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
                 cutters=[cut], meta={"kind": "claw", "shape": shape, "size": (L, W), "claws": len(layout),
                                      "feet": [list(f) for f in _feet(layout, pd, stance)],
@@ -605,6 +612,8 @@ def _feet(layout: list[Claw], d: float, stance: Stance) -> list[np.ndarray]:
     return [np.r_[np.array(s[:2]) * stance.foot + np.array(s[2:]) * 0.2 * d, stance.base_z] for s in sorted(springs)]
 
 
+BAND_WALL_MM = 0.8  # a shank keeps this much metal each side of a light hole
+LIGHT_HOLE_LEAST_MM = 0.5  # a narrower bore does not cast open: none is cut
 HALO_EDGE_MM = 0.12  # a halo plate's top edges: the intent's surface.edge_radius when it gives one
 BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone's rim: a flat step under the bearing
 BEZEL_LEDGE_MM = 0.5  # metal under the bearing before a bezel's back opens out
