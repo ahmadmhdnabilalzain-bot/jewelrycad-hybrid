@@ -63,3 +63,25 @@ so on a true case photo and build have the same geometry.
 | vnh3up (band thinned) | ragged hole through the cat's far flank | likely the planted thinning, which moves the lower half of the model; not compared mesh to mesh | none if so |
 
 So a settled remark can also be a misreading: it is settled by a measurement, here the geometry itself.
+
+## Gem and seat small together, against the photo (rim compare, 2026-12-23)
+
+`seat_small.py`, stones_rim at 498065be. The photo is our own renderer's, so this is the best case: no real photo tried.
+True stones read 1.000 to 1.001. Reading of the shrunk stone (1.02 or over is called caught):
+
+| piece | stone px | 3 % | 5 % | 8 % |
+|---|---|---|---|---|
+| N6 | 159 | 1.035 | 1.058 | 1.084 |
+| N5 | 80 | 1.032 | 1.056 | 1.085 |
+| scrollband | 49 | 1.035 | 1.047 | 1.084 |
+| rg154 | 45 | 1.040 | 1.052 | 1.087 |
+| rg230 | 35 | 1.040 | 1.060 | 1.102 |
+| rg173 | 31 | 1.038 | 1.065 | 1.084 |
+| rg193 | 36 | 1.002 | 1.058 | 1.078 |
+| panther | 31 | 1.004 | 1.040 | 1.080 |
+| rg158 | 27 | 1.002 | 1.042 | 1.084 |
+| ring008 | 23 | 1.000 | 1.040 | 1.063 |
+| N7 | 19 | 1.001 | 1.002 | 1.122 |
+| neck10010 | 8 | no reading | no reading | no reading |
+
+glbr0031 and sunflower: no round stone faces the camera.
