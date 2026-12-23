@@ -139,7 +139,7 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | gaps B settings | [gaps-b](handover/sessions/gaps-b.md) | `gaps-b-settings` | a1cba7a7 | Stone settings that MatrixGold has and we lacked |
 | gaps C worn and linked | [gaps-c](handover/sessions/gaps-c.md) | `gaps-c-follow-and-worn` | f67edc09 (d7c44a9b is WIP, red) | One size changes, all follows; clasps, chains, bangles |
 | craft: lettering, settings | [craft](handover/sessions/craft.md) | `knowledge-craft` | 3f2428f3 (4f3e3d06 is WIP) | Arabic names cut from plate; decision open: wider hidden bar |
-| masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | @masters@ | Decision rows, openwork, unseen sides |
+| masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | 87b4895 | Decision rows, openwork, unseen sides |
 | pool | [pool](handover/sessions/pool.md) | `knowledge-pool` | b385875d | Holds design, world, workshop, masters. Gap 13.8 %, 52 open questions |
 | examiner | [examiner](handover/sessions/examiner.md) | `knowledge-examiner` | page only | Sealed round 4 ready. **Session left open: it holds the only copy** |
 | ram's head | [ram](handover/sessions/ram.md) | `opus-sculptor-2` | 4b872cf (clay a316c77) | Judges: MEND FIRST; points 3 to 6 not begun |
