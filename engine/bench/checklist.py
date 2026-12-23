@@ -91,11 +91,12 @@ def _groups(assembly) -> int:
 def assembly_failures(order: Order, assembly) -> list[str]:
     """CHECKLIST "Worn": separate castings and a bracelet's links move freely and cannot come apart. An order is one
     thing, or two earrings; a swivel ring's pins are bench.swivel's to check; a single-body bangle has no links."""
-    things = order.bodies if order.swivel else 2 if order.kind == 'earrings' else 1
+    pair = order.kind in ('earrings', 'cufflinks')
+    things = order.bodies if order.swivel else 2 if pair else 1
     if assembly is None:
         needed = order.bodies > things or (order.kind == 'bracelet' and not order.bangle)
         return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
-    if order.kind == 'earrings':    # the two of the pair hang on nothing but their own ear
+    if pair:    # the two of the pair hang on nothing but their own ear
         failures = bracelet_check.body_failures(assembly) or (
             bracelet_check.clearance_failures(assembly) + bracelet_check.link_failures(assembly))
         if _groups(assembly) > things:
@@ -215,6 +216,27 @@ def size_failures(order: Order, gate) -> list[str]:
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
 
 
+# the sizes a dress piece is worn at, mm: a cufflink's face across, a tie bar's length (retail guides, search snippets:
+# taxonomy cufflinks.*, tie_bar.clip; a skinny tie takes 25, a wide one 57)
+DRESS_MM = {'cufflinks': (14.0, 19.0), 'tie_bar': (25.0, 57.0)}
+DRESS_TOL_MM = 0.5
+
+
+def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
+    """A cufflink's face (+Z out: the wider of X and Y, each casting) or a tie bar's length against the order."""
+    if order.kind not in DRESS_MM:
+        return []
+    low, high = DRESS_MM[order.kind]
+    if order.length_mm is None:
+        return ['size: not measured: the order has no size (Order.length_mm)']
+    if not low <= order.length_mm <= high:
+        return [f'size: {order.length_mm:.0f} mm ordered, a {order.kind} is worn at {low:.0f} to {high:.0f} mm']
+    parts = sent.split(only_watertight=False) if order.kind == 'cufflinks' else [sent]
+    got = [float(np.ptp(p.bounds, 0)[:2].max()) for p in parts]
+    return [f'size: {g:.2f} mm, ordered {order.length_mm:.1f}: {g - order.length_mm:+.2f} mm off'
+            for g in got if abs(g - order.length_mm) > DRESS_TOL_MM]
+
+
 def casting_failures(cast: dict) -> list[str]:
     """castability.analyse's report: the checks that stop the casting."""
     return [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
@@ -299,6 +321,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
+    failing += dress_failures(order, sent)
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}

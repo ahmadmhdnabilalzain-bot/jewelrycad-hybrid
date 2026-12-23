@@ -44,11 +44,13 @@ TOOL_PACKAGES = ('bench', 'cad', 'joints', 'seats')             # dotted names l
 
 FAMILY_WORDS = {
     'ring': r'(?<!jump )(?<!seat )(?<!gallery )(?<!rail )\b(?:ring|signet)s?\b',
-    'bracelet': r'\b(?:bracelet|bangle|kada|cuff)s?\b',
+    'bracelet': r'\b(?:bracelet|bangle|kada|cuff(?![ -]?link))s?\b',
     'necklace': r'\bnecklaces?\b',
     'pendant': r'\b(?:pendant|key)\b',
     'earring': r'\b(?:earrings?|studs)\b',
     'brooch': r'\bbrooch\b',
+    'cufflinks': r'\bcuff ?links?\b',
+    'tie_bar': r'\btie[ _-](?:bar|clip)s?\b',
 }
 WEAK_FAMILY_WORDS = {'ring': r'\b(?:band|shank)\b', 'bracelet': r'\bwrist\b'}       # only when no word above is found
 

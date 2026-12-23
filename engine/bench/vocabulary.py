@@ -45,7 +45,7 @@ def _terms(rel: str, sections: tuple[str, ...]):
 @functools.lru_cache(maxsize=1)
 def kinds() -> dict[str, Term]:
     """The kinds of piece."""
-    return {t.id: t for t in _terms(TAXONOMY, ('piece_types',))}
+    return {t.id: t for t in _terms(TAXONOMY, ('piece_types', 'bench_kinds'))}
 
 
 @functools.lru_cache(maxsize=1)
