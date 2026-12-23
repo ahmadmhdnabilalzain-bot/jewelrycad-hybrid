@@ -18,6 +18,7 @@ import math
 from dataclasses import dataclass, replace
 from dataclasses import fields as dataclass_fields
 
+import bead_choice
 import export
 import gem_weight
 import manifold3d as m3d
@@ -54,6 +55,10 @@ CREVICE_MM = 0.13            # twice the 65 um pixel
 LOOK_OUT_MM = 9.0            # skin that meets metal nearer than this in front of it cannot be reached by a setter
 WALL_MM = 1.0                # `thicken`: seat 0.17, 0.35 behind it, and room for the culet of a 1.2 mm stone
 BEADS = 3                    # held beads each stone needs
+THIN_MM = 0.05               # places this near each other are one choice to the exact chooser
+MOST_PLACES = 4000           # the exact chooser takes a whole field only up to this many places
+NUDGE_SHARE = 0.05           # of the pitch: how far a stone may give way to find its beads
+SHIFT_WAYS = 16              # directions tried, at three distances, before it is given up
 PLANS = 6                    # bead plans tried before a stone is given up
 BEAD_SIZES = (0.35, 0.40, 0.45)        # figurative pave beads (engine_defaults.yaml pave.beads.figurative)
 HOLD_MM = (0.075, 0.12)      # how far a bead reaches over a girdle: least to hold it, most it may cover
@@ -881,11 +886,9 @@ def _covers(laid: _Seats, p, n, size, stone, at, over_mm: float | None) -> np.nd
     return (np.hypot(wide, into_dome) < r - .005) & (up > -under[:, None] - seats.RULES['bead_embed'])
 
 
-def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | None = None,
-               first=None) -> tuple[_Beads, np.ndarray]:
-    """Shared beads, those first that hold the most stones: (beads, held beads per stone, well apart round it). small: the
-    smallest size wherever it holds as many. first: per stone, how much a bead that holds it is worth (1 each)."""
-    first = np.ones(len(laid.d)) if first is None else first
+def _bead_options(skin: _Skin, laid: _Seats, over_mm: float | None) -> tuple:
+    """Places where a bead may stand: (p, normal, size, stone it is sized for, near stones, its direction round them,
+    which of them it holds)."""
     p, size = _bead_places(skin, laid)
     n = skin.clay.normal(p)
     at, over, turn = _reach(laid, p, n, size)
@@ -894,6 +897,16 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
     holds = over >= HOLD_MM[0]
     big = np.where(holds, laid.d[at], laid.d[at[:, :1]]).max(1)
     holds &= _covers(laid, p, n, size, big, at, over_mm)
+    return p, n, size, big, at, turn, holds
+
+
+def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | None = None,
+               first=None, options=None) -> tuple[_Beads, np.ndarray, np.ndarray]:
+    """Shared beads, those first that hold the most stones: (beads, held beads per stone, well apart round it, the places
+    taken). small: the smallest size wherever it holds as many. first: per stone, how much a bead that holds it is worth
+    (1 each)."""
+    first = np.ones(len(laid.d)) if first is None else first
+    p, n, size, big, at, turn, holds = options or _bead_options(skin, laid, over_mm)
     held = [[] for _ in laid.d]
     free, chosen = np.ones(len(p), bool), []
     use = np.where(holds, first[at], 0.0)               # what a bead adds: `first` for each stone that still needs it there
@@ -906,7 +919,7 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
         chosen.append(best)
         apart = np.linalg.norm(p - p[best], axis=1)
         mean = (size + size[best]) / 2
-        free &= ((apart <= FUSED * mean) & (apart > .4 * mean)) | (apart >= mean + CREVICE_MM + .02)
+        free &= _beside(apart, mean)
         for s in at[best][holds[best]]:
             held[s].append(turn[best][at[best] == s][0])
             mine = at == s
@@ -916,7 +929,74 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
     c = np.array(chosen, int)
     # a stone open over more than the gate's share of its round is short, however many beads stand on the other side
     count = [min(_apart(h), BEADS - 1) if _one_sided(h) else _apart(h) for h in held]
-    return _Beads(p[c], n[c], size[c], big[c]), np.array(count)
+    return _Beads(p[c], n[c], size[c], big[c]), np.array(count), c
+
+
+def _beside(apart, mean):
+    """Can two beads of mean diameter `mean` stand this far apart: run into one grain, or keep a crevice."""
+    return ((apart <= FUSED * mean) & (apart > .4 * mean)) | (apart >= mean + CREVICE_MM + .02)
+
+
+def _assigned(options: tuple, laid: _Seats, taken: np.ndarray, short: np.ndarray) -> tuple[_Beads | None, np.ndarray]:
+    """The beads round the short stones chosen again, exactly (bead_choice); every other bead stands. None: some stone
+    there still cannot be held, with the second result saying which."""
+    p, n, size, big, at, turn, holds = options
+    wanted = short
+    for widen in range(3):  # the short stones' own beads first, then their neighbours' too, then the whole field
+        freed = taken[(holds[taken] & wanted[at[taken]]).any(1)]
+        fixed = np.setdiff1d(taken, freed)
+        mine = wanted.copy()
+        mine[at[freed][holds[freed]]] = True
+        open_ = (holds & mine[at]).any(1)
+        for k in fixed:
+            open_ &= _beside(np.linalg.norm(p - p[k], axis=1), (size + size[k]) / 2)
+        cand = np.flatnonzero(open_)
+        if len(cand) > MOST_PLACES:  # a large piece: places a hair apart count as one, then give up widening
+            cand = cand[np.unique(np.c_[np.round(p[cand] / THIN_MM), size[cand]], axis=0, return_index=True)[1]]
+            if len(cand) > MOST_PLACES:
+                break
+        pairs = cKDTree(p[cand]).query_pairs(float(size.max()) + CREVICE_MM + .02, output_type='ndarray')
+        a, b = cand[pairs[:, 0]], cand[pairs[:, 1]]
+        apart = np.linalg.norm(p[a] - p[b], axis=1)
+        clash = pairs[~_beside(apart, (size[a] + size[b]) / 2)].tolist()
+        stones = np.flatnonzero(mine)
+        chosen, dropped = bead_choice.choose(
+            [[(i, turn[c][at[c] == s][0]) for i, c in enumerate(cand) if (holds[c] & (at[c] == s)).any()] for s in stones],
+            clash, len(cand), [[turn[k][at[k] == s][0] for k in fixed if (holds[k] & (at[k] == s)).any()] for s in stones])
+        if not dropped.any():
+            c = np.r_[fixed, cand[sorted(chosen)]].astype(int)
+            return _Beads(p[c], n[c], size[c], big[c]), dropped
+        stuck = np.zeros(len(laid.d), bool)
+        stuck[stones[dropped]] = True
+        near = cKDTree(laid.p).query_ball_point(laid.p[wanted], 2.0 * float(laid.d.max()))
+        wanted = wanted.copy()
+        wanted[np.concatenate(near).astype(int)] = True
+        if widen == 1:
+            wanted[:] = True
+    return None, stuck
+
+
+def _shifted(skin: _Skin, laid: _Seats, stuck: np.ndarray, small: bool, over_mm: float | None) -> tuple | None:
+    """What a setter does before giving a stone up: the stuck stones alone move a little, up to NUDGE_SHARE of the pitch,
+    every girdle gap kept: (seats, beads) where every stone is then held. Not with a mirror: its image would have to move."""
+    if skin.mirror is not None:
+        return None
+    frames = np.array(laid.frames)
+    for share, k in ((s, k) for s in (0.4, 0.7, 1.0) for k in range(SHIFT_WAYS)):  # round each stone, small moves first
+        turn = 2 * math.pi * k / SHIFT_WAYS
+        way = math.cos(turn) * frames[:, :3, 0] + math.sin(turn) * frames[:, :3, 1]
+        far = share * NUDGE_SHARE * (laid.d + GAP_MM) * stuck
+        p = np.where(stuck[:, None], skin.drop(laid.p + far[:, None] * way, 1), laid.p)
+        new = _Seats(p, laid.n, laid.d, laid.field, laid.material)
+        if stone_gap.close_pairs(_set_stones(new), stone_gap.FLOOR_MM):
+            continue
+        options = _bead_options(skin, new, over_mm)
+        beads, count, taken = _bead_plan(skin, new, small, over_mm, None, options)
+        if (count < BEADS).any():
+            beads = _assigned(options, new, taken, count < BEADS)[0]
+        if beads is not None:
+            return new, beads
+    return None
 
 
 def _one_sided(turns) -> bool:
@@ -940,15 +1020,21 @@ def _hold_all(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | N
     while True:
         if not len(laid.d):
             raise ValueError('no stone of these fields can be held by three beads: the outlines are too narrow for these sizes')
-        plans = []
+        plans, options = [], _bead_options(skin, laid, over_mm)
         for _ in range(PLANS):
-            beads, count = _bead_plan(skin, laid, small, over_mm, first)
+            beads, count, taken = _bead_plan(skin, laid, small, over_mm, first, options)
             short = count < BEADS
             if not short.any():
                 return laid, beads, left_out
-            plans.append(short)
+            plans.append((short, taken))
             first = np.where(short, 2 * first, first)
-        short = min(plans, key=np.count_nonzero)
+        short, taken = min(plans, key=lambda plan: np.count_nonzero(plan[0]))
+        beads, stuck = _assigned(options, laid, taken, short)
+        if beads is not None:
+            return laid, beads, left_out
+        moved = _shifted(skin, laid, stuck, small, over_mm)
+        if moved is not None:
+            return moved[0], moved[1], left_out
         if skin.mirror is not None:
             image = symmetry.reflect(laid.p[short], skin.mirror.normal, skin.mirror.offset)
             short |= cKDTree(image).query(laid.p)[0] < .05
@@ -1101,6 +1187,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     bed, crowded = _open_gaps(skin, _fill(skin, bed, fields) if fill else bed, fields, normal_mm)
     bed, thin_fillers = _keep_off_thin(skin, bed, fields, normal_mm)      # takes stones off or makes them smaller: gaps only grow
     laid = _seats(skin, bed, normal_mm)
+    as_laid = laid.p
     laid, beads, left_out = _hold_all(skin, laid, grains == 'round', bead_over_mm)
     if metal is None:
         metal = C.finish(clay)[0]
@@ -1138,7 +1225,8 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     if lost:                                            # on the stones themselves, so that the sign-off fails the piece
         stones = [replace(s, extra={**s.extra, 'photo_problems': tuple(lost)}) for s in stones]
     gaps = _girdle_gaps(laid)
-    report = {'stones': len(stones), 'laid_as_seen': laid_first, 'left_out_no_room': no_room.round(2).tolist(),
+    report = {'moved_for_beads_mm': round(float(cKDTree(as_laid).query(laid.p)[0].max()), 3),
+              'stones': len(stones), 'laid_as_seen': laid_first, 'left_out_no_room': no_room.round(2).tolist(),
               'clicked_over_the_outline': hanging,
               'left_out_unheld': left_out, 'left_out_thin': [c for c in thin if not c['now']],
               'changed_for_gap': crowded, 'resized': resized,
