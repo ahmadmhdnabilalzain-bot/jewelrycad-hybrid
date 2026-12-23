@@ -116,6 +116,27 @@ def test_one_blender_stays_open_between_commands_until_the_job_ends():
             bench.close()
 
 
+def test_a_readers_question_can_travel_to_another_machine():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        readers = play.Readers(d / 'readers')
+        readers.until = time.monotonic()                        # nobody answers here
+        picture = {'type': 'image', 'source': {'media_type': 'image/png', 'data': 'iVBORw0KGgo='}}
+        try:
+            readers.say([{'content': [picture, {'type': 'text', 'text': 'which is it?'}]}], 'You are a jeweller.')
+        except play.NoAnswer:
+            pass
+        ask = d / 'readers' / 'ask_001'
+        assert play.main(['ask-pack', str(ask), str(d / 'out')]) == 0
+        names = sorted(f.name for f in (d / 'out').iterdir())
+        assert names == ['picture_00.png', 'prompt.md', 'schema.json'], names
+        prompt = (d / 'out' / 'prompt.md').read_text()
+        assert '[look at picture_00.png]' in prompt and str(d) not in prompt, prompt
+        (d / 'out' / 'answer.txt').write_text('the first')
+        assert play.main(['answer', str(ask), str(d / 'out' / 'answer.txt')]) == 0
+        assert play.main(['ask-pack', str(ask), str(d / 'out')]) == 1, 'nothing is packed over another question'
+
+
 if __name__ == '__main__':
     tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
     for name, fn in tests:
