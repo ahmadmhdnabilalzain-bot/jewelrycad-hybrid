@@ -393,7 +393,7 @@ parts:
   - match: [style.art_nouveau]
     skills: ['agent/skills/styles_western.md#Art Nouveau']
   - match: [style.art_deco]
-    skills: ['agent/skills/styles_western.md#Art Deco']
+    skills: ['agent/skills/styles_western.md#Art Deco: stepped geometric, baguettes, black onyx']
   - match: [style.retro]
     skills: ['agent/skills/styles_western.md#Retro']
   - match: [style.contemporary, style.minimal]

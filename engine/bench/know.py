@@ -48,7 +48,8 @@ NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is lef
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
             'one', 'does', 'differ', 'usual', 'usually', 'typical', 'common', 'make', 'made', 'piece', 'pieces', 'jewelry',
             'jewellery', 'kind', 'way', 'get', 'used', 'use', 'someone', 'your', 'you',
-            'photo', 'photos', 'show', 'shows', 'say', 'says', 'build', 'order', 'no', 'not'])   # how a builder frames any question
+            'photo', 'photos', 'show', 'shows', 'say', 'says', 'build', 'order', 'no', 'not',
+            'look', 'looks', 'like', 'too', 'there', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
