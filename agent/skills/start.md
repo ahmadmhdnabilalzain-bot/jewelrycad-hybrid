@@ -76,6 +76,9 @@ on an outline, so that shape, count and place are wrong only where the reading i
   On a view with the side showing (lean 40 degrees or more), `basket_low: [x, y]` (the foot's point furthest out) gives
   the depth; else start.md says `depth not seen`: ask the customer instead of a dome or plate: the library's claw
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
+- **A bead-set cluster** (beads stand in front of the stones, so the finder cuts a stone into pieces): mark two lists on
+  the element, `stones: [[x, y, width]]` (the big faceted fields, width in photo px) and `beads: [[x, y]]` (the small round
+  metal spots between them). The marks are taken as they are and checked: 3 or more beads round every stone.
 - **Stones**: each `shape: stones` field is seated in the front of the drafted body (beads up to 1.4 mm, the
   library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.
   No claw or bead stands above a stone's table: the draft dresses them down to it.

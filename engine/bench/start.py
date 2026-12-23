@@ -38,6 +38,8 @@ BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger 
 BEAD_STONE_MIN_MM = 0.6   # under it the library's bead seat fails its own stone check: beads are too big for the stone
 HAND_SET_MIN_MM = 0.8     # under it nobody sets beads by hand: the reading is doubted, not the bench
 CROWD_MOVE_MM = 0.1       # the most a crowded stone moves from where it was read
+BEADS_ROUND = 3
+BEAD_ROUND_D = 0.85       # a stone's own beads stand within this many of its widths from its middle
 HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
@@ -510,6 +512,17 @@ def _give_way(specs: list) -> None:
         spec['position'] = p.tolist()
 
 
+def beads_of(stones: list, beads: list) -> str:
+    """The two marked lists held against each other: in a bead setting every stone has BEADS_ROUND beads or more round
+    it, one bead often shared. -> the line for start.md."""
+    said = f'{len(stones)} stones and {len(beads)} beads marked'
+    at = np.asarray(beads, float)
+    bare = [[round(x), round(y)] for x, y, d in stones if (np.linalg.norm(at - (x, y), axis=1) < BEAD_ROUND_D * d).sum() < BEADS_ROUND]
+    if not bare:
+        return f'{said}, {BEADS_ROUND} or more beads round each'
+    return f'{said}; fewer than {BEADS_ROUND} beads round the stone at {", ".join(map(str, bare))}: a bead taken for a stone, or a bead not marked'
+
+
 def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
@@ -657,7 +670,10 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             if on != 'band' or shape != 'plate':
                 raise ValueError(f'element {name!r}: `on: band` seats a plate on the band; got on {on!r}, shape {shape!r}')
             part['on'] = on
-        if shape == 'stones':
+        if shape == 'stones' and e.get('stones'):                       # marked by the agent: taken as they are
+            made['stones'] = [[float(v) for v in row] for row in e['stones']]
+            part['read'] = beads_of(made['stones'], e['beads']) if e.get('beads') else f"{len(made['stones'])} stones marked"
+        elif shape == 'stones':
             got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]

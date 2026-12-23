@@ -513,6 +513,14 @@ def test_crowded_stones_move_apart_at_most_a_tenth_each_and_none_is_dropped():
     assert abs((x[3] - x[2]) - .6) < .02, x                                      # .4 apart: .1 each, no more
 
 
+def test_marked_stones_are_checked_against_the_marked_beads():
+    stones = [[100, 100, 60], [200, 100, 60]]
+    beads = [[60, 100], [100, 60], [100, 140], [150, 100], [240, 100]]              # the right one has only two
+    said = start.beads_of(stones, beads)
+    assert said == '2 stones and 5 beads marked; fewer than 3 beads round the stone at [200, 100]: a bead taken for a stone, or a bead not marked'
+    assert start.beads_of(stones[:1], beads) == '1 stones and 5 beads marked, 3 or more beads round each'
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q
