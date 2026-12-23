@@ -8,10 +8,13 @@ from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import joints as J  # noqa: E402
-from bench import pearls  # noqa: E402
+from bench import pearls, pin_catch  # noqa: E402
+from cad import bracelets as K  # noqa: E402
+from cad.bracelets.bangle import hinged_halves  # noqa: E402
 from joints import catches, worn  # noqa: E402
 from joints.base import box  # noqa: E402
 from joints.check import closed_failures, motion_failures, release_failures, sound_failures  # noqa: E402
@@ -127,6 +130,47 @@ def test_half_drilled_pearl_cup_holds_the_peg_and_leaves_the_pearl_clear():
         assert (cup ^ pearl).volume() < 1e-4, (d, (cup ^ pearl).volume())
         assert cup.min_gap(pearl, 1.0) <= 0.06, 'the cup does not reach the pearl'
     refused(lambda: pearls.cup(pearls.drilled_pearl(8.0, (0, 0, 0)), diameter=7.9), 'diameter')
+
+
+def test_a_collar_is_the_hinged_bangle_at_a_neck_length_and_opens_past_a_neck():
+    for length in (340.0, 430.0):
+        design = K.Design('bangle_hinged', K.Order(length_mm=length))
+        halves, _, inner, _ = hinged_halves(design)
+        assert K.failures(K.build(design), design) == [], length
+        for deg in (0.0, halves.motion.hi / 2, halves.motion.hi):
+            assert J.check.overlap(halves.bottom, halves.opened(deg)) <= J.check.OVERLAP_MM3, (length, deg)
+        assert (halves.bottom ^ halves.opened(0.5, pressed=False)).volume() > 0, 'the catch does not hold'
+        mouth = 2 * inner[0] * np.sin(np.radians(halves.motion.hi) / 2)
+        assert mouth > 0.55 * inner[0], ('the collar does not open wide enough to get on', mouth)
+
+
+def test_a_fibula_carries_the_brooch_pin_which_shuts_holds_and_swings_open():
+    for length in (38.0, 42.0, 45.0):
+        bow = worn.fibula_bow(length)
+        catch = pin_catch.closure(bow, at=(0, 0, 0))
+        casting = catch.fit(bow)
+        assert worn.fibula_failures(catch, casting) == [], (length, worn.fibula_failures(catch, casting))
+    refused(lambda: worn.fibula_bow(90.0), '38', '45')
+
+
+def test_the_two_hoops_of_a_gimmel_turn_on_one_rivet_and_do_not_come_apart():
+    for bore in (15.0, 17.35, 21.0):
+        j = worn.gimmel(bore)
+        assert worn.hinge_failures(j) == [], (bore, worn.hinge_failures(j))
+    j = worn.gimmel(17.35)
+    headless = j.body('pin').solid ^ box((-9, 9), (-1.4, 1.4), (-99, 99))
+    assert any('comes out' in s for s in worn.hinge_failures(with_body(j, 'pin', headless))), 'a headless rivet held'
+    refused(lambda: worn.gimmel(30.0), '14', '23')
+
+
+def test_a_buckle_ring_is_one_casting_with_a_clear_finger_hole():
+    for bore, width in ((15.0, 4.0), (17.35, 6.0), (21.0, 8.0)):
+        ring = worn.buckle_ring(bore, width)
+        assert ring.solid.status() == m3d.Error.NoError and len(ring.solid.decompose()) == 1, (bore, width)
+        finger = m3d.Manifold.cylinder(30, bore / 2 - 0.02, bore / 2 - 0.02, 360, True).rotate([90, 0, 0])
+        assert (ring.solid ^ finger).volume() < 1e-6, (bore, width, (ring.solid ^ finger).volume())
+        assert ring.solid.bounding_box()[5] > bore / 2 + 2 * ring.dims['thickness'], 'the strap end does not lie over'
+    refused(lambda: worn.buckle_ring(17.35, 2.0), '4', '8')
 
 
 if __name__ == '__main__':

@@ -72,7 +72,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
       - 'agent/CHECKLIST.md#Worn?Ring'
       - 'agent/CHECKLIST.md#Worn?scratches'
-    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py', 'engine/joints/worn.py#ring_guard']
+    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py', 'engine/joints/worn.py#ring_guard', 'engine/joints/worn.py#gimmel', 'engine/joints/worn.py#buckle_ring']
   ring.band:
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Thin fashion shank'
@@ -147,7 +147,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
     skills: [agent/skills/necklaces.md, agent/skills/clasps.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
-            'engine/joints/rings.py', 'engine/joints/box_clasp.py', 'engine/joints/catches.py']
+            'engine/joints/rings.py', 'engine/joints/box_clasp.py', 'engine/joints/catches.py', 'engine/cad/bracelets/bangle.py']
   pendant:
     hangs:
       - 'agent/skills/necklaces.md#Does it hang right'
@@ -192,7 +192,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
     skills: [agent/skills/pendants.md]
-    tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
+    tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py', 'engine/joints/worn.py#fibula_bow']
   cufflinks:
     tools: ['engine/cad/dress.py#cufflinks']
   tie_bar:

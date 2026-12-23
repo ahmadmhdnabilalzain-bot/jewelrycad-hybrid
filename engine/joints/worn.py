@@ -5,10 +5,14 @@ Sizes and where they come from (knowledge grade; every C is a range: ask the cas
   slide loop   chain 1 to 8 mm wide, 0.8 to 4 thick, 0.3 play all round (CONVENTIONS section 5, parts that move).
   charm bead   bore 4.0 to 5.5 mm (C: European beads are sold for about 4.5 to 5; ask which bracelet).
   stopper      a silicone ring in a groove (C; bought, ask the supplier for its sheet), 0.4 under the chain to grip it.
+  fibula       38 to 45 long, a bow hung under the pin of bench.pin_catch (its pin back is 25.4 to 50.8 long, FCW-111).
+  gimmel       two half hoops, 2.0 wide and 1.8 thick, on a bought 0.6 rivet (GLBR-0020); bore 14 to 23.
+  buckle ring  one casting: strap 1.2 thick, 4 to 8 wide (C); frame and tongue 1.0 wire.
   ring guard   0.75 to 3 US sizes (0.8128 mm each, ring_sizes_us.csv); strip 0.6 thick (C).
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import NamedTuple
 
 import manifold3d as m3d
@@ -16,8 +20,8 @@ import numpy as np
 
 import findings as F
 
-from .base import Anchor, Body, CLEARANCE, Joint, JointError, Motion, box, cylinder_x, rivet, union
-from .check import closed_failures, escape_offset, motion_failures, sound_failures
+from .base import Anchor, Body, CLEARANCE, HEAD_PLAY, Joint, JointError, Motion, box, cylinder_x, rivet, union
+from .check import closed_failures, escape_offset, motion_failures, pull_failures, sound_failures
 from .earwire import EAR_X, PIVOT_HOLE, PIVOT_PIN, PIVOT_R, _clevis, _pin_bore
 
 US_SIZE_MM = 0.8128
@@ -164,3 +168,88 @@ def ring_guard(bore: float, sizes_down: float, band_width: float, karat: int = 1
     foot = arc((rn + min(out, r)) / 2, np.array([min(meets, span)]))[0]
     return Part(solid, {'bore_after': round(bore - h, 3), 'thickness': t, 'ends_deg': round(float(np.degrees(span)), 1),
                         'solder_at': (round(float(foot[0]), 3), round(float(foot[1]), 3))})
+
+
+FIBULA, BORE = (38.0, 45.0), (14.0, 23.0)   # over 45 the longest bought pin (50.8) no longer spans the feet
+
+
+def fibula_bow(length: float = 45.0, karat: int = 18) -> m3d.Manifold:
+    """The bow of a fibula, face +Z, its two ends at y = 0 and the arch hanging below them (-Y). It takes the brooch's
+    own pin: c = pin_catch.closure(bow, at=(0, 0, 0)); casting = c.fit(bow); fibula_failures(c, casting)."""
+    _within(length, FIBULA, 'fibula: length (mm)')
+    d = F.karat_value(2.4, 'round', karat)
+    half, depth = length / 2, length / 4
+    arch = [(half * np.cos(a), depth * np.sin(a), 0.0) for a in np.linspace(np.pi, 2 * np.pi, 48)]
+    feet = [m3d.Manifold.cylinder(2.0, 3.5, 3.5, 96).translate([x, 0, -1.0]) for x in (-half, half)]
+    return union([F.wire_path(arch, d, n=32), *feet])
+
+
+def fibula_failures(catch, casting: m3d.Manifold) -> list[str]:
+    """The pin back's own checks, less the one a fibula is made to break: its pin shows under the bow."""
+    return [line for line in catch.failures(casting) if 'stands past the outline' not in line]
+
+
+def hinge_failures(joint: Joint) -> list[str]:
+    """[] when the two sides swing free about the pivot and nothing comes off it. The pull is tried on the metal within
+    3.5 mm of the axis: the search tips a body about its own middle, which lifts a large hoop clean off a pin it cannot
+    leave. Cutting the rest away can only make leaving easier."""
+    o, axis = np.array(joint.motion.origin), np.abs(np.array(joint.motion.axis))
+    size = np.where(axis > 0.5, 100.0, 3.5)
+    near = box(*[(float(c - h), float(c + h)) for c, h in zip(o, size)])
+    knuckle = replace(joint, bodies=tuple(replace(b, solid=b.solid ^ near) for b in joint.bodies))
+    return sound_failures(joint) or closed_failures(joint) + motion_failures(joint) + pull_failures(knuckle)
+
+
+def _hoop(r_in: float, r_out: float, y0: float, y1: float) -> m3d.Manifold:
+    return _turned([(r_in, y0), (r_out, y0), (r_out, y1), (r_in, y1)])
+
+
+def gimmel(bore: float = 17.35, karat: int = 18) -> Joint:
+    """A gimmel ring's two hoops (finger axis Y, head +Z), riveted at the bottom: on the finger they lie as one band,
+    off it one swings out. Model the hands or the settings onto the two tops."""
+    _within(bore, BORE, 'gimmel: bore (mm)')
+    t, w, apart = F.karat_value(1.8, 'flat', karat), 2.0, 0.1
+    r = bore / 2
+    z = -(r + t / 2)
+    hole = cylinder_x(-5, 5, PIVOT_HOLE / 2).rotate([0, 0, 90]).translate([0, 0, z])
+    a = _hoop(r, r + t, -w - apart / 2, -apart / 2) - hole
+    b = _hoop(r, r + t, apart / 2, w + apart / 2) - hole
+    pin = rivet(w + apart / 2 + HEAD_PLAY, PIVOT_HOLE, PIVOT_PIN).rotate([0, 0, 90]).translate([0, 0, z])
+    spec = {'item': 'rivet wire', 'qty': 1, 'spec': f'{PIVOT_PIN} mm, same karat', 'note': 'peened after polishing'}
+    bodies = (Body('hoop_a', a, 'a'), Body('pin', pin, 'a', cast=False, bought=spec), Body('hoop_b', b, 'b'))
+    anchors = {'a': Anchor((0, -w / 2, r + t), (0, 0, 1), w, t), 'b': Anchor((0, w / 2, r + t), (0, 0, 1), w, t)}
+    return Joint('gimmel', bodies, anchors, apart, Motion('rotate', (0, 1, 0), 0.0, 90.0, (0.0, 0.0, z)),
+                 dims={'bore': bore, 'thickness': t, 'width': 2 * w + apart},
+                 notes=('two castings; each hoop is hallmarked',))
+
+
+def buckle_ring(bore: float = 17.35, width: float = 6.0, karat: int = 18) -> Part:
+    """A strap and buckle ring, one casting (finger axis Y, head +Z): the hoop, the strap's end lying over it one step
+    higher with its holes, the buckle frame and tongue on top, a keeper."""
+    _within(bore, BORE, 'buckle ring: bore (mm)')
+    _within(width, (4.0, 8.0), 'buckle ring: width (mm)')
+    t, d = F.karat_value(1.2, 'flat', karat), F.karat_value(1.0, 'round', karat)
+    r = bore / 2
+    out, step = r + t, r + 2 * t - 0.1                  # the end sinks 0.1 into the hoop: one metal
+
+    def at(angle: float, radius: float, y: float = 0.0) -> tuple:
+        return float(radius * np.sin(np.radians(angle))), y, float(radius * np.cos(np.radians(angle)))
+
+    def arc(r_in: float, r_out: float, lo: float, hi: float, wide: float):
+        angles = np.radians(np.linspace(lo, hi, 64))
+        pts = np.vstack([np.c_[r_out * np.sin(angles), r_out * np.cos(angles)],
+                         np.c_[r_in * np.sin(angles), r_in * np.cos(angles)][::-1]])
+        face = m3d.CrossSection([pts[::-1]], m3d.FillRule.Positive)       # angles run from +Z to +X: clockwise
+        return face.extrude(float(wide)).translate([0, 0, -wide / 2]).rotate([90, 0, 0])
+    strap = width * 0.7
+    metal = [_hoop(r, out, -width / 2, width / 2), arc(out - 0.1, step, -15.0, 75.0, strap),
+             arc(out - 0.1, step + 0.6, 52.0, 60.0, width)]
+    top, half_x, half_y = step + d / 2 - 0.2, 2.2, width / 2 + d / 2
+    corners = [(x, y, top) for x, y in ((-half_x, -half_y), (half_x, -half_y), (half_x, half_y), (-half_x, half_y))]
+    metal.append(F.wire_path(corners, d, closed=True, n=24))
+    metal += [F.wire_path([(-half_x, y, top), (half_x, y, top)], d, n=24) for y in (0.0,)]
+    metal += [F.wire_path([(-half_x, s * half_y, top), at(-14.0, r + t / 2, s * width / 4)], d, n=24) for s in (-1, 1)]
+    solid = union(metal)
+    for angle in (30.0, 42.0):
+        solid -= m3d.Manifold.sphere(0.5, 48).translate(list(at(angle, step + 0.15)))
+    return Part(solid, {'bore': bore, 'width': width, 'thickness': t, 'strap': round(strap, 2)})

@@ -49,7 +49,21 @@ guard = worn.ring_guard(bore=17.35, sizes_down=1.0, band_width=2.5)   # .solid, 
 p = pearls.drilled_pearl(8.0, at=(0, 0, 0))     # half-drilled pearl: casting += pearls.cup(p) and p.peg
 ```
 
-A tie bar and cufflinks are in `cad/dress.py`.
+A tie bar and cufflinks are in `cad/dress.py`. A brooch pin with its catch is `bench.pin_catch`.
+
+```python
+from bench import pin_catch
+from cad import bracelets as K
+from joints import worn
+
+collar = K.build(K.Design('bangle_hinged', K.Order(length_mm=380.0)))   # a rigid collar: inside perimeter; about 65 g
+bow = worn.fibula_bow(45.0)                     # 38 to 45 long; the brooch's pin under it
+catch = pin_catch.closure(bow, at=(0, 0, 0))
+assert worn.fibula_failures(catch, catch.fit(bow)) == []
+g = worn.gimmel(bore=17.35)                     # two hoops on one bought rivet
+assert worn.hinge_failures(g) == []
+ring = worn.buckle_ring(bore=17.35, width=6.0)  # .solid, one casting
+```
 
 ## A whole bracelet
 
