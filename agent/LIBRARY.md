@@ -177,23 +177,26 @@ metal, stones = woven.claws(6.5, 6)
 metal, stones = woven.claws(9, 6, wire=1.0)
 ```
 
-## Against the designers' files (`bench.standard`, a1ac6a05)
+## Against the designers' files (`bench.standard`, ac4d37bb)
 
 One example of each part, graded as the work named. Below a designer range is a shortfall to weigh, not a casting
-failure. A bare plate under a border or texture counts against "detail". Parts not listed with a shortfall were inside
-on every measure read (openings, detail, edges, walls, polish, as the work has them).
+failure. A bare plate under a border or texture counts against "detail". "Passes" is inside on every measure read
+(openings, detail, edges, walls, polish, as the work has them); "from" is the low end of the designers' range.
 
 | Part | As | Result |
 |---|---|---|
 | filigree.petal | filigree | passes |
 | granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
-| rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.45 (from 0.73) |
-| shank.lattice | openwork | short: openings 6.6 (from 9.9), detail 0.71 (from 0.73), soft edges 0.03 (from 0.23) |
+| rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.44 (from 0.73) |
+| shank.lattice | openwork | short: openings 6.0 (from 9.9), detail 0.69 (from 0.73), edges 0.01 (from 0.23) |
 | lace_dome.dome | openwork | short: openings 3.5 (from 9.9), detail 0.31 (from 0.73) |
 | gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
+| gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
+| gallery.ring, scroll | openwork | short: openings 6.4 (from 9.9), edges 0.12 (from 0.23) |
+| halo.scalloped, stones not counted | pave | short: detail 0.61 (from 0.66) |
+| woven.claws | openwork | short: openings 7.7 (from 9.9) |
 | border.milgrain | pave | short: detail 0.23 (from 0.66) |
 | border.rope | plain | passes |
 | region.textured | plain | passes |
 | cells.field | plain | passes |
-| halo.scalloped, woven.claws, trellis and scroll galleries | not graded | |
-| star_rosette.rosette | filigree | short: no openings, detail 0.58 (from 0.90), thinnest wire 0.08 (from 0.13) |
+| star_rosette.rosette | filigree | short: no openings, fine detail 0.20 (from 0.62), detail 0.58 (from 0.90) |
