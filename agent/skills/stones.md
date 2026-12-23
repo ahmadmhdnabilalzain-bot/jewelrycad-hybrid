@@ -275,8 +275,17 @@ in 100 on renders) and the size stays as marked. Only where all agree does a mel
 0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
 `start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
 
-**Not accurate enough to order by.** A blind reader, 7 rendered white pieces, 44 stones: size within 10 % on 18
-(12 by the edge alone), median error 11 %, worst 27 %; the rule's last form was set after these marks. The flag and the question to the customer are the result, not the number.
+**Not accurate enough to order by.** Blind readers on rendered white stones; the median / worst size error:
+
+| Pictures | Stones | Median | Worst | Range held the truth |
+|---|---|---|---|---|
+| 7 random settings, clean | 32 | 1.4 % | 10 % | set on these |
+| the same, phone-like (blur, noise, JPEG, warm light) | 32 | 1.4 % | 17 % | 32 of 32 |
+| 2 library pieces, clean | 28 | 2.3 % | 13 % | set on these |
+| the same, phone-like | 25 | 8.4 % | 41 % | 21 of 25 |
+
+A first set of 7 library pieces read far worse (median 12 %, worst 27 %: a white seat taken for the stone). The range is
+about 0.8 mm wide on small stones: ask the customer. No real photo with known stone sizes has been tried.
 
 The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 
