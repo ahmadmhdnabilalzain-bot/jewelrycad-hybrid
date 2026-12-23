@@ -120,10 +120,10 @@ def test_the_session_is_held_to_the_agents_limits():
         assert code == 1, said
         code, said = run('answer', job / 'readers' / 'ask_001', '-', stdin='x')
         assert code != 0, 'an answer to nothing'
-        info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
-        (job / 'play.json').write_text(json.dumps(info | {'started': info['started'] - Limits.minutes * 60 - 1}), encoding='utf-8')
+        (job / 'state.json').write_text(json.dumps({'dollars': 0.0, 'turns': Limits.turns, 'reminders': 0, 'talk': 1,
+                                                     'talk_tokens': 0, 'tries': 0, 'looks': 0}), encoding='utf-8')
         code, said = run(job, 'read', json.dumps({'path': 'photo.png'}))
-        assert code == 3 and 'time' in said, said
+        assert code == 3 and 'allowance' in said, said      # turns (and dollars) end a job; time does not (#114)
         assert json.loads((job / 'result.json').read_text(encoding='utf-8'))['status'] == 'not_finished'
 
 
@@ -153,7 +153,7 @@ def test_a_readers_question_can_travel_to_another_machine():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         readers = play.Readers(d / 'readers')
-        readers.until = time.monotonic()                        # nobody answers here
+        readers.wait_s = 0                                      # nobody answers here
         picture = {'type': 'image', 'source': {'media_type': 'image/png', 'data': 'iVBORw0KGgo='}}
         try:
             readers.say([{'content': [picture, {'type': 'text', 'text': 'which is it?'}]}], 'You are a jeweller.')

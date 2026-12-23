@@ -139,7 +139,6 @@ class Workshop:
     folder: Path                                    # this job's own folder
     hide: tuple[str, ...] = ()                      # in an exam: the design whose own pages stay closed
     sandbox: bool = True
-    deadline: float | None = None                   # time.monotonic() when the job must end
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
@@ -464,7 +463,6 @@ class Workshop:
     def program(self, command, minutes: float, writable: Path | None = None) -> tuple[int | None, str, float]:
         """(code or None when stopped, what it printed, seconds). The whole family of processes ends with it. `writable`:
         one more folder the program may write to, the checker's, which the agent cannot name."""
-        left = minutes * 60 if self.deadline is None else min(minutes * 60, self.deadline - time.monotonic())
         env = {k: os.environ[k] for k in (*TOOL_VARS, 'PATH', 'LANG', 'LD_LIBRARY_PATH') if k in os.environ}
         env |= {'PYTHONPATH': str(ROOT / 'engine'), 'PYTHONDONTWRITEBYTECODE': '1', 'HOME': str(self.folder),
                 'TMPDIR': '/tmp', 'MPLBACKEND': 'Agg'}                                        # and none of our keys
@@ -473,7 +471,7 @@ class Workshop:
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
                               start_new_session=True) as proc:
             try:
-                said, _ = proc.communicate(timeout=max(left, 1))
+                said, _ = proc.communicate(timeout=max(minutes * 60, 1))
                 code = proc.returncode
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
