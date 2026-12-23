@@ -1,4 +1,4 @@
-"""Scores the proof (analysis/proof_plan/README.md, stage 5: 60 never-seen photos, zero failures, one hour each).
+"""Scores the proof (analysis/proof_plan/README.md, stage 5: 60 never-seen photos, zero failures; each one's minutes are recorded).
 
     uv run python tools/proof_score.py new RUN --split sealed           # the photos, through photo_bank.py scorable
     uv run python tools/proof_score.py start RUN p01                    # hands out the photo and starts its clock
@@ -11,7 +11,7 @@ FOLDER is what the agent delivers: its build.py (and the modules it imports) wit
 bench.versions.two_versions beside it (standard/, lightweight/ when there is one, versions.json). A photo that shows no
 jewelry is answered with `deliver RUN p01 --refused "why"`.
 
-A photo passes when it was delivered within the hour and not changed since, its STL is castable as read from disk (and
+A photo passes when it was delivered and not changed since, its STL is castable as read from disk (and
 the lightweight one, or there is a reason for none), a printer and a casting machine say yes, its record agrees with the
 STL, and at least two of three readings say "the same piece" (agent/JUDGE.md). Anything missing is a failure; no photo is
 skipped. build.py runs in a process of its own away from the run (proof_score_build.py); this is not an OS sandbox. Photos are known here by a code (p01 ..) and a hash only: no link, id or name is written or printed, and RUN
@@ -48,8 +48,7 @@ CHECKER = ROOT / 'tools' / 'proof_score_check.py'
 PROOF_SPLIT = 'sealed'
 PER_KIND = 10
 MIN_HARD = 40                # of the 60: sculptural or luxury work (agent/EXAM.md, part 4)
-HOUR_S = 3600
-CHECK_LIMIT_S = 2 * 3600     # the checker's own limit; not part of the photo's hour
+CHECK_LIMIT_S = 2 * 3600     # the checker's own limit; not part of the photo's minutes
 READINGS = 3
 ORDER = {'karat': '18k'}             # an order names no colour: it is read on the photo
 
@@ -277,8 +276,6 @@ def score(run: Path, code: str, row: dict, now=time.time) -> dict:
     end = clock.get('delivered', now())
     line['engines'] = [clock['engine']]
     line['minutes'] = round((end - clock['started']) / 60, 1)
-    if end - clock['started'] > HOUR_S:
-        problems.append('over one hour')
     if 'delivered' not in clock:
         problems.append('not delivered')
         return line

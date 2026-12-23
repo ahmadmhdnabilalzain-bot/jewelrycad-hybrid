@@ -313,7 +313,7 @@ def photo_row(folder: Path, rows: dict) -> dict | None:
     return row | {'id': folder.name}
 
 
-def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.LIMIT_SECONDS,
+def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float | None = None,
                fetch=P.fetch_file) -> dict:
     """One row of the table. `problems` empty and `same` yes is a pass."""
     res = {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,

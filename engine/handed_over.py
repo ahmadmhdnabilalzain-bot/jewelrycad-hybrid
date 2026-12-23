@@ -111,10 +111,9 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def render(job_dir: Path, version: str = 'recommended', by: float | None = None) -> Path:
+def render(job_dir: Path, version: str = 'recommended') -> Path:
     """Draw the catalogue renders of one signed-off version from its STL and stone placements -> their folder.
-    `by` (time.time()): Blender is stopped then and PicturesLate is raised, before the run itself is killed."""
-    import deadline
+    No total time (#114); a picture whose render hangs raises PicturesLate, and the next run draws what is missing."""
     import render as R
     import trimesh
     attempt, rep = _signed_off(job_dir)
@@ -131,24 +130,17 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
-    def draw():
-        mesh = trimesh.load(stl, force='mesh')
-        if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
-            from cad import locket
-            mesh = locket.shut(mesh, rep['shut_mm'])
-        R.render_job(mesh, R.stones_from_manifest(manifest), out,
-                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
-                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
-
-    if by is None:
-        draw()
-    else:
-        try:
-            deadline.watched(draw, by)
-        except deadline.Stopped as e:
-            if not e.out_of_time:
-                raise
-            raise PicturesLate(f'the {version} pictures are not finished, {e}; the signed-off files are kept') from e
+    mesh = trimesh.load(stl, force='mesh')
+    if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
+        from cad import locket
+        mesh = locket.shut(mesh, rep['shut_mm'])
+    R.render_job(mesh, R.stones_from_manifest(manifest), out,
+                 metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
+                 invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
+    report = out / 'render_report.json'
+    if report.is_file() and R.HUNG in report.read_text(encoding='utf-8'):
+        hung = [f'{m["option"]} {m["view"]}' for m in _read(report)['missing'] if R.HUNG in str(m.get('why'))]
+        raise PicturesLate(f'the {version} pictures {", ".join(hung)} never finished; the signed-off files are kept')
     (out / 'drawn.sha256').write_text(_sha256(stl), encoding='utf-8')
     return out
 

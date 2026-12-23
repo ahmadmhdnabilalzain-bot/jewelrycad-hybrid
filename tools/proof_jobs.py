@@ -1,13 +1,13 @@
 """The score of the agent's jobs: one photo in, both weights out, castable, the same piece by readers who built nothing,
-within one hour (HANDOVER.md §1).
+its minutes recorded (HANDOVER.md §1; no time limit, #114).
 
     uv run python tools/proof_jobs.py <set.yaml | RUN/run.json> <job folder or folder of jobs>...
 
 The photos that count are those of the set, never the folders shown: a set file of tools/proof_run.py (id, kind,
 photo.sha256, size, expect) or the run.json of `tools/proof_score.py new`. A job of `python -m jeweller.play` is matched
 to its photo by the SHA-256 it recorded at `start`. A photo fails with no job, with more than one, with a job that has no
-result (out of time, stopped), or with anything short of a delivery. Its hour runs from the time it was handed out in the
-committed record (analysis/proof_plan/photos/spent.txt), so a second try in a fresh folder gets no new hour; a photo not
+result (out of time, stopped), or with anything short of a delivery. Its minutes run from the time it was handed out in the
+committed record (analysis/proof_plan/photos/spent.txt), so a second try in a fresh folder gets no new clock; a photo not
 in the record is timed by its job alone, and the score says it is practice.
 
 This reads what the jobs recorded. The files are judged again from disk by `proof_score.py deliver` and `check`.
@@ -30,7 +30,6 @@ import proof_score  # noqa: E402
 from bench import judging  # noqa: E402
 from bench.finished import REASON_UP_TO_G  # noqa: E402
 
-HOUR_MIN = 60
 SAME_MM = 0.02
 
 
@@ -145,8 +144,6 @@ def score(row: dict, jobs: list, spent: int | None, now: float) -> dict:
             return line
         result = proof_score._read(folder / 'result.json')
         line['minutes'] = round((started - since) / 60 + result['minutes'], 1)
-        if line['minutes'] > HOUR_MIN:
-            problems.append('over one hour')
         status = result['status']
         if row['refusal']:
             if status != 'needs_better_photo':

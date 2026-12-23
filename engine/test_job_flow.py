@@ -1,5 +1,5 @@
 """Run: python engine/test_job_flow.py (offline). The guarded job around what goes wrong on the way: a step that hangs,
-the hour that ends, a judge that does not answer, a run that is taken up again. Attempts run in real child processes;
+a judge that does not answer, a run that is taken up again. Attempts run in real child processes;
 run_job, Tripo's answers and the gate are fakes that leave their traces on disk."""
 import contextlib
 import json
@@ -21,17 +21,15 @@ TMP = Path(tempfile.mkdtemp())
 
 
 @contextlib.contextmanager
-def limits(build=60, stl=90, pictures=30, **steps):
-    """Seconds instead of the hour."""
-    kept = D.NEW_ATTEMPT_SECONDS, D.LIMIT_SECONDS, D.PICTURES_SECONDS, dict(D.STEP_SECONDS)
-    D.NEW_ATTEMPT_SECONDS, D.LIMIT_SECONDS, D.PICTURES_SECONDS = build, stl, pictures
+def limits(**steps):
+    """Seconds instead of a step's own minutes."""
+    kept = dict(D.STEP_SECONDS)
     D.STEP_SECONDS.update(steps)
     try:
         yield
     finally:
-        D.NEW_ATTEMPT_SECONDS, D.LIMIT_SECONDS, D.PICTURES_SECONDS = kept[:3]
         D.STEP_SECONDS.clear()
-        D.STEP_SECONDS.update(kept[3])
+        D.STEP_SECONDS.update(kept)
 
 
 class Job:
@@ -99,41 +97,31 @@ def test_hanging_step_costs_one_attempt():
         'castability']['limit_s'] == D.STEP_SECONDS['castability'] == 900, cast
 
 
-def test_time_over_keeps_the_work_and_resume_goes_on():
-    """The hour ends inside attempt 1: no delivery, the closest attempt named, everything kept. Taken up again, the job
-    goes on with that attempt, on the mesh that is paid already."""
+def test_a_step_that_hangs_is_a_failed_attempt_and_the_job_goes_on():
+    """#114: no total time. The export of the first rebuild hangs: it is stopped at its own limit, that attempt fails,
+    and the ladder goes on with the mesh that is paid already."""
     job = Job('over')
-    slow = [True]
-    runner = job.runner(export=lambda kw: hang(kw) if kw['regions'] and slow[0] else None)
-    rule = lambda r: ([] if r['kw']['regions'] else ['ring_id'], {})  # noqa: E731
-    with limits(build=6, stl=8):
+    once = job.dir / 'hung'
+
+    def export(kw):
+        if kw['regions'] and not once.exists():
+            once.write_text('x')
+            hang(kw)
+    rule = lambda r: ([] if r.get('kw', {}).get('regions') else ['ring_id'], {})  # noqa: E731  (no 'kw': stopped)
+    with limits(export=2):
         t = time.time()
-        rep = job.go(runner, rule)
-        took = time.time() - t
-    assert took < 14, took
-    assert rep['status'] == 'escalated' and rep['customer_status'] == 'finalizing' and not rep['deliver'], rep
-    assert rep['attempts'][1]['status'] == 'out_of_time' and 'export was stopped' in rep['stopped'], rep['attempts']
-    assert rep['best_attempt'] == 0 and rep['failing'] == ['ring_id'] and not (job.dir / 'job/delivery').exists()
-    slow[0] = False
-    rep = job.go(runner, rule, resume=True)
-    assert rep['status'] == 'delivered' and [a['strategy'] for a in rep['attempts']] == \
-        ['initial', 'rebuild_region', 'rebuild_region'], rep['attempts']
-    assert job.count('run') == 3 and rep['tripo']['calls'] == 1 and rep['resumed'][0]['same_engine'], rep['tripo']
+        rep = job.go(job.runner(export=export), rule)
+    assert time.time() - t < 60
+    assert 'export ran past its 2 s limit' in rep['attempts'][1]['run'], rep['attempts']
+    assert rep['status'] == 'delivered' and rep['tripo']['calls'] == 1, rep
 
 
-def test_no_attempt_that_cannot_end_in_time():
-    """An attempt that takes as long as the last one would pass the hour: it is not started."""
+def test_no_attempt_is_refused_for_the_time():
+    """#114: a job that began a hundred hours ago takes its next attempt like any other."""
     job = Job('late')
-    with limits(build=50, stl=5):
-        rep = job.go(job.runner(export=lambda kw: time.sleep(3)), lambda r: (['ring_id'], {}))
-    assert job.count('run') == 1 and 'the time is nearly over' in rep['stopped'], rep
-
-
-def test_no_step_begins_after_its_time():
-    job = Job('nostep')
-    with limits(build=2, stl=60):
-        rep = job.go(job.runner(finish=lambda kw: time.sleep(3), export=lambda kw: job.note('export')))
-    assert rep['status'] == 'escalated' and 'export was not started' in rep['stopped'] and not job.count('export'), rep
+    rep = job.go(job.runner(), lambda r: ([] if r['kw']['regions'] else ['ring_id'], {}),
+                 deadline=D.Deadline.start(time.time() - 100 * 3600))
+    assert rep['status'] == 'delivered' and job.count('run') == 2, rep
 
 
 def test_crash_in_native_code():

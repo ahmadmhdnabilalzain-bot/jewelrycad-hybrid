@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from statistics import median
 
-from deadline import LIMIT_SECONDS
-
 MIN_RUNS = 5
 
 
@@ -18,4 +16,4 @@ def estimate(piece: dict, runs: list[dict]) -> dict:
         return {'minutes': None, 'note': 'not enough runs yet'}
     far = lambda r: tuple(abs((r['piece'][k] or 0) - (piece[k] or 0)) for k in ('stones', 'castings', 'size_mm'))
     near = sorted(like, key=far)[:MIN_RUNS]
-    return {'minutes': min(round(median(r['design_minutes'] for r in near)), LIMIT_SECONDS // 60), 'runs': len(like)}
+    return {'minutes': round(median(r['design_minutes'] for r in near)), 'runs': len(like)}

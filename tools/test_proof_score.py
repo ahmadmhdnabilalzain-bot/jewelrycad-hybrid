@@ -109,11 +109,12 @@ def test_every_way_to_fail(tmp):
     made_up(run, 'p05', problems=['no lightweight version and no reason why none is safe'], lightweight='')
     S.start(run, 'p06', now=lambda: 0.0)                  # handed out, never delivered
     assert line_of(run, 'p01').endswith('| pass |'), line_of(run, 'p01')
-    for code, word in (('p02', 'over one hour'), ('p03', 'card: 1/3'), ('p04', 'no card readings'),
+    assert line_of(run, 'p02').endswith('| pass |'), 'long is no failure (#114)'
+    for code, word in (('p03', 'card: 1/3'), ('p04', 'no card readings'),
                        ('p05', 'no reason why none is safe'), ('p06', 'not delivered'), ('p07', 'never handed out')):
         assert word in line_of(run, code), (word, line_of(run, code))
     text, passed = S.report(run)
-    assert not passed and '1 of 7 photos pass' in text and 'not a run on the sealed photos' in text
+    assert not passed and '2 of 7 photos pass' in text and 'not a run on the sealed photos' in text
 
 
 def test_the_clock_and_the_files_cannot_be_redone(tmp):

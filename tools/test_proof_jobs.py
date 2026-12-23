@@ -92,8 +92,7 @@ def test_all_good_passes_and_without_a_record_of_hand_out_is_practice(tmp):
 
 
 def test_every_way_a_job_fails(tmp):
-    cases = {'late': ({'minutes': 61.0}, 'over one hour'),
-             'ran_out': ({'status': 'not_finished'}, 'not_finished: the time is over'),
+    cases = {'ran_out': ({'status': 'not_finished'}, 'not_finished: the time is over'),
              'one_weight': ({'status': 'standard_only'}, 'standard_only'),
              'not_same': ({'yes': 1}, 'same piece'),
              'nobody_read': ({'readers': 0}, 'readers'),
@@ -131,13 +130,13 @@ def test_a_second_try_does_not_wipe_out_the_first(tmp):
     assert not passed and 'started 2 times' in line(text, 'a'), text
 
 
-def test_the_hour_runs_from_the_hand_out_in_the_record(tmp):
+def test_the_minutes_run_from_the_hand_out_in_the_record(tmp):
     s = set_file(tmp, 'a', 'b')
     photo_bank.SPENT.write_text(f'{sha("a")} 1000\n{sha("b")} 1000\n')
     job(tmp, 'ja', 'a', started=1000.0 + 2 * 3600, minutes=10.0)        # a retry in a fresh folder, the first deleted
     job(tmp, 'jb', 'b', started=900.0, minutes=10.0)                    # built before the clock was started
     text, passed = scored(tmp, s)
-    assert not passed and '| 130.0 |' in line(text, 'a') and 'over one hour' in line(text, 'a'), text
+    assert '| 130.0 |' in line(text, 'a') and '1 of 2' in text, text      # long is no failure (#114)
     assert 'before the photo was handed out' in line(text, 'b') and 'practice' not in text, text
 
 

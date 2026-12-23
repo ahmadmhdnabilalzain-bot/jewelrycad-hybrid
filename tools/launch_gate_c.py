@@ -386,7 +386,7 @@ def engine_gems(stl: Path):
 
 
 def run_engine(pair_id: str, src: Path, out: Path, vision_mode: str = 'recorded', job_kwargs: dict | None = None,
-               reading_mode: str = 'recorded', new_attempt_seconds: float = GR.NEW_ATTEMPT_SECONDS) -> dict:
+               reading_mode: str = 'recorded') -> dict:
     """The guarded customer job on the cached mesh (0 Tripo calls), base ladder only (part A runs the escalation).
     job_kwargs go to run_job (e.g. {'cad': True}, #334)."""
     import launch_gate as G
@@ -402,7 +402,7 @@ def run_engine(pair_id: str, src: Path, out: Path, vision_mode: str = 'recorded'
     stone = G.pick_stone(reader.read(None, key=pair_id))
     rep = retry.guarded_job(photo, RING_SIZE, KARAT, WEIGHT, stone, out / 'job', glb=glb, vision=vision,
                             vision_key=pair_id, max_tripo_calls=0, escalation_tripo_calls=0, escalate=False,
-                            max_attempts=MAX_ATTEMPTS, max_seconds=new_attempt_seconds, record_regression=False,
+                            max_attempts=MAX_ATTEMPTS, record_regression=False,
                             spec_key=pair_id, understand_provider=reader, design=pair_id, **(job_kwargs or {}))
     return {'status': rep.get('status'), 'stone_type': stone, 'failing': rep.get('failing', []),
             'attempts': len(rep.get('attempts', []))}
@@ -591,7 +591,7 @@ def decode_ab(pair_id: str, res: dict, hero_sha256: list[str]) -> dict:
 
 
 def pair_outcome(res: dict) -> Outcome:
-    """The outcome of a measured pair. What the customer never received, or received late, is no pass, however good
+    """The outcome of a measured pair. What the customer never received is no pass, however good
     the closest attempt measures."""
     if (res.get('job') or {}).get('status') != 'delivered':
         return Outcome.NOT_DELIVERED
@@ -604,7 +604,7 @@ def pair_outcome(res: dict) -> Outcome:
 
 def run(pair_id: str, src: Path, designer_dir: Path | None, out: Path, vision_mode: str = 'recorded',
         engine_runner=None, job_kwargs: dict | None = None, *, nonce: str | None = None,
-        reading_mode: str = 'recorded', new_attempt_seconds: float = GR.NEW_ATTEMPT_SECONDS) -> dict:
+        reading_mode: str = 'recorded') -> dict:
     """One pair: the engine job, both sides measured and rendered, the comparison and the A/B sheet."""
     row = next((r for r in plan()['pairs'] if r['id'] == pair_id), None)
     if row is None:

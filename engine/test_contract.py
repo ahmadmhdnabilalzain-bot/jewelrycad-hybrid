@@ -193,8 +193,8 @@ assert res["checks"]["castable"] is True and any("weight" in n for n in res["che
 assert "changes" not in res and all(len(APP.files[f["name"]]) == f["size"] for f in t["files"])
 assert (asked["size"], asked["karat"], asked["weight_version"], asked["stone_type"]) == \
     ({"id_mm": 17.83}, 21, "lightest", "moissanite"), asked
-assert asked["max_seconds"] == C.NEW_ATTEMPT_SECONDS and "resume" not in asked  # WEB-13, ORCH-14
-assert abs(asked["deadline"].started - time.time()) < 60  # a build always has its hour
+assert "max_seconds" not in asked and "resume" not in asked  # WEB-13, ORCH-14; #114: no total time
+assert abs(asked["deadline"].started - time.time()) < 60  # a build knows when its job began
 assert C.STEP_PLAIN["export"] in [b.get("step") for b in got]  # the pipeline's own steps are followed
 progress = [b["progress"] for b in got if b["status"] == "running"]
 assert progress == sorted(progress), progress
@@ -530,8 +530,7 @@ longest = next(s for s in job["steps"] if "contract.py run" in s.get("run", ""))
 # #114: the agent's job has no total time of its own; money and turns end it
 from jeweller.loop import Limits  # noqa: E402
 assert not hasattr(Limits, 'minutes') and Limits.dollars == 25 and Limits.turns == 400
-# WEB-13: the engine ends itself (the design time, the last pictures, the upload) before the workflow cuts it off
-assert 0 <= longest["timeout-minutes"] * 60 - (D.LIMIT_SECONDS + D.PICTURES_SECONDS + D.UPLOAD_SECONDS) <= 15 * 60
+# WEB-13: the step ends before the job does, so that what ran is reported
 assert longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits)
 assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the clock begins before the install
 assert longest["env"]["TRIPO_CACHE"] == "off"  # a customer's mesh never goes to the public cache

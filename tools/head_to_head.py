@@ -54,7 +54,6 @@ HOLDOUTS = tuple(f'H{i}' for i in range(1, 8))     # spent (analysis/BLIND_HOLDO
 # how far apart two numbers must be to count; inside it, a tie
 OUTLINE, DETAIL, AREA, THIN_MM, CRISP, NOISE_RATIO, NOISE_UM, WEIGHT_RATIO = .01, .10, .95, .02, .05, 1.25, 1.0, 1.10
 CAST = {'pass': 2, 'warn': 1, 'fail': 0}
-MAX_MINUTES = 60
 TURN_MARGIN = .01            # two turns this close in score cannot be told apart
 SCALE_WARN = .10             # a file that needs more than this to lie on the photo is named
 EDGE = 60                   # Sobel magnitude (0-255 grey) that counts as an edge
@@ -310,7 +309,7 @@ def _stones(a: dict, b: dict, photo_stones: int) -> str:
 
 
 def compare(a: dict, b: dict, photo_stones: int) -> dict:
-    """Each axis of a against b: better, tie, worse or unmeasured. minutes is a's own, against the hour."""
+    """Each axis of a against b: better, tie, worse or unmeasured. The minutes are reported, not judged (#114)."""
     def axis(key, beats):
         return _axis(a.get(key), b.get(key), beats)
     return {
@@ -322,8 +321,7 @@ def compare(a: dict, b: dict, photo_stones: int) -> dict:
         'noise': axis('noise_um', lambda x, y: y > x * NOISE_RATIO + NOISE_UM),
         'stones': _stones(a, b, photo_stones),
         'weight': axis('grams_18k', lambda x, y: y > x * WEIGHT_RATIO),
-        'castable': _axis(CAST.get(a.get('castable')), CAST.get(b.get('castable')), lambda x, y: x > y),
-        'minutes': 'unmeasured' if a.get('minutes') is None else 'tie' if a['minutes'] <= MAX_MINUTES else 'worse'}
+        'castable': _axis(CAST.get(a.get('castable')), CAST.get(b.get('castable')), lambda x, y: x > y)}
 
 
 def sides(seed=None, names=('ours', 'designer')) -> dict:

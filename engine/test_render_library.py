@@ -104,6 +104,18 @@ def test_a_failed_blender_run_says_why():
         raises(R.BlenderError, lambda: R.run_scene(crash, cfg, Path(d)), "ring", "hero", "code 3", "out of memory")
 
 
+def test_a_picture_that_hangs_is_stopped_and_named():
+    """#114: no total time for the pictures; each has its own guard against a render that never ends."""
+    with tempfile.TemporaryDirectory() as d:
+        cfg = {"name": "ring", "cameras": [{"name": "hero"}]}
+        hang = [sys.executable, "-c", "import time; time.sleep(60)"]
+        real, R.PICTURE_SECONDS = R.PICTURE_SECONDS, 1
+        try:
+            raises(R.BlenderError, lambda: R.run_scene(hang, cfg, Path(d)), "ring", "hero", R.HUNG)
+        finally:
+            R.PICTURE_SECONDS = real
+
+
 # --- with Blender ------------------------------------------------------------------------------------------------
 
 def small(views, turntable=0, **preset) -> R.RenderJob:

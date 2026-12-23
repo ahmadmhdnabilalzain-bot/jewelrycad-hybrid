@@ -126,17 +126,16 @@ def test_justified_declines(tmp):
     print('declines: only with a reason and a reviewer; part B counts deliveries')
 
 
-def test_one_hour_limit():
-    assert GR.LIMIT_SECONDS == 3 * 3600 and GR.NEW_ATTEMPT_SECONDS < GR.LIMIT_SECONDS < GR.KILL_SECONDS
+def test_time_is_recorded_and_ends_nothing():
+    """#114: no limit of hours, the minutes are quoted. A time that is not real still proves nothing."""
     ok, t = GR.timed_outcome(Outcome.PASS, 3300, 250)
-    assert ok == Outcome.PASS and t['total_seconds'] == 3550
-    assert GR.timed_outcome(Outcome.PASS, 10440, None)[0] == Outcome.PASS  # 10440 + the 360 s allowance = 10800
-    assert GR.timed_outcome(Outcome.PASS, 10441, None)[0] == Outcome.OVER_TIME
+    assert ok == Outcome.PASS and t == {'job_seconds': 3300, 'tripo_seconds': 250.0, 'total_seconds': 3550.0}
+    assert GR.timed_outcome(Outcome.PASS, 40 * 3600, None)[0] == Outcome.PASS
     nan, inf = float('nan'), float('inf')
-    for unreal in (0, -600, -1e9, nan, inf, -inf):  # a time that proves nothing is no pass, on either side
-        assert GR.timed_outcome(Outcome.PASS, 100, unreal)[0] == Outcome.OVER_TIME, unreal
-        assert GR.timed_outcome(Outcome.PASS, unreal, 100)[0] == Outcome.OVER_TIME, unreal
-        assert GR.timed_outcome(Outcome.PASS, unreal, None)[0] == Outcome.OVER_TIME, unreal
+    for unreal in (0, -600, -1e9, nan, inf, -inf):
+        assert GR.timed_outcome(Outcome.PASS, 100, unreal)[0] == Outcome.CRASHED, unreal
+        assert GR.timed_outcome(Outcome.PASS, unreal, 100)[0] == Outcome.CRASHED, unreal
+        assert GR.timed_outcome(Outcome.PASS, unreal, None)[0] == Outcome.CRASHED, unreal
     assert GR.timed_outcome(Outcome.ESCALATED, 9999, None)[0] == Outcome.ESCALATED
     print('limit: 180 minutes, the generation of the mesh included')
 
@@ -182,7 +181,6 @@ def test_child_process_is_not_trusted(tmp):
     r = run_child(tmp, exit_code=139, write=result('CB01', 'pass'))
     assert r['outcome'] == 'crashed' and r['reported'] == 'pass', r            # passed, then died
     assert run_child(tmp, write=result('CB01', 'pass', run=RUN | {'nonce': 'n0'}))['outcome'] == 'stale'
-    assert run_child(tmp, exit_code=-9, killed_for='time', write=result('CB01', 'crashed'))['outcome'] == 'over_time'
     assert run_child(tmp, exit_code=-9, killed_for='memory', write=result('CB01', 'crashed'))['outcome'] == 'crashed'
     assert run_child(tmp, write=result('CB01', 'pass'))['outcome'] == 'pass'
     print('child: an old result, a non-zero exit and another run never become a pass')
@@ -310,7 +308,7 @@ def test_final_reads_the_run_itself():
     judged_bad = {'verdict': 'FAIL', 'results': [{'id': 'CB01', 'outcome': 'escalated'}, {'id': 'H1', 'outcome': 'worse'}]}
     assert final(others=[dev], r2_ab=judged_bad, r2_c=judged_bad)['verdict'] == 'PASS'
     assert final(others=[dev])['verdict'] == 'PASS'  # cancelled before its report
-    for word in ('crashed', 'over_time', 'bad_delivery', 'no_output'):
+    for word in ('crashed', 'bad_delivery', 'no_output'):
         res = final(others=[dev], r2_ab={'verdict': 'FAIL', 'results': [{'id': 'CB07', 'outcome': word}]})
         assert res['verdict'] == 'INCOMPLETE' and f'CB07 {word}' in ' '.join(res['reasons']), res
     assert final(others=[other | {'head_sha': 'old'}])['verdict'] == 'PASS'  # proven to be another engine

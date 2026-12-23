@@ -45,7 +45,6 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import pieces  # noqa: E402
 import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
 from deadline import Deadline  # noqa: E402
-from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
 
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 READINGS = (ROOT / 'analysis' / 'understanding' / 'readings.json',
@@ -892,8 +891,7 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
     Rt = _module('retry')
     karat = karat_of(order)
     variation = params.get('variation') or {}
-    kw = {'design': 'design', 'deadline': deadline or Deadline.start(), 'gold_colour': order.get('gold_colour'),
-          'max_seconds': min(float(params.get('max_seconds') or NEW_ATTEMPT_SECONDS), NEW_ATTEMPT_SECONDS)}
+    kw = {'design': 'design', 'deadline': deadline or Deadline.start(), 'gold_colour': order.get('gold_colour')}
     if wishes:
         kw['changes'] = wishes
     spec = variation.get('spec') or params.get('spec')
@@ -1070,7 +1068,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         say('against_accepted', run=progress.app.run_id, **moved)
     since = time.time()
     try:
-        H.render(job_dir, params.get('weight_version') or 'recommended', by=deadline.pictures_by)
+        H.render(job_dir, params.get('weight_version') or 'recommended')
     except H.PicturesLate as e:
         say('PICTURES_LATE', why=str(e))
         return finalizing({})

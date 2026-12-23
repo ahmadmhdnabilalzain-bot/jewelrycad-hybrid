@@ -6,8 +6,8 @@
             (ledger #54, tools/launch_gate_c.py): no axis worse, house bar, blind A/B, house reference
 
 Every design runs as a customer job: photo gate → engine/retry.guarded_job (base ladder + escalation) on its CACHED
-Tripo mesh, max 0 Tripo calls, 0 credits. The outcome words, the one-hour limit and the identity of a run are in
-tools/gate_rules.py. Only `pass` is a pass (delivered inside the limit, and the delivered files pass again when they
+Tripo mesh, max 0 Tripo calls, 0 credits. The outcome words, the recorded times and the identity of a run are in
+tools/gate_rules.py. Only `pass` is a pass (delivered, and the delivered files pass again when they
 are opened from disk); a declined photo counts as a failure unless a reviewer listed it in justified_declines.yaml.
 
 The verdict is PASS (zero failures in both parts, nothing missing), FAIL (at least one failure) or INCOMPLETE:
@@ -341,7 +341,7 @@ DELIVERED_AS = {'delivered': Outcome.PASS, 'declined': Outcome.DECLINED_PHOTO, '
 
 def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'recorded', guarded=None,
         job_kwargs: dict | None = None, *, nonce: str | None = None, reading_mode: str = 'recorded',
-        recheck=recheck_delivery, new_attempt_seconds: float = GR.NEW_ATTEMPT_SECONDS) -> dict:
+        recheck=recheck_delivery) -> dict:
     """One gate design through the whole guarded job on its cached mesh (0 Tripo calls). job_kwargs go to run_job
     (e.g. {'cad': True}: the full-CAD path, #334). nonce: the run this result belongs to (gate_rules.RunIdentity)."""
     p = next((d for d in plan()['designs'] if d['id'] == design_id), None)
@@ -361,7 +361,7 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
                             new_attempt_seconds)
         res['outcome'], res['times'] = GR.timed_outcome(res['outcome'], time.time() - t0,
                                                         p['source'].get('tripo_seconds'))
-        if res['outcome'] in (Outcome.PASS, Outcome.OVER_TIME):
+        if res['outcome'] == Outcome.PASS:
             res['delivery'] = recheck(out_dir / 'job')
             if res['delivery']['problems']:
                 res.update(outcome=Outcome.BAD_DELIVERY, reason='; '.join(res['delivery']['problems']))
@@ -390,7 +390,7 @@ def _guarded_run(design_id: str, row: dict, src_dir: Path, out_dir: Path, vision
     stone = pick_stone(reader.read(None, key=design_id))
     rep = (guarded or retry.guarded_job)(
         photo, RING_SIZE, KARAT, WEIGHT, stone, out_dir / 'job', glb=glb, vision=vision, vision_key=design_id,
-        max_tripo_calls=0, escalation_tripo_calls=0, max_seconds=new_attempt_seconds, record_regression=True,
+        max_tripo_calls=0, escalation_tripo_calls=0, record_regression=True,
         spec_key=design_id, detail_reading=detail_reading_for(design_id),
         understand_provider=reader, design=design_id, blocks=row['blocks'], **job_kwargs)
     attempts = rep.get('attempts', [])
@@ -521,7 +521,7 @@ def accepted_declines(res: dict) -> list[str]:
 def markdown(res: dict) -> str:
     L = [f"# Launch gate: **{res['verdict']}**", '',
          f"Engine `{res.get('engine_sha') or 'unknown'}`, {res['at']}. Rule: zero failures on part A and on part B, every "
-         f"design inside {GR.LIMIT_SECONDS // 60} minutes (analysis/LAUNCH_GATE.md). Cached meshes only, 0 Tripo "
+         f"design, its minutes recorded (analysis/LAUNCH_GATE.md). Cached meshes only, 0 Tripo "
          "credits.", '', *part_table(res['parts']), *why_incomplete(res), *accepted_declines(res), '']
     L += ['## Failing building blocks', '', '| Block | Failing designs |', '|---|---|']
     L += [f"| `{k}` | {len(v)}: {', '.join(v)} |" for k, v in res['failing_blocks'].items()] or ['| — | — |']

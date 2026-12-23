@@ -147,7 +147,7 @@ def test_run_compare_report(tmp, _):
     for status in ('escalated', 'declined', 'render_pending', None):
         assert C.pair_outcome(good | {'job': r['job'] | {'status': status}}) == 'not_delivered', status
         assert C.pair_outcome({'job': r['job'] | {'status': status}}) == 'not_delivered', status   # a holdout
-    assert C.pair_outcome(good | {'job': r['job'] | {'seconds': 3601}}) == 'over_time'
+    assert C.pair_outcome(good | {'job': r['job'] | {'seconds': 40 * 3600}}) == 'pass'     # no time limit (#114)
     assert C.pair_outcome({'job': r['job']}) == 'engine_only'
     nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine, nonce='n')
     assert nr['outcome'] == 'not_runnable', nr

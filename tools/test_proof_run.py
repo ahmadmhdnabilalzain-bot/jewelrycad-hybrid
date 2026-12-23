@@ -114,19 +114,16 @@ def test_every_kind_is_ordered_in_its_own_size(tmp):
     assert sizes == [{'us': 7}, {'length_mm': 180}, {'length_mm': 180}, {'length_mm': 450}, {}, {}, {'wrist_mm': 170}]
 
 
-def test_the_hour_is_the_jobs_clock_not_the_pictures(tmp):
+def test_a_long_job_is_no_failure_and_nothing_ends_it_by_the_clock(tmp):
+    """#114: the minutes are recorded and quoted; no run is cut and no delivery refused for its time."""
     def job(verified_after_s):
         return lambda *a, **kw: {'status': 'delivered', 'verified_after_s': verified_after_s}
-
-    def run(name, seconds):
-        return P.run_design(row('a', tripo_seconds=600), {'photo': 'p.png', 'glb': None}, tmp / name, ENGINE.as_dict(),
-                            OPTIONS, guarded=job(seconds), recheck=lambda d: {'problems': []})
-
-    assert run('in', P.GR.LIMIT_SECONDS - 601.0)['outcome'] == Outcome.PASS
-    assert run('late', P.GR.LIMIT_SECONDS - 599.0)['outcome'] == Outcome.OVER_TIME  # + 600 s of sketch generation
-    ns = __import__('argparse').Namespace(attempts=None, paid=False, budget_credits=None, render=False, time_limit=None,
-                                          mem_cap_gb=1, kill_gb=1)
-    assert P.options_of(ns, [])['time_limit'] == P.GR.LIMIT_SECONDS + P.KILL_SPARE_SECONDS
+    got = P.run_design(row('a', tripo_seconds=600), {'photo': 'p.png', 'glb': None}, tmp / 'long', ENGINE.as_dict(),
+                       OPTIONS, guarded=job(40 * 3600.0), recheck=lambda d: {'problems': []})
+    assert got['outcome'] == Outcome.PASS and got['times']['total_seconds'] == 40 * 3600 + 600, got
+    ns = __import__('argparse').Namespace(attempts=None, paid=False, budget_credits=None, render=False, mem_cap_gb=1,
+                                          kill_gb=1)
+    assert 'time_limit' not in P.options_of(ns, [])
 
 
 def test_stopped_job_says_why(tmp):
@@ -161,8 +158,8 @@ def test_killed_crashed_and_unknown_children_are_failures(tmp):
                         command=script(code))
 
     slow = go('slow', "print('[job] cad_reference ...',flush=True);print('[job] cad_reference: ok',flush=True)\n"
-                      "print('[job] cad_build ...',flush=True);time.sleep(30)", time_limit=2.0)
-    assert (slow['outcome'], slow['failing_step']) == (Outcome.OVER_TIME, 'cad_build'), slow
+                      "print('[job] cad_build ...',flush=True);sys.exit(4)")
+    assert (slow['outcome'], slow['failing_step']) == (Outcome.CRASHED, 'cad_build'), slow
     dead = go('dead', "print('[job] repair ...',flush=True);sys.exit(3)")
     assert (dead['outcome'], dead['failing_step']) == (Outcome.CRASHED, 'repair') and '3' in dead['cause'], dead
     shot = go('shot', 'import os;os.kill(os.getpid(), 9)')

@@ -93,9 +93,8 @@ assert abs(L['area_mm2'] / U['area_mm2'] - 1) < .01 < loose.area / U['area_mm2']
 flip = {'better': 'worse', 'worse': 'better', 'tie': 'tie', 'unmeasured': 'unmeasured'}
 assert H.compare(D, M, 0) == {k: flip[v] for k, v in H.compare(M, D, 0).items()}
 
-# too slow is worse, unrecorded minutes are not measured
-assert H.compare(D | {'minutes': 75}, D, 0)['minutes'] == 'worse'
-assert H.compare(D | {'minutes': None}, D, 0)['minutes'] == 'unmeasured'
+# the minutes are reported, not judged (#114)
+assert 'minutes' not in H.compare(D | {'minutes': 750}, D, 0)
 
 
 # a designer's file in cm: read once, the same factor for every mm on that side

@@ -49,15 +49,12 @@ def set_problems(name: str, ids: list[str], expected: tuple[str, ...]) -> list[s
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Time: at most three hours per design, from the photo to the verified castable STL. The founder's ceiling (replaces the
-# one hour of ledger #72): the customer gets an estimate, and no step is stretched to fill the time.
+# Time: no limit per design (#114, the founder: quoted per minute). Every run's minutes are recorded; only a step that
+# hangs is stopped (engine/deadline.py).
 # ---------------------------------------------------------------------------------------------------------------
-LIMIT_SECONDS = 3 * 60 * 60
 # The gate runs on a cached Tripo mesh, so the customer's generation time is added to the measured time:
 # the source's own `tripo_seconds`, or this allowance (slowest of the 53 tasks on the release tripo-cache: 337 s).
 TRIPO_ALLOWANCE_SECONDS = 360
-NEW_ATTEMPT_SECONDS = LIMIT_SECONDS - 10 * 60   # no new attempt starts after this, so a running one can still end inside the limit
-KILL_SECONDS = LIMIT_SECONDS + 5 * 60   # a design still running here is over the limit whatever it would deliver
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -73,7 +70,6 @@ class Outcome(StrEnum):
     ESCALATED = 'escalated'            # the engine could not verify it, even after the escalation
     NOT_DELIVERED = 'not_delivered'    # part C: measured, but the customer would not have received it
     RENDER_PENDING = 'render_pending'  # the catalogue render never ran (final_render=False)
-    OVER_TIME = 'over_time'            # delivered after LIMIT_SECONDS
     WORSE = 'worse'                    # part C: worse than the designer on an axis
     DECLINED_PHOTO = 'declined_photo'  # the photo gate declined it; a failure unless a reviewer justified it
     ENGINE_ONLY = 'engine_only'        # part C holdout: the designer side is still to be scored
@@ -81,9 +77,9 @@ class Outcome(StrEnum):
 
 
 SEVERITY = {o: i for i, o in enumerate(Outcome)}
-AB_OUTCOMES = (Outcome.PASS, Outcome.DECLINED_PHOTO, Outcome.ESCALATED, Outcome.RENDER_PENDING, Outcome.OVER_TIME,
+AB_OUTCOMES = (Outcome.PASS, Outcome.DECLINED_PHOTO, Outcome.ESCALATED, Outcome.RENDER_PENDING,
                Outcome.BAD_DELIVERY, Outcome.NOT_RUNNABLE, Outcome.STALE, Outcome.CRASHED)
-C_OUTCOMES = (Outcome.PASS, Outcome.WORSE, Outcome.ENGINE_ONLY, Outcome.NOT_DELIVERED, Outcome.OVER_TIME,
+C_OUTCOMES = (Outcome.PASS, Outcome.WORSE, Outcome.ENGINE_ONLY, Outcome.NOT_DELIVERED,
               Outcome.NO_OUTPUT, Outcome.NOT_RUNNABLE, Outcome.STALE, Outcome.CRASHED)
 
 
@@ -282,14 +278,13 @@ def run_problems(plan: dict, rows: list[dict], good: tuple[Outcome, ...] = (Outc
 
 
 def timed_outcome(outcome: Outcome, job_seconds: float, tripo_seconds: float | None) -> tuple[Outcome, dict]:
-    """The one-hour limit on a delivered design: the measured job plus the generation of its cached mesh. A pass stays
-    one only when both times are real and their sum is inside the limit."""
+    """What a delivered design took: the measured job plus the generation of its cached mesh. A pass with a time that is
+    not real is a result that cannot be read."""
     tripo = float(TRIPO_ALLOWANCE_SECONDS if tripo_seconds is None else tripo_seconds)
-    total = float(job_seconds) + tripo
-    times = {'job_seconds': round(job_seconds, 1), 'tripo_seconds': tripo, 'total_seconds': round(total, 1),
-             'limit_seconds': LIMIT_SECONDS}
-    in_time = all(math.isfinite(s) and s > 0 for s in (job_seconds, tripo)) and total <= LIMIT_SECONDS
-    return outcome if outcome != Outcome.PASS or in_time else Outcome.OVER_TIME, times
+    times = {'job_seconds': round(job_seconds, 1), 'tripo_seconds': tripo,
+             'total_seconds': round(float(job_seconds) + tripo, 1)}
+    real = all(math.isfinite(s) and s > 0 for s in (job_seconds, tripo))
+    return outcome if outcome != Outcome.PASS or real else Outcome.CRASHED, times
 
 
 # ---------------------------------------------------------------------------------------------------------------

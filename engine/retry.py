@@ -29,7 +29,7 @@ Strategies only change run_job's inputs: the photo (re-preprocessed), the Tripo 
 Tripo calls go through the Tripo cache (engine/tripo_cache.py), keyed by the exact upload bytes and options, and their
 records are kept in <job_dir>/tripo for every attempt and every later run of the job: one request is paid once, ever.
 
-One hour (engine/deadline.py): each attempt runs in a child process that is killed when a step hangs or the job's time
+No total time (engine/deadline.py): each attempt runs in a child process that is killed when a step hangs
 is over. The job then ends as `escalated` with everything it built, and `resume=True` goes on from there: a finished
 attempt is only judged or rendered, a ladder continues, a newer engine starts again from the best mesh.
 """
@@ -55,7 +55,7 @@ import gate_rules  # noqa: E402
 import judge  # noqa: E402
 import tripo_settings  # noqa: E402
 import verify as V  # noqa: E402
-from deadline import ChildFailed, Deadline, OutOfTime, StepClock, Stopped, step_limit, watched  # noqa: E402
+from deadline import OTHER_STEP_SECONDS, ChildFailed, Deadline, StepClock, Stopped, step_limit, watched  # noqa: E402
 
 MAX_TRIPO_CALLS = 3     # per job, attempt 0 included (≈ 40 credits each: ≈ $1.5 of the $20)
 #                         Not a design's whole: the variations' pictures have their own cap of 100 (contract.py),
@@ -729,14 +729,13 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 glb=None, vision=None, vision_key=None, runner=None, verifier=None, cache=None,
                 max_tripo_calls=MAX_TRIPO_CALLS, max_attempts=MAX_ATTEMPTS, ladder=LADDER, record_regression=True,
                 escalate=True, max_escalation_attempts=MAX_ESCALATION_ATTEMPTS,
-                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, max_seconds=None, final_render=True,
+                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, final_render=True,
                 deadline: Deadline | None = None, isolate: bool | None = None, resume=False, **job_kwargs) -> dict:
     """run_job → verify → (strategy → run_job → verify)* → (escalation strategy → run_job → verify)*
     → delivered | escalated. Returns the guarded report (also <job_dir>/job_report.json). The delivered files are
     in <job_dir>/delivery. max_tripo_calls=0 (regression and launch-gate runs) keeps the escalation at 0 too.
-    deadline: the job's one hour (engine/deadline.py), started here when not given. No step begins after its time, and
-    what runs then is killed: the job ends as `escalated` with its work kept, never with an unverified delivery.
-    max_seconds: no new attempt starts after this much wall time, when that is sooner.
+    deadline: when the job began (engine/deadline.py), now when not given. There is no total time: each step has its
+    own limit, and one that passes it is a failed attempt, its work kept.
     isolate: each attempt runs in a process of its own, which is what makes the kill possible (default: always, except
     with a test's own runner or verifier).
     resume: go on with the unfinished job in job_dir (`GuardedRun.restore`).
@@ -771,7 +770,7 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
               'engine': gate_rules.engine_tree(), 'attempts': [], 'status': 'running'}
     run = GuardedRun(ctx=ctx, report=report, runner=runner, verifier=verifier or V.verify, vision=vision,
                      vision_key=vision_key, deadline=deadline or Deadline.start(), isolate=isolate, defer=defer,
-                     final_render=final_render, max_seconds=max_seconds, ladder=ladder, cap=max_attempts,
+                     final_render=final_render, ladder=ladder, cap=max_attempts,
                      escalation_cap=max_escalation_attempts if escalate else 0,
                      escalation_tripo_calls=escalation_tripo_calls if max_tripo_calls > 0 else 0,
                      first_glb=glb)
@@ -808,7 +807,6 @@ class GuardedRun:
     isolate: bool
     defer: bool                      # the renders wait for the other checks (#361)
     final_render: bool
-    max_seconds: float | None
     ladder: tuple
     cap: int
     escalation_cap: int
@@ -821,7 +819,7 @@ class GuardedRun:
 
     def __post_init__(self):
         self.t0 = time.time()
-        self.ctx.heavy = lambda fn: self.contained(fn, self.deadline.build_by, None)
+        self.ctx.heavy = lambda fn: self.contained(fn, None)
 
     def write(self):
         (self.ctx.job_dir / 'job_report.json').write_text(json.dumps(self.report, indent=1, default=str))
@@ -829,14 +827,9 @@ class GuardedRun:
     def folder(self, n: int) -> Path:
         return self.ctx.job_dir / 'attempts' / f'{n:02d}'
 
-    def contained(self, fn, by: float, folder: Path | None):
-        """fn() within its time, in a process of its own when attempts are isolated. Stopped when it was not."""
-        if self.isolate:
-            return watched(fn, by, folder)
-        try:
-            return fn()
-        except OutOfTime as e:
-            raise Stopped(str(e), out_of_time=True) from e
+    def contained(self, fn, folder: Path | None, limit_s: float = OTHER_STEP_SECONDS):
+        """fn() under its guard, in a process of its own when attempts are isolated. Stopped when it was not ended."""
+        return watched(fn, limit_s, folder) if self.isolate else fn()
 
     def go(self, resume: bool):
         strategy, overrides = None, {'glb': self.first_glb}
@@ -860,9 +853,6 @@ class GuardedRun:
 
     def pick(self):
         """The next strategy of the current phase; at the end of the base ladder, the escalation ladder."""
-        if why := self.no_time():
-            self.report['stopped'] = why
-            return None
         if self.ctx.glb is None and self.ctx.budget.pending('unanswered'):  # no mesh, and none may be bought
             self.report['stopped'] = LOST_REQUEST
             return None
@@ -878,16 +868,6 @@ class GuardedRun:
         self.ctx.budget.max_calls += self.escalation_tripo_calls
         self.report['escalation'] = {'started_at_attempt': len(self.report['attempts']),
                                      'ladder': [x.name for x in self.ladder]}
-
-    def no_time(self) -> str | None:
-        """Why no new attempt may start: one as quick as the quickest so far must still end inside the hour."""
-        now = time.time()
-        if self.max_seconds is not None and now - self.t0 > self.max_seconds:
-            return f'time budget {self.max_seconds} s spent'
-        took = [a['seconds'] for a in self.report['attempts'] if a.get('seconds') is not None]
-        if now >= self.deadline.build_by or now + min(took, default=0) > self.deadline.stl_by:
-            return f'the time is nearly over ({now - self.deadline.started:.0f} s): another attempt would not end in it'
-        return None
 
     def planned(self, strategy) -> dict | None:
         """The run_job inputs `strategy` changes, or None when it cannot run (recorded, at no cost)."""
@@ -916,7 +896,7 @@ class GuardedRun:
         kw = {k: v for k, v in base.items() if not k.startswith('_')}
         if self.defer:
             kw['render'] = False
-        kw['clock'] = StepClock(adir, self.deadline.build_by)
+        kw['clock'] = StepClock(adir)
         kw = {k: v for k, v in kw.items() if k in self.ctx.run_params}
         self.report['attempts'].append(rec)
         key = cad_inputs_key(kw, options if budget.left <= 0 else None)
@@ -944,8 +924,8 @@ class GuardedRun:
         return self.settle(rec, out)
 
     def built(self, adir: Path, kw: dict) -> dict:
-        """run_job and its verdict: {'run', 'declined' | 'verdict', 'render', 'out_of_time'}. A run that crashed or was
-        stopped is a failed attempt; what it left is still verified while there is time."""
+        """run_job and its verdict: {'run', 'declined' | 'verdict', 'render'}. A run that crashed or was stopped is a
+        failed attempt; what it left is still verified."""
         def work():
             try:
                 self.runner(job_dir=adir, **kw)
@@ -955,17 +935,15 @@ class GuardedRun:
             declined = _declined(adir)
             return {'run': run, 'declined': declined} if declined is not None else {'run': run, **self.judge(adir)}
         try:
-            return self.contained(work, self.deadline.stl_by, adir)
+            return self.contained(work, adir)
         except (Stopped, ChildFailed) as e:
-            why, over, step = str(e), getattr(e, 'out_of_time', False), getattr(e, 'step', None)
-        if over and _complete(adir):  # built, and stopped while it was rendered or judged
-            return {'run': 'ok', 'out_of_time': why}
+            why, step = str(e), getattr(e, 'step', None)
         _mark_stopped(adir, why, step)
-        return {'run': why, 'out_of_time': why} if over else {'run': why, **self.judged(adir)}
+        return {'run': why, **self.judged(adir)}
 
     def judge(self, adir: Path) -> dict:
         """The verdict on what is in the attempt's folder."""
-        with StepClock(adir, self.deadline.stl_by).step('check'):
+        with StepClock(adir).step('check'):
             seen = self.ctx.photo, self.vision, self.vision_key
             if self.defer:
                 verdict, render = _verify_then_render(adir, self.verifier, *seen, self.final_render)
@@ -975,23 +953,14 @@ class GuardedRun:
     def judged(self, adir: Path) -> dict:
         """`judge` on its own, for an attempt that is already built."""
         try:
-            return self.contained(lambda: self.judge(adir), self.deadline.stl_by, adir)
+            return self.contained(lambda: self.judge(adir), adir)
         except Stopped as e:
-            if e.out_of_time:
-                return {'out_of_time': str(e)}
             return {'verdict': V.Verdict([V.Check('job', V.FAIL, f'the checks stopped: {e}')])}
 
     def settle(self, rec: dict, out: dict) -> bool:
         """Record an attempt's outcome -> whether another may follow."""
         report, n = self.report, rec['attempt']
         adir = self.folder(n)
-        if out.get('out_of_time'):
-            rec.update(status='out_of_time', reason=out['out_of_time'])
-            report['stopped'] = out['out_of_time']
-            if _complete(adir):
-                report['resume'] = {'do': 'judge', 'attempt': n}
-            self.write()
-            return False
         if out.get('declined') is not None:  # our own reworked copy of a photo that was accepted
             rec.update(status='failed', reason="the photo check did not take the engine's own copy of the photo")
             self.write()
@@ -1043,7 +1012,7 @@ class GuardedRun:
         do not get ready in time are listed as missing, and `resume` makes the rest."""
         if self.defer:
             try:
-                made = self.contained(lambda: _catalogue_renders(adir), self.deadline.pictures_by, None)
+                made = self.contained(lambda: _catalogue_renders(adir), None, float('inf'))     # each picture has its guard
             except (Stopped, ChildFailed) as e:
                 made = {'status': 'incomplete', 'why': str(e)}
             self.report['catalogue_renders'] = made
@@ -1071,8 +1040,7 @@ class GuardedRun:
             self.pictures(self.folder(todo['attempt']))
             return False, None, None
         if same:
-            cut = ('out_of_time', 'running')
-            done = [a for a in attempts if a['status'] not in cut or a['attempt'] == todo.get('attempt')]
+            done = [a for a in attempts if a['status'] != 'running']          # the machine stopped in that one
             self.tried = {a['strategy'] for a in done}
             if any(a['phase'] == 'escalation' for a in attempts):
                 self.escalate()
@@ -1087,11 +1055,6 @@ class GuardedRun:
             strategy = self.pick()
             return strategy is not None, strategy, None
         return True, None, {'glb': self.ctx.glb or self.first_glb}
-
-
-def _complete(adir: Path) -> bool:
-    """run_job reached its end: the files are there, whatever the checks will say of them."""
-    return _job_report(adir).get('status') in ('ok', 'partial')
 
 
 def _mark_stopped(adir: Path, why: str, step: dict | None):
@@ -1112,7 +1075,7 @@ def _saved_verdict(adir: Path) -> V.Verdict | None:
 
 
 def time_report(job_dir: Path, deadline: Deadline) -> dict:
-    """Where the hour went: every step's total over the attempts, against the longest it may take once."""
+    """Where the time went: every step's total over the attempts, against the longest it may take once."""
     steps: dict[str, dict] = {}
     for f in sorted(job_dir.glob('attempts/*')):
         for s in _job_report(f).get('steps') or []:

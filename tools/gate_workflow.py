@@ -18,7 +18,7 @@ REPORTS = {'A and B': ('launch-gate-report', 'launch_gate.json'), 'C': ('launch-
 PAGE = 100
 DEVELOPMENT_TITLE = 'launch-gate development'  # the workflow's run-name, with its input `mode`
 # failures that no judge decides: in a development run only these count, its judges are recordings
-JUDGE_FREE_FAILURES = (GR.Outcome.CRASHED, GR.Outcome.NO_OUTPUT, GR.Outcome.BAD_DELIVERY, GR.Outcome.OVER_TIME)
+JUDGE_FREE_FAILURES = (GR.Outcome.CRASHED, GR.Outcome.NO_OUTPUT, GR.Outcome.BAD_DELIVERY)
 
 
 def _api(path: str):

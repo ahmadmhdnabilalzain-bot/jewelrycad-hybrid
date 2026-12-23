@@ -1142,16 +1142,26 @@ class BlenderError(RuntimeError):
     """Blender could not render a scene; the message ends with what Blender said last."""
 
 
+PICTURE_SECONDS = 30 * 60      # one picture: a guard against a hang, not a budget (a hero took 281 s on 4 CPU cores)
+HUNG = "Blender did not finish"
+
+
 def run_scene(cmd: list[str], cfg: dict, work: Path) -> dict:
     """render/scene.py on `cfg` in its own process; returns its timings and the device it used."""
     cfg["timings_out"] = str(work / "timings.json")
     scene = work / "scene.json"
     scene.write_text(json.dumps(cfg))
-    run = subprocess.run([*cmd, str(scene)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    names = ", ".join(c["name"] for c in cfg["cameras"][:8])
+    limit = PICTURE_SECONDS * (len(cfg["cameras"]) + (cfg.get("turntable") or 0))
+    try:
+        run = subprocess.run([*cmd, str(scene)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             errors="replace", timeout=limit)
+    except subprocess.TimeoutExpired as e:
+        raise BlenderError(f"render {cfg['name']} ({names}): {HUNG} in {limit / 60:g} minutes") from e
     said = [x for x in run.stdout.splitlines() if x.strip() and "Warning" not in x]
     if run.returncode != 0:
-        raise BlenderError(f"render {cfg['name']} ({', '.join(c['name'] for c in cfg['cameras'][:8])}): Blender stopped "
-                           f"with code {run.returncode}: " + " | ".join(said[-6:])[-1500:])
+        raise BlenderError(f"render {cfg['name']} ({names}): Blender stopped with code {run.returncode}: "
+                           + " | ".join(said[-6:])[-1500:])
     print("\n".join(x for x in said if x.startswith("[scene]")), flush=True)
     return json.loads((work / "timings.json").read_text())
 

@@ -237,10 +237,10 @@ def _tree_rss(pid: int) -> int:
     return total
 
 
-def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: float, timeout_s: float,
+def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: float, timeout_s: float | None = None,
           period: float = 1.0) -> dict:
     """Run cmd in its own process group under RLIMIT_AS = mem_cap_gb; sample the tree's RSS every `period` s and kill
-    the group above kill_gb or after timeout_s. → {exit, seconds, peak_rss_gb, killed, killed_for}."""
+    the group above kill_gb, or after timeout_s when one is given. → {exit, seconds, peak_rss_gb, killed, killed_for}."""
     cap = int(mem_cap_gb * GB) if mem_cap_gb else None
 
     held = {signal.SIGTERM, signal.SIGINT}   # held back until `stop` is in place, or a stop then orphans the child
@@ -274,7 +274,7 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
             rss = _tree_rss(proc.pid)
             peak = max(peak, rss)
             why = (f'tree RSS {rss / GB:.1f} GB > {kill_gb} GB' if rss > kill_gb * GB else
-                   f'wall time > {timeout_s:.0f} s' if time.time() - t0 > timeout_s else None)
+                   f'wall time > {timeout_s:.0f} s' if timeout_s and time.time() - t0 > timeout_s else None)
             if why and killed is None:
                 killed, killed_for = why, 'memory' if rss > kill_gb * GB else 'time'
                 try:
@@ -324,7 +324,7 @@ def child_result(design_id: str, out: Path, m: dict, expected: dict) -> dict:
     f = out / 'result.json'
     res = json.loads(f.read_text()) if f.exists() else {'id': design_id, 'failing': []}
     if m['killed']:
-        bad = Outcome.OVER_TIME if m['killed_for'] == 'time' else Outcome.CRASHED, f"killed in-session: {m['killed']}"
+        bad = Outcome.CRASHED, f"killed in-session: {m['killed']}"
     elif not f.exists():
         bad = Outcome.CRASHED, f"the design process exited {m['exit']} before writing its result"
     elif m['exit']:
@@ -359,8 +359,7 @@ def run_one(design_id: str, run_dir: Path, a, run_id: dict, part: str = 'ab') ->
     cmd = [sys.executable, str(Path(__file__).resolve()), '_child', '--id', design_id, '--src', str(src),
            '--out', str(out), '--vision', a.vision, '--part', part, '--nonce', run_id['nonce'],
            '--job-kwargs', json.dumps(run_options(a))]
-    m = watch(cmd, env, run_dir / 'logs' / f"{'c-' if part == 'c' else ''}{design_id}.log", a.mem_cap_gb, a.kill_gb,
-              GR.KILL_SECONDS)
+    m = watch(cmd, env, run_dir / 'logs' / f"{'c-' if part == 'c' else ''}{design_id}.log", a.mem_cap_gb, a.kill_gb)
     m['fetch_seconds'] = fetch_s
     res = child_result(design_id, out, m, run_id)
     GR.write_json(out / 'result.json', res)
@@ -394,8 +393,7 @@ def run_shard(a, part: str = 'ab') -> Path:
               'identity': here.as_dict(), 'options': run_options(a) | {'vision': a.vision}, 'tripo_calls': 0,
               'host': {'cpus': os.cpu_count(), 'mem_gb': round(os.sysconf('SC_PHYS_PAGES')
                                                                * os.sysconf('SC_PAGE_SIZE') / GB, 1)},
-              'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb, 'limit_seconds': GR.LIMIT_SECONDS,
-                         'kill_seconds': GR.KILL_SECONDS},
+              'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb},
               'ids': ids, 'results': {}, 'metrics': {},
               'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
     path.parent.mkdir(parents=True, exist_ok=True)
