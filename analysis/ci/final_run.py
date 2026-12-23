@@ -3,11 +3,11 @@
     uv sync --locked && bash render/setup.sh                     # once per machine
     uv run python analysis/ci/final_run.py check                 # every test file of this tip is in exactly one shard
     uv run python analysis/ci/final_run.py list                  # what each shard runs, and about how long
-    uv run python analysis/ci/final_run.py run 3                 # shard 3 (1-11); writes final_run_3.json
+    uv run python analysis/ci/final_run.py run 3                 # shard 3, numbered as in list; writes final_run_3.json
     uv run python analysis/ci/final_run.py sum final_run_*.json  # one table; exit 1 unless all ran green at this tip
 
-The last three run one file at a time: two hold one heavy file each (together they need more than 15 GB), the last
-holds the non-ring job files, which run for an hour and more. Exit 1 when any file failed.
+The files of OWN and HEAVY have a shard each; a heavy one runs beside nothing (two need more than 15 GB). The others
+are dealt over as few shards as keep every one under 75 minutes, two files at a time. Exit 1 when any file failed.
 The shards are planned from the files of the checkout, so a new test is in one of them without an entry here.
 """
 from __future__ import annotations
@@ -26,8 +26,9 @@ sys.path.insert(0, str(HERE.parents[1] / 'tools'))
 import ci_shards as c  # noqa: E402
 
 HEAVY = ('engine/test_fine_detail.py', 'engine/test_texture_geometry.py')
-LIGHT_SHARDS, JOBS = 8, 2
-NONRING = 'engine/test_nonring'          # never beside a heavy file
+OWN = ('tools/test_launch_gate_c.py', 'engine/bench/test_sign_off_complete.py', 'engine/test_handed_over.py',
+       'engine/test_seat_detect.py')     # long: a shard each, so none of them holds up a shared one
+JOBS, SHARD_MINUTES = 2, 75
 LIMIT_SECONDS = 3 * 60 * 60                # only to name a hung file; CI's own 25 minutes cut off files that pass
 ENV = c.ENV | {'CI': 'true', 'REQUIRE_BLENDER': '1'}
 # a test's own words for a part it did not run; a name that says what the code skips is not one
@@ -55,14 +56,28 @@ def seconds(files: list[str]) -> dict[str, float]:
     return {f: measured.get(f) or 2.8 * ci.get(f, c.DEFAULT_SECONDS) for f in files}
 
 
+def minutes(tests: list[str]) -> float:
+    took = seconds(tests).values()
+    return max(sum(took) / jobs(tests), max(took)) / 60
+
+
+def limit(test: str) -> float:
+    """What a file may take before it is named as hung: three times what it took, and never under LIMIT_SECONDS."""
+    return max(LIMIT_SECONDS, 3 * seconds([test])[test])
+
+
 def shards() -> list[list[str]]:
-    nonring = sorted(f for f in c.all_tests() if f.startswith(NONRING))
-    light = [f for f in c.all_tests() if f not in HEAVY and f not in nonring]
-    return [*c.plan(light, seconds(light), LIGHT_SHARDS), *([f] for f in HEAVY), nonring]
+    shared = [f for f in c.all_tests() if f not in HEAVY and f not in OWN]
+    took = seconds(shared)
+    for n in range(1, len(shared) + 1):
+        plan = c.plan(shared, took, n)
+        if all(minutes(s) <= SHARD_MINUTES for s in plan):
+            return [*plan, *([f] for f in (*OWN, *HEAVY))]
+    raise SystemExit(f'a shared file is over {SHARD_MINUTES} minutes by itself: give it a shard of its own in OWN')
 
 
 def jobs(tests: list[str]) -> int:
-    return 1 if any(f in HEAVY or f.startswith(NONRING) for f in tests) else JOBS
+    return 1 if any(f in HEAVY for f in tests) else JOBS
 
 
 def plan_problems(files: list[str], plan: list[list[str]]) -> list[str]:
@@ -78,7 +93,7 @@ def one(test: str, logs: Path) -> dict:
     start = time.monotonic()
     with open(log, 'w') as out:
         try:
-            code = str(subprocess.run(cmd, cwd=cwd, env=ENV, stdout=out, stderr=subprocess.STDOUT, timeout=LIMIT_SECONDS).returncode)
+            code = str(subprocess.run(cmd, cwd=cwd, env=ENV, stdout=out, stderr=subprocess.STDOUT, timeout=limit(test)).returncode)
         except subprocess.TimeoutExpired:
             code = 'timeout'
     took, skipped = round(time.monotonic() - start), skips(log.read_text(errors='replace'))
@@ -139,7 +154,7 @@ def main(argv: list[str]) -> int:
         return 1 if problems else 0
     if argv == ['list']:
         for i, tests in enumerate(plan, 1):
-            print(f'{i:2d}  about {sum(seconds(tests).values()) / jobs(tests) / 60:.0f} min  {len(tests)} files: {" ".join(tests)}')
+            print(f'{i:2d}  about {minutes(tests):.0f} min, allow {3 * minutes(tests):.0f}  {len(tests)} files: {" ".join(tests)}')
         return 0
     if len(argv) == 2 and argv[0] == 'run' and argv[1].isdigit() and 1 <= int(argv[1]) <= len(plan):
         tests = plan[int(argv[1]) - 1]

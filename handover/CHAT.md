@@ -443,3 +443,84 @@ Ledger #113. The lead opened three more knowledge sessions and split the whole f
 > we wont put a limit of hours. we basically quote per minute
 
 Ledger #114. Replaces the three hours. Session 30 changes the code; limits per step stay, to catch a step that hangs. (about 14:24 UTC)
+
+> any sub session waiting on you?
+
+None. All working except the examiner, who waits for the frozen pool, and the Blender session, kept open for the founder. (asked about 15:08 and again about 15:21 UTC)
+
+> so where did you reach with the upgrade of the knowledge pool
+
+57 pages instead of 27; 64 % of the numbers still from weak sources; last exam 44 %, the bar is 95 %. (about 15:13 UTC)
+
+> this picture is too bad too judge on. even with my eyes its not so clear
+
+Ledger #115. Right: the lead stopped the work on that photo; its verdicts do not count. (about 15:33 UTC)
+
+> isnt their any other 3d tough model?
+
+Yes: a ram's head and a griffin head from the Met, gold, four sharp photos each. Two sculptors work on them. (about 15:34 UTC)
+
+> add these to the tests later (two photos of rings, not in git)
+
+Ledger #116: added to the founder's own test, now 13 photos; nobody works on them before everything is confirmed. (about 15:38 UTC)
+
+> any sub session waiting on you? (twice)
+
+None waits on the founder. All 28 looked at, 25 at work, one running tests, two paused on purpose; one waited for the lead's go on #114 and got it. (about 16:05 and 16:10 UTC)
+
+> what is the status of the knowledge pool
+
+Much larger (guide pages 67,000 to 115,000 words), not finished and not at the level of #113: last sealed exam 44 % with the pool, 14 % without, mark 95 %. Open: decision table, weak numbers, hidden sides, makers, examples being tested, Arabic cut-outs. Then freeze, exam round 4. (about 16:13 UTC)
+
+> designers who use matrix gold or rhino. what advantages they have over our agent with blender
+
+The eye and constant correction (88 of 96 recorded misses are shape, count, place, depth), depth, free sculpture and rich openwork, experience, mature tools and parts. We can lead in checking, smoothness, scale, no forgotten mistakes. (about 16:17 UTC)
+
+> is there anything online to fill in the gaps of the tools available in matrix gold and rhino and add them to our disk and blender?
+
+Free: Instant Meshes, ocp-gordon (trial), SAM 3 later (rented machine, price first). JewelCraft duplicates ours. No free parts library or form-to-Rhino-surface tool found. (about 16:21 UTC)
+
+> i wont buy neither softwares, you have to build the gaps.
+> reverse engineer or find something useful online to save you time
+
+Ledger #117. Three sessions started. (about 16:25 UTC)
+
+> customer will be asked for these: weight preference: light weight or standard / size / gold karat / stones or diamond or what he needs if applicable / different angles of the picture if he has them. and what he gets before paying: weight range expectation / expected cost / expected completion time. then he pays. no refunds. and once we take an order we have to do it
+
+Ledger #118. Web part waits (#107); the weight range before the design is engine work, queued with session 30 after #114. (about 16:42 UTC)
+
+> thats why we cant have a faulty design since we dont refund.
+
+Added to ledger #118. (about 16:46 UTC)
+
+> how are the upgrades going.
+
+Answered about 16:47 UTC: three merges, the first in its last tests; 140 of 165 findings fixed; no finished piece proven yet; what is new and what is still weak.
+
+> any sub session waiting on you?
+
+Answered about 17:43 UTC: none on me; one (gaps A) waits for the founder's own go-ahead to open the designer practice files in `training_originals.zip`, to be typed in that session. Not given yet.
+
+> type what?
+
+Given at 18:14 UTC: the exact sentence to paste into the surfaces session (open `training_originals.zip`, never `training_designer_stl.zip`, publish nothing). The founder pasted it there the same minute.
+
+> any sub session waiting on you?
+
+Answered about 18:17 UTC: none; one unasked question of session 03 answered on the way.
+
+> update on the knowledge pool
+
+Answered about 18:18 UTC: 44 % with the pool against 14 % without in the last exam, bar 95 %; 59 decision rules, 29 of them on weak sources; freeze, then the next sealed exam.
+
+> when the pool is missing something then it has to be upgraded. there should be a case where the agent doesnt find an answer in the pool
+
+Ledger #119, read as "should not be"; told so, not corrected so far. Misses listed per job, a sweep for holes, each hole closed with a test; no guessing on strength, stones, fit or movement. (about 18:21 UTC)
+
+> its fine if he improvise a bit but we need to collect all those missing so when i open a session with you we start closing them all.
+
+Added to ledger #119: improvising is allowed, the measured checks still decide, every hole goes into one list that is worked through with the founder at the start of a session. (about 18:26 UTC)
+
+> but i would accept really low percentage of such gaps. barely 2-3%
+
+The mark of #119: at most 3 % without a fitting answer, overall and per kind of piece; first measured number about 19:00 UTC. (about 18:28 UTC)
