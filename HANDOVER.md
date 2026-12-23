@@ -1,15 +1,27 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 02:50 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 05:31 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #89),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #91),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
-**All current work is on the branch `claude/sharp-shannon-jeh74i`**
-([#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391), draft into `main`). `main` is far behind.
+**Current work since 2026-12-23 (new account): branch `claude/eloquent-mccarthy-i5h0l3`**
+([#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548), draft into `claude/sharp-shannon-jeh74i`,
+which is [#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391), draft into `main`). `main` is far behind.
+It holds #391 plus the work of 13 session branches that were not merged yet. Not taken: #520 (its author says not yet) and
+#541 (conflicts).
+
+**What runs now:** a line-by-line audit in 14 sessions, one slice each: [the brief](analysis/audit_2026-12-23/BRIEF.md) and
+[the slices](analysis/audit_2026-12-23/slices.json). Each pushes `analysis/audit_2026-12-23/findings/<slice>.yaml` on its
+branch `claude/audit-<slice>` (exact names: `git ls-remote origin 'claude/audit-*'`). Then: check the worst findings, rank
+them, write the plan in `analysis/audit_2026-12-23/README.md`, send the fixes to the same sessions, review, merge.
+
+**First diagnosis, before the findings:** the agent (`engine/jeweller`) has never run live; the web app and the workflows
+still start the older pipeline, not the agent; the first shape of sculpted pieces is wrong (88 of 96 reader misses are shape,
+count, place or depth); no never-seen photo passed within the hour.
 
 ## 1. The goal
 
