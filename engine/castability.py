@@ -53,6 +53,8 @@ THRESHOLDS = {
     'island_volume_mm3': 0.3,
 }
 DEBRIS_FACES = 4        # a shell of fewer faces closes no body: dropped as debris
+SAMPLE_FACE_MM = 0.3    # longest triangle edge the sampler keeps: the spacing is chosen once per triangle, and one as
+                        # large as CAD writes a flat face took a 0.15 wall's from the thick metal beside it (read 0.22)
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
@@ -64,6 +66,8 @@ STEP_RATIO = 3.0        # a section this many times thinner than its neighbour i
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 # the greedy hot-spot count depends on where the 0.3 mm cell grid falls (91.stl: 9-18 for one mesh, issue #66), so
 # it is counted on grids shifted by these offsets (mm) and judged on the median, independent of pose
+FLOW_POSES_FROM = 8      # a grid pose counting this many feeders or more is read in FLOW_POSES too
+FLOW_POSES = ((0, 23), (1, 45), (2, 90))      # (axis, degrees) of the further grid poses
 FLOW_GRID_OFFSETS = ((0, 0, 0), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1), (0.2, 0.2, 0), (0.2, 0, 0.2),
                      (0, 0.2, 0.2), (0.1, 0.1, 0.1), (0.2, 0.2, 0.2))
 MIN_SOLID_MM3 = 0.01
@@ -479,6 +483,7 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
     P, N, L, S = [], [], [], []
     budget = []
+    meshes = [m.subdivide_to_size(SAMPLE_FACE_MM, max_iter=20) for m in meshes]
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
         budget.append(np.clip(Tc[j] / 7, fine, max(0.12, coarse)))
@@ -649,10 +654,12 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
             e1, e2 = math.sqrt(12 * max(w[0], 0)), math.sqrt(12 * max(w[1], 0))
             # section modulus factor of a t × w bar, w = medial width + t: wire t/4 ... wide sheet t/2
             w_ = e2 + t
-            k_sub[a + i] = w_ / (2 * (t + w_))
+            # a lump (1/6) turns into a bar gradually, over e1 0.75..1.25 of the threshold: with a hard switch a 3.6 mm
+            # disc, whose window stops at 2 mm, flipped with the sampling and its feeder count went 6..18
+            z = min(max((e1 / max(0.5, t) - 0.75) / 0.5, 0.0), 1.0)
+            k_sub[a + i] = z * w_ / (2 * (t + w_)) + (1 - z) / 6
             if e1 < max(0.5, t):
                 cls_sub[a + i] = 2
-                k_sub[a + i] = 1 / 6
             elif e2 >= max(0.9, 1.5 * t):
                 cls_sub[a + i] = 1
     _, j = cKDTree(P[sub]).query(P, workers=-1)
@@ -965,6 +972,103 @@ def narrow_gaps(F) -> list[str]:
             f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
 
 
+def _section(F, c, limit):
+    """(axis, diameter) of the metal round centre c, cut across: its connected samples in a slab; None when they reach
+    further than `limit` across (a blade, a strand against its neighbour, a hair on a surface) or do not go round."""
+    P, N, S, tree = F['P'], F['N'], F['S'], F['tree']
+    near = np.asarray(tree.query_ball_point(c, limit), int)
+    if len(near) < 4:
+        return None
+    turn, ways = np.linalg.eigh(N[near].T @ N[near])
+    if turn[1] < .2 * turn.sum():       # faces back to back and no more: a sheet or an edge, with no axis to cut across
+        return None
+    axis = ways[:, 0]                   # the way the surface does not turn
+    u = np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    flat = np.stack([u, v])
+    d = P[near] - c
+    ring = near[np.abs(d @ axis) <= S[near]]
+    if not len(ring):
+        return None
+    seen = {int(ring[np.argmin(np.linalg.norm((P[ring] - c) @ flat.T, axis=1))])}
+    todo = list(seen)
+    while todo:
+        i = todo.pop()
+        # generous reach: a chain broken by sparse samples would cut a blade's tip off and call it a wire
+        for j in tree.query_ball_point(P[i], 2.5 * S[i]):
+            if j in seen or abs((P[j] - c) @ axis) > 1.5 * max(S[i], S[j]):
+                continue
+            if np.linalg.norm((P[j] - c) @ flat.T) > limit:
+                return None
+            seen.add(j)
+            todo.append(j)
+    q = (P[list(seen)] - c) @ flat.T
+    a = np.linspace(0, np.pi, 8, endpoint=False)
+    width = np.ptp(q @ np.stack([np.cos(a), np.sin(a)]), axis=0).max()
+    round_ = np.arctan2(q[:, 1] - q[:, 1].mean(), q[:, 0] - q[:, 0].mean())
+    if width >= limit or len(np.unique(np.floor(round_ / (np.pi / 2)))) < 4:
+        return None
+    return axis, float(width)
+
+
+def _surrounded(F, at, limit, chunk=20_000):
+    """Which of the samples `at` could be a free piece's: the surface by its medial centre turns two ways and lies on
+    all four sides of it. `_section` asks the same of one centre at a time and then walks it; this is the quick no."""
+    keep = np.zeros(len(at), bool)
+    for a in range(0, len(at), chunk):
+        c = F['C'][at[a:a + chunk]]
+        near = F['tree'].query_ball_point(c, limit, workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(c)), lens)
+        N = F['N'][j]
+        M = np.stack([np.bincount(k, N[:, x] * N[:, y], len(c)) for x in range(3) for y in range(3)], 1)
+        turn, ways = np.linalg.eigh(M.reshape(-1, 3, 3))
+        axis, u, v = ways[:, :, 0], ways[:, :, 1], ways[:, :, 2]
+        d = F['P'][j] - c[k]
+        slab = np.abs((d * axis[k]).sum(1)) <= 1.5 * F['S'][j]
+        side = ((d * u[k]).sum(1) > 0) + 2 * ((d * v[k]).sum(1) > 0)
+        sides = np.zeros(len(c), int)
+        np.bitwise_or.at(sides, k[slab], 1 << side[slab])
+        keep[a:a + chunk] = (turn[:, 1] >= .2 * turn.sum(1)) & (sides == 15)
+    return keep
+
+
+def free_hair(F, limit):
+    """[(samples, mm)]: metal standing free that is under `limit` both ways across, over at least three times that
+    thickness; one or both ends may be held."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    thin = np.flatnonzero(F['R'] < limit / 2)
+    if not len(thin):
+        return []
+    _, first = np.unique(np.floor(F['C'][thin] / (limit / 3)).astype(np.int64), axis=0, return_index=True)
+    at, wide = [], []
+    stations = thin[np.sort(first)]
+    for i in stations[_surrounded(F, stations, limit)]:
+        got = _section(F, F['C'][i], limit)
+        if got:
+            at.append(int(i))
+            wide.append(got[1])
+    if not at:
+        return []
+    at, wide = np.asarray(at), np.asarray(wide)
+    C = F['C'][at]
+    pairs = cKDTree(C).query_pairs(limit, output_type='ndarray')
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(at), len(at)))
+    _, label = connected_components(joined, directed=False)
+    out = []
+    for k in range(label.max() + 1):
+        m = label == k
+        mm = float(np.median(wide[m]))
+        along = np.linalg.svd(C[m] - C[m].mean(0), full_matrices=False)[2][0] if m.sum() > 1 else np.zeros(3)
+        if np.ptp(C[m] @ along) + mm >= 3 * mm:      # the metal reaches half its thickness past the end stations
+            out.append((at[m], mm))
+    return out
+
+
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -1008,6 +1112,17 @@ def check_thickness(F, g, cls, prongs, shank):
         c = CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()]
         locs.append(_loc(F, sel, {'level': 'warn', 'class': c, 'thickness_mm': round(v_, 3),
                                   'floor_mm': THRESHOLDS[c]['warn'], 'below': 'engine floor'}))
+    floor = THRESHOLDS['print_min_feature']['fail']
+    hair = free_hair(F, floor)
+    for sel, mm in hair:
+        in_fail[sel] = True
+        locs.append(_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
+                                  'kind': 'hair', 'thickness_mm': round(mm, 3), 'floor_mm': floor,
+                                  'below': 'printer floor'}))
+    if hair:
+        n_fail += len(hair)
+        reasons.append(f'{len(hair)} places of metal standing free under {floor} mm both ways across, thinnest '
+                       f'{min(mm for _, mm in hair):.3f} mm: it will not print or cast')
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
     reasons += _patch_reasons(locs)
@@ -1073,15 +1188,16 @@ def sp_triu_nonzero(g):
     return u.row[nz].astype(np.int64), u.col[nz].astype(np.int64)
 
 
-def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
+def cell_graph(F, g, cell=0.3, offset=(0, 0, 0), turn=None):
     """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
-    shifts the cell grid."""
+    shifts the cell grid; turn (3x3) lays it on the piece as if the piece were turned."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     P, T, A, L = F['P'], F['T'], F['A'], F['L']
     # one int64 code per (body, cell), ordered as the rows (L, ix, iy, iz): a 1-D unique, not a row-wise one
     # (np.unique(axis=0) on 2.8 M rows x 9 grids was most of 91.stl's flow time, #368)
-    ijk = np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)
+    Q = P if turn is None else P @ np.asarray(turn, float).T
+    ijk = np.floor((Q + np.asarray(offset, float)) / cell).astype(np.int64)
     ijk -= ijk.min(0)
     dims = ijk.max(0) + 1
     key = ((L.astype(np.int64) * dims[0] + ijk[:, 0]) * dims[1] + ijk[:, 1]) * dims[2] + ijk[:, 2]
@@ -1168,6 +1284,15 @@ def _thin_sections(F, g, G, pairs):
     return out
 
 
+def _turn(axis, degrees):
+    """3x3 rotation about a world axis (0 x, 1 y, 2 z)."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    i, j = [a for a in range(3) if a != axis]
+    R = np.eye(3)
+    R[i, i], R[i, j], R[j, i], R[j, j] = c, -s, s, c
+    return R
+
+
 def check_flow(F, g, ring=None, G=None, hot_only=False):
     """Metal flow on a coarse cell graph of the surface (cells ≈ 0.3 mm, value = median local thickness).
     - feed paths: widest-path bottleneck B(v) from a sprue (maximum spanning tree); v is fed if T(v) ≤ 1.3 B(v)
@@ -1175,8 +1300,8 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
       sprue marks a mass fed only through a thinner neck, with a modulus (V/A) comparison against the neck
     - thick-to-thin transitions: ratio and gradient across adjacent cells
     - sprue suggestions: hot-spot sprues plus fill-length coverage (designer study 122).
-    The hot-spot count is judged on its median over FLOW_GRID_OFFSETS; G (a cell graph) with hot_only=True
-    returns just that count for one grid."""
+    The hot-spot count of one grid pose is its median over FLOW_GRID_OFFSETS; from FLOW_POSES_FROM up the FLOW_POSES
+    are read too and the worst pose counts. G (a cell graph) with hot_only=True returns just the count of that grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components, dijkstra
     G = F['cells'] if G is None else G
@@ -1295,11 +1420,18 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
     from concurrent.futures import ThreadPoolExecutor
     _graph_edges(F, g)               # cached once, before the threads read it
     with ThreadPoolExecutor(FLOW_GRID_THREADS) as ex:
-        counts = [max_hot] + list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True),
-                                         FLOW_GRID_OFFSETS[1:]))
+        def grids(offsets, turn=None):
+            return list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o, turn), hot_only=True),
+                               offsets))
+
+        counts = [max_hot] + grids(FLOW_GRID_OFFSETS[1:])
+        poses = [int(np.ceil(np.median(counts)))]
+        # a count on a grid has a spread: near the limit the piece is read on turned grids as well
+        if poses[0] >= FLOW_POSES_FROM:
+            poses += [int(np.ceil(np.median(grids(FLOW_GRID_OFFSETS, _turn(*p))))) for p in FLOW_POSES]
     hot_grid = {'median': float(np.median(counts)), 'min': int(min(counts)), 'max': int(max(counts)),
-                'counts': [int(c) for c in counts]}
-    max_hot = int(np.ceil(np.median(counts)))
+                'counts': [int(c) for c in counts], 'poses': poses}
+    max_hot = max(poses)
     risky = [m_ for m_ in masses if m_['porosity_risk']]
     v = 'pass'
     if risky or trans['abrupt_count']:
@@ -1318,6 +1450,8 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
         reasons.append(f"{trans['abrupt_count']} abrupt thick-to-thin steps")
     if max_hot > limit:
         v = 'fail'
+    if len(poses) > 1:
+        reasons.append(f'hot-spot feeders {min(poses)} to {max(poses)} over {len(poses)} grid poses; the worst counts')
     reasons += _feeder_reasons(max_hot)
     return {'verdict': v, 'reasons': reasons, 'hot_feeder_limit': limit,
             'extremes': {'hot_feeders': int(max_hot)}, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),
