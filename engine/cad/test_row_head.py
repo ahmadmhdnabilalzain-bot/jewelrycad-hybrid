@@ -74,6 +74,20 @@ def test_claws_hold():
     assert sum("not retained" in p for p in rep["problems"]) == 6, rep["problems"]
 
 
+# the sizes CC-03 (audit 2026-12-23) found unheld: the claws stood under the girdles of every row from 5.5 mm
+LARGE = [("round", 5.5, 5.5), ("round", 6.5, 6.5), ("round", 8.0, 8.0), ("emerald", 6.0, 4.0), ("emerald", 8.0, 6.0),
+         ("oval", 10.0, 8.0), ("cushion", 6.0, 6.0), ("princess", 6.0, 6.0), ("pear", 8.0, 5.0), ("marquise", 10.0, 5.0)]
+
+
+def test_large_stones_held():
+    """Three stones of the usual engagement sizes: seated and held in one body, turned along the row or across it."""
+    for shape, row, across in LARGE:
+        asm, metal = ring(RH.layout(RH.SHARED, shape, 3, row, across, ID))
+        rep = Q.stone_checks(metal, asm.stones(), expected=3)
+        assert rep["pass"], (shape, row, across, rep["problems"][:3])
+        assert bodies(metal) == 1, (shape, row, across, bodies(metal))
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -106,5 +120,6 @@ if __name__ == "__main__":
     test_every_cut()
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
+    test_large_stones_held()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")

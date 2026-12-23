@@ -47,6 +47,7 @@ SMOOTH_SAMPLES = 2.4     # the band's own samples are smoothed over this many be
 FOOT_MM = 0.6            # a claw starts this deep in the metal
 SHARED_CLAW = 1.3        # a claw that holds two stones over the one-stone claw (pairs/adcad323 0.9 along the row)
 CLAW_FOOT = 1.2          # a claw's foot over its tip
+REACH_SPARE_MM = 0.05    # a thickened claw's room to stand off the row's centre line, so a pair stays a pair
 
 
 @dataclass(frozen=True)
@@ -159,13 +160,13 @@ def carry(lay: Layout, path: dict, floor_t: float) -> dict:
     return {**path, "w": np.round(wide, 3).tolist(), "t": np.round(np.maximum(thick, floor_t), 3).tolist()}
 
 
-def _holder_offset(lay: Layout, radius: float) -> float:
-    """How far off the row's centre line a claw or bead of `radius` stands at a joint, so that it leans BITE_MM over the
-    girdles on both sides. PlanGap when no place does."""
+def _holder_offset(lay: Layout, radius: float, reach: float) -> float:
+    """How far off the row's centre line a claw or bead of `radius` stands, `reach` along the row from the stone's middle,
+    so that it leans BITE_MM over the girdle. PlanGap when no place does."""
     c = H.outline(lay.shape, max(lay.row_mm, lay.across_mm), lay.width)
     outline = c.at(0.0) if lay.row_mm >= lay.across_mm else c.at(0.0)[:, ::-1]
     v = np.arange(0.0, lay.across_mm / 2 + radius, 0.005)
-    q = np.c_[np.full(len(v), lay.pitch / 2), v]
+    q = np.c_[np.full(len(v), reach), v]
     near = np.linalg.norm(q[:, None] - outline[None], axis=2).min(axis=1)
     held = np.flatnonzero(near <= radius - BITE_MM[lay.template])
     if not len(held):
@@ -180,32 +181,45 @@ def _joints(lay: Layout) -> list[tuple[np.ndarray, np.ndarray]]:
         up = s[0].normal
         return [(s[0].position + (i - 0.5) * lay.pitch * s[0].along, up) for i in range(len(s) + 1)]
     a0 = math.radians(lay.half_deg)
-    r = lay.r_in + lay.girdle
+    # where the girdle planes of two neighbours meet: each stone is tangent to the circle of the centres, so its edges
+    # stand higher over the finger than that circle, by more the larger the stone
+    r = (lay.r_in + lay.girdle) / math.cos(math.radians(lay.pitch_deg / 2))
     out = []
     for a in np.linspace(-a0, a0, len(s) + 1):
         up = np.array([math.sin(a), 0.0, math.cos(a)])
-        # the edges of the two girdles stand lower than their centres' circle here
-        out.append((r * math.cos(math.radians(lay.pitch_deg / 2)) * up, up))
+        out.append((r * up, up))
     return out
 
 
+def _reach(lay: Layout) -> float:
+    """How far along the row from a stone's middle its claws or beads stand, at their widest over its girdle."""
+    if lay.template == BAR:
+        return lay.pitch / 2
+    pr = H.proportions(lay.shape, lay.width)
+    over = H.retainer_top(lay.width, pr["girdle"] / 2, 0.0)  # the widest of a tip, over the girdle's middle
+    # the claw stands between two leaning stones: what it rises over the girdle carries it away from both
+    return (lay.r_in + lay.girdle + over) * math.tan(math.radians(lay.pitch_deg / 2))
+
+
 def holder_radius(lay: Layout, karat: int) -> float:
-    """The tip radius of the row's claws or beads."""
+    """The tip radius of the row's claws or beads: a shared claw is made thicker where the stones' lean on the finger
+    opens its joint wider than its bite reaches."""
     if lay.template == BAR:
         return BEAD_OVER_W * lay.width / 2
-    return SHARED_CLAW * seat_rules.prong_diameter(lay.width, lay.shape, karat) / 2
+    bench = SHARED_CLAW * seat_rules.prong_diameter(lay.width, lay.shape, karat) / 2
+    return max(bench, _reach(lay) - lay.row_mm / 2 + BITE_MM[lay.template] + REACH_SPARE_MM)
 
 
 def _holders(lay: Layout, karat: int) -> m3d.Manifold:
     """The claws or beads: a pair at every joint, each a round post from inside the metal to its tip over the crowns."""
     radius = holder_radius(lay, karat)
-    off = _holder_offset(lay, radius)
+    off = _holder_offset(lay, radius, _reach(lay))
     pr = H.proportions(lay.shape, lay.width)
     top = H.retainer_top(lay.width, pr["girdle"] / 2, 2 * radius)  # over the girdle's middle
-    foot = lay.under - lay.girdle - FOOT_MM
     wide = CLAW_FOOT if lay.template == SHARED else 1.0
     out = []
     for q, up in _joints(lay):
+        foot = lay.r_in + lay.under - FOOT_MM - float(q @ up) if lay.template == SHARED else lay.under - lay.girdle - FOOT_MM
         for side in (-1.0, 1.0):
             p = q + np.array([0.0, side * off, 0.0])
             out.append(m3d.Manifold.batch_hull([K.ball(wide * radius, p + up * foot), K.ball(radius, p + up * (top - radius))]))
