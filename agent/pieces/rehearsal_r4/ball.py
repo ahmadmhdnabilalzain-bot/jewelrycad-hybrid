@@ -29,7 +29,7 @@ def medallion() -> list:
     s = [R.dot((0, 0), 8.6, 1.0)]
     for k in range(8):
         s.append(R.dot(_polar(3.0, 45 * k + 22.5), 2.7, 2.2))
-    s += [R.dot((0, 0), 4.6, 2.6), _ring(1.55, .7, 3.0), R.dot((0, 0), 1.8, 3.2)]        # the stepped button
+    s += [R.dot((0, 0), 4.6, 1.9), _ring(1.55, .9, 2.2), R.dot((0, 0), 2.0, 2.3)]        # the stepped button
     for k in range(28):
         s.append(R.line([_polar(4.4, 360 / 28 * k), _polar(6.6, 360 / 28 * k)], (.5, .8, .95), (.8, 1.2, 1.0)))
     s += [_ring(7.0, .7, 1.05), _ring(7.7, .5, .7)]
@@ -41,7 +41,7 @@ def crown() -> list:
     s = []
     for deg in (15, 45, 75, 105, 135, 165):
         c = _polar(9.1, deg)
-        s += [_shift(_ring(1.15, .8, 1.5), c), R.dot(c, .7, .8)]
+        s += [_shift(_ring(1.15, .9, 1.0), c), R.dot(c, .8, .6)]
     for deg in (200, 228, 255, 285, 312, 340):
         s.append(R.line([_polar(7.7, deg), _polar(9.3, deg + 6), _polar(10.6, deg - 4)], (.5, 1.6, .5), (.6, 1.1, .5)))
     for ring, radius in enumerate((11.6, 14.0, 16.6, 19.4, 22.4)):
@@ -53,11 +53,13 @@ def crown() -> list:
 
 
 CELL_MM = .085                     # under the sign-off's 0.1 mm facet bar
+SMOOTH_MM = .58                    # at 0.4 the rosette and the ringed cells fail the turn bar
 
 
 def ball(grow: float = 0.0, widen_mm: float = 0.0) -> m3d.Manifold:
     a, out, up = L.BALL_HALF
-    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', cell_mm=CELL_MM, grow=grow, widen_mm=widen_mm)
+    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', cell_mm=CELL_MM, grow=grow, widen_mm=widen_mm,
+               smooth_mm=SMOOTH_MM)
 
 
 def drain() -> m3d.Manifold:

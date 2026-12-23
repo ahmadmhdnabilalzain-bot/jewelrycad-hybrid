@@ -18,3 +18,5 @@
 | 58 | three readers started | |
 | 57 | judges round 1: 0 of 3 | WRONG from all three: band relief (small shallow equal spirals), the heads (pleated cones, loose parts), domes' cross-hatch lost (the 0.45 mm smoothing), rosette centre, back collar; EXTRA pin head and split line |
 | 60 | 60 minutes: what exists | standard built 221 g, one casting reads turn 5.06 against 5.0 (first sign-off running); no light result yet |
+| 58-70 | first sign-off killed by memory | 5.1 M faces needed over 15 GB; nothing in the method says how many faces a bangle may have (tool gap) |
+| 70-156 | round-two shapes built; quick_check clean | 86 minutes of surface gate, overlap and thin-patch fixes: bench.even_skin on ring and ball, size-based curl facets, coarser cavity; MC degenerate facets + Taubin threw blades of void (guard added) |

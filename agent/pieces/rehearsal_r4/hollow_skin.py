@@ -14,9 +14,10 @@ from skimage import measure
 
 from mesh import union
 
-STEP = .2                    # mm, voxel
+STEP = .35                   # mm, voxel: a finer cavity skin is millions of hidden faces the sign-off cannot hold
 LEAST_MM3 = 25.0             # smaller pockets stay solid
-SMOOTH_PASSES = 120
+SMOOTH_PASSES, MOVE_MM = 60, .5      # of the cavity skin; a point moved further is a thrown spike
+BLUR_MM = .45                # of the depth field, so the cavity has no voxel steps
 
 
 def _inside(solid: m3d.Manifold, lo: np.ndarray, shape: tuple) -> np.ndarray:
@@ -41,7 +42,7 @@ def cavity(solid: m3d.Manifold, wall: float, keep: list, drains: list) -> m3d.Ma
     metal = _inside(solid, lo, shape)
     depth = ndimage.distance_transform_edt(metal) * STEP - STEP / 2 - wall
     depth[_inside(union(keep), lo, shape)] = -1.0
-    field = ndimage.gaussian_filter(np.clip(depth, -.6, .6).astype(np.float32), 2.2)
+    field = ndimage.gaussian_filter(np.clip(depth, -.6, .6).astype(np.float32), BLUR_MM / STEP)
     labels, count = ndimage.label(field > 0)
     reached = np.unique(labels[_inside(union(drains), lo, shape)])
     sizes = np.bincount(labels.ravel(), minlength=count + 1) * STEP ** 3
@@ -49,9 +50,13 @@ def cavity(solid: m3d.Manifold, wall: float, keep: list, drains: list) -> m3d.Ma
     if not good:
         raise ValueError(f'no pocket meets a drain window (wall {wall} mm)')
     field[(field > 0) & ~np.isin(labels, good)] = -.3
-    verts, faces, _, _ = measure.marching_cubes(field, 0.0)
+    verts, faces, _, _ = measure.marching_cubes(field, 0.0, allow_degenerate=False)
     mesh = trimesh.Trimesh(verts * STEP + lo, faces, process=True)
-    trimesh.smoothing.filter_taubin(mesh, iterations=SMOOTH_PASSES)
+    before = mesh.vertices.copy()
+    trimesh.smoothing.filter_taubin(mesh, lamb=.5, nu=.53, iterations=SMOOTH_PASSES)
+    moved = float(np.linalg.norm(mesh.vertices - before, axis=1).max())
+    if moved > MOVE_MM:
+        raise ValueError(f'cavity smoothing moved a point {moved:.2f} mm')
     if mesh.volume < 0:
         mesh.invert()
     void = m3d.Manifold(m3d.Mesh(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.uint32)))

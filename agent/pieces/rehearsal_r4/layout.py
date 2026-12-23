@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-AX, AY = 33.1, 30.2          # semi axes of the tube's middle line (X, Y)
+AX, AY = 31.7, 30.2          # semi axes of the tube's middle line (X, Y)
 BALL_HALF = (9.6, 8.4, 10.1)  # ball half sizes: along the ring, outwards, up (height 22)
 BALL_END_DEG = 14.0          # the ball takes |phi| below this; the beak tips touch it here
 CLASP_PHI = 16.0             # front closure: between ball and right head (+phi)

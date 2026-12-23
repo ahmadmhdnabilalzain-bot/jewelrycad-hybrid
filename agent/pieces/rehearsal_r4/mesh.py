@@ -47,9 +47,14 @@ def spline(control, count: int) -> np.ndarray:
     return .5 * (2 * b + (c - a) * s + (2 * a - 5 * b + 4 * c - d) * s ** 2 + (3 * b - a - 3 * c + d) * s ** 3)
 
 
-def tube(control, radii, name: str, around: int = 144, steps: int = 300, ridges: int = 0,
-         ridge_mm: float = 0.0) -> m3d.Manifold:
+FACET_MM = .08                     # round a tube and along it: under the printer's 0.1 mm edge, ridges included
+
+
+def tube(control, radii, name: str, ridges: int = 0, ridge_mm: float = 0.0) -> m3d.Manifold:
     """A tapering round bar along a spline with domed ends; `ridges` low ribs run along it (chased hair)."""
+    length = float(np.linalg.norm(np.diff(np.asarray(control, float), axis=0), axis=1).sum())
+    steps = int(length / FACET_MM) + 2
+    around = int(2 * np.pi * (max(radii) + ridge_mm) * 1.1 / FACET_MM)      # 1.1: the ridges' slopes are longer
     path = spline(control, steps)
     r = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(radii)), radii)
     tan = np.gradient(path, axis=0)
@@ -64,12 +69,13 @@ def tube(control, radii, name: str, around: int = 144, steps: int = 300, ridges:
         sides.append(side)
     sides = np.array(sides)
     other = np.cross(tan, sides)
-    cap = np.radians(np.linspace(8, 90, 14))[::-1]
+    domes = int(np.radians(82) * max(r[0], r[-1]) / FACET_MM) + 2
+    cap = np.radians(np.linspace(8, 90, domes))[::-1]
     centres = np.concatenate([path[0] - tan[0] * r[0] * np.sin(cap)[:, None], path,
                               path[-1] + tan[-1] * r[-1] * np.sin(cap[::-1])[:, None]])
     rad = np.concatenate([r[0] * np.cos(cap), r, r[-1] * np.cos(cap[::-1])])
-    s = np.concatenate([np.repeat(sides[:1], 14, 0), sides, np.repeat(sides[-1:], 14, 0)])
-    o = np.concatenate([np.repeat(other[:1], 14, 0), other, np.repeat(other[-1:], 14, 0)])
+    s = np.concatenate([np.repeat(sides[:1], domes, 0), sides, np.repeat(sides[-1:], domes, 0)])
+    o = np.concatenate([np.repeat(other[:1], domes, 0), other, np.repeat(other[-1:], domes, 0)])
     a = np.linspace(0, 2 * np.pi, around, endpoint=False)
     rr = rad[:, None] * np.ones(around)
     if ridges:

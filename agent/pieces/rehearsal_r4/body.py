@@ -11,8 +11,8 @@ from mesh import torus, capped
 
 LOBE_MM = .8
 STEP_PHI, STEP_PSI = .122, .55          # deg: under 0.1 mm on the outer face, the sign-off's facet bar
-SMOOTH_MM = .42                         # the relief is evened by this much: tighter turns fail the surface check
-RELIEF = .85                            # of the drawn heights
+SMOOTH_MM = .78                         # the relief is evened by this much: tighter turns fail the surface check
+RELIEF = .97                            # of the drawn heights
 BULKHEAD_DEG, PIN_BOSS_R = 2.2, 2.9     # solid metal at the splits (deg of phi) and round the pins (mm): closure.py
 CAVITIES = ((20.0, 176.0), (184.0, 346.0))      # where drain windows may stand
 HOLE_EVERY_DEG, HOLE_R, HOLE_PSI = 11.0, 1.5, 228.0     # low on the inner face, out of sight

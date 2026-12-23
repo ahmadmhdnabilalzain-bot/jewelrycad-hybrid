@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import final_check                          # noqa: E402
 import seats                                # noqa: E402
-from bench import checklist                 # noqa: E402
+from bench import checklist, even_skin      # noqa: E402
 from bench.camera import Camera             # noqa: E402
 from bench.piece import Piece               # noqa: E402
 from cad.bracelets import model             # noqa: E402
@@ -29,8 +29,9 @@ import hollow_skin                          # noqa: E402
 import layout as L                          # noqa: E402
 
 CRUMB_MM3 = 3.0             # loose specks a boolean may leave; more is a fault of the design
-BALL_GAP = .4               # round the ball, where the right head's beak and eye dome meet it
+BALL_GAP = .55               # round the ball, where the right head's beak and eye dome meet it
 TUBE_REACH = 2.2              # the ring relief stands less than this over the plain tube
+RING_FACES, BALL_FACES = 2_100_000, 440_000     # unthinned, the sign-off of 5 M faces ran out of 15 GB
 SEAT_SOLID = 2.0             # mm round a stone seat that stays solid
 EMPTY_COLLETS = {+1: (0,), -1: ()}          # the photo's upper right collet has lost its stone
 
@@ -54,11 +55,17 @@ def _reaching() -> m3d.Manifold:
     return heads.eye_dome() + heads.beak_of(+1) - clear
 
 
+def _even(solid: m3d.Manifold, faces: int) -> m3d.Manifold:
+    """A skin thinned to about `faces` faces; bench.even_skin smooths it, so its turns still pass the gate."""
+    return seats.trimesh_to_manifold(even_skin.even(seats.manifold_to_trimesh(solid), faces))
+
+
 def _halves(wall: float) -> tuple[closure.Closure, list, list]:
     right = heads.collets(+1, EMPTY_COLLETS[+1])
     left = heads.collets(-1, EMPTY_COLLETS[-1])
     curls = m3d.Manifold.batch_boolean(heads.curls(), m3d.OpType.Add)
-    solid = m3d.Manifold.batch_boolean([body.ring(), ball.ball(), heads.on_ring(-1), heads.beak_of(-1), curls,
+    ring = _even(body.ring(), RING_FACES)
+    solid = m3d.Manifold.batch_boolean([ring, _even(ball.ball(), BALL_FACES), heads.on_ring(-1), heads.beak_of(-1), curls,
                                         left.bases, right.bases], m3d.OpType.Add)
     drains = [*body.windows(), ball.drain()]
     seats_solid = [m3d.Manifold.sphere(SEAT_SOLID, 48).translate(list(s.position)) for s in left.stones + right.stones]
@@ -66,7 +73,7 @@ def _halves(wall: float) -> tuple[closure.Closure, list, list]:
     solid = solid - void - m3d.Manifold.batch_boolean(drains, m3d.OpType.Add) - left.cutters - right.cutters
     shut = closure.split(solid)
     halves = dict(shut.halves)
-    halves['half_head'] = halves['half_head'] + _reaching()
+    halves['half_head'] = halves['half_head'] + (_reaching() - void)    # or it leaves slivers across the hollow
     parts = [(name, _whole(solid, name)) for name, solid in halves.items()]
     return shut, parts, left.stones + right.stones
 
