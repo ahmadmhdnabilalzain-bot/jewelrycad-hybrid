@@ -7,8 +7,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).parent))
-from bench import brief, finished, refs, vocabulary
+from bench import brief, brief_page, finished, refs, vocabulary
 from bench.know import ROOT
 from bench.reading import (
     Element,
@@ -96,6 +98,20 @@ def test_the_reading_is_checked_field_by_field():
     assert 'at least one element' in refused(reading_of(elements=[]))
 
 
+def test_no_key_of_the_map_is_written_twice():
+    """YAML keeps the last of two equal keys and says nothing: the first one's pointers would be gone."""
+    def keys(node, at=''):
+        if isinstance(node, yaml.MappingNode):
+            names = [k.value for k, _ in node.value]
+            assert len(names) == len(set(names)), f'{at}: {sorted(n for n in names if names.count(n) > 1)}'
+            for k, v in node.value:
+                keys(v, f'{at}/{k.value}')
+        elif isinstance(node, yaml.SequenceNode):
+            for i, v in enumerate(node.value):
+                keys(v, f'{at}[{i}]')
+    keys(yaml.compose((ROOT / 'agent/brief_map.yaml').read_text(encoding='utf-8')))
+
+
 def test_every_quoted_line_names_its_file_and_line():
     text = brief.brief(load(ROOT / 'agent/examples/readings/ring_halo.yaml'))
     quotes = [l for l in text.splitlines() if l.startswith('- [')]
@@ -116,7 +132,7 @@ def test_the_ten_readings_give_briefs():
             assert part in text, f'{path.name}: no {part}'
         for element in reading.elements:
             assert element.said in text, f'{path.name}: {element.said}'
-        assert len(text) < 30_000, f'{path.name}: {len(text)} characters is more than a brief'
+        assert len(text) < brief_page.LIMIT, f'{path.name}: {len(text)} characters is more than a brief'
 
 
 def test_an_element_with_nothing_behind_it_is_a_gap():
@@ -126,6 +142,18 @@ def test_an_element_with_nothing_behind_it_is_a_gap():
     assert 'silk cord' in gaps and 'no rule' in gaps and 'no tool' in gaps, gaps
     gaps = brief.brief(parse(reading_of(kind='brooch'), 'r.yaml')).split('## Gaps')[1]
     assert 'only its family' in gaps, gaps
+
+
+def test_the_questions_of_each_element_are_quoted_or_listed_as_open():
+    element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main'}
+    open_ = brief.brief(parse(reading_of(elements=[element]), 'r.yaml'))
+    assert 'reading: made_of, relief, lies not answered for element 1' in open_
+    answered = element | {'made_of': 'stone', 'relief': 0.5, 'lies': 'over the shank'}
+    text = brief.brief(parse(reading_of(elements=[answered]), 'r.yaml'))
+    assert 'Read on the photo: made of stone; relief 0.5 of its width; lies over the shank.' in text
+    assert 'not answered for element' not in text
+    for wrong in ({'made_of': 'pebble'}, {'relief': 'high'}, {'relief': -1}):
+        assert next(iter(wrong)) in refused(reading_of(elements=[element | wrong])), wrong
 
 
 def test_stones_and_machines_come_only_when_called_for():

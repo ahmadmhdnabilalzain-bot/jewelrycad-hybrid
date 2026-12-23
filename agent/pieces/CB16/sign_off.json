@@ -3,17 +3,18 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: thickness: 1 small thin tips/rims (cosmetic); 7 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-   "casting: flow: 8 masses need their own feeder (0 severe)",
-   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 101 debris triangles/fragments dropped",
-   "stones.count: 246 stones (limit 206 stones; the photo reading, +-41): +40 stones"
+   "casting: thickness: 5 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 7 masses need their own feeder (0 severe)",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 107 debris triangles/fragments dropped",
+   "casting: clearance: 2 gaps, min 0.2984 mm, under the 0.3 rule",
+   "stones.count: 211 stones (limit 206 stones; the photo reading, +-41): +5 stones"
   ],
-  "grams": 21.587,
-  "faces": 2496348,
+  "grams": 21.38,
+  "faces": 2587256,
   "size_mm": [
    18.16,
    39.25,
-   19.77
+   19.78
   ],
   "findings": [
    "hinge pin"
@@ -24,17 +25,17 @@
    "Rivet the hinge pin; keep the drops free of investment and polishing paste."
   ],
   "weight": {
-   "cast_g": 21.587,
-   "stones_g": 1.092,
-   "total_g": 22.679,
-   "polished_g": 21.101,
+   "cast_g": 21.38,
+   "stones_g": 1.063,
+   "total_g": 22.443,
+   "polished_g": 20.899,
    "polished_g_range": [
-    20.939,
-    21.263
+    20.739,
+    21.059
    ],
    "melt_g": [
-    43.174,
-    47.491
+    42.76,
+    47.036
    ]
   },
   "files": {
@@ -71,38 +72,126 @@
   }
  },
  "lightweight": {
-  "castable": false,
-  "failing": [
-   "stones.count: 249 stones (limit 206 stones; the photo reading, +-41): +43 stones"
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: thickness: 13 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 10 masses need their own feeder (0 severe)",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 8271 debris triangles/fragments dropped",
+   "casting: clearance: 2 gaps, min 0.2984 mm, under the 0.3 rule",
+   "stones.count: 199 stones (limit 206 stones; the photo reading, +-41): -7 stones"
   ],
-  "grams": 18.394,
-  "state": "not signed: refused for the stone count alone; being rebuilt with fewer stones at the back"
+  "grams": 18.299,
+  "faces": 2655896,
+  "size_mm": [
+   18.16,
+   39.25,
+   19.75
+  ],
+  "findings": [
+   "hinge pin"
+  ],
+  "remarks": [
+   "Rhodium plate all over after setting.",
+   "The clip has no spring in the casting: fit the spring behind the gate by hand and prove it closes before delivery.",
+   "Rivet the hinge pin; keep the drops free of investment and polishing paste."
+  ],
+  "weight": {
+   "cast_g": 18.299,
+   "stones_g": 1.043,
+   "total_g": 19.342,
+   "polished_g": 17.887,
+   "polished_g_range": [
+    17.75,
+    18.025
+   ],
+   "melt_g": [
+    36.598,
+    40.258
+   ]
+  },
+  "files": {
+   "stl": "CB16_piece_18W_v1_mm.stl",
+   "3dm": "CB16.3dm",
+   "pdf": "CB16_spec.pdf",
+   "manifest": "CB16_manifest.json"
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
+    "formlabs_form3": "no",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "yes",
+    "schultheiss_vpc100": "yes",
+    "topcast_tvc5d": "yes",
+    "galloni_g5": "yes",
+    "yasui_k2": "yes",
+    "italimpianti_fim10": "yes",
+    "neutec_j2r": "yes",
+    "alexmakina_vacuum": "yes",
+    "hasung_vpc": "yes",
+    "superbmelt_dm2": "yes"
+   }
+  }
  },
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-22",
-  "round": 2,
-  "yes": 1,
+  "round": 3,
+  "yes": 3,
   "of": 3,
-  "same_piece": false,
+  "same_piece": true,
   "wrong": [
-   "face and neck pave: stones small, even and too many",
-   "drop bezels deep heavy drums (1 of 3 readers)",
-   "a thick plain post under the ring"
+   [],
+   [],
+   []
   ],
-  "weak": null,
-  "by": "readers with the workshop card (agent/JUDGE.md)",
-  "round_1": {
-   "by": "by hand, not the product's judge",
-   "same_piece": false,
-   "worst_difference": "face pave: bare polished gaps on muzzle and chin and clustered stones where the photo is solidly paved",
-   "other": [
-    "ears rounded hoops, not pointed and paved",
-    "mouth thin wavy wires, not broad angled whisker bars",
-    "eyes dark and small",
-    "side spikes stubby",
-    "hinge is a large crossbar; bare post below the jump ring"
+  "weak": [
+   [
+    "Head modelling (muzzle, cheeks, chin) (WEAK, main)",
+    "Pav\u00e9 on the head (WEAK, main)",
+    "Green eyes (WEAK, main)",
+    "Polished brow lids (WEAK, main)",
+    "Black nose (WEAK, main)",
+    "Mouth (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Collar band and its diamonds (WEAK, minor)",
+    "Fringe of diamond drops (WEAK, main)",
+    "Clasp bail (WEAK, minor)"
+   ],
+   [
+    "Head modelling (muzzle, cheeks, chin) (WEAK, main)",
+    "Diamond pav\u00e9 on head and neck (WEAK, main)",
+    "Polished eyelids (WEAK, minor)",
+    "Black nose (WEAK, main)",
+    "Mouth (WEAK, main)",
+    "Collar diamonds between the spikes (WEAK, minor)",
+    "Clasp bail and its ring (WEAK, minor)"
+   ],
+   [
+    "Head modelling (muzzle, cheeks, chin) (WEAK, main)",
+    "Diamond pav\u00e9 on head and neck (WEAK, main)",
+    "Polished brow lids over the eyes (WEAK, minor)",
+    "Black nose (WEAK, main)",
+    "Mouth (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Collar band and its diamonds (WEAK, minor)",
+    "Clasp bail (WEAK, main)"
    ]
-  }
+  ],
+  "worst": [
+   "Model the muzzle and mouth: bring the two muzzle pads and the chin forward as separate volumes, and cut the inverted-V lip deeper and slightly wider, with crisp lengthwise ridges, tucked under the pads.",
+   "the mouth and muzzle: cut the mouth deeper and slightly wider with a crisp modelled upper lip, and raise the whisker pads and chin around it so the lower face stops reading as a smooth ball.",
+   "the mouth: cut it deeper and crisper, with fine lengthwise grooves in the lips and the ends carried further into the cheeks, and let the whisker pads and chin swell more around it."
+  ]
  }
 }

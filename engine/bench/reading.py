@@ -5,12 +5,19 @@
     metal: 18k yellow
     size: US 7                      # or `not given`
     elements:
-      - {name: head.halo, count: 1, technique: pave.bead_set, role: main, stones: 16}
+      - {name: head.halo, count: 1, technique: pave.bead_set, role: main, stones: 16,
+         made_of: stone, relief: 0.4, lies: 'over the shank'}
       - {name: not in the vocabulary, words: knotted silk cord, count: 1, technique: plain, role: minor}
     questions: ['is the back of the head open?']
 
 `name` is an id of the vocabulary (a part, or a motif, technique or style), `technique` a vocabulary id or one of the
 `constructions` of agent/brief_map.yaml, `stones` how many stones that element holds (left out: none).
+
+Three questions decide most wrong first builds; answer them for every element, from the photo enlarged (the brief lists
+what is left open):
+    made_of  stone | grain (a metal bead or line that only looks set) | wire | leaf | sheet | solid
+    relief   how high it stands against its own width: 0 flat, 0.5 a dome, 1 as high as it is wide
+    lies     what it lies over or under, and what grows out of what ('over the band', 'under nothing')
 """
 from __future__ import annotations
 
@@ -27,10 +34,12 @@ BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
 OUTSIDE = 'not in the vocabulary'
 ROLES = ('main', 'minor')
 LONGEST_FIELD = 200
+MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
 OPTIONAL = ('questions',)
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
-ELEMENT_OPTIONAL = ('words', 'stones')
+ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies')
+MADE_OF = ('stone', 'grain', 'wire', 'leaf', 'sheet', 'solid')
 
 
 class ReadingError(ValueError):
@@ -45,6 +54,14 @@ class Element:
     technique: str
     role: str
     stones: int = 0
+    made_of: str = ''
+    relief: float | None = None
+    lies: str = ''
+
+    @property
+    def unanswered(self) -> tuple[str, ...]:
+        answers = {'made_of': self.made_of, 'relief': self.relief, 'lies': self.lies}
+        return tuple(name for name, answer in answers.items() if answer in ('', None))
 
     @property
     def said(self) -> str:
@@ -104,6 +121,22 @@ def _whole(value, least: int, where: str, what: str) -> int:
     return value
 
 
+def _answers(f: dict, where: str) -> dict:
+    """The per-element questions that were answered; an answer in another form is refused, not ignored."""
+    found = {}
+    if 'made_of' in f:
+        if f['made_of'] not in MADE_OF:
+            raise ReadingError(f'{where}: made_of must be one of {list(MADE_OF)}, not {f["made_of"]!r}')
+        found['made_of'] = f['made_of']
+    if 'relief' in f:
+        if type(f['relief']) not in (int, float) or not 0 <= f['relief'] <= 10:
+            raise ReadingError(f'{where}: relief must be a number from 0 (flat) up, height over width, not {f["relief"]!r}')
+        found['relief'] = float(f['relief'])
+    if 'lies' in f:
+        found['lies'] = _scalar(f['lies'], where, 'lies')
+    return found
+
+
 def _element(given, where: str) -> Element:
     f = _fields(given, ELEMENT_REQUIRED, ELEMENT_OPTIONAL, where)
     name = _known(_scalar(f['name'], where, 'name'), vocabulary.parts(), (OUTSIDE,), where, 'part')
@@ -113,7 +146,12 @@ def _element(given, where: str) -> Element:
     if f['role'] not in ROLES:
         raise ReadingError(f'{where}: role must be one of {list(ROLES)}, not {f["role"]!r}')
     return Element(name, _scalar(f.get('words', ''), where, 'words'), _whole(f['count'], 1, where, 'count'), technique, f['role'],
-                   _whole(f.get('stones', 0), 0, where, 'stones'))
+                   _whole(f.get('stones', 0), 0, where, 'stones'), **_answers(f, where))
+
+
+def _not_too_many(items: list, what: str, source: str) -> None:
+    if len(items) > MOST[what]:
+        raise ReadingError(f'{source}: {len(items)} {what}, at most {MOST[what]}')
 
 
 def parse(data, source: str) -> Reading:
@@ -121,11 +159,13 @@ def parse(data, source: str) -> Reading:
     kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
     if not isinstance(f['elements'], list) or not f['elements']:
         raise ReadingError(f'{source}: elements must be a list with at least one element')
+    _not_too_many(f['elements'], 'elements', source)
     elements = tuple(_element(e, f'{source}: element {n} ({e.get("name", "?") if isinstance(e, dict) else "?"})')
                      for n, e in enumerate(f['elements'], 1))
     questions = f.get('questions') or []
     if not isinstance(questions, list):
         raise ReadingError(f'{source}: questions must be a list')
+    _not_too_many(questions, 'questions', source)
     worn, metal, size = (_scalar(f[k], source, k) for k in ('worn', 'metal', 'size'))
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions))
 

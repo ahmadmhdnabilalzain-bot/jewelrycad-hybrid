@@ -400,6 +400,9 @@ def _note_lines(lines: list[str], folder: Path) -> Iterator[Line]:
     """What the notes say still differs; a line that only opens a list gives the list's items."""
     opened = False
     for i, line in enumerate(lines):
+        if line.startswith('**Scoreboard:**'):              # a copy of sign_off.json by hand, which goes stale: never quoted
+            opened = False
+            continue
         item = re.match(r'\s*(?:[-*]|\d+\.)\s', line)
         listed = opened and item
         if not listed and HARD.search(line):
@@ -503,6 +506,14 @@ def _museum_set() -> list[str]:
     return sorted(f.name for f in PIECES.glob('met*') if f.is_dir())
 
 
+def _same_stones(data: dict, light: dict) -> bool:
+    """The lighter version carries the standard's stones: records keep their weight, which moves with one stone more or
+    less. A record that says nothing of stones is not refused for it."""
+    whole = data['standard'] if isinstance(data.get('standard'), dict) else data
+    a, b = ((v.get('weight') or {}).get('stones_g') for v in (whole, light))
+    return a is None or b is None or abs(a - b) <= 0.0015          # rounded to 0.001 g each
+
+
 def _both_weights(piece: Finished) -> bool:
     """agent/EXAM.md asks for standard and lightweight; brief 21 lets the reason why not stand for the second."""
     folder = PIECES / piece.id
@@ -512,7 +523,7 @@ def _both_weights(piece: Finished) -> bool:
         return pair
     light = data.get('lightweight')
     if isinstance(light, dict):
-        return light.get('castable') is True
+        return light.get('castable') is True and _same_stones(data, light)
     return bool(data.get('lightweight_reason'))
 
 

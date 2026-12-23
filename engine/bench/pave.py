@@ -60,6 +60,7 @@ BEAD_TURN = math.radians(50)           # two beads nearer than this round a ston
 FUSED = 0.8                  # beads nearer than this x their diameter are one lump, else they stand clear of CREVICE_MM
 GRAIN_SIZES = (0.40, 0.35, 0.30, 0.25)  # raised grains that hold nothing: the largest that fits
 GRAIN_OVER_MM = 0.25         # a grain's top over the skin where `bead_over_mm` does not say
+GRAIN_BESIDE_MM = 0.35       # a grain's middle to the nearest girdle: further off it is a loose ball without a stone
 GRAIN_REACH_MM = 0.60        # bare ground lies between stones where three girdles are nearer than this
 ROUND_SIZES = (0.30, 0.25)   # grains='round': a ring of small ones that nibble each stone's edge
 ROUND_OVER_MM = 0.09         # how far such a grain reaches over a girdle: under HOLD_MM's most, so it moves like a bead
@@ -866,7 +867,7 @@ def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_ston
     if not round_stones:
         # the field's outline closes a bare spot in as a girdle does: else the strip along a polished part stays bare
         around = np.sort(np.c_[girdle, skin.edge(q)[0]], axis=1)
-        room[around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM] = 0
+        room[(around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM) | (girdle[:, 0] > GRAIN_BESIDE_MM)] = 0
     raised = [(p, s) for p, s in zip(beads.p, beads.size)]
     first = len(raised)
     wide = np.min([room] + [np.linalg.norm(q - p, axis=1) - s / 2 - clear for p, s in raised], axis=0)
@@ -939,7 +940,8 @@ def _mend(man: m3d.Manifold, cutters, skin: _Skin, order: Order) -> tuple[m3d.Ma
     def in_field(at) -> bool:
         return skin.all.tree.query(at)[0] < 1.2
 
-    man, _, left = crevices.close_solid(man.simplify(C.SIMPLIFY_MM), cutters, order, CREVICE_MM, in_field, C.SIMPLIFY_MM)
+    man = man.simplify(C.SIMPLIFY_MM)                   # one name: the unsimplified metal need not stay in memory beside it
+    man, _, left = crevices.close_solid(man, cutters, order, CREVICE_MM, in_field, C.SIMPLIFY_MM)
     return man, [g for g in left if in_field(g['at'])], [g for g in left if not in_field(g['at'])]
 
 
@@ -1012,7 +1014,9 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     at, way, size = _grains(skin, laid, beads, bright_cut_mm or 0, grains == 'round') if grains else (np.zeros((0, 3)), np.zeros((0, 3)), [])
     raised = m3d.Manifold.batch_boolean([_bead_solids(beads, bead_over_mm)] + _grain_solids(at, way, size, over), m3d.OpType.Add)
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
-    man, ours, elsewhere = _mend(_largest(man + pins), cutters, skin, order)
+    parts = [pins, man]
+    del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
+    man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
     stones = [export.Stone('round', (float(d),), tuple(p - SEAT_UNDER_MM * n), tuple(n), 'pave',
                            material=str(m)) for p, n, d, m in zip(laid.p, laid.n, laid.d, laid.material)]
     gaps = _girdle_gaps(laid)
