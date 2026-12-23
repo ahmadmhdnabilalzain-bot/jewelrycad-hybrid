@@ -27,7 +27,6 @@ MIRRORED = .9                   # one outline flipped against the other: their o
 GAP_MM = 4.0                    # between the two as delivered
 DEPTH_LEAN_DEG = 40.0       # flatter than this, an error in the foot's radius grows (x cot lean) past the depth's use
 OPEN_BASKET = 0.75          # an open basket's foot under the girdle, as a share of the pavilion's depth
-BASKET_FITS_BETTER = 0.01   # outline overlap by which the deep basket must beat the open one to be taken
 TIP_OFF_DEG = 15.0          # a marked claw tip this far from even spacing: the camera or the marks are wrong
 
 
@@ -127,11 +126,11 @@ def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | No
                 claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'])
     basket = element.get('basket', 'open')
     if 'basket' not in element and element.get('basket_low') is None and mask is not None:
-        # open is assumed; the deep one only where the drawn outline is clearly its width
+        # the one whose outline fits the drawing better; a tie stays open
         girdle = np.asarray(element['points'], float)
         centre, reach = (girdle.min(0) + girdle.max(0)) / 2, .75 * float(np.ptp(girdle, axis=0).max())
         fit = {b: _silhouette_fit(_head({**element, 'basket': b}, cam, mm_px), cam, mask, centre, reach) for b in ('open', 'deep')}
-        if fit['deep'] > fit['open'] + BASKET_FITS_BETTER:
+        if fit['deep'] > fit['open']:
             basket = element['basket_fitted'] = 'deep'
     if basket not in ('open', 'deep'):
         raise ValueError(f"element {element['name']!r}: basket is `open` (rails round the pavilion, the culet free below) "
