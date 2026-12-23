@@ -77,3 +77,15 @@ plate 6 mm up to half the ring. The finger hole is cut exactly.
 metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
 metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 ```
+
+## Pierced dome (`lace_dome.dome`)
+
+A shell with openings traced on the photo, seen from the top, each cut towards the sphere's middle so its walls stand
+square to the surface. Trace one sector and `repeat` it. Range: 5 to 40 mm across, rise 1 mm to 0.4 of the width,
+shell 0.5 to 1.2; openings at least 0.4 mm, webs at least 0.25, rim at least 0.6. Honeycomb lace: `bench.pierced`.
+
+```python
+holes = [trace.to_chart(cam, trace.Flat(), px) for px in traced]       # each opening's edge on the photo
+metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10)
+metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
+```
