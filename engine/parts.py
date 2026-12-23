@@ -267,6 +267,12 @@ def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.
     bd = S.bead_diameter(melee)
     beads = [p + c for p in bd_pts if inner.buffer(-bd * 0.25).contains(Point(*(p + c)))
              and min(np.linalg.norm(p + c - q) for q in stones) < melee / 2 + bd / 2 + 0.05]
+    # an outline cuts beads off the hex grid: a border stone left with one side bare takes a bead there (cad.plan's rule)
+    from cad import plan
+    placed = [plan._loose_placement({"shape": "round", "size_mm": [melee], "position": [p[0], p[1], z_face]}, "p")
+              for p in stones]
+    shared = [(np.array([p[0], p[1], z_face]), np.array([0.0, 0.0, 1.0]), melee) for p in beads]
+    beads = [b[0][:2] for b in plan._close_sides(placed, shared)]
     cutter = S._cached("seat_cutter", melee, depth, S.RULES["hole_ratio"], 0.0, S.RULES["cone_half_angle_deg"],
                        tess=S.MELEE_TESS)
     bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.bead_tess(bd))
