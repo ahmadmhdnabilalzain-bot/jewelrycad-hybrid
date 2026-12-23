@@ -516,6 +516,8 @@ def _band_filled(body, hole, band: float) -> tuple[m3d.Manifold, m3d.Manifold, n
             continue
         spans = [s for arm in _arms(extent[i], slots[i]) for s in _radial_spans(local, mid, sum(arm) / 2, far)]
         reach = min((a for a, b in spans if b > radius + band), default=0.0)  # a hole wider than the finger
+        if any(a <= radius + band for a, _ in spans):
+            reach = 0.0  # the band is here already, only thinner than asked: nothing above it to join
         if head[i] and reach > radius + band + SLOT_DEPTH_MM:
             reach = 0.0  # a hollow under the head: the band alone, not a block up to the head's far wall
         reaches[i] = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)

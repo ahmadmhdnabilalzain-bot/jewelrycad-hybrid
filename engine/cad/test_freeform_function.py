@@ -217,6 +217,16 @@ def test_a_hollow_under_the_head_stays_open():
     assert abs(hits[0] - 8.5) < 2e-3 and hits[1] - hits[0] < 2.0 and hits[2] - hits[1] > 2.0, hits
 
 
+def test_the_fill_does_not_reach_for_a_head_above_a_band_that_is_there():
+    """rg193: beside the head's post the fill ran on from the wire band up to the head's rim: two new stubs (FF-04)."""
+    plate = m3d.Manifold.cube((9.0, 4.0, 1.0), True).translate((0, 0, 11.0))
+    post = m3d.Manifold.cube((1.0, 1.0, 1.6), True).translate((0, 0, 10.0))
+    man, _, _ = built("floating_head", torus(9.0, 0.45) + post + plate, finger_hole=FingerHole(17.0))
+    one_body(man)
+    hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (9.0, 0, 28.6)))  # 3.3 mm beside the post
+    assert len(hits) == 4 and hits[2] - hits[1] > 0.4, hits
+
+
 def test_finger_hole_in_a_plate():
     man, _, _ = built("plate_ring", disc(11.0, 2.0).rotate((90, 0, 0)), finger_hole=FingerHole(17.0))
     one_body(man)
