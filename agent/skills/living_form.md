@@ -30,6 +30,20 @@ the first step the size cannot hold.
   ([V&A netsuke](https://collections.vam.ac.uk/item/O76816/netsuke-masayuki/), excerpt).
 - **Mistake:** every part of nature copied at one depth, a grey texture. **Mend:** delete the finest level, deepen the first.
 
+## Depth per creature
+Depth of a whole jewel as a share of the shorter side of its outline (**A**, computed from recorded sizes of 33 museum
+brooches and pendants: `knowledge/expert/design_vocabulary/animal_depth.yaml`; a brooch's depth includes its pin).
+
+| Family | Pieces | Usual (median) | Range |
+|---|---|---|---|
+| Bird | 11 | 0.42 | 0.19 to 0.54; one round owl 1.31 |
+| Fish | 9 | 0.53 | 0.30 to 0.83 |
+| Insect | 9 | 0.36 | 0.14 to 1.07; flat butterflies low, a solid bee high |
+| Snake, big cat, lizard, crocodile, crab, shell | under 3 | measure the photo | |
+
+Use it to check a model: depth (mesh extent along the view) / shorter outline side. Far under the range is a flat plate.
+Relief heights and steps measured on our figurative practice pairs: `analysis/pairs/GROUP_figurative.md`, section 4.
+
 ## Measure on the model
 - **Ratios:** render from the photo's camera and from the side (`bench.look`), measure the same two points on photo and
   render, divide by head or body length. A turned part: `figure.landmark_table(cam, built, pixels)` gives mm per point.
@@ -75,6 +89,9 @@ Birds, reptiles, fish, sea life, insects: [creatures](living_creatures.md). Leav
 - **A brow laid on like a dish:** the brow is the edge of the forehead's own mass and dies into the skull and the muzzle.
 - **Bare flats between parts:** neighbouring forms meet in a valley or one runs under the other; no leftover plate.
 - **Pits for scales or feathers:** each is a raised unit with a free edge lying over the next one.
+- **Loose balls:** where the piece has the rolled END or a SWELLING of a larger form. Ask of every round thing what it
+  grows out of; draw it as a stroke that starts inside that form. Traced lines can all be right and the volume wrong
+  (seen on a head with about seven balls of one size, lines within 0.10 mm at the median).
 - **Every unit the same:** size grows or shrinks along the flow.
 
 ## 6. Check
