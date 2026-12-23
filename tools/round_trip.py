@@ -24,12 +24,14 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image
+from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'engine')]
 
+import finish_metrics
 import head_to_head as H
 from bench import look
 from bench.camera import Camera
@@ -64,7 +66,21 @@ def rods(mesh: trimesh.Trimesh) -> list[float]:
     return out
 
 
+def finger_mm(mesh: trimesh.Trimesh) -> float:
+    """A ring's inner diameter: round the axis its surface spreads least along."""
+    p = _points(mesh, 100_000, 6)[0]
+    flat = (p - p.mean(0)) @ np.linalg.svd(p - p.mean(0), full_matrices=False)[2][:2].T
+    # the widest circle that stays empty: a head or a leaf must not pull the centre off the bore
+    empty = minimize(lambda c: -np.percentile(np.linalg.norm(flat - c, axis=1), 0.2), np.zeros(2), method='Nelder-Mead')
+    return float(-2 * empty.fun)
+
+
 # ---------------------------------------------------------------- the picture
+
+def drawable(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """For pictures only; every number is read from the full file."""
+    return mesh.simplify_quadric_decimation(face_count=DRAWN_FACES) if len(mesh.faces) > DRAWN_FACES else mesh
+
 
 def camera_at(mesh: trimesh.Trimesh, towards, size: int) -> Camera:
     """A camera looking from `towards`, the piece filling 85 % of a square frame."""
@@ -94,10 +110,12 @@ def best_view(mesh: trimesh.Trimesh) -> np.ndarray:
     return max(ways, key=shown)
 
 
-def picture(stl, out, keys, size: int = 3000, samples: int = 16) -> dict:
+def picture(stl, out, keys, size: int = 3000, samples: int = 16, ring: bool = True) -> dict:
     stl, out, keys = Path(stl).resolve(), outside(out), outside(keys)
     if keys.is_relative_to(out):
         raise ValueError('the key folder is inside the picture folder: the builder would see it')
+    if stl.stem.lower() in str(out).lower():
+        raise ValueError(f'the picture folder carries the name of the design ({stl.stem}): the builder would read it')
     out.mkdir(parents=True, exist_ok=True)
     keys.mkdir(parents=True, exist_ok=True)
     unit = H.file_unit(stl)
@@ -105,12 +123,13 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 16) -> dict:
     towards = best_view(mesh)
     cam = camera_at(mesh, towards, size)
     with tempfile.TemporaryDirectory() as tmp:
-        drawn = mesh.simplify_quadric_decimation(face_count=DRAWN_FACES) if len(mesh.faces) > DRAWN_FACES else mesh
-        made = look.render(drawn, [], cam, Path(tmp), 'yellow', views=('photo',), size=size, samples=samples)
+        made = look.render(drawable(mesh), [], cam, Path(tmp), 'yellow', views=('photo',), size=size, samples=samples)
         Image.open(made['photo']).save(out / 'picture.png')
     record = {'name': stl.stem, 'original': str(stl), 'picture': str(out / 'picture.png'), 'unit_scale': unit,
               'camera': cam.to_dict(), 'towards': towards.tolist(), 'size_mm': np.ptp(mesh.bounds, 0).round(2).tolist(),
-              'loose_rods_mm': rods(mesh)}
+              'loose_rods_mm': rods(mesh),
+              'tell_the_builder': f'finger size: inner diameter {finger_mm(mesh):.1f} mm' if ring
+                                  else f'overall height: {float(np.ptp(mesh.bounds, 0).max()):.1f} mm'}
     (keys / f'{stl.stem}.picture.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
     return record
 
@@ -122,9 +141,9 @@ def _points(mesh, n: int, seed: int = 0):
     return np.asarray(p), mesh.face_normals[face]
 
 
-def _step(p, q, n) -> np.ndarray:
-    """One point-to-plane step: the small turn and move that bring p onto the planes (q, n)."""
-    a = np.hstack([np.cross(p, n), n])
+def _step(p, q, n, turn: bool = True) -> np.ndarray:
+    """One point-to-plane step: the small turn and move (or the move alone) that bring p onto the planes (q, n)."""
+    a = np.hstack([np.cross(p, n) * turn, n])
     x = np.linalg.lstsq(a, np.einsum('ij,ij->i', q - p, n), rcond=1e-6)[0]
     m = np.eye(4)
     m[:3, :3], m[:3, 3] = Rotation.from_rotvec(x[:3]).as_matrix(), x[3:]
@@ -136,11 +155,20 @@ def _move(m, p):
 
 
 def align(ours: trimesh.Trimesh, original: trimesh.Trimesh) -> tuple[float, np.ndarray, bool]:
-    """(mean miss mm, the rigid move of ours onto the original, whether another turn fits as well). Never scales,
-    never mirrors (every step is a turn and a move)."""
+    """(mean miss mm, the rigid move of ours onto the original, whether another turn fits as well). Never scales the
+    piece it moves and never mirrors. The turn is chosen on a copy sized like the original: a ring a few percent too
+    big misses everywhere by more than its pattern is deep, and then the pattern no longer says which way round it is."""
     q, n = _points(original, 60000, 1)
-    p, _ = _points(ours, 3000, 2)
+    p = _points(ours, 3000, 2)[0]
+    middle, about = p.mean(0), q.mean(0)
+    size = float(np.sqrt(((q - about) ** 2).sum(1).mean() / ((p - middle) ** 2).sum(1).mean()))
+    sized = (p - middle) * size + middle
     tree = cKDTree(q)
+
+    def score(moved) -> float:
+        d, i = tree.query(moved)
+        miss = np.abs(np.einsum('ij,ij->i', moved - q[i], n[i]))
+        return float(np.minimum(np.maximum(miss, d - 0.2), CAP).mean())    # d - 0.2: a plane reaches past its patch
 
     def icp(m, points, rounds):
         for _ in range(rounds):
@@ -148,27 +176,41 @@ def align(ours: trimesh.Trimesh, original: trimesh.Trimesh) -> tuple[float, np.n
             d, i = tree.query(moved)
             keep = d <= np.quantile(d, KEEP)                        # a missing or an extra part must not drag the rest
             m = _step(moved[keep], q[i[keep]], n[i[keep]]) @ m
-        moved = _move(m, points)
-        d, i = tree.query(moved)
-        miss = np.abs(np.einsum('ij,ij->i', moved - q[i], n[i]))
-        return float(np.minimum(np.maximum(miss, d - 0.2), CAP).mean()), m       # d - 0.2: a plane reaches past its patch
+        return score(_move(m, points)), m
+
+    def best(starts) -> list:
+        return sorted((icp(m, sized, 40) for _, m in sorted(starts, key=lambda s: s[0])[:8]), key=lambda f: f[0])
 
     starts = []
     for turn in [*Rotation.create_group('O'), *Rotation.random(24, random_state=0)]:
         m = np.eye(4)
         m[:3, :3] = turn.as_matrix()
-        m[:3, 3] = q.mean(0) - m[:3, :3] @ p.mean(0)
-        starts.append(icp(m, p[::3], 15))
-    found = sorted((icp(m, p, 40) for _, m in sorted(starts, key=lambda s: s[0])[:6]), key=lambda f: f[0])
+        m[:3, 3] = about - m[:3, :3] @ middle
+        starts.append(icp(m, sized[::3], 15))
+    found = best(starts)
+    round_about = []                       # every 5 degrees round each of the original's own axes, and end for end
+    axes = np.linalg.svd(q - about, full_matrices=False)[2]
+    for axis in axes:
+        for end in (0, 180):
+            for deg in range(0, 360, 5):
+                turn = (Rotation.from_rotvec(axis * math.radians(deg))
+                        * Rotation.from_rotvec(axes[(axis @ axes[0] > 0.9) * 1] * math.radians(end))).as_matrix()
+                m = np.eye(4)
+                m[:3, :3], m[:3, 3] = turn, about - turn @ about
+                m = m @ found[0][1]
+                round_about.append((score(_move(m, sized[::3])), m))
+    found = sorted(found + best(round_about), key=lambda f: f[0])
     miss, m = found[0]
     unsure = any(f[0] < 1.15 * miss + 0.002 and
                  Rotation.from_matrix(f[1][:3, :3] @ m[:3, :3].T).magnitude() > math.radians(10) for f in found[1:])
+    # sizing about the middle leaves the move itself unchanged, so m holds for the true-size piece as well
+    same_size = abs(size - 1) < 0.01
     for _ in range(3):                                              # the last steps on the surface itself
         moved = _move(m, p[:1500])
         near, d, face = trimesh.proximity.closest_point(original, moved)
         keep = d <= np.quantile(d, KEEP)
-        m = _step(moved[keep], near[keep], original.face_normals[face[keep]]) @ m
-    return miss, m, unsure
+        m = _step(moved[keep], near[keep], original.face_normals[face[keep]], turn=same_size) @ m
+    return miss, m, unsure                 # the miss of the sized copy: it says how well the pattern lies
 
 
 def distances(points, mesh) -> np.ndarray:
@@ -203,6 +245,8 @@ def facts(mesh: trimesh.Trimesh) -> dict:
     out = H.solid_numbers(mesh)
     out['openings'] = len(mesh.split(only_watertight=False)) - mesh.euler_number // 2 if closed else None
     out['volume_mm3'] = round(float(mesh.volume), 2) if closed else None
+    seats = finish_metrics.seats(finish_metrics.samples(mesh)[0])
+    out['seats'], out['seat_d_mm'] = seats['count'], seats.get('median_d_mm')
     return out
 
 
@@ -236,6 +280,28 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
     }
 
 
+def words(record: dict) -> list[str]:
+    """The record in plain words. What a picture cannot show is kept apart: it is judged for being a good jeweller's
+    answer, not for being equal."""
+    def far(name: str, s: dict) -> str:
+        if s['median'] is None:
+            return f'{name}: unmeasured'
+        return f"{name}: median {s['median']:.3f} mm, 95 % within {s['95%']:.3f} mm, worst {s['max']:.2f} mm"
+
+    def both(name: str, key: str, unit: str = '') -> str:
+        a, b = (record[who].get(key) for who in ('ours', 'original'))
+        return f"{name}: ours {'unmeasured' if a is None else a}, designer's {'unmeasured' if b is None else b} {unit}".rstrip()
+    return [f"faults: {', '.join(record['faults']) or 'none'}",
+            f"outline from the picture's camera: {record.get('outline_overlap', 'unmeasured')}",
+            f"size error along the designer's three axes: {record['size_error_pct']} %",
+            far('whole piece', record['original_to_ours']),
+            far('side the picture shows', record['seen']),
+            far('side the picture hides (not to be equal, to be sound)', record['hidden']),
+            both('weight, 18k', 'grams_18k', 'g'), both('thinnest wall', 'thinnest_mm', 'mm'),
+            both('stone seats found', 'seats'), both('seat size', 'seat_d_mm', 'mm'),
+            both('edge crispness (1 is a knife edge)', 'crispness'), both('openings', 'openings')]
+
+
 def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, samples: int = 24, seed=None) -> dict:
     keys, out = outside(keys), outside(out)
     if keys.is_relative_to(out):
@@ -250,14 +316,16 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
     cam = Camera(**{**shot['camera'], 'rot': np.array(shot['camera']['rot'])})
     meshes = {'ours': H.load_mm(ours_stl, 1.0).apply_transform(np.array(record['align'])),
               'original': H.load_mm(shot['original'], shot['unit_scale'])}
+    record['outline_overlap'] = look.outline(Image.open(photo), cam, meshes['ours'])['overlap']
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
-    pictures = {who: H.draw(mesh, Image.open(photo), cam, keys / f'{name}.work' / who, box, size, samples)
+    pictures = {who: H.draw(drawable(mesh), Image.open(photo), cam, keys / f'{name}.work' / who, box, size, samples)
                 for who, mesh in meshes.items()}                        # one after another: memory
     key = H.sides(seed, tuple(meshes))
     H.sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)
     (out / 'reader.txt').write_text(H.reader(out / 'sheet.jpg', key), encoding='utf-8')
     (keys / f'{name}.key.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{name}.compare.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
+    (keys / f'{name}.compare.txt').write_text('\n'.join(words(record)) + '\n', encoding='utf-8')
     return record
 
 
@@ -272,7 +340,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.do == 'picture':
         record = picture(a.stl, a.out, a.keys)
-        print(json.dumps({k: record[k] for k in ('name', 'unit_scale', 'size_mm', 'loose_rods_mm')}))
+        print(json.dumps({k: record[k] for k in ('name', 'unit_scale', 'size_mm', 'loose_rods_mm', 'tell_the_builder')}))
     else:
         record = compare(a.ours, a.keys, a.out, a.of)
         print(json.dumps({k: v for k, v in record.items() if k != 'align'}, indent=1))

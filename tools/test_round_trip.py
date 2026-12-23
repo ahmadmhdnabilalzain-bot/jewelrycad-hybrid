@@ -66,8 +66,43 @@ assert 'mirrored' in mirrored['faults'] and mirrored['original_to_ours']['max'] 
 missing = against(piece(leaves=((0, 3.2), (25, 2.6))), 'missing')
 assert missing['original_to_ours']['max'] > 0.8 > missing['ours_to_original']['max'], missing
 assert missing['volume_mm3']['ours'] < missing['volume_mm3']['original'], missing['volume_mm3']
+
+
+def repeats() -> trimesh.Trimesh:
+    """A wide band with three equal repeats of beads: only the small beads say how far round it is turned."""
+    parts = [trimesh.creation.annulus(r_min=9.4, r_max=10.4, height=9, sections=360)]
+    for k in range(3):
+        for deg, r, up in ((0, 0.7, 0), (14, 0.45, 2), (-14, 0.45, -2), (60, 0.35, 0)):
+            bead = trimesh.creation.icosphere(subdivisions=3, radius=r).apply_translation((10.5, 0, up))
+            parts.append(bead.apply_transform(rotation_matrix(np.radians(120 * k + deg), (0, 0, 1))))
+    return trimesh.boolean.union(parts, engine='manifold')
+
+
+# a ring made too big still has to be turned the right way round: size is reported, not allowed to hide the pattern
+ring = save(repeats(), 'repeats')
+big = repeats().apply_scale(1.07).apply_transform(rotation_matrix(np.radians(37), (0, 0, 1)))
+got = R.compare_solids(save(big, 'big'), ring, towards=(0, 0, 1))
+back = big.apply_transform(np.array(got['align'])).apply_scale(1 / 1.07)
+assert R.distances(R._points(repeats(), 3000, 7)[0], back).max() < 0.1, got['turned_deg']
+
 # seen and hidden are reported apart, on the original's surface
 assert missing['seen']['max'] > 0.8 and 0 < missing['seen']['share_of_surface'] < 1 and 'max' in missing['hidden']
+
+# the one number an order may tell the builder: the finger size of a ring
+assert abs(R.finger_mm(piece()) - 17.0) < 0.1, R.finger_mm(piece())
+
+# the same numbers in plain words, the seen and the hidden side kept apart
+said = '\n'.join(R.words(missing))
+for part in ('whole piece', 'side the picture shows', 'side the picture hides', 'median', '95 %', 'mm', 'weight', 'wall', 'seats', 'crisp'):
+    assert part in said, (part, said)
+
+# nothing of the designer's file name may reach the builder, not even through the folder name
+try:
+    R.picture(original, tmp / 'original-shot', tmp / 'keys2', size=100, samples=1)
+except ValueError:
+    pass
+else:
+    raise AssertionError('the folder name gave the design away')
 
 try:
     R.outside(ROOT / 'x')
@@ -81,9 +116,12 @@ if find_blender():
     shot = Image.open(tmp / 'shot' / 'picture.png')
     assert shot.size == (600, 600) and shot.mode == 'RGBA' and 0.05 < np.asarray(shot)[..., 3].mean() / 255 < 0.8
     assert sorted(p.name for p in (tmp / 'shot').iterdir()) == ['picture.png']       # nothing else for the builder
+    assert set(shot.info) <= {'dpi', 'gamma', 'srgb', 'icc_profile'}, shot.info        # no words inside the picture
+    assert json.loads((tmp / 'keys' / 'original.picture.json').read_text())['tell_the_builder'] == 'finger size: inner diameter 17.0 mm'
     R.compare(save(piece(leaves=((0, 3.2),)), 'ours'), tmp / 'keys', tmp / 'sheets', size=300, samples=4, seed=0)
     record = json.loads((tmp / 'keys' / 'original.compare.json').read_text())
-    assert record['original_to_ours']['max'] > 0.8
+    assert record['original_to_ours']['max'] > 0.8 and 0 < record['outline_overlap'] <= 1
+    assert 'outline' in (tmp / 'keys' / 'original.compare.txt').read_text()
     text = (tmp / 'sheets' / 'reader.txt').read_text().lower()
     assert 'ours' not in text and 'original' not in text and (tmp / 'sheets' / 'sheet.jpg').exists(), text
 else:
