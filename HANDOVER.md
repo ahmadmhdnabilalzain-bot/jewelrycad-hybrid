@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 11:05 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 11:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -71,6 +71,12 @@ Pictures: 505 s a view at 3000 px and 854 s at 4000 px on 4 cores, 16 views a ve
 renting a GPU is the founder's decision, with a price.
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
+
+**11:45 UTC:** group 6 = `eada93d0` is HELD: 08's rule of three beads leaves out too many stones on small fields (17 of 24 in `test_escalate`, `test_petals` too); 08 mends the layout on top of it, tests unchanged. Everything else in it is green; `test_job` and `test_nonring` still run.
+Group 8 (session 12) takes C 84048d2e, 11 8231c82, 03 bbe3fca9, 04 74eacac0; waits for 05 with fix 21 (6af47999) and fix 22 as one layout, and for 23. fix 22's branch was rewritten (a1b64c85): never merge b33ed80b, 0104a2a6 or 725004d1. Group 7 (session 28, 089ec674) takes 01 6fe5ffe,
+30 ef801ce, 09 d026f5eb; waits for 10 and for 04 on `test_jeweller:441` (does the lightened ring really pass, or is the check too soft?). Whole suite once on the final tip: `analysis/ci/final_run.py` (cdfb83b3), ten machines, about an hour.
+New: ledger #108 (not a single mistake): 04 builds a fault bank, every known fault planted, all must be caught. `claude/guards` (222c812e: every image has a source line, every "fixed" finding a test) waits for the founder's answer on pictures without a recorded source.
+Found: rg230 lost its collet in silence (23 mends the pattern everywhere); white stone sizes 11 % off, target 5 (03, fresh blind set next); lion head half way by crest-led locks (`claude/opus-sculptor`), B makes that lock the one tool. Examiner round 2 runs. 19 source sites and the Met are allowed in the environment.
 
 ## 1. The goal
 
