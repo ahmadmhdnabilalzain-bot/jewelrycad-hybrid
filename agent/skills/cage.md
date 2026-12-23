@@ -56,8 +56,22 @@ def camera_of(photo):
     return CAMERA
 ```
 
-**Rings of a beast head**, neck to nose: `neck`, `mane`, `cheek`, `brow`, `eye` (the socket ring), `muzzle`, `nostril`
-(the tip). The ear and the eye are cut into the patch between two of them.
+**Rings of a beast head**, neck to nose: `neck`, `mane`, `cheek`, `brow`, `eyes`, `muzzle`, `nose`. `around` 16.
+
+## Features of a face
+
+Each is cut into the faces between two rings, over columns `cols` (0 is the top, 4 the side, 8 the underside). Sizes in
+mm; `name` is the loop a traced line follows (`View.lines`) and `move` drags, with all that is inside it. Both sides get it.
+
+| Call | What | Loops |
+|---|---|---|
+| `ridge(a, b, cols, out, name)` | brow ridge, lock of mane; `crease=0`: cheek | `name` |
+| `eye(a, b, cols, depth, ball)` | almond lid, socket, ball. Give it two ring spans | `eye`, `eye_floor`, `eye_ball` |
+| `hollow(a, b, cols, depth, name)` | nostril; mouth between parted lips (one column wide) | `name`, `name_floor` |
+| `ear(a, b, cols, height_mm, depth)` | tapering flap with a hollow | `ear`, `ear_rim`, `ear_floor` |
+
+Cut features before moving anything into them; two features do not share faces. A one-column mouth has little room: about
+0.4 mm before its lips would fold. Pictures: `analysis/cage_proof/features.jpg`.
 
 ## What it does not know
 

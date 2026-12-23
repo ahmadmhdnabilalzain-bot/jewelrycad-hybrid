@@ -162,13 +162,13 @@ class Cage:
     def move(self, name: str, mm) -> None:
         """Move a loop by `mm`. With a mirror, the other side moves as its mirror image."""
         mm = np.asarray(mm, float)
-        ids = self.loop(name)
+        ids = self._carried(name)
         to = self.V.copy()
         if self.normal is None:
             to[ids] += mm
         elif f'{name}~' in self.names:
             to[ids] += mm
-            to[self.names[f'{name}~']] += self._reflect(mm)
+            to[self._carried(f'{name}~')] += self._reflect(mm)
         else:
             side = self.V[ids] @ self.normal
             on = np.abs(side) < 1e-9
@@ -179,6 +179,17 @@ class Cage:
             asked = float(np.linalg.norm(mm))
             self._hold_back(f'move {name}', self._parts_of(bad), asked, share * asked)
         self.V = self.V + share * (to - self.V)
+
+    def _carried(self, name: str) -> list[int]:
+        """A loop's points and, for a feature, all that was cut inside it afterwards."""
+        ids = set(self.loop(name))
+        if inside := set(self.patches.get(name, ())):
+            later = list(self.patches)[list(self.patches).index(name):]
+            for key in later:
+                if set(self.patches[key]) <= inside:
+                    ids |= set(self.names[key])
+            ids |= {int(v) for n in inside for v in self.F[n] if v >= 0}
+        return sorted(ids)
 
     def _parts_of(self, faces) -> list[str]:
         return sorted({self.part[int(v)] for f in faces for v in self.F[f] if v >= 0})
@@ -321,6 +332,57 @@ class Cage:
     def inset(self, a: str, b: str, cols, by: float = .3, name: str = 'inset') -> None:
         """Faces shrunk within themselves: a new loop inside them, for an eye or a nostril."""
         self.extrude(a, b, cols, shrink=by, name=name)
+
+    # ------------------------------------------------------------------------------------------ features of a face
+    # Each is cut into the faces between rings `a` and `b`, columns `cols`; its size is in mm, `name` is the loop a
+    # traced line follows, and with a mirror both sides get it. Shapes after agent/skills/figures.md.
+
+    def ridge(self, a: str, b: str, cols, out: float = .6, name: str = 'ridge', crease: float = 2.0) -> None:
+        """A raised form with an edge: brow ridge, lock of a mane; `crease` 0 for a cheek."""
+        self.extrude(a, b, cols, shrink=.25, out=out, name=name)
+        self.crease(name, crease)
+
+    def hollow(self, a: str, b: str, cols, depth: float = .6, name: str = 'hollow', opening: float = .3,
+               pointed: float = 0.0) -> None:
+        """A sunk form behind a crisp rim `name` with a floor `name_floor`: a nostril, a mouth between parted lips (a strip
+        one column wide)."""
+        self.inset(a, b, cols, by=opening, name=name)
+        if pointed:
+            self._point(a, b, name, pointed)
+        self.crease(name)
+        self.extrude(name, shrink=.15, out=-depth, name=f'{name}_floor')
+
+    def eye(self, a: str, b: str, cols, depth: float = .7, ball: float = .5, name: str = 'eye') -> None:
+        """An eye: the lid's rim `name`, a socket `name_floor` `depth` deep, and in it a round ball `name_ball` standing
+        `ball` mm off the floor, the socket's corners left open."""
+        self.hollow(a, b, cols, depth=depth, name=name, pointed=.7)
+        self.extrude(f'{name}_floor', shrink=.3, out=ball, name=f'{name}_ball')
+
+    def _point(self, a: str, b: str, name: str, share: float) -> None:
+        """Narrow a rim towards its two ends along the form (from ring `a` to ring `b`): an almond, not a box."""
+        along = self.V[self.loop(b)].mean(0) - self.V[self.loop(a)].mean(0)
+        to = self.V.copy()
+        for key in (name, f'{name}~'):
+            if key not in self.names:
+                continue
+            ids = self.names[key]
+            rim = self.V[ids] - self.V[ids].mean(0)
+            u = along / np.linalg.norm(along)
+            away = S.poly_normals(self.V, self.F[self.patches[key]])[1].sum(0)
+            across = np.cross(away, u)
+            across /= np.linalg.norm(across)
+            t = rim @ u / np.abs(rim @ u).max()
+            to[ids] -= np.outer(share * t ** 2 * (rim @ across), across)
+        room = _room(lambda f: _flipped(self.V, self.V + f * (to - self.V), self.F))[0]
+        self.V = self.V + room * (to - self.V)
+
+    def ear(self, a: str, b: str, cols, height_mm: float = 2.0, depth: float = .8, name: str = 'ear') -> None:
+        """An ear standing `height_mm` out: its root `name`, its rim `name_rim`, its hollow `name_floor`."""
+        self.extrude(a, b, cols, shrink=.3, out=height_mm, name=name)           # it tapers to its tip
+        self.crease(name, 1.0)
+        self.extrude(name, shrink=.35, name=f'{name}_rim')              # a rim that casts
+        self.crease(f'{name}_rim')
+        self.extrude(f'{name}_rim', shrink=.15, out=-depth, name=f'{name}_floor')
 
     # ------------------------------------------------------------------------------------------ the surface
 
