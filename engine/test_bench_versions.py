@@ -91,6 +91,13 @@ def test_the_reading_brings_the_designers_notes_and_changes_nothing_else(tmp):
     assert (told['castable'], told['failing']) == (bare['castable'], bare['failing'])
 
 
+def test_the_lighter_version_is_told_the_designers_notes_too(tmp):
+    lattice = [{'name': 'openwork.lattice', 'technique': 'openwork.lattice'}]
+    heavy, light = band(10.5, 4.0), band(10.3, 4.0)
+    light_rep, reason = versions.lightweight(heavy, {'castable': True, 'grams': 99.0}, tmp, lighter=light, elements=lattice)
+    assert light_rep and any(n.startswith('standard: ') for n in light_rep['notes']), (light_rep, reason)
+
+
 def test_a_heavy_band_gives_a_lighter_signed_version(tmp):
     piece = band(12.0, 7.0)
     rep = versions.two_versions(piece, tmp)

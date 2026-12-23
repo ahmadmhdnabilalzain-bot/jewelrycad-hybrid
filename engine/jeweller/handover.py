@@ -214,7 +214,7 @@ class Handover:
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
-        return self._both(piece, rep, more, out, notes)
+        return self._both(piece, rep, more, out, notes, seen.elements)
 
     def _standard(self, piece: Piece, out: Path, elements) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
@@ -254,10 +254,10 @@ class Handover:
                           verdict=verdict, **more)
         return rep, more | {'verdict': verdict}
 
-    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
+    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str, elements) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
         with self._timed('lighter'):
-            light, why_not = self._lighter(piece, rep, out)
+            light, why_not = self._lighter(piece, rep, out, elements)
         more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None and rep['grams'] > REASON_UP_TO_G:
@@ -267,7 +267,7 @@ class Handover:
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
-    def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
+    def _lighter(self, piece: Piece, rep: dict, out: Path, elements) -> tuple[dict | None, str | None]:
         """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
         try:
             own = self._own.result() if self._own else self._rebuilt(out, light=True)
@@ -276,7 +276,7 @@ class Handover:
                 return None, f'it has {other} than the standard'
             if lighter and (other := likeness.other_shape(piece, lighter)):
                 return None, other
-            return versions.lightweight(piece, rep, out, lighter, self.photo)
+            return versions.lightweight(piece, rep, out, lighter, self.photo, elements)
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
 

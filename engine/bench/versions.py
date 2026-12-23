@@ -130,7 +130,7 @@ def stones_changed(standard, lighter) -> str | None:
 
 
 def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
-                photo=None) -> tuple[dict | None, str | None]:
+                photo=None, elements=None) -> tuple[dict | None, str | None]:
     """(report, None) or (None, reason). A `lighter` with other stones raises: that is the builder's mistake to mend, not a
     reason why the piece has no lighter version."""
     if not standard_rep['castable']:
@@ -148,7 +148,7 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
     folder = Path(out_dir) / 'lightweight'
-    rep = _signed(lighter, folder, photo)
+    rep = _signed(lighter, folder, photo, elements)
     if not rep['castable']:
         shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
