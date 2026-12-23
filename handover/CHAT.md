@@ -279,7 +279,11 @@ Answer: no machine exists; there is a 60 GB disk and an on-demand service, both 
 
 > give the jewelry agent its own. create one for him
 
-Price given, waiting for the yes (ledger #93).
+Price given ($2.10 a month, $0.16 an hour while on, test up to $0.50).
+
+> Create jewelry setup
+
+Done: disk `jewelry-agent`; how it went is in ledger #93.
 
 > and i need all blender skills installed permemntalty in code so that the agent use them
 
