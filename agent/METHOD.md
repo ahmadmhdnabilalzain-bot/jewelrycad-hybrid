@@ -85,6 +85,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
+| Engraved lines, hatching, small motifs, milgrain to be read off the photo | `bench.detail` ([page](skills/surface.md)) |
 | Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
 | Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |

@@ -180,6 +180,38 @@ def test_a_busy_surface_is_read_in_seconds():
     assert len(reading.lines) > 200 and took < 20
 
 
+def test_a_soft_line_on_uneven_metal_is_traced_smooth():
+    from scipy.ndimage import gaussian_filter
+    line, width = LINES['arc']
+    art = drawing(('arc',))
+    rng = np.random.default_rng(5)
+    blotch = gaussian_filter(rng.normal(0, 1, art.shape[:2]), 30)          # hammer marks and reflections, 0.15 mm
+    art = gaussian_filter(art, (25, 25, 0)) + (blotch / blotch.std() * 14)[..., None]
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(np.clip(art, 0, 255), cam, chart, noise=5), (-4.5, 1.5), (-1.5, 1.2), cam=cam,
+                       chart=chart)
+    reading = detail.read_lines(crop)
+    true = LineString(line)
+    mine = [t for t in reading.lines if np.median([true.distance(Point(p)) for p in t.points]) < width]
+    traced = sum(t.length for t in mine)
+    print(f'  soft arc: traced {traced:.2f} mm for {true.length:.2f} mm of line')
+    assert .8 * true.length < traced < 1.08 * true.length
+
+
+def test_blotches_are_not_offered_for_building():
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(8)
+    art = drawing()
+    blotch = gaussian_filter(rng.normal(0, 1, art.shape[:2]), 30)
+    art = np.clip(art + (blotch / blotch.std() * 40)[..., None], 0, 255)    # strong uneven light, no line at all
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart)
+    reading = detail.read_lines(crop)
+    built = sum(t.length for t in reading.lines_to_build)
+    print(f'  blotches: {len(reading.lines)} traces, {built:.1f} mm offered for building')
+    assert built < 3
+
+
 def test_a_filled_motif_comes_back_as_its_outline():
     cam, chart = camera(), Flat(0)
     crop = detail.crop(photograph(drawing(ell=True), cam, chart), (0.8, 4.7), (-2.0, 2.8), cam=cam, chart=chart)
@@ -191,6 +223,32 @@ def test_a_filled_motif_comes_back_as_its_outline():
     assert iou > .93 and not shape.openings
     levels = reading.levels(0.3)
     assert [lv.height for lv in levels] == [0.3]
+
+
+def test_a_letter_with_an_opening_keeps_it():
+    art = Image.fromarray(drawing().astype(np.uint8))
+    d = ImageDraw.Draw(art)
+    d.polygon(_px(shapely.get_coordinates(Point(0, 0).buffer(1.4).exterior)), fill=DARK)
+    d.polygon(_px(shapely.get_coordinates(Point(0, 0).buffer(.7).exterior)), fill=GOLD)
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-2, 2), (-2, 2), cam=cam, chart=chart)
+    reading = detail.read_shapes(crop)
+    (shape,) = reading.shapes_to_build
+    assert len(shape.openings) == 1 and abs(Polygon(shape.openings[0]).area - np.pi * .49) < .1
+    assert [lv.height for lv in reading.levels(0.3)] == [0.3, 0.0]
+
+
+def test_blotches_give_no_shape_to_build():
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(8)
+    art = drawing()
+    blotch = gaussian_filter(rng.normal(0, 1, art.shape[:2]), 60)
+    art = np.clip(art + (blotch / blotch.std() * 40)[..., None], 0, 255)
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart)
+    built = detail.read_shapes(crop).shapes_to_build
+    print(f'  blotches: {len(built)} shapes offered for building')
+    assert not built
 
 
 def test_a_milgrain_row_gives_pitch_and_count():
@@ -220,6 +278,7 @@ def test_a_reading_is_saved_and_loaded_for_build_py():
     assert again.remarks() == reading.remarks()
     kept = again.drop(again.lines[0].name)
     assert len(kept.lines) == len(again.lines) - 1
+    assert [t.name for t in again.keep(again.lines[0].name).lines] == [again.lines[0].name]
     assert reading.overlay(crop).size == crop.image.size
     px = reading.photo_paths()
     assert len(px) == len(reading.lines_to_build) + len(reading.lines_by_hand) and px[0].shape[1] == 2

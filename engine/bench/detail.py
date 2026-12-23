@@ -6,15 +6,16 @@
     motifs = detail.read_shapes(crop)                    # solid letters and small motifs as outlines
     row = detail.read_beads(crop, [(-3, 2), (3, 2)])     # milgrain or a bead row along a line you give
     reading.overlay(crop).save('read.png'); print(reading.report())                # LOOK: drop what is not a line
-    reading = reading.drop('l7', 'l9')
+    reading = reading.keep('l2', 'l3')                   # or drop('l7'): a shadow is not a cut
     reading.save('face.json')                            # build.py: reading = detail.load('face.json')
 
     relief.laid(metal, chart, relief.Motif(strokes=tuple(reading.strokes(0.25))))  # or levels(), or chase.on_clay
     Piece(..., remarks=reading.remarks())                # what goes to the spec sheet as hand engraving
 
 s, v are mm on the chart, as everywhere in the bench. Nothing is invented: a mark thinner than the photo resolves is
-counted and not drawn, and a line under the casting floor goes to the spec sheet, not into the metal. Light decides what
-a photo shows (a groove's lit wall can read as a second line), so the overlay is always looked at.
+counted and not drawn, and a line under the casting floor goes to the spec sheet, not into the metal. A reading is a
+proposal: the tracer sees dark, not engraving, so shadows beside relief and the edges of openings come out as lines too.
+Build only what you have seen on the overlay.
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
-from shapely.geometry import MultiLineString, Polygon
+from shapely.geometry import MultiLineString
 
 from . import relief, trace
 from .chase import LUMA, paths_of
@@ -40,12 +41,13 @@ RESOLVE_PX = 2.5             # photo px: a mark thinner than this has no width t
 WIDEST_MM = 0.8              # a wider dark band is a form or a shadow, not a line
 CONTRAST = 25.0              # of 255: a fainter mark is not told from the metal's own shading
 NOISE_TIMES = 5.0            # a line stands this far over the crop's grain
+SOFT, SHARP = 0.2, 0.45      # a line's steepest edge, of its depth per photo px: a blotch of light, a cut line
 SURE = 0.35                  # confidence under this: shown for a look, never built and never put on the sheet
 RIM_MM = 0.12                # left out along the edge of what is seen: an outline is not an engraved line
 SHORT_MM = 0.3               # a shorter run is a speck or the spur of a skeleton
 SPUR_MM = 0.12               # a skeleton's piece shorter than this is the knot of a crossing
-JOIN_MM, JOIN_DEG = 0.45, 30.0
-SIDE_MM = 0.15               # the two halves of a slanted crossing leave it this far side by side       # two ends this near that run on in one direction are one line, cut by a crossing
+JOIN_MM, JOIN_DEG = 0.45, 30.0       # two ends this near that run on in one direction are one line, cut by a crossing
+SIDE_MM = 0.15               # the two halves of a slanted crossing leave it this far side by side
 FIT_MM = 0.015               # how far a simplified line may leave the traced one
 OVERLAP_MM = 0.05            # a milgrain bead over the next (techniques.yaml: pitch = bead, overlap 0.05)
 BEAD_ACROSS_MM = 0.2        # half the band across a row whose light is averaged
@@ -186,11 +188,17 @@ class Reading:
         return [t.photo for t in self.lines_to_build + self.lines_by_hand]
 
     def drop(self, *names: str) -> Reading:
+        return self._only(names, False)
+
+    def keep(self, *names: str) -> Reading:
+        return self._only(names, True)
+
+    def _only(self, names, kept: bool) -> Reading:
         missing = set(names) - {q.name for q in self.lines + self.shapes}
         if missing:
             raise ValueError(f'no such mark in this reading: {sorted(missing)}')
-        return replace(self, lines=tuple(t for t in self.lines if t.name not in names),
-                       shapes=tuple(q for q in self.shapes if q.name not in names))
+        return replace(self, lines=tuple(t for t in self.lines if (t.name in names) == kept),
+                       shapes=tuple(q for q in self.shapes if (q.name in names) == kept))
 
     def remarks(self) -> tuple:
         """Lines for the spec sheet (Piece.remarks)."""
@@ -260,11 +268,11 @@ def _noise(light: np.ndarray, inside: np.ndarray, crop: Crop) -> float:
     return float(np.median(diff)) if diff.size else 0.0
 
 
-def _confidence(contrast: float, noise: float, wide_px: float) -> float:
-    """From how far the mark stands over the grain and how many photo pixels it has across."""
+def _confidence(contrast: float, noise: float, wide_px: float, edge: float = SHARP) -> float:
+    """From how far the mark stands over the grain, how many photo pixels it has across and how sharp its edge is."""
     over = (contrast / max(noise, 1.0) - 3) / 7
     across = (wide_px - 1) / 2
-    return float(np.clip(min(over, across), 0, 1))
+    return float(np.clip(min(over, across, (edge - SOFT) / (SHARP - SOFT)), 0, 1))
 
 
 def _state(width: float, confidence: float, resolved: float) -> str:
@@ -282,6 +290,7 @@ def read_lines(crop: Crop, dark: bool = True) -> Reading:
     scale = crop.px_per_mm
     size = int(WIDEST_MM * scale) | 1
     other = nd.grey_closing(light, size=size) if dark else nd.grey_opening(light, size=size)
+    other = nd.gaussian_filter(other, size / 6)                  # the square window leaves steps in it
     depth = np.where(inside, np.abs(other - light), 0.0)          # how far each place is darker (lighter) than round it
     noise = _noise(light, inside, crop)
     least = max(CONTRAST, NOISE_TIMES * noise)
@@ -291,9 +300,12 @@ def read_lines(crop: Crop, dark: bool = True) -> Reading:
     paths = [p for p in _joined(paths, scale) if len(p) >= SHORT_MM * scale]
     traces = []
     for path in paths:
-        middle, width, contrast = _across(depth, path, scale)
+        middle, width, contrast, edge = _across(depth, path, scale)
         points = shapely.get_coordinates(shapely.LineString(crop.mm(middle)).simplify(FIT_MM))
-        confidence = _confidence(contrast, noise, width * crop.photo_px_per_mm)
+        confidence = _confidence(contrast, noise, width * crop.photo_px_per_mm,
+                                 edge * scale / crop.photo_px_per_mm)
+        if width >= WIDEST_MM - 0.02:
+            confidence = 0.0                                     # a form or its shadow, not a line
         at = crop.px(points)
         photo = np.stack([map_coordinates(crop.photo_px[..., k], [at[:, 1], at[:, 0]], order=1, mode='nearest')
                           for k in (0, 1)], 1)
@@ -357,8 +369,9 @@ def _joined(paths: list, scale: float) -> list:
     return out
 
 
-def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarray, float, float]:
-    """(the line's middle in crop px, its width mm, its contrast), measured across it at half its depth."""
+def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarray, float, float, float]:
+    """(the line's middle in crop px, its width mm, its contrast, its steepest edge as share of the contrast per crop
+    px), measured across it."""
     smooth = nd.gaussian_filter1d(path.astype(float), 3, axis=0, mode='nearest')
     way = np.gradient(smooth, axis=0)
     way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
@@ -375,10 +388,15 @@ def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarr
     k = np.arange(len(t))
     low = np.where(under & (k < top[:, None]), k, 0).max(1)
     high = np.where(under & (k > top[:, None]), k, len(t) - 1).min(1)
-    width = (t[high] - t[low] - .5) / scale
-    middle = smooth + normal * ((t[low] + t[high]) / 2)[:, None]
-    middle = nd.median_filter(middle, size=(5, 1), mode='nearest')
-    return middle, float(np.median(width)), float(np.median(peak))
+    wide = t[high] - t[low] - .5
+    width, contrast = float(np.median(wide)), float(np.median(peak))
+    closed = (low > 0) & (high < len(t) - 1)                 # both edges found: its middle can be trusted
+    shift = np.where(closed, (t[low] + t[high]) / 2, 0.0)
+    shift = nd.median_filter(shift, size=int(0.15 * scale) | 1, mode='nearest')
+    shift = nd.gaussian_filter1d(np.clip(shift, -width / 3, width / 3), 3, mode='nearest')
+    beside = np.abs(t[None] - t[top][:, None]) <= max(width, 2.0)
+    edge = float(np.median(np.where(beside[:, 1:], np.abs(np.diff(cut, axis=1)), 0).max(1))) * 2      # per px: t steps .5
+    return smooth + normal * shift[:, None], width / scale, contrast, edge / max(contrast, 1e-9)
 
 
 def read_shapes(crop: Crop, dark: bool = True) -> Reading:
@@ -397,6 +415,7 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
         return reading                                   # one even metal: Otsu splits its grain too
     mark = morphology.remove_small_objects(mark, max_size=int((0.15 * crop.px_per_mm) ** 2))
     lab = measure.label(mark)
+    steep = np.hypot(*np.gradient(light)) / contrast * crop.px_per_mm / crop.photo_px_per_mm
     open_sides = nd.binary_dilation(~inside) | _frame(inside.shape)
     shapes = []
     for k, at in enumerate(nd.find_objects(lab), 1):
@@ -405,10 +424,12 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
             continue
         origin = np.array([at[1].start, at[0].start]) - 2
         rings = measure.find_contours(piece.astype(float), 0.5)
+        rim = np.concatenate(rings) + origin[::-1]
+        edge = float(np.median(map_coordinates(steep, rim.T, order=1, mode='nearest')))
         area = shapely.build_area(MultiLineString([crop.mm(ring[:, ::-1] + origin) for ring in rings])).simplify(0.02)
         for part in shapely.get_parts(area):
             widest = float(2 * nd.distance_transform_edt(piece).max() / crop.px_per_mm)
-            confidence = _confidence(contrast, noise, widest * crop.photo_px_per_mm)
+            confidence = _confidence(contrast, noise, widest * crop.photo_px_per_mm, edge)
             shapes.append((part, widest, confidence))
     shapes.sort(key=lambda q: -q[0].area)
     return replace(reading, shapes=tuple(
