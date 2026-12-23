@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -489,6 +490,14 @@ def test_a_stone_too_small_for_a_bead_seat_is_set_at_the_smallest_one_and_held()
     seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), .5 / .025] for x in (-2.0, 2.0)]
     metal, stones, missed, loose = start.seated(body, cam, seen)
     assert [s.size_mm[0] for s in stones] == [start.BEAD_STONE_MIN_MM] * 2 and missed == [] and loose == [], (stones, missed, loose)
+
+
+def test_stones_too_small_to_be_set_by_hand_are_named_as_a_doubtful_reading():
+    parts = [{'name': 'cluster', 'shape': 'stones', 'args': {'stones': [[0, 0, 1], [9, 9, 1], [5, 5, 1]]}}]
+    sized = lambda *mm: [SimpleNamespace(size_mm=(m,)) for m in mm]
+    said = '\n'.join(start.unfinished(parts, 'ring', setting=(sized(.6, .7, 1.1), [], [])))
+    assert '2 of them are under 0.8 mm' in said and 'beads' in said, said
+    assert 'under 0.8 mm' not in '\n'.join(start.unfinished(parts, 'ring', setting=(sized(1.0, 1.1, 1.1), [], [])))
 
 
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():

@@ -35,6 +35,7 @@ from .flat_plate import FLOOR_MM
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
 BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger stone takes claws
 BEAD_STONE_MIN_MM = 0.6   # under it the library's bead seat fails its own stone check: beads are too big for the stone
+HAND_SET_MIN_MM = 0.8     # under it nobody sets beads by hand: the reading is doubted, not the bench
 HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
@@ -720,6 +721,9 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
                               f'{setting[2] or "none"}') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
              '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
+             *([f'- **doubt the reading of the stones**: {tiny} of them are under {HAND_SET_MIN_MM} mm, which nobody sets by hand. '
+                'Likely beads or glints were read as stones: count them on the photo and name the fields yourself']
+               if (tiny := sum(st.size_mm[0] < HAND_SET_MIN_MM for st in (setting[0] if setting else ()))) else []),
              *(f"- {p['name']}: seen in the photo, not placed: {p.get('read')}. Give each stone as `shape: head` or set it in build.py"
                for p in parts if p['shape'] == 'stones' and not p['args'].get('stones')),
              *(f"- {p['name']}: basket depth read {p['basket_mm']} mm (the foot's radius is the library's)" if p.get('basket_mm')
