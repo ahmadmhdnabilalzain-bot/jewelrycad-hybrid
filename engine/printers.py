@@ -24,9 +24,15 @@ STEP_FACES = 20_000  # mesh-based STEP/IGES is ~2.5 kB per triangle: 20k faces â
 EXTRA_FORMATS = ('step', 'iges')
 
 
+def current_name(name):
+    """Today's name of a printer that an older record may still call by its former one (`was` in the yaml)."""
+    return next((new for new, p in PROFILES.items() if p.get('was') == name), name)
+
+
 def profile(name=None):
     """The named profile (default generic_dlp_50um). Unknown names raise."""
     name = name or DEFAULT_PRINTER
+    name = current_name(name)
     if name not in PROFILES:
         raise ValueError(f'unknown printer {name!r}; use one of {sorted(PROFILES)}')
     return {'name': name, **PROFILES[name]}

@@ -51,6 +51,7 @@ CREVICE_MM = 0.13            # twice the 65 um pixel
 LOOK_OUT_MM = 9.0            # skin that meets metal nearer than this in front of it cannot be reached by a setter
 WALL_MM = 1.0                # `thicken`: seat 0.17, 0.35 behind it, and room for the culet of a 1.2 mm stone
 BEADS = 3                    # held beads each stone needs
+PLANS = 6                    # bead plans tried before a stone is given up
 BEAD_SIZES = (0.35, 0.40, 0.45)        # figurative pave beads (engine_defaults.yaml pave.beads.figurative)
 HOLD_MM = (0.075, 0.12)      # how far a bead reaches over a girdle: least to hold it, most it may cover
 HOLD_SHARE = 0.12            # and at most this share of the stone: 0.12 mm of four beads buries 10 % of a 0.8 mm stone
@@ -769,9 +770,11 @@ def _covers(laid: _Seats, p, n, size, stone, at, over_mm: float | None) -> np.nd
     return (np.hypot(wide, into_dome) < r - .005) & (up > -under[:, None] - seats.RULES['bead_embed'])
 
 
-def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | None = None) -> tuple[_Beads, np.ndarray]:
+def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | None = None,
+               first=None) -> tuple[_Beads, np.ndarray]:
     """Shared beads, those first that hold the most stones: (beads, held beads per stone, well apart round it). small: the
-    smallest size wherever it holds as many."""
+    smallest size wherever it holds as many. first: per stone, how much a bead that holds it is worth (1 each)."""
+    first = np.ones(len(laid.d)) if first is None else first
     p, size = _bead_places(skin, laid)
     n = skin.clay.normal(p)
     at, over, turn = _reach(laid, p, n, size)
@@ -782,7 +785,7 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
     holds &= _covers(laid, p, n, size, big, at, over_mm)
     held = [[] for _ in laid.d]
     free, chosen = np.ones(len(p), bool), []
-    use = np.where(holds, 1.0, 0.0)                     # what a bead adds: 1 for each stone that still needs it there
+    use = np.where(holds, first[at], 0.0)               # what a bead adds: `first` for each stone that still needs it there
     for _ in range(BEADS * len(laid.d)):
         # between equals the bead that sits deepest between its stones, so the next ones keep room
         worth = np.where(free, use.sum(1) + .02 * holds.sum(1) - (2 if small else .1) * size, -1)
@@ -798,7 +801,7 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
             mine = at == s
             past = np.abs(np.angle(np.exp(1j * (turn[mine][:, None] - np.array(held[s])[None])))).min(1)
             enough = _apart(held[s]) >= BEADS
-            use[mine] = np.where(holds[mine] & (past > BEAD_TURN) & (not enough), np.minimum(past / (2 * np.pi / 3), 1), 0)
+            use[mine] = np.where(holds[mine] & (past > BEAD_TURN) & (not enough), first[s] * np.minimum(past / (2 * np.pi / 3), 1), 0)
     c = np.array(chosen, int)
     return _Beads(p[c], n[c], size[c], big[c]), np.array([_apart(h) for h in held])
 
@@ -813,21 +816,27 @@ def _apart(turns) -> int:
 
 
 def _hold_all(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | None = None) -> tuple[_Seats, _Beads, list]:
-    """Beads for every stone. A stone that three beads cannot reach is left out, with its mirror image: (seats, beads,
+    """Beads for every stone. Neighbours that chose first can take the places round a stone, so one that falls short chooses
+    earlier in the next plan. A stone that three beads still cannot reach is left out, with its mirror image: (seats, beads,
     places left out)."""
-    left_out = []
+    left_out, first = [], np.ones(len(laid.d))
     while True:
         if not len(laid.d):
             raise ValueError('no stone of these fields can be held by three beads: the outlines are too narrow for these sizes')
-        beads, count = _bead_plan(skin, laid, small, over_mm)
-        short = count < BEADS
-        if not short.any():
-            return laid, beads, left_out
+        plans = []
+        for _ in range(PLANS):
+            beads, count = _bead_plan(skin, laid, small, over_mm, first)
+            short = count < BEADS
+            if not short.any():
+                return laid, beads, left_out
+            plans.append(short)
+            first = np.where(short, 2 * first, first)
+        short = min(plans, key=np.count_nonzero)
         if skin.mirror is not None:
             image = symmetry.reflect(laid.p[short], skin.mirror.normal, skin.mirror.offset)
             short |= cKDTree(image).query(laid.p)[0] < .05
         left_out += laid.p[short].round(2).tolist()
-        laid = laid.keep(~short)
+        laid, first = laid.keep(~short), first[~short]
 
 
 def _bead_solids(beads: _Beads, over_mm: float | None) -> m3d.Manifold:

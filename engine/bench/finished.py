@@ -580,17 +580,19 @@ def _lighter(data: dict) -> str:
     light = data.get('lightweight')
     if isinstance(light, dict) and light.get('castable') is True:
         return f"{light['grams']:g}"
-    return 'none safe' if data.get('lightweight_reason') else 'not signed'
+    standing = data.get('castable') is True                          # a refused standard has no lighter one to speak of
+    return 'none safe' if standing and data.get('lightweight_reason') else 'not signed'
 
 
 def _public_row(piece: Finished) -> str:
     data, _ = _sign_off(PIECES / piece.id)
     judged = data.get('judged') if piece.judged != 'not judged by the card' else None
+    worst = (judged or {}).get('worst') or data.get('failing') or ['-']
     cells = [piece.id, _standing(piece), 'withdrawn' if piece.withdrawn else {True: 'yes', False: 'no'}.get(piece.castable, '-'),
              f'{piece.grams:g}' if piece.grams else '-', _lighter(data), _makers(data, 'printers'),
              _makers(data, 'casters'), f"{judged['yes']}/{judged['of']}" if judged else '-',
              'yes' if 'machines' in data else 'old record',
-             str((judged or {}).get('worst') or (data.get('failing') or ['-'])[0])]
+             str(worst[0] if isinstance(worst, list) else worst)]
     return '| ' + ' | '.join(c.replace('|', '/').replace('\n', ' ')[:110] for c in cells) + ' |'
 
 

@@ -14,6 +14,7 @@ everything:                    # said for every piece
   photo:                       # reading the photo, before any geometry
     - engine/bench/cutout.py
     - engine/bench/openings.py
+    - engine/bench/repeats.py
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/views.py
@@ -23,6 +24,7 @@ everything:                    # said for every piece
     - engine/bench/lens.py
     - engine/bench/edges.py
     - engine/bench/checklist.py
+    - engine/bench/quick_check.py
   clean:                       # what makes a built skin castable and printable
     - engine/bench/crevices.py
     - engine/bench/tidy.py
