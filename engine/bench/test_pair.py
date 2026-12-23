@@ -115,9 +115,12 @@ def test_stones_seen_are_never_cast_as_metal():
             folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
                 'scale': SCALE, 'elements': studs() + [{'name': 'gem', 'shape': 'stones', 'points': ring(250, 250, 60, 60)}]})
             start.start(folder)
-            assert len(built(folder).metal.split(only_watertight=False)) == 2
-            z = built(folder).metal.bounds[1][2]
-            assert z < 3.5, z                                                  # the 4 mm ball is not in the casting
+            piece = built(folder)
+            assert len(piece.metal.split(only_watertight=False)) == 2 and piece.stones
+            solid = pair._manifold(piece.metal)
+            for st in piece.stones:                              # a stone is set, never cast: its own space is not metal
+                gem = pair._manifold(pair._gem(st))
+                assert (gem ^ solid).volume() < .15 * gem.volume(), (gem ^ solid).volume() / gem.volume()
             text = (folder / 'start.md').read_text()
             assert '## Not finished' in text and '2 stones seen' in text, text
     finally:
@@ -197,6 +200,37 @@ def test_claw_width_is_read_from_the_photo():
             body = built(folder).metal.split(only_watertight=False)[0]
             wide.append((float(np.ptp(body.vertices[:, 0])), float(body.volume)))
     assert .15 < wide[1][0] - wide[0][0] < .9 and wide[1][1] > 1.3 * wide[0][1], wide      # diagonal claws: wider and heavier
+
+
+def test_a_pairs_stone_fields_are_seated_in_both_castings():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        im = Image.new('RGBA', (900, 500))
+        d = ImageDraw.Draw(im)
+        for left in (150, 550):
+            d.rectangle((left, 150, left + 200, 350), fill=(210, 170, 80, 255))
+            for x in (left + 50, left + 100, left + 150):
+                d.ellipse((x - 16, 234, x + 16, 266), fill=(90, 90, 110, 255))
+                for k in range(8):                                # facets, light and dark in turn
+                    grey = (245, 135, 215, 100)[k % 4]
+                    d.pieslice((x - 13, 237, x + 13, 263), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'earrings'}))
+        square = lambda x: [[x, 150], [x + 200, 150], [x + 200, 350], [x, 350]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': SCALE, 'elements': [
+            {'name': f'{side}_{what}', 'shape': shape, 'points': pts, **more}
+            for side, x in (('l', 150), ('r', 550)) for what, shape, pts, more in (
+                ('tile', 'plate', square(x), {'thick_mm': 2.0}),
+                ('field', 'stones', [[x + 30, 220], [x + 170, 220], [x + 170, 280], [x + 30, 280]], {}))]}))
+        start.start(folder)
+        piece = built(folder)
+        bodies = sorted(piece.metal.split(only_watertight=False), key=lambda b: b.bounds[0][0])
+        assert len(bodies) == 2 and len(piece.stones) == 6, (len(bodies), len(piece.stones))
+        for st in piece.stones:                                   # each in the face of its own casting
+            body = bodies[int(st.position[0] > 0)]
+            assert np.all(st.position[:2] > body.bounds[0][:2]) and np.all(st.position[:2] < body.bounds[1][:2])
+            assert abs(st.position[2] - body.bounds[1][2]) < .6, (st.position, body.bounds)
+        assert 'set in the body' in (folder / 'start.md').read_text()
 
 
 if __name__ == '__main__':

@@ -120,9 +120,9 @@ def _posted(metal: trimesh.Trimesh, karat: int, open_back: list) -> tuple[trimes
         for stone in open_back:
             clear += _manifold(_gem(stone))
         seat = earring_post.post_seat(made, karat, keep_clear=clear)
-        return start._mesh(seat.metal, 'head with its post seat'), parts.S.manifold_to_trimesh(seat.post)
+        return parts.S.manifold_to_trimesh(seat.metal), parts.S.manifold_to_trimesh(seat.post)
     made, found, _ = parts.post_on_back(made.refine_to_length(.5), karat)          # it looks for the back among the vertices
-    return start._mesh(made, 'casting with its post seat'), parts.S.manifold_to_trimesh(found[0][1])
+    return parts.S.manifold_to_trimesh(made), parts.S.manifold_to_trimesh(found[0][1])     # no vertex re-merge
 
 
 def run(folder: Path, order: dict, cut: Image.Image) -> dict:
@@ -158,6 +158,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
     marks = spec.get('camera') or {}
     main = camera.facing(cut.size, mm_px, (cut.size[0] / 2, cut.size[1] / 2))
     made, posts, poses, parts_out, welds, gems = [], [], [], [], [], []
+    missed, loose = [], []                                  # places [x, y] of read stones off the body, or not held
     for i in range(2):
         side = SIDES[i]
         if i < len(seen):
@@ -186,11 +187,19 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
                 solids.append(start.solid(p['shape'], p['points'], cam, p['plane'], **p['args']))
             metal = start.join([m for p, m in zip(drawn, solids) if p['shape'] != 'stones'], welds)       # stones are not cast
             parts_out += [dict(p, side=side) for p in described]             # an unread stone field too: it is told
+            read = [q for p in drawn if p['shape'] == 'stones' for q in p['args']['stones']]
+            in_face = []
+            if read:
+                metal, in_face, off, weak = start.seated(metal, cam, read, karat)
+                missed, loose = missed + off, loose + weak
             upright, post = _posted(metal, karat, set_stones)
-            gems.append(set_stones)
+            gems.append(set_stones + in_face)
         else:                                                   # the same casting again, mirrored for a mirror pair
             upright, post = made[0].copy(), posts[0].copy()
-            gems.append([replace(st, position=tuple(np.multiply(st.position, (-1 if mirrored else 1, 1, 1)).tolist()))
+            flip = (-1 if mirrored else 1, 1, 1)
+            gems.append([replace(st, position=tuple(np.multiply(st.position, flip).tolist()),
+                                 direction=tuple(np.multiply(st.direction, flip).tolist()),
+                                 x_axis=None if st.x_axis is None else tuple(np.multiply(st.x_axis, flip).tolist()))
                          for st in gems[0]])
             for q in parts_out:
                 q['copied'] = True
@@ -245,7 +254,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
         lines += [f'- **{len(welds)} weld(s) added** across {welds} mm: metal not read on the photo']
     lines += ['', '## Parts', '', '| part | earring | shape | box on the photo (px) | read |', '|---|---|---|---|---|']
     lines += [f"| {p['name']} | {p['side']} | {p['shape']} | {p['box_px']} | {p.get('read', '')} |" for p in parts_out]
-    lines += start.unfinished(parts_out, scale_from) + ['']
+    lines += start.unfinished(parts_out, scale_from, (([st for g in gems for st in g], missed, loose) if missed or loose or any(p['shape'] == 'stones' and p['args'].get('stones') for p in parts_out) else None)) + ['']
     lines += ['## Outline: flat draft, no depth', '', 'The outline was extruded. Read the elements and their depth.'] if flat else [
         f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}"]
     (folder / 'start.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
@@ -262,7 +271,7 @@ def _script(order: dict, cam: camera.Camera, poses: list, stones: list) -> str:
         f'STONES = {[(st.shape, tuple(float(v) for v in np.atleast_1d(st.size_mm)), tuple(float(v) for v in st.position), tuple(float(v) for v in st.direction), st.setting, None if st.x_axis is None else tuple(float(v) for v in st.x_axis), st.material) for st in stones]!r}',
         "MADE = Path(__file__).resolve().parent / 'start_parts'", '', '',
         'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '',
-        'def part(name):', "    return trimesh.load(MADE / f'{name}.ply')", '', '',
+        'def part(name):', "    return trimesh.load(MADE / f'{name}.ply', process=False)", '', '',
         'def build(photo):',
         "    metal = trimesh.util.concatenate([part('left'), part('right')])",
         "    posts = (('ear post a', part('post_left')), ('ear post b', part('post_right')))",
