@@ -200,13 +200,6 @@ def test_the_live_bench_builds_a_started_piece():
         assert made['changed'] == ['body'], made
 
 
-def test_a_sliver_of_no_volume_is_not_a_body():
-    box = trimesh.creation.box((4, 4, 1))
-    sliver = trimesh.creation.box((.05, .05, .001), trimesh.transformations.translation_matrix((9, 0, 0)))
-    m = start.join([box, sliver])
-    assert len(m.split(only_watertight=False)) == 1 and m.is_watertight and abs(m.volume - 16) < .01
-
-
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

@@ -31,7 +31,6 @@ from .flat_plate import FLOOR_MM
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop')
 ROUND_THE_FINGER = ('ring', 'bracelet')
 ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
-SLIVER_MM3 = 1e-4
 LEVELS = 10                    # steps of a starting dome
 THICK_MM = 1.2                 # a plate's and a dome's starting depth, until a stated size or a second view says
 MARK = '# written by bench.start: '
@@ -239,11 +238,8 @@ def join(solids) -> trimesh.Trimesh:
     """The parts as one mesh; those that touch are one body."""
     made = [m3d.Manifold(m3d.Mesh(np.asarray(s.vertices, np.float32), np.asarray(s.faces, np.uint32))) for s in solids]
     for one in made:
-        if one.status() != m3d.Error.NoError:                                     # an open part would vanish from the sum
-            raise ValueError(f'a part is not a closed solid ({one.status()})')
-    whole = m3d.Manifold.batch_boolean(made, m3d.OpType.Add)
-    # where two flat faces coincide the union can leave a leaf of no volume beside them: it is no metal
-    return _mesh(m3d.Manifold.compose([q for q in whole.decompose() if q.volume() > SLIVER_MM3]), 'build')
+        _mesh(one, 'part')                                                        # an open part would vanish from the sum
+    return _mesh(m3d.Manifold.batch_boolean(made, m3d.OpType.Add), 'build')
 
 
 def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
