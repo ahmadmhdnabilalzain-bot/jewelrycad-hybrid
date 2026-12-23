@@ -80,8 +80,8 @@ MAX_CUT_THICK = 1.8  # piece thickness at the frame / its median stroke width (r
                      # leaving the frame ≈ 1 stroke; cut-through drops and bodies ≥ 2.55)
 MAX_SKIN_COVER = 0.50  # share of the piece's hull covered by smooth skin
 MAX_OCCLUDED = 0.25  # view reading: share of the piece hidden
-MIN_PX_PER_MM = 32  # what the photo resolves on a piece of known size. Founder (#115): the Met 15.95.33 photos (25, 30)
-                    # are too unclear to judge on; the accepted ones have 34 and more
+PART_PX = 8  # a part of the piece must be this many resolved px across, and
+PART_EDGES = 3  # this many times the width over which the photo's edges go from dark to light (founder, #115)
 HALF_LOSS = 0.14  # a picture that loses under this share of its fine detail at half size holds none at full size
                   # (enlarged or soft). Six Met photos: 0.17-0.37 as taken, 0.06-0.12 enlarged twice
 
@@ -95,8 +95,6 @@ REQUESTS = {
     "visibility": "Please upload a photo where the piece is not covered (by a hand, hair or clothing), "
                   "or add a side/back view so every side of the piece can be seen.",
     "no_piece": "Please upload a photo of the piece on a plain background: we could not find the piece in this one.",
-    "detail": "Please take the photo again, closer, in daylight without flash: the small details of the piece "
-              "do not show in this one.",
 }
 
 
@@ -169,6 +167,50 @@ def resolved_px(gray: np.ndarray, region: np.ndarray) -> float:
         region = np.asarray(Image.fromarray(region.astype(np.uint8) * 255).resize(half, Image.NEAREST)) > 127
         px /= 2
     return px
+
+
+def edge_width(gray: np.ndarray, region: np.ndarray) -> float:
+    """Pixels from dark to light over an edge on the piece: the median of the sharpest third of its edges."""
+    g = ndimage.gaussian_filter(gray.astype(np.float32), 0.5)
+    gy, gx = np.gradient(g)
+    mag = np.hypot(gx, gy)
+    peaks = np.argwhere((mag == ndimage.maximum_filter(mag, 3)) & ndimage.binary_erosion(region, iterations=3)
+                        & (mag > 0.02))
+    peaks = peaks[:: max(1, len(peaks) // 4000)]
+    if not len(peaks):
+        return float("inf")
+    across = np.stack([gy[tuple(peaks.T)], gx[tuple(peaks.T)]], 1)
+    across /= np.linalg.norm(across, axis=1, keepdims=True)
+    t = np.arange(-8, 8.1, 0.5)
+    at = peaks[:, None, :] + across[:, None, :] * t[None, :, None]
+    widths = []
+    for p in ndimage.map_coordinates(g, [at[..., 0], at[..., 1]], order=1, mode="nearest"):
+        lo = hi = len(t) // 2
+        while lo > 0 and p[lo - 1] < p[lo]:
+            lo -= 1
+        while hi < len(t) - 1 and p[hi + 1] > p[hi]:
+            hi += 1
+        if p[hi] - p[lo] > 0.12:  # a step, not grain
+            widths.append((p[hi] - p[lo]) / (np.diff(p[lo : hi + 1]).max() / 0.5))
+    if not widths:
+        return float("inf")
+    widths.sort()
+    return float(np.median(widths[: max(1, len(widths) // 3)]))
+
+
+def unseen_parts(photo, size_mm: float, parts: dict[str, float], method: str = "auto", download: bool = True) -> list[str]:
+    """An open line for each part (name -> width in mm) this photo cannot show on a piece `size_mm` long. No judge
+    judges such a part and the customer is asked for a closer photo of it. It declines nothing."""
+    rgb, alpha = P.load(photo)
+    flat = P.composite(rgb, alpha) if alpha is not None else rgb
+    pre = P.preprocess(photo, method=method, download=download)
+    x0, y0, x1, y1 = pre.info["crop_xyxy"]
+    gray = luminance(flat[y0:y1, x0:x1]).astype(np.float32)
+    mask = pre.mask[y0:y1, x0:x1]
+    least = max(PART_PX * size_mm / resolved_px(gray, mask),
+                PART_EDGES * edge_width(gray, mask) * size_mm / max(gray.shape))
+    return [f"{name} ({mm:g} mm) does not show in this photo, the least it shows is {least:.2g} mm: take it again, "
+            "closer, in daylight without flash" for name, mm in parts.items() if mm < least]
 
 
 def skin_mask(rgb: np.ndarray) -> np.ndarray:
@@ -249,10 +291,8 @@ def _edge_touch(mask: np.ndarray) -> float:
 # ---------------------------------------------------------------------------------------------------------
 
 
-def check(photo, view: dict | None = None, method: str = "auto", download: bool = True,
-          size_mm: float | None = None) -> GateResult:
-    """Gate one photo (path or PIL image). `view` is the understanding step's view reading (optional). `size_mm` is
-    the piece's largest dimension, when known; without it the detail on the piece cannot be judged and is not."""
+def check(photo, view: dict | None = None, method: str = "auto", download: bool = True) -> GateResult:
+    """Gate one photo (path or PIL image). `view` is the understanding step's view reading (optional)."""
     rgb, alpha = P.load(photo)
     flat = P.composite(rgb, alpha) if alpha is not None else rgb
     H, W = rgb.shape[:2]
@@ -284,11 +324,6 @@ def check(photo, view: dict | None = None, method: str = "auto", download: bool 
     region = ndimage.binary_dilation(cm, iterations=3)
     sig = blur_sigma(crop.astype(np.float32), region)
     checks.append(Check("sharpness", sig <= MAX_BLUR_SIGMA, round(sig, 3), f"edge blur σ ≤ {MAX_BLUR_SIGMA} px", "sharpness"))
-
-    if size_mm:
-        ppm = resolved_px(luminance(flat[y0:y1, x0:x1]).astype(np.float32), mask[y0:y1, x0:x1]) / size_mm
-        checks.append(Check("detail", ppm >= MIN_PX_PER_MM, round(ppm, 1),
-                            f"≥ {MIN_PX_PER_MM} resolved px per mm on the piece", "detail"))
 
     # exposure, on the piece itself (the eroded mask: no background, no anti-aliased edge)
     inner = ndimage.binary_erosion(mask, iterations=2)
@@ -349,8 +384,8 @@ class MultiGate:
                 "results": [r.to_json() for r in self.results]}
 
 
-def check_many(photos, views: list[dict | None] | None = None, method: str = "auto", download: bool = True,
-               size_mm: float | None = None) -> MultiGate:
+def check_many(photos, views: list[dict | None] | None = None, method: str = "auto",
+               download: bool = True) -> MultiGate:
     """Gate a customer's photos (1–3). The job goes ahead when ANY photo passes: the first passing photo with
     the largest piece is the primary input, the other passing ones are extra views; failing extras are dropped
     without declining the job. When the main photo passes but its view reading lists hidden key sides, a
@@ -360,7 +395,7 @@ def check_many(photos, views: list[dict | None] | None = None, method: str = "au
     for ph, v in zip(photos, views):
         # hidden sides are judged over all photos together, below
         v1 = {k: val for k, val in (v or {}).items() if k != "hidden_key_sides"} if v else v
-        results.append(check(ph, v1, method, download, size_mm))
+        results.append(check(ph, v1, method, download))
     passing = [i for i, r in enumerate(results) if r.ok]
     hidden = any((v or {}).get("hidden_key_sides") for v in views)
     if passing and hidden and len(passing) < 2:

@@ -129,26 +129,15 @@ The calibration ran on GitHub Actions, in 6 shards with BiRefNet masks, and need
   - **Next:** fresh real customer photos, especially worn and occluded ones, become regression cases as they
     arrive (ledger #49).
 
-## Detail on the piece (founder #115)
+## Which parts a photo can show (founder #115)
 
-`check(photo, size_mm=…)`: the piece's long side in resolved pixels over its largest dimension in mm, refused under
-32. Resolved pixels are halved while halving the picture loses next to nothing, so a picture enlarged twice gains
-nothing; enlarged 1.5 or 3 times it can still gain up to 1.5 times. Without a size the check is left out. Not yet
-passed in by the engine: the customer has not chosen a size when the photo is gated.
+`unseen_parts(photo, size_mm, {part: mm})` gives an open line for each part under 8 resolved pixels or under 3 edge
+widths. It warns and declines nothing. Not yet called: the reading gives no part sizes in mm.
 
-The limit rests on one ruling on one object, the Met 15.95.33 bracelet (25 and 30 px/mm, refused). It cannot tell a
-soft photo from a clean small one. Judged on the classical mask (no BiRefNet here), sizes from our own sign-offs:
-
-| | px/mm |
-|---|---|
-| asked to be refused: Met 15.95.33, two photos | 25, 30 |
-| asked to pass: Met 547771 (3), DP139144, Met 324171 (4) | 38–40, 56, 71–92 |
-| our pieces passing | CB07 33, CB08 33, CB09 33, met450957 33, sunflower 38, N6 41, CB11 42, glbr0031 47, rehearsal_r2 52, neck10010 63, H5 68, rg154 76, N5 81, rg193 85, rg173 88, rg230 93, rg158 96 |
-| our pieces refused | N7 10, CB23 11, CB21 11, CB19 14, CB17 17, CB04 18, met451447 20, CB22 21, scrollband 22, CB10 23, CB05 24, panther 24, ring008 26, CB13 28, CB02 29, CB14 32 |
-| not judged (no size or no photo) | CB03, CB06, CB15, CB16, CB18, met238030, rehearsal_r1, r3, r5 |
-
-Many of the refused ones are clean web pictures of 600–850 px, clear to look at. Whether they are too unclear to
-judge small detail on is the founder's call before the limit is switched on.
+Measured on 36 photos (classical mask, no BiRefNet here), the edge width is 1.2-2.6 px on every photo as taken, so
+the 8 px floor decides unless a photo is truly blurred (Gaussian σ 2 px: 3.8 px). In mm it does not part good from
+soft: the Met 15.95.33 snapshots measure 0.057 and 0.092, CB14 0.068 and met451447 0.102 (both clear to the eye).
+Their form is readable, so no whole-photo refusal is built on this measure.
 
 ## Integration
 
