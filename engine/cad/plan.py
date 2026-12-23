@@ -1539,7 +1539,7 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
 
 def _close_sides(placed: list[StonePlacement], beads: list, standing: list = ()) -> list:
     """`beads` and, for every round they leave more open than quality.STONE['hold_gap_deg'] (held from one side only:
-    two stones' shared pair, a rail's end), more on the open side, each clear of the other stones. A side with no such
+    two stones' shared pair, a rail's end) or at two points only, more on the open side, each clear of the other stones. A side with no such
     place is left as it is: the gate then refuses the stone by number. `standing`: where other parts' beads and prongs
     already are, which no added bead may crowd. A neighbour's bead standing just short of the
     stone is moved in rather than doubled, if it still holds the stones it held."""
@@ -1575,8 +1575,8 @@ def _close_side(s: StonePlacement, q: np.ndarray, d: float, kept: list, clear, h
             turns = np.zeros(1)  # no bead reaches it: all round is open
         gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
         k = int(np.argmax(gaps))
-        if math.degrees(gaps[k]) <= quality.STONE["hold_gap_deg"]:
-            return kept
+        if over.sum() >= 3 and math.degrees(gaps[k]) <= quality.STONE["hold_gap_deg"]:
+            return kept  # three points: between two opposite ones the stone tips
         middle = turns[k] + gaps[k] / 2
         for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
             place = q + reach * (R[:, 0] * math.cos(middle + off) + R[:, 1] * math.sin(middle + off))
