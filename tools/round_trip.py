@@ -2,7 +2,11 @@
 compared.
 
     uv run python tools/round_trip.py picture DESIGNER.stl OUT --keys KEYS      # OUT/picture.png is all a builder gets
-    uv run python tools/round_trip.py compare OURS.stl --keys KEYS --out SHEETS [--of NAME]
+    cd engine && uv run python -m jeweller ... --out JOB --hide NAME      # the builder, from picture.png alone
+    uv run python tools/round_trip.py compare JOB/.../OURS.stl --job JOB --keys KEYS --out SHEETS [--of NAME]
+
+The builder must run with --hide: without it the agent can read about the reserved designer files. `compare` refuses a
+build whose run record (JOB/result.json) does not show it.
 
 OUT, KEYS and SHEETS stay outside the repository. KEYS holds the true camera, the file's unit, the measurements and
 which side of the blind sheet is which.
@@ -364,6 +368,17 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
     return record
 
 
+def hidden_run(ours, job) -> None:
+    """Refuses a build that did not come out of a run that had the reserved designer files shut (--hide)."""
+    record = Path(job) / 'result.json'
+    if not record.is_file():
+        raise ValueError(f'{record}: no run record')
+    if not Path(ours).resolve().is_relative_to(Path(job).resolve()):
+        raise ValueError(f'{ours} is not from the run in {job}')
+    if not json.loads(record.read_text(encoding='utf-8')).get('hide'):
+        raise ValueError(f'{record} shows no --hide: the builder could read about the reserved files')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='do', required=True)
@@ -372,11 +387,13 @@ def main(argv=None):
     c = sub.add_parser('compare')
     c.add_argument('ours'), c.add_argument('--keys', required=True), c.add_argument('--out', required=True)
     c.add_argument('--of')
+    c.add_argument('--job', required=True, help="the builder's job folder")
     a = ap.parse_args(argv)
     if a.do == 'picture':
         record = picture(a.stl, a.out, a.keys)
         print(json.dumps({k: record[k] for k in ('name', 'unit_scale', 'size_mm', 'loose_rods_mm', 'tell_the_builder')}))
     else:
+        hidden_run(a.ours, a.job)
         record = compare(a.ours, a.keys, a.out, a.of)
         print(json.dumps({k: v for k, v in record.items() if k != 'align'}, indent=1))
 

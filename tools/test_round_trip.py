@@ -124,6 +124,29 @@ except ValueError:
 else:
     raise AssertionError('wrote inside the repository')
 
+# a build counts only if its run record shows that it ran with the reserved designer files shut
+job = tmp / 'job'
+(job / 'handover').mkdir(parents=True)
+built = job / 'handover' / 'piece.stl'
+built.write_bytes(b'')
+for record, what in ((None, 'no run record'), ({'status': 'delivered'}, 'no --hide'), ({'hide': []}, 'an empty --hide')):
+    if record is not None:
+        (job / 'result.json').write_text(json.dumps(record))
+    try:
+        R.hidden_run(built, job)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(what)
+(job / 'result.json').write_text(json.dumps({'hide': ['rg230']}))
+R.hidden_run(built, job)
+try:
+    R.hidden_run(original, job)
+except ValueError:
+    pass
+else:
+    raise AssertionError('a build from somewhere else passed on this record')
+
 if find_blender():
     R.picture(original, tmp / 'shot', tmp / 'keys', size=600, samples=4)
     shot = Image.open(tmp / 'shot' / 'picture.png')
