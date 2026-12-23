@@ -72,7 +72,7 @@ been run in one go on this tip** (step 8). No GitHub check has run on it.
 |---|---|---|---|---|
 | 1 | `audit-03-photo-stones` [fix-03](handover/sessions/fix-03.md) | `e79103c8` | | Setting record, words, joints and set metal survive the hand-over. The merge was under test at the close, see "The merge under test" |
 | 2 | `fix-28-proof-run` [integration-2](handover/sessions/integration-2.md) | its last green hash on the page | `14fb8ece` (30's hour cut) | The agent half in one: 01, 30, pool. Before merging: `agent/skills/openwork.md` states widths of single designer files ("1 file"); turn them into ranges over several files or take them out |
-| 3 | `audit-12-tools-docs` [integration-3](handover/sessions/integration-3.md) | the hash on its page | `5af53f95` (08, red test_quality), `d2f6d486` (27, WIP) | The checks half in one: 11, D, 26, 27, 04, 08 |
+| 3 | `audit-12-tools-docs` [integration-3](handover/sessions/integration-3.md) | `fb01e295` | the branch tip, `5af53f95` (08, red test_quality), `d2f6d486` (27, WIP) | The checks half in one: 11, D, 26, 27, 04, 08. 15 test files green; test_job, test_bench, test_nicks, test_handed_over, test_flow_steady not finished on it at 20:58 |
 | 4 | `bench-start-kinds` [fix-02](handover/sessions/fix-02.md) | `09510f9f` | `a79c77be`, `3ee8c71b` | Pair, brief, ring curves, start green; test_camera, test_bench and live not rerun on it |
 | 5 | `fix-24-general-body` [fix-24](handover/sessions/fix-24.md) | `3d5ef064`, once its test_jeweller is through | `3d5ef064` before that | Merge of the tip done, 9 conflicts settled, test_jeweller 11 of 42 when cut |
 | 6 | `gaps-c-follow-and-worn` [gaps-c](handover/sessions/gaps-c.md) | `f67edc09` | `d7c44a9b` (test_findings red) | test_jeweller 42 of 42 on b9e620c5; e125299c merges the tip cleanly, jeweller test not run on it |
@@ -174,7 +174,7 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | 6aba2245, not tested against this branch | Ripples, open areas of rg154, stone counts |
 | fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
 | fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | 1bf67f73 (b9cc6092 is WIP) | Which parts of a piece a photo can show |
-| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | see its page | Combined checks: 11, D, 26, 27, 04, 08 |
+| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | fb01e295 (never the branch tip: it holds 5af53f95) | Combined checks: 11, D, 26, 27, 04, 08 |
 | integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | see its page | Combined agent half: 01, 30, pool |
 | fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | see page; merge 3d5ef064 is WIP | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
 | fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
