@@ -7,7 +7,10 @@ Build scripts, traces and pictures of this piece are kept out of the public repo
 - The same build signed: **castable**, no failing check, 13.645 g, 165 stones (0.8: 37, 0.9: 27, 1.0: 35, 1.1: 20, 1.2: 12,
   1.25: 4, 1.3: 15, 1.4: 11, 1.5: 4). Notes of the sign-off: the shank's thickness was not graded by the casting check (no
   finger hole along a world axis), 7 masses need a feeder of their own, the stone count was not checked against the photo.
-- Lightweight version: `versions.two_versions` is running on this build.
+- Signed again on the merged code with the photo (`break_through`): still castable, no hole the photo does not show.
+- Lightweight version (`versions.two_versions`, strategy `open_back`, 0.6 mm wall): **castable**, 12.095 g, 11.4 % less, same
+  stones. **Not judged, and it differs in the photo view**: the gold comes out of the open recess inside the band, whose
+  walls are then stepped and ragged. The 3 of 3 belongs to the standard version only.
 
 ## What the readers named wrong
 Round 1: mouth and chin (WRONG, all 3), proud ball beads, bare gold on the cheek, torn free end.
@@ -48,6 +51,7 @@ Round 4: only WEAK: round ball beads instead of cut grains, cheek stones a littl
   same diameter it left slivers that the quality gate refuses).
 
 ## Next
-1. The lightweight version, or the tool's reason why none is safe.
+1. A clean lightweight: build the recess deeper with smooth walls (0.6 mm left, 1.0 mm rails) and hand it to
+   `two_versions(lighter=...)` with the same stones, in place of the tool's stepped pocket. Then judge it.
 2. Optional, only if it cannot cost the pass: cut grains instead of balls, cheek stones closer, chin stones larger.
 Camera: lens 311 mm. Finger hole 16.23 mm. `bead_over_mm` 0.15, `gap_mm` 0.06, `grains` True.

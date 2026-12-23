@@ -106,6 +106,9 @@ Mistakes already made:
   more wall brought a whole row back.
 - Count the stones in sight per place (`stones_seen.built` with an outline round the chin) before every pack, and compare
   with the build before: a fix at the hole's edge had taken a chin stone without anyone looking there.
+- `versions.two_versions` may take the lightweight's gold out of a recess that the photo sees, with stepped walls. Render both
+  versions side by side before calling the lighter one the same piece. And `Piece.photo_stones`: `None` means not counted;
+  `[]` means the photo shows no stone, and the sign-off then fails every stone set.
 
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
 
