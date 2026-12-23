@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 23 December 2026, 21:30 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 23 December 2026, 21:55 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -60,9 +60,11 @@ anything is needed from them. They check often whether sessions stall and how th
 **The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
 one GitHub check and the founder said no runs yet (#71).
 
-**Code tip: `ecbc2c55`** = `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a lock, results shard 3 and the mended `test_agent_shapes`; the 13 test files these reach are green. Test state of f58dbb43, run by hand in
-parts on this machine: 128 test files green, the reds are listed below, the last bracelet files were not finished. **The whole suite has not
-been run in one go on this tip** (step 8). No GitHub check has run on it.
+**Code tip: `510eb601`** = `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check
+of a lock, results shard 3, the mended `test_agent_shapes` and `test_shanks`, and the checks half `fb01e295` (sessions 11, D, 26, 27, 04, 08).
+Tests: 128 files green on f58dbb43; 20 on fb01e295 (among them test_job, test_bench, test_handed_over, test_flow_steady); 12 on the
+combination. Reds below. **Not run on this tip:** `engine/cad/test_nonring.py` (64 minutes), the web tests, the whole suite in one go (step 8).
+No GitHub check has run on it.
 
 ### Not merged, in the order to merge
 
@@ -71,8 +73,7 @@ been run in one go on this tip** (step 8). No GitHub check has run on it.
 | # | Branch | Take | Never take | What is proven, what stops it |
 |---|---|---|---|---|
 | 1 | `audit-03-photo-stones` [fix-03](handover/sessions/fix-03.md) | `e79103c8` | | Setting record, words, joints and set metal survive the hand-over. The merge was under test at the close, see "The merge under test" |
-| 2 | `fix-28-proof-run` [integration-2](handover/sessions/integration-2.md) | `4f853b06` (green alone) or the later merge its page names | `14fb8ece` (30's hour cut) | The agent half in one: 01, 30, pool. test_jeweller 60 of 60 and seven more files green on 4f853b06. Conflicts with rows 1 and 3 in brief_map.yaml, living_form.md, bench/reading.py, jeweller/handover.py. 30's `b6ee6c88` (#114) is not in it: re-apply from `git diff 0b0913af b6ee6c88` |
-| 3 | `audit-12-tools-docs` [integration-3](handover/sessions/integration-3.md) | `fb01e295` | the branch tip, `5af53f95` (08, red test_quality), `d2f6d486` (27, WIP) | The checks half in one: 11, D, 26, 27, 04, 08. 15 test files green; test_job, test_bench, test_nicks, test_handed_over, test_flow_steady not finished on it at 20:58 |
+| 2 | `fix-28-proof-run` [integration-2](handover/sessions/integration-2.md) | `4f853b06` (green alone) or the later merge its page names | `14fb8ece` (30's hour cut) | The agent half in one: 01, 30, pool. test_jeweller 60 of 60 and seven more files green on 4f853b06. Conflicts with this branch and row 1 in brief_map.yaml, living_form.md, bench/reading.py, jeweller/handover.py. 30's `b6ee6c88` (#114) is not in it: re-apply from `git diff 0b0913af b6ee6c88` |
 | 4 | `bench-start-kinds` [fix-02](handover/sessions/fix-02.md) | `09510f9f` | `a79c77be`, `3ee8c71b` | Pair, brief, ring curves, start green; test_camera, test_bench and live not rerun on it |
 | 5 | `fix-24-general-body` [fix-24](handover/sessions/fix-24.md) | `3d5ef064`, once its test_jeweller is through | `3d5ef064` before that | Merge of the tip done, 9 conflicts settled, test_jeweller 11 of 42 when cut |
 | 6 | `gaps-c-follow-and-worn` [gaps-c](handover/sessions/gaps-c.md) | `f67edc09` | `d7c44a9b` (test_findings red) | test_jeweller 42 of 42 on b9e620c5; e125299c merges the tip cleanly, jeweller test not run on it |
@@ -171,7 +172,7 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | 6aba2245, not tested against this branch | Ripples, open areas of rg154, stone counts |
 | fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
 | fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | 1bf67f73 (b9cc6092 is WIP) | Which parts of a piece a photo can show |
-| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | fb01e295 (never the branch tip: it holds 5af53f95) | Combined checks: 11, D, 26, 27, 04, 08 |
+| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | fb01e295 (never the branch tip: it holds 5af53f95) | **Merged.** Combined checks: 11, D, 26, 27, 04, 08 |
 | integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | 4f853b06 | Combined agent half: 01, 30, pool |
 | fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | see page; merge 3d5ef064 is WIP | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
 | fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
