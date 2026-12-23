@@ -137,3 +137,15 @@ metal = star_rosette.rosette(14, 8)
 metal = star_rosette.rosette(9, 6)
 metal = star_rosette.rosette(25, 16)
 ```
+
+## Rimmed enamel or inlay cells (`cells.field`)
+
+A flat plate with flat-floored cells traced on the photo, and the fills, level with the rim. The fills are laid in
+after casting and never go in the STL. Range: depth 0.3 to 0.8, floor 0.6, rim from 0.4, wall from 0.3, cells from
+0.6 wide. On a curved form, or from the photo's pixels: `bench.photo_cells`.
+
+```python
+metal, fills = cells.field(outline_mm, [cell_mm, other_mm], depth=.5, fill='enamel_blue')
+problems = finish.fill_problems(metal, fills)          # empty
+table = finish.fill_table(fills)                       # as export.deliver takes them
+```

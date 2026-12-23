@@ -8,6 +8,7 @@
     border      a milgrain or rope border along a traced line
     region      a surface texture inside a traced outline
     star_rosette  a ribbed rosette by size and petal count
+    cells       rimmed enamel or inlay cells, with their fills
     lace_dome   a dome pierced with openings traced on the photo
 
 One page with an example of each: agent/LIBRARY.md.
