@@ -20,7 +20,6 @@ def bead(c):
     v = c.vertices - c.vertices.mean(0); _, _, vt = np.linalg.svd(v, full_matrices=False); a = vt[0] * np.sign(vt[0][2])
     t = v @ a; r = np.linalg.norm(v - np.outer(t, a), axis=1)
     if np.ptp(t) < 1.3 * 2 * r.max(): return None
-    tip = c.vertices[np.argmax(c.vertices[:, 2])]
     head = c.vertices[t > t.max() - r.max()].mean(0)
     if not .35 <= 2 * r.max() <= .9 or a[2] < np.cos(np.radians(25)): return None
     return {'d': 2 * r.max(), 'xy': head[:2], 'tip': c.bounds[1, 2], 'tilt': np.degrees(np.arccos(min(1, a[2])))}
