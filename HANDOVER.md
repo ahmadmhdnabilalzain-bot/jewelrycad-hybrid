@@ -24,9 +24,17 @@ still start the older pipeline, not the agent; the first shape of sculpted piece
 count, place or depth); no never-seen photo passed within the hour.
 
 
-**Audit so far (2026-12-23 06:18 UTC): 9 of 14 slices merged in `analysis/audit_2026-12-23/findings/`** (02 03 04 07 08 09 10 13 14; still out: 01 05 06 11 12).
-Fix sessions running on their own audit branches: 04 (castable check: size, drains, stones off their seat, unjoined parts),
-10 (the "same piece" rule and its test cases), 14 (verdict tied to the shape, shared shapes); Blender skills on `claude/blender-skills`.
+**Audit so far (2026-12-23 06:55 UTC): all 14 slices merged in `analysis/audit_2026-12-23/findings/`** (12 finishes its test run).
+Fix sessions, each on its own `claude/audit-NN-*` branch and its own files: 02 forms fitted to the photo, 03 pave and camera, 04 castable check,
+05 stones held and claws at every size, 07 clasps, brooch, locket, 08 seats, 10 the "same piece" rule, 12 exam, CI, README, 13 the app
+(no payments), 14 verdict tied to the shape; 06 thin work in the general body; 01 the agent
+itself (a stone crashed the hand-over; a measured likeness to the photo), 09 the join from the app to the agent
+([app_to_agent.md](analysis/audit_2026-12-23/app_to_agent.md)). Row 50 of the founder's list holds there: a piece that cannot be made
+yet is "being finalized" for the customer and an urgent alert for us, never a refusal.
+Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blender.md`): good for leaves, curls and cords; heads stay with
+`bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
+**The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
+[MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on r4 and r5.
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 
