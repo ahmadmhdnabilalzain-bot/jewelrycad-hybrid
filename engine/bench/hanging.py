@@ -5,16 +5,19 @@ there, and whether a drop can swing. Statics on the finished solids, no physics 
     report = hang([part], fixed={'jump ring': ring, 'chain': links})       # report.lines(), report.failures
 
 A free part turns about its pivot, the point where it bears on what holds it, until its centre of mass lies under that
-point, one hinge axis at a time: `roll` about the wearer's front direction, `nod` about the horizontal across it. A part
-that hangs from another (`Free.on`) pulls on it with its whole weight at its own pivot, which is exact for a free hinge.
-Gravity does not decide which way a part faces round the vertical; the rings it hangs on do (`ring_turn`).
+point, one hinge axis at a time: `roll` about the wearer's front direction, then `nod` about the horizontal across it.
+An axis its joint does not leave free is taken from its holder. A part that hangs from another (`Free.on`) pulls on it
+with its whole weight at its own pivot; along a locked axis, at its centre of mass. Gravity does not decide which way a
+part faces round the vertical; the rings it hangs on do (`ring_turn`). All angles are from the delivered pose.
 
 Not measured: friction, the body under the piece (a pendant resting on the chest), how a chain drapes under the load.
+The sweeps turn a part and see what it hits, in steps of at most SWEEP_STEP_MM at its far end: not the turn round the
+vertical, not free parts that have not come to rest yet, and drops move rigidly with the part that is being turned.
 """
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import manifold3d as m3d
 import numpy as np
@@ -23,12 +26,14 @@ import trimesh
 from cad import pendant_hang
 from seats import trimesh_to_manifold
 
-from .bail import Bail, bearing_point
+from .bail import Bail, bearing_point, check_bail
 
 MAX_ROLL_DEG = pendant_hang.MAX_TILT_DEG    # in the face plane
 MAX_NOD_DEG = 10.0          # own choice: the face looks down or up; 1.5 % foreshortened at this angle
 SWING_DEG = 20.0            # own choice: the least a drop swings each way before it clacks against metal
 SWEEP_STEP_DEG = 2.0
+SWEEP_STEP_MM = 0.2         # the far end of a part moves no more than this between two looks
+PIVOT_REACH_MM = 1.5        # a bearing point lies on the part's metal, or a chain's radius from it
 CROSS_MM3 = pendant_hang.MAX_BLOCK_MM3      # more shared volume than this is one solid through another
 TOUCH_MM = 0.05             # nearer than this is bearing on each other
 AXES = ('roll', 'nod')
@@ -60,8 +65,10 @@ class Free:
     pivot: tuple                                # the point it turns about, on what holds it
     on: str | None = None                       # the Free part it hangs from; None: from something fixed
     axes: tuple = AXES                          # the hinges its joint leaves free
-    turn_deg: float = 0.0                       # round the vertical, as its rings seat it (ring_turn)
-    swing_deg: float = 0.0                      # a drop: it must swing this far each way; 0: not asked
+    turn_deg: float = 0.0                       # round the vertical, as its rings seat it on its holder (ring_turn)
+    swing_deg: float = 0.0                      # a drop: it must swing this far each way (SWING_DEG); 0: not asked
+    density: float = 1.0                        # against the other parts': 1 for one alloy throughout, stones ignored
+    reach_mm: float = PIVOT_REACH_MM            # how far the pivot may lie from the part: more for a bangle on a wrist
 
 
 @dataclass(frozen=True)
@@ -110,7 +117,10 @@ def ring_turn(opening_axis: str, rings_between: int) -> float:
 
 
 def from_bail(name: str, metal: trimesh.Trimesh, bail: Bail, rings_between: int, **more) -> Free:
-    """A pendant on its cast bail: it turns about the wire that lies in the top of the opening."""
+    """A pendant on its cast bail: it turns about the wire that lies in the top of the opening. Refused when the opening
+    is not closed or the wire does not pass it (bench.bail); how it then tips is measured here."""
+    if bad := [f for f in check_bail(metal, bail) if f.startswith(('pendant.bail', 'pendant.chain'))]:
+        raise HangError(f'hanging.bail: {name}: {"; ".join(bad)}')
     top = bearing_point(metal, bail)
     return Free(name, metal, tuple(top - (0.0, bail.chain_mm / 2, 0.0)), turn_deg=ring_turn(bail.axis, rings_between),
                 **more)
@@ -124,29 +134,40 @@ def hang(free: list[Free], fixed: dict | None = None, wear: Wear = Wear()) -> Re
     still = {name: _manifold(s, name) for name, s in (fixed or {}).items()}
     if clash := sorted(set(solids) & set(still)):
         raise HangError(f'hanging.parts: {clash} are both free and fixed')
-    mass = {name: (s.volume(), pendant_hang.centre_of_mass(s)) for name, s in solids.items()}
-    loads = _loads(order, mass)
-    moves: dict[str, np.ndarray] = {}
-    rests, failures = [], []
     for part in order:
-        holder = moves.get(part.on, np.eye(4))
-        pivot = _apply(holder, part.pivot)
-        turned = _about(up, part.turn_deg, pivot) @ holder
-        angles = _angles(_apply(turned, loads[part.name]) - pivot, (across, up, front), part.axes, part.name)
-        move, stops = turned, []
-        others = _others(part, order, solids, still, moves)
-        for axis, way in (('roll', front), ('nod', across)):
-            reached, what = _sweep(solids, part, order, move, way, pivot, angles[axis], others)
-            if what:
-                stops.append((axis, reached, what))
-            angles[axis] = reached
-            move = _about(way, reached, pivot) @ move
-        moves[part.name] = move
-        rests.append(_rest(part, angles, move, (across, up, front), tuple(stops)))
-    rests = [_swung(r, order, solids, still, moves, (across, front)) for r in rests]
+        _check_pivot(part, solids[part.name])
+    loads = _loads(order, solids, wear.basis())
+    moves: dict[str, np.ndarray] = {}
+    rests: dict[str, Rest] = {}
+    for part in order:
+        moves[part.name], rests[part.name] = _settle(part, order, solids, still, moves, rests, loads, wear.basis())
+    swung = [_swung(rests[p.name], order, solids, still, moves, (across, front)) for p in order]
     crosses, touches = _meetings(order, solids, still, moves)
-    failures = _judge(order, rests, crosses)
-    return Report(tuple(rests), crosses, touches, failures, moves)
+    return Report(tuple(swung), crosses, touches, _judge(order, swung, crosses), moves)
+
+
+def _settle(part: Free, order, solids, still, moves, rests, loads, basis) -> tuple[np.ndarray, Rest]:
+    """One part at rest: carried to where its holder took its pivot, turned as its rings seat it, then rolled and then
+    nodded as far as it can get, the nod worked out from the roll that was reached."""
+    across, up, front = basis
+    holder = rests.get(part.on)
+    pivot = _apply(moves.get(part.on, np.eye(4)), part.pivot)
+    turn = part.turn_deg + (holder.turn_deg if holder else 0.0)
+    move = _about(up, turn, pivot) @ _shift(pivot - np.asarray(part.pivot, float))
+    d = _apply(move, loads[part.name]) - pivot
+    others = _others(part, order, solids, still, moves)
+    angles, stops = {}, []
+    for axis, way in (('roll', front), ('nod', across)):
+        if axis in part.axes:
+            target = _angle(d, basis, axis, part.name)
+            angles[axis], what = _sweep(solids, part, order, moves, move, way, pivot, target, others)
+            if what:
+                stops.append((axis, angles[axis], what))
+        else:
+            angles[axis] = getattr(holder, f'{axis}_deg') if holder else 0.0
+        turned = _about(way, angles[axis], pivot)
+        move, d = turned @ move, turned[:3, :3] @ d
+    return move, _rest(part.name, angles, turn, move, basis, tuple(stops))
 
 
 # --- statics -------------------------------------------------------------------------------------------------
@@ -184,27 +205,45 @@ def _holders_first(free: list[Free]) -> list[Free]:
     return done
 
 
-def _loads(order: list[Free], mass: dict) -> dict[str, np.ndarray]:
-    """Where each part's weight acts, its own and that of everything hanging from it (at their pivots)."""
-    total = {name: m for name, (m, _) in mass.items()}
-    moment = {name: m * c for name, (m, c) in mass.items()}
+def _check_pivot(part: Free, solid: m3d.Manifold) -> None:
+    mark = m3d.Manifold.sphere(0.01, 8).translate([float(v) for v in part.pivot])
+    if not _boxes_meet(mark, solid, part.reach_mm) or solid.min_gap(mark, part.reach_mm + 0.01) > part.reach_mm:
+        raise HangError(f'hanging.pivot: the pivot {np.round(part.pivot, 2).tolist()} of {part.name} is more than '
+                        f'{part.reach_mm} mm from its metal')
+
+
+def _loads(order: list[Free], solids: dict, basis) -> dict[str, np.ndarray]:
+    """Where each part's weight acts, its own and that of everything hanging from it: at their pivots, and along an axis
+    the joint locks, at their own centres of mass."""
+    across, up, front = basis
+    total = {p.name: p.density * solids[p.name].volume() for p in order}
+    moment = {p.name: total[p.name] * pendant_hang.centre_of_mass(solids[p.name]) for p in order}
     for p in reversed(order):
-        if p.on is not None:
-            total[p.on] += total[p.name]
-            moment[p.on] = moment[p.on] + total[p.name] * np.asarray(p.pivot, float)
+        if p.on is None:
+            continue
+        pivot = np.asarray(p.pivot, float)
+        off = moment[p.name] / total[p.name] - pivot
+        locked = [axis for axis in AXES if axis not in p.axes]
+        at = pivot + sum((off @ v) * v for v, keep in ((across, 'roll' in locked), (up, bool(locked)),
+                                                       (front, 'nod' in locked)) if keep)
+        total[p.on] += total[p.name]
+        moment[p.on] = moment[p.on] + total[p.name] * at
     return {name: moment[name] / total[name] for name in total}
 
 
-def _angles(d: np.ndarray, basis, axes: tuple, name: str) -> dict[str, float]:
-    """Degrees of roll, then of nod, that bring the weight at `d` from the pivot under it, as far as the joint allows."""
+def _angle(d: np.ndarray, basis, axis: str, name: str) -> float:
+    """Degrees about one axis that bring the weight at `d` from the pivot under it."""
     if np.linalg.norm(d) < 1e-6:
         raise HangError(f'hanging.rest: the pivot of {name} is its centre of mass, so it has no rest position')
     across, up, front = basis
-    a, down, f = d @ across, -(d @ up), d @ front
-    roll = -math.degrees(math.atan2(a, down)) if 'roll' in axes else 0.0
-    height = math.hypot(a, down) if 'roll' in axes else down
-    nod = math.degrees(math.atan2(f, height)) if 'nod' in axes else 0.0
-    return {'roll': roll, 'nod': nod}
+    side, down = d @ (across if axis == 'roll' else front), -(d @ up)
+    return math.degrees(math.atan2(side, down)) * (-1 if axis == 'roll' else 1)
+
+
+def _shift(by: np.ndarray) -> np.ndarray:
+    m = np.eye(4)
+    m[:3, 3] = by
+    return m
 
 
 def _about(axis: np.ndarray, deg: float, point: np.ndarray) -> np.ndarray:
@@ -246,20 +285,28 @@ def _others(part: Free, order, solids, still, moves) -> dict[str, m3d.Manifold]:
     return {**still, **placed}
 
 
-def _group(part: Free, order, solids, move: np.ndarray) -> m3d.Manifold:
-    return m3d.Manifold.compose([_moved(solids[name], move) for name in _subtree(part, order)])
+def _group(part: Free, order, solids, moves: dict, base: np.ndarray, turned: np.ndarray) -> m3d.Manifold:
+    """The part and its drops, each where it rests (the part's `base` until then), turned together."""
+    return m3d.Manifold.compose([_moved(solids[n], turned @ (base if n == part.name else moves.get(n, base)))
+                                 for n in _subtree(part, order)])
 
 
-def _sweep(solids, part, order, move, axis, pivot, target: float, others: dict) -> tuple[float, str]:
-    """Turn the part from `move` towards `target` degrees; (degrees reached, what stopped it or ''). What it already
+def _step_deg(group: m3d.Manifold, pivot: np.ndarray) -> float:
+    lo, hi = np.reshape(group.bounding_box(), (2, 3))
+    far = float(np.linalg.norm(np.maximum(np.abs(lo - pivot), np.abs(hi - pivot))))
+    return min(SWEEP_STEP_DEG, math.degrees(SWEEP_STEP_MM / far))
+
+
+def _sweep(solids, part, order, moves, base, axis, pivot, target: float, others: dict) -> tuple[float, str]:
+    """Turn the part from `base` towards `target` degrees; (degrees reached, what stopped it or ''). What it already
     crosses before it moves does not stop it: that is reported as a crossing."""
     if abs(target) < 1e-9 or not others:
         return target, ''
-    start = _group(part, order, solids, move)
+    start = _group(part, order, solids, moves, base, np.eye(4))
     before = {name: _shared(start, o) for name, o in others.items()}
     reached = 0.0
-    for step in np.linspace(0.0, target, math.ceil(abs(target) / SWEEP_STEP_DEG) + 1)[1:]:
-        now = _group(part, order, solids, _about(axis, float(step), pivot) @ move)
+    for step in np.linspace(0.0, target, math.ceil(abs(target) / _step_deg(start, pivot)) + 1)[1:]:
+        now = _group(part, order, solids, moves, base, _about(axis, float(step), pivot))
         for name, other in others.items():
             if _shared(now, other) > before[name] + CROSS_MM3:
                 return float(reached), name
@@ -279,9 +326,10 @@ def _swung(rest: Rest, order, solids, still, moves, axes) -> Rest:
     for axis, way in (('roll', front), ('nod', across)):
         for sign in (1, -1):
             if axis in part.axes:
-                reached, what = _sweep(solids, part, order, moves[part.name], way, pivot, sign * part.swing_deg, others)
+                reached, what = _sweep(solids, part, order, moves, moves[part.name], way, pivot, sign * part.swing_deg,
+                                       others)
                 swing.append((axis, sign, abs(reached), what))
-    return Rest(**{**rest.__dict__, 'swing': tuple(swing)})
+    return replace(rest, swing=tuple(swing))
 
 
 def _meetings(order, solids, still, moves) -> tuple[tuple, tuple]:
@@ -314,11 +362,11 @@ def _faces(normal: np.ndarray, basis) -> str:
     return 'forward' if ahead > 0.707 else 'back' if ahead < -0.707 else 'sideways'
 
 
-def _rest(part: Free, angles: dict, move: np.ndarray, basis, stops: tuple) -> Rest:
+def _rest(name: str, angles: dict, turn: float, move: np.ndarray, basis, stops: tuple) -> Rest:
     front = basis[2]
     normal = move[:3, :3] @ front
     off = math.degrees(math.acos(float(np.clip(normal @ front, -1, 1))))
-    return Rest(part.name, round(angles['roll'], 2), round(angles['nod'], 2), part.turn_deg, round(off, 2),
+    return Rest(name, round(angles['roll'], 2), round(angles['nod'], 2), turn, round(off, 2),
                 _faces(normal, basis), stops)
 
 
@@ -334,8 +382,8 @@ def _judge(order, rests, crosses) -> tuple:
             bad.append(f'hanging.nod: {r.name} looks {abs(r.nod_deg):.1f} deg {way}, limit {MAX_NOD_DEG}')
         need = next(p for p in order if p.name == r.name).swing_deg
         for axis, sign, free, what in r.swing:
-            if free < min(need, SWING_DEG) - 1e-9 and what:
+            if what and free < need - 1e-9:
                 bad.append(f'hanging.swing: {r.name} swings only {free:.0f} deg in {axis} ({sign:+d}) before it hits '
-                           f'{what}, needs {min(need, SWING_DEG):.0f}')
+                           f'{what}, needs {need:.0f}')
     bad += [f'hanging.cross: {a} stands {v:.3f} mm3 through {b} at rest' for a, b, v in crosses]
     return tuple(bad)

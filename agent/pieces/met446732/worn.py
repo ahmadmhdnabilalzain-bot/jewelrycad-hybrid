@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -19,12 +20,13 @@ from seats import trimesh_to_manifold
 import build as kada
 
 MIDDLE = (0.0, 0.0, 0.0)        # the middle of the opening: the frame's origin
+ACROSS_MM = kada.INSIDE_MM / math.pi    # the opening across: the wrist holds the pivot this far off the metal at most
 
 
 def worn(piece: Piece) -> hanging.Report:
     solids = [trimesh_to_manifold(mesh) for mesh in (piece.metal, *(pin for _, pin in piece.findings))]
     whole = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
-    return hanging.hang([hanging.Free('kada', whole, MIDDLE, axes=('roll',))])
+    return hanging.hang([hanging.Free('kada', whole, MIDDLE, axes=('roll',), reach_mm=ACROSS_MM)])
 
 
 if __name__ == '__main__':

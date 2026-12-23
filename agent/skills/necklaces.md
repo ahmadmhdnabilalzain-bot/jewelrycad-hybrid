@@ -36,7 +36,8 @@ does not place or check the neighbour. Test: `engine/bench/test_links.py`.
 examples: `pieces/neck10010/worn.py` (pendant), `pieces/rehearsal_r3/worn.py` (earrings), `pieces/met446732/worn.py` (bangle).
 
 - A part is `Free(name, solid, pivot)`: the solid with what is soldered to it, the pivot where it bears on its holder;
-  `on=` another part for a drop; `swing_deg=hanging.SWING_DEG` for one that must swing. A cast bail: `from_bail`.
+  `on=` another part for a drop; `swing_deg=hanging.SWING_DEG` for one that must swing; `density=` for a part of another
+  weight than the metal (a pearl 2.7 against 18k gold 15.5). A cast bail: `from_bail`.
 - **Count the rings.** The chain runs across the wearer and each ring through a ring is a quarter turn: a bail opening
   front to back needs one jump ring, or the pendant hangs edge on.
 - Roll over 5 degrees or nod over 10 fails. Nod: move the bail or the post towards the centre of mass in depth (a post
