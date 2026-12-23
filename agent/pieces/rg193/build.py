@@ -99,6 +99,8 @@ WINDOWS = {
 TWIN_WINDOWS = {'east': [(838, 585), (860, 607), (920, 632), (950, 640), (1000, 630), (1022, 618)]}
 UNDER = [(0.60, -2.95), (0.00, -3.05), (-0.55, -3.05), (-0.75, -2.50), (-0.60, -1.80), (0.30, -1.75), (0.75, -2.20)]
 SLOT = ((1487, 466), (1498, 494), 0.40)         # px: its two ends' middles; mm: its width (photo 0.25, least opening 0.4)
+# The rim stands over the outer side of the slot and of the 'left' windows: what is left clear was under 0.4 mm.
+INWARD = {'slot': 0.24, 'left': 0.14}            # mm towards the middle: the slot moves, the windows grow
 GRID, HALF = 0.02, 7.0                          # mm: step and half size of the plan the head is laid out on
 
 
@@ -229,7 +231,7 @@ def windows(cam: camera.Camera, sheet: Sheet, rim: np.ndarray) -> m3d.CrossSecti
     for n, px in TWIN_WINDOWS.items():
         read[n] = np.vstack([read[n], turned(sheet.under_pixels(cam, px))])
     read = {n: under_the_rim(p, rim) for n, p in read.items()}
-    a, b = sheet.under_pixels(cam, SLOT[:2])
+    a, b = (p - INWARD['slot'] * p / np.linalg.norm(p) for p in sheet.under_pixels(cam, SLOT[:2]))
     dot = m3d.CrossSection.circle(SLOT[2] / 2, 48)
     slot = both(m3d.CrossSection.batch_hull([dot.translate(tuple(a)), dot.translate(tuple(b))]))
     shapes = [s for one in map(polygon, read.values()) for s in (one, one.rotate(180))]
@@ -237,6 +239,11 @@ def windows(cam: camera.Camera, sheet: Sheet, rim: np.ndarray) -> m3d.CrossSecti
     shapes = [s ^ solid_from for s in shapes]
     for _ in range(4):                                      # a side drawn back can leave the next corner too near
         shapes = [apart(s, shapes[:i] + shapes[i + 1:], slot.decompose()) for i, s in enumerate(shapes)]
+    first = 2 * list(read).index('left')
+    for i in (first, first + 1):
+        middle = np.mean(np.vstack(shapes[i].to_polygons()), axis=0)
+        grown = shapes[i] + shapes[i].translate(tuple(-INWARD['left'] * middle / np.linalg.norm(middle)))
+        shapes[i] = grown - offset(sum(shapes[:i] + shapes[i + 1:], slot), WEB)
     out = sum((offset(offset(s, -CORNER), CORNER) for s in shapes), m3d.CrossSection())        # rounds the corners
     under = both(polygon(UNDER)) - offset(out + slot, WEB)
     return out + slot + offset(offset(under, -CORNER), CORNER)

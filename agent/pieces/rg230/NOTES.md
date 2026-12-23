@@ -2,6 +2,7 @@
 - Counted on the photo: one plain band, one scroll spray to one side of it in seven traced wires (A to G), one tube bezel, one round stone.
 - Decided, not seen: the US 7 bore, the hidden side of the band, and that the spray follows one round surface over the finger.
 - The five curls end in a 0.9 mm ball, as on the photo; the two left curls touch at their V.
+- Openings: median 0.77 mm2, the loops the photo's trace gives. A target of 2.2 mm2 was dropped for this piece.
 - Casting: wires 0.70 wide by 0.92 high, band about 1 thick; vine G starts inside the band; joints filleted.
 - Cast: one piece, 18k rose, from resin patterns (the thinnest places are too fine for wax-jet). Stone: cubic zirconia, set after casting.
 - Weight: 1.33 g as cast (volume times density, an estimate; not weighed). Outline overlap with the photo: 0.87.
