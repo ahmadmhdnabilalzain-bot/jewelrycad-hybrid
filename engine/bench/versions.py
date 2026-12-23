@@ -82,7 +82,8 @@ def _signed(piece: Piece, out_dir: Path, photo) -> dict:
     holes = None if photo is None else break_through.check(piece, photo)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
-                             plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes)
+                             plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
+                             camera=piece.camera)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}

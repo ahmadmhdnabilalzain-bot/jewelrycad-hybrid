@@ -43,6 +43,7 @@ FILM_DIAGONAL_MM = 43.27     # the 35 mm frame that EXIF's equivalent focal leng
 CLICK_PCT_PX = 250.0         # the scale is off by at most this / the reference's px, in %, 9 times of 10 (1 px clicks)
 UNTOLD_TILT_PCT = 13.4       # lengths down a face tipped 30 degrees and read square on (1 - cos 30)
 TOLD_TILT_PCT = 2.5          # a tilt read off a round outline 95 px wide: measured p90 2.8 % with the clicks, 40 deg
+WARN_PCT = 3.0               # a scale error above this is warned of at the sign-off
 UNKNOWN_LENS_MM = 150.0      # as near as a phone is held: without lens data, depth may be read as wrong as from here
 
 
@@ -56,6 +57,18 @@ def lens_from_photo(photo) -> float | None:
 def mm_error(cam: Camera, length_mm: float) -> float:
     """mm that a length read in the face through this camera may be off."""
     return length_mm * cam.band['scale_error_pct'] / 100
+
+
+def camera_line(cam: Camera) -> tuple[str, bool]:
+    """(the line the sign-off prints, whether it warns): the camera's stated error; a warning over WARN_PCT where no second
+    known length came out within it."""
+    pct = cam.band.get('scale_error_pct')
+    if pct is None:
+        return 'camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)', False
+    check = cam.band.get('check_pct')
+    said = 'no second known length' if check is None else f'a second known length is {check:.1f} % off'
+    asked = f'; {cam.band["question"]}' if 'question' in cam.band else ''
+    return f'camera: millimetres may be off by {pct:.1f} % ({said}){asked}', pct > WARN_PCT and (check is None or check > WARN_PCT)
 
 
 def _stated(band: dict, reference_px: float, focal_px: float | None, dist: float, tilt_known: bool) -> dict:
@@ -153,5 +166,6 @@ def camera_from_length(size_px, ends_px, length_mm: float, tilt_deg=None,
         other, mm = check
         got = Flat(0).hit(*cam.rays(np.asarray(other, float)))
         band['check_mm'] = round(float(np.linalg.norm(got[0] - got[1]) - mm), 3)
-        band['scale_error_pct'] = round(max(band['scale_error_pct'], abs(band['check_mm']) / mm * 100), 2)
+        band['check_pct'] = round(abs(band['check_mm']) / mm * 100, 2)
+        band['scale_error_pct'] = max(band['scale_error_pct'], band['check_pct'])
     return cam
