@@ -126,15 +126,20 @@ def recount(judged: dict) -> bool | None:
     return yes >= NEEDED
 
 
-def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None) -> dict:
+def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None,
+           finish: str | None = None) -> dict:
     """Writes the verdict into a piece's sign_off.json and returns the block. build: the digest of the scripts that were
-    read (tools/bench_exam.py --digest); a verdict about no known build is refused."""
+    read (tools/bench_exam.py --digest); a verdict about no known build is refused. finish: what the pictures showed on top
+    of the delivered files (patina, satin, painted inlay, bought parts), or that they showed none (PC-09)."""
     path = Path(sign_off)
     if not build:
         raise ValueError(f'{path}: judged.build is missing: give the digest of the scripts the readers saw '
                          '(tools/bench_exam.py --digest)')
+    if not finish:
+        raise ValueError(f'{path}: judged.finish is missing: say which finish the pictures showed (patina, satin, painted '
+                         'inlay, bought parts), or "as delivered"')
     text = path.read_text(encoding='utf-8')
-    judged = block(counted, date=date, round=round) | {'build': build}
+    judged = block(counted, date=date, round=round) | {'build': build, 'finish': finish}
     check(judged, str(path))
     data = json.loads(text) | {'judged': judged}
     path.write_text(json.dumps(data, indent=1) + ('\n' if text.endswith('\n') else ''), encoding='utf-8')
