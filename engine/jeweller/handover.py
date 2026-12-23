@@ -184,6 +184,9 @@ class Handover:
             rep['changes'] = [{'text': w} | {k: v for k, v in said.get(w.strip(), {
                 'applied': False, 'note': 'the jeweller did not say it was made'}).items() if k in ('applied', 'note')}
                 for w in self.wishes]
+        record = self.workshop.folder.parent / 'knowledge.json'
+        if rep['accepted'] and record.is_file():          # what the agent looked up goes with the piece
+            shutil.copy(record, out / record.name)
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 

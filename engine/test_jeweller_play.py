@@ -63,6 +63,9 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('lessons.yaml', '[]\n')):
                 code, said = run(job, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))
                 assert code == 0, said
+            code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
+            assert code == 1 and '`brief`' in said, said
+            assert run(job, 'brief')[0] == 0 and run(job, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
             thread = threading.Thread(target=readers, args=(job, stop, answered))
             thread.start()
             code, said = run(job, 'hand_over', json.dumps({'notes': 'one weight'}))

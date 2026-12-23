@@ -112,6 +112,13 @@ def _entries(element: Element, book: dict) -> list[dict]:
     return found + [book['constructions'][n] for n in names if n in book['constructions']]
 
 
+def skill_pages(reading: Reading) -> list[str]:
+    """The skill pages the brief names for the elements of this reading."""
+    book = brief_map()
+    return list(dict.fromkeys(re.split('[#?]', ref)[0] for element in reading.elements for entry in _entries(element, book)
+                              for ref in filled(entry.get('skills', []), reading)))
+
+
 def _element(page: Page, number: int, element: Element, book: dict, reading: Reading) -> None:
     stones = f', {element.stones} stones' if element.stones else ''
     page.head(f'### {number}. {element.said} x{element.count}, {element.role}; {element.technique}{stones}')

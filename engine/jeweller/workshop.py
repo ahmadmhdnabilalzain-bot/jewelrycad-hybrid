@@ -7,7 +7,9 @@ nothing runs, unless a test asks for `sandbox=False`.
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
+import json
 import math
 import os
 import re
@@ -47,6 +49,7 @@ def _spec(name, description, required, **properties):
                              'additionalProperties': False}}
 
 
+KNOWLEDGE = 'knowledge.json'                  # beside the job's folders: what was asked, briefed and read
 CUT_FINAL = 'cut_final'                     # beside the job's folders: the cut may not change any more
 TEXT, WHOLE = {'type': 'string'}, {'type': 'integer'}
 TOOLS = [
@@ -177,6 +180,7 @@ class Workshop:
             found = know.ask(question, kinds=(kind,) if kind else (), hide=self.hide)
         except ValueError as e:
             raise ToolError(str(e)) from None
+        self._record('ask', question=question, places=[f.where for f in found])
         return _text('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
                      'decision, on the safe side, and it goes into your notes.')
 
@@ -185,9 +189,36 @@ class Workshop:
         if not p.is_file():
             raise ToolError(f'no file {path} in your job folder: write your reading first')
         try:
-            return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
+            read = reading.load(p)
+            said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
+        self._record('brief', reading_sha256=_sha256(p), pages=pages)
+        return _text(said)
+
+    # ---- what the job looked up ----
+    def _record(self, tool: str, **what) -> None:
+        """Beside the job's folder, so that the agent's code cannot write it."""
+        rows = self._known() + [{'tool': tool, 'time': round(time.time()), **what}]
+        (self.folder.parent / KNOWLEDGE).write_text(json.dumps(rows, indent=1), encoding='utf-8')
+
+    def _known(self) -> list[dict]:
+        p = self.folder.parent / KNOWLEDGE
+        return json.loads(p.read_text(encoding='utf-8')) if p.is_file() else []
+
+    def _unused(self) -> str | None:
+        """What of the knowledge is still to be opened before a hand-over of this reading, in words for the agent."""
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return None                                      # the checker says that itself
+        rows = self._known()
+        briefs = [r for r in rows if r['tool'] == 'brief' and r['reading_sha256'] == _sha256(said)]
+        if not briefs:
+            return 'call `brief` for this reading.yaml first: it is not the one the last brief was made for, or there is none'
+        opened = {r['path'] for r in rows if r['tool'] == 'read'}
+        if unread := [p for p in briefs[-1]['pages'] if p not in opened]:
+            return f'open with `read` the skill pages the brief names, before you hand over: {", ".join(unread)}'
+        return None
 
     def _lessons_written(self) -> None:
         """Every job ends with its lessons, passed or not (analysis/proof_plan/23, B1); an empty list is an answer."""
@@ -202,9 +233,12 @@ class Workshop:
 
     def _read(self, path, first_line=1, lines=400):
         try:
-            rows = self._any(path).read_text(encoding='utf-8').splitlines()
+            found = self._any(path)
+            rows = found.read_text(encoding='utf-8').splitlines()
         except UnicodeDecodeError:
             raise ToolError(f'{path} is not a text file; use `look` for a picture') from None
+        self._record('read', path=found.relative_to(ROOT if found.is_relative_to(ROOT) else self.folder).as_posix(),
+                     first_line=first_line, lines=lines)
         first = max(first_line, 1)
         part = rows[first - 1:first - 1 + max(lines, 1)]
         body = '\n'.join(f'{n}\t{r}' for n, r in enumerate(part, first))
@@ -241,6 +275,8 @@ class Workshop:
         code, said, took = self.program([sys.executable, *what, *map(str, arguments)], min(minutes, RUN_MINUTES))
         made = [f for f, s in self._stamps().items() if before.get(f) != s]
         end = {0: 'finished', None: 'STOPPED: out of time'}.get(code, f'FAILED with code {code}')
+        if code and 'bench/know.py' in said:
+            said += '\nThe knowledge files are not open to scripts: use the `ask` tool.'
         return _text(f'{end} after {took:.0f} s\n{_cut(said)}\nfiles made or changed: {", ".join(made[:40]) or "none"}')
 
     def _look(self, path, box=None):
@@ -351,6 +387,8 @@ class Workshop:
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
         self._lessons_written()
+        if why := self._unused():
+            raise ToolError(why)
         rep = self.handover(notes, *([list(changes)] if changes else []))
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
@@ -424,6 +462,10 @@ def _programs() -> list[str]:
             for p in (Path(given).absolute(), Path(given).resolve()):          # a virtual environment and its real python
                 homes.add(str(p.parents[1] if p.parent.name == 'bin' else p.parent if p.is_file() else p))
     return [*SYSTEM, *sorted(h for h in homes if h != '/')]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _text(text: str) -> list[dict]:
