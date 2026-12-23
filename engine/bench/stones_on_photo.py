@@ -1,6 +1,6 @@
 """Every small stone inside an outline traced on the photo: where it sits and how large it looks, for bench.pave.
 
-    found = find_stones(np.asarray(Image.open(photo)), OUTLINE)        # pixels, seen_px, confidence
+    found = find_stones(np.asarray(preprocess.open_photo(photo)), OUTLINE)        # pixels, seen_px, confidence
     over_photo(rgba, found, OUTLINE).save('look.png')                  # LOOK at it before you use it
     at = C.pick(clay, cam, found.pixels)
     coat = Field('coat', (C.patch(clay, cam, OUTLINE),), (1.2, 1.1, 1.0), lay='centres', at=at,

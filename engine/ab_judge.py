@@ -19,8 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-
-import claude_answer
+import model_answer
 
 CHOICES = ("A", "B", "tie")
 QUESTIONS = ("factory", "buyer", "finish")
@@ -147,22 +146,24 @@ class AnthropicABProvider:
     def __init__(self, model: str = "claude-opus-5-6", client=None):
         self.model, self.name, self._client = model, f"anthropic:{model}", client
 
-    def _ask(self, content) -> dict:
+    def _ask(self, content, parse):
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        request = {"model": self.model, "max_tokens": 1024, "messages": [{"role": "user", "content": content}]}
-        return claude_answer.of_response(self._client.messages.create, request,
-                                         lambda text: json.loads(text[text.index("{"): text.rindex("}") + 1]))
+        request = {"model": self.model, "max_tokens": 16000,            # thinking counts against it
+                   "messages": [{"role": "user", "content": content}]}
+        return model_answer.ask(
+            self._client.messages.create, request,
+            lambda text: parse(json.loads(text[text.index("{"): text.rindex("}") + 1]), self.name), "A/B judge")[0]
 
     def judge_ab(self, sheet_image, key: str) -> ABJudgment:
         content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(sheet_image)}},
                    {"type": "text", "text": AB_RUBRIC}]
-        return parse_ab(self._ask(content), self.name)
+        return self._ask(content, parse_ab)
 
     def judge_house(self, ours, refs, key: str) -> HouseJudgment:
         content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(ours)}}]
         content += [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(r, 768)}}
                     for r in refs]
         content.append({"type": "text", "text": HOUSE_RUBRIC})
-        return parse_house(self._ask(content), self.name)
+        return self._ask(content, parse_house)

@@ -115,7 +115,7 @@ def cut(photo, level: float | None = None, shadow: bool = True, coloured: bool =
     coloured=True, for gold or other coloured pieces on a neutral light or mid background: whatever has the
     background's hue is background, however hard-edged (a sharp cast shadow, a glare patch). It also takes off white and
     grey stones, silver and black patina that touch the outline."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     rgb, alpha = preprocess.load(im)
     if alpha is not None:
         raise ValueError('the photo is cut out already (it has an alpha): use it as it is')
@@ -193,7 +193,7 @@ def cut(photo, level: float | None = None, shadow: bool = True, coloured: bool =
 
 def overlay(photo, res: Cut, width: int = 1800) -> Image.Image:
     """Left: the photo with the cut's outline (green). Right: what was cut, on magenta. LOOK at both, zoomed."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     rgb = (preprocess.load(im)[0] * 255).astype(np.uint8)
     line = res.mask & ~ndimage.binary_erosion(res.mask, iterations=max(1, round(max(res.mask.shape) / 900)))
     left = rgb.copy()

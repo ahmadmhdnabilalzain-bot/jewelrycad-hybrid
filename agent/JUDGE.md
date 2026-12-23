@@ -11,7 +11,8 @@ never told how many must agree.
 
 **The rule.** A reader never says yes or no: they grade elements, and the rule decides. One reading says "the same piece" when
 it grades at least 6 elements, no main element is WRONG, MISSING, EXTRA or UNSEEN, and at most one minor element is WRONG,
-MISSING or EXTRA. The piece passes when two of three readings do; the same answer twice is one reader. WEAK elements do not
+MISSING or EXTRA. A reading whose WORST names something when no element is graded WRONG, MISSING, EXTRA or WEAK
+contradicts itself and is refused: ask another reader. The piece passes when two of three readings do; the same answer twice is one reader. WEAK elements do not
 fail it; they are the list for the next round. A verdict is recorded only with the digest of the build the readers saw.
 
 <!-- card -->
@@ -35,7 +36,9 @@ the two lie side by side.
 simplified that its parts no longer read.
  MISSING: not there.
  EXTRA: the build has it and the photo does not; only what shows in the photo's own view.
- UNSEEN: you cannot see it well enough to say. Do not guess, and do not grade what the photo does not show.
+ UNSEEN: you cannot see it well enough to say. Do not guess, and do not grade the design of what the photo does not show.
+Damage is different: a hole, a break or a part cut away that you can see on any side of the build, also one the photo does \
+not show, is WRONG, never UNSEEN. What you name as WORST must be an element you graded WRONG, MISSING, EXTRA or WEAK.
 Step 3. Say of each whether it is a main element (it makes the piece what it is: the customer would name it when describing \
 the piece) or a minor one.
 Leave out the maker's own stamps (name, logo, serial, hallmark, size): another maker's mark is never copied. Lettering that \

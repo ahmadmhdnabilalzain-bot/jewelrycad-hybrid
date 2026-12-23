@@ -31,7 +31,7 @@ AFTER = {'oxidised': 'blackened in the recesses, the raised parts rubbed bright 
          'antiqued': 'brown patina left in the recesses, the raised parts rubbed bright again'}   # what the workshop does, where it
 #                                                                                           is not a plating
 ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .012, .012), 'green': (.01, .12, .045),
-          'blue': (.012, .03, .22), 'light_blue': (.12, .38, .60), 'turquoise': (.03, .42, .43), 'pink': (.72, .22, .30),
+          'blue': (.012, .03, .22), 'light_blue': (.12, .38, .60), 'turquoise': (.03, .42, .43), 'pink': (.72, .22, .30), 'purple': (.13, .016, .26),
           'orange': (.68, .15, .02), 'yellow': (.76, .48, .03), 'brown': (.09, .032, .012), 'grey': (.20, .20, .21),
           # painted and encrusted enamel runs through a scale of tones: pale on the raised parts, dark in the hollows
           'ice_blue': (.53, .69, .88), 'sky_blue': (.33, .50, .76), 'cornflower': (.19, .33, .58), 'denim_blue': (.10, .19, .42),

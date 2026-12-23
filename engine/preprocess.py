@@ -43,11 +43,19 @@ from scipy import ndimage
 ALPHA_MEANINGFUL = 0.01  # share of pixels with alpha < 0.5 needed to treat alpha as a matte
 
 
+def open_photo(photo) -> Image.Image:
+    """A photo (path or image) turned upright by its EXIF tag, loaded. Every reader of a customer's photo opens it
+    here: a phone stores the picture as the sensor saw it and only notes how to turn it."""
+    if isinstance(photo, Image.Image):
+        return ImageOps.exif_transpose(photo)
+    with Image.open(photo) as im:
+        return ImageOps.exif_transpose(im)
+
+
 def load(path_or_img) -> tuple[np.ndarray, np.ndarray | None]:
     """(RGB float [0,1] HxWx3 at full resolution, alpha float HxW or None). EXIF rotation applied.
     RGB under transparent pixels is kept as stored (not composited), so models can be run on any background."""
-    im = path_or_img if isinstance(path_or_img, Image.Image) else Image.open(path_or_img)
-    im = ImageOps.exif_transpose(im)
+    im = open_photo(path_or_img)
     alpha = None
     if im.mode in ("RGBA", "LA", "P", "PA"):
         im = im.convert("RGBA")

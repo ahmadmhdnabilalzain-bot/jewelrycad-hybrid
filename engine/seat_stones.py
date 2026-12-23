@@ -1114,15 +1114,22 @@ BEAD_GAP_MAX = 2.0  # × the pavé stones round it: wider is a seat of its own (
 BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle and the gap's tips
 
 
+FILL_REACH_MM = 0.3  # ENGINEERING: a detected seat this close to a fill's skin, or inside it, is that fill's cell
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
-         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True) -> tuple[list[Stone], dict]:
+         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=()) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
     seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue).
     invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
-    placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits)."""
+    placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits). fills: the solids
+    laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks."""
     stones = list(stones or [])
     if seats is None:
         seats = detect_seats(mesh) if detect else []
+    if len(fills):
+        seats = [s for s in seats if not any(trimesh.proximity.signed_distance(f, [s.position])[0] > -FILL_REACH_MM
+                                             for f in fills)]
     source = "placements" if stones else "detected" if invent else "none"
     if not stones and invent:
         stones = [s.stone(material) for s in seats]
