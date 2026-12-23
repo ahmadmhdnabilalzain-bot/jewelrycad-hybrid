@@ -125,3 +125,15 @@ traced = trace.to_chart(cam, trace.Flat(), px)
 metal = region.textured(metal, traced, 'hammered')
 metal = region.textured(metal, traced, 'florentine', angle_deg=30)
 ```
+
+## Ribbed rosette (`star_rosette.rosette`)
+
+Ribbed petals round a folded star with a bead, by size and petal count; one star tip under each petal. Range: 9 to
+25 mm over the tips, 6 to 16 petals. Smaller or with fewer petals they come off the star. A stone seat in the middle:
+`cad.rosette.ribbed_rosette(centre='seat')`. Flat star and quatrefoil outlines: `bench.straps.star`.
+
+```python
+metal = star_rosette.rosette(14, 8)
+metal = star_rosette.rosette(9, 6)
+metal = star_rosette.rosette(25, 16)
+```
