@@ -14,7 +14,7 @@ include the final gate (engine/final_check.py): the written STL and 3DM read bac
     design_match    a customer's job: agent/JUDGE.md's card over the delivered renders (engine/card_judge.py).
                     Recorded judgments (development): the old rubric of engine/judge.py; only MATCH passes.
                     Provider: recorded/session judgments during development (founder #35), the Anthropic API at
-                    launch (AnthropicVisionProvider). A recorded judgment counts only for the files it was made
+                    launch (card_judge.CardJudge, which reads the files each time). A recorded judgment counts only for the files it was made
                     on (`judged_sha256`, see judged_digest); any other is "not judged", which fails.
     castability     castability.analyse on the delivered STL (or the job's own castability step): PASS, or WARN
                     when every warning sub-check names its reason (thin spots, feeders, print notes). FAIL fails.
