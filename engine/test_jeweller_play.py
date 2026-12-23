@@ -60,7 +60,7 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             job = a_job(Path(d))
             pages = (job / 'pages.md').read_text(encoding='utf-8')
             assert 'hand_over' in pages and 'inner diameter mm: 17.35' in pages
-            for name, text in (('build.py', at.BUILD % 17.35), ('reading.yaml', at.READING), ('lessons.yaml', '[]\n')):
+            for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('lessons.yaml', '[]\n')):
                 code, said = run(job, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))
                 assert code == 0, said
             thread = threading.Thread(target=readers, args=(job, stop, answered))
