@@ -67,7 +67,9 @@ on an outline, so that shape, count and place are wrong only where the reading i
   nearer: [..], length: ..}`. A bail or jump ring: `camera: {loop: {outer: [rim], inner: [rim], seen_from: above}, length:
   {ends: [[x, y], [x, y]], mm: ..}}`. An oval outline alone says nothing about the lean.
 - **A stud with one round stone**: `{shape: head, points: the girdle, claw_tips: [[x, y] of every tip]}` (their count and angle are read; `claws: n` alone
-  leaves the angle to the library) instead of a dome or plate: the library's claw
+  leaves the angle to the library).
+  `claw_px:` the width of a claw on the photo, else the bench rule's diameter. The basket's depth is the rule's: a
+  front photo does not show it instead of a dome or plate: the library's claw
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
 - **Stones**: each `shape: stones` field is seated in the front of the drafted body (pave seats and beads). The beads hold
   stones up to about 1.4 mm; start.md counts the ones not held or off the body. Give those claws or a bezel.

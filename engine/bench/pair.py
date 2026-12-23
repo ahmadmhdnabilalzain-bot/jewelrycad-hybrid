@@ -25,6 +25,7 @@ SIDES = ('left', 'right')
 SECOND = .2                     # the other earring's patch is at least this share of the larger one
 MIRRORED = .9                   # one outline flipped against the other: their overlap, above which they are a mirror pair
 GAP_MM = 4.0                    # between the two as delivered
+TIP_OFF_DEG = 15.0          # a marked claw tip this far from even spacing: the camera or the marks are wrong
 
 
 def patches(mask: np.ndarray) -> list[np.ndarray]:
@@ -66,6 +67,12 @@ def _claw_turn(head: m3d.Manifold, seen: np.ndarray) -> float:
     built = v[v[:, 2] > top - .05]
     n = len(seen)
     phase = lambda xy: np.angle(np.exp(1j * n * np.arctan2(xy[:, 1], xy[:, 0])).sum()) / n     # modulo one claw pitch
+    got = np.arctan2(seen[:, 1], seen[:, 0])
+    off = np.degrees(np.angle(np.exp(1j * n * (got - phase(seen)))) / n)                      # each tip from its even place
+    if np.abs(off).max() > TIP_OFF_DEG:
+        raise ValueError(f'claw_tips are not evenly round the stone as this camera sees it (one is {np.abs(off).max():.0f} '
+                         'degrees off): check the lean\'s sign (`nearer:`), the girdle points and the tips; claws that are '
+                         'truly uneven are yours to build (engine/cad/heads.py)')
     return float(np.degrees(phase(seen) - phase(built[:, :2])))
 
 
@@ -79,6 +86,7 @@ def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trim
     if tips is not None and len(tips) < 2:
         raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
     item = solidify([H.claw_head('round', width, width, n_claws=len(tips) if tips else element.get('claws'),
+                                 claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None,
                                  name=element['name'])], element['name'])
     at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
     turn = _claw_turn(item.solid, start._cast(cam, tips, False, item.solid.bounding_box()[5]) - at) if tips else 0.0

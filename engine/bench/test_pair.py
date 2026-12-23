@@ -171,6 +171,34 @@ def test_claw_count_and_angle_are_read_from_the_tips_marked():
             assert np.all(np.abs((got - 90 + 60) % 120 - 60) < 8), sorted(got.round())      # one claw up, 120 apart
 
 
+def test_tips_that_are_not_evenly_round_the_stone_are_refused_not_fitted():
+    with tempfile.TemporaryDirectory() as tmp:
+        tips = lambda x: [[round(x + 75 * np.cos(a)), round(250 + 75 * np.sin(a))] for a in np.radians([-90, -40, 20, 150])]
+        folder = job(Path(tmp), [('ellipse', (170, 170, 330, 330)), ('ellipse', (570, 170, 730, 330))], {
+            'scale': SCALE, 'elements': [{'name': 'gem', 'shape': 'head', 'claw_tips': tips(250), 'points': ring(250, 250, 70, 70)},
+                                         {'name': 'gem2', 'shape': 'head', 'claw_tips': tips(650), 'points': ring(650, 250, 70, 70)}]})
+        try:
+            start.start(folder)
+        except ValueError as e:
+            assert 'evenly' in str(e) and 'nearer' in str(e), e
+        else:
+            raise AssertionError('uneven tips were fitted with even claws')
+
+
+def test_claw_width_is_read_from_the_photo():
+    wide = []
+    for px in (20, 40):                                                     # 0.8 and 1.6 mm at 25 px a mm
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (150, 150, 350, 350)), ('ellipse', (550, 150, 750, 350))], {
+                'scale': SCALE, 'elements': [
+                    {'name': f'gem{i}', 'shape': 'head', 'claws': 4, 'claw_px': px, 'points': ring(x, 250, 89, 89)}
+                    for i, x in enumerate((250, 650))]})
+            start.start(folder)
+            body = built(folder).metal.split(only_watertight=False)[0]
+            wide.append((float(np.ptp(body.vertices[:, 0])), float(body.volume)))
+    assert .15 < wide[1][0] - wide[0][0] < .9 and wide[1][1] > 1.3 * wide[0][1], wide      # diagonal claws: wider and heavier
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
