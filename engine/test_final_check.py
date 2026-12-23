@@ -183,7 +183,7 @@ def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
     r = fails(gate(deliver(tmp, man, name='two'), expected(man, category='pendant')), 'hollow.drain')
     assert 'no 2 mm way out' in r.text(), r.text()
     # designer file 20 drains through 1.6 mm mouths: from there up to 2 mm is the caster's note, under it a refusal
-    man = drilled(1.8, [(0, 0, 1), (0, 0, -1)])
+    man = drilled(1.7, [(0, 0, 1), (0, 0, -1)])
     rep = gate(deliver(tmp, man, name='mouths'), expected(man, category='pendant'))
     assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['warn'], rep.text()
     pocket = (m3d.Manifold.sphere(3.0, 96) - m3d.Manifold.sphere(1.08, 96)

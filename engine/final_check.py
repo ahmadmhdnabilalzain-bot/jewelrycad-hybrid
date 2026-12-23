@@ -42,6 +42,7 @@ Frame: mm, finger axis +Y, head +Z (the delivery convention; pipeline.canonicali
 from __future__ import annotations
 
 import base64
+import functools
 import json
 import math
 import re
@@ -103,9 +104,11 @@ CULET_R_MM = 0.05
 DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
 DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
 DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
-# room for under two probe balls is no hollow (no published row: designer files carry pockets of 3.9 mm3, one ball)
-DRAIN_POCKET_MM3 = 8.4
-DRAIN_DESIGNER_MM = 1.55    # designer file 20 drains its pockets through 1.6 mm mouths (read on the DRAIN_PITCH_MM grid)
+# Both read off the training designer STLs on the grid above; no published row. A pocket of room up to 10.7 mm3 (20.stl)
+# is no hollow; the widest probe that gets out of 20's other pockets reads 1.68 mm. The grid reads a way out 0.1-0.25 mm
+# under its width: 1.75 is the rule's 2 mm hole, 1.5 a 1.6 mm mouth
+DRAIN_POCKET_MM3 = 11.0
+DRAIN_PASS_MM, DRAIN_DESIGNER_MM = 1.75, 1.5
 
 
 # ---------------------------------------------------------------- what is asked, what is found
@@ -380,8 +383,18 @@ def check_drain(metal: trimesh.Trimesh) -> Result:
     count = np.bincount(fits.ravel(), minlength=n + 1)
     count[[0, fits[0, 0, 0]]] = 0                                       # metal, and the air outside
     source = 'casting_rules.csv cast.hollow.escape'
-    held, open_all_over, necks = [], [], None
+    held, noted, necks = [], [], None
+
+    @functools.cache
+    def reach(d):               # where a probe of diameter d can travel, labelled; the corner is the outer air
+        return label(edt >= d / 2)[0]
+
+    def gets_out(c, d):
+        return bool((reach(d)[fits == c] == reach(d)[0, 0, 0]).any())
+
     for c in np.flatnonzero(count):
+        if gets_out(c, DRAIN_PASS_MM):
+            continue
         if necks is None:
             lab = label(air & ~(distance_transform_edt(fits == 0, sampling=p) < probe), np.ones((3, 3, 3)))[0]
             out = binary_dilation(distance_transform_edt(fits != fits[0, 0, 0], sampling=p) < probe, iterations=2)
@@ -391,11 +404,11 @@ def check_drain(metal: trimesh.Trimesh) -> Result:
             continue
         area = sum(np.pi * w * w / 4 for w in wide)
         many = len(wide) >= 3 and area >= 2 * np.pi * probe ** 2        # as open as the two holes the rule asks for
-        washes = many or max(wide, default=0.0) >= DRAIN_DESIGNER_MM
-        (open_all_over if washes else held).append((float(count[c]) * p ** 3, c, len(wide), area))
-    if not held and not open_all_over:
+        washes = many or gets_out(c, DRAIN_DESIGNER_MM)
+        (noted if washes else held).append((float(count[c]) * p ** 3, c, len(wide), area))
+    if not held and not noted:
         return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', source)
-    value, worst, ways, area = max(held or open_all_over)
+    value, worst, ways, area = max(held or noted)
     at = np.argwhere(fits == worst).mean(0) - margin
     where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
     said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it' if held else
