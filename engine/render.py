@@ -273,6 +273,10 @@ VIEWS = {
                 "high": (0, 35), "low_hero": (20, -12), "back": (180, 4)},
 }
 VIEWS["earring"] = VIEWS["pendant"]
+# a brooch (or pin) faces the camera as worn; its pin and catch are part of what is sold, so two views show the back
+# Slants are shallow: a broad polished face turned 25 degrees mirrors the dark panel and renders 70 % dark.
+VIEWS["brooch"] = {"front": (0, 4), "hero": (10, 8), "three_quarter_left": (-10, 8), "side": (75, 8),
+                   "high": (0, 20), "low_hero": (12, -10), "back": (180, 4), "back_three_quarter": (150, 10)}
 # Alternate angles for render_job: rendered only when the design has too few catalogue views, the way a
 # photographer re-shoots an angle that doesn't work (a smooth flank seen edge-on, a blown highlight). Each one is
 # still judged; only catalogue views are ever offered.
@@ -283,17 +287,18 @@ ALT_VIEWS = {
     "pendant": {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_three_quarter": (150, 10)},
 }
 ALT_VIEWS["earring"] = ALT_VIEWS["pendant"]
+ALT_VIEWS["brooch"] = {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_left": (-150, 15)}
 # from below, for the picture check only (RENDER-07): seats, galleries and drain holes that no catalogue view shows. A
 # pendant's is its back
 UNDER_VIEWS = {"ring": {"underside": (30, -38)}, "bracelet": {"underside": (30, -45)}, "pendant": {"underside": (155, -20)}}
-UNDER_VIEWS["earring"] = UNDER_VIEWS["pendant"]
+UNDER_VIEWS["earring"] = UNDER_VIEWS["brooch"] = UNDER_VIEWS["pendant"]
 # views that can open the approval page (render_01), in order of preference
 HERO_VIEWS = {"ring": ("hero", "low_hero", "three_quarter_left"), "bracelet": ("hero", "three_quarter_left", "front"),
               "pendant": ("front", "hero", "three_quarter_left")}
-HERO_VIEWS["earring"] = HERO_VIEWS["pendant"]
+HERO_VIEWS["earring"] = HERO_VIEWS["brooch"] = HERO_VIEWS["pendant"]
 JOB_MIN_VIEWS, JOB_MAX_VIEWS = 6, 8  # web/ENGINE_CONTRACT.md build: 6-8 angles
 TURNTABLE_PERCENT = 40  # turntable frames only feed a 640 px GIF
-TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
+TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8, "brooch": 8}
 
 # Khronos PBR Neutral keeps the metal's base colour through the highlights (AgX greys rose gold out) and is
 # made for product shots; it ships with Blender 4.2+.
@@ -330,6 +335,7 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
     - bracelet: laid flat, thinnest PCA axis up (the designers' STLs already lie flat in XY).
     - pendant / earring: thinnest axis towards the camera, longest axis up (bail on top for the export
       convention, where pendants lie flat with the bail towards +Y).
+    - brooch: faces the camera as the file draws it (face +Z, top +Y, pin behind), never turned onto its long side.
     """
     sub = _surface_points(mesh)
     R = np.eye(3)
@@ -345,7 +351,7 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
         flat_xy = ext[2] <= 0.6 * min(ext[0], ext[1])
         if flat_xy:
             # keep the file's own in-plane orientation; long side along X
-            R = np.eye(3) if ext[0] >= ext[1] else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
+            R = np.eye(3) if ext[0] >= ext[1] or kind == "brooch" else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
         else:
             _, vt = J._pca_frame(sub)
             R = vt.copy()  # x largest, y middle, z thinnest
@@ -353,6 +359,8 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
             # stand it up: long axis (x) → up (+Z), thin axis (z) → towards the camera (-Y), middle → -X.
             # For a flat file with the bail towards +Y this puts the bail on top and the face (+Z) to camera.
             R = np.array([[0, -1.0, 0], [0, 0, -1.0], [1.0, 0, 0]]) @ R
+        elif kind == "brooch":
+            R = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]) @ R
     if np.linalg.det(R) < 0:
         R[0] *= -1
     q = np.asarray(mesh.vertices, float) @ R.T  # exact bounds: the piece must touch the floor
