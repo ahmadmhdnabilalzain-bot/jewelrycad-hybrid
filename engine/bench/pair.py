@@ -15,7 +15,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 from . import camera, fit_photo, flat_camera, start
@@ -27,6 +27,7 @@ MIRRORED = .9                   # one outline flipped against the other: their o
 GAP_MM = 4.0                    # between the two as delivered
 DEPTH_LEAN_DEG = 40.0       # flatter than this, an error in the foot's radius grows (x cot lean) past the depth's use
 OPEN_BASKET = 0.75          # an open basket's foot under the girdle, as a share of the pavilion's depth
+BASKET_FITS_BETTER = 0.01   # outline overlap by which the deep basket must beat the open one to be taken
 TIP_OFF_DEG = 15.0          # a marked claw tip this far from even spacing: the camera or the marks are wrong
 
 
@@ -99,7 +100,21 @@ def _basket(head, cam: camera.Camera, low, girdle: np.ndarray) -> float:
     return round(deep, 2)
 
 
-def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trimesh, list]:
+def _silhouette_fit(made: tuple, cam: camera.Camera, mask: np.ndarray, centre: np.ndarray, reach: float) -> float:
+    """Overlap of a head and its stones, as the camera sees them, with the photo's cut-out round the head."""
+    metal, stones = made
+    im = Image.new('1', mask.shape[::-1])
+    pen = ImageDraw.Draw(im)
+    for m in (metal, *map(_gem, stones)):
+        for tri in cam.project(m.vertices)[0][m.faces]:
+            pen.polygon([tuple(q) for q in tri], fill=1)
+    y, x = np.ogrid[:mask.shape[0], :mask.shape[1]]
+    near = (x - centre[0]) ** 2 + (y - centre[1]) ** 2 < reach ** 2
+    drawn, seen = np.asarray(im) & near, mask & near
+    return float((drawn & seen).sum() / max((drawn | seen).sum(), 1))
+
+
+def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | None = None) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones) of the library's claw head for a round stone whose girdle is traced on the photo, facing +Z."""
     from cad import heads as H
     from cad.earring_item import solidify
@@ -111,6 +126,13 @@ def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trim
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
                 claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'])
     basket = element.get('basket', 'open')
+    if 'basket' not in element and element.get('basket_low') is None and mask is not None:
+        # open is assumed; the deep one only where the drawn outline is clearly its width
+        girdle = np.asarray(element['points'], float)
+        centre, reach = (girdle.min(0) + girdle.max(0)) / 2, .75 * float(np.ptp(girdle, axis=0).max())
+        fit = {b: _silhouette_fit(_head({**element, 'basket': b}, cam, mm_px), cam, mask, centre, reach) for b in ('open', 'deep')}
+        if fit['deep'] > fit['open'] + BASKET_FITS_BETTER:
+            basket = element['basket_fitted'] = 'deep'
     if basket not in ('open', 'deep'):
         raise ValueError(f"element {element['name']!r}: basket is `open` (rails round the pavilion, the culet free below) "
                          f"or `deep` (under the culet), got {basket!r}")
@@ -212,8 +234,9 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
             for p in drawn:
                 if p['shape'] == 'head':
                     element = next(e for e in own[i] if e['name'] == p['name'])
-                    metal_of_head, its = _head(element, cam, mm_px)
+                    metal_of_head, its = _head(element, cam, mm_px, mask)
                     p['basket_mm'] = element.get('basket_mm')
+                    p['basket'] = 'deep' if element.get('basket_fitted') else element.get('basket')
                     p['plane'], p['side'] = ('top', 0.0), side
                     solids.append(metal_of_head)
                     set_stones += its

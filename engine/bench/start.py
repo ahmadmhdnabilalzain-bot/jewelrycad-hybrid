@@ -776,7 +776,9 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
              *(f"- {p['name']}: seen in the photo, not placed: {p.get('read')}. Give each stone as `shape: head` or set it in build.py"
                for p in parts if p['shape'] == 'stones' and not p['args'].get('stones')),
              *(f"- {p['name']}: basket depth read {p['basket_mm']} mm (the foot's radius is the library's)" if p.get('basket_mm')
-               else f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
+               else f"- {p['name']}: basket depth not seen: the deep basket, the one whose width fits the photo (`basket: open` if the culet shows below it)"
+               if p.get('basket') == 'deep' else
+               f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
