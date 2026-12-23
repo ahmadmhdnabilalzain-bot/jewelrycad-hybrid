@@ -17,8 +17,7 @@ One example, two locks of a mane, the second over the first:
                 high=[.65, 1.4, .5], side='right', tip=1.5)
     base = ground(form)
     field = lay(base, form, base.field, [under, over], cam)                # lowest first; cam reads the pixels
-    metal, report = clay.finish(on(base, field, even=1.0))
-    facets.teeth(metal)                                                     # before any render: the places listed
+    metal, report = finish(on(base, field, even=1.0))                       # mended; refused if teeth are left
 
 Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); unevened, two locks keep 13 edges over 60 degrees at CRISP
 and 137 at .07, with even=.7 0 and 2; a whole head of 23
@@ -44,7 +43,7 @@ from scipy.interpolate import PchipInterpolator, splev, splprep
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from scipy.spatial import cKDTree
 
-from bench import clay
+from bench import clay, facets
 
 SAMPLES = 500
 DEEP = 1.2                    # mm the body of a lock runs on under the base's skin
@@ -308,6 +307,16 @@ def fan(root_px, from_deg: float, to_deg: float, n: int, long: float, px_per_mm:
         out.append(Lock([tuple(q) for q in line], back=list(.6 * wide * taper), lead=list(.4 * wide * taper),
                         high=list(high * np.array([.6, 1.0, 1.0, .85, .6]))))
     return out
+
+
+def finish(form: clay.Clay, wanted=()) -> tuple:
+    """The hand-over of a sculpted skin, before any CAD cut (bore, seats, prongs come after): `clay.finish`, its valleys
+    mended, refused if saw teeth are left. wanted: [(place, radius mm)] round creases that are meant (a rosette's cuts).
+    Returns (metal, report)."""
+    metal, report = clay.finish(form)
+    metal = facets.mend(metal, form.step, wanted)
+    facets.refuse_teeth(metal, wanted)
+    return metal, report | {'teeth': facets.teeth(metal, wanted=wanted)['count'], 'volume_mm3': round(float(metal.volume), 2)}
 
 
 def on(form: clay.Clay, field: np.ndarray, even: float = 0.0) -> clay.Clay:

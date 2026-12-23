@@ -75,7 +75,8 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   The line is the crest, root to tip; `back` and `lead` are the mm to the edge that lies under and the one that lies over;
   `back`, `lead`, `high` take one number or several along the lock. `tip`/`heel`: mm over which an end closes to a point.
   `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
-  `base = ground(form)` first, `on(base, field, even=1.0)` last, then `facets.teeth(metal)` before any render.
+  `base = ground(form)` first, `on(base, field, even=1.0)` last, then
+  `metal = locks.finish(form)[0]`: it mends the valleys and refuses saw teeth; bore, seats and prongs are cut after it.
   While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},
   cams, box)` puts photo and clays side by side in seconds.
 - An eye: `locks.eye(base, seen, field, cam, ball_px, lower_px, upper_px, half=1.5)`, each lid's crest drawn corner to

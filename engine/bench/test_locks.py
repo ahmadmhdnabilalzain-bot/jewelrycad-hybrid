@@ -8,6 +8,7 @@ import time
 from dataclasses import replace
 
 import numpy as np
+import trimesh
 
 from bench import clay, facets, locks
 from bench.test_clay import DOWN, around, dome, proud, px, raises
@@ -154,6 +155,35 @@ def test_a_fan_is_alike_locks_whose_neighbours_overlap():
     widest = np.array([max(k.back) + max(k.lead) for k in made])
     assert (widest[:-1] > apart).all() and (widest[:-1] < 1.3 * apart).all(), (widest, apart)
     assert all(np.allclose(k.line[0], made[0].line[0], atol=80) for k in made)
+
+
+def toothed():
+    base = locks.ground(dome(), 2.0)
+    pair = [lock(line=8 * around(AZ, .45 - d / 8), back=1.4, lead=.9, high=h, root=.3, crisp=.07)
+            for d, h in ((0, 1.2), (1.6, 1.0))]
+    return locks.on(base, locks.lay(base, base, base.field, pair, DOWN), even=.5)
+
+
+RIM = [(8 * np.array([np.cos(a), np.sin(a), 0]), 1.0) for a in np.linspace(0, 2 * np.pi, 64)]   # where the dome is cut off
+
+
+def test_the_hand_over_mends_the_valleys_and_moves_nothing_else():
+    form = toothed()
+    rough = clay.finish(form)[0]
+    metal, report = locks.finish(form, wanted=RIM)
+    assert facets.teeth(rough, wanted=RIM)['count'] > 20 and facets.teeth(metal, wanted=RIM)['count'] == 0 == report['teeth']
+    cube = trimesh.creation.box((4, 4, 4)).subdivide_to_size(.2)
+    kept = facets.mend(cube, form.step)
+    assert np.linalg.norm(kept.vertices - cube.vertices, axis=1).max() <= form.step + 1e-9
+    raises('saw teeth', facets.refuse_teeth, kept)                            # a real edge stays one
+    moved = np.linalg.norm(metal.vertices - rough.vertices, axis=1)
+    assert metal.is_watertight and moved.max() < 2 * form.step and (moved > 1e-6).mean() < .05, (moved.max(), moved.mean())
+
+
+def test_a_toothed_skin_is_refused_with_its_places():
+    rough = clay.finish(toothed())[0]
+    raises('saw teeth', facets.refuse_teeth, rough)
+    facets.refuse_teeth(rough, wanted=[(rough.centroid, 100)])                # all of it meant: nothing to refuse
 
 
 if __name__ == '__main__':
