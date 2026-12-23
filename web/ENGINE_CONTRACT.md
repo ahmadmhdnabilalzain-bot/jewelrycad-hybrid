@@ -36,7 +36,7 @@ Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; witho
   "saved_files": [{"name", "size", "sha256", "url"}],  // its work.zip and engine.log
   "records": {"tripo/ledger.json": "…"},               // everything this stage has paid for so far, path → text
   "params": {
-    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings, or auto. Not auto:
+    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings | anklet, or auto. Not auto:
                                          //   the customer said it, so the reader is told
     "size": {"kind": "ring", "system": "EU", "value": "56", "inner_diameter_mm": 17.83, "us_size": 7.75},
                                          // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180} (bracelet:
@@ -73,6 +73,8 @@ asked for. No request that costs credits is ever sent twice, and the credit caps
 - **Before every paid request** the engine posts `{"records": {path: text}}`: the records of everything this stage has paid
   for in all runs of the design, the request it is about to send included. Only a `200` lets it send the request. `409`:
   nobody waits for this run any more. No answer: nothing is bought. At most 200 records, 500 000 characters.
+- While a run goes on it may checkpoint: upload the archive as `work-1.zip`, `work-2.zip`, … (a new name each time) and
+  name it in the `files` of a `running` report. The latest one reported is what the next run gets, as `work.zip`.
 - `work.zip` and `engine.log` come with the final report. `work.zip` holds the whole work folder of a stage that did not
   finish, and of a finished build what was paid for (the 3D mesh).
 - The app keeps both per design and stage (`web/lib/savedWork.ts`), apart from the order's own files. They are given to
@@ -94,6 +96,8 @@ nothing else is bought for this design: a person looks it up in the provider's h
   "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | cannot_be_made | finalizing | failed
   "progress": 0.4,          // 0..1
   "step": "Adding stone holders",   // plain words for the customer, at most 140 characters
+  "stage": "building",      // optional, the agent's build only: reading | building | checks | pictures.
+                            // The page lists them; it only moves forward
   "message": "…",           // needs_attention: shown to the customer. finalizing, failed: for us only
   "result": {…},            // §5
   "files": [{"name", "size", "sha256"}]   // every uploaded file this report is about

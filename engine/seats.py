@@ -175,6 +175,9 @@ def girdle_top(stone_d: float, pavilion_deg: float = GEM["pavilion_deg"]) -> flo
     return girdle_height(stone_d, "seat", pavilion_deg) + GEM["girdle"] * stone_d
 
 
+HOLE_PAST = 0.02  # a through-hole runs this far past its depth: stopping on the metal's underside leaves a skin
+
+
 def open_depth(depth: float, culet: float) -> float:
     """Depth a seat's hole is cut to: `depth` as asked, but never less than the culet's own depth below the seat
     plane plus the culet clearance. A shorter hole leaves the lower pavilion in solid metal, and the stone rides
@@ -299,7 +302,7 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
     else:
         r_h = hole_ratio * d / 2
         pavilion = max(GEM["pavilion_deg"], 90 - cone_half_angle_deg)
-        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion)))
+        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion))) - HOLE_PAST
         pts += [(r_h, -cd), (r_h, bottom), (0, bottom)]
     return _revolve(pts)
 
@@ -322,7 +325,7 @@ def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = R
     crown = crown_height(d, crown_deg)
     r_h = hole_ratio * d / 2
     z_h = zg - (r - r_h) * math.tan(math.radians(pavilion_deg))
-    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg)
+    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg) - HOLE_PAST
     return _revolve([(0, bottom), (r_h, bottom), (r_h, z_h), (r, zg), (r, zc), (rt, zc + crown),
                      (rt, zc + crown + clearance), (0, zc + crown + clearance)])
 
@@ -915,7 +918,7 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
         parts.append(m3d.Manifold.extrude(cs, top).translate((0, 0, zg)))
     if hole_ratio is not None:
         h = cs.scale((hole_ratio, hole_ratio))
-        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg)
+        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg) - HOLE_PAST
         parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
 
@@ -1578,6 +1581,26 @@ def apply_settings(metal_mesh, settings: list[Setting], max_faces: int | None = 
         import repair  # lazy: repair is heavy and seats is imported by every builder
         man, _ = repair.decimate_clean(man, max_faces)
     return manifold_to_trimesh(man) if is_tm else man
+
+
+# --- one casting ------------------------------------------------------------------------------------
+
+CRUMB_MM3 = 1.0  # a loose piece under this is a cut-off end, not a part of the design (cad.plan.DEBRIS_MM3)
+
+
+def one_casting(man: m3d.Manifold, step: str, refuse: bool = True) -> m3d.Manifold:
+    """The largest body of `man`, for a step that means to leave one casting. Another body of CRUMB_MM3 or more is a
+    part that did not join (rg230 lost its collet so): refused with its volume. refuse=False, for the meshes of an
+    image-to-3D model, drops it and says so."""
+    kept, *rest = sorted(man.decompose(), key=lambda b: -b.volume())
+    lost = [round(b.volume(), 2) for b in rest if b.volume() >= CRUMB_MM3]
+    if lost:
+        said = (f'{step}: keeping the largest body ({kept.volume():.2f} mm3) would drop {len(lost)} more of '
+                f'{", ".join(f"{v:.2f}" for v in lost[:5])} mm3')
+        if refuse:
+            raise ValueError(f'{said}; join them to it')
+        print(said, flush=True)
+    return kept
 
 
 # --- Gem bodies (3DM only) ------------------------------------------------------------------------

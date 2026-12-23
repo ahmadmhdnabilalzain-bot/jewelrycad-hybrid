@@ -1,0 +1,47 @@
+# written by bench.start: 06fc74f492637bd7
+"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""
+import numpy as np
+
+from bench import camera, start
+from bench.piece import Piece
+from bench.checklist import Order
+
+CAMERA = {'rot': [[-0.8648982544205003, -0.5016636232862289, -0.016870642302658733], [0.25048032884192606, -0.4604818119408795, 0.8515962104981945], [-0.4349834644714811, 0.7323183118992568, 0.5239267846688226]], 'dist': 144.55875194108103, 'focal': 8215.538216989871, 'cx': 748.8990916719004, 'cy': 853.1064576806849, 'width': 1500, 'height': 1500, 'overlap': 0.966, 'band': {'width_mm': 1.142, 'width_swing_mm': 0.212, 'thickness_mm': 1.216, 'thickness_swing_mm': 0.168, 'edge_round': 0.66, 'head_on_outer_face': True, 'head_lean_deg': 3.3, 'compared': 0.82, 'shape': [1.1422, 0.0889, -0.1928, 1.2161, 0.0382, 0.1636, 0.6637]}}
+
+
+def camera_of(photo):
+    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
+
+
+def part_band(photo):
+    return start.hoop(CAMERA['band']['shape'], 8.675, camera_of(photo), [([[680, 190], [843, 140], [875, 250], [795, 272], [780, 250], [810, 243], [795, 195], [722, 212], [730, 240], [700, 240]], 0.0, 0.67), ([[745, 285], [892, 272], [957, 335], [956, 368], [775, 415], [720, 320]], 0.0, 1.2)], None)
+
+
+def part_petal_top(photo):
+    return start.solid('plate', [[680, 190], [843, 140], [875, 250], [795, 272], [780, 250], [810, 243], [795, 195], [722, 212], [730, 240], [700, 240]], camera_of(photo), ('side', 0.0), holes=[[[683.0, 193.5], [683.0, 190.5], [773.5, 164.0], [683.0, 193.5]]], thick_mm=0.67)
+
+
+def part_petal_right(photo):
+    return start.solid('plate', [[745, 285], [892, 272], [957, 335], [956, 368], [775, 415], [720, 320]], camera_of(photo), ('side', 0.0), holes=[[[780, 305], [845, 297], [868, 330], [790, 343]], [[939.0, 320.5], [915.0, 302.5], [888.0, 276.5], [873.5, 276.0], [892.0, 273.5], [939.0, 320.5]]], thick_mm=1.2)
+
+
+def part_petal_low(photo):
+    return start.solid('plate', [[525, 325], [665, 295], [720, 310], [720, 425], [548, 432]], camera_of(photo), ('side', 0.0), holes=[[[592, 330], [668, 308], [680, 365], [598, 362]]], thick_mm=1.2)
+
+
+def part_seat(photo):
+    return start.solid('dome', [[665, 262], [678, 240], [700, 232], [724, 240], [736, 262], [724, 284], [700, 292], [678, 284]], camera_of(photo), ('side', 0.0), height_mm=1.2, thick_mm=1.14)
+
+
+def part_swoop(photo):
+    return start.solid('wire', [[650, 265], [560, 270], [480, 305], [420, 380], [370, 480], [300, 590], [282, 670], [292, 760]], camera_of(photo), ('side', 0.0), width_px=62)
+
+
+def parts(photo):
+    from bench.live import Part
+    return [Part('band', part_band, photo), Part('petal_top', part_petal_top, photo), Part('petal_right', part_petal_right, photo), Part('petal_low', part_petal_low, photo), Part('seat', part_seat, photo), Part('swoop', part_swoop, photo)]
+
+
+def build(photo):
+    metal, stones = start.join([part_band(photo), part_petal_top(photo), part_petal_right(photo), part_petal_low(photo), part_seat(photo), part_swoop(photo)]), []
+    return Piece(metal, stones, Order(**{'kind': 'ring', 'inner_diameter_mm': 17.35, 'design': 'design'}), camera_of(photo), [])
