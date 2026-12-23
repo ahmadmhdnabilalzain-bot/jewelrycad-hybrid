@@ -572,7 +572,19 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
 
 def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     import hashlib
-    from bench import look
+    from bench import look, versions
+    taker = versions.lighter_metal
+    thin = (BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975')            # 1.3 mm of metal: nothing to take out
+    thin_sizes = SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,')
+
+    def signed(rep):
+        told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+        files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
+        files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
+        assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
+        for name, digest in told['sha256'].items():
+            assert hashlib.sha256((Path(rep['folder']) / name).read_bytes()).hexdigest() == digest, name
+
     real, matt = look.beside_photo, look.matt
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
@@ -581,21 +593,31 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
-            (j.bench / 'build.py').write_text(BUILD % 17.35)                       # no light version, under 5 g
+            (j.bench / 'build.py').write_text(thin)                                # no light version, under 5 g
+            (j.bench / 'sizes.yaml').write_text(thin_sizes)
             rep = j.shop.handover('')
             assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
             assert 'sha256' not in rep, 'nothing is signed for before both weights are there'
             (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            (j.bench / 'sizes.yaml').write_text(SIZES)
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
-            told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
-            files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
-            files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
-            assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
-            for name, digest in told['sha256'].items():
-                assert hashlib.sha256((Path(rep['folder']) / name).read_bytes()).hexdigest() == digest, name
+            signed(rep)
+        with tempfile.TemporaryDirectory() as d:                                   # 1.7 mm: the tool lightens it itself
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            versions.lighter_metal = lambda piece: (None, 'nothing comes out')     # without it, this band is refused
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
+            versions.lighter_metal = taker
+            (j.bench / 'build.py').write_text(BUILD % 17.35 + '\n# same band\n')
+            rep = j.shop.handover('')
+            assert rep['accepted'] and rep['lightweight']['lightening'], rep
+            signed(rep)
     finally:
-        look.beside_photo, look.matt = real, matt
+        look.beside_photo, look.matt, versions.lighter_metal = real, matt, taker
 
 
 def test_the_hand_over_answers_every_wish_of_the_customer_by_name():
