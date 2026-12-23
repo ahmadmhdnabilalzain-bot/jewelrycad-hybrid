@@ -43,14 +43,14 @@ def rim_ratios(photo: np.ndarray, build: np.ndarray, girdles) -> np.ndarray:
         built = _edges(ours, centre, rays, 1.0)
         keep = max(1, int(ARCS_KEPT * len(rays)))
 
-        def match(size, shift):
+        def match(size, shift, built=built, centre=centre, rays=rays, keep=keep):
             return np.sort((built * _edges(one, centre + shift, rays, size)).sum(1))[-keep:]
 
         steps = np.linspace(-SHIFT, SHIFT, 9) * radius
-        _, shift = max(((match(s, np.array((x, y))).mean(), (x, y)) for s in SIZES[::5] for x in steps for y in steps))
+        _, shift = max((match(s, np.array((x, y))).mean(), (x, y)) for s in SIZES[::5] for x in steps for y in steps)
         fine = np.linspace(-.5, .5, 5) * (steps[1] - steps[0])
-        _, shift = max(((match(s, np.add(shift, (x, y))).mean(), tuple(np.add(shift, (x, y))))
-                        for s in SIZES[::5] for x in fine for y in fine))
+        _, shift = max((match(s, np.add(shift, (x, y))).mean(), tuple(np.add(shift, (x, y))))
+                       for s in SIZES[::5] for x in fine for y in fine)
         score = np.array([match(s, np.asarray(shift)).mean() for s in SIZES])
         j = int(np.argmax(score))
         if np.median(match(SIZES[j], np.asarray(shift))) < MATCH_MIN or j in (0, len(SIZES) - 1):
