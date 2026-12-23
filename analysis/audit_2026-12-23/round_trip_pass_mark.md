@@ -1,24 +1,24 @@
-# Round trip: proposed pass mark (written 2026-12-23, before any run on a reserved file)
+# Round trip: the pass mark. AGREED 2026-12-23 12:12 UTC, before any run on a reserved file
 
-PROPOSED, not agreed. Change it before the first real run or not at all. The builder gets `picture.png` and one
-number (a ring's inner diameter). `tools/round_trip.py compare` gives every value below.
+Agreed with the lead. Never changed after the first run. The builder gets `picture.png` and one number (a ring's inner
+diameter). One failing line fails the piece.
 
-A piece passes when all of these hold:
+1. Not mirrored; the ring's inner diameter within 0.10 mm of the number told; size on the other axes 3 % or less.
+2. Outline 0.92 or more from the picture's camera.
+3. Seen side: median 0.20 mm or less, 95 % within 0.60 mm, and the worst patch of 2 x 2 mm has a median of 0.60 mm or
+   less (a missing motif must not drown in the average).
+4. Every stone, opening and motif the picture shows is there: same count, same place; counted by a person's eye on the
+   blind sheet, not by the pit detector.
+5. Castability of ours is "pass" in full with every measure taken; "not measured" is a fail.
+6. Weight within 15 % (it depends on the hidden back), reported with the reason if over 10 %.
+7. Two readers on Opus 5.6 who did not build it and do not know which is which name no difference a customer would see
+   on the seen side.
 
-| what | pass |
-|---|---|
-| faults | no "mirrored" |
-| outline from the picture's camera | 0.90 or more |
-| side the picture shows: distance to the designer's surface | median 0.20 mm or less, 95 % within 0.60 mm |
-| size error on each of the three axes | 3 % or less |
-| weight | within 15 % of the designer's |
-| castability of ours | not "fail" |
-
-Reported beside it, never part of it: the side the picture hides (judged as a good jeweller's answer, not as a copy),
-crispness, thinnest wall, stone seats and openings, and the readers' blind sheet.
+The hidden side is reported apart. Time is written down: photo to finished file, target one hour.
 
 Where the numbers come from: two earlier hand-made builds of practice designs, which were not told the finger size,
-read medians of about 0.4 mm on the seen side and size errors of 6 to 9 %. Neither would pass. No two hand-made
+read medians of about 0.4 mm on the seen side (the sunflower: 0.44 mm over the whole piece) and size errors of 6 to
+9 %. Neither would pass. No two hand-made
 versions of one design were available to measure how far two good answers differ, so the limits are a judgement, not
 a measurement.
 

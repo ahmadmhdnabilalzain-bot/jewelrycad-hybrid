@@ -21,14 +21,14 @@ from render import find_blender
 tmp = Path(tempfile.mkdtemp())
 
 
-def piece(leaves=((0, 3.2), (25, 2.6), (70, 2.0))) -> trimesh.Trimesh:
+def piece(leaves=((0, 3.2), (25, 2.6), (70, 2.0)), major=9.3, tall=0.55) -> trimesh.Trimesh:
     """A band with flat leaves at uneven angles, each leaning to one side: it has no mirror image of itself."""
-    band = trimesh.creation.torus(major_radius=9.3, minor_radius=0.8, major_sections=96, minor_sections=24)
+    band = trimesh.creation.torus(major_radius=major, minor_radius=0.8, major_sections=96, minor_sections=24)
     band.apply_transform(rotation_matrix(np.pi / 2, (1, 0, 0)))
     parts = [band]
     for deg, long in leaves:
         leaf = trimesh.creation.icosphere(subdivisions=3, radius=1.0)
-        leaf.apply_scale((long / 2, 1.3, 0.55)).apply_transform(rotation_matrix(0.6, (0, 0, 1)))
+        leaf.apply_scale((long / 2, 1.3, tall)).apply_transform(rotation_matrix(0.6, (0, 0, 1)))
         leaf.apply_translation((0, 0.9, 10.1)).apply_transform(rotation_matrix(np.radians(deg), (0, 1, 0)))
         parts.append(leaf)
     return trimesh.boolean.union(parts, engine='manifold')
@@ -90,6 +90,19 @@ assert missing['seen']['max'] > 0.8 and 0 < missing['seen']['share_of_surface'] 
 
 # the one number an order may tell the builder: the finger size of a ring
 assert abs(R.finger_mm(piece()) - 17.0) < 0.1, R.finger_mm(piece())
+
+# the agreed pass mark: a missing motif must not drown in the average, and a ring 0.3 mm off fails
+lines = {what: ok for what, ok, _ in R.judge(same | {'outline_overlap': 1.0})}
+assert lines['ring size'] and lines['seen side'] and lines['not mirrored'], lines
+assert same['worst_patch_mm'] < 0.01 and abs(same['bore_mm']['ours'] - same['bore_mm']['told']) < 0.02, same
+tall = save(piece(tall=1.4), 'tall')
+gone = R.compare_solids(save(piece(leaves=((0, 3.2), (25, 2.6)), tall=1.4), 'gone'), tall, towards=(0, 0, 1))
+assert gone['seen']['median'] < 0.2 and gone['worst_patch_mm'] > 0.6, (gone['seen'], gone['worst_patch_mm'])
+assert not {w: ok for w, ok, _ in R.judge(gone | {'outline_overlap': 1.0})}['seen side']
+off = against(piece(major=9.45), 'off')                                  # the bore 0.3 mm wider
+assert not {w: ok for w, ok, _ in R.judge(off | {'outline_overlap': 1.0})}['ring size'], off['bore_mm']
+unmeasured = same | {'outline_overlap': 1.0, 'ours': same['ours'] | {'castable': None}}
+assert not {w: ok for w, ok, _ in R.judge(unmeasured)}['castable']
 
 # the same numbers in plain words, the seen and the hidden side kept apart
 said = '\n'.join(R.words(missing))

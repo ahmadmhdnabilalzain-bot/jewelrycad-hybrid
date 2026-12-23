@@ -41,6 +41,7 @@ DRAWN_FACES = 500_000           # a finer file is drawn from a reduced copy: Ble
 SAMPLES = 20000                 # points per surface for the distances
 BANDS = (0.1, 0.2, 0.3)         # mm
 SEEN_CELL, SEEN_DEPTH = 0.08, 0.25
+PATCH_MM = 2.0                  # the pass mark's patch: its side
 KEEP, CAP = 0.97, 1.0           # a step ignores the worst 3 %; in the score no miss counts for more than CAP mm
 
 
@@ -239,6 +240,15 @@ def seen_from(mesh, points, normals, towards) -> np.ndarray:
     return (normals @ towards > 0) & (at[:, 0] >= front[mine[:, 0], mine[:, 1]] - SEEN_DEPTH)
 
 
+def worst_patch(points, d) -> float | None:
+    """The highest median distance over any patch of PATCH_MM a side with 10 or more samples."""
+    if not len(points):
+        return None
+    near = cKDTree(points).query_ball_point(points, PATCH_MM / 2, p=np.inf)
+    medians = [float(np.median(d[n])) for n in near if len(n) >= 10]
+    return round(max(medians), 4) if medians else None
+
+
 def facts(mesh: trimesh.Trimesh) -> dict:
     """Volume, weight, openings, stone seats and walls of one file."""
     closed = mesh.is_volume
@@ -274,10 +284,33 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
         'ours_to_original': spread(distances(_points(ours, SAMPLES, 5)[0], original)),
         'seen': spread(to_ours[seen]) | {'share_of_surface': round(float(seen.mean()), 3)},
         'hidden': spread(to_ours[~seen]),
+        'worst_patch_mm': worst_patch(p[seen], to_ours[seen]),
+        'bore_mm': {'ours': round(finger_mm(ours), 3), 'told': round(finger_mm(original), 1)},
         'volume_mm3': {'ours': a['volume_mm3'], 'original': b['volume_mm3']},
         'ours': a | {'notes': a['notes'] + notes_u}, 'original': b | {'notes': b['notes'] + notes_o},
         'align': move.tolist(),
     }
+
+
+def judge(record: dict) -> list[tuple[str, bool, str]]:
+    """The agreed pass mark (analysis/audit_2026-12-23/round_trip_pass_mark.md), the lines a file can answer; the
+    motif count and the two readers are a person's. What is not measured fails."""
+    ours, his, seen = record['ours'], record['original'], record['seen']
+    bore, outline, patch = record['bore_mm'], record.get('outline_overlap'), record['worst_patch_mm']
+    grams = None if ours['grams_18k'] is None or not his['grams_18k'] else 100 * (ours['grams_18k'] / his['grams_18k'] - 1)
+    size = max(abs(x) for x in record['size_error_pct'])
+    measured = all(ours[k] is not None for k in ('castable', 'thinnest_mm', 'grams_18k'))
+    return [
+        ('not mirrored', 'mirrored' not in record['faults'], ''),
+        ('ring size', abs(bore['ours'] - bore['told']) <= 0.10, f"inner diameter {bore['ours']:.2f} mm, told {bore['told']} mm"),
+        ('size', size <= 3.0, f'worst axis {size:.1f} % (3 or less)'),
+        ('outline', outline is not None and outline >= 0.92, f'{outline} (0.92 or more)'),
+        ('seen side', seen['median'] is not None and seen['median'] <= 0.20 and seen['95%'] <= 0.60 and patch is not None
+         and patch <= 0.60, f"median {seen['median']} mm, 95 % {seen['95%']} mm, worst 2 mm patch {patch} mm"),
+        ('castable', measured and ours['castable'] == 'pass', str(ours['castable'] if measured else 'not measured')),
+        ('weight', grams is not None and abs(grams) <= 15.0,
+         'unmeasured' if grams is None else f"{grams:+.0f} % (within 15{', give the reason' if abs(grams) > 10 else ''})"),
+    ]
 
 
 def words(record: dict) -> list[str]:
@@ -291,7 +324,9 @@ def words(record: dict) -> list[str]:
     def both(name: str, key: str, unit: str = '') -> str:
         a, b = (record[who].get(key) for who in ('ours', 'original'))
         return f"{name}: ours {'unmeasured' if a is None else a}, designer's {'unmeasured' if b is None else b} {unit}".rstrip()
-    return [f"faults: {', '.join(record['faults']) or 'none'}",
+    verdict = [f"{'PASS' if ok else 'FAIL'} {what} {why}".rstrip() for what, ok, why in judge(record)]
+    return verdict + ['by eye, not here: every stone, opening and motif; two readers name no difference; time taken',
+            f"faults: {', '.join(record['faults']) or 'none'}",
             f"outline from the picture's camera: {record.get('outline_overlap', 'unmeasured')}",
             f"size error along the designer's three axes: {record['size_error_pct']} %",
             far('whole piece', record['original_to_ours']),
