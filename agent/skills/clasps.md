@@ -21,6 +21,36 @@ omega = J.omega_back(karat=18, size='medium')          # seat cast on the back f
 
 The fold clasp's cover swing is not checked by `J.verify`; look at it in `joint.release`.
 
+## Catches and other worn parts
+
+Each is proven only in the sizes shown and refuses others with what to change. A C size: ask the caster.
+
+```python
+import joints as J
+from joints import catches, worn
+from bench import pearls
+
+t = catches.toggle(ring_id=9.0)            # ring inside 6 to 14; the bar is 1.8 x that unless given
+assert catches.failures(t) == []           # a toggle and a magnet are checked here, not by J.verify
+h = catches.hook_clasp(wire=1.6)           # wire 1.2 to 2.2; hook on side a, eye on side b; work-harden the gold
+s = catches.s_clasp(wire=1.6)              # one end closed at the bench, the other snaps
+J.verify(h); J.verify(s)
+m = catches.magnetic_clasp('D41-N52')      # or 'D32'; bought K&J discs; add a safety chain on a bracelet of value
+assert catches.failures(m) == []
+
+clip = worn.clip_back(lobe=2.5)            # ear not pierced, lobe 1.5 to 3.5; z = 0 is the earring's back; spring bought
+J.verify(clip)
+loop = worn.slide_loop(4.0, 1.5)           # slide pendant: the chain's width (1 to 8) and thickness (0.8 to 4)
+assert worn.slide_failures(loop) == []
+bead = worn.charm_bead(od=10.0, bore=4.5)  # .solid; bore 4.0 to 5.5, hole along Y; decorate outside od
+stop = worn.stopper_bead(chain_d=3.0)      # the same bead with a bought silicone ring that grips
+assert worn.insert_failures(stop) == []
+guard = worn.ring_guard(bore=17.35, sizes_down=1.0, band_width=2.5)   # .solid, add to the ring; 0.75 to 3 sizes
+p = pearls.drilled_pearl(8.0, at=(0, 0, 0))     # half-drilled pearl: casting += pearls.cup(p) and p.peg
+```
+
+A tie bar and cufflinks are in `cad/dress.py`.
+
 ## A whole bracelet
 
 One call from the counted stones; no `DesignSpec` is needed. Kinds: `cad/bracelets/model.py` `KINDS`. A tennis or line

@@ -1,5 +1,7 @@
 # Skill: shanks
 
+Ring too loose on a finished piece: `worn.ring_guard`, in `agent/skills/clasps.md`.
+
 ## Coiled and overlapping-segment bands (serpent, spiral, bypass): `bench.coil`
 
 1. **One chart for everything** (`Coil`: theta round the finger, t across, h above the finger hole, falling `pitch` per

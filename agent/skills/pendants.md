@@ -42,6 +42,8 @@ Mistakes already made:
 - The bit's plate began at its visible edge and left a slit beside the stem's waist. Run every part well into its neighbour,
   and read `rep['machines']['measures']['gap']`: it named the place.
 
+Slide pendant loop and half-drilled pearl cup: `agent/skills/clasps.md`, "Catches and other worn parts".
+
 ## CB16: a paved figure with drops that move
 
 - **Clay gives the volume, once.** Take only the plain skin of the clay (leave out ears, nose, eyes, mouth, loops) and turn
