@@ -1,0 +1,88 @@
+"""rehearsal_r6: a plume pendant with six pear drops, 64 mm, 18k white gold, cubic zirconia, from one photo.
+
+    cd engine && python ../agent/pieces/rehearsal_r6/build.py photo.jpg out/ [quick]
+
+out/ gets standard/ and lightweight/ (STL, 3DM, spec sheet, sign_off.json) and the pictures.
+Castings: the plume with its bail, and six drops hung on jump rings after casting.
+Modules: trace (what was read on the photo), solids (plates, beads, rings), stones (sizes, seats, beads).
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import manifold3d as m3d
+import trimesh
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
+import seats
+from bench import camera, checklist, judging, look, versions
+from bench.bail import Bail
+from bench.piece import Piece
+
+import drops
+import plume
+import stones as setting
+import trace as read
+
+PHOTO_PX = (3116, 4000)
+CHAIN_MM = 1.0
+BACK_MM = {False: 0.0, True: 0.55}          # where the back of the plates lies: standard, lightweight
+
+
+def casting(parts: list, cuts: list, name: str) -> trimesh.Trimesh:
+    """One casting: its parts fused, its seats cut. Raises when it falls apart."""
+    solid = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    if cuts:
+        solid -= m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+    bodies = sorted(solid.decompose(), key=lambda m: -m.volume())
+    loose = [(round(b.volume(), 3), [round(float(v), 1) for v in b.bounding_box()[:3]]) for b in bodies[1:]]
+    if sum(v for v, _ in loose) > 0.05:
+        raise ValueError(f'{name}: falls into {len(bodies)} bodies, loose (mm3, corner): {loose[:8]}')
+    return seats.manifold_to_trimesh(bodies[0])
+
+
+def lens() -> camera.Camera:
+    k = 1.0 / (3 * read.SCALE)
+    return camera.facing(PHOTO_PX, k, (3 * read.MIDDLE[0], 3 * read.MIDDLE[1]))
+
+
+def build(photo: Path, light: bool = False) -> Piece:
+    back = BACK_MM[light]
+    main = plume.plume(back)
+    castings = [casting(main.parts, main.cuts, 'plume')]
+    findings, stones = [], list(main.stones)
+    for drop in drops.drops(back):
+        castings.append(casting(drop.parts, drop.cuts, drop.name))
+        findings.append((f'jump ring {drop.name}', drop.ring))
+        stones += drop.stones
+    order = checklist.Order('pendant', '18k', 'white', bodies=len(castings),
+                            design='rehearsal_r6_light' if light else 'rehearsal_r6',
+                            bail=Bail(plume.loop_centre(), 'X', CHAIN_MM))
+    remarks = ('Six drops hang on jump rings (18k white, wire 0.6 mm), closed and soldered after casting.',
+               'All stones are cubic zirconia, set after casting: the beads are cast open and pushed over.')
+    return Piece(metal=trimesh.util.concatenate(castings), stones=stones, order=order, camera=lens(),
+                 photo_stones=checklist.read_stones(stones), findings=tuple(findings), remarks=remarks)
+
+
+def main(photo: str, out: str, mode: str = 'full') -> None:
+    out_dir, started = Path(out), time.time()
+    piece = build(Path(photo))
+    print(f'built in {time.time() - started:.0f} s, {len(piece.stones)} stones', flush=True)
+    if mode == 'quick':
+        return
+    light = build(Path(photo), light=True)
+    rep = versions.two_versions(piece, out_dir, lighter=replace(light, order=piece.order))
+    std = rep['standard']
+    print(json.dumps({'castable': std['castable'], 'failing': std['failing'], 'weight': std['weight'],
+                      'lightweight': rep['lightweight'] and rep['lightweight']['weight'],
+                      'why_not': rep['lightweight_reason']}, indent=1, default=str), flush=True)
+    print(f'signed off at {time.time() - started:.0f} s', flush=True)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])

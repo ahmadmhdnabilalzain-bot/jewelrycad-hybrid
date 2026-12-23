@@ -1,0 +1,152 @@
+"""The main casting of rehearsal_r6: feather plates, crest with its curled ribbons, the halo, the bail, the drop eyes."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import manifold3d as m3d
+import numpy as np
+from shapely.geometry import Point, Polygon
+
+import seats
+
+import solids
+import stones as setting
+import trace as read
+
+EYE_R, EYE_WIRE = 0.85, 0.7
+LINK_MM = 1.2                        # from a drop's eye up to the eye that carries it
+EYE_Z = 1.4
+BAIL_BACK = 0.6                      # the bail plate stands off the back plane
+BAIL_Z = -0.55                       # the chain loop lies behind the bail plate
+LOOP_R, LOOP_WIRE = 1.65, 1.1
+
+
+@dataclass
+class Work:
+    parts: list = field(default_factory=list)
+    cuts: list = field(default_factory=list)
+    stones: list = field(default_factory=list)
+
+
+def loop_centre() -> tuple[float, float, float]:
+    x, y = read.mm(read.BAIL_LOOP[0], [read.BAIL_LOOP[1:]])[0]
+    return float(x), float(y), BAIL_Z
+
+
+def _halo() -> tuple[np.ndarray, Polygon]:
+    """The halo plate's outline and the centre pear's, mm."""
+    def pear(spec):
+        crop, at, width, length = spec
+        x, y = read.mm(crop, [at])[0]
+        out = seats.stone_outline('pear', read.length(crop, length), read.length(crop, width))
+        return np.c_[x - out[:, 1], y + out[:, 0]]
+    return pear(read.HALO_PLATE), Polygon(pear(read.HALO_CENTRE))
+
+
+def _plates(back: float):
+    """(outline, field height) of every plate, lowest listed first."""
+    return [(read.mm(crop, points), top) for _, crop, top, points in read.PLATES]
+
+
+def _field_at(x: float, y: float, plates) -> float:
+    """The height of the field seen at (x, y): the highest plate there, or the nearest one."""
+    here = [top for shape, top in plates if Polygon(shape).contains(Point(x, y))]
+    if here:
+        return max(here)
+    return min(plates, key=lambda p: Polygon(p[0]).distance(Point(x, y)))[1]
+
+
+def _leaves(work: Work, plates, halo, back: float) -> None:
+    """The plates with their edges. A plate's edge stops where a higher plate lies over it."""
+    covered = solids.section(halo)
+    for shape, top in sorted(plates, key=lambda p: -p[1]):
+        outline = solids.section(shape)
+        work.parts.append(solids.slab(outline, back, top))
+        work.parts.append(solids.slab(solids.edge(outline) - covered, top - 0.2, top + solids.EDGE_UP))
+        covered = covered + outline
+    for crop, line, width, top in read.RIBBONS:
+        work.parts += solids.ribbon(solids.smooth(read.mm(crop, line)), width, 1.5, top)
+
+
+def _boss(x: float, y: float, d: float, top: float, back: float) -> m3d.Manifold:
+    r = d / 2 + 0.45
+    return solids.slab(m3d.CrossSection.circle(r, 48).translate([x, y]), back, top)
+
+
+def _collets(work: Work, items, back: float) -> list:
+    spots = []
+    for crop, px, py, dpx, top in items:
+        x, y = read.mm(crop, [(px, py)])[0]
+        d = read.length(crop, dpx)
+        work.parts.append(_boss(x, y, d, top, max(back, 0.4)))
+        spots.append(setting.Spot(x, y, d, top))
+    return spots
+
+
+def _bail(work: Work, back: float) -> list:
+    crop, points, top = read.BAIL_PLATE
+    outline = solids.section(read.mm(crop, points))
+    low = BAIL_BACK + back
+    work.parts.append(solids.slab(outline, low, top + back * 0.5))
+    work.parts.append(solids.slab(solids.edge(outline, 0.4), top - 0.2, top + solids.EDGE_UP + back * 0.5))
+    for line in read.BAIL_ARMS:
+        path = solids.smooth(read.mm(crop, line))
+        work.parts += solids.bar(np.c_[path, np.full(len(path), 1.5)], 0.55)
+    work.parts += solids.ring(loop_centre(), LOOP_R, LOOP_WIRE, 'X')
+    pave = [setting.Spot(*read.mm(c, [(x, y)])[0], read.length(c, d), top + back * 0.5)
+            for c, x, y, d in read.BAIL_PAVE]
+    collets = [(c, x, y, d, 2.6) for c, x, y, d in read.BAIL_COLLETS]
+    return pave + _collets(work, collets, back)
+
+
+def _drop_eyes(work: Work, plates) -> None:
+    """An eye under each leaf tip that carries a drop, on a short neck into the leaf."""
+    for name, *_, stem_top, _small in read.DROPS:
+        x, y = read.mm('drop', [stem_top])[0]
+        centre = np.array([x, y + 2 * LINK_MM, EYE_Z])
+        work.parts += solids.ring(centre, EYE_R, EYE_WIRE, 'Z')
+        near = min((q for shape, _ in plates for q in shape), key=lambda q: np.hypot(*(q - centre[:2])))
+        start = centre + (0, EYE_R, 0)
+        inward = np.array([near[0] - start[0], near[1] - start[1], 0.0])
+        work.parts += solids.bar([start, start + inward * 1.25], 0.5)
+
+
+def plume(back: float) -> Work:
+    work, plates = Work(), _plates(back)
+    halo, centre_outline = _halo()
+    _leaves(work, plates, halo, back)
+
+    halo_cs = solids.section(halo)
+    work.parts.append(solids.slab(halo_cs, back, read.HALO_TOP))
+    work.parts.append(solids.slab(solids.edge(halo_cs, 0.55), read.HALO_TOP - 0.2, read.HALO_TOP + 0.45))
+    crop, at, width, length = read.HALO_CENTRE
+    cx, cy = read.mm(crop, [at])[0]
+    grips, cut, stone = setting.pear(cx, cy, read.length(crop, length), read.length(crop, width), read.HALO_TOP, back, 8)
+    work.parts += grips
+    work.cuts += cut
+    work.stones.append(stone)
+
+    ring = [setting.Spot(*read.mm(c, [(x, y)])[0], read.length(c, d), read.HALO_TOP) for c, x, y, d in read.HALO]
+    halo_poly = Polygon(halo)
+    pave = []
+    for crop, items in read.PAVE.items():
+        for x, y, d in items:
+            px, py = read.mm(crop, [(x, y)])[0]
+            if halo_poly.buffer(0.4).contains(Point(px, py)):
+                continue                                  # hidden under the halo plate
+            pave.append(setting.Spot(px, py, read.length(crop, d), _field_at(px, py, plates)))
+    top_collets = _collets(work, read.COLLETS, back)
+    bail = _bail(work, back)
+    round_ = setting.calibrated(top_collets) + setting.calibrated(ring, keep_out=centre_outline) \
+        + setting.calibrated(pave) + setting.calibrated(bail)
+    beads, cuts, stones = setting.rounds(round_, back)
+    work.parts += beads
+    work.cuts += cuts
+    work.stones += stones
+
+    # the bail stem joins the top bezel, and that bezel joins the crest
+    tx, ty = read.mm(read.COLLETS[2][0], [read.COLLETS[2][1:3]])[0]
+    work.parts += solids.bar([(tx, ty - 1.5, 2.2), (tx, ty - 3.4, 2.2)], 0.8)
+    work.parts += solids.bar([(tx, ty + 1.5, 1.6), (tx, ty + 3.2, 1.6)], 0.7)
+    _drop_eyes(work, plates)
+    return work
