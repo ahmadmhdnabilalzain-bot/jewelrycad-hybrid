@@ -28,6 +28,7 @@ import contract as C
 import field_report as FR
 from jeweller import handbook
 import handed_over as H
+from bench import brief, reading
 import render as R
 import saved_work
 import jeweller.loop as L
@@ -448,8 +449,13 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     # as the fixture below: the worked example this build reads lies outside what the sandbox shows an agent
     L.Workshop = lambda folder, hide, sandbox, **k: workshop(folder, hide, False, **k)
     try:
+        with tempfile.TemporaryDirectory() as d:          # the hand-over asks for the brief's pages to have been opened
+            (said := Path(d) / 'reading.yaml').write_text(READING)
+            pages = brief.skill_pages(reading.load(said))
         write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
+                 ('write', {'path': 'sizes.yaml', 'text': SIZES}),
                  ('write', {'path': 'reading.yaml', 'text': READING}),
+                 ('brief', {}), *(('read', {'path': page}) for page in pages),
                  ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
         first, out = build_run(root, 'first', Scripted(write, None))
         assert out['report']['status'] == 'finalizing', (out, first.finished)
