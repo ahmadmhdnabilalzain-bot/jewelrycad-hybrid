@@ -25,7 +25,8 @@ PX_PER_MM = 20
 MISS_SLACK = .005
 PLACE_MM = .5                       # a marked place lies on the model
 TURN_DEG = 5.0
-TURN_NOISE = .025                   # one true camera read .979 to 1.0 overlap at widths 500 to 1200
+TURN_NOISE = .06                    # a flat pendant's 5 degree lean moves .050 even on ideal pictures: too little to trust
+OPEN_ERROR = .02                    # a length that decides something is not proven beyond this
 INNER_MISS = .015                   # a mark agrees within this share of the piece's size
 
 
@@ -95,10 +96,21 @@ def unproven_angles(photo, piece: Piece, width: int = 900) -> list[str]:
 
     out = []
     for name, axis in zip('xyz', np.eye(3)):
-        turned = [seen(replace(cam, rot=cam.rot @ Rotation.from_rotvec(np.radians(d) * axis).as_matrix()))
-                  for d in (TURN_DEG, -TURN_DEG)]
-        if not (all(o for o, _ in turned) or all(m for _, m in turned)):
-            out.append(f"angle about the piece's {name} axis not proven")
+        wrong = [replace(cam, rot=cam.rot @ Rotation.from_rotvec(np.radians(d) * axis).as_matrix())
+                 for d in (TURN_DEG, -TURN_DEG)]
+        turned = [seen(c) for c in wrong]
+        if all(o for o, _ in turned) or all(m for _, m in turned):
+            continue
+        # how long each of the piece's own directions shows, this camera against the turned ones (end-on ones are not read)
+        shown = np.linalg.norm(cam.rot[:2], axis=0)
+        error = max(np.abs(np.linalg.norm(c.rot[:2], axis=0) / np.maximum(shown, 1e-9) - 1)[shown > .35].max()
+                    for c in wrong)
+        line = (f"angle about the piece's {name} axis not proven: a turn of {TURN_DEG:.0f} degrees is not visible in the "
+                f'outline; a length read off this photo could be off by {error:.1%}')
+        if error > OPEN_ERROR:
+            line = (f'OPEN: {line}, so no stone size, band width, finger size or height read off it is proven: ask the '
+                    'customer or use a second known length')
+        out.append(line)
     return out
 
 

@@ -121,7 +121,9 @@ def test_an_angle_the_outline_cannot_judge_is_said_unless_inner_marks_hold_it():
         piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
         photo, cam = d / 'job' / 'photo.png', piece.camera
         said = likeness.unproven_angles(photo, piece)
-        assert said == ["angle about the piece's y axis not proven"], said      # the finger's: a band turns unseen
+        assert len(said) == 1, said                                            # the finger's axis: a band turns unseen
+        assert said[0].startswith("OPEN: angle about the piece's y axis not proven: a turn of 5 degrees"), said
+        assert 'could be off by' in said[0] and 'second known length' in said[0], said
         v = piece.metal.vertices
         places = np.array([v[np.argmax(v @ way)] for way in np.array([(1, 0, 1), (-1, 0, 1), (0, 0, 1), (1, 0, -1)])])
         rows = [(*map(float, p), *map(float, px)) for p, px in zip(places, cam.project(places)[0])]
@@ -148,7 +150,7 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         folder = Path(rep['folder'])
         for version in ('standard', 'lightweight'):
             told = json.loads((folder / version / 'sign_off.json').read_text())['remarks']
-            assert "angle about the piece's y axis not proven" in told, (version, told)
+            assert any("angle about the piece's y axis not proven" in line for line in told), (version, told)
         page = (folder / 'FACTORY.md').read_text()
         assert '## Stones' in page and '| 1 | ' in page and '| lightweight | **' in page, page
         for version in ('standard', 'lightweight'):
