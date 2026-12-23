@@ -494,6 +494,12 @@ with tempfile.TemporaryDirectory() as tmp:
         big = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_big", views=["hero"], name="smoke_big",
                                    studio="matrix"), tmp / "smoke_big")["views"][0]
         assert big["sweep_px"] == 384, big.get("sweep_px")
+        # the hero's paper is drawn finer: its faint mirror of the piece is seen full size
+        assert R.PRESETS["final"]["sweep_px"] == 768 and "sweep_px" not in R.PRESETS["catalogue"]
+        R.PRESETS["smoke_hero"] = {**R.PRESETS["smoke"], "size": 512, "sweep_px": 256}
+        fine = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_hero", views=["hero"],
+                                    name="smoke_hero", studio="matrix"), tmp / "smoke_hero")["views"][0]
+        assert fine["sweep_px"] == 256, fine.get("sweep_px")
         a = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke_big" / big["png"]), float).mean(-1)
         assert a.shape == (512, 512) and a[380:].min() < a[:20, :20].mean() - 4, "the piece still stands on a shadow"
         print("matrix smoke render:", rep["views"][0]["seconds"], rep["views"][0]["look"])
