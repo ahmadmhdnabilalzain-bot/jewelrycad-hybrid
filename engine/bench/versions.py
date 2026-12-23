@@ -19,7 +19,6 @@ import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import patch
 
 import numpy as np
 
@@ -32,12 +31,6 @@ from .piece import Piece
 
 CARAT_G = 0.2
 SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
-# the scoop's surface meshed finer, used only when the normal one fails the printer's turn grade: level-set edge 0.4 x
-# pitch and no merging before the cut read 0.3-1.1 deg on plain bands that failed at 5.0-5.4
-FINE_CAVITY = {'level_set_frac': 0.4, 'simplify_mm': 0}
-# its memory grows with the surface (measured peak: 2.9 GB at 1000 mm2, 4.1 at 1250, 7.2 at 2240), so a larger piece keeps
-# the normal scoop and its refusal; a plain ring is 450-760 mm2. TODO: a finer pass for large pieces needs less memory
-FINE_MAX_AREA_MM2 = 1500
 MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
 POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
@@ -106,14 +99,9 @@ def lighter_metal(piece: Piece) -> tuple:
     """(metal, how) or (None, why nothing comes out)."""
     o = piece.order
     category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
-    def scoop():
-        return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, category=category))['lightest']
-
-    best = scoop()
-    turned = (best.checks.get('rejected_printer') or {}).get('regressions') or []
-    if any(w.startswith('printer turn') for w in turned) and piece.metal.area <= FINE_MAX_AREA_MM2:
-        with patch.dict(lighten.RULES, FINE_CAVITY):
-            best = scoop()                                   # it too must pass, or no light version, with why
+    found = lighten.versions(piece.metal, karat=o.karat, category=category)
+    found = lighten.printer_guard(piece.metal, found)
+    best = found['lightest']
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
         rejected = list(best.checks.get('refused') or [])
         rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
