@@ -1091,7 +1091,7 @@ def _prism(radius, z0, z1, frame, seg=24):
 def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RULES["skin"],
                  seat_depth: float | None = None, pitch: float | None = None,
                  hole_ratio: float = RULES["hole_ratio"], bead_d: float | None = None,
-                 bead_height: float = RULES["bead_height"], back: str = "open",
+                 bead_height: float | None = None, back: str = "open",
                  margin: float | None = None, seed_point=None, seed_dir=None,
                  back_max: float = SURFACE_RULES["back_max"], clearance: float = SURFACE_RULES["clearance"],
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
@@ -1138,6 +1138,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         raise ValueError("back must be 'open' or 'keep'")
     D = float(stone_d)
     p = pitch or seats.pave_pitch(D)
+    bead_height = seats.pave_bead_height(D) if bead_height is None else float(bead_height)  # curved skin, not a plate
     if p < D + 0.05 - 1e-9:
         raise ValueError(f"pitch {p} below stone + 0.05 (girdles would touch)")
     sd = SURFACE_RULES["seat_depth_ratio_ai"] * D if seat_depth is None else float(seat_depth)

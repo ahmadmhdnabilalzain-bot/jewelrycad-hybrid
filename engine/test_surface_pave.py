@@ -59,6 +59,8 @@ def girdles_clear_on_a_dome():
         stones = [export.Stone("round", (float(w),),
                                tuple(f[:3, 3] + f[:3, 2] * seats.girdle_level("round", w)), tuple(f[:3, 2]), "pave")
                   for w, f, _ in st.stones]
+        # beads for curved skin (audit SP-08), not the flat plate's 0.75
+        assert st.meta["report"]["bead_height"] == seats.pave_bead_height(d), (d, st.meta["report"]["bead_height"])
         failing, _ = stone_gap.problems(stones)
         assert not failing, f"d {d}: {failing[:3]}"
         assert len(stones) >= least, f"d {d}: only {len(stones)} stones left"
