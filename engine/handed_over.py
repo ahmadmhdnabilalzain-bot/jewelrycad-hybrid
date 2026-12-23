@@ -52,6 +52,10 @@ def order_of(order: dict, size: dict | None) -> dict:
     return out
 
 
+# an open camera line: the piece is not sold until a person has settled it (an angle not judged does not hold it)
+HOLDS = ('OPEN: camera not proven', 'OPEN: the build differs from the photo')
+
+
 def _same(a, b) -> bool:
     if isinstance(b, float):
         return isinstance(a, (int, float)) and abs(a - b) <= SAME_MM
@@ -191,6 +195,8 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
             raise NotDeliverable(f'{source.name} is missing')
         shutil.copyfile(source, into / source.name)
         extra[key] = source.name
+    signed = _read(attempt / VERSIONS['recommended'][0] / 'sign_off.json')
+    extra['held'] = [line for line in signed.get('remarks', []) if line.startswith(HOLDS)]
     also = [v[k] for v in versions.values() for k in DOWNLOADS] + [extra['factory_page'], extra['comparison']]
     for source in sorted((attempt / 'pictures').glob('*.png')):      # the workshop's own: to compare, never as renders
         also.append(f'comparison_{source.name}')

@@ -72,3 +72,20 @@ The five set the floor at .013. Both pieces kept aside read over it with their o
 the photo, not to have a wrong camera (their builds do differ there; their mapping is also the weakest, so this is not
 a clean proof). I had seen all seven pieces' panel readings before choosing which two to keep aside.
 Turns the measure cannot see stay listed by the unproven-angle lines.
+
+## The same floor on full-size photos (training_originals.zip with its designer files; the seven without stayed closed)
+
+Camera searched on the whole photo (`auto_camera`, 96 starting poses), cut out by `bench.cutout`, largest blob kept.
+
+| photo | overlap | gap | what the picture shows |
+|---|---|---|---|
+| 1 (188) | .948 | .0064 | fits |
+| 1 (190) | .905 | .0085 | fits |
+| Ring021 | .872 | .0137 | claw tips differ (a watermark blob was dropped) |
+| 1 (168) | .849 | .0198 | the cut-out keeps the floor reflection; the file has no stones |
+| 1 (180) | .859 | .0240 | the cut-out keeps the floor reflection |
+
+So the floor rests on 2 clean full-size photos, not the 5 asked, and the sheet says so. No full-size pair could be kept
+aside: GLBR-0013's file is not its picture (overlap .35), Rg112's background cannot be cut, GPD-0006 and 12-10010P
+have a chain their files lack. A real risk: a reflection left in by the cut-out reads as "the build differs" (168, 180)
+and holds a true build. It is not measured how often a customer photo on a cloth does this.

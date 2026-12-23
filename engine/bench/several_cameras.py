@@ -5,7 +5,8 @@ some marks kept out, then
     refused, open_lines = several_cameras.check(cameras, marks, held)
 
 cameras: {photo: anything with project(points mm) -> (pixels, nearness)}. marks: {name: {photo: (u, v)}}. held: the names
-kept out of the fit. Mark points seen from both sides.
+kept out of the fit. Mark points seen from both sides. Pass hard points only: the edge of a round form is another
+place in each photo, and two such marks refused the griffin's right fit.
 """
 from __future__ import annotations
 

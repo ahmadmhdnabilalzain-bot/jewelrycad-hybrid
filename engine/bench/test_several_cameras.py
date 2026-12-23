@@ -35,6 +35,22 @@ def test_the_wrong_fit_is_refused_and_the_right_one_passes():
     assert any('mm of depth' in line for line in told), told
 
 
+class Matrix(Pinhole):
+    """The same camera as the griffin's sculptor stores it: the matrix, and the picture's middle."""
+
+    def __init__(self, rot, shift, focal, middle):
+        self.rot, self.t, self.f, self.c = np.array(rot), np.array(shift), focal, np.array(middle)
+
+
+def test_a_brow_mark_kept_out_refuses_the_griffins_wrong_fit():
+    griffin = json.loads(Path(__file__).with_name('test_several_cameras_griffin.json').read_text())    # Met 324171
+    said = {fit: several_cameras.check({v: Matrix(*c) for v, c in griffin[fit]['cameras'].items()},
+                                       griffin[fit]['marks'], griffin['held']) for fit in ('wrong', 'right')}
+    assert any("'brow L front'" in line for line in said['wrong'][0]), said['wrong']
+    assert not said['right'][0], said['right']
+    assert any('camera R is held only to' in line for line in said['right'][1]), said['right']
+
+
 def test_a_fit_that_keeps_no_mark_out_is_left_open():
     assert any('no mark was kept out' in line for line in check('right', held=[])[1])
 

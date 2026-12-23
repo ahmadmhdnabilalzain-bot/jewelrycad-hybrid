@@ -229,6 +229,15 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
     mesh.export(stl)
     refused(heavier, PARAMS, root / 'refused', 'weighs')
 
+    held = copy_of(job, root / 'held')          # an open camera line holds the piece for a person
+    signed = held / 'handover/try_1/standard/sign_off.json'
+    said = json.loads(signed.read_text())
+    said['remarks'] = [*said['remarks'], 'OPEN: camera not proven: the outline is off']
+    signed.write_text(json.dumps(said))
+    _, report = deliver(held, PARAMS, root / 'work_held')
+    assert report['status'] == 'finalizing' and not report['files'], report          # nothing is sold
+    assert report['message'].startswith('OPEN: camera not proven'), report
+
     lone = copy_of(job, root / 'lone')
     told = lone / 'handover/try_1/handover.json'
     rep = json.loads(told.read_text()) | {'lightweight': None, 'lightweight_reason': 'nothing comes out of it'}

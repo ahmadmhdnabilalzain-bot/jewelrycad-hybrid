@@ -103,7 +103,8 @@ def measured_with(photo, piece: Piece) -> list[str]:
     cam = {k: v for k, v in as_photographed(piece.shown()).camera.to_dict().items()
            if k in ('rot', 'dist', 'focal', 'cx', 'cy', 'width', 'height')}
     cam['rot'] = np.round(cam['rot'], 5).tolist()
-    return [f'photo as measured, sha256 {hashlib.sha256(Path(photo).read_bytes()).hexdigest()}',
+    return [f'camera floor {GAP_OPEN:.1%}, from 2 full-size photos',
+            f'photo as measured, sha256 {hashlib.sha256(Path(photo).read_bytes()).hexdigest()}',
             f'camera as measured: {json.dumps(cam)}']
 
 

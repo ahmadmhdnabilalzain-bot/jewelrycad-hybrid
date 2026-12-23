@@ -149,8 +149,9 @@ def test_a_camera_two_degrees_off_is_left_open_whatever_score_the_build_claims()
         said = likeness.camera_open(photo, piece)
         assert said == ['camera fits; does not prove the size of single parts'], said
         told = likeness.measured_with(photo, piece)                           # so that a judge can redo the view
-        assert told[0] == f'photo as measured, sha256 {hashlib.sha256(photo.read_bytes()).hexdigest()}', told
-        assert json.loads(told[1].removeprefix('camera as measured: '))['focal'] == piece.camera.focal, told
+        assert told[0] == 'camera floor 1.3%, from 2 full-size photos', told
+        assert told[1] == f'photo as measured, sha256 {hashlib.sha256(photo.read_bytes()).hexdigest()}', told
+        assert json.loads(told[2].removeprefix('camera as measured: '))['focal'] == piece.camera.focal, told
         off = camera.facing((1200, 1200), .022, (600, 600), (2, 50))          # the shape check lets this one by
         said = likeness.camera_open(photo, replace(piece, camera=replace(off, overlap=.97)))
         assert len(said) == 1 and said[0].startswith('OPEN: camera not proven'), said
