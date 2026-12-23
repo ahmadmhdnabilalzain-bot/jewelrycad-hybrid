@@ -89,3 +89,16 @@ So the floor rests on 2 clean full-size photos, not the 5 asked, and the sheet s
 aside: GLBR-0013's file is not its picture (overlap .35), Rg112's background cannot be cut, GPD-0006 and 12-10010P
 have a chain their files lack. A real risk: a reflection left in by the cut-out reads as "the build differs" (168, 180)
 and holds a true build. It is not measured how often a customer photo on a cloth does this.
+
+## Tried and dropped: size of one part from the signed edge offset
+
+Camera fixed; signed distance from each rendered edge pixel to the photo's edge, median over one part's edge minus the
+median over the rest. Part = the top, bottom or left 25 to 30 % of the piece, grown about its own middle (large parts,
+not single stones; 277 to 1212 px across at 1400 px wide; panel masks).
+
+- Five pieces, true parts: -4.0 to +4.0 px. Limit set at -4.0 on these same 15 parts (no independent test).
+- Caught with no true part of the five refused: 3 % too big 6 of 15, 5 % 12 of 15, 8 % 14 of 15 (one large growth
+  matched another edge and read +18 px).
+- The two pieces kept aside, true parts: ring008 reads -10.2 and -7.3 px, so true parts would be refused.
+
+Dropped: it needs a camera as good as the five's, and nothing measured here says beforehand which camera that is.
