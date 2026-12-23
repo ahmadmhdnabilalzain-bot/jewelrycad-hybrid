@@ -175,19 +175,16 @@ class Workshop:
         except ValueError as e:
             raise ToolError(str(e)) from None
         if self.hide:
-            found = [f for f in found if not _reserved_row(f.show())
-                     and (not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md'))]
+            found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
         return self._unnamed('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
                      'decision, on the safe side, and it goes into your notes.')
 
     def _unnamed(self, text: str, code: bool = False) -> list[dict]:
-        """In an exam run, the text without the rows that name a reserved designer file or print one of its sizes; in
-        code, whose lines must stay, without the names."""
+        """In an exam run, the text without the names of the reserved designer files, and with a range where one of their
+        own sizes stood (not in code, which would then be wrong): every rule stays readable."""
         if not self.hide:
             return _text(text)
-        if not code:
-            text = '\n'.join(r for r in text.split('\n') if not _reserved_row(r))
-        return _text(_reserved_names().sub('a designer file', text))
+        return _text(_reserved_names().sub('a designer file', text) if code else _exam_text(text))
 
     def _brief(self, path='reading.yaml'):
         p = self._mine(path)
@@ -399,8 +396,15 @@ def _reserved_names() -> re.Pattern:
     return _patterns(RESERVED_NAMES)
 
 
-def _reserved_row(text: str) -> bool:
-    return bool(_reserved_names().search(text) or _patterns(RESERVED_SIZES).search(text))
+def _sizes() -> list[tuple[re.Pattern, str]]:
+    rows = (ROOT / RESERVED_SIZES).read_text(encoding='utf-8').splitlines()
+    return [(re.compile(a), b) for a, b in (x.split(' => ') for x in rows if x and not x.startswith('#'))]
+
+
+def _exam_text(text: str) -> str:
+    for pattern, told in _sizes():                    # before the names: a pattern may stand on words beside a name
+        text = pattern.sub(told, text)
+    return _reserved_names().sub('a designer file', text)
 
 
 def _no_business() -> list[str]:
@@ -420,7 +424,7 @@ def _unnamed_source(path: Path, text: str) -> str:
     if path.suffix == '.json' and path == ROOT / MEASURED_RINGS:          # their curves and heads go, not only the name
         return json.dumps({k: v for k, v in json.loads(text).items() if not names.search(k)})
     if path.suffix != '.py':
-        return names.sub('a designer file', text)
+        return _exam_text(text)
     starts = [0]
     for line in io.StringIO(text):
         starts.append(starts[-1] + len(line))
@@ -453,7 +457,7 @@ def _exam_copies() -> list[str]:
                     text = path.read_text(encoding='utf-8')
                 except (UnicodeDecodeError, OSError):
                     continue
-                if not names.search(text):
+                if not names.search(text) and not (path.suffix != '.py' and _exam_text(text) != text):
                     continue
                 copy = folder / str(len(out))
                 copy.write_text(_unnamed_source(path, text), encoding='utf-8')

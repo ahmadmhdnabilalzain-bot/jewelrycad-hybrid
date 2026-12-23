@@ -2,6 +2,7 @@
 
     PYTHONPATH=engine python engine/test_jeweller.py
 """
+import hashlib
 import json
 import os
 import shutil
@@ -654,10 +655,11 @@ def test_the_workshops_own_tools_and_the_coarse_look():
 
 def test_the_result_says_what_a_run_hid_and_only_if_every_run_of_it_did():
     """tools/round_trip.py refuses a blind build whose result.json has no `hide`."""
-    for first, later, told in ((('rg230',), ('rg230',), ['rg230']), ((), ('rg230',), []), (('rg230',), (), [])):
+    mark = {'names': 1, 'sha256': hashlib.sha256(b'rg230').hexdigest()}       # how many and which, not what: names stay out
+    for first, later, told in ((('rg230',), ('rg230',), mark), ((), ('rg230',), {}), (('rg230',), (), {})):
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [call('write', path='a.py', text='x = 1\n')], limits=loop.Limits(turns=1), hide=first)
-            assert j.run()['hide'] == list(first)
+            assert j.run()['hide'] == (mark if first else {})
             (j.folder / 'result.json').unlink()
             again, _ = job(d, [call('stop', reason='unsafe', needed='x')], hide=later)
             assert again.run()['hide'] == told, (first, later)

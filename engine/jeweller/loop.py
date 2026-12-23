@@ -14,6 +14,7 @@ new one at the same bench: its files are its memory, not the talk.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import time
@@ -176,7 +177,9 @@ class Job:
             self.shop.close()
         if outcome['status'] == 'not_finished' and (kept := self.shop.handover.kept()):
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
-        result = {**outcome, 'hide': self.state['hide'], 'minutes': round((self.clock() - self.start) / 60, 1),
+        hid = sorted(self.state['hide'])                    # how many and which list, never the names
+        mark = {'names': len(hid), 'sha256': hashlib.sha256('\n'.join(hid).encode()).hexdigest()} if hid else {}
+        result = {**outcome, 'hide': mark, 'minutes': round((self.clock() - self.start) / 60, 1),
                   'dollars': round(self.spent(), 2), 'turns': self.state['turns'],
                   'hand_overs': self.shop.handover.tries, 'model': self.model.name, 'limits': asdict(self.limits)}
         self._write('result.json', result)

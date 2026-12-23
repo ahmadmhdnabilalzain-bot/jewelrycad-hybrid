@@ -29,7 +29,7 @@ def test_an_exam_is_told_no_reserved_name_and_reads_no_analysis_page():
             assert not NAMES.search(said), (question, NAMES.search(said)[0])
             assert not re.search(r'^\W*analysis/(?!CONVENTIONS)', said, re.M), said
         for path in ('analysis/A1_designer_large/notes.md', 'analysis/standard/files.csv', 'analysis/reserved_names.txt',
-                     'knowledge/design_grammar/rings.json', 'agent/pieces/met238030/NOTES.md'):
+                     'knowledge/design_grammar/rings.json', 'agent/pieces/met238030/NOTES.md', 'analysis/reserved_sizes.txt'):
             try:
                 use('read', path=path)
             except workshop.ToolError:
@@ -52,14 +52,15 @@ BY_KIND = ('heavy ring with a carved head, weight in grams', 'pendant of about 3
 
 
 def test_an_exam_asking_by_kind_is_told_no_reserved_row():
-    rows = [NAMES, workshop._patterns(workshop.RESERVED_SIZES)]
+    rows = [NAMES, *(p for p, _ in workshop._sizes())]
     with tempfile.TemporaryDirectory() as d:
         use = _shop(d, ('rg230',))
         said = [use('ask', question=q) for q in BY_KIND]
         said.append(use('read', path='analysis/CONVENTIONS.md', lines=2000))
         for text in said:
-            assert 'a designer file' not in text                         # the row is cut, not only unnamed
-            assert not any(p.search(text) for p in rows), 'a reserved row came through'      # no size is printed
+            assert not any(p.search(text) for p in rows), 'a reserved number came through'   # no size is printed
+        for rule in ('Gauge hierarchy within a piece', 'Pavé plate', 'Tube/collet setting', 'Bangle', 'sacrificial strut'):
+            assert rule in said[-1], f'an exam lost the rule: {rule}'        # as strong as the real agent, in ranges
 
 
 def test_a_customer_job_reads_the_workshop_as_before():
@@ -130,13 +131,14 @@ for top in {(*workshop.READABLE, 'tools')!r}:
                     broken.append(str(p.relative_to(root)))
 print('held', held)
 print('broken', broken)
+print('lists', (root / 'analysis/reserved_sizes.txt').exists(), (root / 'analysis/reserved_names.txt').exists())
 print('data', os.path.exists({str(bait)!r}) and os.path.getsize({str(bait)!r}))
 print('rings', sorted(json.loads((root / 'knowledge/design_grammar/rings.json').read_text()))[:3])
 """})
             said = shop.use('run', {'script': 'try.py'})[0]['text']
             assert 'held []' in said and 'broken []' in said, said
             assert re.search(r'data (False|0)$', said, re.M), said
-            assert "rings ['adcad323', " in said, said
+            assert "rings ['adcad323', " in said and 'lists False False' in said, said
     finally:
         bait.unlink()
 
