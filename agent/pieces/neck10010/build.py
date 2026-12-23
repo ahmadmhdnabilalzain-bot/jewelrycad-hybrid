@@ -251,7 +251,7 @@ def bezel_zone() -> m3d.Manifold:
 def build(photo) -> Piece:
     """The exam's contract: the whole photo, seen by the camera of `front_camera` set on the uncropped picture."""
     hung, solid, gems = castings(key_photo(photo), front_camera())
-    order = checklist.Order('pendant', '18k', 'rose', design='neck10010',
+    order = checklist.Order('pendant', '18k', 'rose', design='neck10010', length_mm=39.0,
                             bail=checklist.Bail(tuple(hung.dims['centre']), 'Z', CHAIN))
     wide = camera.facing(Image.open(photo).size, MM_PER_PX, HEAD_PX, TILT, LENS)
     return Piece(seats.manifold_to_trimesh(solid), gems, order, wide,
@@ -272,7 +272,7 @@ def main(photo: str, out: str, draft: bool = False) -> int:
     print('outline', over['overlap'])
     white = seats.manifold_to_trimesh(solid ^ bezel_zone())
     if not draft:
-        order = checklist.Order('pendant', '18k', 'rose', design='neck10010',
+        order = checklist.Order('pendant', '18k', 'rose', design='neck10010', length_mm=39.0,
                                 bail=checklist.Bail(tuple(hung.dims['centre']), 'Z', CHAIN))
         rep = checklist.sign_off(
             metal, gems, order, out, photo_stones=[final_check.ReadStones('centre', 'round', 1, STONE)],

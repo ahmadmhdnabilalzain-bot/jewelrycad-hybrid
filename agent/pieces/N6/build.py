@@ -91,7 +91,7 @@ def pair(metal, stone, post):
 def build(photo) -> Piece:
     cam = camera.facing((PHOTO_PX, PHOTO_PX), 1 / PX_PER_MM, (PHOTO_PX / 2, PHOTO_PX / 2))
     metal, stones, posts = pair(*stud())
-    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6')
+    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=6.7)
     return claws.open_piece(Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts),
                                   poses=poses()))
 
