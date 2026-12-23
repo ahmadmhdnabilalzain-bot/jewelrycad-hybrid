@@ -79,6 +79,7 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
     log("stage_reported", { job: run.ref, run: runId, stage: run.stage, attempt: run.attempt, reported: report.status, status: job.status, problem: o.problem });
   if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
   if (job.status === "review") await sendMail("ready", job);
+  if (job.status === "needs_attention" || job.status === "cannot_be_made" || job.status === "failed") await sendMail(job.status, job);
   if (job.status === "failed") await raiseAlert("stage_stopped", runId);
   return { status: job.status };
 }

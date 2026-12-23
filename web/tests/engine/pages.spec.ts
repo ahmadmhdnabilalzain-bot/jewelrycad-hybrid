@@ -145,3 +145,22 @@ test("WB-02: after the expected time the page does not keep promising 'very soon
   await page.goto(`/design/${id}`);
   await expect(page.getByTestId("finalizing-eta")).toHaveText("This is taking longer than we expected.");
 });
+
+test("WB-05: a customer who left an email hears when the design cannot go on without them", async ({ request }) => {
+  const cases: [Record<string, unknown>, string, Record<string, unknown>?][] = [
+    [{ status: "needs_attention", result: { needs_attention: { photo: true } } }, "We need a clearer photo"],
+    [{ status: "cannot_be_made", message: "No part of it can be cast." }, "We can't make your design"],
+    [{ status: "failed" }, "Your design needs another try", { variations: true }],
+  ];
+  for (const [ending, subject, extra] of cases) {
+    await control({ reset: true });
+    const job = await readPhoto(request);
+    await request.post(`/api/jobs/${job.id}/choices`, { data: { ...CHOICES, ...extra, email: "sara@example.test" } });
+    const run = await lastRun();
+    await report(request, run, ending);
+    await report(request, run, ending); // the engine may send again
+    const { mails } = await state();
+    expect(mails.map((m) => m.subject), subject).toEqual(["Your design is on its way", subject]);
+    expect(mails[1], subject).toMatchObject({ to: ["sara@example.test"], text: expect.stringContaining(`/design/${job.id}`) });
+  }
+});
