@@ -50,6 +50,14 @@ def test_a_petal_has_a_crease_a_groove_each_side_and_a_lip():
         assert max(heights[floor:]) - heights[floor] > .15, ('lip', heights)
 
 
+def test_a_petal_tip_is_rounded():
+    metal = star_rosette.rosette(16, 8)
+    v = metal.vertices
+    tip = v[(np.abs(v[:, 1]) < 1.0) & (v[:, 0] > 7.4)]
+    end = tip[tip[:, 0] > tip[:, 0].max() - .02]
+    assert np.ptp(end[:, 2]) < np.ptp(tip[:, 2]) - .3, (np.ptp(end[:, 2]), np.ptp(tip[:, 2]))
+
+
 def test_outside_the_range_it_says_why():
     for words, call in (('9 to 25 mm', lambda: star_rosette.rosette(7, 10)),
                         ('6 to 16 petals', lambda: star_rosette.rosette(12, 5))):

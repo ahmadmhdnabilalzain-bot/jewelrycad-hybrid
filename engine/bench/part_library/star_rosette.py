@@ -22,6 +22,21 @@ SINK = .7                 # mm of petal under its face
 CURL = .08                # the tip turns up, as a share of the radius
 CUP = .12                 # a petal's sides stand up, as a share of the radius
 GRAIN = (.5, 1.0)         # mm, the beads round the centre
+EDGE = .25                # mm, the radius of a tip's rounded edge
+TAPER = .6                # mm short of the tip where the petal starts to run into it
+
+
+def _rounded_tip(petal: m3d.Manifold, radius: float) -> m3d.Manifold:
+    """The petal's point drawn into a round end 2 x EDGE wide, from TAPER short of it, in place of its flat cap."""
+    cut = petal.trim_by_plane((-1, 0, 0), -(radius - TAPER))
+    face = np.asarray(cut.to_mesh().vert_properties)[:, :3]
+    face = face[face[:, 0] > radius - TAPER - 1e-3]
+    z = np.asarray(petal.trim_by_plane((1, 0, 0), radius - EDGE).to_mesh().vert_properties)[:, 2]
+    low, high = z.min() + EDGE, max(z.min() + EDGE, z.max() - EDGE)
+    ball = m3d.Manifold.sphere(EDGE, 24)
+    end = [np.asarray(ball.translate((radius - EDGE, 0, h)).to_mesh().vert_properties)[:, :3] for h in (low, high)]
+    kept = petal.trim_by_plane((-1, 0, 0), -(radius - TAPER + .02))   # overlaps the nose: touching does not fuse
+    return kept + m3d.Manifold.hull_points(np.vstack([face, *end]))
 
 
 def rosette(across: float, petals: int = 10) -> trimesh.Trimesh:
@@ -40,7 +55,7 @@ def rosette(across: float, petals: int = 10) -> trimesh.Trimesh:
         relief = lift * (1 - .75 * t ** 4) if lift > 0 else lift     # the midrib dies out: a tall one at the narrow tip
         return np.array([r, side, cup + CURL * radius * t ** 4 + relief])     # is a thin fin; the whole tip curls up
 
-    one = wrapped_leaf.leaf(place, shape)
+    one = _rounded_tip(wrapped_leaf.leaf(place, shape), radius)
     parts = [one.rotate((0, 0, 360 * k / petals)) for k in range(petals)]
     hub, high = .3 * radius, .2 * radius                                # the centre: a flat dome on the petal roots
     dome = m3d.Manifold.sphere(1, 96).scale((hub, hub, high + SINK))
