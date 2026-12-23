@@ -185,3 +185,19 @@ earlier:
   WEB-26: [fixed, "web/tests/engine/contract.spec.ts:193; pages.spec.ts:109 pass"]
   WEB-27: [unknown, "as WEB-14"]
   WEB-28: [unknown, "as WEB-14"]
+status:                     # 2026-12-23 closing round; hashes are on claude/audit-13-web
+  WB-01: [fixed, 5fa1d1cf, "web/tests/engine/agent.spec.ts, engine/test_agent_shapes.py"]
+  WB-02: [fixed, 41ba737a, "web/tests/engine/contract.spec.ts, pages.spec.ts"]
+  WB-03: [fixed, 81a4d715, "web/tests/engine/contract.spec.ts, phone.spec.ts"]
+  WB-04: [open, "anklet done (1d3f578a, web/tests/engine/anklet.spec.ts); brooch, cufflinks, tie_bar wait for their rows in engine/pieces.py", 45]
+  WB-05: [fixed, 1f8b3e37, "web/tests/engine/pages.spec.ts"]
+  WB-06: [fixed, 62a9b208, "web/tests/engine/pages.spec.ts"]
+  WB-07: [fixed, 5fa1d1cf, "web/tests/engine/agent.spec.ts; the engine records each change since eea6d46 (slice 01)"]
+  WB-08: [fixed, 868c80a9, "web/tests/engine/phone.spec.ts, pages.spec.ts, web/tests/mobile.spec.ts"]
+  WB-09: [founder decides]  # drafts with the open questions: 6c3b9993, web/tests/engine/drafts.spec.ts; Google wording cdaea5bc + a8df1980 not to be published yet
+  WB-10: [fixed, 744e341b, "web/tests/engine/phone.spec.ts, web/tests/flow.spec.ts"]
+  WB-11: [fixed, 6a2dfa8a, "web/tests/flow.spec.ts"]
+  WB-12: [fixed, 5e2ce753, "web/tests/engine/savedwork.spec.ts"]  # found later: a stopped or lost run restarts and keeps its paid work
+  WB-13: [fixed, e0e8a107, "web/tests/engine/looks.spec.ts"]      # found later: page spacing and the comparison caption
+  WB-14: [founder decides]  # sent to the lead by message
+  WB-15: [open, "sent to the lead by message", 120]

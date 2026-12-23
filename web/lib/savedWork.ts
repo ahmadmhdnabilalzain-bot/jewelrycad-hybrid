@@ -8,7 +8,9 @@ import { Refusal } from "./http";
 import { updateJob } from "./store";
 import type { Job, StoredFile } from "./types";
 
-const WORK_FILES = ["work.zip", "engine.log"];
+// A run may checkpoint its archive while it goes on, as work-1.zip, work-2.zip, …: a new name each time, so a machine lost
+// between the upload and the report leaves the last reported one whole. Kept, and handed out, as work.zip.
+const workName = (name: string) => (/^work(-\d+)?\.zip$/.test(name) ? "work.zip" : name === "engine.log" ? name : null);
 const RECORD_PATH = /^[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*){0,5}$/;
 const MAX_RECORDS = 200;
 const MAX_RECORDS_CHARS = 500_000;
@@ -17,13 +19,16 @@ const saved = (job: Job, run: EngineRun) => ((job.saved_work ??= {})[run.stage] 
 
 /** Put a report's work files away → the files that are left, which are the order's. */
 export function setAside(job: Job, run: EngineRun, files: StoredFile[]): StoredFile[] {
-  const work = files.filter((f) => WORK_FILES.includes(f.name));
+  const work = files.flatMap((f) => {
+    const name = workName(f.name);
+    return name ? [{ ...f, name }] : [];
+  });
   if (work.length) {
     const s = saved(job, run);
     const kept = s.files.filter((f) => !work.some((w) => w.name === f.name)); // a run without an archive leaves the last one
     Object.assign(s, { run_id: run.id, attempt: run.attempt, files: [...kept, ...work] });
   }
-  return files.filter((f) => !WORK_FILES.includes(f.name));
+  return files.filter((f) => !workName(f.name));
 }
 
 export function parseRecords(value: unknown): Record<string, string> {

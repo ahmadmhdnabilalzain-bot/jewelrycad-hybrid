@@ -14,15 +14,15 @@ test("JB-08: the progress page shows the stages of the work and the time gone, a
   await expect(stages).toHaveCount(0); // an engine that names no stage: the page as it was
 
   await report(request, run, running("building", "Building your piece"));
-  await expect(current).toHaveText("Building it in 3D");
-  await expect(stages.getByRole("listitem")).toHaveCount(7);
+  await expect(current).toHaveText("Designing your piece");
+  await expect(stages.getByRole("listitem")).toHaveText(["Checking your photo", "Designing your piece", "Checking the piece", "Drawing your pictures"]);
   await expect(page.getByText("Working for less than a minute")).toBeVisible();
 
-  // a second jeweller who sends it back, or a name this app does not know, moves nothing
+  // a piece sent back by the second jeweller, or a name this app does not know, moves nothing
   await report(request, run, running("reading", "Looking again"));
   await report(request, run, running("polishing", "Polishing"));
   await expect(page.getByTestId("step")).toHaveText("Polishing");
-  await expect(current).toHaveText("Building it in 3D");
+  await expect(current).toHaveText("Designing your piece");
 
   // the app starts a silent run again: the customer's list and clock go on
   const since = (await getJob(request, id)).work.since;

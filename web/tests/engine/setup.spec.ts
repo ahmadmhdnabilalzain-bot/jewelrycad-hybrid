@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { createJob } from "../helpers";
+import { createJob, PNG } from "../helpers";
 
 const PORT = 3190;
 
@@ -62,5 +62,17 @@ test("WB-12: an engine without an alert webhook is said loudly at start, and in 
 test("WB-09: the live site does not serve the legal drafts", async ({ request }) => {
   await withApp({ VERCEL_ENV: "production" }, async () => {
     for (const name of ["terms", "privacy", "retention"]) expect((await request.get(at(`/draft/${name}`))).status(), name).toBe(404);
+  });
+});
+
+test("WB-04: without the agent setting, the kinds only the agent makes are not offered", async ({ page }) => {
+  await withApp({ ENGINE_AGENT_BUILD: "" }, async () => {
+    await page.goto(at("/"));
+    await expect(page.getByRole("button", { name: "Bracelet" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Anklet" })).toHaveCount(0);
+    const res = await page.request.post(at("/api/jobs"), {
+      multipart: { photo: { name: "a.png", mimeType: "image/png", buffer: PNG }, piece_type: "anklet", size: '{"kind":"length","value":"23","unit":"cm"}' },
+    });
+    expect(res.status()).toBe(400);
   });
 });
