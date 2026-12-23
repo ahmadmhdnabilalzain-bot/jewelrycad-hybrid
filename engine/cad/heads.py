@@ -216,7 +216,7 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
     if bur is not None:
         if shape != "round" or clear_above or not hole_ratio:
             raise ValueError(f"a bur cone is a round stone's seat with a light hole, not {shape!r}")
-        return _turned_seat(W, depth, fit, hole_ratio, bur)
+        return seats.tag_seat(_turned_seat(W, depth, fit, hole_ratio, bur), "head", shape, L, W, bur)
     c = outline(shape, L, W)
     zg = girdle_z(shape, W)
     out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
@@ -227,7 +227,7 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
         out.append(K.slab(c, z - 0.01, z + clear_above, fit))
     if hole_ratio:
         out.append(K.loft([(c.at(0.0, hole_ratio), -float(depth)), (c.at(0.0, hole_ratio), 0.05)]))
-    return K.union(out)
+    return seats.tag_seat(K.union(out), "head", shape, L, W)
 
 
 def stone(shape: str, L: float, W: float, setting: str, material: str = "diamond", part: str | None = None,

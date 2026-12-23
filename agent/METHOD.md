@@ -76,9 +76,10 @@ sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIO
 (`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
 it asks for more, build what the photo shows.
 
-A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
-`over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)); with every stone given, `pave.pave(.., fill=False)`.
+A field of small stones (pave): mark every stone by eye with `stones_on_photo.marked` (do not use its automatic finder),
+and look at `over_photo` before you use them. They are the `at` and `seen_mm` of `pave.Field` ([page](skills/stones.md));
+with every stone given, `pave.pave(.., fill=False)`. Never turn a photo away for its stone size: build the sold size
+nearest the marks, ask only "Do you already have the stones?", and list the stones to buy on the sheet ([page](skills/stones.md)).
 
 ## 4. Choose the construction for each element
 
