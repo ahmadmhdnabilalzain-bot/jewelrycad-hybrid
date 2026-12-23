@@ -16,7 +16,7 @@ import re
 
 import yaml
 
-from . import finished, lessons, vocabulary
+from . import finished, know, lessons, vocabulary
 from .brief_page import GENERAL, WRONG, BriefTooLong, Page, short
 from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
@@ -117,6 +117,10 @@ def _element(page: Page, number: int, element: Element, book: dict, reading: Rea
     stones = f', {element.stones} stones' if element.stones else ''
     page.head(f'### {number}. {element.said} x{element.count}, {element.role}; {element.technique}{stones}')
     _seen(page, element)
+    if element.name == OUTSIDE:
+        found = [f.where for f in know.ask(element.words, hide=page.without)] if know.words(element.words) else []
+        page.add('OUTSIDE THE VOCABULARY: no rule or tool is mapped to this element. Read before building: '
+                 + (', '.join(found) or 'nothing found, decide on the safe side and say so'))
     for name in dict.fromkeys((element.name, element.technique)):
         if name in vocabulary.parts():
             _term(page, vocabulary.parts()[name])

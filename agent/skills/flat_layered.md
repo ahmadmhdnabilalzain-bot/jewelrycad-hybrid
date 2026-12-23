@@ -1,5 +1,7 @@
 # Skill: flat and layered pieces: thin plate, disc pendant, plaque, stencil (cut-out), back plate and frame, layered brooch, stacked sheets
 
+0. **A front photo does not give the total depth of a layered piece:** ask the customer for a side photo; without one
+   choose it, and name it on the spec sheet.
 1. **One flat plate or several layers?** Look for shadow lines and parts crossing over: each step is a layer. Count
    them before modelling, and state the total depth (a sum of layers and gaps, judgement when the photo is from the
    front only). Worn brooches measure about 8 to 19 mm front to back, pin fitting and stones included: 10 mm

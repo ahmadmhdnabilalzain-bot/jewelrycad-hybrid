@@ -12,10 +12,12 @@ rows from casting_rules):
 | Silver 925 | 0.6 matte, 0.8 high polish (`cast.wall.mat_ag`) | 0.5 or more (note below) | over 0.45 (judgement) | 10.36 | hinge knuckle wall 0.75 |
 
 - **Claws in platinum or silver**: one caster asks 0.5 for claws and small bezels and 0.8 for walls
-  (<https://www.cooksongold.com/precious-metal-casting/design-guidelines>, search excerpt). For platinum one jeweller on a
+  (<https://www.cooksongold.com/precious-metal-casting/design-guidelines>, search excerpt, UNCONFIRMED). For platinum one jeweller on a
   forum asks 0.8 to 0.9 (<https://www.pricescope.com/community/threads/platinum-prongs-costs-and-minimum-size-for-security.250877>):
-  build 0.5 at least, and thicker where the look allows.
+  build 0.5 at least, and thicker where the look allows (UNCONFIRMED: one jeweller).
 - **Weight** of the same model goes with density: platinum 950 is 2.0 x silver. Quote each metal from `weights_g`.
+- No opened page gives a platinum or silver claw or bezel size: write yours on the spec sheet as ours, for the caster
+  and setter to confirm.
 - **One model for two metals**: build to the thicker floor of the two (judgement).
 - **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls
   down to the floor. Never take it from claws, shank bottom or hinges (judgement).

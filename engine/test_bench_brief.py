@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from bench import brief, brief_page, finished, refs, vocabulary
 from bench.know import ROOT
 from bench.reading import (
+    OUTSIDE,
     Element,
     Reading,
     ReadingError,
@@ -29,6 +30,13 @@ def reading_of(**changed) -> dict:
     element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': 1}
     return {'kind': 'ring.solitaire', 'worn': 'on a finger', 'metal': '18k yellow', 'size': 'US 7',
             'elements': [element]} | changed
+
+
+def test_an_element_outside_the_vocabulary_is_said_loudly_with_what_search_finds():
+    element = {'name': OUTSIDE, 'words': 'champleve enamel cell', 'count': 1, 'technique': 'plain', 'role': 'main'}
+    text = brief.brief(parse(reading_of(elements=[element]), 'r.yaml'))
+    line = next(l for l in text.splitlines() if l.startswith('OUTSIDE THE VOCABULARY'))
+    assert 'colour_and_finish.md' in line
 
 
 def refused(data: dict) -> str:

@@ -63,7 +63,7 @@ engraved, a clear gap between a dot and its letter, or it reads as a blot; cut o
 
 ## 4. Seal or not: when it is mirrored
 - **Seal or stamp** (the photo shows a sunk, reversed word, or the order says it prints wax or ink): cut it **mirrored**,
-  so the print reads right ([seal engraver](https://www.samarajames.com/seal_engraving.html)). Deep, sloped walls.
+  so the print reads right ([seal engraver](https://www.samarajames.com/seal_engraving.html) (UNCONFIRMED: search preview)). Deep, sloped walls.
 - **A word to read on the ring or pendant** (crest, name, verse): never mirrored.
 - Unsure from the photo (a signet with a sunk word): read it in a mirror; if only then it reads, it is a seal. Say which.
 - Build it with `lettered_plate(text, 'engraved', mirror=True)` or `words.Words(.., mirror=True)`; `read_back` and

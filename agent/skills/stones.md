@@ -7,7 +7,8 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
     rep['stone_plan']   # rows (per stone kind: way, why, tool, seat allowance, heat, shrinkage), steps, notes, problems
 
 ## Which way
-- **After casting (the default).** The setter cuts the bearings. Works for every stone, size and setting. Seats are
+- **After casting (the default).** The setter cuts the bearings, 40 to 50 % into the prong at the bench (GIA, PR-002; a
+  seat modelled in the CAD file is at most 25 %, Stuller, PR-022; we model none). Works for every stone, size and setting. Seats are
   `seats.*` with `cast_in_place=False`: nominal cone rim 0.74 x D, through-hole, straight prongs left long.
 - **Before casting** (pressed into the printed resin): only heat-safe stones, up to the size limit (CZ 8 mm, moissanite
   6, lab corundum and spinel 5, diamond, ruby, sapphire and garnet 3; ST-E05), never bezel, collet, tension or
@@ -23,6 +24,10 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
 | Bezel | setting bur, then the lip is pushed over (BZ-023) | none |
 
 Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true size; `shrink_factor` scales on request.
+
+Stock left above a stone's table is normal in a casting: the setter trims it. In the designers' practice files uncut bead
+posts stand 0.67 to 1.27 mm over the table (2 files, 13 seats, stones about 1.1 mm; table taken as seat mouth + 0.17 x
+stone). Claw heights were not measured.
 
 ## A fancy cut's seat in a plate or a sculpted form
 `seats.fancy_seat(shape, L, W, frame, depth)` cuts it for every cut the 3DM draws (`export.CUTS`): oval, pear, marquise,

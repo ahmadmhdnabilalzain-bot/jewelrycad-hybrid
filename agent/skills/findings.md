@@ -57,7 +57,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 
 ## Bracelet and necklace clasp with safety; links that move
 - Box clasp with tongue: `joints.box_clasp(width, safety=True)`, the bought figure-8 lever closes over a button on the other
-  half ([safety catches](https://www.ross-simons.com/education/buying-guides/types-of-safety-clasps.html)). Fold-over:
+  half ([safety catches](https://www.ross-simons.com/education/buying-guides/types-of-safety-clasps.html) (UNCONFIRMED: search preview)). Fold-over:
   `joints.fold_clasp`. Lobster: `joints.clasp_loops`. **Safety** (figure-8, or a safety chain bridging both ends) on every
   valuable, heavy or hinged piece: there is no sourced gram limit, so default to a safety when stones are set or the
   piece would be missed (judgement).
