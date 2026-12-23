@@ -53,7 +53,7 @@ stones:                        # when an element or the piece carries stones
   tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, brief_page, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary]
+left_out: [brief, brief_page, coarse_look, must, finished, grade, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']

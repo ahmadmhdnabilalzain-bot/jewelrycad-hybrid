@@ -28,6 +28,8 @@ from pathlib import Path
 
 import yaml
 
+from . import grade
+
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = {'rule': 1.35, 'recipe': 1.15, 'research': 1.0, 'lesson': 0.85, 'tool': 1.0}
 SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measurements of the sealed designs are never handed out
@@ -107,6 +109,7 @@ def _csv_facts(path: Path, rel: str):
         said = [f'{value} {r.get("unit", "")}'.strip()]
         if UNCONFIRMED.search(r.get('note') or r.get('notes') or ''):
             said[0] += ' (UNCONFIRMED, see note)'
+        said[0] += f' [grade {grade.of_text(" ".join(filter(None, (r.get("source_url"), r.get("source_name")))))}]'
         for label, keys in (('for', ('applies_to', 'applies_when', 'cut', 'stone_type')), ('when', ('condition',)),
                             ('our decision', ('engine_rule', 'engine_decision')), ('verdict', ('verdict',)),
                             ('designers', ('designer_evidence', 'designer_value')), ('note', ('note', 'notes')),
