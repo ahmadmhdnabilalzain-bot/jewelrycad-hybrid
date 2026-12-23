@@ -1,6 +1,6 @@
 # Skill: measuring a photo
 
-Tools: `bench.camera`, `bench.flat_camera`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
+Tools: `bench.camera`, `bench.flat_camera`, `bench.link_cameras`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
 cut-out photo (with alpha), save it, and measure everything through it. A number from a photo has no depth of its own:
 1 % error in the distance of the chart is 1 % error in the size.
 
@@ -33,8 +33,26 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 5. Always pass `check=([c, d], mm2)`, a second known length in another direction, where there is one.
 6. **Read the error**: `cam.band['scale_error_pct']`, `flat_camera.mm_error(cam, length)`, `band['check_mm']`. Over 3 %,
    find a larger reference or a second photo before building to those millimetres. A flexible piece (chain, bracelet)
-   that does not lie flat needs one camera per link: the error says nothing of that. The sign-off prints the error
+   that does not lie flat needs one camera per link (`bench.link_cameras`, below): the error says nothing of that. The sign-off prints the error
    (`Piece.camera`) and warns over 3 % where no second length bore it out.
+
+## Camera of a chain or bracelet that does not lie flat
+
+(worn, piled or draped; one that lies flat is a flat piece, section 2.) `bench.link_cameras.fit_links`: one lens, a pose
+per link, neighbours meeting at their pins. It returns `camera` and `poses` for `Piece`.
+
+1. Per link, in order along the chain, none left out: 4 or more points of its shape (its casting's own coordinates), its
+   two pins (`closed=True` where the last link meets the first: a bangle's halves, a fastened bracelet), and the same points clicked on the photo. Not all points in one plane: take one off the link's face (a piece that lies flat as
+   a whole is read with `camera_from_length`, section 2).
+2. **No scale in the photo: use the order's length** (`length_mm=`, `count=` links in that length), **never a guess.**
+   One known stone does where there is no length (`stone=`). A wrong length scales the whole piece and nothing here sees it.
+3. `focal_px=flat_camera.lens_from_photo(original)`. Without it, synthetic chains came out up to 10 deg and 2.5 mm off;
+   with it and 6 clicks of 2 px error, under 6 deg and 1.3 mm.
+   Where the order's length and count disagree by over 5 % with the links as drawn (mm), a stated stone or the links
+   seen, `fit.questions` holds the question for the customer, and the sign-off prints it. Ask it.
+4. A joint open, or a link's clicks missed, by over 0.5 mm raises: fix the order, the shape or the clicks. Look over the
+   photo at every link named in `unsure`.
+5. Poses are per casting, in the order `Piece.poses` says (by the casting's middle), not the chain's.
 
 ## 3. Wire widths
 

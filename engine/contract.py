@@ -26,7 +26,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -664,6 +666,8 @@ def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, 
     paid = saved_work.folder(stage='variations', work=work)  # what earlier runs of this design bought is in there
     # a picture belongs to the photo and the design it was made from: another one starts an empty folder, on one budget
     out = paid / saved_work.key_of(photo, spec=spec.to_dict())
+    # the pictures' cap, not a design's whole: the build buys forms under its own (retry.MAX_TRIPO_CALLS, 3 of 40
+    # credits), so one design is up to 220 credits
     res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
                                 'n': int(params.get('n') or 4), 'budget_path': str(paid / 'credits.json'),
                                 'budget_cap': float(params.get('variation_credit_cap') or 100)},
@@ -1020,14 +1024,18 @@ def deliver(app: App, job_dir: Path, work: Path):
     if (job_dir / 'result.json').exists():
         made = json.loads((job_dir / 'result.json').read_text())
         if made.get('status') != 'delivered':
-            app.finish(**not_delivered(made))
+            end = not_delivered(made)
+            app.finish(**end, files=save_design(app, order, job_dir, work, accepted=False))
             return
         out = handed_over_build(job_dir, order['params'], work)
     else:
         out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':
         raise SystemExit('not delivered: castability or the final renders are missing')
-    app.finish(**{**out, 'files': app.upload(out['files'])})
+    if not (job_dir / 'result.json').exists():
+        app.finish(**{**out, 'files': app.upload(out['files'])})
+        return
+    app.finish(**{**out, 'files': app.upload(out['files']) + save_design(app, order, job_dir, work, accepted=True)})
 
 
 def prepare(app: App, job_dir: Path, work: Path):
@@ -1046,7 +1054,31 @@ def prepare(app: App, job_dir: Path, work: Path):
         asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
     url = (params.get('variation') or {}).get('image_url') or order['photo_url']
     L.new_job(job_dir, download(url, work / 'input' / 'photo'), asked)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:           # a change round edits the piece the customer accepted
+        take_up_saved_work(order, 'build', Path(tmp))
+        accepted = saved_work.folder('build', Path(tmp)) / saved_work.ACCEPTED
+        forms = saved_work.folder('build', Path(tmp)) / saved_work.PAID['build'] / 'forms'
+        if forms.is_dir():                                       # bought once per design; they count to the job's cap
+            shutil.copytree(forms, job_dir / 'forms')
+        for name in ('build.py', 'reading.yaml'):
+            if accepted.is_dir():
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if params.get('changes') and not accepted.is_dir():
+            say('NO_ACCEPTED_PIECE', run=app.run_id, what='changes were asked and the piece starts from the photo')
     say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(wishes))
+
+
+def save_design(app: App, order: dict, job_dir: Path, work: Path, accepted: bool) -> list[dict]:
+    """Put an agent job into the design's saved work, with what earlier runs left there: the forms it bought (their
+    records are booked with the app) and, after a delivery, the accepted piece. -> the uploaded files."""
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        take_up_saved_work(order, 'build', Path(tmp))
+        root = saved_work.folder('build', Path(tmp))
+        if accepted:
+            _module('handed_over').keep_accepted(job_dir, root / saved_work.ACCEPTED)
+        if (job_dir / 'forms').is_dir():
+            shutil.copytree(job_dir / 'forms', root / saved_work.PAID['build'] / 'forms', dirs_exist_ok=True)
+        return upload_saved_work(app, 'build', Path(tmp), done=True)
 
 
 def _photo_ext(p: Path) -> str:
