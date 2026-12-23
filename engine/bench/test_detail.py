@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sys
 import tempfile
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -146,6 +147,37 @@ def test_the_strokes_build_a_closed_relief():
     at = [(-2.0, 1.8), (-2.0, 0.9)]                      # on the drawn bar, and on bare gold
     deep = relief.skin_height(body, Flat(), np.array(at))
     assert deep[0] < -.2 and abs(deep[1]) < .03, deep
+
+
+def test_crossing_hatch_lines_come_back_whole():
+    art = Image.fromarray(drawing().astype(np.uint8))
+    d = ImageDraw.Draw(art)
+    drawn = [np.array([(x - 1.2, -1.8), (x + 1.2, 1.8)]) for x in (-2.0, -0.8, 0.4, 1.6)]
+    drawn += [np.array([(-3.2, y + .7), (3.2, y - .7)]) for y in (-0.6, 0.8)]
+    for line in drawn:
+        d.line(_px(line), fill=DARK, width=int(.16 * TRUTH_PX))
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart)
+    reading = detail.read_lines(crop)
+    for line in drawn:
+        true = LineString(line)
+        longest = max((true.intersection(LineString(t.points).buffer(.08)).length for t in reading.lines), default=0)
+        assert longest > .85 * true.length, (line.tolist(), longest, true.length)
+
+
+def test_a_busy_surface_is_read_in_seconds():
+    rng = np.random.default_rng(3)
+    art = Image.fromarray(drawing().astype(np.uint8))
+    d = ImageDraw.Draw(art)
+    for x, y, a in rng.uniform((-4.8, -2.8, 0), (4.8, 2.8, np.pi), (2500, 3)):
+        d.line(_px([(x, y), (x + .4 * np.cos(a), y + .4 * np.sin(a))]), fill=DARK, width=int(.1 * TRUTH_PX))
+    cam, chart = camera(), Flat(0)
+    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-4.7, 4.7), (-2.8, 2.8), cam=cam, chart=chart)
+    start = time.monotonic()
+    reading = detail.read_lines(crop)
+    took = time.monotonic() - start
+    print(f'  busy: {len(reading.lines)} traces in {took:.1f} s')
+    assert len(reading.lines) > 200 and took < 20
 
 
 def test_a_filled_motif_comes_back_as_its_outline():

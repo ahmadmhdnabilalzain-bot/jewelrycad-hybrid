@@ -27,6 +27,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from scipy.ndimage import map_coordinates
+from scipy.spatial import cKDTree
 from shapely.geometry import MultiLineString, Polygon
 
 from . import relief, trace
@@ -42,7 +43,9 @@ NOISE_TIMES = 5.0            # a line stands this far over the crop's grain
 SURE = 0.35                  # confidence under this: shown for a look, never built and never put on the sheet
 RIM_MM = 0.12                # left out along the edge of what is seen: an outline is not an engraved line
 SHORT_MM = 0.3               # a shorter run is a speck or the spur of a skeleton
-JOIN_MM, JOIN_DEG = 0.35, 35.0       # two ends this near that run on in one direction are one line, cut by a crossing
+SPUR_MM = 0.12               # a skeleton's piece shorter than this is the knot of a crossing
+JOIN_MM, JOIN_DEG = 0.45, 30.0
+SIDE_MM = 0.15               # the two halves of a slanted crossing leave it this far side by side       # two ends this near that run on in one direction are one line, cut by a crossing
 FIT_MM = 0.015               # how far a simplified line may leave the traced one
 OVERLAP_MM = 0.05            # a milgrain bead over the next (techniques.yaml: pitch = bead, overlap 0.05)
 BEAD_ACROSS_MM = 0.2        # half the band across a row whose light is averaged
@@ -284,8 +287,8 @@ def read_lines(crop: Crop, dark: bool = True) -> Reading:
     least = max(CONTRAST, NOISE_TIMES * noise)
     core = (depth > least) & (depth > 0.5 * nd.maximum_filter(depth, size=int(0.4 * scale) | 1))
     core = remove_small_objects(core, max_size=int((SHORT_MM * scale) ** 2 * 0.2))
-    paths = paths_of(skeletonize(core), int(0.1 * scale))
-    paths = [p for p in _joined(paths, JOIN_MM * scale) if len(p) >= SHORT_MM * scale]
+    paths = paths_of(skeletonize(core), int(SPUR_MM * scale))
+    paths = [p for p in _joined(paths, scale) if len(p) >= SHORT_MM * scale]
     traces = []
     for path in paths:
         middle, width, contrast = _across(depth, path, scale)
@@ -302,37 +305,56 @@ def read_lines(crop: Crop, dark: bool = True) -> Reading:
         for i, (points, width, confidence, photo) in enumerate(traces, 1)))
 
 
-def _heading(path: np.ndarray, end: int, reach: int = 12) -> np.ndarray:
-    """The direction in which a path leaves at its first (end 0) or last (end -1) point."""
+def _heading(path: np.ndarray, end: int, clear: int, reach: int) -> np.ndarray:
+    """The direction in which a path leaves at its first (end 0) or last (end -1) point. clear: pixels at the end left
+    out, where a skeleton bends into a crossing."""
     p = path if end == 0 else path[::-1]
-    way = p[0] - p[min(reach, len(p) - 1)]
+    near = min(clear, (len(p) - 1) // 3)
+    way = p[near] - p[min(near + reach, len(p) - 1)]
     return way / max(np.linalg.norm(way), 1e-9)
 
 
-def _joined(paths: list, gap_px: float) -> list:
-    """Paths whose ends meet and run on in one direction made one: a crossing or a fork had cut them."""
+def _joined(paths: list, scale: float) -> list:
+    """Paths whose ends meet and run on in one direction made one: a crossing or a fork had cut them. The straightest
+    pairs first, each end used once."""
     paths = [p for p in paths if len(p) > 1]
-    least = np.cos(np.radians(JOIN_DEG))
-    while True:
-        best = None
-        for i, a in enumerate(paths):
-            for j in range(i + 1, len(paths)):
-                for ea in (0, -1):
-                    for eb in (0, -1):
-                        gap = paths[j][eb] - a[ea]
-                        far = np.linalg.norm(gap)
-                        if far > gap_px:
-                            continue
-                        out, back = _heading(a, ea), _heading(paths[j], eb)
-                        on = -out @ back
-                        if on >= least and (far < 3 or (out @ gap / far >= least)) and (best is None or far < best[0]):
-                            best = far, i, j, ea, eb
-        if best is None:
-            return paths
-        _, i, j, ea, eb = best
-        first = paths[i][::-1] if ea == 0 else paths[i]
-        second = paths[j] if eb == 0 else paths[j][::-1]
-        paths = [p for k, p in enumerate(paths) if k not in (i, j)] + [np.r_[first, second]]
+    if not paths:
+        return paths
+    ends = np.array([p[e] for p in paths for e in (0, -1)], float)           # 2i: path i's first end, 2i + 1: its last
+    ways = np.array([_heading(p, e, int(0.06 * scale), int(0.25 * scale)) for p in paths for e in (0, -1)])
+    pairs = cKDTree(ends).query_pairs(JOIN_MM * scale, output_type='ndarray')
+    pairs = pairs[pairs[:, 0] // 2 != pairs[:, 1] // 2]
+    i, j = pairs.T
+    gap = ends[j] - ends[i]
+    far = np.linalg.norm(gap, axis=1)
+    on = -(ways[i] * ways[j]).sum(1)
+    run = ways[i] - ways[j]                                   # the line the two ends share, leaving path i
+    run /= np.maximum(np.linalg.norm(run, axis=1, keepdims=True), 1e-9)
+    ahead = (run * gap).sum(1)
+    side = np.abs(run[:, 0] * gap[:, 1] - run[:, 1] * gap[:, 0])
+    good = (on >= np.cos(np.radians(JOIN_DEG))) & (side <= SIDE_MM * scale) & (ahead >= -SIDE_MM * scale)
+    mate, group = {}, list(range(len(paths)))
+
+    def root(k):
+        while group[k] != k:
+            group[k] = k = group[group[k]]
+        return k
+    for k in np.lexsort((far, side, -on)):
+        a, b = int(i[k]), int(j[k])
+        if good[k] and a not in mate and b not in mate and root(a // 2) != root(b // 2):
+            mate[a], mate[b] = b, a
+            group[root(a // 2)] = root(b // 2)
+    out, done = [], set()
+    for start in range(2 * len(paths)):
+        if start in mate or start // 2 in done:
+            continue
+        chain, at = [], start
+        while at is not None:
+            done.add(at // 2)
+            chain.append(paths[at // 2] if at % 2 == 0 else paths[at // 2][::-1])
+            at = mate.get(at ^ 1)
+        out.append(np.concatenate(chain))
+    return out
 
 
 def _across(depth: np.ndarray, path: np.ndarray, scale: float) -> tuple[np.ndarray, float, float]:
