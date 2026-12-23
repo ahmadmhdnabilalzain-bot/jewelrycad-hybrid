@@ -87,15 +87,17 @@ metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 
 ## Pierced dome (`lace_dome.dome`)
 
-**Draft, not for a finished piece:** reads as a colander: openings not graded with the dome, no edge round them, bars too wide.
+**Draft, not for a finished piece:** an edge round each opening is added; not yet looked at again. Grading and bar
+width come from the trace.
 
 A shell with openings traced on the photo, seen from the top, each cut towards the sphere's middle so its walls stand
 square to the surface. Trace one sector and `repeat` it. Range: 5 to 40 mm across, rise 1 mm to 0.4 of the width,
-shell 0.5 to 1.2; openings at least 0.4 mm, webs at least 0.25, rim at least 0.6. Honeycomb lace: `bench.pierced`.
+shell 0.5 to 1.2; openings at least 0.4 mm, webs at least 0.25, rim at least 0.6. `edge` (0.4 to 0.8, 0 for none): a
+raised round wire just outside each opening, where the photo shows one. Honeycomb lace: `bench.pierced`.
 
 ```python
 holes = [trace.to_chart(cam, trace.Flat(), px) for px in traced]       # each opening's edge on the photo
-metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10)
+metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10, edge=0.45)
 metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
 ```
 
@@ -204,7 +206,7 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
 | rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.44 (from 0.73) |
 | shank.lattice | openwork | short: openings 5.9 (from 9.9), detail 0.68 (from 0.73), edges 0.02 (from 0.23) |
-| lace_dome.dome | openwork | short: openings 3.5 (from 9.9), detail 0.31 (from 0.73) |
+| lace_dome.dome | openwork | short: openings 5.5 (from 9.9), detail 0.65 (from 0.73), with edges |
 | gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
 | gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
 | gallery.ring, scroll | openwork | short: openings 6.4 (from 9.9), edges 0.12 (from 0.23) |

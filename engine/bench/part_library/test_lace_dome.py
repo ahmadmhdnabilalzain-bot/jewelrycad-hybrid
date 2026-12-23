@@ -61,11 +61,29 @@ def test_every_traced_opening_goes_through_and_the_dome_casts():
             assert (man ^ pin).volume() < 1e-6, ('metal in an opening', x, y)
 
 
+def test_an_edge_stands_up_round_every_opening():
+    for case in CASES:
+        edge = .45
+        metal = lace_dome.dome(**case, edge=edge)
+        n = len(case['holes']) * case['repeat']
+        assert metal.is_watertight and len(metal.split()) == 1
+        assert 1 - metal.euler_number // 2 == n, (1 - metal.euler_number // 2, n)
+        rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
+        assert not [k for k, v in rep['checks'].items() if v['verdict'] == 'fail'], rep['checks']
+        r = ((case['across'] / 2) ** 2 + case['rise'] ** 2) / (2 * case['rise'])
+        out = np.linalg.norm(metal.vertices - (0, 0, case['rise'] - r), axis=1) - r     # over the dome's face
+        for hole in case['holes']:
+            for x, y in hole[::8]:
+                near = np.hypot(metal.vertices[:, 0] - x, metal.vertices[:, 1] - y) < edge
+                assert out[near].max() > .8 * edge / 2, (x, y, out[near].max())
+
+
 def test_outside_the_range_it_says_why():
     refused('5 to 40 mm', across=4.0)
     refused('rise', rise=4.0)
     refused('thickness', thickness=.3)
     refused('under 0.4 mm', holes=[drop(0, 2.2, 1.8, .3)])
+    refused('0.4 to 0.8 mm', edge=.2)
     refused('web', holes=[drop(0, 2.2, 1.8, 1.1)], repeat=20)
     refused('rim', holes=[drop(0, 3.1, 1.6, 1.0)])
     refused('off the dome', holes=[drop(0, 5.0, 1.0, 1.0)])
