@@ -278,6 +278,19 @@ def test_an_stl_that_is_no_closed_solid_is_named_not_crashed_on(tmp):
             raise AssertionError(word)
 
 
+def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
+    """The engine's sign-off skips that search without a photo, and says so only in a note."""
+    asked, real = [], C.versions.standard
+    C.versions.standard = lambda piece, out, photo=None: asked.append(photo) or {'castable': False}
+    lighter, C.versions.lighter_metal = C.versions.lighter_metal, lambda piece: (trimesh.creation.box((1, 1, 1)), {})
+    try:
+        piece = C.proof_score_piece.Piece(trimesh.creation.box((2, 2, 2)), [], None, None, [])
+        C.lighter_exists(piece, piece.metal, tmp, 'the-photo.png')
+    finally:
+        C.versions.standard, C.versions.lighter_metal = real, lighter
+    assert asked == ['the-photo.png'], asked
+
+
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
     from bench import versions
