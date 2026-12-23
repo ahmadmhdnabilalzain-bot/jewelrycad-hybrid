@@ -145,17 +145,31 @@ def _opens_at(h, karat: int, made: str, weight_g: float) -> float:
     return round(float(opens), 1)
 
 
+def _worn_on(on: str, in_photo: bool) -> tuple:
+    """What an open hook needs where it is worn: it holds only while something pulls it."""
+    if on not in ('necklace', 'bracelet'):
+        raise JointError(f"hook: on {on!r}: an open hook closes a 'necklace' or a 'bracelet'")
+    if on == 'necklace':
+        return ()
+    if not in_photo:
+        raise JointError('hook: on a bracelet nothing keeps pulling and an open hook can slip off: use a toggle or a '
+                         'bought clasp; only where the photo shows a hook, pass in_photo=True (it takes a safety chain)')
+    return ('on a bracelet: add a safety chain (the mouth cannot be narrowed: the eye is the same wire and would not pass)',)
+
+
 def _flip(solid):
     """Turned half round the X axis: the b hook becomes the a hook."""
     return solid.rotate([180, 0, 0])
 
 
-def hook_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0) -> Joint:
+def hook_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0,
+               on: str = 'necklace', in_photo: bool = False) -> Joint:
     """Hook (side a) and eye (side b)."""
     _within(wire, HOOK_WIRE, 'hook: wire')
     wire = F.karat_value(wire, 'round', karat)
     h = _Hook(wire)
     opens = _opens_at(h, karat, made, weight_g)
+    wrist = _worn_on(on, in_photo)
     a_id, a_y = 2.4, -(h.travel + 1.0)
 
     def hook(mouth):
@@ -167,15 +181,17 @@ def hook_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g:
     return Joint('hook clasp', (Body('hook', hook(h.mouth), 'a'), Body('eye', h.eye(0.0), 'b')), anchors, CLEARANCE,
                  release=h.release(),
                  dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'opens_at_N': opens},
-                 notes=('holds only while pulled: for a necklace or a bracelet worn close', HARDEN[made]))
+                 notes=('holds only while pulled', HARDEN[made], *wrist))
 
 
-def s_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0) -> Joint:
+def s_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0,
+            on: str = 'necklace', in_photo: bool = False) -> Joint:
     """An S between two eyes: the a end is squeezed shut at the bench, the b end is a hook."""
     _within(wire, HOOK_WIRE, 'S clasp: wire')
     wire = F.karat_value(wire, 'round', karat)
     h = _Hook(wire)
     opens = _opens_at(h, karat, made, weight_g)
+    wrist = _worn_on(on, in_photo)
     half = h.travel + 2 * h.r                              # the middle bar stays clear of the eye going out
     shut = wire - 2 * MIN_ENGAGE
 
@@ -191,7 +207,7 @@ def s_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: fl
     return Joint('S clasp', (Body('eye_a', eye_a, 'a'), Body('s', s(h.mouth), 'a'), Body('eye_b', eye_b, 'b')), anchors,
                  CLEARANCE, release=h.release(),
                  dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'length': round(2 * (half + h.r), 2), 'opens_at_N': opens},
-                 notes=(HARDEN[made],))
+                 notes=(HARDEN[made], *wrist))
 
 
 def magnetic_clasp(magnet: str = 'D41-N52', karat: int = 18) -> Joint:

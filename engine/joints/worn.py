@@ -45,6 +45,9 @@ def _wire(points_yz, d: float):
     return F.wire_path([(0.0, float(y), float(z)) for y, z in points_yz], d, n=24)
 
 
+DRAWN_PIN = 'the pivot gap is under what casting leaves open: it works only with a pin of drawn wire in a drilled hole'
+
+
 def clip_back(lobe: float = 2.5, karat: int = 18) -> Joint:
     """A clip for an ear that is not pierced. z = 0 is the earring's back face; a paddle on a riveted pin presses the
     lobe to it and opens by turning away (-Z)."""
@@ -65,7 +68,7 @@ def clip_back(lobe: float = 2.5, karat: int = 18) -> Joint:
                'b': Anchor((0, neck[0], neck[1]), (0, 0, -1), 1.0, 1.0)}
     return Joint('clip back', bodies, anchors, 0.1, Motion('rotate', (1, 0, 0), 0.0, 45.0, (0.0, py, pz)),
                  dims={'lobe': lobe, 'pad_d': 6.0},
-                 notes=('the paddle is cast on its own; the spring holds it shut and is bought, not modelled',))
+                 notes=('the paddle is cast on its own; the spring holds it shut and is bought, not modelled', DRAWN_PIN))
 
 
 def slide_loop(chain_width: float, chain_thickness: float, karat: int = 18, length: float = 4.0) -> Joint:
@@ -220,7 +223,7 @@ def gimmel(bore: float = 17.35, karat: int = 18) -> Joint:
     anchors = {'a': Anchor((0, -w / 2, r + t), (0, 0, 1), w, t), 'b': Anchor((0, w / 2, r + t), (0, 0, 1), w, t)}
     return Joint('gimmel', bodies, anchors, apart, Motion('rotate', (0, 1, 0), 0.0, 90.0, (0.0, 0.0, z)),
                  dims={'bore': bore, 'thickness': t, 'width': 2 * w + apart},
-                 notes=('two castings; each hoop is hallmarked',))
+                 notes=('two castings; each hoop is hallmarked', DRAWN_PIN))
 
 
 def buckle_ring(bore: float = 17.35, width: float = 6.0, karat: int = 18) -> Part:
