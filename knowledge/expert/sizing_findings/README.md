@@ -184,10 +184,10 @@ value stays, per the founder rule.
 | comfort fit | every ring flat inside | buyer orders −¼…−½ | **NEW** | flat by default; offset only if a comfort fit is ordered |
 | wide band | 4.0–6.1 wide bands built at the label ID | buyer orders +¼…+½ | **CONFLICTS** | geometry = ordered ID; the upsize is buyer advice at order time |
 | ring blank | shank regenerated in CAD | (ID + t)·π, +0.5 if > 4 wide | **NEW** | sanity check only |
-| oval bangle M | 60.3 × 50.8 (EE), 59.8 × 51 (TAKIM 6) | 60 × 47…52 (retail) | AGREES | 60.3 × 50.8 (60.3 = 2⅜ in) |
+| oval bangle M | about 60 × 47–54 (designer pieces) | 60 × 47…52 (retail) | AGREES | about 60 × 50 |
 | round bangle | — | 60.3 / 66.7 / 69.9 (Rio Grande) | **NEW** | ID = hand circumference ÷ π |
-| cuff gap | 27.8 (TAKIM 6) | 27–35 (brands) | AGREES | 27.8, range 25–35 |
-| bangle hinge | pin hole Ø2.21, wall ≥ 0.9 | stock tube 3.0/2.26; odd knuckles | AGREES | cast bore 2.2 for a bought 2.0–2.1 pin |
+| cuff gap | about 30, 25–35 (designer pieces) | 27–35 (brands) | AGREES | about 30, range 25–35 |
+| bangle hinge | pin hole about Ø2.2, wall ≥ 0.9 | stock tube 3.0/2.26; odd knuckles | AGREES | cast bore 2.2 for a bought 2.0–2.1 pin |
 | tennis pitch | 5.3 for 4.5–5.0 stones | ≈ stone + 0.42 (derived) | AGREES | repeat links, never scale |
 | line bracelet length | ≈ 165 (0031) | women 165–178 | AGREES | default 7 in |
 | station bar | fixed ≈ 60, the chain changes | wrist + 12.7 | AGREES | chain per side = (L − 60 − clasp)/2 |

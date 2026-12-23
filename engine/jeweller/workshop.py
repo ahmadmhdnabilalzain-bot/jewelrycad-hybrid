@@ -153,6 +153,8 @@ class Workshop:
         rel = shop.relative_to(ROOT).as_posix() if shop.is_relative_to(ROOT) else ''
         hidden = any(h.lower() in rel.lower() for h in (*CLOSED, *self.hide))
         hidden = hidden or bool(self.hide) and rel.startswith(LESSONS)     # an exam piece may have taught one
+        if self.hide:    # the reserved designer files are the blind test: their pages and measured curves stay shut
+            hidden = hidden or rel == MEASURED_RINGS or rel.startswith('analysis/') and rel != 'analysis/CONVENTIONS.md'
         if rel.split('/')[0] not in READABLE or hidden:
             raise ToolError(f'{path} is not a file of the workshop or of your job folder')
         if not shop.is_file():
@@ -166,15 +168,21 @@ class Workshop:
             found = know.ask(question, kinds=(kind,) if kind else (), hide=self.hide)
         except ValueError as e:
             raise ToolError(str(e)) from None
-        return _text('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
+        if self.hide:
+            found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
+        return self._unnamed('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
                      'decision, on the safe side, and it goes into your notes.')
+
+    def _unnamed(self, text: str) -> list[dict]:
+        """In an exam run, the text without the names of the reserved designer files."""
+        return _text(_reserved_names().sub('a designer file', text) if self.hide else text)
 
     def _brief(self, path='reading.yaml'):
         p = self._mine(path)
         if not p.is_file():
             raise ToolError(f'no file {path} in your job folder: write your reading first')
         try:
-            return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
+            return self._unnamed(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
 
@@ -199,7 +207,7 @@ class Workshop:
         body = '\n'.join(f'{n}\t{r}' for n, r in enumerate(part, first))
         if self.hide and any(h.lower() in body.lower() for h in self.hide):
             body = '\n'.join(r for r in body.splitlines() if not any(h.lower() in r.lower() for h in self.hide))
-        return _text(_cut(body) + f'\n({len(rows)} lines in all)')
+        return self._unnamed(_cut(body) + f'\n({len(rows)} lines in all)')
 
     def _write(self, path, text):
         p = self._mine(path)
@@ -362,6 +370,13 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 # be seen of them), other customers' jobs, history
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
 LESSONS = 'agent/lessons'
+RESERVED_NAMES = 'analysis/reserved_names.txt'
+MEASURED_RINGS = 'knowledge/design_grammar/rings.json'     # curves and heads of single designer rings, two reserved
+
+
+def _reserved_names() -> re.Pattern:
+    lines = (ROOT / RESERVED_NAMES).read_text(encoding='utf-8').splitlines()
+    return re.compile('|'.join(x for x in lines if x and not x.startswith('#')), re.IGNORECASE)
 
 
 def _programs() -> list[str]:
