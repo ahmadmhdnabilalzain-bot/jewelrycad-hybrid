@@ -362,8 +362,8 @@ parts:
     stage: 5
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.enamel.champleve'
-    skills: [agent/skills/colour_and_finish.md, agent/skills/relief.md]
-    tools: ['engine/bench/finish.py', 'engine/bench/photo_cells.py']
+    skills: [agent/skills/colour_and_finish.md, agent/skills/relief.md, agent/LIBRARY.md]
+    tools: ['engine/bench/part_library/cells.py#field', 'engine/bench/finish.py', 'engine/bench/photo_cells.py']
   - match: [head.none_band]
     stage: 1
     rules: ['analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile']
