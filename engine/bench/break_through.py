@@ -156,7 +156,7 @@ def _overlap(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def _not_checked(why: str) -> dict:
-    return {'problems': [], 'notes': [f'holes through the outside were not checked: {why}']}
+    return {'problems': [], 'notes': [f'holes through the outside were not checked: {why}'], 'unchecked': why}
 
 
 def _name(photo) -> str:

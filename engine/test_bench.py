@@ -221,21 +221,23 @@ def _finished(width=1.6):
 def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='bench')
     metal, gems = _finished()
+    seen = checklist.read_stones(gems)      # the synthetic ring is its own photo
     with tempfile.TemporaryDirectory() as d:
-        good = checklist.sign_off(metal, gems, order, f'{d}/good')
+        good = checklist.sign_off(metal, gems, order, f'{d}/good', photo_stones=seen)
         assert good['castable'], good['failing']
         assert good['stone_plan']['stone_type'] == 'cz' and not good['stone_plan']['problems'], good['stone_plan']
         assert '18R' in good['files']['stl'], good['files']['stl']
         assert good['machines']['measures']['size_mm'], good['machines']
         assert good['machines']['printers']['asiga_max_x27']['answer'] in ('yes', 'no')
         assert set(good['machines']['casting_process']) == {'resin', 'wax'} and good['machines']['casters']
-        small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
+        small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size',
+                                   photo_stones=seen)
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
         from final_check import ReadStones
         two = checklist.sign_off(metal, gems, order, f'{d}/two', photo_stones=[ReadStones('centre', 'round', 2, 1.5)])
         assert not two['castable'] and any('stones.count' in f for f in two['failing']), two['failing']
         thin, stones = _finished(width=.55)
-        weak = checklist.sign_off(thin, stones, order, f'{d}/thin')
+        weak = checklist.sign_off(thin, stones, order, f'{d}/thin', photo_stones=checklist.read_stones(stones))
         assert not weak['castable'] and any('band.width' in f for f in weak['failing']), weak['failing']
 
 
@@ -269,13 +271,13 @@ def test_a_pendant_that_hangs_askew_or_takes_no_chain_is_stopped():
     metal, at = pendant()
     mesh = seats.manifold_to_trimesh
     with tempfile.TemporaryDirectory() as d:
-        order = {'kind': 'pendant', 'design': 'plate'}
-        good = checklist.sign_off(mesh(metal), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/good')
+        order = {'kind': 'pendant', 'design': 'plate', 'length_mm': 12.0}
+        good = checklist.sign_off(mesh(metal), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/good', photo_stones=[])
         assert good['castable'], good['failing']
-        unknown = checklist.sign_off(mesh(metal), [], checklist.Order(**order), f'{d}/unknown')
+        unknown = checklist.sign_off(mesh(metal), [], checklist.Order(**order), f'{d}/unknown', photo_stones=[])
         assert not unknown['castable'] and any('not measured' in f for f in unknown['failing']), unknown['failing']
         askew, at = pendant(4.0)
-        tilted = checklist.sign_off(mesh(askew), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/askew')
+        tilted = checklist.sign_off(mesh(askew), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/askew', photo_stones=[])
         assert not tilted['castable'] and any('pendant.tilt' in f for f in tilted['failing']), tilted['failing']
     thick = checklist.check_bail(mesh(metal), checklist.Bail(at, 'Z', 2.6))
     assert any('pendant.chain' in f for f in thick), thick

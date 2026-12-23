@@ -12,7 +12,6 @@ The rules (which kinds, cuts, sizes and settings survive the flask, the schedule
 from __future__ import annotations
 
 import dataclasses
-import itertools
 
 import manifold3d as m3d
 import numpy as np
@@ -22,6 +21,7 @@ import factory_notes
 import gem_weight
 import seats
 import stone_policy
+from bench import stone_gap
 
 CLIP_SHARE = 0.005          # stone volume inside metal: above this the stone does not press into a printed seat
 HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, probed just under it
@@ -99,10 +99,9 @@ def _before_problems(man, stones, rules: list[dict]) -> list[str]:
         if not _closed_over(man, s):
             out.append(f'{tag}: nothing closes over its crown; it lifts out in the flask (ST-E06)')
     gap = stone_policy.SEAT['cip_girdle_gap_mm']
-    for (i, a), (j, b) in itertools.combinations(enumerate(stones), 2):
-        clear = float(np.linalg.norm(np.subtract(a.position, b.position))) - (min(a.dims) + min(b.dims)) / 2
-        if clear < gap - GAP_SLACK:
-            out.append(f'stones {i} and {j}: girdles {clear:.2f} mm apart, cast in place needs {gap} (CIP-029/030)')
+    for p in stone_gap.close_pairs(stones, gap):      # the stones' own outlines, not circles of their width
+        if p.gap < gap - GAP_SLACK:
+            out.append(f'stones {p.i} and {p.j}: girdles {p.gap:.2f} mm apart, cast in place needs {gap} (CIP-029/030)')
     return out
 
 
