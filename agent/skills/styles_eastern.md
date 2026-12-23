@@ -79,6 +79,7 @@ Two different things: the old court and bridal work, and today's Turkish 22 k wo
   count the twists on the photo.
 - **Back** (judgement): filigree shows its own back, so every wire is finished; a solid dome is hollowed.
 - **Wrong when:** filigree read as flat lace of one gauge; wires that only touch; the weave as a smooth band.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Ottoman and Turkish reference pieces
 
@@ -143,6 +144,7 @@ Met rows with a number were opened through its data service; the others were rea
   Loops for cord.
 - **How units stack** (judgement): back plate, foil, pierced relief, stones in collets proud of the relief, drops below.
 - **Wrong when:** the figure is flat line engraving; outlines lose their stone rows; the drops cannot move.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Temple reference pieces
 
@@ -182,6 +184,7 @@ Met and V&A rows were opened through their data services.
 | [1981.5.19, 18th c.](https://www.metmuseum.org/art/collection/search/453042) | bead, gold, emeralds, rubies or garnets; 2.6 cm long, 5.3 cm across |
 | [65.265.6](https://www.metmuseum.org/art/collection/search/451817) | head ornament, gold, topaz, green beryl, glass, pearls; 6.4 x 4.9 x 1.3 cm |
 | [1981.5.2](https://www.metmuseum.org/art/collection/search/453026) | silver and enamelled glass fibulae; chain 118 cm, pendant 19.5 cm wide |
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Arabian amulet cases (hirz): Oman and Yemen
 
@@ -203,6 +206,7 @@ translation, say so (judgement).
 - **Build:** a case with a real wall and a real opening or an honestly closed one; danglers as separate linked parts.
 - **Wrong:** a solid bar for a case; danglers cast touching each other; lettering invented on the front. Holy words: copy
   only what the customer gives, and have it proofread.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Yemeni silver (and Jewish Yemeni filigree)
 
