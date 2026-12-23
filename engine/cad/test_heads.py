@@ -181,6 +181,7 @@ def main():
     test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
     test_beads_hold_melee_and_large_stones()
     test_claw_heads_meet_the_printer_detail_bar()
+    test_a_pave_field_one_stone_wide_is_built()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
 
@@ -210,6 +211,12 @@ def test_beads_hold_melee_and_large_stones():
         held(H.pave_band(17.3, 1.8, max(2.0, d + 1), 90, d), f"band {d}")
     for centre in (2.0, 5.0, 12.0):
         held(H.halo_head("round", centre, centre), f"halo {centre}")
+
+
+def test_a_pave_field_one_stone_wide_is_built():
+    """A single row of stones gave the triangulation nothing to triangulate: a Qhull error (CC-04)."""
+    for width, length, d in ((2.0, 4.0, 0.8), (2.0, 6.0, 0.8), (2.5, 8.0, 1.0), (1.5, 10.0, 0.8)):
+        held(H.pave_field(width, length, d), f"field {width} x {length}, {d}")
 
 
 def test_claw_heads_meet_the_printer_detail_bar():

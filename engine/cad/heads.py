@@ -826,9 +826,10 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     lean = bead_lean(d, bd)
     reach = d / 2 + bd / 2 - lean
     hx, hy = length / 2 - edge * 0.6, width / 2 - edge * 0.6
-    if pitch / math.sqrt(3) > reach:  # large stones: the triangle centres are out of a bead's reach
+    one_line = len(pts) < 3 or np.linalg.matrix_rank(pts - pts.mean(0)) < 2  # a single row or column (CC-04)
+    if one_line or pitch / math.sqrt(3) > reach:  # ... or large stones: no triangle centre is in a bead's reach
         sites = [np.clip(q, [-hx, -hy], [hx, hy]) for q in _between(pts, pitch, d, bd, lean)]
-    elif len(pts) >= 3:
+    else:
         tri = Delaunay(pts)
         for t in tri.simplices:
             c = pts[t].mean(0)
