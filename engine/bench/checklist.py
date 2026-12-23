@@ -139,7 +139,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     """(files, grams, the gate's report on the written files)."""
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills))
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
-    exp = expected(order, photo_stones if photo_stones is not None else read_stones(list(stones)), grams)
+    exp = expected(order, photo_stones, grams)     # None: the gate says the stones were not counted, and fails
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
     if as_set is not None and len(stones):
         final_check.judge_held_as_set(gate, as_set, list(stones))
@@ -148,8 +148,8 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None) -> dict:
-    """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
-    the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
+    """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
+    a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
     and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together. fills: bench.finish.
     remarks: lines for the bench on the spec sheet. plated: Piece.plated, told to the factory on that sheet too.
@@ -201,8 +201,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near
-    if photo_stones is None and len(stones):
-        notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

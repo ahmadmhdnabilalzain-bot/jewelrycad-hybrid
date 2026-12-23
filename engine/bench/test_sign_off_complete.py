@@ -76,6 +76,13 @@ def test_the_two_of_a_pair_need_not_hold_each_other():
     assert not about(signed(pair, order), 'links', 'assembly')
 
 
+def test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed():
+    band = m3d.Manifold.cylinder(2, 10, 10, 96, True) - m3d.Manifold.cylinder(4, 8.675, 8.675, 96, True)
+    order = checklist.Order('ring', inner_diameter_mm=17.35)
+    assert any('not measured' in f for f in about(signed(band, order), 'stones.count'))
+    assert not about(signed(band, order, photo_stones=[]), 'stones.count')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

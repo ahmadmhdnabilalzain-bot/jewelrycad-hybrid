@@ -22,7 +22,7 @@ the file that owns them, and that file wins.
 - [ ] M Weight fits the kind of piece (`analysis/CONVENTIONS.md` §8) and the quoted grams are the file's
 
 ## Stones
-- [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building)
+- [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building; `sign_off(..., photo_stones=)`, `[]` for none: without it the piece is not signed off)
 - [ ] E Every element of small stones: `stones_compare.compare` says PASS, or each FAIL was looked at and explained; what its line calls NOT READ (bare metal, bead size), and light, were judged by eye on its picture
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
 - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
