@@ -24,6 +24,13 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
 
 Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true size; `shrink_factor` scales on request.
 
+## A fancy cut's seat in a plate or a sculpted form
+`seats.fancy_seat(shape, L, W, frame, depth)` cuts it for every cut the 3DM draws (`export.CUTS`): oval, pear, marquise,
+cushion, wedge, princess, emerald, radiant, asscher, heart, baguette, lozenge, trillion (a point at +x of `frame`). It
+cuts the seat only; the claws or bezel come from `cad/heads.py`. Calibrated trillion sides: 4 to 16 mm
+(`calibrated_sizes.csv` COL-088 to 098); its depth is `cut_proportions.csv` tr_depth_kd. No seat yet for kite or
+briolette: no proportions for them in `knowledge/`.
+
 ## Cubic zirconia cast in place, worked through
 | What | Value | Row |
 |---|---|---|
