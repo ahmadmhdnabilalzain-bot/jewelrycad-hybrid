@@ -31,9 +31,9 @@ def files(h):
     return [f for f in git('-c', 'core.quotepath=false', 'show', '--no-renames', '--name-only', '--format=', h).stdout.split('\n') if f]
 
 
-def is_source(f):
-    return not (f.endswith(('.md', '.jpg', '.png', '.json', '.jsonl', '.txt', '.csv')) or f.startswith('analysis/')
-                or re.search(r'(^|/)test_\w+\.py$|\.spec\.ts$', f))
+def is_fix(f):
+    """What "the code before the fix" takes back: pages and data too (the agent reads them), never tests or the audit."""
+    return not (f.startswith('analysis/') or re.search(r'(^|/)test_\w+\.py$|\.spec\.ts$', f))
 
 
 def run(wt, tests, seconds, say):
@@ -63,7 +63,8 @@ def run(wt, tests, seconds, say):
 
 def judge(i, v, say):
     out = {'id': i, 'sev': v['sev'], 'tests': v['tests']}
-    if not v['code']:
+    fixes = [(h, src) for h in v['commits'] if (src := [f for f in files(h) if is_fix(f)])]
+    if not fixes:
         return {**out, 'verdict': 'no code change'}
     if not v['tests']:
         return {**out, 'verdict': 'no python test'}
@@ -76,12 +77,11 @@ def judge(i, v, say):
         good = {f: v['tests'][f] for f, s, _ in out['new'] if s == 'pass'}
         if not good:
             return {**out, 'verdict': 'cannot tell: does not pass at the fix commit'}
-        for h in reversed(v['code']):
-            src = [f for f in files(h) if is_source(f)]
+        for h, src in reversed(fixes):
             patch = git('show', '--no-renames', '--binary', '--format=', h, '--', *src).stdout
-            if src and git('apply', '-R', '--3way', '--whitespace=nowarn', '-', cwd=wt, input=patch).returncode:
+            if git('apply', '-R', '--3way', '--whitespace=nowarn', '-', cwd=wt, input=patch).returncode:
                 for f in src:                   # later work sits on the same lines: take the files as they were
-                    if git('checkout', f'{v["code"][0]}^', '--', f, cwd=wt).returncode:
+                    if git('checkout', f'{fixes[0][0]}^', '--', f, cwd=wt).returncode:
                         (wt / f).unlink(missing_ok=True)
                 out['whole_files'] = True
         out['old'] = run(wt, good, 900, say)
