@@ -23,6 +23,10 @@ same day, also before any real run.
 
 The hidden side is reported apart. Time is written down: photo to finished file, target one hour.
 
+Planted on practice files (one each, 2026-12-23): a motif moved 1 mm, a claw cut off, relief 30 % shallower and one
+engraved line missing each passed every line a file can answer. Line 4 (the eye) and line 7 must catch them; the
+readers' sheet names all four.
+
 Where the numbers come from: two earlier hand-made builds of practice designs, which were not told the finger size,
 read medians of about 0.4 mm on the seen side (the sunflower: 0.44 mm over the whole piece) and size errors of 6 to
 9 %. Neither would pass. No two hand-made

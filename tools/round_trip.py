@@ -377,6 +377,16 @@ def words(record: dict) -> list[str]:
             both('edge crispness (1 is a knife edge)', 'crispness'), both('openings', 'openings')]
 
 
+# planted on practice files, each of these passes every line a file can answer: the readers must look for them
+LOOK_FOR = '''
+Also look for these by name, and say which side (A or B) has one that the other has not:
+- a leaf or other motif moved aside (about 1 mm)
+- a claw or bead missing from a stone seat
+- relief shallower (flatter)
+- an engraved line that is not there
+'''
+
+
 def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, samples: int = 24, seed=None) -> dict:
     keys, out = outside(keys), outside(out)
     if keys.is_relative_to(out):
@@ -398,7 +408,7 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
                 for who, mesh in meshes.items()}                        # one after another: memory
     key = H.sides(seed, tuple(meshes))
     H.sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)
-    (out / 'reader.txt').write_text(H.reader(out / 'sheet.jpg', key), encoding='utf-8')
+    (out / 'reader.txt').write_text(H.reader(out / 'sheet.jpg', key) + LOOK_FOR, encoding='utf-8')
     (keys / f'{name}.key.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{name}.compare.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
     (keys / f'{name}.compare.txt').write_text('\n'.join(words(record)) + '\n', encoding='utf-8')
