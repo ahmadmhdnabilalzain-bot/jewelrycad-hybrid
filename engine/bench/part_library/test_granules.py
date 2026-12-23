@@ -1,6 +1,6 @@
 """Granulation packed by the part: a granulated dome, and a field of grain on a flat or cupped traced leaf.
 
-    cd engine && PYTHONPATH=. ../.venv/bin/python bench/library/test_granules.py
+    cd engine && PYTHONPATH=. ../.venv/bin/python bench/part_library/test_granules.py
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 
-from bench.library import filigree, granules
+from bench.part_library import filigree, granules
 
 LEAF = ([(0, 0), (2.6, 2), (3.4, 5), (2.4, 8), (0, 11), (-2.4, 8), (-3.4, 5), (-2.6, 2)], (0, 0), (0, 11))
 DOMES = [{'across': 6, 'rise': 2, 'granule': .45}, {'across': 12, 'rise': 5}, {'across': 20, 'rise': 4, 'granule': 1.0}]

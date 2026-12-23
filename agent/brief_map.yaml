@@ -285,7 +285,7 @@ parts:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
     skills: [agent/skills/wires.md, agent/LIBRARY.md]
     tools: ['engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/rods.py', 'engine/bench/snap.py',
-            'engine/bench/library/rope.py#petal', 'engine/bench/library/rope.py#ring']
+            'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring']
   - match: [filigree, openwork.motif_frame, head.none_openwork, gallery.filigree_scroll, motif.scroll, motif.whiplash,
             motif.swirl, motif.garland, motif.fleur_de_lis, motif.flower_of_life]
     stage: 2
@@ -295,7 +295,7 @@ parts:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Engine floor'
     skills: [agent/skills/wires.md, agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
+    tools: ['engine/bench/part_library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
   - match: [openwork.lattice, openwork.pierced_sheet, motif.star_rosette, motif.quatrefoil, motif.sunburst]
     stage: 2
     fine: true
@@ -304,7 +304,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.pierced_sheet.designer_measured'
       - 'agent/CHECKLIST.md#Metal?Openings'
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md]
-    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/library/filigree.py#petal']
+    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal']
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -312,7 +312,7 @@ parts:
       - 'agent/CHECKLIST.md#Metal?fillet'
     skills: [agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
              agent/LIBRARY.md]
-    tools: ['engine/bench/library/rope.py#petal', 'engine/bench/library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    tools: ['engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
@@ -339,7 +339,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation.cad_default'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
     skills: [agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/library/granules.py#dome', 'engine/bench/library/granules.py#field', 'engine/cad/ornaments.py',
+    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/cad/ornaments.py',
             'engine/surface_detail.py', 'engine/bench/units.py']
   - match: [texture]
     stage: 5

@@ -1,6 +1,6 @@
 """Rope-wire petals and leaves, and the ring of petals round a flower's middle.
 
-    cd engine && PYTHONPATH=. ../.venv/bin/python bench/library/test_rope.py
+    cd engine && PYTHONPATH=. ../.venv/bin/python bench/part_library/test_rope.py
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 
-from bench.library import rope
+from bench.part_library import rope
 
 PETAL = ([(0, 3), (1.6, 4.4), (2.6, 7), (1.8, 9.4), (0, 10.5), (-1.8, 9.4), (-2.6, 7), (-1.6, 4.4)], (0, 3), (0, 10.5))
 CASES = [{'rope': .6}, {'rope': .9, 'cup': 1.0, 'curl': 1.5}, {'rope': 1.2, 'strands': 3, 'ribs': [[(0, 3), (0, 10.5)]]},
