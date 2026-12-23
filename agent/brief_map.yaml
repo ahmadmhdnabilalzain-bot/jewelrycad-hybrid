@@ -34,6 +34,7 @@ everything:                    # said for every piece
     - engine/bench/break_through.py
     - engine/bench/checklist.py
     - engine/bench/sizes.py
+    - engine/bench/follow.py   # one size changes, all follows: agent/skills/resize.md
     - engine/bench/quick_check.py
     - engine/bench/standard.py
   clean:                       # what makes a built skin castable and printable

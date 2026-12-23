@@ -28,7 +28,7 @@ until both are done for your current `reading.yaml`. `build.py` sets `Piece.buil
 with `bench.sizes.size("name")`, numbers of form stay in the code. Always `finger` (ring, bangle) or `length`, `thinnest \
 wall`, `target weight` (g), and with stones `stone ...` and `claw ...`, `bead ...` or `bezel ...`. `source` is `photo`, \
 `order`, the `file:line` an `ask` answered or `read` showed, or `own` with a one-line `why`. A row only the light build \
-takes is named `light ...`. Pieces signed before this have no such record.
+takes is named `light ...`. Pieces signed before this have no such record. The ordered size and the size the photo was read at are two rows (`finger` and `photo finger`), so that a changed order is one edit: page `agent/skills/resize.md`, check `bench.follow`.
 - `read`: any page or code of the workshop that an answer points to, and your own files.
 - `write`, `edit`: your own files in the job folder, nothing else.
 - `run`: a Python script of yours. The engine is importable (`from bench import camera, trace, wires, rods, forms, \

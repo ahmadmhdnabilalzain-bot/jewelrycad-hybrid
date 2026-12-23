@@ -184,6 +184,10 @@ The workshop's `hand_over` is refused, and says what is missing, until: `brief` 
 skill pages it names were opened; `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
 (`bench.sizes`); and there are both weights.
 
+**One size changes, all follows** ([page](skills/resize.md)): the ordered `finger`, `length` and `stone` rows are apart from
+the rows the photo was read at (`photo finger`, `photo stone`), and every other length is worked out from them, never
+typed. Before you hand over: `python -m bench.follow build.py photo.png out/`.
+
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.
 
