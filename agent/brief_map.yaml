@@ -232,7 +232,7 @@ parts:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_count'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle'
     skills: [agent/skills/prongs_and_studs.md, agent/skills/heads.md, agent/LIBRARY.md]
-    tools: ['engine/bench/part_library/woven.py#claws', 'engine/seats.py#prong_head', 'engine/seats.py#fancy_seat', 'engine/cad/heads.py', 'engine/cad/row_head.py', 'engine/bench/claws.py', 'engine/bench/measure.py']
+    tools: ['engine/bench/part_library/woven.py#claws', 'engine/seats.py#prong_head', 'engine/seats.py#fancy_seat', 'engine/cad/heads.py', 'engine/cad/row_head.py', 'engine/cad/free_prongs.py#head', 'engine/bench/claws.py', 'engine/bench/measure.py']
   - match: [head.bezel, setting.bezel_tube, head.illusion]
     stage: 3
     stones: true

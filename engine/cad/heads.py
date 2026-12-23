@@ -536,14 +536,18 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
               rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
-              crown_depth: float | None = None, base_mm: float | None = None) -> Part:
+              crown_depth: float | None = None, base_mm: float | None = None,
+              layout: list[Claw] | None = None) -> Part:
     """A claw (prong) head for any faceted cut: the claws, `rails` basket rails under the girdle, an optional gallery
     rail at the basket's foot, and the seat (cutter) of the stone. The stone sits on the seat plane z = 0; the basket
     foot is at z = -basket_depth × pavilion. n_claws: the photo's count (None: the bench rule's); claw_d: the design's
     claw Ø, a fragile stone's for one (None: the bench rule's). crown_depth: a crown instead of a basket: the claws
     open like a tulip from a small ring this far under the seat plane, with no rail between. base_mm: the basket's
-    foot this far under the seat plane, as measured on the piece (None: the bench rule's)."""
-    n_claws = claw_count(shape, L, W, n_claws)
+    foot this far under the seat plane, as measured on the piece (None: the bench rule's). layout: the claws where
+    they are (cad.free_prongs), instead of the cut's rule; n_claws, double, compass and v_tips are the rule's."""
+    if layout and (n_claws or double or compass or v_tips):
+        raise ValueError("a given layout says where every claw is: drop n_claws, double, compass and v_tips")
+    n_claws = len(layout) if layout else claw_count(shape, L, W, n_claws)
     L, W = dims(shape, L, W)
     pr = proportions(shape, W)
     single = claw_d or prong_d(W, karat, shape)
@@ -556,7 +560,7 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     else:  # a shallow cut still stands on a basket
         stance = Stance(-(base_mm or max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire)))
     base_z = stance.base_z
-    layout = claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
+    layout = layout or claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
     z_mid = zg + pr["girdle"] / 2
     at = _post(np.zeros(2), np.zeros(2), pd, stance, z_mid)
     posts = [_post(*(np.asarray(v, float) for v in c.foot or (c.xy, c.normal)), pd, stance, z_mid) for c in layout]

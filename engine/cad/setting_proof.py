@@ -1,0 +1,55 @@
+"""The checks a setting must pass, on the file the caster gets: the head stands on a plain ring, the ring is written as
+STL and read back, and the re-loaded mesh is measured: one casting, every stone through cad.quality.stone_checks
+(held all round, not lifting out, no metal in it) and the gauges through cad.quality.gauge_check (castability).
+
+    problems(part) -> []  when it passes, else one line per fault, naming the place and the number against its bar
+
+Debugging: proof_mesh(part) is the ring as delivered and its stones; export it and look."""
+from __future__ import annotations
+
+import io
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+import seats
+from cad import heads as H, quality as Q
+from cad.types import Assembly, Part
+
+R_IN = 8.66             # mm: US 7
+BAND_W, BAND_T = 2.4, 1.9
+SINK = 0.35             # mm the head's foot reaches into the band
+
+
+def _band() -> m3d.Manifold:
+    section = m3d.CrossSection.square((BAND_T, BAND_W), True).offset(-0.4, m3d.JoinType.Round).offset(
+        0.4, m3d.JoinType.Round, 2.0, 48)
+    return m3d.Manifold.revolve(section.translate((R_IN + BAND_T / 2, 0)), 192).rotate((90, 0, 0))
+
+
+def proof_mesh(part: Part):
+    """(the metal of a plain ring carrying `part`, as re-read from STL; its stones)."""
+    box = part.shape.bounding_box()
+    foot, reach = box[2], 0.5 * H.FOOT_SCALE * (box[3] - box[0])  # the band falls away under a wide head's feet
+    frame = np.eye(4)
+    frame[2, 3] = R_IN + BAND_T - SINK - reach ** 2 / (2 * (R_IN + BAND_T)) - foot
+    asm = Assembly()
+    asm.add(Part("shank", "shank", _band()), H.place(part, frame))
+    stl = io.BytesIO(asm.to_mesh().export(file_type="stl"))
+    return trimesh.load(stl, file_type="stl"), asm.stones()
+
+
+def problems(part: Part, karat: int = 18) -> list[str]:
+    mesh, stones = proof_mesh(part)
+    metal = seats.trimesh_to_manifold(mesh)
+    if metal.is_empty() or metal.status() != m3d.Error.NoError:
+        return ["the exported STL is not a closed solid"]
+    out = []
+    bodies = [b.volume() for b in metal.decompose() if b.volume() > 0.02]
+    if len(bodies) != 1:
+        out.append(f"{len(bodies)} loose bodies, not one casting")
+    out += Q.stone_checks(metal, stones, expected=len(part.stones))["problems"]
+    gauges = Q.gauge_check(mesh, kind="ring", karat=karat)
+    return out + [Q.reject_text(r) for r in gauges["rejects"]] + ([] if gauges["pass"] or gauges["rejects"]
+                                                                  else [f"gauges fail: {gauges['failing']}"])

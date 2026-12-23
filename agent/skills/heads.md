@@ -28,6 +28,12 @@ metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_
 A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held: no claw head. A large pave is slow:
 30 x 30 mm took 9 GB of memory.
 
+## Prongs where the photo has them (`engine/cad/free_prongs.py`)
+`claw_head` places prongs by a rule per cut. When the photo shows them elsewhere, give their bearings seen from the table
+(0 = the stone's length axis or point, counter-clockwise): `free_prongs.head('pear', 6.0, 4.0, [(0, 'v'), 120, 240])`.
+3 or more prongs, stones 1.2-10 mm wide, no side open over 145 deg; a refusal says which prong to add or move. Then
+`cad.setting_proof.problems(head)` must be empty: it checks the stone and the casting on the exported STL.
+
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
 with filleted corners mean a sheet; round wires crossing mean wires. On rg193 two judges refused thin wires and then
