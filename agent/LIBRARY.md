@@ -1,9 +1,9 @@
 # Parts library
 
 Parts with handles for a photo: positions traced on it, sizes in mm, counts. Each casts at its stated range and refuses
-outside it with words. Code: `engine/bench/library/`. What is still missing:
+outside it with words. Code: `engine/bench/part_library/`. What is still missing:
 [library_gaps.md](../analysis/audit_2026-12-23/library_gaps.md). To look at a part without Blender:
-`bench.library.show.show(metal, 'part.png')`.
+`bench.part_library.show.show(metal, 'part.png')`.
 
 ## Filigree petal or plate (`filigree.petal`)
 
