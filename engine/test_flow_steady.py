@@ -97,7 +97,8 @@ def discs_on_arms(n=18):
 
 SOUND = {'disc pendant': disc_pendant, 'band': band, 'rope': lambda: strands(3, 8, 0.8, 0.6),
          'lattice ring': lambda: strands(4, 5, 1.2, 0.55, both_hands=True)}
-BAD = {'balls on arms': balls_on_arms, 'necked rod': necked_rod, 'discs on arms': discs_on_arms}
+BAD = {'balls on arms': balls_on_arms, 'balls just over': lambda: balls_on_arms(16),  # 17 feeders, limit 16
+       'necked rod': necked_rod, 'discs on arms': discs_on_arms}
 
 
 def flow(mesh):
