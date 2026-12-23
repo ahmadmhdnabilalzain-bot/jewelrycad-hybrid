@@ -843,8 +843,7 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     at, p, i, d = tuple(k[ok] for k in at), p[ok], i[ok], d[ok]
     same = (clay.normal(p) * line.normals[i]).sum(1) > -.5                # not the far side of a thin wall
     at, p, i = tuple(k[same] for k in at), p[same], i[same]
-    raising = h.max() <= 0
-    old = _distances(clay, at, p, reach) if raising else clay.field[at]      # TODO: a cut's floor has the same grid ripple
+    old = _distances(clay, at, p, reach)
     off = p - line.points[i]
     flat = np.linalg.norm(off - (off * line.normals[i]).sum(1)[:, None] * line.normals[i], axis=1)
     round_ = np.sqrt(np.maximum(d[same] ** 2 - old ** 2, 0))              # along the skin where it turns a corner;
@@ -857,7 +856,8 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
         amount = _section(across, w[i], profile, sharp, clay.step)
     amount = amount * h[i] * np.clip((reach - np.abs(old)) / (reach - full), 0, 1)
     was = clay.field[at]
-    taken = np.clip(np.abs(amount) / clay.step, 0, 1)                   # what the stroke does not move stays as it was
+    # only what the stroke moves, and only where the new skin will be, takes the measured distance: the rest stays
+    taken = np.clip(np.abs(amount) / clay.step, 0, 1) * np.clip(2 - np.abs(was + amount) / clay.step, 0, 1)
     return _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
 
 

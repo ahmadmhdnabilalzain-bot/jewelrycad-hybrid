@@ -395,6 +395,18 @@ def test_a_wide_stroke_has_no_ripples():
         assert abs(proud(c, [0.0], .45)[0] - 1.0) < .008
 
 
+def test_a_wide_cut_has_no_ripples_on_its_floor():
+    az = np.linspace(-.5, .5, 200)
+    p = 8 * around(az, .45)
+    for sharp in (1.0, .3):
+        c = C.carve(dome(), C.Line(p, p / 8), 4.0, 1.0, sharp=sharp)
+        along = np.linspace(-.3, .3, 600)
+        for off in (0, .6, 1.2):
+            h = proud(c, along, .45 + off / 8)
+            assert np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (sharp, off, np.ptp(h))
+        assert abs(proud(c, [0.0], .45)[0] + 1.0) < .008
+
+
 DOWN = Camera(np.eye(3), 200.0, 10000.0, 400, 700, 800, 900)                # looks along -z at the dome, 52 px to the mm
 
 
