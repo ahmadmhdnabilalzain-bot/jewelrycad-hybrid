@@ -58,3 +58,33 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **A camera under 0.95 is not built on:** you get the flat outline and the question. Fix the marks, look at camera.png.
 - **Openwork:** draw one outline round each cluster (several plates for one head); ground seen inside becomes openings by
   itself. Without `thick_mm` an upright plate is as deep as its strokes are wide. A raised part (a bezel) is its own element.
+- **Earrings** (`bench.pair`, run by `bench.start` itself): each patch of the cut-out is one earring, read by the elements on
+  it, built face-up, delivered side by side and laid as photographed by `Piece.poses`; cast post seat and bought post on each.
+  A turned one: `camera: {left: {round: [..], nearer: [x, y]}}`. Where a post shows, its lean tells the
+  tilt the round outline misses: `{left: {tilt_deg: [lean, turn]}}`, and read the red in start.png. A mirror pair: describe the left only. Settings, links and
+  hooks are yours to build (engine/seats.py, cad/heads.py, findings.py).
+- **"flat draft, no depth"**: nothing was read yet, so no score is given.
+- **Pendant**: a library loop (cad.pendants.loop_bail) is added over the body's middle of weight and `Order.bail` is set, so it
+  can be signed off; `chain_width_mm` in order.json sizes it. Drawn a bail yourself, or want a tube or hidden one
+  (cad.pendants.tube_bail): `bail: none` in elements.yaml, then set `Order.bail`. The back is flat: hollow it yourself.
+- **Oval bangle**: one element `{shape: oval, points: [the tube's middle line, all round, 5 or more], width_px: tube}` and no
+  `camera:`. `inner_mm: [major, minor]` if the order says; without it 0.85 is assumed and the lean rests on that. The hinge,
+  clasp and boxes are yours (cad/bracelets).
+- **It takes several passes, and they are yours.** Run it, open start.png, correct what the red shows (an outline, the lean,
+  a depth, plate instead of dome: a dome only where the face visibly swells), run again. Three passes is normal.
+- **The overlap says nothing about depth or likeness.** A plate is a slab cut to the outline: it can score 0.9 and look
+  nothing like a claw setting. Turn it in the live bench and build the real parts.
+- **Stone boxes, motifs and heads on a band**: `{shape: plate, on: band, points: its outline, thick_mm: how far it stands out}`.
+  It is seated flat where the camera sees it, on an oval band or a ring's. For a bangle, ask the wearer's size (`inner_mm:`).
+- **A flat or domed piece seen at a slant: read the lean, do not assume face-on.** A stone's girdle: `camera: {round: [..],
+  nearer: [..], length: ..}`. A bail or jump ring: `camera: {loop: {outer: [rim], inner: [rim], seen_from: above}, length:
+  {ends: [[x, y], [x, y]], mm: ..}}`. An oval outline alone says nothing about the lean.
+- **A stud with one round stone**: `{shape: head, points: the girdle, claw_tips: [[x, y] of every tip]}` (their count and angle are read; `claws: n` alone
+  leaves the angle to the library).
+  `claw_px:` the width of a claw on the photo, else the bench rule's diameter. The basket's depth is the rule's: a
+  front photo does not show it.
+  On a view with the side showing (lean 40 degrees or more), `basket_low: [x, y]` (the foot's point furthest out) gives
+  the depth; else start.md says `depth not seen`: ask the customer instead of a dome or plate: the library's claw
+  head at that size, with its seat and the stone. Never draw such a stud as a slab.
+- **Stones**: each `shape: stones` field is seated in the front of the drafted body (beads up to 1.4 mm, the
+  library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.
