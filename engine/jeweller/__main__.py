@@ -7,7 +7,6 @@ import json
 import sys
 
 import stone_policy
-from bench import cutout
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -43,11 +42,7 @@ def main(argv=None) -> int:
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
     order = order_of(a)
-    try:
-        new_job(a.out, a.photo, order)
-    except cutout.NotPlain as e:
-        print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
-        return 3
+    new_job(a.out, a.photo, order)
     result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
                  hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))

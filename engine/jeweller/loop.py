@@ -125,8 +125,9 @@ class Job:
 
     # ---- the work ----
     def _opening(self) -> list[dict]:
-        content = [picture(Image.open(self.folder / 'photo.png').convert('RGB')),
-                   {'type': 'text', 'text': handbook.order_text(self.order)}]
+        photo = Image.open(self.folder / 'photo.png')
+        content = [picture(photo.convert('RGB')),
+                   {'type': 'text', 'text': handbook.order_text(self.order, uncut=photo.mode != 'RGBA')}]
         if self.state['talk'] > 1:
             notes = self.bench / 'notes.md'
             files = sorted(self.shop._stamps())[:200]
@@ -230,7 +231,8 @@ ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'ba
 
 def new_job(folder, photo, order: dict) -> Path:
     """Lay the photo on the bench. Upright, as a plain PNG: nothing of the customer's camera or place stays in it. A photo
-    with a background is cut out here, once, so agent and checker work on one file; raises cutout.NotPlain when it cannot."""
+    with a background is cut out here, once, so agent and checker work on one file. Where the background is too busy for
+    that, the job starts with the whole photo and the agent traces the piece (the `cut` tool): a background declines nothing."""
     folder = Path(folder)
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
     target = folder / 'photo.png'
@@ -240,10 +242,13 @@ def new_job(folder, photo, order: dict) -> Path:
             clean = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
             clean.info = {}
         if preprocess.load(clean)[1] is None:
-            res = cutout.cut(clean.convert('RGB'))
             clean.save(folder / 'photo_sent.png')
-            cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
-            clean = res.image
+            try:
+                res = cutout.cut(clean.convert('RGB'))
+                cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
+                clean = res.image
+            except cutout.NotPlain:
+                pass
         clean.save(target)
         shutil.copy(target, folder / 'bench' / 'photo.png')
         (folder / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
