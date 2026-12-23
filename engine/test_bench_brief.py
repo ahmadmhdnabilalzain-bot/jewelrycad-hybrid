@@ -283,6 +283,18 @@ def test_an_animal_and_every_piece_bring_their_design_pages():
     assert 'agent/skills/composition.md' in plain and 'agent/skills/animals.md' not in plain
 
 
+def test_a_style_a_figure_and_the_back_bring_their_pages():
+    def element(name):
+        return {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+    gulf = brief.brief(parse(reading_of(kind='necklace', elements=[element('style.gulf_bridal')]), 'r.yaml'))
+    assert 'agent/skills/styles_eastern.md' in gulf and 'murta' in gulf
+    assert 'agent/skills/styles_western.md' not in gulf and 'agent/skills/back.md' in gulf
+    deco = brief.brief(parse(reading_of(kind='pendant', elements=[element('style.art_deco')]), 'r.yaml'))
+    assert 'agent/skills/styles_western.md' in deco and 'calibr' in deco
+    figure = brief.brief(parse(reading_of(kind='pendant', elements=[element('motif.human')]), 'r.yaml'))
+    assert 'agent/skills/human_figure.md' in figure and 'agent/skills/human_figure.md' not in gulf
+
+
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
 # write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
 LEFT_OUT = [

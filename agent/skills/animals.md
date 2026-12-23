@@ -2,7 +2,7 @@
 
 What the animal must show, in what order to carve it, and what to leave out. Tools: [figures](figures.md); ready heads:
 [animal_heads](animal_heads.md).
-Numbers marked (judgement) are mine: the photo and the casting floors overrule them.
+Lines marked (judgement) have no source; sizes come from the photo and the casting floors.
 
 ## Which animal is it? Read the photo first
 
@@ -41,16 +41,12 @@ before reads as another animal.
    do them before any fur.
 7. **Mane or feathers or scales**, then the finest lines last. After polish-risk fixes look at the bare form again.
 
-## What to leave out, by head length (judgement)
+## What to leave out at small size
 
-A line must be at least 0.3 wide and 0.2 deep to survive casting and polish ([relief](relief.md), step 8). A detail that
-cannot be that large is left out, not shrunk. Exaggerate the few that stay (deeper brow, wider mouth line).
-
-| Head length | Carve | Leave out |
-|---|---|---|
-| under 6 mm | outline, brow, eye as almond and ball, ears, mouth line, two nostril pits | lids, teeth, whiskers, fur, scale rows |
-| 6 to 12 mm | plus upper lid, muzzle pads, nose plane, mane or crest in a few large locks | lower lid, whisker dots, single hairs, small teeth |
-| over 12 mm | plus lower lid, fangs and front teeth, tongue, ear hollow, fur grooves along the locks | whiskers (a wire that snaps), single barbs of feathers |
+A raised or cut line has a smallest width, height and spacing: the table of [relief](relief.md), step 8. A detail that
+cannot be that large on this head is left out, not shrunk. Exaggerate the few that stay (deeper brow, wider mouth line).
+Drop in this order, first to go first (judgement): whiskers and single barbs, teeth, lower lid, ear hollow, fur grooves,
+scale rows, upper lid, muzzle pads. Last to go: outline, ears, brow, eye, mouth line.
 
 A 4 mm head has no room for soft lids ([figures](figures.md), "Not solved"): there, the brow overhang carries the look.
 
@@ -78,7 +74,8 @@ A 4 mm head has no room for soft lids ([figures](figures.md), "Not solved"): the
 - A lock is a broad S or C shaped form with a pointed end, a midrib groove and a clear valley to its neighbour. Big first:
   decide the number of locks and rows from the photo, shortest at the face, longer toward neck and chest.
 - Each row lies over the roots of the next. Vary length and curl; never a comb of equal stripes, never noise texture.
-- Start at 3 to 5 locks a side on a small head, each at least 0.8 wide with a 0.3 valley (judgement).
+- On a small head use few large locks: each wide enough for its midrib groove and a valley to its neighbour, both at the
+  groove sizes of [relief](relief.md), step 8.
 - Tool: `lion.Row` for a lion; for any other, `clay.raise_` then `clay.carve` along traced lines, or `bench.foliage`.
 
 ## Feathers and wings

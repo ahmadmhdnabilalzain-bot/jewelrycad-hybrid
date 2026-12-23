@@ -11,6 +11,13 @@
 #       C = small retailer blogs, forums (PriceScope), marketplace listings.
 schema_version: 1
 sources:
+  # ---------------- regional styles ----------------
+  bakker.emirati_bride: {title: "Bakker and McKeown: From Cradle to Grave, a life story in jewelry (Brill, 2019)", url: "https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry", tier: A, access: snippet}
+  met.ottoman_pendant: {title: "The Met: Pendant, late 18th century, probably Turkey or Iraq", url: "https://www.metmuseum.org/art/collection/search/881757", tier: A, access: snippet}
+  vam.kundan: {title: "V&A: Traditional Indian jewellery making", url: "https://www.vam.ac.uk/articles/traditional-indian-jewellery-making", tier: A, access: snippet}
+  wiki.nagercoil: {title: "Wikipedia: Temple jewellery of Nagercoil", url: "https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil", tier: B, access: snippet}
+  wiki.tamil_jewellery: {title: "Wikipedia: Jewellery of Tamil Nadu", url: "https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu", tier: B, access: snippet}
+
   # ---------------- repo (measured) ----------------
   repo.conventions: {title: "CONVENTIONS.md: designer build rules measured on 50 STLs", url: "analysis/CONVENTIONS.md", tier: A, access: repo}
   repo.group_classic: {title: "GROUP_classic.md: classic ring photo->STL playbook", url: "analysis/pairs/GROUP_classic.md", tier: A, access: repo}
