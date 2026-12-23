@@ -78,6 +78,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
+| A whole organic piece that no tool above can make, with a generated form of it | `bench.general`: the form in the photo's pose and the order's size as one solid ([page](skills/general_body.md)); not for wires, chains, pavé or claws |
 | Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
 | Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |

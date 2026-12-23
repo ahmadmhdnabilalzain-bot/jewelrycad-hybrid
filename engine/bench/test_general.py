@@ -1,9 +1,14 @@
 """bench/general.py: a form turned and scaled any way comes back in the photo's pose and the order's size as a closed
-solid. Synthetic shapes, plain asserts, no network.
+solid, and a build that closes a see-through opening is refused. Synthetic shapes, plain asserts, no network.
 Run from engine/bench:  PYTHONPATH=.. uv run python test_general.py"""
+import json
+import tempfile
+from pathlib import Path
+
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from PIL import Image
 from scipy.spatial.transform import Rotation
 
 from bench import camera, fit_photo, general
@@ -49,6 +54,7 @@ def test_a_pendant_comes_back_in_the_photos_pose_and_the_orders_size():
 
     result, cam, report = general.build(loose(truth), mask, 'pendant', size_mm=float(truth.extents.max()))
 
+    assert report['refused'] == [], report['refused']
     assert result.mesh.is_watertight and result.report['bodies'] == 1
     assert report['overlap_with_photo'] > 0.93, report['overlap_with_photo']   # the bail stands over the top
     np.testing.assert_allclose(result.placed.extents, truth.extents, atol=0.3)  # x across, y up, z to the lens
@@ -79,6 +85,16 @@ def test_a_ring_is_stood_on_the_ordered_finger_with_the_photos_camera():
     assert abs(across.min() - 8.5) < 0.02, across.min()                         # the finger hole, exact
 
 
+def test_a_closed_opening_is_named_and_a_kept_one_is_not():
+    truth = pendant()
+    cam = camera.Camera(np.eye(3), 2000.0, 2000.0 * 24.0, 400.0, 400.0, 800, 800)
+    filled = truth.convex_hull
+
+    assert general.dropped_openings(truth, truth, cam) == []
+    dropped = general.dropped_openings(truth, filled, cam)
+    assert {'photo', 'front'} <= {d['view'] for d in dropped}, dropped
+
+
 def test_a_bracelets_ordered_length_is_its_size():
     truth = pendant()
     placed, _ = general.place(loose(truth), photo_of(truth), 'bracelet', order={'length_mm': 180.0})
@@ -93,6 +109,28 @@ def test_no_size_is_guessed():
         assert 'how large' in str(e), e
     else:
         raise AssertionError('a pendant was placed at a size nothing named')
+
+
+def test_the_command_writes_no_stl_for_a_refused_build():
+    truth = pendant()
+    original = general.freeform_blemish.check
+    general.freeform_blemish.check = lambda *a, **k: {'pass': False, 'failing': ['a pit that the sketch does not have']}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            loose(truth).export(tmp / 'form.stl')
+            rgba = np.zeros((800, 800, 4), np.uint8)
+            rgba[photo_of(truth)] = (200, 170, 80, 255)
+            Image.fromarray(rgba).save(tmp / 'photo.png')
+            (tmp / 'out').mkdir()
+            (tmp / 'out' / 'piece.stl').write_text('an earlier run')
+            code = general.main([str(tmp / 'form.stl'), str(tmp / 'photo.png'), str(tmp / 'out'),
+                                 '--kind', 'pendant', '--size', str(float(truth.extents.max()))])
+            report = json.loads((tmp / 'out' / 'report.json').read_text())
+            assert code == 1 and not (tmp / 'out' / 'piece.stl').exists()
+            assert report['refused'] and (tmp / 'out' / 'over.png').exists()
+    finally:
+        general.freeform_blemish.check = original
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 | [KNOWLEDGE.md](KNOWLEDGE.md) | How to ask the trade knowledge, and what wins when sources disagree |
 | [brief_map.yaml](brief_map.yaml), `examples/readings/` | The design brief of a new piece: a reading of the photo in, every rule, page, tool and similar piece out |
 | [`lessons/`](lessons) | What finished jobs taught: each job writes its own, `tools/lessons.py` pools them |
-| `skills/` | One page per technique (camera, wires, heads, pavé, relief, figures, chains and findings, pictures, [Blender's modelling tools](skills/blender.md), [layered leaves and scrolls](skills/foliage.md)), each with a worked example |
+| `skills/` | One page per technique (camera, wires, heads, pavé, relief, figures, chains and findings, pictures, [Blender's modelling tools](skills/blender.md), [layered leaves and scrolls](skills/foliage.md), [the general body](skills/general_body.md)), each with a worked example |
 | `examples/` | Finished pieces as runnable scripts, photo to signed-off STL |
 | [`engine/bench/`](../engine/bench) | The tools in its hand; the CAD, seats, checks and export of `engine/` behind them |
 | [`knowledge/`](../knowledge/expert), [`analysis/CONVENTIONS.md`](../analysis/CONVENTIONS.md) | The facts: gauges, settings, stones, casting, findings, designers' own files |
