@@ -208,7 +208,9 @@ for name, mesh in (('icosahedron', _split(trimesh.creation.icosphere(subdivision
 collet = trimesh.boolean.difference([trimesh.creation.box((4, 4, 2)), trimesh.creation.box((3, 3, 3))])
 chamfered = trimesh.convex.convex_hull([(x * a, y * b, z * c) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)
                                         for a, b, c in ((3, 2.8, .8), (2.8, 3, .8), (2.8, 2.8, 1))])
-for name, mesh in (('princess collet', collet), ('chamfered plate', chamfered)):
+stroke = trimesh.convex.convex_hull([(x, y, z) for x in (0, 8) for y, z in (
+    (-.5, 0), (.5, 0), (.5, .3), (-.5, .3), (.3, .5), (-.3, .5))])          # a chamfered letter stroke (met451447)
+for name, mesh in (('princess collet', collet), ('chamfered plate', chamfered), ('chamfered stroke', stroke)):
     assert D.measure(mesh)['faceting']['n'] == 0, (name, D.measure(mesh)['faceting'])
 # ... and the quality gate's reject names the faceting's own place and count, not the coarsest chord cell
 from cad import quality

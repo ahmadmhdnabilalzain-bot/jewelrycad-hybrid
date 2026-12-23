@@ -30,8 +30,9 @@ STL. Every length is in mm; lower is better unless stated.
                            it; `printer_ready` grades each region too. `kept_mask(mesh, reference)` marks the faces a
                            paved sculpt kept from its Tripo reference, so the sculpt is graded apart from its CAD.
     faceting               creases of CREASE_DEG or more that are a curve cut coarsely rather than a designed edge:
-                           both facets are over PRINTER's detail edge, alike in width (under SEAM_RATIO), and each runs
-                           on past another such crease, in the same sense, turning under COARSE_MAX_DEG (5 sides or more
+                           both facets are over PRINTER's detail edge, alike in width (under FACET_LIKE), and each runs
+                           on past another such crease to a like facet, in the same sense, turning alike (within
+                           FACET_TURN_DEG) and under COARSE_MAX_DEG (5 sides or more
                            a turn), over FACET_OUTLINE of each one's outline. {n, places}. Geometry cannot say whether such facets were meant, so any of them
                            reads "faceting not proven". Square edges and narrow chamfers are designed edges.
     finest                 (with `spots=n`) where the finest curved detail is, for the 100 % zoom crops of the job sheet
@@ -61,6 +62,8 @@ from scipy import sparse
 
 CREASE_DEG = 40.0      # adjacent facets turning more than this meet on a designed edge, not on a curve
 COARSE_MAX_DEG = 80.0  # a crease turning CREASE_DEG to this may be a coarse curve; 90 deg is a box's edge
+FACET_LIKE = 1.5        # facets of one curve: the wider under this many times the narrower ...
+FACET_TURN_DEG = 10.0   # ... and the turns round one facet within this of each other; chamfers are not such a run
 FACET_OUTLINE = 0.6     # ... and each of its two facets has this share of its outline on such creases
 FLAT_DEG = 0.05        # below this the pair is flat (planar regions say nothing about chord error)
 DETAIL_R_MM = 1.0      # local radius at or below this: fine curved detail (bead Ø0.35-0.65, prong tips, milgrain)
@@ -242,10 +245,18 @@ def coarse_faceting(m: trimesh.Trimesh, t: np.ndarray) -> dict:
     band = (t >= math.radians(CREASE_DEG)) & (t < math.radians(COARSE_MAX_DEG))
     a, b = patch[adj[band, 0]], patch[adj[band, 1]]
     sense = m.face_adjacency_convex[band].astype(int)
-    # per (facet, sense): how many facets it meets on such a crease
-    met = np.unique(np.concatenate([np.stack([a, b, sense], 1), np.stack([b, a, sense], 1)]), axis=0)
+    # per (facet, sense): the facets it meets on such a crease that are like it, and whether their turns agree
+    deg = np.tile(np.degrees(t[band]), 2)
+    ours, theirs, way = np.concatenate([a, b]), np.concatenate([b, a]), np.tile(sense, 2)
+    alike = np.maximum(width[ours], width[theirs]) < FACET_LIKE * np.minimum(width[ours], width[theirs])
+    ours, theirs, way, deg = ours[alike], theirs[alike], way[alike], deg[alike]
+    met = np.unique(np.stack([ours, theirs, way], 1), axis=0)
     runs = np.zeros((count, 2), int)
     np.add.at(runs, (met[:, 0], met[:, 2]), 1)
+    least, most = np.full((count, 2), np.inf), np.full((count, 2), -np.inf)
+    np.minimum.at(least, (ours, way), deg)
+    np.maximum.at(most, (ours, way), deg)
+    runs[most - least > FACET_TURN_DEG] = 0
     # ... and how much of each facet's outline is such creases: a facet of a coarse curve is bounded by them
     length = np.linalg.norm(np.diff(m.vertices[m.face_adjacency_edges], axis=1)[:, 0], axis=1)
     turns = t > math.radians(FLAT_DEG)
@@ -253,7 +264,7 @@ def coarse_faceting(m: trimesh.Trimesh, t: np.ndarray) -> dict:
     cut = creased >= FACET_OUTLINE * outline
     low, high = np.minimum(width[a], width[b]), np.maximum(width[a], width[b])
     coarse = ((runs[a, sense] >= 2) & (runs[b, sense] >= 2) & cut[a] & cut[b] & (low > PRINTER['detail_edge_mm'])
-              & (high < SEAM_RATIO * low))
+              & (high < FACET_LIKE * low))
     mid = m.vertices[m.face_adjacency_edges[band]][coarse].mean(axis=1)
     if not len(mid):
         return {'n': 0, 'places': []}
