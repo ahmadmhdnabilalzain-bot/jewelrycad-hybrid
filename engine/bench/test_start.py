@@ -19,6 +19,7 @@ from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import camera, fit_photo, start  # noqa: E402
+from bench.bail import check_bail  # noqa: E402
 
 
 def job(folder: Path, order: dict) -> Path:
@@ -289,6 +290,28 @@ def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_it
             'holes': [[[x, y], [x + 170, y], [x + 170, y + 170], [x, y + 170]] for x in (120, 310) for y in (120, 310)]}]}))
         again = start.start(folder)
         assert again['regions']['overlap'] > .9 and not again['parts'][0].get('read'), again
+
+
+def test_a_pendant_hangs_from_a_library_loop_at_its_top_and_says_where():
+    body = {'name': 'body', 'shape': 'plate', 'thick_mm': 1.2,
+            'points': [[round(float(300 + 120 * np.cos(a)), 1), round(float(400 + 120 * np.sin(a)), 1)]
+                       for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)]}
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant', 'chain_width_mm': 1.2})
+        im = Image.new('RGBA', (600, 700))                          # a solid disc, not the ring of `job`
+        ImageDraw.Draw(im).ellipse((180, 280, 420, 520), fill=(210, 170, 80, 255))
+        im.save(folder / 'photo.png')
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [body]}))
+        got = start.start(folder)
+        assert [p['name'] for p in got['parts']] == ['body', 'bail'], got['parts']
+        piece = run_build(folder)
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        assert check_bail(piece.metal, piece.order.bail) == [], check_bail(piece.metal, piece.order.bail)
+        assert piece.order.bail.chain_mm == 1.2
+    with tempfile.TemporaryDirectory() as tmp:                      # one drawn by the agent: none is added
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'bail': 'none', 'elements': [body]}))
+        assert [p['name'] for p in start.start(folder)['parts']] == ['body']
 
 
 if __name__ == '__main__':

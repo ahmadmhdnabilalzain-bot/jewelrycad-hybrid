@@ -25,6 +25,8 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from skimage.measure import approximate_polygon, find_contours
 
+from cad import pendants
+
 from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace
 from .checklist import Order
 from .flat_plate import FLOOR_MM
@@ -240,6 +242,22 @@ def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trim
     return _mesh(band, 'band under a head')
 
 
+def bail(anchor, inner_d: float, wire: float) -> trimesh.Trimesh:
+    """The library's fixed loop (cad.pendants.loop_bail) in the pendant's face plane, above `anchor`."""
+    return _mesh(pendants.loop_bail(anchor, inner_d, wire)[0], 'bail')
+
+
+def _hung(solids, chain_mm: float | None) -> dict:
+    """Where the loop goes: the top of the body over its middle of weight, so that it hangs level."""
+    body = join(solids)
+    made = m3d.Manifold(m3d.Mesh(np.asarray(body.vertices, np.float32), np.asarray(body.faces, np.uint32)))
+    anchor = pendants.top_on_line(made, float(body.center_mass[0]))
+    inner_d, wire = pendants.bail_size(chain_mm)
+    loop = dict(anchor=anchor.round(3).tolist(), inner_d=inner_d, wire=wire)
+    centre = pendants.loop_bail(**loop)[1]['centre']
+    return dict(loop=loop, centre=tuple(centre), chain=chain_mm or round(inner_d - pendants.CHAIN_PASS_MM, 2))
+
+
 def _mesh(made: m3d.Manifold, what: str) -> trimesh.Trimesh:
     if made.status() != m3d.Error.NoError or made.is_empty():
         raise ValueError(f'no solid came of this {what} ({made.status()}): its outline crosses itself or encloses nothing')
@@ -324,7 +342,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
     return out
 
 
-def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, heads: list) -> str:
+def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, heads: list, hung: dict | None = None) -> str:
     kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
     kept.setdefault('design', 'design')
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
@@ -336,14 +354,19 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
     for p in drawn:
         args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
         made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
+                f"start.bail(**{p['args']!r})" if p['shape'] == 'bail' else
                 f"start.solid({p['shape']!r}, {p['points']}, camera_of(photo), {p['plane']!r}{args})")
         body += [f"def part_{p['name']}(photo):", f'    return {made}', '', '']
     listed = ', '.join(f"Part('{p['name']}', part_{p['name']}, photo" + (", material='white')" if p['shape'] == 'stones' else ')')
                        for p in drawn)
     metal = ', '.join(f"part_{p['name']}(photo)" for p in drawn if p['shape'] != 'stones')
     apart = ', weld=False' if order['kind'] == 'earrings' else ''
+    hangs = ''
+    if hung:
+        hangs = f", bail=Bail({hung['centre']!r}, 'Z', {hung['chain']!r})"
+        body.insert(body.index('from bench.piece import Piece'), 'from bench.bail import Bail')
     body += ['def parts(photo):', '    from bench.live import Part', f'    return [{listed}]', '', '',
-             'def build(photo):', f'    return Piece(start.join([{metal}]{apart}), [], Order(**{kept!r}), camera_of(photo), [])', '']
+             'def build(photo):', f'    return Piece(start.join([{metal}]{apart}), [], Order(**{kept!r}{hangs}), camera_of(photo), [])', '']
     return '\n'.join(body)
 
 
@@ -454,12 +477,20 @@ def start(folder) -> dict:
         raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
     solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
+    hung = None
+    if order['kind'] == 'pendant' and not flat and spec.get('bail') != 'none':
+        hung = _hung([solids[p['name']] for p in drawn if p['shape'] != 'stones'], order.get('chain_width_mm'))
+        part = dict(name='bail', shape='bail', points=[], args=hung['loop'], plane=('top', 0.0), read='library loop, no photo')
+        solids['bail'] = bail(**hung['loop'])
+        box = cam.project(solids['bail'].vertices)[0]
+        part['box_px'] = [*box.min(0).round().tolist(), *box.max(0).round().tolist()]
+        parts, drawn = parts + [part], drawn + [part]
     welds: list = []
     join([solids[p['name']] for p in drawn if p['shape'] != 'stones'], welds, weld=order['kind'] != 'earrings')
     width = min(cut.width, fit_photo.WIDTH)
     have = np.logical_or.reduce([fit_photo.shadow(cam, s, width) for s in solids.values()])
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
-    build = _write_build(folder, _script(order, parts, cam, None if r_in is None else 2 * r_in, heads))
+    build = _write_build(folder, _script(order, parts, cam, None if r_in is None else 2 * r_in, heads, hung))
 
     picture(folder, cut, mask, have, parts)
 

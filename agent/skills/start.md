@@ -51,3 +51,6 @@ on an outline, so that shape, count and place are wrong only where the reading i
   tilt the round outline misses: `{left: {tilt_deg: [lean, turn]}}`, and read the red in start.png. A mirror pair: describe the left only. Settings, links and
   hooks are yours to build (engine/seats.py, cad/heads.py, findings.py).
 - **"flat draft, no depth"**: nothing was read yet, so no score is given.
+- **Pendant**: a library loop (cad.pendants.loop_bail) is added over the body's middle of weight and `Order.bail` is set, so it
+  can be signed off; `chain_width_mm` in order.json sizes it. Drawn a bail yourself, or want a tube or hidden one
+  (cad.pendants.tube_bail): `bail: none` in elements.yaml, then set `Order.bail`. The back is flat: hollow it yourself.
