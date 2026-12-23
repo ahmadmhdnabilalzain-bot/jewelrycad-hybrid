@@ -7,6 +7,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 import seats  # noqa: E402
+from cad import shanks  # noqa: E402
 
 TOOLS = yaml.safe_load((ROOT / 'knowledge/expert/cad_workflow/tools.yaml').read_text())
 
@@ -29,6 +30,13 @@ def test_claw_text_says_the_table():
     assert seats.prong_diameter(10.0) == 1.3
     assert 'about 0.15 × stone' not in read('knowledge/expert/bench_setting/README.md')
     assert '3–6 mm: **0.2 × D**' not in read('knowledge/expert/gems_settings/README.md')
+
+def test_a_shank_the_engine_builds_is_not_missing():
+    """TD-14"""
+    blocks = yaml.safe_load(read('knowledge/coverage/building_blocks.yaml'))['blocks']
+    for name, style in (('shank.split', 'split'), ('shank.split', 'bypass'), ('shank.twisted', 'twist')):
+        assert style in shanks.STYLES
+        assert blocks[name]['status'] == 'built' and 'engine/cad/shanks.py' in blocks[name]['engine'], name
 
 
 if __name__ == '__main__':
