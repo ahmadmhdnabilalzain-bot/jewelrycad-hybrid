@@ -24,6 +24,13 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
 
 Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true size; `shrink_factor` scales on request.
 
+## A fancy cut's seat in a plate or a sculpted form
+`seats.fancy_seat(shape, L, W, frame, depth)` cuts it for every cut the 3DM draws (`export.CUTS`): oval, pear, marquise,
+cushion, wedge, princess, emerald, radiant, asscher, heart, baguette, lozenge, trillion (a point at +x of `frame`). It
+cuts the seat only; the claws or bezel come from `cad/heads.py`. Calibrated trillion sides: 4 to 16 mm
+(`calibrated_sizes.csv` COL-088 to 098); its depth is `cut_proportions.csv` tr_depth_kd. No seat yet for kite or
+briolette: no proportions for them in `knowledge/`.
+
 ## Cubic zirconia cast in place, worked through
 | What | Value | Row |
 |---|---|---|
@@ -83,7 +90,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
     coat = pave.Field('coat', (clay.patch(form, cam, OUTLINE),), (1.5, 1.4, 1.3, 1.2, 1.1, 1.0, .9, .8), lay='centres',
                       at=clay.pick(form, cam, clicks), seen_mm=diameters)
     form = pave.iron(form, [coat], free=(eye_plate, nose), mirror=plane)       # before any line is carved
-    laid = pave.pave(form, [coat], order, free=(eye_plate, nose), mirror=plane, metal=metal, bead_over_mm=.25)
+    laid = pave.pave(form, [coat], order, free=(eye_plate, nose), mirror=plane, metal=metal, bead_over_mm=.25, fill=False)
     laid.report['problems']        # must be empty; then laid.metal and laid.stones go into the Piece
 
 1. **Region and free places** are parts of the clay. A `Patch` takes only the skin the camera sees; a `Ball` or `Box` also
@@ -92,9 +99,16 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
 2. **The lay is read off the photo**, not chosen: `honeycomb` (`along` = direction of its rows), `rows` (one
    `clay.trace_line` per row), `centres` (stones clicked one by one, each with its diameter; the only lay for mixed sizes).
    One `Field` per area with a size or lay of its own; all fields are settled together.
+   **Rows seen on the photo need no traced lines:** `find_stones` into `centres` keeps every row, size and spacing
+   (checked on three graded rows: no stone moved). `rows` is for a line of stones that was not found one by one.
 3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
+   A clicked stone seen more than one size outside `sizes` is refused: graded stones need all their sizes listed.
    A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
-   rest and take the ground between. Girdles stand 0.10 mm apart.
+   rest and take the ground between. Girdles stand 0.10 mm apart. Clicked stones read too large for their places take the
+   next size of the field down (`resized` in the report), so give `sizes` under the seen one (`fillers`). A clicked stone
+   that is still lost or past `gives_mm` is in `problems`, and travels on the stones: the sign-off fails the piece.
+   **Every stone of the photo clicked (or from `find_stones`): `fill=False`.** The default sets fillers in every open
+   place, stones the photo may not show (`stones` minus `laid_as_seen` in the report).
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
@@ -109,7 +123,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
 6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `clicked_over_the_outline` (these are pushed inwards and the row
    behind them loses a stone: widen the outline there by `over_mm`), `left_out_no_room` (stones of the lay
-   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room in six plans;
+   that met a neighbour or the outline: move the click or the outline), `resized` (clicked stones set a size down to stay on their places), `left_out_unheld` (three beads had no room in six plans;
    a stone that fell short chooses first in the next plan),
    `smaller_for_metal` and `left_out_thin` (under 0.35 mm of metal behind the seat: which stone took a smaller size or went; to
    keep it, `pave.thicken` before any line is carved),
@@ -144,7 +158,7 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
 Tools: `bench.stones_on_photo` finds the stones of the photo, `bench.stones_compare` lays ours beside them, `bench.stones_ground`
 measures the metal between them (first page of each shows the run). One element, as a reader would name it, in as many
 outlines as it has parts: a leaf split by its rib is two. Trace round the stones; bright metal inside the outline makes false
-stones. The build's side is read from the model through the photo's camera, not from a render.
+stones (plain gold round rows of stones no longer does). The build's side is read from the model through the photo's camera, not from a render.
 
 - **A FAIL means look, not that a reader would refuse it**: fields that readers passed fail too (below).
 - **A PASS speaks only of the numbers in its line.** `NOT READ` in the line names what the photo could not tell. Light, bead

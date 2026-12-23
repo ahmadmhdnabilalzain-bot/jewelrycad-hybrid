@@ -2,6 +2,8 @@
 
 Each link is a claw basket (seat.py) on solid roots; its +X side carries hinge half "a", its -X side half "b", so a
 link threads onto the next and the bought pin holds both (audit SURFACE-01: the old open tab slid out).
+A box clasp read in the photo is cast on the two end links (joints.box_clasp, with its safety catch when that was
+read too); otherwise the ends carry eyes, jump rings and a bought lobster (ends.py).
     tennis  the hinges sit as close to the stones as the claws and the knuckles allow (GLBR-0031)
     line    a solid bar of BAR_GAP carries the hinge away from the +X side, so it shows (GLBR-0013, SURFACE-26)
 
@@ -20,6 +22,7 @@ import export as E
 import findings as F
 import joints as J
 from joints.base import box
+from joints.box_clasp import EMBED as CLASP_EMBED
 
 from . import ends, seat, sizing
 from .model import BraceletError, Design, Piece
@@ -37,6 +40,7 @@ PAVILION_GAP = 0.2  # roots stay this far off the stone: only the basket touches
 BAR_GAP = 1.7  # the visible bar: gives the GLBR-0013 pitch (6.5-7.3 for 4 mm stones)
 BAR_W = 1.4  # its width; the designer's 0.70 x 0.65 bar carries an eye, this one carries a hinge leaf
 TAB_W = 2.2  # end tab: wider than the eye wire it carries
+SAFETY_FINDINGS = {"safety_catch", "finding.safety_catch"}
 
 
 @dataclass(frozen=True)
@@ -129,6 +133,23 @@ def _tabbed(metal: m3d.Manifold, s: Setting, sign: int, distance: float, karat: 
     return metal + _bar(s, sign, distance, TAB_W, karat) + fitting.eye, fitting
 
 
+def _clasp(design: Design, baskets: list, axis_z: float):
+    """The box clasp as read, along the bracelet: box (side "a") to -X, tongue to +X, origin at the mouth, wrist face
+    level with the links' underside. None when no box clasp was read."""
+    if "clasp.box" not in design.findings:
+        return None
+    width = max(b.stone.dims[1] for b in baskets) + 0.3  # as wide as the girdle frame; the spring may raise it
+    clasp = J.box_clasp(width, design.karat, safety=bool(design.findings & SAFETY_FINDINGS))
+    height = clasp.anchors["a"].thick
+    z = axis_z - F.karat_value(ROOT_T, "flat", design.karat) / 2 + height / 2
+    return clasp.placed(J.rotation_about((0, 0, 0), (0, 0, 1), -90)).placed(_shift(0.0, z))
+
+
+def _clasp_length(clasp) -> float:
+    """Closed length the clasp adds between the two end links it is fused to."""
+    return float(clasp.anchors["b"].point[0] - clasp.anchors["a"].point[0]) - 2 * CLASP_EMBED
+
+
 def _shift(x: float, z: float) -> np.ndarray:
     return np.hstack([np.eye(3), [[float(x)], [0.0], [float(z)]]])
 
@@ -156,8 +177,9 @@ def _layout(settings: tuple, bar: float, run: float) -> Layout:
     return Layout(chain, tuple(centres), tuple(axes), run)
 
 
-def _links(layout: Layout, bar: float, karat: int) -> tuple:
-    """([metal of each link in place], start fitting, finish fitting); equal inner links are built once."""
+def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
+    """([metal of each link in place], start fitting, finish fitting); equal inner links are built once. With a box
+    clasp the end links are plain-tabbed, the clasp halves are fused on afterwards and there are no fittings."""
     last = len(layout.settings) - 1
     halves: dict = {}
 
@@ -168,12 +190,17 @@ def _links(layout: Layout, bar: float, karat: int) -> tuple:
 
     whole: dict = {}
     out, fittings = [], []
+    def tab(metal, s, sign, distance):
+        if clasp:
+            return metal + _bar(s, sign, distance, TAB_W, karat), None
+        return _tabbed(metal, s, sign, distance, karat)
+
     for i, (s, x) in enumerate(zip(layout.settings, layout.centres)):
         if i == 0:
-            metal, fitting = _tabbed(s.basket.metal, s, -1, x, karat)
+            metal, fitting = tab(s.basket.metal, s, -1, x)
             metal = _hinged(metal, s, "a", s.reach + bar, karat)
         elif i == last:
-            metal, fitting = _tabbed(start_half(s), s, 1, layout.run - x, karat)
+            metal, fitting = tab(start_half(s), s, 1, layout.run - x)
         else:
             if id(s) not in whole:
                 whole[id(s)] = _hinged(start_half(s), s, "a", s.reach + bar, karat)
@@ -195,20 +222,44 @@ def build(design: Design) -> Piece:
     baskets = [seat.basket(g.shape, g.length, g.width, karat, g.material) for g in design.gems]
     axis_z = _axis_height(baskets, karat)
     settings = tuple(_setting(b, axis_z, karat) for b in baskets)
-    layout = _layout(settings, bar, target - ends.closing_length(karat))
-    metals, ring_a, ring_b = _links(layout, bar, karat)
+    clasp = _clasp(design, baskets, axis_z)
+    closing = _clasp_length(clasp) if clasp else ends.closing_length(karat)
+    layout = _layout(settings, bar, target - closing)
+    metals, *fittings = _links(layout, bar, karat, clasp)
+    if clasp:  # the box closes the finish end, the tongue starts the run: one closed length apart
+        a, b = (clasp.anchors[side].point[0] for side in "ab")
+        for i, side, mouth in ((-1, "a", layout.run - CLASP_EMBED - a), (0, "b", CLASP_EMBED - b)):
+            metals[i] = clasp.placed(_shift(mouth, 0.0)).fuse(metals[i], side).as_original().simplify(SLIVER)
+        box_at = layout.run - CLASP_EMBED - a
 
     names = [f"link_{i:02d}" for i in range(len(metals))]
     pins = [f"pin_{i:02d}" for i in range(len(layout.axes))]
     joint = link_joint(karat)
     pin = joint.body("pin").solid
     hardware = [(n, pin.translate([x, 0, s.axis_z])) for n, x, s in zip(pins, layout.axes, layout.settings)]
-    links = [*zip(names, names[1:]), *zip(names, pins), (names[0], ring_a[0]), (names[-1], ring_b[0])]
+    links = [*zip(names, names[1:]), *zip(names, pins)]
+    if clasp:
+        levers = [(body.name, body.solid.translate([float(box_at), 0, 0])) for body in clasp.bodies if not body.cast]
+        links += [(names[-1], n) for n, _ in levers]
+        _latches(metals, levers, layout.run + closing)
+        fitted, bought = levers, clasp.bought
+    else:
+        (ring_a, ring_b) = fittings
+        links += [(names[0], ring_a[0]), (names[-1], ring_b[0])]
+        fitted, bought = [ring_a, ring_b], ends.bought(karat, design.findings)
     stones = [seat.placed(s.basket, x)[1] for s, x in zip(layout.settings, layout.centres)]
-    return Piece(design.kind, list(zip(names, metals)), layout.run + ends.closing_length(karat), target, stones,
-                 [*hardware, ring_a, ring_b], links,
-                 [*(dict(b, qty=b["qty"] * len(pins)) for b in joint.bought), *ends.bought(karat)],
-                 _notes(design, layout, how))
+    return Piece(design.kind, list(zip(names, metals)), layout.run + closing, target, stones, [*hardware, *fitted],
+                 links, [*(dict(b, qty=b["qty"] * len(pins)) for b in joint.bought), *bought],
+                 _notes(design, layout, how) + (list(clasp.notes) if clasp else []))
+
+
+def _latches(metals: list, levers: list, length: float) -> None:
+    """The two end links are one closed length apart as built; brought together, the clasp must hold."""
+    box_side = J.base.union([metals[-1], *(m for _, m in levers)])
+    tongue_side = metals[0].translate([float(length), 0, 0])
+    free = J.escape_offset(box_side, tongue_side, tilts=False)
+    if free is not None or J.check.overlap(metals[-1], tongue_side) > 1e-4:
+        raise BraceletError(f"line: the box clasp does not latch (tongue free at offset {free})")
 
 
 def _notes(design: Design, layout: Layout, how: str) -> list:

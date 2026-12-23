@@ -8,13 +8,20 @@ description of the photo, and never from another ring that looks like it.
 One finished piece in 60 minutes. Look at the clock at each mark and write the minute in `log.md`
 ([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
 
-| By minute | Must be true | If it is not |
-|---|---|---|
-| 10 | photo read, the per-element questions answered, brief read, camera saved, every element with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
-| 18 | a coarse build (step 0.07) of every element, and the coarse look at it by one fresh reader (below) | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
-| 30 | what the coarse look named is changed in the construction and shown to a new fresh reader (the same look, once more); only then fine detail and casting fixes | keep the worst two changes, name the rest |
-| 35 | first sign-off running, and the three readers packed from the same build | no new detail; finish what is in the build |
-| 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
+**Look after every change**, many small looks and not a few big ones: the live bench ([page](skills/live_bench.md), as the
+agent `bench_look`) puts the piece beside the photo in seconds. Change one thing, look, keep it or take it back. Name the
+parts of `build.py` from the first element on, so that only the changed one is built again.
+
+| By minute | Must be true | Looks by then | If it is not |
+|---|---|---|---|
+| 10 | photo read, the per-element questions answered, brief read, camera saved, every element with its tool | 5: the first parts, `over` | decide hidden sides and open questions yourself, write the decisions, start building |
+| 18 | a coarse build (step 0.07) of every element, each a named part, and the coarse look at it by one fresh reader (below) | 30: each element after each change, its `box`, one free view | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
+| 30 | what the coarse look named is changed in the construction and shown to a new fresh reader (the same look, once more); only then fine detail and casting fixes | 60: `matt` for every depth, `side` and `under` | keep the worst two changes, name the rest |
+| 35 | first sign-off running, and the three readers packed from the same build | 70 | no new detail; finish what is in the build |
+| 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | 100: after each fix, in its `box` | hand over that build with its differences and failures named |
+
+**The first step** (seconds a run): `python -m bench.start <job>` (from `engine/`) writes a first `build.py` on the photo's
+outline and a page of what was read ([how](skills/start.md)).
 
 **The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
 draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
@@ -64,7 +71,7 @@ it asks for more, build what the photo shows.
 
 A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
 `over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)).
+`pave.Field` ([page](skills/stones.md)); with every stone given, `pave.pave(.., fill=False)`.
 
 ## 4. Choose the construction for each element
 
@@ -75,15 +82,21 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | A row of large stones across the top (shared claws or a bar); a channel eternity | `engine/cad/row_head.py`, `engine/channel_band.py`: [page](skills/stones.md) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
+| A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
+| Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
+| Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
-| Raised or sunk letters, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
+| A name or a word, any script, raised or engraved, read back from the solid | `bench.words` ([page](skills/relief.md)) |
+| Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
-| Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
+| Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
+| Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
 | Raised leaves or petals wrapped round a turned form: a collar, a bangle's side, a bail | `bench.wrapped_leaf.leaf(place, Leaf(...))`: midrib, grooves and rim, facets already under the detail bar |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
+| Seeing the piece beside the photo after every change, part by part | `bench.live` ([page](skills/live_bench.md)) |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
 In `engine/cad`, these serve only the old automatic path (`job.py`) and are not for the workbench: `intent`, `plan`,

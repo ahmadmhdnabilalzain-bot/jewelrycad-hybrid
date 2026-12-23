@@ -13,13 +13,16 @@ sandbox is read as data (no pickles) and refused when it does not fit.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import re
 import shutil
 import sys
+import time
 import traceback
-from dataclasses import asdict, dataclass, fields, replace
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +36,7 @@ from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 
-from . import factory
+from . import factory, likeness
 
 MAX_FACES = 12_000_000
 NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
@@ -152,13 +155,25 @@ class Handover:
     out: Path                              # outside the agent's folder
     judge: object                          # callable(photo, pictures, facts) -> verdict
     tries: int = 0
+    seconds: dict = field(default_factory=dict)   # what each stage of the last try took
+    _own: object = None                           # the lighter build, started beside the pictures
+
+    @contextlib.contextmanager
+    def _timed(self, stage: str):
+        start = time.monotonic()
+        try:
+            yield
+        finally:
+            self.seconds[stage] = round(time.monotonic() - start, 1)
+            print(f'hand_over {self.tries}: {stage} {self.seconds[stage]} s', file=sys.stderr, flush=True)
 
     def __call__(self, notes: str) -> dict:
         self.tries += 1
+        self.seconds, self._own = {}, None
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
         rep = self.check(out, notes)
-        rep |= {'folder': str(out), 'notes_for_the_factory': notes}
+        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
@@ -183,7 +198,8 @@ class Handover:
         photo.unlink(missing_ok=True)
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
         try:
-            piece, digest = self._rebuilt(out)
+            with self._timed('rebuild'):
+                piece, digest = self._rebuilt(out)
         except Refused as e:
             return no(str(e))
         wrong = order_differences(self.order, piece.order)
@@ -203,21 +219,34 @@ class Handover:
     def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
-            rep = versions.standard(piece, out, self.photo)
+            wrong, overlay = likeness.against_photo(self.photo, piece)
+        except ValueError as e:
+            raise Refused(str(e)) from e
+        if wrong:
+            overlay.save(out / 'likeness.png')
+            raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        try:
+            with self._timed('sign_off'):
+                rep = versions.standard(piece, out, self.photo)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
         measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')}
         try:
-            sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
+            with self._timed('sheet'):
+                sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
         except ValueError as e:                              # poses that do not fit the castings
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
         if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
             raise Refused(*rep['failing'], **more)
-        pictures |= look.matt(piece, out / 'pictures')          # a mirror polish hides how deep the relief is
-        verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
+        with ThreadPoolExecutor(1) as beside:                   # a program of its own, so it costs no time of its own
+            self._own = beside.submit(self._rebuilt, out, True)
+            with self._timed('matt'):
+                pictures |= look.matt(piece, out / 'pictures')      # a mirror polish hides how deep the relief is
+        with self._timed('judge'):
+            verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
         if not verdict['same_piece']:
             raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
                           *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
@@ -227,7 +256,8 @@ class Handover:
 
     def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
-        light, why_not = self._lighter(piece, rep, out)
+        with self._timed('lighter'):
+            light, why_not = self._lighter(piece, rep, out)
         more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None and rep['grams'] > REASON_UP_TO_G:
@@ -240,10 +270,12 @@ class Handover:
     def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
         """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
         try:
-            own = self._rebuilt(out, light=True)
+            own = self._own.result() if self._own else self._rebuilt(out, light=True)
             lighter = own and own[0]
             if lighter and (other := _differs(piece, lighter)):
                 return None, f'it has {other} than the standard'
+            if lighter and (other := likeness.other_shape(piece, lighter)):
+                return None, other
             return versions.lightweight(piece, rep, out, lighter, self.photo)
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
@@ -255,6 +287,8 @@ class Handover:
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
                                                *(['light'] if light else [])], 30, writable=packed)
         try:
+            if code is None and self.workshop.deadline is not None and time.monotonic() >= self.workshop.deadline:
+                raise Refused("the job's time ran out while the checker was rebuilding the piece; build.py is not at fault")
             if code != 0:
                 raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
             if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):
