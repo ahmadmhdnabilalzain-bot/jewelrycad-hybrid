@@ -38,6 +38,18 @@ def test_the_camera_is_found_with_no_clicks():
     assert F.miss(got, form(), mask)['worst_mm'] < .25
 
 
+def test_a_form_that_is_not_the_photos_shape_gets_no_camera():
+    mask = F.shadow(seen((60, -40, 100)), form())
+    other = form().apply_scale((1.0, 2.0, 1.0))
+    try:
+        F.auto_camera(other, mask, marks=[((0, 0, 0), (300, 300))])
+    except ValueError as e:
+        assert 'no camera found' in str(e) and 'by hand' in str(e), e
+    else:
+        raise AssertionError('a camera was handed out for a form of another shape')
+    assert F.auto_camera(other, mask, marks=[((0, 0, 0), (300, 300))], accept_low=True).overlap < .95
+
+
 def test_the_right_form_passes_and_a_stretched_one_is_refused_in_mm():
     cam, mask = seen(), F.shadow(seen(), form())
     assert F.refuse(cam, form(), mask, .3)['worst_mm'] < .1

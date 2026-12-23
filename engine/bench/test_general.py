@@ -74,8 +74,12 @@ def test_a_ring_is_stood_on_the_ordered_finger_with_the_photos_camera():
     mask = photo_of(truth, rot)
     marks = []      # the head's top corners, as clicked on the photo: they settle which side is seen
     cam = camera.Camera(rot, 2000.0, 2000.0 * 24.0, 400.0, 400.0, 800, 800)
+    placed, _ = general.FF.place_sketch(loose(truth), general.FF.Request(part='ring', kind='ring',
+                                                                         finger_hole=general.FF.FingerHole(17.0)))
+    # a mark is a place on the form as placed on the finger, which is turned and shifted against `truth`
+    onto = trimesh.registration.icp(truth.vertices, placed, max_iterations=100, scale=False, reflection=False)[0]
     for p in ([3.5, 2.0, 13.0], [-1.5, -2.0, 13.0]):
-        marks.append((p, cam.project(np.array(p))[0]))
+        marks.append((trimesh.transform_points([p], onto)[0], cam.project(np.array(p))[0]))
 
     result, cam, report = general.build(loose(truth), mask, 'ring', bore_mm=17.0, marks=marks)
 
