@@ -21,7 +21,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, stone_plan, swivel
+from bench import claws, finish, machines, stone_gap, stone_plan, swivel
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
@@ -144,6 +144,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]
+    crowded, near = stone_gap.problems(stones)
+    failing += crowded
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
@@ -156,7 +158,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes']
+    notes += holes['notes'] + near
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
