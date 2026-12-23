@@ -71,7 +71,8 @@ NECK = 0.55              # the air round a dot, an eye and an unjoined letter of
 BACK, SETBACK = 1.0, 1.0    # thickness of the hidden structure, and how far it lies behind the front (judgement)
 BAR, NECK_W = 0.65, 0.65
 FRONT, FUSE = 1.1, 0.1     # the letters' own plate, and how far the bar behind reaches into it
-RING_BAR, DOT_GAP = 0.9, 0.42      # the bar that carries the chain; air between the dots of one letter      # width of a bar between letters (it carries the chain) and of a dot's neck (judgement)
+RING_BAR, DOT_GAP = 0.9, -0.08     # the bar that carries the chain; the dots of one letter touch (their overlap)      # width of a bar between letters (it carries the chain) and of a dot's neck (judgement)
+CONTACT = 0.8      # the least neck where two letters, or a dot and its letter, rest on each other
 BAR_REACH = 5.0             # the longest open bar between two letters: longer bends in wear (judgement)
 RING_AIR = 0.55             # a ring stands this far off its end letter, held from behind
 NOTCH = 0.25             # no inside corner of a cut-out plate is sharper: a saw and a file cannot work it (judgement)
@@ -517,14 +518,137 @@ def _gathered(marks: np.ndarray) -> np.ndarray:
             continue
         centres = [np.argwhere(q).mean(0) for q in group]
         middle = np.mean(centres, axis=0)
-        for scale in np.arange(0.4, 1.01, 0.05):
+        for scale in np.arange(0.4, 1.01, 0.025):
             moved_to = [np.roll(q, np.round((scale - 1) * (c - middle)).astype(int), (0, 1))
                         for q, c in zip(group, centres)]
-            if all(ndi.distance_transform_edt(~a)[b].min() * PITCH >= DOT_GAP
-                   for a, b in itertools.combinations(moved_to, 2)):
+            if all((a & b).sum() * PITCH ** 2 <= 0.03 for a, b in itertools.combinations(moved_to, 2)):
                 break
         out |= np.logical_or.reduce(moved_to)
     return out
+
+
+def _new_eyes(a: np.ndarray, b: np.ndarray) -> bool:
+    """Would the two together close a space that neither closes alone? A new loop reads as another letter."""
+    ink = [m.any(k) for k in (1, 0) for m in (a | b,)]
+    box = tuple(slice(max(int(np.argmax(i)) - 2, 0), len(i) - int(np.argmax(i[::-1])) + 2) for i in ink)
+    a, b = np.pad(a[box], 16), np.pad(b[box], 16)
+
+    def closed(m):      # a slit under 2 * NOTCH shuts as well: a file cannot open it and the eye reads it shut
+        m = _closed(m, NOTCH)
+        return (ndi.binary_fill_holes(m) & ~m).sum()
+    return (closed(a | b) - closed(a) - closed(b)) * PITCH ** 2 > 0.02
+
+
+def _contact(a: np.ndarray, b: np.ndarray, patches: int = 1) -> bool:
+    """Do the two overlap by a sound neck: CONTACT long and a fifth of a millimetre deep, in at most `patches` places
+    (two dots may both touch)?"""
+    lab, n = ndi.label(a & b, np.ones((3, 3)))
+    if not 0 < n <= patches:
+        return False
+    spans = [((r.stop - r.start) * PITCH, (c.stop - c.start) * PITCH) for r, c in ndi.find_objects(lab)]
+    return any(max(s) >= CONTACT and min(s) >= 0.2 for s in spans)
+
+
+def _slid(mask: np.ndarray, rows: int = 0, cols: int = 0) -> np.ndarray:
+    return np.roll(mask, (rows, cols), (0, 1))       # the canvas has room round the word: nothing wraps
+
+
+def _touching(split: list) -> list:
+    """Letters that do not join, drawn together until they rest on each other: from the left, each next piece comes in
+    until a sound neck forms that closes no new loop and keeps both pieces' dots free. Where there is no such place it
+    stays where it was, and a bar behind holds it."""
+    out, placed, taken = [], np.zeros_like(split[0][0]), np.zeros_like(split[0][0])
+    gone = 0
+    for body, marks in split:
+        body, marks = _slid(body, cols=-gone), _slid(marks, cols=-gone)
+        if out:
+            air = _dilated(taken, SD._disk(round(NECK / PITCH)))
+            clear = _dilated(placed, SD._disk(round(NECK / PITCH)))
+            first = None
+            for k in range(0, round(5.0 / PITCH), 2):
+                near, dots = _slid(body, cols=-k), _slid(marks, cols=-k)
+                if (dots & clear).any() or (near & air).any():
+                    break       # a dot of either would run into the other letter
+                if not (near & placed).any():
+                    continue
+                first = k if first is None else first
+                if (k - first) * PITCH > 0.45:      # a touch, not one letter run into the other
+                    break
+                if (near & placed).sum() > 2 * CONTACT / PITCH * 0.6 / PITCH:
+                    break       # pushed into the letter
+                if _contact(placed, near) and not _new_eyes(placed, near):
+                    body, marks, gone = near, dots, gone + k
+                    break
+        placed, taken = placed | body, taken | marks
+        out.append((body, marks))
+    return out
+
+
+def _onto_letters(split: list) -> list:
+    """Each letter's dots (and a hamza) moved straight down or up until they rest on it, two or three touching each
+    other; where that would close a loop, touch another letter or take them far from their place, they stay."""
+    bodies = [b for b, _ in split]
+    out = []
+    for i, (own, mine) in enumerate(split):
+        others = np.logical_or.reduce([b | m for j, (b, m) in enumerate(split) if j != i] or [np.zeros_like(own)])
+        air = _dilated(others, SD._disk(round(NECK / PITCH)))
+        kept = np.zeros_like(mine)
+        rest = mine.copy()
+        for group in _grouped(mine, DOT_GAP + 0.15):
+            dots = np.logical_or.reduce(group)
+            rest &= ~dots
+            rows, cols = np.nonzero(dots)
+            column = own[:, cols.min():cols.max() + 1].any(1)
+            below, above = np.flatnonzero(column[:rows.min()]), np.flatnonzero(column[rows.max():])
+            gap_below = rows.min() - below[-1] if below.size else np.inf
+            gap_above = above[0] if above.size else np.inf
+            way = -1 if gap_below <= gap_above else 1
+            moved, first = dots, None
+            for k in range(2, round(3.0 / PITCH), 2):
+                there = _slid(dots, rows=way * k)
+                if (there & (air | kept | rest)).any():
+                    break
+                if not (there & own).any():
+                    continue
+                first = k if first is None else first
+                if (k - first) * PITCH > 0.7:       # a pointed dot goes further in before its neck is long enough
+                    break
+                if (there & own).sum() > 0.5 * dots.sum():
+                    break
+                if _contact(own, there, 3) and not _new_eyes(own | kept, there):
+                    moved = there
+                    break
+            kept |= moved
+        out.append((own, kept | rest))
+    assert len(out) == len(bodies)
+    return out
+
+
+def _crevices(metal: np.ndarray) -> np.ndarray:
+    """The slits and sharp corners narrower than 2 * NOTCH, as metal; none that would shut a mouth into a new hole."""
+    fill = _closed(metal, NOTCH) & ~metal
+    was = ndi.binary_fill_holes(metal) & ~metal
+    now = ndi.binary_fill_holes(metal | fill) & ~(metal | fill)
+    lab, _ = ndi.label(now)
+    new = np.isin(lab, list(set(np.unique(lab[now])) - set(np.unique(lab[now & was]))))
+    bits, _ = ndi.label(fill, np.ones((3, 3)))
+    return fill & ~np.isin(bits, list(set(np.unique(bits[ndi.binary_dilation(new, iterations=2) & fill])) - {0}))
+
+
+def _calm(body: np.ndarray, base: int) -> np.ndarray:
+    """The underside of joined letters as one calm line: the small notches the font leaves where letters meet, filled.
+    Only shallow ones, with the stroke right above them; no eye is closed and no tooth is touched."""
+    filled = _closed(body, 1.4) & ~body
+    near = _dilated(body, SD._disk(round(0.3 / PITCH)))
+    above = np.zeros_like(body)
+    for k in range(1, round(0.45 / PITCH)):
+        above[:-k] |= body[k:]
+    under = np.zeros_like(body)
+    for k in range(1, round(1.2 / PITCH)):
+        under[k:] |= body[:-k]
+    more = body | (filled & near & above & ~under & ~ndi.binary_fill_holes(body))
+    more[base + round(0.4 / PITCH):] = body[base + round(0.4 / PITCH):]       # round the baseline only
+    return body if _new_eyes(body, more) else more
 
 
 def _hidden_end(end: np.ndarray, width: float, front: np.ndarray) -> bool:
@@ -569,13 +693,17 @@ def _held_from_behind(split: list, style: Style, base: int, what: str) -> tuple[
     eyes = ndi.binary_fill_holes(body) & ~body
     band = range(base, base + int(0.4 * style.height / PITCH))
     back = np.zeros_like(body)
-    for a, b in itertools.pairwise(bodies):
-        back |= _span(a, b, eyes, band, what)
+    for k in range(1, len(bodies)):
+        a, b = np.logical_or.reduce(bodies[:k]), bodies[k]
+        if not _contact(a, b):
+            back |= _span(bodies[k - 1], b, eyes, band, what)
     for own, mine in split:     # one neck for a letter's dots, behind, to its own piece only
         others = body & ~own
         target = np.argwhere(own & ~eyes)[::7]
         for group in _grouped(mine, DOT_GAP + 0.15):
             dots = np.logical_or.reduce(group)
+            if _contact(own, dots, 3):
+                continue
             rows = np.flatnonzero(dots.any(1))
             hamza = (rows[-1] - rows[0]) * PITCH >= 3.0
             middle = np.argwhere(dots).mean(0)
@@ -602,8 +730,53 @@ def _held_from_behind(split: list, style: Style, base: int, what: str) -> tuple[
             else:
                 raise LetteringError(f"lettering, dots of {what}: a dot has no short way behind to its own letter; "
                                      f"raise or engrave it on a plate")
-    rings, centres = _rings(split, back, what)
+    rings, centres = _rings_on(split, what) or _rings(split, back, what)
     return back | rings[1], rings[0], centres
+
+
+def _rings_on(split: list, what: str) -> tuple[tuple, list] | None:
+    """Two rings at one height resting directly on the end letters or their shoulders; None when no height takes both."""
+    letters = np.logical_or.reduce([b | m for b, m in split])
+    body = np.logical_or.reduce([b for b, _ in split])
+    marks = np.logical_or.reduce([m for _, m in split])
+    outer, out = EYE_HOLE_R + EYE_WALL, round((EYE_HOLE_R + EYE_WALL) / PITCH)
+    ink = np.flatnonzero(letters.any(0))[[0, -1]]
+    near_dot = _dilated(marks, SD._disk(round(NECK / PITCH)))
+    free = ndi.distance_transform_edt(~letters) * PITCH     # how far from the writing: the ring's hole stays open
+    low = int(np.argwhere(letters)[:, 0].mean() + 0.7 / PITCH)
+    r, c = np.ogrid[-out:out + 1, -out:out + 1]
+    away = np.hypot(r, c) * PITCH
+    disc, ring = away <= outer, (away <= outer) & (away >= EYE_HOLE_R)
+    best = None
+    for row in range(low, min(int(np.flatnonzero(letters.any(1))[-1]), len(letters) - out - 1), 6):
+        found = []
+        for side in (-1, 1):
+            start = int(ink[int(side > 0)])
+            for column in range(start + side * out, start - side * 2 * out, -side * 2):
+                if not out <= column < letters.shape[1] - out:
+                    continue
+                box = slice(row - out, row + out + 1), slice(column - out, column + out + 1)
+                if not (disc & body[box]).any():
+                    continue
+                if (disc & near_dot[box]).any() or free[row, column] < EYE_HOLE_R + 0.3:
+                    break
+                if 0.25 <= (ring & body[box]).sum() * PITCH ** 2 <= 1.3:
+                    whole = np.zeros_like(letters)
+                    whole[box] = disc
+                    if _new_eyes(letters, whole):       # a space shut between ring and letter reads as a loop
+                        continue
+                    found.append((row, column, box))
+                    break
+        if len(found) == 2:
+            cost = abs(row - low - round(0.8 / PITCH))
+            if best is None or cost < best[0]:
+                best = cost, found
+    if best is None:
+        return None
+    rings = np.zeros_like(letters)
+    for _, _, box in best[1]:
+        rings[box] |= ring
+    return (rings, np.zeros_like(rings)), [(row, column) for row, column, _ in best[1]]
 
 
 def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
@@ -748,7 +921,7 @@ def set_strokes(text: str, style: Style) -> Strokes:
                 r.marks |= r.hamza
             if layered:     # the dots stand free: nothing between a dot and its letter is filled
                 clean = _mouths_opened(_cleaned(r.body, r.body, GAUGES["cut_out"].eye))
-                r.body = _closed(clean, NOTCH) & ~r.marks     # no inside corner a file cannot work
+                r.body = _closed(_calm(clean, int(round(-r.v0 / PITCH))), NOTCH) & ~r.marks     # no inside corner a file cannot work
                 r.mask = r.body | r.marks
             else:
                 r.mask = _cleaned(r.body | r.marks, r.body, GAUGES["cut_out"].eye)
@@ -757,6 +930,8 @@ def set_strokes(text: str, style: Style) -> Strokes:
     cols = _columns(rasters, style, word.text, layered)
     pad = int(math.ceil((5.0 if layered else 1.0) / PITCH))     # room for the rings beside the ends
     split = _side_by_side(rasters, cols, pad)
+    if layered:
+        split = _onto_letters(_touching(split))
     masks = [b | m for b, m in split]
     letters = np.logical_or.reduce(masks)
     joints, bars, back, centres = np.zeros_like(letters), [], None, []
@@ -769,7 +944,10 @@ def set_strokes(text: str, style: Style) -> Strokes:
         else:
             joints, bars = _joints(masks, rows)
             joints |= _filled_slits(letters | (joints & ~eyes), GAUGES["cut_out"].eye)
-        joints &= ~letters & ~eyes
+        if layered:     # crevices where two things rest on each other, too small to cast or polish, filled
+            joints |= _filled_slits(letters | joints, GAUGES["cut_out"].eye)
+            joints |= _crevices(letters | joints)
+        joints &= ~letters & (~eyes if not layered else True)
     i, j = np.nonzero(letters)
     if style.mirror:
         masks, joints = [m[:, ::-1] for m in masks], joints[:, ::-1]

@@ -2,6 +2,7 @@
 solid): true dots held from behind, no false joins, the hidden structure, level rings, saw and file; three of them
 built and read back. Latin plates built: seated, nothing added that reads as a stroke."""
 import functools
+import itertools
 import math
 import tempfile
 import types
@@ -85,36 +86,41 @@ def plates():
 
 
 def dots_of(mask):
-    """The dots of a mask one by one: a round wider than a crumb leaves the diamonds."""
-    lab, n = ndi.label(ndi.binary_opening(mask, SD._disk(int(0.34 / L.PITCH))))
-    return [lab == k for k in range(1, n + 1)]
+    """The dots of a mask one by one, also where two touch: a disc round each middle, which lies 0.3 or more in."""
+    far = ndi.distance_transform_edt(mask) * L.PITCH
+    top = (far >= 0.3) & (far >= ndi.maximum_filter(far, footprint=SD._disk(round(0.4 / L.PITCH))) - 1e-9)
+    lab, n = ndi.label(ndi.binary_dilation(top, SD._disk(round(0.15 / L.PITCH))))
+    return [(lab == k) & mask for k in range(1, n + 1)]
 
 
-def dots_held(s):
-    """Every dot of the front is reached from behind by metal that runs on into a letter or the bar."""
-    body, _ = ndi.label(s.back | s.bodies | (s.marks & s.back), np.ones((3, 3)))
-    main = 1 + int(np.argmax(ndi.sum(s.bodies, body, range(1, body.max() + 1))))
-    return all((dot & s.back).sum() * L.PITCH ** 2 > 0.1 and (body[dot] == main).any() for dot in dots_of(s.marks))
+def rests(s, own, dots):
+    """The dots overlap their own letter by a neck, or stand off it on a neck behind that reaches it."""
+    if L._contact(own, dots, 3):
+        return True
+    body, _ = ndi.label(s.back | own, np.ones((3, 3)))
+    return bool(set(np.unique(body[dots & s.back])) & set(np.unique(body[own])) - {0})
 
 
 def test_dots_are_true_dots(tmp=None):
-    """Each joined piece shows as many dots as its letters have, each whole, at least the floor across, with air round
-    it in front and held from behind."""
-    for name, s in plates():
+    """Each joined piece shows as many dots as its letters have, each whole and at least the floor across, resting on
+    its own letter."""
+    for name, s in [*plates(), *[(n, built(n).strokes) for n in ("ثريا", "ريم", "أروى")]]:
         for text, piece in s.pieces:
             want = sum(DOTS.get(c, 0) for c in text)
-            found = dots_of(piece & s.marks)
+            lab, _ = ndi.label(piece & s.marks, np.ones((3, 3)))       # the large hamza is no dot
+            small = [lab == k for k, (r, _) in enumerate(ndi.find_objects(lab), 1) if (r.stop - r.start) * L.PITCH < 3.0]
+            found = dots_of(np.logical_or.reduce(small)) if small else []
             assert len(found) == want, (name, text, "dots", len(found), want)
-            for dot in found:
-                assert 2 * ndi.distance_transform_edt(dot).max() * L.PITCH >= 0.6, (name, text, "a dot under the floor")
-                away = ndi.distance_transform_edt(~dot) * L.PITCH
-                assert away[s.bodies].min() >= L.NECK - 0.2, (name, text, "a dot on a stroke", float(away[s.bodies].min()))
-                rest = s.marks & ~ndi.binary_dilation(dot, iterations=2)
-                assert not rest.any() or away[rest].min() >= L.GAUGES["cut_out"].eye - L.PITCH, (name, text, "dots touch")
-        assert dots_held(s), (name, "a dot hangs on nothing")
-    s = dict(plates())["زينب"]          # planted: a dot with its neck filed off
-    cut = replace(s, back=s.back & ~ndi.binary_dilation(dots_of(s.marks)[0], SD._disk(20)))
-    assert not dots_held(cut), "a loose dot was not seen"
+            for dot in found:     # found by a middle 0.3 in: at least 0.6 across
+                assert dot.any(), (name, text, "a dot under the floor")
+        assert not dot_faults(s), (name, dot_faults(s))
+    s = built("زينب").strokes          # planted: a letter's dot moved off into the air
+    lab, _ = ndi.label(s.marks, np.ones((3, 3)))
+    group = lab == 1
+    moved = np.roll(group, 160, 0)
+    lost = replace(s, marks=(s.marks & ~group) | moved, back=s.back & ~ndi.binary_dilation(moved, iterations=60),
+                   pieces=[(t, (m & ~group) | (moved if (m & group).any() else False)) for t, m in s.pieces])
+    assert dot_faults(lost), "a loose dot was not seen"
 
 
 def test_hamza_is_whole_and_large():
@@ -126,26 +132,22 @@ def test_hamza_is_whole_and_large():
         big = [k for k, (rows, _) in enumerate(boxes, 1) if (rows.stop - rows.start) * L.PITCH >= 3.0]
         dots = sum(DOTS.get(c, 0) for c in name)
         assert len(big) == 1 and len(boxes) == 1 + dots, (name, "marks", len(boxes), "large", len(big), "dots", dots)
-        assert (s.back & (lab == big[0])).any(), (name, "the hamza is not held")
+        assert rests(s, s.bodies, lab == big[0]), (name, "the hamza is not held")
         assert not back_faults(s) and not ring_faults(s), (name, back_faults(s), ring_faults(s))
 
 
 def dot_faults(s):
-    """A letter's dots stand together, and what holds a dot touches no letter but its own piece's."""
+    """A letter's dots touch each other and rest on their own piece, never on another; a loose one reaches it behind."""
     faults = []
-    front = s.letters | s.joints
-    runs, _ = ndi.label(s.back & ~front, np.ones((3, 3)))
+    lab, _ = ndi.label(s.marks, np.ones((3, 3)))
     for text, piece in s.pieces:
-        found = dots_of(piece & s.marks)
-        for dot in found:
-            away = ndi.distance_transform_edt(~dot) * L.PITCH
-            near = [away[o].min() for o in found if o is not dot]
-            if sum(DOTS.get(c, 0) for c in text) == len(found) > 1 and len(text) == 1 and min(near) > 0.55:
-                faults.append(f"dots of {text} apart")
-            for k in set(np.unique(runs[ndi.binary_dilation(dot, iterations=3)])) - {0}:
-                touched = ndi.binary_dilation(runs == k, iterations=3) & s.bodies
-                if (touched & ~piece).any():
-                    faults.append(f"a dot of {text} hangs on another letter")
+        own, others = piece & s.bodies & ~s.marks, s.bodies & ~piece
+        for k in set(np.unique(lab[piece & s.marks])) - {0}:
+            group = lab == k
+            if not rests(s, piece & s.bodies, group):
+                faults.append(f"a dot of {text} rests on nothing")
+            if (group & others).any():
+                faults.append(f"a dot of {text} touches another letter")
     return faults
 
 
@@ -163,19 +165,19 @@ def bar_faults(s):
         if ends < 2:
             faults.append("an end stands out")
     rings = ndi.binary_dilation(s.joints, iterations=round(2.5 / L.PITCH))
-    wide = 2 * ndi.distance_transform_edt(open_run & ~rings).max() * L.PITCH
+    wide = 2 * ndi.distance_transform_edt(open_run & ~rings).max(initial=0) * L.PITCH
     if wide > 1.1:       # one bar 0.65, or two that meet
         faults.append(f"a bar {wide:.2f} wide")
     return faults
 
 
-def test_dots_and_bars_as_a_goldsmith_hangs_them():
+def test_bars_as_a_goldsmith_hangs_them():
     for name, s in [*plates(), *[(n, built(n).strokes) for n in ("ثريا", "ريم", "أروى")]]:
-        assert not dot_faults(s) and not bar_faults(s), (name, dot_faults(s), bar_faults(s))
+        assert not bar_faults(s), (name, bar_faults(s))
     s = built("محمد").strokes      # planted: a stub sticking out past the word
-    row, col = np.argwhere(s.back)[np.argmax(np.argwhere(s.back)[:, 0])]
-    stub = s.back.copy()
-    stub[row:row + 60, col - 12:col + 12] = True
+    row, col = np.argwhere(s.letters)[np.argmax(np.argwhere(s.letters)[:, 0])]
+    stub = np.zeros_like(s.back)
+    stub[row - 10:row + 60, col - 12:col + 12] = True
     assert "an end stands out" in bar_faults(replace(s, back=stub)), "a bar end in the air was not seen"
 
 
@@ -188,15 +190,66 @@ def test_hamza_hollow_is_clear():
         assert not (s.back & ~s.marks)[inner].any(), (name, "a neck shows inside the hamza")
 
 
-def test_no_false_joins(tmp=None):
-    """In front, a letter that does not join on its left stays apart from the next one."""
-    for name, s in plates():
-        lab, _ = ndi.label(s.letters | s.joints, np.ones((3, 3)))
-        for k, (text, piece) in enumerate(s.pieces):
-            for other, mask in s.pieces[k + 1:]:
-                assert not set(lab[piece]) - {0} & set(lab[mask]), (name, "joined", text, other)
-                gap = ndi.distance_transform_edt(~piece)[mask].min() * L.PITCH
-                assert gap >= L.GAUGES["cut_out"].eye, (name, "no gap", text, other, float(gap))
+def join_faults(s):
+    """Letters that do not join rest on each other at one neck or stand clearly apart, and no contact makes a loop."""
+    faults = []
+    bodies = [(t, m & s.bodies) for t, m in s.pieces]
+    for k, (text, a) in enumerate(bodies):
+        for other, b in bodies[k + 1:]:
+            if (a & b).any():
+                if not L._contact(a, b):
+                    faults.append(f"{text} and {other} touch by no sound neck")
+                if L._new_eyes(a, b):
+                    faults.append(f"{text} and {other} close a loop")
+            elif ndi.distance_transform_edt(~a)[b].min() * L.PITCH < L.GAUGES["cut_out"].eye:
+                faults.append(f"{text} and {other} nearly touch")
+    return faults
+
+
+def test_letters_rest_on_each_other_or_stand_apart(tmp=None):
+    touching = 0
+    for name, s in [*plates(), *[(n, built(n).strokes) for n in ("وداد", "سلطان", "أروى")]]:
+        assert not join_faults(s), (name, join_faults(s))
+        touching += sum(L._contact(a & s.bodies, b & s.bodies) for (_, a), (_, b) in itertools.pairwise(s.pieces))
+    assert touching >= 10, ("letters that rest on each other, not on a bar", touching)
+    s = built("وداد").strokes          # planted: one letter pushed hard into the next
+    (t, a), (u, b) = s.pieces[:2]
+    into = replace(s, pieces=[(t, np.roll(a, 80, 1)), (u, b)], bodies=s.bodies | np.roll(a, 80, 1))
+    assert join_faults(into), "a letter run into the next was not seen"
+
+
+def ragged(solid, depth):
+    """The furthest the outline of a section strays from its own smoothed curve, mm, away from corners."""
+    worst = 0.0
+    rings = solid.rotate((90, 0, 0)).slice(-depth).to_polygons()      # y is -depth
+    assert rings, "nothing at this depth"
+    for ring in rings:
+        ring = np.asarray(ring)
+        step = np.linalg.norm(np.diff(ring, axis=0, append=ring[:1]), axis=1)
+        along = np.arange(0, step.sum(), 0.02)
+        if len(along) < 60:
+            continue
+        at = np.concatenate([[0], np.cumsum(step)])
+        closed = np.vstack([ring, ring[:1]])
+        line = np.stack([np.interp(along, at, closed[:, k]) for k in (0, 1)], 1)
+        fit = ndi.gaussian_filter1d(line, 4, axis=0, mode="wrap")          # 0.08 mm: finer than any stroke's curve
+        rough = ndi.gaussian_filter1d(line, 15, axis=0, mode="wrap")     # a corner is still a turn at 0.3 mm
+        way = np.gradient(rough, axis=0)
+        turn = np.angle(np.exp(1j * np.diff(np.arctan2(way[:, 1], way[:, 0]), append=np.arctan2(way[0, 1], way[0, 0]))))
+        corner = ndi.binary_dilation(np.abs(turn) > 0.03, iterations=15)
+        if (~corner).any():
+            worst = max(worst, float(np.linalg.norm(line - fit, axis=1)[~corner].max()))
+    return worst
+
+
+def test_edges_are_calm(tmp=None):
+    p = L.name_plate("وداد", font="naskh")
+    depth = p.top - L.FRONT / 2
+    assert ragged(p.solid, depth) < 0.03, ("a ragged edge", ragged(p.solid, depth))
+    x = np.linspace(0, 6, 601)      # planted: a bar whose top ripples 0.06 every 0.2
+    top = np.stack([x, 1 + 0.06 * np.sin(2 * math.pi * x / 0.2)], 1)
+    saw = m3d.CrossSection([np.vstack([[0, 0], [6, 0], top[::-1]])]).extrude(p.top).rotate((90, 0, 0))
+    assert ragged(saw, depth) >= 0.03, "a saw-toothed edge was not seen"
 
 
 def back_faults(s):
@@ -210,7 +263,7 @@ def back_faults(s):
     if (s.back & ~ndi.binary_dilation(firm, SD._disk(4))).sum() * L.PITCH ** 2 > 0.05:
         faults.append("thinner than a neck")
     rows, front = np.flatnonzero(s.back.any(1)), np.flatnonzero((s.letters | s.joints).any(1))
-    if rows[0] < front[0] or rows[-1] > front[-1]:
+    if rows.size and (rows[0] < front[0] or rows[-1] > front[-1]):      # no back at all: nothing to hide
         faults.append("lower or higher than the letters")
     open_run, _ = ndi.label(s.back & ~(s.letters | s.joints))
     if any(math.hypot(a.stop - a.start, b.stop - b.start) * L.PITCH > L.BAR_REACH + 0.6
@@ -231,7 +284,7 @@ def test_back_is_hidden_and_firm():
 
 
 def ring_faults(s):
-    """Two rings, level, above the middle of the metal, clear of the writing and held from behind."""
+    """Two rings, level, above the middle of the metal, at the two ends, their holes open, each held."""
     (ul, vl), (ur, vr) = s.bails
     U, V = s.grid.centres()
     faults = []
@@ -239,14 +292,15 @@ def ring_faults(s):
         faults.append("not level")
     if min(vl, vr) < V[s.letters | s.joints | s.back].mean() + 0.3:
         faults.append("not above the middle")
-    ink, clear = U[s.letters], L.EYE_HOLE_R + L.EYE_WALL + 0.5 - L.PITCH     # outside the word, clear by 0.5
-    if ul > ink.min() - clear or ur < ink.max() + clear:
-        faults.append("not outside the word")
+    ink, width = U[s.letters], 2 * (L.EYE_HOLE_R + L.EYE_WALL)
+    if ul > ink.min() + width or ur < ink.max() - width:
+        faults.append("not at the end of the word")
     for u, v in s.bails:
         r = np.hypot(U - u, V - v)
-        if r[s.letters].min() < L.EYE_HOLE_R + L.EYE_WALL:
-            faults.append("on a letter or dot")
-        if not (s.back & (r < L.EYE_HOLE_R + L.EYE_WALL) & s.joints).any():
+        ring = (r >= L.EYE_HOLE_R) & (r < L.EYE_HOLE_R + L.EYE_WALL)
+        if r[s.letters].min() < L.EYE_HOLE_R + 0.2:
+            faults.append("its hole is filled")
+        if not ((ring & s.bodies).sum() * L.PITCH ** 2 >= 0.2 or (ring & s.back).any()):
             faults.append("not held")
     return faults
 
@@ -312,9 +366,10 @@ if __name__ == "__main__":
     test_dots_are_true_dots()
     test_hamza_is_whole_and_large()
     test_hamza_hollow_is_clear()
-    test_dots_and_bars_as_a_goldsmith_hangs_them()
-    test_no_false_joins()
+    test_bars_as_a_goldsmith_hangs_them()
+    test_letters_rest_on_each_other_or_stand_apart()
     test_back_is_hidden_and_firm()
+    test_edges_are_calm()
     test_rings_level()
     test_outlines()
     with tempfile.TemporaryDirectory() as d:
