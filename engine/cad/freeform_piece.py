@@ -2,7 +2,7 @@
 `missing`, a PlanGap, a kind with no builder), the piece is built from the 3D sketch with exact CAD on top, so the job
 never stops and nothing is left out without a word.
 
-    asm, rep, mesh = build_piece(spec, sketch, id_mm=17.3, karat=18, intent=design_intent_dict_or_None)
+    asm, rep, mesh, placed = build_piece(spec, sketch, id_mm=17.3, karat=18, intent=design_intent_dict_or_None)
 
 On top of the body: the finger hole at the ordered size, a real seat for every stone of the reading (claws, bezel or
 beads, engine/seats.py through cad/freeform_function.py), a bail or post pad on a pendant or an earring. The result is
@@ -202,7 +202,7 @@ def _claims(spec, mesh: trimesh.Trimesh, stones: list, sketch: trimesh.Trimesh) 
 
 def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, size_mm: float | None = None,
                 karat: int = 18, intent: dict | None = None, fit_stones: list = (), order: dict | None = None,
-                framed: bool = False) -> tuple[Assembly, dict, trimesh.Trimesh]:
+                framed: bool = False) -> tuple[Assembly, dict, trimesh.Trimesh, trimesh.Trimesh]:
     """The whole piece as one general body with its exact CAD (module docstring)."""
     if sketch is None:
         raise FreeformError("piece", spec.piece.category, "no 3D sketch to build from (no paid call is made here)")
@@ -230,26 +230,26 @@ def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, si
            "general": general, "category": spec.piece.category, "cast_bodies": result.report["bodies"],
            "stone_places": {f"stones[{i}]": v for i, v in places.items()}, "content": content_rep,
            "freeform": result.report, "seconds": result.report["seconds"]}
-    return asm, rep, result.mesh
+    return asm, rep, result.mesh, result.placed
 
 
 def step_general_body(spec, sketch, intent: dict | None, fit, id_mm: float | None, karat: str, order: dict,
                       material) -> tuple:
-    """The job's step (engine/job.py cad_geometry): (mesh, gems, claims), report. material(colour) -> the render
+    """The job's step (engine/job.py cad_geometry): (mesh, gems, claims, placed sketch), report. material(colour) -> the render
     material of a stone of that colour, as for an exact build (job.gem_material)."""
     if spec is None or sketch is None:
         missing = "the reading" if spec is None else "a 3D sketch"
         raise FreeformError("piece", "job", f"the general body needs {missing}")
-    mesh, placed, rep = isolated(spec, sketch, id_mm=id_mm, karat=int(str(karat).rstrip("k")), intent=intent,
+    mesh, sketch_placed, stones, rep = isolated(spec, sketch, id_mm=id_mm, karat=int(str(karat).rstrip("k")), intent=intent,
                                  fit_stones=list(getattr(fit, "stones", None) or []), order=order,
                                  framed=fit is not None)  # cad.fit hands the job its sketch framed and sized
     groups = [spec.stones[int(k[7:-1])] for k in rep["stone_places"]]
     colours = [g.colour for g in groups for _ in range(g.count)]
     gems = []
-    for s, colour in zip(placed, colours):
+    for s, colour in zip(stones, colours):
         s.material = material(colour)
         gems.append(s.to_export())
-    return (mesh, gems, rep["claims"]), {**rep, "faces": len(mesh.faces), "watertight": bool(mesh.is_watertight),
+    return (mesh, gems, rep["claims"], sketch_placed), {**rep, "faces": len(mesh.faces), "watertight": bool(mesh.is_watertight),
                                          "volume_mm3": round(float(mesh.volume), 2),
                                          "verdict": "warn"}  # named in the report: built by the general path
 
@@ -257,8 +257,8 @@ def step_general_body(spec, sketch, intent: dict | None, fit, id_mm: float | Non
 # --- in a process of its own -------------------------------------------------------------------------------------
 
 def isolated(spec, sketch: trimesh.Trimesh, limit_s: float = BUILD_LIMIT_S, **options
-             ) -> tuple[trimesh.Trimesh, list, dict]:
-    """(metal mesh, StonePlacements, report) of `build_piece`, built in a child process."""
+             ) -> tuple[trimesh.Trimesh, trimesh.Trimesh, list, dict]:
+    """(metal mesh, placed sketch, StonePlacements, report) of `build_piece`, built in a child process."""
     with tempfile.TemporaryDirectory(prefix="general_body_") as tmp:
         out = Path(tmp)
         # pickle only between this process and its own child, in a private temporary folder (as cad/isolate.py)
@@ -279,7 +279,8 @@ def isolated(spec, sketch: trimesh.Trimesh, limit_s: float = BUILD_LIMIT_S, **op
             raise FreeformError("piece", spec.piece.category, f"the build crashed ({how})")
         z = np.load(out / "mesh.npz")
         mesh = trimesh.Trimesh(z["vertices"], z["faces"], process=False)
-        return mesh, *pickle.loads((out / "piece.pkl").read_bytes())
+        placed = trimesh.Trimesh(z["placed_vertices"], z["placed_faces"], process=False)
+        return mesh, placed, *pickle.loads((out / "piece.pkl").read_bytes())
 
 
 def _child(folder: str) -> None:
@@ -288,12 +289,13 @@ def _child(folder: str) -> None:
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="cad step: %(message)s")
     try:
         spec, vertices, faces, options = pickle.loads((out / "input.pkl").read_bytes())
-        asm, rep, mesh = build_piece(from_dict(spec), trimesh.Trimesh(vertices, faces, process=False), **options)
+        asm, rep, mesh, placed = build_piece(from_dict(spec), trimesh.Trimesh(vertices, faces, process=False), **options)
     except Exception as e:  # noqa: BLE001 - every failure crosses the process border by name
         logging.exception("failed")
         (out / "failed.json").write_text(json.dumps({"type": type(e).__name__, "message": str(e)}))
         sys.exit(1)
-    np.savez(out / "mesh.npz", vertices=mesh.vertices, faces=mesh.faces)
+    np.savez(out / "mesh.npz", vertices=mesh.vertices, faces=mesh.faces, placed_vertices=placed.vertices,
+             placed_faces=placed.faces)
     (out / "piece.pkl").write_bytes(pickle.dumps((asm.stones(), rep)))
 
 

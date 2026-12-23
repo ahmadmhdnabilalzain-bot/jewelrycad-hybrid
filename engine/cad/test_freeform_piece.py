@@ -65,6 +65,38 @@ def test_only_what_was_measured_is_claimed_as_built():
     assert all(any(f.startswith(f"not built: {k}") for f in failing) for k in unbuilt), failing
 
 
+def _through_the_job(spec, order):
+    """job.cad_geometry on a non-ring whose exact CAD stops by name: (what the general body got, cad_info)."""
+    import job
+    placed, got = trimesh.creation.box((4, 4, 4)), {}
+
+    class PlanGap(Exception):
+        pass
+
+    def gap(*a):
+        raise PlanGap("no builder")
+
+    def body(*a):
+        got["order"] = a[6]
+        return (trimesh.creation.box((5, 5, 5)), [], [], placed), {"stone_places": {}}
+
+    keep = job.step_cad_intent, P.step_general_body
+    job.step_cad_intent, P.step_general_body = gap, body
+    try:
+        out = job.cad_geometry(job.Steps(), lambda n, m: m, trimesh.creation.box((1, 1, 1)), spec, {}, "18k", True,
+                               None, None, Path("."), order=order)
+    finally:
+        job.step_cad_intent, P.step_general_body = keep
+    return got, out[5], placed
+
+
+def test_a_non_ring_general_body_is_compared_with_its_placed_sketch():
+    """It was compared with nothing, so a chain built as a solid rod passed (FF-02)."""
+    spec = DesignSpec(piece=Piece(category="pendant", type="pendant.figure"))
+    _, info, placed = _through_the_job(spec, None)
+    assert info["rebuilt_from"] is placed, info["rebuilt_from"]
+
+
 def test_no_sketch_stops_by_name():
     try:
         P.step_general_body(_spec(), None, None, None, 17.3, "18", {}, lambda c: c)
@@ -128,7 +160,7 @@ def test_a_measured_stone_facing_the_finger_is_laid_on_the_head():
 def test_whole_ring_with_a_stone():
     """The finished solid: closed, one body, the hole at the size, the stone seated, the report naming the path."""
     stone = StoneGroup(role="centre", shape="round", count=1, arrangement="solitaire", setting="bezel", size_rel=0.15)
-    mesh, stones, rep = P.isolated(_spec([stone]), _ring(), id_mm=17.3, karat=18)
+    mesh, _, stones, rep = P.isolated(_spec([stone]), _ring(), id_mm=17.3, karat=18)
     assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1
     assert len(stones) == 1 and rep["stone_places"] == {"stones[0]": "laid on the face"}
     hits, _, _ = mesh.ray.intersects_location([[0, 0, 0]] * 4, [[1, 0, 0], [-1, 0, 0], [0, 0, -1], [0, 0, 1]],
