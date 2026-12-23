@@ -23,6 +23,9 @@ import factory_notes
 import final_check
 import weight
 from bench import claws, finish, machines, stone_gap, stone_plan, swivel
+from bench.camera import Camera
+from bench.flat_camera import camera_line
+from bench import words as lettered
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
@@ -47,6 +50,8 @@ class Order:
     stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
+    ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
+    seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
 
     def __post_init__(self):
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
@@ -194,7 +199,8 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
-             assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None) -> dict:
+             assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
+             camera: Camera | None = None, words: tuple = ()) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -203,7 +209,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     as_set: Piece.as_set, the metal with the claws pushed over (bench.claws). `metal` is what is cast and delivered; only
     whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
     holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
-    says so)."""
+    says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
+    words: Piece.words, each read back from the written file (bench.words)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -219,11 +226,15 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif stones:
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
+    if order.seal:
+        remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
+    seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
+    print(seen_by)
     # the early check, on the built mesh: the written file is judged below
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     early = analyse() if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
-    told = [*remarks, *finish.plating_lines(plated), *soft]
+    told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
     if told:
         meta['warnings'] = told
     files, grams, gate = _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set,
@@ -243,6 +254,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
+    failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
@@ -255,12 +268,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes'] + near + soft + cast['risky'] + differs
+    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
            'stone_plan': plan,
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = made_by
+    rep['camera'] = seen_by
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
     return rep

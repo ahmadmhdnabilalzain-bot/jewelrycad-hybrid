@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 07:10 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 09:35 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #95),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #104),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -35,9 +35,14 @@ Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blende
 `bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
-Merged since 07:00: head to head tool, box clasps and hoop catch (07), both weights in the app (13). In review: 04 (waits for its hollow rule to be
-checked on designers' files), 09 (pictures of 3000 px and both weights), live bench, sculpting surface. New: the designers' files as the agent's
-standard of a good STL (#100). No more designer files exist: do not ask.
+Merged since 07:00: head to head tool with a practice class, clasps and pins (07), the app that starts a stopped run again and never shows a failed
+page (13), the "same piece" rule that takes no unseen main element (10: CB07 and CB13 lose their yes, CB03, CB18, CB21 must be read again), the
+general body that claims only what was measured (06), seats and claws of fancy cuts (08), the live bench (a changed part beside the photo in 3 to
+9 s), the outline of the build laid over the photo's before any reader (01), library parts (granules, rope wire), and the way back from the agent to
+the app (09, not switched on). In work: 04 (its hollow rule is now checked on 39 designer files; full run pending), 05, the sculpting surface with the
+panther head, the designers' files as the agent's standard of a good STL (#100). No more designer files exist: do not ask.
+Pictures: 505 s a view at 3000 px and 854 s at 4000 px on 4 cores, 16 views a version: far over the hour. 09 looks for the fastest setting first;
+renting a GPU is the founder's decision, with a price.
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 
@@ -80,6 +85,19 @@ releases, closing their old pull requests.
 How to answer them: short, plain words, the result first, honest about what is not proven. When they are away, keep going.
 
 ## 3. Where it stands
+
+**The count by today's rules is 0** (07:45 UTC): no verdict below is tied to the signed shape, and castable is not to be trusted before 04 and
+05. The tables below are the older records; what is missing, ranked: [the audit's README](analysis/audit_2026-12-23/README.md).
+
+**Nano Banana 3 (09:35 UTC, #102 to #104):** reads the shape of the visible side from one photo, same angle; tested on six photos, method and
+numbers in [nano_banana_shape.md](analysis/audit_2026-12-23/nano_banana_shape.md). The founder said "Build it in" (09:40 UTC): a session builds it on `claude/shape-map`.
+
+**Sessions since 08:55 UTC** (30 at once is the platform's ceiling, ledger #101): slices 01 to 14, Blender, master bench A to E as before; new:
+`fix-21` pave field, `fix-22` row heads, `fix-23` checks at hand-over (CS-03, CC-06), `fix-24` general body (FF-03, 06, 07), `fix-26` pictures,
+`fix-27` reader answers, `fix-29` fine-detail reader, `fix-30` examples and gates. Merging and testing: session 12 (castable, seats, pieces) on
+`claude/audit-12-tools-docs`, session 28 (agent, master bench, web) on `claude/fix-28-proof-run`. A: retired path. E: galleries, filigree.
+07: brooch order, anklet, cufflinks, tie bar. Published group 3 (photo, seats, textures) at 08:56; groups 4 and 5 in test.
+Known red on the base: `engine/test_job.py:407` (session 08), `engine/test_units.py` (D), `engine/cad/test_heads.py` (05).
 
 **The hard set** (luxury and museum pieces, one photo each; the list is in
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of

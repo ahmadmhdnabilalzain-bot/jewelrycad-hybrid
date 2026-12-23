@@ -33,6 +33,7 @@ import repair
 import symmetry
 from bench import checklist, clay, even_skin, look, versions
 from bench.camera import Camera, facing
+from bench.live import Part
 from bench.piece import Piece
 from cad.bracelets import model
 
@@ -926,6 +927,39 @@ def inside_width(metal: m3d.Manifold) -> float:
     p = repair.from_manifold(metal).vertices
     x = p[abs(p[:, 1]) < 3, 0]
     return float(x[x > 0].min() - x[x < 0].max())
+
+
+# ---------------------------------------------------------------- the parts of the live bench
+
+LOOK_STEP = .15                        # mm, the clay's grid for a look: 5 s for the head, a minute at STEP
+
+
+def heads_part(step: float) -> trimesh.Trimesh:
+    """Both heads' chased skin, trimmed where the muzzles meet. Solid: the hollow inside is not seen."""
+    skin = repair.to_manifold(clay.finish(head_clay(step))[0])
+    _, _, room_l, room_r = clasp_knuckles()
+    return trimesh.util.concatenate([repair.from_manifold(skin - room_l), repair.from_manifold(on_the_right(skin) - room_r)])
+
+
+def hoop_part() -> m3d.Manifold:
+    return m3d.Manifold.compose(list(halves_of_hoop()))
+
+
+def clasp_part() -> m3d.Manifold:
+    left, right, *_ = clasp_knuckles()
+    return left + right
+
+
+def pins_part() -> m3d.Manifold:
+    return hinge_joint().body('pin').solid + clasp_pin()
+
+
+def parts(photo) -> list[Part]:
+    return [Part('heads', heads_part, LOOK_STEP), Part('hoop', hoop_part), Part('clasp', clasp_part), Part('pins', pins_part)]
+
+
+def camera_of(photo) -> Camera:
+    return view_1()
 
 
 def build(photo: Path, walls: Walls = STANDARD) -> Piece:

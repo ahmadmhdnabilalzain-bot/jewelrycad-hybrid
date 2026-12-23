@@ -19,6 +19,7 @@ from pathlib import Path
 
 FOLDER = {'build': 'build', 'variations': 'variations'}  # stage -> its part of the run's work folder
 PAID = {'build': 'tripo', 'variations': '.'}  # the paid part of that: good for any order of the design, see below
+ACCEPTED = 'accepted'  # the build's last delivered piece (handed_over.py): a change round starts from it, so it is kept
 RECORDS = ('*.started.json', '*.task.json', 'ledger.json', 'credits.json')
 ORDER_FILE = 'order.json'
 MAX_BYTES = 1024 ** 3
@@ -46,7 +47,8 @@ def archive(stage: str, work: Path, paid_only: bool) -> tuple[Path | None, int]:
     """The stage's folder as <work>/work.zip -> (the file, or None when there is nothing, bytes left out for its size).
     The smallest files go in first: a mesh that finds no room is fetched again by its task id."""
     root = folder(stage, work)
-    files = [p for p in (root / PAID[stage] if paid_only else root).rglob('*') if p.is_file()]
+    parts = [root / PAID[stage], root / ACCEPTED] if paid_only else [root]
+    files = sorted({p for part in parts for p in part.rglob('*') if p.is_file()})
     if not files:
         return None, 0
     room, out = MAX_BYTES, work / 'work.zip'
@@ -90,14 +92,14 @@ def key_of(photo: Path, **order) -> str:
 
 def same_order(work: Path, key: str) -> bool:
     """Whether the build that was put back is one of exactly this order, so that it can go on. If not (a change round,
-    another size), only what was paid for stays: engine/retry.py knows each mesh by the photo and settings it was made
+    another size), only what was paid for and the last delivered piece stay: engine/retry.py knows each mesh by the photo and settings it was made
     from. Notes the order for the next run."""
     root = folder('build', work)
     note = root / ORDER_FILE
     same = note.exists() and json.loads(note.read_text()) == key
     if not same and root.exists():
         for p in root.iterdir():
-            if p.name != PAID['build']:
+            if p.name not in (PAID['build'], ACCEPTED):
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
     root.mkdir(parents=True, exist_ok=True)
     note.write_text(json.dumps(key))

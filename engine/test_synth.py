@@ -154,7 +154,7 @@ with tempfile.TemporaryDirectory() as tmp:
     summ, failing = Y.report([str(f)], None, out_root=Path(tmp))
     assert summ["head.halo"]["stages"]["build"]["state"] == "partial" and summ["head.halo"]["stages"]["build"]["n"] == 3
     assert summ["head.tension"]["stages"]["build"]["state"] == "not_covered"
-    assert "head.halo" in failing and "shank.split" in failing  # failing, and missing builders
+    assert "head.halo" in failing and "lattice.grid" in failing  # failing, and missing builders
     cov = (Path(tmp) / "analysis" / "COVERAGE.md").read_text()
     assert "`head.halo`" in cov and "`pave.freeform`" in cov
     assert (Path(tmp) / "analysis" / "SYNTH_RESULTS.md").exists()
