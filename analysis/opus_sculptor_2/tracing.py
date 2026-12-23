@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.interpolate import splev, splprep
 import traces
 
-COLOUR = {'C': (255, 60, 220), 'V': (0, 210, 255), 'O': (60, 255, 60)}
+COLOUR = {'G': (120, 160, 255), 'C': (255, 60, 220), 'V': (0, 210, 255), 'O': (60, 255, 60)}
 BOX = {'A': (440, 225, 1060, 705), 'B': (960, 1520, 1810, 2110)}
 
 
