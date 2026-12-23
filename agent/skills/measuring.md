@@ -64,10 +64,22 @@ does not show depth" before trying it.
 2. Mark 10 places or more and their twins, spread wide: `solve(cam, marks, mirror=True)` (marks n x 2 x 2), or
    `turns=6` for six repeats (n x 6 x 2, NaN where hidden).
 3. A round stone in the face gives its tilt: pass that camera and `face=True`. On small pieces this is what makes it work.
-4. Measured with points computed from the 3D shape (not picked on a picture): 6 repeats 20 deg or more off their axis
-   0.1 mm; mirror twins 20 deg or more off the plane 0.2 to 0.6 mm. **Picked by eye on a rendered designer file (one view,
-   11 leaf tips and stem ends, 126 mm set, 28 deg): 1.3 mm**, and it refused at 0.5 mm. No run on a real photo yet.
-   Do not promise better than that. Straight on, it refuses. Read `error_mm`, per place.
+4. **Use it for large forms only (100 mm and up, flat parts with sharp corners). It does not measure a 20 to 50 mm piece
+   from picks by eye.** Read `error_mm`, per place; straight on, it refuses.
+
+| measured on renders of designer files, two angles each | picks by eye | depth error | after `twin_match` |
+|---|---|---|---|
+| leaf set, 126 mm (twins across the set) | right, 0.4 to 0.8 mm apart | 1.4 and 2.8 mm | 0.37 and 0.45 mm (still refused at 0.5) |
+| lattice ring 27 mm, filigree bangle 62 mm, swirl flower 42 mm (repeats) | wrong partner, 2 to 9 mm apart | 6 to 11 mm, refused | nearly every pair dropped, no result |
+
+   With points computed from the 3D shape instead (no picking) it reads 0.1 to 0.6 mm: the geometry is sound, the picking
+   is not. No run on a real photo.
+5. `bench.twin_match.refine(photo, marks, mirror=True)` moves the second pick onto the place of the first and drops poor
+   pairs (`kept`). Trust its dropping more than its moving: given the right twin and a pick 4 px off, it lands within 2 px
+   on flat leaves and a swirl about half the time, and on a ring or bangle hardly ever. On a repeating lattice it can
+   keep a wrong neighbour (it kept one, 14 mm out, in each bangle view).
+6. It cannot see an asymmetry that moves a twin along the line it is already seen on (mostly sideways): it reads as
+   depth. Check two places whose depth you know to be equal.
 
 **Warning: a wrong twin can pass unnoticed.** A mismatch or a real asymmetry along the line a twin is seen on (mostly
 sideways) is read as depth: the clicks still fit (misses 0.16 mm in the run above, with picks 1 mm apart on the metal) and

@@ -21,6 +21,7 @@ everything:                    # said for every piece
     - engine/bench/link_cameras.py
     - engine/bench/twin_depth.py
     - engine/bench/twin_form.py
+    - engine/bench/twin_match.py
     - engine/bench/views.py
     - engine/bench/trace.py
   compare:                     # after each layer, and before the sign-off

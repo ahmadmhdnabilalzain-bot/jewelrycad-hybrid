@@ -17,7 +17,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
    outline of one field: the stones in it are found, `bench.stones_on_photo`), `hoop` (the band the ring camera found,
    no points). Count what you see; give each a name. Round a finger, `plate`, `dome` and `wire` lie on the head's top
    plane or on the plane across the finger, whichever the camera sees better (column `plane` of the table).
-   - **Heights from the photo's own symmetry** (flat piece, mirrored or repeating, seen 20 deg or more aside; `camera:` with
+   - **Heights from the photo's own symmetry** (large forms only, 100 mm and up: see [measuring](measuring.md); flat piece, mirrored or repeating, seen 20 deg or more aside; `camera:` with
      the real `focal_px`): name places and their twins and say which part stands on which:
 
      ```yaml
