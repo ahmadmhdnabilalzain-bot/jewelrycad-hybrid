@@ -39,3 +39,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 One command, no new dependency. Reused: `bench.cutout`, `camera.facing`, `camera.fit_ring`, `flat_camera`, `stones_on_photo.find_stones`,
 `fit_photo.regions`, `finished.most_like` (give `vocabulary:` ids), `agent/LIBRARY.md`. Solids are the simplest that lie
 on an outline, so that shape, count and place are wrong only where the reading is, and depth is visibly a placeholder.
+- **Outlines are what you see.** A plate's or dome's points are its outline on the photo, walls included; the solid stays
+  inside it on a slant. A part thinner than its own depth vanishes there: give a smaller `thick_mm`, or a `wire`.
+- **Welds** in the page are metal nobody saw (a 1 mm wire between parts that did not touch): move the parts until they meet.
+- **A camera under 0.95 is not built on:** you get the flat outline and the question. Fix the marks, look at camera.png.

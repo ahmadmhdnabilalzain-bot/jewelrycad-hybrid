@@ -14,6 +14,7 @@ import numpy as np
 import trimesh
 import yaml
 from PIL import Image, ImageDraw
+from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -135,12 +136,14 @@ def test_a_turned_ring_gets_its_camera_and_stands_round_the_finger():
         shot(folder, {'kind': 'ring', 'inner_diameter_mm': 17.0}, cam, [band, head])
         px = lambda pts: np.round(cam.project(np.array(pts, float))[0], 1).tolist()
         foot, top = px([[0, 0, 10], [0, 0, 12.8]])
+        corners = np.array(px(head.vertices))
+        seen = corners[ConvexHull(corners).vertices].tolist()
         (folder / 'elements.yaml').write_text(yaml.safe_dump({
             'camera': {'ring': {'head_foot': foot, 'head_top': top, 'ignore': [[*np.min(px(head.vertices), 0).tolist(),
                                                                                 *np.max(px(head.vertices), 0).tolist()]]}},
             'elements': [{'name': 'band', 'shape': 'hoop'},
                          {'name': 'head', 'shape': 'plate', 'thick_mm': 3.0,
-                          'points': px([[-4, -2, 11.3], [4, -2, 11.3], [4, 2, 11.3], [-4, 2, 11.3]])}]}))
+                          'points': seen}]}))                          # its outline as the photo shows it, walls and all
         got = start.start(folder)
         assert got['question'] is None and got['regions']['overlap'] > .9, (got['question'], got['regions'])
         piece = run_build(folder)
@@ -219,6 +222,47 @@ def test_the_ids_the_template_shows_are_real():
     from bench import vocabulary
     shown = [i for line in re.findall(r'vocabulary: \[([^\]]*)\]', start.TEMPLATE) for i in line.split(', ')]
     assert shown and set(shown) <= set(vocabulary.parts()), shown
+
+
+def test_on_a_slant_a_deep_plate_stays_inside_the_outline_it_was_traced_from():
+    """The traced outline already shows the walls: depth drawn again beyond it was the largest miss on the rings."""
+    a = np.radians(45)
+    cam = camera.Camera(np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]), 150.0, 1500.0,
+                        400.0, 300.0, 800, 600)
+    outline = [[300, 220], [500, 220], [500, 380], [300, 380]]
+    for plane in (('top', 0.0), ('side', 0.0)):
+        shadow = fit_photo.shadow(cam, start.solid('plate', outline, cam, plane, thick_mm=3), 800)
+        ys, xs = np.nonzero(shadow)
+        assert xs.min() >= 297 and xs.max() <= 503 and ys.min() >= 217 and ys.max() <= 383, (plane, xs.min(), xs.max(), ys.min(), ys.max())
+        assert shadow[220:380, 300:500].mean() > .97, plane
+
+
+def test_parts_that_do_not_touch_are_welded_and_the_weld_is_told():
+    a = trimesh.creation.box((4, 4, 1))
+    b = trimesh.creation.box((4, 4, 1), trimesh.transformations.translation_matrix((6, 0, .8)))
+    gaps = []
+    m = start.join([a, b], gaps)
+    assert m.is_watertight and len(m.split(only_watertight=False)) == 1
+    assert len(gaps) == 1 and 1.9 < gaps[0] < 2.3, gaps
+    assert len(start.join([a, b], weld=False).split(only_watertight=False)) == 2          # a pair stays two
+
+
+def test_a_camera_under_the_gate_is_not_built_on():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        im = Image.new('RGBA', (600, 600))
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 150, 500, 450), fill=(210, 170, 80, 255))         # a square frame: no round band fits it
+        d.rectangle((160, 210, 440, 390), fill=(0, 0, 0, 0))
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'inner_diameter_mm': 17.0}))
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'ring': {'head_foot': [300, 200], 'head_top': [300, 160]}},
+            'elements': [{'name': 'band', 'shape': 'hoop'}]}))
+        got = start.start(folder)
+        assert got['question'] and '0.95' in got['question'] and [p['name'] for p in got['parts']] == ['body'], got
+        assert got['regions']['overlap'] > .93 and (folder / 'camera.png').is_file()
+        assert run_build(folder).metal.is_watertight
 
 
 if __name__ == '__main__':
