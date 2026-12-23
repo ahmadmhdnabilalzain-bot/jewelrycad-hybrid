@@ -119,6 +119,15 @@ def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | No
     from cad.earring_item import solidify
     girdle = np.asarray(element['points'], float)
     width = round(float(np.ptp(girdle, axis=0).max()) * mm_px, 2)     # a turned girdle keeps its long axis
+    if (setting := element.get('setting', 'claws')) not in ('claws', 'bezel'):
+        raise ValueError(f"element {element['name']!r}: setting is `claws` or `bezel`, got {setting!r}")
+    if setting == 'bezel':
+        item = solidify([H.bezel_head('round', width, width, name=element['name'])], element['name'])
+        at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
+        import seats                                                          # its conversion keeps the union's vertices
+        metal = seats.manifold_to_trimesh(item.solid.translate([float(at[0]), float(at[1]), 0.0]))
+        stones = [placed.to_export() for placed, _ in item.stones]
+        return metal, [replace(st, position=tuple(np.add(st.position, (at[0], at[1], 0.0)).tolist())) for st in stones]
     tips = element.get('claw_tips')
     if tips is not None and len(tips) < 2:
         raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
@@ -234,7 +243,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
                 if p['shape'] == 'head':
                     element = next(e for e in own[i] if e['name'] == p['name'])
                     metal_of_head, its = _head(element, cam, mm_px, mask)
-                    p['basket_mm'] = element.get('basket_mm')
+                    p['basket_mm'], p['setting'] = element.get('basket_mm'), element.get('setting', 'claws')
                     p['basket'] = 'deep' if element.get('basket_fitted') else element.get('basket')
                     p['plane'], p['side'] = ('top', 0.0), side
                     solids.append(metal_of_head)

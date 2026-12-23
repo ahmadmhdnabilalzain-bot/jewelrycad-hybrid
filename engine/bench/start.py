@@ -606,6 +606,15 @@ def _on_ring(element: dict, cam: camera.Camera, r_top: float):
     out = np.array([at[0], 0.0, at[2]]) / rho
     depth = cam.project(at[None])[1][0]
     width = round(float(np.linalg.norm(girdle[:, None] - girdle[None], axis=-1).max() * (cam.dist - depth) / cam.focal), 2)
+    setting = element.get('setting', 'claws')
+    if setting not in ('claws', 'bezel'):
+        raise ValueError(f"element {element['name']!r}: setting is `claws` or `bezel`, got {setting!r}")
+    if setting == 'bezel':
+        head = H.bezel_head('round', width, width, name=element['name'])
+        gz = float(head.stones[0].position[2])
+        if (short := head.meta['bottom'] - (r_top - HEAD_SINK_MM - rho + gz)) > 0:          # its collet down to the band
+            head = H.bezel_head('round', width, width, height=head.meta['height'] + short, name=element['name'])
+        return H.place(head, plan.stone_frame(at - out * gz, out))
     tips = element.get('claw_tips')
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
                 claw_d=round(float(element['claw_px'] * (cam.dist - depth) / cam.focal), 2) if element.get('claw_px') else None,
@@ -734,6 +743,8 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             raise ValueError(f'element {name!r} has no points')
         made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes', 'back', 'shoulders') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
+        if shape == 'head':
+            part['setting'] = e.get('setting', 'claws')
         if on := e.get('on'):
             if on != 'band' or shape != 'plate':
                 raise ValueError(f'element {name!r}: `on: band` seats a plate on the band; got on {on!r}, shape {shape!r}')
@@ -839,7 +850,8 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_g
     seen = sum(len(p['args'].get('stones', ())) for p in parts if p['shape'] == 'stones')
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
     lines = ['', '## Not finished: a draft, not the piece', '',
-             '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
+             '- stones: ' + ((f'{heads} stones set in library heads (round; check the cut; bezels and claws as marked)' if any(p.get('setting') == 'bezel' for p in parts) else
+                              f'{heads} stones set in library claw heads (round; check the cut and the claw count)') if heads else
                              (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above; a smaller stone than {BEAD_STONE_MIN_MM} mm is set at that size); '
                               f'miss the body at photo px {setting[1] or "none"}; not held, size or place to be decided, at '
                               f'{setting[2] or "none"}') if setting else
@@ -854,8 +866,8 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_g
                else f"- {p['name']}: basket depth not seen: the deep basket, the one whose width fits the photo (`basket: open` if the culet shows below it)"
                if p.get('basket') == 'deep' else
                f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
-                    '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head' and 'side' in p),
-             *(f"- {p['name']}: a ring head: the library's claws and basket down to the band; the basket's own form was not read"
+                    '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head' and 'side' in p and p.get('setting') != 'bezel'),
+             *(f"- {p['name']}: a ring head: the library's {'bezel' if p.get('setting') == 'bezel' else 'claws and basket'} down to the band; its own form was not read"
                for p in parts if p['shape'] == 'head' and 'side' not in p),
              '- the stones on the photo are not counted: write `Piece.photo_stones` (`[]` for none), or hand-over refuses',
              *((['- the band\'s width was not measured: with the thickness given, 21 of 74 drawn rings came within 3 %, the worst 7 % off']
@@ -937,7 +949,7 @@ def start(folder) -> dict:
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
     parts = _parts_of(spec, cut)
-    ring_heads = [{k: e[k] for k in ('name', 'points', 'claws', 'claw_tips', 'claw_px') if k in e}
+    ring_heads = [{k: e[k] for k in ('name', 'points', 'claws', 'claw_tips', 'claw_px', 'setting') if k in e}
                   for e in spec['elements'] if e.get('shape') == 'head']
     if ring_heads and not (ringed and any(p['shape'] == 'hoop' for p in parts)):
         raise ValueError('shape: head needs an earring, or a ring with `camera: ring:` and its {shape: hoop} band; '

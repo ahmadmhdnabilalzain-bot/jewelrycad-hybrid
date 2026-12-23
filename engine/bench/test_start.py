@@ -600,6 +600,30 @@ def test_a_ring_with_a_head_builds_its_stone_and_one_body():
         assert 'ring head' in (folder / 'start.md').read_text()
 
 
+def test_a_traced_bezel_is_drafted_as_a_bezel_that_reaches_the_band_and_the_post():
+    from bench import pair
+    cam = camera.Camera(Rotation.from_euler('x', 55, degrees=True).as_matrix(), 250.0, 250.0 * 40, 750.0, 750.0, 1500, 1500)
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    ring = lambda z: cam.project(np.stack([3.0 * np.cos(a), 3.0 * np.sin(a), np.full_like(a, z)], 1))[0].tolist()   # noqa: E731
+    element = dict(name='head', shape='head', points=ring(14.0), setting='bezel')
+    metal, stones = start.ring_head(element, cam, 10.0)
+    assert len(stones) == 1 and metal.is_watertight and metal.vertices[:, 2].min() < 10.0
+    assert np.abs(metal.vertices[:, 2] - stones[0].position[2]).min() < .2                 # a wall at the girdle,
+    ang = np.degrees(np.arctan2(metal.vertices[:, 1], metal.vertices[:, 0]))
+    top = metal.vertices[:, 2] > metal.vertices[:, 2].max() - .2
+    assert (np.histogram(ang[top], bins=12, range=(-180, 180))[0] > 0).all()                # all round: not claws
+    flat = camera.facing((900, 900), .03, (450, 450))
+    t = np.stack([450 + 100 * np.cos(a), 450 + 100 * np.sin(a)], 1).tolist()
+    made, its = pair._head(dict(name='head', shape='head', points=t, setting='bezel'), flat, .03)
+    assert len(its) == 1 and made.is_watertight
+    try:
+        start.ring_head(dict(element, setting='tension'), cam, 10.0)
+    except ValueError as e:
+        assert 'claws' in str(e) and 'bezel' in str(e)
+    else:
+        raise AssertionError('took a setting it has no head for')
+
+
 def test_a_drafted_band_asks_for_its_thickness_and_says_what_was_not_measured():
     band = [{'name': 'band', 'shape': 'hoop', 'args': {}}]
     lines = '\n'.join(start.unfinished(band, 'the camera'))

@@ -162,6 +162,19 @@ def test_a_stud_with_a_head_is_the_librarys_claw_setting_not_a_slab():
         assert not got['flat'] and '2 stones set in library claw heads' in (folder / 'start.md').read_text()
 
 
+def test_a_stud_marked_as_a_bezel_builds_one_casting_each_with_its_post():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), [('ellipse', (150, 150, 350, 350)), ('ellipse', (550, 150, 750, 350))], {
+            'scale': SCALE, 'elements': [{'name': n, 'shape': 'head', 'setting': 'bezel', 'points': ring(x, 250, 89.25, 89.25)}
+                                         for n, x in (('gem', 250), ('gem2', 650))]})
+        start.start(folder)
+        piece = built(folder)
+        bodies = piece.metal.split(only_watertight=False)
+        assert len(bodies) == 2 and all(b.is_watertight for b in bodies)
+        assert [round(st.size_mm[0], 1) for st in piece.stones] == [7.1, 7.1]
+        assert 'basket depth' not in (folder / 'start.md').read_text()
+
+
 def test_an_unnamed_basket_is_the_one_whose_width_fits_the_drawn_outline():
     for r, basket in ((100, 'deep'), (93, 'open')):                   # between the claws: deep 4.11 mm, open 3.72 mm
         with tempfile.TemporaryDirectory() as tmp:

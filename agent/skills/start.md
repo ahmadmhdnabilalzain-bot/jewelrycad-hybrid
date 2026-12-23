@@ -80,6 +80,7 @@ on an outline, so that shape, count and place are wrong only where the reading i
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
 - **A ring's head with one round stone** (with the `hoop`): the same `shape: head`, `points` the girdle, `claw_tips`
   or `claws`. It stands on the finger's middle line and reaches the band.
+- **A bezel** (a rim all round the girdle, no claws): `setting: bezel` on the `head`, on a ring or an earring.
 - **A bead-set cluster** (beads stand in front of the stones, so the finder cuts a stone into pieces): mark two lists on
   the element, `stones: [[x, y, width]]` (the big faceted fields, width in photo px) and `beads: [[x, y]]` (the small round
   metal spots between them). The marks are taken as they are and checked: 3 or more beads round every stone.
