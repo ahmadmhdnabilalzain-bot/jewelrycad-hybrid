@@ -443,3 +443,31 @@ Ledger #113. The lead opened three more knowledge sessions and split the whole f
 > we wont put a limit of hours. we basically quote per minute
 
 Ledger #114. Replaces the three hours. Session 30 changes the code; limits per step stay, to catch a step that hangs. (about 14:24 UTC)
+
+> any sub session waiting on you?
+
+None. All working except the examiner, who waits for the frozen pool, and the Blender session, kept open for the founder. (asked about 15:08 and again about 15:21 UTC)
+
+> so where did you reach with the upgrade of the knowledge pool
+
+57 pages instead of 27; 64 % of the numbers still from weak sources; last exam 44 %, the bar is 95 %. (about 15:13 UTC)
+
+> this picture is too bad too judge on. even with my eyes its not so clear
+
+Ledger #115. Right: the lead stopped the work on that photo; its verdicts do not count. (about 15:33 UTC)
+
+> isnt their any other 3d tough model?
+
+Yes: a ram's head and a griffin head from the Met, gold, four sharp photos each. Two sculptors work on them. (about 15:34 UTC)
+
+> add these to the tests later (two photos of rings, not in git)
+
+Ledger #116: added to the founder's own test, now 13 photos; nobody works on them before everything is confirmed. (about 15:38 UTC)
+
+> any sub session waiting on you? (twice)
+
+None waits on the founder. All 28 looked at, 25 at work, one running tests, two paused on purpose; one waited for the lead's go on #114 and got it. (about 16:05 and 16:10 UTC)
+
+> what is the status of the knowledge pool
+
+Much larger (guide pages 67,000 to 115,000 words), not finished and not at the level of #113: last sealed exam 44 % with the pool, 14 % without, mark 95 %. Open: decision table, weak numbers, hidden sides, makers, examples being tested, Arabic cut-outs. Then freeze, exam round 4. (about 16:13 UTC)
