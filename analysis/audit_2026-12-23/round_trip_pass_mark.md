@@ -45,8 +45,9 @@ once, unchanged, on eight new faults:
 | a patch turned 20 degrees | 2.25 | caught |
 | an engraved line 0.2 wide, 0.2 deep | 0.10 | MISSED |
 | edges softened (surface under 0.12 mm off) | 0.00 | MISSED |
+| a claw of 0.62 mm thickness cut to half (asked for after the eight, run once) | 0.19 | caught, narrowly |
 
-The two misses are for the readers, by name. Not built: a per-stone claw count (the files carry no stones and the seat
+The two misses are for the readers, by name. A claw or bead under about 0.5 mm thick, halved, would lie under 0.12 mm off and pass. Not built: a per-stone claw count (the files carry no stones and the seat
 detector is unreliable). Not tried: an independently built honest copy, so what a good build from a picture reads on
 line 8 is unknown.
 
