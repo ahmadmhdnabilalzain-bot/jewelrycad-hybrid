@@ -113,13 +113,17 @@ def render(job_dir: Path, version: str = 'recommended') -> Path:
     if not told:
         raise NotDeliverable(f'no lightweight version: {rep.get("lightweight_reason")}')
     folder = attempt / VERSIONS[version][0]
-    stl, manifest = (folder / Path(told['files'][k]).name for k in ('stl', 'manifest'))
+    stl, manifest, rhino = (folder / Path(told['files'][k]).name for k in ('stl', 'manifest', '3dm'))
+    cells = sum(row['cells'] for row in _read(manifest).get('inlays', ()))
+    fills = R.inlays_from_3dm(rhino)      # enamel and onyx are never in the STL: the 3DM holds them
+    if len(fills) != cells:
+        raise NotDeliverable(f'{rhino.name} holds {len(fills)} inlay fills, the manifest lists {cells}')
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
     R.render_job(trimesh.load(stl, force='mesh'), R.stones_from_manifest(manifest), out,
                  metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
-                 invent_stones=False, seats=[], conventional=kind == 'ring')
+                 invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
     (out / 'drawn.sha256').write_text(_sha256(stl), encoding='utf-8')
     return out
 
