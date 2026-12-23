@@ -4,7 +4,7 @@ Grades A, B, C: [hang](hang.md). Densities and grams: `engine/weight.py`, `knowl
 
 ## Estimate grams first
 - **When:** the order names a weight or a price, or a piece is large (cuff, bangle, medallion, wide band, box).
-- **Do:** `python -m bench.estimate band 20 8 2` (hole, width, thickness), `tube` (hoop, tube across, wall), `plate` (face
+- **Do:** `python -m bench.grams band 20 8 2` (hole, width, thickness), `tube` (hoop, tube across, wall), `plate` (face
   area mm2, thickness, `--open` share pierced). A dome or ball shell is a plate of its surface area. Add stones, heads,
   findings, then quote the mesh's figure.
 - **Number (18k yellow, flat section, finger hole 20 mm, computed, A):**
@@ -98,7 +98,7 @@ Grades A, B, C: [hang](hang.md). Densities and grams: `engine/weight.py`, `knowl
 - **Wrong:** measuring a domed bore at the edge: the ring comes out small.
 
 ## Worked example: a 16 g budget for a man's 8 mm band, size US 10 (hole 19.8)
-1. **Grams first:** `python -m bench.estimate band 19.8 8 2.0` = 17 g: over by 1 g. Recommended 16 g, lightest 12.4 g
+1. **Grams first:** `python -m bench.grams band 19.8 8 2.0` = 17 g: over by 1 g. Recommended 16 g, lightest 12.4 g
    (1.5 thick).
 2. **Change:** thickness 1.85 (16 g) keeps the look; or groove the face (less metal where it shows as design).
 3. **Size:** ask the wide-band gauge size; inside domed 0.3 mm.

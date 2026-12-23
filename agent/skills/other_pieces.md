@@ -124,7 +124,7 @@ given (V&A, A); they are what has been made, not a standard: measure the wearer 
 
 ## Worked example: a bridal hair comb with a floral head, one photo
 1. **Look:** flower spray 90 x 45 mm on a comb; ask the hair: where does it sit, how thick. Head of 18k, teeth bought.
-2. **Grams first:** `python -m bench.estimate plate 2400 0.8 --open .5` = 15 g; with leaves and stones plan 20 to 25 g.
+2. **Grams first:** `python -m bench.grams plate 2400 0.8 --open .5` = 15 g; with leaves and stones plan 20 to 25 g.
 3. **Build:** pierced head, a rail 2.5 x 1.5 mm along the foot with a slot for a bought or drawn comb, 5 teeth, 2 mm apart.
 4. **Check:** head's mass over the rail; tips round; no point sticks out to catch a veil.
 5. **Hand over:** STL of head; order line for the comb (width, teeth, gold); note: solder comb before setting.

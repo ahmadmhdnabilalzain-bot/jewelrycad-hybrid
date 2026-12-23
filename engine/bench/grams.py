@@ -1,9 +1,9 @@
 """Grams before anything is modelled, from the sizes alone: a band or hoop, a hollow tube, a flat plate (18k yellow
 unless said). Stones, heads, findings and texture are not in it: add them, and quote the real weight from the mesh.
 
-    python -m bench.estimate band 17.3 2 1.2            finger hole, width, thickness
-    python -m bench.estimate tube 50 6 0.6              inner diameter of the hoop, tube diameter, wall
-    python -m bench.estimate plate 300 0.8 --open .4    face area mm2, thickness, share of it pierced away
+    python -m bench.grams band 17.3 2 1.2            finger hole, width, thickness
+    python -m bench.grams tube 50 6 0.6              inner diameter of the hoop, tube diameter, wall
+    python -m bench.grams plate 300 0.8 --open .4    face area mm2, thickness, share of it pierced away
 """
 from __future__ import annotations
 
