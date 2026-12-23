@@ -25,7 +25,7 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from skimage.measure import approximate_polygon, find_contours
 
-from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace
+from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace, twin_form
 from .checklist import Order
 from .flat_plate import FLOOR_MM
 
@@ -117,11 +117,11 @@ def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.
                 f"{cam.band['width_mm']} x {cam.band['thickness_mm']} mm; LOOK at camera.png (green and red on the band's edges)")
         return cam, note
     if stone := marks.get('stone'):
-        cam = flat_camera.camera_from_stone(size, stone['outline'], stone['mm'], nearer_px=stone.get('nearer'))[0]
+        cam = flat_camera.camera_from_stone(size, stone['outline'], stone['mm'], nearer_px=stone.get('nearer'), focal_px=marks.get('focal_px'))[0]
     elif length := marks.get('length'):
         tilt = (flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
                 if 'round' in marks else None)
-        cam = flat_camera.camera_from_length(size, length['ends'], length['mm'], tilt_deg=tilt)
+        cam = flat_camera.camera_from_length(size, length['ends'], length['mm'], tilt_deg=tilt, focal_px=marks.get('focal_px'))
     else:
         raise ValueError(f'camera: give ring, stone or length, got {sorted(marks)}')
     return cam, f"flat_camera: tilted {cam.band['tilt_deg']} deg, lengths to {cam.band['scale_error_pct']} %"
@@ -313,7 +313,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
-            part['read'] = f'{len(got.pixels)} stones: {got.why}'
+            part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why
         if shape == 'plate':
             if found := _openings(np.asarray(cut.getchannel('A')) > 128, e['points'], e.get('holes', ())):
                 made['holes'] = [*e.get('holes', ()), *found]
@@ -410,6 +410,12 @@ def start(folder) -> dict:
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
     parts = _parts_of(spec, cut)
+    depth_lines = []
+    if spec.get('depth'):
+        if not marks or 'ring' in marks or not marks.get('focal_px'):
+            raise ValueError('depth: needs `camera: stone:` or `length:` with the real lens, `focal_px:` (flat_camera.lens_from_photo), '
+                             'and a flat piece')
+        depth_lines = twin_form.apply(cam, spec, parts)
     if any(p['shape'] == 'hoop' for p in parts) and not ringed:
         raise ValueError('a hoop is the band that `camera: ring:` finds: mark the camera first')
     r_in = order['inner_diameter_mm'] / 2 if ringed else None
@@ -476,6 +482,7 @@ def start(folder) -> dict:
               '', '| region | wider mm | narrower mm |', '|---|---|---|']
     lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
     lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
+    lines += depth_lines
     library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
     lines += ['', '## Library parts (agent/LIBRARY.md)', '']
     lines += [f'- {h[3:]}' for h in library.read_text(encoding='utf-8').splitlines() if h.startswith('## ')]
