@@ -432,6 +432,23 @@ def test_the_lean_is_read_from_a_loop_of_wire_seen_in_the_photo():
     assert abs(np.degrees(np.arcsin(made.towards_viewer[1])) + 25) < 5 and 'tilted' in note, (made.towards_viewer, note)
 
 
+def test_a_loop_marked_on_the_photo_gives_the_bail_its_size():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        ell = lambda cx, cy, r: np.stack([cx + r * np.cos(t), cy + r * .8 * np.sin(t)], 1).round(2).tolist()
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'loop': {'outer': ell(300, 150, 80), 'inner': ell(300, 150, 50), 'seen_from': 'above'},
+                       'length': {'ends': [[100, 400], [500, 400]], 'mm': 16.0}},          # 25 px a mm
+            'elements': [{'name': 'body', 'shape': 'dome', 'height_mm': 2.0,
+                          'points': np.stack([300 + 180 * np.cos(t), 400 + 190 * np.sin(t)], 1).round().tolist()}]}))
+        start.start(folder)
+        piece = run_build(folder)
+        loop = loaded(folder)['part_bail'](None)
+        assert abs(np.ptp(loop.vertices[:, 0]) - 6.4) < .25, np.ptp(loop.vertices[:, 0])     # 160 px across outside
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

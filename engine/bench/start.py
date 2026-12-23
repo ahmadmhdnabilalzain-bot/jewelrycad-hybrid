@@ -273,12 +273,18 @@ def bail(anchor, inner_d: float, wire: float) -> trimesh.Trimesh:
     return _mesh(pendants.loop_bail(anchor, inner_d, wire)[0], 'bail')
 
 
-def _hung(solids, chain_mm: float | None) -> dict:
+def _loop_size(loop: dict, cam: camera.Camera) -> tuple[float, float]:
+    """(inner Ø, wire) in mm of the loop whose two rims are marked: a ring's long axis is not foreshortened."""
+    outer, inner = (flat_camera.fit_outline(loop[side])[0].major_px * cam.dist / cam.focal for side in ('outer', 'inner'))
+    return inner, (outer - inner) / 2
+
+
+def _hung(solids, chain_mm: float | None, seen: tuple | None = None) -> dict:
     """Where the loop goes: the top of the body over its middle of weight, so that it hangs level."""
     body = join(solids)
     made = m3d.Manifold(m3d.Mesh(np.asarray(body.vertices, np.float32), np.asarray(body.faces, np.uint32)))
     anchor = pendants.top_on_line(made, float(body.center_mass[0]))
-    inner_d, wire = pendants.bail_size(chain_mm)
+    inner_d, wire = pendants.bail_size(chain_mm, *(seen or ()))
     loop = dict(anchor=anchor.round(3).tolist(), inner_d=inner_d, wire=wire)
     centre = pendants.loop_bail(**loop)[1]['centre']
     return dict(loop=loop, centre=tuple(centre), chain=chain_mm or round(inner_d - pendants.CHAIN_PASS_MM, 2))
@@ -616,8 +622,10 @@ def start(folder) -> dict:
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
     hung = None
     if order['kind'] == 'pendant' and not flat and spec.get('bail') != 'none':
-        hung = _hung([solids[p['name']] for p in drawn if p['shape'] != 'stones'], order.get('chain_width_mm'))
-        part = dict(name='bail', shape='bail', points=[], args=hung['loop'], plane=('top', 0.0), read='library loop, no photo')
+        loop = (spec.get('camera') or {}).get('loop')
+        hung = _hung([solids[p['name']] for p in drawn if p['shape'] != 'stones'], order.get('chain_width_mm'),
+                     _loop_size(loop, cam) if loop else None)
+        part = dict(name='bail', shape='bail', points=[], args=hung['loop'], plane=('top', 0.0), read='library loop, sized from the marked rims' if loop else 'library loop, no photo')
         solids['bail'] = bail(**hung['loop'])
         box = cam.project(solids['bail'].vertices)[0]
         part['box_px'] = [*box.min(0).round().tolist(), *box.max(0).round().tolist()]
