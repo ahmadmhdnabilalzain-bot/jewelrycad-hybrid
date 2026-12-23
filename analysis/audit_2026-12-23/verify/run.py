@@ -37,7 +37,7 @@ def is_fix(f):
 
 
 def run(wt, tests, seconds, say):
-    env = {k: v for k, v in os.environ.items() if not re.search('KEY|TOKEN|SECRET|proxy', k, re.I)}
+    env = {k: v for k, v in os.environ.items() if not re.search('KEY|TOKEN|SECRET|proxy|^GIT_CONFIG', k, re.I)}
     env.update(PYTHONPATH=f'{wt}/engine', REQUIRE_BLENDER='1')
     env.setdefault('JEWELRY_BPY_PYTHON', str(REPO / 'render/.venv/bin/python'))
     out = []
