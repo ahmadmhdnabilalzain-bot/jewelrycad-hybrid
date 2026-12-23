@@ -378,6 +378,9 @@ parts:
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
             'engine/bench/part_library/shank.py#lattice']
+  - match: [motif.flower]
+    stage: 4
+    skills: [agent/skills/living_form.md]
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -393,10 +396,11 @@ parts:
     tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
   - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, head.figurative, shank.figure]
     stage: 2
-    skills: [agent/skills/animals.md]
+    rules: ['agent/skills/living_form.md#5. Typical faults of a carved creature']
+    skills: [agent/skills/living_form.md, agent/skills/animals.md]
   - match: [motif.human, relief.figurative]
     stage: 2
-    skills: [agent/skills/human_figure.md]
+    skills: [agent/skills/human_figure.md, agent/skills/living_form.md]
   - match: [style.gulf_bridal]
     rules: ['agent/skills/styles_eastern.md#Gulf bridal?Layout', 'agent/skills/styles_eastern.md#Gulf bridal?Build']
     skills: ['agent/skills/styles_eastern.md#Gulf bridal']

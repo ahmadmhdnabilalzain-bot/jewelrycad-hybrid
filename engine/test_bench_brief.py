@@ -291,6 +291,15 @@ def test_an_animal_and_every_piece_bring_their_design_pages():
     assert 'agent/skills/composition.md' in plain and 'agent/skills/animals.md' not in plain
 
 
+def test_any_living_thing_brings_the_reading_method():
+    for name in ('motif.animal', 'motif.human', 'motif.flower', 'motif.wing'):
+        element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+        text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
+        assert 'agent/skills/living_form.md' in text, name
+    assert 'human eye on an animal' in brief.brief(parse(reading_of(kind='pendant', elements=[
+        {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
+
+
 def test_a_style_a_figure_and_the_back_bring_their_pages():
     def element(name):
         return {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
