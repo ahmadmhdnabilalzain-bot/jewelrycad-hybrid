@@ -11,6 +11,8 @@
 6. Six names read back in every Arabic script, at one alif height; a seal is the mirror image. A cut-out plate adds
    no stroke the font does not have; where it would have to, it is refused.
 """
+import functools
+import math
 import sys
 import tempfile
 import time
@@ -273,16 +275,24 @@ def assert_sawn(p):
 DOTS = dict.fromkeys("بجخذزضظغفن", 1) | dict.fromkeys("تقية", 2) | dict.fromkeys("ثش", 3)    # dots a letter has
 
 
+THREE_DOTS = ("شادي", "عثمان", "منتشا")
+
+
+@functools.cache
 def plates():
-    """Every name of NAMES cut out in naskh, with its strokes."""
-    return [(name, L.name_plate(name, font="naskh").strokes) for name in NAMES]
+    """Every name of NAMES and THREE_DOTS cut out in naskh, with its strokes."""
+    return [(name, L.name_plate(name, font="naskh").strokes) for name in NAMES + THREE_DOTS]
 
 
 def test_dots_are_separate_bodies(tmp=None):
     """Each joined piece shows as many dots as its letters have, each whole, at least the floor across, with air round
-    it and on its own neck."""
+    it and on its own short neck."""
     for name, s in plates():
         strokes = ndi.binary_opening(s.bodies, SD._disk(int(0.34 / L.PITCH)))     # without the rounded foot of a neck
+        necks, n = ndi.label(s.marks & ~ndi.binary_opening(s.marks, SD._disk(int(0.34 / L.PITCH))), np.ones((3, 3)))
+        for rows, cols in ndi.find_objects(necks):
+            reach = math.hypot(rows.stop - rows.start, cols.stop - cols.start) * L.PITCH
+            assert reach <= 3.2, (name, "a neck that runs across the writing", round(reach, 1))
         for text, piece in s.pieces:
             want = sum(DOTS.get(c, 0) for c in text)
             # a round wider than the neck leaves the diamonds
