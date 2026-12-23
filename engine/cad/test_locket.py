@@ -2,7 +2,9 @@
 on the finished solids at every size of each outline, and each way of being wrong named."""
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -11,6 +13,8 @@ import manifold3d as m3d
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import castability  # noqa: E402
+import handed_over  # noqa: E402
+import render  # noqa: E402
 import seats  # noqa: E402
 from cad import locket as L  # noqa: E402
 
@@ -86,6 +90,30 @@ def test_the_job_pictures_and_judges_the_locket_shut():
     steps = types.SimpleNamespace(records=[{"step": "cad_build", "report": {"shut_mm": 4.0}}])
     assert abs(job.pictured(steps, cast).extents[2] - (cast.extents[2] - 4.0)) < 1e-3
     assert job.pictured(types.SimpleNamespace(records=[]), cast) is cast  # every other piece is shown as cast
+
+def test_the_handed_over_locket_is_drawn_shut():
+    """The catalogue pictures of the agent's folder: cast with the lid laid clear (the entry's shut_mm), drawn shut."""
+    case = m3d.Manifold.cube([10, 10, 2], True)
+    cast = seats.manifold_to_trimesh(case + case.translate([0, 0, 6]))
+    with tempfile.TemporaryDirectory() as tmp:
+        job = Path(tmp)
+        folder = job / "handover/try_1/standard"
+        folder.mkdir(parents=True)
+        cast.export(folder / "locket.stl")
+        (folder / "manifest.json").write_text(json.dumps({"stone_placements": []}))
+        told = {"accepted": True, "shut_mm": 4.0, "files": {"stl": "locket.stl", "manifest": "manifest.json"}}
+        (job / "handover/try_1/handover.json").write_text(json.dumps(told))
+        (job / "result.json").write_text(json.dumps({"status": "delivered", "folder": "try_1"}))
+        (job / "order.json").write_text(json.dumps({"kind": "pendant", "karat": "18k"}))
+        drawn = []
+        kept, render.render_job = render.render_job, lambda mesh, stones, out, **_: (drawn.append(mesh),
+                                                                                    Path(out).mkdir(parents=True))
+        try:
+            handed_over.render(job)
+        finally:
+            render.render_job = kept
+    assert abs(drawn[0].extents[2] - (cast.extents[2] - 4.0)) < 1e-3, drawn[0].extents
+
 
 if __name__ == "__main__":
     for name, test in list(globals().items()):

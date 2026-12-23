@@ -117,7 +117,11 @@ def render(job_dir: Path, version: str = 'recommended') -> Path:
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
-    R.render_job(trimesh.load(stl, force='mesh'), R.stones_from_manifest(manifest), out,
+    mesh = trimesh.load(stl, force='mesh')
+    if told.get('shut_mm'):     # a locket is cast with its lid laid clear of the case, and pictured shut
+        from cad import locket
+        mesh = locket.shut(mesh, told['shut_mm'])
+    R.render_job(mesh, R.stones_from_manifest(manifest), out,
                  metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
                  invent_stones=False, seats=[], conventional=kind == 'ring')
     (out / 'drawn.sha256').write_text(_sha256(stl), encoding='utf-8')
