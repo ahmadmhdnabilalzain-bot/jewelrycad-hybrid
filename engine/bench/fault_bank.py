@@ -286,6 +286,8 @@ def table(results: dict[str, tuple[list[str], float]]) -> str:
     out.append(f"| stale sign-off | any | {'yes' if found else 'NO'} | bench_exam: outdated | 0 |")
     dirty = [f'{k[6:]}: {"; ".join(v[0])[:200]}' for k, v in results.items() if k.startswith('clean ') and v[0]]
     out += ['', f"Clean pieces that fail on their own (their rows count only new lines): {dirty or 'none'}"]
+    crashed = [f'{n}: {x}' for n, (f, _) in results.items() for x in f if x.startswith('sign-off stopped')]
+    out += ['', f'Crashes (the order stops, but not by a check; "stopped" above): {crashed or "none"}']
     return '\n'.join(out) + '\n'
 
 
@@ -312,8 +314,6 @@ def main() -> int:
             print(f'{name}: {len(failing)} failing, {seconds:.0f} s', flush=True)
     text = table(results)
     print(text)
-    if stopped := [n for n, (f, _) in results.items() if any(x.startswith('sign-off stopped') for x in f)]:
-        print(f'stopped with an error, so read those rows with care: {stopped}')
     if a.out:
         a.out.write_text(text, encoding='utf-8')
     return 1 if '| NO |' in text else 0
