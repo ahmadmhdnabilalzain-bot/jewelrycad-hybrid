@@ -58,6 +58,8 @@ import verify as V  # noqa: E402
 from deadline import ChildFailed, Deadline, OutOfTime, StepClock, Stopped, step_limit, watched  # noqa: E402
 
 MAX_TRIPO_CALLS = 3     # per job, attempt 0 included (≈ 40 credits each: ≈ $1.5 of the $20)
+#                         Not a design's whole: the variations' pictures have their own cap of 100 (contract.py),
+#                         so one design is up to 220 credits
 MAX_ATTEMPTS = 6        # attempt 0 + up to 5 strategies
 MAX_ESCALATION_ATTEMPTS = 8      # the escalation ladder's own runs, after the base ladder
 ESCALATION_TRIPO_CALLS = 1       # one Tripo multiview (2 paid tasks, ≈ 50 credits) when the base budget is spent

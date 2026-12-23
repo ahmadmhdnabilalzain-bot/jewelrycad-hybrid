@@ -192,6 +192,61 @@ def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
         assert 'in broken' in (j.log / 'errors.txt').read_text()
 
 
+def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
+    class Endless(Stream):
+        def __iter__(self):
+            for _ in range(200):                          # twenty seconds of one answer
+                time.sleep(.1)
+                yield
+
+    class Slow(Recorded):
+        def stream(self, **request):
+            self.requests.append(request)
+            return Endless(None)
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [], limits=loop.Limits(minutes=2 / 60))
+        j.model._client = Slow([])
+        start = time.monotonic()
+        out = j.run()
+        assert time.monotonic() - start < 6, out
+        assert out['status'] == 'not_finished' and "job's time" in out['why'], out
+        assert 0 < j.model._client.requests[0]['timeout'] <= 2
+
+
+def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        for script, instead in (('bench.know', 'ask'), ('bench.brief', 'brief'), ('bench.finished', 'ask')):
+            try:
+                said = j.shop.use('run', {'script': script, 'arguments': []})
+            except workshop.ToolError as e:
+                assert f'use the `{instead}` tool' in str(e), e
+            else:
+                raise AssertionError(f'{script} ran: {said}')
+
+
+def test_the_command_line_hides_a_finished_design_from_its_own_job():
+    from jeweller import __main__ as cli
+    real, seen = cli.Job, []
+
+    def made(folder, order, model, limits, hide=()):
+        shop = workshop.Workshop(Path(folder) / 'bench', hide=hide, sandbox=WALLS)
+        try:
+            shop.use('read', {'path': 'agent/pieces/rg230/build.py'})
+        except workshop.ToolError:
+            seen.append('refused')
+        return type('J', (), {'run': lambda self: {'status': 'delivered'}})()
+    cli.Job = made
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            a_photo(Path(d) / 'p.png')
+            assert cli.main(['--photo', str(Path(d) / 'p.png'), '--out', str(Path(d) / 'j'), '--kind', 'ring',
+                             '--diameter', '17.35', '--hide', 'rg230']) == 0
+        assert seen == ['refused'], 'the finished build.py of the design could be read'
+    finally:
+        cli.Job = real
+
+
 def test_broken_and_cut_tool_calls_never_run():
     with tempfile.TemporaryDirectory() as d:
         cut = call('write', path='a.txt', text='half of')
@@ -336,6 +391,33 @@ def test_a_lighter_version_of_another_shape_is_not_delivered():
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['lightweight'] is None, rep
             assert 'another shape' in rep['lightweight_reason'], rep['lightweight_reason']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
+    from bench import look
+    real, matt, during = look.beside_photo, look.matt, []
+
+    def draws(piece, out):
+        for _ in range(200):                            # out is <try>/pictures; the rebuild packs into <try>/packed
+            if (out.parent / 'packed').exists():
+                during.append(1)
+                break
+            time.sleep(.05)
+        return {}
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = draws
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and during, rep['reasons']
+            took = json.loads((Path(rep['folder']) / 'handover.json').read_text())['seconds']
+            assert {'rebuild', 'sign_off', 'sheet', 'matt', 'judge', 'lighter'} <= set(took), took
     finally:
         look.beside_photo, look.matt = real, matt
 
@@ -571,6 +653,7 @@ def test_the_workshops_own_tools_and_the_coarse_look():
 
 
 def test_the_handbook_is_whole_and_steady():
+    assert 'coarse_look` stands for them' in handbook.system_prompt(), 'the pages ask for readers the agent cannot start'
     prompt = handbook.system_prompt()
     for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path, light: bool = False) -> Piece'):
         assert part in prompt, part
