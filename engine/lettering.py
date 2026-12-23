@@ -66,7 +66,8 @@ JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      
 TOUCH, SLANT = 0.3, 10  # a bridge longer than TOUCH mm must run within SLANT degrees of level
 DOT_PAIR = 1.0          # dots this close (mm) are one mark
 SEAT = 0.35              # how deep a dot or a bail eye of a cut-out plate runs into a letter: 0.3 to 0.4 (judgement)
-NOTCH = 0.25             # the radius that fills a cut-out plate's sharp notches (judgement)
+NOTCH = 0.25             # no inside corner of a cut-out plate is sharper: a saw and a file cannot work it (judgement)
+FILLET = 0.6             # the radius with which a letter's stroke flows into a bail eye (judgement)
 OVERLAP = 0.2           # how far neighbouring letters of a cut-out plate run into each other
 WORD_SPACE = 0.3        # the space left between two words of a cut-out plate, × the letter height
 EYE_HOLE_R = 0.9        # a 1.8 hole passes a jump ring of 1.0 wire
@@ -260,10 +261,11 @@ def _columns(pieces: list[_Raster], style: Style, text: str) -> list[int]:
     rows = len(pieces[0].mask)
     body, marks = np.full(rows, -np.inf), np.full(rows, -np.inf)
     joined, web, out, shift = style.mode == "cut_out", GAUGES[style.mode].web, [], 0
+    apart = max(SD.RULES["web_min"], 2 * NOTCH + 3 * PITCH)     # a dot from another letter: no corner closing joins them
     for k, p in enumerate(pieces):
         natural = p.col + shift
         if joined:
-            free = max(_clear(marks, p.mask, SD.RULES["web_min"]), _clear(body, p.marks, SD.RULES["web_min"]))
+            free = max(_clear(marks, p.mask, apart), _clear(body, p.marks, apart))
             touch = _clear(body, p.body, 0.0) - OVERLAP / PITCH
             if k and _words_meet(text, pieces[k - 1], p):
                 touch += WORD_SPACE * style.height / PITCH
@@ -359,7 +361,7 @@ def _seated(body: np.ndarray, marks: np.ndarray, what: str) -> np.ndarray:
                 side = 1 if np.argwhere(part)[:, 1].mean() < np.argwhere(groups[k])[:, 1].mean() else -1
                 for step in range(int((DOT_PAIR + SEAT) / PITCH) + 1):
                     near = np.roll(part, side * step, 1)
-                    if (near & groups[k]).any(0).sum() >= deep:
+                    if (near & groups[k]).any(0).sum() >= deep // 2:      # they touch and stay two lozenges
                         break
                 else:
                     raise LetteringError(f"lettering, dots of {what}: a pair cannot touch side by side")
@@ -386,12 +388,30 @@ def _seated(body: np.ndarray, marks: np.ndarray, what: str) -> np.ndarray:
     return out
 
 
+def _closed(mask: np.ndarray, radius: float) -> np.ndarray:
+    """Every inside corner and gap that a round of `radius` does not fit filled, also inside an eye: a hole the round
+    fits into stays open."""
+    n = round(radius / PITCH)
+    closed = ndi.binary_closing(np.pad(mask, n + 1), SD._disk(n))[n + 1:-n - 1, n + 1:-n - 1]
+    return mask | closed
+
+
+def _mouths_opened(metal: np.ndarray) -> np.ndarray:
+    """A mouth too narrow to saw, which closing the corners would shut into a new loop (the hamza's), widened: 4 cells,
+    0.1 mm, off each lip."""
+    closed = _closed(metal, NOTCH)
+    born = ndi.binary_fill_holes(closed) & ~closed & ~(ndi.binary_fill_holes(metal) & ~metal)
+    if not born.any():
+        return metal
+    plugs, _ = ndi.label(closed & ~metal)
+    shut = np.unique(plugs[ndi.binary_dilation(born, np.ones((3, 3)))])
+    return metal & ~ndi.binary_dilation(np.isin(plugs, shut[shut > 0]), SD._disk(4))
+
+
 def _cleaned(metal: np.ndarray, body: np.ndarray, eye: float) -> np.ndarray:
     """What reads as a cutting fault filled: sharp notches, where dots meet and in a font's own stem, and the pinholes
     a seated dot closes off. No eye of a letter is."""
-    n = round(NOTCH / PITCH)
-    closed = ndi.binary_closing(np.pad(metal, n + 1), SD._disk(n))[n + 1:-n - 1, n + 1:-n - 1]
-    metal = metal | (closed & ~ndi.binary_fill_holes(metal))
+    metal = _closed(metal, NOTCH)
     return metal | (_filled_slits(metal, 2 * eye) & ~ndi.binary_fill_holes(body))
 
 
@@ -469,11 +489,19 @@ def _grown(s: Strokes, n: int) -> Strokes:
                    bodies=np.pad(s.bodies, n), marks=np.pad(s.marks, n), joints=np.pad(s.joints, n))
 
 
+def _holes(mask: np.ndarray) -> int:
+    """The openings wide enough to stay open: a narrower crevice is filled."""
+    return ndi.label(ndi.binary_fill_holes(mask) & ~mask & ~_filled_slits(mask, GAUGES["cut_out"].eye))[1]
+
+
 def _with_bails(s: Strokes) -> Strokes:
     """Two eyes at one height, outside the first and the last letter, so the plate hangs level. Each bites SEAT deep
     into a letter's own stroke and no deeper, never on a dot or an open eye, at the height nearest the top where both
-    sides can: the thin joint of a dot or an accent never carries the chain."""
+    sides can without shutting a letter's mouth (a new loop reads as another letter): the thin joint of a dot or an accent never carries the chain."""
     s = _grown(s, int(math.ceil(2.5 * (EYE_HOLE_R + EYE_WALL) / PITCH)))
+    cut = (s.letters | s.joints) & ~_mouths_opened(s.letters | s.joints)    # also between two pieces
+    s = replace(s, bodies=s.bodies & ~cut, marks=s.marks & ~cut, joints=s.joints & ~cut,
+                pieces=[(t, m & ~cut) for t, m in s.pieces])
     metal = s.letters | s.joints
     eyes = ndi.binary_fill_holes(s.letters) & ~s.letters
     U, V = s.grid.centres()
@@ -482,6 +510,8 @@ def _with_bails(s: Strokes) -> Strokes:
     low = float(V[metal].mean()) + 0.1
     wanted = max(min(V[e].max() for e in ends) - EYE_WALL, low + 0.4)
     u_body, v_body = U[s.bodies], V[s.bodies]
+    whole = _holes(_closed(metal, NOTCH))       # an eye that shuts a letter's mouth makes a new loop, another letter
+    shutting = None     # the nearest height at which an eye would shut a mouth: only for a letter with no other
     for level in sorted(np.arange(low, v_body.max(), 0.1), key=lambda v: abs(v - wanted)):
         dv = v_body - level
         near = np.abs(dv) < outer - SEAT
@@ -493,16 +523,25 @@ def _with_bails(s: Strokes) -> Strokes:
         discs = [np.hypot(U - u, V - v) for u, v in centres]
         clear = not any((s.marks & (r <= outer + SD.RULES["web_min"])).any() or (eyes & (r <= outer)).any()
                         for r in discs)
-        if clear:
+        if not clear:
+            continue
+        if _holes(_closed(metal | (discs[0] <= outer) | (discs[1] <= outer), NOTCH)) == whole:
             break
+        shutting = shutting or (centres, discs)
     else:
-        raise LetteringError(f"lettering, bail eyes of {s.text!r}: no height at which both miss every dot and eye; "
-                             f"raise or engrave it on a plate")
+        if shutting is None:
+            raise LetteringError(f"lettering, bail eyes of {s.text!r}: no height at which both miss every dot and eye; "
+                                 f"raise or engrave it on a plate")
+        centres, discs = shutting       # the é's aperture: every height of its ring closes it
     holes = (discs[0] < EYE_HOLE_R) | (discs[1] < EYE_HOLE_R)
     joints = (s.joints | (discs[0] <= outer) | (discs[1] <= outer)) & ~s.letters & ~holes
-    kept_open = holes | eyes
-    slits = _filled_slits(s.letters | joints, GAUGES["cut_out"].eye) & ~kept_open
-    return replace(s, joints=joints | slits, bails=centres)
+    metal = s.letters | joints      # the whole plate, joined: its corners are opened to what a file can work
+    ringed = metal | ((np.minimum(*discs) <= outer) & ~holes)
+    fillet = _closed(ringed, FILLET) & ~_closed(metal, FILLET) & ~eyes      # only what the eye itself adds
+    metal = _closed(ringed | fillet, NOTCH) & ~holes
+    metal |= _filled_slits(metal, GAUGES["cut_out"].eye) & ~holes
+    joints = metal & ~s.letters
+    return replace(s, joints=joints, bails=centres)
 
 
 # --- Solids ---------------------------------------------------------------------------------------------------
