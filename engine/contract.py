@@ -1012,6 +1012,25 @@ def deliver(app: App, job_dir: Path, work: Path):
     app.finish(**{**out, 'files': app.upload(out['files'])})
 
 
+def prepare(app: App, job_dir: Path, work: Path):
+    """Lay an app build order out as the jeweller agent's job folder, for whoever works it: order.json and photo.png
+    (the picked variation's picture, when there is one). What came of it goes back with `deliver`."""
+    order = app.order()
+    if order['stage'] != 'build':
+        raise SystemExit('only a build can be prepared')
+    if (job_dir / 'order.json').exists():
+        raise SystemExit(f'{job_dir} already holds a job: give an empty folder')
+    H, L = _module('handed_over'), _module('jeweller.loop')
+    params = order['params']
+    applied, wishes, _ = plan_changes(params)
+    asked = H.order_of(applied, size_of(applied))
+    if wishes:
+        asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
+    url = (params.get('variation') or {}).get('image_url') or order['photo_url']
+    L.new_job(job_dir, download(url, work / 'input' / 'photo'), asked)
+    say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(wishes))
+
+
 def _photo_ext(p: Path) -> str:
     head = p.read_bytes()[:12]
     if head.startswith(b'\x89PNG'):
@@ -1026,13 +1045,13 @@ def _photo_ext(p: Path) -> str:
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="One stage of a customer's design (web/ENGINE_CONTRACT.md).")
-    ap.add_argument('command', choices=('start', 'run', 'close', 'deliver'))
+    ap.add_argument('command', choices=('start', 'run', 'close', 'prepare', 'deliver'))
     ap.add_argument('--run-id', default=os.environ.get('RUN_ID'))
     ap.add_argument('--work', type=Path, default=ROOT / 'jobs' / 'stage')
     ap.add_argument('--job-dir', type=Path)
     a = ap.parse_args(argv)
-    if a.command == 'deliver' and not a.job_dir:
-        ap.error('deliver needs --job-dir')
+    if a.command in ('prepare', 'deliver') and not a.job_dir:
+        ap.error(f'{a.command} needs --job-dir')
     a.work.mkdir(parents=True, exist_ok=True)
     app = App(a.run_id, work=a.work)
     os.environ.pop('ENGINE_CALLBACK_SECRET', None)  # nothing the stage starts needs it
@@ -1043,6 +1062,8 @@ def main(argv=None):
             run_stage(app, a.work)
         elif a.command == 'close':
             close(app, a.work)
+        elif a.command == 'prepare':
+            prepare(app, a.job_dir, a.work)
         else:
             deliver(app, a.job_dir, a.work)
     except NotCurrent:

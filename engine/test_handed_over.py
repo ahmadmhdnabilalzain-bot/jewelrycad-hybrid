@@ -8,6 +8,7 @@ verdict is written down, because it is a model. It needs Blender and Node 22.6 o
 """
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -21,7 +22,7 @@ from PIL import Image
 
 import contract as C
 from jeweller.handover import Handover
-from jeweller.loop import new_job
+from jeweller.loop import ORDER_FIELDS
 from jeweller.workshop import Workshop
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,11 +70,15 @@ def photo(to: Path) -> Path:
 
 def handed_over(root: Path) -> Path:
     """The job folder as an agent leaves it: order.json, handover/try_1, result.json."""
-    job = new_job(root / 'job', photo(root / 'cut.png'), ORDER)
+    job = root / 'job'
+    prepare(job, photo(root / 'cut.png').read_bytes(), PARAMS, root / 'work_prepare')
+    order = json.loads((job / 'order.json').read_text())
+    assert order == ORDER, order
+    order = {k: v for k, v in order.items() if k in ORDER_FIELDS}
     (job / 'bench/build.py').write_text(BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
     (job / 'bench/reading.yaml').write_text(READING, encoding='utf-8')
     shop = Workshop(job / 'bench', sandbox=False)
-    hand_over = Handover(shop, job / 'photo.png', ORDER, job / 'handover', lambda *a: VERDICT)
+    hand_over = Handover(shop, job / 'photo.png', order, job / 'handover', lambda *a: VERDICT)
     rep = hand_over('the worked example, for the adapter test')
     assert rep['accepted'], rep['reasons']
     (job / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': rep['folder']}), encoding='utf-8')
@@ -93,11 +98,22 @@ def apps_refusal(result: dict, files: list[dict]) -> str | None:
     return json.loads(out.stdout)
 
 
+def serve(params: dict, photo_bytes: bytes) -> tuple[LoopbackApp, str]:
+    """The stand-in app holding one build order."""
+    server = LoopbackApp()
+    run = server.offer('build', photo_bytes, params)
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    return server, run
+
+
+def prepare(job: Path, photo_bytes: bytes, params: dict, work: Path) -> None:
+    _, run = serve(params, photo_bytes)
+    C.main(['prepare', '--run-id', run, '--job-dir', str(job), '--work', str(work)])
+
+
 def deliver(job: Path, params: dict, work: Path) -> tuple[LoopbackApp, dict]:
     """`contract.py deliver` against the stand-in app -> (the app, its final report)."""
-    server = LoopbackApp()
-    run = server.offer('build', (job / 'photo.png').read_bytes(), params)
-    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    server, run = serve(params, (job / 'photo.png').read_bytes())
     work.mkdir(parents=True, exist_ok=True)
     C.deliver(C.App(run, work=work), job, work)
     return server, server.reports[-1]
@@ -160,9 +176,41 @@ def test_a_folder_that_is_not_this_order_is_refused(job: Path, root: Path):
     print('ok test_a_folder_that_is_not_this_order_is_refused')
 
 
+def test_the_order_goes_in_as_the_customer_left_it(root: Path):
+    """A picked variation's picture is the photo; a change that is an order field is applied, any other goes as written."""
+    server = LoopbackApp()
+    picture = photo(root / 'variation.png').read_bytes()
+    server.public['variation'] = picture
+    params = {'piece_type': 'bangle', 'karat': '21k', 'gold_colour': None, 'stone_type': None,
+              'weight_version': 'lightest', 'size': {'kind': 'length', 'value': '18', 'unit': 'cm'},
+              'variation': {'id': 'v1', 'image_url': f'{server.url}/variation', 'spec': None},
+              'changes': [{'id': 'c1', 'text': 'white gold', 'latest': True},
+                          {'id': 'c2', 'text': 'add a second row of leaves', 'latest': True}]}
+    run = server.offer('build', b'the first photo', params)
+    server.public['variation'] = picture
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    job = root / 'ordered'
+    C.main(['prepare', '--run-id', run, '--job-dir', str(job), '--work', str(root / 'work_ordered')])
+    order = json.loads((job / 'order.json').read_text())
+    assert abs(order.pop('inner_diameter_mm') - 180 / math.pi) < 0.01
+    assert order == {'kind': 'bracelet', 'bangle': True, 'karat': '21k', 'colour': 'white', 'stone': 'cz',
+                     'wishes': [{'id': 'c2', 'text': 'add a second row of leaves'}]}, order
+    assert (job / 'bench/photo.png').is_file()
+    assert Image.open(job / 'photo.png').tobytes() == Image.open(io.BytesIO(picture)).tobytes()
+    os.environ['ENGINE_CALLBACK_SECRET'] = server.secret                    # main() takes it out of the environment
+    try:
+        C.main(['prepare', '--run-id', run, '--job-dir', str(job), '--work', str(root / 'work_ordered')])
+    except SystemExit as e:
+        assert 'already' in str(e), e
+    else:
+        raise AssertionError('a worked folder was silently kept for another order')
+    print('ok test_the_order_goes_in_as_the_customer_left_it')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
+        test_the_order_goes_in_as_the_customer_left_it(root)
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_this_order_is_refused(job, root)
