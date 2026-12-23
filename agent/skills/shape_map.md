@@ -11,15 +11,20 @@ map: shape from the photo and say nothing is missing. Never ask for another view
    `python -m bench.shape_map get photo.png`. Two maps, one to three minutes, about $0.20 to $0.50.
 2. **Read the report first.** `normals.use` false: no map at all. `unmirrored`: already turned back, nothing to do.
    `regions`: where it says `not to be used`, the depth there is wrong or unchecked (white in `unusable.png`); the
-   normals there are kept but nothing confirms them.
+   normals there are kept but nothing confirms them. There, shape by direction (the colours, the angle in `compare`),
+   not by depth.
 3. `look` at `shape_map/normal.png`. Light blue faces the camera, pink leans left, teal right, light green up, purple
    down. A sudden change of colour is an edge; a slow one is a round surface. In `depth.png` lighter is nearer.
-4. After building, measure: `run` script `bench.shape_map`, arguments `compare`, `build.py`, `photo.png`. Then `look` at
+4. Sculpting with `bench.clay` (if it has `Mass`): trace a mass on the photo and read its height and crest from the map,
+   in `build.py`: `m = shape_map.mass_of(shape_map.load('shape_map'), cam, outline_px)`, then
+   `clay.Mass(m['outline'], m['height'], m['crest'], m['flank'])`. One dome at a time (a lock, a cheek, a haunch),
+   not a whole limb that crosses a gap. "a hollow" or "not enough" means: judge that one from the photo.
+5. After building, measure: `run` script `bench.shape_map`, arguments `compare`, `build.py`, `photo.png`. Then `look` at
    `shape_map/compare.png`: your build beside the map, the three worst regions boxed. A correct build still scores a
    median of 8 to 14 degrees (three designer files measured as builds); a region over 30 is worth a hard look. Depth
    error is in mm after the best straight line from map brightness to your depth, so a build stretched evenly in depth
    shows in the angles only.
-5. Change what the photo also shows. Where map and photo disagree, the photo wins.
+6. Change what the photo also shows. Where map and photo disagree, the photo wins.
 
 ## What it cannot know
 

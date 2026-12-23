@@ -12,7 +12,8 @@ Camera space: x right, y up, z towards the viewer. Millimetres and sizes come fr
 map; counts, sizes and outlines come from the photo, never from a map.
 
 The limits below rest on two rings (rg193, rg230) measured against their designers' STL, about 25 regions in all
-(analysis/audit_2026-12-23/nano_banana_shape.md). TODO: set them again when more pieces are measured.
+(analysis/audit_2026-12-23/nano_banana_shape.md). Checked again on five pieces, leaving one out each time: no setting
+did better on all of them, so they stand. TODO: set them again when many more pieces are measured.
 """
 from __future__ import annotations
 
@@ -437,6 +438,65 @@ def load(store) -> Checked:
             depth = np.asarray(im.resize(size, Image.BOX), float)
     ok = fg & ~unusable & (depth > 25) & report['depth']['use']
     return Checked(np.where(fg[..., None], decode(small), 0), fg, depth, ok, report)
+
+
+# ---------------------------------------------------------------- one mass, for sculpting
+
+COVERED = .8                 # share of a traced outline that the normal map must cover
+STATIONS = 9                 # points of the crest line
+
+
+def mass_of(maps: Checked, cam, outline_px) -> dict:
+    """One domed body under a closed outline traced on the photo, read from the normal map, in the words of
+    bench.clay.Mass: outline and crest in photo pixels, height in mm along the view, flank 'full' or 'flat'; plus
+    flank_deg, the median lean of the surface left and right of the crest (as the photo shows it, along the crest).
+    Slopes come from the map, millimetres from the camera. Nothing confirms the normals: the photo wins."""
+    outline = np.asarray(outline_px, float)
+    h, w = maps.fg.shape
+    k = cam.width / w                                              # photo px in a working px
+    drawn = Image.new('1', (w, h))
+    ImageDraw.Draw(drawn).polygon([tuple(p) for p in outline / k], fill=1)
+    traced = np.asarray(drawn)
+    labels, n = ndi.label(traced & maps.fg)
+    part = labels == np.bincount(labels.ravel())[1:].argmax() + 1 if n else traced & False
+    if part.sum() < max(COVERED * traced.sum(), 50):
+        raise ValueError(f'the normal map reads {part.sum() / max(traced.sum(), 1):.0%} of this outline: not enough for a mass')
+    z = _integrate(maps.normals, part)
+    ys, xs = np.nonzero(part)
+    edge = part & ~ndi.binary_erosion(part, iterations=2)
+    ey, ex = np.nonzero(edge)
+    skin = np.linalg.lstsq(np.stack([ex, ey, np.ones_like(ex)], 1), z[edge], rcond=None)[0]      # the skin it stands on
+    rise = np.where(part, z - (np.stack([np.arange(w)[None, :].repeat(h, 0), np.arange(h)[:, None].repeat(w, 1),
+                                         np.ones((h, w))], -1) @ skin), 0)
+    top = float(np.percentile(rise[part], 98))
+    if top <= -float(np.percentile(rise[part], 2)):
+        raise ValueError('the map shows a hollow inside this outline, not a mass')
+
+    at = np.stack([xs, ys], 1) + .5
+    middle = at.mean(0)
+    axis = np.linalg.svd(at - middle, full_matrices=False)[2][0]
+    axis = axis if axis[np.abs(axis).argmax()] > 0 else -axis
+    along, up = (at - middle) @ axis, rise[part]
+    cuts = np.linspace(*np.percentile(along, [3, 97]), STATIONS + 1)
+    crest = []
+    for lo, hi in zip(cuts[:-1], cuts[1:]):
+        slab = (along >= lo) & (along <= hi)
+        if slab.sum() > 3:
+            high = slab & (up >= np.percentile(up[slab], 90))
+            crest.append(at[high].mean(0))
+    crest = np.array(crest)
+
+    line = Image.new('1', (w, h))
+    ImageDraw.Draw(line).line([tuple(p) for p in crest], fill=1)
+    d = ndi.distance_transform_edt(part)[part]
+    u = d / np.maximum(d + ndi.distance_transform_edt(~np.asarray(line))[part], 1e-9)
+    flank = min(('full', 3), ('flat', 6), key=lambda f: np.abs(up - top * (1 - (1 - u) ** f[1])).mean())[0]
+
+    lean = np.degrees(np.arccos(np.clip(maps.normals[..., 2][part], -1, 1)))
+    side = axis[0] * (at[:, 1] - middle[1]) - axis[1] * (at[:, 0] - middle[0])                 # < 0: left, y is down
+    return {'outline': outline.round(1).tolist(), 'height': round(top * k / cam.px_per_mm, 2),
+            'crest': (crest * k).round(1).tolist(), 'flank': flank,
+            'flank_deg': [round(float(np.median(lean[s]))) for s in (side < 0, side > 0)]}
 
 
 # ---------------------------------------------------------------- the measure against a build

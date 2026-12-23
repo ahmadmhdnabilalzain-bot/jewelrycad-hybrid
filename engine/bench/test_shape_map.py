@@ -337,6 +337,58 @@ def test_in_a_job_the_maps_land_on_the_bench_and_are_counted():
         assert 'shape_map' in [t['name'] for t in running.tools] and running.spent() > .1
 
 
+# ---- the mass under a traced outline, for sculpting (bench.clay.Mass) ----
+
+def ridge(height_px=20, slope=0.0, a=100, b=40):
+    """A long dome of known height along the middle row, on skin that rises `slope` px per px to the right."""
+    y, x = np.mgrid[:N, :N] - N / 2 + .5
+    r2 = (x / a) ** 2 + (y / b) ** 2
+    dome = height_px * np.clip(1 - r2, 0, None)
+    gy, gx = np.gradient(dome + slope * x)
+    v = np.stack([-gx, gy, np.ones_like(x)], -1)
+    v /= np.linalg.norm(v, axis=-1, keepdims=True)
+    fg = np.ones((N, N), bool)
+    maps = shape_map.Checked(v, fg, np.zeros((N, N)), fg, {})
+    t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    outline = np.stack([N / 2 + a * np.cos(t), N / 2 + b * np.sin(t)], 1)
+    cam = camera.Camera(np.eye(3), 1000.0, 10000.0, N / 2, N / 2, N, N)            # 10 px a mm
+    return maps, cam, outline
+
+
+def test_a_traced_mass_gives_its_height_and_crest():
+    got = shape_map.mass_of(*ridge())
+    assert abs(got['height'] - 2.0) < .25, got
+    crest = np.array(got['crest'])
+    assert np.abs(crest[:, 1] - N / 2).max() < 6 and np.ptp(crest[:, 0]) > 120, got['crest']
+    assert got['flank'] == 'full' and all(20 < d < 50 for d in got['flank_deg']), got
+    assert set(got) == {'outline', 'height', 'crest', 'flank', 'flank_deg'}
+
+
+def test_the_slope_of_the_skin_under_a_mass_is_not_its_height():
+    got = shape_map.mass_of(*ridge(slope=.3))
+    assert abs(got['height'] - 2.0) < .25, got
+
+
+def test_a_hollow_is_not_handed_over_as_a_mass():
+    try:
+        shape_map.mass_of(*ridge(height_px=-20))
+    except ValueError as e:
+        assert 'hollow' in str(e)
+    else:
+        raise AssertionError('a hollow came out as a mass')
+
+
+def test_an_outline_the_map_cannot_read_is_refused():
+    maps, cam, outline = ridge()
+    maps.fg[:, N // 2:] = False
+    try:
+        shape_map.mass_of(maps, cam, outline)
+    except ValueError as e:
+        assert 'map' in str(e)
+    else:
+        raise AssertionError('half the outline has no map')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
