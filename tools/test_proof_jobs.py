@@ -193,7 +193,7 @@ def test_a_real_session_job_is_scored(tmp):
     stop = threading.Event()
     try:
         folder = tp.a_job(tmp)
-        for name, text in (('build.py', tp.at.LIGHT_BUILD % 17.35), ('reading.yaml', tp.at.READING), ('lessons.yaml', '[]\n')):
+        for name, text in (('build.py', tp.at.LIGHT_BUILD % 17.35), ('reading.yaml', tp.at.READING), ('sizes.yaml', tp.at.SIZES), ('lessons.yaml', '[]\n')):
             assert tp.run(folder, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))[0] == 0
         assert tp.run(folder, 'brief')[0] == 0                             # no hand-over without the knowledge
         assert tp.run(folder, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
