@@ -601,6 +601,10 @@ knowledge/expert/metals_casting/vs_designer_files.csv:
   - "vs.hollow_shell"
   - "vs.solid_figurative"
 knowledge/expert/sizing_findings/earring_findings.csv:
+  - "gauge_conv_20"
+  - "thread_pitch_unknown"
+  - "lever_halstead_size"
+  - "lobe_size"
   - "post_dia_halstead_sf526"
   - "post_len_halstead_sf526"
   - "post_dia_halstead_s529"
@@ -621,6 +625,10 @@ knowledge/expert/sizing_findings/earring_findings.csv:
   - "hook_fmg_21"
   - "pierce_stud_studex"
 knowledge/expert/sizing_findings/findings.csv:
+  - "FCW-001"
+  - "FCW-004"
+  - "FCW-005"
+  - "FCW-006"
   - "FCW-007"
   - "FCW-008"
   - "FCW-021"
@@ -714,6 +722,10 @@ knowledge/expert/sizing_findings/other_sizes.csv:
   - "chain_cable_heavy"
   - "chain_cuban_men"
 knowledge/expert/sizing_findings/ring_sizes.csv:
+  - "RS026"
+  - "RS032"
+  - "RS033"
+  - "RS034"
   - "RS020"
   - "RS021"
   - "RS024"
