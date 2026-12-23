@@ -7,6 +7,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).parent))
 from bench import brief, finished, refs, vocabulary
 from bench.know import ROOT
@@ -94,6 +96,20 @@ def test_the_reading_is_checked_field_by_field():
                           ({'stones': -1}, 'stones'), ({'name': 'not in the vocabulary'}, 'words')):
         assert word in refused(reading_of(elements=[element | changed])), changed
     assert 'at least one element' in refused(reading_of(elements=[]))
+
+
+def test_no_key_of_the_map_is_written_twice():
+    """YAML keeps the last of two equal keys and says nothing: the first one's pointers would be gone."""
+    def keys(node, at=''):
+        if isinstance(node, yaml.MappingNode):
+            names = [k.value for k, _ in node.value]
+            assert len(names) == len(set(names)), f'{at}: {sorted(n for n in names if names.count(n) > 1)}'
+            for k, v in node.value:
+                keys(v, f'{at}/{k.value}')
+        elif isinstance(node, yaml.SequenceNode):
+            for i, v in enumerate(node.value):
+                keys(v, f'{at}[{i}]')
+    keys(yaml.compose((ROOT / 'agent/brief_map.yaml').read_text(encoding='utf-8')))
 
 
 def test_every_quoted_line_names_its_file_and_line():

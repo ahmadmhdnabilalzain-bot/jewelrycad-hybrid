@@ -71,23 +71,28 @@ def test_leaving_kills_an_unread_branch():
 
 
 def test_a_sign_off_measures_each_sampling_once():
-    seeds, real = [], castability.analyse
+    analysed, sampled = [], []
+    real_analyse, real_skin = castability.analyse, castability.skin_samples
 
-    def counted(*args, **kwargs):
-        seeds.append(kwargs.get('seed', 0))
-        return real(*args, **kwargs)
+    def analyse(*args, **kwargs):
+        analysed.append(kwargs.get('seed', 0))
+        return real_analyse(*args, **kwargs)
+
+    def skin_samples(*args, **kwargs):
+        sampled.append(kwargs.get('seed', 0))
+        return real_skin(*args, **kwargs)
     band = trimesh.creation.annulus(8.7, 10.2, 3.0, sections=180)
     band.apply_transform(trimesh.transformations.rotation_matrix(1.5707963267948966, (1, 0, 0)))
     order = checklist.Order('ring', inner_diameter_mm=17.4, design='band')
     os.environ[side_by_side.LIMIT_ENV] = '0'              # one process: every call is counted here
-    castability.analyse = counted
+    castability.analyse, castability.skin_samples = analyse, skin_samples
     try:
         with tempfile.TemporaryDirectory() as out:
             checklist.sign_off(band, [], order, out, photo_stones=[])
     finally:
-        castability.analyse = real
+        castability.analyse, castability.skin_samples = real_analyse, real_skin
         os.environ.pop(side_by_side.LIMIT_ENV)
-    assert sorted(seeds) == [0, 1, 2], seeds
+    assert analysed == [0] and sorted(sampled) == [0, 1, 2], (analysed, sampled)   # seed 0 inside analyse
 
 
 if __name__ == '__main__':

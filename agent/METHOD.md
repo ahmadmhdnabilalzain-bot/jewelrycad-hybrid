@@ -111,7 +111,8 @@ Correct the trace or the construction, never the picture. Stop looking for more 
 ## 6. Finish
 
 Build fine (step 0.04 mm or finer), cut the finger hole and seats, run `python -m bench.detail_report` (seconds; it names a
-coarse casting and the place), then `checklist.sign_off`.
+coarse casting and the place), then `checklist.sign_off`. `versions.two_versions(piece, out, photo=photo)` does both weights and
+fails a drill that breaks through where the photo shows closed metal (`bench.break_through`).
 Balls and capsules made with manifold (beads, granules, a disc's edge) need their segments given: the detail bar is 5 degrees
 between facets wider than 0.1 mm, so 48 round a 2 mm edge and 80 round a 0.7 mm bead; the default 20 fails it. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.

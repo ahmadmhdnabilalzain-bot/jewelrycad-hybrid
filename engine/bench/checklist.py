@@ -119,14 +119,16 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
-             assembly=None, fills=(), remarks=(), plated=(), as_set=None) -> dict:
+             assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
     the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
     and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together. fills: bench.finish.
     remarks: lines for the bench on the spec sheet. plated: Piece.plated, told to the factory on that sheet too.
     as_set: Piece.as_set, the metal with the claws pushed over (bench.claws). `metal` is what is cast and delivered; only
-    whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only."""
+    whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
+    holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
+    says so)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -161,10 +163,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
+    holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
+    failing += [f'holes: {problem}' for problem in holes['problems']]
     failing += machines.no_route(made_by)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
+    notes += holes['notes']
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,

@@ -20,10 +20,14 @@ MIN_SHARE = 0.003         # an opening under this share of all the piece's pixel
 ALIKE = (0.75, 1.33)      # build / photo area: outside this a reader sees another shape
 
 
+def enclosed(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    """(labels, count) of all that a mask closes round, down to a single pixel."""
+    return ndimage.label(ndimage.binary_fill_holes(mask) & ~mask)
+
+
 def openings(mask: np.ndarray) -> list[dict]:
     """The closed openings of a mask, largest first: {'px': area, 'centre': (x, y), 'box': (w, h), 'where': bool array}."""
-    holes = ndimage.binary_fill_holes(mask) & ~mask
-    parts, n = ndimage.label(holes)
+    parts, n = enclosed(mask)
     out = []
     for i in range(1, n + 1):
         where = parts == i

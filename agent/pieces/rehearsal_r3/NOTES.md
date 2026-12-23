@@ -5,10 +5,10 @@
    same design has moved between 2 of 3 and 1 of 3 before, so it is near the edge.
 2. All three readers: domes too small and too round (make them broader and flatter), granules in ruled rows, disc rim
    smoother than the photo's teeth, hoop a little slim.
-3. `bench.repeats` passed those domes as large enough: its size figure overstates what a reader sees. Trust its rows and
-   places (`rows.json`), not its sizes, until it measures the rendered bump.
-4. Wearing: a soldered ear post on the back, leaning 50 degrees from the face so the front view does not show it. **Not
-   tried on an ear**; 5 to 7 g on a post needs a wide friction back. No hinge any more.
+3. `bench.repeats` now sizes each bump by what SHOWS (pixels standing over the skin round it, above the soft foot). On the
+   delivered build it flags the crosswise neck row as too small (0.73); the other rows read 0.89 to 0.93, inside the limit,
+   though readers called them small too. Not rebuilt. `FOOT_SHARE` was set by eye on this piece's render.
+4. Wearing: a soldered ear post on the back, leaning 50 degrees from the face so the front view does not show it. **Not tried on an ear**; 5 to 7 g on a post needs a wide friction back. No hinge any more.
 5. Printers 4 of 10 accept it (casters 10 of 10). No slit filling (METHOD step 6): castable without.
 
 The text below describes rounds 1 to 3 (hinged post across a gap, slit filling); round 4 closed the hoop, added the
