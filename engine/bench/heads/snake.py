@@ -9,7 +9,8 @@ from ..forms import Facets, Stroke
 from .rig import Rig, Species
 
 LANDMARKS = dict(brow=(0, 0, .2), browL=(1.0, 2.6, -.1), browR=(1.0, -2.6, -.1), eyeL=(1.8, 3.25, -1.2), eyeR=(1.8, -3.25, -1.2),
-                 nose=(5.85, 0, -1.9), nostrilL=(5.2, 1.4, -1.5), nostrilR=(5.2, -1.4, -1.5), jaw=(1.0, 0, -3.8), jawL=(-2.2, 3.85, -2.3), jawR=(-2.2, -3.85, -2.3),
+                 nose=(5.85, 0, -1.9), nostrilL=(5.2, 1.4, -1.5), nostrilR=(5.2, -1.4, -1.5),
+                 jaw=(1.0, 0, -3.8), jawL=(-2.2, 3.85, -2.3), jawR=(-2.2, -3.85, -2.3),
                  mouthL=(-1.7, 3.7, -2.5), mouthR=(-1.7, -3.7, -2.5), chin=(4.8, 0, -3.2))
 # the wedge from neck to snout: x, half width, half height, middle z
 WEDGE = np.array([(-6.2, 2.10, 1.75, -2.1), (-4.7, 2.45, 1.80, -2.05), (-2.3, 3.90, 1.95, -1.95), (.3, 3.40, 1.85, -1.95),
@@ -18,7 +19,8 @@ ROUND = 2.6                                     # the wedge's section: 2 an elli
 CROWN = [(-6.0, -.55), (-3.4, -.05), (-1.0, .05), (5.5, -1.05)]                 # the flat of the head: x, z
 # outlines on the crown (x, y), of the whole head or of its left side
 FRONTAL = [(2.2, 0), (1.8, .85), (-.6, 1.05), (-1.5, 0), (-.6, -1.05), (1.8, -.85)]
-PLATES = dict(snout=[(5.2, .17), (5.0, .9), (3.95, 1.2), (3.9, .17)], prefrontal=[(3.55, .17), (3.55, 1.4), (2.35, 1.75), (2.15, 1.1), (2.5, .17)],
+PLATES = dict(snout=[(5.2, .17), (5.0, .9), (3.95, 1.2), (3.9, .17)],
+              prefrontal=[(3.55, .17), (3.55, 1.4), (2.35, 1.75), (2.15, 1.1), (2.5, .17)],
               parietal=[(-.95, 1.2), (-1.2, 2.35), (-2.5, 2.4), (-3.5, 1.2), (-3.4, .17), (-1.85, .17)])
 BROW = [(3.0, 1.85), (2.3, 2.7), (.9, 3.2), (-.5, 3.1), (-1.0, 2.5), (-.75, 1.45), (2.2, 1.5)]
 PROUD, PLATE_DEPTH, PLATE_EDGE = .22, .9, .13
