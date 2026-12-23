@@ -1,88 +1,105 @@
-# Knowledge exam, round 1: is the pool enough for senior work?
+# Knowledge exam, round 2: is the pool enough for senior work?
 
-**Verdict: no.** The pool can make most pieces castable. It cannot yet make them well designed.
-It gave 208 of 307 marks (68 %), and 12 of 60 cases could be answered in full.
+**Verdict: no.** On 60 new cases the pool gave 198 of 310 marks (64 %) to an agent that searches well, and
+**100 of 310 (32 %) in the brief, which is what the agent gets by itself.** No case could be answered in full from the
+brief; 9 of 60 could with search. The pool has clearly grown since round 1, and its first six wrong leads are gone.
 
-Pool examined: commit `389ab52`, 2026-12-23. `knowledge/exam` was not read. The cases stay private, so they can test the
-next round too.
+| | Search and pages | Brief alone |
+|---|---|---|
+| Marks | 198/310, 64 % | 100/310, 32 % |
+| Cases answered in full | 9 of 60 | 0 of 60 |
+| Cases under half | 17 | 42 |
+| Plainly wrong answers | 2 | 2 (the same) |
+| Answers that contradict each other, with no rule to choose | 5 subjects, 6 cases | 0 seen |
+| Cases that would lead to a wrong piece | 1 | 1 (the same) |
 
-## Method (keep it the same next round)
+Pool examined: `7a77d1b1`. `knowledge/exam` was not read. The cases are private. SHA-256, taken before the pool was opened
+and unchanged at the end: round 2 cases `9082240f171d9fdd3ffc67d46833e433feea5f82590859d09fee069908a50821`,
+round 1 cases `2b52ddc1ab72757a1f0201c08461db45dab9a31c0177f402b53e60a4a5d3e91d`.
 
-1. 60 cases with 307 marks were written and hashed before the pool was opened. The hash was unchanged at the end. About
-   half of the marks are the examiner's trade judgement; the numbers come from trade sources, many read as search excerpts.
-2. Each case got at most 6 questions through `ask`, one `brief`, and the pages these name. The examiner's own knowledge
-   did not count.
-3. A mark is given or not given. A mark with two parts needs both. A number passes if it lies in the sourced range, or if
-   the pool names its source and the value works in the trade.
+## Marks by topic, round 2
 
-**How exact this is.** The marks were graded in one pass by one examiner. A last check added 8 marks to 7 cases, all from
-answers read late. The working record holds a total for every case but not a file and line for every mark, so read the
-total as good to a few points. The verdict does not depend on them. Next round, record every mark with its line.
+| Topic | Search and pages | Brief alone |
+|---|---|---|
+| Filigree, openwork, granulation | 26/31, 84 % | 16/31, 52 % |
+| Shanks, galleries, backs | 24/31, 77 % | 10/31, 32 % |
+| Casting, weight, polish | 22/31, 71 % | 9/31, 29 % |
+| Completing hidden sides | 13/20, 65 % | 7/20, 35 % |
+| Sculpture (animals, figures, plants) | 32/51, 63 % | 15/51, 29 % |
+| Stone settings | 32/52, 62 % | 15/52, 29 % |
+| Hinges, clasps, findings | 17/32, 53 % | 7/32, 22 % |
+| Lettering and relief | 11/21, 52 % | 6/21, 29 % |
+| Proportion, period, region | 21/41, 51 % | 15/41, 37 % |
 
-## Marks by topic
+## Has it improved? Round 1's cases, marked again on both pools
 
-| Topic | Marks | Share | Cases answered in full | Cases under half |
-|---|---|---|---|---|
-| Casting, weight, polish | 28/30 | 93 % | 4 of 6 | 0 |
-| Shanks, galleries, backs | 24/30 | 80 % | 2 of 6 | 1 |
-| Completing hidden sides | 16/20 | 80 % | 1 of 4 | 0 |
-| Filigree, openwork, granulation | 22/31 | 71 % | 1 of 6 | 0 |
-| Stone settings | 37/53 | 70 % | 2 of 10 | 2 |
-| Lettering and relief | 12/20 | 60 % | 0 of 4 | 1 |
-| Sculpture (animals, figures, plants) | 29/51 | 57 % | 1 of 10 | 3 |
-| Hinges, clasps, findings | 18/32 | 56 % | 0 of 6 | 3 |
-| Proportion, period, region | 22/40 | 55 % | 1 of 8 | 4 |
-| **All** | **208/307** | **68 %** | **12 of 60** | **14** |
+Both columns use the new method, with a file and line behind every mark.
 
-The pattern: strong where a number decides, weak where an eye decides.
+| Round 1 cases, 307 marks | Old pool `389ab52` | New pool `7a77d1b1` |
+|---|---|---|
+| Search and pages | 174, 57 % | 242, 79 % |
+| Cases in full | 11 of 60 | 21 of 60 |
+| Cases under half | 25 | 6 |
+| Brief alone | 65, 21 % | 106, 35 % |
 
-## Where the pool leads to a wrong piece (6 cases)
+- **Yes, on what round 1 named.** All six lines that led to a wrong piece in round 1 are corrected.
+- **Do not read 79 % as the pool's level.** The pool was improved after round 1's gaps were published. Cases nobody had
+  seen give 64 %. Round 2's cases were not run on the old pool, so the gain on unseen subjects is not measured.
+- **Round 1's published 208 of 307 was too high.** Marked strictly, line by line, the same pool gives 174.
+
+## Wrong answers
 
 | Line | What it says | What goes wrong |
 |---|---|---|
-| `agent/skills/pendants.md:170` | A brooch pin lies 1 mm over the centre of weight | The trade puts it in the upper third. A heavy brooch tips forward on cloth |
-| `agent/CHECKLIST.md:30` | Light reaches the back of every transparent stone | Opens the back of foiled, closed-back settings. The pool knows these at `knowledge/expert/design_vocabulary/techniques.yaml:306` and `knowledge/expert/gold_production/karat_min_dimensions.csv:34` |
-| `knowledge/expert/design_vocabulary/techniques.yaml:360` | Turkish, Middle-Eastern and Indian work is one "regional filigree" style | Three traditions get one look. Two cases |
-| `knowledge/expert/bench_setting/engine_defaults.yaml:148` | A fragile stone shown with prongs gets 6 prongs | Changes the design, and is wrong for an emerald cut, which is held at its corners. Line 156 of the same file says V-prong corners |
-| `agent/CHECKLIST.md:45` | "Repeats are equal" | Makes a living, graduated row look mechanical. `agent/examples/lotus_collar.md:14` says the opposite: no two alike |
-| `knowledge/expert/bench_setting/rules_casting_design.csv:44` | An overlap of 0.06 mm is accepted as a joint | Weak for thin leaf and twig work. Its own source asks for 0.15 |
+| `knowledge/expert/design_vocabulary/taxonomy.yaml:359`, `knowledge/design_grammar/grammar.yaml:135` | A bar head is a straight bar carrying a row of bead-set stones | A bar setting holds each stone between upright bars. The agent builds another ring. **This is the wrong-piece case, and the first line stands in its brief** |
+| `knowledge/expert/design_vocabulary/taxonomy.yaml:99` | A dome ring's head is a dome of pave or tiles | A plain polished dome is left out. The photo would correct this, so it is not counted as a wrong piece |
 
-## Numbers that contradict each other
+## Answers that contradict each other
 
-| Topic | Values |
+| Subject | Values |
 |---|---|
-| Line bracelet hinge | Cast in place (`engine/joints/tennis.py:1`) or links as separate bodies (`knowledge/expert/cad_workflow/recipes.yaml:167`). Some services refuse interlocked parts (`knowledge/expert/metals_casting/vs_designer_files.csv:22`): ask the caster first |
-| Pave gap | 0.05 (`knowledge/expert/cad_workflow/tools.yaml:125`) or 0.10 (`agent/skills/stones.md:97`) |
-| Pave bead | 0.43 to 0.65 (`analysis/CONVENTIONS.md:54`) or 0.35 to 0.45 (`agent/skills/stones.md:92`) |
-| Prong for a 1 ct round | 1.0 to 1.3 (`knowledge/expert/metals_casting/casting_rules.csv:49`) or 0.85 (`knowledge/expert/cad_workflow/tools.yaml:160`) |
-| Metal under a flush stone | 0.67 x its depth (`knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:24`) or depth + 0.2 (`knowledge/expert/gems_settings/README.md:251`) |
-| Hinge pin | 2.0 to 2.1 (`knowledge/expert/sizing_findings/vs_designer_files.csv:14`), 1.0 (`knowledge/expert/design_vocabulary/techniques.yaml:38`) or 0.8 (`knowledge/expert/cad_workflow/tools.yaml:364`), without saying which piece needs which |
-| Drain hole | 0.8 (`agent/skills/filigree.md:28`), 2.0 (`knowledge/expert/metals_casting/vs_designer_files.csv:8`) or 2.5 (`knowledge/expert/metals_casting/resin_printing.csv:49`) |
-| Polishing loss | 0.1 (`agent/skills/relief.md:56`), 0.10 to 0.15 (`knowledge/expert/design_vocabulary/techniques.yaml:28`), 0.2 (`knowledge/expert/bench_setting/rules_prong_head.csv:25`) or 0.3 (`knowledge/expert/gems_settings/settings_prong_bezel.csv:166`) |
-| STL face limit | 500,000 (`knowledge/expert/cad_workflow/production.yaml:55`) or 5,000,000 (`knowledge/expert/gold_production/engine_defaults.yaml:253`) |
+| Toggle bar length | 1.5 to 1.7 x the ring's outer diameter (`knowledge/expert/design_vocabulary/design_craft.yaml:118`) or at most about 2 x the inner one (`knowledge/expert/sizing_findings/findings.csv:71`). On a thick ring both cannot hold |
+| Cooling with stones in place | Never quench (`agent/skills/stones.md:45`) or quench after 45 to 60 minutes (`knowledge/expert/metals_casting/casting_rules.csv:72`) |
+| Emerald in the flask | Allowed to 630 °C (`knowledge/expert/metals_casting/casting_rules.csv:67`), unsuitable (`:70`) or damaged above 350 °C (`:74`). The file names the conflict and does not settle it |
+| Wall of a hollow figure | 0.45 to 0.6 (`analysis/CONVENTIONS.md:67`) or 1.1 (`agent/skills/sculpting.md:90`), without saying which piece needs which |
+| Smallest opening | 0.2 (`knowledge/expert/gems_settings/settings_pave_channel.csv:122`), 0.35 (`knowledge/expert/bench_setting/rules_casting_design.csv:37`) or 0.4 (`agent/CHECKLIST.md:19`) |
 
-## The ten gaps that matter most
+One more is left from round 1: metal under a flush stone, depth + 0.2 (`knowledge/expert/gems_settings/README.md:251`) or
+any depth with a through-hole (`knowledge/expert/bench_setting/engine_defaults.yaml:98`). Conflicts that the pool now
+explains, such as cast filigree wire and the pave rail, are not counted.
 
-1. **Composition.** No rules for a leading element, its supports, rhythm, empty space or lines that flow into one another.
-   Graduation and variation exist only inside one worked example, which its own reviewers called not luxury work yet
-   (`agent/examples/lotus_collar.md:70`).
-2. **Regional and period styles as building rules.** Gulf bridal, Ottoman and Turkish, kundan and meenakari, art deco and
-   art nouveau are one-line markers at best. An agent needs layout, sections, setting, back and finish for each.
-3. **The human figure.** Nothing on proportions, stance, how cloth folds and shows the body, or the anatomy of a skull.
-4. **Animal faces and wings.** Muzzle and eyelids are marked as not solved (`agent/skills/figures.md:127`). Feather groups,
-   manes in large locks and what tells one species from another are missing.
-5. **Less common settings.** Fanned tapered baguettes, woven trellis heads, scalloped halos and large cabochons. Invisible
-   setting has rail sizes, but no warning that it needs specially cut stones and no alternative to offer.
-6. **Findings beyond rings.** Cufflinks are absent as a design. Missing: where a brooch pin sits, when it needs two stems,
-   which way the catch opens, and how a collar follows the neck.
-7. **Limits for wearing.** No grams an ear can carry (`agent/CHECKLIST.md:37` asks for it without a number), and no rule for
-   balancing a top-heavy ring or for the space beside a wedding band. Briefs lack weight figures for most ring types.
-8. **Lettering as design.** The pen's thick and thin in Arabic, the shape of its dots, when a seal is mirrored, optical
-   centring, and asking the customer when a word, above all a sacred one, cannot be read.
-9. **The back as part of the design.** The checklist wants hidden sides to look designed (`agent/CHECKLIST.md:44`), but
-   nothing shows how: a gallery that suits the style, undersides of wings and links, a matching finish.
-10. **Planning the finish.** Which parts are polished before they are joined, and where matte is right because a mirror
-    cannot be reached. The contradictions above belong here too: one number for each use.
+## Gaps, ranked
 
-**Finding what is there.** `ask` matches words, not meaning. Questions in design words (rhythm, top-heavy, empty space)
-mostly return unrelated tool pages. New design pages need the words an agent would use in their titles.
+Subjects only. The order weighs how many marks were lost and how much a customer would see.
+
+1. **The brief leaves out half of what the pool knows.** 98 marks were found by search and did not stand in the brief. An
+   element outside the vocabulary gets no rule, no page and no tool, and the brief does not say loudly that it is missing.
+   This is the cheapest large gain.
+2. **Settings outside the common ones.** Bar settings, plates that enlarge a stone, three-cornered heads, and how a full
+   row looks from the side.
+3. **Regional and devotional work.** South Arabian amulet work and Indian temple work: construction, order of the design,
+   finish.
+4. **Suites.** Carrying one design through necklace, ring and earrings.
+5. **Moving parts.** Balance, stops and clearance of turning parts, opening pieces with two halves, hanging charms.
+6. **Medals, coins and seals.** Laying out a portrait, lettering on a circle, preparing a crest.
+7. **Living form.** Hands, single animal and bird types beyond the big cats, complex flowers, branches.
+8. **Flat and layered pieces.** Thin flat plates in casting; back frames and total depth of layered brooches.
+9. **Reading the photo honestly.** Reflections taken for edges, sides that may differ, how sure the agent is of each part.
+10. **Weight, metal and print choices.** What to change when a piece stays too heavy, one model in two metals, print
+    supports on hidden faces, period pieces kept light.
+
+## Method
+
+1. 60 cases and their marks were written and hashed before the pool was opened. At most 6 questions through `ask` per case,
+   one `brief`, and the pages these name. The examiner's own knowledge did not count.
+2. A mark is given or not given; one with two parts needs both. A number passes if it lies in the sourced range, or if the
+   pool names its source and the value works in the trade.
+3. **New since round 1:** every given mark records its file and line, and a script checked that the line exists and that this
+   case's own questions or brief led to it. "Brief alone" counts only what is written in the brief itself.
+
+**Limits.**
+- One examiner. 198 of round 2's 310 marks are trade judgement (round 1: 152 of 307), so a few points mean nothing.
+- The examiner wrote the readings that feed the briefs. Another agent's reading would change the brief score.
+- The examiner knew the round 1 pool when writing round 2's cases.
+- The brief scores of round 1's cases had one pass only; take them as good to a few points.
+- Round 1's published report is this file at commit `da8b49c`.
