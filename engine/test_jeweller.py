@@ -91,8 +91,8 @@ def text(words, stop='end_turn'):
     return {'content': [{'type': 'text', 'text': words}], 'stop_reason': stop, 'usage': {}}
 
 
-def job(folder, answers, order=RING, limits=loop.Limits(), **more):
-    photo = Path(folder) / 'sent.jpg'
+def job(folder, answers, order=RING, limits=loop.Limits(), photo=None, **more):
+    photo = photo or Path(folder) / 'sent.jpg'
     if not photo.exists():
         Image.new('RGB', (400, 400), 'white').save(photo)
     client = Recorded(answers)
