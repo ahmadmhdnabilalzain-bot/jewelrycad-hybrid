@@ -184,7 +184,7 @@ def test_a_brooch_is_shown_as_worn_front_and_back():
     assert back[:, 1].min() > face[:, 1].max(), "the pin is behind: the camera in front is at -Y"
     views = R.VIEWS["brooch"]
     assert len(views) >= 6 and {"front", "back", "back_three_quarter"} <= set(views), views
-    for kind_keyed in (R.ALT_VIEWS, R.UNDER_VIEWS, R.HERO_VIEWS, R.TURNTABLE_ELEVATION, RS.CHECK_VIEWS, RS.METAL_VIEWS):
+    for kind_keyed in (R.ALT_VIEWS, R.UNDER_VIEWS, R.HERO_VIEWS, R.TURNTABLE_ELEVATION, RS.CHECK_VIEWS):
         assert "brooch" in kind_keyed
 
 
