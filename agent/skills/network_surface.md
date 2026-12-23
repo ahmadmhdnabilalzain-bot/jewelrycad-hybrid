@@ -1,0 +1,72 @@
+# Skill: one smooth surface through traced curves, or between two edges
+
+Tool: `bench.surface` (NetworkSrf, Loft, Sweep2 and BlendSrf of a CAD seat). Both calls give a closed wall in mm.
+
+| The photo shows | Call |
+|---|---|
+| A petal, leaf, wing, shield or shoulder with its edges and ridge lines to trace | `surface.through(along, across, wall)` |
+| Two rails and a section or two (a shank flowing into a shape) | the same: rails are `along`, sections `across` |
+| Metal that flows from one built part into another (shoulder into head, stem into leaf) | `surface.between(a, b, wall)` |
+
+Not this tool: a closed mass (head, bud): `bench.cage`. Eyes, grooves and locks: it cannot hold what no curve crosses;
+cut them afterwards (`bench.clay`), or trace them as curves. Stones, seats, finger hole: exact CAD, cut after.
+
+## Through curves
+
+```python
+import numpy as np
+from bench import surface
+from bench.camera import facing
+
+cam = facing((800, 600), 0.04, (400, 300))                  # your piece's camera (bench.camera); here 25 px to the mm
+def line(pixels, z):                                        # traced on the photo; z mm towards you: you decide it
+    return surface.on_photo(cam, pixels, z)
+
+left = line([(150, 300), (275, 232), (400, 222), (525, 240), (650, 300)], [0.0, 0.9, 1.2, 1.1, 1.0])
+mid = line([(150, 300), (275, 302), (400, 300), (525, 296), (650, 300)], [0.0, 0.1, 0.3, 0.6, 1.0])
+right = line([(150, 300), (275, 370), (400, 380), (525, 362), (650, 300)], [0.0, 0.9, 1.2, 1.1, 1.0])
+across = [line([(x, y0), (x, y1), (x, y2)], [z, low, z]) for x, y0, y1, y2, z, low in
+          ((275, 232, 302, 370, 0.9, 0.1), (400, 222, 300, 380, 1.2, 0.3), (525, 240, 296, 362, 1.1, 0.6))]
+ends = [line([(150, 300)], 0.0), line([(650, 300)], 1.0)]    # one point: the along curves meet in a tip
+petal = surface.through([left, mid, right], [ends[0], *across, ends[1]], wall=0.8)
+print(petal.report)
+petal.mesh().export('petal.stl')                            # petal.solid is the manifold3d solid: unite, cut
+```
+
+- **along**: two or more curves running the same way, listed from one side edge to the other. **across**: two or more
+  crossing all of them, listed from one end to the other. The first and last of each family are the surface's edges.
+- **Every crossing is one place:** give both curves the same pixel and depth there (within 0.15 mm, or refused with
+  the two names and the gap). 5 to 11 points a curve; more copies the wobble of your hand.
+- **The traced lines are the face.** The wall goes behind it: `behind=(0, 0, -1)` (away from you) by default; give
+  another direction for a surface that stands edge-on to the camera.
+- **`tol`** (0.05 mm): the furthest any point you gave may be from the surface; else refused with the curve and point.
+- Curves 2 to 60 mm long, walls 0.5 to 5. Refused, with the place: a bend tighter than the wall, a crease (build a
+  crisp ridge as two surfaces that share the ridge curve), a curve running past the edge.
+
+## Between two edges
+
+```python
+import numpy as np, trimesh
+from bench import surface
+
+def bar(x):                                                 # stands for two built parts: a band's side, a head
+    c = trimesh.creation.cylinder(radius=3.0, height=8.0, sections=256)
+    c.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    return c.apply_translation([x, 0, 0])
+
+def edge(x, deg):                                           # points ON the part, on a face, in one order for both
+    a, ys = np.radians(deg), np.linspace(-3, 3, 7)
+    return np.c_[np.full(7, x + 3 * np.cos(a)), ys, np.full(7, 3 * np.sin(a))]
+
+a = surface.edge_on(bar(0), edge(0, 60), towards=(10, 0, 3))      # towards: a point across the gap
+b = surface.edge_on(bar(10), edge(10, 120), towards=(0, 0, 3))
+shoulder = surface.between(a, b, wall=0.9)                        # bulge=1: 0.3 nearly straight, 1.5 full
+print(shoulder.report)                                            # the angle at each joint
+metal = shoulder.solid                                            # runs 0.15 mm into each part: unite them
+```
+
+- It leaves each edge along that part's own surface (tangent; not curvature-matched). Over 5 degrees at a joint is
+  refused. Gap 1 to 30 mm.
+- Edges not on a part: `surface.Edge(points, direction_it_leaves_in)` for both, and `behind=`.
+- Unite, then look: the blend may pass through a third part, and nothing here knows casting beyond the wall:
+  `quick_check`, then the sign-off, as for every part.

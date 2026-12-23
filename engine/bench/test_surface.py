@@ -1,0 +1,261 @@
+"""uv run python -P test_surface.py   (in engine/bench, PYTHONPATH=engine)
+
+Forms drawn here as formulas, so that every distance is known beforehand: a cupped petal, a cathedral shoulder.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import castability
+
+from bench import surface
+from bench.camera import facing
+
+
+def petal(u, v):
+    """u 0..1 from stalk to tip, v -1..1 across: 12 mm long, cupped, curled at the end."""
+    u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+    w = 3.0 * np.sin(np.pi * (.10 + .80 * u)) ** .8
+    return np.stack([12 * u, v * w, 1.5 * v * v * np.sin(np.pi * (.1 + .8 * u)) + 2.0 * u * u], -1)
+
+
+def net(form, us=(0, .33, .66, 1), vs=(-1, 0, 1), k=11, scale=1.0):
+    """(along, across): the curves a builder would trace on that form, about k points each."""
+    tu, tv = np.linspace(0, 1, k), np.linspace(-1, 1, k)
+    along = [scale * form(np.union1d(tu, us), v) for v in vs]
+    across = [scale * form(u, np.union1d(tv, vs)) for u in us]
+    return along, across
+
+
+def truth(form, scale=1.0):
+    a, b = np.meshgrid(np.linspace(0, 1, 60), np.linspace(-1, 1, 40), indexing='ij')
+    return scale * form(a, b).reshape(-1, 3)
+
+
+def off(made, points):
+    return trimesh.proximity.closest_point(made.face, points)[1]
+
+
+def raises(make, *words):
+    try:
+        make()
+    except surface.SurfaceError as error:
+        for word in words:
+            assert word in str(error), f'expected "{word}" in "{error}"'
+        return str(error)
+    raise AssertionError(f'nothing raised; expected {words}')
+
+
+def closed_body(made):
+    assert len(made.solid.decompose()) == 1 and made.solid.genus() == 0 and made.solid.volume() > 0
+    back = made.mesh()
+    assert back.is_watertight and back.is_winding_consistent
+
+
+# --- a surface through curves ------------------------------------------------------------------------------------
+
+def test_every_given_curve_is_on_the_surface():
+    along, across = net(petal)
+    made = surface.through(along, across, wall=0.8)
+    closed_body(made)
+    given = np.vstack(along + across)
+    assert off(made, given).max() < 0.01 and made.drift < 0.01, (off(made, given).max(), made.drift)
+    assert off(made, truth(petal)).max() < 0.06, off(made, truth(petal)).max()
+
+
+def test_the_surface_is_smooth():
+    made = surface.through(*net(petal), wall=0.8)
+    turns = np.degrees(made.face.face_adjacency_angles)
+    assert np.percentile(turns, 95) < 4, np.percentile(turns, 95)
+
+
+def test_the_wall_is_the_wall_asked_for_and_behind_the_traced_face():
+    made = surface.through(*net(petal), wall=0.9)
+    mesh = made.mesh()
+    thinnest = castability.thickness_field([made.solid])
+    values = np.asarray(thinnest['T'])
+    assert np.percentile(values, 1) > 0.8, np.percentile(values, 1)
+    hits, _, _ = mesh.ray.intersects_location([[6.0, 0.6, 20]], [[0, 0, -1]], multiple_hits=True)
+    z = np.sort(hits[:, 2])
+    assert len(z) == 2 and abs(z[1] - petal(.5, .6 / 3.0)[2]) < 0.1 and 0.85 < z[1] - z[0] < 1.0, z
+
+
+def test_the_same_curves_give_the_same_solid():
+    a, b = (surface.through(*net(petal), wall=0.8).mesh() for _ in range(2))
+    assert np.array_equal(a.vertices, b.vertices) and np.array_equal(a.faces, b.faces)
+
+
+def test_two_rails_and_two_sections_sweep_a_shoulder():
+    def shoulder(u, v):
+        u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+        a = np.radians(25 + 55 * u)
+        r = 9.0 + 3.2 * u ** 2.4 + (.55 + .35 * u) * (1 - v * v)
+        return np.stack([r * np.cos(a), r * np.sin(a), v * (1.15 + 1.35 * u ** 3)], -1)
+    along, across = net(shoulder, us=(0, .5, 1))
+    made = surface.through(along, across, wall=0.9, behind=(-1, -1, 0))
+    closed_body(made)
+    assert off(made, truth(shoulder)).max() < 0.05, off(made, truth(shoulder)).max()
+
+
+def test_curves_may_run_to_one_tip():
+    def leaf(u, v):
+        u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+        w = 3.0 * np.sin(np.pi * (.15 + .85 * u))
+        w = np.where(u >= 1, 0.0, w)
+        return np.stack([11 * u, v * w, 0.8 * v * v * (1 - u) + u], -1)
+    along, across = net(leaf, us=(0, .35, .7))
+    made = surface.through(along, across + [leaf(1.0, 0.0)[None]], wall=0.8)
+    closed_body(made)
+    assert off(made, np.vstack(along + across)).max() < 0.02
+
+
+def test_proven_for_longest_curves_from_2_to_60_mm():
+    for scale, wall in ((2 / 12, 0.5), (55 / 12, 1.5)):
+        along, across = net(petal, scale=scale)
+        made = surface.through(along, across, wall=wall)
+        closed_body(made)
+        assert off(made, np.vstack(along + across)).max() < 0.02, scale
+
+
+def test_outside_the_proven_sizes_is_refused():
+    raises(lambda: surface.through(*net(petal, scale=8), wall=1), 'mm long', '60')
+    raises(lambda: surface.through(*net(petal), wall=0.3), '0.5')
+
+
+def test_curves_that_do_not_meet_are_named_with_the_gap():
+    along, across = net(petal)
+    across[1] = across[1] + [0, 0, 0.6]
+    raises(lambda: surface.through(along, across, wall=0.8), 'across 1', 'apart', 'meet')
+
+
+def test_curves_out_of_order_are_refused():
+    along, across = net(petal)
+    across = [across[0], across[2], across[1], across[3]]
+    raises(lambda: surface.through(along, across, wall=0.8), 'order')
+
+
+def test_a_curve_running_past_the_edge_is_refused():
+    along, across = net(petal)
+    along[1] = np.vstack([along[1], along[1][-1] + [1.5, 0, 0.4]])
+    raises(lambda: surface.through(along, across, wall=0.8), 'along 1', 'past')
+
+
+def test_a_surface_that_drifts_from_the_curves_is_refused():
+    along, across = net(petal)
+    across[1] = across[1] + [0, 0, 0.12]                      # the curves miss each other by 0.12: each gives half
+    raises(lambda: surface.through(along, across, wall=0.8, tol=0.03), 'drifts', '0.03', 'tol')
+
+
+def test_a_bend_tighter_than_the_wall_is_refused():
+    def fold(u, v):
+        u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+        return np.stack([8 * u, 1.5 * v, -3.0 * np.exp(-((u - .5) / .04) ** 2)], -1)
+    along, across = net(fold, us=(0, .42, .5, .58, 1), k=41)
+    raises(lambda: surface.through(along, across, wall=1.6), 'wall', 'near')
+
+
+def test_curves_are_read_off_the_photo_at_a_given_depth():
+    cam = facing((800, 600), 0.05, (400, 300))
+    pixels = [(400, 300), (500, 250), (620, 260)]
+    points = surface.on_photo(cam, pixels, [0.0, 1.0, 2.0])
+    back, _ = cam.project(points)
+    assert np.allclose(back, pixels, atol=1e-6) and np.allclose(points @ cam.towards_viewer, [0, 1, 2])
+
+
+# --- a surface between two edges ---------------------------------------------------------------------------------
+
+def two_cylinders():
+    """Two bars of radius 3 lying along y, their axes 10 mm apart: a band's side and a head's."""
+    def bar(x):
+        c = trimesh.creation.cylinder(radius=3.0, height=8.0, sections=256)
+        c.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        c.apply_translation([x, 0, 0])
+        return c
+    return bar(0.0), bar(10.0)
+
+
+def edge_of(x, angle):
+    ys = np.linspace(-3, 3, 7)
+    return np.c_[np.full(len(ys), x + 3 * np.cos(angle)), ys, np.full(len(ys), 3 * np.sin(angle))]
+
+
+def test_between_two_edges_is_smooth_at_both():
+    a, b = two_cylinders()
+    one = surface.edge_on(a, edge_of(0, np.radians(60)), towards=(10, 0, 3))
+    two = surface.edge_on(b, edge_of(10, np.radians(120)), towards=(0, 0, 3))
+    made = surface.between(one, two, wall=0.9)
+    closed_body(made)
+    assert max(made.kink) < 3.0, made.kink
+    assert off(made, np.vstack([one.points, two.points])).max() < 0.02
+    middle = made.face.vertices[np.abs(made.face.vertices[:, 0] - 5) < 0.1]
+    # both leave downwards at 60 deg over a 7 mm gap: z = 2.598 - 7 / 4 * sin 30 at the middle
+    assert len(middle) and abs(np.median(middle[:, 2]) - 1.72) < 0.1, np.median(middle[:, 2])
+    import manifold3d as m3d
+    whole = made.solid
+    for part in (a, b):
+        whole += m3d.Manifold(m3d.Mesh64(np.array(part.vertices), np.array(part.faces, np.uint64)))
+    assert len(whole.decompose()) == 1, 'the blend does not fuse with its parts'
+
+
+def test_between_takes_directions_given_by_hand():
+    ys = np.linspace(-2, 2, 5)
+    zeros = np.zeros_like(ys)
+    one = surface.Edge(np.c_[zeros, ys, zeros], (1, 0, 0))
+    two = surface.Edge(np.c_[zeros + 6, ys, zeros + 2], (-1, 0, 0))
+    raises(lambda: surface.between(one, two, wall=0.8), 'behind')
+    made = surface.between(one, two, wall=0.8, behind=(0, 0, -1))
+    closed_body(made)
+    assert max(made.kink) < 3.0, made.kink
+
+
+def test_edges_given_in_opposite_order_are_refused():
+    a, b = two_cylinders()
+    one = surface.edge_on(a, edge_of(0, np.radians(60)), towards=(10, 0, 3))
+    two = surface.edge_on(b, edge_of(10, np.radians(120))[::-1], towards=(0, 0, 3))
+    raises(lambda: surface.between(one, two, wall=0.9), 'same order')
+
+
+def test_an_edge_off_its_part_is_refused():
+    a, _ = two_cylinders()
+    raises(lambda: surface.edge_on(a, edge_of(0, 1.0) + [0, 0, 1.0], towards=(10, 0, 3)), 'off the part', 'mm')
+
+
+def test_between_is_proven_from_1_to_30_mm_of_gap():
+    ys = np.linspace(-1, 1, 5)
+    zeros = np.zeros_like(ys)
+    for gap in (1.0, 30.0):
+        one = surface.Edge(np.c_[zeros, ys * max(gap / 4, 1), zeros], (1, 0, .3))
+        two = surface.Edge(np.c_[zeros + gap, ys * max(gap / 4, 1), zeros], (-1, 0, .3))
+        closed_body(surface.between(one, two, wall=0.6, behind=(0, 0, -1)))
+    one = surface.Edge(np.c_[zeros, ys, zeros], (1, 0, 0))
+    raises(lambda: surface.between(one, surface.Edge(np.c_[zeros + 45, ys, zeros], (-1, 0, 0)),
+                                   wall=0.8, behind=(0, 0, -1)), '30')
+
+
+def test_the_page_examples_run():
+    import os
+    import re
+    import tempfile
+    page = (Path(__file__).resolve().parents[2] / 'agent/skills/network_surface.md').read_text()
+    blocks = re.findall(r'```python\n(.*?)```', page, re.DOTALL)
+    assert len(blocks) == 2
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as folder:
+        os.chdir(folder)
+        try:
+            for code in blocks:
+                exec(compile(code, 'network_surface.md', 'exec'), {})   # noqa: S102 - our own page
+        finally:
+            os.chdir(here)
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name, flush=True)

@@ -94,6 +94,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
 | A chunky sculpted solid you already hold as a rough 3D form | `bench.general`: the form posed by `clay.fit`, one castable body out ([page](skills/general_body.md)) |
 | Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
+| A smooth surface through edge and ridge lines traced on the photo, or flowing from one part into another (shoulder into head) | `bench.surface` ([page](skills/network_surface.md)) |
 | Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
 | A name or a word, any script, raised or engraved, read back from the solid | `bench.words` ([page](skills/relief.md)) |
