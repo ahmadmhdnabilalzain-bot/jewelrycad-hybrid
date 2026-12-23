@@ -16,3 +16,5 @@
 | 49 | detail check | the skin itself turned 15 to 35 degrees: relief smoothed 0.45 mm and drawn at 0.8 height (found in 14 s runs of one sector) |
 | 54 | first sign-off running, judges packed | sign-off needs 11 GB, so the two weights cannot run side by side |
 | 58 | three readers started | |
+| 57 | judges round 1: 0 of 3 | WRONG from all three: band relief (small shallow equal spirals), the heads (pleated cones, loose parts), domes' cross-hatch lost (the 0.45 mm smoothing), rosette centre, back collar; EXTRA pin head and split line |
+| 60 | 60 minutes: what exists | standard built 221 g, one casting reads turn 5.06 against 5.0 (first sign-off running); no light result yet |

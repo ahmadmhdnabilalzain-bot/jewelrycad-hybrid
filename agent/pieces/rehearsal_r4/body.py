@@ -9,9 +9,10 @@ import layout as L
 import relief as R
 from mesh import torus, capped
 
+LOBE_MM = .8
 STEP_PHI, STEP_PSI = .122, .55          # deg: under 0.1 mm on the outer face, the sign-off's facet bar
-SMOOTH_MM = .45                         # the relief is evened by this much: tighter turns fail the surface check
-RELIEF = .8                             # of the drawn heights
+SMOOTH_MM = .42                         # the relief is evened by this much: tighter turns fail the surface check
+RELIEF = .85                            # of the drawn heights
 BULKHEAD_DEG, PIN_BOSS_R = 2.2, 2.9     # solid metal at the splits (deg of phi) and round the pins (mm): closure.py
 CAVITIES = ((20.0, 176.0), (184.0, 346.0))      # where drain windows may stand
 HOLE_EVERY_DEG, HOLE_R, HOLE_PSI = 11.0, 1.5, 228.0     # low on the inner face, out of sight
@@ -68,8 +69,8 @@ def _ring_line(phi, width, h) -> R.Stroke:
 def head_strokes() -> list:
     """What lies flat on the head (beak, eye domes, curls and collets are solids of heads.py)."""
     s = []
-    for psi_from, psi_to in zip(np.linspace(-9, 9, 7), np.linspace(-34, 30, 7)):   # fine-ridged fan between the eyes
-        s.append(R.line(_path([(23, psi_from), (31, (psi_from + psi_to) / 2), (39, psi_to)]), (.35, .9, 1.1), (.5, 1.0, .6)))
+    for psi_to in (-24, 4, 28):                                            # three layered leaves between the eyes
+        s += _leaf([(25, psi_to * .3), (31, psi_to * .8), (39, psi_to)], 3.0, 1.7)
     for k, psi in enumerate((34, 43, 52)):                                        # brow bands over the beak
         s.append(R.line(_path([(14.5, psi - 6), (19, psi + 5), (24, psi + 2), (28, psi - 9)]), (.5, 1.2, 1.3, .5),
                         (.8, 1.4 - .15 * k, 1.2, .5)))
@@ -84,29 +85,25 @@ def head_strokes() -> list:
 
 
 def scroll_strokes() -> list:
-    """The repeat from the head's collar to the joint collar, alternately turned."""
+    """The repeat from the head's collar to the joint collar: big rolled leaves that lap over each other, turned alternately."""
     s = []
-    for k, phi in enumerate(np.arange(52.0, 166.0, 13.6)):
+    for k, phi in enumerate(np.arange(53.0, 160.0, 18.0)):
         hand = 1 if k % 2 == 0 else -1
-        s += _volute(phi, 12 * hand, 3.9, 1.7, 90 + 180 * (k % 2), hand)
-        s += _volute(phi + 6.8, 78, 2.9, 1.25, 270 * (k % 2), -hand)
-        s += _volute(phi + 6.8, -74, 2.9, 1.25, 90, hand)
-        s += _leaf([(phi + 2, -16 * hand), (phi + 6.5, -34 * hand), (phi + 10, -8 * hand), (phi + 9, 14 * hand)], 2.2, 1.35)
-        s += _leaf([(phi - 4, 44), (phi + 1, 52), (phi + 5, 36)], 1.6, 1.1)
-        s += _leaf([(phi - 4, -40), (phi + 1, -48), (phi + 5, -34)], 1.6, 1.1)
-        s += _leaf([(phi - 5, 98), (phi, 112), (phi + 5, 106)], 1.6, .8)
-        s += [R.dot(at(phi + 6.8, q), 1.5, 1.0) for q in (40 * hand, -114, 122)]
-        s += [R.line(R.spiral(at(phi, 134), .5, 2.1, 1.2, 180 * (k % 2), hand), (.8, 1.2, .7), (.6, .75, .4)),
-              R.dot(at(phi, 134), 1.3, .8)]                      # low on the inner shoulder, which the photo shows chased
+        s += _volute(phi, 14 * hand, 5.4, 2.3, 90 + 180 * (k % 2), hand)
+        s += _volute(phi + 9, 82, 3.9, 1.9, 270 * (k % 2), -hand)
+        s += _volute(phi + 9, -76, 3.9, 1.9, 90, hand)
+        s += _leaf([(phi + 2, -24 * hand), (phi + 9, -46 * hand), (phi + 14, -10 * hand), (phi + 11, 24 * hand)], 3.4, 2.0)
+        s += _leaf([(phi - 6, 40), (phi + 1, 54), (phi + 7, 38)], 2.6, 1.5)
+        s += _leaf([(phi - 6, -36), (phi + 1, -50), (phi + 7, -34)], 2.6, 1.5)
+        s += _leaf([(phi - 6, 106), (phi + 1, 128), (phi + 8, 112)], 2.4, 1.2)
+        s += [R.dot(at(phi + 9, q), 2.2, 1.6) for q in (40 * hand,)]
+        s += [R.line(R.spiral(at(phi, 140), .5, 2.3, 1.2, 180 * (k % 2), hand), (.9, 1.4, .8), (.7, .9, .4))]
     return s
 
 
 def collar_strokes() -> list:
-    """The banded collar of the back joint."""
-    s = [_ring_line(168.6, .8, .8), _ring_line(171.4, 1.5, 1.1), _ring_line(175.6, 1.0, .7)]
-    s += [_ring_line(178.6, .7, 1.0)]
-    s += _leaf([(173.5, -40), (173.8, 0), (173.5, 40)], 1.6, 1.3)
-    return s
+    """The narrow banded collar of the back joint."""
+    return [_ring_line(172.0, 1.3, 1.1), _ring_line(175.2, 1.0, .8), _ring_line(178.8, 1.1, 1.1)]
 
 
 def heights(phi: np.ndarray, psi: np.ndarray) -> np.ndarray:
@@ -114,7 +111,9 @@ def heights(phi: np.ndarray, psi: np.ndarray) -> np.ndarray:
     p, q = np.meshgrid(np.abs(L.wrap(phi)), L.wrap(psi), indexing='ij')
     x, y = along(p), q * round_mm_per_deg(p)
     h = R.apply(x, y, head_strokes() + scroll_strokes() + collar_strokes())
-    return RELIEF * gaussian_filter(h, SMOOTH_MM / .09, mode='wrap')
+    swell = LOBE_MM * np.cos(2 * np.pi * (p - 53.0) / 18.0) * np.clip((p - 40) / 10, 0, 1) * np.clip((165 - p) / 8, 0, 1)
+    outer_side = np.clip(np.cos(np.radians(q)) + .75, 0, 1)                  # the inner face stays even, for the wrist
+    return RELIEF * gaussian_filter(h, SMOOTH_MM / .09, mode='wrap') + swell * outer_side
 
 
 def outer(phi, psi, h) -> m3d.Manifold:
