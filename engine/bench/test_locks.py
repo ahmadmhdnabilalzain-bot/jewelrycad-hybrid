@@ -168,10 +168,11 @@ def test_the_hand_over_mends_the_valleys_and_moves_nothing_else():
     kept = facets.mend(cube, form.step)
     assert np.linalg.norm(kept.vertices - cube.vertices, axis=1).max() <= form.step + 1e-9
     raises('saw teeth', facets.refuse_teeth, kept)                            # a real edge stays one
-    moved = np.linalg.norm(metal.vertices - rough.vertices, axis=1)
-    kinks = [facets.teeth(m, over=35, wanted=RIM)['count'] for m in (rough, metal)]
+    mended = facets.mend(rough, form.step, RIM)
+    moved = np.linalg.norm(mended.vertices - rough.vertices, axis=1)
+    kinks = [facets.teeth(m, over=35, wanted=RIM)['count'] for m in (rough, mended)]
     assert kinks[1] < kinks[0] / 5, ('the zigzags that the eye sees under 60 degrees go too', kinks)
-    assert metal.is_watertight and moved.max() < 2 * form.step and (moved > 1e-6).mean() < .05, (moved.max(), moved.mean())
+    assert metal.is_watertight and mended.is_watertight and moved.max() < 2 * form.step and (moved > 1e-6).mean() < .05, (moved.max(), moved.mean())
 
 
 def test_a_toothed_skin_is_refused_with_its_places():
@@ -193,6 +194,14 @@ def test_punching_mats_the_whole_field_of_a_crown_on_both_halves():
     for side in (at[:, 2] > 0, at[:, 2] < 0):                                 # no bare strip from end to end
         along = np.histogram(np.arctan2(at[side, 0], np.abs(at[side, 2])), 6, (-.55, .55))[0]
         assert (along > 0).all(), along
+
+
+def test_the_hand_over_of_a_coarse_form_wobbles_less_than_its_own_grid():
+    form, line = bars(.08)
+    way = clay._unit(np.array([1.0, .37, .21]))
+    ends = [(end * 3.5 * way, 1.7) for end in (-1, 1)]                        # where the bars are cut off
+    before, after = (np.median(facets.wobble(m, line, reach=.4)) for m in (clay.finish(form)[0], locks.finish(form, ends)[0]))
+    assert after < .75 * before, (before, after)
 
 
 def test_a_sculpted_piece_that_skipped_the_hand_over_is_refused_by_sign_off():
@@ -217,12 +226,11 @@ def bars(step: float, wave: float = 0.0):
     u = u + wave * np.sin(2 * np.pi * s / .6)
     bar = lambda at: np.hypot(u - at, h) - .9
     field = np.maximum(np.minimum(bar(-.7), bar(.7)), np.abs(s) - 3.5)
-    mesh = clay.Clay(field.astype(np.float32), lo, step).mesh()
-    return mesh, np.array([-3 * way + .55 * up, 3 * way + .55 * up])
+    return clay.Clay(field.astype(np.float32), lo, step), np.array([-3 * way + .55 * up, 3 * way + .55 * up])
 
 
 def test_the_wobble_of_an_edge_is_measured_along_it():
-    straight, waved = (facets.wobble(*bars(.03, w), reach=.4) for w in (0.0, .03))
+    straight, waved = (facets.wobble(form.mesh(), line, reach=.4) for form, line in (bars(.03, w) for w in (0.0, .03)))
     assert np.median(np.abs(straight)) < .004 < .012 < np.median(np.abs(waved)), (np.median(np.abs(straight)), np.median(np.abs(waved)))
     assert .02 < np.percentile(np.abs(waved), 95) < .04
 

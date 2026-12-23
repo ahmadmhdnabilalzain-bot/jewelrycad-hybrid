@@ -40,7 +40,7 @@ from dataclasses import dataclass, replace
 import numba as nb
 import numpy as np
 from scipy.interpolate import PchipInterpolator, splev, splprep
-from scipy.ndimage import gaussian_filter, gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, zoom
 from scipy.spatial import cKDTree
 
 from bench import clay, facets
@@ -295,10 +295,19 @@ def eye(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, ball_px, lower
     return lay(base, seen, field, lids, cam, mirrored=mirrored)
 
 
+# On the sculptor's head built at .08 mm, the folds' edges stray from their own smooth line by 12.8 um (median), 48 um
+# (95 %); resampled here, 6.1 and 38, for 140 s; built at .04, 5.7 and 33, for 350 s.
+HAND_OVER_STEP = .045
+
+
 def finish(form: clay.Clay, wanted=()) -> tuple:
     """The hand-over of a sculpted skin, before any CAD cut (bore, seats, prongs come after): `clay.finish`, its valleys
     mended, refused if saw teeth are left. wanted: [(place, radius mm)] round creases that are meant (a rosette's cuts).
-    Returns (metal, report)."""
+    A grid coarser than HAND_OVER_STEP is first worked twice as fine between its points (cubic): the edges of the folds
+    wobble with the grid's step, not with the triangles. Returns (metal, report)."""
+    if form.step > HAND_OVER_STEP:
+        n = np.array(form.field.shape)
+        form = replace(form, field=zoom(form.field, (2 * n - 1) / n, order=3).astype(np.float32), step=form.step / 2)
     metal, report = clay.finish(form)
     metal = facets.mend(metal, 1.5 * form.step, wanted)         # one step leaves a whole head's last teeth
     facets.refuse_teeth(metal, wanted)

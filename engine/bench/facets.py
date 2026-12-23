@@ -116,7 +116,9 @@ def wobble(mesh: trimesh.Trimesh, line, reach: float, over_mm: float = 1.0, step
         up /= np.linalg.norm(up)
         faces = mesh.faces[near[normals[near] @ up > -.1]]                # not the far side of a thin part
         side = np.cross(t, up)
-        cut = trimesh.intersections.mesh_plane(trimesh.Trimesh(mesh.vertices, faces, process=False), t, p).reshape(-1, 3)
+        used, faces = np.unique(faces, return_inverse=True)
+        here = trimesh.Trimesh(mesh.vertices[used], faces.reshape(-1, 3), process=False)
+        cut = trimesh.intersections.mesh_plane(here, t, p).reshape(-1, 3)
         u, h = (cut - p) @ side, (cut - p) @ up
         fine = np.arange(-reach - .1, reach + .1, .01)
         use = (np.abs(u) < reach + .2) & (np.abs(h) < 1.5)
