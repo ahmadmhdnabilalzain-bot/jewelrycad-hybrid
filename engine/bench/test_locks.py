@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from bench import locks
@@ -33,7 +35,7 @@ def test_a_lock_stands_as_high_as_asked_and_ends_at_its_widths():
 
 
 def test_its_crest_has_no_ripples():
-    c = laid(dome(), lock())
+    c = laid(locks.ground(dome()), lock())
     along = np.linspace(-.2, .2, 500)
     for across in (0, .5, -.3):
         h = proud(c, along, .45 + across / 8)
@@ -68,16 +70,22 @@ def test_a_lock_drawn_off_the_form_is_refused():
     raises('miss the form', laid, dome(), lock(line=[(1, 1), (40, 40)]))
 
 
+def exact_dome():
+    """The dome with every distance written down, not measured: the same input wherever it is built."""
+    d = dome()
+    cells = np.stack(np.meshgrid(*[d.lo[i] + np.arange(n) * d.step for i, n in enumerate(d.field.shape)], indexing='ij'), -1)
+    return replace(d, field=(np.linalg.norm(cells, axis=-1) - 8).astype(np.float32))
+
+
 def test_it_gives_the_shapes_of_the_sculptors_original():
-    """mm proud read from analysis/opus_sculptor/lock.py (claude/opus-sculptor, efd3749) for this lock. With the ripple
-    mend taken out, this module gives that skin to 0.000 mm; the mend itself moves it up to 0.078 on a steep flank."""
-    c = laid(dome(), lock(back=[.4, 1.4, .6], lead=[.3, .7, .4], high=[.5, 1.2, .6], strands=((.55, .16),), root=.3))
-    was = {.1: [.658, .735, .38, .01], .3: [1.047, 1.113, .977, .492], .5: [1.112, 1.23, 1.142, .589],
-           .7: [1.076, 1.138, 1.01, .535], .9: [.673, .739, .447, .001]}
-    for share, heights in was.items():                                        # the original's skin lies on this one
+    """mm proud read from analysis/opus_sculptor/lock.py (claude/opus-sculptor, 3e2f0b6) for this lock on the same input.
+    The original's skin lies on this one within 0.01 mm."""
+    c = laid(exact_dome(), lock(back=[.4, 1.4, .6], lead=[.3, .7, .4], high=[.5, 1.2, .6], strands=((.55, .16),), root=.3))
+    was = {0.1: [0.612, 0.738, 0.375, 0.016], 0.3: [1.001, 1.082, 0.919, 0.465], 0.5: [1.127, 1.199, 1.055, 0.59], 0.7: [1.031, 1.108, 0.953, 0.509], 0.9: [0.64, 0.747, 0.459, 0.022]}
+    for share, heights in was.items():
         off = [float(c.distance(((8 + h) * around(-.5 + share, .45 + across / 8))[None])[0])
                for across, h in zip((-.3, 0, .4, .9), heights)]
-        assert np.abs(off).max() < .08, (share, off)
+        assert np.abs(off).max() < .01, (share, off)
 
 
 if __name__ == '__main__':

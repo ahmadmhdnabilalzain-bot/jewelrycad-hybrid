@@ -15,10 +15,11 @@ One example, two locks of a mane, the second over the first:
                  high=[.6, 1.2, .6], tip=2)
     over = Lock([(642, 905), (700, 735), (850, 612), (948, 495)], back=[1.5, 1.6, .3], lead=[.95, .85, .25],
                 high=[.65, 1.4, .5], side='right', tip=1.5)
-    mane = on(form, lay(form, form, form.field, [under, over], cam))       # lowest first; cam reads the pixels
+    base = ground(form)
+    mane = on(base, lay(base, form, base.field, [under, over], cam))       # lowest first; cam reads the pixels
     metal, report = clay.finish(mane)
 
-Measured limits: at a .07 mm step a crest ripples under 0.005 mm; a locks' edge or valley finer than CRISP comes out
+Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); a lock's edge or valley finer than CRISP comes out
 toothed (the sculptor evens the finished field by 0.7 of a cell); 8 locks on a 25 mm head take about 70 s; a lock
 narrower than 3 steps is not drawn. Not for: an eye, cut leaves, punched texture.
 
@@ -44,7 +45,7 @@ from bench import clay
 SAMPLES = 500
 DEEP = 1.2                    # mm the body of a lock runs on under the base's skin
 NEAR = .6                    # mm under the base's skin where the field is still worked out
-CRISP = .07                   # mm of blend where two locks meet: a valley that still casts
+CRISP = .18                   # mm of blend where two locks meet: at .07 the valley is saw teeth on a .06 grid, at .25 the folds go dull
 SMOOTH_N = 1.2                # mm over which the skin's direction is evened out along a line
 
 
@@ -162,6 +163,17 @@ def _run_on(base: clay.Clay, line: np.ndarray, step: float = .08) -> np.ndarray:
     return np.array(out[::-1])
 
 
+def ground(form: clay.Clay, within: float = 2.5) -> clay.Clay:
+    """The form to lay locks on: its distances measured from its skin again, `within` mm out. A clay built from a mesh
+    knows them well only next to the skin; further out they are off by some 0.03 mm and ripple, and a lock, which stands
+    on them, would carry that on its crest."""
+    bounds = np.stack([form.lo, form.lo + (np.array(form.field.shape) - 1) * form.step])
+    at, p = clay._near_surface(form, bounds, within)
+    field = form.field.copy()
+    field[at] = clay._distances(form, at, p, within)
+    return replace(form, field=field)
+
+
 def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrored: bool = False) -> np.ndarray:
     """The field with the locks joined to it one after another. seen: the form at the height of the crests, on which the
     photo's pixels are read (the base is sunk under it). mirrored: each also on the other side of the plane z = 0."""
@@ -199,16 +211,11 @@ def _one(base, field, k: Lock, c, u, side: str) -> None:
     at = np.nonzero((v > -NEAR) & (v < high.max() + .5))
     p = base.lo + (np.stack(at, -1) + lo) * base.step
     v = v[at].astype(float)
+    # nearest place of the line across the skin: the height over the skin must not pull it
     foot = p - v[:, None] * base.normal(p)
     far, i = cKDTree(c).query(foot, distance_upper_bound=room + .3, workers=-1)
     ok = np.isfinite(far)
-    at, p = tuple(a[ok] for a in at), p[ok]
-    # measured again from the skin, for the cells the lock reaches: the grid's own values away from it ripple, and the
-    # ripple would print on the crest
-    v = clay._distances(base, tuple(a + b for a, b in zip(at, lo)), p, high.max() + .6).astype(float)
-    # the direction is read on the skin, where the grid is exact: off it, it wavers and the section with it
-    foot = p - v[:, None] * base.normal(p - v[:, None] * base.normal(p))
-    _, i = cKDTree(c).query(foot, workers=-1)
+    at, v, foot, i = tuple(a[ok] for a in at), v[ok], foot[ok], i[ok]
     off = foot - c[i]
     on = (off * d[i]).sum(1)
     x = (off * across[i]).sum(1)
