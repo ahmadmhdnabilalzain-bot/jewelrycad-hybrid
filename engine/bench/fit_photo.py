@@ -4,7 +4,7 @@
     miss(cam, mesh, mask)                                        # {'worst_mm', 'worst', 'overlap', 'regions': ..}
     mesh, (wide, tall) = stretch(cam, mesh, mask)                # proportions across and up the picture, put right
     refuse(cam, mesh, mask, 0.5)                                 # raises with the region and the mm
-    head_miss(rig, outline(cam, head_px), strict=True)            # a bench.heads head against its traced outline
+    head_miss(rig, outline(cam, head_px))                         # a bench.heads head's miss (heads.fit refuses by it)
 
 A part is measured alone by giving its own mesh and its own outline (`outline`). One outline says nothing about depth, and
 a form may look alike from two sides: give `auto_camera` inner marks, or render the camera and look. mm are read through the camera, so a camera from
@@ -24,6 +24,9 @@ from . import camera, forms
 LENS_MM = 2000.0          # lens distance of a camera found here
 OFF = .08                 # of a head's length: an outline further out than this means other proportions (or another animal)
 RIVAL_DEG, RIVAL_APART = 15.0, .002      # a pose this far round that fits within this much is a second answer
+# measured on six ring forms, each spoiled as a first draft is (slab, head missing, 5 % wide), two views each:
+MARKS_NEEDED = 6      # ... with this many marks all 60 cameras came out right (5 degrees, 0.3 mm) at overlaps .38 to .99
+MARK_MISS = 0.065     # ... their mean miss was at most .055 of sqrt(piece px); a wrong camera's was .079 or more
 WIDTH = 800               # px: a larger photo is compared at this width
 NAMES = (('top left', 'top', 'top right'), ('left', 'middle', 'right'), ('bottom left', 'bottom', 'bottom right'))
 
@@ -52,9 +55,12 @@ def _apart(a: np.ndarray, b: np.ndarray) -> float:
     return 1.0 - (a & b).sum() / max((a | b).sum(), 1)
 
 
-def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 24) -> camera.Camera:
+def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 24,
+                accept_low: bool = False) -> camera.Camera:
     """The camera that lays the mesh's outline best on `mask`, searched from 60 turns. `.overlap` says how well it fits:
-    below .9 the form is not the photo's, or `stretch` is needed. One outline can look the same from two sides: give marks,
+    a form that is not yet the photo's shape lowers it. With MARKS_NEEDED marks or more the camera is judged by how far
+    it misses them (MARK_MISS), else it is refused under camera.MIN_OVERLAP; accept_low: take it all the same, to look
+    at it or to give it to `stretch`. One outline can look the same from two sides: give marks,
     two or three (place on the mesh in mm, photo pixel) well inside the outline (an eye, a nostril), to settle it.
     Without marks it raises when it finds a second view that fits as well."""
     mask = np.asarray(mask, bool)
@@ -105,7 +111,8 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 
     apart = _apart(shadow(best, mesh, min(full, 500)), _shrunk(mask, min(full, 500)))
     if not len(marks):
         # a second pose that fits as well: the outline is all that was asked, so it cannot say which is seen
-        for turn in np.radians([(35, 0, 0), (-35, 0, 0), (0, 35, 0), (0, -35, 0)]):
+        # half turns too: a ring or a flat piece has nearly the same outline from behind
+        for turn in np.radians([(35, 0, 0), (-35, 0, 0), (0, 35, 0), (0, -35, 0), (180, 0, 0), (0, 180, 0), (0, 0, 180)]):
             tilted = placed(Rotation.from_rotvec(turn).as_matrix() @ best.rot)
             other = search(search(tilted, 200, (.2, .2, .2, .05, .03, .03))[1], min(full, 500),
                            (.05, .05, .05, .02, .01, .01))[1]
@@ -115,7 +122,15 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 
                 raise ValueError(f'the outline cannot tell two views of this form apart: {turned:.0f} degrees from each '
                                  f'other, overlap {1 - apart:.3f} and {1 - off:.3f}. Give marks: two or three places well '
                                  'inside the outline (eye, nostril) with their photo pixels')
-    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, round(1 - apart, 4))
+    overlap = round(1 - apart, 4)
+    if len(marks) >= MARKS_NEEDED:
+        if astray(best) > MARK_MISS and not accept_low:
+            raise ValueError(f'no camera found: the best one misses the {len(marks)} marks by {astray(best):.3f} of the '
+                             f"piece's size on the photo, {MARK_MISS} allowed. Check each mark, or the form there is wrong")
+    elif overlap < camera.MIN_OVERLAP and not accept_low:
+        raise ValueError(f'no camera found: the best one overlaps the outline {overlap} of {camera.MIN_OVERLAP}. Mark points by hand '
+                         f'(marks=): {MARKS_NEEDED} or more places on the form, spread over it, each with its photo pixel')
+    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, overlap)
 
 
 def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:

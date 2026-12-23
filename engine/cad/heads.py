@@ -25,6 +25,7 @@ head +Z). Units mm. Gauges come from seats.RULES / CONVENTIONS §3 and engine/ka
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 
 import cadquery as cq
@@ -666,6 +667,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
             pts, nrm = rim.walk(n=n, d=g)
         if count and r == 0 and n < count:
             short = f"{count} melee of {melee_d:g} mm asked, {n} fit round this centre; {n} set"
+            warnings.warn(short, stacklevel=2)
         for (x, y) in pts:
             stones.append(stone("round", melee_d, melee_d, "halo", material, name, (x, y), z_m))
             cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,

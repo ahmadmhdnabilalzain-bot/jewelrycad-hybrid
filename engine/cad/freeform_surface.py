@@ -33,10 +33,10 @@ CAGE_MAX = 1.6             # no cage edge longer than this x the cage edge (_eve
 FLAT_DEG = 8.0             # two cage faces this close to one plane may swap their diagonal
 
 
-def edges_for(area_mm2: float, max_faces: int = MAX_FACES) -> tuple[float, float]:
+def edges_for(area_mm2: float, max_faces: int = MAX_FACES, finest_mm: float = 0.0) -> tuple[float, float]:
     """(cage edge, delivered edge): sculpt's defaults, coarser only when the face budget asks for it."""
     budget_edge = math.sqrt(area_mm2 / (math.sqrt(3) / 4 * max_faces))
-    final = max(S.FINAL_EDGE_MM, budget_edge)
+    final = max(S.FINAL_EDGE_MM, budget_edge, finest_mm)
     return max(S.CAGE_MM, final * CAGE_PER_EDGE), final
 
 

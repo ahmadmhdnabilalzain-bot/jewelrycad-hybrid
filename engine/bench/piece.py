@@ -59,9 +59,27 @@ class Piece:
         return replace(self, metal=self.as_set, as_set=None)
 
 
+def check_build(build) -> bool:
+    """The one contract of a build.py: build(photo) or build(photo, light=False), light=True its own lighter version.
+    → whether it has one. Any other parameter is refused, or the lighter version would be lost without a word."""
+    extra = list(inspect.signature(build).parameters.values())[1:]
+    if not extra:
+        return False
+    if len(extra) == 1 and extra[0].name == 'light' and extra[0].default is False:
+        return True
+    raise TypeError(f'build({", ".join(["photo", *map(str, extra)])}): a build.py takes build(photo) or '
+                    'build(photo, light=False); light=True returns its own lighter version (engine/bench/piece.py)')
+
+
 def own_lighter(build, photo) -> Piece | None:
-    """The builder's own lighter version, or None when its build() has no `light` switch."""
-    return build(photo, light=True) if 'light' in inspect.signature(build).parameters else None
+    """The builder's own lighter version, or None when it has none."""
+    return build(photo, light=True) if check_build(build) else None
+
+
+def shape_of(piece: Piece) -> str:
+    """Of the signed metal and its stones: what a card verdict holds for, whatever the scripts or the engine say."""
+    from cad.compare import build_digest
+    return build_digest(piece.metal, piece.stones)
 
 
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:

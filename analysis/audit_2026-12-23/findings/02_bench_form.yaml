@@ -139,3 +139,13 @@ findings:
     minutes_saved: 0
     effort: M
 earlier: {}
+# Closing round. "fixed": the named test fails on the source from just before the hash.
+status:
+  BF-01: [fixed, 0f7e38b, "engine/bench/test_fit_photo.py; heads.fit now runs it itself (outline= required), ca5754b6"]
+  BF-02: [fixed, 301793f, engine/bench/test_heads.py]
+  BF-03: [fixed, c825e12, engine/bench/test_warp.py]
+  BF-04: [fixed, 712de8f, "engine/bench/test_fit_photo.py; later 31da49d, b49be93, e422383"]
+  BF-05: [fixed, 0b2b894, engine/test_bench_form.py]
+  BF-06: [fixed, 52980be, engine/test_bench_heightmap.py]
+  BF-07: [fixed, ca5754b6, engine/bench/test_break_through.py]
+  BF-08: [fixed, 701877d, engine/test_bench_cluster.py]

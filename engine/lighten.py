@@ -97,7 +97,7 @@ RULES = {
     "max_back_depth": 6.0,       # deepest existing open back looked for (panther haunch 5.1)
     "back_dot": 0.5,             # non-rings: faces whose normal points this much toward the body are concealed
     "side_dot": 0.7,             # side faces (rings: |n·axis|; flat: |n·back| < 1 − side_dot) get the rail floor
-    "vent_d": 0.8,               # CONVENTIONS §4: hollow links vented, ≥ 0.8 for resin
+    "vent_d": 2.5,               # printed cavities: resin.cupping.drain 2.5, over cast.hollow.escape two of 2.0
     "vents_per_cavity": 2,
     "liner": 0.6,                # openwork back: pavedome liner 0.6
     "window_d": 1.6,             # openwork back windows (concealed liner only)
@@ -601,8 +601,10 @@ def _drill(f: Field, cav: np.ndarray, d: float, spacing: float | None, per_cavit
             holes.append(cyl.transform(_align_z(dirn, p)))
             if not spacing and len(chosen) >= per_cavity:
                 break
-        if chosen:
+        if len(chosen) >= (1 if spacing else per_cavity):      # one vent alone lets nothing wash through
             opened[sl] |= sub
+        else:
+            del holes[len(holes) - len(chosen):]
     return holes, opened
 
 
@@ -723,8 +725,16 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
         liner = RULES["liner"] if strategy == "openwork_back" else wall
         cav_mask = hollow_mask(f, wall, min_depth, liner)
         if strategy == "hollow_vented":
-            holes, cav_mask = _drill(f, cav_mask, RULES["vent_d"], None, RULES["vents_per_cavity"])
-            params.update(vent_d=RULES["vent_d"], vents=len(holes))
+            core = cav_mask
+            # the back is opened first, as the designer does (metals_casting/README.md); vents only for what that
+            # does not reach, and what neither opens stays solid
+            scoop = open_back_mask(f, wall, rail, min_depth, region=core)
+            opened = ndimage.label(scoop)[1]
+            left = core & ~scoop
+            holes, cav_mask = _drill(f, left, RULES["vent_d"], None, RULES["vents_per_cavity"]) if left.any() \
+                else ([], left)
+            cav_mask = cav_mask | scoop
+            params.update(vent_d=RULES["vent_d"] if holes else None, vents=len(holes) + opened, open_backs=opened)
         else:
             holes, cav_mask = _drill(f, cav_mask, RULES["window_d"], RULES["window_d"] + RULES["window_bridge"], 0)
             params.update(liner=liner, window_d=RULES["window_d"], windows=len(holes))

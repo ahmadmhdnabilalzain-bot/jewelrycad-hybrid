@@ -45,9 +45,10 @@ def plan(files: list[str], seconds: dict[str, float], shards: int) -> list[list[
 
 
 def command(test: str) -> tuple[list[str], Path]:
-    """Each file runs from its own folder. -P for engine/cad: its types.py must not hide the standard library's."""
+    """Each file runs from its own folder. -P in engine/cad and engine/bench: that folder must not hide a module of the
+    same name (cad/types.py the standard library's, bench/finish.py engine/finish.py)."""
     path = ROOT / test
-    flags = ['-P'] if path.parent == ROOT / 'engine' / 'cad' else []
+    flags = ['-P'] if any(path.is_relative_to(ROOT / 'engine' / d) for d in ('cad', 'bench')) else []
     return [sys.executable, *flags, path.name], path.parent
 
 

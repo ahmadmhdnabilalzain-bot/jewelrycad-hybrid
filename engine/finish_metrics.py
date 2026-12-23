@@ -170,7 +170,8 @@ def noise_and_edges(P, N, tree, rng, query_n=QUERY_N) -> dict:
     # quadric residual on the face queries, at most 400 neighbours inside R_NOISE (a random subset when more)
     res = []
     for i in np.nonzero(face)[0][:3000]:
-        ids = tree.query_ball_point(Q[i], R_NOISE)
+        ids = np.asarray(tree.query_ball_point(Q[i], R_NOISE), int)
+        ids = ids[N[ids] @ N[q[i]] > 0]      # not the far face of a sheet thinner than the radius
         if len(ids) < 12:
             continue
         if len(ids) > 400:

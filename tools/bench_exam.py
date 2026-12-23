@@ -7,8 +7,8 @@ For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/pr
 signed off again with the stone count the piece read on the photo, and compared with the committed sign_off.json.
 
 A piece PASSES only when the rerun is castable, sign_off.json matches it, no designer file was read and a judge who did
-not build it answered "the same piece" about these very scripts: `judged.build` holds their digest, printed by
-`bench_exam.py --digest <id>`. Everything else is named in the table's Problems column.
+not build it answered "the same piece" about this very shape: `judged.build` equals the record's "shape"
+(bench.piece.shape_of, written by tools/sign_record.py) and the rerun must measure the same. Everything else is named in the table's Problems column.
 
 The designer-file guard watches what build.py opens (and names in its source). It notices mistakes, it is no sandbox:
 code that hides a read on purpose can get past it.
@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import hashlib
 import importlib.util
 import json
 import os
@@ -122,6 +121,7 @@ class Guard:
 
 
 def load_build(folder: Path):
+    from bench.piece import check_build
     spec = importlib.util.spec_from_file_location('piece_build', folder / 'build.py')
     module = importlib.util.module_from_spec(spec)
     sys.path.insert(0, str(folder))
@@ -129,6 +129,7 @@ def load_build(folder: Path):
     spec.loader.exec_module(module)
     if not callable(getattr(module, 'build', None)):
         raise TypeError('build.py has no build(photo) function (engine/bench/piece.py)')
+    check_build(module.build)                      # before minutes of building, not after the standard sign-off
     return module.build
 
 
@@ -136,7 +137,7 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
     measured so far: a lightening that runs out of time does not lose the standard version's row."""
     from bench import versions
-    from bench.piece import Piece, own_lighter
+    from bench.piece import Piece, own_lighter, shape_of
     guard.active = True
     try:
         build = load_build(folder)
@@ -148,8 +149,8 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
     std = versions.standard(piece, out / 'rerun', photo)
-    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
-        'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
+    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight', 'rules')} | {
+        'shape': shape_of(piece), 'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
     light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo)
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
@@ -218,17 +219,13 @@ def source_signs(folder: Path) -> list[str]:
     return found
 
 
-def build_digest(folder: Path) -> str:
-    """Of the piece's own scripts: a judgement holds for the build it looked at, not for a later one."""
-    h = hashlib.sha256()
-    for f in sorted(folder.rglob('*.py')):
-        h.update(f.relative_to(folder).as_posix().encode() + b'\0' + f.read_bytes() + b'\0')
-    return h.hexdigest()[:12]
-
-
 def mismatches(committed: dict, rerun: dict) -> list[str]:
     """Where sign_off.json does not say what the rerun measured."""
     out = []
+    if committed.get('shape') and committed['shape'] != rerun['shape']:
+        out.append(f"shape {committed['shape']} committed, {rerun['shape']} rerun")
+    if committed.get('rules') != rerun.get('rules'):
+        out.append(f"outdated: signed under rules {committed.get('rules')}, these are {rerun.get('rules')}")
     if committed.get('castable') != rerun['castable']:
         out.append(f"castable {committed.get('castable')} committed, {rerun['castable']} rerun")
     a, b = committed.get('failing') or [], rerun['failing']
@@ -244,9 +241,10 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
     return out
 
 
-def judgement(committed: dict, digest: str) -> tuple[str, str]:
-    """(yes | no | not judged | judged an older build | <yes|no>, no build digest; worst difference, or why it is not
-    judged) from sign_off.json's `judged`: only a verdict of the readers, as engine/bench/judging.py checks it."""
+def judgement(committed: dict, shape: str | None) -> tuple[str, str]:
+    """(yes | no | not judged | judged an older build | judged, shape unknown | <yes|no>, no build digest; worst
+    difference, or why it is not judged) from sign_off.json's `judged`: only a verdict of the readers, as
+    engine/bench/judging.py checks it, and only for the signed shape."""
     j = committed.get('judged')
     if not isinstance(j, dict):
         return 'not judged', ''
@@ -259,7 +257,9 @@ def judgement(committed: dict, digest: str) -> tuple[str, str]:
     said = 'yes' if j['same_piece'] else 'no'
     if not j.get('build'):
         return f'{said}, no build digest', worst
-    return (said, worst) if j['build'] == digest else ('judged an older build', worst)
+    if not shape:
+        return 'judged, shape unknown', worst
+    return (said, worst) if j['build'] == shape else ('judged an older build', worst)
 
 
 def read_sign_off(folder: Path) -> tuple[dict, str | None]:
@@ -283,7 +283,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
     res = {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,
            'peak_rss_gb': 0.0, 'problems': []}
     committed, broken = read_sign_off(folder)
-    res['same'], res['worst'] = judgement(committed, build_digest(folder))
+    res['same'], res['worst'] = judgement(committed, committed.get('shape'))
     if broken:
         res['problems'].append(broken)
     if not (folder / 'build.py').exists():
@@ -436,15 +436,8 @@ def main(argv=None) -> int:
                     help='a folder of pieces; repeat for a second one outside git (default: agent/pieces)')
     ap.add_argument('--set', type=Path, default=KNOWN)
     ap.add_argument('--only', default='')
-    ap.add_argument('--digest', metavar='ID', help="print the piece's build digest for judged.build")
     a = ap.parse_args(argv)
     roots = a.pieces or [PIECES]
-    if a.digest:
-        (folder, _), = find_pieces(roots, a.digest)
-        if not (folder / 'build.py').exists():
-            raise SystemExit(f'--digest: {a.digest} has no build.py')
-        print(build_digest(folder))
-        return 0
     if not a.out:
         ap.error('--out is required')
     rows = {r['id']: r for r in P.load_set(a.set)}

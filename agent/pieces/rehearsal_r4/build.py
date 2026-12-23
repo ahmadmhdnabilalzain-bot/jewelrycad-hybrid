@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import final_check                          # noqa: E402
 import seats                                # noqa: E402
-from bench import checklist, even_skin      # noqa: E402
+from bench import checklist, even_skin, solids  # noqa: E402
 from bench.camera import Camera             # noqa: E402
 from bench.piece import Piece               # noqa: E402
 from cad.bracelets import model             # noqa: E402
@@ -28,7 +28,6 @@ import heads                                # noqa: E402
 import hollow_skin                          # noqa: E402
 import layout as L                          # noqa: E402
 
-CRUMB_MM3 = 3.0             # loose specks a boolean may leave; more is a fault of the design
 BALL_GAP = .55               # round the ball, where the right head's beak and eye dome meet it
 TUBE_REACH = 2.2              # the ring relief stands less than this over the plain tube
 RING_FACES, BALL_FACES = 2_100_000, 440_000     # unthinned, the sign-off of 5 M faces ran out of 15 GB
@@ -37,14 +36,6 @@ EMPTY_COLLETS = {+1: (0,), -1: ()}          # the photo's upper right collet has
 
 CAMERA = dict(rot=[[0.992555, -0.121366, 0.01024], [0.024404, 0.280539, 0.959532], [-0.119327, -0.952139, 0.281413]],
               dist=494.492318, focal=11621.759206, cx=1191.381977, cy=737.890365, width=2358, height=1572)
-
-
-def _whole(solid: m3d.Manifold, name: str) -> m3d.Manifold:
-    parts = sorted(solid.decompose(), key=lambda m: -m.volume())
-    loose = sum(abs(p.volume()) for p in parts[1:])
-    if not parts or loose > CRUMB_MM3:
-        raise ValueError(f'{name}: {len(parts)} bodies, {loose:.2f} mm3 loose (limit {CRUMB_MM3})')
-    return parts[0]
 
 
 def _reaching() -> m3d.Manifold:
@@ -74,7 +65,7 @@ def _halves(wall: float) -> tuple[closure.Closure, list, list]:
     shut = closure.split(solid)
     halves = dict(shut.halves)
     halves['half_head'] = halves['half_head'] + (_reaching() - void)    # or it leaves slivers across the hollow
-    parts = [(name, _whole(solid, name)) for name, solid in halves.items()]
+    parts = [(name, solids.only_body(solid, name)) for name, solid in halves.items()]
     return shut, parts, left.stones + right.stones
 
 

@@ -21,7 +21,7 @@ sys.path[:0] = [str(HERE.parents[2] / 'engine'), str(HERE)]
 import camera_fit
 import export
 import seats
-from bench import camera, checklist, look, trace, wires
+from bench import camera, checklist, look, solids, trace, wires
 from bench.live import Part
 from bench.piece import Piece
 from final_check import ReadStones
@@ -165,7 +165,7 @@ def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     settings = stations()
     metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
     man = seats.apply_settings(metal, settings, max_faces=None)
-    man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    man = solids.only_body(man - wires.finger_hole(BORE), 'scrollband')
     mesh = seats.manifold_to_trimesh(man)
     mesh.apply_transform(turn())
     return mesh, stones(settings)

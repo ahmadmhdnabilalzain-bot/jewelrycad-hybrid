@@ -37,12 +37,12 @@ profiles:
     layer_um: 50
     formats: [STL, SLC, PLY, STM]
     max_upload_mb: 5
-    rows: [printer.asiga_pro4k.jewelry, printer.asiga_max.layer, printer.asiga.input_formats, printer.table.asiga_pro4k]
+    rows: [printer.asiga_pro4k65.xy, printer.asiga_max.layer, printer.asiga.input_formats, printer.table.asiga_pro4k]
     table: true
     pattern: resin
     build_mm: [176, 99, 200]
     castable: 'SuperWAX and third-party castables'
-    note: 'native pixel; 46 µm in 4K mode. The former 62 µm belongs to the MAX 2 (62)'
+    note: 'native pixel; 46 µm in 4K mode. The former 62 µm belongs to the MAX 2 (62); layer_um 50 is from the MAX row printer.asiga_max.layer'
   formlabs_form4:
     label: Formlabs Form 4
     xy_um: 50
@@ -75,14 +75,14 @@ profiles:
     layer_um: 10
     formats: [STL, SLC, 3DM, OBJ, PLY, 3DS]
     max_upload_mb: 5
-    rows: [printer.dws_xfab3500.xy, printer.dws_xfab3500.layer, printer.dws.software_formats, printer.table.dws_029mkiii_hr, printer.table.dws_029mkiii_hr.wall]
+    rows: [printer.dws.software_formats, printer.table.dws_029mkiii_hr, printer.table.dws_029mkiii_hr.wall]
     table: true
     pattern: resin
     build_mm: [170, 170, 200]
     castable: 'DWS Fusia castables'
     minimums:
       wall: {mm: 0.1, basis: 'DWS print claim, on castable materials', url: 'https://www.dwssystems.com/3d-printer/dw-029mkiii/'}
-    note: 'not the XFAB: no maker page of that machine was read, so nothing is said about it'
+    note: 'not the XFAB: no maker page of that machine was read, so nothing is said about it; layer_um 10 has no row for this machine'
   phrozen_mini8k:
     label: Phrozen Sonic Mini 8K S
     xy_um: 22
@@ -90,7 +90,7 @@ profiles:
     formats: [STL, OBJ]
     max_upload_mb: 5
     rows: [printer.phrozen_mini8ks.xy, printer.phrozen_mighty8k.layer, printer.chitubox.input_formats]
-    note: layer from the Mighty 8K row; CHITUBOX Basic opens STL (+OBJ)
+    note: layer from the Mighty 8K row printer.phrozen_mighty8k.layer; CHITUBOX Basic opens STL (+OBJ)
   solidscape_s300:
     label: Solidscape S325 (S300 series, wax jetting + milling)
     xy_um: 5.08
@@ -98,7 +98,7 @@ profiles:
     formats: [STL, SLC]
     max_upload_mb: 5
     rows: [printer.solidscape.xy, printer.solidscape_s350.layer, printer.solidscape.input_formats, printer.table.solidscape_s300]
-    note: 5000 dpi addressability; accuracy is ±127 µm over the first inch (printer.solidscape.accuracy)
+    note: 5000 dpi addressability; accuracy is ±127 µm over the first inch (printer.solidscape.accuracy); layer_um is from the S350 row printer.solidscape_s350.layer
     table: true
     pattern: wax
     build_mm: [152.4, 152.4, 101.6]
@@ -115,6 +115,7 @@ profiles:
     pattern: wax
     build_mm: [294, 211, 144]
     castable: 'VisiJet M2 CAST, VisiJet Wax Jewel'
+    note: 'layer_um 16 is from the MJP wax family row printer.3ds_mjpwax.layer (2500W/3600W)'
     pixel_rule: false
   asiga_max2_62:
     label: Asiga MAX 2 (62)

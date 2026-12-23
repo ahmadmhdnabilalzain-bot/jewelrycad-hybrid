@@ -22,7 +22,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import camera, checklist, versions
+from bench import camera, checklist, solids, versions
 from bench.piece import Piece
 from final_check import ReadStones
 
@@ -255,17 +255,14 @@ def earring(x: float, depth: float):
 
 def body_of(man: m3d.Manifold, name: str) -> trimesh.Trimesh:
     """The one casting: crumbs under 0.5 mm3 that a cut leaves are dropped, a second real body is an error."""
-    bodies = sorted(man.decompose(), key=lambda m: -m.volume())
-    if len(bodies) > 1 and bodies[1].volume() > 0.5:
-        raise ValueError(f'{name}: falls apart, second body {bodies[1].volume():.2f} mm3 at {bodies[1].bounding_box()}')
-    return seats.manifold_to_trimesh(bodies[0].simplify(0.0005))
+    return seats.manifold_to_trimesh(solids.only_body(man, name).simplify(0.0005))
 
 
-def build(photo, depth: float = STANDARD) -> Piece:
+def build(photo, light: bool = False) -> Piece:
     cam = camera.facing(PHOTO_SIZE, 1 / PX_PER_MM, (PHOTO_SIZE[0] / 2, PHOTO_SIZE[1] / 2))
     metals, stones, parts = [], [], []
     for i, x in enumerate(EARRING_X, 1):
-        cluster, drop, mine, bought = earring(x, depth)
+        cluster, drop, mine, bought = earring(x, LIGHT if light else STANDARD)
         metals += [cluster, drop]
         stones += mine
         parts += [(f'{name} {i}', mesh) for name, mesh in bought]
@@ -285,7 +282,7 @@ def main(photo: str, out: str, which: str = 'both') -> int:
     if which == 'standard':
         rep = {'standard': versions.standard(piece, out, photo), 'lightweight': None}
     else:
-        rep = versions.two_versions(piece, out, lighter=build(photo, LIGHT), photo=photo)
+        rep = versions.two_versions(piece, out, lighter=build(photo, light=True), photo=photo)
     for name in ('standard', 'lightweight'):
         r = rep[name]
         if r:

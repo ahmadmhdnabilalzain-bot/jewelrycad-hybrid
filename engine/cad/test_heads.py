@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export  # noqa: E402
 import seat_rules  # noqa: E402
 import seats  # noqa: E402
-from cad import contour as K, heads as H, quality as Q  # noqa: E402
+from cad import contour as K, heads as H, plan as P, quality as Q  # noqa: E402
 from cad.types import Assembly, PlanGap  # noqa: E402
 
 FAILS = []
@@ -184,19 +184,29 @@ def main():
     test_a_pave_field_one_stone_wide_is_built()
     test_sizes_that_cannot_be_made_are_refused()
     test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count()
+    test_the_design_path_refuses_a_short_halo_by_name()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
 
 
 def test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre():
-    """The claws' height came from the smallest width and was capped under a 10 mm centre's girdle (CC-03)."""
-    ring = [{"shape": "round", "W": 2.0, "x": 6.3 * math.cos(k * math.tau / 14), "y": 6.3 * math.sin(k * math.tau / 14)}
-            for k in range(14)]
-    part = H.cluster_head([{"shape": "round", "W": 10.0, "x": 0.0, "y": 0.0}] + ring)
-    asm = Assembly()
-    asm.add(part)
-    rep = Q.stone_checks(asm.union(), asm.stones())
-    assert rep["pass"], rep["problems"][:3]
+    """The claws' height came from the smallest width and was capped under a large centre's girdle (CC-03)."""
+    for centre in (8.0, 10.0):
+        r = centre / 2 + 1.3
+        ring = [{"shape": "round", "W": 2.0, "x": r * math.cos(k * math.tau / 14), "y": r * math.sin(k * math.tau / 14)}
+                for k in range(14)]
+        part = H.cluster_head([{"shape": "round", "W": centre, "x": 0.0, "y": 0.0}] + ring)
+        held(part, f"cluster {centre}")
+
+
+def test_the_design_path_refuses_a_short_halo_by_name():
+    """A design counts its halo's stones: fewer set is another ring, not a note (CC-07)."""
+    own = [{"part": "halo", "material": "diamond"}] * 60
+    design = {"stones": own}
+    element = {"name": "halo", "params": {"stone": 1.0}}
+    centre = {"template": "head.prong_4", "params": {"shape": "round", "stone": [6.0]}}
+    gap(lambda: P.build_halo(design, element, centre, np.eye(4), 18), "60 halo stones round a 6 mm centre")
+    assert not FAILS, FAILS
 
 
 def held(part, what):

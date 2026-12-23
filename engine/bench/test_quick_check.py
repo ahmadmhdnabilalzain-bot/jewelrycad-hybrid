@@ -28,7 +28,7 @@ def _box(size, at=(0, 0, 0)) -> m3d.Manifold:
 
 
 def _piece(metal: trimesh.Trimesh, centre, fills=(), findings=()) -> Piece:
-    order = checklist.Order('pendant', design='quick', bail=checklist.Bail(centre, 'Z', 1.0))
+    order = checklist.Order('pendant', design='quick', bail=checklist.Bail(centre, 'Z', 1.0), length_mm=15.7)
     return Piece(metal=metal, stones=[], order=order, camera=None, photo_stones=[], fills=tuple(fills),
                  findings=tuple(findings))
 
