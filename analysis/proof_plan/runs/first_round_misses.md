@@ -166,3 +166,8 @@ r3 see-through opening), and `openings.compare` already answers the second.
 What still works for volume is a reader's eye on the side views (`bench.coarse_look`). Untested idea, not built: hold
 the build's own relief against width, element by element, to the `relief` answered in `reading.yaml`; it needs no photo
 shading, but it is only as good as that answer.
+
+**Relief from the mesh against the reading's `relief` (also tried, also dropped).** On the four builds above, with boxes and
+relief written by a fresh reader from the photos alone, "read raised (0.4 up), built flat (under 0.08)" or the reverse
+flagged nothing in 36 elements; the built values (0.13 to 2.0) follow the band's curve and neighbouring parts as much as
+the element, and a looser limit flags accepted settings first. r2's round-one commits no longer build (`one_body`: sealed hollows).
