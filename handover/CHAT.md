@@ -408,3 +408,8 @@ No typed message between 12:45 and 13:15 UTC. Told in the chat: the first merge 
 > thats not a solution. i need a reason why an hour is needed.
 
 After the lead told that a job is now cut at the hour. Answer from the logs: nothing in the work needs an hour, repeats after late faults do. Ledger #109; fix 30 measures every step, fix 26 the pictures.
+
+> fine so lets give the customer an estimate for the design time it need with a maximum duration of 3 hours.
+> but i need to know the actual cost first to set a price per minute
+
+Ledger #110. The lead answers with what the sessions' own meters show; the true cost of a design is measured on the first complete designs after the merge.
