@@ -141,6 +141,14 @@ def test_a_wall_under_what_a_casting_service_takes_is_noted():
         assert any('RISKY' in n and '0.5 mm' in n for n in rep['notes']) is noted, rep['notes']
 
 
+def test_a_slit_inside_one_casting_that_metal_would_fill_is_noted():
+    band = ring(1.2, width=3.0)
+    for gap, noted in ((0.05, True), (1.0, False)):     # the slit runs half way through the band's width
+        slit = m3d.Manifold.cube([gap, 4, 2], True).translate([0, 1.5, 17.35 / 2 + 0.6])
+        rep, _ = sheet(band - slit, checklist.Order('ring', inner_diameter_mm=17.35))
+        assert any('narrow gap' in n and '0.4 mm' in n for n in rep['notes']) is noted, (gap, rep['notes'])
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

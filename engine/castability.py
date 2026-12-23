@@ -920,6 +920,31 @@ def risky_walls(F, g) -> list[str]:
             'the factory may refuse it']
 
 
+MIN_OPENING_MM = 0.4          # casting_rules.csv cast.hole.min_stuller: a narrower opening fills in the casting
+GAP_SAMPLES = 300_000         # surface samples looked outward from, spread evenly over a large piece
+
+
+def narrow_gaps(F) -> list[str]:
+    """Where two faces of one casting stand closer than MIN_OPENING_MM: the empty ball on the outside of a sample is
+    that small and touches a face turned the other way. Told, not failed: an engraved line may be meant."""
+    every = max(1, len(F['P']) // GAP_SAMPLES)
+    at = np.arange(0, len(F['P']), every)
+    P, N = F['P'], F['N']
+    R, C = shrinking_ball(P, -N, F['tree'], MIN_OPENING_MM)
+    at = at[2 * R[at] < MIN_OPENING_MM]
+    if not len(at):
+        return []
+    d, near = F['tree'].query(C[at], k=16, workers=-1)
+    facing = (np.einsum('ijk,ik->ij', N[near], N[at]) < -0.9) & (F['L'][near] == F['L'][at, None]) \
+        & (d < 1.1 * R[at, None] + 0.02)
+    at = at[facing.any(1)]
+    area = float(F['A'][at].sum()) * every
+    if area < MIN_PATCH_AREA:
+        return []
+    return [f'narrow gap: {area:.1f} mm2 of faces stand under {MIN_OPENING_MM} mm apart (cast.hole.min_stuller), '
+            f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
+
+
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -1663,7 +1688,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = risky_walls(F, g)
+    rep['risky'] = risky_walls(F, g) + narrow_gaps(F)
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()
