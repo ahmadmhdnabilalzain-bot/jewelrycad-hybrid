@@ -8,6 +8,7 @@ import sys
 
 import stone_policy
 from bench import cutout
+from bench.checklist import Order
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -21,7 +22,7 @@ def main(argv=None) -> int:
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
-    ap.add_argument('--length', type=float, help='of a bracelet or necklace, mm')
+    ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
     ap.add_argument('--bangle', action='store_true')
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
     ap.add_argument('--hide', action='append', default=[],
@@ -32,6 +33,10 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.kind == 'ring' and not a.diameter:
         ap.error('a ring needs --diameter')
+    try:
+        Order(a.kind, a.karat, a.colour)
+    except ValueError as refused:
+        ap.error(str(refused))
     order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
              'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
     try:

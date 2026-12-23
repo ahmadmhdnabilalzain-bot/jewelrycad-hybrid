@@ -13,8 +13,12 @@ from bench import (
 )
 
 
+SHAPE = 'f' * 16
+
+
 def card(passed: bool) -> dict:
-    return judging.block(judging.tally([{'elements': [], 'worst': str(i), 'same_piece': passed} for i in range(judging.READERS)]))
+    readings = [{'elements': [], 'worst': str(i), 'same_piece': passed} for i in range(judging.READERS)]
+    return judging.block(judging.tally(readings)) | {'build': SHAPE}
 
 
 @contextlib.contextmanager
@@ -193,16 +197,27 @@ def test_a_withdrawn_piece_is_neither_castable_nor_offered():
 
 
 def test_the_score_of_the_hard_set_comes_from_the_blocks():
-    signed = {'castable': True, 'grams': 2.0, 'judged': card(True), 'lightweight_reason': 'no lighter safe option'}
+    signed = {'castable': True, 'grams': 2.0, 'shape': SHAPE, 'judged': card(True),
+              'lightweight_reason': 'no lighter safe option'}
     files = {'CB02': signed, 'CB03': signed | {'judged': card(False)}, 'CB04': signed | {'withdrawn': {'reason': 'x'}}}
     with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in files.items()}):
         score = finished.hard_set_score()
     assert score[finished.DONE] == ['CB02'] and score[finished.CASTABLE_ONLY] == ['CB03']
     assert {'CB01', 'CB04'} <= set(score[finished.NOT_SIGNED])
     assert sum(map(len, score.values())) == 20
-    one_weight = {'CB02': {'castable': True, 'judged': card(True)}, 'CB03': signed | {'grams': 20.0}}
+    one_weight = {'CB02': {'castable': True, 'shape': SHAPE, 'judged': card(True)}, 'CB03': signed | {'grams': 20.0}}
     with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in one_weight.items()}):
         assert finished.hard_set_score()[finished.ONE_WEIGHT] == ['CB02', 'CB03'], 'a heavy piece needs its lighter version'
+
+
+def test_a_verdict_is_counted_only_for_the_shape_it_was_given_for():
+    signed = {'castable': True, 'grams': 2.0, 'shape': SHAPE, 'judged': card(True), 'lightweight_reason': 'x'}
+    no_shape = {k: v for k, v in signed.items() if k != 'shape'}            # signed before shapes were recorded
+    score = score_of({'CB02': signed, 'CB03': no_shape, 'CB04': signed | {'shape': '0' * 16}})
+    assert score[finished.DONE] == ['CB02']
+    assert score[finished.UNTIED] == ['CB03', 'CB04']
+    with pieces_in({'a': {'sign_off.json': json.dumps(no_shape)}}):
+        assert by_id()['a'].judged == 'same piece'                 # still what the readers said, and offered as that
 
 
 def pair(version: str, left: bool, right: bool) -> dict:
@@ -215,7 +230,7 @@ def score_of(signed: dict[str, dict]) -> dict[str, list[str]]:
 
 
 def test_a_pair_is_done_only_with_both_sides():
-    judged = {'judged': card(True)}
+    judged = {'shape': SHAPE, 'judged': card(True)}
     both = judged | pair('standard', True, True)
     score = score_of({'CB02': both | pair('lightweight', True, True),
                       'CB03': both | pair('lightweight', True, False),
@@ -239,26 +254,27 @@ def test_a_broken_side_is_named():
 
 def test_the_public_table_is_read_from_the_records():
     light = {'castable': True, 'grams': 0.8}
-    signed = {'castable': True, 'grams': 1.0, 'judged': card(True), 'lightweight': light,
+    signed = {'castable': True, 'grams': 1.0, 'shape': SHAPE, 'judged': card(True), 'lightweight': light,
               'machines': {'printers': {'a': {'answer': 'yes'}, 'b': {'answer': 'no'}}, 'casters': {}}}
     files = {'ringx': signed, 'ringy': {'castable': False, 'failing': ['flow: thin'], 'withdrawn': {'reason': 'x'},
                        'lightweight_reason': 'the standard does not pass'},
              'CB02': signed, 'met1': signed}
     with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in files.items()}):
         lines = finished.public_table().splitlines()
-    assert lines[0] == 'public pieces: 2; done 1, standard only 0, castable only 0, not signed 1'
+    assert lines[0] == 'public pieces: 2; done 1, standard only 0, judged, shape unknown 0, castable only 0, not signed 1'
     assert lines[4].startswith('| ringx | done | yes | 1 | 0.8 | 1/2 | - | 3/3 | yes |'), lines[4]
     assert lines[5].startswith('| ringy | not signed | withdrawn | - | not signed |') and 'flow: thin' in lines[5]
 
 
 def test_the_museum_pieces_are_in_the_table():
-    signed = {'castable': True, 'grams': 2.0, 'judged': card(True), 'lightweight_reason': 'no lighter safe option'}
+    signed = {'castable': True, 'grams': 2.0, 'shape': SHAPE, 'judged': card(True),
+              'lightweight_reason': 'no lighter safe option'}
     files = {name: {'sign_off.json': json.dumps(signed)} for name in ('CB02', 'met1')}
     files['met2'] = {'build.py': ''}                                   # nothing signed: still part of the set
     with pieces_in(files):
-        assert finished.museum_score() == {finished.DONE: ['met1'], finished.ONE_WEIGHT: [], finished.CASTABLE_ONLY: [],
+        assert finished.museum_score() == {finished.DONE: ['met1'], finished.ONE_WEIGHT: [], finished.UNTIED: [], finished.CASTABLE_ONLY: [],
                                            finished.NOT_SIGNED: ['met2']}
-        header, done, _, _, not_signed = finished.score_table().splitlines()
+        header, done, _, _, _, not_signed = finished.score_table().splitlines()
     assert header.endswith('museum pieces: 2')
     assert done.split()[:2] == ['done', '2'] and done.endswith('CB02  met1 (museum)')
     assert not_signed.endswith('met2 (museum)')

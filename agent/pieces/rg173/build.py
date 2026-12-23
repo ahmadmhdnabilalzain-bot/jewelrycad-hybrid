@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import final_check
 import seats
-from bench import camera, checklist, look, trace, wires
+from bench import camera, checklist, look, solids, trace, wires
 from bench.piece import Piece
 
 BORE = 17.35                                    # US 7: the order gave no size
@@ -235,7 +235,7 @@ def solid(cam: camera.Camera, step: float = 0.04):
     man = band(step) + cup_wall() + seat
     man -= m3d.Manifold.cylinder(HOLLOW_TOP, HOLLOW_R, HOLLOW_R, FACETS).translate((0.0, CUP_Y, 0.0))
     man = seats.apply_settings(man, [setting, small], max_faces=None) - lip_rounding() - wires.finger_hole(BORE)
-    man = max(man.decompose(), key=lambda m: m.volume())
+    man = solids.only_body(man, 'rg173')
     return wires.one_body(seats.manifold_to_trimesh(man)), [gem(s) for q in (setting, small) for s in q.stones]
 
 
