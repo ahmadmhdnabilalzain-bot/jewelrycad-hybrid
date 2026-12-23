@@ -1,6 +1,8 @@
 {
- "castable": true,
- "failing": [],
+ "castable": false,
+ "failing": [
+  "stones: 11 pairs under 0.05 mm, 0.010 to 0.039 mm (bench.stone_gap run on the signed manifest, 2026-12-23)"
+ ],
  "notes": [
   "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
   "casting: flow: 8 masses need their own feeder (0 severe); 32 abrupt thick-to-thin steps",
@@ -875,8 +877,10 @@
  "peak_memory_gb": 6.43,
  "signed_on_base": "ad246eb",
  "lightweight": {
-  "castable": true,
-  "failing": [],
+  "castable": false,
+  "failing": [
+   "stones: 11 pairs under 0.05 mm, 0.010 to 0.039 mm (bench.stone_gap run on the signed manifest, 2026-12-23)"
+  ],
   "notes": [
    "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
    "casting: flow: 9 masses need their own feeder (0 severe); 48 abrupt thick-to-thin steps",
