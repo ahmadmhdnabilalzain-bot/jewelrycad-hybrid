@@ -94,6 +94,8 @@ nothing else is bought for this design: a person looks it up in the provider's h
   "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | cannot_be_made | finalizing | failed
   "progress": 0.4,          // 0..1
   "step": "Adding stone holders",   // plain words for the customer, at most 140 characters
+  "stage": "building",      // optional, the agent's build only: reading | first_shape | building | checks |
+                            // second_jeweller | lighter_version | pictures. The page lists them; it only moves forward
   "message": "…",           // needs_attention: shown to the customer. finalizing, failed: for us only
   "result": {…},            // §5
   "files": [{"name", "size", "sha256"}]   // every uploaded file this report is about

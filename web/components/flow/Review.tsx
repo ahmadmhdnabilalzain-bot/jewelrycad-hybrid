@@ -19,8 +19,11 @@ export function Review({ job, onJob }: StepProps) {
       <ChangeOutcomes job={job} />
       <Gallery job={job} />
       {job.build?.comparison && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={fileUrl(job, job.build.comparison)} alt="Your photo beside your design" style={{ width: "100%" }} />
+        <figure style={{ margin: "16px 0 0" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fileUrl(job, job.build.comparison)} alt="Your photo beside your design" style={{ width: "100%" }} />
+          <figcaption className="hint">Your photo beside your design</figcaption>
+        </figure>
       )}
       <Facts job={job} />
       {changing ? (
