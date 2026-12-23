@@ -1,0 +1,415 @@
+"""The first hour's opening step: from order.json and photo.png to a build.py that already lies on the photo's outline.
+
+    python -m bench.start <job folder>        # from engine/; then fill <job>/elements.yaml and run it again
+
+No model is asked: the agent reads the photo and writes elements.yaml (page: agent/skills/start.md). Each element
+becomes a named part, the simplest solid on its own outline, for the live bench and for `build(photo)`. Every outline is
+cast through the photo's camera (marked in elements.yaml; face-on without marks) onto a plane of the piece: a ring's or a
+bangle's stand round the finger. Depth and thickness are starting values that no photo shows.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import time
+from dataclasses import fields
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+import yaml
+from PIL import Image, ImageDraw, ImageOps
+from scipy import ndimage as ndi
+from skimage.measure import approximate_polygon, find_contours
+
+from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace
+from .checklist import Order
+from .flat_plate import FLOOR_MM
+
+SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop')
+ROUND_THE_FINGER = ('ring', 'bracelet')
+ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
+LEVELS = 10                    # steps of a starting dome
+THICK_MM = 1.2                 # a plate's and a dome's starting depth, until a stated size or a second view says
+MARK = '# written by bench.start: '
+TEMPLATE = """# What the photo shows. Fill this in from the photo, then run `python -m bench.start <job>` again.
+# Points are photo pixels. One element per thing a jeweller would make separately.
+#   - {name: band, shape: wire, points: [[x, y], ..], width_px: 60}           # along its middle
+#   - {name: face, shape: plate, points: [[x, y], ..], thick_mm: 1.2, z_mm: 0}   # its outline; holes: [[..], ..] its openings
+#   - {name: boss, shape: dome, points: [[x, y], ..], height_mm: 2.0, z_mm: 1.2} # its outline
+#   - {name: melee, shape: stones, points: [[x, y], ..]}                      # the outline of one field of stones
+# scale: {from: [x, y], to: [x, y], mm: 17.3}        # any one dimension, if the order states one
+# A ring or a bangle: mark where the head leaves the band and where it ends, and box everything that is not plain band.
+#   camera: {ring: {head_foot: [x, y], head_top: [x, y], ignore: [[x0, y0, x1, y1]]}}      # + {shape: hoop} is its band
+# A turned flat piece: a round stone of known size, or a known length with the outline of anything round in the face.
+#   camera: {stone: {outline: [[x, y], ..], mm: 6.5, nearer: [x, y]}}
+#   camera: {length: {ends: [[x, y], [x, y]], mm: 18}, round: [[x, y], ..], nearer: [x, y]}
+# vocabulary: [settings.pave]                          # agent design vocabulary ids, for the nearest finished pieces
+elements:
+"""
+
+
+def read_order(folder: Path) -> dict:
+    path = folder / 'order.json'
+    if not path.is_file():
+        raise ValueError(f'{path}: no order. Write at least {{"kind": "ring"}}')
+    order = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(order, dict) or not order.get('kind'):
+        raise ValueError(f'{path}: give "kind" (ring, pendant, earrings, bracelet, necklace, brooch)')
+    return order
+
+
+def cut_out(folder: Path) -> Image.Image:
+    """The photo with the piece's mask as its alpha; written to cutout.png."""
+    photo = ImageOps.exif_transpose(Image.open(folder / 'photo.png'))
+    if 'A' not in photo.getbands() or np.asarray(photo.getchannel('A')).min() > 128:
+        try:
+            photo = cutout.cut(photo).image
+        except cutout.NotPlain as e:
+            raise ValueError(f'photo.png cannot be cut out here ({e}). From engine/: keep the original, then '
+                             'python preprocess.py <original> <job>/photo.png') from e
+    photo.convert('RGBA').save(folder / 'cutout.png')
+    return photo.convert('RGBA')
+
+
+def scale_of(order: dict, spec: dict, mask: np.ndarray) -> tuple[float, str, str | None]:
+    """(mm per pixel, where it comes from, the question to ask first or None)."""
+    if given := spec.get('scale'):
+        px = float(np.hypot(*np.subtract(given['to'], given['from'])))
+        if not (px > 0 and given['mm'] > 0):
+            raise ValueError(f'elements.yaml scale needs two different points and mm above 0, got {given}')
+        return given['mm'] / px, 'elements.yaml scale', None
+    holes, n = ndi.label(ndi.binary_fill_holes(mask) & ~mask)
+    if order['kind'] == 'ring' and order.get('inner_diameter_mm') and n:
+        big = 1 + int(np.argmax(ndi.sum_labels(np.ones_like(holes), holes, np.arange(1, n + 1))))
+        y, x = np.nonzero(holes == big)
+        if len(x) > .08 * mask.sum():
+            d = np.stack([x - x.mean(), y - y.mean()])
+            long_px = 4 * np.sqrt(np.linalg.eigvalsh(np.cov(d))[-1])             # a filled ellipse's long axis
+            return order['inner_diameter_mm'] / long_px, 'the finger hole seen in the photo', None
+    ys, xs = np.nonzero(mask)
+    longest = max(np.ptp(xs), np.ptp(ys))
+    assumed = ASSUMED_MM.get(order['kind'])
+    if assumed is None:
+        raise ValueError(f'unknown kind {order["kind"]!r}: one of {sorted(ASSUMED_MM)}')
+    return assumed / longest, f'ASSUMED: longest side {assumed} mm', (
+        'one real dimension of the piece (add `scale:` to elements.yaml). Every size below is assumed until then')
+
+
+def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.Camera, str]:
+    """The camera that the marks in elements.yaml allow, and what to say about it."""
+    size = mask.shape[::-1]
+    if ring := marks.get('ring'):
+        if not order.get('inner_diameter_mm'):
+            raise ValueError('camera: ring needs "inner_diameter_mm" in order.json: it is the only size in the fit')
+        more = {k: ring[k] for k in ('ignore', 'inner_px', 'outer_px', 'thickness_mm') if k in ring}
+        cam = camera.fit_ring(mask, order['inner_diameter_mm'], ring['head_foot'], ring['head_top'], **more)[0]
+        note = (f"fit_ring: outline overlap {cam.overlap}" + (' BELOW ' + str(camera.MIN_OVERLAP) + ', check the marks'
+                if cam.overlap < camera.MIN_OVERLAP else '') + f", head lean {cam.band['head_lean_deg']} deg, band "
+                f"{cam.band['width_mm']} x {cam.band['thickness_mm']} mm; LOOK at camera.png (green and red on the band's edges)")
+        return cam, note
+    if stone := marks.get('stone'):
+        cam = flat_camera.camera_from_stone(size, stone['outline'], stone['mm'], nearer_px=stone.get('nearer'))[0]
+    elif length := marks.get('length'):
+        tilt = (flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
+                if 'round' in marks else None)
+        cam = flat_camera.camera_from_length(size, length['ends'], length['mm'], tilt_deg=tilt)
+    else:
+        raise ValueError(f'camera: give ring, stone or length, got {sorted(marks)}')
+    return cam, f"flat_camera: tilted {cam.band['tilt_deg']} deg, lengths to {cam.band['scale_error_pct']} %"
+
+
+def traced(mask: np.ndarray) -> tuple[list, list]:
+    """The mask's largest outline and the openings inside it, as polygons."""
+    def lines(m):
+        return [np.round(approximate_polygon(q - 1, 2.0)[:, ::-1], 1).tolist() for q in find_contours(np.pad(m, 1).astype(float), .5)]
+    filled = ndi.binary_fill_holes(mask)
+    holes, n = ndi.label(filled & ~mask)
+    big = [i for i in range(1, n + 1) if (holes == i).sum() >= .002 * mask.sum()]
+    outer = max(lines(filled), key=lambda q: np.prod(np.ptp(q, axis=0)))
+    return outer, [line for i in big for line in lines(holes == i)]
+
+
+def _ball(at, r: float) -> m3d.Manifold:
+    return m3d.Manifold.sphere(r, 24).translate(tuple(map(float, at)))
+
+
+def _cast(cam: camera.Camera, pixels, side: bool, at: float) -> np.ndarray:
+    """Photo pixels -> the plane's own (u, v) mm: (x, y) on the plane z = at; side: (x, z) on the plane y = at."""
+    p = np.atleast_2d(np.asarray(pixels, float))
+    o, d = cam.rays(p)
+    if not side:
+        return trace.Flat(at).hit(o, d)[:, :2]
+    return (o + d * ((at - o[..., 1]) / d[:, 1])[:, None])[:, [0, 2]]
+
+
+def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_mm: float = THICK_MM, height_mm: float = 2.0,
+          width_px: float = 0.0, z_mm: float = 0.0, stones=(), holes=()) -> trimesh.Trimesh:
+    """One element's starting solid in piece mm, on the outline that `cam` sees. plane: ('top', z0), the face of a flat
+    piece or the top of a ring's band, built up from z0 + z_mm; ('side', 0), the plane through a ring's finger hole across
+    the finger, its profile built both ways along the finger and moved z_mm towards the lens."""
+    side = plane[0] == 'side'
+    lens = 1.0 if cam.towards_viewer[1] >= 0 else -1.0
+    at = lens * z_mm if side else plane[1] + z_mm
+    p = np.atleast_2d(np.asarray(points, float))
+    xy = _cast(cam, p, side, at)
+    mm_px = 1 / cam.px_per_mm
+    if shape == 'wire':
+        r = width_px * mm_px / 2
+        if not r > 0 or len(p) < 2:
+            raise ValueError('a wire needs width_px above 0 and two points or more')
+        ends = [_ball((x, y, 0), r) for x, y in xy]
+        made = m3d.Manifold.batch_boolean([m3d.Manifold.batch_hull([a, b]) for a, b in zip(ends, ends[1:])], m3d.OpType.Add)
+    elif shape == 'stones':
+        if not len(stones):
+            raise ValueError('no stones were read in this field: give their places as shape: dome elements')
+        places = _cast(cam, [q[:2] for q in stones], side, at)
+        made = m3d.Manifold.batch_boolean([_ball((u, v, 0), d * mm_px / 2) for (u, v), (_, _, d) in zip(places, stones)],
+                                          m3d.OpType.Add)
+    else:
+        if len(p) < 3:
+            raise ValueError(f'a {shape} needs an outline of 3 points or more')
+        lines = [xy] + [_cast(cam, h, side, at) for h in holes]
+        face = m3d.CrossSection(lines, m3d.FillRule.EvenOdd)
+        if shape == 'plate':
+            made = face.extrude(thick_mm)
+        else:
+            # a dome as LEVELS steps, each the outline drawn in by what a half ellipse of this height takes off there
+            low, high = 0.0, float(np.ptp(xy, axis=0).max())
+            for _ in range(20):
+                mid = (low + high) / 2
+                low, high = (mid, high) if face.offset(-mid, m3d.JoinType.Round).area() > 0 else (low, mid)
+            steps = []
+            for i in range(LEVELS):
+                up = i / LEVELS
+                ring = face.offset(-low * (1 - np.sqrt(1 - up ** 2)), m3d.JoinType.Round)
+                steps.append(ring.extrude(.3 + height_mm * (i + 1) / LEVELS))
+            made = m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
+        if side:
+            made = made.translate((0.0, 0.0, -made.bounding_box()[5] / 2))        # both ways from its plane
+    if side:                                                                      # (u, v, w) -> (x, y, z) = (u, -w, v)
+        made = made.transform([[1, 0, 0, 0], [0, 0, -1, at], [0, 1, 0, 0]])
+    else:
+        made = made.translate((0.0, 0.0, float(at)))
+    return _mesh(made, shape)
+
+
+def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trimesh.Trimesh:
+    """The band that `camera.fit_ring` found on the photo (`cam.band['shape']`), round the finger hole of radius r_in.
+    heads: (outline on the photo, mm towards the lens, mm along the finger) of each head across the finger: the band is
+    cut away from its underside up, kept FLOOR_MM inside it so that the two weld."""
+    loops = camera._band_loops([0] * 6 + list(shape), r_in)
+    n = camera.SEGMENTS
+    v = np.concatenate([loop[:n] for loop in loops])
+    i, j = np.meshgrid(np.arange(len(loops)), np.arange(n), indexing='ij')
+    a, b = (i * n + j).ravel(), ((i + 1) % len(loops) * n + j).ravel()
+    c, d = ((i + 1) % len(loops) * n + (j + 1) % n).ravel(), (i * n + (j + 1) % n).ravel()
+    m = trimesh.Trimesh(v, np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]))
+    if m.volume < 0:
+        m.invert()
+    if not heads:
+        return m
+    band = m3d.Manifold(m3d.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
+    far = 4 * float(np.abs(v).max())
+    for outline, towards, thick in heads:
+        at = (1.0 if cam.towards_viewer[1] >= 0 else -1.0) * towards
+        p = _cast(cam, outline, True, at)
+        head = m3d.CrossSection([p], m3d.FillRule.EvenOdd)
+        above = [m3d.CrossSection.batch_hull([m3d.CrossSection([np.array([a, b, b + [0, far], a + [0, far]])], m3d.FillRule.Positive)])
+                 for a, b in zip(p, np.roll(p, -1, axis=0))]
+        taken = m3d.CrossSection.batch_boolean([head, *above], m3d.OpType.Add).offset(-FLOOR_MM, m3d.JoinType.Round)
+        if taken.area() <= 0:
+            continue
+        cutter = taken.extrude(thick).translate((0.0, 0.0, -thick / 2))
+        band -= cutter.transform([[1, 0, 0, 0], [0, 0, -1, at], [0, 1, 0, 0]])
+    return _mesh(band, 'band under a head')
+
+
+def _mesh(made: m3d.Manifold, what: str) -> trimesh.Trimesh:
+    if made.status() != m3d.Error.NoError or made.is_empty():
+        raise ValueError(f'no solid came of this {what} ({made.status()}): its outline crosses itself or encloses nothing')
+    v = made.to_mesh()
+    return trimesh.Trimesh(v.vert_properties[:, :3], v.tri_verts)
+
+
+def join(solids) -> trimesh.Trimesh:
+    """The parts as one mesh; those that touch are one body."""
+    made = [m3d.Manifold(m3d.Mesh(np.asarray(s.vertices, np.float32), np.asarray(s.faces, np.uint32))) for s in solids]
+    for one in made:
+        _mesh(one, 'part')                                                        # an open part would vanish from the sum
+    return _mesh(m3d.Manifold.batch_boolean(made, m3d.OpType.Add), 'build')
+
+
+def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
+    out, names = [], set()
+    for e in spec['elements']:
+        name, shape = str(e.get('name', '')), e.get('shape')
+        if not name.isidentifier() or name in names:
+            raise ValueError(f'element name {name!r}: give each element its own plain name')
+        names.add(name)
+        if shape not in SHAPES:
+            raise ValueError(f'element {name!r}: shape {shape!r} is not one of {SHAPES}')
+        if not e.get('points') and shape != 'hoop':
+            raise ValueError(f'element {name!r} has no points')
+        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes') if k in e}
+        part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
+        if shape == 'stones':
+            got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
+            made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
+                              for (x, y), d in zip(got.pixels, got.seen_px)]
+            part['read'] = f'{len(got.pixels)} stones: {got.why}'
+        p = np.asarray(part['points'], float)
+        part['box_px'] = [*p.min(0).round().tolist(), *p.max(0).round().tolist()] if len(p) else 'the whole band'
+        out.append(part)
+    return out
+
+
+def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, heads: list) -> str:
+    kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
+    kept.setdefault('design', 'design')
+    drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
+    body = ['"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""',
+            'import numpy as np', '', 'from bench import camera, start', 'from bench.piece import Piece',
+            'from bench.checklist import Order', '',
+            f'CAMERA = {cam.to_dict()!r}', '', '',
+            'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '']
+    for p in drawn:
+        args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
+        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
+                f"start.solid({p['shape']!r}, {p['points']}, camera_of(photo), {p['plane']!r}{args})")
+        body += [f"def part_{p['name']}(photo):", f'    return {made}', '', '']
+    listed = ', '.join(f"Part('{p['name']}', part_{p['name']}, photo" + (", material='white')" if p['shape'] == 'stones' else ')')
+                       for p in drawn)
+    metal = ', '.join(f"part_{p['name']}(photo)" for p in drawn if p['shape'] != 'stones')
+    body += ['def parts(photo):', '    from bench.live import Part', f'    return [{listed}]', '', '',
+             'def build(photo):', f'    return Piece(start.join([{metal}]), [], Order(**{kept!r}), camera_of(photo), [])', '']
+    return '\n'.join(body)
+
+
+def _write_build(folder: Path, text: str) -> str:
+    """build.py, unless someone has worked on it: then build.new.py."""
+    path = folder / 'build.py'
+    if path.is_file():
+        first, _, rest = path.read_text(encoding='utf-8').partition('\n')
+        if first != MARK + hashlib.sha256(rest.encode()).hexdigest()[:16]:
+            path = folder / 'build.new.py'
+    path.write_text(f'{MARK}{hashlib.sha256(text.encode()).hexdigest()[:16]}\n{text}', encoding='utf-8')
+    return path.name
+
+
+def nearest(order: dict, spec: dict) -> list[str]:
+    ids = set(spec.get('vocabulary') or [])
+    if not ids:
+        return ['none looked up: add `vocabulary: [ids]` to elements.yaml']
+    if order['kind'] not in finished.FAMILY_WORDS:
+        return [f'none looked up: {order["kind"]!r} is no family of the finished pieces {list(finished.FAMILY_WORDS)}']
+    return [f'{p.id}: shares {", ".join(shared)} (agent/pieces/{p.id}/)' for p, shared in finished.most_like(order['kind'], ids)] or [
+        'no finished piece shares an element']
+
+
+def start(folder) -> dict:
+    t0 = time.monotonic()
+    folder = Path(folder)
+    order, cut = read_order(folder), cut_out(folder)
+    mask = np.asarray(cut.getchannel('A')) > 128
+    if not mask.any():
+        raise ValueError('the cut-out is empty: photo.png shows no piece')
+    spec_path = folder / 'elements.yaml'
+    spec = (yaml.safe_load(spec_path.read_text(encoding='utf-8')) or {}) if spec_path.is_file() else {}
+    if not spec.get('elements'):
+        outer, openings = traced(mask)
+        body = dict(name='body', shape='plate', points=outer, holes=openings)
+        if not spec_path.is_file():
+            spec_path.write_text(TEMPLATE + '  - ' + json.dumps(body) + '\n', encoding='utf-8')
+        spec = dict(spec, elements=[body])
+    marks = spec.get('camera')
+    if marks:
+        cam, camera_note = camera_of_marks(order, marks, mask)
+        question, scale_from = None, 'the camera marks'
+        if 'ring' in marks:
+            camera.band_over(folder / 'cutout.png', cam, order['inner_diameter_mm']).save(folder / 'camera.png')
+    else:
+        mm_px, scale_from, question = scale_of(order, spec, mask)
+        ys, xs = np.nonzero(mask)
+        cam = camera.facing(cut.size, float(mm_px), ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
+        camera_note = 'NOT READ: taken as face-on'
+        if order['kind'] in ROUND_THE_FINGER:
+            turned = 'mark the camera (`camera: ring:` in elements.yaml). Until then this is a flat draft in the photo\'s plane'
+            question = f'{question}; and {turned}' if question else turned
+    ringed = bool(marks) and 'ring' in marks
+    parts = _parts_of(spec, cut)
+    if any(p['shape'] == 'hoop' for p in parts) and not ringed:
+        raise ValueError('a hoop is the band that `camera: ring:` finds: mark the camera first')
+    r_in = order['inner_diameter_mm'] / 2 if ringed else None
+    top = r_in + cam.band['shape'][3] if ringed else 0.0
+    for p in parts:                       # round the finger, an outline lies on the plane that the camera sees best
+        view = np.abs(cam.towards_viewer)
+        p['plane'] = ('side', 0.0) if ringed and view[1] > view[2] else ('top', round(float(top), 3))
+    drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
+    heads = []
+    for p in drawn if ringed else ():                    # a head stands over the finger's middle line: it takes the band there
+        if p['shape'] not in ('plate', 'dome'):
+            continue
+        if p['plane'][0] == 'top':
+            p['plane'] = ('top', round(float(top) - FLOOR_MM, 3))           # sunk into the band, to weld
+            continue
+        p['args'].setdefault('thick_mm', round(float(cam.band['shape'][0]), 2))        # as thick as the band, not a leaf
+        xz = _cast(cam, p['points'], True, 0.0)
+        if xz[:, 0].min() < 0 < xz[:, 0].max() and xz[:, 1].max() > r_in:
+            thick = p['args']['thick_mm'] if p['shape'] == 'plate' else 2 * p['args'].get('height_mm', 2.0)
+            heads.append((p['points'], p['args'].get('z_mm', 0.0), thick))
+    if not drawn:
+        raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
+    solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
+              else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
+    width = min(cut.width, fit_photo.WIDTH)
+    have = np.logical_or.reduce([fit_photo.shadow(cam, s, width) for s in solids.values()])
+    regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
+    build = _write_build(folder, _script(order, parts, cam, None if r_in is None else 2 * r_in, heads))
+
+    picture = Image.alpha_composite(Image.new('RGBA', cut.size, 'white'), cut).convert('RGB')
+    red = np.asarray(Image.fromarray(have).resize(cut.size))
+    picture = Image.fromarray(np.where((red ^ mask)[..., None], (np.asarray(picture) * .4 + np.array([255, 0, 0]) * .6),
+                                       np.asarray(picture)).astype(np.uint8))
+    draw = ImageDraw.Draw(picture)
+    for p in (q for q in parts if q['points']):
+        draw.rectangle(p['box_px'], outline=(0, 90, 255), width=2)
+        draw.text((p['box_px'][0] + 3, p['box_px'][1] + 2), p['name'], fill=(0, 90, 255))
+    picture.save(folder / 'start.png')
+
+    seconds = round(time.monotonic() - t0, 1)
+    lines = [f'# Start of {folder.name}', '']
+    patches, n = ndi.label(mask)
+    loose = sum((patches == i).sum() > .001 * mask.sum() for i in range(1, n + 1)) - 1
+    if question:
+        lines += [f'**Ask first: {question}.**', '']
+    lines += [f'- scale: {1 / cam.px_per_mm:.4f} mm per px, from {scale_from}',
+              f'- camera: {camera_note}',
+              f'- cut-out: cutout.png, {int(mask.sum())} px of piece; picture: start.png (red: where the shape and the photo differ)',
+              f'- written: {build} in {seconds} s']
+    if loose > 0:
+        lines += [f'- **{loose} separate patch(es) in the cut-out.** If they are shadow, not metal, cut the photo again before '
+                  'trusting the table below']
+    lines += ['', '## Parts', '', '| part | shape | plane | box on the photo (px) | read |', '|---|---|---|---|---|']
+    lines += [f"| {p['name']} | {p['shape']} | {p['plane'][0]} | {p['box_px']} | {p.get('read', '')} |" for p in parts]
+    lines += ['', f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}",
+              '', '| region | wider mm | narrower mm |', '|---|---|---|']
+    lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
+    lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
+    library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
+    lines += ['', '## Library parts (agent/LIBRARY.md)', '']
+    lines += [f'- {h[3:]}' for h in library.read_text(encoding='utf-8').splitlines() if h.startswith('## ')]
+    (folder / 'start.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return dict(mm_per_px=1 / cam.px_per_mm, question=question, parts=parts, regions=regions, build=build, seconds=seconds)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit('python -m bench.start <job folder with order.json and photo.png>')
+    done = start(sys.argv[1])
+    if done['question']:
+        print('ASK FIRST:', done['question'])
+    print(f"{done['build']} and start.md written in {done['seconds']} s; overlap {done['regions']['overlap']}, worst "
+          f"{done['regions']['worst_mm']} mm at the {done['regions']['worst']}")

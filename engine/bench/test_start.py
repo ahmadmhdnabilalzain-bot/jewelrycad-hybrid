@@ -1,0 +1,207 @@
+"""bench.start: from a photo and an order to a first build.py whose solids lie on the outlines.
+
+    uv run --no-sync python engine/bench/test_start.py          # no Blender, under a minute
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+import yaml
+from PIL import Image, ImageDraw
+from scipy.spatial.transform import Rotation
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench import camera, fit_photo, start  # noqa: E402
+
+
+def job(folder: Path, order: dict) -> Path:
+    """A cut-out photo of a flat ring, 400 px across with a 300 px hole, and a round boss above it."""
+    im = Image.new('RGBA', (600, 700), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((100, 200, 500, 600), fill=(210, 170, 80, 255))
+    d.ellipse((150, 250, 450, 550), fill=(0, 0, 0, 0))
+    d.ellipse((240, 130, 360, 250), fill=(210, 170, 80, 255))
+    im.save(folder / 'photo.png')
+    (folder / 'order.json').write_text(json.dumps(order))
+    return folder
+
+
+def loaded(folder: Path) -> dict:
+    space = {'__file__': str(folder / 'build.py'), '__name__': 'piece_build'}
+    exec(compile((folder / 'build.py').read_text(), 'build.py', 'exec'), space)
+    return space
+
+
+def run_build(folder: Path):
+    return loaded(folder)['build'](folder / 'photo.png')
+
+
+def test_a_first_run_writes_a_build_that_lies_on_the_outline():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        got = start.start(folder)
+        assert abs(got['mm_per_px'] - 17.0 / 300) < .001 and 'camera' in got['question'], got   # sized, camera still to mark
+        for name in ('build.py', 'start.md', 'start.png', 'elements.yaml', 'cutout.png'):
+            assert (folder / name).is_file(), name
+        assert got['regions']['overlap'] > .93, got['regions']
+        piece = run_build(folder)
+        assert piece.metal.is_watertight and np.ptp(piece.metal.bounds, axis=0)[0] - 400 * 17 / 300 < .5 and np.ptp(piece.metal.bounds, axis=0)[0] - 400 * 17 / 300 > -.5
+
+
+def test_elements_become_named_parts_each_on_its_own_outline():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        ring = [[300 + 175 * np.cos(a), 400 + 175 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 40)]
+        boss = [[300 + 60 * np.cos(a), 190 + 60 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 30)]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'band', 'shape': 'wire', 'points': np.round(ring, 1).tolist(), 'width_px': 50},
+            {'name': 'boss', 'shape': 'dome', 'points': np.round(boss, 1).tolist(), 'height_mm': 2.0}]}))
+        got = start.start(folder)
+        assert [p['name'] for p in got['parts']] == ['band', 'boss']
+        assert got['regions']['overlap'] > .93 and got['regions']['worst_mm'] < .6, got['regions']
+        text = (folder / 'build.py').read_text()
+        assert 'def part_band' in text and 'def part_boss' in text and "Part('boss'" in text
+
+
+def test_without_any_dimension_the_question_comes_first():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        got = start.start(folder)
+        assert 'dimension' in got['question']
+        assert (folder / 'start.md').read_text().split('\n')[2].startswith('**Ask first')
+
+
+def test_an_edited_build_is_not_overwritten_and_a_bad_element_is_named():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        start.start(folder)
+        (folder / 'build.py').write_text((folder / 'build.py').read_text() + '\n# my work\n')
+        got = start.start(folder)
+        assert '# my work' in (folder / 'build.py').read_text() and got['build'] == 'build.new.py'
+        (folder / 'elements.yaml').write_text('elements:\n  - {name: x, shape: cube, points: [[1, 1], [2, 2], [3, 1]]}\n')
+        try:
+            start.start(folder)
+        except ValueError as e:
+            assert 'cube' in str(e) and 'x' in str(e), e
+        else:
+            raise AssertionError('an unknown shape was taken')
+
+
+def test_a_field_of_stones_is_counted_and_placed():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        im = Image.open(folder / 'photo.png')
+        d = ImageDraw.Draw(im)
+        centres = [(270 + 30 * i, 175 + 30 * j) for i in range(3) for j in range(2)]
+        for x, y in centres:                                  # a round stone: a dark rim, a bright table, a glint
+            d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=(90, 90, 110, 255))
+            for k in range(8):                                # its facets: light and dark in turn
+                grey = (245, 135, 215, 100)[k % 4]
+                d.pieslice((x - 10, y - 10, x + 10, y + 10), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
+        im.save(folder / 'photo.png')
+        field = [[252, 157], [348, 157], [348, 223], [252, 223]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'field', 'shape': 'stones', 'points': field},
+            {'name': 'boss', 'shape': 'dome', 'points': [[240, 130], [360, 130], [360, 250], [240, 250]]}]}))
+        got = start.start(folder)
+        stones = got['parts'][0]['args']['stones']
+        assert len(stones) == 6, got['parts'][0]['read']
+        assert max(min(np.hypot(x - a, y - b) for a, b in centres) for x, y, _ in stones) < 4, stones
+        assert '6 stones' in (folder / 'start.md').read_text() and "material='white'" in (folder / 'build.py').read_text()
+        assert run_build(folder).metal.is_watertight
+
+
+def shot(folder: Path, order: dict, cam, solids) -> Path:
+    """A cut-out photo of `solids` through `cam`."""
+    have = np.logical_or.reduce([fit_photo.shadow(cam, m, cam.width) for m in solids])
+    Image.fromarray(np.where(have[..., None], np.uint8([210, 170, 80, 255]), np.uint8(0))).save(folder / 'photo.png')
+    (folder / 'order.json').write_text(json.dumps(order))
+    return folder
+
+
+def test_a_turned_ring_gets_its_camera_and_stands_round_the_finger():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        see = Rotation.from_euler('x', 25, degrees=True).as_matrix() @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])
+        cam = camera.Camera(see, 200.0, 200.0 * 30, 450, 500, 900, 1000)      # through the hole, leaning 25 degrees
+        band = start.hoop([3, 0, 0, 1.5, 0, 0, .3], 8.5)
+        head = trimesh.creation.box((8, 4, 3), trimesh.transformations.translation_matrix((0, 0, 11.3)))
+        shot(folder, {'kind': 'ring', 'inner_diameter_mm': 17.0}, cam, [band, head])
+        px = lambda pts: np.round(cam.project(np.array(pts, float))[0], 1).tolist()
+        foot, top = px([[0, 0, 10], [0, 0, 12.8]])
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'ring': {'head_foot': foot, 'head_top': top, 'ignore': [[*np.min(px(head.vertices), 0).tolist(),
+                                                                                *np.max(px(head.vertices), 0).tolist()]]}},
+            'elements': [{'name': 'band', 'shape': 'hoop'},
+                         {'name': 'head', 'shape': 'plate', 'thick_mm': 3.0,
+                          'points': px([[-4, -2, 11.3], [4, -2, 11.3], [4, 2, 11.3], [-4, 2, 11.3]])}]}))
+        got = start.start(folder)
+        assert got['question'] is None and got['regions']['overlap'] > .9, (got['question'], got['regions'])
+        piece = run_build(folder)
+        radius = np.hypot(piece.metal.vertices[:, 0], piece.metal.vertices[:, 2])
+        assert abs(radius.min() - 8.5) < .1, radius.min()                     # the ordered finger size
+        assert piece.metal.vertices[:, 2].max() > 10.5                        # the head on top, not in the photo's plane
+        assert abs(np.ptp(loaded(folder)['part_head'](None).bounds, axis=0)[0] - 8) < 1.0
+
+
+def test_a_head_inside_the_round_takes_the_band_out_and_holds_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        see = Rotation.from_euler('x', 25, degrees=True).as_matrix() @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])
+        cam = camera.Camera(see, 200.0, 200.0 * 30, 450, 500, 900, 1000)
+        band = start.hoop([3, 0, 0, 1.5, 0, 0, .3], 8.5)
+        head = trimesh.creation.box((9, 3, 2), trimesh.transformations.translation_matrix((0, 0, 8.3)))   # top at 9.3, band's at 10
+        cut = band.difference(trimesh.creation.box((8, 20, 10), trimesh.transformations.translation_matrix((0, 0, 12.5))))
+        shot(folder, {'kind': 'ring', 'inner_diameter_mm': 17.0}, cam, [cut, head])
+        px = lambda pts: np.round(cam.project(np.array(pts, float))[0], 1).tolist()
+        foot, top = px([[0, 0, 8.3], [0, 0, 9.3]])
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'ring': {'head_foot': foot, 'head_top': top, 'ignore': [[*np.min(px(head.vertices), 0).tolist(),
+                                                                                *np.max(px(head.vertices), 0).tolist()]]}},
+            'elements': [{'name': 'band', 'shape': 'hoop'},
+                         {'name': 'head', 'shape': 'plate', 'thick_mm': 3.0,
+                          'points': px([[-4.5, 0, 7.3], [4.5, 0, 7.3], [4.5, 0, 9.3], [-4.5, 0, 9.3]])}]}))
+        got = start.start(folder)
+        piece = run_build(folder)
+        v = piece.metal.vertices
+        assert v[np.abs(v[:, 0]) < 3, 2].max() < 9.7, v[np.abs(v[:, 0]) < 3, 2].max()      # no band over the head
+        assert len(piece.metal.split(only_watertight=False)) == 1 and piece.metal.is_watertight, got
+
+
+def test_a_turned_brooch_is_measured_through_a_marked_stone():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        cam = camera.facing((900, 900), .05, (450, 450), tilt_deg=(35.0, 0.0))
+        plate = trimesh.creation.box((30, 20, 1.2))
+        shot(folder, {'kind': 'brooch'}, cam, [plate])
+        ring = [[4 * np.cos(a), 4 * np.sin(a), .6] for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
+        px = lambda pts: np.round(cam.project(np.array(pts, float))[0], 1).tolist()
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'stone': {'outline': px(ring), 'mm': 8.0, 'nearer': px([[0, -9, .6]])[0]}},
+            'elements': [{'name': 'body', 'shape': 'plate',
+                          'points': px([[-15, -10, 0], [15, -10, 0], [15, 10, 0], [-15, 10, 0]])}]}))
+        got = start.start(folder)
+        assert got['question'] is None, got['question']
+        size = np.ptp(run_build(folder).metal.bounds, axis=0)
+        assert abs(size[0] - 30) < 1 and abs(size[1] - 20) < 1, size          # face-on it would read 20 mm as 16
+
+
+def test_the_live_bench_builds_a_started_piece():
+    from bench import live
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        start.start(folder)
+        made = live.build(str(folder / 'build.py'), str(folder / 'cutout.png'), str(folder / 'live'))
+        assert made['changed'] == ['body'], made
+
+
+if __name__ == '__main__':
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            fn()
+            print('ok', name, flush=True)
