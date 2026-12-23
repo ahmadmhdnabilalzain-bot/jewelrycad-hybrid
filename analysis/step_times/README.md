@@ -42,13 +42,17 @@ built, so it gets longer. It is the largest single item of the machine time.
 Not in any row: repeats after a fault, and the agent's own sign-off. METHOD has the agent sign off and then hand over;
 the hand-over keeps its own check cache, so it computes the same sign-off again: +1 min small, +14 min large.
 
-## Extra model cost of asking the first two readers side by side (#111)
+## Model cost of the judge's two readers (#111)
 
-About **$0.12 per try that reaches the judge**, estimated, not measured (no paid call made). Each reader is sent about
-15k tokens (the photo, 6 views and 2 matt pictures at 900 px, the card). Asked in turn, the second read the first's
-prompt cache ($0.003); side by side it writes its own 1-hour cache ($0.12, `model.py` prices 4 $/M input, write 2x).
-Not built: sending the readers without cache marks would cost $0.06 each, the same total as before, and a third
-reader, when the two disagree, $0.06 instead of $0.003.
+All estimates, from the price table in `model.py` (4 $/M input, cache write 1.25x for 5 minutes and 2x for 1 hour, read
+0.2 $/M); no paid call made. About 15k tokens a reader (photo, 6 views and 2 matt pictures at 900 px, the card).
+
+| two readers | per try that reaches the judge |
+|---|---|
+| asked in turn, 1-hour mark (before) | ~$0.12 |
+| side by side, each writes its own 1-hour cache | ~$0.24 |
+| no cache mark | ~$0.12 |
+| **the second asked once the first begins to answer, 5-minute mark (built)** | **~$0.08** |
 
 ## What can be checked when a part is made
 

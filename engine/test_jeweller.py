@@ -904,19 +904,38 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
             assert 'all 1 forms' in str(e)
 
 
-def test_the_first_two_readers_are_asked_side_by_side():
-    """Neither answer can change the other's question, so waiting for the first only costs the customer time."""
-    both = threading.Barrier(2, timeout=20)
+def test_the_second_reader_is_asked_once_the_first_has_begun_to_answer():
+    """Side by side, so the customer waits for one answer and not two; after it has begun, so that the second reads the
+    pictures from the cache the first wrote (5 minutes, the cheapest: nobody sends these pictures again)."""
+    order, asked = [], threading.Event()
+
+    class Answering(Stream):                              # the first reader's: it begins late and takes long
+        def __iter__(self):
+            time.sleep(.5)
+            order.append('first begins')
+            yield {}
+            order.append(('second asked meanwhile', asked.wait(10)))
+
+    class Watched(Recorded):
+        def stream(self, **request):
+            got = super().stream(**request)
+            if len(self.requests) == 1:
+                return Answering(got.answer)
+            order.append('second asked')
+            asked.set()
+            return got
 
     def answer(build):                                    # two readers: the same answer twice would count once
-        said = text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
+        return text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
             {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': build} for i in range(6)]}))
-        return lambda _: (both.wait(), said)[1]           # the wait breaks when they are asked one after the other
     with tempfile.TemporaryDirectory() as d:
         Image.new('RGB', (50, 50)).save(f'{d}/p.png')
-        client = Recorded([answer('b'), answer('the same')])
+        client = Watched([answer('b'), answer('the same')])
         got = judge.judge(model.Model(client, 'recorded'), f'{d}/p.png', {'photo': f'{d}/p.png'}, {})
-        assert (got['same_piece'], got['of'], len(client.requests)) == (True, 2, 2), got
+        assert (got['same_piece'], got['of']) == (True, 2), got
+        assert order == ['first begins', 'second asked', ('second asked meanwhile', True)], order
+        marks = [(r['cache_control']['ttl'], r['system'][0]['cache_control']['ttl']) for r in client.requests]
+        assert marks == [('5m', '5m')] * 2 and client.requests[0]['messages'] == client.requests[1]['messages'], marks
 
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():

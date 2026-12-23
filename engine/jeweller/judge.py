@@ -7,6 +7,7 @@ reading grades the elements, the rule says yes or no, two of three readings deci
 from __future__ import annotations
 
 import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from bench import coarse_look, judging
@@ -15,6 +16,7 @@ import preprocess
 from .model import NoAnswer
 from .workshop import ToolError, picture
 
+SHORT = {'type': 'ephemeral', 'ttl': '5m'}   # nobody sends a judge's pictures again
 SCHEMA = {
     'type': 'object', 'additionalProperties': False, 'required': ['elements', 'worst', 'workmanship'],
     'properties': {
@@ -38,8 +40,9 @@ def _finished(who: str, model, content: list[dict], system: str, **how) -> tuple
     return [b['text'] for b in got['content'] if b['type'] == 'text'], got.get('model')
 
 
-def _reading(model, content: list[dict]) -> dict:
-    texts, answered = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000)
+def _reading(model, content: list[dict], began=None) -> dict:
+    texts, answered = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000, keep=SHORT,
+                                began=began)
     try:
         said = json.loads(texts[-1])
         if why := judging.unsupported(said['elements'], said['worst']):
@@ -64,10 +67,14 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
                     picture(preprocess.open_photo(path).convert('RGB'))]
     content.append({'type': 'text', 'text': 'Measured on the files: ' + json.dumps(facts, sort_keys=True)})
-    # the first NEEDED readers are asked side by side: each is blind to the others, and the rule wants them all anyway.
-    # None of them can read the others' prompt cache, so each pays for the pictures once
+    # the first NEEDED readers answer side by side: each is blind to the others, and the rule wants them all anyway. The
+    # others are asked once the first has begun to answer, so that they read its prompt cache instead of paying again
+    warm = threading.Event()
     with ThreadPoolExecutor(judging.NEEDED) as beside:
-        sent = [beside.submit(_reading, model, content) for _ in range(judging.NEEDED)]
+        sent = [beside.submit(_reading, model, content, warm.set)]
+        sent[0].add_done_callback(lambda _: warm.set())  # it failed before it began
+        warm.wait()
+        sent += [beside.submit(_reading, model, content) for _ in range(judging.NEEDED - 1)]
         asked = [f.result() for f in sent]              # not `map`: it may cancel the second when the first fails
     answered: dict[str, dict] = {}                                    # the same answer twice is one reader
     for reading in asked:
