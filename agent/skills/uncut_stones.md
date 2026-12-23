@@ -2,6 +2,8 @@
 
 Cabochon, invisible, tension, trillion, half moon, briolette, gypsy, illusion: [settings_rare](settings_rare.md). Pearls:
 [stones](stones.md), "A drilled pearl on its peg". "judgement" = no source; never build a number from it.
+Grades: **[A]** a pool rule or a measurement in this repo; **[B]** a cited search result, page not opened; an unmarked rule
+is **[C]**, judgement: never build a number from it.
 
 **First, always: get the stone's own sizes.** Length, width, depth, and for a slab its thickness, measured with calipers
 or a scan of the stone itself. A photo gives the outline only. Not given: ask, and name the mount as provisional.
@@ -11,7 +13,7 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
 ## Rough crystal (raw, uncut point or nugget)
 - **When:** irregular faces, no table or girdle on the photo.
 - **Do:** claws or tabs placed on the stone's own faces, enough of them that it cannot move, or a bezel fitted round its
-  widest section ([Halstead](https://halsteadbead.com/articles/claw-stone-setting), search result). Never a round or
+  widest section ([Halstead](https://halsteadbead.com/articles/claw-stone-setting), search result) **[B]**. Never a round or
   calibrated seat. Open under the point so it does not rest on its tip (judgement).
 - **Measure on the model:** `final_check.measure` of the mount against the stone's mesh given as a fill: each claw
   touches, none passes through. No scan: no honest check; say so.
@@ -22,7 +24,7 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
 - **When:** a flat or domed carved plaque, figure in another colour.
 - **Do:** a bezel cut to the cameo's traced outline, high enough that nothing of the cameo stands above its edge, a ledge
   or inner wire for it to rest on, glued; shell breaks under a hard rub-over
-  ([Ganoksin, setting cameos](https://orchid.ganoksin.com/t/setting-cameos/1839), search result). `seats.stone_rim` for an
+  ([Ganoksin, setting cameos](https://orchid.ganoksin.com/t/setting-cameos/1839), search result) **[B]**. `seats.stone_rim` for an
   oval; an irregular outline is traced. Shell thickness: no source, ask for the measured one.
 - **Check:** wall all round, ledge under the whole edge, back open only if the carving is to show light.
 - **Mistake → mend:** the carving cast in gold and called a cameo → the cameo is bought (a fill), only the mount is cast.
@@ -31,7 +33,7 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
 - **When:** a struck coin as the centre of a pendant or ring.
 - **Do:** never cast, solder to or drill the coin. A bezel that closes on its rim: screw-top frames open with a small screw
   and are sold by coin diameter; two coins of one nominal size can still differ
-  ([maker's listing](https://www.apmex.com/product/26448/14k-gold-screw-top-plain-front-coin-bezel-22-mm), search result),
+  ([maker's listing](https://www.apmex.com/product/26448/14k-gold-screw-top-plain-front-coin-bezel-22-mm), search result) **[B]**,
   so measure **this** coin: diameter and thickness. Otherwise claws over the rim, bent after casting.
 - **Mistake → mend:** a mount made to the catalogue size → ask for the coin's measured size first.
 
@@ -46,7 +48,7 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
 - **When:** squarish soft outline with a high crown (old mine), round with a small flat circle seen at the centre (old
   European, the open culet), flat back and domed facets (rose).
 - **Do:** an old mine or European stone is deeper than a modern brilliant: seat and hole from its **measured** depth
-  ([Rapaport](https://rapaport.com/magazine-article/old-cut-charisma/), search result). A rose cut has no pavilion: a flat
+  ([Rapaport](https://rapaport.com/magazine-article/old-cut-charisma/), search result) **[B]**. A rose cut has no pavilion: a flat
   ledge like a cabochon (`seats.cabochon_seat`), closed or open back as the original.
 - **Check:** depth of metal under the stone against its measured depth; the culet clear.
 - **Mistake → mend:** brilliants drawn where the photo shows old cuts (made in this project) → say which cut, keep its
@@ -54,13 +56,13 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
 
 ## Star setting (stone in a star of rays)
 - **When:** one small round stone flush in a flat or domed field with engraved rays round it.
-- **Do:** the flush seat of [settings_rare](settings_rare.md), then 6 to 8 rays (count the photo's) as tapered V grooves
+- **Do:** the flush seat of [settings_rare](settings_rare.md) **[A]**, then 6 to 8 rays (count the photo's) as tapered V grooves
   that widen toward the stone; beads where the photo shows them. Rays are cut by graver after casting: model them as the
   finished look, shallow, and say so (judgement). About 0.8 metal before the seat is cut and about 0.5 left
-  ([Ganoksin, flush setting](https://orchid.ganoksin.com/t/how-to-gypsy-flush-set-your-round-stone/56996), forum, search result).
+  ([Ganoksin, flush setting](https://orchid.ganoksin.com/t/how-to-gypsy-flush-set-your-round-stone/56996), forum, search result) **[B]**.
 - **Mistake → mend:** raised star-shaped claws → rays go **into** the surface.
 
-## Side stones: tilt
+## Side stones: tilt [C]
 - **When:** stones down a shoulder, or a three-stone or five-stone head.
 - **Do:** each side stone's table follows the surface under it: take its seat frame from the shoulder's own normal, never
   parallel to the centre stone's table. Left and right mirrored. The angle is read from the side photo; no sourced degree.
@@ -68,7 +70,7 @@ or a scan of the stone itself. A photo gives the outline only. Not given: ask, a
   height on both sides; the finger hole untouched by culets.
 - **Mistake → mend:** all tables level, a wedge gap under the side stone → turn the seat, not the stone alone.
 
-## Pavé that narrows with its ribbon
+## Pavé that narrows with its ribbon [C]
 - **When:** a tapering shank, leaf or ribbon full of stones.
 - **Do:** stone size steps down with the width, one calibrated size at a time (`seats.MELEE_MM`), neighbours kept at the
   pool's gap and the two border walls kept constant; where one row no longer fits, the row ends in plain metal or a bead,
