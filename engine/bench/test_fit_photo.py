@@ -79,6 +79,19 @@ def test_a_head_of_other_proportions_than_its_photo_is_refused():
         raise AssertionError('a head 1.5 times as long as the panther was accepted')
 
 
+def test_inner_landmarks_settle_which_side_is_seen():
+    """A long box with one small knob well inside its face: from the front and from the back the outline is one."""
+    body = trimesh.creation.box((12, 6, 4))
+    knob = trimesh.creation.icosphere(3, 1.0).apply_translation((3, 1, 2))
+    mesh = trimesh.util.concatenate([body, knob])
+    cam = seen((0, 0, 0))
+    mask = F.shadow(cam, mesh)
+    inner = np.array([(3, 1, 3), (-4, -2, 2), (-4, 2, 2)], float)
+    got = F.auto_camera(mesh, mask, marks=[(p, tuple(cam.project(p)[0])) for p in inner])
+    off = np.linalg.norm(got.project(inner)[0] - cam.project(inner)[0], axis=1)
+    assert got.overlap > .97 and off.max() * MM_PX < .15, (got.overlap, off * MM_PX)
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

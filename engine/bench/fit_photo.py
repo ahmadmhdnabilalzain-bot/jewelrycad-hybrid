@@ -7,7 +7,7 @@
     head_miss(rig, outline(cam, head_px), strict=True)            # a bench.heads head against its traced outline
 
 A part is measured alone by giving its own mesh and its own outline (`outline`). One outline says nothing about depth, and
-a form may look alike from two sides: render the found camera and look. mm are read through the camera, so a camera from
+a form may look alike from two sides: give `auto_camera` inner marks, or render the camera and look. mm are read through the camera, so a camera from
 `auto_camera` takes its size from the form: fix it from a hard dimension before judging size.
 """
 from __future__ import annotations
@@ -51,13 +51,21 @@ def _apart(a: np.ndarray, b: np.ndarray) -> float:
     return 1.0 - (a & b).sum() / max((a | b).sum(), 1)
 
 
-def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, tries: int = 24) -> camera.Camera:
+def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 24) -> camera.Camera:
     """The camera that lays the mesh's outline best on `mask`, searched from 60 turns. `.overlap` says how well it fits:
-    below .9 the form is not the photo's, or `stretch` is needed."""
+    below .9 the form is not the photo's, or `stretch` is needed. One outline can look the same from two sides: give marks,
+    two or three (place on the mesh in mm, photo pixel) well inside the outline (an eye, a nostril), to settle it."""
     mask = np.asarray(mask, bool)
     if not mask.any():
         raise ValueError('the photo mask is empty')
     height, full = mask.shape
+    places, pixels = (np.array([m[k] for m in marks], float) for k in (0, 1))
+
+    def astray(cam) -> float:
+        """The marks' mean miss against the piece's size on the photo."""
+        if not len(marks):
+            return 0.0
+        return float(np.linalg.norm(cam.project(places)[0] - pixels, axis=1).mean() / np.sqrt(mask.sum()))
 
     def placed(rot) -> camera.Camera:
         """Turned by `rot`, its shadow's area and middle those of the mask."""
@@ -80,18 +88,19 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, tries: int = 24) -> cam
 
     def search(cam, width: int, step, rounds: int = 500) -> tuple[float, camera.Camera]:
         want = _shrunk(mask, width)
-        got = minimize(lambda q: _apart(shadow(moved(cam, q), mesh, width), want), np.zeros(6), method='Nelder-Mead',
+        got = minimize(lambda q: _apart(shadow(moved(cam, q), mesh, width), want) + astray(moved(cam, q)), np.zeros(6), method='Nelder-Mead',
                        options={'initial_simplex': np.vstack([np.zeros(6), np.diag(step)]), 'maxiter': rounds,
                                 'xatol': 1e-4, 'fatol': 1e-5})
         return float(got.fun), moved(cam, got.x)
 
     small = _shrunk(mask, 120)
     starts = sorted((placed(r) for r in Rotation.create_group('I').as_matrix()),
-                    key=lambda c: _apart(shadow(c, mesh, 120), small))[:tries]
+                    key=lambda c: _apart(shadow(c, mesh, 120), small) + astray(c))[:tries]
     # a short look from many turns, the best few searched on: one outline has many near misses
     rough = sorted((search(c, 120, (.4, .4, .4, .1, .05, .05), 150) for c in starts), key=lambda r: r[0])[:4]
     best = min((search(c, 200, (.2, .2, .2, .05, .03, .03)) for _, c in rough), key=lambda r: r[0])[1]
-    apart, best = search(best, min(full, 500), (.05, .05, .05, .02, .01, .01))
+    best = search(best, min(full, 500), (.05, .05, .05, .02, .01, .01))[1]
+    apart = _apart(shadow(best, mesh, min(full, 500)), _shrunk(mask, min(full, 500)))
     return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, round(1 - apart, 4))
 
 
