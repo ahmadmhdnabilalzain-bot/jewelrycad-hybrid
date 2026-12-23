@@ -265,6 +265,7 @@
   "tools/test_phase1_exit.py": 23,
   "tools/test_photo_bank.py": 3,
   "tools/test_proof_run.py": 3,
+  "tools/test_proof_jobs.py": 15,
   "tools/test_proof_score.py": 290,
   "tools/test_regression_release.py": 2,
   "tools/test_score_phase0.py": 2,
