@@ -26,7 +26,7 @@ _spec.loader.exec_module(old)
 
 
 def cage_head() -> trimesh.Trimesh:
-    fitted, report = cage.fit(head.start(), head.views())
+    fitted, report = cage.fit(head.start(), head.views(), within=head.WITHIN)
     print(report)
     m = fitted.solid(step=.2).to_mesh()
     return trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=False)
