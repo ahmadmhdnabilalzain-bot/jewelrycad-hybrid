@@ -26,7 +26,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -1020,14 +1022,18 @@ def deliver(app: App, job_dir: Path, work: Path):
     if (job_dir / 'result.json').exists():
         made = json.loads((job_dir / 'result.json').read_text())
         if made.get('status') != 'delivered':
-            app.finish(**not_delivered(made))
+            end = not_delivered(made)
+            app.finish(**end, files=save_design(app, order, job_dir, work, accepted=False))
             return
         out = handed_over_build(job_dir, order['params'], work)
     else:
         out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':
         raise SystemExit('not delivered: castability or the final renders are missing')
-    app.finish(**{**out, 'files': app.upload(out['files'])})
+    if not (job_dir / 'result.json').exists():
+        app.finish(**{**out, 'files': app.upload(out['files'])})
+        return
+    app.finish(**{**out, 'files': app.upload(out['files']) + save_design(app, order, job_dir, work, accepted=True)})
 
 
 def prepare(app: App, job_dir: Path, work: Path):
@@ -1046,7 +1052,31 @@ def prepare(app: App, job_dir: Path, work: Path):
         asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
     url = (params.get('variation') or {}).get('image_url') or order['photo_url']
     L.new_job(job_dir, download(url, work / 'input' / 'photo'), asked)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:           # a change round edits the piece the customer accepted
+        take_up_saved_work(order, 'build', Path(tmp))
+        accepted = saved_work.folder('build', Path(tmp)) / saved_work.ACCEPTED
+        forms = saved_work.folder('build', Path(tmp)) / saved_work.PAID['build'] / 'forms'
+        if forms.is_dir():                                       # bought once per design; they count to the job's cap
+            shutil.copytree(forms, job_dir / 'forms')
+        for name in ('build.py', 'reading.yaml'):
+            if accepted.is_dir():
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if params.get('changes') and not accepted.is_dir():
+            say('NO_ACCEPTED_PIECE', run=app.run_id, what='changes were asked and the piece starts from the photo')
     say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(wishes))
+
+
+def save_design(app: App, order: dict, job_dir: Path, work: Path, accepted: bool) -> list[dict]:
+    """Put an agent job into the design's saved work, with what earlier runs left there: the forms it bought (their
+    records are booked with the app) and, after a delivery, the accepted piece. -> the uploaded files."""
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        take_up_saved_work(order, 'build', Path(tmp))
+        root = saved_work.folder('build', Path(tmp))
+        if accepted:
+            _module('handed_over').keep_accepted(job_dir, root / saved_work.ACCEPTED)
+        if (job_dir / 'forms').is_dir():
+            shutil.copytree(job_dir / 'forms', root / saved_work.PAID['build'] / 'forms', dirs_exist_ok=True)
+        return upload_saved_work(app, 'build', Path(tmp), done=True)
 
 
 def _photo_ext(p: Path) -> str:
