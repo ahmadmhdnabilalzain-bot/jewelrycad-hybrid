@@ -434,6 +434,25 @@ def pictures(out_dir):
         export.render_views(meshes, Path(out_dir) / name, size=420)
 
 
+def test_an_exact_shank_takes_the_ripple_out_of_the_lower_hoop_and_leaves_the_head():
+    """rg193: the general body's plain shank came out rippled; it is swept exactly and joined, the head stays."""
+    hole = FingerHole(17.3)
+    a = np.linspace(0, 2 * np.pi, 721)[:-1]
+    outer = (hole.id_mm / 2 + 1.2 + 0.1 * np.sin(33 * a))[:, None] * np.c_[np.cos(a), np.sin(a)]
+    band = m3d.CrossSection([outer]) - m3d.CrossSection.circle(hole.id_mm / 2, 720)
+    head = m3d.Manifold.cube((4.0, 4.0, 2.0), True).translate((0, hole.id_mm / 2 + 2.0, 0))
+    body = (band.extrude(2.0).translate((0, 0, -1.0)) + head).rotate((90, 0, 0))     # bore along Y, head +Z
+    out = F.exact_shank(body, hole, width=2.0, thickness=1.2)
+    assert len(out.decompose()) == 1
+    local = out.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
+    down = np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3, :3] @ np.array([0.0, 0.0, -1.0])
+    bottom = float(np.arctan2(down[1], down[0]))
+    radii = [F._radial_spans(local, bottom + t, 0.0, 40)[0][1] for t in np.radians(np.arange(-79.0, 80.0, 0.7))]
+    assert max(radii) - min(radii) < 0.02 and abs(np.mean(radii) - (hole.id_mm / 2 + 1.2)) < 0.02, (min(radii), max(radii))
+    above = m3d.Manifold.cube((30, 30, 10), True).translate((0, 0, hole.id_mm / 2 + 6.0))
+    assert abs((out ^ above).volume() - (body ^ above).volume()) < 1e-3
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

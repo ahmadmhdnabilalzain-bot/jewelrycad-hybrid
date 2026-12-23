@@ -26,6 +26,7 @@ from scipy import ndimage
 from scipy.spatial import ConvexHull, cKDTree
 from skimage.measure import marching_cubes
 
+from cad import shanks
 from cad.freeform_types import FreeformError, Request
 from cad.types import StonePlacement
 
@@ -35,6 +36,7 @@ MAX_LOST_MM3 = 0.01      # loose slivers up to this may be dropped after a boole
 MAX_LIFT_MM = 3.0        # a head raised further than this is a different design: refused with the number
 STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
 BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
+JOIN_DEG = 3.0             # an exact shank runs this far into the body it joins
 BAND_SECTORS = 180
 BAND_MARGIN_MM = 0.2     # the fill under the surface fit stands this much over min_band: the fit moves it less
 BAND_SMOOTH = 7          # sectors the band's width is taken over (median), so the fill's flanks do not step
@@ -550,6 +552,28 @@ def fill_band(body: m3d.Manifold, hole) -> tuple[m3d.Manifold, dict]:
     local, filled, _, _, sectors = _band_filled(body, hole, hole.min_band_mm + BAND_MARGIN_MM, floor=hole.min_band_mm)
     info = {"sectors_filled": sectors, "added_mm3": round(filled.volume() - local.volume(), 3)}
     return filled.transform(S.frame_at(hole.centre, hole.axis)[:3]), info
+
+
+def exact_shank(body: m3d.Manifold, hole, width: float, thickness: float, arc_deg: float = 180.0,
+                profile: str = "flat") -> m3d.Manifold:
+    """The body with the lower `arc_deg` of its hoop (away from the head, +Z) replaced by the catalogue's plain band
+    (cad.shanks), so a plain shank carries none of the sketch's ripple. The band runs JOIN_DEG into the kept body; the
+    join is a plain union, not a fillet."""
+    frame = S.frame_at(hole.centre, hole.axis)
+    local = body.transform(np.linalg.inv(frame)[:3])
+    down = frame[:3, :3].T @ np.array([0.0, 0.0, -1.0])
+    bottom = math.atan2(down[1], down[0])
+    band = shanks.build(shanks.ShankParams(style="plain", id_mm=hole.id_mm, profile=profile, width_bottom=width,
+                                           thickness_bottom=thickness, width_top=width, thickness_top=thickness))[0]
+    far = 4 * float(np.abs(np.asarray(local.bounding_box(), float)).max())
+
+    def wedge(half_deg: float) -> m3d.Manifold:
+        angles = bottom + np.radians(np.linspace(-half_deg, half_deg, 90))
+        ring = [(0.0, 0.0), *zip(far * np.cos(angles), far * np.sin(angles))]
+        return m3d.CrossSection([ring]).extrude(2 * far).translate((0.0, 0.0, -far))
+
+    swept = S.cq_to_manifold(band.shape, 0.005, 0.05) ^ wedge(arc_deg / 2 + JOIN_DEG)
+    return ((local - wedge(arc_deg / 2)) + swept).transform(frame[:3])
 
 
 def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
