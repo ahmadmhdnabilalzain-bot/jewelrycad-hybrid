@@ -15,7 +15,7 @@ ABOVE = [((1520,2010),(2350,2095),R),((1497,1940),(2430,2020),R),((1497,1860),(2
  ((2220,1828),(840,1598),L),((2300,1795),(885,1603),L),((2400,1765),(970,1620),L),((2500,1748),(1120,1662),L),((2590,1748),(1250,1730),L),((2670,1775),(1350,1795),L),((2725,1820),(1420,1860),L),((2742,1885),(1480,1915),L),((2725,1950),(1520,1955),L)]
 def courses():
     i, a = met(INNER); o, b = met(OUTER); u, c = met(ABOVE); top, jaw = (meet(C, MARKS[n])[0][0] for n in ('beak tip~', 'jaw tip~'))      # how far forward both tips stand: their ends in the two side photos
-    i[0, 0], o[0, 0], u[10, 0] = top-.05, top-.1, top-.05; i[15, 0], o[15, 0], i[16, 0], o[16, 0] = jaw+.25, jaw, jaw-.4, jaw-.55
+    i[0, 0], o[0, 0], u[10, 0] = top-.05, top-.1, top-.22; i[15, 0], o[15, 0], i[16, 0], o[16, 0] = jaw+.25, jaw, jaw-.4, jaw-.55
     for p, k in ((i, (29, 28, 27)), (o, (29, 28, 27)), (u, (11, 12, 13))): p[list(k), 0] += .95, .45, .15
     for p, k in ((i, (1, 2)), (o, (1, 2)), (u, (9, 8))): p[list(k), 0] += .35, .2      # beside the tip on the left the sight lines run almost along the lip and leave its depth open: eased toward the right side's run (a guess)
     return i, o, u, (a, b, c)
