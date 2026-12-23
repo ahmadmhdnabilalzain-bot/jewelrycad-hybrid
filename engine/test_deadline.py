@@ -1,4 +1,4 @@
-"""Run: python engine/test_deadline.py (offline; real child processes, short limits instead of the hour)."""
+"""Run: python engine/test_deadline.py (offline; real child processes, short limits instead of the real one)."""
 import os
 import signal
 import subprocess
@@ -52,7 +52,7 @@ def hang(folder, pids, step='castability'):
 
 def test_moments():
     d = D.Deadline.start(1000)
-    assert d.build_by < d.stl_by == 1000 + D.LIMIT_SECONDS == 4600 < d.pictures_by
+    assert d.build_by < d.stl_by == 1000 + D.LIMIT_SECONDS == 11800 < d.pictures_by
     assert all(s < D.LIMIT_SECONDS for s in (*D.STEP_SECONDS.values(), D.OTHER_STEP_SECONDS))
 
 

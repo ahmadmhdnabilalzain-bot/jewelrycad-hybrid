@@ -38,6 +38,8 @@ from scipy import ndimage as ndi
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
+import preprocess
+
 LOG = logging.getLogger('bench.shape_map')
 SETTING, KEY = 'JEWELLER_SHAPE_MAP', 'GEMINI_API_KEY'
 URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent'
@@ -341,7 +343,7 @@ def get(photo, store, opener=urllib.request.urlopen, sleep=time.sleep) -> dict:
         return {'status': 'off', 'why': f'shape maps are off ({SETTING} is not 1)'}
     store = Path(store)
     store.mkdir(parents=True, exist_ok=True)
-    with Image.open(photo) as im:
+    with preprocess.open_photo(photo) as im:
         im = im.convert('RGBA')
     if im.getchannel('A').getextrema()[0] > 128:
         raise ValueError('the photo has a background: cut the piece out first (engine/preprocess.py)')
