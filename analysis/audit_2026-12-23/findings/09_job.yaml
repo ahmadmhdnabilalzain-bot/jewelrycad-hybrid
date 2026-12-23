@@ -266,4 +266,4 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   NOTESB-03: [not_worth, "only the old mesh path, which goes with JB-11"]
   NOTESB-04: [not_worth, "moot: customers do not take the mesh path"]
   KNOWDATA-08: [not_worth, "only the old CAD path, which goes with JB-11"]
-  TOOLS-01: [open, "cannot be graded: its details are withheld from the package", 15]
+  TOOLS-01: [fixed, "6d1ab188 f0052b1a e15208e9", "test_contract sections 7 and 13 hold on this tip; web/tests/engine/contract.spec.ts not run here"]
