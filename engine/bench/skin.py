@@ -7,7 +7,7 @@
 
 The piece is turned about +Y (the finger or wrist axis), as `trace.Finger`: s = mm of arc from +Z towards +X, measured at
 the outermost radius `r`; v = mm along the section, from its outermost point towards +Y; h = mm outwards from the skin.
-A line comes back as `clay.Line`, so every tool that takes one (bench.soldered, bench.chase, clay.engrave) also takes a
+A line comes back as `clay.Line`, so every tool that takes one (bench.soldered, bench.chasing, clay.engrave) also takes a
 line traced on clay.
 """
 from __future__ import annotations
