@@ -296,14 +296,15 @@ def eye(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, ball_px, lower
 
 def fan(root_px, from_deg: float, to_deg: float, n: int, long: float, px_per_mm: float, high: float) -> list:
     """n alike locks from one root, turning from `from_deg` to `to_deg` (anticlockwise from the photo's right), `long`
-    photo pixels, listed from the first angle (lay them in this order, or reversed). Their widths come from their spacing
-    at the tips, a tenth over, so that the valleys between them stay open."""
+    photo pixels, listed from the first angle (lay them in this order, or reversed). A leaf's width at every place is the
+    room there is to its neighbour, a little over, so that they part from the root on and the valleys stay open."""
     angles = np.radians(np.linspace(from_deg, to_deg, n))
     wide = 1.15 * 2 * long * np.sin(abs(angles[1] - angles[0]) / 2) / px_per_mm
-    taper = np.array([.6, 1.0, 1.0, .7, .25])
+    share = np.array([.2, .4, .6, .8, 1.0])
+    taper = np.array([.2, .46, .69, .92, .5])       # of the width at the tips: the room at each place, a sixth over there
     out = []
     for a in angles:
-        line = np.asarray(root_px, float) + np.linspace(0, long, 5)[:, None] * [np.cos(a), -np.sin(a)]
+        line = np.asarray(root_px, float) + share[:, None] * long * np.array([np.cos(a), -np.sin(a)])
         out.append(Lock([tuple(q) for q in line], back=list(.6 * wide * taper), lead=list(.4 * wide * taper),
                         high=list(high * np.array([.6, 1.0, 1.0, .85, .6]))))
     return out

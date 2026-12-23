@@ -83,7 +83,8 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   corner, the upper's ends beyond the lower's. A mane's or a crown of petals' row: `locks.fan(...)`. A cut leaf: two or
   three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
 - A matt ground: `clay.punch(clay, patch)`; a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
-  These four are tested on a dome only: look at them on the piece before you trust them.
+  Seen on the kada head: the eye is as the sculptor's; punch mats only what its camera faces; `fan` is for straight
+  leaves radiating from one root, not for curved parallel ones (lay those as locks). Rays not yet seen on a piece.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline

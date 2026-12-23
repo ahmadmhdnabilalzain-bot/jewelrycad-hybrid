@@ -1029,7 +1029,8 @@ def _tool(wide: float, deep: float) -> float:
 def punch(clay: Clay, part: Patch, apart: float = .33, wide: float = .3, deep: float = .028, rim: float = .45,
           seed: int = 0) -> Clay:
     """A matt ground of close punching on the skin inside a patch: dimples at least `apart` mm from one another, none
-    within `rim` mm of the outline, so the rim stays crisp and bright. The sizes are the sculptor's crown."""
+    within `rim` mm of the outline, so the rim stays crisp and bright. The sizes are the sculptor's crown. It dimples only
+    what the patch's camera faces: a crown that curves away, or its other half, needs a second patch from another view."""
     skin = clay.mesh().triangles_center
     at = np.moveaxis(part.cam.project(skin)[0] - .5 - part.corner, -1, 0)[::-1]
     inside = ndimage.map_coordinates(part.inside, at, order=1, mode='constant', cval=-1e3)

@@ -155,6 +155,9 @@ def test_a_fan_is_alike_locks_whose_neighbours_overlap():
     widest = np.array([max(k.back) + max(k.lead) for k in made])
     assert (widest[:-1] > apart).all() and (widest[:-1] < 1.3 * apart).all(), (widest, apart)
     assert all(np.allclose(k.line[0], made[0].line[0], atol=80) for k in made)
+    for i in (1, 2, 3):                                                       # all along: wide as the room there is
+        apart = np.linalg.norm(np.subtract(made[0].line[i], made[1].line[i])) / 50
+        assert apart < made[0].back[i] + made[0].lead[i] < 1.35 * apart, (i, apart, made[0].back[i] + made[0].lead[i])
 
 
 def toothed():
