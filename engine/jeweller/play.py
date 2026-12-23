@@ -47,7 +47,8 @@ class Readers:
     def __init__(self, folder: Path):
         self.folder, self.until, self.meter = folder, None, Meter((0, 0, 0))
 
-    def say(self, messages: list, system: str, tools=(), schema: dict | None = None, max_tokens: int = 0) -> dict:
+    def say(self, messages: list, system: str, tools=(), schema: dict | None = None, max_tokens: int = 0,
+            keep: dict | None = None, began=None) -> dict:
         ask = self.folder / f'ask_{len(list(self.folder.glob("ask_*"))) + 1:03d}'
         ask.mkdir(parents=True)
         parts = [system, '']
@@ -57,6 +58,8 @@ class Readers:
                      'Answer in plain words.')
         (ask / 'schema.json').write_text(json.dumps(schema), encoding='utf-8')
         (ask / 'prompt.md').write_text('\n'.join(parts) + '\n', encoding='utf-8')     # last: its presence says ready
+        if began:
+            began()                                                       # asked: the next reader may be asked too
         print(f'READER NEEDED: give a new session {ask / "prompt.md"} and nothing else', file=sys.stderr, flush=True)
         answer = ask / 'answer.json'
         while not answer.is_file():
