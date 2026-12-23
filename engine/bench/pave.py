@@ -112,6 +112,13 @@ class Field:
             raise ValueError(f'field {self.name}: rows need `lines`, one clay.trace_line per row of stones')
         if self.lay == 'centres' and (self.at is None or self.seen_mm is None or len(self.at) != len(self.seen_mm)):
             raise ValueError(f'field {self.name}: centres need `at` (clay.pick) and `seen_mm`, one diameter per place')
+        if self.lay == 'centres':
+            table, seen = seats.MELEE_MM, np.asarray(self.seen_mm, float)
+            low, high = table[max(table.index(min(self.sizes)) - 1, 0)], table[min(table.index(max(self.sizes)) + 1, len(table) - 1)]
+            far = sorted(set(seen[(seen < low - .005) | (seen > high + .005)].round(2).tolist()))
+            if far:
+                raise ValueError(f'field {self.name}: stones seen {far} mm are more than a size outside the sizes '
+                                 f'{sorted(self.sizes)}: list their sizes too, they would be set as the nearest one')
         if len(self.click_materials) and (self.lay != 'centres' or len(self.click_materials) != len(self.at)):
             raise ValueError(f'field {self.name}: {len(self.click_materials)} click_materials: give one for each stone of `at` '
                              "(None: the field's own), with lay='centres'")

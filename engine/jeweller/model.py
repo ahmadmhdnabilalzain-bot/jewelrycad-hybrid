@@ -7,6 +7,7 @@ JEWELLER_EFFORT; JEWELLER_PRICES, dollars per million tokens "input,output,cache
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import dataclass, field
 
 BETAS = ('server-side-fallback-2026-07-01',)
@@ -54,6 +55,7 @@ class Model:
         self.effort = effort or os.environ.get('JEWELLER_EFFORT') or 'high'
         prices = prices or tuple(float(x) for x in os.environ.get('JEWELLER_PRICES', '4,20,0.2').split(','))
         self.meter, self._client = Meter(tuple(prices)), client
+        self.until = None                                  # time.monotonic() when the job's time is over
 
     @property
     def client(self):
@@ -61,6 +63,12 @@ class Model:
             import anthropic
             self._client = anthropic.Anthropic(max_retries=8)          # overloads and rate limits are waited out
         return self._client
+
+    def _left(self) -> float:
+        left = float('inf') if self.until is None else self.until - time.monotonic()
+        if left <= 0:
+            raise NoAnswer("the job's time ran out while the model was answering")
+        return left
 
     def say(self, messages: list[dict], system: str, tools=(), schema: dict | None = None,
             max_tokens: int = MAX_TOKENS) -> dict:
@@ -74,10 +82,12 @@ class Model:
         if tools:
             request['tools'] = list(tools)
         for attempt in range(UNREADABLE_TRIES):
+            if self.until is not None:                     # a silent line is cut by the SDK, a talking one below
+                request['timeout'] = self._left()
             try:
                 with self.client.beta.messages.stream(**request) as stream:
                     for _ in stream:
-                        pass
+                        self._left()
                     got = stream.get_final_message().to_dict(mode='json')
                 break
             except ValueError as e:                    # broken JSON of a tool call; API errors are other classes
