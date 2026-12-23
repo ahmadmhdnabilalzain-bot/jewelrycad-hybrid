@@ -51,7 +51,7 @@ def test_watchdog_kills_a_runaway(tmp):
     print(f"watchdog: killed at {m['peak_rss_gb']} GB; RLIMIT_AS raises MemoryError")
 
 
-def test_stopped_runner_stops_its_design(tmp):
+def test_stopped_runner_stops_its_design(tmp, slow=0.0):
     """SIGTERM to the runner kills the design child (it runs in its own session, so it would outlive the runner)."""
     import os
     import signal
@@ -60,8 +60,9 @@ def test_stopped_runner_stops_its_design(tmp):
     pidf = tmp / 'child.pid'
     (tmp / 'child.py').write_text(f"import os, time\nopen({str(pidf)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n")
     (tmp / 'runner.py').write_text(
-        "import os, sys\nfrom pathlib import Path\n"
+        "import os, signal, sys, time\nfrom pathlib import Path\n"
         f"sys.path.insert(0, {str(Path(__file__).parent)!r})\nimport launch_gate_local as L\n"
+        f"real = signal.signal\nL.signal.signal = lambda *a: (time.sleep({slow}), real(*a))[1]\n"
         f"L.watch([sys.executable, {str(tmp / 'child.py')!r}], dict(os.environ), Path({str(tmp / 'r.log')!r}), "
         "0, 8, 120)\n")
     runner = subprocess.Popen([sys.executable, str(tmp / 'runner.py')])
@@ -81,6 +82,11 @@ def test_stopped_runner_stops_its_design(tmp):
     assert not alive, 'the design child outlived its runner'
     print('stop: SIGTERM to the runner kills its design')
 
+
+
+def test_a_stop_before_the_handler_is_in_place_still_stops_the_design(tmp):
+    """The child can be running before the runner has its handler (a busy machine): the stop must wait for it."""
+    test_stopped_runner_stops_its_design(tmp, slow=1.5)
 
 def test_bundle_and_merge(tmp):
     ids = G.runnable_ids(G.plan())
@@ -272,6 +278,8 @@ if __name__ == '__main__':
         test_watchdog_kills_a_runaway(Path(t))
     with tempfile.TemporaryDirectory() as t:
         test_stopped_runner_stops_its_design(Path(t))
+    with tempfile.TemporaryDirectory() as t:
+        test_a_stop_before_the_handler_is_in_place_still_stops_the_design(Path(t))
     with tempfile.TemporaryDirectory() as t:
         test_bundle_and_merge(Path(t))
     test_fetch_refuses_unknown_and_targets()

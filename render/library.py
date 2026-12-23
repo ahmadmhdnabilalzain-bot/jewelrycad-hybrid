@@ -318,6 +318,7 @@ def gem(name: str) -> dict:
 #   ("base", (below, horizon, zenith))         the tent's walls and the table, by elevation
 #   ("rect", az0, az1, el0, el1, level, soft[, fall])  a softbox, strip box or black flag (az wraps)
 #   ("disc", az, el, radius, level, soft[, fall])      an octabox, or the dark lens of the camera
+#   ("grade", az_half, el, el_half, soft, ramp, k)     the card in front, graded: times 1-k to 1+k from el-ramp to el+ramp
 # fall: the share of its level a box loses from its hot centre to its rim. An evenly lit panel turned every flat face
 # of a band into one blank white area; a real softbox falls off, and the face shows a gradient.
 # plus lamps that light only the sweep (the shadow under the piece); the metal never sees them.
@@ -336,6 +337,9 @@ STUDIOS = {
             ("rect", -34.0, 34.0, -34.0, 42.0, 3.4, 16.0, 0.8),  # front fill: the white card around the lens, to the table
             ("rect", -180.0, 180.0, -90.0, -34.0, 1.2, 12.0),  # the white table under and around the piece
             ("disc", 0.0, 22.0, 6.0, 0.5, 5.0),              # the camera's dark lens
+            # light running to dark across what a face square to the lens mirrors (a front view's flat side face
+            # rendered one even tan under the plain card: metal_contrast 0.08)
+            ("grade", 30.0, 2.0, 30.0, 8.0, 12.0, 0.6),
         ],
         "lamps": [
             {"name": "lamp_key", "pos": (-0.25, 1.3, 0.35), "size": (0.6, 0.6), "power": 1.0},
@@ -376,6 +380,11 @@ def tent_envmap(studio: str = "tent", width: int = 2048) -> np.ndarray:
         if e[0] == "base":
             lo, mid, hi = e[1]
             img[:] = np.where(el < 0, lo + (mid - lo) * _smooth(1 + el / 25.0), mid + (hi - mid) * _smooth(el / 70.0))
+            continue
+        if e[0] == "grade":
+            _, half, ec, eh, soft, ramp, k = e
+            m = np.clip(1 - (np.abs(az) - half + 4) / soft, 0, 1) * np.clip(1 - (np.abs(el - ec) - eh + 4) / soft, 0, 1)
+            img *= 1 + m * k * np.clip((el - ec) / ramp, -1, 1)
             continue
         if e[0] == "rect":
             _, a0, a1, e0, e1, lvl, soft, *fall = e
