@@ -39,6 +39,10 @@ How fast is given only where a source measured it. "No figure known" means: desi
 - **Check on the STL:** `z` section at the bottom of the shank against the floor of its karat.
 - **Wrong:** a thin knife edge at the bottom; a pattern cut into the palm side that wears away.
 
+- **Measured on designers' rings (A, 8 files, `analysis/pairs/GROUP_classic.md`):** bottom thickness 1.10 to 2.09,
+  0.08 to 0.11 of the inside diameter, about 1.7 on women's rings; bottom width 1.0 (a wire ring) to 5.0 (a signet). The
+  one file that thins to 0.89 beside a bar is noted there as to be kept at 1.0 or more.
+
 ## Chains and links
 - **When:** any chain or linked line.
 - **Do:** wear is at the contact points: the loop where one link passes another gets the most section; every jump ring
