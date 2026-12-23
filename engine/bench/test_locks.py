@@ -230,6 +230,26 @@ def test_a_sculpted_piece_that_skipped_the_hand_over_is_refused_by_sign_off():
         assert bool(said) != finished, (finished, said)
 
 
+def bars(step: float, wave: float = 0.0):
+    """Two round bars side by side, their valley along a line tilted to the grid; wave: mm the valley swings, 0.6 mm long."""
+    way, side = clay._unit(np.array([1.0, .37, .21])), clay._unit(np.array([-.37, 1.0, 0]))
+    up = np.cross(way, side)
+    lo, n = np.array([-4.5, -3.0, -2.5]), np.ceil(np.array([9.0, 6.0, 4.5]) / step).astype(int)
+    g = np.stack(np.meshgrid(*(lo[k] + step * np.arange(n[k]) for k in range(3)), indexing='ij'), -1)
+    s, u, h = g @ way, g @ side, g @ up
+    u = u + wave * np.sin(2 * np.pi * s / .6)
+    bar = lambda at: np.hypot(u - at, h) - .9
+    field = np.maximum(np.minimum(bar(-.7), bar(.7)), np.abs(s) - 3.5)
+    mesh = clay.Clay(field.astype(np.float32), lo, step).mesh()
+    return mesh, np.array([-3 * way + .55 * up, 3 * way + .55 * up])
+
+
+def test_the_wobble_of_an_edge_is_measured_along_it():
+    straight, waved = (facets.wobble(*bars(.03, w), reach=.4) for w in (0.0, .03))
+    assert np.median(np.abs(straight)) < .004 < .012 < np.median(np.abs(waved)), (np.median(np.abs(straight)), np.median(np.abs(waved)))
+    assert .02 < np.percentile(np.abs(waved), 95) < .04
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

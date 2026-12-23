@@ -20,7 +20,9 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.signal import savgol_filter
 from scipy.sparse import coo_matrix
+from scipy.spatial import cKDTree
 
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -90,6 +92,63 @@ def refuse_teeth(mesh: trimesh.Trimesh, wanted=()) -> None:
     if said['count'] > allowed:
         raise ValueError(f"{said['count']} saw teeth (edges over {TOOTH_DEG} degrees), {allowed:.0f} allowed on this skin; "
                          f"the most at {said['places']}. Evened by `locks.on(even=1.0)`? A meant crease goes in `wanted`")
+
+
+def wobble(mesh: trimesh.Trimesh, line, reach: float, over_mm: float = 1.0, step: float = .1) -> np.ndarray:
+    """How an edge wanders along itself. line: points roughly along a valley (mm), followed every `step` mm; at each place
+    the skin is cut across and its sharpest inward kink within `reach` mm taken. Returns how far each lies, in mm, from the
+    edge's own smooth curve over `over_mm`: the small steps a polish shows, which no angle between two faces tells."""
+    line = np.asarray(line, float)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    at = np.arange(0, s[-1], step)
+    pts = np.stack([np.interp(at, s, line[:, k]) for k in range(3)], 1)
+    tangents = np.gradient(pts, axis=0)
+    tree, spots = cKDTree(mesh.triangles_center), []
+    normals, areas = mesh.face_normals, mesh.area_faces
+    for p, t in zip(pts, tangents / np.linalg.norm(tangents, axis=1, keepdims=True)):
+        near = np.array(tree.query_ball_point(p, reach + 1.0), int)
+        close = near[np.linalg.norm(mesh.triangles_center[near] - p, axis=1) < reach + .15] if len(near) else near
+        if not len(close):
+            spots.append(np.full(3, np.nan))
+            continue
+        up = (normals[close] * areas[close, None]).sum(0)                 # the way out of the skin at the edge
+        up -= t * (up @ t)
+        up /= np.linalg.norm(up)
+        faces = mesh.faces[near[normals[near] @ up > -.1]]                # not the far side of a thin part
+        side = np.cross(t, up)
+        cut = trimesh.intersections.mesh_plane(trimesh.Trimesh(mesh.vertices, faces, process=False), t, p).reshape(-1, 3)
+        u, h = (cut - p) @ side, (cut - p) @ up
+        fine = np.arange(-reach - .1, reach + .1, .01)
+        use = (np.abs(u) < reach + .2) & (np.abs(h) < 1.5)
+        if use.sum() < 8:
+            continue
+        order = np.argsort(u[use])
+        profile = np.interp(fine, u[use][order], h[use][order])
+        arm = 8                                                          # the kink: slope 0.08 mm after less slope before
+        kink = np.arctan((profile[2 * arm:] - profile[arm:-arm]) / .08) - np.arctan((profile[arm:-arm] - profile[:-2 * arm]) / .08)
+        kink[np.abs(fine[arm:-arm]) > reach] = 0
+        best = int(kink.argmax())
+        if kink[best] > math.radians(20):
+            w = np.clip(kink[best - 3:best + 4], 0, None)                # the middle of the kink, finer than the sampling
+            spots.append(p + side * float(fine[arm:-arm][best - 3:best + 4] @ w / w.sum()))
+        else:
+            spots.append(np.full(3, np.nan))
+    spots = np.array(spots).reshape(-1, 3)
+    out, k = [], over_mm / step / 2
+    found = np.isfinite(spots[:, 0])
+    for run in np.split(np.flatnonzero(found), np.flatnonzero(np.diff(np.flatnonzero(found)) > 1) + 1):
+        if len(run) < over_mm / step:
+            continue
+        q = spots[run]
+        smooth = savgol_filter(q, 2 * int(k) + 1, 2, axis=0)
+        off = q - smooth
+        along = np.gradient(smooth, axis=0)
+        along /= np.linalg.norm(along, axis=1, keepdims=True)
+        off -= along * (off * along).sum(1, keepdims=True)
+        out.extend(np.linalg.norm(off, axis=1))
+    if not out:
+        raise ValueError(f'no edge {over_mm} mm long within {reach} mm of this line')
+    return np.array(out)
 
 
 def _graded(mesh: trimesh.Trimesh):
