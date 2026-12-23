@@ -47,24 +47,24 @@ elements:
 '''
 
 
-def cut_out_photo(folder: Path) -> Path:
-    """What the customer sends: the piece itself, drawn flat in gold on an off-white cloth."""
+def photo_on_a_cloth(folder: Path) -> Path:
+    """What the customer sends: the piece itself, drawn flat in gold on an off-white cloth, as a JPG."""
     build: dict = {}
     exec(BUILD, build)
     blank = folder / 'blank.png'
     Image.new('RGBA', (1200, 1200), (0, 0, 0, 255)).save(blank)
     piece = build['build'](blank)
     mask = look.silhouette(piece.camera, trimesh.util.concatenate([piece.metal, *look.gems(piece.stones)]), 1200)
-    rgba = np.zeros((*mask.shape, 4), np.uint8)
-    rgba[mask] = (188, 148, 62, 255)
-    Image.fromarray(rgba).save(folder / 'sent.png')
-    return folder / 'sent.png'
+    rgb = np.full((*mask.shape, 3), 236, np.uint8)
+    rgb[mask] = (188, 148, 62)
+    Image.fromarray(rgb).save(folder / 'sent.jpg', quality=95)
+    return folder / 'sent.jpg'
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
-        j, _ = at.job(d, [], photo=cut_out_photo(d))
+        j, _ = at.job(d, [], photo=photo_on_a_cloth(d))
         j.shop.handover.judge = lambda *_: {'same_piece': True}
         (j.bench / 'build.py').write_text(BUILD)
         (j.bench / 'reading.yaml').write_text(READING)

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 from bench.checklist import Order  # noqa: E402
@@ -91,10 +91,17 @@ def text(words, stop='end_turn'):
     return {'content': [{'type': 'text', 'text': words}], 'stop_reason': stop, 'usage': {}}
 
 
+def a_photo(path):
+    """BUILD's band edge-on in gold on a white cloth, where BUILD's camera sees it."""
+    im = Image.new('RGB', (400, 400), (236, 236, 236))
+    ImageDraw.Draw(im).rectangle((27, 175, 373, 225), fill=(188, 148, 62))
+    im.save(path)
+
+
 def job(folder, answers, order=RING, limits=loop.Limits(), photo=None, **more):
     photo = photo or Path(folder) / 'sent.jpg'
     if not photo.exists():
-        Image.new('RGB', (400, 400), 'white').save(photo)
+        a_photo(photo)
     client = Recorded(answers)
     j = loop.Job(loop.new_job(Path(folder) / 'job', photo, order), order,
                  model.Model(client, 'recorded', prices=(4, 20, .2)), limits, sandbox=WALLS, **more)
@@ -215,7 +222,7 @@ def test_the_agent_stays_at_its_bench():
         shop.use('write', {'path': 'try.py', 'text': f'''
 import os, socket
 from bench import know
-from PIL import Image
+from PIL import Image, ImageDraw
 print('key', 'ANTHROPIC_API_KEY' in os.environ, any(b'not-a-real-key' in open(f'/proc/{{p}}/environ', 'rb').read()
       for p in os.listdir('/proc') if p.isdigit()))
 def can(what):
@@ -508,6 +515,24 @@ def test_the_handbook_is_whole_and_steady():
     tools = {t['name'] for t in workshop.TOOLS}
     assert all(f'`{t}`' in prompt for t in tools), tools
     assert all(hasattr(workshop.Workshop, f'_{t}') for t in tools)
+
+
+def test_a_photo_with_a_background_is_cut_out_once_for_agent_and_checker():
+    from bench import camera, cutout
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        a_photo(d / 'sent.jpg')
+        folder = loop.new_job(d / 'job', d / 'sent.jpg', RING)
+        for f in (folder / 'photo.png', folder / 'bench' / 'photo.png'):
+            assert .1 < camera.photo_mask(f).mean() < .4, f'{f} is not the cut-out piece'
+        assert Image.open(folder / 'photo_sent.png').mode == 'RGB' and (folder / 'bench' / 'photo_cut.png').is_file()
+        Image.effect_noise((400, 400), 90).convert('RGB').save(d / 'busy.png')
+        try:
+            loop.new_job(d / 'busy', d / 'busy.png', RING)
+        except cutout.NotPlain:
+            assert not (d / 'busy' / 'photo.png').exists(), 'a refused photo starts no job'
+        else:
+            raise AssertionError('a photo that cannot be cut out was taken')
 
 
 def test_the_designer_is_the_founders_choice_of_model():
