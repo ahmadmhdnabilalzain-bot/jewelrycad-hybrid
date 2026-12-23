@@ -4,6 +4,7 @@
     metal = c.fit(host)                      # the casting: host with the two soldering pads
     bad = c.failures(metal)                  # [] when the pin shuts, is held, opens freely, and the piece hangs well
     Piece(.., findings=c.findings())         # the bought parts: 3DM only, never in the STL; c.bought is the order
+    Order('brooch', .., pin=c.record)        # plain numbers: sign-off checks the finished casting with record.failures
 
 The pin runs level across the back, the joint on the left as seen from the front (as on the back photo of met238030); for
 the other side mirror the finished solids. `at` is a point the pin's middle passes, its depth is not used; without it the
@@ -36,6 +37,7 @@ from itertools import pairwise
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 import findings as F
 import seats
@@ -193,7 +195,7 @@ def _pin_back(s: Sizes, catch_y: float, pads: dict, bought: dict) -> Joint:
     """The whole fitting, shut, with the cast pads it is soldered to."""
     tip = catch_y + CATCH_MM / 2 + TIP_MM
     ring = _ring(s, catch_y)
-    bodies = (Body('joint pad', pads['joint pad'], 'a'), Body('catch pad', pads['catch pad'], 'a'),
+    bodies = (*(Body(name, pad, 'a') for name, pad in pads.items()),  # none when the casting already has them
               Body('joint', _joint(s), 'a', False, bought['joint']),
               Body('joint rivet', rivet(s.joint_half, s.hole, s.rivet), 'a', False, bought['joint rivet']),
               Body('catch', _catch(s, catch_y), 'a', False, bought['catch']),
@@ -203,7 +205,7 @@ def _pin_back(s: Sizes, catch_y: float, pads: dict, bought: dict) -> Joint:
     swing = Motion('rotate', (1, 0, 0), 0, OPEN_DEG)
     return Joint('pin back', bodies, {'a': foot, 'b': Anchor((0, tip, 0), (0, 1, 0), s.stem, s.stem)}, PLAY_MM,
                  release=Release('the ring of the catch turned open', {'catch ring': ring}, swing),
-                 soldered=(('joint', 'joint pad'), ('catch', 'catch pad')))
+                 soldered=(('joint', 'joint pad'), ('catch', 'catch pad')) if pads else ())
 
 
 # ---------------------------------------------------------------- the back, looked at from behind (its own frame: +Z out of
@@ -280,6 +282,12 @@ class PinCatch:
     bought: tuple
 
     @property
+    def record(self) -> PinBack:
+        """The pin back as plain numbers: where it really sits, for the order and the hand-over."""
+        at, up, back = (tuple(float(v) for v in self.frame[:, k]) for k in (3, 0, 2))
+        return PinBack(at, self.dims['exact_length'], self.dims['stem'], back, up)
+
+    @property
     def pads(self) -> m3d.Manifold:
         return self.joint.cast_half('a')
 
@@ -317,6 +325,22 @@ class PinCatch:
             share = overlap(under, casting) / under.volume()
             if share < FUSED:
                 out.append(f'{name}: only {100 * share:.0f} % of its foot is on metal, needs {100 * FUSED:.0f} %')
+        return out
+
+    def _seated(self, casting: m3d.Manifold) -> list[str]:
+        """Joint and catch stand on metal of the finished casting, and none of the bought parts is inside it."""
+        s = Sizes(self.dims['stem'], self.dims['karat'])
+        catch_y = self.dims['exact_length'] - s.eye_r - TIP_MM - CATCH_MM / 2
+        out = []
+        for name, half, y in (('joint', s.joint_half, (-s.eye_r, s.eye_r)),
+                              ('catch', s.catch_r, (catch_y - CATCH_MM / 2, catch_y + CATCH_MM / 2))):
+            under = box((-half, half), y, (-s.height - UNDER_MM, -s.height)).transform(self.frame)
+            share = overlap(under, casting) / under.volume()
+            if share < FUSED:
+                out.append(f'{name}: no metal under {100 * (1 - share):.0f} % of its foot, no pad was cast there')
+        for body in self.joint.bodies:
+            if not body.cast and (inside := overlap(body.solid, casting)) > OVERLAP_MM3:
+                out.append(f'{body.name}: {inside:.3f} mm3 of this bought part is inside the metal')
         return out
 
     def _held(self) -> list[str]:
@@ -371,6 +395,43 @@ class PinCatch:
     def findings(self) -> tuple:
         """(name, trimesh) of each bought part, as bench.piece.Piece takes them."""
         return tuple((b.name, seats.manifold_to_trimesh(b.solid)) for b in self.joint.bodies if not b.cast)
+
+
+@dataclass(frozen=True)
+class PinBack:
+    """A pin back as plain numbers (JSON and the hand-over keep them; lists come back as tuples). `at` is the joint's
+    rivet in the piece's frame, `length` the joint's end to the stem's tip; the pads under joint and catch are part
+    of the casting."""
+    at: tuple[float, float, float]
+    length: float
+    stem: float = STEM_MM
+    back: tuple[float, float, float] = (0.0, 0.0, -1.0)
+    up: tuple[float, float, float] = (0.0, 1.0, 0.0)
+
+    def __post_init__(self):
+        for name in ('at', 'back', 'up'):
+            value = tuple(float(v) for v in getattr(self, name))
+            if len(value) != 3 or not all(map(math.isfinite, value)):
+                raise JointError(f'pin back: {name} must be three numbers, not {getattr(self, name)!r}')
+            object.__setattr__(self, name, value)
+        _asked(self.stem, self.length)
+
+    def failures(self, casting: trimesh.Trimesh, karat: int = 18) -> list[str]:
+        """Everything wrong with this pin back on the finished casting: stands on it, shuts, swings open, stands
+        clear of the back along its whole length, sits above the centre of weight. [] when it works."""
+        s = Sizes(self.stem, karat)
+        if self.length < s.shortest:
+            return [f'pin back: {self.length:.1f} mm is too short for a Ø{self.stem} stem, needs {s.shortest:.1f}']
+        frame = np.column_stack([_back_frame(self.back, self.up), self.at])
+        catch_y = self.length - s.eye_r - TIP_MM - CATCH_MM / 2
+        order = _order(s, self.length)
+        made = PinCatch(_pin_back(s, catch_y, {}, order).placed(frame),
+                        _shaft(s, self.length - s.eye_r).transform(frame), frame,
+                        {'exact_length': self.length, 'stem': self.stem, 'karat': karat}, tuple(order.values()))
+        metal = seats.trimesh_to_manifold(casting)
+        return [f'pin back: {line}' for line in (
+            *sound_failures(made.joint), *closed_failures(made.joint), *made._seated(metal), *made._held(),
+            *made._travel(metal), *made._worn(metal))]
 
 
 def _back_frame(back, up) -> np.ndarray:
@@ -440,7 +501,7 @@ def closure(host: m3d.Manifold, at=None, length: float | None = None, stem: floa
 
     order = _order(s, tip - start)
     frame = np.column_stack([turn, turn @ centre])
-    dims = {'length': round(tip - start, 2), 'stem': stem, 'rivet': s.rivet, 'pin_over_pads': round(s.height, 2),
+    dims = {'length': round(tip - start, 2), 'exact_length': float(tip - start), 'karat': karat, 'stem': stem, 'rivet': s.rivet, 'pin_over_pads': round(s.height, 2),
             'pad_width': round(2 * s.pad_half, 2),
             'pad_tallest': {n: round(top - min(h for h, _ in shape.values()), 2) for n, shape in shapes.items()}}
     return PinCatch(_pin_back(s, catch_y - pivot, pads, order).placed(frame), _shaft(s, tip - pivot).transform(frame), frame,

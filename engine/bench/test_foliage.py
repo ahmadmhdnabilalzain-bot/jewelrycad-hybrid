@@ -7,6 +7,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import castability  # noqa: E402
+import detail_metrics  # noqa: E402
 from bench import foliage as F  # noqa: E402
 
 PPM = 10.0
@@ -161,6 +162,19 @@ def test_a_layered_field_is_castable():
     field = build(feathers, F.Style(tilt_mm=(0.0, 0.9)), px((0, 2), (11, 2), (11, 4), (0, 4)))
     cast, _ = castability.analyse(field.triangles, kind='pendant', karat=18, scale=1.0)
     assert cast['verdict'] != 'fail', cast['checks']
+
+
+def test_a_tight_narrow_scroll_passes_the_printers_detail_bar():
+    """The sign-off's surface-detail grades, on a fluted, rolled spiral half a mm wide."""
+    a = np.linspace(0, 3 * np.pi, 16)
+    r = np.linspace(1.4, .45, len(a))
+    line = np.stack([r * np.cos(a), r * np.sin(a)], 1)
+    left, right = F.rails(line, np.r_[.35, np.full(14, .45), .2])
+    style = F.Style(rise_mm=.3, cup_mm=.12, ridge_mm=.12, ridge_half_mm=.1, flutes=1, flute_mm=.09, flute_half_mm=.07,
+                    lip_mm=0, back_mm=.35, tip_mm=.22)
+    mesh = F.build([F.Blade(left, right, roll_mm=(.09, .09))], 1.0, (0, 0), style)
+    m = detail_metrics.measure(mesh)
+    assert m['detail_edge_mm']['p95'] <= .10 and m['turn_surface_deg'] <= 5.0, (m['detail_edge_mm'], m['turn_surface_deg'])
 
 
 if __name__ == '__main__':

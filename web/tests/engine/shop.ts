@@ -85,6 +85,18 @@ export async function finishTwo(request: APIRequestContext, run: string, result:
   return report(request, run, { status: "done", result: { ...TWO_RESULT, ...result }, files });
 }
 
+/** The run has been silent for an hour: its runner is gone. */
+export async function silence(id: string) {
+  const ref = createHash("sha256").update(`job:${id}`).digest("hex").slice(0, 32);
+  const path = `jobs/${ref}/job.json`;
+  const job = await (await fetch(`${FAKE_URL}/_blob?path=${path}`)).json();
+  job.run.started_at = job.run.heard_at = Date.now() - 3600_000;
+  const res = await fetch(`${FAKE_URL}/api/blob?pathname=${path}`, {
+    method: "PUT", body: JSON.stringify(job), headers: { "x-fake-host": "vercel.com", authorization: "Bearer x", "x-allow-overwrite": "1" },
+  });
+  expect(res.status).toBe(200);
+}
+
 /** What the engine reads for one run. */
 export const work = async (request: APIRequestContext, run: string) => (await request.get(`/api/engine/runs/${run}`, { headers: AUTH })).json();
 export const getJob = async (request: APIRequestContext, id: string) => (await request.get(`/api/jobs/${id}`)).json();
