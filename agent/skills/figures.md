@@ -99,6 +99,16 @@ Mistakes already made:
 - An eye plate reads as a plate only with an edge: `clay.press(clay, patch(clay, cam, outline, soft=.07), -0.12)`, then mirror
   that half (`clay.mirror` centres its ball on the plane: make it reach the far plate). Without the step it melted into the brow.
 - Readers count stones badly in shine. Trace both halves of a mirrored field and lay one on the other: agreement proves the rows.
+- A thin end cut blunt for casting must be cut as one whole face. Cut only up to some height it left a notch and a pointed
+  tab under a nose, and readers named that first. Look at the bare form from the photo's camera after every casting fix.
+- A chin or jaw edge that has to carry a row: sweep the wall first (room to the outline, metal beside the seat) and put
+  the clicks where both are zero. A leftover of 0.002 mm is enough for the pave to drop a clicked stone; 0.03 to 0.06 mm
+  more wall brought a whole row back.
+- Count the stones in sight per place (`stones_seen.built` with an outline round the chin) before every pack, and compare
+  with the build before: a fix at the hole's edge had taken a chin stone without anyone looking there.
+- `versions.two_versions` may take the lightweight's gold out of a recess that the photo sees, with stepped walls. Render both
+  versions side by side before calling the lighter one the same piece. And `Piece.photo_stones`: `None` means not counted;
+  `[]` means the photo shows no stone, and the sign-off then fails every stone set.
 
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
 

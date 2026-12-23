@@ -5,7 +5,7 @@ that is white on the photo and rose in the build is judged a different piece.
 
 1. **Read the colours on the photo first:** every stone's colour, every field whose metal differs, every flat coloured
    area. Decide for each: a stone, a plating, or something laid in. Grey dark lines in a groove are usually oxidised metal.
-2. **Stones:** `export.Stone(..., material='emerald')`. Any name of `render/library.py`. A stone without a material is
+2. **Stones:** `export.Stone(..., material='emerald_cz')`. Any name of `render/library.py`. A stone without a material is
    of the ordered kind (`Order.stone`, zirconia for now). While the order says zirconia, a green eye is
    `material='emerald_cz'`: zirconia in an emerald's colour, with zirconia's weight and rules ([stones](stones.md)).
    Eyes of animals are stones with a seat too, however small.

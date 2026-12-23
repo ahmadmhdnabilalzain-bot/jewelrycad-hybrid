@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
 import proof_score_check as C  # noqa: E402
+import trimesh  # noqa: E402
 from PIL import Image  # noqa: E402
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
@@ -27,7 +28,7 @@ from bench.piece import Piece
 
 
 def build(photo):
-    band = trimesh.creation.annulus(r_min=8.455, r_max=10.2, height=4.0, sections=360)
+    band = trimesh.creation.annulus(r_min=8.455, r_max=10.2, height=2.0, sections=180)
     band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
     cam = Camera(np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]]), 300.0, 7000.0, 300.0, 300.0, 600, 600)
     return Piece(band, [], Order('ring', inner_diameter_mm=16.91, design='testband'), cam, [])
@@ -231,6 +232,50 @@ def test_nan_and_a_path_for_a_name_get_nowhere(tmp):
     except C.Refused:
         return
     raise AssertionError('a stone of size NaN passed')
+
+
+def test_a_lighter_version_is_the_same_piece_with_metal_out(tmp):
+    box = trimesh.creation.box
+    standard = box((10, 10, 10))
+    hollow = box((10, 10, 10)).difference(box((6, 6, 6)))
+    C.lighter_than(hollow, standard)
+    for wrong, word in ((standard, 'not a lighter'), (box((8, 8, 8)), 'not the same piece')):
+        try:
+            C.lighter_than(wrong, standard)
+        except C.Refused as error:
+            assert word in str(error), error
+        else:
+            raise AssertionError(word)
+
+
+def test_the_colour_is_the_builds_and_a_foreign_kind_is_refused(tmp):
+    from bench.checklist import Order
+
+    class Built:
+        order = Order('ring', colour='white')
+    assert C.held_to_order(Built, S.order_of('ring', None)).colour == 'white'
+    try:
+        C.held_to_order(Built, {'kind': 'brooch', 'karat': '18k'})
+    except C.Refused as error:
+        assert "not one of the proof's kinds" in str(error)
+    else:
+        raise AssertionError('a brooch was taken')
+
+
+def test_an_stl_that_is_no_closed_solid_is_named_not_crashed_on(tmp):
+    ball = trimesh.creation.icosphere(2, 5.0)
+    good, holed, junk = tmp / 'good.stl', tmp / 'holed.stl', tmp / 'junk.stl'
+    ball.export(good)
+    assert len(C.read_metal(good).faces) == len(ball.faces)
+    trimesh.Trimesh(ball.vertices, ball.faces[20:]).export(holed)
+    junk.write_bytes(good.read_bytes() + b'x')
+    for stl, word in ((holed, 'not castable'), (junk, 'does not read')):
+        try:
+            C.read_metal(stl)
+        except C.Refused as error:
+            assert word in str(error), error
+        else:
+            raise AssertionError(word)
 
 
 def test_a_real_delivery(tmp):

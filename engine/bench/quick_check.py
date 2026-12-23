@@ -29,7 +29,7 @@ import final_check
 import seats
 from cad import quality
 
-from . import checklist, detail_report, finish, machines
+from . import checklist, detail_report, finish, machines, stone_gap
 from .piece import Piece
 
 NOT_CHECKED = (
@@ -197,7 +197,8 @@ def quick_check(piece: Piece, tell: Callable[[str], None] = lambda line: None) -
     checks = {'bodies and overlap': lambda: (named(stray_and_overlap(piece)), []),
               'coarse turns': lambda: (named(coarse_turns(piece.metal)), []),
               'fills': lambda: (buried_or_loose(piece), []),                   # each names itself
-              'thin metal': lambda: map(named, thin_metal(piece))}
+              'thin metal': lambda: map(named, thin_metal(piece)),
+              'stone gaps': lambda: stone_gap.problems(piece.stones)}      # each names its two stones
     for name, check in checks.items():
         started = time.time()
         refused, thin = check()

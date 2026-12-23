@@ -12,8 +12,9 @@
 
 ## Next
 
+- Since 2026-12-23 round 3 no longer counts as castable: 11 pairs of stones an earring are closer than 0.05 mm (`bench.stone_gap`). Round 4 must pass it before signing.
 - Last tally (round 3, by the card, on 2026-12-22): 0 of 3 say same piece; the round before: 1 of 3. One round without gain.
 - All three readers name WRONG: (1) muzzle, mouth and jaw: the mouth gapes, a thin ragged lower lip sticks out, the muzzle is narrow and pointed, the skin lumpy; (2) the plain top links: flat straight-cut plates with a scratched arc. The photo has bevelled faces and deep S-shaped scooped, curving ends that flow into the joints. One reader also names the joints (bare rings, straight pegs, gaps; minor).
 - Tried and did not work: a mouth cut 0.45 mm deep (reads as gaping); two exact flat plates with an arc (reads as flat slabs); a thin flush onyx slab for the nose (ragged sliver).
 - Next step: close the mouth to a fine shallow line and join the lower lip to the chin; make the muzzle short, full and blunt with a rounded chin; sculpt each top link's outline and volume from the photo's curves (scooped S ends, bevelled and domed face), not an arc cut into a plate; let the link ends cover the joint rings; then close the pave on cheek and under the ear (about half covered).
-- Running: see the newest commit; CB18 is being re-signed on the current base beside it.
+- Running at 00:10 UTC on 2026-12-23: round 4, the muzzle and top links being remade and looked at on bare renders before the heads are built. Not signed off or judged yet.
