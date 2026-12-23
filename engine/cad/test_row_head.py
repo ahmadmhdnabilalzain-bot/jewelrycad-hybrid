@@ -95,6 +95,25 @@ def test_stepped_down_stones_are_said():
     assert "said" not in RH.build("row", fits, band(fits), 18).meta
 
 
+def test_the_agents_pages_run():
+    """The examples of agent/skills (row_head, channel_band, heads) run as written (CC-05)."""
+    skills = Path(__file__).resolve().parents[2] / "agent" / "skills"
+    ran = 0
+    for page in ("stones.md", "heads.md"):
+        lines = (skills / page).read_text(encoding="utf-8").split("\n")
+        blocks, code = [], []
+        for line in lines + [""]:
+            if line.startswith("    ") or (code and not line):
+                code.append(line[4:])
+            elif code:
+                blocks, code = blocks + ["\n".join(code)], []
+        for block in blocks:
+            if any(k in block for k in ("row_head", "channel_band.build", "heads as H")):
+                exec(compile(block, page, "exec"), {})
+                ran += 1
+    assert ran == 3, ran
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -128,6 +147,7 @@ if __name__ == "__main__":
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
     test_stepped_down_stones_are_said()
+    test_the_agents_pages_run()
     test_a_bar_past_the_finger_is_refused()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")
