@@ -46,6 +46,22 @@ def test_the_brief_of_an_exam_names_none():
         assert len(said) > 500 and not NAMES.search(said), NAMES.search(said) and NAMES.search(said)[0]
 
 
+BY_KIND = ('heavy ring with a carved head, weight in grams', 'pendant of about 33 mm with a rosette, height and width',
+           'oval bangle inner size and band width', 'open cuff gap size', 'leaf pendant length width rim wire',
+           'filigree ring shank width and thickness sizing segment', 'pave stations flat links plate bead stone')
+
+
+def test_an_exam_asking_by_kind_is_told_no_reserved_row():
+    rows = [NAMES, workshop._patterns(workshop.RESERVED_SIZES)]
+    with tempfile.TemporaryDirectory() as d:
+        use = _shop(d, ('rg230',))
+        said = [use('ask', question=q) for q in BY_KIND]
+        said.append(use('read', path='analysis/CONVENTIONS.md', lines=2000))
+        for text in said:
+            assert 'a designer file' not in text                         # the row is cut, not only unnamed
+            assert not any(p.search(text) for p in rows), 'a reserved row came through'      # no size is printed
+
+
 def test_a_customer_job_reads_the_workshop_as_before():
     with tempfile.TemporaryDirectory() as d:
         use = _shop(d, ())

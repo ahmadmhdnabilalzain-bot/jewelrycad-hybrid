@@ -1,0 +1,7 @@
+# A reserved designer piece's own numbers, one pattern a line: an exam run (--hide) is told no row that prints one.
+# analysis/ is closed to such a run.
+(?<![\d.])27\.8(?!\d)
+(?<![\d.])(?:59\.8|50\.8)(?!\d)
+(?<![\d.])60\.3 ?[×x,] ?50
+(?<![\d.])(?:45\.4|24\.4)(?!\d)
+(?<![\d.])3\.3 ?(?:[–-]|,) ?4\.0(?!\d)

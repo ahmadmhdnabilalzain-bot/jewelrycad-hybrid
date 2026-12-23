@@ -175,13 +175,19 @@ class Workshop:
         except ValueError as e:
             raise ToolError(str(e)) from None
         if self.hide:
-            found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
+            found = [f for f in found if not _reserved_row(f.show())
+                     and (not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md'))]
         return self._unnamed('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
                      'decision, on the safe side, and it goes into your notes.')
 
-    def _unnamed(self, text: str) -> list[dict]:
-        """In an exam run, the text without the names of the reserved designer files."""
-        return _text(_reserved_names().sub('a designer file', text) if self.hide else text)
+    def _unnamed(self, text: str, code: bool = False) -> list[dict]:
+        """In an exam run, the text without the rows that name a reserved designer file or print one of its sizes; in
+        code, whose lines must stay, without the names."""
+        if not self.hide:
+            return _text(text)
+        if not code:
+            text = '\n'.join(r for r in text.split('\n') if not _reserved_row(r))
+        return _text(_reserved_names().sub('a designer file', text))
 
     def _brief(self, path='reading.yaml'):
         p = self._mine(path)
@@ -213,7 +219,7 @@ class Workshop:
         body = '\n'.join(f'{n}\t{r}' for n, r in enumerate(part, first))
         if self.hide and any(h.lower() in body.lower() for h in self.hide):
             body = '\n'.join(r for r in body.splitlines() if not any(h.lower() in r.lower() for h in self.hide))
-        return self._unnamed(_cut(body) + f'\n({len(rows)} lines in all)')
+        return self._unnamed(_cut(body) + f'\n({len(rows)} lines in all)', code=path.endswith('.py'))
 
     def _write(self, path, text):
         p = self._mine(path)
@@ -380,13 +386,21 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
 LESSONS = 'agent/lessons'
 ALSO_RUN = ('tools', 'uv.lock', 'pyproject.toml')          # not the agent's to read; the checks hash and import them
-RESERVED_NAMES = 'analysis/reserved_names.txt'
+RESERVED_NAMES, RESERVED_SIZES = 'analysis/reserved_names.txt', 'analysis/reserved_sizes.txt'
 MEASURED_RINGS = 'knowledge/design_grammar/rings.json'     # curves and heads of single designer rings, two reserved
 
 
-def _reserved_names() -> re.Pattern:
-    lines = (ROOT / RESERVED_NAMES).read_text(encoding='utf-8').splitlines()
+def _patterns(rel: str) -> re.Pattern:
+    lines = (ROOT / rel).read_text(encoding='utf-8').splitlines()
     return re.compile('|'.join(x for x in lines if x and not x.startswith('#')), re.IGNORECASE)
+
+
+def _reserved_names() -> re.Pattern:
+    return _patterns(RESERVED_NAMES)
+
+
+def _reserved_row(text: str) -> bool:
+    return bool(_reserved_names().search(text) or _patterns(RESERVED_SIZES).search(text))
 
 
 def _no_business() -> list[str]:
