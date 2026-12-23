@@ -666,6 +666,8 @@ def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, 
     paid = saved_work.folder(stage='variations', work=work)  # what earlier runs of this design bought is in there
     # a picture belongs to the photo and the design it was made from: another one starts an empty folder, on one budget
     out = paid / saved_work.key_of(photo, spec=spec.to_dict())
+    # the pictures' cap, not a design's whole: the build buys forms under its own (retry.MAX_TRIPO_CALLS, 3 of 40
+    # credits), so one design is up to 220 credits
     res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
                                 'n': int(params.get('n') or 4), 'budget_path': str(paid / 'credits.json'),
                                 'budget_cap': float(params.get('variation_credit_cap') or 100)},
