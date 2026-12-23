@@ -714,6 +714,7 @@ def test_a_change_round_starts_from_the_accepted_piece_or_says_why_not():
                 j.shop.use('read', {'path': 'build.py'})
             j.shop.use('brief', {})
             j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            looked_up(j)
             try:
                 j.shop.use('hand_over', {'notes': ''} | ({'afresh': why} if why else {}))
             except workshop.ToolError as e:
@@ -925,6 +926,36 @@ def test_the_search_gate_cannot_be_fooled():
         named = j.shop.named()
         assert [n['search'] for n in named] == list(good) and all(n['says'] for n in named), named
         assert 'the gauge' not in json.dumps(named), 'the judge gets the pool\'s words, never the builder\'s'
+
+
+def test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settled():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            briefed(j)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            judged, flags = [], {'element1.part': 'a plain band has no filigree wire'}
+            j.shop.handover.judge = lambda photo, pictures, facts: judged.append(facts) or {
+                'same_piece': True, 'unrelated': dict(flags)}
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and 'element1.part' in ' '.join(rep['reasons']), rep['reasons']
+            asked = len(judged)
+            rep = j.shop.handover('')                                            # the same line, the same words
+            assert not rep['accepted'] and len(judged) == asked and 'element1.part' in ' '.join(rep['reasons']), rep
+            named = yaml.safe_load((j.bench / 'applied.yaml').read_text())
+            named['element1.part'] += ': it is the gauge this band is drawn to'   # an answer: why it bears
+            (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named), encoding='utf-8')
+            flags.clear()                                                        # and the second jeweller takes it
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            answers = judged[-1]['answers']
+            assert list(answers) == ['element1.part'] and 'drawn to' in answers['element1.part'], answers
+    finally:
+        look.beside_photo, look.matt = real, matt
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():

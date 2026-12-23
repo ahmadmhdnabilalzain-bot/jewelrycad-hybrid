@@ -172,6 +172,14 @@ class Refused(Exception):
         self.reasons, self.more = list(reasons), more
 
 
+FLAGGED = 'flagged.json'
+
+
+def _open(key: str) -> str:
+    return (f'open remark of the second jeweller: the line applied.yaml names for {key} does not bear on this piece. Name '
+            'another line that does, change the decision, or add to it why this one bears')
+
+
 KEPT = 'standard.json'                 # in the folder of a try: the accepted standard version, before the lighter one
 
 
@@ -316,15 +324,30 @@ class Handover:
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
                 pictures |= look.matt(piece, out / 'pictures')      # a mirror polish hides how deep the relief is
+        flagged, answers = self._flagged(), {}
+        if still := [k for k, said in flagged.items() if self.workshop.said(k) == said]:
+            raise Refused(*(_open(k) for k in still), **more)
+        for key, before in flagged.items():                  # settled by another line, or by why this one bears
+            answers[key] = self.workshop.said(key)
         with self._timed('judge'):
             verdict = self.judge(self.photo, pictures,
-                                 measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()})
+                                 measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()}
+                                 | ({'answers': answers} if answers else {}))
+        doubted = {k: self.workshop.said(k) for k in verdict.get('unrelated', ())}
+        (self.out / FLAGGED).write_text(json.dumps(doubted), encoding='utf-8')     # outside the agent's folder
         if not verdict['same_piece']:
             raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
                           *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
                             for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
                           verdict=verdict, **more)
+        if doubted:
+            raise Refused(*(_open(k) for k in doubted), verdict=verdict, **more)
         return rep, more | {'verdict': verdict}
+
+    def _flagged(self) -> dict:
+        """The lines the second jeweller doubted at the last reading, with what applied.yaml said of each then."""
+        kept = self.out / FLAGGED
+        return json.loads(kept.read_text(encoding='utf-8')) if kept.is_file() else {}
 
     def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""

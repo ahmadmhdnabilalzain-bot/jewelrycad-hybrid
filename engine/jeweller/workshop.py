@@ -276,6 +276,10 @@ class Workshop:
                     break
         return out
 
+    def said(self, key: str) -> str:
+        """What applied.yaml says for one search, as written."""
+        return str(self._applied().get(key, ''))
+
     def gaps(self) -> list[str]:
         return [f'{s["key"]}: the pool knows nothing on {s["question"]}' for s in self._searched() if not s['places']]
 

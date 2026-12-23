@@ -18,9 +18,10 @@ SCHEMA = {
     'type': 'object', 'additionalProperties': False, 'required': ['elements', 'worst', 'workmanship'],
     'properties': {
         'elements': judging.elements_schema(),
-        'unrelated_rules': {'type': 'string', 'description': 'of `rules_named` in the measured facts (lines the builder '
-                                                             'says it applied), those that have nothing to do with the '
-                                                             'piece in the photo, by search key; or "nothing"'},
+        'unrelated': {'type': 'array', 'items': {'type': 'string'},
+                      'description': 'the search keys of `rules_named` (in the measured facts: lines the builder says it '
+                                     'applied) that do not bear on this piece; [] when all do. Where `answers` gives the '
+                                     'builder\'s reason for a key, list it only if the reason does not hold'},
         'worst': {'type': 'string', 'description': 'the one thing to correct first, or "nothing"'},
         'workmanship': {'type': 'string', 'description': 'what a jeweller would object to on any side (floating, melted, '
                                                          'crossing where it should not, sharp on the skin), or "nothing"'}}}
@@ -80,5 +81,5 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
     found.sort(key=lambda e: (e['grade'] == 'WEAK', not e['main']))
     return {'same_piece': same, 'yes': yes, 'of': len(readings), 'worst_difference': told[0]['worst'], 'differences': found,
             'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings,
-            'unrelated_rules': '; '.join(r.get('unrelated_rules', 'nothing') for r in readings),
+            'unrelated': sorted({k for r in readings for k in r.get('unrelated', ())}),     # any reader's doubt is open
             'models': list(dict.fromkeys(r['model'] for r in readings if r['model']))}
