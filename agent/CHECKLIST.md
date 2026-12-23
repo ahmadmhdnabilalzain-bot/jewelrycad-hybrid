@@ -34,6 +34,7 @@ the file that owns them, and that file wins.
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart
+- [ ] M Separate castings of any kind: `sign_off(..., assembly=)` says what holds each, and nothing comes away (a pair of earrings is two things)
 - [ ] M Pendant hangs straight: the bail is over the weight; the chain passes through (`checklist.check_bail`). Faces forward and does not nod: `bench.hanging`
 - [ ] E Earrings: posts at the right height so that they do not tip (`bench.hanging`); the pair is mirrored; weight an ear can carry
 - [ ] M Necklace, pendant, drop earring: every free part rests facing forward, nothing crosses there, every drop can swing (`bench.hanging`)

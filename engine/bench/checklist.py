@@ -67,12 +67,30 @@ def read_stones(stones) -> list:
             for i, s in enumerate(stones)]
 
 
+def _groups(assembly) -> int:
+    """How many separate things the declared links make of the parts and bought bodies."""
+    group = {n: n for n, _ in (*assembly.parts, *assembly.hardware)}
+    for a, b in assembly.links:
+        if a in group and b in group:
+            old, new = group[a], group[b]
+            group = {n: new if g == old else g for n, g in group.items()}
+    return len(set(group.values()))
+
+
 def assembly_failures(order: Order, assembly) -> list[str]:
-    """CHECKLIST "Worn": a bracelet's links move freely and cannot come apart. A single-body bangle has no links."""
+    """CHECKLIST "Worn": separate castings and a bracelet's links move freely and cannot come apart. An order is one
+    thing, or two earrings; a swivel ring's pins are bench.swivel's to check; a single-body bangle has no links."""
+    things = order.bodies if order.swivel else 2 if order.kind == 'earrings' else 1
     if assembly is None:
-        needed = order.kind == 'bracelet' and (not order.bangle or order.bodies > 1)
+        needed = order.bodies > things or (order.kind == 'bracelet' and not order.bangle)
         return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
-    failures = bracelet_check.assembly_failures(assembly)
+    if order.kind == 'earrings':    # the two of the pair hang on nothing but their own ear
+        failures = bracelet_check.body_failures(assembly) or (
+            bracelet_check.clearance_failures(assembly) + bracelet_check.link_failures(assembly))
+        if _groups(assembly) > things:
+            failures.append(f'connected: the parts make {_groups(assembly)} separate things, a pair is {things}')
+    else:
+        failures = bracelet_check.assembly_failures(assembly)
     if len(assembly.parts) != order.bodies:
         failures.append(f'links: the order says {order.bodies} castings, the assembly has {len(assembly.parts)}')
     return [f'assembly: {f}' for f in failures]
