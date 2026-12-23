@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -209,6 +210,54 @@ def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
     return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
 
 
+def _sheet_text(pdf) -> str:
+    """The sheet's words as printed: PDF string escapes undone, runs of space joined."""
+    text = re.sub(r'\\([0-7]{3}|.)', lambda m: chr(int(m[1], 8)) if len(m[1]) == 3 else m[1], final_check.pdf_text(pdf))
+    return ' '.join(text.split())
+
+
+def sheet_problems(pdf, sent: trimesh.Trimesh, stones, order: Order) -> list[str]:
+    """What the finished spec sheet says that the written file and the order do not: the factory buys gold and stones
+    by these figures. Weights and volume come from `sent`; carats are the sheet's own formula on the order's stones."""
+    text, out = _sheet_text(pdf), []
+
+    def numbers(pattern: str) -> list[float]:
+        found = re.search(pattern, text)
+        return [float(v) for v in found[1].split()] if found else []
+
+    volume = abs(float(sent.volume))
+    alloys = export.shown_metals(order.metal)
+    grams = [volume * export.DENSITY[k] / 1000 for k in alloys]
+    said = numbers(r'Est\. weight g((?: [\d.]+)+)')
+    # 0.5 % and the sheet's own rounding: the STL's volume differs from the built mesh's by less
+    if len(said) != len(grams) or any(abs(a - b) > .005 * b + .011 for a, b in zip(said, grams, strict=True)):
+        out.append(f'sheet: weight says {said} g, the file weighs {[round(g, 2) for g in grams]} g')
+    said = numbers(r'Metal volume ([\d.]+) mm')
+    if not said or abs(said[0] - volume) > .005 * volume + .06:
+        out.append(f'sheet: metal volume says {said} mm3, the file holds {volume:.1f} mm3')
+    want = f"Metal {export.METALS[order.metal]['label']} · fineness {export.METALS[order.metal]['fineness']} "
+    if want not in text:
+        out.append(f'sheet: metal does not say "{want.strip()}", which was ordered')
+    said = re.search(r'Overall size \(X x Y x Z\) ([\d.]+) x ([\d.]+) x ([\d.]+) mm', text)
+    if not said or any(abs(float(a) - b) > .05 for a, b in zip(said.groups(), sent.extents, strict=True)):
+        out.append(f'sheet: overall size says {said.groups() if said else None}, the file is '
+                   f'{[round(float(e), 2) for e in sent.extents]} mm')
+    if order.inner_diameter_mm:
+        said = numbers(r'inner diameter ([\d.]+) mm')
+        if not said or abs(said[0] - order.inner_diameter_mm) > .006:
+            out.append(f'sheet: ring size says inner diameter {said} mm, the order {order.inner_diameter_mm:g} mm')
+    rows = export.stone_table(stones)
+    for r in rows:
+        want = (f"{r['shape']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
+                f"{r['ct_each']:.3f} {r['ct_total']:.3f}")
+        if want not in text:
+            out.append(f'sheet: stone row "{want}" (shape, size, count, setting, material, carats) is not on the sheet')
+    want = f"Total {sum(r['count'] for r in rows)} {sum(r['ct_total'] for r in rows):.3f}" if rows else '(no stones)'
+    if want not in text:
+        out.append(f'sheet: stone total does not say "{want}"')
+    return out
+
+
 def rules_version() -> str:
     """Of the code and knowledge that decide a sign-off: a sign_off.json written under another one is outdated."""
     engine = Path(__file__).resolve().parents[1]
@@ -337,6 +386,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
     if order.swivel:
