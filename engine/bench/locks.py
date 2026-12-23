@@ -4,8 +4,23 @@
 
     out = clay_of_the_form; locked = on(out, lay(base, seen, out.field, locks, cam))
 
-The one tool for hair, mane, folds and scrolled lobes. Its line is the CREST, traced on the photo from root to tip (it
-may curl), and the section either side of it differs: one side lies under its neighbour, the other over.
+The one tool for hair, mane, feathers, leaf-like folds and scrolled lobes (`clay.masses` is for broad forms: cheek, brow,
+body). Its line is the CREST, traced on the photo from root to tip (it may curl), and the section either side of it
+differs: one side lies under its neighbour, the other over, so neighbours share rounded valleys.
+
+One example, two locks of a mane, the second over the first:
+
+    form = clay.model(clay.load('head.stl'), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), step=.07)
+    under = Lock([(752, 880), (840, 745), (1020, 600), (1130, 420)], back=[1.6, 1.4, .5], lead=[.9, .8, .35],
+                 high=[.6, 1.2, .6], tip=2)
+    over = Lock([(642, 905), (700, 735), (850, 612), (948, 495)], back=[1.5, 1.6, .3], lead=[.95, .85, .25],
+                high=[.65, 1.4, .5], side='right', tip=1.5)
+    mane = on(form, lay(form, form, form.field, [under, over], cam))       # lowest first; cam reads the pixels
+    metal, report = clay.finish(mane)
+
+Measured limits: at a .07 mm step a crest ripples under 0.005 mm; a locks' edge or valley finer than CRISP comes out
+toothed (the sculptor evens the finished field by 0.7 of a cell); 8 locks on a 25 mm head take about 70 s; a lock
+narrower than 3 steps is not drawn. Not for: an eye, cut leaves, punched texture.
 
       crest (0, high)
         .--.                back: a long hollow flank that dives under the neighbour that lies over it

@@ -67,8 +67,8 @@ Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stay
 
 ## Lock, mass or stroke
 
-A sculpted head is **masses that overlap** (locks, cheek, brow, lobe), not lines on a smooth body. Build the masses
-first, then cut.
+A sculpted head is **forms that overlap**, not lines on a smooth body. Locks for what flows (hair, mane, feathers,
+folds), masses for what is broad (cheek, brow, body); build those first, then cut lines.
 
 - **Hair, mane, folds, a lobe that curls: `bench.locks`**, never `masses`.
   `field = lay(base, seen, field, [Lock(crest_px, back, lead, high, ...), ...], cam)`, lowest first, then `on(form, field)`.
