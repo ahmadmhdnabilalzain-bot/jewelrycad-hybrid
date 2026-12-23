@@ -491,10 +491,10 @@ def test_the_pictures_are_drawn_from_the_written_stl():
     real = look.beside_photo, look.matt, versions.standard
     drawn = []
 
-    def changed(piece, out, photo=None):
-        rep = real[2](piece, out, photo)
+    def changed(piece, out, *more):
+        rep = real[2](piece, out, *more)
         stl = trimesh.load(rep['files']['stl'], force='mesh')
-        stl.apply_scale(1.1)
+        stl.apply_scale(1.001)          # 0.02 mm: far over the tolerance below, and every element is still found
         stl.export(rep['files']['stl'])
         return rep
 

@@ -50,18 +50,19 @@ def test_a_run_that_breaks_still_says_what_it_cost(job: Path):
                     for k in RJ.RENDER_RUBRIC_JSON_SCHEMA['properties']}))])))
             try:
                 RJ.AnthropicRenderProvider(client=client).judge_render(Image.new('RGB', (8, 8)), 'yellow', False)
-            except (ValueError, KeyError, TypeError):
+            except RJ.model_answer.NoAnswer:
                 pass                                                # the made-up verdict is not the point: it was paid
             time.sleep(0.6)
             raise RuntimeError('the machine broke')
     except RuntimeError:
         pass
     cost = json.loads((job / 'cost.json').read_text())
-    assert cost['picture_model'] == {'calls': 1, 'dollars': 2.0}, cost
+    # an unreadable answer is asked for once more (model_answer.ask): both calls are paid and both are booked
+    assert cost['picture_model'] == {'calls': 2, 'dollars': 4.0}, cost
     assert cost['machine_minutes'] > 0 and cost['sketch_3d'] == {'count': 0, 'dollars': 0.0}, cost
     assert cost['dollar_limit'] == {'dollars': 25, 'reached': True}, cost
     assert cost['outcome'] == 'not_finished' and cost['design_minutes'] == 12, cost
-    assert cost['total_dollars'] == round(2.0 + cost['model']['designer']['dollars'], 4), cost
+    assert cost['total_dollars'] == round(4.0 + cost['model']['designer']['dollars'], 4), cost
     print('ok test_a_run_that_breaks_still_says_what_it_cost')
 
 

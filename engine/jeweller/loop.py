@@ -26,6 +26,7 @@ from PIL import Image
 
 import preprocess
 from bench import cutout, shape_map
+from deadline import LIMIT_SECONDS
 
 from . import handbook
 from .form import Forms
