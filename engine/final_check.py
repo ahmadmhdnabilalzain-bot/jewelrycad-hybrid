@@ -13,6 +13,7 @@ What is measured, and the verify check each result counts under (Result.group):
     watertight    stl.closed        the STL as a reader welds it: no open, non-manifold or degenerate geometry
                   bodies            loose solids against the number the order asks for (ring 1, earring pair 2, ...)
                   voids             sealed hollows (trapped resin, weight that is not there)
+                  hollow.drain      hollows open only by holes too small for resin and investment to leave
                   overlap           metal covered twice by overlapping shells, or a shell turned inside out
                   3dm.*             the 3DM's metal is the STL's: volume, bounding box, bodies
     ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
@@ -97,6 +98,8 @@ RAY_STEP_MM = 0.10
 RAY_DEG = 0.5
 COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
+DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
+DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
 
 
 # ---------------------------------------------------------------- what is asked, what is found
@@ -293,7 +296,7 @@ class Shells:
 def check_bodies(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Loose solids, sealed voids and metal counted twice."""
     sh = Shells.of(metal)
-    out = [_bodies(sh, expected), _voids(sh, expected)]
+    out = [_bodies(sh, expected), _voids(sh, expected), check_drain(metal)]
     cross, xy = MR.lattice(np.asarray(metal.triangles), RAY_STEP_MM)
     ray, lo, hi, wind = cross.spans()
     odd = (wind > 1) | (wind < 0)
@@ -335,6 +338,35 @@ def _voids(sh: Shells, expected: Expected) -> Result:
                   'castability_proven.json print.cavity_mm3',
                   '; '.join(f'{-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad[:4]),
                   'sealed hollow: resin stays trapped in it' if bad else '')
+
+
+def check_drain(metal: trimesh.Trimesh) -> Result:
+    """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for resin and investment to get
+    out. Read on a grid, the metal by rays. A fully sealed hollow is `voids`' too."""
+    from scipy.ndimage import distance_transform_edt, label
+    p, probe = DRAIN_PITCH_MM, DRAIN_HOLE_MM / 2
+    cross, xy = MR.lattice(np.asarray(metal.triangles), p)
+    ray, lo, hi = cross.runs()
+    nx = len(np.unique(xy[:, 0]))
+    z0 = float(metal.bounds[0, 2]) - p / 2
+    nz = int(np.ceil(metal.extents[2] / p)) + 2
+    ends = np.zeros((len(xy), nz + 1), np.int16)
+    np.add.at(ends, (ray, np.clip(np.ceil((lo - z0) / p).astype(int), 0, nz)), 1)
+    np.add.at(ends, (ray, np.clip(np.floor((hi - z0) / p).astype(int) + 1, 0, nz)), -1)
+    solid = np.cumsum(ends[:, :nz], axis=1, dtype=np.int16) > 0
+    margin = int(np.ceil(probe / p)) + 1
+    air = np.pad(~solid.reshape(nx, -1, nz), margin, constant_values=True)
+    fits, n = label(distance_transform_edt(air, sampling=p) >= probe)   # where the probe's centre can be
+    trapped = np.bincount(fits.ravel(), minlength=n + 1)
+    trapped[[0, fits[0, 0, 0]]] = 0                                     # metal, and the air outside
+    worst = int(np.argmax(trapped))
+    if not trapped[worst]:
+        return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', 'casting_rules.csv cast.hollow.escape')
+    at = np.argwhere(fits == worst).mean(0) - margin
+    where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
+    return Result('hollow.drain', 'watertight', FAIL, float(trapped[worst]) * p ** 3, 0.0, 'mm3',
+                  'casting_rules.csv cast.hollow.escape', where,
+                  f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it')
 
 
 def check_closed(topo: dict) -> Result:

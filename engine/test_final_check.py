@@ -145,6 +145,22 @@ def test_floating_head(tmp):
     assert '27.000 mm3' in rep.failing[0].where, rep.failing[0]
 
 
+def test_a_hollow_with_no_way_out_for_a_2mm_probe(tmp):
+    """CS-02, casting_rules.csv cast.hollow.escape: a pinhole lets no resin or investment out."""
+    ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+
+    def drilled(d, *turns):
+        hole = m3d.Manifold.cylinder(6, d / 2, d / 2, 64)
+        return ball - m3d.Manifold.batch_boolean([hole.rotate([a, 0, 0]) for a in turns], m3d.OpType.Add)
+
+    for d in (0.3, 1.2):
+        r = fails(gate(deliver(tmp, drilled(d, 0), name=f'pin{d}'), expected(ball, category='pendant')), 'hollow.drain')
+        assert 'no 2 mm way out' in r.text(), r.text()
+    man = drilled(2.3, 0, 180)
+    rep = gate(deliver(tmp, man, name='drained'), expected(man, category='pendant'))
+    assert rep.passed, rep.text()
+
+
 def test_every_kind_of_piece(tmp):
     """The gate runs on what is no ring: no finger size, no band; a chain of links must say how many bodies it is."""
     bangle, drop = band(r=30.0), m3d.Manifold.sphere(4.0, 96)

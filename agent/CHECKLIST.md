@@ -5,7 +5,7 @@ the piece. **E** = looked at in the pictures and answered in words. One rule liv
 the file that owns them, and that file wins.
 
 ## The file
-- [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal (`final_check` stl.*, voids)
+- [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal; a hollow drains by a 2 mm hole or more (`final_check` stl.*, voids, hollow.drain)
 - [ ] M Millimetres, true size, no shrinkage added unless ordered (`export.shrink_factor`)
 - [ ] M 3DM holds the same metal, every stone and every bought finding (`final_check` 3dm.*)
 - [ ] M Surface fine enough to polish: no facets a customer can see (`cad/quality` detail, surface)
