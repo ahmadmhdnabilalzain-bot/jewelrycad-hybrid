@@ -230,7 +230,7 @@ parts:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle'
       - 'analysis/CONVENTIONS.md#3. Stone settings?Tube'
     skills: [agent/skills/stones.md, agent/skills/heads.md]
-    tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py']
+    tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py', 'engine/bench/part_library/flush.py#set']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true
@@ -249,7 +249,7 @@ parts:
     stones: true
     rules: ['knowledge/expert/bench_setting/engine_defaults.yaml#channel']
     skills: [agent/skills/stones.md]
-    tools: ['engine/cad/rows.py']
+    tools: ['engine/cad/rows.py', 'engine/bench/part_library/channel.py#along']
   - match: [head.halo, gallery.hidden_halo]
     stage: 3
     stones: true
@@ -307,7 +307,7 @@ parts:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Engine floor'
     skills: [agent/skills/wires.md, agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/part_library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
+    tools: ['engine/bench/part_library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire', 'engine/bench/part_library/gallery.py#ring']
   - match: [openwork.lattice, openwork.pierced_sheet, motif.star_rosette, motif.quatrefoil, motif.sunburst]
     stage: 2
     fine: true
