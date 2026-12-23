@@ -63,3 +63,9 @@ pieces' own, in mm; finish of the back is not recorded for the designer files.
   be left matte on purpose (judgement).
 - **Check:** render the back and the side (`bench.look`), matt and raking; every face there was chosen. A raw boolean cut,
   a step, a blank plate under an ornate front, or a knife edge means it is not done (judgement).
+
+## What the masters do with the back and side
+
+- **The side is seen:** in three-quarter view the depth steps, gallery and hinge show. Give the side a designed profile (a taper, a moulding, pierced arches), not a straight extrusion wall; check a 45 degree render (judgement).
+- **Schools differ:** kundan work draws the back in enamel as a second front ([styles eastern](styles_eastern.md)); backless enamel is finished on both faces ([V&A](https://www.vam.ac.uk/articles/objects-of-beauty-art-nouveau-glass-and-jewellery)); sheet and antique gold work closes the back plain; volume schools hollow it smooth and round the rim; engraved schools carry the texture to the edge and stop with a plain field (judgement). Pick the one the front belongs to.
+- **Hinges and joints as ornament:** where a joint must show, make it a designed column or knuckle row, as the beaded hinge of the Byzantine bracelet (Met 468419).
