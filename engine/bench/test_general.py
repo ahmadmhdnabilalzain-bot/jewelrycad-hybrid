@@ -36,6 +36,15 @@ def test_the_body_comes_out_posed_and_sized():
     assert report["blemish"]["pass"], report["blemish"]
 
 
+def test_a_draft_is_coarser_and_says_it_is_ungraded():
+    sketch = _form()
+    pose = C.stand(sketch, C.find_hole(sketch, (0, 0, 1)), BORE, head=(4.35, -2.0, 1.0))
+    full, _ = G.general(sketch, pose, BORE)
+    metal, report = G.general(sketch, pose, BORE, draft=True)
+    assert metal.is_watertight and len(metal.faces) < 0.6 * len(full.faces), (len(metal.faces), len(full.faces))
+    assert report["draft"] is True and report["blemish"] == {"graded": False}, report
+
+
 def test_surface_the_form_never_had_is_refused_with_its_area_and_place():
     """A form with a hole far wider than the finger gets an inner band it never had: not the same piece."""
     wide = trimesh.creation.torus(12.0, 1.2, major_sections=180, minor_sections=48)

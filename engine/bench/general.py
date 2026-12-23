@@ -19,16 +19,20 @@ from .clay import Pose, Sketch
 
 
 def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: str = "ring",
-            bodies: int = 1) -> tuple[trimesh.Trimesh, dict]:
+            bodies: int = 1, draft: bool = False) -> tuple[trimesh.Trimesh, dict]:
     """(metal, report) of the posed sketch rebuilt as one smooth closed body, mm, piece frame. `bore_mm`: the finger
     hole of a ring or bangle. Raises ValueError where the body would not be the sketch's shape: walls that add too
-    much metal, or surface the sketch does not have (the blemish check)."""
+    much metal, or surface the sketch does not have (the blemish check).
+
+    `draft`: about half the time, to see the shape and its distances. Its surface is too coarse to grade or deliver."""
     if kind == "ring" and not bore_mm:
         raise ValueError("a ring needs its finger size (bore_mm)")
     posed = trimesh.Trimesh(pose.place(sketch.mesh.vertices), sketch.mesh.faces, process=False)
     result = freeform.build(posed, Request(part=kind, kind=kind, size_mm=float(np.ptp(posed.bounds, axis=0).max()),
                                            finger_hole=FingerHole(bore_mm) if bore_mm else None, bodies=bodies,
-                                           framed=True))
+                                           framed=True, draft=draft))
+    if draft:
+        return result.mesh, {**result.report, "draft": True, "blemish": {"graded": False}}
     blemish = freeform_blemish.check(result.mesh, result.placed)
     if not blemish["pass"]:
         worst = ", ".join(f"{p['mm2']} mm2 at {p['at']}" for p in blemish["worst"][:3])

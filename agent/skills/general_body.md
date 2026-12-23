@@ -14,6 +14,9 @@ metal, report = general.general(sketch, pose, bore_mm)      # kind='pendant', 'b
 report['p99_from_sketch_mm'], report['sketch_missed_p99_mm']   # the body's distance from the form, and back
 ```
 
+`general(..., draft=True)` takes about half the time: look at it and read its distances, then build without it.
+A draft is not checked for blemishes and is never delivered or signed off.
+
 ## Use it for
 Chunky sculpted solids: a heavy figure or beast head ring, a domed or faceted mass, sections of 1 mm and more.
 

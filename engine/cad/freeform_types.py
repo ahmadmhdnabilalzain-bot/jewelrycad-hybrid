@@ -118,6 +118,7 @@ class Request:
     shape_floor_mm: float = SHAPE_FLOOR_MM
     bodies: int = 1                # separate bodies the piece is made of (a pair of earrings: 2)
     karat: int = 18
+    draft: bool = False            # coarser grid and faces, about half the time: to look at and measure, never delivered
     framed: bool = False           # the sketch already stands in the canonical frame at the ordered size (the ring's
     #                                hole on its axis at id_mm): it is placed as given, so places measured on it hold
 
