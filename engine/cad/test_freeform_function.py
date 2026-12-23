@@ -178,6 +178,45 @@ def test_sleeve_adds_no_flange_on_a_tapering_band():
     assert widest <= 1.1, widest
 
 
+def width_at(man, x, z):
+    """Metal intervals along the finger axis at (x, z): [(y0, y1), ...]."""
+    ys = sorted(-6.0 + 12.0 * h.distance for h in man.ray_cast((x, -6.0, z), (x, 6.0, z)))
+    return list(zip(ys[::2], ys[1::2]))
+
+
+def test_the_fill_keeps_a_split_shank_open():
+    """rg154: the sleeve spanned both arms of a split shank and filled the slot between them (FF-04)."""
+    arms = [torus(9.6, 0.5).translate((0, y, 0)) for y in (-1.2, 1.2)]
+    bridge = m3d.Manifold.cube((2.0, 3.0, 1.0), True).translate((0, 0, 9.6))
+    man, _, _ = built("split_shank", m3d.Manifold.batch_boolean([*arms, bridge], m3d.OpType.Add),
+                      finger_hole=FingerHole(17.0))
+    one_body(man)
+    for x, z in ((0.0, -9.0), (9.0, 0.0), (-9.0, 0.0)):  # in the arms, away from the bridge
+        got = width_at(man, x, z)
+        assert len(got) == 2 and got[1][0] - got[0][1] > 1.0, (x, z, got)
+
+
+def test_the_fill_under_an_overhanging_head_is_as_wide_as_the_hoop():
+    """CB03: under a head with no band of its own the sleeve was as wide as the head: a flat slab (FF-04)."""
+    open_top = torus(9.6, 1.0) - m3d.Manifold.cube((7.0, 6.0, 6.0), True).translate((0, 0, 10.0))
+    head = m3d.Manifold.cube((9.0, 8.0, 2.0), True).translate((0, 0, 10.6))
+    man, _, _ = built("overhang", open_top + head, finger_hole=FingerHole(17.0))
+    one_body(man)
+    got = width_at(man, 0.0, 9.0)  # between the bore and the head
+    assert len(got) == 1 and got[0][1] - got[0][0] <= 2.5, got
+
+
+def test_a_hollow_under_the_head_stays_open():
+    """CB03: the fill ran from the finger to the far wall of a hollow head and made it a solid block (FF-04)."""
+    dome = m3d.Manifold.sphere(7.0, 96) - m3d.Manifold.sphere(5.5, 96)
+    dome = (dome ^ m3d.Manifold.cube((16.0, 16.0, 8.0), True).translate((0, 0, 4.0))).translate((0, 0, 8.6))
+    man, _, _ = built("hollow_head", torus(9.6, 1.0) - m3d.Manifold.sphere(5.6, 96).translate((0, 0, 8.6)) + dome,
+                      finger_hole=FingerHole(17.0))
+    one_body(man)
+    hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (0, 0, 30)))
+    assert abs(hits[0] - 8.5) < 2e-3 and hits[1] - hits[0] < 2.0 and hits[2] - hits[1] > 2.0, hits
+
+
 def test_finger_hole_in_a_plate():
     man, _, _ = built("plate_ring", disc(11.0, 2.0).rotate((90, 0, 0)), finger_hole=FingerHole(17.0))
     one_body(man)
