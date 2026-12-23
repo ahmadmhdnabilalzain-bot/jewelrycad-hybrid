@@ -1,25 +1,21 @@
 """Where a finished piece stands among the designers' files of its kind of work: inside, below, above.
 
     from bench import standard
-    m = standard.measure(metal)                                  # any closed mesh, mm
+    m = standard.measure(metal, walls=True)                      # any closed mesh, mm
     report = standard.grade(m, standard.works_of(reading['elements']), photo_found=None)
-    print(report.text()); report.stops                           # lines that should stop a sign-off
+    print(report.text())                                         # what is poorer than every designer file, and what to do
 
     python -m bench.standard piece.stl --reading reading.yaml    # or --works openwork,pave; from engine/
     python -m bench.standard piece.stl --works sculpted --photo cut.png --camera camera.json
     python -m bench.standard --write                             # the ranges of agent/STANDARD.md, from the table
 
 The ranges are read from analysis/standard/files.csv, one row per designer file measured by `measure` above; only rows
-whose status is `good` set a bar. What the sign-off already grades (walls, casting floors, the house polish bar of
-finish_metrics.HOUSE, print detail) is not repeated here.
+whose status is `good` set them. It reports and stops nothing: a range is what the designers did, not a floor. Casting
+floors and the house polish bar (finish_metrics.HOUSE) stay with the sign-off.
 
 Richness is held against the photo first: `photo_found` is bench.edges.compare's share of the photo's lines that the
 build has. At PHOTO_FOUND or over, a piece with less detail than the designers' is what the photo shows, not a fault.
 A piece read as plain has no richness to be graded on.
-
-A STOP is told apart from a note: it fires only for a piece read as openwork or filigree that has no opening at all
-(and no photo says it should have none). A share of the designers' poorest is no stop: a bold piece with a few large
-windows, or smooth wide bars, is honest openwork and no designer file is of that kind.
 """
 from __future__ import annotations
 
@@ -48,30 +44,36 @@ FINE_MM, DETAIL_MM, COARSE_MM = 0.15, 0.4, 1.0
 BODY_MM3 = 0.05            # smaller shells are debris, not parts
 PHOTO_FOUND = 0.8          # not calibrated against readers: see agent/STANDARD.md
 
-# metric -> (what it says, which side is worse: 'low', 'high' or 'both')
+# metric -> (what it says, which side is poorer: 'low', 'high' or 'both', what to do about it)
 METRICS = {
-    'detail_fine': ('share of the surface with detail within 0.15 mm (beads, grain, cut lines)', 'both'),
-    'detail': ('share of the surface with detail within 0.4 mm', 'both'),
-    'surface_per_envelope': ('metal surface per surface of its envelope (convex hull)', 'both'),
-    'openings_per_cm2': ('openings right through, per cm2 of metal surface', 'both'),
-    'beads_per_cm2': ('beads and claw tips per cm2 of metal surface', 'both'),
-    'bead_size_cv': ('spread of bead size (standard deviation / mean)', 'high'),
-    'relief_mm': ('relief depth within 1 mm, deepest tenth of places, mm', 'both'),
-    'crispness': ('edge crispness, 1 = a knife edge', 'low'),
-    'polish_um': ('ripple of the surface away from edges, um', 'high'),
-    'back_polish_um': ('the same on the hidden side (inside a ring, the plainer face of a flat piece), um', 'high'),
+    'detail_fine': ('share of the surface with detail within 0.15 mm (beads, grain, cut lines)', 'low',
+                    'add the fine work the photo shows: grain, beads, cut lines'),
+    'detail': ('share of the surface with detail within 0.4 mm', 'low',
+               'break the broad smooth faces up with the detail the photo shows'),
+    'surface_per_envelope': ('metal surface per surface of its envelope (convex hull)', 'low',
+                             'build the forms in depth: openings, layers, carved faces'),
+    'openings_per_cm2': ('openings right through, per cm2 of metal surface', 'low',
+                         'cut more openings right through, where the photo shows them'),
+    'beads_per_cm2': ('beads and claw tips per cm2 of metal surface', 'low', 'set the beads closer, in full rows'),
+    'bead_size_cv': ('spread of bead size (standard deviation / mean)', 'high', 'make the beads one size'),
+    'relief_mm': ('relief depth within 1 mm, deepest tenth of places, mm', 'low', 'raise the relief'),
+    'crispness': ('edge crispness, 1 = a knife edge', 'low', 'keep a crisp edge where one form lies over another'),
+    'wall_wire_p1': ('thinnest wire (1st percentile), mm', 'low', 'thicken the thinnest wires'),
+    'wall_plate_p1': ('thinnest plate (1st percentile), mm', 'low', 'thicken the thinnest walls'),
+    'polish_um': ('ripple of the surface away from edges, um', 'high', 'smooth the surfaces'),
+    'back_polish_um': ('the same on the hidden side (inside a ring, the plainer face of a flat piece), um', 'high',
+                       'finish the inside and the back like the front'),
 }
 RICHNESS = frozenset({'detail_fine', 'detail', 'surface_per_envelope', 'openings_per_cm2', 'beads_per_cm2', 'relief_mm'})
-FINISH = ('polish_um', 'back_polish_um')
+FINISH = ('wall_wire_p1', 'wall_plate_p1', 'polish_um', 'back_polish_um')
 WORKS = {
     'plain': ('crispness', *FINISH),
     'stones': ('crispness', *FINISH),
-    'pave': ('beads_per_cm2', 'bead_size_cv', 'detail', *FINISH),
-    'openwork': ('openings_per_cm2', 'detail', 'surface_per_envelope', *FINISH),
-    'filigree': ('openings_per_cm2', 'detail_fine', 'detail', 'surface_per_envelope', *FINISH),
+    'pave': ('beads_per_cm2', 'bead_size_cv', 'detail', 'crispness', *FINISH),
+    'openwork': ('openings_per_cm2', 'detail', 'surface_per_envelope', 'crispness', *FINISH),
+    'filigree': ('openings_per_cm2', 'detail_fine', 'detail', 'surface_per_envelope', 'crispness', *FINISH),
     'sculpted': ('detail', 'relief_mm', 'crispness', *FINISH),
 }
-PIERCED = frozenset({'openwork', 'filigree'})       # works that stop when nothing goes through
 
 
 @dataclass(frozen=True)
@@ -95,12 +97,10 @@ class Row:
 class Report:
     works: tuple[str, ...]
     rows: list[Row]
-    stops: list[str]
 
     def text(self) -> str:
         out = [f'standard of the designers\' files, work: {", ".join(self.works)}']
         out += [row.line() for row in self.rows]
-        out += [f'STOP {s}' for s in self.stops]
         return '\n'.join(out)
 
 
@@ -304,32 +304,30 @@ def grade(m: dict, works, without: str | None = None, photo_found: float | None 
                     high, high_file = was[1], was[3]
             spans[metric] = (low, high, low_file, high_file)
     photo_shows_no_more = photo_found is not None and photo_found >= PHOTO_FOUND
-    rows, stops = [], []
+    rows = []
     for metric, (low, high, low_file, high_file) in spans.items():
         value = m.get(metric)
         if value is None:
             continue                    # nothing to read it on (no beads, no edge): not graded
         verdict, why = _verdict(metric, value, low, high), ''
         if verdict != 'inside':
-            why = METRICS[metric][0]
-        if verdict == 'below' and metric in RICHNESS:
-            if photo_shows_no_more:
-                verdict = 'photo'
-                why = f'less than the designers\', but the build has {photo_found:.0%} of the photo\'s lines'
-            else:
-                why += '; no photo was compared' if photo_found is None else \
-                    f'; the build has only {photo_found:.0%} of the photo\'s lines'
-                if metric == 'openings_per_cm2' and value == 0 and (pierced := sorted(PIERCED & set(works))):
-                    stops.append(f'{metric} 0: a piece read as {" and ".join(pierced)} has no opening at all')
+            said, _, todo = METRICS[metric]
+            why = f'{said}. Do: {todo}'
+            if metric in RICHNESS:
+                if photo_shows_no_more:
+                    verdict = 'photo'
+                    why = f'less than the designers\', but the build has {photo_found:.0%} of the photo\'s lines'
+                else:
+                    why += ' (no photo was compared)' if photo_found is None else \
+                        f' (the build has {photo_found:.0%} of the photo\'s lines)'
         rows.append(Row(metric, value, low, high, low_file, high_file, verdict, why))
-    return Report(works, rows, stops)
+    return Report(works, rows)
 
 
-def sign_off_lines(metal: trimesh.Trimesh, elements, photo_found: float | None = None) -> tuple[list[str], list[str]]:
-    """(failing, notes) for bench.checklist.sign_off: what stops the piece, and what is only told."""
-    report = grade(measure(metal), works_of(elements), photo_found=photo_found)
-    return ([f'standard: {s}' for s in report.stops],
-            [f'standard: {r.line()}' for r in report.rows if r.verdict != 'inside'])
+def sign_off_lines(metal: trimesh.Trimesh, elements, photo_found: float | None = None) -> list[str]:
+    """Notes for bench.checklist.sign_off: what is poorer than the designers' files. Never a failure."""
+    report = grade(measure(metal, walls=True), works_of(elements), photo_found=photo_found)
+    return [f'standard: {r.line()}' for r in report.rows if r.verdict != 'inside']
 
 
 # ---- the page -----------------------------------------------------------------------------------------------------
@@ -341,7 +339,7 @@ def _lines(work: str) -> str:
         if worse == 'high':
             span = f'no more than {high:g} ({high_file}); the best is {low:g} ({low_file})'
         elif worse == 'low':
-            span = f'at least {low:g} ({low_file}); the best is {high:g} ({high_file})'
+            span = f'at least {low:g} ({low_file}); the highest is {high:g} ({high_file})'
         else:
             span = f'{low:g} ({low_file}) to {high:g} ({high_file})'
         out.append(f'- `{metric}` {span}: {METRICS[metric][0]}.')
@@ -365,7 +363,6 @@ def main(argv=None) -> int:
     p.add_argument('--reading', help='reading.yaml of the piece (bench.reading)')
     p.add_argument('--photo', help='the cut-out photo the camera was found on')
     p.add_argument('--camera', help='camera json of bench.camera, with --photo')
-    p.add_argument('--walls', action='store_true')
     p.add_argument('--json', action='store_true', help='print the measures only')
     p.add_argument('--write', action='store_true', help='write the ranges of agent/STANDARD.md from the table')
     a = p.parse_args(argv)
@@ -375,7 +372,7 @@ def main(argv=None) -> int:
     if not a.stl:
         p.error('give an STL, or --write')
     metal = load(a.stl)
-    m = measure(metal, walls=a.walls)
+    m = measure(metal, walls=True)
     if a.json:
         print(json.dumps(m))
         return 0
@@ -392,7 +389,7 @@ def main(argv=None) -> int:
         found = edges.compare(a.photo, Camera.load(a.camera), metal).photo_found
     report = grade(m, works, photo_found=found)
     print(report.text())
-    return 1 if report.stops else 0
+    return 0
 
 
 if __name__ == '__main__':

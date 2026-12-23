@@ -66,27 +66,11 @@ def test_stripped_openwork_is_below_and_says_why():
     report = standard.grade(measured()['disc'], ('openwork',))
     below = {r.metric: r for r in report.rows if r.verdict == 'below'}
     assert {'openings_per_cm2', 'detail'} <= set(below)
-    assert 'openings' in below['openings_per_cm2'].why
-    assert any('openings_per_cm2' in s for s in report.stops)
-
-
-def test_openwork_is_not_stopped():
-    assert not standard.grade(measured()['lattice'], ('openwork',)).stops
-
-
-def test_bold_openwork_with_few_large_windows_is_not_stopped():
-    """No designer file is this bold: fewer openings than theirs is told, never a stop."""
-    disc = m3d.CrossSection.circle(9.0, 128)
-    windows = [m3d.CrossSection.circle(3.0, 64).translate((x, y)) for x in (-4.0, 4.0) for y in (-4.0, 4.0)]
-    bold = standard.measure(mesh((disc - m3d.CrossSection.compose(windows)).extrude(0.8)))
-    report = standard.grade(bold, ('openwork',))
-    assert {r.metric: r.verdict for r in report.rows}['openings_per_cm2'] == 'below'
-    assert not report.stops, report.stops
+    assert 'cut more openings' in below['openings_per_cm2'].why
 
 
 def test_plain_band_is_not_blamed_for_richness():
     report = standard.grade(measured()['band'], ('plain',))
-    assert not report.stops
     assert not failing(report) & standard.RICHNESS
 
 
@@ -107,7 +91,6 @@ def test_a_back_left_rough_is_told():
     report = standard.grade(standard.measure(rough_inside(band())), ('plain',))
     said = {r.metric: r for r in report.rows}
     assert said['back_polish_um'].verdict == 'above', said['back_polish_um'].line()
-    assert not report.stops
 
 
 def test_the_brief_shows_the_standard_of_the_work_at_hand():
@@ -120,13 +103,36 @@ def test_the_brief_shows_the_standard_of_the_work_at_hand():
 
 def test_photo_that_shows_no_more_detail_is_not_blamed():
     report = standard.grade(measured()['disc'], ('openwork',), photo_found=0.95)
-    assert not report.stops
     assert not any(r.verdict == 'below' for r in report.rows if r.metric in standard.RICHNESS)
     assert any('photo' in r.why for r in report.rows)
 
 
 def test_photo_with_lines_the_build_lacks_still_blames():
-    assert standard.grade(measured()['disc'], ('openwork',), photo_found=0.3).stops
+    report = standard.grade(measured()['disc'], ('openwork',), photo_found=0.3)
+    assert 'openings_per_cm2' in {r.metric for r in report.rows if r.verdict == 'below'}
+
+
+def test_more_than_the_designers_is_not_poorer():
+    report = standard.grade(measured()['band'] | {'openings_per_cm2': 500.0, 'detail': 1.0}, ('openwork',))
+    assert not failing(report) & {'openings_per_cm2', 'detail'}
+
+
+def test_a_wall_thinner_than_all_designers_is_named():
+    report = standard.grade(measured()['band'] | {'wall_plate_p1': 0.02}, ('openwork',))
+    said = {r.metric: r for r in report.rows}['wall_plate_p1']
+    assert said.verdict == 'below' and 'thicken' in said.why, said.line()
+
+
+def test_the_sign_off_is_only_told():
+    notes = standard.sign_off_lines(solid_disc(), [{'name': 'openwork.lattice', 'technique': 'openwork.lattice'}])
+    assert any('openings_per_cm2' in n and 'cut more openings' in n for n in notes), notes
+
+
+def test_the_page_says_why_each_weak_file_is_left_out():
+    page = standard.PAGE.read_text(encoding='utf-8')
+    for name in (r['file'] for r in standard.table() if r['status'] == 'weak'):
+        assert name.removesuffix('.stl').split(' with ')[0] in page, name
+    assert 'mermaid' in page
 
 
 def test_an_unknown_work_is_refused():
@@ -143,13 +149,6 @@ def test_works_come_from_the_reading():
                 {'name': 'head.prong_4', 'technique': 'plain'}, {'name': 'motif.animal', 'technique': 'sculpted'},
                 {'name': 'shank.pave', 'technique': 'pave.bead_set'}]
     assert standard.works_of(elements) == ('filigree', 'pave', 'plain', 'sculpted', 'stones')
-
-
-def test_no_good_file_left_out_is_stopped():
-    """Each good file against the bars of the others: a stop that fires on a designer's file is no stop."""
-    false_stops = [(f['file'], work, s) for work in standard.WORKS for f in standard.files(work)
-                   for s in standard.grade(f, (work,), without=f['file']).stops]
-    assert false_stops == []
 
 
 def test_weak_files_set_no_bar():
@@ -190,14 +189,12 @@ def _stripped(m: trimesh.Trimesh, blur_mm: float = 0.3, pitch: float = 0.08) -> 
 
 
 def test_designer_file_is_inside_and_its_stripped_copy_below():
-    """A stripped copy that keeps some large gaps is told, not stopped (bold openwork is honest): see grade."""
     if not DESIGNERS:
         print('skipped: STANDARD_DESIGNER_DIR not set (the designers\' files are not in the repository)')
         return
     for name, work in (('5 (7).stl', 'openwork'), ('1 KOCANLi.stl', 'filigree')):
         original = _designer(name)
         good = standard.grade(standard.measure(original), (work,), without=name)
-        assert not good.stops, (name, good.stops)
         bad = standard.grade(standard.measure(_stripped(original)), (work,), without=name)
         below = {r.metric: r for r in bad.rows if r.verdict == 'below'}
         # not 'detail': thin openwork is all edges, so its detail share stays high when stripped
