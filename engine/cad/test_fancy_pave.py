@@ -1,6 +1,7 @@
 """Self-check for engine/cad/fancy_pave.py: square-cut stones paved in a grid on a band, a shared claw at every corner.
 
 - rows x columns of stones stand on the band, none touching its neighbour
+- beads 0.45 mm at most up to 2 mm stones, 0.6 at 3 mm, all inside the band, which keeps a raised edge on both sides
 - on the exported STL every stone is held and the ring casts (setting_proof), princess, radiant, asscher and emerald
 - a cut, a size, a row count or an arc outside the range is refused with what to change
 Run: cd engine && PYTHONPATH=. python -P cad/test_fancy_pave.py"""
@@ -13,7 +14,8 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from cad import fancy_pave as FP, setting_proof as SP
+import seats
+from cad import fancy_pave as FP, quality as Q, setting_proof as SP
 from cad.types import PlanGap
 
 warnings.filterwarnings("ignore")
@@ -31,6 +33,33 @@ def test_grid_holds_and_casts_on_the_exported_ring():
         assert near >= min(L, W) + 0.1, (shape, L, W, near)
         problems = SP.problems(ring)
         assert not problems, (shape, L, W, rows, arc, problems[:4])
+
+
+def top_at(shape, y: float) -> float:
+    """The band's outer radius at the top of the ring, `y` along the finger."""
+    top = []
+    for loop in shape.rotate((0, -90, 0)).slice(0.0).to_polygons():  # (radius, finger axis), the radius as -x
+        for p, q in zip(loop, np.roll(loop, -1, axis=0)):
+            if (p[1] > y) != (q[1] > y):
+                top.append(-(p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])))
+    return max(top)
+
+
+def test_small_beads_on_the_metal_between_two_edges():
+    for shape, L, W, rows, arc in CASES:
+        ring = FP.build(shape, L, W, 17.3, rows=rows, arc_deg=arc)
+        side = max(L, W)
+        assert ring.meta["bead_d"] <= (0.45 if side <= 2.0 else 0.45 + 0.15 * (side - 2.0)) + 1e-6, (shape, side, ring.meta)
+        band, beads = (p.shape.to_mesh().vert_properties[:, :3] for p in ring.parts)
+        half = np.abs(band[:, 1]).max()
+        assert np.abs(beads[:, 1]).max() <= half - FP.EDGE_MM + 1e-3, (shape, "a bead hangs over the edge")
+        edge = top_at(ring.parts[0].shape, half - 0.06) - top_at(ring.parts[0].shape, 0.0)
+        assert edge >= 0.08, (shape, "no raised edge along the sides", round(float(edge), 3))
+        mesh, stones = SP._exported(ring)
+        rows_ = Q.stone_checks(seats.trimesh_to_manifold(mesh), stones, expected=len(stones))["rows"]
+        worst = max(max(r["max_gap_deg"], r["hold_gap_deg"]) for r in rows_)
+        assert worst <= 150.0, (shape, "open arc", worst)
+        print("  ", shape, side, "rows", rows, "bead", ring.meta["bead_d"], "open arc", worst)
 
 
 def refused(what, *args, **kw):

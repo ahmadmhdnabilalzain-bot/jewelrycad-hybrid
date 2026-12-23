@@ -1,5 +1,6 @@
-"""Fancy-cut pave: square-cut stones (princess, radiant, asscher, emerald) in a grid on a band, a shared claw at every
-corner of the grid, so each stone is held at its four corners; each in a seat open to the finger.
+"""Fancy-cut pave: square-cut stones (princess, radiant, asscher, emerald) in a grid on a band between two bright-cut
+edges, small beads at the corners, so each stone is held at its four corners; each in a seat open to the finger. A
+corner of the grid carries one shared bead where one reaches all its stones, else one bead to each stone.
 
     build(shape, L, W, id_mm, rows=2, arc_deg=120) -> Assembly (the band and its paving); L runs round the finger
 
@@ -12,7 +13,6 @@ import math
 import manifold3d as m3d
 import numpy as np
 
-import seat_rules
 import seats
 from cad import contour as K, heads as H, row_head as R
 from cad.types import Assembly, Part, PlanGap, StonePlacement
@@ -22,7 +22,14 @@ SIZES_MM = (1.3, 3.0)        # each side of the stone; proven (cad/test_fancy_pa
 ROWS = (1, 4)
 ARC_DEG = (30.0, 200.0)      # about the top; the back stays a sizing segment
 GAP_MM = 0.15                # girdle to girdle, round the finger and across it
-BITE_MM = 0.15               # how far a claw reaches over each corner
+BITE_MM = 0.1                # how far a bead reaches over each corner
+BEAD_MM = (0.45, 0.6)        # the bead's Ø at most: stones up to 2 mm, at 3 mm
+EDGE_MM = 0.25               # the bright-cut edge along each side, level with the girdles
+
+
+def bead_d(side: float) -> float:
+    """The bead's Ø for stones whose longer side is `side`."""
+    return BEAD_MM[0] + (BEAD_MM[1] - BEAD_MM[0]) * min(max(side - 2.0, 0.0), 1.0)
 
 
 def build(shape: str, L: float, W: float, id_mm: float, rows: int = 2, arc_deg: float = 120.0, karat: int = 18,
@@ -63,30 +70,45 @@ def build(shape: str, L: float, W: float, id_mm: float, rows: int = 2, arc_deg: 
             stones.append(StonePlacement(shape, (L, W), tuple(at), tuple(up), "prong",
                                          None if shape in H.SQUARE else tuple(along), material, "paving"))
 
-    # a claw at every node: thick enough to reach BITE_MM over the corners round it, at the height it closes
-    chamfer = H.SQUARE_CORNER[shape] * W
-    radius = seat_rules.prong_diameter(min(L, W), shape, karat) / 2
-    for _ in range(3):
-        top = H.retainer_top(min(L, W), pr["girdle"] / 2, 2 * radius)
-        half_x = (r + top) * math.tan(step / 2) - L / 2
-        radius = max(radius, math.hypot(half_x + chamfer / 2, GAP_MM / 2 + chamfer / 2) + BITE_MM)
-    lift = r * (1 / math.cos(step / 2) - 1)  # neighbouring girdle planes meet this far over the node
-    claws = []
-    for a in (np.arange(columns + 1) - columns / 2) * step:
-        up = np.array([math.sin(a), 0.0, math.cos(a)])
-        node = r * math.cos(step / 2) * up
-        for j in range(rows + 1):
-            p = node + [0.0, (j - rows / 2) * across, 0.0]
-            claws.append(m3d.Manifold.batch_hull([K.ball(R.CLAW_FOOT * radius, p + up * (under - girdle - R.FOOT_MM)),
-                                                  K.ball(radius, p + up * (lift + top - radius))]))
+    # beads: the corner of a cut stone's outline is chamfer / 2 in from the grid's corner, on both sides
+    rb = bead_d(max(L, W)) / 2
+    cut = H.SQUARE_CORNER[shape] * W / 2
+    rise = BITE_MM * pr["crown"] / (min(L, W) * (1 - pr["table"]) / 2)  # how high the crown stands where the lap ends
+    height = pr["girdle"] / 2 + rise                                   # a bead's middle over its girdle
+    low = max(under - girdle - 0.4, 0.3 + rb - girdle)                # its stem's foot, in the metal
+    half_x = (r + height) * math.tan(step / 2) - L / 2                # grid corner to a stone's side there
+    shared = math.hypot(half_x + cut, GAP_MM / 2 + cut) <= rb - BITE_MM
+    beads = []
 
-    width = rows * across + 2 * R.CLAW_FOOT * radius  # the outer claws' feet stay inside the band's sides
-    section = m3d.CrossSection.square((under, width), True).offset(-0.2, m3d.JoinType.Round).offset(
-        0.2, m3d.JoinType.Round, 2.0, 32)
-    band = m3d.Manifold.revolve(section.translate((r_in + under / 2, 0)), 4 * 48).rotate((90, 0, 0))
-    asm = Assembly(meta={"intent": {"id_mm": id_mm}, "columns": columns, "rows": rows,
-                         "claw_d": round(2 * radius, 3), "width": round(width, 3)})
+    def bead(at, up):
+        beads.append(m3d.Manifold.batch_hull([K.ball(0.9 * rb, at + up * low), K.ball(rb, at + up * height)]))
+
+    if shared:
+        for a in (np.arange(columns + 1) - columns / 2) * step:
+            up = np.array([math.sin(a), 0.0, math.cos(a)])
+            for j in range(rows + 1):
+                bead(r / math.cos(step / 2) * up + [0.0, (j - rows / 2) * across, 0.0], up)
+    else:  # one to each stone, out along its corner's diagonal
+        off = max(rb - BITE_MM, 0.0) / math.sqrt(2)
+        for s_ in stones:
+            up, at = np.array(s_.direction), np.array(s_.position)
+            along = np.array([up[2], 0.0, -up[0]])
+            for i_ in (-1.0, 1.0):
+                for k in (-1.0, 1.0):
+                    bead(at + along * i_ * (L / 2 - cut + off) + [0.0, k * (W / 2 - cut + off), 0.0], up)
+
+    reach = max(np.abs(np.asarray(b.bounding_box())[[1, 4]]).max() for b in beads)
+    half = max(reach, (rows * across - GAP_MM) / 2) + EDGE_MM
+    lip = r - r_in - under                                              # the edges stand to the girdles
+    body = m3d.CrossSection.square((under, 2 * half), True).offset(-0.1, m3d.JoinType.Round).offset(
+        0.1, m3d.JoinType.Round, 2.0, 32).translate((r_in + under / 2, 0))
+    edges = [m3d.CrossSection([[(r_in + under - 0.15, k * half), (r_in + under + lip - 0.08, k * half),
+                                (r_in + under + lip, k * (half - 0.08)), (r_in + under - 0.15, k * (half - EDGE_MM))]
+                               [::-int(k)]]) for k in (-1, 1)]
+    band = m3d.Manifold.revolve(body + edges[0] + edges[1], 4 * 48).rotate((90, 0, 0))
+    asm = Assembly(meta={"intent": {"id_mm": id_mm}, "columns": columns, "rows": rows, "bead_d": round(2 * rb, 3),
+                         "shared_beads": shared, "width": round(2 * half, 3)})
     asm.add(Part("shank", "shank", band),
-            Part("paving", "head", K.union(claws), stones, cutters,
-                 meta={"kind": "fancy_pave", "holders": len(claws)}))
+            Part("paving", "head", K.union(beads), stones, cutters,
+                 meta={"kind": "fancy_pave", "holders": len(beads)}))
     return asm
