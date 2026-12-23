@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -58,10 +59,46 @@ def _tilt(marks: dict, size) -> tuple:
     return flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
 
 
-def _posted(metal: trimesh.Trimesh, karat: int) -> tuple[trimesh.Trimesh, trimesh.Trimesh]:
-    """(the casting with its post seat, the bought post in place)."""
+def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trimesh, list]:
+    """(metal, stones) of the library's claw head for a round stone whose girdle is traced on the photo, facing +Z."""
+    from cad import heads as H
+    from cad.earring_item import solidify
+    girdle = np.asarray(element['points'], float)
+    width = round(float(np.ptp(girdle, axis=0).max()) * mm_px, 2)     # a turned girdle keeps its long axis
+    item = solidify([H.claw_head('round', width, width, n_claws=element.get('claws'), name=element['name'])],
+                    element['name'])
+    at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
+    metal = start._mesh(item.solid.translate([float(at[0]), float(at[1]), 0.0]), 'claw head')
+    stones = [placed.to_export() for placed, _ in item.stones]
+    return metal, [replace(st, position=tuple(np.add(st.position, (at[0], at[1], 0.0)).tolist())) for st in stones]
+
+
+def _gem(stone) -> trimesh.Trimesh:
+    """A round stone as it shows: for the picture's comparison only, never part of a casting."""
+    from cad import heads as H
+    size = float(np.atleast_1d(stone.size_mm)[0])
+    made = start._mesh(H.gem_solid('round', size, size), 'stone')
+    turn = trimesh.geometry.align_vectors((0, 0, 1), stone.direction)
+    turn[:3, 3] = stone.position
+    return made.apply_transform(turn)
+
+
+def _manifold(mesh: trimesh.Trimesh) -> m3d.Manifold:
+    return m3d.Manifold(m3d.Mesh(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.uint32)))
+
+
+def _posted(metal: trimesh.Trimesh, karat: int, open_back: list) -> tuple[trimesh.Trimesh, trimesh.Trimesh]:
+    """(the casting with its post seat, the bought post in place). open_back: the stones of a claw head, whose post
+    stands on a bridge bar clear of them; a face takes the boss straight."""
     import parts                                                                # the library's own, heavy to import
     made = m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32)))
+    if open_back:
+        from cad import earring_post
+        clear = m3d.Manifold()
+        for stone in open_back:
+            clear += _manifold(_gem(stone))
+        seat = earring_post.post_seat(made, karat, keep_clear=clear)
+        return start._mesh(seat.metal, 'head with its post seat'), parts.S.manifold_to_trimesh(seat.post)
     made, found, _ = parts.post_on_back(made.refine_to_length(.5), karat)          # it looks for the back among the vertices
     return start._mesh(made, 'casting with its post seat'), parts.S.manifold_to_trimesh(found[0][1])
 
@@ -98,7 +135,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
     karat = int(str(order.get('metal', order.get('karat', 18))).rstrip('k'))
     marks = spec.get('camera') or {}
     main = camera.facing(cut.size, mm_px, (cut.size[0] / 2, cut.size[1] / 2))
-    made, posts, poses, parts_out, welds = [], [], [], [], []
+    made, posts, poses, parts_out, welds, gems = [], [], [], [], [], []
     for i in range(2):
         side = SIDES[i]
         if i < len(seen):
@@ -112,17 +149,29 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
         if i < len(own) and own[i] and not (i == 1 and copy[1]):
             described = start._parts_of(dict(elements=own[i]), cut)
             drawn = [p for p in described if p['shape'] != 'stones' or p['args'].get('stones')]
-            solids = []
+            solids, set_stones = [], []
             for p in drawn:
+                if p['shape'] == 'head':
+                    element = next(e for e in own[i] if e['name'] == p['name'])
+                    metal_of_head, its = _head(element, cam, mm_px)
+                    p['plane'], p['side'] = ('top', 0.0), side
+                    solids.append(metal_of_head)
+                    set_stones += its
+                    continue
                 if p['shape'] == 'hoop':
                     raise ValueError('a hoop is a ring\'s band: an earring takes plate, dome, wire and stones')
                 p['plane'], p['side'] = ('top', 0.0), side
                 solids.append(start.solid(p['shape'], p['points'], cam, p['plane'], **p['args']))
             metal = start.join([m for p, m in zip(drawn, solids) if p['shape'] != 'stones'], welds)       # stones are not cast
             parts_out += [dict(p, side=side) for p in described]             # an unread stone field too: it is told
-            upright, post = _posted(metal, karat)
+            upright, post = _posted(metal, karat, set_stones)
+            gems.append(set_stones)
         else:                                                   # the same casting again, mirrored for a mirror pair
             upright, post = made[0].copy(), posts[0].copy()
+            gems.append([replace(st, position=tuple(np.multiply(st.position, (-1 if mirrored else 1, 1, 1)).tolist()))
+                         for st in gems[0]])
+            for q in parts_out:
+                q['copied'] = True
             if mirrored:
                 for m in (upright, post):
                     m.vertices = m.vertices * (-1, 1, 1)
@@ -142,9 +191,11 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
         back = np.linalg.inv(shift)
         made[i].apply_transform(shift)
         posts[i].apply_transform(shift)
+        gems[i] = [replace(st, position=tuple(np.add(st.position, shift[:3, 3]).tolist())) for st in gems[i]]
         poses[i] = poses[i] @ back
 
     shown = [m.copy().apply_transform(p) for i in range(2) for m, p in ((made[i], poses[i]), (posts[i], poses[i]))]
+    shown += [_gem(st).apply_transform(poses[i]) for i in range(2) for st in gems[i]]     # seen, though not cast
     width = min(cut.width, fit_photo.WIDTH)
     have = np.logical_or.reduce([fit_photo.shadow(main, s, width) for s in shown])
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / main.px_per_mm)
@@ -155,7 +206,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
         made[i].export(mesh_dir / f'{side}.ply')
         posts[i].export(mesh_dir / f'post_{side}.ply')
     kept = dict(design=order.get('design', 'design'), kind='earrings', karat=f'{karat}k', colour=order.get('colour', 'yellow'), bodies=2)
-    build = start._write_build(folder, _script(kept, main, poses))
+    build = start._write_build(folder, _script(kept, main, poses, [st for g in gems for st in g]))
     start.picture(folder, cut, mask, have, parts_out)
 
     seconds = round(time.monotonic() - t0, 1)
@@ -180,17 +231,18 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
                 flat=flat, mirrored=mirrored)
 
 
-def _script(order: dict, cam: camera.Camera, poses: list) -> str:
+def _script(order: dict, cam: camera.Camera, poses: list, stones: list) -> str:
     return '\n'.join([
         '"""A starting pair from bench.start: each casting upright in start_parts/, laid as the photo shows it by poses."""',
         'from pathlib import Path', '', 'import numpy as np', 'import trimesh', '',
-        'from bench import camera', 'from bench.checklist import Order', 'from bench.piece import Piece', '',
+        'import export', '', 'from bench import camera', 'from bench.checklist import Order', 'from bench.piece import Piece', '',
         f'CAMERA = {cam.to_dict()!r}', f'POSES = {json.dumps([p.round(6).tolist() for p in poses])}',
+        f'STONES = {[(st.shape, tuple(float(v) for v in np.atleast_1d(st.size_mm)), tuple(float(v) for v in st.position), tuple(float(v) for v in st.direction), st.setting, None if st.x_axis is None else tuple(float(v) for v in st.x_axis), st.material) for st in stones]!r}',
         "MADE = Path(__file__).resolve().parent / 'start_parts'", '', '',
         'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '',
         'def part(name):', "    return trimesh.load(MADE / f'{name}.ply')", '', '',
         'def build(photo):',
         "    metal = trimesh.util.concatenate([part('left'), part('right')])",
         "    posts = (('ear post a', part('post_left')), ('ear post b', part('post_right')))",
-        f'    return Piece(metal, [], Order(**{order!r}), camera_of(photo), [], findings=posts,',
+        f'    return Piece(metal, [export.Stone(*row) for row in STONES], Order(**{order!r}), camera_of(photo), [], findings=posts,',
         '                 poses=tuple(np.array(p) for p in POSES))', ''])

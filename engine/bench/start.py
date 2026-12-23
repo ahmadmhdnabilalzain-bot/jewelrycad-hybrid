@@ -32,7 +32,7 @@ from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo,
 from .checklist import Order
 from .flat_plate import FLOOR_MM
 
-SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval')
+SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
 BANGLE_MM = 58.0               # inner major axis, likewise
@@ -494,9 +494,11 @@ def nearest(order: dict, spec: dict) -> list[str]:
 def unfinished(parts, scale_from: str) -> list[str]:
     """The start.md lines that keep a draft from being taken for the piece."""
     seen = sum(len(p['args'].get('stones', ())) for p in parts if p['shape'] == 'stones')
+    heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
     lines = ['', '## Not finished: a draft, not the piece', '',
-             '- stones: ' + (f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
-             '; seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
+             '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
+                             f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
+             '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`"
               for p in parts if p['shape'] == 'dome' and not p['args'].get('holes')]
@@ -568,6 +570,8 @@ def start(folder) -> dict:
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
     parts = _parts_of(spec, cut)
+    if any(p['shape'] == 'head' for p in parts):
+        raise ValueError('shape: head is built for earrings only; elsewhere use engine/cad/heads.py in build.py')
     for p in (q for q in parts if q['shape'] == 'oval'):
         p['args'] = dict(made_oval)
     if any(p['shape'] == 'hoop' for p in parts) and not ringed:

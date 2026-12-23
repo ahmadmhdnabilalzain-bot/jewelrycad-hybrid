@@ -66,3 +66,5 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **A flat or domed piece seen at a slant: read the lean, do not assume face-on.** A stone's girdle: `camera: {round: [..],
   nearer: [..], length: ..}`. A bail or jump ring: `camera: {loop: {outer: [rim], inner: [rim], seen_from: above}, length:
   {ends: [[x, y], [x, y]], mm: ..}}`. An oval outline alone says nothing about the lean.
+- **A stud with one round stone**: `{shape: head, points: the girdle, claws: n}` instead of a dome or plate: the library's claw
+  head at that size, with its seat and the stone. Never draw such a stud as a slab.

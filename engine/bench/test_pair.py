@@ -138,6 +138,23 @@ def test_a_stone_field_that_reads_nothing_is_reported_not_a_crash():
         stones_on_photo.find_stones = found
 
 
+def test_a_stud_with_a_head_is_the_librarys_claw_setting_not_a_slab():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), [('ellipse', (150, 150, 350, 350)), ('ellipse', (550, 150, 750, 350))], {
+            'scale': SCALE, 'elements': [{'name': 'gem', 'shape': 'head', 'claws': 4, 'points': ring(250, 250, 89.25, 89.25)},
+                                         {'name': 'gem2', 'shape': 'head', 'claws': 4, 'points': ring(650, 250, 89.25, 89.25)}]})
+        got = start.start(folder)
+        piece = built(folder)
+        bodies = piece.metal.split(only_watertight=False)
+        assert len(bodies) == 2 and all(b.is_watertight for b in bodies)
+        assert [round(st.size_mm[0], 1) for st in piece.stones] == [7.1, 7.1], piece.stones      # 178.5 px at 25 px a mm
+        for st in piece.stones:                                             # each stone sits in its own casting
+            assert any(np.all(b.bounds[0][:2] < st.position[:2]) and np.all(st.position[:2] < b.bounds[1][:2]) for b in bodies)
+        assert bodies[0].volume < .4 * np.prod(np.ptp(bodies[0].bounds, axis=0)), 'open claw work, not a block'
+        assert got['regions']['overlap'] > .9, got['regions']                  # the stones are part of what is seen
+        assert not got['flat'] and '2 stones set in library claw heads' in (folder / 'start.md').read_text()
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
