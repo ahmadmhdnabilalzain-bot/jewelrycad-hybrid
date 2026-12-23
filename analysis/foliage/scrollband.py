@@ -20,11 +20,11 @@ from bench import camera, checklist, foliage as F, forms, look, trace, wires  # 
 
 GROUND = band.FIELD_T - 0.05                    # mm over the bore: the carving's ground, just under the field's face
 AXIS = 4.65                                     # s of the fleur's middle line
-ROLL = .14                                      # mm: the rounded edge of a carved leaf
-FULL = 1.22                                     # traced widths are a blade's bright middle; its edges are fainter
+ROLL = .06                                      # mm: the rounded edge of a carved leaf
+FULL = 1.35                                     # traced widths are a blade's bright middle; its edges are fainter
 STYLE = F.Style(rise_mm=.24, layer_mm=.05, tilt_mm=(0, .08), arch_mm=.08, cup_mm=-.14, hollow_mm=.07, fade=.35,
-                ridge_mm=.12, ridge_half_mm=.10, flutes=1, flute_mm=.07, flute_half_mm=.07, wall_mm=.25, lip_mm=0,
-                back_mm=.35, tip_mm=.22)
+                ridge_mm=.12, ridge_half_mm=.10, point_mm=.8, wall_mm=.25, lip_mm=0,
+                back_mm=.35, tip_mm=.16)
 # the two round drops beside the fleur: (s, v, height over the ground, radius), root first
 DROP = [(2.68, .42, .16, .11), (2.50, .90, .26, .24), (2.40, 1.18, .24, .19)]
 
@@ -113,7 +113,7 @@ def mesh(man) -> trimesh.Trimesh:
 
 def whole(relief: trimesh.Trimesh) -> trimesh.Trimesh:
     man = manifold(relief) + band.rail_band()
-    man = max((man - wires.finger_hole(band.BORE)).decompose(), key=lambda q: q.volume()).simplify(band.SIMPLIFY)
+    man = max((man - wires.finger_hole(band.BORE)).decompose(), key=lambda q: q.volume()).simplify(1e-4)                  # coarser merging fails the facet-turn bar
     return mesh(man)
 
 
