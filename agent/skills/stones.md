@@ -25,6 +25,10 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
 
 Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true size; `shrink_factor` scales on request.
 
+Stock left above a stone's table is normal in a casting: the setter trims it. In the designers' practice files uncut bead
+posts stand 0.67 to 1.27 mm over the table (2 files, 13 seats, stones about 1.1 mm; table taken as seat mouth + 0.17 x
+stone). Claw heights were not measured.
+
 ## A fancy cut's seat in a plate or a sculpted form
 `seats.fancy_seat(shape, L, W, frame, depth)` cuts it for every cut the 3DM draws (`export.CUTS`): oval, pear, marquise,
 cushion, wedge, princess, emerald, radiant, asscher, heart, baguette, lozenge, trillion (a point at +x of `frame`). It
