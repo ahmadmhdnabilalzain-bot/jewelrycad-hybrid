@@ -263,8 +263,10 @@ for the customer and into the spec sheet (`Piece.remarks`); a `build.py` of your
 1. Ask for one close photo of the stones, or their size or carat. `stones_on_photo.closer(across_px, px_per_mm,
    width_px)` says how close: the widest the frame may be for 100 px a stone (`doubt` already carries it).
 2. If the customer has neither: the count and places stay as marked on the photo, stones alike take the nearest sold size,
-   and `doubt` says "stone size estimated from the photo, X mm, range Y to Z". The range is 0.79 to 1.19 of the marks (95
-   in 100 of 161 blind marks on renders; the worst was 1.7 times short; on 68 later stones it held 62, so 91 in 100). Lay `over_photo` beside the photo: the same stones
+   and `doubt` says "stone size estimated from the photo, X mm, range Y to Z". The range is 0.78 to 1.22 of the marks (223
+   of 229 blind marks on renders; the worst was 1.7 times short; not yet proven on a set that did not set it). Where it
+   spans more than two sold sizes the sheet says "please confirm the stone size before casting": do not call the piece
+   finished without the answer. Lay `over_photo` beside the photo: the same stones
    at the same places. The sheet keeps the word "estimated": never write the size as measured.
 
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the

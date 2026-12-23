@@ -647,9 +647,9 @@ COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands
 # TODO: renders only; measure again when photos with known stone sizes are marked
 CALIBRATED = {'prong': (.957, 1.017)}
 MIN_PX = 100            # under it errors reached 41 % on phone-like renders
-# True over marked for any setting and size, the narrowest span with 95 of 100 of 161 blind marks on renders. The worst
-# mark was 1.7 times short. It goes with an estimated size, which is never a measured one
-ESTIMATE = (.785, 1.191)
+# True over marked for any setting and size: the narrowest span with 97 of 100 of 229 blind marks on renders (223 inside;
+# the worst mark was 1.7 times short). It goes with an estimated size, which is never a measured one
+ESTIMATE = (.784, 1.222)
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
@@ -719,6 +719,8 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, sett
         stated = ' and '.join(_mm(m) for m in each)
         said.append(f'size not readable from this photo: {near}give the stone size or carat ({unread.sum()} of {len(edge)} stones); '
                     f'without that: stone size estimated from the photo, {stated} mm, range {_mm(low)} to {_mm(high)} mm')
+        if high > seats.MELEE_MM[-1] or sum(low <= m <= high for m in seats.MELEE_MM) > 2:     # too wide to cast on
+            said.append('please confirm the stone size before casting, the piece is not finished without it')
     ranged = ~unread & flags
     if ranged.any():
         lo, hi = (_mm(x / px_per_mm) for x in (span[ranged, 0].min(), span[ranged, 1].max()))

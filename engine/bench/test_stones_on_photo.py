@@ -551,7 +551,8 @@ def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
         other = _row(41, setting=setting)
         assert _unreadable(other) and np.allclose(other.seen_px, 40), (setting, other.doubt)
         assert other.doubt == ('size not readable from this photo: give the stone size or carat (3 of 3 stones); without that: '
-                               'stone size estimated from the photo, 2.0 mm, range 1.57 to 2.38 mm'), other.doubt
+                               'stone size estimated from the photo, 2.0 mm, range 1.57 to 2.44 mm; please confirm the stone size '
+                               'before casting, the piece is not finished without it'), other.doubt
     try:
         _row(41, setting='claw')
     except ValueError as e:
@@ -602,7 +603,17 @@ def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
     assert np.isclose(got.seen_px[0], 100), got.seen_px          # 2.475 mm: estimated as the sold 2.5
     assert got.doubt == ('size not readable from this photo: send a closer photo (1.1 times closer: the whole frame at most '
                          '9 mm wide), or give the stone size or carat (1 of 2 stones); without that: stone size estimated '
-                         'from the photo, 2.5 mm, range 1.94 to 2.95 mm; size uncertain: 2.87 to 3.05 mm (1 of 2 stones)'), got.doubt
+                         'from the photo, 2.5 mm, range 1.94 to 3.02 mm; please confirm the stone size before casting, the piece is not '
+                         'finished without it; size uncertain: 2.87 to 3.05 mm (1 of 2 stones)'), got.doubt
+
+
+def test_an_estimate_within_two_sold_sizes_needs_no_confirmation():
+    was, S.ESTIMATE = S.ESTIMATE, (.99, 1.01)
+    try:
+        got = _row(41, setting='pave')
+    finally:
+        S.ESTIMATE = was
+    assert 'estimated from the photo' in got.doubt and 'confirm the stone size' not in got.doubt, got.doubt
 
 
 def test_how_close_the_camera_must_come_is_said_in_frame_width():
