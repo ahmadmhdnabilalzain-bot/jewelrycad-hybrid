@@ -24,3 +24,7 @@
 | 55 | wrong tool output | stone plan read "natural ruby": a red stone must be `ruby_cz`, not `ruby`, or the order's zirconia is lost. METHOD shows only `Stone(material='emerald')` |
 | 63 | compared, three readers (round 2) | 0 of 3 pass on one main element: collars WRONG (faceted lumps: two tiers of leaves cut into each other). Minors: ball flowers, square tongue. Top stones and band now SAME |
 | 63 | quick_check | only thin metal refused (one resin detail 0.02 mm in the arc); 110 s |
+| 67-71 | wrong first choice | detail bar again on the new petals: edge p95 0.12-0.16; more stations made it worse. The cure was spacing across the petal (dense where it drops). Found with a scratch script, one element at a time |
+| 78 | compared, three readers (round 3) | 0 of 3: one main WRONG left, the collars ("smooth tulip buds", photo has layered narrow leaves with veins); joint flowers WRONG (minor) for two |
+| 80 | decision | round 3 is the first full result: sign both weights, then fix at the root, then build once more (22_rehearsal) |
+| 100-102 | trap | the container restarted and killed the light sign-off part way; a sign-off keeps no checkpoint, so it starts again |
