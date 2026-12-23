@@ -144,6 +144,21 @@ def test_the_smoothed_fillet_has_no_pits():
     assert rough(True) < 0.7 * rough(False), (rough(True), rough(False))
 
 
+def test_a_row_bead_is_small_and_the_sheet_says_what_the_setter_does():
+    from types import SimpleNamespace
+
+    import job
+    from cad.types import StonePlacement
+    for stone, bead in ((1.1, 0.44), (0.9, 0.40)):
+        row = [StonePlacement("round", (stone,), (i * (stone + 0.12), 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(3)]
+        got = [b.bounding_box() for b in SL._row_beads(row)]
+        assert all(abs(b[3] - b[0] - bead) < 0.005 for b in got), (stone, [b[3] - b[0] for b in got])
+    spec = D.finalize(D.from_dict(json.loads(json.dumps(READINGS["rg154"]["spec"]))))
+    _, rep = plan.build(I.design_intent(spec, us_size=7, karat=18).to_dict(), karat=18)
+    steps = SimpleNamespace(records=[{"step": "cad_build", "report": rep}])
+    assert job.handwork(steps) == [SL.ROW_BEAD_NOTE], job.handwork(steps)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
