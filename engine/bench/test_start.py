@@ -92,7 +92,7 @@ def test_an_edited_build_is_not_overwritten_and_a_bad_element_is_named():
             raise AssertionError('an unknown shape was taken')
 
 
-def test_a_field_of_stones_is_counted_and_placed():
+def test_a_field_of_stones_is_asked_about_until_it_is_marked_by_hand():
     with tempfile.TemporaryDirectory() as tmp:
         folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
         im = Image.open(folder / 'photo.png')
@@ -104,14 +104,16 @@ def test_a_field_of_stones_is_counted_and_placed():
                 grey = (245, 135, 215, 100)[k % 4]
                 d.pieslice((x - 10, y - 10, x + 10, y + 10), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
         im.save(folder / 'photo.png')
-        field = [[252, 157], [348, 157], [348, 223], [252, 223]]
-        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
-            {'name': 'field', 'shape': 'stones', 'points': field},
-            {'name': 'boss', 'shape': 'dome', 'points': [[240, 130], [360, 130], [360, 250], [240, 250]]}]}))
+        field = {'name': 'field', 'shape': 'stones', 'points': [[252, 157], [348, 157], [348, 223], [252, 223]]}
+        boss = {'name': 'boss', 'shape': 'dome', 'points': [[240, 130], [360, 130], [360, 250], [240, 250]]}
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [field, boss]}))
+        assert start.start(folder)['parts'][0]['args']['stones'] == []      # the automatic finder is not trusted: never used
+        assert '**Decide and write down: field: polished beads or stones?**' in (folder / 'start.md').read_text()
+        marked = [[[x - 13, y], [x + 13, y]] for x, y in centres]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [dict(field, marked=marked), boss]}))
         got = start.start(folder)
         stones = got['parts'][0]['args']['stones']
-        assert len(stones) == 6, got['parts'][0]['read']
-        assert max(min(np.hypot(x - a, y - b) for a, b in centres) for x, y, _ in stones) < 4, stones
+        assert [(x, y) for x, y, _ in stones] == centres, stones
         assert '6 stones' in (folder / 'start.md').read_text() and "material='white'" in (folder / 'build.py').read_text()
         assert run_build(folder).metal.is_watertight
 
@@ -124,8 +126,8 @@ def test_stones_marked_by_hand_are_taken_as_marked():
             {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
         part = start.start(folder)['parts'][0]
         assert 'by hand' in part['read'], part
-        assert '**Ask the customer: field: size uncertain: one measure only' in (folder / 'start.md').read_text()
-        assert "remarks=('field: size uncertain: one measure only" in (folder / 'build.py').read_text()
+        assert '**Ask the customer: field: size not readable, ask or send a closer photo' in (folder / 'start.md').read_text()
+        assert "remarks=('field: size not readable, ask or send a closer photo" in (folder / 'build.py').read_text()
 
 
 def test_beads_or_stones_is_asked_by_name_until_it_is_answered():

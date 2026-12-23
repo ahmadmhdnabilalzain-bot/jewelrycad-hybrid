@@ -261,7 +261,8 @@ def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float, on_plane) -> list[
         elif shape == 'stones':
             got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked'], px_per_mm, e.get('table'), e.get('claws'),
                                           on_plane(np.asarray(e['marked'], float).mean(1)), e.get('setting')) if 'marked' in e
-                   else stones_on_photo.find_stones(np.asarray(cut), e['points']))
+                   else stones_on_photo.Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), 'not marked yet: mark them by hand',
+                                              ask='polished beads or stones?'))   # by eye only: the finder is not trusted
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why

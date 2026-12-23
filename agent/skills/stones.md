@@ -78,15 +78,15 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
 2. **The lay is read off the photo**, not chosen: `honeycomb` (`along` = direction of its rows), `rows` (one
    `clay.trace_line` per row), `centres` (stones clicked one by one, each with its diameter; the only lay for mixed sizes).
    One `Field` per area with a size or lay of its own; all fields are settled together.
-   **Rows seen on the photo need no traced lines:** `find_stones` into `centres` keeps every row, size and spacing
-   (checked on three graded rows: no stone moved). `rows` is for a line of stones that was not found one by one.
+   **Rows seen on the photo need no traced lines:** marked stones into `centres` keep every row, size and spacing. `rows`
+   is for a line of stones that was not marked one by one.
 3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
    A clicked stone seen more than one size outside `sizes` is refused: graded stones need all their sizes listed.
    A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
    rest and take the ground between. Girdles stand 0.10 mm apart. Clicked stones read too large for their places take the
    next size of the field down (`resized` in the report), so give `sizes` under the seen one (`fillers`). A clicked stone
    that is still lost or past `gives_mm` is in `problems`, and travels on the stones: the sign-off fails the piece.
-   **Every stone of the photo clicked (or from `find_stones`): `fill=False`.** The default sets fillers in every open
+   **Every stone of the photo clicked or marked: `fill=False`.** The default sets fillers in every open
    place, stones the photo may not show. The report names every stone that was not clicked in `added` (place, size, field,
    why) and counts them in `added_count`: look at each against the photo, or lay with `fill=False`.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
@@ -135,7 +135,7 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
   against its cups on the photo.
 
 ## Is the pave the photo's?
-Tools: `bench.stones_on_photo` finds the stones of the photo, `bench.stones_compare` lays ours beside them, `bench.stones_ground`
+Tools: `bench.stones_on_photo` holds the stones marked on the photo, `bench.stones_compare` lays ours beside them, `bench.stones_ground`
 measures the metal between them (first page of each shows the run). One element, as a reader would name it, in as many
 outlines as it has parts: a leaf split by its rib is two. Trace round the stones; bright metal inside the outline makes false
 stones (plain gold round rows of stones no longer does). The build's side is read from the model through the photo's camera, not from a render.
@@ -143,10 +143,8 @@ stones (plain gold round rows of stones no longer does). The build's side is rea
 - **A FAIL means look, not that a reader would refuse it**: fields that readers passed fail too (below).
 - **A PASS speaks only of the numbers in its line.** `NOT READ` in the line names what the photo could not tell. Light, bead
   shape and order are never measured.
-- **It means something only when the photo's side is right**: `find_stones` on a field you looked at with `over_photo`, or
-  stones marked by hand with care. Under 15 px a stone it says nothing; do not feed it another detector's stones.
-- **Large stones on a small photo**: on one plate where a person counts 8 or 9 large stones the finder gave 20 discs (beads,
-  facets, rim) and no warning. It does not detect this case. Count by eye first; when the counts differ, mark by hand.
+- **It means something only when the photo's side is right**: stones marked by hand with care and looked at with
+  `over_photo`. Under 15 px a stone it says nothing; do not feed it a detector's stones.
 
 | Number | Pass band | True copies (9) | Petals graded WEAK (2 rounds) | Leaves, 1 of 3 readers WRONG (2 rounds, 2 leaves) |
 |---|---|---|---|---|
@@ -238,30 +236,15 @@ WEAK) 0.79: both FAIL, so a lower-bound photo side cannot tell the two apart. Do
 **What else it does not see.** The row bands rest on drawn fields alone. In one round the back petals alone fail (1.52 times
 the stones) while the petals as a whole pass: compare the element a reader would name.
 
-### How far to trust the stone finder (`bench.stones_on_photo`)
-Scored against a hand count by eye on three real photos (the photos and the clicks stay out of the repo). A find counts when
-its middle is within half a stone of a counted one.
-
-| Field | Counted | Found | False |
-|---|---|---|---|
-| petal 1 | 8 | 7 | 0 |
-| petal 2 | 8 | 8 | 0 |
-| leaf | 23 | 23 | 3 |
-| coat on a cheek | 21 | 20 | 0 |
-| coat on a narrow ridge | 6 | 6 | 0 |
-| coat at a grazing angle | 17 | 16 | 4 |
-| white on white, washed out (two fields) | 5 + 6 | refused | - |
-
-94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
-
-**"None found, look yourself" is not "no stones".** Then mark them by hand, and likewise a missed stone, a lone large
-stone on white metal, and a field whose circles do not sit on its stones:
+### Mark every stone by eye (`bench.stones_on_photo`)
+**Do not use `find_stones`.** On rendered white stones it found 1 of 32 (2 false) and 0 of 43 on two library pieces, so
+nobody may rely on it; `bench.start` no longer calls it. Mark:
 
     stones_on_photo.enlarged(rgba, outline).save('big.png')          # look: the grid is labelled in photo pixels
     found = stones_on_photo.marked(rgba, outline, [[(x1, y1), (x2, y2)], ...])     # the two ends of each long axis
     stones_on_photo.over_photo(rgba, found, outline).save('over.png')  # look: every stone ringed, on its girdle
 
-`found` is used like the finder's (`seen_mm`, `bench.stones_compare`). Mark the girdle, not the seat or a white rim round
+`found` gives `seen_mm` and goes into `bench.stones_compare`. Mark the girdle, not the seat or a white rim round
 it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
 
 **Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), `places=` (where the stones' middles sit, from `clay.pick` or the camera's
@@ -270,49 +253,24 @@ ends of the table facet, long axis) and `claws=` (inner tips of two facing claws
 part of the girdle, so the size is then always flagged. The mark is never overruled. In a row the pitch less the
 gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
 table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
-`doubt` says "size uncertain: A to B mm" (`range_px`: the measures, 27 % either way, what held the truth 95 times
-in 100 on renders) and the size stays as marked. Only where all agree does a melee size within
+`doubt` says "size uncertain: A to B mm" and the size stays as marked. `range_px`, per stone: the measures, 11 % either
+way (95 in 100 on rendered stones), narrowed to the sizes that are sold. A stone under 40 px across gets no range:
+"size not readable, ask or send a closer photo" (a white seat was read as such a stone, 27 % large). Only where all agree does a melee size within
 0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
 `start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
 
-**Not accurate enough to order by.** Blind readers on rendered white stones; the median / worst size error:
+**Not proven accurate enough to order by.** Blind readers on rendered white stones; median / worst size error:
 
-| Pictures | Stones | Median | Worst | Range held the truth |
-|---|---|---|---|---|
-| 7 random settings, clean | 32 | 1.4 % | 10 % | set on these |
-| the same, phone-like (blur, noise, JPEG, warm light) | 32 | 1.4 % | 17 % | 32 of 32 |
-| 2 library pieces, clean | 28 | 2.3 % | 13 % | set on these |
-| the same, phone-like | 25 | 8.4 % | 41 % | 21 of 25 |
+| Pictures | Stones | Median | Worst |
+|---|---|---|---|
+| 7 random settings, clean | 32 | 1.4 % | 10 % |
+| the same, phone-like (blur, noise, JPEG, warm light) | 32 | 1.4 % | 17 % |
+| 2 library pieces, clean | 28 | 2.3 % | 13 % |
+| the same, phone-like | 25 | 8.4 % | 41 % |
 
-A first set of 7 library pieces read far worse (median 12 %, worst 27 %: a white seat taken for the stone). The range is
-about 0.8 mm wide on small stones: ask the customer. No real photo with known stone sizes has been tried.
-
-The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
-
-| Photos | Stones | Found | Missed | False |
-|---|---|---|---|---|
-| 9 the limits were set on (and an empty mount) | 38 | 37 | 1 | 8 |
-| 9 they were not (2 with no stones) | 38 | 19 | 19 | 0 |
-
-The second row is the one to expect on a new photo: whole fields are sometimes refused (a halo, a tilted flower).
-
-- **One or two lone stones are found on yellow and rose gold only**, by their colour. Not on white metal, and a square
-  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large). So a size read by
-  colour says "rim not certain" and `seen_mm` gives no number for a lone stone, only the most it can be. White-metal
-  fields say "rim not certain" too.
-- **A lone large stone on white metal is never read as one stone.** Its facets are refused when they match poorly
-  (median confidence under 0.85, a bar set on two photos); a few small ones can still come through. Count the circles
-  on `over_photo` against the stones you see.
-
-**How true hand marks are** (renders of rg158 and N7, sizes known; a render is cleaner than a photo). Yellow gold, the
-reader alone: 10 of 10, disc size -2 to -8%, `upto_px` -1 to +6%. White metal, the reader: 0 of 10, all refused; by hand:
-claws over the girdle read 10% small (worst 12%), a white seat read as stone 23% large (worst 26%). On white metal take
-the size from the order, and mark only to say where the stones are.
-- Pale and rose gold are read relative to the metal's colour, with a higher bar against glints.
-- **Its size in mm is a reading, not the order's size.** Where claws or a tilt hide the rim it gives a range in `why`
-  ("sizes read A px, up to B px"): the disc that fits, and the widest arc that shows (`upto_px`). The designer's sizes
-  fell inside on three pieces: 0.91 to 0.94 for 0.90, 1.03 to 1.19 for 1.05, 1.40 to 1.60 for 1.6. Take the size from
-  the order; without one, compare with the seat or cup round the stone. Scale from the fitted ring camera.
+**The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
+stone. The 11 % and the 40 px were set on the clean renders and a first set of 7 library pieces. No real photo with known stone
+sizes has been tried.
 
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,

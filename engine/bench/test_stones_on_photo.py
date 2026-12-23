@@ -525,7 +525,7 @@ def test_a_white_seat_read_as_stone_is_flagged_by_the_pitch_and_the_mark_stands(
     xs = [150, 191.5, 233]                                   # 2.0 mm stones, 0.075 mm apart, 20 px per mm
     got = S.marked(photo, OUTLINE, [_across(x, 200, 50) for x in xs], px_per_mm=20)       # each edge read 25 % wide
     assert np.allclose(got.seen_px, 50), got.seen_px
-    assert got.doubt == 'size uncertain: 1.5 to 3.2 mm (3 of 3 stones)', got.doubt
+    assert got.doubt == 'size uncertain: 1.8 to 2.75 mm (3 of 3 stones)', got.doubt
 
 
 def test_two_measures_that_agree_give_a_melee_size_and_no_doubt():
@@ -538,9 +538,9 @@ def test_a_lone_stone_is_bounded_by_its_table_and_claw_tips():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
     edge = [_across(200, 200, 123)]                                               # a 5.0 mm stone, seat read with it
     alone = S.marked(photo, OUTLINE, edge, px_per_mm=20)
-    assert alone.doubt == 'size uncertain: one measure only, 4.5 to 7.8 mm (1 of 1 stones)', alone.doubt
+    assert alone.doubt == 'size uncertain: one measure only, 5.47 to 6.83 mm (1 of 1 stones)', alone.doubt
     table = S.marked(photo, OUTLINE, edge, px_per_mm=20, table=[_across(200, 200, 57)])
-    assert np.allclose(table.seen_px, 123) and table.doubt == 'size uncertain: 3.7 to 7.8 mm (1 of 1 stones)', table.doubt
+    assert np.allclose(table.seen_px, 123) and table.doubt == 'size uncertain: 4.45 to 6.83 mm (1 of 1 stones)', table.doubt
     claws = S.marked(photo, OUTLINE, [_across(200, 200, 90)], px_per_mm=20, claws=[_across(200, 200, 96)])
     assert np.allclose(claws.seen_px, 90) and not claws.doubt, (claws.seen_px, claws.doubt)
 
@@ -578,20 +578,28 @@ def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one
         got = S.marked(photo, OUTLINE, [_across(x, 200, edge) for x in (150, 191.5, 233)], px_per_mm=20)
         assert np.allclose(got.seen_px, want) and bool(got.doubt) == doubted, (edge, got.seen_px, got.doubt)
         assert got.unsure.tolist() == [doubted] * 3, got.unsure
-        assert np.allclose(got.range_px, [40 * .73, edge * 1.27]), got.range_px      # the measures, and a mark's error round them
+        assert np.allclose(got.range_px, [36, 45 if edge == 41 else 46]), got.range_px   # sold sizes within 11 % of them
 
 
 def test_a_stone_under_its_setting_is_always_uncertain_even_where_the_measures_agree():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
     ends = [_across(x, 200, 41) for x in (150, 191.5, 233)]
     got = S.marked(photo, OUTLINE, ends, px_per_mm=20, setting='prong')
-    assert np.allclose(got.seen_px, 40) and got.doubt == 'size uncertain: prong setting covers the girdle, 1.5 to 2.6 mm (3 of 3 stones)', got.doubt
+    assert np.allclose(got.seen_px, 40) and got.doubt == 'size uncertain: prong setting covers the girdle, 1.8 to 2.25 mm (3 of 3 stones)', got.doubt
     try:
         S.marked(photo, OUTLINE, ends, px_per_mm=20, setting='claw')
     except ValueError as e:
         assert 'claw' in str(e)
     else:
         raise AssertionError('an unknown setting was taken')
+
+
+def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(150, 200, 33), _across(250, 200, 60)], px_per_mm=20)
+    assert got.unsure.tolist() == [True, True] and np.isnan(got.range_px[0]).all() and np.isfinite(got.range_px[1]).all()
+    assert got.doubt == ('size not readable, ask or send a closer photo (1 of 2 stones under 40 px across); '
+                         'size uncertain: one measure only, 2.67 to 3.33 mm (1 of 2 stones)'), got.doubt
 
 
 if __name__ == '__main__':
