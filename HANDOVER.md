@@ -324,6 +324,13 @@ of what uses it, look at the pictures yourself, then push. Never push red.
 - **Taking a friendly sentence for permission** to publish. Publishing cannot be undone: ask in plain words, wait for a plain yes.
 - **Subagents in one session** were slow; separate cloud sessions are not.
 - **Two builders with 10 GB sign-offs on one machine** kill each other.
+- **Keeping the largest body and dropping the rest** lost a whole collet (rg230) in silence. A tool names or refuses what it drops.
+- **Excusing a case from a check because older "approved" pieces fail it.** Old sign-offs prove nothing: mend the piece, not the rule.
+- **Taking outline overlap for likeness.** Drafts scored .96 from the front and .18 from the side. Measure depth on shapes whose truth is known.
+- **Ordering sheets "photo beside ours" into this public repo.** One was pushed and erased. Only our own renders go in.
+
+**Rule for every fault found:** mend the cause in the shared tool, not in the one piece; add a test that fails on the old code; look for the same pattern
+elsewhere; if the agent could repeat it, write it into the page it must read. Not closed until all four are done or a reason is written down.
 
 ## 9. What must never happen
 
