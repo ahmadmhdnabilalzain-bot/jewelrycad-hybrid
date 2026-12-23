@@ -55,8 +55,8 @@ EDGE_PX = 700               # both pictures are read at this width
 QUESTIONS = {'closer': 'CLOSER', 'better': 'BETTER_MADE'}
 READER = """You are a senior jeweller. Two CAD files, A and B, were made of the same design. You do not know who made either.
 Open only this picture: {sheet}
-Row 1: the customer's photo, A, B, all from the photo's camera. Row 2: A and B as matt metal under one low light. Rows 3
-and 4: A, then B, from other sides, at one scale. No stones are drawn in A or B; judge their seats and claws.
+Row 1: the customer's photo, A, B, all from the photo's camera. Row 2: A and B as matt metal under one low light. Row 3:
+the same detail close up: photo, A, B. Rows 4 and 5: A, then B, from other sides, at one scale. No stones are drawn in A or B; judge their seats and claws.
 1. Which is closer to the photo?
 2. Which is better made (what would you rather cast and sell)?
 Answer in exactly these lines and nothing else; CANNOT TELL is a right answer when they are equal to your eye.
@@ -122,31 +122,63 @@ def draw(mesh: trimesh.Trimesh, photo, cam: Camera, out: Path, box, size: int, s
     how = dict(colour='yellow', size=size, samples=samples)
     made = look.render(mesh, [], cam, out / 'gold', views=('photo',), room=look.photo_room(photo), **how)
     made |= look.render(mesh, [], cam, out / 'free', views=('front', 'top', 'side', 'back'), box=box, **how)
+    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo.filename)), out / 'close', views=('photo',),
+                                room=look.photo_room(photo), **how)['photo']
     made['matt'] = look.render(mesh, [], cam, out / 'matt', views=('photo',),
                                light={'clock': 10.5, 'above_deg': look.RAKING_DEG}, **how)['photo']
     return {name: Image.open(path).convert('RGBA') for name, path in made.items()}
 
 
+def zoom(cam: Camera, window) -> Camera:
+    """The same camera, its frame filled by one window of the photo (x0, y0, x1, y1)."""
+    k = cam.width / (window[2] - window[0])
+    return Camera(cam.rot, cam.dist, cam.focal * k, (cam.cx - window[0]) * k, (cam.cy - window[1]) * k,
+                  cam.width, round((window[3] - window[1]) * k))
+
+
+def close_window(photo) -> tuple[int, int, int, int]:
+    """The square, two fifths of the piece's box wide, where the photo has the most edges."""
+    im = Image.open(photo).convert('RGBA')
+    x0, y0, x1, y1 = judging._crop(im)
+    side = max(x1 - x0, y1 - y0) * 2 // 5
+    grey = np.asarray(look.on_white(im).convert('L'), float)
+    steep = np.hypot(ndimage.sobel(grey, 0), ndimage.sobel(grey, 1)) / 4
+    steep *= ndimage.binary_erosion(np.asarray(im.getchannel('A')) > 128, iterations=3)
+    y, x = np.unravel_index(ndimage.uniform_filter((steep > EDGE).astype(float), side).argmax(), grey.shape)
+    return int(x - side // 2), int(y - side // 2), int(x - side // 2 + side), int(y - side // 2 + side)
+
+
 def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True) -> dict:
     """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges."""
     mesh = trimesh.load(stl, force='mesh')
-    out = {'minutes': minutes, 'area_mm2': round(float(mesh.area), 1),
+    out = {'minutes': minutes,
            'outline': look.outline(Image.open(photo), cam, mesh)['overlap']}
     finish = finish_metrics.measure(mesh, ring=False)
     out |= {'noise_um': finish.get('surface_noise_um'), 'crispness': finish.get('edge_crispness'),
             'seats': finish.get('seat_count') or 0}
     report, field = castability.analyse(str(stl), kind='ring' if ring else 'pendant', karat=18, designer_file=True)
-    out['castable'] = report['verdict']
-    out['thinnest_mm'] = None if field is None else round(float(np.percentile(field['T'], 1)), 3)
-    out['grams_18k'] = (report['checks'].get('weight') or {}).get('grams', {}).get('gold_18k_yellow')
+    weight = report['checks'].get('weight') or {}
+    out['area_mm2'] = round(float(weight.get('surface_mm2', mesh.area)), 1)     # the union's: no buried faces
+    # castability mends what it reads. A capped hole or a surface left out is metal the file does not say: unmeasured
+    mended = report.get('repair') or {}
+    out['notes'] = [f'{mended[k]} {k.replace("_", " ")}' for k in ('holes_capped', 'open_shells', 'debris_dropped')
+                    if mended.get(k)]
+    # trimesh's shell split fills a small hole without saying so, so the file's own open edges are counted too
+    open_edges = int((np.unique(mesh.edges_sorted, axis=0, return_counts=True)[1] == 1).sum())
+    out['notes'] += [f'{open_edges} open edges'] if open_edges else []
+    whole = not (open_edges or mended.get('holes_capped') or mended.get('open_shells'))
+    out['castable'] = report['verdict'] if whole else None
+    out['thinnest_mm'] = round(float(np.percentile(field['T'], 1)), 3) if whole and field is not None else None
+    out['grams_18k'] = weight.get('grams', {}).get('gold_18k_yellow') if whole else None
     if stones is not None:
-        rows = []
-        if stones:
-            if not mesh.is_volume:
-                raise ValueError(f'{stl}: not a closed solid, so no stone can be checked in it')
+        held = 0
+        if stones and mesh.is_volume:
             given = [export.Stone(**s) for s in stones]
-            rows = quality.stone_checks(export._manifold(mesh), given)['rows']
-        out['stones'] = {'listed': len(stones), 'held': sum(not r['problems'] for r in rows)}
+            held = sum(not r['problems'] for r in quality.stone_checks(export._manifold(mesh), given)['rows'])
+        elif stones:
+            held = None
+            out['notes'].append('not a closed solid: no stone checked in it')
+        out['stones'] = {'listed': len(stones), 'held': held}
     if views:
         box = judging._crop(Image.open(photo))
         seen = views['photo'].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
@@ -168,6 +200,8 @@ def _stones(a: dict, b: dict, photo_stones: int) -> str:
     """Listed stones count against the photo's and must be held; where a side has no list (a designer's STL), the seats
     found in the metal by the same detector on both."""
     la, lb = a.get('stones'), b.get('stones')
+    if any(s and s['held'] is None for s in (la, lb)):
+        return 'unmeasured'
     if la and lb:
         def got(s):
             return min(s['held'], photo_stones), min(s['listed'], photo_stones), s['held'] - s['listed']
@@ -219,7 +253,9 @@ def sheet(photo, pictures: dict, key: dict, cam: Camera, side: int = 700) -> Ima
         return pictures[key[letter]][view].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
     rows = [[_cell(Image.open(photo).convert('RGBA').crop(box), 'photo', side)]
             + [_cell(seen(x, 'photo'), x, side) for x in 'AB'],
-            [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in 'AB']]
+            [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in 'AB'],
+            [_cell(Image.open(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
+            + [_cell(pictures[key[x]]['close'], f'{x}, close', side) for x in 'AB']]
     rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in 'AB']
     out = Image.new('RGB', (4 * side, len(rows) * side), 'white')
     for j, row in enumerate(rows):
@@ -312,6 +348,15 @@ def tally(designs: list[dict]) -> dict:
         out[q] = row
         if ours < theirs:
             reasons.append(f'readers pick ours as {title} less often than the designer\'s ({ours} against {theirs})')
+    out['practice'] = []
+    for d in designs:
+        if not d['honest']:
+            row = {'id': d['id'], 'axes': d['axes']}
+            for q in QUESTIONS:
+                votes = [a[q] for a in d['answers']]
+                row[q] = {'ours': votes.count('ours'), 'designer': votes.count('designer'),
+                          'cannot_tell': votes.count('tie')}
+            out['practice'].append(row)
     for axis in sorted({a for d in counted for a in d['axes']}):
         for state, words in (('worse', 'ours is worse on'), ('unmeasured', 'not measured:')):
             at = [d['id'] for d in counted if d['axes'].get(axis) == state]

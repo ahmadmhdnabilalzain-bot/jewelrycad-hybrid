@@ -73,6 +73,22 @@ three = [stone | {'position': [x, 0, 11.2]} for x in (-2, 0, 2)]
 two, all3 = side(designer, 'two', three[:2]), side(designer, 'three', three)
 assert H.compare(two, all3, 3)['stones'] == 'worse' and H.compare(all3, two, 3)['stones'] == 'better'
 
+# an open solid is measured where it can be and never repaired silently: what needs a closed one says unmeasured
+torn = designer.copy()
+torn.update_faces(np.arange(len(torn.faces)) != 0)
+T = side(torn, 'torn', three)
+assert T['stones']['held'] is None and T['thinnest_mm'] is T['grams_18k'] is T['castable'] is None, T
+assert T['notes'] and T['outline'] > .9 and T['area_mm2'] > 0, T
+v = H.compare(T, all3, 3)
+assert {v[a] for a in ('stones', 'thinnest', 'weight', 'castable')} == {'unmeasured'}, v
+
+# buried faces of overlapping bodies are no surface: the same metal left un-united reads the same area
+granule = trimesh.creation.icosphere(subdivisions=2, radius=0.7).apply_translation((0, 0, 9.3))
+loose = trimesh.util.concatenate([ring(0), granule])
+U = side(trimesh.boolean.union([ring(0), granule], engine='manifold'), 'united')
+L = side(loose, 'loose')
+assert abs(L['area_mm2'] / U['area_mm2'] - 1) < .01 < loose.area / U['area_mm2'] - 1, (L['area_mm2'], U['area_mm2'], loose.area)
+
 # swapping the sides mirrors every axis
 flip = {'better': 'worse', 'worse': 'better', 'tie': 'tie', 'unmeasured': 'unmeasured'}
 assert H.compare(D, M, 0) == {k: flip[v] for k, v in H.compare(M, D, 0).items()}
@@ -104,6 +120,20 @@ for bad, word in (([design(i) for i in range(9)], '10'),
 
 tie = H.tally([design(i, 'tie', 'tie') for i in range(10)])
 assert tie['closer']['ours_share'] == 0.5 and tie['verdict'] == 'BETTER', tie   # "at least as often" (MASTER_BENCH)
+
+# practice (dishonest) designs are read per axis, and never move the verdict
+p = H.tally([design(0, honest=False, closer='designer', axes={'area': 'worse'})])
+assert p['verdict'] == 'NOT SHOWN' and p['honest'] == 0, p
+assert p['practice'] == [{'id': 'd0', 'axes': {'area': 'worse'}, 'closer': {'ours': 0, 'designer': 3, 'cannot_tell': 0},
+                          'better': {'ours': 3, 'designer': 0, 'cannot_tell': 0}}], p['practice']
+assert H.tally([design(i) for i in range(10)])['practice'] == []
+
+# a close-up is the same camera looking at a window of the same frame
+window = (100, 200, 300, 400)
+near = H.zoom(cam, window)
+point = designer.vertices[:5]
+assert (near.width, near.height) == (cam.width, cam.height)
+assert np.allclose(near.project(point)[0], (cam.project(point)[0] - window[:2]) * cam.width / 200)
 
 # the key: the same letters mean the same thing whichever side each file got
 answer = 'CLOSER: A\nBETTER_MADE: CANNOT TELL\nWHY: crisper'
@@ -141,6 +171,7 @@ if find_blender():
     assert 'ours' not in text and 'designer' not in text, text
     assert not [p for p in out.iterdir() if 'ours' in p.name or 'designer' in p.name or p.suffix == '.stl']
     measured = json.loads((tmp / 'keys' / 'synthetic.measure.json').read_text())
+    assert Image.open(out / 'sheet.jpg').size == (4 * 700, 5 * 700)     # with a close-up row
     assert measured['placed'] == ['designer'], measured['placed']     # only the file from another frame is moved
     assert measured['axes']['area'] == 'worse' and measured['axes']['detail'] != 'unmeasured', measured['axes']
     assert {H.sides(seed)['A'] for seed in range(20)} == {'ours', 'designer'}
