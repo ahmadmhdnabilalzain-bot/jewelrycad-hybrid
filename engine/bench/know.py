@@ -74,9 +74,10 @@ def _compound(text: str) -> str:
 _CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' not in t}
 
 
-def words(text: str) -> list[str]:
+def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
+    """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
     raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ').replace('-', ' ')))
-    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP]
+    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
 @dataclass(frozen=True)
