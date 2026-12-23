@@ -117,6 +117,19 @@ def test_dots_are_true_dots(tmp=None):
     assert not dots_held(cut), "a loose dot was not seen"
 
 
+def test_hamza_is_whole_and_large():
+    """On alif, waw and ya the hamza is one mark that reads at arm's length, held from behind; no crumbs beside it."""
+    for name in ("أنس", "رؤى", "وئام"):
+        s = built(name).strokes
+        lab, _ = ndi.label(s.marks, np.ones((3, 3)))
+        boxes = ndi.find_objects(lab)
+        big = [k for k, (rows, _) in enumerate(boxes, 1) if (rows.stop - rows.start) * L.PITCH >= 3.0]
+        dots = sum(DOTS.get(c, 0) for c in name)
+        assert len(big) == 1 and len(boxes) == 1 + dots, (name, "marks", len(boxes), "large", len(big), "dots", dots)
+        assert (s.back & (lab == big[0])).any(), (name, "the hamza is not held")
+        assert not back_faults(s) and not ring_faults(s), (name, back_faults(s), ring_faults(s))
+
+
 def test_no_false_joins(tmp=None):
     """In front, a letter that does not join on its left stays apart from the next one."""
     for name, s in plates():
@@ -240,6 +253,7 @@ def test_outlines():
 
 if __name__ == "__main__":
     test_dots_are_true_dots()
+    test_hamza_is_whole_and_large()
     test_no_false_joins()
     test_back_is_hidden_and_firm()
     test_rings_level()

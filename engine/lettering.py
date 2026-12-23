@@ -452,19 +452,31 @@ def _set_back(word: TS.Word) -> bool:
 
 
 def _hamza(r: _Raster) -> _Raster:
-    """The alif's hamza drawn larger and free above (أ) or below (إ) it; the other marks stay."""
-    above = "أ" in r.text
+    """The hamza on an alif, waw or ya drawn larger and free above it (below for إ); the other marks stay."""
+    above = "إ" not in r.text
     parts = sorted(r.parts, key=lambda q: np.argwhere(q)[:, 0].mean())
-    _old, parts = (parts[-1], parts[:-1]) if above else (parts[0], parts[1:])
+    seated = sum(c in "ؤئ" for c in r.text)
+    if seated:      # the font draws it on waw and ya as more than one mark: which mark is a dot cannot then be told
+        if seated + sum(c in "أإ" for c in r.text) > 1 or set(r.text) & set("بةتثجخذزشضظغفقني"):
+            raise LetteringError(f"lettering, hamza of {r.text!r}: it shares a piece with dots or a second hamza; raise "
+                                 f"or engrave it on a plate")
+        old, parts = parts, []
+    else:
+        old, parts = ([parts[-1]], parts[:-1]) if above else ([parts[0]], parts[1:])
     shape = TS.shape("ء", "naskh").outline
     x0, y0, x1, y1 = shape.bounds()
     k = HAMZA / (y1 - y0)
     shape = shape.translate((-x0, -y0)).scale((k, k))
     grid = SD.Grid([-0.1, -0.1], [(x1 - x0) * k + 0.1, HAMZA + 0.1], PITCH)
     big = SD._raster([np.asarray(q) for q in shape.to_polygons()], grid)
-    rows = np.flatnonzero(r.body.any(1))
-    tip = rows[-1] if above else rows[0]
-    column = int(np.nonzero(r.body[tip - (3 if above else -3)])[0].mean())
+    if seated:      # over its own letter, which is not the tallest of the piece
+        column = int(np.nonzero(np.logical_or.reduce(old))[1].mean())
+        near = round(0.8 / PITCH)
+        tip = np.flatnonzero(r.body[:, column - near:column + near].any(1))[-1]
+    else:
+        rows = np.flatnonzero(r.body.any(1))
+        tip = rows[-1] if above else rows[0]
+        column = int(np.nonzero(r.body[tip - (3 if above else -3)])[0].mean())
     air = round(NECK / PITCH)
     row = tip + air if above else tip - air - len(big)
     wide = big.shape[1]
@@ -667,7 +679,7 @@ def set_strokes(text: str, style: Style) -> Strokes:
                 r.body, r.mask = (np.pad(m, ((tall, tall), (0, 0))) for m in (r.body, r.mask))
                 r.parts = tuple(np.pad(q, ((tall, tall), (0, 0))) for q in r.parts)
                 r.v0 -= tall * PITCH
-            rasters = [_hamza(r) if "أ" in r.text or "إ" in r.text else r for r in rasters]
+            rasters = [_hamza(r) if set(r.text) & set("أإؤئ") else r for r in rasters]
         for r in rasters:
             r.marks = _seated(r.body, r.parts, repr(word.text), necked=not layered)
             if r.hamza is not None:

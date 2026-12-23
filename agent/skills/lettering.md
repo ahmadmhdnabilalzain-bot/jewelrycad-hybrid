@@ -45,7 +45,7 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   `name_plate` builds two layers, 1.4 thick (sizes: judgement, ask the caster):
   - **In front only the name**, the dots and two rings. Letters that do not join keep 0.55 of air; a bar along the baseline
     reads as lam, a spelling fault. Dots are true rhombi, one, two or three, at their places: no dash, no caret, no stalk
-    in front. The hamza on an alif is drawn larger and free above it.
+    in front. The hamza on alif, waw or ya is drawn larger and free of it.
   - **Behind**, 0.6 back and 0.8 thick: a level 1.0 bar on the shortest way between letters (5 at most, never in an open
     eye) and a 0.8 neck from each dot to a letter or the bar.
   - **Rings** at one height above the middle of the metal, 0.55 off the end letters, held from behind, so the name hangs
