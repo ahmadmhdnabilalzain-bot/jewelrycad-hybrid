@@ -1,0 +1,43 @@
+# Skill: limits for wearing: how heavy, how comfortable: earring weight, top-heavy ring that spins, room for a wedding band, edges that catch clothes, necklace pull, bangle comfort
+
+Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md` M line); hang and tip from
+`bench.hanging` ([necklaces](necklaces.md)). "judgement" = no source: look, do not build a number from it.
+
+## How many grams can an earring weigh (heavy earrings, the ear lobe)
+- One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy,
+  short wear only; thin lobes tolerate less ([jeweller's guide](https://robinsonsjewelers.com/blogs/news/is-3-grams-heavy-for-an-earring) (UNCONFIRMED: search preview);
+  retail opinion, not a standard). Count stones and pearls in the weight.
+- Over 7 g: lighten (hollow back, pierced gallery) before changing the look; wide disc back or omega back
+  ([findings](findings.md)); say the grams in the remarks.
+- **Wrong:** a heavy drop on a thin hook, a post low on the piece so it hangs face down (`bench.hanging`).
+
+## Top-heavy ring (spins, head rolls to the side)
+- **See:** tall or wide head on a thin band. A ring spins when the head outweighs the shank's lower part, or is loose
+  (`design_craft.yaml#ring_that_does_not_spin`).
+- **Do:** compare the centre of mass with the finger axis (`bench.hanging` reads mass; or `trimesh` `center_mass`): the
+  higher above the axis, the more it turns. Hollow the head from below, lower it, widen or thicken the bottom half, or
+  flat the bottom (Euro shank), sizing beads. Keep the photo's look; say what you changed. **No tool** gives a spin
+  verdict; no sourced limit.
+
+## Room beside a wedding band
+- **See:** a low head or a wide halo sits below or beyond the band's edge, so a second ring cannot lie flat against it.
+- **Do:** look along the finger axis: does anything of the head stick out sideways past the shank's face near the finger?
+  Raise the gallery (cathedral) or draw the head in; else say "needs a shaped band". No sourced clearance in mm
+  ([jewellers on flush fit](https://lebrusanstudio.com/blogs/commitment/how-to-make-a-wedding-band-fit-perfectly-flush-to-your-engagement-ring) (UNCONFIRMED: search preview)).
+
+## Edges that catch cloth, hair and skin
+- Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips
+  blunted, brooch and pendant backs with no sharp rim; polishing takes the edge only if it is designed with a radius
+  (`CHECKLIST.md` Worn, `design_craft.yaml#sharp_edges_on_skin`). **Check:** look at the piece edge-on; drag an imagined
+  thread across every point. **Wrong:** knife edges on the inside of a band or bangle.
+
+## Necklaces and pendants
+- A heavy centre on a thin chain digs in and can turn over; keep the weight under the chain's pivot, give it a second
+  point of hang or a wider chain when the pendant is large (judgement; `bench.hanging` for turn and nod). Back links small,
+  clasp at the nape. A collar rests on the collarbone ([findings](findings.md)).
+
+## Bangles and bracelets
+- Inside shape: oval sits closer and turns less than round; flat or domed inside, never a ridge against the wrist bone
+  (judgement). Wider pieces need a larger size (sizes: `sizing_findings/other_sizes.csv` bangle rows). A heavy head on a
+  bangle rolls under the wrist unless it is balanced (`design_craft.yaml#animal_head_bangle_balance`,
+  `#bracelet_comfort_under_wrist`).

@@ -17,7 +17,8 @@ How a word becomes metal:
 5. **Read back.** Rays along the chart's normal measure the finished mesh; its strokes must be the target word's, whole
    and piece by piece (surface_detail.ink_match). The target is set again from the text, so another word never passes.
 
-Lengths are mm. Letter height is the height of a capital H. Plates lie in the XZ plane and face -Y (the pendant frame);
+Lengths are mm. Letter height is the height of a capital H (in an Arabic font it fixes the alif, the same in every
+script). Plates lie in the XZ plane and face -Y (the pendant frame);
 rings have the finger axis Y and the word at the top, +Z (the ring frame).
 """
 from __future__ import annotations
@@ -61,8 +62,10 @@ GAUGES = {
 }
 DOT_JOINT = _PIERCED["bridge"]                          # the width of the joint that holds a dot or an accent, and
 JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # of one between letters: it carries the chain
+TOUCH, SLANT = 0.3, 10  # a bridge longer than TOUCH mm must run within SLANT degrees of level or upright
+DOT_PAIR = 1.0          # dots this close (mm) are one mark
+PIN = 0.3               # and an upright one is at most this × the letter height: longer, it reads as an alif (judgement)
 OVERLAP = 0.2           # how far neighbouring letters of a cut-out plate run into each other
-PULL = 0.5              # letters are pushed together by at most this × the letter height
 WORD_SPACE = 0.3        # the space left between two words of a cut-out plate, × the letter height
 EYE_HOLE_R = 0.9        # a 1.8 hole passes a jump ring of 1.0 wire
 EYE_WALL = 0.7          # metal round it, above the pierced bridge's 0.6
@@ -79,9 +82,10 @@ READ_WHOLE, READ_PIECE = 0.8, 0.6   # overlap (IoU) with the target, of the word
 class Style:
     """What the letters are set with; the same style and text always give the same strokes."""
     mode: str           # a key of GAUGES
-    font: str           # a key of text_shape.FONTS: the Latin letters
+    font: str           # a key of text_shape.FONTS: the script; a Latin one leaves Arabic in naskh
     height: float
     stroke: float
+    mirror: bool = False    # a seal: cut back to front, so that its impression reads
 
 
 @dataclass
@@ -94,6 +98,7 @@ class Strokes:
     joints: np.ndarray
     eye_mm: float                       # the narrowest opening inside a letter
     bails: list[tuple[float, float]] = field(default_factory=list)      # centres of the two bail eyes
+    bars: list[tuple[float, float]] = field(default_factory=list)       # added metal: (gap bridged, degrees off level)
 
     @property
     def letters(self) -> np.ndarray:
@@ -234,7 +239,10 @@ def _columns(pieces: list[_Raster], style: Style, text: str) -> list[int]:
             touch = _clear(body, p.body, 0.0) - OVERLAP / PITCH
             if k and _words_meet(text, pieces[k - 1], p):
                 touch += WORD_SPACE * style.height / PITCH
-            at = max(free, touch, natural - PULL * style.height / PITCH)
+            pull = TS.FONTS[style.font].pull
+            if pull < 0.5:      # a stacked script: what the font lays over its neighbour is not pushed off it
+                touch = min(touch, natural)
+            at = max(free, touch, natural - pull * style.height / PITCH)
         else:
             at = max(natural, _clear(np.maximum(body, marks), p.mask, web))
         at = int(round(at)) if k else p.col
@@ -283,16 +291,17 @@ def _joint(a: np.ndarray, b: np.ndarray, p: np.ndarray, q: np.ndarray, width: fl
     return bar | (fillet & near)
 
 
-def _link(a: np.ndarray, b: np.ndarray, rows: tuple[int, int], width: float) -> np.ndarray:
-    """A level bar between two words (a left of b), in the row of `rows` where they are closest."""
+def _level(a: np.ndarray, b: np.ndarray, rows: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
+    """The ends of a level bar between two pieces (a left of b), in the row of `rows` where they are closest; their
+    closest cells where no row holds both."""
     band = np.arange(*rows)
     both = band[a[band].any(1) & b[band].any(1)]
     if not len(both):
-        return _join(a, b, width)
+        return _nearest(a, b)[:2]
     right = a.shape[1] - 1 - a[both][:, ::-1].argmax(1)
     left = b[both].argmax(1)
     k = int(np.argmin(left - right))
-    return _joint(a, b, np.array([both[k], right[k]], float), np.array([both[k], left[k]], float), width)
+    return np.array([both[k], right[k]], float), np.array([both[k], left[k]], float)
 
 
 def _firm_parts(mask: np.ndarray, width: float) -> list[np.ndarray]:
@@ -304,21 +313,61 @@ def _firm_parts(mask: np.ndarray, width: float) -> list[np.ndarray]:
     return [cores == i for i in range(1, n + 1)] + [lost == i for i in range(1, m + 1)]
 
 
-def _joints(pieces: list[tuple[np.ndarray, np.ndarray]], links: dict[int, tuple[int, int]]) -> np.ndarray:
-    """The metal that makes one body of (body, marks) pieces: each dot or accent to its own letter, by way of a nearer
-    dot if there is one, then each piece to the next. links: {k: rows} where piece k starts a new word."""
-    out = np.zeros_like(pieces[0][0])
+def _pin(metal: np.ndarray, mark: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The cells a dot is held between: straight up or down, as near its middle as is shortest; the closest cells where
+    no metal stands above or below it."""
+    middle = float(np.argwhere(mark)[:, 1].mean())
+    best = None
+    for col in np.flatnonzero(mark.any(0) & metal.any(0)):
+        i, j = np.flatnonzero(mark[:, col]), np.flatnonzero(metal[:, col])
+        gaps = np.abs(i[:, None] - j[None, :])
+        m, n = np.unravel_index(np.argmin(gaps), gaps.shape)
+        cost = gaps[m, n] + 0.5 * abs(col - middle)
+        if best is None or cost < best[0]:
+            best = (cost, np.array([j[n], col], float), np.array([i[m], col], float))
+    return best[1:] if best else _nearest(metal, mark)[:2]
+
+
+def _bridged(p: np.ndarray, q: np.ndarray) -> tuple[float, float]:
+    rows, cols = np.abs(q - p) * PITCH
+    return float(np.hypot(rows, cols)), math.degrees(math.atan2(rows, cols))
+
+
+def _groups(marks: np.ndarray) -> tuple[list[np.ndarray], np.ndarray]:
+    """The dots and accents of a letter, those that stand within DOT_PAIR of each other tied into one: a pair of dots
+    hangs on one pin, not on two that read as strokes. → (groups, the ties)"""
+    groups, ties = [], np.zeros_like(marks)
+    for part in _firm_parts(marks, DOT_JOINT) if marks.any() else []:
+        for k in reversed(range(len(groups))):
+            if _nearest(groups[k], part)[2] * PITCH <= DOT_PAIR:
+                tie = _join(groups[k], part, DOT_JOINT)
+                ties |= tie
+                part = part | tie | groups.pop(k)
+        groups.append(part)
+    return groups, ties
+
+
+def _joints(pieces: list[tuple[np.ndarray, np.ndarray]], rows: tuple[int, int]) -> tuple[np.ndarray, list]:
+    """The metal that makes one body of (body, marks) pieces, and what each bar bridges: each dot or accent upright to
+    its own letter (by way of a nearer dot if there is one), then each piece level to the next, in the baseline rows."""
+    out, bars = np.zeros_like(pieces[0][0]), []
     for body, marks in pieces:
-        done, left = body.copy(), _firm_parts(marks, DOT_JOINT) if marks.any() else []
+        done, (left, ties) = body.copy(), _groups(marks)
+        out |= ties
         while left:
             k = int(np.argmin([_nearest(done, m)[2] for m in left]))
             mark = left.pop(k)
-            out |= _join(done, mark, DOT_JOINT)
+            ends = _pin(done, mark)
+            out |= _joint(done, mark, *ends, DOT_JOINT)
+            bars.append(_bridged(*ends))
             done |= mark
     for k in range(1, len(pieces)):
         a, b = pieces[k - 1][0], pieces[k][0]
-        out |= _link(a, b, links[k], JOINT) if k in links else _join(a, b, JOINT)
-    return out
+        if not (a & b).any():
+            ends = _level(a, b, rows)
+            out |= _joint(a, b, *ends, JOINT)
+            bars.append(_bridged(*ends))
+    return out, bars
 
 
 def _filled_slits(metal: np.ndarray, width: float) -> np.ndarray:
@@ -346,20 +395,23 @@ def set_strokes(text: str, style: Style) -> Strokes:
     split = [(spread(r.body, c), spread(r.marks, c)) for r, c in zip(rasters, cols)]
     masks = [b | m for b, m in split]
     letters = np.logical_or.reduce(masks)
-    joints = np.zeros_like(letters)
+    joints, bars = np.zeros_like(letters), []
     if style.mode == "cut_out":
         eyes = np.logical_or.reduce([ndi.binary_fill_holes(b) & ~b for b, _ in split])
         base = pad + int(round(-rasters[0].v0 / PITCH))     # the row of the baseline
         rows = (base + int(0.5 * JOINT / PITCH), base + int(0.2 * style.height / PITCH))
-        links = {k: rows for k in range(1, len(rasters)) if _words_meet(word.text, rasters[k - 1], rasters[k])}
-        joints = _joints(split, links) & ~letters & ~eyes
+        joints, bars = _joints(split, rows)
+        joints &= ~letters & ~eyes
         joints |= _filled_slits(letters | joints, GAUGES["cut_out"].eye) & ~eyes
     i, j = np.nonzero(letters)
+    if style.mirror:
+        masks, joints = [m[:, ::-1] for m in masks], joints[:, ::-1]
+        split, j = [(b[:, ::-1], m[:, ::-1]) for b, m in split], letters.shape[1] - 1 - j
     middle = np.array([j.min() + j.max() + 1, i.min() + i.max() + 1]) / 2 * PITCH
     size = np.array(letters.shape[::-1]) - 0.5      # half a cell less: Grid rounds the count up
     return Strokes(word.text, SD.Grid(-middle, -middle + size * PITCH, PITCH),
                    [(r.text, m) for r, m in zip(rasters, masks)],
-                   np.logical_or.reduce([b for b, _ in split]), joints, eye)
+                   np.logical_or.reduce([b for b, _ in split]), joints, eye, bars=bars)
 
 
 # --- Bail eyes ------------------------------------------------------------------------------------------------
@@ -455,11 +507,18 @@ def _held(metal: np.ndarray, width: float, what: str) -> None:
         raise LetteringError(f"lettering, joints of {what}: {n} parts hang together by necks under {width:.2f} mm")
 
 
-def _style(mode: str, font: str, height: float, stroke: float | None) -> Style:
+def _style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
     floor = GAUGES[mode].stroke
     if stroke is not None and stroke < floor:
         raise LetteringError(f"lettering, stroke width: {stroke:.2f} is under the {mode} floor of {floor:.2f}")
-    return Style(mode, font, float(height), float(stroke or floor))
+    if mode == "cut_out" and font in TS.FONTS and not TS.FONTS[font].cut_out:
+        raise LetteringError(f"lettering, cut out: {font} is not offered as a cut-out plate, its bridges would read as "
+                             f"strokes; raise or engrave it on a plate, or cut out in naskh")
+    least = TS.FONTS[font].least if font in TS.FONTS else 0.0
+    if height < least:
+        raise LetteringError(f"lettering, letter height: {height:.2f} is under the {least:.1f} that {font} needs for "
+                             f"its tapered strokes")
+    return Style(mode, font, float(height), float(stroke or floor), mirror)
 
 
 def _report(p: LetteredPiece) -> LetteredPiece:
@@ -479,6 +538,10 @@ def name_plate(text: str, height: float = 8.0, thickness: float = 1.2, font: str
         raise LetteringError(f"lettering, name plate: {thickness:.2f} thick, under {_PIERCED['bridge']:.2f}")
     style = _style("cut_out", font, height, stroke)
     strokes = _with_bails(set_strokes(text, style))
+    for length, angle in strokes.bars:
+        if (length > TOUCH and SLANT < angle < 90 - SLANT) or (length > PIN * style.height and angle >= 90 - SLANT):
+            raise LetteringError(f"lettering, name plate of {text!r}: it needs a bridge {length:.1f} long at {angle:.0f} "
+                                 f"degrees that would read as a stroke; raise or engrave it on a plate")
     metal = strokes.letters | strokes.joints
     _held(metal, _PIERCED["bridge"], repr(text))
     chart = relief.PlaneChart(ex=(1, 0, 0), ey=(0, 0, 1))
@@ -520,10 +583,10 @@ def _apply(plain: m3d.Manifold, chart, top: float, thickness: float, strokes: St
     return _one_body(plain - _slab(chart, strokes.grid, d2, top - depth, top + 0.5, 0.1), what), depth
 
 
-def _surface_style(mode: str, font: str, height: float, stroke: float | None) -> Style:
+def _surface_style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
     if mode not in ("raised", "engraved"):
         raise LetteringError(f"lettering, mode: {mode!r} is not raised or engraved")
-    return _style(mode, font, height, stroke)
+    return _style(mode, font, height, stroke, mirror)
 
 
 def _ink_size(strokes: Strokes) -> np.ndarray:
@@ -533,9 +596,9 @@ def _ink_size(strokes: Strokes) -> np.ndarray:
 
 
 def lettered_plate(text: str, mode: str, height: float = 4.0, thickness: float = 1.5, font: str = "naskh",
-                   stroke: float | None = None) -> LetteredPiece:
-    """A bar pendant with the word raised or engraved on it and a bail eye at each end."""
-    style = _surface_style(mode, font, height, stroke)
+                   stroke: float | None = None, mirror: bool = False) -> LetteredPiece:
+    """A bar pendant with the word raised or engraved on it and a bail eye at each end. mirror: a seal."""
+    style = _surface_style(mode, font, height, stroke, mirror)
     strokes = set_strokes(text, style)
     a, b = (float(x) for x in _ink_size(strokes) / 2 + 2 * MARGIN)
     x = a + EYE_HOLE_R

@@ -1,0 +1,1205 @@
+# The knowledge exam: 200 questions a designer must answer while building from a photo, written on 2026-12-23 BEFORE the
+# pool was looked at. `answer` is what the examiner holds to be right; `source` names where it was checked, or says it is a
+# trade opinion. `check: true` marks the 60 held back: their grades are not looked at while the pool is being fixed.
+# Run: uv run python tools/knowledge_exam.py record NAME / table NAME. This folder is NOT part of the pool (know.py skips it).
+# 2026-12-23: definition questions among the open ones were replaced by builder cases (ids -cNN). The -cNN cases are SEARCH cases: answered from repo files, they show whether `ask` finds a page, never whether the pool knows enough. Earlier rounds are in git (d4bcce7).
+- id: rings_shanks-01
+  topic: rings_shanks
+  q: What finger size should I use when the order gives none, for a woman's ring?
+  answer: About US 6 to 7 (inner diameter 16.5 to 17.3 mm); US 8.5 to 10 for a man's ring.
+  source: trade opinion, no source
+  check: true
+- id: rings_shanks-02
+  topic: rings_shanks
+  q: How thick and wide is a comfortable everyday plain wedding band in 18k?
+  answer: Width 2 to 6 mm, thickness 1.5 to 2 mm; below 1.2 mm it wears thin.
+  source: trade opinion, no source
+  check: false
+- id: rings_shanks-03
+  topic: rings_shanks
+  q: Should a wide band be ordered a size up, and by how much?
+  answer: 'Yes: a band 6 mm or wider fits tighter; go up about a quarter to half US size.'
+  source: trade opinion, no source
+  check: true
+- id: rings_shanks-05
+  topic: rings_shanks
+  q: How thin may the shank of a solitaire be at the bottom without bending?
+  answer: About 1.6 to 2 mm wide and 1.5 mm or more thick in 18k; under 1.5 mm it deforms.
+  source: trade opinion, no source
+  check: false
+- id: rings_shanks-08
+  topic: rings_shanks
+  q: How is a signet ring face proportioned on the hand?
+  answer: Face 10x8 mm for small (little finger) up to 18x15 mm for large; shoulders flow into a shank narrowing to about half the face width at the back.
+  source: trade opinion, no source
+  check: true
+- id: rings_shanks-10
+  topic: rings_shanks
+  q: How much should a shank taper from shoulders to back?
+  answer: Commonly the back is 60 to 90 percent of the shoulder width; the taper is smooth with no sudden step.
+  source: trade opinion, no source
+  check: false
+- id: rings_shanks-11
+  topic: rings_shanks
+  q: What must a twisted or rope shank keep to stay castable?
+  answer: Each strand at least about 1 mm, strands fused where they cross, no knife-thin crevices between.
+  source: trade opinion, no source
+  check: false
+- id: rings_shanks-12
+  topic: rings_shanks
+  q: How do stacking rings differ in gauge?
+  answer: Thin bands about 1.2 to 2 mm wide and 1.2 to 1.6 mm thick.
+  source: trade opinion, no source
+  check: true
+- id: rings_shanks-14
+  topic: rings_shanks
+  q: How high should a solitaire head stand above the finger?
+  answer: Stone table about 6 to 8 mm above the finger for a 1 ct; the culet must not touch the finger, leave at least about 0.5 mm clearance above the inside of the band.
+  source: trade opinion, no source
+  check: true
+- id: rings_shanks-c01
+  topic: rings_shanks
+  q: 'Photo: thin plain fashion ring, no size in the order. What size and shank section do you build?'
+  answer: Model about US 7 (inner 17.3), flat inside, about 1.0 thick by 1.3 to 1.6 wide at the bottom; say the size was decided.
+  source: analysis/CONVENTIONS.md 2
+  check: false
+- id: rings_shanks-c02
+  topic: rings_shanks
+  q: 'Photo: classic solitaire. What shank at the bottom, and what inside profile?'
+  answer: 1.7 to 2.1 thick by 2.0 to 3.4 wide, flat inside, finger hole exact at the ordered size.
+  source: analysis/CONVENTIONS.md 2
+  check: false
+- id: rings_shanks-c03
+  topic: rings_shanks
+  q: 'Photo: men signet, order US 10 in 18k. How do you build the back of the table?'
+  answer: Hollow the head from the back about 1.6 deep leaving a top plate about 1.4; wall 1.4 to 1.75 on the wide band.
+  source: analysis/CONVENTIONS.md 2
+  check: false
+- id: rings_shanks-c04
+  topic: rings_shanks
+  q: 'Photo: openwork lattice ring all round. What happens at the bottom for sizing?'
+  answer: Make a solid sizing segment at the bottom 3.3 to 4.0 wide, 1.25 to 1.6 thick, 7 to 9 mm of arc.
+  source: analysis/CONVENTIONS.md 2
+  check: false
+- id: rings_shanks-c05
+  topic: rings_shanks
+  q: A stone ring must be resized from 17.3 to 20 inner diameter. Do you scale the model?
+  answer: 'No: regenerate the shank and keep the head rigid; uniform scale enlarges seats and stones.'
+  source: analysis/CONVENTIONS.md 2
+  check: false
+- id: settings-01
+  topic: settings
+  q: What prong thickness for a 6.5 mm round brilliant?
+  answer: About 1.0 to 1.3 mm wire (4 or 6 prongs); thinner claws snag and wear out.
+  source: trade opinion, no source
+  check: true
+- id: settings-02
+  topic: settings
+  q: How many prongs for a round solitaire and what changes?
+  answer: 4 shows more stone and looks squarer; 6 is safer and looks rounder.
+  source: trade opinion, no source
+  check: true
+- id: settings-03
+  topic: settings
+  q: How far should a prong reach over the girdle onto the crown?
+  answer: The tip covers about 0.3 to 0.5 mm or a tenth of the diameter over the crown, pressed to the facet.
+  source: trade opinion, no source
+  check: true
+- id: settings-04
+  topic: settings
+  q: How high above the girdle should prong stock stand before finishing?
+  answer: About 1/3 of the crown height up to near table level, left long then cut and rounded; roughly 0.5 to 1 mm above girdle.
+  source: trade opinion, no source
+  check: false
+- id: settings-05
+  topic: settings
+  q: How deep is the seat (bearing) cut into a prong?
+  answer: About a third to half of the prong thickness, at girdle height.
+  source: trade opinion, no source
+  check: false
+- id: settings-06
+  topic: settings
+  q: What wall thickness does a bezel need for a 5 mm stone?
+  answer: About 0.5 to 0.8 mm before setting.
+  source: trade opinion, no source
+  check: false
+- id: settings-07
+  topic: settings
+  q: How much bezel should stand above the girdle?
+  answer: About 0.5 mm, or 10 to 15 percent of the stone depth, to be burnished over.
+  source: trade opinion, no source
+  check: true
+- id: settings-09
+  topic: settings
+  q: How is an emerald cut set?
+  answer: 4 claws on the cut corners, or a bezel; often a basket with two rails.
+  source: trade opinion, no source
+  check: true
+- id: settings-15
+  topic: settings
+  q: What is a tension setting and what does it need?
+  answer: The stone is held by the spring of the two shank ends with grooves; needs a thick hard shank, not castable soft metal alone, only hard stones.
+  source: trade opinion, no source
+  check: true
+- id: settings-16
+  topic: settings
+  q: What is a channel setting's wall and groove?
+  answer: Walls about 0.6 to 1 mm, stones sit in grooves cut about 0.2 to 0.3 mm into each wall, girdles almost touching.
+  source: trade opinion, no source
+  check: true
+- id: settings-17
+  topic: settings
+  q: What is a bar setting?
+  answer: Stones held between thin upright bars across the band, sides of stones open.
+  source: trade opinion, no source
+  check: false
+- id: settings-18
+  topic: settings
+  q: What makes a halo look right around a centre stone?
+  answer: Melee 1 to 1.5 mm, small gap (about 0.1 to 0.3 mm) from the centre girdle, halo sitting slightly below the centre crown.
+  source: trade opinion, no source
+  check: false
+- id: settings-19
+  topic: settings
+  q: How is an invisible setting built?
+  answer: Grooved square stones slid onto a hidden rail grid under the girdle so no metal shows from the top; needs special cut stones.
+  source: trade opinion, no source
+  check: true
+- id: settings-20
+  topic: settings
+  q: How is a pearl mounted?
+  answer: Half drilled pearl glued on a peg (post) on a cup; peg about 0.7 to 1 mm, cup matching pearl radius.
+  source: trade opinion, no source
+  check: false
+- id: settings-c01
+  topic: settings
+  q: 'Photo: four claws on a 6.5 mm round in 18k. What claw wire and how tall above the girdle?'
+  answer: About 0.17 x stone, within 0.85 to 1.08 mm; left long, about crown height plus 0.3 above the girdle for the setter to trim.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml prong_head
+  check: false
+- id: settings-c02
+  topic: settings
+  q: 'Photo: solitaire whose head hides how many claws there are, stone about 0.3 ct. How many claws?'
+  answer: Follow the photo; if unseen, 4 below 0.5 ct and 6 from 0.5 ct; cornered stones 4, pears 5.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml prong_head.prong_count
+  check: false
+- id: settings-c03
+  topic: settings
+  q: 'Photo: a 7 mm emerald in claws on an everyday ring. What do you build and what do you say?'
+  answer: 'Emerald is a soft gem: protect it with bezel, halo, half bezel or V corners, or 6 prongs with points guarded and a warning on the spec sheet; never tension.'
+  source: knowledge/expert/bench_setting/engine_defaults.yaml soft_gems
+  check: false
+- id: settings-c04
+  topic: settings
+  q: 'Photo: round stone in a bezel, stone 4 mm. What wall and outer diameter?'
+  answer: Tube about stone plus 0.9 across, wall about 0.45 at the base to 0.25 at the lip, open bottom.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml bezel_tube_flush
+  check: false
+- id: settings-c05
+  topic: settings
+  q: 'Photo: deep solitaire head low over the finger. How close may the culet come to the finger?'
+  answer: Keep about 0.8 above the finger, never under 0.5.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml prong_head.culet_to_finger
+  check: false
+- id: settings-c06
+  topic: settings
+  q: 'Photo: pear stone in claws. What holds the point?'
+  answer: A V prong on the point with a void so the tip touches no metal, five claws.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml prong_head.v_prong
+  check: false
+- id: pave-01
+  topic: pave
+  q: What stone sizes are usual for pavé and micro-pavé?
+  answer: Pavé about 1 to 2 mm; micro-pavé under about 1.3 mm, down to 0.8 mm.
+  source: trade opinion, no source
+  check: false
+- id: pave-02
+  topic: pave
+  q: How much gap between pavé stones?
+  answer: About 0.1 to 0.2 mm girdle to girdle.
+  source: trade opinion, no source
+  check: false
+- id: pave-03
+  topic: pave
+  q: How big are the beads in pavé?
+  answer: About 0.3 to 0.5 times the stone diameter, typically 0.35 to 0.5 mm for 1.3 mm stones.
+  source: trade opinion, no source
+  check: true
+- id: pave-04
+  topic: pave
+  q: 'How far below the stone girdle must the metal go: minimum wall depth under a pavé stone?'
+  answer: Metal at least the stone's depth under the girdle (about 60 percent of diameter) or an open drilled azure; plate not thinner than about 1 mm for 1.3 mm stones.
+  source: trade opinion, no source
+  check: true
+- id: pave-06
+  topic: pave
+  q: How are stones arranged on a curved dome?
+  answer: In offset (hexagonal) rows following the curve, sizes graduated where it narrows, no big bare patches, borders polished.
+  source: trade opinion, no source
+  check: true
+- id: pave-10
+  topic: pave
+  q: Can pavé be cast with the stones in place?
+  answer: Only heat-proof stones such as diamond and good CZ, with wax or printed pattern setting; most fine work sets after casting.
+  source: trade opinion, no source
+  check: false
+- id: pave-c01
+  topic: pave
+  q: 'Photo: pave field to the edge of a plate. What border and plate thickness?'
+  answer: Border 0.5 (never under 0.45), plate 0.40 constant under melee.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml pave; analysis/CONVENTIONS.md 3
+  check: false
+- id: pave-c02
+  topic: pave
+  q: 'Photo: 1.2 mm pave stones with visible beads. What bead size and how proud?'
+  answer: Beads about 0.5 x stone (0.43 to 0.65), cast-in pins standing about 0.6 of their height above the surface.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml pave.beads
+  check: false
+- id: pave-c03
+  topic: pave
+  q: 'Photo: single bead-set row of 1.5 mm stones. What gap between stones?'
+  answer: About 0.45 to 0.5 with beads between; a five-stone designer file uses 0.4 at 1.5 mm.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml pave.layout
+  check: false
+- id: pave-c04
+  topic: pave
+  q: 'Photo: pave on a curved animal head. What metal under the stones?'
+  answer: Thin skin 0.6 to 0.9, a through hole under each stone, beads 0.35 to 0.45.
+  source: analysis/CONVENTIONS.md 3
+  check: false
+- id: stones-03
+  topic: stones
+  q: What depth is a round brilliant relative to its diameter?
+  answer: About 59 to 62 percent.
+  source: trade opinion, no source
+  check: false
+- id: stones-05
+  topic: stones
+  q: Which stones are too soft for daily ring wear without protection?
+  answer: Opal, pearl, turquoise, emerald (fracture), anything under about 7 Mohs; protect with a bezel.
+  source: trade opinion, no source
+  check: true
+- id: stones-06
+  topic: stones
+  q: What calibrated sizes do oval coloured stones come in?
+  answer: 5x3, 6x4, 7x5, 8x6, 9x7, 10x8 mm and so on.
+  source: trade opinion, no source
+  check: false
+- id: stones-07
+  topic: stones
+  q: What is the length to width ratio of a well-proportioned emerald cut and pear?
+  answer: Emerald about 1.3 to 1.5; pear about 1.45 to 1.75.
+  source: trade opinion, no source
+  check: false
+- id: stones-c01
+  topic: stones
+  q: Photo shows many small stones in cast metal and the order does not say when to set. Cast in place or after?
+  answer: Set after casting unless the order says before; seats and claws are delivered open and no stone is in the STL.
+  source: agent/skills/stones.md
+  check: false
+- id: stones-c02
+  topic: stones
+  q: The order says set the stones in the wax. The centre stone is an emerald. What do you refuse?
+  answer: Refuse cast-in-place for heat-sensitive stones such as emerald, opal or amethyst; set them after casting.
+  source: knowledge/expert/bench_setting/README.md stone-in-place
+  check: false
+- id: stones-c03
+  topic: stones
+  q: Under each small pave stone, how wide is the through hole?
+  answer: 0.3 to 0.5 of the stone diameter.
+  source: analysis/CONVENTIONS.md 3
+  check: false
+- id: earrings-02
+  topic: earrings
+  q: How heavy may an earring be before it drags the lobe?
+  answer: About 5 to 8 g each is comfortable for daily wear; over 10 g is heavy.
+  source: trade opinion, no source
+  check: true
+- id: earrings-03
+  topic: earrings
+  q: Where should the post sit on a stud or drop earring so it does not tip forward?
+  answer: Above the centre of gravity, about the upper third of the earring.
+  source: trade opinion, no source
+  check: false
+- id: earrings-04
+  topic: earrings
+  q: Which back is used for heavy or valuable earrings?
+  answer: Screw back or omega (French clip) or large push-back discs.
+  source: trade opinion, no source
+  check: true
+- id: earrings-06
+  topic: earrings
+  q: What dimensions does a huggie hoop have?
+  answer: Inner diameter about 8 to 12 mm, hinged, tube 1.5 to 3 mm.
+  source: trade opinion, no source
+  check: false
+- id: earrings-08
+  topic: earrings
+  q: How are a pair of earrings designed when the motif has a direction?
+  answer: Mirrored left and right, not two identical copies.
+  source: trade opinion, no source
+  check: false
+- id: earrings-09
+  topic: earrings
+  q: How does a drop earring articulate?
+  answer: Jointed with jump rings or hidden loops so parts swing, the heavy part lowest.
+  source: trade opinion, no source
+  check: true
+- id: earrings-10
+  topic: earrings
+  q: What is a hinged notched post (saddle back) for hoops?
+  answer: The post hinges at one side of the hoop and clicks into a slot on the other.
+  source: trade opinion, no source
+  check: true
+- id: earrings-c01
+  topic: earrings
+  q: 'Photo: one stud only, order says a pair and the motif points left. What do you build?'
+  answer: A mirrored second piece, not a copy.
+  source: agent/CHECKLIST.md Worn
+  check: false
+- id: earrings-c02
+  topic: earrings
+  q: 'Photo: heavy chandelier earring from the front. What must you check before delivery?'
+  answer: Post high enough that it does not tip, every drop swings and rests facing forward, weight an ear can carry; two weights if over 5 g.
+  source: agent/CHECKLIST.md Worn; agent/METHOD.md 6
+  check: false
+- id: earrings-c03
+  topic: earrings
+  q: 'Photo: stud with a post. Is the butterfly back in the STL?'
+  answer: 'No: post, screw back and butterfly are bought and shown in the 3DM findings layer only.'
+  source: agent/skills/prongs_and_studs.md
+  check: false
+- id: pendants_necklaces-01
+  topic: pendants_necklaces
+  q: What bail size fits a pendant on a fine chain?
+  answer: Inner opening about 3 to 5 mm so the chain and its clasp end pass.
+  source: trade opinion, no source
+  check: true
+- id: pendants_necklaces-02
+  topic: pendants_necklaces
+  q: How large is a jump ring and what gauge holds a pendant?
+  answer: 5 to 8 mm across in 0.8 to 1 mm wire, soldered closed.
+  source: search result text of https://www.perlesandco.co.uk/resources/ft40346-what-size-open-ring-should-you-choose-for-a-piece-of-jewelry.html
+  check: false
+- id: pendants_necklaces-04
+  topic: pendants_necklaces
+  q: How do you make a pendant hang face forward and level?
+  answer: Bail on the vertical axis above the centre of gravity, bail plane turned 90 degrees to the pendant face.
+  source: trade opinion, no source
+  check: false
+- id: pendants_necklaces-05
+  topic: pendants_necklaces
+  q: What gauge chain carries a 5 g pendant?
+  answer: A cable or wheat chain about 1.0 to 1.5 mm wide.
+  source: trade opinion, no source
+  check: false
+- id: pendants_necklaces-06
+  topic: pendants_necklaces
+  q: What makes a necklace drape well?
+  answer: Many short articulated links, hinged in the neck's curve, heaviest in front, length graduated.
+  source: trade opinion, no source
+  check: false
+- id: pendants_necklaces-08
+  topic: pendants_necklaces
+  q: How is a Gulf-style bridal necklace structured?
+  answer: Collar or bib of repeated motifs with hanging drops and tassel chains, back chain adjustable.
+  source: trade opinion, no source
+  check: true
+- id: pendants_necklaces-12
+  topic: pendants_necklaces
+  q: What size is a typical everyday pendant?
+  answer: About 10 to 30 mm tall.
+  source: trade opinion, no source
+  check: true
+- id: pendants_necklaces-c01
+  topic: pendants_necklaces
+  q: 'Photo: pendant with a small bail, chain cut off by the frame. What bail do you build?'
+  answer: Flat loop or bail with wire 0.6 to 1.0 and inner about 1.0 to 2.1 for a fine chain; chain itself not modelled; check it hangs straight under the bail.
+  source: analysis/CONVENTIONS.md 5
+  check: false
+- id: pendants_necklaces-c02
+  topic: pendants_necklaces
+  q: 'Order: pendant; photo: the motif is lopsided. Where do you put the bail?'
+  answer: Over the centre of weight, not the middle of the outline, so it hangs straight and faces forward.
+  source: agent/CHECKLIST.md Worn
+  check: false
+- id: pendants_necklaces-c03
+  topic: pendants_necklaces
+  q: 'Photo: station necklace. What is cast and what changes with length?'
+  answer: Only the stations are cast, delivered laid flat in wearing order; the bought chain gives the length.
+  source: analysis/CONVENTIONS.md 1 and 5
+  check: false
+- id: pendants_necklaces-c04
+  topic: pendants_necklaces
+  q: 'Photo: drop pendant with two linked parts. What clearance at the rings if cast in place?'
+  answer: At least 0.3 between interlocked rings or they fuse.
+  source: analysis/CONVENTIONS.md 5
+  check: false
+- id: pendants_necklaces-c05
+  topic: pendants_necklaces
+  q: 'Photo: chain necklace with a pendant. Do you model the chain?'
+  answer: 'No: bought chains and clasps are not modelled; show them in the picture only.'
+  source: analysis/CONVENTIONS.md 1
+  check: false
+- id: bracelets_bangles-03
+  topic: bracelets_bangles
+  q: How is a hinged bangle built?
+  answer: Two halves with an interleaved knuckle hinge and pin, a box clasp with safety opposite.
+  source: trade opinion, no source
+  check: true
+- id: bracelets_bangles-06
+  topic: bracelets_bangles
+  q: What wall should a hollow gold bangle have?
+  answer: About 0.5 to 0.8 mm.
+  source: trade opinion, no source
+  check: true
+- id: bracelets_bangles-07
+  topic: bracelets_bangles
+  q: What makes a bracelet comfortable under the wrist?
+  answer: Smooth rounded underside, links that do not pinch hair, clasp flat.
+  source: trade opinion, no source
+  check: false
+- id: bracelets_bangles-08
+  topic: bracelets_bangles
+  q: How do Gulf wedding bangles look?
+  answer: Wide pierced or filigree bangles, often in sets, 21k or 22k, high yellow polish, hinged.
+  source: trade opinion, no source
+  check: false
+- id: bracelets_bangles-09
+  topic: bracelets_bangles
+  q: How should an animal-head open bangle be balanced?
+  answer: Two heads facing each other with matched mass, the band tapering into the necks, open gap comfortable.
+  source: trade opinion, no source
+  check: false
+- id: bracelets_bangles-c01
+  topic: bracelets_bangles
+  q: 'Order: hinged oval bangle, size not given. What inside size and pin?'
+  answer: Medium oval about 60 x 50 inside, hinged halves, pin hole 2.2 with at least 0.9 wall.
+  source: analysis/CONVENTIONS.md 5
+  check: false
+- id: bracelets_bangles-c02
+  topic: bracelets_bangles
+  q: 'Photo: line bracelet; order 18 cm instead of 16. How do you lengthen it?'
+  answer: Repeat identical links; never scale.
+  source: analysis/CONVENTIONS.md 5
+  check: false
+- id: bracelets_bangles-c03
+  topic: bracelets_bangles
+  q: 'Photo: tab and eye hinge between cast links. What clearance?'
+  answer: At least 0.3; designers draw zero and fit at the bench.
+  source: analysis/CONVENTIONS.md 5
+  check: false
+- id: bracelets_bangles-c04
+  topic: bracelets_bangles
+  q: 'Photo: wide hollow-looking bangle. Do you cast it sealed hollow to save weight?'
+  answer: 'No sealed hollows: open the back or pierce it, and vent hollow links.'
+  source: analysis/CONVENTIONS.md 1
+  check: false
+- id: other_kinds-03
+  topic: other_kinds
+  q: What post length does a cufflink need between face and back?
+  answer: Stems on the market run about 12 to 20 mm.
+  source: search result text of https://orchid.ganoksin.com/t/specs-for-cuff-links-for-security/54585
+  check: false
+- id: other_kinds-04
+  topic: other_kinds
+  q: How long is a tie bar?
+  answer: About 35 to 55 mm, never wider than the tie; about three quarters of its width.
+  source: trade opinion, no source
+  check: true
+- id: other_kinds-05
+  topic: other_kinds
+  q: What clip holds a tie bar?
+  answer: A spring hinged alligator or slide clip behind, with teeth, gap about 1 to 2 mm.
+  source: trade opinion, no source
+  check: true
+- id: other_kinds-07
+  topic: other_kinds
+  q: Where is the pin placed on a brooch?
+  answer: Above the centre of gravity, horizontal, so it does not tip forward.
+  source: trade opinion, no source
+  check: false
+- id: other_kinds-08
+  topic: other_kinds
+  q: How long should the pin stem be relative to the brooch?
+  answer: Nearly the width of the piece but hidden, the point not protruding past the outline.
+  source: trade opinion, no source
+  check: true
+- id: other_kinds-09
+  topic: other_kinds
+  q: What is a double clip brooch?
+  answer: 'Art Deco: two clips that join on one frame into a single brooch and separate to clip on a neckline.'
+  source: trade opinion, no source
+  check: true
+- id: other_kinds-10
+  topic: other_kinds
+  q: What length is an anklet?
+  answer: About 23 to 27 cm.
+  source: trade opinion, no source
+  check: false
+- id: other_kinds-11
+  topic: other_kinds
+  q: How is an anklet different in construction from a bracelet?
+  answer: Sturdier clasp and links because of knocks; thin chain, small charms that do not snag.
+  source: trade opinion, no source
+  check: true
+- id: other_kinds-c01
+  topic: other_kinds
+  q: 'Order: cufflinks; photo shows one face only. What is cast and what bought?'
+  answer: Cast a mirrored pair of faces and posts if the motif is directional; the swivel back is a bought riveted finding.
+  source: knowledge/expert/design_vocabulary/design_craft.yaml cufflink_construction
+  check: false
+- id: other_kinds-c02
+  topic: other_kinds
+  q: 'Photo: brooch from the front. What goes on the back?'
+  answer: A flat back place for a bought joint and catch, stem over the centre of weight or just above it; only the pads are cast.
+  source: agent/skills/pendants.md pin
+  check: false
+- id: other_kinds-c03
+  topic: other_kinds
+  q: 'Order: brooch with a pin. Where along the height does the pin lie?'
+  answer: About 1 mm over the centre of weight so the brooch does not tip forward.
+  source: agent/skills/pendants.md pin
+  check: false
+- id: other_kinds-c04
+  topic: other_kinds
+  q: Order says anklet with a heavy motif chain. What do you check that a bracelet would not get?
+  answer: Length as ordered and a sturdy clasp; note that no CAD floor or checker for anklets exists and say so.
+  source: knowledge/expert/design_vocabulary/taxonomy.yaml anklet
+  check: false
+- id: findings-02
+  topic: findings
+  q: Which clasp for a fine light chain?
+  answer: Spring ring or lobster about 7 to 10 mm.
+  source: trade opinion, no source
+  check: true
+- id: findings-03
+  topic: findings
+  q: What clearance does a cast-in-place hinge or joint need?
+  answer: About 0.15 to 0.3 mm between moving parts.
+  source: trade opinion, no source
+  check: false
+- id: findings-04
+  topic: findings
+  q: What pin diameter for a bangle hinge?
+  answer: About 0.8 to 1.2 mm.
+  source: trade opinion, no source
+  check: false
+- id: findings-05
+  topic: findings
+  q: How many knuckles does a hinge have and why odd?
+  answer: '3 or 5: the outer knuckles belong to one half so it is symmetric and strong.'
+  source: trade opinion, no source
+  check: false
+- id: findings-07
+  topic: findings
+  q: Why should posts not be cast?
+  answer: Cast wire is soft and porous and bends or breaks; drawn wire is soldered or screwed in.
+  source: trade opinion, no source
+  check: false
+- id: findings-10
+  topic: findings
+  q: What is a safety chain for?
+  answer: Holds the bracelet or necklace if the clasp opens.
+  source: trade opinion, no source
+  check: true
+- id: findings-c01
+  topic: findings
+  q: 'Photo: box clasp on a tennis bracelet with stones. Does the clasp carry stones?'
+  answer: Yes, the stone row continues through the clasp.
+  source: analysis/CONVENTIONS.md 5
+  check: false
+- id: findings-c02
+  topic: findings
+  q: 'Photo: box clasp. What thickness for the cast tongue?'
+  answer: 1.1 to 1.56 cast; a thin folded spring tongue is not cast.
+  source: knowledge/expert/sizing_findings vs_designer_files vs_box_tongue
+  check: false
+- id: findings-c03
+  topic: findings
+  q: 'Photo: earring with ear wire. Do you model the wire?'
+  answer: 'No: ear wires are bought; build the loop that takes it.'
+  source: analysis/CONVENTIONS.md 1
+  check: false
+- id: findings-c04
+  topic: findings
+  q: Order 22k and the clasp needs a spring. What do you do?
+  answer: 'Do not cast the spring in 22k: bought same karat hardened part or a hard 22k spec.'
+  source: knowledge/expert/gold_production/engine_defaults.yaml functional_parts
+  check: false
+- id: openwork-01
+  topic: openwork
+  q: What wire gauge is used in filigree?
+  answer: Frame about 0.8 to 1.2 mm, fill wires about 0.3 to 0.5 mm, often twisted and flattened.
+  source: trade opinion, no source
+  check: false
+- id: openwork-02
+  topic: openwork
+  q: Can fine filigree be cast, and what floor applies?
+  answer: Yes if wires are about 0.6 to 0.8 mm or more in cross section and joined often; finer is hand-made wire.
+  source: trade opinion, no source
+  check: false
+- id: openwork-03
+  topic: openwork
+  q: How big is a granule in granulation and how are they fixed?
+  answer: About 0.3 to 1.5 mm balls fused by reaction or colloid soldering; in casting, modelled slightly merged into the base.
+  source: trade opinion, no source
+  check: false
+- id: openwork-04
+  topic: openwork
+  q: How do granules sit in a cast model so they read as separate?
+  answer: Sunk about 10 to 20 percent into the surface, tiny gaps or touching, no skin over them.
+  source: trade opinion, no source
+  check: true
+- id: openwork-06
+  topic: openwork
+  q: What holds openwork together structurally?
+  answer: A continuous frame, every element touching at least two points.
+  source: trade opinion, no source
+  check: false
+- id: openwork-07
+  topic: openwork
+  q: How is honeycomb gallery proportioned?
+  answer: Repeated equal cells aligned under stones, wall about 0.5 to 0.8 mm, depth tapering.
+  source: trade opinion, no source
+  check: true
+- id: openwork-c01
+  topic: openwork
+  q: 'Photo: fine filigree pendant. What gauges do you build, frame to infill?'
+  answer: Infill 0.25 to 0.30, outline 0.6 to 0.65, frame 1.2 to 1.7; never infill under 0.25.
+  source: analysis/CONVENTIONS.md 4
+  check: false
+- id: openwork-c02
+  topic: openwork
+  q: 'Photo: tiny gaps in a lattice look about 0.2 mm. What do you do?'
+  answer: Openings 0.4 or more, or closed on purpose; say which.
+  source: agent/CHECKLIST.md Metal
+  check: false
+- id: openwork-c03
+  topic: openwork
+  q: 'Photo: scrollwork head. What is the smallest wire section you cast?'
+  answer: Scrollwork about 0.5 x 0.6, filigree 0.25; every joint filleted, no point contact.
+  source: agent/CHECKLIST.md Metal
+  check: false
+- id: openwork-c04
+  topic: openwork
+  q: 'Photo: openwork dome ring. May you thicken the thin infill to be safe?'
+  answer: 'No: keep the designers floor of 0.25; thickening destroys the design.'
+  source: analysis/CONVENTIONS.md 4 and 7
+  check: false
+- id: sculpture-01
+  topic: sculpture
+  q: What is the order of carving an animal head?
+  answer: Block the masses (skull, muzzle), set the axis and eye line, sockets and jaw, then eyes, nose, mouth, ears, last texture like fur.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-02
+  topic: sculpture
+  q: Where are a cat's or panther's eyes placed on the head?
+  answer: About halfway between the top of skull and nose tip, one eye width or more apart, angled toward the nose.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-03
+  topic: sculpture
+  q: How is a snake head and scale pattern made?
+  answer: Flattened triangular head, eyes to the sides; scales overlap toward the tail and shrink toward the tail and head.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-05
+  topic: sculpture
+  q: How deep must facial features be in a small relief to read?
+  answer: At least about 0.3 to 0.5 mm steps; deeper undercuts at eyes, lips, nostrils.
+  source: trade opinion, no source
+  check: false
+- id: sculpture-06
+  topic: sculpture
+  q: How is a horse head's anatomy built up?
+  answer: Long wedge skull, large jaw round, nostril flare, ears, eye high on the side, mane in locks.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-08
+  topic: sculpture
+  q: How is a leaf sculpted to look alive?
+  answer: A midrib ridge, side veins angled to the tip, cupped and twisted surface, thin edge but thickened root.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-09
+  topic: sculpture
+  q: What order for carving a flower?
+  answer: Centre first, petals in layers from inside out, each petal cupped, overlapping, slightly irregular.
+  source: trade opinion, no source
+  check: false
+- id: sculpture-11
+  topic: sculpture
+  q: How is a butterfly composed in jewelry?
+  answer: Symmetric upper and lower wings, veins as metal ribs with cells for stones or enamel, segmented body, antennae thick enough.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-12
+  topic: sculpture
+  q: How thick must a thin sculpted part like an ear, tail or antenna be in gold?
+  answer: At least about 0.8 mm, tips rounded, attached at two points where possible.
+  source: trade opinion, no source
+  check: false
+- id: sculpture-13
+  topic: sculpture
+  q: How do you give fur or mane texture that survives polishing?
+  answer: Grooves about 0.2 to 0.4 mm wide and deep, flowing in locks, not random noise.
+  source: trade opinion, no source
+  check: false
+- id: sculpture-14
+  topic: sculpture
+  q: What is high relief versus bas relief versus repoussé?
+  answer: Bas shallow; high relief more than half the depth with undercuts; repoussé raised by hammering sheet from behind.
+  source: trade opinion, no source
+  check: true
+- id: sculpture-c01
+  topic: sculpture
+  q: 'Photo: figurative animal ring, one three-quarter view. In what order do you build it and what about the unseen side?'
+  answer: Coarse masses and silhouette first, coarse look by a fresh reader, then features and texture; mirror or complete the far side and write it as a decision.
+  source: agent/METHOD.md 5
+  check: false
+- id: sculpture-c02
+  topic: sculpture
+  q: 'Photo: large solid panther ring in 18k. Solid or hollow?'
+  answer: Open the back to about 1.0 to 1.2 wall (our policy) and offer two weights; no sealed hollow.
+  source: analysis/CONVENTIONS.md 1
+  check: false
+- id: sculpture-c03
+  topic: sculpture
+  q: 'Photo: hollow animal head terminal. What wall?'
+  answer: 0.45 to 0.6, never under 0.3, open or barred back.
+  source: analysis/CONVENTIONS.md 4
+  check: false
+- id: lettering-01
+  topic: lettering
+  q: How deep is a signet ring engraved for sealing wax?
+  answer: Cut reversed, deep, sloping walls; no sourced depth figure.
+  source: https://www.bentley-skinner.co.uk/?p=47444 (no depth figure found)
+  check: false
+- id: lettering-04
+  topic: lettering
+  q: What is the smallest readable raised letter height?
+  answer: About 1.5 to 2 mm cap height, raised 0.3 mm or more.
+  source: trade opinion, no source
+  check: true
+- id: lettering-07
+  topic: lettering
+  q: Which Arabic scripts suit jewelry?
+  answer: Diwani, Thuluth for flowing and interlaced pieces, Kufic for geometric, Naskh and Ruqah for clear names.
+  source: trade opinion, no source
+  check: false
+- id: lettering-08
+  topic: lettering
+  q: Which letters in Arabic do not connect to the following letter?
+  answer: Alif, dal, dhal, ra, zay, waw.
+  source: trade opinion, no source
+  check: false
+- id: lettering-09
+  topic: lettering
+  q: How is inside-band engraving done?
+  answer: Small script about 1 to 1.5 mm high, usually engraved after casting by machine or laser.
+  source: trade opinion, no source
+  check: true
+- id: lettering-10
+  topic: lettering
+  q: How is a seal or intaglio face checked?
+  answer: Mirrored so the impression reads correctly; test as a negative.
+  source: trade opinion, no source
+  check: false
+- id: lettering-11
+  topic: lettering
+  q: What fonts or strokes make a name pendant strong?
+  answer: Script with overlapping letters, thick downstrokes, connected baseline, no hairlines.
+  source: trade opinion, no source
+  check: false
+- id: lettering-c01
+  topic: lettering
+  q: 'Order: Arabic name pendant; photo shows a similar name in another word. What do you set?'
+  answer: Set the ordered word with a shaping font, right to left and joined, dots and hamza bridged, have it proofread; never trace letters by hand.
+  source: agent/skills/relief.md; design_craft arabic_lettering_rules
+  check: false
+- id: lettering-c02
+  topic: lettering
+  q: 'Photo: raised letters on a plate. What height and stroke do you cast?'
+  answer: Raised stroke at most 0.6 high, grooves at most 0.5 deep, nothing under 0.3 wide.
+  source: agent/skills/relief.md
+  check: false
+- id: lettering-c03
+  topic: lettering
+  q: 'Photo: engraved groove on a signet face. What width and depth?'
+  answer: 0.3 wide or more, 0.2 to 0.5 deep, never deeper than wide, 0.3 metal between two.
+  source: agent/skills/surface.md
+  check: false
+- id: lettering-c04
+  topic: lettering
+  q: 'Photo: name pendant with two dotted letters. Where can the chain loops go?'
+  answer: At the two ends high enough that the word hangs level, checked by hanging.
+  source: agent/CHECKLIST.md Worn
+  check: false
+- id: finish-02
+  topic: finish
+  q: How do matte and polished areas work together?
+  answer: Polished high points and edges against matte grounds give contrast and depth.
+  source: trade opinion, no source
+  check: false
+- id: finish-03
+  topic: finish
+  q: How much metal is lost to finishing after casting?
+  answer: About 0.1 mm from surfaces; add allowance to fine details.
+  source: trade opinion, no source
+  check: true
+- id: finish-04
+  topic: finish
+  q: What is a satin, sandblast, hammered, and brushed finish?
+  answer: Fine directional scratches, frosted matte, faceted dents, coarse lines.
+  source: trade opinion, no source
+  check: true
+- id: finish-05
+  topic: finish
+  q: Is rhodium plating used on white gold?
+  answer: Yes, white gold is usually rhodium plated to look bright white; yellow is not plated.
+  source: trade opinion, no source
+  check: false
+- id: finish-c01
+  topic: finish
+  q: 'Photo: satin ground with polished letters. What do you model?'
+  answer: Model levels so polished and matte do not share a plane; satin and sandblast are bench work, not geometry.
+  source: knowledge/expert/design_vocabulary/design_craft.yaml surface_finishes
+  check: false
+- id: finish-c02
+  topic: finish
+  q: 'Photo: hammered band. Modelled or bench?'
+  answer: Hammered texture is geometry and is modelled.
+  source: agent/skills/surface.md
+  check: false
+- id: gold-01
+  topic: gold
+  q: What gold content do 14k, 18k, 21k and 22k have?
+  answer: 58.5, 75, 87.5 and 91.6 percent.
+  source: trade opinion, no source
+  check: false
+- id: gold-05
+  topic: gold
+  q: How is white gold alloyed and how is rose gold?
+  answer: White with palladium or nickel; rose with more copper.
+  source: trade opinion, no source
+  check: false
+- id: gold-06
+  topic: gold
+  q: Is 22k suitable for claw settings and thin wire?
+  answer: No, it is soft; use 18k for heads or thicker claws.
+  source: trade opinion, no source
+  check: false
+- id: gold-07
+  topic: gold
+  q: What hallmarks are stamped and where?
+  answer: Fineness mark (750, 875, 916), maker's mark, on a flat inner or back place.
+  source: trade opinion, no source
+  check: false
+- id: gold-08
+  topic: gold
+  q: How does the colour of 18k differ from 22k?
+  answer: 22k is deeper, warmer yellow; 18k paler.
+  source: trade opinion, no source
+  check: true
+- id: gold-c01
+  topic: gold
+  q: 'Order: 21k claw ring copied from an 18k photo. What changes in the claws?'
+  answer: Use the thicker 21k prong waist and diameter floors from gold production defaults.
+  source: agent/CHECKLIST.md Metal
+  check: false
+- id: gold-c02
+  topic: gold
+  q: Order gives no karat or colour. What do you assume and write?
+  answer: 18k yellow, stated in the notes.
+  source: analysis/CONVENTIONS.md 8; founder rule in vs_existing
+  check: false
+- id: gold-c03
+  topic: gold
+  q: 'Photo: two colour ring, white pave on yellow. How is it delivered?'
+  answer: One casting with the white field marked as rhodium plating.
+  source: agent/skills/colour_and_finish.md
+  check: false
+- id: casting-02
+  topic: casting
+  q: Where do you put the sprue (feeder)?
+  answer: On the heaviest section, short and thick, angled about 45 degrees so metal flows thick to thin without turbulence, on a place easy to clean.
+  source: trade opinion, no source
+  check: true
+- id: casting-08
+  topic: casting
+  q: What size holes does a hollow form need to clear investment and resin?
+  answer: At least about 1 to 2 mm, two or more.
+  source: trade opinion, no source
+  check: false
+- id: casting-09
+  topic: casting
+  q: What layer height and resin for castable jewelry prints?
+  answer: 25 to 50 micron layers in a castable wax resin, burned out with a slow ramp.
+  source: trade opinion, no source
+  check: true
+- id: casting-10
+  topic: casting
+  q: How should supports be placed on a printed pattern?
+  answer: On hidden or easy to finish surfaces, never on stone seats or detailed faces, part tilted 30 to 45 degrees.
+  source: trade opinion, no source
+  check: true
+- id: casting-11
+  topic: casting
+  q: What burnout schedule risk does resin have versus wax?
+  answer: Resin expands and leaves ash; needs longer slow burnout to 700 to 750 C and suitable investment.
+  source: trade opinion, no source
+  check: false
+- id: casting-12
+  topic: casting
+  q: What flask temperature for casting fine filigree versus heavy rings?
+  answer: Hotter for fine (about 600 to 700 C), cooler for heavy (about 450 to 550 C).
+  source: trade opinion, no source
+  check: false
+- id: casting-13
+  topic: casting
+  q: How should the STL be checked before casting?
+  answer: Watertight, manifold, single shell per part, no self-intersections, correct units in mm, fine enough tessellation.
+  source: trade opinion, no source
+  check: false
+- id: casting-14
+  topic: casting
+  q: How much extra metal on top of the model weight do you charge the tree for?
+  answer: 'Sprue and button: cast at least about 1.3 to 2 times the pattern weight.'
+  source: trade opinion, no source
+  check: false
+- id: casting-c01
+  topic: casting
+  q: 'The STL: does it include stones, chains or sprues?'
+  answer: No stones and no bought findings; sprues only if asked, and sacrificial metal is excluded from size and weight.
+  source: analysis/CONVENTIONS.md 1 and 6
+  check: false
+- id: casting-c02
+  topic: casting
+  q: Do you scale the STL for shrinkage?
+  answer: 'No: true size in mm unless ordered; the factory scales.'
+  source: agent/CHECKLIST.md The file
+  check: false
+- id: casting-c03
+  topic: casting
+  q: A heavy head hangs on a thin neck of metal. What do you do?
+  answer: 'Thick must feed thin: thicken the neck or place a feeder there and say so.'
+  source: agent/CHECKLIST.md Metal
+  check: false
+- id: casting-c04
+  topic: casting
+  q: The piece weighs 9 g as built. What do you deliver?
+  answer: 'Two weights: the standard and a lighter one with the same face, hollowed where unseen.'
+  source: agent/METHOD.md 6
+  check: false
+- id: casting-c05
+  topic: casting
+  q: The brief asks for feeders on a ring with two shells. Where do they land?
+  answer: At least two per separate shell, on concealed faces at the thicker spots, one per 4 to 7 mm of hoop.
+  source: analysis/CONVENTIONS.md 6
+  check: false
+- id: casting-c06
+  topic: casting
+  q: The mesh has many non-manifold edges and overlapping beads. Before weighing?
+  answer: Union overlapping shells with manifold3d, drop debris, keep separate parts separate, never decimate the deliverable.
+  source: analysis/CONVENTIONS.md 7
+  check: false
+- id: weight_comfort-01
+  topic: weight_comfort
+  q: How do you estimate gold weight from the wax or resin model?
+  answer: Volume times density; wax weight times about 15.5 for 18k.
+  source: trade opinion, no source
+  check: true
+- id: weight_comfort-05
+  topic: weight_comfort
+  q: What width between fingers is uncomfortable?
+  answer: Heads or shanks sticking far sideways, shank wider than about 8 mm between fingers without tapering.
+  source: trade opinion, no source
+  check: false
+- id: weight_comfort-06
+  topic: weight_comfort
+  q: How do you lighten a piece without changing its face?
+  answer: Core the back, pierce galleries, reduce inner thickness, keep visible outline.
+  source: trade opinion, no source
+  check: false
+- id: weight_comfort-c01
+  topic: weight_comfort
+  q: Your thin fashion ring weighs 6 g in 18k. Is that right?
+  answer: 'No: thin fashion rings run 1.3 to 2.2 g; look for swollen sections.'
+  source: analysis/CONVENTIONS.md 8
+  check: false
+- id: weight_comfort-c02
+  topic: weight_comfort
+  q: A line bracelet comes out at 48 g. Plausible?
+  answer: 'High: line bracelets run 10 to 31 g, heavy link 37 to 55; check sections and offer lighter.'
+  source: analysis/CONVENTIONS.md 8
+  check: false
+- id: weight_comfort-c03
+  topic: weight_comfort
+  q: 'Photo: tall cocktail head on a thin shank. What do you do so it does not spin?'
+  answer: Lighten the head from behind, keep it low as the photo allows, keep shank mass at the bottom; say so.
+  source: agent/CHECKLIST.md Worn
+  check: false
+- id: design-03
+  topic: design
+  q: What proportion between centre stone and halo or side stones looks balanced?
+  answer: Side stones about a third to a half of the centre diameter; three-stone sides about 50 to 70 percent.
+  source: trade opinion, no source
+  check: true
+- id: design-04
+  topic: design
+  q: How is graduation done in a row of stones or motifs?
+  answer: Smooth steps, largest at the centre, sizes change gradually and symmetrically.
+  source: trade opinion, no source
+  check: true
+- id: design-07
+  topic: design
+  q: Why do odd numbers and the golden ratio get used?
+  answer: Odd groups read as a composition with a centre; about 1.6 ratios look pleasing; a guide, not a law.
+  source: trade opinion, no source
+  check: false
+- id: design-08
+  topic: design
+  q: How does negative space help?
+  answer: Openings make the piece lighter and let the motif read.
+  source: trade opinion, no source
+  check: false
+- id: design-09
+  topic: design
+  q: What makes light play on metal?
+  answer: Curved polished surfaces, crisp ridges and chamfers that catch highlights, contrast with shadowed depth.
+  source: trade opinion, no source
+  check: false
+- id: design-10
+  topic: design
+  q: What makes a repeated motif join cleanly on a ring?
+  answer: Divide circumference into whole number of repeats, adjust pitch, hide seam at the back.
+  source: trade opinion, no source
+  check: false
+- id: design-c01
+  topic: design
+  q: 'Photo: cluster ring where the back of the head is invisible. What do you design there?'
+  answer: A finished open back or gallery that looks designed, open under every stone, stated as a decision.
+  source: agent/CHECKLIST.md The design
+  check: false
+- id: design-c02
+  topic: design
+  q: 'Photo: repeated petals round a band. How do you make them repeat?'
+  answer: Build one unit and repeat identical copies at a whole number round; repeats must be equal.
+  source: agent/CHECKLIST.md The design
+  check: false
+- id: design-c03
+  topic: design
+  q: 'Photo: the designer file shows frames, rails and infill in one weight in your build. What is wrong?'
+  answer: 'Gauge hierarchy: infill 0.25-0.3, outline 0.6-0.65, frame 1.2-1.7, rails 2.0.'
+  source: analysis/CONVENTIONS.md 4
+  check: false
+- id: design-c04
+  topic: design
+  q: 'Photo: stones and beads you counted differ from your build by five. Deliver?'
+  answer: 'No: the count must match the photo; fix the layout or say why.'
+  source: agent/CHECKLIST.md Stones
+  check: false
+- id: periods_houses-01
+  topic: periods_houses
+  q: What defines Art Deco jewelry?
+  answer: Geometry, symmetry, step cuts and baguettes, platinum/white, black onyx with diamond contrast, calibré coloured stones, 1920s-30s.
+  source: trade opinion, no source
+  check: true
+- id: periods_houses-03
+  topic: periods_houses
+  q: What defines Victorian jewelry?
+  answer: Sentimental motifs (hearts, snakes, flowers), cannetille early, mourning jet, heavy gold lockets, 1837-1901.
+  source: trade opinion, no source
+  check: false
+- id: periods_houses-04
+  topic: periods_houses
+  q: How does Cartier build a panthère piece?
+  answer: Sculpted naturalistic cat, pavé body with onyx spots, emerald eyes, onyx nose, articulation.
+  source: trade opinion, no source
+  check: false
+- id: periods_houses-05
+  topic: periods_houses
+  q: How does Van Cleef & Arpels build an Alhambra motif?
+  answer: Four-lobed clover of stone or mother of pearl inside a gold beaded (milgrain-like) border on a chain.
+  source: trade opinion, no source
+  check: false
+- id: periods_houses-06
+  topic: periods_houses
+  q: How does Bulgari style a Serpenti?
+  answer: Coiled flexible snake of tubogas or scales with triangular head, set eyes, wraps wrist.
+  source: trade opinion, no source
+  check: false
+- id: periods_houses-08
+  topic: periods_houses
+  q: What is Indian jhumka construction?
+  answer: Domed bell with granules and small hanging drops under a stud top.
+  source: trade opinion, no source
+  check: true
+- id: periods_houses-09
+  topic: periods_houses
+  q: What is Turkish Ottoman and Trabzon style work?
+  answer: Trabzon hasır woven wire bracelets, filigree, tulip motifs, cabochons, granulation.
+  source: trade opinion, no source
+  check: true
+- id: periods_houses-10
+  topic: periods_houses
+  q: What characterises Gulf (Khaleeji) gold?
+  answer: 21k bright yellow, large openwork and filigree, many hanging drops, mortasha-like full sets, coins, ball clusters.
+  source: trade opinion, no source
+  check: true
+- id: periods_houses-c01
+  topic: periods_houses
+  q: 'Photo: Art Deco ring with calibre stones in channels. What channel walls and gap?'
+  answer: Grooved channel about 0.93 x stone wide, wall about 0.8 for stones from 2.5, gap 0.15, table flush.
+  source: knowledge/expert/bench_setting/engine_defaults.yaml channel
+  check: false
+- id: periods_houses-c02
+  topic: periods_houses
+  q: 'Photo: Gulf style wide filigree bangle, order 21k. What holds it together?'
+  answer: A continuous frame with every filigree element joined with a fillet, hinge and box clasp, 21k floors.
+  source: analysis/CONVENTIONS.md 4 and 5
+  check: false
+- id: periods_houses-c03
+  topic: periods_houses
+  q: 'Photo: a branded design with a maker logo. Do you copy the logo?'
+  answer: Do not copy trademarks or hallmarks; build the form and leave the hallmark to the maker.
+  source: trade opinion, no source
+  check: false
+- id: photo_completion-02
+  topic: photo_completion
+  q: What does a designer put on the hidden back of a pendant or ring head?
+  answer: Finished plate or open gallery with azures under stones, symmetric construction, bail and hallmark.
+  source: trade opinion, no source
+  check: true
+- id: photo_completion-04
+  topic: photo_completion
+  q: Why leave the bottom of a patterned shank plain?
+  answer: So the ring can be resized and is comfortable.
+  source: trade opinion, no source
+  check: true
+- id: photo_completion-05
+  topic: photo_completion
+  q: How do you judge depth and thickness from one photo?
+  answer: From highlights, shadows, overlap order and typical gauges for the kind; prefer the thicker safe value.
+  source: trade opinion, no source
+  check: false
+- id: photo_completion-06
+  topic: photo_completion
+  q: How do you count stones hidden by perspective?
+  answer: Keep constant pitch and count round the curve from visible spacing.
+  source: trade opinion, no source
+  check: true
+- id: photo_completion-c01
+  topic: photo_completion
+  q: 'Photo: ring head seen straight on, no side view. How do you set the head height?'
+  answer: Fit the camera on the ring, measure through it; where hidden use a height of its kind (solitaire 3.8 to 8.5) and write it as a decision.
+  source: agent/METHOD.md 2; analysis/CONVENTIONS.md 2
+  check: false
+- id: photo_completion-c02
+  topic: photo_completion
+  q: Photo is blurred and the setting cannot be told. What do you do?
+  answer: Say so and ask for a better photo; do not guess two things that cannot be told apart.
+  source: agent/METHOD.md 1 and 7
+  check: false

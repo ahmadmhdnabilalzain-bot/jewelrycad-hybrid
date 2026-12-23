@@ -16,7 +16,7 @@ import re
 
 import yaml
 
-from . import finished, lessons, vocabulary
+from . import finished, know, lessons, vocabulary
 from .brief_page import GENERAL, WRONG, BriefTooLong, Page, short
 from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
@@ -25,6 +25,7 @@ from .refs import BrokenRef, Line, follow
 SIMILAR = 3                                 # finished pieces shown
 KIND_PARTS = (('recipe', 'How it is put together'), ('sizes', 'Sizes'), ('shank', 'Shank'), ('floors', 'Floors'), ('weight', 'Weight'),
               ('hangs', 'How it hangs'), ('closes', 'How it closes'), ('comfort', 'Comfort'), ('bought', 'Bought, not cast'),
+              ('design', 'Composing and finishing it'),
               ('skills', 'Pages'), ('tools', 'Tools'))
 
 
@@ -123,6 +124,10 @@ def _element(page: Page, number: int, element: Element, book: dict, reading: Rea
     stones = f', {element.stones} stones' if element.stones else ''
     page.head(f'### {number}. {element.said} x{element.count}, {element.role}; {element.technique}{stones}')
     _seen(page, element)
+    if element.name == OUTSIDE:
+        found = [f.where for f in know.ask(element.words, hide=page.without)] if know.words(element.words) else []
+        page.add('OUTSIDE THE VOCABULARY: no rule or tool is mapped to this element. Read before building: '
+                 + (', '.join(found) or 'nothing found, decide on the safe side and say so'))
     for name in dict.fromkeys((element.name, element.technique)):
         if name in vocabulary.parts():
             _term(page, vocabulary.parts()[name])
@@ -188,6 +193,11 @@ def _names(reading: Reading) -> set[str]:
 def _sizes(page: Page, book: dict) -> None:
     page.head('## How sure the sizes are', 'sizes')
     page.refs('From a front photo', book['everything']['size'], WRONG, keep=True)
+
+
+def _design(page: Page, book: dict) -> None:
+    page.head('## How a designer composes it, and what the photo hides', 'design')
+    page.refs('Design', book['everything']['design'], GENERAL)
 
 
 def _photo(page: Page, book: dict) -> None:
@@ -281,6 +291,7 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     _elements(page, reading, book)
     _conditional(page, reading, book)
     _sizes(page, book)
+    _design(page, book)
     _photo(page, book)
     _similar(page, reading, without)
     _wrong(page, reading, book, without)

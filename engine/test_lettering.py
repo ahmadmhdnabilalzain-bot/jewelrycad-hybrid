@@ -8,16 +8,20 @@
 3. Spoilt pieces are refused: a letter cut off, a dot cut off, Arabic unjoined, Arabic reversed.
 4. The bail eyes are open and at one height above the centre of mass; every limit raises with its number.
 5. The photo path (surface_detail.TextLayout → build_detail → read_text) sets and reads the same texts.
+6. Six names read back in every Arabic script, at one alif height; a seal is the mirror image. A cut-out plate adds
+   no stroke the font does not have; where it would have to, it is refused.
 """
 import sys
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as ndi
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lettering as L  # noqa: E402
@@ -187,12 +191,92 @@ def test_face_text():
         print(f"photo path {word}: reads {got['read']}, {got['glyph_iou']}")
 
 
+# --- 6. scripts and seals ------------------------------------------------------------------------------------
+
+# six names: dots above and below, letters that never join on their left (ز ر و د ا), one of six letters
+NAMES = ("محمد", "زينب", "خديجة", "يوسف", "زكرياء", "فاطمة")
+NOT_IT = {"محمد": "محمر", "زينب": "زينت", "خديجة": "حديجة", "يوسف": "يوسق", "زكرياء": "زكريا", "فاطمة": "فاطمه"}
+SCRIPTS = ("naskh", "kufic", "ruqah", "nastaliq")
+PLATE = {"naskh": 4.0, "kufic": 4.0, "ruqah": 4.0, "nastaliq": 4.5}      # raised and engraved letter height
+CUT_OUT = ("naskh", "kufic")                                             # the scripts offered as a cut-out plate
+# in kufic these would hang a dot on a pin long enough to read as an alif
+LONG_PIN = ("زينب", "زكرياء")
+
+
+def alif(script):
+    y0, y1 = np.array(TS.shape("ا", script).outline.bounds())[[1, 3]]
+    return y1 - y0
+
+
+def test_scripts(tmp):
+    for script in SCRIPTS:
+        assert abs(alif(script) - alif("naskh")) < 0.02, (script, alif(script))       # one height for every script
+        if script != "naskh":
+            assert TS.shape(NAMES[0], script).outline.bounds() != TS.shape(NAMES[0]).outline.bounds(), script
+        for name in NAMES:
+            for mode in ("raised", "engraved"):
+                check(L.lettered_plate(name, mode, font=script, height=PLATE[script]), (NOT_IT[name],), tmp)
+            if script in CUT_OUT and not (script == "kufic" and name in LONG_PIN):
+                p = L.name_plate(name, font=script)
+                mesh, _ = check(p, (NOT_IT[name],), tmp)
+                assert not added_strokes(mesh, p), (script, name, added_strokes(mesh, p))
+            else:
+                refused(f"{script} {name} cut out", lambda name=name, script=script: L.name_plate(name, font=script),
+                        "read as a stroke" if script in CUT_OUT else script)
+            print(f"{script} {name}: ok")
+
+
+def added_strokes(mesh, p):
+    """The patches of the finished outline that the font's letters do not have and that run slanted or long: what is
+    added may only be upright (narrow) or level (low). Bail eyes are fittings, not strokes. → [(wide, high)] in mm"""
+    grid, w = L._surface(mesh, p.chart, 0.04)
+    font = ndi.binary_dilation(L._on(grid, p.strokes.grid, p.strokes.letters), SD._disk(3))
+    U, V = grid.centres()
+    for u, v in p.strokes.bails:
+        font |= np.hypot(U - u, V - v) <= L.EYE_HOLE_R + L.EYE_WALL + 2 * L.EYE_WALL
+    lab, _ = ndi.label(np.isfinite(w) & ~font)
+    sizes = [((s[1].stop - s[1].start) * 0.04, (s[0].stop - s[0].start) * 0.04) for s in ndi.find_objects(lab)]
+    return [(round(a, 1), round(b, 1)) for a, b in sizes if min(a, b) > 2.2 * L.JOINT]
+
+
+def test_added_strokes(tmp):
+    """Latin name plates too add nothing that reads as a stroke, and a slanted bridge is seen."""
+    for name in ("Sara", "José", "Zoë", "Fatima", "1989", f"Sara {SARA}"):
+        p = L.name_plate(name)
+        assert not added_strokes(from_stl(p.solid, tmp), p), name
+    assert len(L.name_plate("فاطمة").strokes.bars) == 2, "the two dots of ة hang on one pin, the dot of ف on another"
+    p = L.name_plate("Sara")
+    u0, (u1, v1) = p.strokes.grid.lo[0], p.strokes.grid.lo + np.array(p.strokes.grid.shape[::-1]) * L.PITCH
+    bridge = m3d.Manifold.cube((8, p.top, 0.8), True).rotate((0, 45, 0)).translate(((u0 + u1) / 2, -p.top / 2, v1 - 1))
+    assert added_strokes(from_stl(p.solid + bridge, tmp), p), "a slanted bridge was not seen"
+
+
+def test_least_height():
+    refused("small nastaliq raised", lambda: L.lettered_plate(NAMES[0], "raised", font="nastaliq"), "4.00", "4.5")
+
+
+def test_seal(tmp):
+    """A seal is cut mirrored: the file reads the word only as a mirror image."""
+    for script in ("naskh", "ruqah"):
+        p = L.lettered_plate(NAMES[0], "engraved", font=script, height=PLATE[script], mirror=True)
+        mesh, _ = check(p, (NOT_IT[NAMES[0]],), tmp)
+        assert not L.read_back(mesh, replace(p, style=replace(p.style, mirror=False)))["ok"], "not mirrored"
+        flipped = mesh.copy()
+        flipped.apply_transform(np.diag([-1, 1, 1, 1]))
+        assert L.read_back(flipped, replace(p, style=replace(p.style, mirror=False)))["ok"], "not its mirror image"
+        print(f"seal in {script}: mirrored, reads back")
+
+
 if __name__ == "__main__":
     test_shaping()
     with tempfile.TemporaryDirectory() as d:
         test_pieces(Path(d))
         test_spoilt(Path(d))
         test_bails(Path(d))
+        test_scripts(Path(d))
+        test_added_strokes(Path(d))
+        test_seal(Path(d))
     test_limits()
+    test_least_height()
     test_face_text()
     print("test_lettering: OK")

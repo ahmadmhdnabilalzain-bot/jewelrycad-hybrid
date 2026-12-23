@@ -44,6 +44,7 @@ def main():
     proportions = load("proportions.yaml")
     grammar = load("variation_grammar.yaml")
     brands = load("brand_markers.yaml")
+    craft = load("design_craft.yaml")
     pairs = load("pairs_map.yaml")
 
     registry = dict(sources_file["sources"])
@@ -62,7 +63,7 @@ def main():
     # every citation resolves
     docs = {"taxonomy": taxonomy, "techniques": techniques, "proportions": proportions,
             "variation_grammar": grammar, "brand_markers": {"markers": brands["markers"],
-            "generic_forms": brands["generic_forms"]}, "pairs_map": pairs}
+            "generic_forms": brands["generic_forms"]}, "pairs_map": pairs, "design_craft": craft}
     n_cites = 0
     used = set()
     for name, doc in docs.items():
@@ -94,6 +95,10 @@ def main():
         for pt in item.get("piece_types", []):
             if ids.get(pt) != "piece_types":
                 errors.append(f"brand_markers.{iid}: unknown piece_type {pt}")
+
+    for iid, item in craft.items():
+        if not item.get("text") or not item.get("sources"):
+            errors.append(f"design_craft.{iid}: needs text and sources")
 
     # parent links
     for iid, item in taxonomy["piece_types"].items():

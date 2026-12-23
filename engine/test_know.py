@@ -56,6 +56,10 @@ BANK = [
     ('trace scrolls from the photo into wires', 'agent/METHOD|skills/wires|bench/'),
     ('sculpted figure clean surface from a mesh', 'sculpt|freeform|GROUP_figurative|repair'),
     ('texture with scales or fur', 'texture|techniques|relief|ornaments|building_blocks'),
+    ('the ring looks top-heavy, what do I change', 'design_craft|hanging'),
+    ('how much empty space between the elements', 'design_craft'),
+    ('what is the focal point of the composition', 'design_craft'),
+    ('how should the rhythm of the repeated elements run', 'design_craft'),
     ('milgrain edge', 'milgrain|techniques|lattice|ornaments|surface_detail'),
     ('hollow the back of a signet', 'CONVENTIONS|lighten|taxonomy|metals_casting|seats'),
     ('pavé on a curved sculpted surface', 'CONVENTIONS|pave|freeform|complex_seats|GROUP_figurative|heads'),
@@ -106,6 +110,13 @@ def test_a_question_without_an_answer_says_so():
         except ValueError:
             continue
         raise AssertionError('a bad question was accepted')
+
+
+def test_a_row_that_no_page_confirmed_says_so_beside_its_value():
+    said = {f.title.split()[0]: f.text for f in know.index()[0] if f.where.endswith(tuple('0123456789')) and '.csv:' in f.where}
+    assert said['anklet_l'].startswith('250..280 mm (UNCONFIRMED')
+    assert said['PV-056'].startswith('1 count (UNCONFIRMED')
+    assert 'UNCONFIRMED' not in said['PV-040'] and 'UNCONFIRMED' not in said['tr.fineness']
 
 
 if __name__ == '__main__':
