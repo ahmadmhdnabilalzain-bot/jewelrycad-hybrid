@@ -384,3 +384,17 @@ Session 13 stopped; ledger #107 parked until the designs are proven.
 No new message between 10:07 and 10:36 UTC. Told in the chat: the knowledge exam (68 %, not enough), the animal head by the new method failed, the first draft works for one kind of piece, our edges are softer and one ring 56 % heavier than the designer's, pictures take 83 minutes.
 
 No new message between 10:36 and 11:05 UTC. Told in the chat: first drafts match the outline but not the depth, the designer hollows the backs and we do not, why our edges are soft, row settings accepted, the full recheck of old pieces waits for the final merge, a sub session used some Firecrawl credits (stopped).
+
+> Erase it from history
+
+A sheet with cropped test photos had been pushed by the lead's wrong order; `claude/fix-22-row-heads` was rewritten without it (a1b64c85).
+
+> so when you find out there are errors, what solutions are you doing to avoid the same mistake from happening again
+
+Four steps for every fault, now a rule in HANDOVER.md section 8; two guards built.
+
+> the agent cant have a single mistake
+
+Ledger #108.
+
+The founder allowed 19 websites (sources of our numbers, the Met) at 11:35 UTC. Open question to them: pictures without a recorded source, make the repo private or take them out.
