@@ -22,7 +22,7 @@ from bench import cage
 from bench.camera import Camera
 
 HERE = Path(__file__).resolve().parent
-WITHIN = .5                     # mm rms: the traces are good to 0.3
+WITHIN = .3                     # mm rms: the traces are good to this, so a part over it is a miss
 # view 2's camera came from the old build's render, and at its scale the head reads 11 to 13 mm wide: scaled about the
 # head's middle until the museum's 10 mm reads as the photo shows it
 SCALE_2, ABOUT_2 = 1.1, (135.0, 105.0)

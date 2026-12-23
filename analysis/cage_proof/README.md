@@ -7,18 +7,11 @@ python analysis/cage_proof/head.py out/     # from the root: cage to fitted, tab
 Pictures: `heads.jpg` (photo, old finished head, new cage head, in clay and in gold), `features.jpg` (each face feature
 alone on a plain head).
 
-## What the head is now
+## What the head with features does now: refused
 
-Eight rings, no mirror (the two sides carry different things), the museum's 10 mm held, features cut in (eye, long lobe,
-groove, mouth, rosette, nostril, brow ridge, two locks), and the eye, lobe and mouth lines of view 2 driving theirs.
-Converged within 0.5 mm rms, one closed solid, passes the 0.5 mm wall check, 11 s to fit.
-
-| part | before | after (mm rms / max) |
-|---|---|---|
-| rings (neck to nose) | 0.12-1.13 / 0.20-1.58 | 0.17-0.34 / 0.24-0.75 |
-| eye line | 0.69 / 1.06 | 0.30 / 0.59 |
-| lobe line | 1.16 / 2.17 | 0.32 / 0.72 |
-| mouth line | 0.44 / 1.41 | 0.28 / 1.04 |
+At the 0.3 mm limit (the traces are good to that) `head.py` stops with `NotFitted`: brow 0.31 (worst 0.46), nose 0.34
+(0.75) and the lobe line 0.32 mm rms (0.72). Every other part is within, eye 0.30 and mouth 0.28 (worst 1.04). The
+pictures were made at 0.5 mm, a limit since taken back, with view 2 scaled by hand.
 
 ## Judged by eye: still far behind the old finished head
 
@@ -32,5 +25,4 @@ Converged within 0.5 mm rms, one closed solid, passes the 0.5 mm wall check, 11 
 ## What the numbers rest on
 
 Lines traced by eye on 10 px/mm crops (about 0.3 mm). Cameras registered to the old build's renders; **view 2's scale was
-then raised 10 %** so that the museum's 10 mm reads as the photo shows it, a correction from a known size, not a measure.
-The limit was raised from 0.3 to 0.5 mm for this head. Nothing here says anything about depth or relief.
+raised 10 % by hand**, which is not a measure. Nothing here says anything about depth or relief.
