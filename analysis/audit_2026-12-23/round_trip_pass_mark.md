@@ -29,7 +29,10 @@ same day, also before any real run.
    0.07 mm off, measured to the other surface, after the size and an even skin of up to 0.05 mm are taken out. It is
    what catches a lost fine line or a softened edge. Frozen at the commit that adds this line.
 
-The hidden side is reported apart. Time is written down: photo to finished file, target one hour.
+The hidden side is reported apart. Minutes are written down exactly, the picture's apart from the builder's; no target
+(the founder's ruling, 2026-12-23). The report gives lines 1 to 7 and lines 8 and 9 apart, and for every patch of line 8
+its place, area, depth and whether it is off across the picture (the builder could have measured it) or along the line
+of sight (one picture cannot show it well). Both are fails; the split says what to mend.
 
 Planted on practice files (one each, 2026-12-23): a motif moved 1 mm, a claw cut off, relief 30 % shallower and one
 engraved line missing each passed every line a file can answer. Line 4 (the eye) and line 7 must catch them; the
@@ -49,11 +52,22 @@ once, unchanged, on eight new faults:
 | a patch turned 20 degrees | 2.25 | caught |
 | an engraved line 0.2 wide, 0.2 deep | 0.10 | MISSED |
 | edges softened (surface under 0.12 mm off) | 0.00 | MISSED |
-| a claw of 0.62 mm thickness cut to half (asked for after the eight, run once) | 0.19 | caught, narrowly |
+| a claw of 0.62 mm thickness cut to half (asked for after the eight, run once) | 0.19 | caught |
 
-The two misses are for the readers, by name. A claw or bead under about 0.5 mm thick, halved, would lie under 0.12 mm off and pass. Not built: a per-stone claw count (the files carry no stones and the seat
+Those two misses led to line 9. A claw or bead under about 0.5 mm thick, halved, would lie under 0.12 mm off and pass. Not built: a per-stone claw count (the files carry no stones and the seat
 detector is unreliable). Not tried: an independently built honest copy, so what a good build from a picture reads on
 line 8 is unknown.
+
+Line 9's limits were set between eighteen honest near-copies (the twelve, remeshed to half the faces, and a 0.05 mm
+skin inward, x 3 pieces) and the training faults above. Seventeen read 0.04 mm2 or less; one, the inward skin on a
+granulated filigree ring, reads 0.64 and fails line 9. Faults read 0.11 mm2 and up. Then, once, unchanged, on new
+faults:
+
+| fault planted after line 9's freeze | line 8, mm2 | line 9, mm2 | |
+|---|---|---|---|
+| an engraved line 0.2 wide, three places | 0.34 / 0.04 / 0.10 | 0.49 / 0.07 / 0.14 | all caught |
+| a sharp edge taken down 0.12 mm over 3 mm, three files | 0.50 / 0.44 / 0.16 | 0.61 / 0.66 / 0.78 | all caught |
+| low relief missing: a bar 0.15 proud, a disc 0.25 proud | 3.84 / 2.67 | 3.92 / 2.79 | caught |
 
 Where the numbers come from: two earlier hand-made builds of practice designs, which were not told the finger size,
 read medians of about 0.4 mm on the seen side (the sunflower: 0.44 mm over the whole piece) and size errors of 6 to

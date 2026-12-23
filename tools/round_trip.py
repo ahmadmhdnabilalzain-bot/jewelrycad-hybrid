@@ -23,6 +23,7 @@ import json
 import math
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -160,6 +161,7 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 16, kind: str = 'ri
         raise ValueError(f'the picture folder carries the name of the design ({stl.stem}): the builder would read it')
     out.mkdir(parents=True, exist_ok=True)
     keys.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
     unit = H.file_unit(stl)
     mesh = H.load_mm(stl, unit)
     told = round(number if number is not None else number_mm(mesh, kind), 1)
@@ -173,6 +175,7 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 16, kind: str = 'ri
               'loose_rods_mm': rods(mesh),
               'kind': kind, 'number_mm': told, 'number_by_hand': number is not None,
               'tell_the_builder': f'{KINDS[kind]} {told} mm'}
+    record['picture_minutes'] = round((time.monotonic() - started) / 60, 2)
     (keys / f'{stl.stem}.picture.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
     return record
 
@@ -452,8 +455,16 @@ def words(record: dict) -> list[str]:
     def both(name: str, key: str, unit: str = '') -> str:
         a, b = (record[who].get(key) for who in ('ours', 'original'))
         return f"{name}: ours {'unmeasured' if a is None else a}, designer's {'unmeasured' if b is None else b} {unit}".rstrip()
-    verdict = [f"{'PASS' if ok else 'FAIL'} {what} {why}".rstrip() for what, ok, why in judge(record)]
-    return verdict + ['by eye, not here: every stone, opening and motif; two readers name no difference; time taken',
+    lines = {what: f"{'PASS' if ok else 'FAIL'} {what} {why}".rstrip() for what, ok, why in judge(record)}
+    local = [lines.pop('local miss'), lines.pop('fine miss')]
+    patches = sorted(record['local']['patches'], key=lambda p: -p['area_mm2'])
+    local += [f"  patch {p['area_mm2']} mm2, up to {p['depth_mm']} mm off, {p['off']}, at {p['at']} (on {p['on']})"
+              for p in patches[:40]]
+    local += [f'  and {len(patches) - 40} more in the record'] * (len(patches) > 40)
+    took = record.get('minutes', {})
+    verdict = ['lines 1 to 7 (by eye, not here: every stone, opening and motif; two readers name no difference):',
+               *lines.values(), 'lines 8 and 9, local:', *local]
+    return verdict + [
             f"faults: {', '.join(record['faults']) or 'none'}",
             f"outline from the picture's camera: {record.get('outline_overlap', 'unmeasured')}",
             f"size error along the designer's three axes: {record['size_error_pct']} %",
@@ -462,7 +473,8 @@ def words(record: dict) -> list[str]:
             far('side the picture hides (not to be equal, to be sound)', record['hidden']),
             both('weight, 18k', 'grams_18k', 'g'), both('thinnest wall', 'thinnest_mm', 'mm'),
             both('stone seats found', 'seats'), both('seat size', 'seat_d_mm', 'mm'),
-            both('edge crispness (1 is a knife edge)', 'crispness'), both('openings', 'openings')]
+            both('edge crispness (1 is a knife edge)', 'crispness'), both('openings', 'openings'),
+            f"time: picture {took.get('picture', 'not recorded')} minutes, builder {took.get('builder', 'not recorded')} minutes"]
 
 
 # planted on practice files, each of these passes every line a file can answer: the readers must look for them
@@ -476,7 +488,8 @@ Also look for these by name, and say which side (A or B) has one that the other 
 '''
 
 
-def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, samples: int = 24, seed=None) -> dict:
+def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, samples: int = 24, seed=None,
+            builder_minutes: float | None = None) -> dict:
     keys, out = outside(keys), outside(out)
     if keys.is_relative_to(out):
         raise ValueError('the key folder is inside the sheet folder: a reader would see it')
@@ -491,6 +504,7 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
     cam = Camera(**{**shot['camera'], 'rot': np.array(shot['camera']['rot'])})
     meshes = {'ours': H.load_mm(ours_stl, 1.0).apply_transform(np.array(record['align'])),
               'original': H.load_mm(shot['original'], shot['unit_scale'])}
+    record['minutes'] = {'picture': shot['picture_minutes'], 'builder': builder_minutes}
     record['outline_overlap'] = look.outline(Image.open(photo), cam, meshes['ours'])['overlap']
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures = {who: H.draw(drawable(mesh), Image.open(photo), cam, keys / f'{name}.work' / who, box, size, samples)
@@ -504,15 +518,17 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
     return record
 
 
-def hidden_run(ours, job) -> None:
-    """Refuses a build that did not come out of a run that had the reserved designer files shut (--hide)."""
+def hidden_run(ours, job) -> float | None:
+    """Refuses a build that did not come out of a run that had the reserved designer files shut (--hide). Returns the minutes the run took, as its record says."""
     record = Path(job) / 'result.json'
     if not record.is_file():
         raise ValueError(f'{record}: no run record')
     if not Path(ours).resolve().is_relative_to(Path(job).resolve()):
         raise ValueError(f'{ours} is not from the run in {job}')
-    if not json.loads(record.read_text(encoding='utf-8')).get('hide'):
+    run = json.loads(record.read_text(encoding='utf-8'))
+    if not run.get('hide'):
         raise ValueError(f'{record} shows no --hide: the builder could read about the reserved files')
+    return run.get('minutes')
 
 
 def main(argv=None):
@@ -531,8 +547,7 @@ def main(argv=None):
         record = picture(a.stl, a.out, a.keys, kind=a.kind, number=a.number)
         print(json.dumps({k: record[k] for k in ('name', 'unit_scale', 'size_mm', 'loose_rods_mm', 'tell_the_builder')}))
     else:
-        hidden_run(a.ours, a.job)
-        record = compare(a.ours, a.keys, a.out, a.of)
+        record = compare(a.ours, a.keys, a.out, a.of, builder_minutes=hidden_run(a.ours, a.job))
         print(json.dumps({k: v for k, v in record.items() if k != 'align'}, indent=1))
 
 

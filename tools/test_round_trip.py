@@ -128,6 +128,15 @@ said = '\n'.join(R.words(missing))
 for part in ('whole piece', 'side the picture shows', 'side the picture hides', 'median', '95 %', 'mm', 'weight', 'wall', 'seats', 'crisp'):
     assert part in said, (part, said)
 
+# lines 1-7 and the local lines are reported apart, every patch with its place and which way it is off; minutes exact
+said = R.words(missing | {'minutes': {'picture': 2.4, 'builder': 37.5}})
+one, two = next(i for i, w in enumerate(said) if w.startswith('lines 1 to 7')), next(i for i, w in enumerate(said) if w.startswith('lines 8 and 9'))
+assert any('seen side' in w for w in said[one:two]) and not any('local miss' in w for w in said[one:two]), said
+listed = [w for w in said[two:] if w.startswith('  patch ')]
+assert listed and all('mm2' in w and 'mm off' in w and ('across the picture' in w or 'along the line of sight' in w) for w in listed), said
+assert 'picture 2.4 minutes, builder 37.5 minutes' in said[-1], said[-1]
+assert not any(word in ' '.join(said) for word in ('almost', 'narrowly', 'target'))
+
 # nothing of the designer's file name may reach the builder, not even through the folder name
 try:
     R.picture(original, tmp / 'original-shot', tmp / 'keys2', size=100, samples=1)
