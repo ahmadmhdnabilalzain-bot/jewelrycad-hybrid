@@ -23,7 +23,7 @@ from scipy.spatial import cKDTree
 SAMPLES = 400                # points along a wire, at least
 SAMPLE_MM = 0.025            # and never further apart than this: a wire is as round as its samples are close
 SHAPE = 2.2                  # section: 2 = ellipse, higher = squarer, 1 = a V
-CREST = 1.1                  # `crest`: still an edge, and passes the surface bar at step .04 where a true V (1) does not
+CREST = 1.05                 # `crest`: still an edge, and passes the surface bar at step .04 where a true V (1) does not
 BAND_CORNER = 0.38           # mm, corner radius of the band's outside edges
 BORE_SPARE = 0.4             # mm of metal inside the finger hole, so that the exact cut leaves no skin
 BLOCK = 32                   # the grid is worked in cubes of this many cells, only where metal has a surface

@@ -19,7 +19,7 @@ Tools: `bench.trace`, `bench.wires`, `bench.look`. Worked example: `pieces/rg230
 7. **Fillet** 0.10 to 0.15 mm at joints for wires of 0.6 to 0.9 mm. More looks melted, less leaves a crack line.
 8. **Carving is not wire.** Where the photo shows a sharp line along a leaf (midrib, spine), lay `wires.crest(name,
    points, width, height, lift)` on the blade, take the solid's `fillet` down to 0.04 and build at `step=.04`. On
-   scrollband that took edge crispness from 0.65 to 0.86 with the sign-off green. Under 0.04 the surface check fails, and
+   scrollband that took edge crispness from 0.65 to 0.82 with the sign-off green. Under 0.04 the surface check fails, and
    so does a ridge on a coarser grid. One wire that must join more sharply than the rest: `Wire(.., fillet=..)`.
    A hard edge on sculpted clay: `clay.raise_` (profile 'v'), `carve` 'step' or `sharpen` along the traced line.
 
