@@ -115,6 +115,8 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
         assert need <= set(d) <= need | {'choices'}, (key, need ^ set(d))
         assert d['grade'] in ('A', 'B', 'C'), key
         assert (ROOT / d['page'].partition('#')[0]).is_file(), (key, d['page'])
+        if d['grade'] == 'C':                                   # never a bare number: a range, and whom to ask
+            assert re.search(r'\d ?(?:-|to) ?\d', d['answer']) and re.search(r'ask the caster|measure', d['answer']), key
         for a in d['agrees']:
             where, _, path = a['at'].partition('#' if '#' in a['at'] else ':')
             node = yaml.safe_load((ROOT / where).read_text(encoding='utf-8')) if '#' in a['at'] else \
