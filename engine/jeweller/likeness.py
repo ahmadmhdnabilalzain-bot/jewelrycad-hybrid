@@ -5,10 +5,13 @@ The floors against the photo were set on the 13 finished public pieces whose she
 (photo panel against build panel, TOLERANCE as below): the least covered 0.864 (N5's two chain strands hang apart) and the
 least inside 0.920. rg230 itself covers 1.000; a bare band on rg230's camera covers 0.771.
 """
+from dataclasses import replace
+
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from scipy.spatial.transform import Rotation
 
 from bench import camera, look
 from bench.camera import photo_mask
@@ -21,6 +24,9 @@ AXES = {'front': (0, 2), 'top': (0, 1), 'side': (1, 2)}
 PX_PER_MM = 20
 MISS_SLACK = .005
 PLACE_MM = .5                       # a marked place lies on the model
+TURN_DEG = 5.0
+TURN_NOISE = .025                   # one true camera read .979 to 1.0 overlap at widths 500 to 1200
+INNER_MISS = .015                   # a mark agrees within this share of the piece's size
 
 
 def _mesh(piece: Piece) -> trimesh.Trimesh:
@@ -54,6 +60,46 @@ def camera_unproven(photo, piece: Piece) -> str | None:
     if cam.miss is not None and abs(miss - cam.miss) > MISS_SLACK:
         return f'the camera has a miss of {cam.miss} recorded and {miss:.4f} measured here'
     return None
+
+
+def unproven_angles(photo, piece: Piece, width: int = 900) -> list[str]:
+    """Lines for the spec sheet: the piece's axes about which a turn of TURN_DEG neither moves the outline's overlap
+    with the photo by TURN_NOISE nor is held by three marks. A lean that small shortens a face-on length by .4 %."""
+    p = as_photographed(piece.shown())
+    cam, mesh = p.camera, _mesh(p)
+    b = look.silhouette(cam, mesh, width)
+    a = np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1])) > 0
+    rows = np.asarray(cam.points, float).reshape(-1, 5)
+    size = np.sqrt(photo_mask(photo).sum())
+    held = rows[np.linalg.norm(cam.project(rows[:, :3])[0] - rows[:, 3:], axis=1) <= INNER_MISS * size]
+    centre = mesh.bounds.mean(0)[None]
+
+    def overlap(mask):
+        return (a & mask).sum() / (a | mask).sum()
+
+    def middle(mask):
+        return np.array([np.nonzero(mask)[1].mean(), np.nonzero(mask)[0].mean()])
+
+    def seen(wrong) -> tuple[bool, bool]:
+        """(the outline tells this camera from the build's, the held marks do), each laid back over it as well as a
+        shift allows."""
+        there = wrong.project(centre)[0][0] - cam.project(centre)[0][0]
+        wrong = replace(wrong, cx=wrong.cx - there[0], cy=wrong.cy - there[1])
+        shift = (middle(b) - middle(look.silhouette(wrong, mesh, width))) * cam.width / width
+        outline = overlap(b) - overlap(look.silhouette(replace(wrong, cx=wrong.cx + shift[0], cy=wrong.cy + shift[1]),
+                                                       mesh, width)) > TURN_NOISE
+        if len(held) < 3:
+            return outline, False
+        off = wrong.project(held[:, :3])[0] - held[:, 3:]
+        return outline, np.linalg.norm(off - off.mean(0), axis=1).mean() > INNER_MISS * size
+
+    out = []
+    for name, axis in zip('xyz', np.eye(3)):
+        turned = [seen(replace(cam, rot=cam.rot @ Rotation.from_rotvec(np.radians(d) * axis).as_matrix()))
+                  for d in (TURN_DEG, -TURN_DEG)]
+        if not (all(o for o, _ in turned) or all(m for _, m in turned)):
+            out.append(f"angle about the piece's {name} axis not proven")
+    return out
 
 
 def against_photo(photo, piece: Piece, width: int = 900) -> tuple[str | None, Image.Image]:

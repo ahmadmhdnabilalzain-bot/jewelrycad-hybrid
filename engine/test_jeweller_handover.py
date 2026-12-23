@@ -3,6 +3,7 @@ the factory page, for a ring with a stone, in both weights. Only the model and t
 
     PYTHONPATH=engine python engine/test_jeweller_handover.py
 """
+import json
 import tempfile
 from dataclasses import replace
 from pathlib import Path
@@ -112,6 +113,27 @@ def test_the_hand_over_measures_the_miss_on_marks_itself():
         assert 'not on the model' in why(**marked | {'points': aloft})
 
 
+def test_an_angle_the_outline_cannot_judge_is_said_unless_inner_marks_hold_it():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        build: dict = {}
+        exec(BUILD, build)  # noqa: S102 - this file's own text
+        piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
+        photo, cam = d / 'job' / 'photo.png', piece.camera
+        said = likeness.unproven_angles(photo, piece)
+        assert said == ["angle about the piece's y axis not proven"], said      # the finger's: a band turns unseen
+        v = piece.metal.vertices
+        places = np.array([v[np.argmax(v @ way)] for way in np.array([(1, 0, 1), (-1, 0, 1), (0, 0, 1), (1, 0, -1)])])
+        rows = [(*map(float, p), *map(float, px)) for p, px in zip(places, cam.project(places)[0])]
+
+        def with_marks(marks):
+            return likeness.unproven_angles(photo, replace(piece, camera=replace(cam, marks=len(marks), points=tuple(marks))))
+        assert with_marks(rows) == [], with_marks(rows)
+        assert with_marks(rows[:2]) == said                                    # two marks are not three
+        astray = [(*row[:3], row[3] + 40, row[4]) for row in rows]
+        assert with_marks(astray) == said                                      # nor are marks that disagree
+
+
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -124,6 +146,9 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         assert rep['measured']['castable'] and rep['lightweight'], rep['lightweight_reason']
         assert rep['lightweight']['weight']['cast_g'] < rep['measured']['weight']['cast_g'] - .2
         folder = Path(rep['folder'])
+        for version in ('standard', 'lightweight'):
+            told = json.loads((folder / version / 'sign_off.json').read_text())['remarks']
+            assert "angle about the piece's y axis not proven" in told, (version, told)
         page = (folder / 'FACTORY.md').read_text()
         assert '## Stones' in page and '| 1 | ' in page and '| lightweight | **' in page, page
         for version in ('standard', 'lightweight'):

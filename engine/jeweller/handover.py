@@ -206,6 +206,11 @@ class Handover:
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         if wrong:
             return no(*wrong)
+        try:
+            self._unproven = likeness.unproven_angles(self.photo, piece)
+        except ValueError as e:                              # no cut-out to hold the camera against
+            return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *self._unproven))
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
@@ -278,6 +283,8 @@ class Handover:
                 return None, f'it has {other} than the standard'
             if lighter and (other := likeness.other_shape(piece, lighter)):
                 return None, other
+            if lighter:
+                lighter = replace(lighter, remarks=(*lighter.remarks, *self._unproven))
             return versions.lightweight(piece, rep, out, lighter, self.photo)
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
