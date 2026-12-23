@@ -200,10 +200,9 @@ def keep_accepted(job_dir: Path, to: Path) -> None:
     shutil.copyfile(_standard_stl(job_dir), to / 'piece.stl')
 
 
-def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
-    """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
-    says besides, the files that go with it)."""
-    from bench.look import on_white
+def signed_off_files(job_dir: Path, order: dict, size: dict | None) -> tuple[Path, dict, dict, dict, dict]:
+    """The STL, 3DM and sheet of both versions are the ones signed off, for this order; no picture is needed to say so.
+    -> (the accepted try, its handover.json, order.json, the order's fields, what each version was signed off with)."""
     attempt, rep = _signed_off(job_dir)
     worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
     wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
@@ -219,6 +218,14 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
             file = attempt / folder / Path(path).name
             if not file.is_file() or _sha256(file) != rep['sha256'].get(f'{folder}/{file.name}'):
                 raise NotDeliverable(f'{folder}/{file.name} is missing or was changed after the hand-over')
+    return attempt, rep, worked, wanted, told
+
+
+def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
+    """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
+    says besides, the files that go with it)."""
+    from bench.look import on_white
+    attempt, rep, worked, wanted, told = signed_off_files(job_dir, order, size)
     shutil.rmtree(out, ignore_errors=True)
     into = out / 'delivery'
     into.mkdir(parents=True)

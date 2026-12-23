@@ -997,6 +997,14 @@ def took(job_dir: Path, step: str, since: float, run_id: str):
     say('step_took', run=run_id, step=step, seconds=round(spent, 1))
 
 
+def stamp(job_dir: Path, what: str):
+    """The clock time `what` happened, beside the durations in <job>/times.json."""
+    record = job_dir / 'times.json'
+    times = json.loads(record.read_text()) if record.exists() else {'seconds': {}}
+    times[what] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    record.write_text(json.dumps(times, indent=1))
+
+
 CLOSE_SECONDS = 30                      # a job whose time is up still gets this long to end by itself
 
 
@@ -1086,6 +1094,12 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
     if made['status'] != 'delivered':
         return not_delivered(made)
+    asked = plan_changes(params)[0]
+    try:                                        # the files first: they are checked and stamped before any picture
+        H.signed_off_files(job_dir, asked, size_of(asked))
+    except H.NotDeliverable as e:
+        raise SystemExit(f'not delivered: {e}') from e
+    stamp(job_dir, 'files_verified_at')
     progress.step('Drawing your pictures', 0.8, 'pictures')
     H.keep_accepted(job_dir, build / saved_work.ACCEPTED)   # saved first: late pictures must not lose the piece
     if (job_dir / 'accepted.stl').is_file():                           # what changed, asked for or not

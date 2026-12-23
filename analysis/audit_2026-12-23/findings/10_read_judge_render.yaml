@@ -200,3 +200,5 @@ earlier:
   RENDER-21: [open, "engine/synth.py:1041-1047 J.render_mesh only"]
   RENDER-22: [fixed, "render/scene.py:94 polish_normal"]
   RENDER-23: [open, "engine/render.py:807 small stones have no dispersion"]
+later:
+  - "web/ (parked, ledger #107): web/lib/engineReports.ts apply() ignores files while a job is running, so verified files cannot reach the customer before the pictures."
