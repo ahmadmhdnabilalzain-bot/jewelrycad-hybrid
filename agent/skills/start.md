@@ -14,9 +14,21 @@ makes separately, write them into `elements.yaml` (the template says how), and r
    - a turned flat piece: `stone: {outline, mm}` or `length: {ends, mm}` with `round:` (`bench.flat_camera`).
    - without marks it is taken as face-on, which is right only for a flat piece shot straight.
 3. **Elements:** `wire` (points along the middle, `width_px`), `plate` and `dome` (outline, `holes`), `stones` (the
-   outline of one field: the stones in it are found, `bench.stones_on_photo`), `hoop` (the band the ring camera found,
+   outline of one field: the stones in it are found, `bench.stones_on_photo`; where some are missed or wrong, add
+   `marked: [[[x1,y1],[x2,y2]], ...]`, the two ends of every stone's long axis read off `stones_on_photo.enlarged`), `hoop` (the band the ring camera found,
    no points). Count what you see; give each a name. Round a finger, `plate`, `dome` and `wire` lie on the head's top
    plane or on the plane across the finger, whichever the camera sees better (column `plane` of the table).
+   - **Heights from the photo's own symmetry** (large forms only, 100 mm and up: see [measuring](measuring.md); flat piece, mirrored or repeating, seen 20 deg or more aside; `camera:` with
+     the real `focal_px`): name places and their twins and say which part stands on which:
+
+     ```yaml
+     depth: {mirror: true, zero: base, need_mm: 0.5, places: {base: [[412,633],[655,640]], tip: [[420,310],[610,305]]}}
+     elements: [{name: boss, shape: dome, points: [...], base: base, top: tip}]
+     ```
+
+     `start.md` lists each height with its error, and by name each place left out and each part that therefore keeps its own
+     size. A cage takes them with `twin_form.raise_rings(cage, kept)` (rings named like places). Read the warning about wrong
+     twins in [measuring](measuring.md) first.
 4. **Read the table** (mm the shape is wider or narrower than the photo, nine regions) and mend the outlines that miss.
 5. **Then work on `build.py`:** one `part_<name>` per element. See it with
    `python -m bench.live look <job>/build.py <job>/cutout.png --folder <job>/live`. Replace each
@@ -25,7 +37,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 
 ## What it does not read (yours to settle)
 
-- **Depth and thickness:** one face-on photo shows none. Set `thick_mm`, `height_mm`, `z_mm` from a second view, the
+- **Depth and thickness:** one face-on photo shows none (a piece seen aside and repeating itself does: `depth:` above). Set `thick_mm`, `height_mm`, `z_mm` from a second view, the
   order or the kind of piece.
 - **A head** (a plate or dome over the finger's middle line) takes the band away from its underside up and welds into it.
   Its thickness along the finger starts as the band's width: a guess too large smears the outline once the view leans.
@@ -43,3 +55,5 @@ on an outline, so that shape, count and place are wrong only where the reading i
   inside it on a slant. A part thinner than its own depth vanishes there: give a smaller `thick_mm`, or a `wire`.
 - **Welds** in the page are metal nobody saw (a 1 mm wire between parts that did not touch): move the parts until they meet.
 - **A camera under 0.95 is not built on:** you get the flat outline and the question. Fix the marks, look at camera.png.
+- **Openwork:** draw one outline round each cluster (several plates for one head); ground seen inside becomes openings by
+  itself. Without `thick_mm` an upright plate is as deep as its strokes are wide. A raised part (a bezel) is its own element.

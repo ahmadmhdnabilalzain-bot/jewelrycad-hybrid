@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { FINALIZING_MESSAGE } from "@/lib/copy";
+import { WORK_STAGES } from "@/lib/types";
 import { prepareImage } from "../client";
 import { useAction, type StepProps } from "./useAction";
 
@@ -7,6 +9,26 @@ const TITLE = {
   variations: ["Designing new versions", "This takes a few minutes."],
   build: ["Making your design", "We build it in 3D at your size, check it for casting and photograph it. This often takes up to an hour, and a detailed piece can take longer."],
 } as const;
+
+function WorkStages({ stage, since }: NonNullable<StepProps["job"]["work"]>) {
+  const now = Object.keys(WORK_STAGES).indexOf(stage);
+  const [at, setAt] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setAt(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, []);
+  const minutes = Math.floor((at - since) / 60_000);
+  return (
+    <>
+      <ol className="work-stages" aria-label="Stages of the work">
+        {Object.entries(WORK_STAGES).map(([key, label], i) => (
+          <li key={key} className={i < now ? "done" : undefined} aria-current={i === now ? "step" : undefined}>{label}</li>
+        ))}
+      </ol>
+      <p className="hint">Working for {minutes < 1 ? "less than a minute" : `${minutes} min`}</p>
+    </>
+  );
+}
 
 export function Progress({ job }: StepProps) {
   const [title, sub] = TITLE[job.stage];
@@ -19,6 +41,7 @@ export function Progress({ job }: StepProps) {
       <div className="bar" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(job.progress * 100)}>
         <div style={{ width: `${Math.max(4, job.progress * 100)}%` }} />
       </div>
+      {job.stage === "build" && job.work && <WorkStages {...job.work} />}
       <p className="hint">Keep this link, it opens your design: <span style={{ wordBreak: "break-all" }}>{typeof window !== "undefined" ? window.location.href : ""}</span></p>
     </section>
   );

@@ -1,7 +1,7 @@
 """The panther head (agent/pieces/panther/build.py, read as the same piece): the face one smooth form through measured
 points, the forehead a second one cut off under the brow, eyes, lids, nose, mouth and ears laid on them. The tables are the
 piece's tables, so the head built here is that head; the lines it traces on its photo are stored as table points, and a
-builder may trace their own (heads.fit(..., lines={'slit': [...], 'lid': [...], 'bag': [...], 'crest': [...]}))."""
+builder may trace their own (heads.fit(..., outline=HEAD_PX, lines={'slit': [...], 'lid': [...], 'bag': [...], 'crest': [...]}))."""
 from __future__ import annotations
 
 import numpy as np

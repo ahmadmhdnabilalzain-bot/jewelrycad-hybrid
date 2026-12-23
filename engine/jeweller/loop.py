@@ -24,14 +24,14 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 import preprocess
-from bench import cutout
+from bench import cutout, shape_map
 
 from . import handbook
 from .form import Forms
 from .handover import Handover
 from .judge import coarse, judge
 from .model import Model, NoAnswer
-from .workshop import TOOLS, ToolError, Workshop, picture
+from .workshop import SHAPE_TOOL, TOOLS, ToolError, Workshop, picture
 
 
 @dataclass(frozen=True)
@@ -70,6 +70,9 @@ class Job:
         self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=until)
         self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
+        self.tools = TOOLS
+        if shape_map.enabled():                                  # decided once, so that the model's cache holds
+            self.tools, self.shop.shapes = [*TOOLS, SHAPE_TOOL], self._shapes
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
                                       lambda *a: judge(self.judging, *a), tries=self.state['tries'],
@@ -113,9 +116,23 @@ class Job:
         self._write('state.json', self.state)
 
     # ---- limits ----
+    def _shapes(self) -> str:
+        """Bought outside the sandbox, kept where the agent's code cannot write, then laid on the bench."""
+        store, mine = self.folder / 'shape', self.shop._mine('shape_map')
+        report = shape_map.get(self.folder / 'photo.png', store)
+        mine.mkdir(exist_ok=True)
+        for name in ('report.json', 'normal.png', 'depth.png', 'unusable.png'):
+            if (store / name).is_file():
+                shutil.copyfile(store / name, self.shop._mine(f'shape_map/{name}'))
+        if report['status'] != 'maps':
+            return f'No shape map: {report["why"]}. Go on without it and say so in your notes.'
+        return ('shape_map/: normal.png, depth.png, unusable.png (white: do not use the depth there), report.json.\n'
+                + json.dumps({k: report[k] for k in ('normals', 'depth', 'regions')}))
+
     def spent(self) -> float:
         judging = 0 if self.judging is self.model else self.judging.meter.dollars
-        return self.model.meter.dollars + judging + self.shop.forms.dollars
+        shapes = self._read('shape/report.json', {}).get('dollars', 0.0)
+        return self.model.meter.dollars + judging + self.shop.forms.dollars + shapes
 
     def used(self) -> tuple[float, str]:
         """(share of the tightest limit used, all of it in words)."""
@@ -204,7 +221,7 @@ class Job:
                 share, words = self.used()
                 if share >= 1:
                     return {'status': 'not_finished', 'why': f'the allowance is used up {words}'}
-                got = self.model.say(messages, system, TOOLS)
+                got = self.model.say(messages, system, self.tools)
                 if got['stop_reason'] == 'max_tokens':               # its tool call is cut: never run it
                     raise NoAnswer('an answer was longer than the model may give')
                 self.state['turns'] += 1

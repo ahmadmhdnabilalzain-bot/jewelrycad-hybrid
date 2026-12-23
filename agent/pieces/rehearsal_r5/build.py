@@ -47,9 +47,9 @@ def castings(version: str) -> tuple[list, list, list, list]:
     return parts, hardware, [*links, *strand_links, *lock.links], [*arc_stones, *left_stones, *right_stones, *lock.stones]
 
 
-def build(photo: Path, version: str = 'standard') -> Piece:
+def build(photo: Path, light: bool = False) -> Piece:
     image = Image.open(photo)
-    parts, hardware, links, stones = castings(version)
+    parts, hardware, links, stones = castings('light' if light else 'standard')
     lock = clasp.build_clasp()
     assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
                            hardware=hardware, links=links)
@@ -71,7 +71,9 @@ def build(photo: Path, version: str = 'standard') -> Piece:
 
 def main(photo: str, out: str, version: str, pictures: bool) -> None:
     start = time.time()
-    piece = build(Path(photo), version)
+    if version not in body.WALLS:
+        raise SystemExit(f'{version!r}: give one of {list(body.WALLS)}')
+    piece = build(Path(photo), light=version == 'light')
     print(f'built in {time.time() - start:.0f} s, {len(piece.metal.faces)} faces')
     folder = Path(out) / version
     report = checklist.sign_off(piece.metal, piece.stones, piece.order, folder, piece.photo_stones,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { COLOUR_LABEL, KARAT_INFO, PIECE_LABEL, PRICE_TIER, WEIGHT_INFO } from "@/lib/copy";
 import { sizeKind, sizeWanted } from "@/lib/sizes";
-import { GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS, type GoldColour, type Karat, type WeightVersion } from "@/lib/types";
+import { GOLD_COLOURS, KARATS, WEIGHT_VERSIONS, type GoldColour, type Karat, type WeightVersion } from "@/lib/types";
 import { Radio } from "../Radio";
 import { SizeInput, emptySize, sizeMissing, type SizeValue } from "../SizeInput";
 import { useAction, type StepProps } from "./useAction";
@@ -169,7 +169,7 @@ function PieceChoice({ job, onJob }: StepProps) {
       <div className="row">
         <select aria-label="What is it?" value={piece} onChange={(e) => setPiece(e.target.value)}>
           <option value="">It&apos;s a…</option>
-          {PIECE_TYPES.filter((p) => p !== "auto" && p !== job.analysis?.piece_type).map((p) => <option key={p} value={p}>{PIECE_LABEL[p]}</option>)}
+          {job.kinds.filter((p) => p !== "auto" && p !== job.analysis?.piece_type).map((p) => <option key={p} value={p}>{PIECE_LABEL[p]}</option>)}
         </select>
         <button type="button" className="btn btn-ghost" disabled={busy || !piece} onClick={() => run(`/api/jobs/${job.id}/piece`, { piece_type: piece })}>Look again</button>
       </div>

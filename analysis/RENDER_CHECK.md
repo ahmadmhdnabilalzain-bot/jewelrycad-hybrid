@@ -24,12 +24,18 @@ saw metal, whatever their colour. Before, black or grey pixels dropped out of th
 | hue, yellow / rose | 34–50° / 8–34° | yellow 37–40, rose 25–31 (14k to 22k) | the other gold |
 | saturation, white | ≤ 0.12 | 0.02–0.05 | yellow or rose for white: ≥ 0.41 |
 | metal contrast | ≥ 0.12 | ≥ 0.129 (white solitaire from the front: little margin), next 0.24 (a flat pendant that faces the lens) | flat colour: 0 |
-| dark share | ≤ 0.70 | ≤ 0.13 | black: 1.0 |
+| dark share | ≤ 0.40 | ≤ 0.27 (a low view; most ≤ 0.13) | black: 1.0; 65 % of the metal black: 0.67 |
+| clear stones: black | ≤ 0.10 of all, ≤ 0.25 of one | ≤ 0.003, ≤ 0.011 | painted black: 1.0 |
+| clear stones: saturation | ≤ 0.30 | ≤ 0.09 | pink: 0.9 |
+| clear stones: tone range | ≥ 0.10 | ≥ 0.25 | flat grey: 0 |
 | noise | ≤ 0.02 | ≤ 0.004 | grain: ≥ 0.08 |
 | outline seen in the picture | ≥ 0.60 | ≥ 0.97 | empty frame: 0 |
 | piece seen by the camera | ≥ 0.97 | ≥ 0.999 | half a piece |
 
 `engine/test_render_check.py` plants every failure for yellow, rose and white gold.
+
+The stone rows and the dark share were measured on 32 views of four diamond pieces (yellow, white and rose gold, the
+`check` preset). Coloured and opaque stones have no look limits yet.
 
 **Stones.** A stone counts as held when it touches the metal or fills its own opening. The finger hole is not metal any more.
 A stone in front of the metal looks held in any picture, so the seats are measured in 3D by the final check, not here.

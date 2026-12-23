@@ -20,6 +20,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import claude_answer
+
 CHOICES = ("A", "B", "tie")
 QUESTIONS = ("factory", "buyer", "finish")
 SALT = "part-c-v1"
@@ -149,10 +151,9 @@ class AnthropicABProvider:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        msg = self._client.messages.create(model=self.model, max_tokens=1024,
-                                           messages=[{"role": "user", "content": content}])
-        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
-        return json.loads(text[text.index("{"): text.rindex("}") + 1])
+        request = {"model": self.model, "max_tokens": 1024, "messages": [{"role": "user", "content": content}]}
+        return claude_answer.of_response(self._client.messages.create, request,
+                                         lambda text: json.loads(text[text.index("{"): text.rindex("}") + 1]))
 
     def judge_ab(self, sheet_image, key: str) -> ABJudgment:
         content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(sheet_image)}},

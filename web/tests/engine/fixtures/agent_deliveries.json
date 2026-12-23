@@ -1,0 +1,722 @@
+{
+ "bangle": {
+  "files": [
+   "FACTORY.md",
+   "comparison_front.png",
+   "design.3dm",
+   "design.pdf",
+   "design.stl",
+   "job_report.json",
+   "lightest_design.3dm",
+   "lightest_design.pdf",
+   "lightest_design.stl",
+   "metal_only_render_01.png",
+   "metal_only_render_02.png",
+   "sheet.png",
+   "small_metal_only_render_01.webp",
+   "small_metal_only_render_02.webp",
+   "small_with_stones_render_01.webp",
+   "small_with_stones_render_02.webp",
+   "small_with_stones_render_03.webp",
+   "small_with_stones_render_04.webp",
+   "small_with_stones_render_05.webp",
+   "small_with_stones_render_06.webp",
+   "with_stones_render_01.png",
+   "with_stones_render_02.png",
+   "with_stones_render_03.png",
+   "with_stones_render_04.png",
+   "with_stones_render_05.png",
+   "with_stones_render_06.png"
+  ],
+  "result": {
+   "changes": [
+    {
+     "applied": true,
+     "text": "add a second row of leaves"
+    }
+   ],
+   "checks": {
+    "castable": true,
+    "notes": [],
+    "renders_deliverable": true
+   },
+   "comparison": "sheet.png",
+   "deliverables": {
+    "3dm": "design.3dm",
+    "pdf": "design.pdf",
+    "stl": "design.stl"
+   },
+   "factory_page": "FACTORY.md",
+   "karat": "18k",
+   "order": {},
+   "previews": {
+    "metal_only_render_01.png": "small_metal_only_render_01.webp",
+    "metal_only_render_02.png": "small_metal_only_render_02.webp",
+    "with_stones_render_01.png": "small_with_stones_render_01.webp",
+    "with_stones_render_02.png": "small_with_stones_render_02.webp",
+    "with_stones_render_03.png": "small_with_stones_render_03.webp",
+    "with_stones_render_04.png": "small_with_stones_render_04.webp",
+    "with_stones_render_05.png": "small_with_stones_render_05.webp",
+    "with_stones_render_06.png": "small_with_stones_render_06.webp"
+   },
+   "renders": [
+    "with_stones_render_01.png",
+    "with_stones_render_02.png",
+    "with_stones_render_03.png",
+    "with_stones_render_04.png",
+    "with_stones_render_05.png",
+    "with_stones_render_06.png"
+   ],
+   "renders_metal_only": [
+    "metal_only_render_01.png",
+    "metal_only_render_02.png"
+   ],
+   "versions": {
+    "lightest": {
+     "3dm": "lightest_design.3dm",
+     "pdf": "lightest_design.pdf",
+     "stl": "lightest_design.stl"
+    },
+    "recommended": {
+     "3dm": "design.3dm",
+     "pdf": "design.pdf",
+     "stl": "design.stl"
+    }
+   },
+   "weights": {
+    "14k": {
+     "lightest": {
+      "g": 1.96
+     },
+     "recommended": {
+      "g": 2.61
+     }
+    },
+    "18k": {
+     "lightest": {
+      "g": 2.32
+     },
+     "recommended": {
+      "g": 3.1
+     }
+    },
+    "21k": {
+     "lightest": {
+      "g": 2.56
+     },
+     "recommended": {
+      "g": 3.41
+     }
+    },
+    "22k": {
+     "lightest": {
+      "g": 2.67
+     },
+     "recommended": {
+      "g": 3.56
+     }
+    }
+   }
+  }
+ },
+ "bracelet": {
+  "files": [
+   "FACTORY.md",
+   "comparison_front.png",
+   "design.3dm",
+   "design.pdf",
+   "design.stl",
+   "job_report.json",
+   "lightest_design.3dm",
+   "lightest_design.pdf",
+   "lightest_design.stl",
+   "metal_only_render_01.png",
+   "metal_only_render_02.png",
+   "sheet.png",
+   "small_metal_only_render_01.webp",
+   "small_metal_only_render_02.webp",
+   "small_with_stones_render_01.webp",
+   "small_with_stones_render_02.webp",
+   "small_with_stones_render_03.webp",
+   "small_with_stones_render_04.webp",
+   "small_with_stones_render_05.webp",
+   "small_with_stones_render_06.webp",
+   "with_stones_render_01.png",
+   "with_stones_render_02.png",
+   "with_stones_render_03.png",
+   "with_stones_render_04.png",
+   "with_stones_render_05.png",
+   "with_stones_render_06.png"
+  ],
+  "result": {
+   "changes": [
+    {
+     "applied": true,
+     "text": "add a second row of leaves"
+    }
+   ],
+   "checks": {
+    "castable": true,
+    "notes": [],
+    "renders_deliverable": true
+   },
+   "comparison": "sheet.png",
+   "deliverables": {
+    "3dm": "design.3dm",
+    "pdf": "design.pdf",
+    "stl": "design.stl"
+   },
+   "factory_page": "FACTORY.md",
+   "karat": "18k",
+   "order": {},
+   "previews": {
+    "metal_only_render_01.png": "small_metal_only_render_01.webp",
+    "metal_only_render_02.png": "small_metal_only_render_02.webp",
+    "with_stones_render_01.png": "small_with_stones_render_01.webp",
+    "with_stones_render_02.png": "small_with_stones_render_02.webp",
+    "with_stones_render_03.png": "small_with_stones_render_03.webp",
+    "with_stones_render_04.png": "small_with_stones_render_04.webp",
+    "with_stones_render_05.png": "small_with_stones_render_05.webp",
+    "with_stones_render_06.png": "small_with_stones_render_06.webp"
+   },
+   "renders": [
+    "with_stones_render_01.png",
+    "with_stones_render_02.png",
+    "with_stones_render_03.png",
+    "with_stones_render_04.png",
+    "with_stones_render_05.png",
+    "with_stones_render_06.png"
+   ],
+   "renders_metal_only": [
+    "metal_only_render_01.png",
+    "metal_only_render_02.png"
+   ],
+   "versions": {
+    "lightest": {
+     "3dm": "lightest_design.3dm",
+     "pdf": "lightest_design.pdf",
+     "stl": "lightest_design.stl"
+    },
+    "recommended": {
+     "3dm": "design.3dm",
+     "pdf": "design.pdf",
+     "stl": "design.stl"
+    }
+   },
+   "weights": {
+    "14k": {
+     "lightest": {
+      "g": 1.96
+     },
+     "recommended": {
+      "g": 2.61
+     }
+    },
+    "18k": {
+     "lightest": {
+      "g": 2.32
+     },
+     "recommended": {
+      "g": 3.1
+     }
+    },
+    "21k": {
+     "lightest": {
+      "g": 2.56
+     },
+     "recommended": {
+      "g": 3.41
+     }
+    },
+    "22k": {
+     "lightest": {
+      "g": 2.67
+     },
+     "recommended": {
+      "g": 3.56
+     }
+    }
+   }
+  }
+ },
+ "brooch": {
+  "files": [
+   "FACTORY.md",
+   "comparison_front.png",
+   "design.3dm",
+   "design.pdf",
+   "design.stl",
+   "job_report.json",
+   "lightest_design.3dm",
+   "lightest_design.pdf",
+   "lightest_design.stl",
+   "metal_only_render_01.png",
+   "metal_only_render_02.png",
+   "sheet.png",
+   "small_metal_only_render_01.webp",
+   "small_metal_only_render_02.webp",
+   "small_with_stones_render_01.webp",
+   "small_with_stones_render_02.webp",
+   "small_with_stones_render_03.webp",
+   "small_with_stones_render_04.webp",
+   "small_with_stones_render_05.webp",
+   "small_with_stones_render_06.webp",
+   "with_stones_render_01.png",
+   "with_stones_render_02.png",
+   "with_stones_render_03.png",
+   "with_stones_render_04.png",
+   "with_stones_render_05.png",
+   "with_stones_render_06.png"
+  ],
+  "result": {
+   "changes": [
+    {
+     "applied": true,
+     "text": "add a second row of leaves"
+    }
+   ],
+   "checks": {
+    "castable": true,
+    "notes": [],
+    "renders_deliverable": true
+   },
+   "comparison": "sheet.png",
+   "deliverables": {
+    "3dm": "design.3dm",
+    "pdf": "design.pdf",
+    "stl": "design.stl"
+   },
+   "factory_page": "FACTORY.md",
+   "karat": "18k",
+   "order": {},
+   "previews": {
+    "metal_only_render_01.png": "small_metal_only_render_01.webp",
+    "metal_only_render_02.png": "small_metal_only_render_02.webp",
+    "with_stones_render_01.png": "small_with_stones_render_01.webp",
+    "with_stones_render_02.png": "small_with_stones_render_02.webp",
+    "with_stones_render_03.png": "small_with_stones_render_03.webp",
+    "with_stones_render_04.png": "small_with_stones_render_04.webp",
+    "with_stones_render_05.png": "small_with_stones_render_05.webp",
+    "with_stones_render_06.png": "small_with_stones_render_06.webp"
+   },
+   "renders": [
+    "with_stones_render_01.png",
+    "with_stones_render_02.png",
+    "with_stones_render_03.png",
+    "with_stones_render_04.png",
+    "with_stones_render_05.png",
+    "with_stones_render_06.png"
+   ],
+   "renders_metal_only": [
+    "metal_only_render_01.png",
+    "metal_only_render_02.png"
+   ],
+   "versions": {
+    "lightest": {
+     "3dm": "lightest_design.3dm",
+     "pdf": "lightest_design.pdf",
+     "stl": "lightest_design.stl"
+    },
+    "recommended": {
+     "3dm": "design.3dm",
+     "pdf": "design.pdf",
+     "stl": "design.stl"
+    }
+   },
+   "weights": {
+    "14k": {
+     "lightest": {
+      "g": 1.96
+     },
+     "recommended": {
+      "g": 2.61
+     }
+    },
+    "18k": {
+     "lightest": {
+      "g": 2.32
+     },
+     "recommended": {
+      "g": 3.1
+     }
+    },
+    "21k": {
+     "lightest": {
+      "g": 2.56
+     },
+     "recommended": {
+      "g": 3.41
+     }
+    },
+    "22k": {
+     "lightest": {
+      "g": 2.67
+     },
+     "recommended": {
+      "g": 3.56
+     }
+    }
+   }
+  }
+ },
+ "earrings": {
+  "files": [
+   "FACTORY.md",
+   "comparison_front.png",
+   "design.3dm",
+   "design.pdf",
+   "design.stl",
+   "job_report.json",
+   "lightest_design.3dm",
+   "lightest_design.pdf",
+   "lightest_design.stl",
+   "metal_only_render_01.png",
+   "metal_only_render_02.png",
+   "sheet.png",
+   "small_metal_only_render_01.webp",
+   "small_metal_only_render_02.webp",
+   "small_with_stones_render_01.webp",
+   "small_with_stones_render_02.webp",
+   "small_with_stones_render_03.webp",
+   "small_with_stones_render_04.webp",
+   "small_with_stones_render_05.webp",
+   "small_with_stones_render_06.webp",
+   "with_stones_render_01.png",
+   "with_stones_render_02.png",
+   "with_stones_render_03.png",
+   "with_stones_render_04.png",
+   "with_stones_render_05.png",
+   "with_stones_render_06.png"
+  ],
+  "result": {
+   "changes": [
+    {
+     "applied": true,
+     "text": "add a second row of leaves"
+    }
+   ],
+   "checks": {
+    "castable": true,
+    "notes": [],
+    "renders_deliverable": true
+   },
+   "comparison": "sheet.png",
+   "deliverables": {
+    "3dm": "design.3dm",
+    "pdf": "design.pdf",
+    "stl": "design.stl"
+   },
+   "factory_page": "FACTORY.md",
+   "karat": "18k",
+   "order": {},
+   "previews": {
+    "metal_only_render_01.png": "small_metal_only_render_01.webp",
+    "metal_only_render_02.png": "small_metal_only_render_02.webp",
+    "with_stones_render_01.png": "small_with_stones_render_01.webp",
+    "with_stones_render_02.png": "small_with_stones_render_02.webp",
+    "with_stones_render_03.png": "small_with_stones_render_03.webp",
+    "with_stones_render_04.png": "small_with_stones_render_04.webp",
+    "with_stones_render_05.png": "small_with_stones_render_05.webp",
+    "with_stones_render_06.png": "small_with_stones_render_06.webp"
+   },
+   "renders": [
+    "with_stones_render_01.png",
+    "with_stones_render_02.png",
+    "with_stones_render_03.png",
+    "with_stones_render_04.png",
+    "with_stones_render_05.png",
+    "with_stones_render_06.png"
+   ],
+   "renders_metal_only": [
+    "metal_only_render_01.png",
+    "metal_only_render_02.png"
+   ],
+   "versions": {
+    "lightest": {
+     "3dm": "lightest_design.3dm",
+     "pdf": "lightest_design.pdf",
+     "stl": "lightest_design.stl"
+    },
+    "recommended": {
+     "3dm": "design.3dm",
+     "pdf": "design.pdf",
+     "stl": "design.stl"
+    }
+   },
+   "weights": {
+    "14k": {
+     "lightest": {
+      "g": 1.96
+     },
+     "recommended": {
+      "g": 2.61
+     }
+    },
+    "18k": {
+     "lightest": {
+      "g": 2.32
+     },
+     "recommended": {
+      "g": 3.1
+     }
+    },
+    "21k": {
+     "lightest": {
+      "g": 2.56
+     },
+     "recommended": {
+      "g": 3.41
+     }
+    },
+    "22k": {
+     "lightest": {
+      "g": 2.67
+     },
+     "recommended": {
+      "g": 3.56
+     }
+    }
+   }
+  }
+ },
+ "necklace": {
+  "files": [
+   "FACTORY.md",
+   "comparison_front.png",
+   "design.3dm",
+   "design.pdf",
+   "design.stl",
+   "job_report.json",
+   "lightest_design.3dm",
+   "lightest_design.pdf",
+   "lightest_design.stl",
+   "metal_only_render_01.png",
+   "metal_only_render_02.png",
+   "sheet.png",
+   "small_metal_only_render_01.webp",
+   "small_metal_only_render_02.webp",
+   "small_with_stones_render_01.webp",
+   "small_with_stones_render_02.webp",
+   "small_with_stones_render_03.webp",
+   "small_with_stones_render_04.webp",
+   "small_with_stones_render_05.webp",
+   "small_with_stones_render_06.webp",
+   "with_stones_render_01.png",
+   "with_stones_render_02.png",
+   "with_stones_render_03.png",
+   "with_stones_render_04.png",
+   "with_stones_render_05.png",
+   "with_stones_render_06.png"
+  ],
+  "result": {
+   "changes": [
+    {
+     "applied": true,
+     "text": "add a second row of leaves"
+    }
+   ],
+   "checks": {
+    "castable": true,
+    "notes": [],
+    "renders_deliverable": true
+   },
+   "comparison": "sheet.png",
+   "deliverables": {
+    "3dm": "design.3dm",
+    "pdf": "design.pdf",
+    "stl": "design.stl"
+   },
+   "factory_page": "FACTORY.md",
+   "karat": "18k",
+   "order": {},
+   "previews": {
+    "metal_only_render_01.png": "small_metal_only_render_01.webp",
+    "metal_only_render_02.png": "small_metal_only_render_02.webp",
+    "with_stones_render_01.png": "small_with_stones_render_01.webp",
+    "with_stones_render_02.png": "small_with_stones_render_02.webp",
+    "with_stones_render_03.png": "small_with_stones_render_03.webp",
+    "with_stones_render_04.png": "small_with_stones_render_04.webp",
+    "with_stones_render_05.png": "small_with_stones_render_05.webp",
+    "with_stones_render_06.png": "small_with_stones_render_06.webp"
+   },
+   "renders": [
+    "with_stones_render_01.png",
+    "with_stones_render_02.png",
+    "with_stones_render_03.png",
+    "with_stones_render_04.png",
+    "with_stones_render_05.png",
+    "with_stones_render_06.png"
+   ],
+   "renders_metal_only": [
+    "metal_only_render_01.png",
+    "metal_only_render_02.png"
+   ],
+   "versions": {
+    "lightest": {
+     "3dm": "lightest_design.3dm",
+     "pdf": "lightest_design.pdf",
+     "stl": "lightest_design.stl"
+    },
+    "recommended": {
+     "3dm": "design.3dm",
+     "pdf": "design.pdf",
+     "stl": "design.stl"
+    }
+   },
+   "weights": {
+    "14k": {
+     "lightest": {
+      "g": 1.96
+     },
+     "recommended": {
+      "g": 2.61
+     }
+    },
+    "18k": {
+     "lightest": {
+      "g": 2.32
+     },
+     "recommended": {
+      "g": 3.1
+     }
+    },
+    "21k": {
+     "lightest": {
+      "g": 2.56
+     },
+     "recommended": {
+      "g": 3.41
+     }
+    },
+    "22k": {
+     "lightest": {
+      "g": 2.67
+     },
+     "recommended": {
+      "g": 3.56
+     }
+    }
+   }
+  }
+ },
+ "pendant": {
+  "files": [
+   "FACTORY.md",
+   "comparison_front.png",
+   "design.3dm",
+   "design.pdf",
+   "design.stl",
+   "job_report.json",
+   "lightest_design.3dm",
+   "lightest_design.pdf",
+   "lightest_design.stl",
+   "metal_only_render_01.png",
+   "metal_only_render_02.png",
+   "sheet.png",
+   "small_metal_only_render_01.webp",
+   "small_metal_only_render_02.webp",
+   "small_with_stones_render_01.webp",
+   "small_with_stones_render_02.webp",
+   "small_with_stones_render_03.webp",
+   "small_with_stones_render_04.webp",
+   "small_with_stones_render_05.webp",
+   "small_with_stones_render_06.webp",
+   "with_stones_render_01.png",
+   "with_stones_render_02.png",
+   "with_stones_render_03.png",
+   "with_stones_render_04.png",
+   "with_stones_render_05.png",
+   "with_stones_render_06.png"
+  ],
+  "result": {
+   "changes": [
+    {
+     "applied": true,
+     "text": "add a second row of leaves"
+    }
+   ],
+   "checks": {
+    "castable": true,
+    "notes": [],
+    "renders_deliverable": true
+   },
+   "comparison": "sheet.png",
+   "deliverables": {
+    "3dm": "design.3dm",
+    "pdf": "design.pdf",
+    "stl": "design.stl"
+   },
+   "factory_page": "FACTORY.md",
+   "karat": "18k",
+   "order": {},
+   "previews": {
+    "metal_only_render_01.png": "small_metal_only_render_01.webp",
+    "metal_only_render_02.png": "small_metal_only_render_02.webp",
+    "with_stones_render_01.png": "small_with_stones_render_01.webp",
+    "with_stones_render_02.png": "small_with_stones_render_02.webp",
+    "with_stones_render_03.png": "small_with_stones_render_03.webp",
+    "with_stones_render_04.png": "small_with_stones_render_04.webp",
+    "with_stones_render_05.png": "small_with_stones_render_05.webp",
+    "with_stones_render_06.png": "small_with_stones_render_06.webp"
+   },
+   "renders": [
+    "with_stones_render_01.png",
+    "with_stones_render_02.png",
+    "with_stones_render_03.png",
+    "with_stones_render_04.png",
+    "with_stones_render_05.png",
+    "with_stones_render_06.png"
+   ],
+   "renders_metal_only": [
+    "metal_only_render_01.png",
+    "metal_only_render_02.png"
+   ],
+   "versions": {
+    "lightest": {
+     "3dm": "lightest_design.3dm",
+     "pdf": "lightest_design.pdf",
+     "stl": "lightest_design.stl"
+    },
+    "recommended": {
+     "3dm": "design.3dm",
+     "pdf": "design.pdf",
+     "stl": "design.stl"
+    }
+   },
+   "weights": {
+    "14k": {
+     "lightest": {
+      "g": 1.96
+     },
+     "recommended": {
+      "g": 2.61
+     }
+    },
+    "18k": {
+     "lightest": {
+      "g": 2.32
+     },
+     "recommended": {
+      "g": 3.1
+     }
+    },
+    "21k": {
+     "lightest": {
+      "g": 2.56
+     },
+     "recommended": {
+      "g": 3.41
+     }
+    },
+    "22k": {
+     "lightest": {
+      "g": 2.67
+     },
+     "recommended": {
+      "g": 3.56
+     }
+    }
+   }
+  }
+ }
+}

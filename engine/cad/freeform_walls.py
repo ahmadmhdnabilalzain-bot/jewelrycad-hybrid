@@ -380,6 +380,15 @@ def _sample(mesh: trimesh.Trimesh, spacing: float) -> tuple[np.ndarray, np.ndarr
     return pts, np.array(normals)
 
 
+def _label_extreme(values: np.ndarray, labels: np.ndarray, n: int, pick: np.ufunc, start) -> np.ndarray:
+    """`pick` (np.maximum or np.minimum) of `values` over each label 1..n: scipy.ndimage's answer without sorting the
+    whole grid, which took 20 s of the walls step."""
+    out = np.full(n + 1, start, values.dtype)
+    on = labels > 0
+    pick.at(out, labels[on], values[on])
+    return out[1:]
+
+
 def _is_relief(pts: np.ndarray, inside: np.ndarray, core: np.ndarray, g: Grid, r_min: float) -> np.ndarray:
     """Which surface points are low relief: on metal that stands out of the full-wall body, no part of it higher than
     RELIEF_HEIGHT walls, on one body only (what joins two bodies is a neck, not relief). `core`: the voxels at least
@@ -393,13 +402,12 @@ def _is_relief(pts: np.ndarray, inside: np.ndarray, core: np.ndarray, g: Grid, r
     reach = _edt(np.r_[False, long][label]) * np.float32(g.pitch)
     body = inside & (reach <= (1 + SURFACE_REACH) * r_min + 0.5 * g.pitch)
     rest, n = ndimage.label(inside & ~body, any_touch)
-    index = np.arange(1, n + 1)
-    height = ndimage.maximum(reach, rest, index) - r_min
+    height = _label_extreme(reach, rest, n, np.maximum, -np.inf) - r_min
     label, _ = ndimage.label(body, any_touch)
     # the bodies a piece touches: when the largest and the smallest label next to it agree, it is one
-    high = ndimage.maximum(ndimage.maximum_filter(label, 3), rest, index)
+    high = _label_extreme(ndimage.maximum_filter(label, 3), rest, n, np.maximum, 0)
     label[label == 0] = np.iinfo(label.dtype).max
-    low = ndimage.minimum(ndimage.minimum_filter(label, 3), rest, index)
+    low = _label_extreme(ndimage.minimum_filter(label, 3), rest, n, np.minimum, np.iinfo(label.dtype).max)
     standing = np.r_[False, (height > height_max) | (high != low)][rest]
     at = g.index(pts)                             # two voxels: how far a sample may be from the metal it belongs to
     return (_edt(standing)[at] > 2) & (_edt(inside)[at] <= 2) & (reach[at] - r_min <= height_max)

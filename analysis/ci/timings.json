@@ -193,7 +193,6 @@
   "engine/test_pave_groups.py": 19,
   "engine/test_pave_held.py": 106,
   "engine/test_pendant.py": 5,
-  "engine/test_petals.py": 37,
   "engine/test_photo_gate.py": 7,
   "engine/test_pieces.py": 12,
   "engine/test_pipeline.py": 278,

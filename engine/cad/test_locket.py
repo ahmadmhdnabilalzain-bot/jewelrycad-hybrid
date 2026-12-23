@@ -52,6 +52,41 @@ def test_a_locket_that_does_not_work_is_named():
     one("play", lid=it.lid.translate([0, 0, -0.1]))                  # the halves touch
 
 
+def test_the_file_for_the_caster_lays_the_lid_clear_of_the_case(out=None):
+    import tempfile
+
+    from bench import checklist
+    from bench.bail import Bail
+    from cad import pendant_intent as PI
+    from cad import plan as CP
+    from cad import test_pendant_types as T
+    from understand import parse_spec
+
+    asm, rep = CP.build(PI.design(parse_spec(T.WRITTEN["locket"])), karat=18)
+    cast = CP.to_mesh(asm)
+    halves = [seats.trimesh_to_manifold(b) for b in cast.split()]
+    assert len(halves) == 2 and halves[0].min_gap(halves[1], 2.0) > 0.4, [len(halves)]
+
+    shut = L.shut(cast, rep["shut_mm"])  # what the pictures and the length checks see
+    a, b = (seats.trimesh_to_manifold(q) for q in shut.split())
+    assert a.min_gap(b, 1.0) <= 0.2 and shut.extents[2] < cast.extents[2] - 3, (a.min_gap(b, 1.0), shut.extents)
+
+    hung = next(q for q in asm.parts if q.role == "finding").meta
+    order = checklist.Order("pendant", bodies=2, design="locket", bail=Bail(tuple(hung["centre"]), "X", 1.2))
+    report = checklist.sign_off(cast, [], order, out or tempfile.mkdtemp())
+    assert report["castable"], report["failing"]
+
+def test_the_job_pictures_and_judges_the_locket_shut():
+    import types
+
+    import job
+
+    it = L.build(25.0)
+    cast = seats.manifold_to_trimesh(it.case + it.lid.translate([0.0, 0.0, 4.0]))
+    steps = types.SimpleNamespace(records=[{"step": "cad_build", "report": {"shut_mm": 4.0}}])
+    assert abs(job.pictured(steps, cast).extents[2] - (cast.extents[2] - 4.0)) < 1e-3
+    assert job.pictured(types.SimpleNamespace(records=[]), cast) is cast  # every other piece is shown as cast
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

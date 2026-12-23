@@ -85,10 +85,10 @@ def test_a_hole_with_metal_behind_it_is_not_seen_and_the_note_says_where_was_loo
     assert found['problems'] == [] and 'nowhere else' in found['notes'][0], found
 
 
-def test_a_photo_that_cannot_be_used_is_reported_as_not_checked():
+def test_a_photo_that_cannot_be_used_fails_the_piece_and_names_the_tool():
     noise = Image.fromarray(np.random.default_rng(0).integers(0, 255, (600, 600, 3), np.uint8))
     found = break_through.check(piece(drill(3, 1, .6)), noise)
-    assert found['problems'] == [] and 'not checked' in found['notes'][0] and 'preprocess.py' in found['notes'][0], found
+    assert len(found['problems']) == 1 and 'not checked' in found['problems'][0] and 'preprocess.py' in found['problems'][0], found
     try:
         break_through.check(piece(), Image.new('RGBA', (600, 600)))
     except ValueError as e:

@@ -10,15 +10,13 @@ import os
 import time
 from dataclasses import dataclass, field
 
+from claude_answer import NoAnswer                    # loop.py catches it from here
+
 BETAS = ('server-side-fallback-2026-07-01',)
 MODEL = 'claude-opus-5-6'
 MAX_TOKENS = 128_000
 KEEP = {'type': 'ephemeral', 'ttl': '1h'}            # a build can run for longer than the short cache lives
 UNREADABLE_TRIES = 3                                  # a tool call whose JSON arrived broken is asked for again
-
-
-class NoAnswer(RuntimeError):
-    """The model gave nothing that can be used: refused, cut off, or unreadable again and again."""
 
 
 @dataclass

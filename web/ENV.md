@@ -31,6 +31,7 @@ The engine also needs `ANTHROPIC_API_KEY` and `TRIPO_API_KEY` as GitHub Actions 
 | Name | Default | Meaning |
 |---|---|---|
 | `ENGINE_MODE` | `github` if `GITHUB_TOKEN` is set, else `mock` | `mock` is the built-in test engine. It makes no real designs, so Stripe is off with it |
+| `ENGINE_AGENT_BUILD` | off | `on`: the jeweller agent makes builds, and the kinds only it makes (anklet) are offered. The repository variable of the same name must match |
 | `ENGINE_MAX_SECONDS` | `2700` | No new build attempt starts after this many seconds |
 | `MAX_DESIGNS_PER_CLIENT_PER_DAY` | `10` | Designs one visitor (IP address) may start in a day |
 | `MAX_REPORTS_PER_CLIENT_PER_DAY` | `10` | Casting reports one visitor may send in a day |

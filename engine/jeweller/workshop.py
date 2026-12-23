@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs
+from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, shape_map
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
@@ -98,12 +98,15 @@ TOOLS = [
           view={'type': 'string', 'enum': list(live.VIEWS)}, light={'type': 'string', 'enum': ['polished', 'matt']},
           box={'type': 'array', 'items': {'type': 'number'}}),
 ]
+SHAPE_TOOL = _spec('shape_map', 'The shape of the visible side read from the photo (surface direction and relative depth), '
+                   'checked, into `shape_map/`. A guide while shaping, never proof: read agent/skills/shape_map.md first. '
+                   'The same photo again is free.', [])
 _TYPES = {'string': str, 'integer': int, 'number': (int, float), 'array': list}
 
 
 def check_input(name: str, given) -> dict:
     """The input against the tool's own schema: a cut or garbled call must not run."""
-    schema = next((t['input_schema'] for t in TOOLS if t['name'] == name), None)
+    schema = next((t['input_schema'] for t in [*TOOLS, SHAPE_TOOL] if t['name'] == name), None)
     if schema is None:
         raise ToolError(f'there is no tool {name!r}')
     if not isinstance(given, dict):
@@ -135,6 +138,7 @@ class Workshop:
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
+    shapes: object = None                           # callable() -> words, see bench/shape_map.py; None: switched off
     looks: int = 0                                  # coarse looks used so far
     outcome: dict | None = field(default=None)      # set when the job is over
     bench: live.Bench | None = None                 # the open Blender of bench_look
@@ -379,6 +383,11 @@ class Workshop:
         if self.forms is None:
             raise ToolError('no forms can be bought in this job; build the part by hand')
         return _text(f'{path}: {self.forms(source, target)}')
+
+    def _shape_map(self):
+        if self.shapes is None:
+            raise ToolError('shape maps are switched off in this job; shape from the photo')
+        return _text(self.shapes())
 
     def _hand_over(self, notes, changes=()):
         for c in changes:

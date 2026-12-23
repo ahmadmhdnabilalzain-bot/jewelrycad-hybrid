@@ -176,6 +176,10 @@ piece_types:
     name: Charm bracelet
     definition: "Link chain (usually rolo/cable) carrying dangling charms."
     sources: [jewelersmutual.bracelets]
+  bracelet.anklet:
+    name: Anklet
+    definition: "Chain worn round the ankle; 9-10 in (23-25 cm) fits most adult women."
+    sources: [atolea.anklet]
   bracelet.bolo:
     name: Bolo / slider
     definition: "Adjustable by sliding a bead or clasp along the chain."

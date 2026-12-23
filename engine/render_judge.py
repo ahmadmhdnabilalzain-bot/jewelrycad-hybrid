@@ -31,6 +31,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+import claude_answer
 import judge as J
 
 CATALOGUE, ACCEPTABLE, REJECT = "CATALOGUE", "ACCEPTABLE", "REJECT"
@@ -379,13 +380,8 @@ class AnthropicRenderProvider:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
-        if resp.stop_reason == "refusal":
-            raise RuntimeError("render judge refused")
-        if resp.stop_reason == "schema_enforcement_failed":
-            raise RuntimeError("render judge gave an answer outside the rubric's form")
-        text = next(b.text for b in resp.content if b.type == "text")
-        return parse_render_judgment(json.loads(text), self.name)
+        request = self.build_request(image, metal, has_stones)
+        return parse_render_judgment(claude_answer.of_response(self._client.messages.create, request), self.name)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -556,7 +552,7 @@ MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do
 # test_render_check.py; the catalogue look (MATRIX_RANGES) stays an advisory until its reference calibration (#340).
 MATRIX_BLOCKING = {"fill_side", "bg_level"}
 MATRIX_LIMITS = {
-    "dark_share": (0.0, 0.70),  # black or unlit metal
+    "dark_share": (0.0, 0.40),  # black or unlit metal
     "metal_contrast": (0.12, 1.0),  # flat, reflectionless metal; a plate that faces the lens is calm, never even
     "noise": (0.0, 0.02),  # grain
     "outline": (0.60, 1.0),  # the piece is not in the picture
@@ -566,6 +562,35 @@ MATRIX_LIMITS = {
 MATRIX_HUE = {"yellow": (34.0, 50.0), "rose": (8.0, 34.0)}
 MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
 WHITE_SAT_MAX = 0.12  # rhodium white: any more colour is another metal
+# clear stones (diamond, CZ, moissanite) in the pixels where the renderer saw them, between 32 correct views
+# (analysis/RENDER_CHECK.md) and stones painted over. A coloured stone has no such limits yet.
+STONE_BLACK_V = 0.1
+STONE_BLACK_MAX = 0.10  # share of all stone pixels
+STONE_BLACK_ONE_MAX = 0.25  # share of one stone (or one touching group)
+STONE_SAT_MAX = 0.30  # median
+STONE_RANGE_MIN = 0.10  # V p5-p95: a cut stone is never one even tone
+
+
+def stone_check(img, stones: np.ndarray) -> list[str]:
+    """What is wrong with the pixels of clear stones; [] too when too few are seen to tell."""
+    rgb = _rgb_alpha(img)[0]
+    seen = ndimage.binary_erosion(stones)
+    if seen.sum() < 50:
+        return []
+    v = rgb.max(-1)
+    dark = v < STONE_BLACK_V
+    groups, n = ndimage.label(seen)
+    one = max((float(dark[groups == i].mean()) for i in range(1, n + 1) if (groups == i).sum() > 30), default=0.0)
+    sat = float(np.median((v - rgb.min(-1))[seen] / np.maximum(v[seen], 1e-6)))
+    lo, hi = np.percentile(v[seen], [5, 95])
+    fails = []
+    if dark[seen].mean() > STONE_BLACK_MAX or one > STONE_BLACK_ONE_MAX:
+        fails.append(f"stones black: {float(dark[seen].mean()):.2f} of all, {one:.2f} of one")
+    if sat > STONE_SAT_MAX:
+        fails.append(f"stones coloured: saturation {sat:.2f} > {STONE_SAT_MAX} on clear stones")
+    if hi - lo < STONE_RANGE_MIN:
+        fails.append(f"stones flat: tone range {float(hi - lo):.2f} < {STONE_RANGE_MIN}")
+    return fails
 
 
 def _blocking(metrics: dict, colour: str) -> list[str]:

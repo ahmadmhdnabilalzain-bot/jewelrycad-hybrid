@@ -160,9 +160,16 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
     wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
     if wrong:
         raise NotDeliverable(f'the folder is not this order: {"; ".join(wrong)}')
+    if any(worked.get(k) != v for k, v in rep['order'].items()):
+        raise NotDeliverable('order.json was changed after the hand-over: hand over again')
     if not rep.get('lightweight'):
         raise NotDeliverable(f'no lightweight version, and both weights are owed: {rep.get("lightweight_reason")}')
     told = {'recommended': rep['measured'] | {'files': rep['files']}, 'lightest': rep['lightweight']}
+    for name, (folder, _) in VERSIONS.items():
+        for path in told[name]['files'].values():
+            file = attempt / folder / Path(path).name
+            if not file.is_file() or _sha256(file) != rep['sha256'].get(f'{folder}/{file.name}'):
+                raise NotDeliverable(f'{folder}/{file.name} is missing or was changed after the hand-over')
     shutil.rmtree(out, ignore_errors=True)
     into = out / 'delivery'
     into.mkdir(parents=True)

@@ -3,6 +3,7 @@
     leaf = Blade(left=[...], right=[...], middle=[...])                 # photo pixels, root first, along each edge
     stem = Blade(*rails(line, widths_px), roll_mm=(.4, 0), layer=1)     # a C or S scroll: its middle line and widths
     metal = build([leaf, stem], px_per_mm, origin_px, Style(flutes=1), plate=outline_px)
+    drawn(photo, [leaf, stem]).save('traced.png')                       # first: do the edges sit on the leaves' edges?
     outline_miss(metal, traced_points_px, px_per_mm, origin_px)         # {'mean': .., 'p95': .., 'max': ..} mm
 
 The result lies in the photo's plane in mm (x right, y up, z towards the viewer): z = 0 is the ground, the solid back reaches
@@ -16,15 +17,17 @@ Heights are choices, never read from the photo's brightness: look at the side vi
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from PIL import Image, ImageDraw
 from scipy.interpolate import CubicSpline
 
-ALONG = 0.07                # mm between stations from root to tip
+ALONG = 0.05                # mm between stations from root to tip
 ACROSS = 0.1                # mm between points across the face
+DEEPEST = 0.14               # midrib and hollow, as a share of the blade's width: deeper fails the facet-turn bar
 ARC = 24                    # steps round an edge: its last step meets the side wall, which the printer grades
 MIN_EDGE_ROLL = 0.06        # mm: an edge with no roll is eased by this much
 BACKWARDS = 0.2             # share of the midrib's own step an edge may step back before the blade counts as folded
@@ -194,7 +197,10 @@ def _solid(blade: Blade, px_per_mm: float, origin_px, style: Style, number: int)
             + style.arch_mm * np.sin(np.pi * share)
         top *= low[i]
         ridge = style.ridge_mm * (min((1 - share) / style.fade, 1.0) if style.fade > 0 else 1.0)
-        halves = [_profile(top, _half(h[i], roll, style), n, style, ridge) for h, roll, n in zip(half, blade.roll_mm, counts)]
+        width = half[0][i] + half[1][i]                            # a narrow blade takes a shallower midrib and hollow
+        ridge = min(ridge, DEEPEST * width)
+        cut = replace(style, hollow_mm=min(style.hollow_mm, DEEPEST * width))
+        halves = [_profile(top, _half(h[i], roll, cut), n, cut, ridge) for h, roll, n in zip(half, blade.roll_mm, counts)]
         section = np.concatenate([halves[0][::-1] * (-1.0, 1.0), halves[1][1:]])
         d = section[:, 0]
         plan = np.where(d[:, None] < 0, middle[i] + (-d / half[0][i])[:, None] * (left[i] - middle[i]),
@@ -231,11 +237,24 @@ def build(blades, px_per_mm: float, origin_px, style: Style = Style(), plate=Non
         parts.append(m3d.CrossSection([outline], m3d.FillRule.EvenOdd).extrude(style.back_mm)
                      .translate((0, 0, -style.back_mm)))
     whole = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add).simplify(1e-4)
-    bodies = len(whole.decompose())
-    if bodies != 1:
-        raise FoliageError(f'{bodies} separate bodies: give a plate, or trace the blades so that they overlap')
-    out = whole.to_mesh64()
+    # a lip can seal a hollow where leaves meet (it comes apart as a body of negative volume): nothing cast stays empty
+    bodies = [q for q in whole.decompose() if q.volume() > 0]
+    if len(bodies) != 1:
+        raise FoliageError(f'{len(bodies)} separate bodies: give a plate, or trace the blades so that they overlap')
+    out = bodies[0].to_mesh64()
     return trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+
+
+def drawn(photo: Image.Image, blades) -> Image.Image:
+    """The traced edges over the photo they were read on. Look before building: each pair of lines must sit on the outer
+    edges of its leaf, its dark rim included, not on the bright face inside them."""
+    out = photo.convert('RGB')
+    d = ImageDraw.Draw(out)
+    at = np.linspace(0, 1, 400)
+    for blade in blades:
+        for edge in (blade.left, blade.right):
+            d.line([tuple(p) for p in _curve(np.asarray(edge, float), at)], fill=(255, 0, 0), width=1)
+    return out
 
 
 def outline_miss(solid: trimesh.Trimesh, points, px_per_mm: float, origin_px) -> dict:

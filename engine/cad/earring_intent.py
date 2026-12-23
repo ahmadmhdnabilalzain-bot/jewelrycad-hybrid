@@ -144,7 +144,11 @@ def _params(spec, style: str, size: float) -> dict:
         return _field_params(spec, {"inner_d": CUFF_SIZE, "width": CUFF_WIDTH, "thick": CUFF_THICK})
     inner = HOOP_SIZE.get(spec.piece.type.rsplit(".", 1)[0] if spec.piece.type.count(".") > 1 else spec.piece.type,
                           HOOP_SIZE["earring.hoop"])
-    return _field_params(spec, {"inner_d": inner, "width": HOOP_WIDTH, "thick": HOOP_THICK})
+    hoop = _field_params(spec, {"inner_d": inner, "width": HOOP_WIDTH, "thick": HOOP_THICK})
+    if _group(spec, "drop")[1] is None:
+        return hoop
+    hung = {k: v for k, v in _drop_params(spec, size).items() if k not in ("top", "top_stone")}
+    return hoop | {"drops": 1} | hung
 
 
 def _covers(spec, params: dict) -> list[str]:

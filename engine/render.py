@@ -1617,6 +1617,11 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     if across < piece_px:
         fails.append(f"piece {across} px across < {piece_px}")
     if stones:
+        clear = [o for o in cfg["objects"] if o["material"]["type"] == "gem"
+                 and LIB.GEMS[o["name"].removeprefix("gem_").split("__")[0]]["density"] <= 0.05]
+        if clear:
+            where = np.logical_or.reduce([mesh_silhouette(o["mesh"], cam, (h, w)) for o in clear])
+            fails += RJ.stone_check(im, where & seen_gems)
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
             cont = RJ.gem_containment(gm, mm)

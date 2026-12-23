@@ -1,49 +1,38 @@
 # Cage proof: the kada's beast head (Met 446732, public domain)
 
 ```
-python analysis/cage_proof/head.py out/     # cage from a plain start to fitted, table of mm, start.stl and head.stl
-cd engine && python -m bench.quick_check ../analysis/cage_proof/bangle/build.py photo.png
-python analysis/cage_proof/sign.py out/     # the bangle with this head, full sign-off; writes sign_off.json
+python analysis/cage_proof/head.py out/      # big form: cage and view 2's camera fitted together, out/head.stl
+python analysis/cage_proof/relief.py out/    # relief in bench.clay on that form, out/relief.stl
 ```
 
-Pictures: `fit.jpg` (photo, start cage, fitted cage, head alone), `sheet.jpg` (photo, old build, bangle with the cage head).
-`bangle/build.py` is the old build with only its base head form swapped for the fitted cage; the chasing is the old one.
+`heads.jpg`: photo, old finished head, new head, same cameras, in clay and in gold. `features.jpg`: the cage's face
+features alone on a plain head (a tool picture, not used on this head).
 
-## Numbers
+**Result: not passed. The old head is clearly better** (judged by the builder; no independent eye yet). The old head stays
+the delivered one; nothing in `agent/pieces/met446732` changed. No sign-off and no bangle build for the new head.
 
-Fit, mm rms / max, before → after (7 s):
+## Locks with `clay.masses` (`locks.py`, `locks.jpg`)
 
-| part | before | after |
-|---|---|---|
-| neck | 0.49 / 0.71 | 0.06 / 0.08 |
-| collar | 0.57 / 1.13 | 0.10 / 0.24 |
-| ruff | 0.68 / 1.19 | 0.10 / 0.19 |
-| cheek | 0.80 / 1.28 | 0.07 / 0.17 |
-| brow | 0.88 / 1.26 | 0.08 / 0.17 |
-| eyes | 0.60 / 1.07 | 0.14 / 0.33 |
-| muzzle | 0.66 / 1.04 | 0.10 / 0.31 |
-| nose | 0.90 / 1.56 | 0.18 / 0.48 |
-| ridge | 0.57 / 0.78 | 0.07 / 0.16 |
-| lower lobe line | 1.02 / 1.29 | 0.06 / 0.21 |
+The three locks of view 1 as overlapping domed bodies from outlines and crests, on the same big form: whole, smooth,
+crisp valleys. Closer to the photo than the strokes of `relief.py`; still without the photo's waves and curled tips.
 
-Bangle build 127 s; full sign-off 326 s including the build: castable, nothing failing, 53.0 g 18k (old build 53.4 g).
+## Big form (cage)
 
-**What these numbers are:** distance to lines traced by eye on 10 px/mm crops (good to about 0.3 mm), through cameras
-registered to the old build's renders. They cover the outline and one inner line. They say nothing about depth or relief.
+Eight rings, no mirror, 10 mm held, outlines only. Converges at 0.3 mm: rings 0.06-0.13 mm rms, worst 0.31. View 2's
+camera is solved with the form: outline 0.5 px (0.05 mm) mean at focal x0.98, so the views agree and **no hand scaling is
+needed** (an earlier version stretched view 2 by 10 %). The focal drifts a little each round (0.996 to 0.976): the outline
+pins it only weakly, so it is not a measure of size.
 
-## Judged by eye: not better than the old build
+## Relief (clay)
 
-- **The bare cage head is a smooth lump, not a beast.** No mouth, no brow, no ear, no muzzle shape. It lands on the outline
-  and nothing else. Flat facets and a notch on the upper edge are left from the fit.
-- **In the bangle it reads like the old build only because the old chasing is on it.** The collar ribs are weaker, the
-  muzzle end is squarer, and small tabs show beside the hinge.
-- **Too wide:** 13.25 mm against the museum's 10. View 2 is oblique and its outline pulls the width out; `fit` has no way
-  to hold a known size.
-- **No eye loop:** with this start an inset eye folded the cage during the fit at every depth tried (0.45, 0.3, 0.2), so it was
-  taken out. Other muzzle and nose ring sizes folded or were refused as too thin at the nose: the start needs care.
-- **The start is sized off the photo.** A start at half the height gave a smaller error on paper and a crumpled head.
+61 of 62 traced strokes (one misses the clay: the nose end). Visible: locks, lobe, lids, mouth, nostril, rosette, punched
+cheek. Against the photo: the locks and lobe lie apart as ridges on a smooth ground instead of nesting into one flowing
+mass; the wide strokes are rippled along their length; the form is a smooth lozenge with no nose or brow steps.
 
-## Next
+Missing, as far as I looked: a `raise_` that stays smooth at 3 to 4 mm width, and a way to lift a traced closed outline
+as a domed mass (`patch` + `press` was not tried upward).
 
-Trace the inner forms (mouth, brow, lobes) onto their own loops; hold a known width; make the fit keep loops from
-crossing instead of only refusing the fold.
+## What it rests on
+
+Lines traced by eye on 5x crops (about 0.3 mm). Cameras started from the old build's renders (`register.py`). Nothing
+here says anything about depth or relief height: those are chosen numbers.

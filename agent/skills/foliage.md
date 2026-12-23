@@ -46,6 +46,9 @@ Tried once on a photo: one wing and one fleur of `scrollband`, wrapped on its ba
 at the polished picture too (`bench.live`):
 
 - `flutes` and a large `roll_mm` read as stripes in polish. For a broad smooth leaf use `flutes=0` and a small roll.
-- A traced width is the bright middle of a blade: build about 1.35 times it.
-- Union and merge afterwards with `simplify(1e-4)` at most; coarser merging fails the sign-off's facet-turn bar.
+- Trace each blade to its outer edges and build that width: no correction factor. Check with `F.drawn(photo, blades)`.
+  A leaf that looks too thin is usually cut into stripes by `flutes` or a large rim, not traced too narrow.
+- A shadow under the edge: `lip_mm` with a short `wall_mm` (0.1 and 0.22 on a carving 0.5 mm high).
+- A narrow blade gets a shallower midrib and hollow by itself (at most 0.14 of its width).
+- Union and merge afterwards with `simplify(1e-4)` at most, never `4e-4`; coarser merging fails the sign-off's facet-turn bar.
 - No tool here makes the fine hatching a photo may show inside a leaf (0.05 to 0.1 mm, below the casting floor).

@@ -763,13 +763,13 @@ def the_camera(box=(0, 0, *traced.SIZE)) -> camera.Camera:
     return camera.facing((box[2] - box[0], box[3] - box[1]), 1 / traced.PX_PER_MM, middle)
 
 
-def build(photo: Path, version: str = 'standard') -> piece.Piece:
+def build(photo: Path, light: bool = False) -> piece.Piece:
     """photo: the front view, only checked for its size; every pixel read on it is in traced.py."""
     from PIL import Image
     with Image.open(photo) as im:
         if im.size != traced.SIZE:
             raise ValueError(f'{photo} is {im.size}: traced.py was read on the original of {traced.SIZE}')
-    metal = seats.manifold_to_trimesh(cast(WALLS[version]))
+    metal = seats.manifold_to_trimesh(cast(WALLS['lightweight' if light else 'standard']))
     order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz')
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
                        findings=(('pin stem and rivet', pin_stem()),),
@@ -845,7 +845,8 @@ def worn(metal: trimesh.Trimesh) -> list[tuple[str, trimesh.Trimesh]]:
 
 def pictures(metal: trimesh.Trimesh, photo: Path, out: Path, views=('front', 'side', 'under'), box=PICTURE,
              size: int = 1500) -> dict[str, Path]:
-    """The part `box` of the photo from the photo's camera and in its kind of light, then the free views."""
+    """The part `box` of the photo from the photo's camera and in its kind of light, then the free views. For looking while
+    building, never for a card reading: the patina's tones and the agate's bands are in no delivered file."""
     (name, first), *rest = worn(metal)
     extras = [b for s in stones() for b in banded(s)] + [(name, pin_stem()), *rest]
 
@@ -873,7 +874,7 @@ LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP
 
 
 def signed(photo: Path, out: Path, version: str) -> None:
-    p = build(photo, version)
+    p = build(photo, light=version == 'lightweight')
     rep = checklist.sign_off(p.metal, p.stones, p.order, out / version, p.photo_stones, findings=p.findings, plated=p.plated,
                              remarks=('stones: two banded agate cabochons 8.0 mm, dark middle, set after casting',
                                       'pin stem: hard 18k wire 0.9 mm, riveted through the hinge after casting'))

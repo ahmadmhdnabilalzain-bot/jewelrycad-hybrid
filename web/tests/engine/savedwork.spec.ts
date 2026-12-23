@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { FAKE_URL } from "../../playwright.config";
-import { PNG } from "../helpers";
-import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, readPhoto, report, sendFiles, silence, startBuild, state, webhook, work } from "./shop";
+import { createJob, PNG } from "../helpers";
+import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, report, sendFiles, silence, startBuild, state, webhook, work } from "./shop";
 
 test.beforeEach(() => control({ reset: true }));
 
@@ -174,4 +174,60 @@ test("WB-12: every restart by the app and the change round after them get all th
   expect(w).toMatchObject({ stage: "build", records: both });
   expect(w.saved_files.map((f: { name: string }) => f.name).sort()).toEqual(["engine.log", "work.zip"]);
   expect(await content(w.saved_files.find((f: { name: string }) => f.name === "work.zip").url)).toBe("PK mesh");
+});
+
+test("WB-12: work saved by a running report survives a lost machine, the latest one", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  const zip = (name: string, text: string) => sendFiles(request, run, { [name]: Buffer.from(text) });
+  const save = async (name: string, text: string) =>
+    expect((await report(request, run, { status: "running", step: "Designing your piece", files: await zip(name, text) })).status()).toBe(200);
+  await save("work-1.zip", "first checkpoint");
+  await save("work-2.zip", "the second, longer checkpoint");
+  await zip("work-3.zip", "uploaded, and the machine died before saying so");
+
+  await silence(id);
+  await getJob(request, id);
+  const [saved] = (await work(request, await lastRun())).saved_files;
+  expect(saved).toMatchObject({ name: "work.zip", size: "the second, longer checkpoint".length });
+  expect(saved.sha256).toBe(createHash("sha256").update("the second, longer checkpoint").digest("hex"));
+});
+
+const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+
+for (const stage of ["analyze", "variations", "build"] as const) {
+  test(`WB-12: the machine is lost during ${stage}: the next run gets what was saved while it ran`, async ({ request }) => {
+    let id: string;
+    if (stage === "build") ({ id } = await startBuild(request));
+    else if (stage === "analyze") {
+      const created = await createJob(request, "ring", undefined, newVisitor());
+      ({ id } = await created.json());
+    } else ({ id } = await startVariations(request));
+    const run = await lastRun();
+    expect((await work(request, run)).stage).toBe(stage);
+    const text = `paid work of ${stage}`;
+    const files = await sendFiles(request, run, { "work-1.zip": Buffer.from(text) });
+    const running = { status: "running", step: "Working", files };
+    // the same report, and the same file, sent twice: kept once
+    for (let i = 0; i < 2; i++) expect((await report(request, run, running)).status()).toBe(200);
+    await sendFiles(request, run, { "work-1.zip": Buffer.from(text) });
+    expect((await report(request, run, running)).status()).toBe(200);
+
+    await silence(id);
+    await getJob(request, id);
+    const next = await work(request, await lastRun());
+    expect(next).toMatchObject({ stage, saved_from: { run_id: run } });
+    expect(next.saved_files).toHaveLength(1);
+    expect(next.saved_files[0].sha256).toBe(hash(text));
+  });
+}
+
+test("WB-12: a wrong token saves nothing during a run", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  const headers = { Authorization: "Bearer wrong" };
+  const files = [{ name: "work-1.zip", size: 1 }];
+  expect((await request.post(`/api/engine/runs/${run}/files`, { headers, data: { files } })).status()).toBe(401);
+  expect((await request.post(`/api/engine/runs/${run}/report`, { headers, data: { status: "running", files } })).status()).toBe(401);
+  await silence(id);
+  await getJob(request, id);
+  expect((await work(request, await lastRun())).saved_files).toBeUndefined();
 });
