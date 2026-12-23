@@ -214,6 +214,8 @@ def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
         page.gaps.append('no finished piece shares an element with this one')
     for piece, shared in found:
         castable = {True: 'castable', False: 'NOT castable', None: 'castable not recorded'}[piece.castable]
+        if piece.outdated:
+            castable = finished.OUTDATED
         page.add(f'**{piece.id}** ({piece.family}; {castable}; {piece.judged}); shares {", ".join(shared) or "the family"}')
         page.quote([piece.title, *piece.hard], GENERAL)
         if piece.tools:

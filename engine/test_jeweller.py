@@ -33,7 +33,7 @@ def build(photo):
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     cam = camera.facing((400, 400), .06, (200, 200))
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
-                 built=(('shank.plain', 1),))
+                 built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
 LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
 SIZES = '''
@@ -419,6 +419,29 @@ Image.new('RGB', (3000, 1500), 'red').save('a.png')
         shop.use('write', {'path': 'slow.py', 'text': 'print("begun", flush=True)\nimport time\ntime.sleep(60)'})
         said = shop.use('run', {'script': 'slow.py', 'minutes': 0.05})[0]['text']
         assert said.startswith('STOPPED') and 'begun' in said, said
+
+
+def test_an_element_the_finished_file_does_not_hold_refuses_the_piece():
+    """A ring read as a signet and delivered as its bare band, with the script counting both as built."""
+    from bench import look
+    real = look.beside_photo
+    look.beside_photo = lambda photo, piece, out: (Image.new('RGB', (9, 9)), {})
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            check = j.shop.handover
+            check.judge = lambda *a: (_ for _ in ()).throw(AssertionError('a piece with a part missing is not judged'))
+            (j.bench / 'reading.yaml').write_text(READING.replace('ring.band', 'ring.signet') +
+                                                  '  - {name: head.signet_table, count: 1, technique: plain, role: main}\n')
+            script = BUILD % 17.35
+            for claimed in ("(('shank.plain', metal),)", "(('shank.plain', metal), ('head.signet_table', metal))"):
+                (j.bench / 'build.py').write_text(script.replace("built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),)",
+                                                                 "built=(('shank.plain', 1), ('head.signet_table', 1)), element_metal=" + claimed))
+                rep = check('')
+                assert not rep['accepted'], rep
+                assert any('head.signet_table' in r for r in rep['reasons']), rep['reasons']
+    finally:
+        look.beside_photo = real
 
 
 def test_the_checker_rebuilds_and_measures_for_itself():
@@ -870,7 +893,8 @@ def test_a_forged_camera_never_leaves_the_sandbox():
         assert handover.unpack(d, (400, 400)).camera.width == 400
         with np.load(d / 'solids.npz') as solids:
             v, f = solids['metal.v'], solids['metal.f']
-        np.savez(d / 'solids.npz', **{'metal.v': np.vstack([v, np.full((9 * len(v), 3), 1e6)]), 'metal.f': f})
+            others = {k: solids[k] for k in solids.files if not k.startswith('metal.')}
+        np.savez(d / 'solids.npz', **others, **{'metal.v': np.vstack([v, np.full((9 * len(v), 3), 1e6)]), 'metal.f': f})
         metal = handover.unpack(d, (400, 400)).metal
         assert len(metal.vertices) == len(v) and np.allclose(metal.vertices[metal.faces], v[f]), 'stray vertices came along'
         forged = [({name: v}, f'camera {name}') for name in ('focal', 'dist', 'width', 'height') for v in (0, -1, float('nan'), float('inf'))]

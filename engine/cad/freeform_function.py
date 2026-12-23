@@ -373,7 +373,7 @@ def _sleeve_section(outline, extent: np.ndarray, radius: float, r_out: float) ->
     (never wider than the band is further out) and the middle half of its width out to r_out."""
     lo, hi = extent
     own = np.empty((0, 2)) if outline is None else outline
-    z = np.r_[own[:, 1], lo, hi] if outline is None else own[:, 1]
+    z = np.r_[own[:, 1], lo, hi]
     down = np.c_[np.full(len(z), radius - 0.1), z]
     mid, quarter = (lo + hi) / 2, (hi - lo) / 4
     return np.r_[own, down, [[r_out, mid - quarter], [r_out, mid + quarter]]]
@@ -501,7 +501,6 @@ def _band_filled(body, hole, band: float,
     far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
     extent, outlines, breaks = _band_extent(local, radius, band)
     extent = _hoop_extent(extent, frame)
-    outlines = [None if o is None else np.c_[o[:, 0], np.clip(o[:, 1], *extent[i])] for i, o in enumerate(outlines)]
     empty = np.isnan(extent[:, 0])
     gap = _longest_run(empty) * 360 / BAND_SECTORS
     if gap > BAND_GAP_MAX_DEG:
@@ -509,6 +508,10 @@ def _band_filled(body, hole, band: float,
     idx = np.arange(BAND_SECTORS)
     extent = np.stack([np.interp(idx, idx[~empty], extent[~empty, k], period=BAND_SECTORS) for k in (0, 1)], 1)
     extent = ndimage.median_filter(extent, size=(BAND_SMOOTH, 1), mode="wrap")
+    # what stands beside the band (a head's wings) is not in its section: moved into it, it pulls the fill out to it
+    outlines = [None if o is None else o[(o[:, 1] >= extent[i][0] - 0.05) & (o[:, 1] <= extent[i][1] + 0.05)]
+                for i, o in enumerate(outlines)]
+    outlines = [None if o is None or not len(o) else o for o in outlines]
     step = 2 * math.pi / BAND_SECTORS
     slots = _open_slots(local, breaks, extent, radius, band, far)
     reaches: dict[int, float] = {}

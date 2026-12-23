@@ -429,13 +429,12 @@ def milgrain(path, bead_d: float = GAUGE["milgrain"], closed: bool = True, pitch
                      note=f"hand milgrain Ø{bead_d:.2f} after casting (under {GAUGE['milgrain_model']} it is not modelled)")
     pitch = pitch or bead_d - GAUGE["milgrain_overlap"]   # techniques.yaml: pitch = bead, overlap 0.05 (fused)
     L = length(path, closed)
-    n = max(2, int(round(L / pitch)) if closed else math.ceil(L / pitch - 1e-9) + 1)
-    step = L / n if closed else L / (n - 1)  # an open run ends on the path's end with every pair still touching
-    P = resample(path, step, closed)[: n if closed else None]
+    n = max(2, int(round(L / pitch)) if closed else math.ceil(L / pitch - 1e-9) + 1)   # an open run has both ends
+    used = L / n if closed else L / (n - 1)
+    P = resample(path, used, closed)[: n if closed else None]
     nv = np.zeros_like(P) if normal is None else np.broadcast_to(np.asarray(normal, float), P.shape)
     C = P - sink * bead_d * nv
     beads = [_ball(bead_d / 2, c) for c in C]
-    used = step
     if used > bead_d - 0.01:
         raise ValueError(f"milgrain pitch {used:.3f} leaves Ø{bead_d} beads unfused")
     return _part(name, _union(beads), bead_d=bead_d, pitch_mm=round(used, 4), beads=len(beads),
@@ -875,7 +874,7 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
     Returns a Part with the cut solid."""
     w0, w1 = GAUGE["engrave_width"]
     d0, d1 = GAUGE["engrave_depth"]
-    asked = (width, depth)
+    asked = width, depth
     width = float(np.clip(width, w0, w1))
     depth = float(np.clip(depth, d0, min(d1, width)))
     note = None if (width, depth) == asked else (f'engraving asked {asked[0]:g} x {asked[1]:g} mm (width {asked[0]:g}, '

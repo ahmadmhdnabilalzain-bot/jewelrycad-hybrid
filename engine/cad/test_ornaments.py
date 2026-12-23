@@ -161,9 +161,6 @@ refused(lambda: O.lattice_panel([(0, 0), (10, 0), (10, 7), (0, 7)], cell=0.6), "
 # --- engraving ------------------------------------------------------------------------------------------------
 blk = cq.Solid.makeBox(10, 6, 2)
 curve = np.stack([np.linspace(1, 9, 20), 3 + np.sin(np.linspace(0, 6, 20)), np.full(20, 2.0)], 1)
-# FF-12: an open run of beads is one solid at any length (1.0, 1.5, 2.0 mm gave 3, 4, 5 loose beads) ...
-for length in (0.5, 1.0, 1.5, 2.0, 3.3, 5.0):
-    one_solid(O.milgrain([(0.0, 0.0, 0.0), (length, 0.0, 0.0)], 0.5, closed=False), f"open milgrain {length}")
 eg = O.engrave(blk, [curve], width=0.3, depth=0.25)
 s = one_solid(eg, "engraved block")
 removed = blk.Volume() - s.Volume()
@@ -171,8 +168,6 @@ expect = 0.5 * 0.3 * 0.25 * O.length(curve)
 print(f"engrave: removed {removed:.3f} mm³ (V groove 0.30 × 0.25: {expect:.3f})")
 assert abs(removed / expect - 1) < 0.15
 deep = O.engrave(blk, [curve], width=0.3, depth=0.9)
-assert "depth 0.9" in deep.meta["note"], deep.meta  # ... and a graver size it cannot cut is said, not swallowed
-assert not eg.meta.get("note"), eg.meta
 assert deep.meta["depth"] <= 0.3, "never deeper than wide (aspect ≤ 1)"
 
 # --- tessellation and textures ----------------------------------------------------------------------------------

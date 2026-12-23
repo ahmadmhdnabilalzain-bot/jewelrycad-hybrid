@@ -20,6 +20,14 @@ def test_every_test_file_of_the_tip_is_in_exactly_one_shard():
         'in 2 shards: engine/test_a.py', 'in a shard but not in the tip: engine/test_gone.py']
 
 
+def test_the_non_ring_files_never_run_beside_a_heavy_one():
+    plan = F.shards()
+    nonring = [f for f in F.tracked_tests() if f.startswith(F.NONRING)]
+    assert nonring and nonring in [sorted(s) for s in plan], 'a shard of their own'
+    assert F.jobs(next(s for s in plan if sorted(s) == nonring)) == 1
+    assert all(F.jobs([f]) == 1 for f in F.HEAVY) and F.LIMIT_SECONDS >= 3 * 60 * 60
+
+
 def test_a_skip_is_counted_with_its_reason_and_behaviour_that_says_skip_is_not_one():
     log = ('ok test_x\nSKIP nose: a sculpted figure needs the 3D sketch\nskipped: bubblewrap is not installed\n'
            'Blender not available: real render skipped (run render/setup.sh)\nno Blender: the sheet is not checked\n'

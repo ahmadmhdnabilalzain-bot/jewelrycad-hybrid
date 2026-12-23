@@ -33,6 +33,8 @@ PATCH_MIN_MM2 = 0.05      # smaller bad patches are sampling noise
 BORE_COS = 0.995           # a point of the exact finger hole faces the axis this squarely ...
 BORE_TOL_MM = 0.015        # ... on one radius within this ...
 BORE_SHARE = 0.05          # ... shared by this much of the whole surface: a sketch's own bore is not that round
+PAD_SIDE_MM = 0.3          # a pad's junction with the body, beside and above it
+PAD_BELOW_MM = 0.8         # ... and its footing under the surface
 SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside its stone's half width ...
 SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
 SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
@@ -101,6 +103,21 @@ def _in_seats(points: np.ndarray, stones) -> np.ndarray:
     return inside
 
 
+def _on_pads(points: np.ndarray, pads) -> np.ndarray:
+    """Which points lie on a bail, post or clasp pad (its record in the build report: surface, top, diameter_mm):
+    exact CAD the sketch never had."""
+    on = np.zeros(len(points), bool)
+    for pad in pads:
+        foot, top = np.asarray(pad["surface"], float), np.asarray(pad["top"], float)
+        height = np.linalg.norm(top - foot)
+        axis = (top - foot) / height
+        rel = points - foot
+        along = rel @ axis
+        side = np.linalg.norm(rel - along[:, None] * axis, axis=1)
+        on |= (side <= pad["diameter_mm"] / 2 + PAD_SIDE_MM) & (along >= -PAD_BELOW_MM) & (along <= height + PAD_SIDE_MM)
+    return on
+
+
 def _patches(points: np.ndarray, per_point: float) -> list[dict]:
     """Touching bad points as patches of at least PATCH_MIN_MM2, largest first."""
     if not len(points):
@@ -115,25 +132,25 @@ def _patches(points: np.ndarray, per_point: float) -> list[dict]:
             for k in keep]
 
 
-def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, stones=()) -> dict:
+def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, stones=(), pads=()) -> dict:
     """{'patches', 'bad_mm2', 'compared_mm2', 'worst': [{'at', 'mm2'}]} of `mesh` against the sketch `reference`."""
     points, normals, per_point = _sample(mesh, DELIVERED_R_MM, seed=0)
     fine, coarse = (_sample(reference, r, seed=s) for s, r in ((1, DELIVERED_R_MM), (2, REFERENCE_R_MM)))
     # the sketch at both scales: its beads and grooves as they are, and its faces without the voxel stairs
     ref, ref_normals = (np.concatenate([a[::2], b[::2]]) for a, b in zip(fine[:2], coarse[:2]))
     compared, best = _facing(points, normals, ref, ref_normals)
-    compared &= ~_exact_bore(points, normals) & ~_in_seats(points, stones)
+    compared &= ~_exact_bore(points, normals) & ~_in_seats(points, stones) & ~_on_pads(points, pads)
     bad = compared & (best < np.cos(np.radians(BAD_DEG)))
     patches = _patches(points[bad], per_point)
     return {"patches": len(patches), "bad_mm2": round(float(sum(p["mm2"] for p in patches)), 3),
             "compared_mm2": round(float(compared.sum() * per_point), 1), "worst": patches[:10]}
 
 
-def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=()) -> dict:
+def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), pads=()) -> dict:
     """engine/cad/quality.py's shape of a check. Without a reference there is nothing to grade."""
     if reference is None:
         return {"pass": True, "graded": False}
-    found = measure(mesh, reference, stones)
+    found = measure(mesh, reference, stones, pads)
     ok = found["bad_mm2"] <= BAD_MM2
     why = [] if ok else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
     rejects = [] if ok else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",

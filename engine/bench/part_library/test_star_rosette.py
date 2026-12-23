@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -30,6 +31,31 @@ def test_every_petal_is_held_alike():
         man = repair.to_manifold(star_rosette.rosette(across, petals))
         off = man.volume() - (man ^ man.rotate((0, 0, 360 / petals))).volume()
         assert off < .01 * man.volume(), (petals, off / man.volume())
+
+
+def top_at(man, x: float, y: float) -> float:
+    pin = m3d.Manifold.cylinder(20.0, .02, .02, 8, center=True).translate((x, y, 0))
+    return (man ^ pin).bounding_box()[5]
+
+
+def test_a_petal_has_a_crease_a_groove_each_side_and_a_lip():
+    across, petals = 16, 8
+    man = repair.to_manifold(star_rosette.rosette(across, petals))
+    r = .33 * across                                          # along the petal that points down +x, past its middle
+    half = np.pi * r / petals
+    for side in (-1, 1):
+        heights = [top_at(man, r, side * f * half) for f in np.linspace(0, .95, 20)]
+        floor = int(np.argmin(heights[:12]))
+        assert heights[0] - heights[floor] > .15, ('crease', heights)
+        assert max(heights[floor:]) - heights[floor] > .15, ('lip', heights)
+
+
+def test_a_petal_tip_is_rounded():
+    metal = star_rosette.rosette(16, 8)
+    v = metal.vertices
+    tip = v[(np.abs(v[:, 1]) < 1.0) & (v[:, 0] > 7.4)]
+    end = tip[tip[:, 0] > tip[:, 0].max() - .02]
+    assert np.ptp(end[:, 2]) < np.ptp(tip[:, 2]) - .3, (np.ptp(end[:, 2]), np.ptp(tip[:, 2]))
 
 
 def test_outside_the_range_it_says_why():

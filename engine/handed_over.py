@@ -21,7 +21,7 @@ VERSIONS = {'recommended': ('standard', ''), 'lightest': ('lightweight', 'lighte
 DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
-               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant'}
+               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
 PRESET = 'final'          # every view at the hero's size: FOUNDER_INSTRUCTIONS row 53 wants 3000 px or more
 SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01
@@ -96,6 +96,10 @@ def _signed_off(job_dir: Path) -> tuple[Path, dict]:
     rep = _read(attempt / 'handover.json')
     if rep.get('accepted') is not True:
         raise NotDeliverable('the hand-over was not accepted')
+    said = attempt / 'reading.yaml'
+    if said.is_file() and 'locket' in said.read_text(encoding='utf-8').lower() and not rep.get('shut_mm'):
+        raise NotDeliverable('a locket is cast with its lid laid clear of the case, and this hand-over records no shut_mm: '
+                             'it cannot be checked or pictured shut')
     return attempt, rep
 
 
@@ -122,9 +126,9 @@ def render(job_dir: Path, version: str = 'recommended') -> Path:
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
     mesh = trimesh.load(stl, force='mesh')
-    if told.get('shut_mm'):     # a locket is cast with its lid laid clear of the case, and pictured shut
+    if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
         from cad import locket
-        mesh = locket.shut(mesh, told['shut_mm'])
+        mesh = locket.shut(mesh, rep['shut_mm'])
     R.render_job(mesh, R.stones_from_manifest(manifest), out,
                  metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
                  invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)

@@ -364,7 +364,7 @@ galleries:
 bench_kinds:
   cufflinks.toggle:
     name: Toggle (whale back) cufflinks
-    definition: "A pair; each a face on a post with a bar that turns through the buttonhole. Faces about 14-19 mm."
+    definition: "A pair; each a face on a post with a bar that turns through the buttonhole. Faces about 15-20 mm (listings run 10-25)."
     sources: [sizecharts.cufflinks]
   cufflinks.chain:
     name: Chain-link cufflinks

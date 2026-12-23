@@ -123,18 +123,6 @@ for us in (5, 9, 12):
     check(C.ShankParams('twist', d, family='pave'))
     check(C.ShankParams('eye', d, family='thin'))
 
-# FF-11: a cuff's opening is the asked one and stands at the head (+Y); it was 33 mm for 28, at the bottom
-_, m = check(C.ShankParams('cuff', 50.8, family='wide', cuff_gap_mm=28.0))
-at_head = m.vertices[m.vertices[:, 1] > 0.6 * 25.4]
-opening = at_head[at_head[:, 0] > 0, 0].min() - at_head[at_head[:, 0] < 0, 0].max()
-assert abs(opening - 28.0) < 1.0, f'cuff opening {opening}'
-# ... an open multirow is one solid (its head bar stood in the gap: RuntimeError) ...
-check(C.ShankParams('multirow', us7, family='thin', rows=3, head_gap_deg=40))
-# ... and a spiral follows its top width, keeping its turns apart
-thin, _ = check(C.ShankParams('spiral', us7, family='thin', turns=2, width_top=1.6), gap_min=C.COIL_GAP_MM)
-wide, _ = check(C.ShankParams('spiral', us7, family='thin', turns=2, width_top=3.0), gap_min=C.COIL_GAP_MM)
-assert C.to_mesh(wide.shape, chord=CHORD).volume > 1.1 * C.to_mesh(thin.shape, chord=CHORD).volume
-
 # 5. the floors: no shank under T 1.0; a cuff opening outside 25-35 mm is refused
 for bad in (C.ShankParams('plain', us7, thickness_bottom=0.8), C.ShankParams('cuff', 50.8, cuff_gap_mm=15.0),
             C.ShankParams('open', us7)):

@@ -2,7 +2,8 @@
 
     metal, table = signet.ring(18.1, (12.0, 10.0))                        # table: round the finger (X) x along it (Y)
     metal = words.lay(metal, words.Words('AZ', 'engraved', 5.0, table))   # initials
-    metal = relief.laid(metal, table, relief.Motif(strokes=(..,)))        # or a crest (skills/surface.md)
+    metal = relief.laid(metal, table, relief.Motif((field, *reading.levels(-.35))))   # or a crest that bench.detail
+                                                                          # read off the photo (skills/surface.md)
 
 shoulder: 'soft' (rounded), 'flat' (square-edged) or 'ridge' (rising to a middle line), the band's face at the head;
 shoulder_w: its width there (default, and the most: 1.2 mm past the table along the finger).
@@ -56,7 +57,7 @@ def ring(inner_d: float, table: tuple[float, float], shape: str = 'oval', band: 
          height: float = PLATE_MM, shoulder: str = 'soft', shoulder_w: float | None = None,
          hollow: bool = False) -> tuple[trimesh.Trimesh, Flat]:
     """band: (width along the finger, thickness) at the palm. height: metal over the finger hole under the table.
-    Returns the metal and the table's face as a chart for words and relief."""
+    Returns the metal and the table's face as a chart for words, relief and detail."""
     if shape not in SHAPES or shoulder not in SHOULDERS:
         raise ValueError(f'signet: table {shape!r} is one of {SHAPES}, shoulder {shoulder!r} one of {tuple(SHOULDERS)}')
     (wide, long), (band_w, band_t), inner = table, band, inner_d / 2

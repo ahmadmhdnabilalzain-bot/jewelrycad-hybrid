@@ -51,7 +51,9 @@ for each what it is made of, its relief against its width, and what it lies over
 (as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
 and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
 not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
-repeats the elements you made: the checker refuses a piece that is not what its reading says.
+repeats the elements you made: the checker refuses a piece that is not what its reading says. `Piece.element_metal` carries
+(name, closed mesh) for each copy of each element, its own metal or what an engraving or a hammered skin cut away; an
+element whose solid is not in the finished file is refused by name ([`engine/bench/in_solid.py`](../engine/bench/in_solid.py)).
 
 ## 2. Find the camera
 
@@ -98,6 +100,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
+| Engraved lines, hatching, small motifs, milgrain to be read off the photo | `bench.detail` ([page](skills/surface.md)) |
 | Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
 | Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |

@@ -131,6 +131,14 @@ def test_outside_the_range_it_says_why():
         raise AssertionError('a star round a whole turn was accepted')
 
 
+def test_a_blunt_end_is_closed_by_a_ball():
+    shape = outline(12, 8)                                        # its foot is cut flat, 1.2 mm wide
+    metal = filigree.petal(*shape, cell=2.6, rail=.6, step=STEP)
+    v = metal.vertices
+    foot = v[v[:, 1] < .9]
+    assert np.ptp(foot[:, 2]) > 1.0, np.ptp(foot[:, 2])
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

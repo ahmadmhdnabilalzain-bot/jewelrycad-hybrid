@@ -83,8 +83,8 @@ VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_
 
 
 def photo(to: Path) -> Path:
-    """The example's photo: the left half of its committed sheet (bench.look.sheet pastes it at 980/2212), cut out."""
-    half = Image.open(RG230 / 'sheet.jpg').convert('RGB').crop((10, 48, 990, 1040))
+    """The example's photo, stood in for by our own render of it from the photo's camera (980 px of its 2212), cut out."""
+    half = Image.open(RG230 / 'own_render.png').convert('RGB')
     im = np.asarray(half.resize((2212, round(992 * 2212 / 980)), Image.LANCZOS))
     alpha = ((im.min(2) < 243) & (im.max(2) > 30)).astype(np.uint8) * 255
     Image.fromarray(np.dstack([im, alpha]), 'RGBA').save(to)

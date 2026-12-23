@@ -174,10 +174,10 @@ earlier:
   ORCH-31: [open, "engine/test_nonring.py:239 still orders the default wrist 165 and asserts no pave stone set"]
   TESTS-02: [open, "engine/test_nonring.py:87 one-sided 'or' assertion"]
 status:
-  WN-01: [open, "slice 04 fixed it (28087dc9) and it is in this branch; 07 has not re-run its test without the fix", 10]
+  WN-01: [fixed, 28087dc9, "bench/test_sign_off_complete.py test_separate_castings_that_nothing_joins_are_refused_for_every_kind"]
   WN-02: [fixed, "f793b8fc 303cacfd", "cad/test_bracelet_chain.py a_chain_bracelet_is_signed_off"]
   WN-03: [fixed, 9de7322, "cad/test_bracelet_line.py"]
-  WN-04: [open, "sign-off kind done (8408bcc6, bench/test_brooch_signoff.py) and the order family (a1193aa); no design_spec category, pieces.py row, size or jeweller kind", 90]
+  WN-04: [fixed, "8408bcc6 a1193aa 5da35348 and the jeweller kind", "bench/test_brooch_signoff.py; later: the app has no brooch category, pieces.py row or width field (web/, parked)"]
   WN-05: [fixed, "94e0d79 4594185", "cad/test_locket.py"]
   WN-06: [fixed, a9d9117, "cad/test_earrings.py"]
   WN-07: [fixed, 1ce5d27, "test_bench_brief.py"]

@@ -10,7 +10,7 @@ of points, manifold3d: cad.contour) and returned as `cad.types.Part`s with their
                   shared claws, on a halo plate under the centre's basket.
 - `cluster_head`  packed stones of any cuts (W2's 10 ovals) held by SHARED claws where two girdles meet and single
                   claws on the outer edge, over one gallery plate.
-- `pave_field`    hex-packed melee on a flat or cylindrical plate with real seats (cone + through-hole) and
+- `pave_field`    hex-packed melee on a flat plate with real seats (cone + through-hole) and
                   four shared beads per stone.
 
 Every stone sits in a real seat: a cutter of the stone's own girdle outline (grown by the setter's fit), the
@@ -32,6 +32,7 @@ import cadquery as cq
 import manifold3d as m3d
 import numpy as np
 
+import detail_metrics
 import export
 import seat_rules
 import seats
@@ -99,7 +100,6 @@ def outline(shape: str, L: float, W: float, fill: bool = False) -> K.Contour:
 
 BEAD_LEAN_W = 0.09  # ... and past the girdle, at least this share of the stone's width
 BEAD_BITE_MM = 0.03  # how far a bead reaches into its stone (inside the gate's contact_mm)
-LEAST_RIM_MM = 0.2   # a pave plate or band is at least this much wider than its stone
 
 
 def proportions(shape: str, W: float) -> dict:
@@ -129,6 +129,80 @@ def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float
                    (c.at(grow), pr["girdle"]), (c.at(0.0, pr["table"]), pr["girdle"] + pr["crown"] + grow)])
 
 
+def _turned_seat(W: float, depth: float, fit: float, hole_ratio: float, bur: tuple) -> m3d.Manifold:
+    """A round bur seat as one solid of revolution: the outer profile of the stone, the bur cone and the light hole.
+    Unioned as three coaxial solids their facets crossed each other, and the slivers hid the seat's edges from the
+    gate (`detail` read them as a curve turning 37 deg)."""
+    R, pr, zg = W / 2, proportions("round", W), girdle_z("round", W)
+    z_rim, rim_ratio, cdepth = bur
+    top = zg + pr["girdle"]
+    lines = [((zg - pr["pavilion"], CULET * R), (zg, R)), ((zg, R + fit), (top, R + fit)),  # the stone, ((z, r), (z, r))
+             ((top, R + fit), (top + pr["crown"] + fit, pr["table"] * R)),
+             ((z_rim - cdepth, hole_ratio * R), (z_rim, rim_ratio * R)),                    # the bur cone
+             ((-depth, hole_ratio * R), (0.05, hole_ratio * R))]                            # the light hole
+
+    def at(line, z):
+        (a, ra), (b, rb) = line
+        return ra + (rb - ra) * (z - a) / (b - a)
+    knots = {z for line in lines for z, _ in line}
+    for i, p in enumerate(lines):
+        for q in lines[i + 1:]:
+            lo, hi = max(p[0][0], q[0][0]), min(p[1][0], q[1][0])
+            if hi > lo:
+                u, v = at(p, lo) - at(q, lo), at(p, hi) - at(q, hi)
+                if u * v < 0:
+                    knots.add(lo + (hi - lo) * u / (u - v))
+    zs = sorted(knots)
+    profile = []
+    for a, b in zip(zs, zs[1:]):
+        if b - a < 1e-7:
+            continue
+        outer = max((ln for ln in lines if ln[0][0] <= a + 1e-7 and ln[1][0] >= b - 1e-7), key=lambda ln: at(ln, (a + b) / 2))
+        for z in (a, b):
+            ring = (z, at(outer, z))
+            if not profile or abs(profile[-1][0] - z) > 1e-7 or abs(profile[-1][1] - ring[1]) > 1e-6:
+                profile.append(ring)
+    c = outline("round", W, W)
+    profile = _soften(profile)
+    if W > PAVE_FINE_MM:  # a large seat's walls run 0.3-0.5 mm from edge to edge: over the gate's detail edge bar
+        profile = _ringed(profile)
+    return K.loft([(c.at(0.0, r / R), z) for z, r in profile])
+
+
+def _ringed(profile: list) -> list:
+    """The profile with a ring SEAT_FACET_MM inside each end of every longer piece, so that the faces at the seat's
+    edges are finer than the printer's detail edge."""
+    out = [profile[0]]
+    for a, b in zip(profile, profile[1:]):
+        v = np.subtract(b, a)
+        length = np.linalg.norm(v)
+        if length > 2 * SEAT_FACET_MM:
+            out += [tuple(a + v * SEAT_FACET_MM / length), tuple(b - v * SEAT_FACET_MM / length)]
+        out.append(b)
+    return out
+
+
+SEAT_FACET_MM = 0.09
+
+
+def _soften(profile: list) -> list:
+    """The (z, r) profile with every corner that turns more than the printer bar, yet too little to read as an edge,
+    split into two turns by a BREAK_MM facet (a 1.5 mm stone's pavilion meets its bur cone at 6.9 deg)."""
+    out = [profile[0]]
+    for before, here, after in zip(profile, profile[1:], profile[2:]):
+        u, v = np.subtract(before, here), np.subtract(after, here)
+        lu, lv = np.linalg.norm(u), np.linalg.norm(v)
+        turn = 180.0 - math.degrees(math.acos(np.clip(u @ v / (lu * lv), -1.0, 1.0)))
+        if ANGLE_DEG < turn <= detail_metrics.SEAM_DEG:
+            e = min(BREAK_MM, lu / 2, lv / 2)
+            out += [tuple(np.add(here, u * e / lu)), tuple(np.add(here, v * e / lv))]
+        else:
+            out.append(here)
+    return out + [profile[-1]]
+
+
+BREAK_MM = 0.03
+
 def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_RULES["fit"],
                 hole_ratio: float | None = HEAD_RULES["hole_ratio"], clear_above: float | None = None,
                 bur: tuple | None = None) -> m3d.Manifold:
@@ -139,13 +213,15 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
     `depth`. clear_above: an extra drop-in column above the girdle (for a seat cut into a plate). bur: (z_rim,
     rim_ratio, cone_depth) a round bur cone from rim_ratio × D at z_rim down cone_depth to the hole (rg154's pavé
     seats are cut steeper than the pavilion)."""
+    if bur is not None:
+        if shape != "round" or clear_above or not hole_ratio:
+            raise ValueError(f"a bur cone is a round stone's seat with a light hole, not {shape!r}")
+        return _turned_seat(W, depth, fit, hole_ratio, bur)
     c = outline(shape, L, W)
     zg = girdle_z(shape, W)
     out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
     if bur is not None:
         z_rim, rim_ratio, cdepth = bur
-        r0, r1 = rim_ratio * W / 2, (hole_ratio or 0.3) * W / 2
-        out.append(m3d.Manifold.cylinder(cdepth, r1, r0, K.segments(r0)).translate([0, 0, z_rim - cdepth]))
     if clear_above:
         z = zg + proportions(shape, W)["girdle"]
         out.append(K.slab(c, z - 0.01, z + clear_above, fit))
@@ -435,13 +511,14 @@ def _rail(shape: str, L: float, W: float, z: float, scale: float, offset: float,
     return K.union([wire, *ties])
 
 
-def _bead(xy, bd: float, top_z: float, foot_z: float) -> m3d.Manifold:
+def _bead(xy, bd: float, top_z: float, foot_z: float, round_n: int | None = None) -> m3d.Manifold:
     """A bead with its stem: a sphere of Ø bd whose top is at top_z, on a stem (0.8 bd) down to foot_z in the plate
     (seats.bead_pin: the bead is cast on a post, never floating). The seat cutters of its stones notch it where it
-    leans over their girdles, as a designer's boolean does."""
+    leans over their girdles, as a designer's boolean does. round_n: segments round it (None: contour.segments')."""
     zc = top_z - bd / 2
-    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, K.segments(0.4 * bd))
-    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + K.ball(bd / 2, (xy[0], xy[1], zc))
+    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, round_n or K.segments(0.4 * bd))
+    ball = m3d.Manifold.sphere(bd / 2, round_n or K.segments(bd / 2))
+    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + ball.translate([float(xy[0]), float(xy[1]), zc])
 
 
 def _hold_offset(h: float, r_stone: float, r_bead: float, overlap: float) -> float:
@@ -459,12 +536,13 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
               rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
-              crown_depth: float | None = None) -> Part:
+              crown_depth: float | None = None, base_mm: float | None = None) -> Part:
     """A claw (prong) head for any faceted cut: the claws, `rails` basket rails under the girdle, an optional gallery
     rail at the basket's foot, and the seat (cutter) of the stone. The stone sits on the seat plane z = 0; the basket
     foot is at z = -basket_depth × pavilion. n_claws: the photo's count (None: the bench rule's); claw_d: the design's
     claw Ø, a fragile stone's for one (None: the bench rule's). crown_depth: a crown instead of a basket: the claws
-    open like a tulip from a small ring this far under the seat plane, with no rail between."""
+    open like a tulip from a small ring this far under the seat plane, with no rail between. base_mm: the basket's
+    foot this far under the seat plane, as measured on the piece (None: the bench rule's)."""
     n_claws = claw_count(shape, L, W, n_claws)
     L, W = dims(shape, L, W)
     pr = proportions(shape, W)
@@ -476,7 +554,7 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     if crown:
         stance, rails = Stance.crown(crown_depth, zg, pr["pavilion"]), 0
     else:  # a shallow cut still stands on a basket
-        stance = Stance(-max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire))
+        stance = Stance(-(base_mm or max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire)))
     base_z = stance.base_z
     layout = claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
     z_mid = zg + pr["girdle"] / 2
@@ -796,6 +874,16 @@ def bead_top(W: float, zt: float, bd: float) -> float:
     return min(retainer_top(W, zt, bd), centre + r)
 
 
+# CC-08: melee up to this size, whose counts run to thousands, takes beads of PAVE_BEAD_N segments round, 7.5 deg a
+# facet (over 8, detail_metrics.SEAM_DEG, the gate reads a bead's facets as edges); 72 were half a piece's faces.
+# Over it, 48 left facets the gate's detail edge bar refuses: contour.segments'
+PAVE_FINE_MM, PAVE_BEAD_N = 1.3, 48
+
+
+def _pave_bead_n(d: float) -> int | None:
+    return PAVE_BEAD_N if d <= PAVE_FINE_MM else None
+
+
 def pave_seat(d: float) -> tuple[float, dict]:
     """A pavé melee's seat plane under the plate top (z = 0) and its seat_cutter arguments, cut like rg154's
     (analysis/SEATS_RESULTS.md, bar B4): a bur cone of 0.621 × D at 0.05 under the surface going down 0.133 × D to
@@ -810,19 +898,32 @@ def pave_seat(d: float) -> tuple[float, dict]:
                         max(0.02, HEAD_RULES["pave_cone_depth"] * d - HEAD_RULES["rim_below_surface"]))}
 
 
+def _pave_room(name: str, what: str, have: float, d: float) -> None:
+    """A pavé stone needs half a bead of metal each side of it: less cannot be set."""
+    need = d + seats.bead_diameter(d)
+    if have < need - 1e-6:
+        raise PlanGap(f"{name}: {what} {have:.2f} mm, a {d:g} mm stone and its beads need {need:.2f}")
+
+
+RIM_W = seats.ROW["rail_min"]  # a pave rim wire: the designer floor for a rail
+
+
 def pave_field(width: float, length: float, stone_d: float, plate: float | None = None,
-               karat: int = 18, material: str = "diamond", name: str = "pave") -> Part:
+               karat: int = 18, material: str = "diamond", name: str = "pave", rim: bool = False) -> Part:
     """A pavé plate width × length (along x) with hex-packed melee: each stone in a real seat (cone + hole), four
-    shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. Flat: a
-    pave that follows the finger is pave_band."""
+    shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. A curved
+    field on a band is `pave_band`. rim: a wire RIM_W wide along each long side, the field inside them (a designer's
+    narrow tile). The metal passes the 3M-face budget (detail_metrics.DELIVER_FACES) from about 22 mm square of
+    0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit."""
     d = float(seats.snap_stone(stone_d))
-    if min(width, length) < d + LEAST_RIM_MM:
-        raise PlanGap(f"pave field {width:g} x {length:g} mm: too small for a {d:g} mm stone (CC-09)")
+    inner = width - 2 * RIM_W if rim else width  # what the stones and beads have
+    _pave_room(name, "width inside the rim" if rim else "width", inner, d)
+    _pave_room(name, "length", length, d)
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
     bd = seats.bead_diameter(d)
     edge = bd * 0.6 + 0.1
-    rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
+    rows = max(1, int((inner - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     per = max(1, int((length - 2 * edge - d) // pitch) + 1)
     zs, seat_kw = pave_seat(d)  # the seat plane: rg154's cone 0.05 under the plate top
     pts = []
@@ -842,9 +943,9 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     sites = []
     lean = bead_lean(d, bd)
     reach = d / 2 + bd / 2 - lean
-    hx, hy = length / 2 - edge * 0.6, width / 2 - edge * 0.6
-    one_line = len(pts) < 3 or np.linalg.matrix_rank(pts - pts.mean(0)) < 2  # a single row or column (CC-04)
-    if one_line or pitch / math.sqrt(3) > reach:  # ... or large stones: no triangle centre is in a bead's reach
+    hx, hy = length / 2 - edge * 0.6, inner / 2 - edge * 0.6
+    line = np.linalg.matrix_rank(pts - pts.mean(0), tol=1e-6) < 2  # one row, or one stone to a row: no triangles
+    if line or pitch / math.sqrt(3) > reach:  # or large stones: the triangle centres are out of a bead's reach
         sites = [np.clip(q, [-hx, -hy], [hx, hy]) for q in _between(pts, pitch, d, bd, lean)]
     else:
         tri = Delaunay(pts)
@@ -856,12 +957,15 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     zt = zs + girdle_z("round", d) + proportions("round", d)["girdle"]  # girdle top
     body = cq.Workplane("XY").box(length, width, plate).translate((0, 0, -plate / 2))
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
-    beads = [_bead(st, bd, zs + bead_top(d, zt - zs, bd), -plate / 2) for st in sites]
+    beads = [_bead(st, bd, zs + bead_top(d, zt - zs, bd), -plate / 2, _pave_bead_n(d)) for st in sites]
+    if rim:  # half sunk in the plate, flush with its sides
+        r = RIM_W / 2
+        wire = m3d.Manifold.cylinder(length, r, r, K.segments(r), center=True).rotate([0, 90, 0])
+        beads += [wire.translate([0, side * (width / 2 - r), 0]) for side in (-1, 1)]
     body = K.union([_tessellated(body), *beads])
-    part = Part(name, "setting", body, stones, cutters=cutters,
-                meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),
+    return Part(name, "setting", body, stones, cutters=cutters,
+                meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(sites),
                       "pitch": round(pitch, 3), "bead_d": round(bd, 3)})
-    return part
 
 
 def _frame_on_band(theta: float, r: float, y: float) -> np.ndarray:
@@ -881,7 +985,8 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     `thickness`, `width` along the finger, `arc_deg` of arc centred `centre_deg` from the top), melee hex-packed in
     (arc length, y) on its outer surface, each stone in its own seat on the RADIAL normal with a light hole through to
     the finger side, and beads (on stems) at the lattice's triangle centres and along the two edges. A designer's
-    pavé shank or eternity band; arc_deg = 360 gives a full eternity."""
+    pavé shank or eternity band; arc_deg = 360 gives a full eternity. As pave_field, its faces grow with the stones:
+    over about 500 mm² of 0.8 mm paving the metal passes DELIVER_FACES."""
     d = float(seats.snap_stone(stone_d))
     r_in, r_out = id_mm / 2, id_mm / 2 + thickness
     pitch = seats.pave_pitch(d)
@@ -890,9 +995,8 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     full = arc_deg >= 359.9
     arc_len = math.radians(arc_deg) * r_out
-    if min(width, arc_len) < d + LEAST_RIM_MM:
-        raise PlanGap(f"pave band {width:g} mm wide over {arc_deg:g} deg ({arc_len:.1f} mm): too small for a "
-                      f"{d:g} mm stone (CC-09)")
+    _pave_room(name, "width", width, d)
+    _pave_room(name, f"an arc of {arc_deg:g} deg is", arc_len, d)
     per = max(1, int(arc_len // pitch) if full else int((arc_len - 2 * edge - d) // pitch) + 1)
     if full:
         pitch_s = arc_len / per  # close the ring evenly
@@ -959,7 +1063,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     for q in _close_round(sites, around, reach, bd, within=(np.inf, hy))[len(around):]:
         if all(np.linalg.norm(q - b) > bd / 2 for b in beads):
             beads.append(q)
-    bead = _bead((0.0, 0.0), bd, zs + bead_top(d, zt - zs, bd), -thickness / 2)
+    bead = _bead((0.0, 0.0), bd, zs + bead_top(d, zt - zs, bd), -thickness / 2, _pave_bead_n(d))
     # the band falls away under a bead set between stones: lift it by the sagitta to its nearest stone (3 mm: 0.11)
     along = [min(abs((s_ - t + arc_len / 2) % arc_len - arc_len / 2) if full else abs(s_ - t) for t, _ in sites)
              for s_, _ in beads]

@@ -30,13 +30,17 @@ def build(photo, light=False):
     metal = wires.solid(trace.Finger(BORE / 2 + .5), [], band, step=.04)
     top = seats.frame_at((0, 0, BORE / 2 + .9), (0, 0, 1))
     setting = seats.collet_setting(STONE, top, height=1.4, sink=0.0, host_depth=1.0, base_wall=.4)
-    man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(.0004), [setting], max_faces=None)
+    bare = seats.trimesh_to_manifold(metal).simplify(.0004)
+    man = seats.apply_settings(bare, [setting], max_faces=None)
     man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    own = (('shank.plain', seats.manifold_to_trimesh(man ^ bare)),
+           ('setting.bezel_tube', seats.manifold_to_trimesh(man - bare)))
     seat = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
     return Piece(seats.manifold_to_trimesh(man), [gem], checklist.Order('ring', inner_diameter_mm=BORE, design='solitaire'),
-                 cam, [ReadStones('round', STONE, 1, 'bezel')], built=(('shank.plain', 1), ('setting.bezel_tube', 1)))
+                 cam, [ReadStones('round', STONE, 1, 'bezel')], built=(('shank.plain', 1), ('setting.bezel_tube', 1)),
+                 element_metal=own)
 '''
 SIZES = '''
 - {name: finger, mm: 17.35, source: order}
