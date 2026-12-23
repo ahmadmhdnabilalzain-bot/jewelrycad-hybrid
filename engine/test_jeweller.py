@@ -126,6 +126,7 @@ def test_a_piece_goes_out_only_through_the_checker():
                             call('hand_over', notes='too early'),
                             call('write', path='build.py', text='x = 1\n'), text('Finished.'),
                             call('hand_over', notes='first'), call('hand_over', notes='second')])
+        briefed(j)
         j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: replies.pop(0)})()
         out = j.run()
         assert out['status'] == 'delivered', out
@@ -186,6 +187,7 @@ def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
     with tempfile.TemporaryDirectory() as d:
         j, client = job(d, [call('hand_over', notes='x'), call('stop', reason='unsafe', needed='x')])
         (j.bench / 'build.py').write_text('x = 1')
+        briefed(j)
         j.shop.handover = type('H', (), {'tries': 0, '__call__': broken, 'kept': lambda self: None})()
         assert j.run()['status'] == 'cannot_be_made'
         told = client.requests[1]['messages'][-1]['content'][0]
@@ -465,10 +467,12 @@ def test_the_hand_over_answers_every_wish_of_the_customer_by_name():
             (j.bench / 'reading.yaml').write_text(READING)
             (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
             (j.bench / 'lessons.yaml').write_text('[]')
+            briefed(j)
             j.shop.use('hand_over', {'notes': '', 'changes': [
                 {'text': wishes[0], 'applied': True}, {'text': wishes[1], 'applied': False, 'note': 'no engraving tool'},
                 {'text': 'something nobody asked', 'applied': True}]})
             told = json.loads((j.folder / 'handover' / 'try_1' / 'handover.json').read_text())
+            assert (j.folder / 'handover' / 'try_1' / 'knowledge.json').is_file()
             assert told['accepted'] and told['changes'] == [
                 {'text': wishes[0], 'applied': True},
                 {'text': wishes[1], 'applied': False, 'note': 'no engraving tool'},
@@ -499,6 +503,48 @@ def test_bench_start_is_the_first_step_and_works_in_the_agents_folder():
     assert '`run` `bench.start`' in handbook.system_prompt()
 
 
+def briefed(j):
+    """What the gate asks before a hand-over: the brief of this reading, and every skill page it names, opened."""
+    if not (j.bench / 'reading.yaml').exists():
+        (j.bench / 'reading.yaml').write_text(READING)
+    j.shop.use('brief', {})
+    j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+
+
+def test_nothing_is_handed_over_before_the_knowledge_was_used():
+    def refused():
+        try:
+            j.shop.use('hand_over', {'notes': ''})
+        except workshop.ToolError as e:
+            return str(e)
+        raise AssertionError('handed over without the knowledge')
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        seen = []
+        j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: seen.append(1) or {
+            'accepted': False, 'reasons': ['checked'], 'folder': str(j.folder)}})()
+        j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'build.py').write_text('x = 1')
+        assert '`brief`' in refused()
+        j.shop.use('brief', {})
+        assert 'agent/skills/shanks.md' in refused()
+        j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+        (j.bench / 'reading.yaml').write_text(READING.replace('18k', '14k'))
+        assert '`brief`' in refused(), 'another reading needs its own brief'
+        assert not seen
+        j.shop.use('brief', {})
+        j.shop.use('hand_over', {'notes': ''})
+        assert seen == [1]
+        record = json.loads((j.folder / 'knowledge.json').read_text())
+        assert [r['tool'] for r in record] == ['ask', 'brief', 'read', 'brief'], record
+        assert record[0]['question'].startswith('bead') and all(':' in p for p in record[0]['places']), record[0]
+        assert record[1]['pages'] == ['agent/skills/shanks.md'] and record[2]['path'] == 'agent/skills/shanks.md'
+        (j.bench / 'know.py').write_text("import sys\nfrom bench import know\nknow.ask('bead size')\n")
+        said = j.shop.use('run', {'script': 'know.py'})[0]['text']
+        assert 'FAILED' in said and '`ask` tool' in said, said
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
@@ -523,7 +569,7 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
             j, client = job(d, [call('hand_over', notes='one weight'), text('Done.'), text('Done.')], limits=loop.Limits(reminders=1), photo=Path(d) / 'wide.png')
             check = j.shop.handover
             check.judge = lambda *a: asked.append(1) or {'same_piece': True}
-            (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             (j.bench / 'build.py').write_text(heavy)
             out = j.run()
             assert out['status'] == 'standard_only' and out['measured']['castable'] and 'without' in out['why'], out
@@ -785,6 +831,7 @@ def test_a_sharp_photo_on_a_busy_cloth_is_taken_and_the_agent_cuts_it():
         assert np.asarray(Image.open(j.folder / 'photo.png').convert('RGB'))[5, 5][0] == 220, 'readers still see the whole photo'
         (j.bench / 'lessons.yaml').write_text('[]')
         (j.bench / 'build.py').write_text(BUILD % 17.35)
+        briefed(j)
         j.shop.use('hand_over', {'notes': ''})
         (j.bench / 'build.py').unlink()
         try:
