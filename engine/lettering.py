@@ -628,7 +628,11 @@ def read_back(mesh: trimesh.Trimesh, p: LetteredPiece, text: str | None = None, 
     want = moved(set_strokes(p.text if text is None else text, p.style), p.at)
     grid, w = _surface(mesh, p.chart, step)
     # only the word's own patch of the chart: a rim or a claw elsewhere on the piece is no letter
-    seen = _measured(w, p, step) & _on(grid, p.strokes.grid, np.ones(p.strokes.grid.shape, bool))
+    patch = _on(grid, p.strokes.grid, np.ones(p.strokes.grid.shape, bool))
+    seen = _measured(w, p, step) & patch
+    if p.style.mode == 'engraved':      # a cut letter has the face round it; low metal that runs out of the patch is
+        lab, _ = ndi.label(seen)        # the face's own edge (a signet's table), not a letter
+        seen &= ~np.isin(lab, np.unique(lab[patch & ~ndi.binary_erosion(patch)]))
     allowed = _on(grid, p.strokes.grid, ndi.binary_dilation(p.strokes.joints, _disc(SD.INK_TOL)))
     targets = [(t, _on(grid, want.grid, m)) for t, m in want.pieces]
     letters = np.logical_or.reduce([m for _, m in targets])

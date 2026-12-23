@@ -15,6 +15,25 @@ Surface comes last: build the form, the seats and the finger hole first, then cu
 A groove is 0.3 mm wide or more, 0.2 to 0.5 deep, never deeper than wide, with 0.3 mm of metal between two (the table in
 [relief](relief.md), step 8). A line finer than that in the photo is cast at the floor: say so in NOTES.
 
+## A signet ring from a photo or from a text
+
+```python
+from bench import signet, words
+
+metal, table = signet.ring(inner_d, (12.0, 10.0), shape='oval', band=(3.0, 1.6))   # table: round the finger x along it
+said = words.Words(order.ordered_text, 'engraved', 5.0, table)                      # or a crest: photo_strokes, above
+metal = words.lay(metal, said)                                                      # Piece(..., words=(said,))
+```
+
+- Read the table's outline (`oval` or `cushion`), its size and the band off the photo. Other shoulders: build by hand.
+- Initials: pick the letter height that leaves 0.5 mm of table round the letters (two letters: 5 mm on a 12 x 10 table);
+  nothing checks the margin for you, so look. A letter too small to cast is refused with the height that works.
+- Cut lines: 0.4 wide or more, 0.5 deep, never deeper than wide, 0.35 to 0.4 of metal between two
+  (`knowledge/expert/design_vocabulary/techniques.yaml`, engraving.relief_cast; its sources: the casting houses' design
+  rules and the designer's Rg112, measured 0.45 to 0.5 deep).
+- A seal for wax is engraved mirrored. Text is not mirrored here: if the order asks for a seal, say it is not built.
+- The head is solid: 8 to 10 g in 18k at US 8.
+
 ## Reading the lines off the photo: `bench.photo_strokes`
 
 ```python
