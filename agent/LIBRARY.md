@@ -152,6 +152,28 @@ problems = finish.fill_problems(metal, fills)          # empty
 table = finish.fill_table(fills)                       # as export.deliver takes them
 ```
 
+## Scalloped halo (`halo.scalloped`)
+
+`cad.heads.halo_head`'s plate, melee seats and shared beads, with a round lobe about every stone; the seats are cut.
+Range: centre 3 to 14 mm (any shape halo_head takes), melee 0.9 to 2.0. The centre's own head is not here.
+
+```python
+metal, stones = halo.scalloped('round', 5, 5, melee=1.0)
+metal, stones = halo.scalloped('oval', 8, 6, melee=1.3)
+metal, stones = halo.scalloped('cushion', 7, 7, melee=1.6)
+```
+
+## Woven claws (`woven.claws`)
+
+Claws for a round stone whose bars cross on the way up, closed over the stone, seat cut. Range: stone 3 to 10 mm,
+4 or 6 claws, wire 0.6 to 1.2. The casting form with open claws: `bench.claws.open_claws`.
+
+```python
+metal, stones = woven.claws(4, 4, wire=.7)
+metal, stones = woven.claws(6.5, 6)
+metal, stones = woven.claws(9, 6, wire=1.0)
+```
+
 ## Against the designers' files (`bench.standard`, a1ac6a05)
 
 One example of each part, graded as the work named. Below a designer range is a shortfall to weigh, not a casting
@@ -170,4 +192,5 @@ on every measure read (openings, detail, edges, walls, polish, as the work has t
 | border.rope | plain | passes |
 | region.textured | plain | passes |
 | cells.field | plain | passes |
+| halo.scalloped, woven.claws, trellis and scroll galleries | not graded | |
 | star_rosette.rosette | filigree | short: no openings, detail 0.58 (from 0.90), thinnest wire 0.08 (from 0.13) |
