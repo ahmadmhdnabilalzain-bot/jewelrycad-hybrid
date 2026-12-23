@@ -104,7 +104,7 @@ piece that skipped it. Library (C 514f772d, 15 parts) waits for four mends and o
 
 ## 1. The goal
 
-One photo of **any** jewelry becomes a **castable, checked gold STL**, plus 3DM and spec sheet, within **one hour**, at the
+One photo of **any** jewelry becomes a **castable, checked gold STL**, plus 3DM and spec sheet, within **three hours at most**, with an estimate given beforehand (#110), at the
 level of the best luxury houses. Prove it, do not claim it: 60 sealed never-seen photos with zero failures.
 
 In the end an **agent through the API** ("an agent with api using opus 5.6") does the whole conversion alone, on a permanent rented machine with
@@ -117,7 +117,7 @@ Blender and every tool, using only what is in this repo. The work sessions build
 | Rule | Ledger |
 |---|---|
 | Any jewelry, not only rings; the bar is luxury and sculptural work, simple pieces do not count | #74, #80 |
-| At most one hour per design | #72 |
+| At most three hours per design, estimated beforehand; #72 said one hour | #110 |
 | Exact weight as cast; always two options, standard and lightweight | #81 |
 | "Castable" always names the machines: which of ten printers and ten casting machines | #82 |
 | A plan for setting stones before or after casting; zirconia is the default | #83 |
