@@ -1,60 +1,56 @@
-turn 0 0.2
+turn 0 0.175
 turn 1 0.125
-B C fold 1               median 0.50  90 % under 0.93  worst 1.00
-B V curl                 median 0.38  90 % under 0.55  worst 0.58
-A V lobe|crown           median 0.35  90 % under 0.63  worst 0.68
-B V palmette|crown       median 0.35  90 % under 1.00  worst 1.00
-B V collar 2|neck        median 0.30  90 % under 0.59  worst 0.68
-B C fold 3               median 0.27  90 % under 1.00  worst 1.00
-B V fold 2|3             median 0.25  90 % under 0.33  worst 0.35
-B V lobe|neck            median 0.25  90 % under 0.43  worst 0.48
-B V tail curl            median 0.25  90 % under 0.30  worst 0.32
-B O B under              median 0.24  90 % under 0.51  worst 0.71
-B V eye|fold 1           median 0.23  90 % under 0.51  worst 1.00
-B V lobe|bead            median 0.20  90 % under 0.93  worst 1.00
-B V collar 1|2           median 0.20  90 % under 0.27  worst 0.32
-B C fold 2               median 0.20  90 % under 0.30  worst 1.00
-B V fold 1|2             median 0.17  90 % under 0.28  worst 0.35
-A C neck                 median 0.15  90 % under 0.27  worst 1.00
-A C fold 2               median 0.15  90 % under 0.39  worst 0.40
-B V palmette             median 0.15  90 % under 0.42  worst 0.80
-A V collar 2|neck        median 0.15  90 % under 0.26  worst 0.80
-A V lobe|neck            median 0.15  90 % under 0.54  worst 0.82
-A V lobe|bead            median 0.15  90 % under 0.52  worst 0.55
-B O B top                median 0.13  90 % under 0.31  worst 0.63
-A C belly                median 0.12  90 % under 0.29  worst 0.30
-A V tail curl            median 0.12  90 % under 0.80  worst 1.00
-B C collar 1             median 0.12  90 % under 0.69  worst 0.70
-B C neck                 median 0.12  90 % under 0.29  worst 0.30
-A O A top                median 0.11  90 % under 0.36  worst 0.68
-A O A jaw                median 0.11  90 % under 0.24  worst 0.36
-B V neck|belly           median 0.10  90 % under 1.00  worst 1.00
-A C collar 2             median 0.07  90 % under 0.28  worst 1.00
-A V neck|belly           median 0.07  90 % under 1.00  worst 1.00
-A C fold 1               median 0.07  90 % under 0.12  worst 0.17
-A C fold 3               median 0.07  90 % under 0.39  worst 0.45
-B V lobe|eye             median 0.07  90 % under 0.11  worst 0.28
-B V lobe|crown +Z        median 0.07  90 % under 0.20  worst 0.42
-B C crown                median 0.07  90 % under 0.31  worst 0.38
-B V nose|bridge          median 0.07  90 % under 1.00  worst 1.00
-A C collar 1             median 0.05  90 % under 0.10  worst 0.78
-A V lobe|eye             median 0.05  90 % under 0.07  worst 0.15
-A V fold 2|3             median 0.05  90 % under 0.10  worst 1.00
-B C collar 2             median 0.05  90 % under 0.12  worst 0.23
-B V border               median 0.05  90 % under 0.15  worst 0.15
-B V nose dip +Z          median 0.05  90 % under 0.21  worst 0.38
-A V collar 1|2           median 0.05  90 % under 0.07  worst 0.20
-A V lobe|belly           median 0.05  90 % under 0.08  worst 0.20
-A V fold 1|2             median 0.05  90 % under 0.07  worst 0.10
-A V border               median 0.05  90 % under 0.33  worst 1.00
-B C nostril lobe         median 0.05  90 % under 0.98  worst 1.00
-B V lobe|fold 1          median 0.03  90 % under 0.14  worst 0.68
-B V lobe|crown           median 0.03  90 % under 0.13  worst 0.73
-B C palmette crest       median 0.03  90 % under 0.18  worst 0.55
-A V eye|fold 1           median 0.03  90 % under 0.10  worst 1.00
-A V lobe|fold 1          median 0.02  90 % under 0.10  worst 0.12
-B C lobe                 median 0.02  90 % under 0.20  worst 0.33
-B V nose dip             median 0.02  90 % under 0.18  worst 0.27
-A C lobe                 median 0.00  90 % under 0.03  worst 0.10
-B C nose ridge           median 0.00  90 % under 0.06  worst 0.10
-ALL 57 lines: median 0.10, 90 % under 0.42; lines whose median is over .6: []
+B V nose|bridge          median 1.00  90 % under 1.00  worst 1.00  moved by its own miss, up to 0.34
+B V collar 2|neck        median 0.52  90 % under 0.65  worst 0.70  not moved
+B V tail curl            median 0.28  90 % under 0.54  worst 0.58  not moved
+B C fold 3               median 0.27  90 % under 1.00  worst 1.00  moved by its own miss, up to 0.45
+B O B under              median 0.23  90 % under 0.38  worst 0.48  not moved
+A C fold 2               median 0.23  90 % under 0.80  worst 1.00  moved by its own miss, up to 0.45
+A V tail curl            median 0.23  90 % under 0.73  worst 1.00  not moved
+B V fold 2|3             median 0.23  90 % under 0.30  worst 0.33  moved by its own miss, up to 0.45
+B V lobe|crown           median 0.23  90 % under 0.34  worst 0.43  moved by its own miss, up to 0.45
+B V palmette             median 0.22  90 % under 0.50  worst 0.73  moved by its own miss, up to 0.32
+A V lobe|crown           median 0.20  90 % under 0.63  worst 0.68  moved by its own miss, up to 0.39
+B V collar 1|2           median 0.20  90 % under 0.27  worst 0.32  not moved
+B C fold 1               median 0.18  90 % under 0.51  worst 0.60  moved by its own miss, up to 0.36
+A C neck                 median 0.15  90 % under 0.27  worst 1.00  moved by its own miss, up to 0.36
+B V lobe|bead            median 0.15  90 % under 0.79  worst 1.00  not moved
+B V palmette|crown       median 0.15  90 % under 0.35  worst 0.52  not moved
+A V collar 2|neck        median 0.15  90 % under 0.25  worst 0.62  not moved
+A V lobe|bead            median 0.15  90 % under 0.82  worst 1.00  not moved
+B C fold 2               median 0.15  90 % under 0.25  worst 1.00  moved by its own miss, up to 0.28
+A O A top                median 0.13  90 % under 0.38  worst 0.69  not moved
+B O B top                median 0.13  90 % under 0.31  worst 0.62  not moved
+B C collar 1             median 0.12  90 % under 0.69  worst 0.70  not moved
+B C crown                median 0.12  90 % under 0.33  worst 0.42  moved by its own miss, up to 0.43
+A O A jaw                median 0.11  90 % under 0.24  worst 0.35  not moved
+A C belly                median 0.10  90 % under 0.36  worst 0.43  moved by its own miss, up to 0.36
+B C neck                 median 0.10  90 % under 0.43  worst 0.57  moved by its own miss, up to 0.25
+B V neck|belly           median 0.10  90 % under 0.31  worst 0.50  moved by its own miss, up to 0.45
+A V fold 2|3             median 0.10  90 % under 0.10  worst 0.12  moved by its own miss, up to 0.20
+B V eye|fold 1           median 0.10  90 % under 0.51  worst 1.00  moved by its own miss, up to 0.45
+B V lobe|neck            median 0.10  90 % under 0.34  worst 0.55  moved by its own miss, up to 0.32
+A C collar 2             median 0.07  90 % under 0.28  worst 1.00  not moved
+A V neck|belly           median 0.07  90 % under 1.00  worst 1.00  moved by its own miss, up to 0.35
+A C fold 3               median 0.07  90 % under 0.38  worst 0.45  moved by its own miss, up to 0.41
+B V fold 1|2             median 0.07  90 % under 0.23  worst 0.32  moved by its own miss, up to 0.45
+B V lobe|crown +Z        median 0.07  90 % under 0.36  worst 0.38  moved by its own miss, up to 0.45
+B V curl                 median 0.07  90 % under 0.50  worst 0.58  not moved
+B C palmette crest       median 0.07  90 % under 0.18  worst 0.22  moved by its own miss, up to 0.31
+A C collar 1             median 0.05  90 % under 0.10  worst 0.78  not moved
+A C fold 1               median 0.05  90 % under 0.18  worst 0.25  moved by its own miss, up to 0.35
+A V lobe|neck            median 0.05  90 % under 0.18  worst 0.35  moved by its own miss, up to 0.29
+B C collar 2             median 0.05  90 % under 0.12  worst 0.23  not moved
+B V lobe|eye             median 0.05  90 % under 0.12  worst 0.17  moved by its own miss, up to 0.44
+B V border               median 0.05  90 % under 0.15  worst 0.18  moved by its own miss, up to 0.41
+A V collar 1|2           median 0.05  90 % under 0.07  worst 0.20  not moved
+A V fold 1|2             median 0.05  90 % under 0.79  worst 1.00  moved by its own miss, up to 0.32
+A V border               median 0.05  90 % under 0.05  worst 0.12  moved by its own miss, up to 0.23
+A V lobe|eye             median 0.03  90 % under 0.10  worst 0.12  moved by its own miss, up to 0.10
+B V lobe|fold 1          median 0.03  90 % under 0.10  worst 0.43  moved by its own miss, up to 0.34
+A V lobe|belly           median 0.02  90 % under 0.17  worst 0.30  moved by its own miss, up to 0.28
+A V lobe|fold 1          median 0.02  90 % under 0.15  worst 0.17  moved by its own miss, up to 0.29
+A V eye|fold 1           median 0.02  90 % under 0.10  worst 0.12  moved by its own miss, up to 0.10
+A C lobe                 median 0.02  90 % under 0.05  worst 0.10  moved by its own miss, up to 0.14
+B C lobe                 median 0.02  90 % under 0.23  worst 0.35  moved by its own miss, up to 0.30
+ALL 53 lines: median 0.10, 90 % under 0.42; lines whose median is over .6: ['B V nose|bridge']

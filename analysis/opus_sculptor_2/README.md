@@ -15,6 +15,11 @@ What the code can not show:
   bracelet's plane (z +167 and -40 mm). With a mark left out of the fit, its two sight lines still pass this close: ball of the pin 0.18 mm,
   nose tongue 0.14, palmette tip 0.65 (`cams.PAIRS`).
 - View 1's camera leans about 21 degrees; it is not a facing view.
-- The jaw's underside and the low -Z cheek are in neither photo: they are the +Z cheek mirrored, a guess.
-- The skin is one height field: no undercuts.
-- `masses.txt` flatters: the build moves its lines by the misses it measures, so it shows that the lines lie where they were traced, not that the volumes are right.
+- The jaw's underside and the low -Z cheek are in neither photo: they are the +Z cheek mirrored, a guess. On the sheet: "not visible in the photos, mirrored".
+- The skin is one height field: no undercuts. The piece needs them in three places, each to be a second body joined to the head before stage D:
+  under the front tip of each brow lobe where it wraps towards the crown (a lofted leaf tip); inside the crown curls and the lobe's rolled tail
+  (a tapering tube along the stroke in `form.STROKES`); under the hood over the front bead (a short lofted band).
+- `form.py`: curls, lobe tails and rims are STROKES that start inside the form they grow from; only the eyes, the front bead and the palmette's boss are BALLS.
+- `masses.txt` flatters: it says per line whether the build moved it by its own miss. It shows that lines lie where they were traced, not that volumes are right.
+- There is no measure of volume. The outlines in both views are measured (`O` lines) and are the only check on it. Shading direction was not used:
+  the photos show polished gold, whose light and dark are reflections of the room, so they do not give the skin's slope. The eye decides.

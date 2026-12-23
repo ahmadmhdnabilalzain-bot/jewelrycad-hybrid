@@ -20,7 +20,7 @@ from scipy.spatial import cKDTree
 
 import base
 import traces
-from form import BALLS, BESIDE_A_BALL, DEPTH, EXTRA, HALVES, HIDDEN, JOINED, MEASURED_ONLY, MOUTH, RINGS, ROUND, ROUND_THE_END
+from form import BALLS, BESIDE_A_BALL, FULL, MOUTH_B, MOUTH_SIZE, SOFT, STROKES, SWELL, WIDE, DEPTH, EXTRA, HALVES, HIDDEN, JOINED, MEASURED_ONLY, MOUTH, RINGS, ROUND, ROUND_THE_END
 
 BOX = {'A': (440, 225, 1060, 705), 'B': (960, 1520, 1810, 2110)}
 
@@ -289,6 +289,15 @@ class Head:
         c, v = np.argwhere(hit['C'] & ~tight), np.argwhere(hit['V'])
         d = cKDTree(s.P[tuple(v.T)]).query(s.P[tuple(c.T)])[0]
         hit['C'][tuple(c[d < .15].T)] = False                          # a crest never runs into a valley: it fades out before
+        for name, at, high, shoulder in FULL:
+            q = np.vstack([s.read(pic(v, 0), v, 2, np.array([px])) for v, px in at])
+            q[:, 1] = q[0, 1] + wrap(q[:, 1] - q[0, 1])
+            q = tidy(np.vstack([q, q[:1]]), m, .3 / 19.6 * s.n)
+            q[:, 1] = q[0, 1] + wrap(q[:, 1] - q[0, 1])
+            inside = s.inside(q)
+            inside[tree.query(s.P.reshape(-1, 3), distance_upper_bound=2.)[0].reshape(s.n, m) < shoulder] = False
+            hit['C'] |= inside & ~hit['V']
+            val['C'][inside] = high
         t_fixed = hit['V'] | hit['C']
         with ThreadPoolExecutor(3) as ex:
             jobs = [ex.submit(s.solve, t_fixed, hit['C'].astype(float)), ex.submit(s.solve, hit['V'], np.nan_to_num(val['V']), 1e-4),
@@ -301,17 +310,29 @@ class Head:
         H = gaussian_filter(H, .07 / cell, mode=('nearest', 'wrap'))
         far = np.clip((edge + .3 / cell - np.arange(s.n)[:, None]) * cell / .2, 0, 1)
         H = H * (1 - far) + gaussian_filter1d(H, .4 / cell, axis=1, mode='wrap') * far        # the collar was turned: nothing jumps along it
+        for v, px, wide, high in SWELL:
+            q = s.read(pic(v, 0), v, 2, np.array([px]))[0].round().astype(int)
+            H = H + high * np.exp(-(np.linalg.norm(s.P - s.P[q[0], q[1] % m], axis=-1) / wide) ** 2)
         for name, v, px, wide, high, rise, deep in BALLS:
             H = s.ball(H, s.read(pic(v, high), v, 2, np.reshape(px, (-1, 2))), wide, high, rise, deep)
+        for name, v, px, wide, high, rise, groove in STROKES:
+            H = s.stroke(H, s.read(pic(v, float(np.mean(high))), v, 2, smooth(px, 1200)), wide, high, rise, groove)
         for (name, v), (kind, q) in got.items():
             if kind == 'G':
                 g = np.stack([map_coordinates(s.P[..., k], q[::3].T, order=1, mode='nearest') for k in range(3)], 1)
                 d, i = cKDTree(g).query(s.P.reshape(-1, 3), distance_upper_bound=1.0)
                 deep = np.interp(np.arange(len(g) + 1), np.linspace(0, len(g) - 1, np.size(DEPTH[name])), np.atleast_1d(DEPTH[name]))
-                H = H + (np.exp(-(np.minimum(d, 9) / .2) ** 2) * deep[i]).reshape(H.shape)
+                H = H + (np.exp(-(np.minimum(d, 9) / WIDE.get(name, .2)) ** 2) * deep[i]).reshape(H.shape)
         poly = s.read(pic('A', -.2), 'A', 2, smooth(traces.MOUTH_A + traces.MOUTH_A[:1], 200))
-        for q in (poly, np.stack([poly[:, 0], (-poly[:, 1]) % m], 1)):
+        poly = poly.mean(0) + (poly - poly.mean(0)) * MOUTH_SIZE
+        far = s.read(pic('B', 0), 'B', 2, np.array([MOUTH_B]))[0]
+        for q in (poly, far + (poly - poly.mean(0)) * [1, -1]):
             H = s.dent(H, q, *MOUTH)
+        for v, px, reach, blur in SOFT:
+            q = s.read(pic(v, 0), v, 2, np.array([px]))[0].round().astype(int)
+            w = np.exp(-(np.linalg.norm(s.P - s.P[q[0], q[1] % m], axis=-1) / reach) ** 4)
+            across = blur * s.m / (s.hv[q[0]].sum())                       # the head narrows: a mm is more cells there
+            H = H * (1 - w) + gaussian_filter(H, (blur / cell, across), mode=('nearest', 'wrap')) * w
         s.H = gaussian_filter(H, .06 / cell, mode=('nearest', 'wrap'))
         rim = runs[0][2]
         s.rim = np.interp(np.arange(s.m), rim[:, 1], rim[:, 0])             # the head ends here: the hoop runs out of it
@@ -345,11 +366,30 @@ class Head:
         w = np.clip((1.02 - d) / .12, 0, 1)
         return H * (1 - w) + np.where(d < 1, dome, H) * w
 
-    def dent(s, H, q, deep, soft):
+    def stroke(s, H, q, wide, high, rise, groove):
+        """A round band along q that melts into what it starts in: a rim, or an end that rolls up. The groove beside it opens after its first sixth."""
+        p = np.stack([map_coordinates(s.P[..., k], q.T, order=1, mode='grid-wrap') for k in range(3)], 1)
+        p = gaussian_filter1d(p, 20, axis=0, mode='nearest')
+        d, i = cKDTree(p).query(s.P.reshape(-1, 3), distance_upper_bound=1.6)
+        near = np.isfinite(d)
+        e = i[near] / (len(p) - 1)
+        w, top = (np.interp(e, np.linspace(0, 1, len(x)), x) for x in (wide, high))
+        x = d[near] / w
+        round_ = np.minimum(x, 1) ** 4 if rise <= .1 else 1 - np.sqrt(1 - np.minimum(x, 1) ** 2)       # a rim is a flat strip, a rolled end is round
+        band = top - rise * round_ - 4 * np.maximum(x - 1, 0) * w
+        a = H.reshape(-1).copy()
+        h = a[near] - groove * np.exp(-((x - 1.15) / .28) ** 2) * np.clip(e * 4 - .7, 0, 1)
+        k = np.clip(.5 + (band - h) / .24, 0, 1)
+        a[near] = band * k + h * (1 - k) + .12 * k * (1 - k)
+        return a.reshape(H.shape)
+
+    def inside(s, q):
         from matplotlib.path import Path
-        c = q[:, 1].mean()
         g = np.stack(np.meshgrid(np.arange(s.n), np.arange(s.m), indexing='ij'), -1).reshape(-1, 2)
-        inside = Path(q).contains_points(g).reshape(s.n, s.m)
+        return np.any([Path(q + [0, turn]).contains_points(g) for turn in (-s.m, 0, s.m)], axis=0).reshape(s.n, s.m)
+
+    def dent(s, H, q, deep, soft):
+        inside = s.inside(q)
         x = np.clip(gaussian_filter(inside.astype(float), soft * s.n / 19.6 / 2) * 1.7 - .35, 0, 1)
         return H - deep * x * x * (3 - 2 * x)
 
@@ -433,11 +473,13 @@ def measure(head, k=3, far=1.0, say=True, learn=0.):
     for (v, q, n), name in zip(base.outlines(), ('A top', 'A jaw', 'B top', 'B under')):
         c = head.cams[v].project(head.points().reshape(-1, 3)[np.unique(head.faces())])[0]
         rows[f'{v} O {name}'] = np.abs(base.reach(c, q, n)) / (25.4 if v == 'A' else 28.2)
+    learnt = lambda name: 'not moved' if name[2] == 'O' or name[4:] in RINGS + BESIDE_A_BALL else (
+        f'moved by its own miss, up to {np.abs(head.moved.get((name[4:], name[0]), np.zeros(1))).max():.2f}')
     every = np.concatenate(list(rows.values()))
     if not say:
         return np.median(every)
     for name, x in sorted(rows.items(), key=lambda i: -np.median(i[1])):
-        print(f'{name:24} median {np.median(x):.2f}  90 % under {np.percentile(x, 90):.2f}  worst {x.max():.2f}')
+        print(f'{name:24} median {np.median(x):.2f}  90 % under {np.percentile(x, 90):.2f}  worst {x.max():.2f}  {learnt(name)}')
     print(f'ALL {len(rows)} lines: median {np.median(every):.2f}, 90 % under {np.percentile(every, 90):.2f}; '
           f'lines whose median is over .6: {[n for n, x in rows.items() if np.median(x) > .6]}')
     return rows
