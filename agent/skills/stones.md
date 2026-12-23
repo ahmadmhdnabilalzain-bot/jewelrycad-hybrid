@@ -72,6 +72,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    `clay.trace_line` per row), `centres` (stones clicked one by one, each with its diameter; the only lay for mixed sizes).
    One `Field` per area with a size or lay of its own; all fields are settled together.
 3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
+   A clicked stone seen more than one size outside `sizes` is refused: graded stones need all their sizes listed.
    A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
    rest and take the ground between. Girdles stand 0.10 mm apart. Clicked stones read too large for their places take the
    next size of the field down (`resized` in the report), so give `sizes` under the seen one (`fillers`). A clicked stone
