@@ -630,6 +630,7 @@ def test_the_workshops_own_tools_and_the_coarse_look():
 
 
 def test_the_handbook_is_whole_and_steady():
+    assert 'coarse_look` stands for them' in handbook.system_prompt(), 'the pages ask for readers the agent cannot start'
     prompt = handbook.system_prompt()
     for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path, light: bool = False) -> Piece'):
         assert part in prompt, part
