@@ -10,4 +10,8 @@
 9. Outline overlap 0.844 before, 0.898 now. 1.67 g. Caster: feed the mass under the middle stone (one warning, not severe); the sheet measures 0.48 to 0.55; a few edge spots by the tips are under 0.45 (0.3 % of the head).
 10. No STL or 3DM in git: `python agent/pieces/rg193/build.py <photo> <out>` rebuilds them in about 7 minutes (`--look` after them skips the sign-off).
 
-**Scoreboard:** castable yes (1.67 g standard, - g lightweight, printers 9/10, casters 10/10); same piece 0/3 by the card; worst: openwork plate and its windows.
+Openings under 0.4 mm clear, mended 2026-12-23: the rim stood over the outer side of the slot and of the left windows, so
+the slot moved 0.24 mm inward and those windows grew 0.14 mm inward (slot 0.26 to 0.41, window 0.34 to 0.48 in plan).
+Four strips still read 0.28 to 0.36 from straight above: one 1.09 mm window each side, passing 0.43 mm or more under the wall.
+
+**Scoreboard:** castable yes (1.67 g standard, - g lightweight, printers 9/10, casters 10/10); same piece not judged since the openings changed (0/3 before); worst: openwork plate and its windows.
