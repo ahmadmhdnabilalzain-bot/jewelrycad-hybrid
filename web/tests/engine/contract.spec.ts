@@ -245,3 +245,29 @@ test("the engine's own client speaks this API: it starts a run, and closes one t
   await finishBuild(request, run); // a person finished it
   expect((await engine("start", run)).stdout).toContain('"current": "false"');
 });
+
+const REASON = "The wires in this design are too fine to cast in gold at your size.";
+
+test("WB-02: a design that cannot be made ends with its reason, not in finalizing", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await report(request, run, { status: "finalizing" }); // a person looks and finds it cannot be made
+  expect(await (await report(request, run, { status: "cannot_be_made", message: REASON })).json()).toMatchObject({ status: "cannot_be_made" });
+  const job = await getJob(request, id);
+  expect(job).toMatchObject({ status: "cannot_be_made", error: REASON, stale: false });
+  expect(job.finalizing).toBeUndefined();
+  const retry = await request.post(`/api/jobs/${id}/retry`);
+  expect(retry.status()).toBe(409);
+  expect(await retry.text()).not.toContain("still being worked on");
+  expect((await request.post(`/api/jobs/${id}/checkout`)).status()).toBe(409);
+});
+
+test("WB-02: a change that cannot be made gives the earlier design back, with the reason", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await finishBuild(request, run);
+  expect((await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "Make the wires thinner" } })).status()).toBe(200);
+  await report(request, await lastRun(), { status: "cannot_be_made", message: REASON });
+  const job = await getJob(request, id);
+  expect(job.status).toBe("review");
+  expect(job.build.renders).toEqual(RENDERS);
+  expect(job.change_requests.at(-1).outcomes).toEqual([{ text: "Make the wires thinner", applied: false, note: REASON }]);
+});

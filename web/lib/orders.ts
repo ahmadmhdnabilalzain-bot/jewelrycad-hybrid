@@ -146,7 +146,10 @@ function countRetry(j: Job): void {
 export function retry(job: Job): Promise<Job> {
   return startStage(job.ref, (j) => {
     if (j.status !== "failed" && j.status !== "needs_attention" && !isStale(j))
-      throw new Refusal(j.status === "finalizing" ? "Your design is being finalized." : "This design is still being worked on.");
+      throw new Refusal(
+        j.status === "finalizing" ? "Your design is being finalized."
+          : j.status === "cannot_be_made" ? "We can't make this design. Please start with another photo."
+          : "This design is still being worked on.");
     countRetry(j);
     return j.stage;
   });

@@ -48,18 +48,19 @@ export function Stopped({ job, onJob }: StepProps) {
   );
 }
 
-/** "about 4 hours (by 18:40)" in the browser's locale; "very soon" once the expected time has passed. */
+/** "Expected ready: about 4 hours (by 18:40)" in the browser's locale; says so once that time has passed. */
 function etaText(etaAt: number | undefined): string {
-  if (!etaAt) return "soon";
+  if (!etaAt) return "Expected ready: soon";
+  if (etaAt < Date.now()) return "This is taking longer than we expected.";
   const mins = Math.round((etaAt - Date.now()) / 60_000);
-  if (mins <= 1) return "very soon";
+  if (mins <= 1) return "Expected ready: very soon";
   const span = mins < 60 ? `${mins} minutes` : mins < 90 ? "1 hour" : mins < 48 * 60 ? `${Math.round(mins / 60)} hours` : `${Math.round(mins / 1440)} days`;
   const at = new Date(etaAt);
   const sameDay = at.toDateString() === new Date().toDateString();
   const when = sameDay
     ? at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
     : at.toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
-  return `about ${span} (by ${when})`;
+  return `Expected ready: about ${span} (by ${when})`;
 }
 
 /** The design is being finished and verified on our side (ledger #50). Never a failure. */
@@ -70,15 +71,29 @@ export function Finalizing({ job, onJob }: StepProps) {
       <h2>Your design is being finalized</h2>
       <p className="lead">{FINALIZING_MESSAGE}</p>
       <div className="spinner-ring" aria-hidden="true" />
-      <p className="step-text" data-testid="finalizing-eta">Expected ready: {etaText(job.finalizing?.eta_at)}</p>
+      <p className="step-text" data-testid="finalizing-eta">{etaText(job.finalizing?.eta_at)}</p>
       <p className="hint">You can close this page and come back to this link any time.</p>
       {job.stale && (
         <div className="notice" style={{ marginTop: 16 }}>
-          This is taking longer than we expected.{" "}
+          You can have us start it again.{" "}
           <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Start it again</button>
         </div>
       )}
       {error && <div className="error" role="alert">{error}</div>}
+    </section>
+  );
+}
+
+/** The end of a design we cannot deliver: the reason, and the way on. */
+export function CannotBeMade({ job }: StepProps) {
+  return (
+    <section className="card" data-testid="cannot-be-made">
+      <h2>We can&apos;t make this one</h2>
+      <p className="lead">{job.error}</p>
+      <p className="sub">You haven&apos;t been charged. A photo of another piece, or a clearer view of this one, may work.</p>
+      <div className="actions">
+        <Link className="btn btn-primary" href="/">Start with another photo</Link>
+      </div>
     </section>
   );
 }

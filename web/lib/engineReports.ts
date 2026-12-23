@@ -15,7 +15,7 @@ import {
   type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion,
 } from "./types";
 
-const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged"] as const;
+const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged", "cannot_be_made"] as const;
 export type ReportedFile = { name: string; size: number; sha256?: string };
 export type EngineReport = {
   status: (typeof STATUSES)[number];
@@ -104,6 +104,8 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
       return finalize(job, (result.finalizing ?? {}) as FinalizingInfo, files, "engine: finalizing");
     case "needs_attention":
       return askForPhoto(job, (result.needs_attention ?? {}) as AttentionInfo, files, report.message);
+    case "cannot_be_made":
+      return cannotBeMade(job, files, report.message);
     case "unchanged":
       return keepDesign(job, result);
     case "done":
@@ -176,11 +178,34 @@ function takeOrder(job: Job, order: unknown): void {
 function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   if (!job.previous_build) return finalize(job, {}, [], "engine: unchanged, but there is no earlier design");
   recordChanges(job, result);
+  backToDesign(job);
+  return { problem: "no requested change could be made" };
+}
+
+function backToDesign(job: Job): void {
   job.build = job.previous_build;
   job.previous_build = undefined;
   job.finalizing = undefined;
   job.status = "review";
-  return { problem: "no requested change could be made" };
+}
+
+const CANNOT_BE_MADE_MESSAGE = "We couldn't make this design so that it can be cast in gold.";
+
+/** The honest end, with the reason. A change that cannot be made leaves the customer the design they had. */
+function cannotBeMade(job: Job, files: StoredFile[], message?: string): Outcome {
+  keep(job, files);
+  job.mock = undefined;
+  const reason = message?.slice(0, 300) || CANNOT_BE_MADE_MESSAGE;
+  const change = job.change_requests.at(-1);
+  if (job.stage === "build" && job.previous_build && change) {
+    change.outcomes = [{ text: change.text.slice(0, 300), applied: false, note: reason }];
+    backToDesign(job);
+  } else {
+    job.status = "cannot_be_made";
+    job.error = reason;
+    job.attention = job.finalizing = undefined;
+  }
+  return { problem: "cannot be made" };
 }
 
 const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);

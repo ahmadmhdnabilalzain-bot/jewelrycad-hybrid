@@ -71,6 +71,7 @@ export type JobStatus =
   | "paid" // files unlocked
   | "finalizing" // the engine is still finishing and verifying the design internally (ledger #50): no files yet, not charged
   | "needs_attention" // the photo is too poor to use and the engine asks for a clearer one (ledger #50): never charged
+  | "cannot_be_made" // the end: this photo gives no piece we can deliver. Never charged
   | "failed";
 
 export type Stage = "analyze" | "variations" | "build";

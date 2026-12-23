@@ -120,3 +120,22 @@ test("WEB-26: a wrong reading can be corrected, and drawbacks look different fro
   await page.getByRole("button", { name: "Look again" }).click();
   await expect(page.getByRole("heading", { name: "Reading your photo" })).toBeVisible();
 });
+
+test("WB-02: the page says why a design cannot be made and what to do", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  await report(request, run, { status: "cannot_be_made", message: "This piece has no part we can cast." });
+  await page.goto(`/design/${id}`);
+  await expect(page.getByRole("heading", { name: "We can't make this one" })).toBeVisible();
+  await expect(page.getByText("This piece has no part we can cast.")).toBeVisible();
+  await expect(page.getByText("You haven't been charged.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start with another photo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /again/i })).toHaveCount(0);
+});
+
+test("WB-02: after the expected time the page does not keep promising 'very soon'", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  await report(request, run, { status: "finalizing", result: { finalizing: { eta_minutes: 30 } } });
+  await page.clock.setFixedTime(Date.now() + 2 * 3600_000);
+  await page.goto(`/design/${id}`);
+  await expect(page.getByTestId("finalizing-eta")).toHaveText("This is taking longer than we expected.");
+});

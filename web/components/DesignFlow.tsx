@@ -12,7 +12,7 @@ import { Pay } from "./flow/Pay";
 import { PickVariation } from "./flow/PickVariation";
 import { Review } from "./flow/Review";
 import type { StepProps } from "./flow/useAction";
-import { Finalizing, PhotoRequest, Progress, Stopped } from "./flow/Waiting";
+import { CannotBeMade, Finalizing, PhotoRequest, Progress, Stopped } from "./flow/Waiting";
 
 const STEPS = ["Photo", "Choices", "Renders", "Pay", "Files"];
 
@@ -29,6 +29,7 @@ const STEP: Record<PublicJob["status"], Step> = {
   approved: { index: 3, Show: Pay },
   paid: { index: 4, Show: Downloads },
   needs_attention: { index: 0, Show: PhotoRequest },
+  cannot_be_made: { index: -1, Show: CannotBeMade },
   failed: { index: -1, Show: Stopped },
 };
 
