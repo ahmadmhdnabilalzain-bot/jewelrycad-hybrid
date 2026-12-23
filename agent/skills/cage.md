@@ -1,5 +1,10 @@
 # Skill: a sculpted part as a subdivision cage (beast head, face, paw, scroll, petal)
 
+**For the base form of a sculpted head** (skull, muzzle, brow, the big masses) that must land on the photo and on known
+sizes. **Not for relief:** its faces are 2 to 3 mm, so nothing finer, and no line running diagonally across them. Fit the
+form here, hand `fitted.solid()` to `bench.clay` (`load`, `model` with a box 2 mm larger), and work locks, lids, grooves
+and punching there with `trace_line` + `raise_` / `carve`. Worked example: `analysis/cage_proof/head.py`, `relief.py`.
+
 Tool: `bench.cage`. The way a senior models it: a light cage whose rings and loops follow the form, creases where the metal
 is crisp, smooth everywhere else. The cage is yours; `fit` only moves it onto what the photo shows.
 

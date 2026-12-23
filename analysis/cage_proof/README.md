@@ -1,28 +1,33 @@
 # Cage proof: the kada's beast head (Met 446732, public domain)
 
 ```
-python analysis/cage_proof/head.py out/     # from the root: cage to fitted, table of mm, start.stl and head.stl (~1 min)
+python analysis/cage_proof/head.py out/      # big form: cage and view 2's camera fitted together, out/head.stl
+python analysis/cage_proof/relief.py out/    # relief in bench.clay on that form, out/relief.stl
 ```
 
-Pictures: `heads.jpg` (photo, old finished head, new cage head, in clay and in gold), `features.jpg` (each face feature
-alone on a plain head).
+`heads.jpg`: photo, old finished head, new head, same cameras, in clay and in gold. `features.jpg`: the cage's face
+features alone on a plain head (a tool picture, not used on this head).
 
-## What the head with features does now: refused
+**Result: not passed. The old head is clearly better** (judged by the builder; no independent eye yet). The old head stays
+the delivered one; nothing in `agent/pieces/met446732` changed. No sign-off and no bangle build for the new head.
 
-At the 0.3 mm limit (the traces are good to that) `head.py` stops with `NotFitted`: brow 0.31 (worst 0.46), nose 0.34
-(0.75) and the lobe line 0.32 mm rms (0.72). Every other part is within, eye 0.30 and mouth 0.28 (worst 1.04). The
-pictures were made at 0.5 mm, a limit since taken back, with view 2 scaled by hand.
+## Big form (cage)
 
-## Judged by eye: still far behind the old finished head
+Eight rings, no mirror, 10 mm held, outlines only. Converges at 0.3 mm: rings 0.06-0.13 mm rms, worst 0.31. View 2's
+camera is solved with the form: outline 0.5 px (0.05 mm) mean at focal x0.98, so the views agree and **no hand scaling is
+needed** (an earlier version stretched view 2 by 10 %). The focal drifts a little each round (0.996 to 0.976): the outline
+pins it only weakly, so it is not a measure of size.
 
-- The features are pads and slits where the photo has flowing, raised forms. The long lobe is a flat plate, the eye hardly
-  shows, view 1's sweeping locks are mostly missing, and there are no curls, discs or punched dots.
-- A cage of 16 around has faces about 2 to 3 mm wide: it cannot follow lines that run diagonally across its columns.
-- The fit was stopped by the fold limit at eight parts.
-- **The bangle does not build with this head.** The old chasing is traced against the old form and misses the new one.
-  An earlier outline-only head did build and sign off (commit 91a23d2a: castable, 53.0 g); this one has no sign-off.
+## Relief (clay)
 
-## What the numbers rest on
+61 of 62 traced strokes (one misses the clay: the nose end). Visible: locks, lobe, lids, mouth, nostril, rosette, punched
+cheek. Against the photo: the locks and lobe lie apart as ridges on a smooth ground instead of nesting into one flowing
+mass; the wide strokes are rippled along their length; the form is a smooth lozenge with no nose or brow steps.
 
-Lines traced by eye on 10 px/mm crops (about 0.3 mm). Cameras registered to the old build's renders; **view 2's scale was
-raised 10 % by hand**, which is not a measure. Nothing here says anything about depth or relief.
+Missing, as far as I looked: a `raise_` that stays smooth at 3 to 4 mm width, and a way to lift a traced closed outline
+as a domed mass (`patch` + `press` was not tried upward).
+
+## What it rests on
+
+Lines traced by eye on 5x crops (about 0.3 mm). Cameras started from the old build's renders (`register.py`). Nothing
+here says anything about depth or relief height: those are chosen numbers.
