@@ -30,7 +30,7 @@ import trimesh
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, versions
+from bench import checklist, look, reading, side_by_side, versions
 from bench.camera import Camera
 from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
@@ -40,6 +40,8 @@ from . import factory, likeness
 
 MAX_FACES = 12_000_000
 NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
+LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
+LIGHT_WAIT_S = 1800.0                              # a whole sign-off: 7 minutes on that bangle
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -157,6 +159,7 @@ class Handover:
     tries: int = 0
     seconds: dict = field(default_factory=dict)   # what each stage of the last try took
     _own: object = None                           # the lighter build, started beside the pictures
+    _light: tuple | None = None                   # the lighter version's (report, why not), signed beside the judge
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
@@ -169,7 +172,7 @@ class Handover:
 
     def __call__(self, notes: str) -> dict:
         self.tries += 1
-        self.seconds, self._own = {}, None
+        self.seconds, self._own, self._light = {}, None, None
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
         rep = self.check(out, notes)
@@ -245,19 +248,27 @@ class Handover:
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
                 pictures |= look.matt(piece, out / 'pictures')      # a mirror polish hides how deep the relief is
-        with self._timed('judge'):
-            verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
-        if not verdict['same_piece']:
-            raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
-                          *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
-                            for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
-                          verdict=verdict, **more)
+        # the judge only waits for its answer: the lighter version is signed off meanwhile, where there is memory for
+        # it (else afterwards), and dropped with the block when the judge refuses
+        with side_by_side.start(lambda: self._lighter(piece, rep, out), 'the lighter version',
+                                LIGHT_GB_PER_MFACE * len(piece.metal.faces) / 1e6, LIGHT_WAIT_S) as light:
+            with self._timed('judge'):
+                verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
+            if not verdict['same_piece']:
+                raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
+                              *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
+                                for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
+                              verdict=verdict, **more)
+            with self._timed('lighter'):
+                self._light = light.result()
         return rep, more | {'verdict': verdict}
 
     def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
-        with self._timed('lighter'):
-            light, why_not = self._lighter(piece, rep, out)
+        if self._light is None:                              # a standard kept from an earlier try
+            with self._timed('lighter'):
+                self._light = self._lighter(piece, rep, out)
+        light, why_not = self._light
         more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None and rep['grams'] > REASON_UP_TO_G:

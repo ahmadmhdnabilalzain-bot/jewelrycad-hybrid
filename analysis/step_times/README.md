@@ -55,7 +55,7 @@ the hand-over keeps its own check cache, so it computes the same sign-off again:
 The final file still gets one whole sign-off. Keyed per casting, a mend to one of five bangle castings would rerun about
 a fifth of the casting and detail checks (not measured; needs the checks to take one casting at a time).
 
-## Now one after the other, could run side by side
+## Were one after the other (first two rows built since, the rest not)
 
 | pair | saves | memory |
 |---|---|---|

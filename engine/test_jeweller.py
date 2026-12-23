@@ -469,6 +469,46 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_lighter_version_is_signed_off_while_the_judge_looks_and_dropped_when_it_refuses():
+    from bench import look, versions
+    real = look.beside_photo, look.matt, versions.lightweight
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            check, seen = j.shop.handover, []
+
+            def signing(piece, rep, out, *a, **k):
+                (Path(out) / 'signing').write_text('')
+                time.sleep(wait)
+                return None, 'stopped here by the test'
+            versions.lightweight = signing
+
+            def judge_(*_):
+                marker = check.out
+                until = time.monotonic() + 30
+                while time.monotonic() < until and not any(marker.rglob('signing')):
+                    time.sleep(.2)
+                seen.append(any(marker.rglob('signing')))
+                return {'same_piece': same, 'worst_difference': 'x', 'differences': [], 'workmanship': 'y'}
+            check.judge = judge_
+            same, wait = True, 0
+            rep = check('')
+            assert seen == [True], 'the lighter sign-off waited for the judge'
+            assert rep['accepted'] and rep['lightweight_reason'] == 'stopped here by the test', rep
+            same, wait = False, 120
+            (j.bench / 'build.py').write_text((BUILD % 17.35).replace('3.0', '3.01'))
+            began = time.monotonic()
+            rep = check('')
+            assert not rep['accepted'] and 'not the same piece' in rep['reasons'][0], rep
+            assert time.monotonic() - began < 100, 'a refusal waited for the lighter sign-off'
+    finally:
+        look.beside_photo, look.matt, versions.lightweight = real
+
+
 def test_a_form_is_paid_once_and_stays_with_the_job():
     sent = []
 

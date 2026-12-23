@@ -100,9 +100,9 @@ def _child(fn, send, parent: int, trace):
 
 
 class Branch:
-    def __init__(self, fn, name: str, gb: float):
+    def __init__(self, fn, name: str, gb: float, limit_s: float | None = None):
         global _free_before
-        self.name, self._fn, self._process = name, fn, None
+        self.name, self._fn, self._process, self._limit_s = name, fn, None, limit_s
         room = room_gb()
         if gb > room:
             print(f'side_by_side: {name} runs in this process (needs {gb:.1f} GB, {max(room, 0):.1f} free)',
@@ -124,12 +124,13 @@ class Branch:
     def result(self):
         if self._process is None:
             return self._fn()
+        limit_s = LIMIT_S if self._limit_s is None else self._limit_s
         try:
-            if not self._receive.poll(LIMIT_S):
+            if not self._receive.poll(limit_s):
                 where = stood(self._process.pid, self._trace)
                 self._process.kill()
                 self._process.join()
-                print(f'side_by_side: {self.name} gave no answer in {LIMIT_S:g} s: its process was killed and it runs '
+                print(f'side_by_side: {self.name} gave no answer in {limit_s:g} s: its process was killed and it runs '
                       f'in this one (a fork can deadlock on a library thread\'s lock). {where}', file=sys.stderr, flush=True)
                 return self._fn()
             ok, value = pickle.loads(self._receive.recv_bytes())
@@ -156,5 +157,6 @@ class Branch:
             _claimed.pop(self._process.pid, None)
 
 
-def start(fn, name: str, gb: float) -> Branch:
-    return Branch(fn, name, gb)
+def start(fn, name: str, gb: float, limit_s: float | None = None) -> Branch:
+    """limit_s: the longest wait for its answer, for a branch that takes longer than a part of a sign-off (LIMIT_S)."""
+    return Branch(fn, name, gb, limit_s)
