@@ -1,0 +1,74 @@
+# Style, signs and patterns: one answer per question. Row format: the header of settings.yaml.
+decisions:
+
+  pattern_closes:
+    question: How many strands and bights (or star points and step) make a plait, rope or star close?
+    when: a plait, braid, Turk's head, twisted rope or star pattern is to be built
+    page: 'agent/skills/patterns_exact.md#Plaits and braids on a closed band'
+    answer: "One unbroken cord only when gcd(strands, bights) = 1 (3 strands: 8, 10, 11, never 9, 12). Star {n/k}: one line when gcd(n, k) = 1. Check with wires.closes before modelling; a count that will not close changes the bight pitch, not the strand count the photo shows"
+    grade: A
+    basis: arithmetic, computed and a 3-strand ring built and counted; no code holds it as a number (engine/bench/wires.py closes refuses the rest)
+    agrees: []
+    supersedes: []
+
+  pattern_no_seam:
+    question: How do I repeat a motif all round a ring or bangle without a seam?
+    when: any repeat on a closed band, hoop or rim
+    page: 'agent/skills/patterns_exact.md#Round a ring or bangle with no seam'
+    answer: "C = pi x (bore + 2 x h), h the pattern's middle above the bore. N = round(C / pitch), then pitch = C / N. Never cut a unit. A pitch over 5% from the photo's means the bore or the pitch was misread (our judgement)"
+    grade: A
+    basis: geometry; the 5% is our judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  strand_spacing_in_a_plait:
+    question: How near may two strands of a plait or braid run to each other?
+    when: the strands of a plait or braid cross or run side by side
+    page: 'agent/skills/patterns_exact.md#Plaits and braids on a closed band'
+    answer: "Weld them with 0.1 mm of overlap or more, or keep them 0.4 mm apart or more; nothing in between, it fills unevenly"
+    grade: B
+    basis: the engine's HOLE_MIN (CHECKLIST CIP-034)
+    agrees:
+      - {at: 'bench.patterns:HOLE_MIN', value: 0.4}
+    supersedes: []
+
+  granule_diameter:
+    question: What diameter is a granule of a granulation field or a beaded wire?
+    when: the photo shows granulation, a beaded wire or grains
+    page: 'agent/skills/patterns_exact.md#Granules in rows, rings, triangles'
+    answer: "0.4 mm at least, grouped larger rather than shrunk; in a row, pitch 1.05 x the grain's diameter. Grains stay separate domes, never a rough skin"
+    grade: B
+    basis: design_vocabulary granulation, held by engine/bench/strands.py
+    agrees:
+      - {at: 'bench.strands:GRANULE_MIN', value: 0.4}
+    supersedes: []
+
+  sign_must_not_change:
+    question: May I adjust a sacred word, cross, counted emblem, crest or clan sign to fit the piece?
+    when: the photo or order shows a sign of faith, people, family or rank
+    page: 'agent/skills/signs_meaning.md#What must not change'
+    answer: "No. Copy the supplied sign whole: no invented or completed words, no mirroring (a seal excepted), no dropped spoke, arm or gem to close a pattern. Change the piece's size instead. Cannot read it: ask the customer"
+    grade: C
+    basis: trade judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  style_of_a_living_people:
+    question: What do I call a piece made after a living people's jewellery (Native American, Amazigh, Tibetan)?
+    when: the style named or shown belongs to a living people and they did not make it
+    page: 'agent/skills/signs_meaning.md#Living peoples: "in the style of"'
+    answer: "'In the style of', with the people named correctly, on the order sheet and any sale text. No tribal or artist's mark. In the US, never market it so it suggests Native American make (Indian Arts and Crafts Act 1990)"
+    grade: C
+    basis: the Act's text not opened here; ask the owner before a US sale
+    agrees: []
+    supersedes: []
+
+  old_work_casting_cannot_copy:
+    question: What do I do when the style's original technique cannot be cast (platinum lace, mystery setting, flexible coil, woven strap)?
+    when: the photo's look depends on wrought, drawn, woven or lapidary work
+    page: 'agent/skills/styles_ancient.md#Making an old look by casting (all periods)'
+    answer: "Build the castable reading (bars 0.6 or more, jointed sections for a strap, channel rows for a mystery field) and say on the sheet what differs; never present a stiff casting as flexible or woven"
+    grade: C
+    basis: trade judgement; ask the caster
+    agrees: []
+    supersedes: []
