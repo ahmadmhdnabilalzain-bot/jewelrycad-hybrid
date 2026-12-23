@@ -103,6 +103,36 @@ def test_a_data_change_takes_the_verdict_away(tmp):
     assert res['same'] == 'judged an older build' and has(res, 'sign_off.json: shape'), res
 
 
+def test_a_piece_names_its_own_photo_row(tmp):
+    """TD-04: a piece outside the known set is examined from the photo row in its own folder."""
+    (tmp / 'ring.png').write_bytes(b'photo bytes')
+    sha = __import__('hashlib').sha256(b'photo bytes').hexdigest()
+    folder = make(tmp)
+    assert B.photo_row(folder, {}) is None
+    assert B.photo_row(folder, {'p1': ROW}) is ROW
+    url = (tmp / 'ring.png').as_uri()
+    (folder / 'photo.yaml').write_text(f'kind: ring\nphoto: {{url: "{url}", sha256: {sha}}}\n')
+    row = B.photo_row(folder, {})
+    assert row['id'] == 'p1' and row['kind'] == 'ring'
+    assert B.P.fetch_file(row['photo'], tmp / 'in').read_bytes() == b'photo bytes'
+    for bad in ('kind: hat\nphoto: {url: x, sha256: ' + sha + '}\n', 'kind: ring\nphoto: {url: x, sha256: abc}\n',
+                'kind: ring\n'):
+        (folder / 'photo.yaml').write_text(bad)
+        try:
+            B.photo_row(folder, {})
+        except ValueError as e:
+            assert 'photo.yaml' in str(e), e
+        else:
+            raise AssertionError(bad)
+    (folder / 'photo.yaml').write_text(f'kind: ring\nphoto: {{url: "{url}", sha256: "{"0" * 64}"}}\n')
+    try:
+        B.P.fetch_file(B.photo_row(folder, {})['photo'], tmp / 'other')
+    except B.P.InputProblem as e:
+        assert 'sha256' in str(e), e
+    else:
+        raise AssertionError('another file than the row names was accepted')
+
+
 def test_stone_count_comes_from_the_photo(tmp):
     res = exam(tmp, make(tmp, stones="[__import__('final_check').ReadStones('centre', 'round', 3, 2.0)]"))
     assert has(res, 'check: ') and has(res, 'stone') and not res['castable'], res
@@ -143,7 +173,7 @@ def test_a_bangle_must_be_ordered_as_one_and_a_crash_keeps_the_table(tmp):
     assert has(exam(tmp, make(tmp, kind='bracelet'), row=ROW | {'kind': 'bangle'}), 'order.bangle is False')
     real, B.exam_piece = B.exam_piece, lambda *a: 1 / 0
     try:
-        res = B.exam_row(make(tmp), ROW, tmp / 'run')
+        res = B.exam_row(make(tmp), {'p1': ROW}, tmp / 'run')
     finally:
         B.exam_piece = real
     assert has(res, 'exam crashed: ZeroDivisionError') and '| p1 |' in B.table([res], 'abc'), res

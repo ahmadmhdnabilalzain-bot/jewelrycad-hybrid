@@ -45,9 +45,10 @@ def _photo(piece_id: str, given: Path | None) -> Path:
     if given is not None:
         return given.resolve(strict=True)
     rows = {r['id']: r for r in yaml.safe_load(KNOWN.read_text(encoding='utf-8'))['designs']}
-    if piece_id not in rows:
-        raise KeyError(f'{piece_id}: no photo row in {KNOWN}; give it as {piece_id}=PHOTO')
-    return Path(proof_run.fetch_file(rows[piece_id]['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
+    row = bench_exam.photo_row(PIECES / piece_id, rows)
+    if row is None:
+        raise KeyError(f'{piece_id}: no photo row in {KNOWN} and no photo.yaml; give it as {piece_id}=PHOTO')
+    return Path(proof_run.fetch_file(row['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
 
 
 def step(piece_id: str, name: str, given: Path | None = None) -> None:

@@ -2,7 +2,8 @@
 
     uv run python tools/bench_exam.py --out jobs/bench_exam/r1 [--only rg230,CB17]
 
-For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/proof_plan/sets/known.yaml, build.py's
+For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/proof_plan/sets/known.yaml, or else by
+the piece's own photo.yaml ({kind, photo: {url, sha256}}), build.py's
 `build(photo)` (engine/bench/piece.py) runs in a process of its own under the one-hour and memory limits, the result is
 signed off again with the stone count the piece read on the photo, and compared with the committed sign_off.json.
 
@@ -32,6 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
+import yaml  # noqa: E402
+
 import gate_rules as GR  # noqa: E402
 import launch_gate_local as GL  # noqa: E402
 import proof_run as P  # noqa: E402
@@ -267,6 +270,20 @@ def child_command(spec_file: Path) -> list[str]:
     return [sys.executable, str(Path(__file__).resolve()), '_child', str(spec_file)]
 
 
+def photo_row(folder: Path, rows: dict) -> dict | None:
+    """The piece's row of the known set, or else the one it names itself in photo.yaml, or None."""
+    if folder.name in rows:
+        return rows[folder.name]
+    own = folder / 'photo.yaml'
+    if not own.exists():
+        return None
+    row = yaml.safe_load(own.read_text(encoding='utf-8')) or {}
+    photo = row.get('photo') or {}
+    if row.get('kind') not in ORDER_KIND or not photo.get('url') or not GR.is_sha256(photo.get('sha256')):
+        raise ValueError(f'{own}: needs kind (one of {", ".join(ORDER_KIND)}) and photo {{url, sha256 of 64 hex digits}}')
+    return row | {'id': folder.name}
+
+
 def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.LIMIT_SECONDS,
                fetch=P.fetch_file) -> dict:
     """One row of the table. `problems` empty and `same` yes is a pass."""
@@ -281,7 +298,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         return res
     res['problems'] += source_signs(folder)
     if row is None:
-        res['problems'].append('id is not in the set: no photo to rebuild from')
+        res['problems'].append('id is not in the set and has no photo.yaml: no photo to rebuild from')
         return res
     out.mkdir(parents=True, exist_ok=True)
     try:
@@ -349,9 +366,11 @@ def find_pieces(roots: list[Path], only: str) -> list[tuple[Path, str]]:
     return chosen
 
 
-def exam_row(folder: Path, row: dict | None, out: Path) -> dict:
+def exam_row(folder: Path, rows: dict, out: Path) -> dict:
     """exam_piece that never costs the other pieces their rows: the exam's own crash is this piece's problem."""
+    row = None
     try:
+        row = photo_row(folder, rows)
         return exam_piece(folder, row, out)
     except Exception as e:  # noqa: BLE001 - reported in the table, traceback on stderr
         traceback.print_exc()
@@ -430,7 +449,7 @@ def main(argv=None) -> int:
     nonce = f'{int(time.time())}-{os.getpid()}'
     results = []
     for folder, source in chosen:
-        res = exam_row(folder, rows.get(folder.name), a.out / folder.name / nonce) | {'source': source}
+        res = exam_row(folder, rows, a.out / folder.name / nonce) | {'source': source}
         results.append(res)
         print(f"{res['id']}: {'pass' if passes(res) else 'FAIL'} castable={res['castable']} "
               f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)
