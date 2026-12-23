@@ -112,6 +112,7 @@ export async function startStage(ref: string, prepare: (job: Job) => Stage): Pro
   const job = await updateJob(ref, (j) => {
     before = structuredClone(j);
     stage = prepare(j);
+    if (j.status !== "building") j.work = undefined; // a silent build started again goes on with the same list
     Object.assign(j, { stage, status: RUNNING[stage], progress: 0, step: "Queued", attempt: j.attempt + 1, mock: engineMode() === "mock" || undefined });
     j.run = { id, started_at: Date.now() };
     j.error = j.attention = j.finalizing = j.escalation = undefined;

@@ -144,6 +144,18 @@ export type Payment = {
   duplicates?: string[];
 };
 
+/** The stages of the agent's work, in order (ENGINE_CONTRACT.md §4). The names are the engine's, the words ours. */
+export const WORK_STAGES = {
+  reading: "Reading your photo",
+  first_shape: "Making a first shape",
+  building: "Building it in 3D",
+  checks: "Checking it for casting",
+  second_jeweller: "A second jeweller looks at it",
+  lighter_version: "Making the lighter version",
+  pictures: "Taking its pictures",
+} as const;
+export type WorkStage = keyof typeof WORK_STAGES;
+
 export type Job = {
   /** The customer's link key (/design/<id>): whoever has it can open the order. Never logged or sent out. */
   id: string;
@@ -166,6 +178,8 @@ export type Job = {
   stage: Stage;
   progress: number; // 0..1 for the current stage
   step: string; // plain-language current step
+  /** The furthest stage the agent has named for this build (WORK_STAGES) and when the work began. */
+  work?: { stage: WorkStage; since: number };
   error?: string;
   /** needs_attention (photo request) only: the plain-language requests from the engine's photo check. */
   attention?: { reasons: string[]; attempts?: number };
@@ -196,7 +210,7 @@ export type Job = {
 /** What the browser sees: no internal names or paths, deliverables only after payment. */
 export type PublicJob = Pick<
   Job,
-  "id" | "createdAt" | "updatedAt" | "status" | "piece_type" | "size" | "photo" | "attempt" | "stage" | "progress" | "step" |
+  "id" | "createdAt" | "updatedAt" | "status" | "piece_type" | "size" | "photo" | "attempt" | "stage" | "progress" | "step" | "work" |
   "error" | "attention" | "finalizing" | "choices" | "change_requests"
 > & {
   analysis?: Omit<Analysis, "spec">;
