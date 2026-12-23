@@ -31,7 +31,7 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, in_solid, look, reading, sizes, versions
+from bench import checklist, in_solid, look, reading, side_by_side, sizes, versions
 from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
@@ -43,6 +43,8 @@ from . import factory, likeness
 MAX_FACES = 12_000_000
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
 NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
+LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
+LIGHT_WAIT_S = 1800.0                              # a whole sign-off: 7 minutes on that bangle
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -170,6 +172,7 @@ class Handover:
     tries: int = 0
     seconds: dict = field(default_factory=dict)   # what each stage of the last try took
     _own: object = None                           # the lighter build, started beside the pictures
+    _light: tuple | None = None                   # the lighter version's (report, why not), signed beside the judge
     wishes: list = field(default_factory=list)    # what the customer asked to be changed, in their words
     records: object = dict                        # callable() -> what the job knows and the try's record keeps
 
@@ -184,7 +187,7 @@ class Handover:
 
     def __call__(self, notes: str, changes: list = ()) -> dict:
         self.tries += 1
-        self.seconds, self._own = {}, None
+        self.seconds, self._own, self._light = {}, None, None
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
         rep = self.check(out, notes)
@@ -296,19 +299,27 @@ class Handover:
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
                 pictures |= look.matt(drawn, out / 'pictures')      # a mirror polish hides how deep the relief is
-        with self._timed('judge'):
-            verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
-        if not verdict['same_piece']:
-            raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
-                          *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
-                            for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
-                          verdict=verdict, **more)
+        # the judge only waits for its answer: the lighter version is signed off meanwhile, where there is memory for
+        # it (else afterwards), and dropped with the block when the judge refuses
+        with side_by_side.start(lambda: self._lighter(piece, seen, rep, out), 'the lighter version',
+                                LIGHT_GB_PER_MFACE * len(piece.metal.faces) / 1e6, LIGHT_WAIT_S) as light:
+            with self._timed('judge'):
+                verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
+            if not verdict['same_piece']:
+                raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
+                              *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
+                                for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
+                              verdict=verdict, **more)
+            with self._timed('lighter'):
+                self._light = light.result()
         return rep, more | {'verdict': verdict}
 
     def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
-        with self._timed('lighter'):
-            light, why_not = self._lighter(piece, seen, rep, out)
+        if self._light is None:                              # a standard kept from an earlier try
+            with self._timed('lighter'):
+                self._light = self._lighter(piece, seen, rep, out)
+        light, why_not = self._light
         more |= {'shut_mm': piece.shut_mm,
                  'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
