@@ -19,9 +19,11 @@ The "photo" is a picture of the build itself, so photo checks cost what they cos
 | lighter version with its sign-off | 28 | 13 (refused, none to sign) | 412 |
 | **sum** | **138 s = 2.3 min** | **134 s = 2.2 min** | **1124 s = 18.7 min** |
 | hand-over builds each weight again (estimated = build above) | +0.2 min | +0.2 min | +3.3 min |
-| peak memory, GB | 4.0 | 3.7 | 15.5 to 22 in "makers" |
+| peak memory, GB (resident, summed) | 4.0 | 3.7 | 15.5 to 22 in "makers": wrong, see below |
 
-Peak memory is the resident memory of all processes added up; forked workers share pages, so it is an upper bound.
+The summed resident memory counts the pages forked workers share once per worker. Counted once (PSS), the bangle's true
+peak was 7.5 GB in the standard sign-off and 11.4 GB in the lighter one (makers' table); since `side_by_side.CEILING_GB`
+(10) it is 8.7 GB at most, the lighter table takes 90 s instead of 76, and the table is the same.
 
 ## Whole design, straight through
 

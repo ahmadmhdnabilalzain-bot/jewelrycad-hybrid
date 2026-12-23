@@ -7,7 +7,9 @@
 The branch starts at once when `gb` fits, else its function runs in this process when `result` is asked: the same
 answer, only later. Which of the two it was is said on stderr. `gb` is what running it beside costs: the branch and what
 the caller takes meanwhile. What fits is the smaller of the machine's free memory, what was free when the first of the
-running branches started less what they claim (they have not taken it all yet), and, if set, SIGN_OFF_GB less those claims. SIGN_OFF_GB=0 keeps everything in one process (for a debugger or a profiler).
+running branches started less what they claim (they have not taken it all yet), and, if set, SIGN_OFF_GB less those claims. It is also never more than what keeps
+this process and its branches under CEILING_GB, however much the machine has free. SIGN_OFF_GB=0 keeps everything in one
+process (for a debugger or a profiler).
 
 The pipe carries pickle: it is private to this process and its own fork, nothing from outside is read.
 
@@ -33,6 +35,7 @@ import traceback
 from pathlib import Path
 
 LIMIT_ENV = 'SIGN_OFF_GB'
+CEILING_GB = 10.0                        # one job on a 16 GB machine: the rest is the system's and what runs beside it
 LIMIT_S = 600.0                          # the longest wait for a branch's answer; the slowest sampling takes minutes
 _claimed: dict[int, float] = {}          # pid -> gb of the branches still running
 _free_before = 0.0                       # free memory when the first of them started
@@ -47,9 +50,19 @@ def free_gb() -> float:
     return next((int(x.split()[1]) / 2**20 for x in lines if x.startswith('MemAvailable:')), 0.0)
 
 
+def held_gb() -> float:
+    """What this process holds now; 0 where that cannot be read (there nothing runs beside anyway)."""
+    try:
+        pages = int(Path('/proc/self/statm').read_text().split()[1])
+    except OSError:
+        return 0.0
+    return pages * os.sysconf('SC_PAGE_SIZE') / 2**30
+
+
 def room_gb() -> float:
     claimed, limit = sum(_claimed.values()), os.environ.get(LIMIT_ENV)
     room = min(free_gb(), _free_before - claimed) if _claimed else free_gb()
+    room = min(room, CEILING_GB - held_gb() - claimed)
     return room if limit is None else min(room, float(limit) - claimed)
 
 
