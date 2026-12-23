@@ -542,6 +542,33 @@ def briefed(j):
     j.shop.use('read', {'path': 'agent/skills/shanks.md'})
 
 
+def test_a_change_round_starts_from_the_accepted_piece_or_says_why_not():
+    with tempfile.TemporaryDirectory() as d:
+        for name, first, why, taken in (('unopened', None, None, False), ('rewritten', 'write', None, False),
+                                        ('opened', 'read', None, True), ('afresh', None, 'the wish is another ring', True)):
+            (Path(d) / name).mkdir()
+            j, _ = job(Path(d) / name, [], order=RING | {'earlier': 'a piece was accepted before', 'wishes': ['thinner']})
+            seen = []
+            j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: seen.append(1) or {
+                'accepted': False, 'reasons': ['checked'], 'folder': str(j.folder)}})()
+            (j.bench / 'build.py').write_text('accepted = 1')
+            (j.bench / 'reading.yaml').write_text(READING)
+            if first == 'read':
+                j.shop.use('read', {'path': 'build.py'})
+            if first == 'write':                              # read only after it was written over: too late
+                j.shop.use('write', {'path': 'build.py', 'text': 'x = 1'})
+                j.shop.use('read', {'path': 'build.py'})
+            j.shop.use('brief', {})
+            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            try:
+                j.shop.use('hand_over', {'notes': ''} | ({'afresh': why} if why else {}))
+            except workshop.ToolError as e:
+                assert not taken and 'build.py' in str(e) and '`afresh`' in str(e), (name, e)
+            assert bool(seen) == taken, name
+            if why:
+                assert any(r.get('why') == why for r in j.shop._known()), 'the reason goes with the piece'
+
+
 def test_nothing_is_handed_over_before_the_knowledge_was_used():
     def refused():
         try:

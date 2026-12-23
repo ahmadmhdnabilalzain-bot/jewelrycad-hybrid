@@ -255,15 +255,34 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   JB-01: [fixed, 969e8e7, "test_handed_over::test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice"]
   JB-02: [fixed, ea125ad, "test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells"]
   JB-03: [fixed, 8124df0, "test_handed_over::test_the_order_goes_in_as_the_customer_left_it"]
-  JB-04: [fixed, 165abd2, "test_handed_over: the agent is told of the accepted piece, the log says if it opened it; no real model run yet"]
-  JB-05: [open, "the agent gets only the time left (969e8e7) and model calls are cut at it; no test of that, and 16 pictures run outside it, longer than the 130 min job limit by measured per-view times: the run would be killed", 30]
+  JB-04: [fixed, "165abd2 d026f5eb 2a32cfc3", "test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL. No real model run yet"]
+  JB-05: [open, "the run now stops late pictures and keeps the checked files; test_handed_over slow-step test; times.json per order. Open: no timed real run yet, the split of the hour waits for heavy-piece times, a late hand-over is cut at the hour with the step named", 20]
   JB-06: [fixed, f1d06ba, "test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer"]
-  JB-07: [open, "engine.yml installs bwrap and raises the memory cap (969e8e7); never run on a runner", 10]
+  JB-07: [prepared, 969e8e7, "unproven until the first run: engine.yml installs bwrap, gives the sandbox its 14 GB; test_contract section 13 reads it. No JEWELLER_MODEL needed: model.py defaults to the founder's model"]
   JB-08: [fixed, 055c625, "test_contract, 'Checking the piece' once the agent has handed over"]
   JB-09: [fixed, 6cd6e67, "test_handed_over, field_report on what the app keeps of a delivery"]
   JB-10: [fixed, 969e8e7, "test_handed_over, run_stage to done with a scripted model and the real delivery"]
-  JB-11: [open, "the old path stays the default until the lead switches; delete it after that", 90]
+  JB-11: [waits_for_the_switch, "no switch and no deletion without the founder's yes after the designs are proven; what goes and what stays is under after_switch", 90]
   NOTESB-03: [not_worth, "only the old mesh path, which goes with JB-11"]
   NOTESB-04: [not_worth, "moot: customers do not take the mesh path"]
   KNOWDATA-08: [not_worth, "only the old CAD path, which goes with JB-11"]
-  TOOLS-01: [fixed, "6d1ab188 f0052b1a e15208e9", "test_contract sections 7 and 13 hold on this tip; web/tests/engine/contract.spec.ts not run here"]
+  TOOLS-01: [fixed, "6d1ab188 f0052b1a e15208e9", "test_contract sections 7 and 13 hold on this tip; web/tests/engine/contract.spec.ts 25 passed"]
+
+after_switch:    # JB-11. Nothing here is deleted before the switch.
+  goes:
+    - engine/retry.py guarded_job, LADDER, callback_body (Budget stays)
+    - engine/escalate.py (called by retry's ladder and by job.py's build steps)
+    - engine/job.py run_job's mesh and CAD build steps
+    - engine/verify.py as the build's delivery gate
+    - engine/changes.py settle
+    - engine/variations.py to_image_to_3d, choose, variation_spec (tests only today)
+    - engine/pipeline.py build_ring (tools/ only today)
+    - engine/regression.py (needs retry.guarded_job; goes or moves to the agent with tools/regression_release.py)
+  stays:
+    - engine/contract.py, deadline.py, saved_work.py, photo_gate.py, variations.run_job, field_report.py
+    - engine/understand.py with job.step_recommend, policy_input, target_id_mm (the analyze stage)
+    - engine/changes.py's reading of wishes, tripo_cache.py, tripo_settings.py
+    - engine/synth.py (makes test pictures)
+  also_uses_the_old_modules:    # move or retire with them
+    - engine/handed_over.py, render_schedule.py and bench/crevices.py import job
+    - tools/launch_gate*.py, proof_run.py, cad_*.py and the calibration tools

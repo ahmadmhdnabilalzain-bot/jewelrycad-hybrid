@@ -533,6 +533,12 @@ assert longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits
 assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the hour begins before the install
 assert longest["env"]["TRIPO_CACHE"] == "off"  # a customer's mesh never goes to the public cache
 assert longest["env"]["JOB_RENDER_VISION"] == "anthropic"  # JUDGE-09
+# JB-07: with the agent on, the runner has its sandbox before the stage runs, and lets it have the memory it asks for
+steps = job["steps"]
+walls = next(s for s in steps if "bubblewrap" in s.get("run", ""))
+assert steps.index(walls) < steps.index(longest) and "ENGINE_AGENT_BUILD == 'on'" in walls["if"], walls
+from jeweller import workshop  # noqa: E402
+assert f'= on ]; then ulimit -v {workshop.MEMORY_GB * 2**20};' in longest["run"], longest["run"]
 
 APP.server.shutdown()
 print("test_contract: all checks passed")

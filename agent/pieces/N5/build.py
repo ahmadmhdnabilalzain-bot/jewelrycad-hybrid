@@ -140,7 +140,7 @@ def chain(cam) -> list[tuple[str, trimesh.Trimesh]]:
 def build_piece() -> Piece:
     cam = photo_camera()
     metal, gems = build_head()
-    order = checklist.Order('necklace', '18k', 'rose', design='N5')
+    order = checklist.Order('necklace', '18k', 'rose', design='N5', length_mm=450.0)
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)], tuple(chain(cam)))
 
 

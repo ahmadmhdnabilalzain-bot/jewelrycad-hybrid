@@ -11,6 +11,7 @@ import functools
 import hashlib
 import io
 import json
+import zipfile
 import math
 import os
 import re
@@ -464,6 +465,101 @@ def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
     print('ok test_the_record_says_whether_the_accepted_piece_was_opened')
 
 
+def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Path, root: Path):
+    """The customer sees first what changed without being asked: how much of the surface moved, and where."""
+    band = trimesh.creation.annulus(8.0, 9.5, 2.0, sections=128)
+    bead = trimesh.creation.icosphere(subdivisions=3, radius=1.0)
+    bead.apply_translation((0.0, 9.5, 0.0))
+    same, added = H.moved(band, band), H.moved(band, trimesh.util.concatenate([band, bead]))
+    assert all(same[k]['share'] == 0 and same[k]['box'] is None for k in ('new_or_moved', 'gone_or_moved')), same
+    assert added['gone_or_moved']['share'] == 0 and 0 < added['new_or_moved']['share'] < 0.2, added
+    low, high = added['new_or_moved']['box']
+    assert low[1] > 8 and high[1] > 10 and -1.1 < low[0] < high[0] < 1.1, 'and it says where'
+
+    (job / 'handover/try_1/sizes.yaml').write_text('- {name: band.width, mm: 2.0}\n')
+    H.keep_accepted(job, root / 'kept')                       # the next round needs the accepted file itself
+    assert (root / 'kept/sizes.yaml').is_file(), 'and the sizes its build.py takes its figures from'
+
+    stl = next((job / 'handover/try_1/standard').glob('*.stl'))
+    assert (root / 'kept/piece.stl').read_bytes() == stl.read_bytes()
+    again = root / 'measured'
+    shutil.copytree(job, again, symlinks=True)
+    shutil.copyfile(root / 'kept/piece.stl', again / 'accepted.stl')
+    assert H.moved_since_accepted(again)['new_or_moved']['share'] == 0
+    print('ok test_what_a_change_round_moved_is_measured_against_the_accepted_file')
+
+
+def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job: Path, root: Path):
+    """JB-05: pictures that outlast the job's clock are stopped by the run itself, which hands the order to us,
+    says what is missing; the record says where the time went."""
+    class Delivered:                                                # the agent is done: what it handed over is there
+        def __init__(self, folder, *a):
+            self.folder = folder
+
+        def run(self):
+            shutil.copytree(job / 'handover', self.folder / 'handover')
+            shutil.rmtree(self.folder / 'handover/try_1/catalogue', ignore_errors=True)
+            attempt = str(self.folder / 'handover/try_1')
+            (self.folder / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': attempt}))
+            return {'status': 'delivered'}
+
+    real_job, real_render = L.Job, R.render_job
+
+    def slow(*a, **k):
+        subprocess.run(['sleep', '90'])                             # the planted slow step
+        return real_render(*a, **k)
+
+    events, said = [], C.say
+    C.say = lambda event, **k: (events.append(event), said(event, **k))
+    L.Job, R.render_job = Delivered, slow
+    before = 60 * 60 + 15 * 60 - 40                                 # the job's clock: 40 s of picture time are left
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - before)
+    try:
+        began = time.time()
+        server, out = build_run(root, 'slow_run', Scripted())
+    finally:
+        L.Job, R.render_job, C.say = real_job, real_render, said
+        os.environ.pop('ENGINE_STARTED_AT')
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s for the slow step'
+    assert out['report']['status'] == 'finalizing', out               # never a failure to the customer
+    assert 'PICTURES_LATE' in events, events                          # written in the run's log
+    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
+        names = z.namelist()
+        times = json.loads(z.read('agent/times.json'))
+    assert any(n.startswith('agent/handover/try_1/standard/') and n.endswith('.stl') for n in names), names
+    assert {'photo_check', 'design', 'pictures'} <= set(times['seconds']), times
+    assert {'sign_off', 'judge', 'lighter'} <= set(times['hand_overs'][0]), times
+    print('ok test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept')
+
+
+def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
+    """JB-05: a late hand-over is stopped at the hour; what is finished is kept and we are told the step it was in."""
+    real = (Handover.check, L.Workshop._lessons_written, L.Workshop._unused)
+
+    def never_signs(self, out, notes):
+        with self._timed('sign_off'):
+            subprocess.run(['sleep', '120'])                        # the planted slow step
+
+    Handover.check, L.Workshop._lessons_written, L.Workshop._unused = never_signs, lambda self: None, lambda self: None
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - 60 * 60 + 20)      # 20 s of the hour are left
+    turns = [[('write', {'path': 'build.py', 'text': 'x = 1'})], [('hand_over', {'notes': ''})]]
+    try:
+        began = time.time()
+        server, out = build_run(root, 'cut', Scripted(*turns))
+    finally:
+        Handover.check, L.Workshop._lessons_written, L.Workshop._unused = real
+        os.environ.pop('ENGINE_STARTED_AT')
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s past the hour'
+    assert out['report']['status'] == 'cannot_be_made', out      # the app shows the customer `finalizing` (rule 50)
+    told = [r['message'] for r in server.reports if r.get('status') == 'cannot_be_made']
+    assert told and all(w in told[-1] for w in ('not_finished', 'hand_over', 'sign_off')), server.reports
+    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
+        assert {'agent/bench/build.py', 'agent/result.json', 'agent/times.json'} <= set(z.namelist()), z.namelist()
+    print('ok test_a_hand_over_that_runs_past_the_hour_is_cut_there')
+
+
 def test_a_mistyped_setting_is_not_taken_for_off():
     os.environ['ENGINE_AGENT_BUILD'] = 'yes'
     try:
@@ -533,10 +629,13 @@ if __name__ == '__main__':
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
         test_a_replaced_run_makes_no_more_model_calls(root)
+        test_a_hand_over_that_runs_past_the_hour_is_cut_there(root)
         test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
         test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
+        test_what_a_change_round_moved_is_measured_against_the_accepted_file(job, root)
         test_pictures_that_run_out_of_time_keep_the_stl(job, root)
+        test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job, root)

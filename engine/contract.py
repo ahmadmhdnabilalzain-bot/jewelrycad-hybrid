@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import sys
 import tempfile
 import threading
@@ -44,7 +45,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import pieces  # noqa: E402
 import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
-from deadline import Deadline  # noqa: E402
+from deadline import Deadline, OutOfTime  # noqa: E402
 from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
 
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
@@ -956,8 +957,11 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
         asked['earlier'] = EARLIER
     L.new_job(job_dir, photo, asked)
     if accepted.is_dir():
-        for name in ('build.py', 'reading.yaml'):
-            shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        for name in ('build.py', 'reading.yaml', 'sizes.yaml'):
+            if name != 'sizes.yaml' or (accepted / name).is_file():    # a piece accepted before sizes were listed
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if (accepted / 'piece.stl').is_file():                         # outside the bench: to measure against
+            shutil.copyfile(accepted / 'piece.stl', job_dir / 'accepted.stl')
     elif params.get('changes'):
         say('NO_ACCEPTED_PIECE', what='changes were asked and the piece starts from the photo')
     return asked
@@ -978,6 +982,51 @@ def accepted_piece_opened(job_dir: Path) -> bool:
     return False
 
 
+def took(job_dir: Path, step: str, since: float, run_id: str):
+    """Where the order's hour goes: <job>/times.json, kept with the saved work, seconds added up over lost runs; each
+    hand-over's own steps (rebuild, sign-offs, judge) beside them. The public log gets the same numbers."""
+    if not job_dir.is_dir():                                           # a photo that was declined has no record
+        return
+    record = job_dir / 'times.json'
+    times = json.loads(record.read_text()) if record.exists() else {'seconds': {}}
+    spent = time.time() - since
+    times['seconds'][step] = round(times['seconds'].get(step, 0) + spent, 1)
+    tries = sorted(job_dir.glob('handover/try_*/handover.json'), key=lambda p: int(p.parent.name[4:]))
+    times['hand_overs'] = [json.loads(p.read_text())['seconds'] for p in tries]
+    record.write_text(json.dumps(times, indent=1))
+    say('step_took', run=run_id, step=step, seconds=round(spent, 1))
+
+
+CLOSE_SECONDS = 30                      # a job whose time is up still gets this long to end by itself
+
+
+@contextlib.contextmanager
+def cut_at(by: float):
+    """OutOfTime in this thread at `by` (time.time()), whatever it waits for: a tool, a check, the judge. A single call into
+    native code ends first. Not deadline.watched: the agent's job, its model meter and its app stay in this process."""
+    def cut(*_):
+        raise OutOfTime("the job's time is over")
+    before = signal.signal(signal.SIGALRM, cut)
+    signal.setitimer(signal.ITIMER_REAL, max(by - time.time(), 0.01))
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
+
+
+def step_cut(job) -> str:
+    """The tool the agent's job was in, for us to read: its last call, and for a hand-over the checker's steps."""
+    lines = job.talk.read_text(encoding='utf-8').splitlines() if job.talk.exists() else []
+    calls = [block for line in lines
+             for block in json.loads(line)['message']['content'] if block.get('type') == 'tool_use']
+    if not calls:
+        return 'designing'
+    if calls[-1]['name'] != 'hand_over':
+        return calls[-1]['name']
+    return f'hand_over ({", ".join(job.shop.handover.seconds) or "started"})'
+
+
 def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadline: Deadline, model=None) -> dict:
     """The build stage by the jeweller agent, in the design's saved work, so that a run that was lost goes on from its
     last turn: nothing is bought twice, and time and money already spent count to the same limits."""
@@ -991,6 +1040,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     build = saved_work.folder('build', work)
     saved_work.same_order(work, saved_work.key_of(photo, order={k: applied.get(k) for k in ORDER_FIELDS}, wishes=wishes))
     job_dir = build / saved_work.AGENT
+    since = time.time()
     if not (job_dir / 'order.json').exists():                        # else the agent goes on where it was
         progress.step(STEP_PLAIN['photo_gate'], 0.05, 'reading')
         gate = G.check_many([photo], method=params.get('gate_method') or 'auto')
@@ -1007,6 +1057,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     forms.mkdir(parents=True, exist_ok=True)
     if not (job_dir / 'forms').exists():
         (job_dir / 'forms').symlink_to(Path('..') / saved_work.PAID['build'] / 'forms')
+    took(job_dir, 'photo_check', since, progress.app.run_id)
     state = job_dir / 'state.json'
     used = json.loads(state.read_text())['seconds'] if state.exists() else 0
     minutes = min(L.Limits.minutes, (used + max(deadline.stl_by - time.time(), 0)) / 60)
@@ -1021,18 +1072,34 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
             raise NotCurrent('progress')
         return ask(*a, **k)
     model.say = ask_while_wanted
-    made = L.Job(job_dir, order, model, L.Limits(minutes=minutes)).run()
+    since = time.time()
+    job = L.Job(job_dir, order, model, L.Limits(minutes=minutes))
+    try:
+        with cut_at(max(deadline.stl_by, time.time() + CLOSE_SECONDS)):
+            made = job.run()
+    except OutOfTime:                                                  # what is on disk stays; we are told where it stood
+        step = step_cut(job)
+        say('CUT_AT_THE_HOUR', run=progress.app.run_id, step=step)
+        made = job.close({'status': 'not_finished', 'why': f'the hour ended during {step}'})
+    took(job_dir, 'design', since, progress.app.run_id)                # its own checks and hand-overs included
     if 'earlier' in order:                                             # a change round: was the accepted piece used?
         say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
     if made['status'] != 'delivered':
         return not_delivered(made)
     progress.step('Drawing your pictures', 0.8, 'pictures')
     H.keep_accepted(job_dir, build / saved_work.ACCEPTED)   # saved first: late pictures must not lose the piece
+    if (job_dir / 'accepted.stl').is_file():                           # what changed, asked for or not
+        moved = H.moved_since_accepted(job_dir)
+        (job_dir / 'against_accepted.json').write_text(json.dumps(moved, indent=1))
+        say('against_accepted', run=progress.app.run_id, **moved)
+    since = time.time()
     try:
         H.render(job_dir, params.get('weight_version') or 'recommended', by=deadline.pictures_by)
     except H.PicturesLate as e:
         say('PICTURES_LATE', why=str(e))
         return finalizing({})
+    finally:
+        took(job_dir, 'pictures', since, progress.app.run_id)
     out = handed_over_build(job_dir, params, work)
     progress.step('Uploading your renders and files', 0.97, 'pictures')
     return out

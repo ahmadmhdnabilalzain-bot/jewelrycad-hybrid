@@ -163,13 +163,41 @@ def _renders(drawn: Path, stl: Path, into: Path, version: str) -> list[str]:
     return pictures
 
 
+def moved(before, after, tol_mm: float = 0.05, points: int = 20000) -> dict:
+    """What differs between two solids in the same coordinates: the share of each surface that lies more than `tol_mm`
+    from the other, how far at most, and the box around it."""
+    import trimesh
+    out = {}
+    for name, surface, other in (('new_or_moved', after, before), ('gone_or_moved', before, after)):
+        p, _ = trimesh.sample.sample_surface(surface, points, seed=1)
+        d = trimesh.proximity.closest_point(other, p)[1]
+        far = p[d > tol_mm]
+        out[name] = {'share': round(len(far) / points, 4), 'max_mm': round(float(d.max()), 3),
+                     'box': [far.min(0).round(2).tolist(), far.max(0).round(2).tolist()] if len(far) else None}
+    return out
+
+
+def _standard_stl(job_dir: Path) -> Path:
+    attempt, rep = _signed_off(job_dir)
+    return attempt / 'standard' / Path(rep['files']['stl']).name
+
+
+def moved_since_accepted(job_dir: Path) -> dict:
+    """`moved`, from the accepted piece this change round started from to what it delivers."""
+    import trimesh
+    load = lambda path: trimesh.load(path, force='mesh')
+    return moved(load(job_dir / 'accepted.stl'), load(_standard_stl(job_dir)))
+
+
 def keep_accepted(job_dir: Path, to: Path) -> None:
-    """The delivered piece's script, reading and order -> `to`, for the next change round."""
+    """The delivered piece's script, reading, order and standard STL -> `to`, for the next change round."""
     attempt, _ = _signed_off(job_dir)
     shutil.rmtree(to, ignore_errors=True)
     to.mkdir(parents=True)
-    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json'):
+    sizes = [attempt / 'sizes.yaml'] if (attempt / 'sizes.yaml').is_file() else []   # build.py takes its sizes from it
+    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json', *sizes):
         shutil.copyfile(source, to / source.name)
+    shutil.copyfile(_standard_stl(job_dir), to / 'piece.stl')
 
 
 def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
