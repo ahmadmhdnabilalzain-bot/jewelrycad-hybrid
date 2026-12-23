@@ -80,6 +80,10 @@ MAX_CUT_THICK = 1.8  # piece thickness at the frame / its median stroke width (r
                      # leaving the frame ≈ 1 stroke; cut-through drops and bodies ≥ 2.55)
 MAX_SKIN_COVER = 0.50  # share of the piece's hull covered by smooth skin
 MAX_OCCLUDED = 0.25  # view reading: share of the piece hidden
+MIN_PX_PER_MM = 32  # what the photo resolves on a piece of known size. Founder (#115): the Met 15.95.33 photos (25, 30)
+                    # are too unclear to judge on; the accepted ones have 34 and more
+HALF_LOSS = 0.14  # a picture that loses under this share of its fine detail at half size holds none at full size
+                  # (enlarged or soft). Six Met photos: 0.17-0.37 as taken, 0.06-0.12 enlarged twice
 
 REQUESTS = {
     "resolution": "Please upload a larger or closer photo: the piece is too small in this one to see its details.",
@@ -91,6 +95,8 @@ REQUESTS = {
     "visibility": "Please upload a photo where the piece is not covered (by a hand, hair or clothing), "
                   "or add a side/back view so every side of the piece can be seen.",
     "no_piece": "Please upload a photo of the piece on a plain background: we could not find the piece in this one.",
+    "detail": "Please take the photo again, closer, in daylight without flash: the small details of the piece "
+              "do not show in this one.",
 }
 
 
@@ -143,6 +149,26 @@ def blur_sigma(gray: np.ndarray, region: np.ndarray, probe: float = PROBE_SIGMA)
         return float("inf")
     r = e0 / e1
     return float(probe / np.sqrt(max(r * r - 1.0, 1e-9)))
+
+
+def resolved_px(gray: np.ndarray, region: np.ndarray) -> float:
+    """The piece's long side in pixels that hold detail: halved for as long as halving loses next to
+    nothing, so enlarging a picture does not raise it."""
+    px = float(max(gray.shape))
+    while min(gray.shape) >= 64 and region.any():
+        im = Image.fromarray(gray.astype(np.float32), "F")
+        lost = []
+        for s in (0.5, 0.125):
+            small = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+            back = np.asarray(small.resize(im.size, Image.BICUBIC))
+            lost.append(float(np.sqrt(((gray - back)[region] ** 2).mean())))
+        if lost[0] >= HALF_LOSS * lost[1]:
+            break
+        half = (im.width // 2, im.height // 2)
+        gray = np.asarray(im.resize(half, Image.LANCZOS))
+        region = np.asarray(Image.fromarray(region.astype(np.uint8) * 255).resize(half, Image.NEAREST)) > 127
+        px /= 2
+    return px
 
 
 def skin_mask(rgb: np.ndarray) -> np.ndarray:
@@ -223,8 +249,10 @@ def _edge_touch(mask: np.ndarray) -> float:
 # ---------------------------------------------------------------------------------------------------------
 
 
-def check(photo, view: dict | None = None, method: str = "auto", download: bool = True) -> GateResult:
-    """Gate one photo (path or PIL image). `view` is the understanding step's view reading (optional)."""
+def check(photo, view: dict | None = None, method: str = "auto", download: bool = True,
+          size_mm: float | None = None) -> GateResult:
+    """Gate one photo (path or PIL image). `view` is the understanding step's view reading (optional). `size_mm` is
+    the piece's largest dimension, when known; without it the detail on the piece cannot be judged and is not."""
     rgb, alpha = P.load(photo)
     flat = P.composite(rgb, alpha) if alpha is not None else rgb
     H, W = rgb.shape[:2]
@@ -256,6 +284,11 @@ def check(photo, view: dict | None = None, method: str = "auto", download: bool 
     region = ndimage.binary_dilation(cm, iterations=3)
     sig = blur_sigma(crop.astype(np.float32), region)
     checks.append(Check("sharpness", sig <= MAX_BLUR_SIGMA, round(sig, 3), f"edge blur σ ≤ {MAX_BLUR_SIGMA} px", "sharpness"))
+
+    if size_mm:
+        ppm = resolved_px(luminance(flat[y0:y1, x0:x1]).astype(np.float32), mask[y0:y1, x0:x1]) / size_mm
+        checks.append(Check("detail", ppm >= MIN_PX_PER_MM, round(ppm, 1),
+                            f"≥ {MIN_PX_PER_MM} resolved px per mm on the piece", "detail"))
 
     # exposure, on the piece itself (the eroded mask: no background, no anti-aliased edge)
     inner = ndimage.binary_erosion(mask, iterations=2)
@@ -316,7 +349,8 @@ class MultiGate:
                 "results": [r.to_json() for r in self.results]}
 
 
-def check_many(photos, views: list[dict | None] | None = None, method: str = "auto", download: bool = True) -> MultiGate:
+def check_many(photos, views: list[dict | None] | None = None, method: str = "auto", download: bool = True,
+               size_mm: float | None = None) -> MultiGate:
     """Gate a customer's photos (1–3). The job goes ahead when ANY photo passes: the first passing photo with
     the largest piece is the primary input, the other passing ones are extra views; failing extras are dropped
     without declining the job. When the main photo passes but its view reading lists hidden key sides, a
@@ -326,7 +360,7 @@ def check_many(photos, views: list[dict | None] | None = None, method: str = "au
     for ph, v in zip(photos, views):
         # hidden sides are judged over all photos together, below
         v1 = {k: val for k, val in (v or {}).items() if k != "hidden_key_sides"} if v else v
-        results.append(check(ph, v1, method, download))
+        results.append(check(ph, v1, method, download, size_mm))
     passing = [i for i, r in enumerate(results) if r.ok]
     hidden = any((v or {}).get("hidden_key_sides") for v in views)
     if passing and hidden and len(passing) < 2:

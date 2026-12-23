@@ -140,4 +140,25 @@ mg = G.check_many([pg, pg2], views=[{"hidden_key_sides": ["back"]}, None], metho
 assert mg.ok and sorted([mg.primary] + mg.extra_views) == [0, 1], mg.to_json()["primary"]
 assert isinstance(mg.to_json()["results"][0]["checks"], list)
 
+# 9. what the photo resolves on a piece of a known size, not the size of the file (founder, #115). The bracelet of the
+# Met 15.95.33 photos was refused at 25 and 30 px/mm; the pictures that are asked to pass have 34 and more.
+# A picture as a camera takes one: detail at every scale, the lens's blur over piece and background alike, grain. A
+# drawn picture, with hard edges and no grain, loses too little to show that it was enlarged. The piece is 480 px long
+rng = np.random.default_rng(0)
+freq = np.hypot(np.fft.fftfreq(H)[:, None], np.fft.rfftfreq(W)[None, :])
+freq[0, 0] = 1
+tex = np.fft.irfft2(np.fft.rfft2(rng.normal(size=(H, W))) / freq, s=(H, W))
+tex = 0.6 + 0.15 * (tex - tex.mean()) / tex.std()
+taken = np.where(m[..., None], tex[..., None] * np.array([0.95, 0.75, 0.30]), 0.88)
+sharp = img(ndimage.gaussian_filter(taken, (0.7, 0.7, 0)) + rng.normal(0, 0.01, (H, W, 1)))
+assert gate(np.asarray(sharp, np.float32) / 255, size_mm=None).ok, "no size known: nothing to judge the detail by"
+assert gate(np.asarray(sharp, np.float32) / 255, size_mm=10.0).ok
+expect_fail(G.check(sharp, method=M, size_mm=25.0), "detail", "too few pixels per mm")
+for k in (2, 3):
+    bigger = sharp.resize((W * k, H * k), Image.BICUBIC)
+    r = G.check(bigger, method=M, size_mm=25.0)
+    expect_fail(r, "detail", f"enlarged {k} times")
+assert "without flash" in G.REQUESTS["detail"]
+assert not G.check_many([sharp], method=M, size_mm=25.0).ok
+
 print("photo_gate self-check OK")
