@@ -14,7 +14,7 @@ rows from casting_rules):
 - **Weight** of the same model goes with density: platinum 950 is 2.0 x silver. Quote each metal from `weights_g`.
 - **Claw or bezel in platinum or silver: no sourced size is known.** A bench forum says platinum alloys are much softer
   than gold and must be substantially thicker ([Orchid](https://orchid.ganoksin.com/t/platinum-engagement-ring/8350), one
-  jeweller). Say so and ask the caster; do not quote the table's judgements as figures.
+  jeweller). No source: design heavier than the gold claw, write the size on the spec sheet as ours for the caster and setter to confirm.
 - **One model for two metals**: build to the thicker floor of the two (judgement).
 - **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls
   down to the floor. Never take it from claws, shank bottom or hinges (judgement).
