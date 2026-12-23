@@ -219,3 +219,13 @@ sources:
   cooksongold.text_detail: {title: "Cooksongold: precious metal casting design guidelines", url: "https://www.cooksongold.com/precious-metal-casting/design-guidelines", tier: B, access: snippet}
   laurenb.band_width: {title: "Lauren B: band thickness for an engagement ring", url: "https://laurenbjewelry.com/blog/band-thickness-for-your-diamond-engagement-ring", tier: C, access: snippet}
   pricescope.oval_prongs: {title: "Pricescope: solitaire 4 prong position", url: "https://www.pricescope.com/community/threads/solitaire-4-prong-position-placement.177921", tier: C, access: snippet}
+  itshot.solitaire: {title: "It's Hot: 18k solitaire listing with weight", url: "https://www.itshot.com/14k-gold-round-lab-diamond-engagement-ring-640ct-018409", tier: C, access: snippet}
+  madisondia.setting_weight: {title: "Madison Dia: setting gold weight guide", url: "https://www.madisondia.com/en/blogs/news/ring-setting-gold-weight-guide", tier: C, access: snippet}
+  serendipity.ring_grams: {title: "Serendipity Diamonds: grams of gold in an engagement ring", url: "https://www.serendipitydiamonds.com/blog/how-many-grams-of-gold-are-in-an-engagement-ring/", tier: C, access: snippet}
+  walmart.halo: {title: "Majesty Diamonds 18k halo ring listing", url: "https://www.walmart.com/ip/719717615", tier: C, access: snippet}
+  mira.halo: {title: "Mira Jewelry Design: 18k halo ring", url: "https://www.mirajewelrydesign.com/products/18k-yellow-gold-6-5-mm-diamond-halo-engagement-ring", tier: C, access: snippet}
+  ebay.halo_3row: {title: "eBay: 18k halo three row band listing", url: "https://www.ebay.com/itm/157106935180", tier: C, access: snippet}
+  facebook.eternity: {title: "Marketplace listing: full eternity ring 3.2 mm", url: "https://www.facebook.com/groups/DavaoRealEstateMarket/posts/4602298910026806/", tier: C, access: snippet}
+  instagram.eternity: {title: "Seller post: radiant cut eternity band", url: "https://www.instagram.com/reel/DUZo1loj2j3/", tier: C, access: snippet}
+  usajewels.cluster: {title: "USA Jewels: 18k two stone cluster ring", url: "https://www.usajewels.com/rings/2-stone-cluster-diamond-ring/rovr-84798/drngprg8i2l13084798", tier: C, access: snippet}
+  ebay.cluster: {title: "eBay: 18k cluster ring listing with weight by size", url: "https://www.ebay.com/itm/267496149443", tier: C, access: snippet}

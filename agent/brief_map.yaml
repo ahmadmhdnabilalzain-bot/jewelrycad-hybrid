@@ -90,18 +90,22 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
   ring.cocktail.dome:
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?Pavé dome']
   ring.solitaire:
+    weight: ['knowledge/expert/design_vocabulary/design_craft.yaml#solitaire_ring_weight']
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Classic'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_classic.by_karat.{karat}'
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.solitaire.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.solitaire.hidden']
   ring.halo:
+    weight: ['knowledge/expert/design_vocabulary/design_craft.yaml#halo_ring_weight']
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Classic'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_classic.by_karat.{karat}'
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.halo.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.halo.hidden']
   ring.eternity:
+    weight: ['knowledge/expert/design_vocabulary/design_craft.yaml#eternity_ring_weight']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.eternity_band.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.eternity_band.hidden']
   ring.cluster:
+    weight: ['knowledge/expert/design_vocabulary/design_craft.yaml#cluster_ring_weight']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.cluster.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.cluster.hidden']
   bracelet:
     comfort: ['agent/CHECKLIST.md#Worn?Bracelet']

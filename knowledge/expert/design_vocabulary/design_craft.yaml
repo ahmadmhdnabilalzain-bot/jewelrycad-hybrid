@@ -242,3 +242,15 @@ white_and_rose_gold_alloying:
   text: "White gold is gold alloyed with palladium or nickel and usually rhodium plated; rose gold is gold alloyed with more copper; yellow uses silver and copper."
   basis: trade opinion, no source
   sources: [gk]
+solitaire_ring_weight:
+  text: "Weight of an 18k solitaire ring, from shop pages, a sanity range and never a target (listings may weigh the stones too): most engagement rings hold 3 to 5 g of gold; listings 5.9 g (large stone, size 6) and 2 g as the least a setter advises for a 1 ct head."
+  sources: [serendipity.ring_grams, itshot.solitaire, madisondia.setting_weight]
+halo_ring_weight:
+  text: "Weight of an 18k halo ring, shop listings, never a target (shops often weigh with the stones): 3.5 g (size 6.5, split shank), 6.0 g (size 7), 7.8 g (size 6.5, three rows)."
+  sources: [walmart.halo, mira.halo, ebay.halo_3row]
+eternity_ring_weight:
+  text: "Weight of an 18k full eternity band, sellers posts, never a target (stones included): 4.6 g (3.2 mm wide, size N) and 4.8 g (radiant cut, size 7). Weak sources."
+  sources: [facebook.eternity, instagram.eternity]
+cluster_ring_weight:
+  text: "Weight of an 18k cluster ring, shop listings, never a target (shops often weigh with the stones): 3.3 g (0.28 ct, sizes 4.75 to 10.25) and 5.8 g (two stone cluster, 1.31 ct)."
+  sources: [ebay.cluster, usajewels.cluster]
