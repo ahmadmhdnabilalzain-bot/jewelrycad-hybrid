@@ -13,6 +13,7 @@ First it reads build.py for sizes that are written twice (`written_twice`); that
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib.util
 import math
 import re
@@ -28,6 +29,7 @@ US_SIZE_MM = 0.8128                 # inner diameter from one US ring size to th
 MELEE_UNDER = 2.0                   # mm: a smaller stone steps by 0.1, a larger one by 0.5
 ANGLES = (90.0, 120.0, 180.0, 270.0, 360.0)
 PITCH_PLAY = 0.04                   # how far a link may differ from the photo's to make the length come out
+RECORD = 'follows.yaml'              # what the last run found, kept beside build.py
 SMALL = 4.0                         # mm: under this a literal repeats a size only under that size's name
 NAMES = {'finger': r'BORE|FINGER|(^|_)ID($|_)', 'length': r'LEN', 'stone': r'STONE|PAVE|MELEE|GEM|_D($|_)'}
 
@@ -213,6 +215,33 @@ def follow(folder: Path, photo, out: Path) -> list[dict]:
     return done
 
 
+# ---------------------------------------------------------------- what the sheet says
+
+def _as_built(folder: Path) -> str:
+    return hashlib.sha256(b''.join((folder / n).read_bytes() for n in ('build.py', sizes.FILE)
+                                   if (folder / n).is_file())).hexdigest()
+
+
+def record(folder: Path, done: list[dict], twice: list[str]) -> None:
+    """Keep what one run of `follow` found beside the piece, for its spec sheet."""
+    (folder / RECORD).write_text(yaml.safe_dump({
+        'as_built': _as_built(folder), 'follows': [r['row'] for r in done if not r['failures']],
+        'not': [r['row'] for r in done if r['failures']], 'open': twice}), encoding='utf-8')
+
+
+def said(folder: Path) -> tuple:
+    """The spec sheet's lines on other orders; () when `follow` was never run on this piece."""
+    kept = Path(folder) / RECORD
+    if kept.is_symlink() or not kept.is_file():
+        return ()
+    found = yaml.safe_load(kept.read_text(encoding='utf-8'))
+    if found['as_built'] != _as_built(Path(folder)):
+        return ('Other sizes: the build changed since bench.follow ran; nothing is proven. Never scale the file.',)
+    yes, no = (', '.join(map(str, found[k])) or 'none' for k in ('follows', 'not'))
+    return (f'Other sizes, built again by build.py (never scale the file). It follows: {yes}. It does not: {no}'
+            f'{" (that part is built anew)" if found["not"] else ""}.',)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) not in (2, 3):
         raise SystemExit('usage: python -m bench.follow <piece>/build.py [photo.png] out/')
@@ -221,7 +250,9 @@ def main(argv: list[str]) -> int:
     for line in twice:
         print('WRITTEN TWICE', line)
     bad = bool(twice)
-    for r in follow(script.parent, photo, out):
+    done = follow(script.parent, photo, out)
+    record(script.parent, done, twice)
+    for r in done:
         bad |= bool(r['failures'])
         print(f"{r['row']}: {r['old']:g} -> {r['new']:g} mm:", 'follows' if not r['failures'] else 'DOES NOT FOLLOW')
         for failure in r['failures']:

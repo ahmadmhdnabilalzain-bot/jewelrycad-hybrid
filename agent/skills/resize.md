@@ -45,7 +45,9 @@ Extra bracelet length in a clasp is plain rail; its claws stay round its stone.
 python -m bench.follow <piece>/build.py photo.png out/          (from engine/)
 ```
 
-It lists sizes typed again (`WRITTEN TWICE`, with the line), then changes each ordered size alone (finger two US sizes,
+Run it once before you hand over. It refuses nothing at the gate; it leaves `follows.yaml`, and the spec sheet then
+says which sizes the piece follows. It lists sizes typed again (`WRITTEN TWICE`, with the line: an open line for you
+to settle), then changes each ordered size alone (finger two US sizes,
 length 10 mm, stone 0.5, melee 0.1), builds and signs off each. `follows`: a checked piece again. `DOES NOT FOLLOW`:
 the failures say where; `also as ordered` marks one the piece has anyway. About a minute per size for a ring. A literal
 under 4 mm is only reported under a name that says stone, so a typed offset can hide from the list; the changed build

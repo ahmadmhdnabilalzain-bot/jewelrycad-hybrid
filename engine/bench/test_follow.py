@@ -100,6 +100,19 @@ def test_the_link_pitch_comes_from_the_ordered_length():
         raise AssertionError('a length that no whole number of links makes was accepted')
 
 
+def test_the_sheet_says_which_sizes_follow_and_forgets_when_the_build_changes():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / 'build.py').write_text('a = 1\n')
+        assert follow.said(folder) == (), 'a sheet claimed a check nobody ran'
+        follow.record(folder, [{'row': 'finger', 'old': 17.35, 'new': 18.976, 'failures': []},
+                               {'row': 'stone', 'old': 1.5, 'new': 1.6, 'failures': ['band.width 0.7 < 0.8']}], [])
+        line = ' '.join(follow.said(folder))
+        assert 'follows: finger' in line and 'not: stone' in line and 'never scale' in line, line
+        (folder / 'build.py').write_text('a = 2\n')
+        assert 'changed since' in ' '.join(follow.said(folder))
+
+
 def test_a_full_eternity_lays_its_stones_anew_on_a_new_size():
     small = channel_band.build(16.51, 'round', 2.0, 2.0, 1, True)[1]
     large = channel_band.build(18.14, 'round', 2.0, 2.0, 1, True)[1]
