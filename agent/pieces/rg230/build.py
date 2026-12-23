@@ -24,6 +24,10 @@ BORE = 17.35                                    # US 7
 SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
 FOOT, TOP = (1160, 519), (1151, 350)            # the tube: where it meets the finger, and its rim
 TIPS, BALL = 'ABCDE', 0.9                        # the curls whose last point is a ball, and its mm (a wire is 0.7)
+# Crevices where two forms all but touch (under 0.4 mm they fill in the casting): closed with a pad inside each, as the
+# photo shows them meet. (s, v, its mm) on the finger.
+JOINS = [(-4.55, -1.75, 0.6), (-1.55, -1.85, 0.6), (-0.54, -1.04, 0.6), (0.77, -4.73, 0.5), (-2.2, -4.1, 0.7),
+         (-0.95, -1.5, 0.5), (-1.7, -1.12, 0.6), (-1.02, -1.17, 0.5), (1.3, -4.7, 0.6), (-0.68, -1.45, 0.5)]
 STONE = 1.5                                     # mm, a brilliant: 126 px across at 102 px/mm, less the bezel's lip
 TRACE = {  # middle lines read on the photo, px
     'A': [(1008, 395), (964, 400), (878, 416), (815, 455), (755, 498), (717, 560), (712, 630), (737, 685), (790, 718),
@@ -66,11 +70,12 @@ def solid(cam, step: float = 0.04):
     band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
     scrolls = curves(cam)
     tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL)
-    metal = wires.solid(SCROLL, [*scrolls, tips], band, fillet=0.12, step=step)
+    joins = [strands.Dots(f'join {i}', [(a, b)], d) for i, (a, b, d) in enumerate(JOINS)]
+    metal = wires.solid(SCROLL, [*scrolls, tips, *joins], band, fillet=0.12, step=step)
     (s, v), rim, _ = tube(cam)
     foot = trace.Finger(BORE / 2 - 0.12)
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
-    setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.4)
+    setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.5, lip_wall=0.5)
     man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), [setting], max_faces=None)
     man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
     seat = setting.stones[0][1]
