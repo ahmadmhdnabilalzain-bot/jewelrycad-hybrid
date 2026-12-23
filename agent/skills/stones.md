@@ -293,7 +293,8 @@ it; where claws hide it, take the widest arc that shows. Marks on one stone, or 
 
 **Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), `places=` (where the stones' middles sit, from `clay.pick` or the camera's
 rays onto their plane: a slanted picture shortens the pitch, rg193 read 22 % low without), and per stone, where it shows, `table=` (two
-ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). The mark is never overruled. In a row the pitch less the
+ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). Always give `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml): each covers
+part of the girdle, so the size is then always flagged. The mark is never overruled. In a row the pitch less the
 gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
 table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
 `doubt` says "size uncertain: A to B mm" and the size stays as marked. Only where all agree does a melee size within
