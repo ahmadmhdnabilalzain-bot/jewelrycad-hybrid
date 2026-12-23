@@ -85,7 +85,7 @@ on an outline, so that shape, count and place are wrong only where the reading i
   library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.
   No claw or bead stands above a stone's table: the draft dresses them down to it.
 - **A domed body with an open back** (from a photo of the back, or the customer): `back: hollow` on the dome, 0.8 mm wall.
-- **A ring's band:** one outline does not measure its thickness (up to 19 % off) or surely its width (9 %). Ask the
+- **A ring's band:** one outline does not measure its thickness (up to 23 % off) or surely its width (10 %). Ask the
   thickness in mm and give it as `thickness_mm:` under `camera: ring:`. A second known length (a stone) goes in
   `scale:`: start.md says by how much the camera misses it.
 - **Shoulders that swell towards the head:** box them in `camera: ring: ignore` with the head (they are not plain band),

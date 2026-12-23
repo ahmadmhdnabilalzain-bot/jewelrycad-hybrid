@@ -793,11 +793,11 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_g
                f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
              '- the stones on the photo are not counted: write `Piece.photo_stones` (`[]` for none), or hand-over refuses',
-             *((['- the band\'s width was not measured: 26 of 54 drawn rings came within 3 %, the worst 9 % off']
+             *((['- the band\'s width was not measured: with the thickness given, 21 of 74 drawn rings came within 3 %, the worst 7 % off']
                 if thickness_given else
                 ['- **ASK** the customer: the band\'s thickness in mm at the bottom (or a side photo), then `thickness_mm:` under '
                  '`camera: ring:` and draft again. The band\'s width and thickness were not measured: one outline puts the '
-                 'thickness up to 19 % off and the width up to 9 %']) if any(p['shape'] == 'hoop' for p in parts) else []),
+                 'thickness up to 23 % off and the width up to 10 %']) if any(p['shape'] == 'hoop' for p in parts) else []),
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
               'if its back is open (ask, or a photo of the back), `back: hollow`'
