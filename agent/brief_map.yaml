@@ -336,8 +336,9 @@ parts:
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation.cad_default'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
-    skills: [agent/skills/filigree.md]
-    tools: ['engine/cad/ornaments.py', 'engine/surface_detail.py', 'engine/bench/units.py']
+    skills: [agent/skills/filigree.md, agent/LIBRARY.md]
+    tools: ['engine/bench/library/granules.py#dome', 'engine/bench/library/granules.py#field', 'engine/cad/ornaments.py',
+            'engine/surface_detail.py', 'engine/bench/units.py']
   - match: [texture]
     stage: 5
     fine: true
