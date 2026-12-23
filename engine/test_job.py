@@ -148,7 +148,7 @@ def install_fakes():
                                                                'thin_area_mm2': {'below_fail': 0.0}}}}, None
 
     sys.modules.update({
-        'preprocess': fake('preprocess', preprocess=preprocess, release_models=lambda: None),
+        'preprocess': fake('preprocess', preprocess=preprocess, open_photo=REAL_PRE.open_photo, release_models=lambda: None),
         'photo_gate': fake('photo_gate', check_many=check_many),
         'understand': fake('understand', understand=understand, AnthropicProvider=None),
         'recommend': fake('recommend', recommend=recommend, snap_stone=REAL_REC.snap_stone),
