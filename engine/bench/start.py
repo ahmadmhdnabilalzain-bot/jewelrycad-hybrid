@@ -242,7 +242,7 @@ def join(solids) -> trimesh.Trimesh:
     return _mesh(m3d.Manifold.batch_boolean(made, m3d.OpType.Add), 'build')
 
 
-def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float) -> list[dict]:
+def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float, on_plane) -> list[dict]:
     out, names = [], set()
     for e in spec['elements']:
         name, shape = str(e.get('name', '')), e.get('shape')
@@ -259,8 +259,8 @@ def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float) -> list[dict]:
             made['stones'] = []
             part['read'] = 'decided: polished beads, no stones'
         elif shape == 'stones':
-            got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked'], px_per_mm, e.get('table'), e.get('claws'))
-                   if 'marked' in e
+            got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked'], px_per_mm, e.get('table'), e.get('claws'),
+                                          on_plane(np.asarray(e['marked'], float).mean(1))) if 'marked' in e
                    else stones_on_photo.find_stones(np.asarray(cut), e['points']))
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
@@ -350,7 +350,11 @@ def start(folder) -> dict:
             turned = 'mark the camera (`camera: ring:` in elements.yaml). Until then this is a flat draft in the photo\'s plane'
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
-    parts = _parts_of(spec, cut, cam.px_per_mm)
+    r_in = order['inner_diameter_mm'] / 2 if ringed else None
+    top = r_in + cam.band['shape'][3] if ringed else 0.0
+    view = np.abs(cam.towards_viewer)                    # round the finger, an outline lies on the plane that the camera sees best
+    plane = ('side', 0.0) if ringed and view[1] > view[2] else ('top', round(float(top), 3))
+    parts = _parts_of(spec, cut, cam.px_per_mm, lambda px: _cast(cam, px, plane[0] == 'side', plane[1]))
     depth_lines = []
     if spec.get('depth'):
         if not marks or 'ring' in marks or not marks.get('focal_px'):
@@ -359,11 +363,8 @@ def start(folder) -> dict:
         depth_lines = twin_form.apply(cam, spec, parts)
     if any(p['shape'] == 'hoop' for p in parts) and not ringed:
         raise ValueError('a hoop is the band that `camera: ring:` finds: mark the camera first')
-    r_in = order['inner_diameter_mm'] / 2 if ringed else None
-    top = r_in + cam.band['shape'][3] if ringed else 0.0
-    for p in parts:                       # round the finger, an outline lies on the plane that the camera sees best
-        view = np.abs(cam.towards_viewer)
-        p['plane'] = ('side', 0.0) if ringed and view[1] > view[2] else ('top', round(float(top), 3))
+    for p in parts:
+        p['plane'] = plane
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
     heads = []
     for p in drawn if ringed else ():                    # a head stands over the finger's middle line: it takes the band there

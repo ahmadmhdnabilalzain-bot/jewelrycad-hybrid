@@ -232,6 +232,14 @@ def test_the_live_bench_builds_a_started_piece():
         assert made['changed'] == ['body'], made
 
 
+def test_marked_stones_get_their_places_on_the_plane_for_the_pitch():
+    cut = Image.new('RGBA', (400, 400), (200, 200, 200, 255))
+    spec = {'elements': [{'name': 'row', 'shape': 'stones', 'points': [[100, 100], [300, 100], [300, 300], [100, 300]],
+                          'marked': [[[180, y], [220, y]] for y in (170, 200, 230)]}]}
+    seen = start._parts_of(spec, cut, 20.0, lambda px: px * [1, 2075 / 30000])[0]['args']['stones']
+    assert [round(d) for *_, d in seen] == [40, 40, 40], seen
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

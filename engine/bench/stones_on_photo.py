@@ -636,13 +636,13 @@ GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in 
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
-def _checked_size(at: np.ndarray, edge: np.ndarray, px_per_mm: float, table, claws) -> tuple[np.ndarray, str]:
+def _checked_size(at: np.ndarray, edge: np.ndarray, px_per_mm: float, table, claws, places) -> tuple[np.ndarray, str]:
     """Each hand-marked edge held against a second measure: the pitch to the neighbours in a row, the table facet, the
     claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. Returns the
     sizes in px (a melee size where one lies in the range) and what is uncertain."""
     sizes, unsure = edge.copy(), []
-    for i, p in enumerate(at):
-        far = np.linalg.norm(at - p, axis=1)
+    for i in range(len(at)):
+        far = np.linalg.norm(places - places[i], axis=1) * px_per_mm
         like = (np.maximum(edge, edge[i]) < 1.3 * np.minimum(edge, edge[i])) & (far < 1.5 * np.maximum(edge, edge[i]))
         like[i] = False
         # neighbours need not touch, so the pitch only caps a size; a tilted view shortens it, so the longer of two counts
@@ -667,11 +667,13 @@ def _checked_size(at: np.ndarray, edge: np.ndarray, px_per_mm: float, table, cla
     return sizes, f'size uncertain: {said} ({len(unsure)} of {len(at)} stones)'
 
 
-def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None) -> Found:
+def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None, places=None) -> Found:
     """Stones a person marked, the same `Found` as `find_stones` gives: look at them with `over_photo`. ends: (n, 2, 2),
     per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises.
     px_per_mm: the camera's; with it each edge is held against a second measure (`_checked_size`) and `doubt` says what
-    is uncertain. table, claws: per stone, the two ends of the table facet, of the inner tips of two facing claws; or None."""
+    is uncertain. table, claws: per stone, the two ends of the table facet, of the inner tips of two facing claws; or None.
+    places: (n, 2 or 3) mm, where the stones' middles sit (clay.pick, or the camera's rays onto their plane), for the
+    pitch: a slanted picture shortens it. None: the picture's own, face-on."""
     _, poly = _checked(rgba, outline_px)
     pairs = np.asarray(ends, float)
     if pairs.ndim != 3 or pairs.shape[1:] != (2, 2) or not len(pairs):
@@ -691,7 +693,10 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
     for name, extra in (('table', table), ('claws', claws)):
         if extra is not None and len(extra) != len(at):
             raise ValueError(f'stones_on_photo.marked: {len(extra)} {name} marks for {len(at)} stones, give None where none')
-    sizes, doubt = _checked_size(at, across, px_per_mm, table, claws)
+    places = at / px_per_mm if places is None else np.asarray(places, float)
+    if len(places) != len(at):
+        raise ValueError(f'stones_on_photo.marked: {len(places)} places for {len(at)} stones')
+    sizes, doubt = _checked_size(at, across, px_per_mm, table, claws, places)
     return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt)
 
 

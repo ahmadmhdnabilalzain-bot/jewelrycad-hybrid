@@ -563,6 +563,15 @@ def test_the_longer_pitch_counts_because_a_tilted_view_only_shortens_it():
     assert np.allclose(got.seen_px[1], 40), got.seen_px
 
 
+def test_the_pitch_is_measured_where_the_stones_sit_not_in_a_tilted_picture():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    ends = [_across(200, y, 40) for y in (170, 200, 230)]                    # 30 px apart in the picture, seen at a slant
+    flat = S.marked(photo, OUTLINE, ends, px_per_mm=20)
+    assert np.allclose(flat.seen_px, 30, atol=3), flat.seen_px               # the picture's pitch cuts the size
+    there = S.marked(photo, OUTLINE, ends, px_per_mm=20, places=[(10, y) for y in (0, 2.075, 4.15)])
+    assert np.allclose(there.seen_px, 40) and not there.doubt, (there.seen_px, there.doubt)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
