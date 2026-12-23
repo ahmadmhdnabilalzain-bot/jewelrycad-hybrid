@@ -762,12 +762,12 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 # (engine/export.py's gem solids use the same frame).
 
 FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "wedge", "princess", "emerald", "radiant", "asscher",
-                "heart", "baguette", "lozenge")
+                "heart", "baguette", "lozenge", "trillion")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
 # 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43, lozenge 0.36). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
                 "cushion": 1.16, "wedge": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
-                "baguette": 1.044, "lozenge": 0.835}
+                "baguette": 1.044, "lozenge": 0.835, "trillion": 0.627}  # trillion: cut_proportions.csv tr_depth_kd
 CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # corner chamfer / W
 GALLERY = {
     # Openings in the basket wall, as a fraction of the stone width; the corner posts between them
@@ -807,6 +807,9 @@ def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
         raise ValueError(f"unknown cut {shape!r}; known: {FANCY_SHAPES}")
     if shape in ("round", "asscher"):
         L = W
+    if shape == "trillion":  # three bowed sides, a point at +x: the 3DM gem's own outline
+        import export
+        return export._outline(shape, L, W, n)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
     a, b = L / 2, W / 2
@@ -871,7 +874,7 @@ def fancy_girdle_height(shape: str, W: float, pavilion_deg: float = GEM["pavilio
 
 def seat_levels(shape: str, w: float) -> tuple[float, float]:
     """(girdle top above the seat plane, crown height) of a stone `w` wide; a cut without a pavilion of its own
-    (a cabochon, a trillion) counts as round."""
+    (a cabochon) counts as round."""
     zg = fancy_girdle_height(shape, w) if shape in PAVILION_REL else girdle_height(w)
     return zg + GEM["girdle"] * w, crown_height(w)
 

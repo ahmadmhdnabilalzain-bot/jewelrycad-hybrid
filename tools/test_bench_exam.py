@@ -10,6 +10,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import bench_exam as B  # noqa: E402
+from bench import judging  # noqa: E402
 
 PHOTO = {'path': 'x.png', 'sha256': 'a' * 64}
 ROW = {'id': 'p1', 'kind': 'ring', 'photo': PHOTO}
@@ -54,7 +55,7 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     first = exam(tmp, folder)
     assert has(first, 'sign_off.json: grams') and first['same'] == 'not judged' and not B.passes(first), first
     signed = json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())
-    signed['judged'] = {'same_piece': True, 'worst_difference': 'none', 'build': B.build_digest(folder)}
+    signed['judged'] = read_by(yes=3) | {'worst_difference': 'none', 'build': B.build_digest(folder)}
     make(tmp, sign_off=signed)
     res = exam(tmp, folder)
     assert not any(p.startswith(('sign_off', 'read ', 'order')) for p in res['problems']), res
@@ -72,12 +73,34 @@ def test_mismatches_and_judgement():
         assert B.mismatches(rerun | change, rerun), change
     for odd in ({'size_mm': ['20', '3', '20']}, {'failing': 5}, {'failing': [1]}):
         assert B.mismatches(rerun | odd, rerun), odd
-    said = {'same_piece': False, 'worst_difference': 'one leaf', 'build': 'd1'}
+    said = read_by(yes=1) | {'worst_difference': 'one leaf', 'build': 'd1'}
     assert B.judgement({}, 'd1') == ('not judged', '')
     assert B.judgement({'judged': {'same_piece': 'yes'}}, 'd1')[0] == 'not judged'
     assert B.judgement({'judged': said}, 'd1') == ('no', 'one leaf')
-    assert B.judgement({'judged': said | {'same_piece': True}}, 'd2')[0] == 'judged an older build'
-    assert B.judgement({'judged': {'same_piece': True}}, 'd2')[0] == 'yes, no build digest'
+    assert B.judgement({'judged': read_by(yes=3) | {'build': 'd1'}}, 'd2')[0] == 'judged an older build'
+    assert B.judgement({'judged': read_by(yes=3)}, 'd2')[0] == 'yes, no build digest'
+
+
+def read_by(yes: int) -> dict:
+    """The verdict of three readers, as engine/bench/judging.py records it."""
+    element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
+    reading = lambda said: {'elements': [element], 'worst': '', 'same_piece': said}
+    return judging.block(judging.tally([reading(i < yes) for i in range(3)]))
+
+
+def test_a_yes_that_no_reader_wrote_is_not_judged():
+    """TD-01: the player who built the piece cannot type its verdict."""
+    for typed in ({'same_piece': True, 'build': 'd1'}, {'same_piece': True, 'build': 'd1', 'card': judging.CARD_NAME},
+                  read_by(yes=1) | {'same_piece': True, 'build': 'd1'}):
+        same, why = B.judgement({'judged': typed}, 'd1')
+        assert same == 'not judged' and 'judged.' in why, (typed, same, why)
+
+
+def test_a_piece_above_5_g_needs_its_second_weight():
+    """TD-02: agent/METHOD.md, every piece above 5 g is delivered in two weights; no reason replaces the file."""
+    assert 'two weights' in B.missing_weight(53.4, None)
+    assert B.missing_weight(53.4, {'cast_g': 30.0}) is None
+    assert B.missing_weight(B.ONE_WEIGHT_UP_TO_G, None) is None
 
 
 def test_stone_count_comes_from_the_photo(tmp):

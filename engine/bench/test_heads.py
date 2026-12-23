@@ -111,6 +111,20 @@ def test_every_head_is_one_closed_body_at_bangle_size():
         assert not missing, f'{name}: landmarks off its surface: {missing}'
 
 
+def test_a_traced_line_that_no_species_reads_is_refused():
+    for name in heads.NAMES:
+        sp = heads.species(name)
+        truth = heads.stand(sp, (0, 0, 0), (1, 0, 0), (0, 0, 1), 3 * sp.length)
+        try:
+            pixels = {n: tuple(CAM.project(truth.place(np.asarray(v, float)))[0]) for n, v in sp.landmarks.items()}
+            heads.fit(sp, CAM, pixels, (0, 0, 0), lines={'no_such_line': [(1, 1), (2, 2)]})
+        except ValueError as e:
+            assert 'no_such_line' in str(e), e
+        else:
+            raise AssertionError(f'{name} took a line it does not read')
+    assert set(heads.species('panther').line_names) == {'slit', 'lid', 'bag', 'crest'}
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_') and (len(sys.argv) < 2 or name in sys.argv[1:]):
