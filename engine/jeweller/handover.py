@@ -33,6 +33,7 @@ from PIL import Image
 import seats
 from bench import checklist, in_solid, look, reading, sizes, versions
 from bench.camera import Camera
+from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 import preprocess
@@ -128,8 +129,9 @@ def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
 
 
 def _order(facts: dict) -> checklist.Order:
-    hung = facts.get('bail')
-    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])})})
+    hung, pin = facts.get('bail'), facts.get('pin')
+    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])}),
+                                      'pin': pin and PinBack(**pin)})          # PinBack checks its own numbers
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:
