@@ -996,7 +996,21 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
 BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
 HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
+
+
+HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider; none under 1 mm, where it sinks the stone
 BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
+
+
+def own_place(c, holders, bead_d: float) -> bool:
+    """Whether a bead at c holds beside the beads already on a stone: one that touches another holds as one with it
+    (bench.pave.held_beads counts separate places), and the third of a straight line leaves the stone to tip."""
+    if any(np.linalg.norm(c - h) < bead_d for h in holders):
+        return False
+    if len(holders) != 2:
+        return True
+    a, b = holders
+    return bool(np.linalg.norm(np.cross(c - a, b - a)) / np.linalg.norm(b - a) >= bead_d / 2)
 
 
 def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: SurfaceRegion | None = None,
@@ -1033,27 +1047,22 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
         aside = np.linalg.norm(at - np.einsum("ij,ij->i", at, N)[:, None] * N, axis=1)
         return (np.linalg.norm(rel, axis=1) < pitch * 1.3) & (aside <= sizes / 2 + bead_d / 2 - BEAD_HOLD)
 
-    def new_place(i, c):
-        """Two beads that touch hold as one: bench.pave.held_beads counts the separate places on the finished metal."""
-        return all(np.linalg.norm(c - s) >= bead_d for s in holders[i])
-
-    def tally(c, n):
+    def lay(c, n):
         for i in np.flatnonzero(held(c, n)):
-            if new_place(i, c):
+            if own_place(c, holders[i], bead_d):
                 holders[i].append(c)
                 count[i] += 1
-
-    def lay(c, n):
-        tally(c, n)
         sites.append(c), normals.append(n)
 
     def recount():
-        """The places again from the beads as they stand, after one was moved."""
-        count[:] = 0
-        for h in holders:
-            h.clear()
+        """holders and count from the beads as they stand now."""
+        for i in range(len(P)):
+            holders[i], count[i] = [], 0
         for c, n in zip(sites, normals):
-            tally(c, n)
+            for i in np.flatnonzero(held(c, n)):
+                if own_place(c, holders[i], bead_d):
+                    holders[i].append(c)
+                    count[i] += 1
 
     def add(t, c):
         n = N[list(t)].sum(0)
@@ -1096,25 +1105,25 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 c = P[i] + r * (math.cos(a) * u + math.sin(a) * v)
                 d_st = np.linalg.norm(P - c, axis=1) - (sizes + gap) / math.sqrt(3)
                 d_st[i] = np.inf
-                if d_st.min() < -0.03 or not far_from_sites(c, apart) or not new_place(i, c):
+                if d_st.min() < -0.03 or not far_from_sites(c, apart) or not own_place(c, holders[i], bead_d):
                     continue
                 if region is not None and not region.inside(c, n):
                     continue
                 lay(c, n)
     # pass 5: a stone held from one side only (cad.quality.STONE's hold_gap_deg) takes a bead on its open side; one
     # that has no place for it counts as unheld, and the caller leaves it out and says how many
-    loose = []
+    loose = set()
     for i in range(len(P)):
         n = N[i]
         u = _tangent(np.array([1.0, 0.3, 0.1]), n)
         v = np.cross(n, u)
         r = (sizes[i] + bead_d) / 2 - BEAD_REACH
-        while count[i] >= HELD_BY:
+        while count[i] >= HELD_BY - 1:  # a stone on two places gets its third here too
             turns = np.sort([math.atan2((c - P[i]) @ v, (c - P[i]) @ u) for c, m in zip(sites, normals)
                              if held(c, m)[i]])
             gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
             k = int(np.argmax(gaps))
-            if math.degrees(gaps[k]) <= STONE["hold_gap_deg"]:
+            if count[i] >= HELD_BY and math.degrees(gaps[k]) <= STONE["hold_gap_deg"] - (HOLD_MARGIN_DEG if sizes[i] >= 1.0 else 0.0):
                 break
             middle = turns[k] + gaps[k] / 2
             for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
@@ -1127,15 +1136,18 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 near = [j for j, q in enumerate(sites) if np.linalg.norm(q - c) < bead_d / 2]
                 if any((held(sites[j], normals[j]) & ~held(c, n)).any() for j in near):
                     continue
+                stay = [h for h in holders[i] if np.linalg.norm(h - c) >= bead_d / 2]
+                if count[i] < HELD_BY and not own_place(c, stay, bead_d):  # it must be the third, not one more of two
+                    continue
                 for j in reversed(near):
                     del sites[j], normals[j]
                 sites.append(c), normals.append(n)
                 recount()
                 break
             else:
-                loose.append(i)
+                loose.add(i)
                 break
-    count[loose] = 0
+    count[list(loose)] = 0
     return np.array(sites), np.array(normals), count
 
 
@@ -1262,18 +1274,35 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     # no stone without beads: one that no pass can hold is left out, and its neighbours' beads are laid again
     unheld = []  # where a stone was left out, and its size
-    # the sign-off's own gap, on the gem bodies as they will stand (bench.stone_gap): of a close pair the smaller goes
+    # the sign-off's own gap, on the gem bodies as they will stand (bench.stone_gap): of a close pair the larger takes
+    # the next melee size down; only a stone already at the smallest is left out
     import export
     from bench import stone_gap
-    gems = [export.Stone("round", (float(d),), tuple(x - sd * n + n * seats.girdle_level("round", d, pavilion_deg)),
-                         tuple(n)) for x, n, d in zip(P, N, np.broadcast_to(sizes, len(P)))]
-    out_gap: set[int] = set()
-    for c in stone_gap.close_pairs(gems, stone_gap.FLOOR_MM):
-        if c.i not in out_gap and c.j not in out_gap:
-            out_gap.add(c.j if gems[c.j].size_mm[0] <= gems[c.i].size_mm[0] else c.i)
-    if out_gap:
-        unheld += [{"at": np.round(P[i], 2).tolist(), "size_mm": float(gems[i].size_mm[0])} for i in sorted(out_gap)]
-        keep = np.setdiff1d(np.arange(len(P)), sorted(out_gap))
+    sizes = np.array(np.broadcast_to(sizes, len(P)), float)
+    gone: set[int] = set()
+    for _round in range(12):
+        alive = [i for i in range(len(P)) if i not in gone]
+        gems = [export.Stone("round", (float(sizes[i]),),
+                             tuple(P[i] + N[i] * (seats.girdle_level("round", sizes[i], pavilion_deg) - sd)),
+                             tuple(N[i])) for i in alive]
+        pairs = stone_gap.close_pairs(gems, stone_gap.FLOOR_MM)
+        if not pairs:
+            break
+        done: set[int] = set()
+        for c in pairs:
+            i, j = alive[c.i], alive[c.j]
+            if i in done or j in done:
+                continue
+            k = i if sizes[i] >= sizes[j] else j
+            smaller = [m for m in seats.MELEE_MM if m < sizes[k] - 1e-9]
+            if smaller:
+                sizes[k] = smaller[-1]
+            else:
+                gone.add(k)
+            done.add(k)
+    if gone:
+        unheld += [{"at": np.round(P[i], 2).tolist(), "size_mm": float(sizes[i])} for i in sorted(gone)]
+        keep = np.setdiff1d(np.arange(len(P)), sorted(gone))
         P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     while True:
         seats_pts = P - sd * N

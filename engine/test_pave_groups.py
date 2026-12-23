@@ -84,6 +84,18 @@ def test_job_pave_passes_the_agents_gate():
     assert left, "the 2.0 mm field has places no three beads fit"
 
 
+def test_a_third_bead_on_the_line_of_two_does_not_hold():
+    """A stone on three beads in a straight line tips off that line, so the third does not count; neither does a bead
+    that touches one already there (the two hold as one)."""
+    import numpy as np
+    two = [np.array([0.0, 0, 0]), np.array([1.0, 0, 0])]
+    d = 0.4
+    assert not sp.own_place(np.array([2.0, 0.05, 0]), two, d)
+    assert not sp.own_place(np.array([1.2, 0.1, 0]), two, d)
+    assert sp.own_place(np.array([0.5, 0.8, 0]), two, d)
+    assert sp.own_place(np.array([0.0, 0.9, 0]), two[:1], d)
+
+
 def test_count_refit_never_moves_a_stone_against_the_count():
     """Audit SP-04: a 3 mm field is outside the melee table's 0.8-2.0; whichever way its count is off, the refit must
     not cut it down to 2.0."""
