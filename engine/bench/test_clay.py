@@ -395,6 +395,18 @@ def test_a_wide_stroke_has_no_ripples():
         assert abs(proud(c, [0.0], .45)[0] - 1.0) < .008
 
 
+def test_a_wide_cut_has_no_ripples_on_its_floor():
+    az = np.linspace(-.5, .5, 200)
+    p = 8 * around(az, .45)
+    for sharp in (1.0, .3):
+        c = C.carve(dome(), C.Line(p, p / 8), 4.0, 1.0, sharp=sharp)
+        along = np.linspace(-.3, .3, 600)
+        for off in (0, .6, 1.2):
+            h = proud(c, along, .45 + off / 8)
+            assert np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (sharp, off, np.ptp(h))
+        assert abs(proud(c, [0.0], .45)[0] + 1.0) < .008
+
+
 DOWN = Camera(np.eye(3), 200.0, 10000.0, 400, 700, 800, 900)                # looks along -z at the dome, 52 px to the mm
 
 
@@ -453,6 +465,33 @@ def test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away():
     for el in (.45, .45 + .7 / 8):                                                # the crest and a flank
         h = proud(c, along, el)
         assert np.ptp(h - np.polyval(np.polyfit(along, h, 6), along)) < .008, (el, np.ptp(h))
+
+
+def test_a_masses_flank_runs_into_the_skin_cleanly():
+    az = np.linspace(-.5, .5, 30)
+    outline = np.concatenate([px(az, np.arcsin(np.sin(.45) + 1.2 / 8)), px(az[::-1], np.arcsin(np.sin(.45) - 1.2 / 8))])
+    c = C.masses(dome(), DOWN, [C.Mass(outline, 1.0, crest=px(az, .45))])
+    span = np.linspace(-.3, .3, 500)
+    def up(mm):                                                              # el that many mm above the crest, as seen
+        return float(np.arcsin(np.sin(.45) + mm / 8))
+    for side in (-1, 1):
+        for inside in (.1, .3):                                              # mm from the outline
+            h = proud(c, span, up(side * (1.2 - inside)))
+            assert np.ptp(h - np.polyval(np.polyfit(span, h, 4), span)) < .012, (side, inside)
+        foot = float(proud(c, [0.0], up(side * 1.14))[0])
+        assert foot < .06, ('the foot is a small radius, not a wall', side, foot)
+
+
+def test_rays_are_short_round_cuts_round_a_place():
+    base = dome()
+    centre = px([0.0], .45)[0]
+    c = C.rays(base, DOWN, centre, inner=1.2, outer=2.0, n=6, wide=.36, deep=.13, from_deg=0, to_deg=300)
+    around_ = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    el = np.arcsin(np.sin(.45) + 1.6 * np.sin(around_) / 8)
+    h = -proud(c, 1.6 * np.cos(around_) / 8 / np.cos(.45), el)
+    cuts = int(((h[1:] > .06) & (h[:-1] <= .06)).sum() + ((h[0] > .06) & (h[-1] <= .06)))
+    assert cuts == 6 and abs(h.max() - .13) < .02, (cuts, h.max())
+    assert abs(float(proud(c, [0.0], .45)[0])) < .003
 
 
 if __name__ == '__main__':

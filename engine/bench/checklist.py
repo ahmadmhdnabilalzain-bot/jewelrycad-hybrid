@@ -21,7 +21,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, side_by_side, stone_gap, stone_plan, swivel
+from bench import claws, facets, finish, machines, side_by_side, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench.bail import Bail, check_bail
@@ -174,6 +174,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     failing += [f'holes: {problem}' for problem in holes['problems']]
     failing += machines.no_route(made_by)
+    failing += facets.unfinished()
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']

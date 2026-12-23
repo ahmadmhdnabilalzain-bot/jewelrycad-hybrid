@@ -65,11 +65,29 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
-## Mass or stroke
+## Lock, mass or stroke
 
-A sculpted head is **masses that overlap** (locks, cheek, brow, lobe), not lines on a smooth body. Build the masses
-first, then cut.
+A sculpted head is **forms that overlap**, not lines on a smooth body. Locks for what flows (hair, mane, feathers,
+folds), masses for what is broad (cheek, brow, body); build those first, then cut lines.
 
+- **Hair, mane, folds, a lobe that curls: `bench.locks`**, never `masses`.
+  `field = lay(base, seen, field, [Lock(crest_px, back, lead, high, ...), ...], cam)`, lowest first, then `on(form, field)`.
+  The line is the crest, root to tip; `back` and `lead` are the mm to the edge that lies under and the one that lies over;
+  `back`, `lead`, `high` take one number or several along the lock. `tip`/`heel`: mm over which an end closes to a point.
+  `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
+  `base = ground(form)` first, `on(base, field, even=1.0)` last, then
+  `metal = locks.finish(form)[0]`: it mends the valleys and refuses saw teeth; bore, seats and prongs are cut after it.
+  While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},
+  cams, box)` puts photo and clays side by side in seconds.
+- An eye: `locks.eye(base, seen, field, cam, ball_px, lower_px, upper_px, half=1.5)`, each lid's crest drawn corner to
+  corner, the upper's ends beyond the lower's. A mane or a run of leaves: curved parallel locks, each drawn. A cut leaf: two or
+  three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
+- Two photos: `locks.overlay(photo_2, cam_2, base, seen, ls, cam_1)` draws every crest, numbered, over the other one;
+  lay a lock seen better there with its own camera. A thin wall or a tooth: `locks.which(base, seen, ls, cam, places)`
+  names the lock. A pixel to a share of the form's own axis: `locks.share_at(cam, axis, px)`.
+- A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
+  `mirrored` as the form is); a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
+  Seen on the kada head: the eye is as the sculptor's. Rays not yet seen on a piece.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
