@@ -225,6 +225,14 @@ def test_a_pave_field_names_the_small_the_large_and_the_unrecorded_stone():
     assert len(still_open) == 1 and still_open[0].startswith('open: stone 5 ') and 'height' in still_open[0], still_open
 
 
+def test_a_mesh_nothing_has_moved_turns_into_a_trimesh_and_keeps_its_seat():
+    plain = seats.manifold_to_trimesh(m3d.Manifold.cube((1, 1, 1)))          # the kernel gives it no transforms
+    assert plain.metadata['seats'] == []
+    cutter = seats.tag_seat(m3d.Manifold.cube((1, 1, 1)), 'round', 1.0, 1.0, 0.1)
+    (tag, pose), = seats.manifold_to_trimesh(cutter).metadata['seats']
+    assert tag == cutter.original_id() and np.allclose(pose, np.eye(3, 4))
+
+
 def _as_export(stone):
     from cad import quality
     return quality._export_stone(stone)

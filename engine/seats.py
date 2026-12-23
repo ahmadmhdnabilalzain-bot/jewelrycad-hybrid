@@ -282,7 +282,9 @@ def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[int, np.ndarray]]:
     ids = np.asarray(mesh.run_original_id)
     if not len(ids):
         return []
-    poses = np.asarray(mesh.run_transform, float).reshape(len(ids), 4, 3)
+    moved = np.asarray(mesh.run_transform, float)
+    # the kernel leaves the transforms out when nothing was moved
+    poses = moved.reshape(len(ids), 4, 3) if moved.size else np.tile(np.eye(4, 3), (len(ids), 1, 1))
     return [(tag, pose.T) for tag, pose in zip(ids.tolist(), poses) if tag in CUTS]
 
 
