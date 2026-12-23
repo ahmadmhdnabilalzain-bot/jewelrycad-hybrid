@@ -78,7 +78,9 @@ wider = blender.lattice(ball, (2, 2, 2), {(1, 1, 1): (2, 2, 0)})
 - `displace` with a hard-edged picture, or one that runs over a thin rim or tip, folds the rim and is refused: blur it
   (0.2 mm) and stop it short of the edge.
 - A sheet's tip of zero width cannot be thickened: keep 0.3 mm of width.
-- `remesh` loses everything under 2 to 3 voxels and shrinks thin tips when smoothed. A part that only touches floats
+- `remesh` drops a fin thinner than about a voxel (refused when the outline loses it; inside the outline nothing tells) and
+  turns a thin pin into a 0.02 mm hair without a word: keep parts 3 voxels thick, or unite them afterwards. Smoothing
+  shrinks thin tips. A part that only touches floats
   free: look at `body_count`.
 - `sweep` has flat ends; end it inside another part, or close it with a ball. A path straight up has no "up": lay it flat.
 - `bevel` wider than half the thinnest wall crosses itself, and is refused.
