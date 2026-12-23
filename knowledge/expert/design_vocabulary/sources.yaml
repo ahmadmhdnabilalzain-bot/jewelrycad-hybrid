@@ -197,7 +197,6 @@ sources:
   bentleyskinner.seal: {title: "Bentley and Skinner: seal and surface engraving on signet rings", url: "https://www.bentley-skinner.co.uk/?p=47444", tier: C, access: snippet}
   cartier.panthere: {title: "Cartier: Panthere product pages", url: "https://www.cartier.com/en-sa/jewellery/necklaces/panthere-de-cartier-necklace-paved-H7000525.html", tier: A, access: snippet}
   alromaizan.gulf_gold: {title: "Al Romaizan: Gulf gold motifs", url: "https://www.alromaizan.com/blog/the-hidden-symbolism-in-gulf-gold-motifs-what-your-jewelry-secretly-communicates", tier: C, access: snippet}
-  robinsons.earring_weight: {title: "Robinson's Jewelers: average earring weight", url: "https://robinsonsjewelers.com/blogs/news/what-is-the-average-weight-of-earrings", tier: C, access: snippet}
   wirejewelry.toggle: {title: "Wire Jewelry: Designing a toggle clasp that works", url: "https://www.wirejewelry.com/jewelry_making_tips_techniques/Designing-a-Toggle-Clasp-That-Works_527.html", tier: C, access: snippet}
   gentlemansgazette.cufflinks: {title: "Gentleman's Gazette: Cufflinks, the definitive guide", url: "https://www.gentlemansgazette.com/cufflinks-definitive-guide/", tier: B, access: snippet}
   menswearhouse.tie_bar: {title: "Men's Wearhouse: how to wear a tie bar", url: "https://www.menswearhouse.com/blog/guidelines/how-to-wear-a-tie-bar/", tier: C, access: snippet}

@@ -75,6 +75,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#comfort_between_fingers'
     tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py']
   ring.band:
+    floors: ['knowledge/expert/metals_casting/casting_rules.csv#cast.finish.stuller_removal']
     skills: [agent/skills/wearing.md, agent/skills/finish_plan.md]
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Thin fashion shank'
@@ -191,11 +192,11 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
   earring:
     design:
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#earring_pair_and_drop'
-      - 'knowledge/expert/design_vocabulary/design_craft.yaml#earring_weight_comfort'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#leverback_construction'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#hollow_hoop_construction'
     comfort:
       - 'agent/CHECKLIST.md#Worn?Earrings'
+      - 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)?One earring'
       - 'knowledge/expert/sizing_findings/earring_findings.csv#lobe_thickness'
     floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.{karat}']
     skills: [agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
@@ -391,12 +392,16 @@ parts:
     stage: 2
     skills: [agent/skills/human_figure.md]
   - match: [style.gulf_bridal]
+    rules: ['agent/skills/styles_eastern.md#Gulf bridal?Layout', 'agent/skills/styles_eastern.md#Gulf bridal?Build']
     skills: ['agent/skills/styles_eastern.md#Gulf bridal']
   - match: [style.ottoman]
+    rules: ['agent/skills/styles_eastern.md#Ottoman and Turkish?Layout', 'agent/skills/styles_eastern.md#Ottoman and Turkish?Wrong']
     skills: ['agent/skills/styles_eastern.md#Ottoman and Turkish']
   - match: [style.kundan_meenakari]
+    rules: ['agent/skills/styles_eastern.md#Kundan and meenakari?Layout', 'agent/skills/styles_eastern.md#Kundan and meenakari?Wrong']
     skills: ['agent/skills/styles_eastern.md#Kundan and meenakari']
   - match: [style.indian_temple]
+    rules: ['agent/skills/styles_eastern.md#Indian temple jewellery?Layout', 'agent/skills/styles_eastern.md#Indian temple jewellery?Wrong']
     skills: ['agent/skills/styles_eastern.md#Indian temple jewellery']
   - match: [style.victorian]
     skills: ['agent/skills/styles_western.md#Victorian']

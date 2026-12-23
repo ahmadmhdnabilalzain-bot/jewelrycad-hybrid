@@ -82,18 +82,12 @@ indian_jhumka:
   text: "Jhumka: a stud top, a hinged or ringed bell or dome below it (often open underneath, decorated with grain, filigree or stones), and a fringe of small beads or drops on the rim; the dome swings."
   basis: trade opinion, no source
   sources: [gk]
-gulf_khaleeji_gold:
-  text: "Gulf (Khaleeji) gold: 21k and 22k bright yellow (18k for stone-set pieces); coins (satami coin necklaces), crescents, openwork and floral or geometric patterns, many hanging drops and balls, large layered collars, bibs, belts and wide bangles, worn as full sets for weddings."
-  sources: [alromaizan.gulf_gold, gk]
 
 # ---- wearing, weight and hidden sides ----------------------------------------------------------------------------------
 earring_pair_and_drop:
   text: "A pair is mirrored (left and right), never two copies, when the motif has a direction. A drop swings: join its parts by rings or hidden loops, heaviest part lowest. Post above the centre of weight, about the upper third, or it tips forward. Heavy earrings: omega or screw back, large back discs."
   basis: trade opinion, no source
   sources: [gk]
-earring_weight_comfort:
-  text: "Comfort per earring: about 1 to 4 g for all-day wear, up to about 6 to 7 g is often quoted as the limit; a front-heavy shape feels heavier than it is."
-  sources: [robinsons.earring_weight]
 pendant_and_bangle_weight:
   text: "Weights of shop listings, not limits: an 18k hollow bangle 3 to 5 mm wide about 4.5 to 7 g, a solid flat half bangle 3 to 7 mm wide about 6.5 to 24.5 g; Gulf bridal pieces go far heavier. Lighten with hollow backs and pierced galleries before losing the face."
   sources: [ocarat.bangle_weights, gk]
