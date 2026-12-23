@@ -65,13 +65,33 @@ def test_the_check_is_small_and_looks_from_below():
 
 
 def test_the_catalogue_has_one_large_hero():
-    for kind in RS.METAL_VIEWS:
+    for kind in R.VIEWS:
         shots = RS.catalogue_shots(kind)
         assert [s for s in shots if s.preset == "final"] == shots[:1] and shots[0].view == R.HERO_VIEWS[kind][0]
         assert {s.preset for s in shots[1:]} == {"catalogue"}
-        assert 2 <= sum(s.option == RS.METAL_ONLY for s in shots) <= 3
+        # ledger #53: the same views with and without the stones; the hero both ways first, then the rest
+        with_stones, metal = ([s.view for s in shots if s.option == o] for o in R.OPTIONS)
+        assert with_stones == metal and set(metal) == set(R.VIEWS[kind]), (kind, metal)
+        assert [(s.option, s.view) for s in shots[:2]] == [(o, R.HERO_VIEWS[kind][0]) for o in R.OPTIONS], shots
     assert R.PRESETS["final"]["size"] == 4000 and R.PRESETS["catalogue"]["size"] == 3000  # row 53: 3000 px or more
     assert R.pixel_floors("final") == (3000, 2500) and R.pixel_floors("catalogue") == (2250, 1875)
+
+
+def test_pictures_are_drawn_in_the_order_of_the_list():
+    with FakeBlender() as b:
+        assert RS.run_shots(piece(), RS.catalogue_shots("ring"), folder()) == {}
+    drawn = [(option, view) for option, _, views in b.calls for view in views]
+    assert drawn == [(s.option, s.view) for s in RS.catalogue_shots("ring")], drawn
+
+
+def test_a_piece_with_nothing_to_leave_out_is_drawn_once():
+    with FakeBlender():
+        _, plain = RS.render_catalogue(piece(), folder())
+        with_fill = piece()
+        with_fill.inlays = [("enamel:blue", with_fill.mesh)]
+        _, filled = RS.render_catalogue(with_fill, folder())
+    assert list(plain["options"]) == [RS.WITH_STONES] and plain["verdict"] == "catalogue", plain["options"]
+    assert list(filled["options"]) == list(R.OPTIONS), filled["options"]
 
 
 def test_runners_share_the_list_and_resume():
@@ -106,11 +126,12 @@ def test_a_broken_view_costs_only_itself():
     p, out, shots = piece(), folder(), RS.catalogue_shots("ring")
     with FakeBlender(broken={"side"}) as b:
         errors = RS.run_shots(p, shots, out)
-        assert [s.view for s in errors] == ["side"] and "code 139" in list(errors.values())[0]
-        assert b.calls.count((RS.WITH_STONES, "catalogue", ("side",))) == 1, "tried again on its own"
+        assert [(s.option, s.view) for s in errors] == [(o, "side") for o in R.OPTIONS], errors
+        assert all("code 139" in why for why in errors.values()), errors
+        assert all(b.calls.count((o, "catalogue", ("side",))) == 1 for o in R.OPTIONS), "tried again on its own"
         files, s = RS.collect(p, shots, out)
-    assert [(m["view"], "139" in m["why"]) for m in s["missing"]] == [("side", True)] and not s["complete"]
-    assert len(files) == len(shots) - 1 and all(f.exists() for f in files)
+    assert [(m["view"], "139" in m["why"]) for m in s["missing"]] == [("side", True)] * 2 and not s["complete"]
+    assert len(files) == len(shots) - 2 and all(f.exists() for f in files)
     with FakeBlender():
         assert RS.run_shots(p, shots, out) == {} and RS.collect(p, shots, out)[1]["complete"], "resumed"
 

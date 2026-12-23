@@ -34,6 +34,8 @@ the file that owns them, and that file wins.
 
 ## Worn
 - [ ] M Pendant, necklace, earrings: the size is ordered (`Order.length_mm`; a pendant's or earring's body, a hoop's outer diameter). Nobody ordered one: take `cad.pendant_size.size_of`'s and tell the customer
+- [ ] M Bought chain: `Order.chain_bought_mm`, and `length_mm` is then the cast part's largest size; the spec sheet states both and their sum
+- [ ] M As many stones as the photo's reading counts, hidden side included (`Order.stone_counts`)
 - [ ] M Words the customer asked for: `Order.ordered_text` (and `Order.seal` for a seal), and the piece declares them (`Piece.words`)
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring

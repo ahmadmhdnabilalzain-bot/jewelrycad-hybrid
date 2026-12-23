@@ -55,6 +55,7 @@ everything:                    # said for every piece
     - engine/bench/tidy.py
     - engine/bench/even_skin.py
     - engine/bench/facets.py
+    - engine/bench/nicks.py     # small deep pits in a plain face of the finished mesh
     - engine/bench/detail_report.py
     - engine/bench/cuts.py
     - engine/bench/solids.py    # only_body: keep the casting, raise on loose metal

@@ -23,6 +23,7 @@ import job as JOB  # noqa: E402
 import render as R  # noqa: E402
 import render_schedule as RS  # noqa: E402
 import seat_stones as SS  # noqa: E402
+from export import Stone  # noqa: E402
 import verify as V  # noqa: E402
 
 
@@ -63,11 +64,12 @@ job_dir = tmp / 'job'
 job_dir.mkdir()
 
 # --- job.step_render reads render_job's two-option summary --------------------------------------------------------
-files, rep = stubbed(lambda: JOB.step_render(band(), [], job_dir, 'yellow', '18k', {'preset': 'preview'}))
+gem = Stone('round', (1.5,), (0, 0, 10.4), (0, 0, 1), 'bezel', None, 'diamond')
+files, rep = stubbed(lambda: JOB.step_render(band(), [gem], job_dir, 'yellow', '18k', {'preset': 'preview'}))
 summary = json.loads((job_dir / 'renders' / 'render_report.json').read_text())
 assert set(summary['options']) == set(R.OPTIONS) and summary['metal'] == 'gold_18k_yellow', summary
-# every catalogue view with stones, three of the metal alone (RENDER-05: it was six of each)
-N_STONES, N_METAL = len(R.VIEWS['ring']), len(RS.METAL_VIEWS['ring'])
+# every catalogue view with the stones and again without (ledger #53)
+N_STONES = N_METAL = len(R.VIEWS['ring'])
 N = N_STONES + N_METAL
 assert summary['preset'] == 'preview' and summary['render_s'] == 1.5 * N, summary
 assert rep['renderer'] == 'blender' and rep['metal'] == 'gold_18k_yellow' and rep['preset'] == 'preview', rep
@@ -82,7 +84,7 @@ summary['options']['metal_only']['gate'], summary['verdict'] = 'reject', 'reject
 saved_rj = R.render_job
 R.render_job = lambda *a, **k: (job_dir / 'renders' / 'render_report.json').write_text(json.dumps(summary)) and files
 try:
-    assert stubbed(lambda: JOB.step_render(band(), [], job_dir, 'yellow', '18k'))[1]['verdict'] == 'fail'
+    assert stubbed(lambda: JOB.step_render(band(), [gem], job_dir, 'yellow', '18k'))[1]['verdict'] == 'fail'
 finally:
     R.render_job = saved_rj
 print('step_render: two options,', len(files), 'renders,', rep['gate'])
@@ -154,7 +156,7 @@ print('step_check_render:', rep['files'])
 
 # --- launch gate part C reads the same layout --------------------------------------------------------------------------
 import launch_gate_c as LGC  # noqa: E402
-out = stubbed(lambda: LGC.render_piece(band(), [], tmp / 'gate_c', 'pair-engine'))
+out = stubbed(lambda: LGC.render_piece(band(), [gem], tmp / 'gate_c', 'pair-engine'))
 assert out['renderer'] == 'blender' and out['files'][0] == 'with_stones/render_01.png', out['files']
 assert len(out['views']) == N and out['gate'] == {o: 'catalogue' for o in R.OPTIONS}, out
 assert all((tmp / 'gate_c' / f).exists() for f in out['files'])

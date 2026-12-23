@@ -8,6 +8,7 @@
       - {name: head.halo, count: 1, technique: pave.bead_set, role: main, stones: 16,
          made_of: stone, relief: 0.4, lies: 'over the shank'}
       - {name: not in the vocabulary, words: knotted silk cord, count: 1, technique: plain, role: minor}
+    writing: no                     # is writing (letters, a name, a mark) on the photo: yes, no or cannot tell
     questions: ['is the back of the head open?']
 
 `name` is an id of the vocabulary (a part, or a motif, technique or style), `technique` a vocabulary id or one of the
@@ -36,9 +37,10 @@ ROLES = ('main', 'minor')
 LONGEST_FIELD = 200
 MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
-OPTIONAL = ('questions', 'words')   # words: what the piece is, when its kind is outside the vocabulary
+OPTIONAL = ('questions', 'words', 'writing')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
 ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies')
+WRITING = ('yes', 'no', 'cannot tell')     # left out: cannot tell
 MADE_OF = ('stone', 'grain', 'wire', 'leaf', 'sheet', 'solid')
 
 
@@ -77,6 +79,7 @@ class Reading:
     elements: tuple[Element, ...]
     questions: tuple[str, ...] = ()
     words: str = ''
+    writing: str = 'cannot tell'
 
     @property
     def said(self) -> str:
@@ -174,8 +177,21 @@ def parse(data, source: str) -> Reading:
         raise ReadingError(f'{source}: questions must be a list')
     _not_too_many(questions, 'questions', source)
     worn, metal, size = (_scalar(f[k], source, k) for k in ('worn', 'metal', 'size'))
+    writing = f.get('writing', 'cannot tell')
+    writing = {True: 'yes', False: 'no'}.get(writing, writing) if isinstance(writing, bool) else writing   # YAML's yes/no
+    if writing not in WRITING:
+        raise ReadingError(f'{source}: writing must be one of {", ".join(WRITING)}')
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions),
-                   _scalar(f.get('words', ''), source, 'words'))
+                   _scalar(f.get('words', ''), source, 'words'), writing)
+
+
+def open_lines(reading: Reading, ordered_text: str | None) -> tuple:
+    """What the hand-over may not pass over in silence, for the spec sheet (Piece.remarks)."""
+    if reading.writing == 'no' or ordered_text:
+        return ()
+    seen = 'is on the photo' if reading.writing == 'yes' else 'may be on the photo (cannot tell)'
+    return (f'OPEN, ask the customer: writing {seen} and the order gives no text. What does it say, and where? '
+            'Nothing is lettered until they answer.',)
 
 
 # the order's kind is one of checklist.Order.kind. A brooch is its own kind; a pendant order still takes a brooch

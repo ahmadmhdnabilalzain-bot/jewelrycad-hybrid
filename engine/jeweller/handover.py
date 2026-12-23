@@ -314,6 +314,8 @@ class Handover:
         if wrong:
             overlay.save(out / 'likeness.png')
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        if asked := reading.open_lines(seen, piece.order.ordered_text):
+            piece = replace(piece, remarks=(*piece.remarks, *asked))
         try:
             with self._timed('sign_off'):
                 rep = versions.standard(piece, out, self.photo, seen.elements)
