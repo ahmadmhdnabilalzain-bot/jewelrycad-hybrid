@@ -1,8 +1,12 @@
-"""Self-check for the V claw (cad.heads): one folded wall round a corner, not two wires and a ball.
+"""Self-check for the folded V claw of the cornered fancy cuts (kite, trapezoid, hexagon, half-moon).
 
-- at the girdle each claw is one piece, its two faces standing 0.6 to 0.8 mm past the girdle (stones 4 mm up)
-- over the crown it thins and ends inside the girdle outline: nothing round stands on the corner
-- the stone is held and the ring casts, on the exported STL (setting_proof)
+Grade C, from the lead's reading of a master's V claw (no measured one in our files): a slim wall following both edges,
+rounded at the corner, two thin even lips over the crown.
+- at the girdle each claw is one piece standing 0.35 to 0.6 mm past the girdle (stones 4 mm up)
+- the lips reach 0.3 to 0.5 mm in from the girdle and nothing else stands over the stone's corner
+- a lip's inner edge is straight: no notch over 0.02 mm
+- the rails end inside the claws; a hexagon has four claws on its slanted flats, or six at its corners
+- the point claws of pear, marquise and heart are what they were
 Run: cd engine && PYTHONPATH=. python -P cad/test_v_claw.py"""
 import sys
 import warnings
@@ -11,6 +15,7 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import manifold3d as m3d
 import numpy as np
 from matplotlib.path import Path as Poly
 
@@ -18,7 +23,7 @@ from cad import heads as H, setting_proof as SP
 
 warnings.filterwarnings("ignore")
 
-CASES = [("princess", 5.0, 5.0), ("kite", 8.0, 6.0), ("trapezoid", 7.0, 5.0), ("hexagon", 7.0, 6.0)]
+CASES = [("kite", 8.0, 6.0), ("trapezoid", 7.0, 5.0), ("hexagon", 7.0, 6.0), ("halfmoon", 8.0, 5.0)]
 
 
 def beyond(points, outline) -> np.ndarray:
@@ -30,32 +35,94 @@ def beyond(points, outline) -> np.ndarray:
     return np.where(Poly(outline).contains_points(points), -d, d)
 
 
-def test_one_folded_wall_at_every_corner():
+def v_claws(shape, L, W):
+    return [c for c in H.claw_layout(shape, L, W, SIX.get(shape)) if c.kind == "v"]
+
+
+def head_of(shape, L, W):
+    return H.claw_head(shape, L, W, n_claws=SIX.get(shape))
+
+
+SIX = {"hexagon": 6}  # a hexagon's folded claws are the six on its corners
+
+
+def test_slim_wall_and_thin_lips():
     for shape, L, W in CASES:
-        head = H.claw_head(shape, L, W)
+        head = head_of(shape, L, W)
         pr, zg = H.proportions(shape, W), H.girdle_z(shape, W)
         outline = H.outline(shape, L, W).at(0.0)
-        pieces = head.shape.slice(zg + pr["girdle"] / 2).decompose()
-        assert len(pieces) == head.meta["claws"], (shape, len(pieces), head.meta["claws"])
-        for piece in pieces:
-            pts = np.vstack(piece.to_polygons())
-            # across a face, away from the fold: the points furthest along each arm
-            corner = min((np.array(c.xy) for c in H.claw_layout(shape, L, W)), key=lambda q: np.linalg.norm(pts.mean(0) - q))
-            far = np.linalg.norm(pts - corner, axis=1)
-            # on a face, not at the fold (where the two walls mitre further out): along the girdle past the corner
-            arm = pts[(far**2 - np.maximum(beyond(pts, outline), 0) ** 2 > (0.6 * far.max()) ** 2)]
-            wall = beyond(arm, outline).max()
-            assert 0.58 <= wall <= 0.82, (shape, round(float(wall), 3))
-        top = head.shape.bounding_box()[5]
-        lip = np.vstack(head.shape.slice(top - 0.05).to_polygons())
-        assert beyond(lip, outline).max() < 0.0, (shape, "the tip stands outside the girdle")
+        metal = head.shape
+        for c in head.cutters:
+            metal = metal - c
+        for c in v_claws(shape, L, W):
+            q = np.array(c.xy)
+            box = m3d.Manifold.cube((2.4, 2.4, 20.0), True).translate((float(q[0]), float(q[1]), 0.0))
+            claw = H.claws(shape, L, W, [c], H.Stance(head.meta["basket_z"], H.FANCY_FOOT), head.meta["prong_d"])
+            at_girdle = claw.slice(zg + pr["girdle"] / 2)
+            assert len(at_girdle.decompose()) == 1, (shape, "the claw is not one piece at the girdle")
+            out = beyond(np.vstack(at_girdle.to_polygons()), outline).max()
+            assert 0.33 <= out <= 0.75, (shape, "wall past the girdle", round(float(out), 3))
+            top = claw - head.cutters[0]
+            v = np.asarray((top ^ box).to_mesh().vert_properties)[:, :3]
+            inward = -beyond(v[v[:, 2] > zg + pr["girdle"] + 0.02, :2], outline).min()
+            assert 0.28 <= inward <= 0.55, (shape, "lip reaches in", round(float(inward), 3))
+
+
+def test_lip_edges_have_no_teeth():
+    for shape, L, W in CASES:
+        head = head_of(shape, L, W)
+        pr, zg = H.proportions(shape, W), H.girdle_z(shape, W)
+        for c in v_claws(shape, L, W):
+            claw = H.claws(shape, L, W, [c], H.Stance(head.meta["basket_z"], H.FANCY_FOOT), head.meta["prong_d"])
+            claw = claw - head.cutters[0]
+            top, zt = claw.bounding_box()[5], zg + pr["girdle"]
+            for z in (top - 0.05, (zt + top) / 2):
+                for loop in claw.slice(z).simplify(0.02).to_polygons():  # a clean V turns inward once, at its fold
+                    a, b = loop - np.roll(loop, 1, axis=0), np.roll(loop, -1, axis=0) - loop
+                    reflex = int(((a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) < -1e-6).sum())
+                    assert reflex <= 1, (shape, "notched lip edge", reflex, round(float(z - zt), 2))
+
+
+def test_rails_end_inside_the_claws():
+    for shape, L, W in CASES:
+        head = head_of(shape, L, W)
+        claws = H.claws(shape, L, W, v_claws(shape, L, W), H.Stance(head.meta["basket_z"], H.FANCY_FOOT),
+                        head.meta["prong_d"])
+        for c in v_claws(shape, L, W):
+            q, n = np.array(c.xy), np.array(c.normal)
+            corner = m3d.Manifold.cube((3.0, 3.0, 20.0), True).translate((float(q[0]), float(q[1]), 0.0))
+            outline = H.outline(shape, L, W).at(0.0)
+            v = np.asarray((head.shape ^ corner).to_mesh().vert_properties)[:, :3]
+            w = np.asarray((claws ^ corner).to_mesh().vert_properties)[:, :3]
+            assert beyond(v[:, :2], outline).max() <= beyond(w[:, :2], outline).max() + 0.02, (shape, "metal past the claw")
+
+
+def test_hexagon_follows_the_count():
+    six = H.claw_layout("hexagon", 7.0, 6.0, 6)
+    assert len(six) == 6 and all(c.kind == "v" for c in six), [c.kind for c in six]
+    four = H.claw_layout("hexagon", 7.0, 6.0)
+    corners = np.vstack([c.xy for c in six])
+    assert len(four) == 4 and min(np.linalg.norm(corners - c.xy, axis=1).min() for c in four) > 1.0
+
+
+def test_point_claws_of_the_older_cuts_are_unchanged():
+    for shape, L, W in (("pear", 9.0, 6.0), ("marquise", 8.0, 4.0), ("heart", 6.0, 6.0), ("princess", 5.0, 5.0)):
+        head = H.claw_head(shape, L, W)
+        layout = H.claw_layout(shape, L, W, d=H.prong_d(W, shape=shape))
+        assert any(c.kind == "v" for c in layout)
+        assert abs(head.shape.volume() - VOLUMES[shape]) < 0.02, (shape, head.shape.volume())
+
+
+VOLUMES = {"pear": 42.228, "marquise": 14.553, "heart": 35.8517, "princess": 31.6126}  # before the folded claw, 51d9ec28
 
 
 def test_held_on_the_exported_ring():
-    for shape, L, W in CASES + [("princess", 2.0, 2.0), ("pear", 9.0, 6.0), ("marquise", 8.0, 4.0),
-                                ("halfmoon", 8.0, 4.0)]:
-        problems = SP.problems(H.claw_head(shape, L, W))
+    for shape, L, W in CASES + [("hexagon", 3.0, 2.5), ("kite", 3.0, 2.0), ("trapezoid", 10.0, 8.0),
+                                ("halfmoon", 3.0, 1.8)]:
+        problems = SP.problems(head_of(shape, L, W))
         assert not problems, (shape, L, W, problems[:4])
+    four = H.claw_head("hexagon", 7.0, 6.0)
+    assert not SP.problems(four), SP.problems(four)[:4]
 
 
 if __name__ == "__main__":

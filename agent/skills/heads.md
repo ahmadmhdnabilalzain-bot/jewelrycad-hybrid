@@ -46,7 +46,7 @@ A kite's long point is at +x, a trapezoid's wide end at -x, a half-moon's flat s
 for these cuts (grade C): measure the real stone and ask the caster. Briolettes are
 not built.
 
-A point or sharp corner gets a V claw: one folded wall 0.6 to 0.8 mm, filed thin over the crown. `claw_head(saddle_r=)`: the band's outer radius, so the foot of a cornered fancy cut sits on the round band (the planner passes it when the stone's length runs round the finger). `claw_head(band_w=)`: give the band's width and the light hole keeps 0.8 mm of band each side of it, or is left out
+On a hexagon, kite, trapezoid and half-moon a corner gets a folded V claw: a slim wall 0.45 mm past the girdle, two lips about 0.4 mm over the crown (grade C: ask the setter). A hexagon gets four claws on its slanted flats, or six on its corners with `claw_head(n_claws=6)`: give the count the photo shows. `claw_head(saddle_r=)`: the band's outer radius, so the foot of a cornered fancy cut sits on the round band (the planner passes it when the stone's length runs round the finger). `claw_head(band_w=)`: give the band's width and the light hole keeps 0.8 mm of band each side of it, or is left out
 (the planner passes it for a ring's centre head).
 
 ## A pierced head
