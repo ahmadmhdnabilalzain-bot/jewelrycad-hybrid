@@ -624,6 +624,11 @@ def bezel_head(shape: str, L: float, W: float, height: float | None = None, kara
                       "culet_clear_mm": round(zg - pr["pavilion"] - bottom, 3)})
 
 
+def _closest(pts: np.ndarray) -> float:
+    """The least distance between two of the points."""
+    return float(np.min(np.linalg.norm(pts[:, None] - pts[None], axis=2) + 1e9 * np.eye(len(pts))))
+
+
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
               retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
               edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
@@ -645,6 +650,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     # melee seat plane: the melee girdles just under the centre's
     z_m = zg_c - girdle_z("round", melee_d) - HEAD_RULES["halo_melee_drop"]
     stones, cutters, beads = [], [], []
+    short = None
     rim = outline(shape, L, W, fill=True)
     bd = seats.bead_diameter(melee_d)
     grow_in = gap - 0.1
@@ -653,7 +659,13 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     for r in range(rows):
         g = gap + melee_d / 2 + r * (melee_d + mg)
         n_fit = max(3, int(rim.length(g) // (melee_d + mg)))
-        pts, nrm = rim.walk(n=min(count, n_fit) if count and r == 0 else n_fit, d=g)
+        n = min(count, n_fit) if count and r == 0 else n_fit
+        pts, nrm = rim.walk(n=n, d=g)
+        while n > 3 and _closest(pts) < melee_d:  # across a heart's cleft they met, evenly spaced along it (CC-09)
+            n -= 1
+            pts, nrm = rim.walk(n=n, d=g)
+        if count and r == 0 and n < count:
+            short = f"{count} melee of {melee_d:g} mm asked, {n} fit round this centre; {n} set"
         for (x, y) in pts:
             stones.append(stone("round", melee_d, melee_d, "halo", material, name, (x, y), z_m))
             cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,
@@ -690,7 +702,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     return Part(name, "setting", ring, stones, cutters=cutters,
                 meta={"kind": "halo", "outline": shape, "melee_d": melee_d, "stones": len(stones), "rows": rows,
                       "retention": retention, "seat_z": round(z_m, 3), "plate_z": round(z_m - plate, 3),
-                      "size": (L, W), "rim": round(grow_out - 0.3, 3)})
+                      "size": (L, W), "rim": round(grow_out - 0.3, 3), **({"said": short} if short else {})})
 
 
 GALLERY_FRAMES = (0.33, 0.75)  # the two frames under a halo, as a share of the way from its plate down to the band

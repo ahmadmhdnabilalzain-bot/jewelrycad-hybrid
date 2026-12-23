@@ -79,6 +79,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 |---|---|
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
 | Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
+| A row of large stones across the top (shared claws or a bar); a channel eternity | `engine/cad/row_head.py`, `engine/channel_band.py`: [page](skills/stones.md) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
 | A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
@@ -97,6 +98,11 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 | Seeing the piece beside the photo after every change, part by part | `bench.live` ([page](skills/live_bench.md)) |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
+
+In `engine/cad`, these serve only the old automatic path (`job.py`) and are not for the workbench: `intent`, `plan`,
+`fit`, `coverage`, `content`, `compare`, `categories`, `isolate`, `eye_halo`, `eye_head`,
+`motif_heads`, `reading_heads`, `rosette`, `dome`, `blend`, `band_field`, `side_stones`. Several of their heads are one
+training ring's own shape. For rows use `row_head`; for a head at each end of an open band, `end_heads`.
 
 Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.
 

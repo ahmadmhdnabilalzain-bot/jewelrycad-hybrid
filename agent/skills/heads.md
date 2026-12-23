@@ -12,6 +12,22 @@ pavilion and the faceting does the rest), and the gate fails the culets. `cone_h
 
 `export.Stone` places a stone by its girdle's middle: girdle bottom + 0.01 x D.
 
+## Exact builders (`engine/cad/heads.py`)
+`claw_head(shape, L, W)`, `bezel_head(shape, L, W)`, `halo_head(shape, L, W)`, `cluster_head([{shape, W, x, y}, ...])`,
+`pave_field(width, length, stone_d)`, `pave_band(id_mm, thickness, width, arc_deg, stone_d)`. Each returns a `Part`:
+metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_band`: the ring's own frame).
+
+    from cad import heads as H, quality as Q
+    from cad.types import Assembly
+    asm = Assembly()
+    asm.add(H.claw_head('round', 6.5, 6.5), H.halo_head('round', 6.5, 6.5, count=24))
+    metal = asm.union()
+    said = [p.meta['said'] for p in asm.parts if 'said' in p.meta]     # an asked count that did not fit
+    assert Q.stone_checks(metal, asm.stones())['pass']
+
+A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held: no claw head. A large pave is slow:
+30 x 30 mm took 9 GB of memory.
+
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
 with filleted corners mean a sheet; round wires crossing mean wires. On rg193 two judges refused thin wires and then

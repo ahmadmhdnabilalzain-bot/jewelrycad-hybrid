@@ -181,6 +181,9 @@ def main():
     test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
     test_beads_hold_melee_and_large_stones()
     test_claw_heads_meet_the_printer_detail_bar()
+    test_a_pave_field_one_stone_wide_is_built()
+    test_sizes_that_cannot_be_made_are_refused()
+    test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
 
@@ -210,6 +213,33 @@ def test_beads_hold_melee_and_large_stones():
         held(H.pave_band(17.3, 1.8, max(2.0, d + 1), 90, d), f"band {d}")
     for centre in (2.0, 5.0, 12.0):
         held(H.halo_head("round", centre, centre), f"halo {centre}")
+
+
+def test_a_pave_field_one_stone_wide_is_built():
+    """A single row of stones gave the triangulation nothing to triangulate: a Qhull error (CC-04)."""
+    for width, length, d in ((2.0, 4.0, 0.8), (2.0, 6.0, 0.8), (2.5, 8.0, 1.0), (1.5, 10.0, 0.8)):
+        held(H.pave_field(width, length, d), f"field {width} x {length}, {d}")
+
+
+def test_sizes_that_cannot_be_made_are_refused():
+    """A stone wider than its plate or band, an empty arc: a wrong solid or a kernel error before (CC-09)."""
+    gap(lambda: H.pave_field(1.0, 1.0, 1.5), "field 1 x 1 under a 1.5 stone")
+    gap(lambda: H.pave_band(17.3, 1.8, 1.0, 90, 2.0), "band 1.0 wide under 2.0 stones")
+    gap(lambda: H.pave_band(17.3, 1.8, 3.0, 0, 1.5), "band of no arc")
+    gap(lambda: H.pave_band(17.3, 1.8, 3.0, 3, 1.5), "band arc shorter than a stone")
+    assert not FAILS, FAILS
+
+
+def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
+    """Stones spaced along the outline met across the heart's cleft (CC-09); 60 asked, 20 set, unsaid (CC-07)."""
+    for mm in (6.0, 8.0, 10.0):
+        held(H.halo_head("heart", mm, mm), f"heart halo {mm}")
+        p = np.array([g.position for g in H.halo_head("heart", mm, mm).stones])
+        apart = min(np.linalg.norm(a - b) for i, a in enumerate(p) for b in p[:i])
+        assert apart >= H.halo_head("heart", mm, mm).meta["melee_d"], (mm, apart)
+    short = H.halo_head("round", 6.0, 6.0, count=60)
+    assert "60" in short.meta["said"] and str(short.meta["stones"]) in short.meta["said"], short.meta
+    assert "said" not in H.halo_head("round", 6.0, 6.0, count=12).meta
 
 
 def test_claw_heads_meet_the_printer_detail_bar():

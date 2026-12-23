@@ -62,6 +62,27 @@ Before casting: stone volume inside metal (a printed seat must take the stone), 
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
 
+## A row of large stones: shared claws or a bar (`cad.row_head`)
+The band widens under the row, each stone gets its seat and light hole, and a claw or bead pair stands at every joint.
+`head.shared_prong` follows the finger; `head.bar` is a straight block (its end stones must stay over the finger).
+
+    from cad import plan as P, row_head as RH
+    from cad.types import Assembly, Part
+    half = list(range(0, 181, 5))                      # the band's path: your shank's widths and thicknesses
+    band = {'theta': half, 'w': [2.1] * 37, 't': [1.7] * 37, 'y': [0.0] * 37, 'r_in': [8.66] * 37, 'mirror': True}
+    lay = RH.fitted('head.shared_prong', 'oval', 5, 4.0, 3.0, 17.32)   # count, mm along the row, mm across, ID
+    path = RH.carry(lay, band, 1.0)                    # the same path, made to carry the row
+    part = RH.build('row', lay, path, 18)              # part.meta.get('said'): the stones had to be made smaller
+    asm = Assembly(meta={'intent': {'id_mm': 17.32}})
+    asm.add(Part('shank', 'shank', P._tube(P._closed_loop(path), 'd', 0.15, closed=True)[0]), part)
+    metal, stones = P.union(asm), asm.stones()         # one solid; check it: cad.quality.stone_checks(metal, stones)
+
+A half or full eternity in a channel (two walls, the table flush with them):
+
+    import channel_band
+    metal, stones, report = channel_band.build(17.32, 'round', 2.0, 2.0, 9, False, karat=18)   # True: all round
+    assert report['solid']                             # report['stones'] and report['wall_mm'] say what was made
+
 ## Pave on sculpted skin
 Tool: `bench.pave` (its first page shows the run). For every coat of stones on clay: animal, cheek, snout, petal, dome.
 Flat plates, bands and straight rows on a band stay with `seats.pave_field` and `cad/rows.py`.
