@@ -192,6 +192,16 @@ def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
     assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
 
 
+def test_pavedome_one_small_hole_under_a_large_hollow_stays_refused(tmp):
+    """Expected refusal, do not loosen: designer file pavedome holds 369 mm3 behind one 1.0 mm hole, which does not wash
+    out, and on our own pieces the back can always be opened. 91.stl and 20.stl, which the record names, pass."""
+    man = (m3d.Manifold.sphere(5.7, 128) - m3d.Manifold.sphere(4.45, 128)
+           - m3d.Manifold.cylinder(8, 0.5, 0.5, 48))
+    r = fails(gate(deliver(tmp, man, name='pavedome'), expected(man, category='pendant')), 'hollow.drain')
+    assert 'no 2 mm way out' in r.text(), r.text()
+    assert [x for x in r.results if x.name == 'hollow.drain'][0].value > 100, r.text()
+
+
 def test_every_kind_of_piece(tmp):
     """The gate runs on what is no ring: no finger size, no band; a chain of links must say how many bodies it is."""
     bangle, drop = band(r=30.0), m3d.Manifold.sphere(4.0, 96)
