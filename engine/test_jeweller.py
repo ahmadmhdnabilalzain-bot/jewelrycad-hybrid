@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -336,7 +337,8 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 told = client.requests[-1]['messages'][-1]['content'][0]
                 assert told['is_error'] and 'reader' in told['content'][0]['text'], (name, told)
             with tempfile.TemporaryDirectory() as d:
-                j, client = job(d, [call('hand_over', notes='x'), *[answer] * tries, call('stop', reason='unsafe', needed='x')])
+                j, client = job(d, [call('hand_over', notes='x'), *[answer] * (2 * tries),   # the judge's two readers, side by side
+                                    call('stop', reason='unsafe', needed='x')])
                 (j.bench / 'build.py').write_text(BUILD % 17.35)
                 (j.bench / 'reading.yaml').write_text(READING)
                 briefed(j)
@@ -351,8 +353,8 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 (j.bench / 'reading.yaml').write_text(READING)
                 briefed(j)
                 assert j.run()['status'] == 'delivered', (name, j.run())
-                asked = [r['max_tokens'] for r in client.requests[1:3]]
-                assert asked == ([32_000, 32_000] if name == 'schema' else [32_000, 64_000]), (name, asked)
+                asked = sorted(r['max_tokens'] for r in client.requests[1:4])         # two readers, one asked again
+                assert asked == [32_000, 32_000, 32_000 if name == 'schema' else 64_000], (name, asked)
     finally:
         look.beside_photo, look.matt = real, matt
 
@@ -579,11 +581,11 @@ def test_the_sign_off_hears_the_readings_elements():
     """Without them bench.standard cannot know the kind of work, and its notes would never be said."""
     from bench import look, standard
     real, matt, told = look.beside_photo, look.matt, standard.sign_off_lines
-    heard = []
+    told_to = tempfile.NamedTemporaryFile('r')                  # a file: the lighter weight may be signed in a process of its own
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
     standard.sign_off_lines = lambda metal, elements, photo_found=None: (
-        heard.append([e.name for e in elements]) or ['standard: heard'])
+        Path(told_to.name).open('a').write(json.dumps([e.name for e in elements]) + '\n') and ['standard: heard'])
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
@@ -591,6 +593,7 @@ def test_the_sign_off_hears_the_readings_elements():
             (j.bench / 'build.py').write_text(BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
+            heard = [json.loads(line) for line in told_to]
             assert rep['accepted'] and heard == [['shank.plain']] * 2, (rep['reasons'], heard)    # each weight is signed with it
             assert 'standard: heard' in rep['measured']['notes'], rep['measured']['notes']
     finally:
@@ -1073,6 +1076,47 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_lighter_version_is_signed_off_while_the_judge_looks_and_dropped_when_it_refuses():
+    from bench import look, versions
+    real = look.beside_photo, look.matt, versions.lightweight
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            check, seen = j.shop.handover, []
+
+            def signing(piece, rep, out, *a, **k):
+                (Path(out) / 'signing').write_text('')
+                time.sleep(wait)
+                return None, 'stopped here by the test'
+            versions.lightweight = signing
+
+            def judge_(*_):
+                marker = check.out
+                until = time.monotonic() + 30
+                while time.monotonic() < until and not any(marker.rglob('signing')):
+                    time.sleep(.2)
+                seen.append(any(marker.rglob('signing')))
+                return {'same_piece': same, 'worst_difference': 'x', 'differences': [], 'workmanship': 'y'}
+            check.judge = judge_
+            same, wait = True, 0
+            rep = check('')
+            assert seen == [True], 'the lighter sign-off waited for the judge'
+            # both weights are owed: with none the standard is kept and the hand-over waits for the lighter one
+            assert rep['standard_accepted'] and rep['lightweight_reason'] == 'stopped here by the test', rep
+            same, wait = False, 120
+            (j.bench / 'build.py').write_text((BUILD % 17.35).replace('3.0', '3.01'))
+            began = time.monotonic()
+            rep = check('')
+            assert not rep['accepted'] and 'not the same piece' in rep['reasons'][0], rep
+            assert time.monotonic() - began < 100, 'a refusal waited for the lighter sign-off'
+    finally:
+        look.beside_photo, look.matt, versions.lightweight = real
+
+
 def test_a_form_is_paid_once_and_stays_with_the_job():
     sent = []
 
@@ -1101,6 +1145,40 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
             raise AssertionError('one form more than the job may buy')
         except workshop.ToolError as e:
             assert 'all 1 forms' in str(e)
+
+
+def test_the_second_reader_is_asked_once_the_first_has_begun_to_answer():
+    """Side by side, so the customer waits for one answer and not two; after it has begun, so that the second reads the
+    pictures from the cache the first wrote (5 minutes, the cheapest: nobody sends these pictures again)."""
+    order, asked = [], threading.Event()
+
+    class Answering(Stream):                              # the first reader's: it begins late and takes long
+        def __iter__(self):
+            time.sleep(.5)
+            order.append('first begins')
+            yield {}
+            order.append(('second asked meanwhile', asked.wait(10)))
+
+    class Watched(Recorded):
+        def stream(self, **request):
+            got = super().stream(**request)
+            if len(self.requests) == 1:
+                return Answering(got.answer)
+            order.append('second asked')
+            asked.set()
+            return got
+
+    def answer(build):                                    # two readers: the same answer twice would count once
+        return text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
+            {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': build} for i in range(6)]}))
+    with tempfile.TemporaryDirectory() as d:
+        Image.new('RGB', (50, 50)).save(f'{d}/p.png')
+        client = Watched([answer('b'), answer('the same')])
+        got = judge.judge(model.Model(client, 'recorded'), f'{d}/p.png', {'photo': f'{d}/p.png'}, {})
+        assert (got['same_piece'], got['of']) == (True, 2), got
+        assert order == ['first begins', 'second asked', ('second asked meanwhile', True)], order
+        marks = [(r['cache_control']['ttl'], r['system'][0]['cache_control']['ttl']) for r in client.requests]
+        assert marks == [('5m', '5m')] * 2 and client.requests[0]['messages'] == client.requests[1]['messages'], marks
 
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
