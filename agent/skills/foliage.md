@@ -53,7 +53,7 @@ at the polished picture too (`bench.live`):
 ## Flower sprays and branches
 
 - Jewellers build a spray from separate heads on stalks joined to one main stem, often taken apart: a
-  [spray 130 mm high in seven parts](https://collections.vam.ac.uk/item/O115384/brooch-unknown/); roses and carnations,
+  [spray brooch 130 mm high with hinged drops](https://collections.vam.ac.uk/item/O115384/brooch-unknown/); roses and carnations,
   some [on springs so they tremble](https://collections.vam.ac.uk/item/O74518/spray-ornament-unknown/).
 - Order: the main stem's line, the branches off it, the large heads, then leaves, then buds (judgement).
 - A stem thins toward its tip and every join is a swelling, not two sticks crossing; each leaf or head touches metal in

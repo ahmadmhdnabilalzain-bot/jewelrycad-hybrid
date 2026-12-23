@@ -79,7 +79,7 @@ and joints.
 
 ## Western reference pieces
 
-Read through search results; open the record before quoting more. Record what they say of construction; never copy one maker's design.
+V&A rows were opened through its data service; the others were read as search excerpts: open those before quoting more. Record what they say of construction; never copy one maker's design.
 
 | Style, piece | What it is, size |
 |---|---|

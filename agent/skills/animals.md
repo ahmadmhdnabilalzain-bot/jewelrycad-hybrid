@@ -107,7 +107,7 @@ A 4 mm head has no room for soft lids ([figures](figures.md), "Not solved"): the
 
 - What makers keep: one clear silhouette with the head in profile and the tail or wing as the big shape: a
   [peacock standing on a pearl, tail raised in a V, 135 x 60 mm](https://collections.vam.ac.uk/item/O107784/brooch-ashbee-charles-robert/);
-  a [dove with an olive branch, 26 x 58 x 14 mm](https://collections.vam.ac.uk/item/O152558/brooch-unknown); a
+  a [dove with an olive branch, 26 x 58 x 14 mm](https://collections.vam.ac.uk/item/O112995/brooch-unknown), diamonds as feathers, emerald leaves, a ruby eye; a
   [gold-sheet bird only 20 x 32 x 7 mm](https://www.metmuseum.org/art/collection/search/464858), filigree and grains on
   a plain outline.
 - Under 30 mm: beak, eye, wing edge and tail; feathers only as a few groups (judgement).

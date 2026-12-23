@@ -119,9 +119,9 @@ Met rows with a number were opened through its data service; the others were rea
 |---|---|
 | [Armband, 19th c., Punjab or Rajasthan](https://www.metmuseum.org/art/collection/search/446739) | kundan over foil, enamelled back; 5.7 x 9.3 cm |
 | [Necklace, Jaipur, 18th-19th c.](https://www.metmuseum.org/art/collection/search/446763) | gold, pearls, stones; back enamelled red and green on white |
-| [Forehead ornament, Jaipur, late 19th c.](https://collections.vam.ac.uk/item/O120557/forehead-ornament-unknown/) | diamonds, rubies, enamelled back |
-| [Armlet, Jaipur, c. 1850](https://collections.vam.ac.uk/item/O68455/jewellery-unknown/) | gold, enamel, rubies, diamonds; 8.2 x 7.8 cm |
-| [Turban jewel, Jaipur, c. 1750](https://collections.vam.ac.uk/item/O73932/turban-jewel-unknown/) | hollow, lac-filled, enamel then kundan setting |
+| [Forehead ornament, 18th c.](https://collections.vam.ac.uk/item/O120557/forehead-ornament-unknown/) | IS.1-1976, opened: flat diamonds, rubies, pearl drops, enamelled back; 4.3 x 2.6 cm |
+| [Armlet, Jaipur, c. 1850](https://collections.vam.ac.uk/item/O68455/jewellery-unknown/) | 08668(IS), opened: gold, enamel, rubies, diamonds; 8.2 x 7.8 cm |
+| [Turban jewel, Jaipur, c. 1750](https://collections.vam.ac.uk/item/O73932/turban-jewel-unknown/) | IM.47-1922, opened: the back half alone; hollow, lac-filled, enamel first, then kundan setting; 17.3 x 5 cm |
 
 ## Indian temple jewellery
 
@@ -137,7 +137,8 @@ Met rows with a number were opened through its data service; the others were rea
   (`bench.strands.granules`).
 - **Sections and back:** pierced repoussé sheet over a matching back plate, so the back is closed: red foil between them
   shows through the piercings, lac fills the hollow ([necklace](https://collections.vam.ac.uk/item/O1313450/necklace/),
-  [braid ornament](https://collections.vam.ac.uk/item/O1313494/braid-ornament/), gold on silver backs). A thin flat necklet also exists
+  [braid ornament](https://collections.vam.ac.uk/item/O1313494/braid-ornament/), gold fused on silver backs; both 20th century, the necklace 351 g, 42 cm,
+  the braid ornament 17 units on threaded chains, 52 cm). A thin flat necklet also exists
   ([Met 15.95.51](https://www.metmuseum.org/art/collection/search/454098), 10 x 9.5 x 0.1 cm). Cast translation: hollow from behind, drain holes, no lac; say so.
   Loops for cord.
 - **How units stack** (judgement): back plate, foil, pierced relief, stones in collets proud of the relief, drops below.
@@ -145,13 +146,13 @@ Met rows with a number were opened through its data service; the others were rea
 
 ## Temple reference pieces
 
-Met rows were opened through its data service; V&A rows read as search excerpts.
+Met and V&A rows were opened through their data services.
 
 | Piece | What it is |
 |---|---|
 | [Jasmine bud necklace, 19th c.](https://www.metmuseum.org/art/collection/search/39408) | 1991.32.2: gold and rubies on black thread; 69.9 cm long, each bud unit 10.2 cm |
 | [Tiger-claw necklace, 19th c., Tamil Nadu](https://www.metmuseum.org/art/collection/search/784629) | 2018.197: gold, gold beads, rubies, emeralds, diamonds, claws; 39.1 cm, 137.2 g |
-| [Marriage necklace, Chettiar](https://collections.vam.ac.uk/item/O94164/marriage-necklace-kazhutthuru-necklace-unknown/) | repoussé and piercing; pendant with Shiva and Parvati |
+| [Marriage necklace, Chettiar](https://collections.vam.ac.uk/item/O94164/marriage-necklace-kazhutthuru-necklace-unknown/) | IS.90-1987: repoussé, pierced over red foil, pendant filled with lac; pendant 12.5 x 6.4 cm |
 | [Marriage necklace (thali), Chettiar, late 19th c.](https://www.metmuseum.org/art/collection/search/39409) | 1991.32.3: gold on black thread; 84.5 cm |
 | [Plait ornament, 18th-19th c.](https://www.metmuseum.org/art/collection/search/453427) | 19.111.4: gold, rock crystal, rubies, emeralds, amethysts; 60 x 8 cm |
 | [Bangle of a pair, 19th c.](https://www.metmuseum.org/art/collection/search/446738) | 15.95.39: gold and rubies; 7.8 x 8 x 2.2 cm |
@@ -161,8 +162,14 @@ Met rows were opened through its data service; V&A rows read as search excerpts.
 - **Know it:** gold with red and green stones and pearls, deep ear and head ornaments; large silver fibulae in pairs
   joined by a chain.
 - **Shared by the five gold pieces below:** green stones on 5 of 5, pearls on 4.
-- **Layout and back** (judgement): a symmetrical openwork or plate body, pendants below; no record read here says how the
-  back is made, so ask for a photo of it.
+- **Backs:** a Fez bridal necklace hangs hollow angular pendants with plain flat backs, on fluted hollow beads
+  ([M.97-1909](https://collections.vam.ac.uk/item/O79766/necklace-unknown/), silver-gilt, 49 cm). For the gold pieces no record opened says: judgement,
+  ask for a photo.
+- **Layout** (judgement): a symmetrical openwork or plate body, pendants below.
+- **Silver:** urban gold and gilt work differs from rural silver: a bangle with fitted hollow lozenges, 7.2 cm
+  ([301-1904](https://collections.vam.ac.uk/item/O79363/bangle-unknown/)); Algerian Kabyle silver with enamelled filigree and coral
+  ([487-1865](https://collections.vam.ac.uk/item/O133490/head-dress-unknown/)); a pierced fibula 11.5 x 7 cm
+  ([671-1893](https://collections.vam.ac.uk/item/O133494/fibula-unknown/)).
 - **Build:** stones in collets or closed beds (the [earring](https://www.metmuseum.org/art/collection/search/453039) adds champlevé enamel); pearls bought and
   pinned; give a 4 to 5 cm deep ornament real hollow depth, then weigh it ([wearing](wearing.md)).
 - **Wrong:** drawn flat; Gulf or Ottoman motifs mixed in.
@@ -188,6 +195,10 @@ translation, say so (judgement).
   central rosette, [15 fixed loops above and 8 pairs of bells](https://www.britishmuseum.org/collection/object/W_2012-6010-352);
   a Yemeni [case 130 mm](https://www.imj.org.il/en/collections/375701-0).
 - **Technique:** [twisted-wire filigree and grains](https://yemeni.ch/hirz-en.html).
+- **Yemen, opened records (1850-1900, silver):** filigree applied on plain sheet, or open filigree beads, with
+  pyramids of grains; the amulet case is cylindrical and often does not open, the shape being enough
+  ([M.98-1909](https://collections.vam.ac.uk/item/O79319/necklace-unknown/), 32.5 cm wide; [M.101-1909](https://collections.vam.ac.uk/item/O79309/necklace-unknown/), 35 x 10 cm;
+  [M.100-1909](https://collections.vam.ac.uk/item/O79839/necklace-unknown/), ten open beads and one case, 30 cm).
 - **Order of design:** case, its end caps, hanging loops, the front field (frame, centre rosette, rows), danglers, back.
 - **Build:** a case with a real wall and a real opening or an honestly closed one; danglers as separate linked parts.
 - **Wrong:** a solid bar for a case; danglers cast touching each other; lettering invented on the front. Holy words: copy
