@@ -94,3 +94,7 @@ plate (1 of 3: tiny filler stones). Also named: round collars round the eyes, ba
 What worked: lock outlines and groove paths drawn by hand as continuous paths, not read off highlights.
 **Next (running):** 8 upper stones as large as the plate takes, no fillers, fewer beads; one rounded right shoulder; no eye
 collars; broken, irregular chasing.
+
+**00:03 UTC:** fifth build is in its early carving rounds (no pictures yet).
+**Next:** check its pictures, sign off standard and lightweight, three fresh readers, record round 5. Stop rule: two rounds
+with no gain.
