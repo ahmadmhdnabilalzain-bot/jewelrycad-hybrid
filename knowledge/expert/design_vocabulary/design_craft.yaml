@@ -40,7 +40,7 @@ human_face_proportions:
   text: "Head front view: eye line half way between crown of skull and chin; face in thirds (hairline to brow, brow to base of nose, nose to chin); space between the eyes = one eye width; mouth about one third of the way from nose to chin; ears from brow to base of nose. A starting canon; follow the photo where it differs."
   sources: [posemy.face, drawinglab.face]
 relief_depth_for_faces_and_figures:
-  text: "In small relief the forms read by overlapping steps and shadow, not by true depth: separate planes by clear steps (for cast detail a foundry asks at least 0.3 mm, and recessed text no deeper than 0.5 mm), cut deeper under brow, lids, nostrils, lips and chin, and give the nearest form the greatest height. Low (bas) relief stays shallow with no undercut; high relief stands more than half its depth with undercuts; repousse is raised from behind in sheet and keeps an even wall."
+  text: "In small relief the forms read by overlapping steps and shadow, not by true depth: separate planes by clear steps (for cast detail a foundry asks at least 0.3 mm, and recessed text no deeper than 0.5 mm), cut deeper under brow, lids, nostrils, lips and chin, and give the nearest form the greatest height. Low (bas) relief stays shallow with no undercut; high relief stands far out of the ground with undercuts; repousse is raised from behind in sheet and keeps an even wall."
   sources: [cooksongold.text_detail, gk]
 bird_wing_feather_groups:
   text: "A wing from the leading edge back: marginal coverts, then lesser, median and greater coverts in rows like roof tiles, each row overlapping the bases of the next; then the flight feathers: tertials by the body, secondaries (rounded or square ends) on the forearm, primaries (usually pointed, longest, about 9 to 10) on the hand. Carve from the long bottom layer up; give each long feather a midrib."
@@ -135,7 +135,7 @@ necklace_drape:
   basis: trade opinion, no source
   sources: [gk]
 locket_construction:
-  text: "Locket: two shallow dished halves, a knuckle hinge (3 knuckles) on one side, a snap or lip catch opposite, an inner bezel lip to hold the picture, a bail on the top of the back half. Build it with `engine/cad/locket.py`, never as one solid."
+  text: "Locket: two shallow dished halves, a knuckle hinge on one side, a snap or lip catch opposite, an inner bezel lip to hold the picture, a bail on the top of the back half. Build it with `engine/cad/locket.py`, never as one solid."
   basis: trade opinion, no source
   sources: [gk]
 name_necklace_construction:
@@ -206,7 +206,7 @@ cast_piece_checks:
   text: "Before casting, the STL must be watertight and manifold, one closed shell per cast part, no self-intersections or stray bodies, units in mm, facets fine enough that curves do not show flats, and no stones in it."
   sources: [repo.conventions, gk]
 casting_tree_weight:
-  text: "Metal for a pour: wax or resin weight x about 15.5 gives 18k (density ratio), then add sprue and button, commonly 20 to 50 percent more; weigh the first pour and correct."
+  text: "Metal for a pour: wax or resin weight x about 15.5 gives 18k (density ratio), then add the sprue and button; weigh the first pour and correct."
   sources: [romanoff.metal_weight, gemsociety.wax_ratio]
 
 # ---- completing what one photo hides -----------------------------------------------------------------------------------
@@ -261,7 +261,7 @@ animal_head_bangle_balance:
   basis: trade opinion, no source
   sources: [gk]
 karat_by_market:
-  text: "Which karat is usual by market: Gulf 21k and 22k (18k for stone set work), India 22k (18k for diamond work), Europe 18k (also 14k), US 14k and 18k. The order decides."
+  text: "Which karat is usual by market: Gulf 21k and 22k (18k for stone set work). No sourced figure here for other markets; the order decides."
   sources: [alromaizan.gulf_gold, gk]
 claws_and_thin_wire_in_22k:
   text: "22k gold is soft: poor for claw settings, thin wire and springs. Use 18k (or 14k) for claws, or thicker 22k with bezel settings."
