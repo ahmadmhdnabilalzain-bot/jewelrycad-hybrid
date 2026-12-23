@@ -90,6 +90,37 @@ Few pieces each, several stylised: a check on a model, the photo wins.
 
 Horse, snake, hand, scroll: no usable front view among the pieces found; measure the photo.
 
+## Heads: what stands in front of what
+**A**, one piece each, so an example and not a rule; the photo wins. Sizes are scaled to the head's width W from the
+measured head, not measured at 8, 15 or 25 mm.
+
+**Big cat, face on** (designer practice mesh, W 5 mm; 0 = the lid groove, plus = towards the viewer):
+
+| Part | Share of W | W 8 mm | W 15 mm | W 25 mm |
+|---|---|---|---|---|
+| Nose tip | +0.40 | +3.2 | +6.0 | +10.0 |
+| Nose bridge | +0.28 | +2.2 | +4.2 | +7.0 |
+| Forehead | +0.13 | +1.0 | +2.0 | +3.3 |
+| Brow ledge | +0.08 to +0.10 | +0.7 | +1.3 | +2.2 |
+| Cheek, lid groove | 0 | 0 | 0 | 0 |
+| Ear tip | -0.22 | -1.8 | -3.3 | -5.5 |
+
+**Ram** (Met 547771; F = face width at the eyes): muzzle 0.53 F wide, ears 0.69 F long, horns are separate coils with air
+between them and the face, each standing 0.5 F out beyond the cheek; horn tube 0.23 of the head length at the root,
+0.07 near the tip.
+
+**Griffin** (Met 324171; W 20.6, length 25.4, height 19.1 mm): beak tip 0.37 W ahead of the eye, upper beak 0.23 W thick,
+lower 0.05 W, mouth open 0.63 W wide, eye centres 0.38 W apart.
+
+Five volume faults to check on a model (which are commonest is judgement):
+1. Flat face: the nose tip stands less than 0.25 W ahead of the eyes (cat 0.40, griffin beak 0.37).
+2. Ball eyes: the eyeball rises more than 0.1 of the eye's width over its lid (measured 0.06).
+3. No brow: the brow stands less than 0.05 W over the lid groove.
+4. Horns or ears pasted on: no air between horn and cheek, ears no further back than the eyes.
+5. Plate body: depth / shorter outline side far under the family's range in the depth table.
+
+Not measured: undercut angle, wall behind a relief, hair strands, feathers.
+
 ## Measure on the model
 - **Ratios:** render from the photo's camera and from the side (`bench.look`), measure the same two points on photo and
   render, divide by head or body length. A turned part: `figure.landmark_table(cam, built, pixels)` gives mm per point.
