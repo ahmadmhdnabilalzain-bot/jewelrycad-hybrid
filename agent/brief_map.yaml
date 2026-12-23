@@ -266,7 +266,7 @@ parts:
     stones: true
     rules: ['knowledge/expert/bench_setting/engine_defaults.yaml#channel']
     skills: [agent/skills/stones.md]
-    tools: ['engine/channel_band.py#build', 'engine/cad/rows.py']
+    tools: ['engine/channel_band.py#build', 'engine/cad/rows.py', 'engine/cad/channel_path.py#build']
   - match: [head.halo, gallery.hidden_halo]
     stage: 3
     stones: true

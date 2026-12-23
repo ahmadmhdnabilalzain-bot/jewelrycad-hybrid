@@ -62,6 +62,13 @@ Before casting: stone volume inside metal (a printed seat must take the stone), 
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
 
+## A channel along any line (`cad.channel_path`)
+Trace the middle of the channel in 3D at the wall top and give the surface's outward normal at each point:
+`channel_path.build(points, up, 'round', 2.0)`; `count=` for the photo's number, `closed=True` for an eternity,
+`along=` for a baguette, `drill_mm=` the host's thickness under the channel so the light holes open. Rounds and
+straight-sided cuts 1.3-5 mm. Union the part with its host (`Assembly`), then `cad.setting_proof.problems(assembly)`
+must be empty. A refusal says whether to open a bend, lengthen the path or widen the wall.
+
 ## A row of large stones across a ring (`cad.row_head`)
 Three-stone, five-stone and the like, on a finger. Two constructions: `RH.SHARED` (claws shared between neighbours,
 the stones follow the finger) and `RH.BAR` (stones level on a straight block with a rim each side and a bead pair in

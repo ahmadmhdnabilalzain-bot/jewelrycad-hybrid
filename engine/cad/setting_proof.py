@@ -2,7 +2,7 @@
 STL and read back, and the re-loaded mesh is measured: one casting, every stone through cad.quality.stone_checks
 (held all round, not lifting out, no metal in it) and the gauges through cad.quality.gauge_check (castability).
 
-    problems(part) -> []  when it passes, else one line per fault, naming the place and the number against its bar
+    problems(part or assembly) -> []  when it passes, else one line per fault, naming the place and the number against its bar
 
 Debugging: proof_mesh(part) is the ring as delivered and its stones; export it and look."""
 from __future__ import annotations
@@ -36,12 +36,17 @@ def proof_mesh(part: Part):
     frame[2, 3] = R_IN + BAND_T - SINK - reach ** 2 / (2 * (R_IN + BAND_T)) - foot
     asm = Assembly()
     asm.add(Part("shank", "shank", _band()), H.place(part, frame))
+    return _exported(asm)
+
+
+def _exported(asm: Assembly):
     stl = io.BytesIO(asm.to_mesh().export(file_type="stl"))
     return trimesh.load(stl, file_type="stl"), asm.stones()
 
 
-def problems(part: Part, karat: int = 18) -> list[str]:
-    mesh, stones = proof_mesh(part)
+def problems(what, karat: int = 18) -> list[str]:
+    """what: a head Part (stood on the plain ring) or a whole Assembly (checked as it is)."""
+    mesh, stones = _exported(what) if isinstance(what, Assembly) else proof_mesh(what)
     metal = seats.trimesh_to_manifold(mesh)
     if metal.is_empty() or metal.status() != m3d.Error.NoError:
         return ["the exported STL is not a closed solid"]
@@ -49,7 +54,7 @@ def problems(part: Part, karat: int = 18) -> list[str]:
     bodies = [b.volume() for b in metal.decompose() if b.volume() > 0.02]
     if len(bodies) != 1:
         out.append(f"{len(bodies)} loose bodies, not one casting")
-    out += Q.stone_checks(metal, stones, expected=len(part.stones))["problems"]
+    out += Q.stone_checks(metal, stones, expected=len(stones))["problems"]
     gauges = Q.gauge_check(mesh, kind="ring", karat=karat)
     return out + [Q.reject_text(r) for r in gauges["rejects"]] + ([] if gauges["pass"] or gauges["rejects"]
                                                                   else [f"gauges fail: {gauges['failing']}"])
