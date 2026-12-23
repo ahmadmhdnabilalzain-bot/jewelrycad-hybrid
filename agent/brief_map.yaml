@@ -433,6 +433,17 @@ parts:
   - match: [style.najdi]
     stage: 2
     skills: ['agent/skills/old_types.md#Central Arabian (Najd) geometry']
+  - match: [motif.plait, motif.knotwork, motif.star_strap, motif.meander]      # patterns that must close
+    stage: 2
+    fine: true
+    rules:
+      - 'agent/skills/patterns_exact.md#Plaits and braids on a closed band?gcd'
+      - 'agent/skills/patterns_exact.md#Round a ring or bangle with no seam?round'
+    skills: [agent/skills/patterns_exact.md, 'agent/examples/world_patterns.md']
+    tools: ['engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/pierced.py', 'engine/bench/flat_plate.py']
+  - match: [motif.coil, motif.scroll, motif.star_rosette, motif.ribbed_rosette, motif.flower_of_life, motif.sunburst,
+            shank.twisted, twisted_wire, granulation]
+    skills: [agent/skills/patterns_exact.md]
   - match: [style.victorian]
     skills: ['agent/skills/styles_western.md#Victorian']
   - match: [style.art_nouveau]

@@ -25,6 +25,7 @@ sources:
   wiki.tamil_jewellery: {title: "Wikipedia: Jewellery of Tamil Nadu", url: "https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu", tier: B, access: snippet}
 
   # ---------------- repo (measured) ----------------
+  repo.patterns: {title: "patterns_exact.md: closure counts computed and built by us", url: "agent/skills/patterns_exact.md", tier: A, access: repo}
   repo.conventions: {title: "CONVENTIONS.md: designer build rules measured on 50 STLs", url: "analysis/CONVENTIONS.md", tier: A, access: repo}
   repo.group_classic: {title: "GROUP_classic.md: classic ring photo->STL playbook", url: "analysis/pairs/GROUP_classic.md", tier: A, access: repo}
   repo.group_rosegold: {title: "GROUP_rosegold.md: rose-gold fashion family playbook", url: "analysis/pairs/GROUP_rosegold.md", tier: A, access: repo}

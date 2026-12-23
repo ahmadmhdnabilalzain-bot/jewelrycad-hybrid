@@ -278,6 +278,10 @@ techniques:
     sources: [repo.group_figurative]
 
 motifs:
+  motif.plait: {name: Plait / braid, definition: "Strands crossing over and under in turn, as a braided band, basket weave or Turk's head.", sources: [repo.patterns]}
+  motif.knotwork: {name: Knotwork / interlace, definition: "One or more cords woven over and under filling a panel or ring, with bights and breaks: Celtic, Viking, Byzantine.", sources: [repo.patterns]}
+  motif.star_strap: {name: Star and strap geometry, definition: "Star polygons and straight straps woven into a tiling: Islamic, Mudejar.", sources: [repo.patterns]}
+  motif.meander: {name: Meander / Greek key, definition: "One line turning at right angles in a repeating band.", sources: [repo.patterns]}
   motif.clasped_hands: {name: Clasped hands, definition: "Two hands clasping as a ring's bezel: fede, claddagh, gimmel.", sources: [vam.fede_ring]}
   motif.buckle: {name: Buckle and strap, definition: "A belt or garter with buckle, tongue and strap end.", sources: [vam.buckle_ring]}
   motif.coil: {name: Coiled wire, definition: "Flat spirals and tubes of tightly coiled wire.", sources: [vam.coiled_wire]}
