@@ -32,6 +32,10 @@ def proof_mesh(part: Part, band_w: float = BAND_W):
     """(the metal of a plain ring carrying `part`, as re-read from STL; its stones)."""
     box = part.shape.bounding_box()
     foot, reach = box[2], 0.5 * H.FOOT_SCALE * (box[3] - box[0])  # the band falls away under a wide head's feet
+    if part.meta.get("size"):  # a claw's tip overhanging the stone's end touches no band: it sinks nothing
+        reach = min(reach, 0.5 * H.FOOT_SCALE * (part.meta["size"][0] + 0.5))
+    if part.meta.get("saddle_r"):  # its foot already follows the band: it stands by its foot at the top
+        foot, reach = part.meta["basket_z"], 0.0
     frame = np.eye(4)
     frame[2, 3] = R_IN + BAND_T - SINK - reach ** 2 / (2 * (R_IN + BAND_T)) - foot
     asm = Assembly()
