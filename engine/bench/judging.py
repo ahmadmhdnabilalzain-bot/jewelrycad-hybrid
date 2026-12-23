@@ -46,6 +46,13 @@ def verdict(elements: list[dict]) -> bool:
     return len(elements) >= MIN_ELEMENTS and not main and len(minor) <= MINOR_FAULTS
 
 
+def unsupported(elements: list[dict], worst: str) -> str | None:
+    """Why a reading contradicts itself: it names a thing to correct that no element is graded for (RJ-04)."""
+    if worst.strip(' "\'.').lower() in ('', 'nothing') or any(e['grade'] in (*FAULTS, 'WEAK') for e in elements):
+        return None
+    return f'WORST names {worst!r}, and no element is graded {", ".join(FAULTS)} or WEAK'
+
+
 def read(answer: str) -> dict:
     """A reader's lines as {'elements', 'worst', 'same_piece'}. Raises when a line is not in the card's form."""
     elements, worst = [], ''
@@ -63,6 +70,8 @@ def read(answer: str) -> dict:
                          'photo': cells[3], 'build': ' '.join(cells[4:])})
     if not elements:
         raise ValueError('no graded element in this answer')
+    if why := unsupported(elements, worst):
+        raise ValueError(why)
     return {'elements': elements, 'worst': worst, 'same_piece': verdict(elements)}
 
 

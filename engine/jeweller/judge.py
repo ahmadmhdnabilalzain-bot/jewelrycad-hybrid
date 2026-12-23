@@ -41,7 +41,9 @@ def _reading(model, content: list[dict]) -> dict:
     texts, answered = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000)
     try:
         said = json.loads(texts[-1])
-    except (IndexError, ValueError) as e:
+        if why := judging.unsupported(said['elements'], said['worst']):
+            raise ValueError(why)
+    except (IndexError, KeyError, ValueError) as e:
         raise ToolError(f'the judge gave no usable answer ({e!r:.200}); nothing is wrong with your files') from e
     return said | {'same_piece': judging.verdict(said['elements']), 'model': answered}
 
@@ -59,7 +61,7 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
     content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(preprocess.open_photo(photo).convert('RGB'))]
     for name, path in pictures.items():
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
-                    picture(Image.open(path).convert('RGB'))]
+                    picture(preprocess.open_photo(path).convert('RGB'))]
     content.append({'type': 'text', 'text': 'Measured on the files: ' + json.dumps(facts, sort_keys=True)})
     answered: dict[str, dict] = {}                                    # the same answer twice is one reader
     for _ in range(judging.READERS):
