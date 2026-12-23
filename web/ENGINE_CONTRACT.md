@@ -73,6 +73,8 @@ asked for. No request that costs credits is ever sent twice, and the credit caps
 - **Before every paid request** the engine posts `{"records": {path: text}}`: the records of everything this stage has paid
   for in all runs of the design, the request it is about to send included. Only a `200` lets it send the request. `409`:
   nobody waits for this run any more. No answer: nothing is bought. At most 200 records, 500 000 characters.
+- While a run goes on it may checkpoint: upload the archive as `work-1.zip`, `work-2.zip`, … (a new name each time) and
+  name it in the `files` of a `running` report. The latest one reported is what the next run gets, as `work.zip`.
 - `work.zip` and `engine.log` come with the final report. `work.zip` holds the whole work folder of a stage that did not
   finish, and of a finished build what was paid for (the 3D mesh).
 - The app keeps both per design and stage (`web/lib/savedWork.ts`), apart from the order's own files. They are given to
