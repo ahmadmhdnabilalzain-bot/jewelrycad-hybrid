@@ -25,10 +25,12 @@ import weight
 from bench import claws, finish, machines, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
+from bench import words as lettered
 from bench.bail import Bail, check_bail
 from bench.pin_catch import PinBack, brooch_failures
 from cad import quality
-from cad.bracelets import check as bracelet_check
+from cad.bracelets import chain, ends, check as bracelet_check
+from cad.bracelets.model import BraceletError
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,8 @@ class Order:
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
     pin: PinBack | None = None                # a brooch's: without it the piece is not signed off
+    ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
+    seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
 
     def __post_init__(self):
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
@@ -146,12 +150,39 @@ def expected(order: Order, reading, grams: float | None = None,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
+PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further
+
+
+def straight_length(assembly) -> float | None:
+    """A chain cast laid straight along X (cad.bracelets.chain): pulled taut, as a jeweller measures it, it is its span
+    end to end, plus the play of every joint between the cast links, plus the bought clasp. None: not such a run."""
+    bodies = [m for _, m in (*assembly.parts, *assembly.hardware)]
+    box = np.array([m.bounding_box() for m in bodies])
+    mid = (box[:, :3] + box[:, 3:]) / 2
+    if np.ptp(mid[:, 1:], axis=0).max() > 0.05 * np.ptp(mid[:, 0]):
+        return None
+    links = sorted((m for _, m in assembly.parts), key=lambda m: m.bounding_box()[0])
+    plays: dict = {}
+    for a, b in zip(links, links[1:]):
+        key = bracelet_check.shape_key(a, b)
+        if key not in plays:
+            try:
+                plays[key] = chain.joint_play(a, b, PLAY_REACH_MM)
+            except BraceletError:       # two links that overlap or do not hold each other: no length can be read
+                return None
+    clasp = ends.LOBSTER_MM if any('clasp' in b['item'] for b in assembly.bought) else 0.0
+    return float(box[:, 3].max() - box[:, 0].min()
+                 + sum(plays[bracelet_check.shape_key(a, b)] for a, b in zip(links, links[1:])) + clasp)
+
+
 def loop_length(assembly) -> float | None:
     """Around the closed loop an assembly's cast and bought bodies make: an ellipse through their middles, seen flat.
     None: they make no loop (fewer than 8 bodies, or a gap of a quarter turn), so nothing shows the length."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
     if len(bodies) < 8:
         return None
+    if (straight := straight_length(assembly)) is not None:
+        return straight
     mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for m in bodies])
     mid -= mid.mean(0)
     q = mid @ np.linalg.eigh(np.cov(mid.T))[1][:, [2, 1]]       # the two widest directions: the plane it lies in
@@ -199,7 +230,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
-             camera: Camera | None = None) -> dict:
+             camera: Camera | None = None, words: tuple = ()) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -208,7 +239,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     as_set: Piece.as_set, the metal with the claws pushed over (bench.claws). `metal` is what is cast and delivered; only
     whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
     holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
-    says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line)."""
+    says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
+    words: Piece.words, each read back from the written file (bench.words)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -224,6 +256,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif stones:
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
+    if order.seal:
+        remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -250,6 +284,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
+    failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':

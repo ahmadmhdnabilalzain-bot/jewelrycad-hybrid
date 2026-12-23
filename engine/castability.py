@@ -194,6 +194,22 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
+def _open_edges(F, n_vertices: int) -> int:
+    """Edges on one face only. One int64 key an edge, sorted in place, and nothing kept: m.edges would stay cached."""
+    k = np.empty(3 * len(F), np.int64)
+    for i in range(3):
+        a, b = F[:, i], F[:, (i + 1) % 3]
+        part = k[i * len(F):(i + 1) * len(F)]
+        np.minimum(a, b, out=part)
+        part *= n_vertices
+        part += np.maximum(a, b)
+    k.sort()
+    new = np.ones(len(k) + 1, bool)             # where a run of equal keys starts, and the end
+    new[1:-1] = k[1:] != k[:-1]
+    once = new[:-1] & new[1:]
+    return int((once & (k // n_vertices != k % n_vertices)).sum()) if once.any() else 0     # not a collapsed face's own
+
+
 def _split(V, F):
     """The shells of a surface, without the arrays trimesh keeps from finding them: a trimesh is part
     of a reference cycle, so those stay in memory until Python's collector happens to run, 0.7 GB for each split of
@@ -253,9 +269,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
     # counted before the split: trimesh's split fills a small hole unasked, so nothing later sees it
-    e = np.sort(np.asarray(m.edges), axis=1).astype(np.int64)
-    _, uses = np.unique(e[:, 0] * len(m.vertices) + e[:, 1], return_counts=True)
-    n_open_edges = int((uses == 1).sum())
+    n_open_edges = _open_edges(np.asarray(m.faces), len(m.vertices))
     comps = _split(m.vertices, m.faces)
     del m
     solids, inverted, opened, debris = [], [], [], []
