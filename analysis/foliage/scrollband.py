@@ -16,14 +16,17 @@ from PIL import Image, ImageDraw
 SCROLLBAND = Path(__file__).resolve().parents[2] / 'agent' / 'pieces' / 'scrollband'
 sys.path.insert(0, str(SCROLLBAND))
 import build as band                                                        # noqa: E402: the band's own exact CAD
-from bench import camera, checklist, foliage as F, look, trace, wires        # noqa: E402
+from bench import camera, checklist, foliage as F, forms, look, trace, wires  # noqa: E402
 
 GROUND = band.FIELD_T - 0.05                    # mm over the bore: the carving's ground, just under the field's face
 AXIS = 4.65                                     # s of the fleur's middle line
 ROLL = .14                                      # mm: the rounded edge of a carved leaf
 FULL = 1.22                                     # traced widths are a blade's bright middle; its edges are fainter
-STYLE = F.Style(rise_mm=.20, layer_mm=.10, tilt_mm=(0, .08), arch_mm=.10, cup_mm=-.10, ridge_mm=.09, ridge_half_mm=.10,
-                flutes=1, flute_mm=.09, flute_half_mm=.07, wall_mm=.25, lip_mm=0, back_mm=.35, tip_mm=.22)
+STYLE = F.Style(rise_mm=.24, layer_mm=.05, tilt_mm=(0, .08), arch_mm=.08, cup_mm=-.14, hollow_mm=.07, fade=.35,
+                ridge_mm=.12, ridge_half_mm=.10, flutes=1, flute_mm=.07, flute_half_mm=.07, wall_mm=.25, lip_mm=0,
+                back_mm=.35, tip_mm=.22)
+# the two round drops beside the fleur: (s, v, height over the ground, radius), root first
+DROP = [(2.68, .42, .16, .11), (2.50, .90, .26, .24), (2.40, 1.18, .24, .19)]
 
 
 def blade(points, layer):
@@ -61,7 +64,6 @@ FLEUR_LEFT = [  # the half left of the axis
     ([(4.45, -.30, .34), (3.90, -.85, .62), (3.35, -1.10, .72), (3.00, -.98, .55), (2.82, -.70, .16)], 1),   # skirt
     ([(4.40, -.55, .30), (3.90, -1.05, .34), (3.55, -1.45, .14)], 0),                    # skirt's second point
     ([(4.55, -.55, .28), (4.35, -1.35, .46), (4.10, -2.10, .14)], 2),                    # fan blade
-    ([(2.80, .45, .22), (2.55, .85, .40), (2.45, 1.22, .18)], 0),                        # bud
     ([(2.85, .12, .26), (2.45, .05, .40), (2.40, -.35, .34), (2.70, -.55, .14)], 0),     # bud's curl
 ]
 FLEUR_MIDDLE = [
@@ -78,6 +80,12 @@ def blades():
     return out + [blade(p, n) for p, n in FLEUR_MIDDLE]
 
 
+def drops() -> list[trimesh.Trimesh]:
+    """Full round bodies (bench.forms): a blade has a flat back and cannot give a bud its volume."""
+    sides = (DROP, [(2 * AXIS - s, v, z, r) for s, v, z, r in DROP])
+    return [forms.solid([forms.Stroke(forms.Limb([d[:3] for d in side], [d[3] for d in side]))], .035) for side in sides]
+
+
 def wrapped(flat: trimesh.Trimesh) -> trimesh.Trimesh:
     """x round the finger, y along it, z outwards from the ground."""
     x, y, z = flat.vertices.T
@@ -92,14 +100,21 @@ def carve() -> trimesh.Trimesh:
     # the plate joins the blades; it lies wholly inside the band's field
     plate = [(2.3, -2.75), (14.3, -2.75), (14.3, 2.75), (2.3, 2.75)]
     flat = F.build(blades(), 1.0, (0, 0), STYLE, plate)
-    return wrapped(flat)
+    man = manifold(flat)
+    for drop in drops():
+        man = man + manifold(drop)
+    return wrapped(mesh(man))
+
+
+def mesh(man) -> trimesh.Trimesh:
+    out = man.to_mesh64()
+    return trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
 
 
 def whole(relief: trimesh.Trimesh) -> trimesh.Trimesh:
     man = manifold(relief) + band.rail_band()
     man = max((man - wires.finger_hole(band.BORE)).decompose(), key=lambda q: q.volume()).simplify(band.SIMPLIFY)
-    out = man.to_mesh64()
-    return trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    return mesh(man)
 
 
 def close_up(photo, render, cam, path):
