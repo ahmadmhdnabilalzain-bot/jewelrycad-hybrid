@@ -424,6 +424,27 @@ def on_band(points, cam: camera.Camera, band: dict, thick_mm: float = THICK_MM) 
     return _mesh(made.transform(np.column_stack([frame, spot]).tolist()), 'element on the band')
 
 
+def _table(stone) -> tuple[float, float, float]:
+    """(diameter, the table's height over the stone's girdle along its axis, the reach of its claws or beads) in mm."""
+    from cad import heads as H
+    size = float(np.atleast_1d(stone.size_mm)[0])
+    return size, float(H.gem_solid('round', size, size).bounding_box()[5]), size / 2 + .4
+
+
+def proud(metal: trimesh.Trimesh, stones: list) -> list[float]:
+    """For each stone, how far the metal over and beside it stands above its table (mm; 0 or less: none does)."""
+    pts = np.concatenate([metal.vertices, trimesh.sample.sample_surface(metal, 100_000, seed=0)[0]])
+    out = []
+    for stone in stones:
+        _, table, reach = _table(stone)
+        axis = np.asarray(stone.direction, float)
+        rel = pts - np.asarray(stone.position, float)
+        h = rel @ axis
+        over = h[np.linalg.norm(rel - h[:, None] * axis, axis=1) < reach - .02]      # inside the dressing
+        out.append(round(float(over.max(initial=table)) - table, 3))
+    return out
+
+
 def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
@@ -465,6 +486,12 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
         whole = item.solid
         stones += [placed.to_export() for placed, _ in item.stones]
         order += [i for i, _ in melee]
+    for stone in stones:                                  # no claw or bead tip above a table: dressed down to it
+        size, table, reach = _table(stone)
+        cut = m3d.Manifold.cylinder(size, reach, reach, 48).translate((0, 0, table))
+        frame = trimesh.geometry.align_vectors((0, 0, 1), stone.direction)
+        frame[:3, 3] = stone.position
+        whole -= cut.transform(frame[:3].tolist())
     loose = [order[k] for k, row in enumerate(quality.stone_checks(whole, stones)['rows']) if row['problems']] if stones else []
     place = lambda rows: [[round(float(v), 1) for v in px[i, :2]] for i in sorted(rows)]        # noqa: E731
     stones = [st for _, st in sorted(zip(order, stones), key=lambda q: q[0])]
