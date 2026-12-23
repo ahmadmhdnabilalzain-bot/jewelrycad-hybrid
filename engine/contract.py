@@ -878,7 +878,9 @@ def take_up_saved_work(order: dict, stage: str, work: Path):
 def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
                 guard=None, vision=None, model=None, **_):
     if agent_build_on():
-        return agent_build(photo, params, progress, work, deadline or Deadline.start(), model)
+        deadline = deadline or Deadline.start()
+        with _module('job_cost').counted(saved_work.folder('build', work) / saved_work.AGENT, deadline.started):
+            return agent_build(photo, params, progress, work, deadline, model)
     order, wishes, outcomes = plan_changes(params)
     # what the design cannot answer is said before anything is built: a wish that was not understood changes nothing
     unread = [w for w in wishes if not run_job_takes('changes') or not _module('changes').read(w['text'])]
@@ -1079,7 +1081,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         if not progress.app.running(progress.last, progress.at, progress.stage):
             raise NotCurrent('progress')
         return ask(*a, **k)
-    model.say = ask_while_wanted
+    model.say = _module('job_cost').metered(model, ask_while_wanted, job_dir)
     since = time.time()
     job = L.Job(job_dir, order, model, L.Limits(minutes=minutes))
     try:
@@ -1088,7 +1090,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     except OutOfTime:                                                  # what is on disk stays; we are told where it stood
         step = step_cut(job)
         say('CUT_AT_THE_HOUR', run=progress.app.run_id, step=step)
-        made = job.close({'status': 'not_finished', 'why': f'the hour ended during {step}'})
+        made = job.close({'status': 'not_finished', 'why': f'the time limit ended during {step}'})
     took(job_dir, 'design', since, progress.app.run_id)                # its own checks and hand-overs included
     if 'earlier' in order:                                             # a change round: was the accepted piece used?
         say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
@@ -1190,7 +1192,7 @@ def run_stage(app: App, work: Path, **kw) -> dict:
         mask(url)
     say('stage_started', run=app.run_id, stage=stage, attempt=order['attempt'])
     t0, error = time.time(), None
-    # the hour runs from the moment the workflow began (engine.yml), the install included
+    # the clock runs from the moment the workflow began (engine.yml), the install included
     deadline = Deadline.start(os.environ.get('ENGINE_STARTED_AT') or None)
     with private_output(work / 'engine.log'):
         try:

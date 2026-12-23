@@ -515,7 +515,7 @@ def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept
     events, said = [], C.say
     C.say = lambda event, **k: (events.append(event), said(event, **k))
     L.Job, R.render_job = Delivered, slow
-    before = 60 * 60 + 15 * 60 - 40                                 # the job's clock: 40 s of picture time are left
+    before = LIMIT_SECONDS + PICTURES_SECONDS - 40                  # the job's clock: 40 s of picture time are left
     os.environ['ENGINE_STARTED_AT'] = str(time.time() - before)
     try:
         began = time.time()
@@ -537,7 +537,7 @@ def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept
 
 
 def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
-    """JB-05: a late hand-over is stopped at the hour; what is finished is kept and we are told the step it was in."""
+    """JB-05: a late hand-over is stopped at the limit; what is finished is kept and we are told the step it was in."""
     real = (Handover.check, L.Workshop._lessons_written, L.Workshop._unused)
 
     def never_signs(self, out, notes):
@@ -545,7 +545,7 @@ def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
             subprocess.run(['sleep', '120'])                        # the planted slow step
 
     Handover.check, L.Workshop._lessons_written, L.Workshop._unused = never_signs, lambda self: None, lambda self: None
-    os.environ['ENGINE_STARTED_AT'] = str(time.time() - 60 * 60 + 20)      # 20 s of the hour are left
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - LIMIT_SECONDS + 20)   # 20 s of the limit are left
     turns = [[('write', {'path': 'build.py', 'text': 'x = 1'})], [('hand_over', {'notes': ''})]]
     try:
         began = time.time()
@@ -554,7 +554,7 @@ def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
         Handover.check, L.Workshop._lessons_written, L.Workshop._unused = real
         os.environ.pop('ENGINE_STARTED_AT')
         os.environ.pop('ENGINE_AGENT_BUILD', None)
-    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s past the hour'
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s past the limit'
     assert out['report']['status'] == 'cannot_be_made', out      # the app shows the customer `finalizing` (rule 50)
     told = [r['message'] for r in server.reports if r.get('status') == 'cannot_be_made']
     assert told and all(w in told[-1] for w in ('not_finished', 'hand_over', 'sign_off')), server.reports
@@ -615,6 +615,10 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     assert out['report']['status'] == 'done', (out, (root / 'second/engine.log').read_text()[-3000:])
     assert len(bought) == 1, bought
     assert again.seen[0] > 1, 'the first turn was paid for again'
+    with zipfile.ZipFile(io.BytesIO(second.files['work.zip'])) as kept:       # both runs' cost, in the saved work
+        cost = json.loads(kept.read(next(n for n in kept.namelist() if n.endswith('/cost.json'))))
+    assert cost['model']['designer']['calls'] == 3 and cost['outcome'] == 'delivered', cost
+    assert cost['sketch_3d']['count'] == 1 and cost['machine_minutes'] > 0 and cost['piece']['kind'], cost
     stages = [r['stage'] for r in second.reports if 'stage' in r]
     assert stages[0] == 'building' and stages[-1] == 'pictures', second.reports
     result = json.loads((root / 'second/build/agent/result.json').read_text())

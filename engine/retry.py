@@ -886,7 +886,7 @@ class GuardedRun:
             return f'time budget {self.max_seconds} s spent'
         took = [a['seconds'] for a in self.report['attempts'] if a.get('seconds') is not None]
         if now >= self.deadline.build_by or now + min(took, default=0) > self.deadline.stl_by:
-            return f'the hour is nearly over ({now - self.deadline.started:.0f} s): another attempt would not end in it'
+            return f'the time is nearly over ({now - self.deadline.started:.0f} s): another attempt would not end in it'
         return None
 
     def planned(self, strategy) -> dict | None:

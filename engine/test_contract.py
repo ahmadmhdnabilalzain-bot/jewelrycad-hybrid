@@ -527,10 +527,13 @@ for step in job["steps"]:
     assert "upload-artifact" not in text and "gh release" not in text, step
     assert "secrets." not in text or "engine/contract.py" in step["run"], step
 longest = next(s for s in job["steps"] if "contract.py run" in s.get("run", ""))
-# WEB-13: the engine ends itself (the hour, the last pictures, the upload) before the workflow cuts it off
+# the founder's ceiling is three hours, and the agent's own limit is that one, not a second figure
+from jeweller.loop import Limits  # noqa: E402
+assert D.LIMIT_SECONDS == 3 * 3600 == Limits.minutes * 60
+# WEB-13: the engine ends itself (the design time, the last pictures, the upload) before the workflow cuts it off
 assert 0 <= longest["timeout-minutes"] * 60 - (D.LIMIT_SECONDS + D.PICTURES_SECONDS + D.UPLOAD_SECONDS) <= 15 * 60
 assert longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits)
-assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the hour begins before the install
+assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the clock begins before the install
 assert longest["env"]["TRIPO_CACHE"] == "off"  # a customer's mesh never goes to the public cache
 assert longest["env"]["JOB_RENDER_VISION"] == "anthropic"  # JUDGE-09
 # JB-07: with the agent on, the runner has its sandbox before the stage runs, and lets it have the memory it asks for

@@ -1,4 +1,4 @@
-"""Which pictures a design gets, and when (RENDER-05, RENDER-06: one hour from the photo to a verified STL).
+"""Which pictures a design gets, and when (RENDER-05, RENDER-06: the design time limit, from the photo to a verified STL).
 
 1. CHECK renders, before the verdict: four views at 1024 px, one of them from below. The design judge and the picture
    check read them; a few minutes on a 4-core runner.

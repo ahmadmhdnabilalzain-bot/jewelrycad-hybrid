@@ -268,6 +268,14 @@ status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off
   KNOWDATA-08: [not_worth, "only the old CAD path, which goes with JB-11"]
   TOOLS-01: [fixed, "6d1ab188 f0052b1a e15208e9", "test_contract sections 7 and 13 hold on this tip; web/tests/engine/contract.spec.ts 25 passed"]
 
+founder_order_3h:    # 2026-12-23, after the one hour of #72: at most three hours, an estimate, the real cost per job
+  limit: "eea109a5: LIMIT_SECONDS 3 h; the agent's Limits, engine.yml timeouts and tests follow"
+  cost: "90d1ed23: <job>/cost.json {model: {designer|judge|coarse_look: {calls, dollars, tokens}}, sketch_3d, picture_model, machine_minutes, total_dollars, dollar_limit: {dollars, reached}, outcome, design_minutes, piece: {kind, stones, sculpted, castings, size_mm}}"
+  estimate: "d981f2e8: engine/estimate.py; reads cost.json rows; no number with fewer than 5 delivered runs of the same kind, sculpted or not"
+  later:
+    - "web (parked): show the estimate before the work starts; Waiting.tsx still says up to an hour; nothing calls estimate() yet"
+    - "no timed real run exists, so no row can fill the estimate"
+
 after_switch:    # JB-11. Nothing here is deleted before the switch.
   goes:
     - engine/retry.py guarded_job, LADDER, callback_body (Budget stays)

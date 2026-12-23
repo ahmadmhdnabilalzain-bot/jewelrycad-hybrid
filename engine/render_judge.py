@@ -24,6 +24,7 @@ with a re-run of `analysis/render_judge/calibrate.py`.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Protocol, Sequence
 
@@ -380,6 +381,9 @@ class AnthropicRenderProvider:
             import anthropic
             self._client = anthropic.Anthropic()
         resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
+        if usage := os.environ.get('JOB_PICTURE_USAGE'):               # engine/job_cost.py: paid for, whatever it says
+            with open(usage, 'a', encoding='utf-8') as f:
+                f.write(json.dumps(resp.usage.model_dump()) + '\n')
         if resp.stop_reason == "refusal":
             raise RuntimeError("render judge refused")
         if resp.stop_reason == "schema_enforcement_failed":
