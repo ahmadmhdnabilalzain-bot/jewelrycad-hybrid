@@ -249,8 +249,9 @@ it; where claws hide it, take the widest arc that shows. Marks on one stone, or 
 
 **A size is shown only where its error has been measured; otherwise ask, never guess.** Give `marked` the camera's
 `px_per_mm` and `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml). `range_px`
-holds a range only for **prong-set stones 100 px across or more** (true size 0.96 to 1.02 of the mark, 95 in 100 of 40
-blind marks on 6 rendered pieces). Every other stone has no measured range. In a bezel the girdle is under the lip, so a mark on the
+holds a narrow range only for stones 100 px across or more in a steady setting, as a share of the mark: `prong` 0.91 to
+1.06, `shared_prong` 0.93 to 1.05 (renders only; not yet proven on a set that did not set them). Every other stone has no
+measured range. In a bezel the girdle is under the lip, so a mark on the
 opening reads small (0.23 to 0.37 mm on one row).
 
 Second measures guard the mark: `places=` (where the stones' middles sit, from `clay.pick` or the camera's rays onto

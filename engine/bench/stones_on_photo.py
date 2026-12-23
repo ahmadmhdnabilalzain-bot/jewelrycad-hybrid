@@ -642,11 +642,11 @@ def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
 GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in place 0.10 (CIP-029/030)
 PITCH_SURE_MM = 0.075      # what the pitch cannot say: 0.025 of the gap, and 0.05 of the two marked middles
 COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands over the girdle it holds
-# True size over marked size, the narrowest span holding 95 of 100 blind marks on white renders, clean and phone-like, of
-# stones MIN_PX across and more. A setting is listed only with 20 stones of 3 pieces or more and a span within +-15 %:
-# prong had 40 stones of 6 pieces. pave was +-22 %; bezel (19 stones) and shared_prong (1 piece) were too few.
+# True size over marked size by setting, stones MIN_PX across and more: where each piece's own median stayed within 4 %
+# (prong: 9 rendered pieces, 0.96 to 1.01; shared_prong: 3, 0.98 to 1.00), widened by the 3 % a stone varies within a
+# piece and 2 % for so few pieces. bezel (0.96 to 1.21) and pave (0.89 to 1.02) were not steady and take ESTIMATE.
 # TODO: renders only; measure again when photos with known stone sizes are marked
-CALIBRATED = {'prong': (.957, 1.017)}
+CALIBRATED = {'prong': (.91, 1.06), 'shared_prong': (.93, 1.05)}
 MIN_PX = 100            # under it errors reached 41 % on phone-like renders
 # True over marked for any setting and size: the narrowest span with 97 of 100 of 229 blind marks on renders (223 inside;
 # the worst mark was 1.7 times short). It goes with an estimated size, which is never a measured one

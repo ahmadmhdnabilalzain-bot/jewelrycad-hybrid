@@ -553,9 +553,10 @@ def test_a_white_seat_read_as_stone_disagrees_with_the_pitch_so_no_size_is_shown
 
 def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
     got = _row(41, setting='prong')
-    assert np.allclose(got.seen_px, 40) and np.allclose(got.range_px, [41 * .957, 41 * 1.017]), (got.seen_px, got.range_px)
-    assert got.doubt == OWN and got.buy == _buy((3, '2.0', '1.96', '2.08')), (got.doubt, got.buy)
-    for setting in (None, 'pave', 'bezel', 'shared_prong', 'bead'):               # too few pieces measured, or too wide
+    assert np.allclose(got.seen_px, 40) and np.allclose(got.range_px, [41 * .91, 41 * 1.06]), (got.seen_px, got.range_px)
+    assert got.doubt == OWN and got.buy == _buy((3, '2.0', '1.87', '2.17')), (got.doubt, got.buy)
+    assert np.allclose(_row(41, setting='shared_prong').range_px, [41 * .93, 41 * 1.05])
+    for setting in (None, 'pave', 'bezel', 'bead'):                               # not steady from piece to piece, or unmeasured
         other = _row(41, setting=setting)
         assert _unreadable(other) and np.allclose(other.seen_px, 40), (setting, other.doubt)
         assert other.buy == _buy((3, '2.0', '1.57', '2.44')), other.buy
@@ -570,7 +571,7 @@ def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
 def test_a_lone_stone_is_held_against_its_table_and_claw_tips():
     edge = [_across(200, 200, 123)]                                               # 6.15 mm
     alone = _marked(edge, setting='prong')
-    assert alone.buy == _buy((1, '6.15', '5.89', '6.25')), alone.buy
+    assert alone.buy == _buy((1, '6.15', '5.6', '6.52')), alone.buy
     table = _marked(edge, setting='prong', table=[_across(200, 200, 57)])          # says 5.0 mm
     assert np.allclose(table.seen_px, 123) and _unreadable(table), table.doubt
     claws = _marked([_across(200, 200, 90)], setting='prong', claws=[_across(200, 200, 96)])
@@ -605,10 +606,10 @@ def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one
 def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
     got = S.marked(photo, OUTLINE, [_across(100, 200, 99), _across(260, 200, 120)], px_per_mm=40, setting='prong')
-    assert _unreadable(got, 0) and np.allclose(got.range_px[1], [120 * .957, 120 * 1.017]), got.range_px
+    assert _unreadable(got, 0) and np.allclose(got.range_px[1], [120 * .91, 120 * 1.06]), got.range_px
     assert np.isclose(got.seen_px[0], 100), got.seen_px          # 2.475 mm: estimated as the sold 2.5
     assert got.doubt == OWN, got.doubt
-    assert got.buy == _buy((1, '2.5', '1.94', '3.02'), (1, '3.0', '2.87', '3.05')), got.buy
+    assert got.buy == _buy((1, '2.5', '1.94', '3.02'), (1, '3.0', '2.73', '3.18')), got.buy
 
 
 def test_how_close_the_camera_must_come_is_said_in_frame_width():
