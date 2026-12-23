@@ -10,6 +10,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 from __future__ import annotations
 
 import functools
+import hashlib
 import json
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -208,6 +209,18 @@ def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
     return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
 
 
+def rules_version() -> str:
+    """Of the code and knowledge that decide a sign-off: a sign_off.json written under another one is outdated."""
+    engine = Path(__file__).resolve().parents[1]
+    expert = engine.parent / 'knowledge' / 'expert'
+    files = [f for f in (*engine.rglob('*.py'), *expert.rglob('*.csv'), *expert.rglob('*.yaml'))
+             if not f.name.startswith('test_')]
+    h = hashlib.sha256()
+    for f in sorted(files):
+        h.update(f.relative_to(engine.parent).as_posix().encode() + b'\0' + f.read_bytes() + b'\0')
+    return h.hexdigest()[:12]
+
+
 def size_failures(order: Order, gate) -> list[str]:
     """A hung piece with no ordered size, or one the gate could not measure, is not signed off."""
     if order.kind in ('pendant', 'necklace', 'earrings') and order.length_mm is None:
@@ -342,5 +355,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = made_by
     rep['camera'] = seen_by
+    rep['rules'] = rules_version()
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
     return rep

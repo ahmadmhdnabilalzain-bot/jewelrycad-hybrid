@@ -14,6 +14,9 @@ is crisp, smooth everywhere else. The cage is yours; `fit` only moves it onto wh
 5. **Fit** and read the table: mm per named part, before → after, and the worst pixel. `NotFitted` says what to repair:
    move those rings nearer, add a ring, or check the trace. A trace line must not run past the end of its loop.
 6. **Look** at the result beside the photo. The numbers cover only what was traced.
+   **Sizes you know** (the trade, a second view, the order): `hold('z', 10)` makes the form 10 mm along z and keeps it
+   through every fit; the photo is then missed where it wants otherwise, and the table says by how much.
+   **Folds:** a `move`, `extrude` or fit that would turn a face over stops short and is named (`cage.held`, the report).
 7. **Deliver** `fitted.solid()`: one closed manifold; a section under 0.5 mm is refused with the part's name.
 
 ## One full example

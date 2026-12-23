@@ -6,7 +6,7 @@ at a pin clasp on a hollow hoop of pierced lozenges, hinged at the lower left.
 The photo is the museum's view 1 (2221 x 2141). View 2 (3264 x 2448), the heads from the front, gave the folds of their faces
 through the camera `view_2`, and view 3 the lines of the roundels: their pixels are written below, the files are not needed.
 Every fold, lobe and bead of a head is a body of its own (`ROLLS`), laid on a sunk ground and joined; the tools' marks follow. Frame: mm, the hoop lies in XY as view 1 shows it, +Z to
-the viewer. Two versions are written, standard/ and lightweight/: `build(photo)` is the piece that was judged, `build(photo, LIGHT)`
+the viewer. Two versions are written, standard/ and lightweight/: `build(photo)` is the piece that was judged, `build(photo, light=True)`
 the same with thinner hidden walls (`Walls`). Allow for each 2 minutes and 4.5 GB for the build, 10 more minutes and 6.7 GB for
 the sign-off.
 """
@@ -962,10 +962,10 @@ def camera_of(photo) -> Camera:
     return view_1()
 
 
-def build(photo: Path, walls: Walls = STANDARD) -> Piece:
-    """Every place was read on the museum's views and is written above: `photo` only names what it came from. `walls`: `LIGHT`
+def build(photo: Path, light: bool = False) -> Piece:
+    """Every place was read on the museum's views and is written above: `photo` only names what it came from. `light`: thinner walls
     for the lightweight version, the same piece with thinner hidden walls."""
-    held = assembly(walls)
+    held = assembly(LIGHT if light else STANDARD)
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM)
@@ -975,7 +975,7 @@ def build(photo: Path, walls: Walls = STANDARD) -> Piece:
 def main(photo: str, out: str) -> int:
     out = Path(out)
     piece = build(Path(photo))
-    made = versions.two_versions(piece, out, lighter=build(Path(photo), LIGHT))
+    made = versions.two_versions(piece, out, lighter=build(Path(photo), light=True))
     for name in ('standard', 'lightweight'):
         if rep := made[name]:
             print(name, '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'], '| faces', rep['faces'])

@@ -13,9 +13,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
+import numpy as np  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
 
@@ -48,7 +49,11 @@ def refused(fn, *args, word=''):
 def rows_file(tmp: Path, kinds) -> Path:
     rows = []
     for i, kind in enumerate(kinds):
-        Image.new('RGB', (600, 600), (250, 250, 250 - i)).save(tmp / f'{i}.png')
+        im = Image.new('RGB', (600, 600), (250, 250, 250 - i))     # BUILD's band face on, as its camera sees it: the
+        draw = ImageDraw.Draw(im)                                   # sign-off compares the holes with a photo
+        draw.ellipse((62, 62, 538, 538), fill=(188, 148, 62))
+        draw.ellipse((103, 103, 497, 497), fill=(250, 250, 250 - i))
+        im.save(tmp / f'{i}.png')
         rows.append({'id': f'r{i}', 'kind': kind, 'photo': f'{i}.png', 'size': {'id_mm': 16.91} if kind == 'ring' else None})
     (tmp / 'rows.yaml').write_text(json.dumps(rows))
     return tmp / 'rows.yaml'
@@ -300,13 +305,18 @@ def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
 
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
-    from bench import versions
+    from bench import fit_photo, versions
     good = tmp / 'agent'
     good.mkdir()
     (good / 'build.py').write_text(BUILD)
     versions.two_versions(C.bench_exam.load_build(good)(None), good)
     run = tmp / 'run'
-    S.new(run, None, rows_file(tmp, ['ring', 'ring', 'ring']))
+    rows = rows_file(tmp, ['ring', 'ring', 'ring'])
+    piece = C.bench_exam.load_build(good)(None)             # a photo no piece can be cut from fails a sign-off
+    ring = fit_photo.shadow(piece.camera, piece.metal, 600)
+    for i in range(3):
+        Image.fromarray(np.where(ring, 90, 250 - i).astype(np.uint8)).convert('RGB').save(tmp / f'{i}.png')
+    S.new(run, None, rows)
     for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
         folder = tmp / f'd_{code}'
         shutil.copytree(good, folder)

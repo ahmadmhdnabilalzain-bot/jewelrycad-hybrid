@@ -7,14 +7,16 @@ real designer's, the same camera, scale, gold and light, no names.
 
 OUT and KEYS stay outside the repository (it is public and the sheets show the designer's piece). A reader gets
 OUT/reader.txt and OUT/sheet.jpg only. KEYS holds which letter is ours and the measurements.
+A case may name three versions instead ("versions": ["old", "new", "designer"], one entry each): a practice pack, in
+which the readers rank all three.
 
 CASE.json (paths relative to it):
     {"id": "..", "kind": "sculpted|filigree|stones|plain", "honest": true, "photo": "cut-out.png", "camera": {..},
      "photo_stones": 0, "ring": true,
-     "ours": {"stl": "..", "stones": "stones.json", "minutes": 40}, "designer": {"stl": "..", "place": true}}
-camera: bench.camera.Camera.to_dict(), the photo's, in the frame of the solid that was built to it. place (per side): put
-this solid where its outline best fits the photo, for a file drawn in another frame. It forgives a wrong position, so
-leave it out for a solid already in the camera's frame.
+     "ours": {"stl": "..", "stones": "stones.json", "minutes": 40}, "designer": {"stl": ".."}}
+camera: bench.camera.Camera.to_dict(), the photo's lens and view. Every file, ours too, is turned, moved and given one
+uniform scale until its outline best fits the photo (the photo carries no mm). Only the pictures and the outline use
+that fit; every mm, weight and wall is read from the file as it is. The fit forgives where and how big a file is.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import argparse
 import json
 import math
 import random
+import shutil
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -39,6 +42,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 import castability
 import export
 import finish_metrics
+import units
 from bench import judging, look
 from bench.camera import Camera, photo_mask
 from cad import quality
@@ -50,20 +54,32 @@ HOLDOUTS = tuple(f'H{i}' for i in range(1, 8))     # spent (analysis/BLIND_HOLDO
 OUTLINE, DETAIL, AREA, THIN_MM, CRISP, NOISE_RATIO, NOISE_UM, WEIGHT_RATIO = .01, .10, .95, .02, .05, 1.25, 1.0, 1.10
 CAST = {'pass': 2, 'warn': 1, 'fail': 0}
 MAX_MINUTES = 60
+SCALE_WARN = .10             # a file that needs more than this to lie on the photo is named
 EDGE = 60                   # Sobel magnitude (0-255 grey) that counts as an edge
 EDGE_PX = 700               # both pictures are read at this width
 QUESTIONS = {'closer': 'CLOSER', 'better': 'BETTER_MADE'}
-READER = """You are a senior jeweller. Two CAD files, A and B, were made of the same design. You do not know who made either.
+READER = """You are a senior jeweller. {count} CAD files, {letters}, were made of the same design. You do not know who made any.
 Open only this picture: {sheet}
-Row 1: the customer's photo, A, B, all from the photo's camera. Row 2: A and B as matt metal under one low light. Rows 3
-and 4: A, then B, from other sides, at one scale. No stones are drawn in A or B; judge their seats and claws.
+Row 1: the customer's photo, then {letters}, all from the photo's camera. Row 2: the files as matt metal under one low
+light. Row 3: the same detail close up: photo, then each file. Then one row for each file, {letters}, from other sides,
+at one scale. No stones are drawn; judge the seats and claws.
 1. Which is closer to the photo?
 2. Which is better made (what would you rather cast and sell)?
-Answer in exactly these lines and nothing else; CANNOT TELL is a right answer when they are equal to your eye.
-CLOSER: A | B | CANNOT TELL
-BETTER_MADE: A | B | CANNOT TELL
+Answer in exactly these lines and nothing else; {how}
+CLOSER: {form}
+BETTER_MADE: {form}
 WHY: one sentence
 """
+
+
+def reader(sheet_path, key: dict) -> str:
+    letters = sorted(key)
+    three = len(letters) == 3
+    return READER.format(
+        sheet=sheet_path, count='Three' if three else 'Two', letters=', '.join(letters[:-1]) + f' and {letters[-1]}',
+        how=('rank all three, best first, ">" for better than and "=" where they are equal to your eye.' if three else
+             'CANNOT TELL is a right answer when they are equal to your eye.'),
+        form='for example C > A = B' if three else 'A | B | CANNOT TELL')
 
 
 def outside(path) -> Path:
@@ -80,8 +96,8 @@ def honest(design: str, claimed: bool) -> bool:
 
 # ---------------------------------------------------------------- one side
 
-def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> trimesh.Trimesh:
-    """Turned and moved (never scaled) until its outline lies best on the photo's."""
+def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> tuple[trimesh.Trimesh, float]:
+    """A copy turned, moved and uniformly scaled until its outline lies best on the photo's; and that scale."""
     small = mesh.simplify_quadric_decimation(face_count=8000) if len(mesh.faces) > 8000 else mesh
     width = 300
     target = np.asarray(Image.fromarray(mask).resize((width, round(width * cam.height / cam.width))))
@@ -92,19 +108,24 @@ def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray) -> trimesh.Trime
 
     def transform(turn: Rotation, x) -> np.ndarray:
         m = np.eye(4)
-        m[:3, :3] = (Rotation.from_rotvec(x[:3]) * turn).as_matrix()
-        m[:3, 3] = aim + x[3:] - m[:3, :3] @ middle
+        m[:3, :3] = (Rotation.from_rotvec(x[:3]) * turn).as_matrix() * math.exp(x[6])
+        m[:3, 3] = aim + x[3:6] - m[:3, :3] @ middle
         return m
 
     def miss(x, turn) -> float:
         b = look.silhouette(cam, small.copy().apply_transform(transform(turn, x)), width)
         return 1 - (b & target).sum() / max((b | target).sum(), 1)
 
-    starts = sorted(Rotation.create_group('O'), key=lambda turn: miss(np.zeros(6), turn))[:4]
-    found = [(minimize(miss, np.zeros(6), args=(turn,), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}), turn)
+    starts = sorted(Rotation.create_group('O'), key=lambda turn: miss(np.zeros(7), turn))[:4]
+    found = [(minimize(miss, np.zeros(7), args=(turn,), method='Powell', options={'xtol': 1e-3, 'maxiter': 20}), turn)
              for turn in starts]
     best, turn = min(found, key=lambda f: f[0].fun)
-    return mesh.copy().apply_transform(transform(turn, best.x))
+    return mesh.copy().apply_transform(transform(turn, best.x)), round(math.exp(best.x[6]), 3)
+
+
+def scale_warnings(scales: dict) -> list[str]:
+    return [f'{who}: scaled by {s} to lie on the photo (over {SCALE_WARN:.0%})' for who, s in scales.items()
+            if abs(s - 1) > SCALE_WARN]
 
 
 def edge_share(picture: Image.Image) -> float:
@@ -122,31 +143,75 @@ def draw(mesh: trimesh.Trimesh, photo, cam: Camera, out: Path, box, size: int, s
     how = dict(colour='yellow', size=size, samples=samples)
     made = look.render(mesh, [], cam, out / 'gold', views=('photo',), room=look.photo_room(photo), **how)
     made |= look.render(mesh, [], cam, out / 'free', views=('front', 'top', 'side', 'back'), box=box, **how)
+    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo.filename)), out / 'close', views=('photo',),
+                                room=look.photo_room(photo), **how)['photo']
     made['matt'] = look.render(mesh, [], cam, out / 'matt', views=('photo',),
                                light={'clock': 10.5, 'above_deg': look.RAKING_DEG}, **how)['photo']
     return {name: Image.open(path).convert('RGBA') for name, path in made.items()}
 
 
-def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True) -> dict:
-    """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges."""
-    mesh = trimesh.load(stl, force='mesh')
-    out = {'minutes': minutes, 'area_mm2': round(float(mesh.area), 1),
-           'outline': look.outline(Image.open(photo), cam, mesh)['overlap']}
+def zoom(cam: Camera, window) -> Camera:
+    """The same camera, its frame filled by one window of the photo (x0, y0, x1, y1)."""
+    k = cam.width / (window[2] - window[0])
+    return Camera(cam.rot, cam.dist, cam.focal * k, (cam.cx - window[0]) * k, (cam.cy - window[1]) * k,
+                  cam.width, round((window[3] - window[1]) * k))
+
+
+def close_window(photo) -> tuple[int, int, int, int]:
+    """The square, two fifths of the piece's box wide, where the photo has the most edges."""
+    im = Image.open(photo).convert('RGBA')
+    x0, y0, x1, y1 = judging._crop(im)
+    side = max(x1 - x0, y1 - y0) * 2 // 5
+    grey = np.asarray(look.on_white(im).convert('L'), float)
+    steep = np.hypot(ndimage.sobel(grey, 0), ndimage.sobel(grey, 1)) / 4
+    steep *= ndimage.binary_erosion(np.asarray(im.getchannel('A')) > 128, iterations=3)
+    y, x = np.unravel_index(ndimage.uniform_filter((steep > EDGE).astype(float), side).argmax(), grey.shape)
+    return int(x - side // 2), int(y - side // 2), int(x - side // 2 + side), int(y - side // 2 + side)
+
+
+def file_unit(stl) -> float:
+    """10 for a file drawn in cm, 1 for mm (engine/units.py)."""
+    return units.detect(trimesh.load(stl, force='mesh').triangles)[0]
+
+
+def load_mm(stl, unit: float) -> trimesh.Trimesh:
+    return trimesh.load(stl, force='mesh').apply_scale(unit)
+
+
+def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=None, ring=True, shown=None,
+                 unit=1.0) -> dict:
+    """Every number of one solid, the same way for both. views: its pictures (`draw`), for the edges. shown: the
+    solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
+    mesh = load_mm(stl, unit)
+    out = {'minutes': minutes,
+           'outline': look.outline(Image.open(photo), cam, shown or mesh)['overlap']}
     finish = finish_metrics.measure(mesh, ring=False)
     out |= {'noise_um': finish.get('surface_noise_um'), 'crispness': finish.get('edge_crispness'),
             'seats': finish.get('seat_count') or 0}
-    report, field = castability.analyse(str(stl), kind='ring' if ring else 'pendant', karat=18, designer_file=True)
-    out['castable'] = report['verdict']
-    out['thinnest_mm'] = None if field is None else round(float(np.percentile(field['T'], 1)), 3)
-    out['grams_18k'] = (report['checks'].get('weight') or {}).get('grams', {}).get('gold_18k_yellow')
+    report, field = castability.analyse(mesh.triangles, kind='ring' if ring else 'pendant', karat=18, scale=1.0,
+                                        designer_file=True)
+    weight = report['checks'].get('weight') or {}
+    out['area_mm2'] = round(float(weight.get('surface_mm2', mesh.area)), 1)     # the union's: no buried faces
+    # castability mends what it reads. A capped hole or a surface left out is metal the file does not say: unmeasured
+    mended = report.get('repair') or {}
+    out['notes'] = [f'{mended[k]} {k.replace("_", " ")}' for k in ('holes_capped', 'open_shells', 'debris_dropped')
+                    if mended.get(k)]
+    # trimesh's shell split fills a small hole without saying so, so the file's own open edges are counted too
+    open_edges = int((np.unique(mesh.edges_sorted, axis=0, return_counts=True)[1] == 1).sum())
+    out['notes'] += [f'{open_edges} open edges'] if open_edges else []
+    whole = not (open_edges or mended.get('holes_capped') or mended.get('open_shells'))
+    out['castable'] = report['verdict'] if whole else None
+    out['thinnest_mm'] = round(float(np.percentile(field['T'], 1)), 3) if whole and field is not None else None
+    out['grams_18k'] = weight.get('grams', {}).get('gold_18k_yellow') if whole else None
     if stones is not None:
-        rows = []
-        if stones:
-            if not mesh.is_volume:
-                raise ValueError(f'{stl}: not a closed solid, so no stone can be checked in it')
+        held = 0
+        if stones and mesh.is_volume:
             given = [export.Stone(**s) for s in stones]
-            rows = quality.stone_checks(export._manifold(mesh), given)['rows']
-        out['stones'] = {'listed': len(stones), 'held': sum(not r['problems'] for r in rows)}
+            held = sum(not r['problems'] for r in quality.stone_checks(export._manifold(mesh), given)['rows'])
+        elif stones:
+            held = None
+            out['notes'].append('not a closed solid: no stone checked in it')
+        out['stones'] = {'listed': len(stones), 'held': held}
     if views:
         box = judging._crop(Image.open(photo))
         seen = views['photo'].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
@@ -168,6 +233,8 @@ def _stones(a: dict, b: dict, photo_stones: int) -> str:
     """Listed stones count against the photo's and must be held; where a side has no list (a designer's STL), the seats
     found in the metal by the same detector on both."""
     la, lb = a.get('stones'), b.get('stones')
+    if any(s and s['held'] is None for s in (la, lb)):
+        return 'unmeasured'
     if la and lb:
         def got(s):
             return min(s['held'], photo_stones), min(s['listed'], photo_stones), s['held'] - s['listed']
@@ -196,17 +263,17 @@ def compare(a: dict, b: dict, photo_stones: int) -> dict:
         'minutes': 'unmeasured' if a.get('minutes') is None else 'tie' if a['minutes'] <= MAX_MINUTES else 'worse'}
 
 
-def sides(seed=None) -> dict:
+def sides(seed=None, names=('ours', 'designer')) -> dict:
     """Which file is A: chance, unless a seed is given."""
     pick = random.SystemRandom() if seed is None else random.Random(seed)
-    a, b = pick.sample(('ours', 'designer'), 2)
-    return {'A': a, 'B': b}
+    return dict(zip('ABC', pick.sample(names, len(names))))
 
 
 def _cell(im: Image.Image, label: str, side: int) -> Image.Image:
     out = Image.new('RGB', (side, side), 'white')
     fit = look.on_white(im)
-    fit.thumbnail((side - 10, side - 40))
+    k = min((side - 10) / fit.width, (side - 40) / fit.height)     # up as well as down: the photo's crop is small
+    fit = fit.resize((round(fit.width * k), round(fit.height * k)), Image.LANCZOS)
     out.paste(fit, ((side - fit.width) // 2, 36 + (side - 36 - fit.height) // 2))
     ImageDraw.Draw(out).text((12, 6), label, fill='black', font_size=26)
     return out
@@ -217,10 +284,13 @@ def sheet(photo, pictures: dict, key: dict, cam: Camera, side: int = 700) -> Ima
 
     def seen(letter, view):
         return pictures[key[letter]][view].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
+    letters = sorted(key)
     rows = [[_cell(Image.open(photo).convert('RGBA').crop(box), 'photo', side)]
-            + [_cell(seen(x, 'photo'), x, side) for x in 'AB'],
-            [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in 'AB']]
-    rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in 'AB']
+            + [_cell(seen(x, 'photo'), x, side) for x in letters],
+            [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in letters],
+            [_cell(Image.open(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
+            + [_cell(pictures[key[x]]['close'], f'{x}, close', side) for x in letters]]
+    rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in letters]
     out = Image.new('RGB', (4 * side, len(rows) * side), 'white')
     for j, row in enumerate(rows):
         for i, cell in enumerate(row):
@@ -239,30 +309,36 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     work = keys / f'{case["id"]}.work'
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
-    stls, meshes = {}, {}
-    for who in ('ours', 'designer'):
-        mesh = trimesh.load(here / case[who]['stl'], force='mesh')
-        stls[who] = here / case[who]['stl']
-        if case[who].get('place'):
-            if case[who].get('stones'):
-                raise ValueError(f'{who}: place moves the solid and not its stone list')
-            mesh, stls[who] = place(mesh, cam, mask), work / f'{who}.stl'
-            mesh.export(stls[who])
-        meshes[who] = mesh
+    versions = case.get('versions', ['ours', 'designer'])
+    if len(versions) not in (2, 3) or versions[-1] != 'designer':
+        raise ValueError(f'versions {versions}: two or three, the designer\'s last')
+    meshes, scales, mm = {}, {}, {}
+    for who in versions:
+        # our builds are mm; a designer's file may be in cm: read once, the same factor for all its numbers
+        mm[who] = file_unit(here / case[who]['stl']) if who == 'designer' else 1.0
+        meshes[who], scales[who] = place(load_mm(here / case[who]['stl'], mm[who]), cam, mask)
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures, measured = {}, {}
-    for who in ('ours', 'designer'):                           # one after another: memory
+    for who in versions:                                       # one after another: memory
         entry = case[who]
         pictures[who] = draw(meshes[who], Image.open(photo), cam, work / who, box, size, samples)
         stones = entry.get('stones')
-        measured[who] = measure_side(stls[who], photo, cam, ring=ring, minutes=entry.get('minutes'), views=pictures[who],
-                                     stones=None if stones is None else json.loads((here / stones).read_text()))
-    key = sides(seed)
+        measured[who] = measure_side(here / entry['stl'], photo, cam, ring=ring, minutes=entry.get('minutes'),
+                                     views=pictures[who], shown=meshes[who], unit=mm[who], stones=None if stones is None else json.loads((here / stones).read_text()))
+    key = sides(seed, versions)
     sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)
-    (out / 'reader.txt').write_text(READER.format(sheet=out / 'sheet.jpg'), encoding='utf-8')
-    record = {'id': case['id'], 'kind': case['kind'], 'honest': honest(case['id'], case.get('honest')),
-              'placed': [w for w in ('ours', 'designer') if case[w].get('place')], 'sheet_dir': str(out),
-              'axes': compare(measured['ours'], measured['designer'], case.get('photo_stones', 0))} | measured
+    (out / 'reader.txt').write_text(reader(out / 'sheet.jpg', key), encoding='utf-8')
+    def against(x, y):
+        return compare(measured[x], measured[y], case.get('photo_stones', 0))
+    if len(versions) == 2:
+        axes = against(*versions)
+    else:
+        old, new, theirs = versions
+        axes = {f'{x} against {y}': against(x, y) for x, y in ((new, old), (old, theirs), (new, theirs))}
+    record = {'id': case['id'], 'kind': case['kind'],
+              'honest': len(versions) == 2 and honest(case['id'], case.get('honest')),
+              'unit_scale': mm, 'scale': scales, 'warnings': scale_warnings(scales), 'sheet_dir': str(out),
+              'axes': axes} | measured
     (keys / f'{case["id"]}.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{case["id"]}.measure.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
     return record
@@ -275,9 +351,15 @@ def read_answer(text: str, key: dict) -> dict:
     for name, word in QUESTIONS.items():
         said = [line.split(':', 1)[1].strip(' *.').upper() for line in text.splitlines()
                 if line.strip(' *').upper().startswith(word + ':')]
-        if len(said) != 1 or said[0] not in ('A', 'B', 'CANNOT TELL'):
+        if len(key) == 3:
+            ranks = [group.split('=') for group in said[0].split('>')] if len(said) == 1 else []
+            if sorted(x.strip() for group in ranks for x in group) != sorted(key):
+                raise ValueError(f'no single "{word}:" line ranking {", ".join(sorted(key))} once each')
+            out[name] = {key[x.strip()]: i for i, group in enumerate(ranks) for x in group}
+        elif len(said) != 1 or said[0] not in ('A', 'B', 'CANNOT TELL'):
             raise ValueError(f'no single "{word}: A | B | CANNOT TELL" line in this answer')
-        out[name] = key.get(said[0], 'tie')
+        else:
+            out[name] = key.get(said[0], 'tie')
     return out
 
 
@@ -285,6 +367,17 @@ def wilson(share: float, n: int, z: float = 1.96) -> tuple[float, float]:
     mid = (share + z * z / (2 * n)) / (1 + z * z / n)
     half = z * math.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n)
     return round(max(0.0, mid - half), 3), round(min(1.0, mid + half), 3)
+
+
+def _votes(votes: list) -> dict:
+    """Two sides: each name's picks. Three: for every pair, who was ranked above whom."""
+    if not votes or isinstance(votes[0], str):
+        return {'ours': votes.count('ours'), 'designer': votes.count('designer'), 'cannot_tell': votes.count('tie')}
+    out = {}
+    for x, y in (('old', 'new'), ('old', 'designer'), ('new', 'designer')):
+        out |= {f'{x}>{y}': sum(r[x] < r[y] for r in votes), f'{y}>{x}': sum(r[y] < r[x] for r in votes),
+                f'{x}={y}': sum(r[x] == r[y] for r in votes)}
+    return out
 
 
 def tally(designs: list[dict]) -> dict:
@@ -312,6 +405,13 @@ def tally(designs: list[dict]) -> dict:
         out[q] = row
         if ours < theirs:
             reasons.append(f'readers pick ours as {title} less often than the designer\'s ({ours} against {theirs})')
+    out['practice'] = []
+    for d in designs:
+        if not d['honest']:
+            row = {'id': d['id'], 'axes': d['axes'], 'scale': d.get('scale')}
+            for q in QUESTIONS:
+                row[q] = _votes([a[q] for a in d['answers']])
+            out['practice'].append(row)
     for axis in sorted({a for d in counted for a in d['axes']}):
         for state, words in (('worse', 'ours is worse on'), ('unmeasured', 'not measured:')):
             at = [d['id'] for d in counted if d['axes'].get(axis) == state]
@@ -348,17 +448,23 @@ def load_build(folder: Path):
 
 
 def piece(folder, photo, out) -> None:
-    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. Imports and runs that build."""
-    out = outside(out)
-    out.mkdir(parents=True, exist_ok=True)
-    module = load_build(Path(folder).resolve())
-    made = module.build(Path(photo).resolve())
-    from bench.piece import as_photographed
-    made = as_photographed(made)
-    made.metal.export(out / 'ours.stl')
+    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. ours.stl is the delivered STL,
+    what the caster gets: the build's main writes it, into OUT/delivered."""
+    out, folder, photo = outside(out), Path(folder).resolve(), Path(photo).resolve()
+    delivered = out / 'delivered'
+    delivered.mkdir(parents=True, exist_ok=True)
+    if (folder / 'camera.json').exists():                        # the committed fit, not a new one
+        shutil.copy(folder / 'camera.json', delivered)
+    module = load_build(folder)
+    made = module.build(photo)
+    if len(made.poses) > 1:
+        raise ValueError('castings posed one by one: the delivered STL does not lie as the photo shows them')
+    module.main(str(photo), str(delivered))
+    stl, = delivered.glob('*_mm.stl')
+    shutil.copy(stl, out / 'ours.stl')
     made.camera.save(out / 'camera.json')
     (out / 'stones.json').write_text(json.dumps([asdict(s) for s in made.stones], default=float), encoding='utf-8')
-    print(json.dumps({'faces': len(made.metal.faces), 'stones': len(made.stones),
+    print(json.dumps({'faces': len(trimesh.load(stl, force='mesh').faces), 'stones': len(made.stones),
                       'photo_stones': sum(g.count for g in made.photo_stones)}))
 
 
@@ -376,7 +482,7 @@ def main(argv=None):
         piece(a.folder, a.photo, a.out)
     elif a.do == 'run':
         record = run(a.case, a.out, a.keys)
-        print(json.dumps({k: record[k] for k in ('id', 'honest', 'placed', 'axes')}, indent=1))
+        print(json.dumps({k: record[k] for k in ('id', 'honest', 'unit_scale', 'scale', 'warnings', 'axes')}, indent=1))
     else:
         keys = Path(a.keys).resolve()
         print(json.dumps(tally([read_case(Path(s).resolve(), keys) for s in a.sheets]), indent=1))

@@ -16,9 +16,12 @@ import yaml
 from PIL import Image, ImageDraw
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
+from scipy import ndimage as ndi
+from skimage.measure import find_contours
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import camera, fit_photo, start  # noqa: E402
+from bench.bail import check_bail  # noqa: E402
 
 
 def job(folder: Path, order: dict) -> Path:
@@ -116,6 +119,38 @@ def test_a_field_of_stones_is_counted_and_placed():
         assert max(min(np.hypot(x - a, y - b) for a, b in centres) for x, y, _ in stones) < 4, stones
         assert '6 stones' in (folder / 'start.md').read_text() and "material='white'" in (folder / 'build.py').read_text()
         assert run_build(folder).metal.is_watertight
+
+
+def test_stones_marked_by_hand_are_taken_as_marked():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        field = [[252, 157], [348, 157], [348, 223], [252, 223]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
+        part = start.start(folder)['parts'][0]
+        assert 'by hand' in part['read'], part
+        assert '**Ask the customer: field: size uncertain: one measure only' in (folder / 'start.md').read_text()
+        assert "remarks=('field: size uncertain: one measure only" in (folder / 'build.py').read_text()
+
+
+def test_beads_or_stones_is_asked_by_name_until_it_is_answered():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        im = Image.open(folder / 'photo.png')
+        d = ImageDraw.Draw(im)
+        for x, y in [(270 + 30 * i, 175 + 30 * j) for i in range(3) for j in range(2)]:     # polished balls
+            for k in range(13, 0, -1):
+                grey = 100 + 11 * (13 - k)
+                d.ellipse((x - k, y - k, x + k, y + k), fill=(grey, grey, grey + 6, 255))
+        im.save(folder / 'photo.png')
+        boss = {'name': 'boss', 'shape': 'dome', 'points': [[240, 130], [360, 130], [360, 250], [240, 250]]}
+        field = {'name': 'halo', 'shape': 'stones', 'points': [[252, 157], [348, 157], [348, 223], [252, 223]]}
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [field, boss]}))
+        start.start(folder)
+        assert '**Decide and write down: halo: polished beads or stones?**' in (folder / 'start.md').read_text()
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [dict(field, beads=True), boss]}))
+        part = start.start(folder)['parts'][0]
+        assert 'Decide and write down' not in (folder / 'start.md').read_text() and 'polished beads' in part['read']
 
 
 def shot(folder: Path, order: dict, cam, solids) -> Path:
@@ -263,6 +298,263 @@ def test_a_camera_under_the_gate_is_not_built_on():
         assert got['question'] and '0.95' in got['question'] and [p['name'] for p in got['parts']] == ['body'], got
         assert got['regions']['overlap'] > .93 and (folder / 'camera.png').is_file()
         assert run_build(folder).metal.is_watertight
+
+
+def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_its_strokes():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        im = Image.new('RGBA', (600, 600))
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 100, 499, 499), fill=(210, 170, 80, 255))
+        for x, y in ((120, 120), (310, 120), (120, 310), (310, 310)):
+            d.rectangle((x, y, x + 169, y + 169), fill=(0, 0, 0, 0))             # four windows, bars of 20 px
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'brooch'}))
+        outline = [[100, 100], [500, 100], [500, 500], [100, 500]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 100], 'to': [500, 100], 'mm': 16},
+                                                              'elements': [{'name': 'grid', 'shape': 'plate', 'points': outline}]}))
+        got = start.start(folder)                                                 # 20 px = 0.8 mm
+        assert got['parts'][0]['read'].startswith('4 openings'), got['parts'][0]
+        assert got['regions']['overlap'] > .9, got['regions']
+        deep = np.ptp(run_build(folder).metal.bounds, axis=0)[2]
+        assert .6 < deep < 1.0, deep                                              # the bars' width, not THICK_MM
+        # openings the reader already traced are not cut twice, which would fill them
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [{
+            'name': 'grid', 'shape': 'plate', 'points': outline, 'thick_mm': 1.2,
+            'holes': [[[x, y], [x + 170, y], [x + 170, y + 170], [x, y + 170]] for x in (120, 310) for y in (120, 310)]}]}))
+        again = start.start(folder)
+        assert again['regions']['overlap'] > .9 and not again['parts'][0].get('read'), again
+
+
+def test_marked_stones_get_their_places_on_the_plane_for_the_pitch():
+    cut = Image.new('RGBA', (400, 400), (200, 200, 200, 255))
+    spec = {'elements': [{'name': 'row', 'shape': 'stones', 'points': [[100, 100], [300, 100], [300, 300], [100, 300]],
+                          'marked': [[[180, y], [220, y]] for y in (170, 200, 230)]}]}
+    seen = start._parts_of(spec, cut, 20.0, lambda px: px * [1, 2075 / 30000])[0]['args']['stones']
+    assert [round(d) for *_, d in seen] == [40, 40, 40], seen
+
+
+def test_a_pendant_hangs_from_a_library_loop_at_its_top_and_says_where():
+    body = {'name': 'body', 'shape': 'plate', 'thick_mm': 1.2,
+            'points': [[round(float(300 + 120 * np.cos(a)), 1), round(float(400 + 120 * np.sin(a)), 1)]
+                       for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)]}
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant', 'chain_width_mm': 1.2})
+        im = Image.new('RGBA', (600, 700))                          # a solid disc, not the ring of `job`
+        ImageDraw.Draw(im).ellipse((180, 280, 420, 520), fill=(210, 170, 80, 255))
+        im.save(folder / 'photo.png')
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [body]}))
+        got = start.start(folder)
+        assert [p['name'] for p in got['parts']] == ['body', 'bail'], got['parts']
+        piece = run_build(folder)
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        assert check_bail(piece.metal, piece.order.bail) == [], check_bail(piece.metal, piece.order.bail)
+        assert piece.order.bail.chain_mm == 1.2
+    with tempfile.TemporaryDirectory() as tmp:                      # one drawn by the agent: none is added
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'bail': 'none', 'elements': [body]}))
+        assert [p['name'] for p in start.start(folder)['parts']] == ['body']
+
+
+def test_an_oval_bangle_is_swept_at_the_lean_its_middle_line_shows():
+    with tempfile.TemporaryDirectory() as tmp:
+        cam = camera.facing((900, 500), .1, (450, 250), (14.0, 0.0))
+        ring = start.oval([58.0, 58.0 * .85], 6.0)
+        have = fit_photo.shadow(cam, ring, 900)
+        folder = Path(tmp)
+        im = Image.new('RGBA', (900, 500))
+        im.paste((210, 170, 80, 255), (0, 0), Image.fromarray((have * 255).astype(np.uint8)))
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'bangle': True, 'inner_diameter_mm': 58.0}))
+        t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        middle = np.stack([32 * np.cos(t), np.zeros_like(t), (58 * .85 / 2 + 3) * np.sin(t)], 1)
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'band', 'shape': 'oval', 'points': np.round(cam.project(middle)[0], 1).tolist(), 'width_px': 60}]}))
+        got = start.start(folder)
+        assert not got['flat'] and got['regions']['overlap'] > .93, got['regions']
+        piece = run_build(folder)
+        size = np.ptp(piece.metal.bounds, axis=0)
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        assert abs(size[0] - 70) < 1.5 and abs(size[1] - 6) < .5 and abs(size[2] - (58 * .85 + 12)) < 1.5, size
+        lean = np.degrees(np.arcsin(piece.camera.towards_viewer[1]))
+        assert abs(lean - 14) < 3, lean
+        assert 'ASSUMED' in (folder / 'start.md').read_text()           # the inner oval's ratio was not given
+
+
+def test_a_dome_with_windows_is_an_open_shell_and_a_solid_one_says_so():
+    circle = lambda x, y, r: [[round(float(x + r * np.cos(a)), 1), round(float(y + r * np.sin(a)), 1)]
+                              for a in np.linspace(0, 2 * np.pi, 32, endpoint=False)]
+    cam = camera.facing((600, 600), .05, (300, 300))
+    solid = start.solid('dome', circle(300, 300, 160), cam, height_mm=3.0)
+    open_ = start.solid('dome', circle(300, 300, 160), cam, height_mm=3.0,
+                        holes=[circle(240, 300, 40), circle(360, 300, 40)])
+    assert open_.is_watertight and len(open_.split(only_watertight=False)) == 1
+    assert open_.volume < .5 * solid.volume, (open_.volume, solid.volume)
+    have = fit_photo.shadow(cam, open_, 600)
+    assert not have[300, 240] and not have[300, 360] and have[300, 300]
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'head', 'shape': 'dome', 'points': circle(300, 400, 150)}]}))
+        start.start(folder)
+        text = (folder / 'start.md').read_text()
+        assert '## Not finished' in text and 'head: a solid dome' in text and 'ASSUMED' in text and '`scale:`' in text, text
+
+
+def test_an_element_on_the_band_is_seated_where_the_photo_shows_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        cam = camera.facing((900, 500), .1, (450, 250), (14.0, 0.0))
+        band = start.oval([58.0, 58.0 * .85], 6.0)
+        at = 58 * .85 / 2 + 6                                    # the front of the tube; a box 8 x 8 mm, 14 mm off middle
+        z = at - 6 * (14 / 32) ** 2                              # near enough the oval's surface there
+        box = [[14 + dx, dy, z] for dx, dy in ((-4, -4), (4, -4), (4, 4), (-4, 4))]
+        have = fit_photo.shadow(cam, band, 900)
+        im = Image.new('RGBA', (900, 500))
+        im.paste((210, 170, 80, 255), (0, 0), Image.fromarray((have * 255).astype(np.uint8)))
+        outline = np.round(cam.project(np.array(box, float))[0], 1).tolist()
+        ImageDraw.Draw(im).polygon([tuple(q) for q in outline], fill=(210, 170, 80, 255))
+        folder = Path(tmp)
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'bangle': True, 'inner_diameter_mm': 58.0}))
+        t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        middle = np.stack([32 * np.cos(t), np.zeros_like(t), (58 * .85 / 2 + 3) * np.sin(t)], 1)
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'band', 'shape': 'oval', 'points': np.round(cam.project(middle)[0], 1).tolist(), 'width_px': 60},
+            {'name': 'box', 'shape': 'plate', 'on': 'band', 'points': outline, 'thick_mm': 2.0}]}))
+        got = start.start(folder)
+        assert got['regions']['overlap'] > .93, got['regions']
+        piece = run_build(folder)
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        mid = loaded(folder)['part_box'](None).bounds.mean(0)
+        assert abs(mid[0] - 14) < 1.5 and 27 < mid[2] < 33, mid          # on the front of the band, not in its middle
+        assert 'weld' not in (folder / 'start.md').read_text()
+
+
+def test_on_band_needs_a_band():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'box', 'shape': 'plate', 'on': 'band', 'points': [[0, 0], [9, 0], [9, 9]]}]}))
+        try:
+            start.start(folder)
+        except ValueError as e:
+            assert 'band' in str(e), e
+        else:
+            raise AssertionError('placed on a band that is not there')
+
+
+def test_on_a_round_band_an_element_stands_on_its_outside_at_the_angle_seen():
+    cam = camera.facing((900, 900), .05, (450, 450))                  # looking down the z axis, the finger axis upright
+    a, r = np.radians(35.0), 11.0
+    spot = np.array([r * np.sin(a), 1.0, r * np.cos(a)])
+    along = np.array([np.cos(a), 0.0, -np.sin(a)])
+    box = [spot + along * u + np.array([0.0, v, 0.0]) for u, v in ((-2, -2), (2, -2), (2, 2), (-2, 2))]
+    made = start.on_band(cam.project(np.array(box))[0], cam, dict(r_mm=r, width_mm=5.0, deep_mm=2.0), 1.5)
+    mid = made.bounds.mean(0)
+    assert made.is_watertight and np.linalg.norm(mid - (spot + np.array([np.sin(a), 0, np.cos(a)]) * .25)) < .5, mid
+    assert abs(np.ptp(made.vertices @ along) - 4) < .2 and abs(np.ptp(made.vertices[:, 1]) - 4) < .2
+
+
+def test_the_lean_is_read_from_a_loop_of_wire_seen_in_the_photo():
+    from cad.pendants import torus
+    for lean in (35.0, -25.0):
+        cam = camera.facing((900, 900), .03, (450, 450), (lean, 0.0))
+        loop = torus(4.0, 1.2, 'Z', (0.0, 0.0, 0.0))
+        m = trimesh.Trimesh(loop.to_mesh().vert_properties[:, :3], loop.to_mesh().tri_verts)
+        have = fit_photo.shadow(cam, m, 900)
+        rims = [max(find_contours(np.pad(part, 1).astype(float), .5), key=len)[::6, ::-1] - 1
+                for part in (ndi.binary_fill_holes(have), ndi.binary_fill_holes(have) & ~have)]
+        got = start.lean_from_loop(rims[0], rims[1])
+        assert abs(got - abs(lean)) < 5, (lean, got)
+    folder_marks = {'loop': {'outer': rims[0].tolist(), 'inner': rims[1].tolist(), 'seen_from': 'below'},
+                    'length': {'ends': [[0, 450], [900, 450]], 'mm': 27.0}}
+    made, note = start.camera_of_marks({'kind': 'pendant'}, folder_marks, have)
+    assert abs(np.degrees(np.arcsin(made.towards_viewer[1])) + 25) < 5 and 'tilted' in note, (made.towards_viewer, note)
+
+
+def test_a_loop_marked_on_the_photo_gives_the_bail_its_size():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        ell = lambda cx, cy, r: np.stack([cx + r * np.cos(t), cy + r * .8 * np.sin(t)], 1).round(2).tolist()
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'loop': {'outer': ell(300, 150, 80), 'inner': ell(300, 150, 50), 'seen_from': 'above'},
+                       'length': {'ends': [[100, 400], [500, 400]], 'mm': 16.0}},          # 25 px a mm
+            'elements': [{'name': 'body', 'shape': 'dome', 'height_mm': 2.0,
+                          'points': np.stack([300 + 180 * np.cos(t), 400 + 190 * np.sin(t)], 1).round().tolist()}]}))
+        start.start(folder)
+        piece = run_build(folder)
+        loop = loaded(folder)['part_bail'](None)
+        assert abs(np.ptp(loop.vertices[:, 0]) - 6.4) < .25, np.ptp(loop.vertices[:, 0])     # 160 px across outside
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+
+
+def test_read_stones_become_seats_and_the_ones_not_held_are_counted():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    px = lambda at, d: [*cam.project(np.array([at], float))[0][0].tolist(), d / .025]
+    at = [[x, 0.0, 1.25] for x in (-3.0, -1.5, 0.0, 1.5, 3.0)]
+    metal, stones, missed, loose = start.seated(body, cam, [px(q, 1.3) for q in at] + [[20.0, 20.0, 60.0]])    # the last: off it
+    assert len(stones) == 5 and missed == [[20.0, 20.0]] and loose == [], (len(stones), missed, loose)
+    for st, q in zip(stones, at):
+        assert np.linalg.norm(np.array(st.position) - q) < .2 and abs(st.size_mm[0] - 1.3) < .05, (st.position, st.size_mm)
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1 and metal.volume < body.volume
+
+
+def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
+    import manifold3d as m3d
+    from cad import quality as Q
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 8, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), 3.0 / .025] for x in (-4.0, 4.0)]
+    metal, stones, missed, loose = start.seated(body, cam, seen)
+    assert len(stones) == 2 and missed == [] and loose == [], (len(stones), missed, loose)
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+    assert metal.bounds[1][2] > 2.0 and metal.volume > body.volume - 6, (metal.bounds, metal.volume)    # claws stand on it
+    checked = Q.stone_checks(m3d.Manifold(m3d.Mesh(np.float32(metal.vertices), np.uint32(metal.faces))), stones)
+    assert checked['pass'], checked['problems']
+    for st, x in zip(stones, (-4.0, 4.0)):                 # it stands over the surface, and is still seen where it was read
+        assert st.position[2] > 1.6 and np.linalg.norm(cam.project(np.array([st.position]))[0][0]
+                                                       - cam.project(np.array([[x, 0.0, 1.25]]))[0][0]) < 8, st.position
+
+
+def test_the_draft_seats_the_stones_it_reads():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        im = Image.new('RGBA', (600, 600))
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 200, 500, 360), fill=(200, 160, 80, 255))
+        for x in (200, 260, 320, 380):
+            d.ellipse((x - 22, 258, x + 22, 302), fill=(90, 90, 110, 255))
+            for k in range(8):                                # facets, light and dark in turn
+                grey = (245, 135, 215, 100)[k % 4]
+                d.pieslice((x - 18, 262, x + 18, 298), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
+        im.save(folder / 'photo.png')
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 280], 'to': [500, 280], 'mm': 10.0},
+            'bail': 'none', 'elements': [{'name': 'bar', 'shape': 'plate', 'thick_mm': 2.5,
+                                          'points': [[100, 200], [500, 200], [500, 360], [100, 360]]},
+                                         {'name': 'row', 'shape': 'stones', 'points': [[165, 245], [415, 245], [415, 315], [165, 315]]}]}))
+        start.start(folder)
+        piece = run_build(folder)
+        assert len(piece.stones) == 4, [s.size_mm for s in piece.stones]
+        text = (folder / 'start.md').read_text()
+        assert '4 set in the body' in text, text
+
+
+def test_a_field_the_finder_does_not_read_is_named_seen_not_placed():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'bail': 'none', 'elements': [
+            {'name': 'bar', 'shape': 'plate', 'points': [[200, 200], [400, 200], [400, 300], [200, 300]]},
+            {'name': 'pair', 'shape': 'stones', 'points': [[220, 220], [260, 220], [260, 260], [220, 260]]},
+            {'name': 'row', 'shape': 'stones', 'points': [[300, 220], [380, 220], [380, 260], [300, 260]]}]}))
+        start.start(folder)
+        text = (folder / 'start.md').read_text()
+        for name in ('pair', 'row'):
+            assert f'- {name}: seen in the photo, not placed' in text, text
 
 
 if __name__ == '__main__':

@@ -13,6 +13,7 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 | `skills/` | One page per technique (camera, wires, heads, pavé, relief, figures, chains and findings, pictures, [Blender's modelling tools](skills/blender.md), [layered leaves and scrolls](skills/foliage.md)), each with a worked example |
 | `examples/` | Finished pieces as runnable scripts, photo to signed-off STL |
 | [`engine/bench/`](../engine/bench) | The tools in its hand; the CAD, seats, checks and export of `engine/` behind them |
+| [`engine/bench/solids.py`](../engine/bench/solids.py) | Loft, wire sweep, rings, bars, balls, keep-the-one-casting: look here before writing a shape |
 | [`knowledge/`](../knowledge/expert), [`analysis/CONVENTIONS.md`](../analysis/CONVENTIONS.md) | The facts: gauges, settings, stones, casting, findings, designers' own files |
 | [`engine/jeweller/`](../engine/jeweller) | The agent on its own: handbook, tools, sandbox, checker, second jeweller, limits, log |
 | [`machine/setup.sh`](machine/setup.sh) | Everything it needs on a fresh machine; `python -m jeweller.machine` says what is missing |

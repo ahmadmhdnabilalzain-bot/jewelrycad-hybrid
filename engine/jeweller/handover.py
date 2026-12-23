@@ -31,7 +31,7 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, sizes, versions
+from bench import checklist, in_solid, look, reading, sizes, versions
 from bench.camera import Camera
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
@@ -40,7 +40,7 @@ from . import factory, likeness
 
 MAX_FACES = 12_000_000
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
-NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
+NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -238,15 +238,16 @@ class Handover:
         wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
+        digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
             try:
-                rep, more = self._standard(piece, out)
+                rep, more = self._standard(piece, seen, out)
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
-        return self._both(piece, rep, more, out, notes)
+        return self._both(piece, seen, rep, more, out, notes)
 
     def _unsized(self, out: Path, piece: Piece, taken: set) -> list[str]:
         """Why the sizes that decide this piece are not on record."""
@@ -260,7 +261,7 @@ class Handover:
         except (ValueError, yaml.YAMLError) as e:
             return [str(e)]
 
-    def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
+    def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             wrong, overlay = likeness.against_photo(self.photo, piece)
@@ -283,8 +284,9 @@ class Handover:
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
-        if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
-            raise Refused(*rep['failing'], **more)
+        absent = _absent(seen, piece, rep)
+        if not rep['castable'] or absent:          # nobody judges the looks of a piece that cannot be cast or lacks a part
+            raise Refused(*rep['failing'], *absent, **more)
         with ThreadPoolExecutor(1) as beside:                   # a program of its own, so it costs no time of its own
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
@@ -298,10 +300,10 @@ class Handover:
                           verdict=verdict, **more)
         return rep, more | {'verdict': verdict}
 
-    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
+    def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
         with self._timed('lighter'):
-            light, why_not = self._lighter(piece, rep, out)
+            light, why_not = self._lighter(piece, seen, rep, out)
         more |= {'shut_mm': piece.shut_mm,
                  'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
@@ -312,7 +314,7 @@ class Handover:
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
-    def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
+    def _lighter(self, piece: Piece, seen: reading.Reading, rep: dict, out: Path) -> tuple[dict | None, str | None]:
         """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
         try:
             own = self._own.result() if self._own else self._rebuilt(out, light=True)
@@ -324,7 +326,16 @@ class Handover:
                 return None, f'it has {other} than the standard'
             if lighter and (other := likeness.other_shape(piece, lighter)):
                 return None, other
-            return versions.lightweight(piece, rep, out, lighter, self.photo)
+            if lighter and (piece.shut_mm or lighter.shut_mm):     # one shut_mm pictures and checks both weights
+                if lighter.shut_mm != piece.shut_mm:
+                    return None, f'the lighter locket lays its lid {lighter.shut_mm} mm clear, the standard {piece.shut_mm}'
+                if bad := locket_failures('locket', lighter):
+                    return None, '; '.join(bad)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo)
+            # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
+            if light and lighter and (absent := _absent(seen, lighter, light)):
+                return None, '; '.join(absent)
+            return light, why_not
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
 
@@ -368,6 +379,15 @@ class Handover:
         text = (before / KEPT).read_text(encoding='utf-8').replace(json.dumps(str(before))[1:-1] + '/', json.dumps(str(out))[1:-1] + '/')
         (out / KEPT).write_text(text, encoding='utf-8')
         return json.loads(text)
+
+
+def _absent(seen: reading.Reading, piece: Piece, rep: dict) -> list[str]:
+    """The elements of the reading that the written STL does not hold."""
+    try:
+        return in_solid.problems(seen, trimesh.load(rep['files']['stl']), piece.element_metal, piece.fills,
+                                 piece.plated, piece.findings)
+    except ValueError as e:
+        return [str(e)]
 
 
 def _digest(packed: Path) -> str:

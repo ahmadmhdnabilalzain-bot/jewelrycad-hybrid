@@ -21,12 +21,12 @@ import export  # noqa: E402
 import seats  # noqa: E402
 from bench import break_through, checklist, stone_plan  # noqa: E402
 from jeweller import __main__ as jeweller  # noqa: E402
-from test_break_through import drill, piece as drilled  # noqa: E402
+from bench.test_break_through import drill, piece as drilled  # noqa: E402
 import design_spec  # noqa: E402
 import final_check  # noqa: E402
 from cad import bracelets  # noqa: E402
 from cad.bracelets import chain  # noqa: E402
-from test_sign_off_complete import about, signed, sheet, ring  # noqa: E402
+from bench.test_sign_off_complete import about, signed, sheet, ring  # noqa: E402
 
 
 def test_a_wall_under_what_a_casting_service_takes_is_noted():

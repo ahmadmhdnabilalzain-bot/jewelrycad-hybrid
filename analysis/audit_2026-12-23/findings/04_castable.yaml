@@ -249,5 +249,8 @@ status:
   CS-12: [fixed, 4a158164, "engine/bench/test_sign_off_complete.py test_castability_is_judged_on_the_written_file_not_the_built_mesh"]
   CS-13: [fixed, 99f515de, "engine/bench/test_sign_off_written.py test_a_flat_thin_sheet_is_not_called_lumpy"]
   CS-14: [fixed, 647d0594, "engine/test_lighten.py test_engine_vents_are_2mm_or_the_back_is_open (sculpt.py changed too, its own tests green)"]
-  CS-15: [open, "citations corrected in d3324b98, but no test fails without it; a check of cited machine names is needed", 20]
+  CS-15: [fixed, 46ce760b, "tools/test_knowledge_all.py check_printers (validate.py refuses another machine's row unless the note names it, and an xy_um outside its row); d3324b98 had removed the two citations"]
   CS-16: [open, "handed to fix-23; sign-off now also runs the analyses after the export, so it is slower than audited", 40]
+# AFTER THE MERGE of group 7 (engine/bench/standard.py): checklist.sign_off takes the reading's elements and adds
+# bench.standard.sign_off_lines(metal, elements) to its notes, never to failing. Written on claude/master-e-designer-standard
+# (a1ac6a05); not added here because the import would break this branch.
