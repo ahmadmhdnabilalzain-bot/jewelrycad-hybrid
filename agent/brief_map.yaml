@@ -17,6 +17,7 @@ everything:                    # said for every piece
     - engine/bench/repeats.py
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
+    - engine/bench/link_cameras.py
     - engine/bench/views.py
     - engine/bench/trace.py
   compare:                     # after each layer, and before the sign-off
