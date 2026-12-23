@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import io
 import re
+import sys
 import tempfile
 from pathlib import Path
 
@@ -75,10 +76,18 @@ def test_every_way_in_sees_it_upright():
         assert camera.photo_mask(cut).shape == UPRIGHT[::-1]
 
 
+def test_a_sheet_script_shows_it_upright():
+    sys.path.insert(0, str(ENGINE.parent / 'tools'))
+    import multipart_bench
+    with tempfile.TemporaryDirectory() as tmp:
+        assert multipart_bench._thumb(_tagged(Path(tmp)), Path(tmp) / 'thumb.jpg') == UPRIGHT
+
+
 def test_no_module_opens_a_photo_unturned():
     """The next tool that reads a photo opens it through preprocess.open_photo too."""
-    raw = re.compile(r'Image\.open\(\s*(?:str\()?(?:\w+\.)?(photo|image_path|v\))')
-    found = [f'{f.relative_to(ENGINE)}:{n}' for f in sorted(ENGINE.rglob('*.py')) if '.venv' not in f.parts
+    raw = re.compile(r'Image\.open\([^)]*(\bphoto(?!\.png)|\bimage_path\b|\(v\))')
+    found = [f'{f.relative_to(ENGINE.parent)}:{n}' for folder in (ENGINE, ENGINE.parent / 'tools')
+             for f in sorted(folder.rglob('*.py')) if '.venv' not in f.parts
              and not f.name.startswith('test_') and f.name not in ('preprocess.py', *READS_THE_TAG)
              for n, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1)
              if raw.search(line) and 'exif_transpose' not in line]

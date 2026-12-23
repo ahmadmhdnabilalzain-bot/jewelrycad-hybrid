@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
 import gate_rules as GR  # noqa: E402
 from gate_rules import Outcome, Verdict  # noqa: E402
+import preprocess  # noqa: E402
 
 BENCHMARK = ROOT / 'analysis' / 'benchmark' / 'benchmark.yaml'
 SOURCES = ROOT / 'analysis' / 'launch_gate' / 'sources.yaml'
@@ -291,8 +292,7 @@ class ReadOnce:
 
     def read(self, image=None, key=None):
         if self._spec is None:
-            from PIL import Image
-            self._spec = self._provider.read(image if image is not None else Image.open(self._photo), key=key)
+            self._spec = self._provider.read(image if image is not None else preprocess.open_photo(self._photo), key=key)
         return self._spec
 
     def read_views(self, images, key=None, stage='views'):

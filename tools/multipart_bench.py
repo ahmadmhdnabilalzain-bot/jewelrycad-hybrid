@@ -29,6 +29,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
+import preprocess  # noqa: E402
 
 OUT = ROOT / 'analysis' / 'multipart'
 READINGS = ROOT / 'analysis' / 'bench_complex' / 'readings.json'
@@ -47,8 +48,7 @@ def photo_of(work: Path, cid: str) -> Path:
 
 
 def _thumb(path, out, side=768):
-    from PIL import Image
-    im = Image.open(path).convert('RGB')
+    im = preprocess.open_photo(path).convert('RGB')
     im.thumbnail((side, side))
     im.save(out, quality=85)
     return im.size
@@ -347,7 +347,7 @@ def parts_sheet(asm, layout, photo, path, label, metal):
     import manifold3d as m3d
     flat = m3d.Manifold.batch_boolean([m for _, m in layout], m3d.OpType.Add)
     flat_im = J.render_mesh(tmesh(flat), [(0, 0, 0)], 768, metal=metal)[0]
-    ref = Image.open(photo).convert('RGB')
+    ref = preprocess.open_photo(photo).convert('RGB')
     ref.thumbnail((768, 768))
     cols = 4
     rows = (len(tiles) + cols - 1) // cols
@@ -549,7 +549,6 @@ def stage_generate(a):
     the content key up first). Hard cap BUDGET credits across runs, counted from the task records on release
     multipart-v1 (downloaded into <work>/tripo before this stage)."""
     import tripo_generate as T
-    from PIL import Image
     work = Path(a.work)
     out = work / 'tripo'
     out.mkdir(parents=True, exist_ok=True)
@@ -577,7 +576,7 @@ def stage_generate(a):
             print(f'stop before {cid}: balance {bal}')
             break
         hid = name(cid)
-        im = Image.open(photo_of(work, cid)).convert('RGB')
+        im = preprocess.open_photo(photo_of(work, cid)).convert('RGB')
         x0, y0, x1, y1 = g['crop']  # fractions of the photo: the cast part only
         crop = out / f'{hid}.crop.png'
         im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height))).save(crop)
