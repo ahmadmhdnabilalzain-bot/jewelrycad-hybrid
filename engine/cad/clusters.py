@@ -31,6 +31,7 @@ CLAW_TIP = 0.75             # an outer claw's tip, x its leg
 CLAW_KNEE = 0.9             # ... x its leg at the knee
 CLAW_BASE = 1.25            # ... and at its foot: one taper from the band to the knee
 CLAW_WEB = 0.8              # the web behind a claw, x its leg: inside the claw's own outline
+STEM_OVER = 0.02            # an inner bead's stem at the girdles: this over the circle the three stones leave
 WEB_MM = 0.24               # a claw's inner end stops where the metal between its two seats is this thick
 CLAW_ROUND = 80.0           # deg: a claw's lobe, round its petal from the petal's outward line
 CLAW_BEND = 1.8             # ... and only its tip bends, from this many leg radii under its crown
@@ -72,7 +73,7 @@ def design_flower(ctx: HeadContext) -> HeadDesign | None:
     outer = OUTER_PRONG_R * d
     prong_d = H.prong_d(d)
     zt = H.girdle_z("round", d) + H.proportions("round", d)["girdle"]
-    top = seat_z - r0 + H.retainer_top(d, zt, prong_d)
+    top = seat_z - r0 + min(H.retainer_top(d, zt, prong_d), zt + H.proportions("round", d)["crown"])
     why = "one centre and six petals of one size in seat cups with shared ball prongs (pairs/rg180)"
     el = Element("flower_head", "head", FLOWER, "heads",
                  {"stone": round(d, 3), "pitch": round(pitch, 3), "prong_d": round(prong_d, 3), "rim": RIM,
@@ -186,7 +187,9 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     seat_z = rim - H.girdle_z("round", dia)
     base = float(st[0]["position"][2]) - _girdle_over_seat(dia) - seat_z  # the band top at the head
     centres = np.array([s["position"][:2] for s in st], float)
-    top = seat_z + H.retainer_top(dia, H.girdle_z("round", dia) + H.proportions("round", dia)["girdle"], pd)
+    under = seat_z + H.girdle_z("round", dia) + H.proportions("round", dia)["girdle"]  # the girdle's top
+    table = under + H.proportions("round", dia)["crown"]  # no claw or bead stands over it
+    top = min(seat_z + H.retainer_top(dia, under - seat_z, pd), table)
     up = [0.0, 0.0, base]
     metal = _cups(centres, dia, rim).translate(up)
     places = _prong_places(pitch, dia)
@@ -197,9 +200,13 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     stones = [StonePlacement("round", (dia,), tuple(s["position"]), (0.0, 0.0, 1.0), "cluster", None,
                              s.get("material", "diamond"), e["name"]) for s in st]
     # the prongs join the metal before the seats are cut: each seat notches them to the stone's own outline
-    under = seat_z + H.girdle_z("round", dia) + H.proportions("round", dia)["girdle"]  # the girdle's top
     wedges = _bore_wedges(pitch, dia, under + 0.05)
     prongs[PETALS:] = [c - w.translate(up) for c, w in zip(prongs[PETALS:], wedges)]
+    slit = m3d.Manifold.cube([pitch, pitch, under + 0.05 - rim], True).translate([0.0, 0.0, (under + 0.05 + rim) / 2])
+    stem = pitch / math.sqrt(3) - dia / 2 + STEM_OVER
+    core = m3d.Manifold.cylinder(under + 0.05 + CUP_SINK, stem, stem, K.segments(stem)).translate([0.0, 0.0, -CUP_SINK])
+    prongs[:PETALS] = [b - (slit.translate([float(u), float(v), 0.0]) - core.translate([float(u), float(v), 0.0])).translate(up)
+                       for b, (u, v) in zip(prongs[:PETALS], places)]
     head = Part(e["name"], "head", K.union([metal, *prongs, *(w.translate(up) for w in _webs(pitch, dia, pd))]), stones, cutters=cuts,
                 meta={"kind": "flower_cluster", "stones": len(stones), "prongs": len(prongs), "prong_d": pd})
     parts = [head]
