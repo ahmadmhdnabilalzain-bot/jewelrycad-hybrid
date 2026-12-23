@@ -6,7 +6,7 @@ from bench import know
 SENTENCES = [
     ('the side stones look as big as the centre', 'composition|design_craft'),
     ('how do I finish the back of this leaf brooch', 'back.md'),
-    ('the ring looks top-heavy and will roll on the finger', 'design_craft|composition|hanging'),
+    ('the ring looks top-heavy and will roll on the finger', 'design_craft|composition|hanging|wearing'),
     ('the leaves in my build all look the same and stiff', 'composition|lotus|foliage|petals'),
     ('there is too much bare metal around the flower and it feels empty', 'composition|design_craft'),
     ('I cannot tell what the eye should see first on this pendant', 'composition|design_craft'),

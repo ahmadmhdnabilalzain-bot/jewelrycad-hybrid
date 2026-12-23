@@ -5,50 +5,121 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 
 ## Gulf bridal
 
-- **Know it:** worn in layers of yellow gold: a close choker of hinged square elements (murtaʿasha) with rows of small
-  flat stamped pieces streaming from them, longer necklaces (a large crescent centre; a coin chain), a head disc with
-  hanging chains, a belt of square or round links with bells or tassels, a hand ornament chaining rings to a bracelet,
-  spiked bangles ([Bakker and McKeown](https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry)).
-  A modern wedding set is a matched necklace, bracelet, ring and earrings (same).
-- **Layout** (judgement): one centre, mirrored halves, each tier wider and longer than the one above; one repeated unit
-  carries the whole set, so every piece is recognisably the same family.
-- **Build:** the repeated unit once, then its copies; hinge or ring every unit (`bench.links`, `engine/joints/rings.py`);
-  fringes are separate flat pieces (`bench.flat_plate`) that swing; hang it and check it (`bench.hanging`).
-- **Back** (judgement): plain, smooth, the joints in one plane so the piece lies flat on skin and cloth.
-- **Wrong when:** the fringe is one stiff plate; units differ by accident; the set's pieces share no unit; the piece is so
-  solid that it cannot be worn at its weight.
+- **Know it:** yellow gold worn in layers: a choker of small squares side by side with strings hanging from them
+  (murtaʿasha), longer necklaces, a forehead or head ornament, belt, hand ornament, spiked cuffs (bu shouk)
+  ([Bakker and McKeown](https://www.academia.edu/121008484/From_Cradle_to_Grave_A_Life_Story_in_Jewelry),
+  [UAE Ministry of Culture](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/)).
+- **Shared by the neck pieces below:** 4 of 4 are a row of units that move on each other, never one rigid collar;
+  3 of the 3 with a description hang things from the row (chains, pendants, bells); pearls or beads in 3 of 3.
+- **Layout:** repeated units either side of the neck, the larger or set unit at the centre (murtaʿasha: stones on the
+  central squares), hanging rows below; pendants end in pearls, small crescents or almonds (UAE).
+- **Build:** one unit, then copies; a ring or hinge between every two (`bench.links`, `engine/joints/rings.py`); each
+  hanging element free on its own ring, a flat piece from `bench.flat_plate` or a bead; prove it hangs
+  (`bench.hanging`). Plaques are openwork (Qatar): pierce them, then weigh.
+- **Gold bead:** hollow, from sheet and wire, with granulation; on Saudi work turquoise set in it (Met 452961).
+- **Back:** not shown by any record found: keep it smooth and the joints in one plane (judgement). Closure on the Qatar
+  necklace: hook and loop on a thick chain, on large conical links added later.
+- **Wrong when:** the fringe is one stiff plate; units differ by accident; the set's pieces share no unit.
+
+## Gulf reference pieces
+
+Read through search results; open the record before quoting more. No Bahraini record and no gold Omani one was found:
+the British Museum's Omani necklaces found are silver with amulet cases.
+
+| Piece, date | What it is | Size as recorded |
+|---|---|---|
+| [Qatar, Merta'asha necklace, 20th c.](https://artsandculture.google.com/asset/gold-necklace-unkown/AgFdFFJFJ3OGVA) | bridal: jewelled openwork plaques joined by seven chains, seed pearls | 65 x 27 cm (units as listed) |
+| [Qatar, marriya QNM.2012.237.1](https://collections.qm.org.qa/en/objects/marriya-qnm20122371) | gold necklace | 463 x 145 x 13 mm |
+| [Qatar, mariyya misbah](https://collections.qm.org.qa/en/objects/marriat-misbah-qnm20115921) | everyday necklace: small oval gold beads, granulated ends | bead 44.5 x 21.2 x 10.6 mm as listed |
+| [UAE, murtaʿisha](https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/) | squares side by side, circles on short chains below | ornament up to 15 cm wide |
+| [Saudi, kaffa forehead ornament, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/453252) | gold, turquoise, garnets, pearls (Najd) | 12 x 9.8 x 1.5 cm |
+| [Saudi, hollow bead, 19th to early 20th c.](https://www.metmuseum.org/art/collection/search/452961) | sheet, wire, granulation, turquoise; strung with coral and turquoise | 4.1 cm high, 2 cm across |
 
 ## Ottoman and Turkish
 
-- **Know it:** floral ornament in gold set with turquoise and red cabochons or glass, favoured for brides
-  ([Met, late 18th century pendant](https://www.metmuseum.org/art/collection/search/881757)); wirework (telkari) of
-  thin twisted silver from Mardin and Midyat ([shop page, weak](https://www.nadirum.gold/blog/gerdanlik-ottoman-choker-necklace)).
-- **Layout** (judgement): a rosette or blossom centre, sprays or a crescent around it, drops below.
-- **Build:** a frame wire first, then the infill one gauge thinner (`bench.patterns`, `bench.strands`, gauge ladder in
-  `analysis/CONVENTIONS.md`); cabochons in collets; the blossom domed, not flat.
+Two different things: the old court and bridal work, and today's Turkish 22 k work. Say which the photo shows.
+
+- **Know it, old:** gold flowers and leaf tendrils set with coloured stones: turquoise on 3 of 3 Met records below, rubies
+  on the 2 court objects; rose-cut diamonds round a large foiled stone on an aigrette; grounds of green enamel.
+- **Know it, modern:** *Trabzon hasırı*, a fabric-like woven band; *burma*, a bangle of twisted doubled wire; *telkari*,
+  fine twisted wire bent into small motifs and soldered together (Mardin, Midyat; also silver).
+- **Layout** (judgement): old work has one rosette or blossom leading, sprays or a crescent round it, drops below; a
+  girdle clasp is wide and low (12.1 x 4.4 cm, Met 881755). Modern bands repeat without a centre.
+- **Build, flowers:** domed blossoms and separate leaves over one another (`clay.masses` where on the branch, else
+  `bench.foliage`); cabochons in collets, never faceted stones where the photo has domes.
+- **Build, filigree:** a frame wire, then the infill one gauge thinner (`bench.patterns`, `bench.strands`, gauge ladder in
+  `analysis/CONVENTIONS.md`); every wire soldered to its neighbour along a length.
+- **Build, hasır:** the real wire is 31 to 32 microns, far below any casting: model the band solid-backed with the weave
+  as surface rows, 1 to 1.5 mm a row, an odd number of rows from 5 to 19
+  ([TÜRKPATENT no. 94](https://ci.turkpatent.gov.tr/Files/GeographicalSigns/ae18fe14-323c-463c-b264-b8a04c2562e5.pdf):
+  22 k, an average bracelet 80 to 120 g). Tell the customer a cast copy does not flex.
+- **Build, burma:** two strands twisted together (the Erzurum registration: 22 to 28 twists,
+  [TÜRKPATENT no. 1681](https://ci.turkpatent.gov.tr/cografi-isaretler/8323));
+  count the twists on the photo.
 - **Back** (judgement): filigree shows its own back, so every wire is finished; a solid dome is hollowed.
-- **Wrong when:** filigree read as a flat lace of one gauge; wires that only touch; faceted stones where the photo has domes.
+- **Wrong when:** filigree read as flat lace of one gauge; wires that only touch; the weave as a smooth band.
+
+## Ottoman and Turkish reference pieces
+
+Read through search results; open the record before quoting more.
+
+| Piece, date | What it is |
+|---|---|
+| [Girdle clasp, late 18th c., Turkey or Iraq](https://www.metmuseum.org/art/collection/search/881755) | gold, inlaid turquoise, glass cabochons; 4.4 x 12.1 x 1.1 cm |
+| [Pendant, late 18th c.](https://www.metmuseum.org/art/collection/search/881757) | gold floral work, turquoise and red stones or glass, bridal |
+| Girdle clasp, Met 91.1.1104a, attributed to Turkey | gold, coral, turquoise, pearl; date very broad |
+| [Aigrette holders, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B28%3Ben) | gold, a moulded flower with gold leaves, diamonds, rubies, green enamel ground |
+| [Belts, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B31%3Ben) | layered; gold flowers with ruby and turquoise centres on leaf tendrils |
+| [Aigrette, 18th c. (auction record)](https://www.sothebys.com/en/auctions/ecatalogue/2016/arts-islamic-world-l16220/lot.162.html) | rose-cut diamonds, emeralds, rubies, large foiled emerald; gold and silver |
+| [Earring, 1860-67](https://collections.vam.ac.uk/item/O79278/earring-earring-unknown/) | silver-gilt, red and green pastes; Turkey or the Balkans |
 
 ## Kundan and meenakari
 
-- **Know it:** large uncut or flat stones with no claws, each framed by a soft band of pure gold, often on foil
-  ([V&A](https://www.vam.ac.uk/articles/traditional-indian-jewellery-making), [Wikipedia](https://en.wikipedia.org/wiki/Kundan));
-  coloured enamel on the **back and inner faces**, seen only by the wearer (V&A, the Mughal combination).
-- **Layout** (judgement): stones edge to edge in rows and flowers, a border of small drops or pearls, symmetry.
-- **Build:** one flat collet per stone, following that stone's own irregular outline (trace it; never a catalogue round);
-  neighbouring collets share their wall; the back is an enamel field in cells (`bench.photo_cells.cut_cells` for cells read
-  from a back photo, [colour and finish](colour_and_finish.md)).
-- **Back:** the second face of the piece: a floral or leaf enamel drawing in cells with gold walls. No back photo: say the
-  drawing is a decision.
-- **Wrong when:** prongs; brilliant-cut sparkle; gaps of bare metal between stones; a blank back.
+- **Know it:** flat or uncut stones (*polki*) with no claws, each framed by a soft band of pure gold over foil; stones
+  edge to edge over flat or curved ground ([V&A](https://www.vam.ac.uk/articles/traditional-indian-jewellery-making),
+  [Met](https://www.metmuseum.org/art/collection/search/452103)). *Jadau* pieces are the whole work: gold, stones, enamel.
+- **Shared by the pieces below:** coloured enamel on the back on 3 of the 3 records that describe the back (white
+  ground with red and green; or white, red, green, gold); diamonds with rubies on 3; hollow gold filled with lac.
+- **Order of making** ([V&A turban jewel](https://collections.vam.ac.uk/item/O73932/turban-jewel-unknown/),
+  [GIA on Jaipur](https://www.gia.edu/gems-gemology/winter-2016-jaipur-india)): frame, enamel, lac filling, stone on
+  silver foil bedded in the lac, pure gold foil pressed in cold round the stone.
+- **Layout** (judgement): stones in rows and flowers, a border of small drops or pearls, symmetry about one axis.
+- **Build:** one flat collet per stone following that stone's own irregular outline (trace it; never a catalogue round);
+  neighbours share their wall; the back is an enamel field in cells (`bench.photo_cells.cut_cells` from a back photo,
+  [colour and finish](colour_and_finish.md)). A lac-filled original becomes hollow gold with drain holes: say so.
+- **Back:** the second face, a floral or leaf drawing in enamel cells with gold walls. No back photo: say the drawing is
+  a decision.
+- **Wrong when:** prongs; brilliant-cut sparkle; bare metal between stones; a blank back.
+
+## Kundan reference pieces
+
+| Piece | What it is |
+|---|---|
+| [Armband, 19th c., Punjab or Rajasthan](https://www.metmuseum.org/art/collection/search/446739) | kundan over foil, enamelled back; 5.7 x 9.3 cm |
+| [Necklace, Jaipur, 18th-19th c.](https://www.metmuseum.org/art/collection/search/446763) | gold, pearls, stones; back enamelled red and green on white |
+| [Forehead ornament, Jaipur, late 19th c.](https://collections.vam.ac.uk/item/O120557/forehead-ornament-unknown/) | diamonds, rubies, enamelled back |
+| [Armlet, Jaipur, c. 1850](https://collections.vam.ac.uk/item/O68455/jewellery-unknown/) | gold, enamel, rubies, diamonds; 8.2 x 7.8 cm |
+| [Turban jewel, Jaipur, c. 1750](https://collections.vam.ac.uk/item/O73932/turban-jewel-unknown/) | hollow, lac-filled, enamel then kundan setting |
 
 ## Indian temple jewellery
 
-- **Know it:** yellow gold first made to adorn temple idols, set with red and green stones
-  ([Nagercoil](https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil)). Tamil forms: coin chains, mango
-  (paisley) link chains, armlets with a cobra ([Wikipedia](https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu)).
+- **Know it:** South Indian yellow gold first made to adorn temple idols, set with red and green stones
+  ([Nagercoil](https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil)). Forms: coin chains, mango link chains,
+  armlets with a cobra ([Wikipedia](https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu)), bud and claw necklaces,
+  marriage pendants with deities.
+- **Shared by the pieces below:** 2 of 2 that record their making are a string of separate units or a pendant on cords,
+  not one rigid piece; rubies on all 2 that list stones.
 - **Layout** (judgement): a deity, bird or flower medallion as leader; repeated small units; a fringe of beads or drops.
-- **Build:** the figure as a relief raised from sheet, hollow behind ([relief](relief.md), [human figure](human_figure.md));
-  stones in closed collets along the outlines; beads as separate balls (`bench.strands.granules`).
-- **Back** (judgement): hollow and smooth, following the front; loops for cord or links.
+- **Build:** the figure as a relief raised from sheet (repoussé) and pierced, hollow behind ([relief](relief.md),
+  [human figure](human_figure.md)); stones in closed collets along the outlines; beads as separate balls
+  (`bench.strands.granules`).
+- **Back** (judgement): hollow and smooth, following the front; loops for cord.
 - **Wrong when:** the figure is flat line engraving; outlines lose their stone rows; the drops cannot move.
+
+## Temple reference pieces
+
+| Piece | What it is |
+|---|---|
+| [Jasmine bud necklace, 19th c.](https://www.metmuseum.org/art/collection/search/39408) | gold and rubies, units on black thread; 69.9 cm long |
+| [Tiger-claw necklace, 19th c., Tamil Nadu](https://www.metmuseum.org/art/collection/search/784629) | kundan setting, rubies, emeralds, diamonds; 39.1 cm, 137.2 g |
+| [Marriage necklace, Chettiar](https://collections.vam.ac.uk/item/O94164/marriage-necklace-kazhutthuru-necklace-unknown/) | repoussé and piercing; pendant with Shiva and Parvati |
