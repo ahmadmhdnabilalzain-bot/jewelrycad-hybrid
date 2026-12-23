@@ -186,13 +186,14 @@ def main(argv=None) -> int:
     p.add_argument('--questions', action='store_true')
     p.add_argument('--count', action='store_true')
     p.add_argument('--report', action='store_true')
+    p.add_argument('--seed', type=int, default=119, help='of the sample to be read')
     a = p.parse_args(argv)
     if a.questions:
         rows = sorted([f, q, f'{w:.4f}', sev, src] for (f, q), (w, sev, src) in all_questions().items())
         write_tsv('questions.tsv', rows)
         print(len(rows), 'kind-question pairs,', len({r[1] for r in rows}), 'different questions')
     if a.count:
-        count()
+        count(seed=a.seed)
     if a.report:
         report()
     return 0
