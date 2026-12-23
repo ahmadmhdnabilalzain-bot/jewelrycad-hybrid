@@ -1,0 +1,8 @@
+# How far a figure's source is to be trusted, by the site it was read on. One place: change a site's grade here.
+# The definition is at the top of agent/KNOWLEDGE.md. A figure read only in a search result is C whatever the site.
+A: [metmuseum.org, vam.ac.uk, britishmuseum.org, gia.edu, santafesymposium.org, patents.google.com, legislation.gov.uk,
+    uaelegislation.gov.ae, resmigazete.gov.tr, lbma.org.uk, astm.org, iso.org, cpsc.gov, cameo.mfa.org]
+B: [stuller.com, stuller.scene7.com, cooksongold.com, shapeways.com, formlabs.com, media.formlabs.com,
+    formlabs-media.formlabs.com, materialise.com, riogrande.com, argen.com, jim-ca.umicore.com, unitedpmr.com,
+    morrisandwatson.com, legor.com, ottofrei.com, romanoff.com, asiga.com, liqcreate.com, polyspectra.com, solidscape.com,
+    cdn.hackaday.io]        # the hackaday file is Stuller's CAD production standard

@@ -40,7 +40,9 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
 ## Children, small letters, small safe sizes
 - **A child's necklace** must come apart under a pull (ASTM F2923, ages 12 and under, about 15 lb; UNCONFIRMED: search
   preview, the standard not opened): order a breakaway chain or clasp. No small loose part and no necklace at all for a
-  child under three (same preview). No sourced thickness for a child's piece: keep the adult floors, round every edge.
+  child under three (same preview). A small part is one that fits in the test cylinder, 31.7 mm inside
+  ([Canada's schedule](https://laws-lois.justice.gc.ca/eng/regulations/SOR-2011-17/section-sched773093-20160622.html), search
+  result): try each part that can come off. No sourced thickness for a child's piece: keep the adult floors, round every edge.
 - **Name or letter pendant:** shops list plates 0.7 to 1.1 mm thick (UNCONFIRMED: search preview). Where two letters meet,
   overlap them by at least the stroke's width; a dot or accent gets its own bridge (judgement).
 - **Engraving:** 0.5 mm deep at most (`casting_design` CD-040) and the wall floor left under it (judgement).
@@ -52,3 +54,11 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
   (judgement). Wider pieces need a larger size (sizes: `sizing_findings/other_sizes.csv` bangle rows). A heavy head on a
   bangle rolls under the wrist unless it is balanced (`design_craft.yaml#animal_head_bangle_balance`,
   `#bracelet_comfort_under_wrist`).
+
+## How it sits and moves on the body: what a master checks
+
+- **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the wrist, collar against a curved chest). The leader faces it; check renders from that side, not only the photo's (judgement).
+- **Curved body, rigid piece:** anything longer than the body's flat patch is jointed or curved to it: collars in units, great cats and long sprays jointed or bowed to the lapel or wrist, as Toussaint's animals were (judgement). A radial row (collar drops) points at the neck's centre, not straight down.
+- **Movement is design:** what the original lets swing, swings: each drop, leaf or figure on its own ring, clear of its neighbour (Met 253134, 44764, 487067). A fused fringe is a different piece.
+- **Hollow originals, cast copies:** ancient and fine sheet work weighs far less than it looks: 6.4 g for an earring 53 x 34 x 22 mm (Met 250672), 5.7 g for a filigree ring 27 x 25 x 14 mm (Met 453187). Before modelling solid, estimate `mesh.volume` x alloy density; hollow domes and figures to the wall floor, leave a drain hole, and say the grams.
+- **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above the middle, hidden behind the stem or frame (Met 702563) (judgement).

@@ -1,0 +1,33 @@
+# Skill: leaves, flowers, seed heads and spirals: what to build and in what order
+
+Read [living form](living_form.md) first. Ready ways: [foliage](foliage.md), [petals](petals.md).
+(judgement) = no source; "excerpt" = read in a search excerpt, not opened. The photo's count wins.
+
+## Leaves
+- **Order:** the midrib's sweep as one line, the blade each side of it (seldom equal), then side veins, then the edge.
+- **Veins:** side veins leave the midrib at one family of angles, under or over 45 degrees by species, and often bend to
+  run along the edge ([Euclid](https://apps.lucidcentral.org/euclid/text/features/leaf_sideveins_leaves_of_mature_crown.htm)).
+  Saw teeth point toward the tip ([leaf margins](https://open.lib.umn.edu/horticulture/chapter/3-1-leaves/)).
+- **Gold:** fold the blade along the midrib and lift or curl one edge; cut veins shallower than the fold (judgement).
+  **Mistake:** a flat plate with a herring-bone. **Mend:** bend the surface first (`foliage.Blade`), veins after.
+
+## Flowers
+- **Count:** threes on lily-like plants, fours or fives on most others
+  ([floral whorls](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1004145), excerpt).
+- **Rows:** the inner row sits in the gaps of the row outside; a rose winds, each petal turned on from the last, cupped
+  tight at the centre and opening outward (judgement).
+- **Order:** the cup or dish of the whole head, outer petals, inner, centre. No two petals alike in length, turn, curl.
+- **Mistake:** one petal copied round a circle, rows aligned. **Mend:** half-step each row, vary each petal by the photo.
+
+## Seed heads
+- Seeds of a sunflower sit at 137.5 degrees from one another, at a radius growing with the square root of their number,
+  c * sqrt(n); two families of spirals show, such as 34 one way and 55 the other
+  ([Algorithmic Botany](https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf)).
+- **Build:** place beads by that rule, not on rings or a square grid; size up toward the rim. At 0.6 mm pitch a disc of
+  D mm holds at most about 2 * D * D seeds (computed: disc area over 0.36 sq mm); take the photo's count below that.
+
+## Spirals: shells, tendrils, curls, horns
+- A grown spiral widens by the same ratio every turn (logarithmic). A nautilus grows about threefold per turn, not by the
+  golden ratio ([study](https://link.springer.com/10.1007/s00004-018-0419-3), excerpt).
+- **Build:** measure the radius at two points one turn apart on the photo; ratio q; r = r0 * q ^ (turns). Sweep a section
+  that shrinks with r. **Mistake:** equal spacing (a coiled rope) or circular arcs with kinks. **Mend:** one formula path.

@@ -280,6 +280,8 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     book, page = brief_map(), Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
     page.add(f'# Design brief: {reading.said}, {reading.worn}, {reading.metal}, size {reading.size}')
     page.add('Quoted lines, each with its place. The photo and the order come first; then rule, recipe, research, lesson.')
+    page.add('Grade of a figure: A measured, standard, museum, laboratory or patent; B a maker\'s or caster\'s data; C forum, '
+             'shop or our judgement: ask the caster or measure before it decides the build.')
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
