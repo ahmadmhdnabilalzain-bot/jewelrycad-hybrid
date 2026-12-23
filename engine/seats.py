@@ -444,8 +444,10 @@ def collet_cutter(stone_d: float, bore_depth: float, clearance: float = 1.0) -> 
     r_bore = _collet_bore_r(d)
     cd = (d / 2 - r_bore) / math.tan(math.radians(RULES["cone_half_angle_deg"]))
     bottom = -bore_depth
-    return _revolve([(0, clearance), (d / 2, clearance), (d / 2, 0), (r_bore, -cd),
-                     (r_bore, bottom), (0, bottom)])
+    cutter = _revolve([(0, clearance), (d / 2, clearance), (d / 2, 0), (r_bore, -cd),
+                       (r_bore, bottom), (0, bottom)])
+    cutter.seat = ("round", d, d, girdle_level("round", d, kind="collet"))      # read by cq_to_manifold
+    return cutter
 
 
 def bead_pin(diameter: float, height: float = RULES["bead_height"],

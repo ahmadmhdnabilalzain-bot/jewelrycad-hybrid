@@ -185,11 +185,11 @@ def _recorded(metal: trimesh.Trimesh, stones, record) -> dict[int, tuple[list[st
         direction = direction / np.linalg.norm(direction)
         found = []
         for tag, pose in record:
+            if tag not in seats.CUTS:                      # cut by another process (a pickled mesh): unread, an open line
+                continue
             shape, cut_l, cut_w, z, cutter = seats.CUTS[tag]
             if shape != s.shape or not .9 < W / cut_w < 1.1:
                 continue
-            if s.setting == 'pave':
-                z = -_pave_under()
             axis = pose[:, 2] / np.linalg.norm(pose[:, 2])
             off = at - (pose[:, :3] @ (0, 0, z) + pose[:, 3])
             if np.linalg.norm(off) < .5 * W:
@@ -213,11 +213,6 @@ def _recorded(metal: trimesh.Trimesh, stones, record) -> dict[int, tuple[list[st
             out[k] = (faults, True)
             break
     return out
-
-
-def _pave_under() -> float:
-    from .pave import SEAT_UNDER_MM  # pave signs off through this module
-    return SEAT_UNDER_MM
 
 
 def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:

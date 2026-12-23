@@ -1,12 +1,14 @@
 """Run from engine/: PYTHONPATH=. uv run --no-sync python bench/test_gem_fit.py"""
 import tempfile
+from dataclasses import replace
+from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
 
 import export
 import seats
-from bench import checklist, gem_fit
+from bench import checklist, gem_fit, pave
 from cad import heads
 
 SIZES = (0.9, 1.5, 3.0)
@@ -22,12 +24,11 @@ def _head(fn, d):
 
 
 def _pave(d, at=(0.0, 0.0)):
-    """One library pave seat in a plate, the stone as bench.pave places it."""
+    """One pave seat in a plate, cut by bench.pave's own cutter, the stone as bench.pave places it."""
     plate = m3d.Manifold.cube((d * 3, d * 3, d), True).translate((*at, -d / 2 + .02))
-    cutter = seats._cached('seat_cutter', float(d), round(float(d), 2), seats.RULES['hole_ratio'], 1.0,
-                           seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS)
+    laid = SimpleNamespace(d=[d], frames=[seats.frame_at((*at, .02), (0, 0, 1))])
     stone = export.Stone('round', (d,), (*at, 0.0), (0, 0, 1), 'pave')
-    return plate - seats.place(cutter, seats.frame_at((*at, .02), (0, 0, 1))), stone
+    return plate - pave._cutters(laid, [d])[0], stone
 
 
 def _built(d):
@@ -231,6 +232,39 @@ def test_a_mesh_nothing_has_moved_turns_into_a_trimesh_and_keeps_its_seat():
     cutter = seats.tag_seat(m3d.Manifold.cube((1, 1, 1)), 'round', 1.0, 1.0, 0.1)
     (tag, pose), = seats.manifold_to_trimesh(cutter).metadata['seats']
     assert tag == cutter.original_id() and np.allclose(pose, np.eye(3, 4))
+
+
+def _seat_only(d):
+    """A pave stone on a seat of seats.seat_only: the gem stands over the plane, not under it as bench.pave sets it."""
+    frame = seats.frame_at((0, 0, 0), (0, 0, 1))
+    metal = seats.apply_settings(m3d.Manifold.cube((d * 3, d * 3, d), True).translate((0, 0, -d / 2)),
+                                 [seats.seat_only(d, frame, depth=d)], max_faces=None)
+    return metal, export.Stone('round', (d,), (0, 0, seats.girdle_level('round', d)), (0, 0, 1), 'pave')
+
+
+def _collet(d):
+    top = seats.frame_at((0, 0, 0), (0, 0, 1))
+    setting = seats.collet_setting(d, top, height=1.4, sink=0.0, host_depth=1.0)
+    metal = seats.apply_settings(m3d.Manifold.cube((d * 3, d * 3, 2), True).translate((0, 0, -1)), [setting], max_faces=None)
+    seat = setting.stones[0][1]
+    return metal, export.Stone('round', (d,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d, 'collet')),
+                               tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
+
+
+def test_every_library_cutter_of_a_round_seat_is_recorded():
+    for make in (_seat_only, _collet):
+        metal, stone = make(1.5)
+        assert gem_fit.check(metal, [stone]) == ([], []), (make.__name__, gem_fit.check(metal, [stone]))
+        up = replace(stone, position=tuple(np.add(stone.position, (0, 0, .1))))
+        assert any('above where its seat was cut for' in line for line in gem_fit.check(metal, [up])[0]), make.__name__
+
+
+def test_a_record_from_another_process_is_an_open_line_not_a_crash():
+    metal, stone = _pave(1.5)
+    loaded = seats.manifold_to_trimesh(metal)                          # a pickled mesh: its tags name nothing here
+    loaded.metadata['seats'] = [(10 ** 9, pose) for _, pose in loaded.metadata['seats']]
+    faults, still_open = gem_fit.check(loaded, [stone])
+    assert not faults and still_open and 'height' in still_open[0], (faults, still_open)
 
 
 def _as_export(stone):

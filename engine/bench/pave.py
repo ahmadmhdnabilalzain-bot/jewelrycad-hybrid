@@ -818,9 +818,11 @@ def _hole_depths(skin: _Skin, laid: _Seats) -> tuple[np.ndarray, np.ndarray]:
 
 def _cutters(laid: _Seats, depth, clearance: float = 1.0) -> list:
     """clearance: mm cut free over the seat's floor; 0 cuts only the cone and the hole."""
-    return [seats.place(seats._cached('seat_cutter', float(d), round(float(h), 2), seats.RULES['hole_ratio'], clearance,
-                                      seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS), f)
-            for d, h, f in zip(laid.d, depth, laid.frames)]
+    cuts = [seats._cached('seat_cutter', float(d), round(float(h), 2), seats.RULES['hole_ratio'], clearance,
+                          seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS) for d, h in zip(laid.d, depth)]
+    # these stones sit under the plane, unlike a seat_only seat's: the record says so (bench.gem_fit)
+    return [seats.place(seats.tag_seat(c, 'round', float(d), float(d), -SEAT_UNDER_MM), f)
+            for c, d, f in zip(cuts, laid.d, laid.frames)]
 
 
 # ---------------------------------------------------------------- beads
