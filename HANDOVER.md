@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 09:35 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 10:36 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #104),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #107),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -38,7 +38,19 @@ the CAD and bench branches, session 28 the agent, app, judge and master-bench on
 
 **10:05 UTC:** RJ-04 done: 56 blind cases, 14 of 14 true pieces accepted, 39 of 42 coarse planted faults caught (fine faults untested). RJ-03 had no owner and is now with session 10; RJ-06 was
 built twice (10 and fix 27), 10 keeps one. Knowledge: baseline 54 of 140 right, 37 buried, 49 missing; the improver works on `claude/knowledge-pool`, an independent examiner on `claude/knowledge-examiner`.
-05's retention rule (no stone with more than 190 degrees free) reds builders: 05 plan.py, 21 bench/pave + sculpt_pave + band_field, 22 reading_heads + shank_star + shank_designs. WB-14 (one message) is built, not pushed: waits for the founder's yes.
+05's retention rule (no stone with more than 190 degrees free) reds builders: 05 plan.py, 21 bench/pave + sculpt_pave + band_field, 22 reading_heads + shank_star + shank_designs. WB-14 is dropped, everything about payment is parked (#107).
+
+**10:20 UTC, knowledge (#106):** the independent examiner's round 1 says NO: 208 of 307 marks, 12 of 60 cases in full, 6 cases led to a wrong piece (`claude/knowledge-examiner`, `knowledge_exam.md`). Three
+sessions mend it: `claude/knowledge-pool` (wrong lines, contradictions, search; integrates), `claude/knowledge-design`, `claude/knowledge-craft`; then round 2 with new sealed cases. Web session 13 is archived
+at f184cb2d; wake it when 07 has pushed the brooch, cufflinks and tie bar rows.
+
+**10:27 UTC, closing round, newest hashes:** fix 22 ab0da6a, fix 26 637902a, fix 27 0217150e, fix 29 26c596f7 (archived; session 11 owns `bench.detail`), fix 30 d397094, 03 b8995fd1, C 4c39a7d9, B c036d949 (head NOT passed; `mass()` ordered),
+fix 28 integration ab701f77. Known reds: `test_plan` H3 end stones (05), `test_job:407` (08, PR 554), `test_quick_check:98` (04). Group 6 = `c812816d`, tests running in the lead's worktree and in session 12.
+
+**10:36 UTC:** group 6 to publish = `c812816d` + `3491f3b9` (one test import) once green. Group 8 (session 12): 02 5c64ad32, 03 b9b60793, 04 8e89bc2e, 07 f9aedb0b, 08 bbd21b7, C 4c39a7d9, fix 24 ONLY commit 46f54efb; waits for 05, 06, 11, 21, 22, 23.
+Group 7 (session 28): 01 05eefe83 (no hand-over without the brief and its pages opened, `knowledge.json`), 09 ab6141a, 30 d397094, B, D e05e2c7, shape map 5f6796b (off by default); waits for 10 (with 26, 27) and E. Group 6 alone refuses straight chain bracelets: never ship without 04.
+Next steps ordered beside the merge: `bench.start` for more kinds (02, `claude/bench-start-kinds`; today only a plain band with an openwork head), shoulders and split shank (06), cufflinks and tie bar (07), `mass()` in the clay (B), crisp edges (11: ours .43 to .64, the designer 1.00), third bead (08),
+render time and "a job keeps its STL when pictures run out of time" (26), sizes traced to a source (01), `tools/round_trip.py` (D).
 
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
