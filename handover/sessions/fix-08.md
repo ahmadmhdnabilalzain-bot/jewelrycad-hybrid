@@ -67,3 +67,5 @@ Plain scripts: `PYTHONPATH=engine uv run python engine/test_x.py`; cad and bench
 Only throwaway probe scripts and built pieces. To remake the counts: build the piece with its
 agent/pieces/<id>/build.py, run `cad.quality.stone_checks` on the metal and stones; for the chooser, call
 `bench.pave._bead_options` and `_assigned` per cluster of stones within 2.5 mm.
+
+Unpushed-work check, after the WRAPPED message: no uncommitted files, stashes or unpushed commits. The machine had been re-cloned, so the scratchpad and the local branch `wip/hold-places` (superseded by `afc5bc1f`) are gone. 05 reports `976857fe` mends the three reds (not verified here).
