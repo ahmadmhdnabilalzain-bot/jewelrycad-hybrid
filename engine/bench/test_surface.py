@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
 
@@ -113,6 +114,72 @@ def test_a_patch_that_cannot_be_built_says_what_to_change():
     raises(lambda: surface.patch(square[:2], wall=0.8), 'three or more')
     raises(lambda: surface.patch(square, corners=(7,), wall=0.8), 'corner')
     raises(lambda: surface.patch(square, corners=range(4), inner=[(3, 3, 0), (3, 3, 1)], wall=0.8), 'drift')
+
+
+# --- a flat design flowed onto a surface --------------------------------------------------------------------------
+
+def bent(radius=8.0, deg=80.0, wide=4.0):
+    """A strip bent about the y axis: u runs round the arc, v along y."""
+    a = np.radians(np.linspace(-deg / 2, deg / 2, 11))
+    def arc(y):
+        return np.c_[radius * np.sin(a), np.full(11, y), radius * np.cos(a)]
+    across = [np.c_[np.full(3, p[0]), [-wide / 2, 0, wide / 2], np.full(3, p[2])] for p in arc(0.0)[::5]]
+    return surface.through([arc(-wide / 2), arc(0.0), arc(wide / 2)], across, wall=0.8)
+
+
+def test_a_design_flows_round_a_bend_at_its_true_size():
+    bar = m3d.Manifold.cube((8.0, 1.0, 0.4), center=True)
+    made = surface.flow(bar, bent(), sink=0.0)
+    p = np.asarray(made.to_mesh64().vert_properties)[:, :3]
+    r, turn = np.hypot(p[:, 0], p[:, 2]), np.degrees(np.arctan2(p[:, 0], p[:, 2]))
+    assert abs(r.min() - 8.0) < 0.01 and abs(r.max() - 8.4) < 0.01, (r.min(), r.max())
+    assert abs((turn.max() - turn.min()) - np.degrees(8.0 / 8.0)) < 0.6, turn.max() - turn.min()
+    assert abs(p[:, 1].max() - p[:, 1].min() - 1.0) < 0.01
+
+
+def test_a_flowed_design_unites_with_its_surface():
+    base = bent()
+    dots = m3d.Manifold.sphere(0.5, 64).translate((-2, 0, 0)) + m3d.Manifold.sphere(0.5, 64).translate((2, 0, 0))
+    metal = base.solid + surface.flow(dots, base)
+    assert len(metal.decompose()) == 1 and metal.volume() > base.solid.volume()
+
+
+def test_a_design_stretched_covers_the_surface():
+    plate = m3d.Manifold.cube((1.0, 1.0, 0.3), center=True)
+    made = surface.flow(plate, bent(), fit='stretch', sink=0.0)
+    p = np.asarray(made.to_mesh64().vert_properties)[:, :3]
+    turn = np.degrees(np.arctan2(p[:, 0], p[:, 2]))
+    assert abs(turn.max() - 40) < 0.3 and abs(turn.min() + 40) < 0.3 and abs(np.ptp(p[:, 1]) - 4.0) < 0.02
+
+
+def test_a_design_flows_over_a_blend_between_two_edges():
+    a = surface.Edge(np.c_[np.zeros(5), np.linspace(-2, 2, 5), np.zeros(5)], (1, 0, .5))
+    b = surface.Edge(np.c_[np.full(5, 8.0), np.linspace(-2, 2, 5), np.zeros(5)], (-1, 0, .5))
+    blend = surface.between(a, b, wall=0.8, behind=(0, 0, -1))
+    made = surface.flow(m3d.Manifold.sphere(0.5, 64), blend)
+    assert made.volume() > 0 and len((blend.solid + made).decompose()) == 1
+
+
+def test_a_design_stretched_onto_a_pointed_petal():
+    tip = petal(0.0, 0.0)[None]
+    along, across = net(petal)
+    ends = [np.vstack([tip, c[1:-1], petal(1.0, 0.0)[None]]) for c in along]
+    pointed = surface.through(ends, [tip, across[1], across[2], petal(1.0, 0.0)[None]], wall=0.8)
+    made = surface.flow(m3d.Manifold.cube((1.0, 1.0, 0.2), center=True), pointed, fit='stretch')
+    assert made.volume() > 0 and len((pointed.solid + made).decompose()) == 1
+
+
+def test_a_design_that_does_not_fit_the_surface_is_refused():
+    base = bent()
+    raises(lambda: surface.flow(m3d.Manifold.cube((14.0, 1.0, 0.4), center=True), base), '14.0', 'stretch')
+    raises(lambda: surface.flow(m3d.Manifold.cube((4.0, 6.0, 0.4), center=True), base), 'across')
+    leaf = surface.patch(saddle_rim(), wall=0.8)
+    raises(lambda: surface.flow(m3d.Manifold.cube((1, 1, 1), center=True), leaf), 'two directions')
+    hollow = surface.through([c * [1, 1, -1] for c in (np.c_[2 * np.sin(a), np.full(9, y), 2 * np.cos(a)]
+                              for a in [np.linspace(-1.2, 1.2, 9)] for y in (-2, 2))],
+                             [np.c_[np.full(3, 2 * np.sin(t)), [-2, 0, 2], np.full(3, -2 * np.cos(t))] for t in (-1.2, 0, 1.2)],
+                             wall=0.5)
+    raises(lambda: surface.flow(m3d.Manifold.cube((2.0, 1.0, 3.0), center=True), hollow), 'bend')
 
 
 # --- a surface through curves ------------------------------------------------------------------------------------
@@ -356,7 +423,7 @@ def test_the_page_examples_run():
     import tempfile
     page = (Path(__file__).resolve().parents[2] / 'agent/skills/network_surface.md').read_text()
     blocks = re.findall(r'```python\n(.*?)```', page, re.DOTALL)
-    assert len(blocks) == 3
+    assert len(blocks) == 4
     here = os.getcwd()
     with tempfile.TemporaryDirectory() as folder:
         os.chdir(folder)

@@ -1,11 +1,12 @@
 # Skill: one smooth surface through traced curves, inside an outline, or between two edges
 
-Tool: `bench.surface` (NetworkSrf, Loft, Sweep2, Patch and BlendSrf of a CAD seat). Every call give a closed wall in mm.
+Tool: `bench.surface` (NetworkSrf, Loft, Sweep2, Patch, BlendSrf and FlowAlongSrf of a CAD seat). Every call give a closed wall in mm.
 
 | The photo shows | Call |
 |---|---|
 | A petal, leaf, wing, shield or shoulder with its edges and ridge lines to trace | `surface.through(along, across, wall)` |
 | A face with any other outline: a shield, a five-sided plate, a wing with one edge and no sides | `surface.patch(outline, wall)` |
+| Ornament, lettering or a lattice drawn flat that runs over a curved face | `surface.flow(design, face)` |
 | Two rails and a section or two (a shank flowing into a shape) | the same: rails are `along`, sections `across` |
 | Metal that flows from one built part into another (shoulder into head, stem into leaf) | `surface.between(a, b, wall)` |
 
@@ -65,6 +66,27 @@ print(leaf.report)
 - Between its outline and its inner points the face bends as little as it can. It is a height above the outline's own
   plane: an outline that wraps round (a half tube) is refused. 2 to 60 mm across; 60 mm takes about 15 s.
 - Refused, with the place: an outline that crosses itself, an inner point outside it, a wall that would fold.
+
+## A flat design flowed onto a face
+
+```python
+import numpy as np, manifold3d as m3d
+from bench import surface
+
+a = np.radians(np.linspace(-40, 40, 11))                    # a bent strip: radius 8 mm, 4 mm wide
+rail = lambda y: np.c_[8 * np.sin(a), np.full(11, y), 8 * np.cos(a)]
+ends = [np.c_[np.full(3, p[0]), [-2, 0, 2], np.full(3, p[2])] for p in rail(0)[::5]]
+face = surface.through([rail(-2), rail(0), rail(2)], ends, wall=0.8)
+beads = m3d.Manifold.sphere(0.5, 64).translate((-2, 0, 0)) + m3d.Manifold.sphere(0.5, 64).translate((2, 0, 0))
+metal = face.solid + surface.flow(beads, face)              # one body
+print(metal.volume())
+```
+
+- Draw the design flat: **x** runs along the face's `along` curves, **y** across, **z** is its height. Its lowest point
+  sinks `sink` (0.1 mm) into the face.
+- `fit='true'`: true size, centred. `fit='stretch'`: the design's box covers the face from edge to edge.
+- On a face from `through` or `between`; a `patch` has no two directions. Refused: a design longer or wider than the
+  face, or taller than the face's hollow bends.
 
 ## Between two edges
 

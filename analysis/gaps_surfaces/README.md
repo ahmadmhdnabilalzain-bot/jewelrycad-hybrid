@@ -10,7 +10,7 @@ they make; nothing of their code or part libraries was opened.
 | Sweep2 | sections carried along two rails | `bench.trays` (two rims, one section family, tested), `bench.foliage` (tested) | `through`: rails are `along` |
 | BlendSrf | a smooth bridge between two edges | `cad.blend.fillet` (only where two solids already cross) | `bench.surface.between`: position, tangent and curvature at both edges, measured and refused past 0.01 mm, 1 deg, 5 %; tested |
 | Patch | a surface filling any closed outline | none | `bench.surface.patch`: any outline, sharp corners where named, inner points, least bending; tested |
-| FlowAlongSrf | a flat design wrapped on a curved surface | `bench.blender.along_curve` (round a curve), `drape` (onto a surface, heights kept), both tested; pavé on surfaces | **still missing** as a general wrap with its own u, v |
+| FlowAlongSrf | a flat design wrapped on a curved surface | `bench.blender.along_curve` (round a curve), `drape` (onto a surface, heights kept), both tested; pavé on surfaces | `bench.surface.flow`: a flat solid along the two directions of a `through` or `between` face, true size or stretched; tested |
 | SubD with creases | a cage with crisp loops | `cad.sculpt.subdivide`, `bench.cage`, tested | unchanged |
 | QuadRemesh | a clean quad cage from a rough form | `cad.sculpt.decimate` + `pair_quads`, tested | unchanged (trial below) |
 

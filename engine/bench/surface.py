@@ -2,6 +2,7 @@
 
     nose = surface.on_photo(cam, pixels, z)                      # a traced line, at the depth you decide (mm, towards the viewer)
     petal = surface.through(along=[left, midrib, right], across=[base, mid, tip[None]], wall=0.8)
+    lace = surface.flow(flat_ornament, petal)                                          # a flat design, laid on it
     leaf = surface.patch(outline, inner=midrib_points, corners=(0, 6), wall=0.6)       # any closed edge
     a = surface.edge_on(band, points_on_band, towards=head_centre)
     b = surface.edge_on(head, points_on_head, towards=band_centre)
@@ -56,6 +57,7 @@ class Surface:
     wall: float = 0.0
     joints: tuple = ()               # between(): {'mm', 'deg', 'curve_pct' (None: tangent only)} at edge a and edge b
     notes: tuple = field(default_factory=tuple)
+    grid: np.ndarray | None = None   # the face's points along its two directions, for flow(); patch() has none
 
     @property
     def kink(self) -> tuple:
@@ -293,7 +295,8 @@ def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, st
     if not LONGEST_MM[0] <= longest <= LONGEST_MM[1]:
         raise SurfaceError(f'the longest curve is {longest:.1f} mm long: proven from {LONGEST_MM[0]:.0f} to '
                            f'{LONGEST_MM[1]:.0f} mm; check the scale, or build it in parts')
-    face = _faced(_gordon(along, across, step), -np.asarray(behind, float) / np.linalg.norm(behind))
+    P = _gordon(along, across, step)
+    face = _faced(P, -np.asarray(behind, float) / np.linalg.norm(behind))
     drift, worst = 0.0, ''
     for curve in along + across:
         d = trimesh.proximity.closest_point(face, curve.given)[1]
@@ -304,7 +307,7 @@ def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, st
                            'other there (move that point onto the crossing curve), or give a larger tol')
     if form is not None:
         _between_curves(face, form, form_tol, along, across)
-    return Surface(_wall(face, wall), face, drift, wall)
+    return Surface(_wall(face, wall), face, drift, wall, grid=P)
 
 
 # ================================================================================================= a closed outline
@@ -599,10 +602,93 @@ def between(a: Edge, b: Edge, wall: float, behind=None, bulge: float = 1.0, step
     end = P[:, -1:] + LAP_MM * tb[:, None] - SINK_MM * normals[:, -1:] + follow[1][:, None]
     whole = _faced(np.concatenate([start, P, end], axis=1), outward / np.linalg.norm(outward))
     drift = float(max(trimesh.proximity.closest_point(whole, e.points)[1].max() for e in (a, b)))
-    return Surface(_wall(whole, wall), whole, drift, wall, tuple(measured))
+    return Surface(_wall(whole, wall), whole, drift, wall, tuple(measured), grid=P)
 
 
 def _normals_on(P: np.ndarray, face: trimesh.Trimesh) -> np.ndarray:
     """The face's vertex normals laid back on its grid."""
     _, nearest = cKDTree(face.vertices).query(P.reshape(-1, 3))
     return face.vertex_normals[nearest].reshape(P.shape)
+
+
+# ================================================================================================= a design flowed on
+
+def flow(design, onto: Surface, fit: str = 'true', sink: float = 0.1, edge: float = 0.2) -> m3d.Manifold:
+    """A flat design laid along a surface's own two directions, every height along its normal (FlowAlongSrf of a CAD
+    seat). design: a closed solid drawn flat, x along the surface's first direction (the `along` curves), y across it,
+    z its height; its lowest point is set `sink` mm into the face, so that the two unite.
+
+    fit='true': true size, centred; lengths are kept along the surface's middle line and on every line across it.
+    fit='stretch': the design's box covers the surface from edge to edge."""
+    if fit not in ('true', 'stretch'):
+        raise SurfaceError(f"fit {fit!r}: 'true' or 'stretch'")
+    if onto.grid is None:
+        raise SurfaceError('this surface has no two directions to flow along (patch): build the face with through() '
+                           'or between()')
+    if isinstance(design, trimesh.Trimesh):
+        design = m3d.Manifold(m3d.Mesh64(np.array(design.vertices, np.float64), np.array(design.faces, np.uint64)))
+    if design.status() != m3d.Error.NoError or design.is_empty() or design.volume() <= 0:
+        raise SurfaceError('the design is not a closed solid with its faces out')
+    G = onto.grid
+    nu, nv = G.shape[:2]
+    N = onto.face.vertex_normals[cKDTree(onto.face.vertices).query(G.reshape(-1, 3))[1]].reshape(G.shape)
+    along = np.r_[np.zeros((1, nv)), np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=2), axis=0)]
+    cross = np.c_[np.zeros(nu), np.cumsum(np.linalg.norm(np.diff(G, axis=1), axis=2), axis=1)]
+    mid = nv // 2
+    line = along[:, mid]
+    # a surface whose two directions turn the other way round from the design's x and y would mirror it
+    turned = np.einsum('ij,ij->i', np.cross(np.gradient(G, axis=0)[:, mid], np.gradient(G, axis=1)[:, mid]), N[:, mid])
+    hand = np.sign(turned.sum())
+    low, high = np.reshape(design.bounding_box(), (2, 3))
+    span, centre = high - low, (low + high) / 2
+
+    def at(grid, i, j):
+        i0, j0 = np.minimum(i.astype(int), nu - 2), np.minimum(j.astype(int), nv - 2)
+        a, b = (i - i0)[:, None], (j - j0)[:, None]
+        return ((grid[i0, j0] * (1 - b) + grid[i0, j0 + 1] * b) * (1 - a)
+                + (grid[i0 + 1, j0] * (1 - b) + grid[i0 + 1, j0 + 1] * b) * a)
+
+    def place(q):
+        x, y = q[:, 0] - centre[0], (q[:, 1] - centre[1]) * hand
+        s = x + line[-1] / 2 if fit == 'true' else (x / span[0] + 0.5) * line[-1]
+        i = np.interp(s, line, np.arange(nu))
+        i0 = np.minimum(i.astype(int), nu - 2)
+        a = i - i0
+        j, past = np.empty(len(q)), 0.0
+        for k in range(0, len(q), 4096):
+            part = slice(k, k + 4096)
+            rows = cross[i0[part]] * (1 - a[part, None]) + cross[i0[part] + 1] * a[part, None]
+            t = y[part] + rows[:, mid] if fit == 'true' else (y[part] / span[1] + 0.5) * rows[:, -1]
+            past = max(past, float(np.max(np.r_[-t, t - rows[:, -1]])))
+            c = np.clip((rows <= t[:, None]).sum(1) - 1, 0, nv - 2)
+            r = np.arange(len(t))
+            step = rows[r, c + 1] - rows[r, c]
+            j[part] = c + np.clip((t - rows[r, c]) / np.where(step > 0, step, 1), 0, 1)
+        n = at(N, i, j)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        h = q[:, 2] - low[2] - sink
+        return at(G, i, j) + n * h[:, None], n, past
+
+    if fit == 'true' and span[0] > line[-1] + 0.01:
+        raise SurfaceError(f'the design is {span[0]:.1f} mm long and the surface {line[-1]:.1f} mm: make it shorter, or '
+                           "give fit='stretch'")
+    fine = design.refine_to_length(edge)
+    q = np.asarray(fine.to_mesh64().vert_properties)[:, :3]
+    p, n, past = place(q)
+    if past > 0.01:
+        raise SurfaceError(f'the design runs {past:.2f} mm past the surface across it: make it narrower, or give '
+                           "fit='stretch'")
+    # the map turns inside out where the design stands taller than the surface's hollow bends
+    inward = np.sign(centre[:2] - q[:, :2])
+    inward[inward == 0] = 1
+    nudge = 0.05
+    px = place(q + np.c_[inward[:, 0] * nudge, np.zeros((len(q), 2))])[0]
+    py = place(q + np.c_[np.zeros(len(q)), inward[:, 1] * nudge, np.zeros(len(q))])[0]
+    det = np.einsum('ij,ij->i', np.cross((px - p) * inward[:, :1], (py - p) * inward[:, 1:]), n)
+    if det.min() < -1e-9:                 # 0 at a tip, where the surface has no width
+        raise SurfaceError(f'the surface\'s bend is tighter than the design is tall near {_where(p[int(det.argmin())])}: '
+                           'make the design lower there, or ease the curve')
+    out = fine.warp_batch(lambda v: place(np.asarray(v))[0])
+    if out.status() != m3d.Error.NoError or out.volume() <= 0:
+        raise SurfaceError(f'the flowed design does not close ({out.status().name}): make it smaller than the surface')
+    return out
