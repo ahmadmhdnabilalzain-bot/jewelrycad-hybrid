@@ -10,8 +10,9 @@ never told how many must agree.
     judging.tally([answer_1, answer_2, answer_3])   # {'same_piece', 'yes', 'of', 'wrong': what each named, 'weak'}
 
 **The rule.** A reader never says yes or no: they grade elements, and the rule decides. One reading says "the same piece" when
-no main element is WRONG, MISSING or EXTRA and at most one minor element is WRONG or MISSING. The piece passes when two of three
-readings do. WEAK elements do not fail it; they are the list for the next round.
+it grades at least 6 elements, no main element is WRONG, MISSING, EXTRA or UNSEEN, and at most one minor element is WRONG,
+MISSING or EXTRA. The piece passes when two of three readings do; the same answer twice is one reader. WEAK elements do not
+fail it; they are the list for the next round. A verdict is recorded only with the digest of the build the readers saw.
 
 <!-- card -->
 You are the head of a jewelry workshop. A CAD jeweller built a piece from a customer's photo; you did not build it.
