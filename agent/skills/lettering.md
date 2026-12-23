@@ -42,14 +42,16 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 - **Arabic cut-out plates are not delivered until outside readers pass the reworked tool** (they refused the earlier one,
   2026-12-23: false joins, dot pairs in one lump, rings swallowing end letters). Until then raise the name on a plate.
 - **Cut-out plates: naskh and `script`; never kufic** (two outside readers took a ha's foot for a dot). For an Arabic name
-  `name_plate` builds two layers, 1.4 thick (sizes: judgement, ask the caster):
-  - **In front only the name**, the dots and two rings. Letters that do not join keep 0.55 of air; a bar along the baseline
-    reads as lam, a spelling fault. Dots are true rhombi, one, two or three, at their places: no dash, no caret, no stalk
-    in front. The hamza on alif, waw or ya is drawn larger and free of it.
-  - **Behind**, 0.6 back and 0.8 thick: a level 1.0 bar on the shortest way between letters (5 at most, never in an open
-    eye) and a 0.8 neck from each dot to a letter or the bar.
-  - **Rings** at one height above the middle of the metal, 0.55 off the end letters, held from behind, so the name hangs
-    level; a jump ring round one needs an inner diameter of 1.6.
+  `name_plate` builds two layers, 2.0 thick (sizes: judgement, ask the caster):
+  - **In front only the name** on its own 1.1 plate, the dots and two rings. Letters that do not join keep 0.55 of air; a
+    bar along the baseline reads as lam, a spelling fault. A letter's two or three dots are rhombi 0.4 apart: no dash,
+    caret or stalk in front. The hamza on alif, waw or ya is drawn larger and free of it.
+  - **Behind**, 1.0 below the face: a 0.65 wide, 1.0 deep bar on the shortest way between letters (5 at most, never in an
+    open eye, no end in the air); one 0.65 neck for a letter's dots, to its own letter only; 0.9 bars to the rings.
+  - **Rings** outside the word, clear by 0.5, at one height above the middle of the metal, so the name hangs level.
+  - **Finish:** letters polished, everything behind satin. The same finish on both reads as extra strokes.
+  - **Weak point, tell the customer:** a tug of a little over 1 N on 5 of free bar can bend soft 18k (0.65 wide, yield
+    taken as 90 MPa from an unverified search excerpt). Ask the caster for the alloy's hardness.
   - It refuses (raise or engrave on a plate): kufic, ruqah, nastaliq, or a bar, neck or ring with no place.
   - **The other construction, offer it too:** the whole name raised on a plate (`lettered_plate(name, 'raised')`).
   - What is behind shows a little from the front and fully from a slant: show the customer the render at an angle too.
@@ -63,7 +65,7 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 ## 3. Sizes that cast (the tool's floors; it widens or refuses)
 | | stroke | eye inside a letter | gap between letters | stands up / goes in |
 |---|---|---|---|---|
-| cut-out plate | 0.6 | 0.4 | Latin joined; Arabic 0.55, held behind | 1.2 thick; Arabic 1.4 |
+| cut-out plate | 0.6 | 0.4 | Latin joined; Arabic 0.55, held behind | 1.2 thick; Arabic 2.0 |
 | raised | 0.4 | 0.25 | 0.35 | up to 0.45 |
 | engraved | 0.4 | 0.25 | 0.35 | up to 0.5, 0.9 metal left under |
 

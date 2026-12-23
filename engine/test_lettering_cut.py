@@ -130,6 +130,64 @@ def test_hamza_is_whole_and_large():
         assert not back_faults(s) and not ring_faults(s), (name, back_faults(s), ring_faults(s))
 
 
+def dot_faults(s):
+    """A letter's dots stand together, and what holds a dot touches no letter but its own piece's."""
+    faults = []
+    front = s.letters | s.joints
+    runs, _ = ndi.label(s.back & ~front, np.ones((3, 3)))
+    for text, piece in s.pieces:
+        found = dots_of(piece & s.marks)
+        for dot in found:
+            away = ndi.distance_transform_edt(~dot) * L.PITCH
+            near = [away[o].min() for o in found if o is not dot]
+            if sum(DOTS.get(c, 0) for c in text) == len(found) > 1 and len(text) == 1 and min(near) > 0.55:
+                faults.append(f"dots of {text} apart")
+            for k in set(np.unique(runs[ndi.binary_dilation(dot, iterations=3)])) - {0}:
+                touched = ndi.binary_dilation(runs == k, iterations=3) & s.bodies
+                if (touched & ~piece).any():
+                    faults.append(f"a dot of {text} hangs on another letter")
+    return faults
+
+
+def bar_faults(s):
+    """Behind a gap: only narrow bars, and every one runs from metal to metal, no end stands out beside a letter."""
+    front = s.letters | s.joints
+    open_run = s.back & ~front
+    runs, n = ndi.label(open_run, np.ones((3, 3)))
+    faults = []
+    for k in range(1, n + 1):
+        run = runs == k
+        if run.sum() * L.PITCH ** 2 < 0.05:
+            continue
+        _, ends = ndi.label(ndi.binary_dilation(run, iterations=3) & front, np.ones((3, 3)))
+        if ends < 2:
+            faults.append("an end stands out")
+    rings = ndi.binary_dilation(s.joints, iterations=round(2.5 / L.PITCH))
+    wide = 2 * ndi.distance_transform_edt(open_run & ~rings).max() * L.PITCH
+    if wide > 1.1:       # one bar 0.65, or two that meet
+        faults.append(f"a bar {wide:.2f} wide")
+    return faults
+
+
+def test_dots_and_bars_as_a_goldsmith_hangs_them():
+    for name, s in [*plates(), *[(n, built(n).strokes) for n in ("ثريا", "ريم", "أروى")]]:
+        assert not dot_faults(s) and not bar_faults(s), (name, dot_faults(s), bar_faults(s))
+    s = built("محمد").strokes      # planted: a stub sticking out past the word
+    row, col = np.argwhere(s.back)[np.argmax(np.argwhere(s.back)[:, 0])]
+    stub = s.back.copy()
+    stub[row:row + 60, col - 12:col + 12] = True
+    assert "an end stands out" in bar_faults(replace(s, back=stub)), "a bar end in the air was not seen"
+
+
+def test_hamza_hollow_is_clear():
+    for name in ("أروى", "أنس"):
+        s = built(name).strokes
+        lab, _ = ndi.label(s.marks, np.ones((3, 3)))
+        rows, cols = max(ndi.find_objects(lab), key=lambda b: b[0].stop - b[0].start)
+        inner = slice(rows.start + 24, rows.stop - 8), slice(cols.start + 8, cols.stop - 8)
+        assert not (s.back & ~s.marks)[inner].any(), (name, "a neck shows inside the hamza")
+
+
 def test_no_false_joins(tmp=None):
     """In front, a letter that does not join on its left stays apart from the next one."""
     for name, s in plates():
@@ -181,10 +239,9 @@ def ring_faults(s):
         faults.append("not level")
     if min(vl, vr) < V[s.letters | s.joints | s.back].mean() + 0.3:
         faults.append("not above the middle")
-    ink = U[s.letters]
-    width = 2 * (L.EYE_HOLE_R + L.EYE_WALL) + 0.1     # at an end: at most its own width in
-    if ul > ink.min() + width or ur < ink.max() - width:
-        faults.append("inside the word")
+    ink, clear = U[s.letters], L.EYE_HOLE_R + L.EYE_WALL + 0.5 - L.PITCH     # outside the word, clear by 0.5
+    if ul > ink.min() - clear or ur < ink.max() + clear:
+        faults.append("not outside the word")
     for u, v in s.bails:
         r = np.hypot(U - u, V - v)
         if r[s.letters].min() < L.EYE_HOLE_R + L.EYE_WALL:
@@ -242,7 +299,7 @@ def test_solids(tmp):
         assert hidden.any() and w[hidden].max() <= p.top - L.SETBACK + 0.05, (name, "not set back", float(w[hidden].max()))
         assert abs(p.top - (L.BACK + L.SETBACK)) < 1e-9 and mesh.center_mass[2] < p.strokes.bails[0][1], name
         print(f"solid {name}: ok")
-    refused("an Arabic plate too thin for two layers", lambda: L.name_plate(SARA, thickness=1.0), "1.00", "0.80")
+    refused("an Arabic plate too thin for two layers", lambda: L.name_plate(SARA, thickness=1.0), "1.00", "2.00", "1.10")
 
 
 def test_outlines():
@@ -254,6 +311,8 @@ def test_outlines():
 if __name__ == "__main__":
     test_dots_are_true_dots()
     test_hamza_is_whole_and_large()
+    test_hamza_hollow_is_clear()
+    test_dots_and_bars_as_a_goldsmith_hangs_them()
     test_no_false_joins()
     test_back_is_hidden_and_firm()
     test_rings_level()
