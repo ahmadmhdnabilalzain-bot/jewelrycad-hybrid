@@ -1,6 +1,7 @@
 """The whole kada with the new heads: hollowed, clasped, hinged and signed off by the piece's own build, no limit changed.
 
-    .venv/bin/python analysis/opus_sculptor/finished.py out/          # about 12 minutes, 7 GB; writes out/standard/ and out/sign_off.json
+    .venv/bin/python analysis/opus_sculptor/finished.py out/          # about 22 minutes, 7 GB; writes out/standard/, out/lightweight/
+                                                                      # and the two sign-offs
 """
 from __future__ import annotations
 
@@ -31,18 +32,29 @@ def head_walls(metal: trimesh.Trimesh, head: trimesh.Trimesh) -> list[tuple[floa
     return [(t, w.min(), np.percentile(w, 1), np.median(w)) for t, w in tenths if len(w)]
 
 
+HOOP, HEAD_LEFT = .85, .85     # mm: the hoop's tube was .8 and read .577 at its thinnest; the heads' least wall was .75
+
+
 def main(out: str) -> int:
     old.head_clay = lambda step=old.STEP: whole.head(step)             # everything else of the piece stays as it was signed
-    piece = old.build(Path('view 1'))
-    Path(out).mkdir(parents=True, exist_ok=True)
-    piece.metal.export(Path(out) / 'metal.stl')
-    print('built', piece.metal.is_watertight, round(piece.metal.volume, 1), 'mm3', flush=True)
-    for row in head_walls(piece.metal, whole.head(old.STEP).mesh()):
-        print('head wall at share %.1f: least %.2f, 1st percentile %.2f, median %.2f mm' % row, flush=True)
-    rep = versions.standard(piece, out)
-    (Path(out) / 'sign_off.json').write_text(json.dumps(rep, indent=1, default=str))
-    print('castable', rep['castable'], '| grams', rep['grams'], '| failing', rep['failing'], '| notes', rep['notes'])
-    return 0 if rep['castable'] else 1
+    old.WALL, old.SKIN_LEFT = HOOP, HEAD_LEFT                          # both grow inwards: the outside does not move
+    old.STANDARD = old.Walls(old.SKIN, HEAD_LEFT, HOOP)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    pieces = {name: old.build(Path('view 1'), walls) for name, walls in (('standard', old.STANDARD), ('lightweight', old.LIGHT))}
+    head = whole.head(old.STEP).mesh()
+    for name, piece in pieces.items():
+        piece.metal.export(out / f'{name}.stl')
+        print(name, 'watertight', piece.metal.is_watertight, piece.metal.extents.round(2), 'mm', flush=True)
+        for row in head_walls(piece.metal, head):
+            print('head wall at share %.1f: least %.2f, 1st percentile %.2f, median %.2f mm' % row, flush=True)
+    made = versions.two_versions(pieces['standard'], out, lighter=pieces['lightweight'])
+    (out / 'sign_off.json').write_text(json.dumps(made, indent=1, default=str))
+    for name in ('standard', 'lightweight'):
+        if rep := made[name]:
+            print(name, 'castable', rep['castable'], '| grams', rep['grams'], '| failing', rep['failing'], '| notes', rep['notes'])
+    print('no lightweight version:' if made['lightweight_reason'] else '', made['lightweight_reason'])
+    return 0 if made['standard']['castable'] else 1
 
 
 if __name__ == '__main__':

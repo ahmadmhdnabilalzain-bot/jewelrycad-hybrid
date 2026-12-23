@@ -1,6 +1,7 @@
 """The kada's whole left head (Met 446732), every form a crest-led lock (lock.py), as clay: `head(step)`.
 
-Pixels: 'side' is view 1's crop and 'front' view 2's crop in agent/pieces/met446732/sheet.jpg, both enlarged five times.
+Pixels: 'side' is view 1's crop and 'front' view 2's crop in agent/pieces/met446732/sheet.jpg, both enlarged five times; checked
+and corrected on the Met's originals (README), cut to the same frames.
 View 2 shows the head's other half; both halves are made alike about z = 0, though the maker's middle lies about 0.8 mm off.
 """
 from __future__ import annotations
@@ -93,10 +94,11 @@ def forms(at: Places) -> list:
         Lock([(530, 930), (528, 840), (555, 730), (630, 640), (740, 585), (860, 545), (965, 475), (1010, 415), (1005, 372), (972, 362)],
              back=[1.5, 1.4, 1.3, 1.25, 1.2, 1.1, .85, .55, .4, .25], lead=[1.0, 1.1, 1.15, 1.1, 1.0, .95, .75, .5, .35, .2],
              high=[.65, 1.1, 1.55, 1.8, 1.75, 1.65, 1.5, 1.3, 1.15, 1.0], run_on=True, ridge=.55, tip=.8),
-        # the wing of the nose: it leaves the bulb, runs round the nostril and curls into it
-        Lock([(930, 320), (965, 262), (1035, 222), (1110, 238), (1145, 300), (1125, 365), (1070, 392), (1025, 368), (1028, 335)],
-             back=[.6, .9, 1.1, 1.0, .85, .65, .5, .35, .22], lead=[.25, .4, .5, .5, .45, .42, .36, .25, .16], high=[.7, 1.0, 1.25, 1.35, 1.3, 1.25, 1.2, 1.05, .85],
-             side='right', hollow=.15, under=.3, root=.5, grow=.6, heel=1.6, tip=1.0),
+        # the nostril: a hood that lies over a ball, a small cup against the head
+        ((1040, 368), .95, 1.0),
+        Lock([(925, 300), (965, 258), (1035, 224), (1105, 236), (1144, 285), (1138, 345), (1098, 398)],
+             back=[.5, .9, 1.1, 1.1, .95, .7, .35], lead=[.2, .45, .65, .7, .6, .4, .2], high=[.6, 1.0, 1.35, 1.45, 1.3, 1.05, .65],
+             side='right', hollow=.15, under=.35, root=.4, grow=.5, heel=1.6, tip=1.4),
         # the eye: a ball sunk under the brow, the lower lid, then the upper lid, which lies over the ball and over both corners
         ((462, 672), 1.5, 1.0),
         Lock([(338, 690), (385, 730), (455, 750), (530, 728), (585, 680), (625, 625)], back=[.4, .8, 1.0, 1.0, .8, .4], lead=[.12, .3, .4, .4, .3, .12],
@@ -108,15 +110,15 @@ def forms(at: Places) -> list:
         Lock([(240, 712), (210, 670), (240, 570), (320, 455), (440, 365), (600, 298), (740, 280), (835, 312), (885, 372), (890, 430)],
              back=[.25, .4, .5, .6, .7, .85, .95, .85, .6, .3], lead=[.2, .35, .4, .45, .55, .7, .8, .75, .55, .25], high=[.6, .85, .95, 1.05, 1.15, 1.25, 1.4, 1.45, 1.3, .95],
              side='right', root=.2, hollow=.35, under=.3, tip=1.6),
-        # leaves cut into the lobe's end: their roots lie inside its body, their tips come out from under it like claws
-        Lock([(650, 372), (745, 362), (828, 388), (885, 445), (902, 505), (884, 550)], back=[.4, .7, .8, .7, .5, .25], lead=[.4, .7, .8, .7, .5, .25],
-             high=[.8, 1.4, 1.62, 1.5, 1.3, .95], side='right', hollow=.2, root=.2, heel=2, tip=1.5),
-        Lock([(640, 470), (735, 478), (805, 502), (848, 540), (850, 580), (822, 604)], back=[.4, .6, .75, .65, .45, .22], lead=[.4, .6, .7, .6, .4, .2],
-             high=[.8, 1.2, 1.45, 1.4, 1.25, 1.0], side='left', hollow=.2, root=.2, heel=2, tip=1.4),
-        # the lobe, the brow over the eye
-        Lock([(262, 712), (245, 645), (285, 545), (360, 468), (470, 412), (590, 392), (710, 402), (805, 440), (862, 505)],
-             back=[.3, .5, .75, 1.0, 1.25, 1.4, 1.35, 1.0, .5], lead=[.25, .5, .9, 1.4, 1.95, 2.3, 2.1, 1.4, .5],
-             high=[.6, .9, 1.25, 1.55, 1.85, 2.05, 2.08, 1.9, 1.35], side='right', hollow=.0, root=.15, grow=.1, tip=2.4),
+        # two leaves nested under the lobe's end: their roots lie inside its body, their tips just pass it
+        Lock([(690, 352), (780, 342), (850, 372), (892, 425), (896, 482)], back=[.4, .65, .75, .6, .3], lead=[.4, .7, .85, .75, .35],
+             high=[.8, 1.4, 1.6, 1.45, 1.0], side='right', hollow=.2, root=.2, heel=2, tip=1.3),
+        Lock([(735, 480), (805, 492), (858, 515), (890, 548)], back=[.35, .5, .55, .3], lead=[.35, .55, .6, .35],
+             high=[.8, 1.3, 1.35, 1.0], side='left', hollow=.2, root=.2, heel=1.6, tip=1.1),
+        # the lobe, the brow over the eye: a slim S that swells into a round bulb
+        Lock([(262, 712), (243, 645), (285, 565), (350, 500), (440, 452), (560, 418), (690, 398), (795, 416), (872, 478)],
+             back=[.3, .5, .75, 1.0, 1.25, 1.4, 1.5, 1.5, 1.2], lead=[.25, .45, .75, 1.05, 1.35, 1.65, 1.9, 1.85, 1.3],
+             high=[.6, .95, 1.3, 1.6, 1.8, 2.0, 2.12, 2.05, 1.7], side='right', hollow=.0, root=.15, grow=.1, tip=2.3),
         # the rim's tail curls into a small volute beside the fan
         Lock(at.front([(470, 470), (400, 480), (350, 515), (348, 570), (385, 603), (425, 580), (418, 545)]), back=[.5, .7, .75, .7, .6, .45, .25], lead=[.25, .38, .42, .42, .4, .32, .2],
              high=[.7, 1.0, 1.15, 1.15, 1.1, 1.0, .85], side='left', hollow=.2, root=.3, heel=1.4, tip=.8),
@@ -127,9 +129,9 @@ def rosette_at(at: Places) -> np.ndarray:
     return at.middle(.225, .385)[7]
 
 
-def cut(form: clay.Clay, a: np.ndarray, b: np.ndarray, r: float) -> None:
-    """Takes round grooves out of the field, in place: from a[i] to b[i], r the tool's radius. a = b: a punched dimple."""
-    for p, q in zip(a, b):
+def cut(form: clay.Clay, a: np.ndarray, b: np.ndarray, r) -> None:
+    """Takes round grooves out of the field, in place: from a[i] to b[i], r the tool's radius, one or one each. a = b: a punched dimple."""
+    for p, q, r in zip(a, b, np.broadcast_to(r, len(a))):
         lo, hi = np.minimum(p, q) - r - 3 * form.step, np.maximum(p, q) + r + 3 * form.step
         win = tuple(slice(max(int(x), 0), int(y) + 1) for x, y in zip((lo - form.lo) / form.step, (hi - form.lo) / form.step))
         g = np.stack(np.meshgrid(*(form.lo[k] + form.step * np.arange(form.field.shape[k])[win[k]] for k in range(3)), indexing='ij'), -1)
@@ -171,6 +173,37 @@ def punched(form: clay.Clay, crown: np.ndarray, base: np.ndarray) -> None:
     cut(form, p, p, PUNCH[1])
 
 
+def nose(form: clay.Clay, at: Places) -> None:
+    """The two notches beside the tongue of the nose, and the pit in the ring behind it."""
+    for off in (-1, 1):
+        t = np.linspace(0, 1, 14)
+        c, _, out = old._axis_at(.765 + .085 * t)
+        side = (.62 + .75 * t ** 1.8)[:, None] * [0, 0, off]                    # a comma: from the tongue's root out to its flare
+        r = .18 + (NOTCH[0] - .18) * np.sin(np.pi * np.clip(.12 + .75 * t, 0, 1))
+        p = old._met(form, c + 11 * out + side, -out) + (.45 * r)[:, None] * out
+        cut(form, p[:-1], p[1:], r[1:])
+    n = old._axis_at(np.array([.69]))[2]
+    p = old._met(form, at.middle(.685, .695)[7:8] + 3 * n, -n) + .12 * n
+    cut(form, p, p, NOTCH[1])
+
+
+def slim(form: clay.Clay) -> clay.Clay:
+    """The head brought to the depth of the museum's piece; the collar, which holds the hoop, keeps its own."""
+    x, y = (form.lo[k] + form.step * np.arange(form.field.shape[k]) for k in (0, 1))
+    xy = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
+    share = cKDTree(old._axis_at(np.linspace(0, 1, 400))[0][:, :2]).query(xy, workers=-1)[1] / 400
+    thin = 1 - (1 - SLIM) * old.ease((share - .06) / .24).reshape(len(x), len(y))
+    thin = gaussian_filter(thin, 1.0 / form.step).ravel()                      # the axis is read in steps: they must not show
+    z = form.lo[2] + form.step * np.arange(form.field.shape[2])
+    j = np.clip((z / thin[:, None] - form.lo[2]) / form.step, 0, len(z) - 1.001)
+    k = j.astype(int)
+    f = form.field.reshape(-1, len(z))
+    row = np.arange(len(f))[:, None]
+    return replace(form, field=(f[row, k] * (1 - (j - k)) + f[row, k + 1] * (j - k)).reshape(form.field.shape).astype(np.float32))
+
+
+SLIM = .84                     # share of the depth kept in front of the collar
+NOTCH = .45, .36               # mm, radius of the tool for the nose's notches and for the ring's pit
 RAY = .19                      # mm, radius of the rosette's cuts: .36 wide at the skin, .13 deep
 EDGE = .45                     # mm of plain metal between the punching and whatever lies over the crown
 PUNCH = .33, .40, .028         # mm: apart, radius of the punch, depth; a dimple is .30 wide and shallow, a matt and not a row of holes
@@ -203,5 +236,6 @@ def head(step: float) -> clay.Clay:
     whole, crown, low = (gaussian_filter(f[:, :, lo] * (1 - w) + f[:, :, lo + 1] * w, 1.0).astype(np.float32) for f in (field, crown, base.field))
     form = replace(plain, field=whole)
     rays(form, at)
+    nose(form, at)
     punched(form, crown, low)
-    return old.hammered(form)
+    return old.hammered(slim(form))
