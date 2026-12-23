@@ -71,5 +71,5 @@ on an outline, so that shape, count and place are wrong only where the reading i
   `claw_px:` the width of a claw on the photo, else the bench rule's diameter. The basket's depth is the rule's: a
   front photo does not show it instead of a dome or plate: the library's claw
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
-- **Stones**: each `shape: stones` field is seated in the front of the drafted body (pave seats and beads). The beads hold
-  stones up to about 1.4 mm; start.md counts the ones not held or off the body. Give those claws or a bezel.
+- **Stones**: each `shape: stones` field is seated in the front of the drafted body (beads up to 1.4 mm, the
+  library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.

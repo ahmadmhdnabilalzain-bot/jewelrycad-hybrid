@@ -457,11 +457,28 @@ def test_read_stones_become_seats_and_the_ones_not_held_are_counted():
     px = lambda at, d: [*cam.project(np.array([at], float))[0][0].tolist(), d / .025]
     at = [[x, 0.0, 1.25] for x in (-3.0, -1.5, 0.0, 1.5, 3.0)]
     metal, stones, missed, loose = start.seated(body, cam, [px(q, 1.3) for q in at] + [[20.0, 20.0, 60.0]])    # the last: off it
-    assert (len(stones), missed, loose) == (5, 1, 0), (len(stones), missed, loose)
+    assert len(stones) == 5 and missed == [[20.0, 20.0]] and loose == [], (len(stones), missed, loose)
     for st, q in zip(stones, at):
         assert np.linalg.norm(np.array(st.position) - q) < .2 and abs(st.size_mm[0] - 1.3) < .05, (st.position, st.size_mm)
     assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1 and metal.volume < body.volume
-    assert start.seated(body, cam, [px([0, 0, 1.25], 2.5)])[3] == 1        # the pave beads do not hold a stone this big
+
+
+def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
+    import manifold3d as m3d
+    from cad import quality as Q
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 8, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), 3.0 / .025] for x in (-4.0, 4.0)]
+    metal, stones, missed, loose = start.seated(body, cam, seen)
+    assert len(stones) == 2 and missed == [] and loose == [], (len(stones), missed, loose)
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+    assert metal.bounds[1][2] > 2.0 and metal.volume > body.volume - 6, (metal.bounds, metal.volume)    # claws stand on it
+    checked = Q.stone_checks(m3d.Manifold(m3d.Mesh(np.float32(metal.vertices), np.uint32(metal.faces))), stones)
+    assert checked['pass'], checked['problems']
+    for st, x in zip(stones, (-4.0, 4.0)):                 # it stands over the surface, and is still seen where it was read
+        assert st.position[2] > 1.6 and np.linalg.norm(cam.project(np.array([st.position]))[0][0]
+                                                       - cam.project(np.array([[x, 0.0, 1.25]]))[0][0]) < 8, st.position
 
 
 def test_the_draft_seats_the_stones_it_reads():
@@ -483,7 +500,8 @@ def test_the_draft_seats_the_stones_it_reads():
         start.start(folder)
         piece = run_build(folder)
         assert len(piece.stones) == 4, [s.size_mm for s in piece.stones]
-        assert '4 set in the body' in (folder / 'start.md').read_text()
+        text = (folder / 'start.md').read_text()
+        assert '4 set in the body' in text, text
 
 
 if __name__ == '__main__':

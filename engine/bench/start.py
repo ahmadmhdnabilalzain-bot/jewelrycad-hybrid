@@ -33,6 +33,8 @@ from .checklist import Order
 from .flat_plate import FLOOR_MM
 
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
+BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger stone takes claws
+HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
 BANGLE_MM = 58.0               # inner major axis, likewise
@@ -337,33 +339,51 @@ def on_band(points, cam: camera.Camera, band: dict, thick_mm: float = THICK_MM) 
     return _mesh(made.transform(np.column_stack([frame, spot]).tolist()), 'element on the band')
 
 
-def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, int]:
-    """Read stones ([x, y, diameter] in photo px) as round stones in the front of the drafted body, with the library's
-    seats and shared beads (cad.earring_item.seated). -> (metal, stones, how many
-    miss the body, how many the library's stone check does not find held)."""
-    from cad import earring_item
+def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
+    """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
+    pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
+    its basket sunk HEAD_SINK_MM into the body. -> (metal, stones, places [x, y] that miss the body, places of the
+    stones the library's stone check does not find held)."""
+    from cad import earring_item, heads as H, plan, quality
+    from cad.types import Assembly, Part
+    import seats                                          # its conversion keeps the union's vertices; ours would re-merge them
     if not len(seen):
-        return metal, [], 0, 0
+        return metal, [], [], []
     px = np.asarray(seen, float)
     origin, d = cam.rays(px[:, :2])
     origin = np.broadcast_to(origin, d.shape)
     hits, ray, face = metal.ray.intersects_location(origin, d, multiple_hits=False)
-    found = []
-    for at, i, f in zip(hits, ray, face):
+    melee, big, where = [], [], []
+    for at, i, f in sorted(zip(hits.tolist(), ray.tolist(), face.tolist()), key=lambda q: q[1]):
+        at = np.array(at)
         size = round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2)
         near = np.linalg.norm(metal.triangles_center - at, axis=1) < size / 2
         near &= metal.face_normals @ metal.face_normals[f] > .5                   # this face of the body, not its wall
         normal = (metal.face_normals[near] * metal.area_faces[near, None]).sum(0) if near.any() else metal.face_normals[f]
-        found.append((i, dict(shape='round', size_mm=[size], position=at.tolist(),
-                              direction=(normal / np.linalg.norm(normal)).tolist())))
-    stones = [s for _, s in sorted(found, key=lambda q: q[0])]
-    item = earring_item.seated(m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32))),
-                               stones, 'body', karat, None)
-    import seats                                          # its conversion keeps the union's vertices; ours would re-merge them
-    from cad import quality
-    set_ = [placed.to_export() for placed, _ in item.stones]
-    loose = sum(bool(row['problems']) for row in quality.stone_checks(item.solid, set_)['rows'])
-    return seats.manifold_to_trimesh(item.solid), set_, len(px) - len(stones), loose
+        normal = normal / np.linalg.norm(normal)
+        if size <= BEAD_MAX_MM:
+            melee.append((i, dict(shape='round', size_mm=[size], position=at.tolist(), direction=normal.tolist())))
+            continue
+        head = H.claw_head('round', size, size, karat=karat, name=f'claw{i}')
+        up = -head.meta['basket_z'] - HEAD_SINK_MM
+        stand = up + head.stones[0].position[2]                                    # the girdle over the surface
+        at = origin[i] + d[i] * (((at + normal * stand - origin[i]) @ normal) / (d[i] @ normal))      # still seen there
+        big.append((i, H.place(head, plan.stone_frame(at - normal * head.stones[0].position[2], normal))))
+    whole = m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32)))
+    stones, order = [], []
+    if big:
+        item = earring_item.solidify([Part('body', 'ornament', whole), *(part for _, part in big)], 'body')
+        whole, stones = item.solid, [placed.to_export() for placed, _ in item.stones]
+        order = [i for i, _ in big]
+    if melee:
+        item = earring_item.seated(whole, [s for _, s in melee], 'body', karat, None)
+        whole = item.solid
+        stones += [placed.to_export() for placed, _ in item.stones]
+        order += [i for i, _ in melee]
+    loose = [order[k] for k, row in enumerate(quality.stone_checks(whole, stones)['rows']) if row['problems']] if stones else []
+    place = lambda rows: [[round(float(v), 1) for v in px[i, :2]] for i in sorted(rows)]        # noqa: E731
+    stones = [st for _, st in sorted(zip(order, stones), key=lambda q: q[0])]
+    return seats.manifold_to_trimesh(whole), stones, place(set(range(len(px))) - set(order)), place(loose)
 
 
 def _oval_camera(order: dict, element: dict, size) -> tuple[camera.Camera, dict, str, str | None]:
@@ -537,8 +557,9 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
     lines = ['', '## Not finished: a draft, not the piece', '',
              '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
-                             (f'{seen} stones seen, {len(setting[0])} set in the body with pave seats and beads; {setting[1]} miss the body, '
-                              f'{setting[2]} are not held by the stone check (give those claws or a bezel)') if setting else
+                             (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above); '
+                              f'miss the body at photo px {setting[1] or "none"}; not held by the stone check at '
+                              f'{setting[2] or "none"}') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
              '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
              '- the back, hinges, clasps and links are not built']
