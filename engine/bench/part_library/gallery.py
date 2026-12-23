@@ -21,11 +21,12 @@ FOOT = 0.8                # the foot rail against the top one
 OPENING = 0.4             # mm, the least air inside a loop or arch
 COUNT_FROM = 5
 ALONG = 40                # points along one loop or arch
+SWELL = 1.35              # a loop's sides against its wire; it tapers back to the wire at the rails
 
 
 def ring(top, height: float, count: int, *, style: str = 'loops', wire: float = 0.8, rail: float = 1.0) -> trimesh.Trimesh:
     """top: (along x, along y) mm of the top rail's middle line; height: between the rails' middles; count: loops or
-    arches round it; wire, rail: diameters."""
+    arches round it; wire, rail: diameters; loops swell to SWELL times the wire at their sides."""
     w, d = (float(v) for v in top)
     if style not in STYLES:
         raise ValueError(f'style {style!r}: one of {STYLES}')
@@ -40,8 +41,9 @@ def ring(top, height: float, count: int, *, style: str = 'loops', wire: float = 
     if not least <= height <= min(w, d):
         raise ValueError(f'a height of {height:g} mm: {least:g} to {min(w, d):g} mm on this gallery')
     bay = np.pi * min(w, d) * FOOT / count          # about the narrowest bay, at the foot
-    if count < COUNT_FROM or bay < wire + OPENING:
-        raise ValueError(f'{count} bays round it: at least {COUNT_FROM}, and each {wire + OPENING:g} mm wide; use fewer')
+    thick = wire * (SWELL if style == 'loops' else 1.0)
+    if count < COUNT_FROM or bay < thick + OPENING:
+        raise ValueError(f'{count} bays round it: at least {COUNT_FROM}, and each {thick + OPENING:g} mm wide; use fewer')
 
     def on_wall(angle: np.ndarray, z: np.ndarray) -> np.ndarray:
         s = FOOT + (1 - FOOT) * z / height
@@ -58,5 +60,6 @@ def ring(top, height: float, count: int, *, style: str = 'loops', wire: float = 
         else:                       # a round arch from the foot rail to just under the top one, spandrels open
             t = np.linspace(0, np.pi, ALONG)
             line = on_wall((k + .5) * step - step / 2 * np.cos(t), (height - rail / 2 - wire / 4) * np.sin(t))
-        bars.append(rods.Rod(f'{style[:-1]} {k + 1}', line, wire, style == 'loops'))
-    return rods.solid(bars, fillet=0.1, step=0.05)
+        across = wire * (1 + (SWELL - 1) * np.sin(t) ** 2) if style == 'loops' else wire
+        bars.append(rods.Rod(f'{style[:-1]} {k + 1}', line, across, style == 'loops'))
+    return rods.solid(bars, fillet=0.3 if style == 'loops' else 0.1, step=0.05)     # loops blend into the rails

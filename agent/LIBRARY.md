@@ -95,7 +95,7 @@ metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
 The open wire work under a head: a foot rail, a top rail, and loops or round arches between them, on a plan that
 narrows to 0.8 at the foot. Union it with the head; z = 0 is the foot rail. Range: top 3 to 25 mm, oval up to 1.8,
 wire 0.6 to 1.4, rail 0.7 to 2.0, at least 5 bays, height from half the two diameters plus wire plus 0.4. Small loops
-close their corners solid. Windows cut in a wall: `seats.open_gallery`.
+close their corners solid. A loop swells at its sides and blends into the rails. Windows cut in a wall: `seats.open_gallery`.
 
 ```python
 metal = gallery.ring((9, 7), height=3, count=10, style='arches')
@@ -126,11 +126,11 @@ metal = region.textured(metal, traced, 'hammered')
 metal = region.textured(metal, traced, 'florentine', angle_deg=30)
 ```
 
-## Ribbed rosette (`star_rosette.rosette`)
+## Petal rosette (`star_rosette.rosette`)
 
-Ribbed petals round a folded star with a bead, by size and petal count; one star tip under each petal. Range: 9 to
-25 mm over the tips, 6 to 16 petals. Smaller or with fewer petals they come off the star. A stone seat in the middle:
-`cad.rosette.ribbed_rosette(centre='seat')`. Flat star and quatrefoil outlines: `bench.straps.star`.
+Cupped petals with a midrib crease, a groove each side and a turned lip (`bench.wrapped_leaf`) round a beaded dome, by
+size and petal count. Range: 9 to 25 mm over the tips, 6 to 16 petals. The caged ribbed rosette of a dome ring:
+`cad.rosette.ribbed_rosette`. Flat star and quatrefoil outlines: `bench.straps.star`.
 
 ```python
 metal = star_rosette.rosette(14, 8)
@@ -149,3 +149,23 @@ metal, fills = cells.field(outline_mm, [cell_mm, other_mm], depth=.5, fill='enam
 problems = finish.fill_problems(metal, fills)          # empty
 table = finish.fill_table(fills)                       # as export.deliver takes them
 ```
+
+## Against the designers' files (`bench.standard`, a1ac6a05)
+
+One example of each part, graded as the work named. Below a designer range is a shortfall to weigh, not a casting
+failure. A bare plate under a border or texture counts against "detail". Parts not listed with a shortfall were inside
+on every measure read (openings, detail, edges, walls, polish, as the work has them).
+
+| Part | As | Result |
+|---|---|---|
+| filigree.petal | filigree | passes |
+| granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
+| rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.45 (from 0.73) |
+| shank.lattice | openwork | short: openings 6.6 (from 9.9), detail 0.71 (from 0.73), soft edges 0.03 (from 0.23) |
+| lace_dome.dome | openwork | short: openings 3.5 (from 9.9), detail 0.31 (from 0.73) |
+| gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
+| border.milgrain | pave | short: detail 0.23 (from 0.66) |
+| border.rope | plain | passes |
+| region.textured | plain | passes |
+| cells.field | plain | passes |
+| star_rosette.rosette | filigree | short: no openings, detail 0.58 (from 0.90), thinnest wire 0.08 (from 0.13) |

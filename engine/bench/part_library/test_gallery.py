@@ -48,6 +48,17 @@ def test_every_bay_is_open_and_the_ring_casts():
             assert (man ^ pin).volume() < 1e-6, ('metal in bay', k)
 
 
+def test_a_loop_swells_at_its_sides():
+    case = CASES[2]
+    man = repair.to_manifold(gallery.ring(**case))
+    # the side on +x, where two loops meet, half way up
+    s = gallery.FOOT + (1 - gallery.FOOT) / 2
+    pin = m3d.Manifold.cylinder(4.0, .02, .02, 8, center=True).rotate((0, 90, 0))
+    pin = pin.translate((case['top'][0] / 2 * s, 0, case['height'] / 2))
+    box = (man ^ pin).bounding_box()
+    assert box[3] - box[0] > 1.2 * case['wire'], box[3] - box[0]
+
+
 def refused(words: str, **kw):
     try:
         gallery.ring(**CASES[1] | kw)
