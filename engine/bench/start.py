@@ -562,6 +562,8 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
                               f'{setting[2] or "none"}') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
              '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
+             *(f"- {p['name']}: seen in the photo, not placed: {p.get('read')}. Give each stone as `shape: head` or set it in build.py"
+               for p in parts if p['shape'] == 'stones' and not p['args'].get('stones')),
              *(f"- {p['name']}: basket depth read {p['basket_mm']} mm (the foot's radius is the library's)" if p.get('basket_mm')
                else f"- {p['name']}: basket depth not seen: the bench rule's is used. Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),

@@ -11,12 +11,15 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import trimesh
 import yaml
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bench import start  # noqa: E402
+from cad import heads as H  # noqa: E402
+import seats  # noqa: E402
 from bench.piece import as_photographed  # noqa: E402
 
 GOLD = (210, 170, 80, 255)
@@ -110,7 +113,7 @@ def test_stones_seen_are_never_cast_as_metal():
     from bench import pair, stones_on_photo
     found = stones_on_photo.find_stones
     stones_on_photo.find_stones = lambda photo, points: type('Got', (), dict(
-        pixels=[(250, 250), (650, 250)], seen_px=[100, 100], why='read'))()
+        pixels=[(250, 250), (650, 250)], seen_px=[30, 30], why='read'))()
     try:
         with tempfile.TemporaryDirectory() as tmp:
             folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
@@ -118,10 +121,10 @@ def test_stones_seen_are_never_cast_as_metal():
             start.start(folder)
             piece = built(folder)
             assert len(piece.metal.split(only_watertight=False)) == 2 and piece.stones
-            solid = pair._manifold(piece.metal)
-            for st in piece.stones:                              # a stone is set, never cast: its own space is not metal
-                gem = pair._manifold(pair._gem(st))
-                assert (gem ^ solid).volume() < .15 * gem.volume(), (gem ^ solid).volume() / gem.volume()
+            bead = seats.bead_diameter(piece.stones[0].size_mm[0])              # pave: beads are all that may bite
+            for st in piece.stones:
+                below, above = bites(piece.metal, st, pair._gem(st))
+                assert below <= .02 and above <= .25 * bead + .01, (below, above, bead)
             text = (folder / 'start.md').read_text()
             assert '## Not finished' in text and '2 stones seen' in text, text
     finally:
@@ -265,6 +268,32 @@ def test_basket_depth_is_read_when_marked_and_named_unseen_when_not():
                                          for i, x in enumerate((250, 650))]})
         start.start(folder)
         assert 'basket depth not seen' in (folder / 'start.md').read_text()
+
+
+def bites(metal: trimesh.Trimesh, stone, gem: trimesh.Trimesh) -> tuple[float, float]:
+    """(deepest metal inside the stone below its girdle, deepest above it) in mm; the gem is convex."""
+    near = np.linalg.norm(metal.triangles_center - stone.position, axis=1) < stone.size_mm[0]
+    pts = np.concatenate([trimesh.sample.sample_surface(metal.submesh([np.flatnonzero(near)], append=True), 120_000,
+                                                        seed=0)[0], metal.vertices])
+    depth = -np.max(pts @ gem.face_normals.T - np.sum(gem.face_normals * gem.triangles[:, 0], 1), axis=1)
+    h = (pts - stone.position) @ stone.direction
+    girdle = .5 * .03 * stone.size_mm[0]                                        # half the girdle's own height
+    return tuple(float(depth[m].max(initial=0.0)) for m in (h <= girdle, h > girdle))
+
+
+def test_nothing_is_inside_a_clawed_stone_but_the_tips_bite():
+    import manifold3d as m3d
+    from bench import camera, pair
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 8, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    for size in (2.0, 4.0):
+        seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), size / .025] for x in (-4.0, 4.0)]
+        metal, stones, _, _ = start.seated(body, cam, seen)
+        claw = H.claw_head('round', size, size).meta['prong_d']
+        for st in stones:
+            below, above = bites(metal, st, pair._gem(st))
+            assert below <= .02 and above <= .25 * claw + .01, (size, below, above, claw)
 
 
 if __name__ == '__main__':

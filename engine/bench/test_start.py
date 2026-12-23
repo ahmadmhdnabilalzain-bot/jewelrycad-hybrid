@@ -504,6 +504,19 @@ def test_the_draft_seats_the_stones_it_reads():
         assert '4 set in the body' in text, text
 
 
+def test_a_field_the_finder_does_not_read_is_named_seen_not_placed():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'bail': 'none', 'elements': [
+            {'name': 'bar', 'shape': 'plate', 'points': [[200, 200], [400, 200], [400, 300], [200, 300]]},
+            {'name': 'pair', 'shape': 'stones', 'points': [[220, 220], [260, 220], [260, 260], [220, 260]]},
+            {'name': 'row', 'shape': 'stones', 'points': [[300, 220], [380, 220], [380, 260], [300, 260]]}]}))
+        start.start(folder)
+        text = (folder / 'start.md').read_text()
+        for name in ('pair', 'row'):
+            assert f'- {name}: seen in the photo, not placed' in text, text
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
