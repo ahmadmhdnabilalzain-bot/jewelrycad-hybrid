@@ -88,8 +88,8 @@ metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 
 ## Pierced dome (`lace_dome.dome`)
 
-**Draft, not for a finished piece:** an edge round each opening is added; not yet looked at again. Grading and bar
-width come from the trace.
+**Draft, not for a finished piece:** with 17 sectors of five graded openings, edged, it passes on openings and crisp
+edges and is 0.007 short on detail; not yet looked at beside a real one. Grading and bar width come from the trace.
 
 A shell with openings traced on the photo, seen from the top, each cut towards the sphere's middle so its walls stand
 square to the surface. Trace one sector and `repeat` it. Range: 5 to 40 mm across, rise 1 mm to 0.4 of the width,
@@ -207,7 +207,7 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
 | rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.44 (from 0.73) |
 | shank.lattice | openwork | passes at cell 0.9: openings 23 (from 9.9), detail 0.75 (from 0.73), edges 0.34 (from 0.23); larger cells fall short |
-| lace_dome.dome | openwork | short: openings 5.5 (from 9.9), detail 0.65 (from 0.73), with edges |
+| lace_dome.dome | openwork | 17 x 5 edged openings: openings 11.6 (from 9.9), edges 0.67; short: detail 0.723 (from 0.73) |
 | gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
 | gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
 | gallery.ring, scroll | openwork | short: openings 6.4 (from 9.9), edges 0.12 (from 0.23) |
