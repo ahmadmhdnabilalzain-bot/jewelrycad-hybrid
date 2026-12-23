@@ -1419,7 +1419,7 @@ def _loose_placement(s: dict, name: str) -> StonePlacement:
 
 
 def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = False,
-                close_ends: bool = False) -> tuple[list, list, list[StonePlacement]]:
+                close_ends: bool = False, theirs: list = ()) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
     frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
@@ -1437,7 +1437,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
         cutters.append(seats.place(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
         placed.append(_loose_placement(s, name))
     made, retainers = {}, []
-    for b, n, dm in _shared_beads(placed, field, close_ends):
+    for b, n, dm in _hold_beads(placed, _shared_beads(placed, field), close_ends, theirs):
         bd = seats.bead_diameter(dm)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
@@ -1455,11 +1455,9 @@ def _bead(bd: float, lift: float):
     return (K.ball(bd / 2, strict=False) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
-def _shared_beads(placed: list[StonePlacement], field: bool = False,
-                  close_ends: bool = False) -> list[tuple[np.ndarray, np.ndarray, float]]:
+def _shared_beads(placed: list[StonePlacement], field: bool = False) -> list[tuple[np.ndarray, np.ndarray, float]]:
     """(place, normal, stone width) of every bead: between neighbours, one where two would nearly coincide. field:
-    the stones are rows side by side, where no bead may stand in a stone of the next row. close_ends: short rows that
-    meet nothing else, so an end stone beaded on one side only gets its own beads too."""
+    the stones are rows side by side, where no bead may stand in a stone of the next row."""
     from scipy.spatial import cKDTree
     import seats
     P = np.array([s.position for s in placed], float)
@@ -1488,6 +1486,10 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
         # never nearer either stone than the bite: 1 mm stones at 1.05 took 8.5 % of themselves in metal (rg154 US 4)
         off = max(0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0)) + 0.05, np.sqrt(max(reach ** 2 - h ** 2, 0.0)))
         held |= {i, j}
+        # two own pairs that would merge into one (below) leave one stone without: the shared pair, biting both
+        both = math.sqrt(max(reach ** 2 - h ** 2, 0.0))  # the offset at which the middle pair still bites both
+        if 0 < 2 * h - math.sqrt(2) * reach < BEAD_SHARE_MM < 2 * both:
+            off = min(off, both)
         if math.hypot(h, off) <= reach + 1e-9:
             # in the middle of the gap between the girdles, not of the centres: graded stones' beads met only the larger
             gap_middle = 0.5 * (P[i] + P[j]) + (D[i] - D[j]) / 4 * (P[j] - P[i]) / (2 * h)
@@ -1509,19 +1511,41 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
         own = [(q, N[i], D[i]) for q in _own_beads(s, seats.bead_diameter(D[i]))]
         if i not in held or (near(stood_in) and near(kept) < 2):
             kept = _standing(own, kept, clear)
-        elif close_ends and not _surrounded(s, [b[0] for b in kept if np.linalg.norm(b[0] - P[i]) < reach]):
-            kept = _standing(own, kept, lambda b: not _in_a_stone(b, tree, D))  # never into the neighbour (H3 stone 2)
     return kept
 
 
-def _surrounded(s: StonePlacement, beads: list) -> bool:
+def _hold_beads(placed: list[StonePlacement], beads: list, close_ends: bool = False,
+                theirs: list = ()) -> list:
+    """`beads` and, for every stone they leave bare round more than the retention angle (a row's end stone, both its
+    beads toward its neighbour: H3), its own beads; never one into a neighbour. close_ends: short rows that meet
+    nothing else, held to the tighter seating angle (rg154). theirs: centres of the beads the part's own builder
+    already stands (cad.ornaments.run_end_beads); they hold too, and no bead is put on top of one."""
+    from scipy.spatial import cKDTree
+    import seats
+    P = np.array([s.position for s in placed], float)
+    D = np.array([min(s.size_mm) for s in placed], float)
+    tree = cKDTree(P)
+    most = quality.STONE["max_gap_deg" if close_ends else "hold_gap_deg"]
+    for i, s in enumerate(placed):
+        bd = seats.bead_diameter(D[i])
+        n = np.asarray(s.direction, float)
+        there = [(c - (c - P[i]) @ n * n, n, D[i]) for c in np.asarray(theirs, float).reshape(-1, 3)
+                 if np.linalg.norm(c - P[i]) < D[i] + bd]  # brought to the stone's plane
+        near = [b[0] for b in beads + there if np.linalg.norm(b[0] - P[i]) < D[i] / 2 + bd / 2]
+        if not _surrounded(s, near, most):
+            own = [(q, n, D[i]) for q in _own_beads(s, bd)]
+            beads += _standing(own, beads + there, lambda b: not _in_a_stone(b, tree, D))[len(beads + there):]
+    return beads
+
+
+def _surrounded(s: StonePlacement, beads: list, most_deg: float) -> bool:
     """Beads on more than one side of the stone: a row's end stone with its pair's two beads both toward its neighbour
     is not held (rg154 US 9: no metal over its free half)."""
     if len(beads) < 2:
         return False
     R = stone_frame(s.position, s.direction, s.x_axis)[:3, :3]
     local = (np.asarray(beads) - s.position) @ R
-    return quality.max_angular_gap(np.arctan2(local[:, 1], local[:, 0])) <= quality.STONE["max_gap_deg"]
+    return quality.max_angular_gap(np.arctan2(local[:, 1], local[:, 0])) <= most_deg
 
 
 def _standing(beads: list, kept: list, clear) -> list:
@@ -1808,7 +1832,9 @@ def seat_loose(d: dict, asm: Assembly, seated: set, karat: int, report: list) ->
         loose.setdefault(s.get("part") or "shank", []).append(s)
     ends = any(e["params"].get("close_row_ends") for e in d["elements"])  # asked by the head the rows stop at
     for part_name, st in loose.items():
-        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st), ends)
+        theirs = [np.reshape(robust_manifold(r).bounding_box(), (2, 3)).mean(axis=0)
+                  for p in asm.parts if p.name == part_name for r in p.retainers]
+        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st), ends, theirs)
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
