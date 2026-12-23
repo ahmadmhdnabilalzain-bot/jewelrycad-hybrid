@@ -24,9 +24,10 @@ still start the older pipeline, not the agent; the first shape of sculpted piece
 count, place or depth); no never-seen photo passed within the hour.
 
 
-**Audit so far (2026-12-23 06:18 UTC): 9 of 14 slices merged in `analysis/audit_2026-12-23/findings/`** (02 03 04 07 08 09 10 13 14; still out: 01 05 06 11 12).
-Fix sessions running on their own audit branches: 04 (castable check: size, drains, stones off their seat, unjoined parts),
-10 (the "same piece" rule and its test cases), 14 (verdict tied to the shape, shared shapes); Blender skills on `claude/blender-skills`.
+**Audit so far (2026-12-23 06:28 UTC): 11 of 14 slices merged in `analysis/audit_2026-12-23/findings/`** (still out: 01 06 11; 12 finishes its test run).
+Fix sessions, each on its own `claude/audit-NN-*` branch and its own files: 02 forms fitted to the photo, 03 pave and camera, 04 castable check,
+05 stones held and claws at every size, 07 clasps, brooch, locket, 08 seats, 10 the "same piece" rule, 12 exam, CI, README, 13 the app
+(no payments), 14 verdict tied to the shape; Blender skills on `claude/blender-skills`. 09 waits: the join from the app to the agent.
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 
