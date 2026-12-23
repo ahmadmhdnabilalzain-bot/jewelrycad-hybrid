@@ -370,7 +370,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "542413c0e304",
+ "rules": "05471164571a",
  "weight": {
   "cast_g": 1.183,
   "stones_g": 0.003,
@@ -401,8 +401,8 @@
  "stamp": {
   "round": 6,
   "first_signed": "2026-12-23T17:58:09+00:00",
-  "signed": "2026-12-23T19:21:17+00:00",
-  "minutes": 83.1,
-  "sign_minutes": 4.1
+  "signed": "2026-12-23T19:37:27+00:00",
+  "minutes": 99.3,
+  "sign_minutes": 3.9
  }
 }
