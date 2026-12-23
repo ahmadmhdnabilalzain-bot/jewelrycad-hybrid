@@ -1,4 +1,6 @@
-"""The open crossover with a swirl (brief 16; training pair rg158): a flat band open at the head; from one end a flat
+"""Built for one photo's ring (rg158), not a ring style: do not pick it for a new ring.
+
+The open crossover with a swirl (brief 16; training pair rg158): a flat band open at the head; from one end a flat
 strip rises to a pointed tip and comes down into an S-shaped pave ribbon that dives into the other end, and a round wire
 loop sweeps from the strip round to that end.
 
@@ -173,18 +175,53 @@ def design(ctx: Context) -> Design:
     return Design([band, loop, ribbon], stones, band_w, BAND_T, r0 + RIBBON_T + 0.3, (2 * half_x, 2 * half_y))
 
 
-def _end_beads(placed: list) -> list:
-    """Two more beads on the outer side of the row's first and last stone: the shared beads of a graded row sit
-    between neighbours and leave a small end stone held on one side only."""
+ROW_BEAD_X_STONE = 0.4     # a row's cast pin (hand-raised beads are 0.2-0.25 x: PV-040; the rule's 0.5 x read heavy)
+ROW_BEAD_MIN_MM = 0.40     # the smallest that prints, casts and holds (PV-019, min.bead.18k)
+ROW_BEAD_NOTE = ("Row beads: the cast file carries them as ball-topped pins at the girdles; the setter pushes each over "
+                 "and rounds it with a beading tool. The pictures show the beads as set.")
+
+
+def _row_beads(placed: list) -> list:
+    """At each junction a pair of beads, one each side of the row line, each biting both neighbours; on a stone's open
+    side (a run's end, a wide gap) its own pair on the diagonals. One bead size a row, grown from ROW_BEAD_X_STONE only as
+    far as the pair needs to stand apart: smaller beads doubled into lumps, one bead left two opposite points."""
     import seats
-    from cad.plan import _bead, _own_beads, stone_frame, BEAD_LIFT
-    out = []
-    for end, inner in ((placed[0], placed[1]), (placed[-1], placed[-2])):
-        d = min(end.size_mm)
-        bead = _bead(seats.bead_diameter(d), BEAD_LIFT * d)
-        away = np.subtract(end.position, inner.position)
-        out += [seats.place(bead, stone_frame(q, end.direction)) for q in _own_beads(end, seats.bead_diameter(d))
-                if np.dot(q - np.asarray(end.position), away) > 0]
+    from cad.plan import _bead, _own_beads, stone_frame, BEAD_BITE_MM, BEAD_LIFT
+    P = [np.asarray(s.position, float) for s in placed]
+    D = [min(s.size_mm) for s in placed]
+    bd = max(ROW_BEAD_MIN_MM, ROW_BEAD_X_STONE * max(D))
+    largest = 1.35 * max(seats.bead_diameter(d) for d in D)  # a junction that asks for more is a gap, not two neighbours
+
+    def pair(i: int, j: int, bd: float):
+        """(from stone i along the row, off the row line) of the pair's beads, or None where they would not bite both
+        stones and stand apart."""
+        pitch = float(np.linalg.norm(P[j] - P[i]))
+        at = pitch / 2 + (D[i] - D[j]) / 4  # midway between the girdles
+        off2 = min((w / 2 + bd / 2 - BEAD_BITE_MM) ** 2 - x ** 2 for w, x in ((D[i], at), (D[j], pitch - at)))
+        return (at / pitch, math.sqrt(off2)) if off2 >= (0.45 * bd) ** 2 else None
+
+    near = [(i, j) for i in range(len(placed)) for j in range(i + 1, len(placed)) if pair(i, j, largest)]
+    for i, j in near:
+        while not pair(i, j, bd):
+            bd = min(bd + 0.01, largest)
+    toward, out = [[] for _ in placed], []
+
+    def stand(q, n, d):
+        out.append(seats.place(_bead(bd, BEAD_LIFT * d, fine=True), stone_frame(q, n)))
+
+    for i, j in near:
+        step = P[j] - P[i]
+        part, off = pair(i, j, bd)
+        n = np.add(placed[i].direction, placed[j].direction)
+        side = np.cross(n, step)
+        for sign in (1, -1):
+            stand(P[i] + step * part + sign * off * side / np.linalg.norm(side), n, 0.5 * (D[i] + D[j]))
+        toward[i].append(step)
+        toward[j].append(-step)
+    for s, p, d, held in zip(placed, P, D, toward):
+        for q in _own_beads(s, bd):
+            if all(np.dot(q - p, t) <= 0 for t in held):
+                stand(q, s.direction, d)
     return out
 
 
@@ -202,7 +239,7 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
     if e["template"] == "shank.loop.ribbon":
         from cad.plan import _stones_of, seat_stones
         solid = _strip(RIBBON, float(p["w"]), float(p["t"]), r0, "the pave ribbon")
-        cutters, beads, placed = seat_stones(_stones_of(d, e["name"]), e["name"], karat)
-        return [Part(e["name"], "setting", solid, placed, cutters=cutters,
-                     retainers=beads + (_end_beads(placed) if len(placed) > 1 else []))]
+        cutters, _, placed = seat_stones(_stones_of(d, e["name"]), e["name"], karat)
+        return [Part(e["name"], "setting", solid, placed, cutters=cutters, retainers=_row_beads(placed),
+                     meta={"row_beads": True})]
     raise PlanGap(f"no builder for {e['template']} ({e['name']})")

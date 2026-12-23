@@ -9,25 +9,33 @@ everything:                    # said for every piece
     - 'knowledge/expert/gold_production/engine_defaults.yaml#functional_parts.springs_clasp_tongues_lever_backs'
     - 'knowledge/expert/gold_production/engine_defaults.yaml#karat_multipliers.not_scaled'
   floors: [agent/CHECKLIST.md#Metal]
-  usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one']
+  usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one', 'agent/STANDARD.md#Every piece']
   order_of_building: ['agent/METHOD.md#5. Build in layers and look after each one?Coarse', 'agent/METHOD.md#6. Finish']
   photo:                       # reading the photo, before any geometry
     - engine/bench/start.py
+    - engine/bench/pair.py
+    - engine/bench/ring_curves.py
     - engine/bench/cutout.py
     - engine/bench/openings.py
     - engine/bench/repeats.py
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/link_cameras.py
+    - engine/bench/twin_depth.py
+    - engine/bench/twin_form.py
+    - engine/bench/twin_match.py
     - engine/bench/views.py
     - engine/bench/trace.py
+    - engine/bench/shape_map.py  # only when switched on: agent/skills/shape_map.md
   compare:                     # after each layer, and before the sign-off
     - engine/bench/look.py
     - engine/bench/lens.py
     - engine/bench/edges.py
     - engine/bench/break_through.py
     - engine/bench/checklist.py
+    - engine/bench/sizes.py
     - engine/bench/quick_check.py
+    - engine/bench/standard.py
   clean:                       # what makes a built skin castable and printable
     - engine/bench/crevices.py
     - engine/bench/tidy.py
@@ -46,7 +54,7 @@ stones:                        # when an element or the piece carries stones
   tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, brief_page, check_cache, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
+left_out: [brief, brief_page, check_cache, coarse_look, must, fault_bank, finished, in_solid, judging, know, lessons, live, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -184,6 +192,10 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
     skills: [agent/skills/pendants.md]
     tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
+  cufflinks:
+    tools: ['engine/cad/dress.py#cufflinks']
+  tie_bar:
+    tools: ['engine/cad/dress.py#tie_bar']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
 # rules, by the order of agent/KNOWLEDGE.md; where that order ties, `why` says what settles it. `rules` and `over` are
@@ -213,40 +225,48 @@ parts:
     stage: 3
     stones: true
     rules:
+      - 'agent/STANDARD.md#Stones'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.{karat}'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_waist.by_karat.{karat}'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_count'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle'
-    skills: [agent/skills/prongs_and_studs.md, agent/skills/heads.md]
-    tools: ['engine/seats.py#prong_head', 'engine/seats.py#fancy_seat', 'engine/cad/heads.py', 'engine/bench/claws.py', 'engine/bench/measure.py']
+    skills: [agent/skills/prongs_and_studs.md, agent/skills/heads.md, agent/LIBRARY.md]
+    tools: ['engine/bench/part_library/woven.py#claws', 'engine/seats.py#prong_head', 'engine/seats.py#fancy_seat', 'engine/cad/heads.py', 'engine/cad/row_head.py', 'engine/bench/claws.py', 'engine/bench/measure.py']
   - match: [head.bezel, setting.bezel_tube, head.illusion]
     stage: 3
     stones: true
     rules:
+      - 'agent/STANDARD.md#Stones'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle'
       - 'analysis/CONVENTIONS.md#3. Stone settings?Tube'
     skills: [agent/skills/stones.md, agent/skills/heads.md]
     tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py']
+  - match: [head.shared_prong, shank.shared_prong, head.bar]
+    stage: 3
+    stones: true
+    skills: [agent/skills/stones.md]
+    tools: ['engine/cad/row_head.py']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true
     fine: true
     rules:
+      - 'agent/STANDARD.md#Pave'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.plate'
       - 'analysis/CONVENTIONS.md#3. Stone settings?Pavé beads'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.border'
     skills: [agent/skills/stones.md]
-    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py']
+    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/cad/row_head.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py']
   - match: [shank.channel]
     stage: 3
     stones: true
     rules: ['knowledge/expert/bench_setting/engine_defaults.yaml#channel']
     skills: [agent/skills/stones.md]
-    tools: ['engine/cad/rows.py']
+    tools: ['engine/channel_band.py#build', 'engine/cad/rows.py']
   - match: [head.halo, gallery.hidden_halo]
     stage: 3
     stones: true
@@ -254,7 +274,7 @@ parts:
     rules:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Halo'
     skills: [agent/skills/heads.md]
-    tools: ['engine/seats.py#halo_head', 'engine/bench/cluster.py']
+    tools: ['engine/seats.py#halo_head', 'engine/bench/part_library/halo.py#scalloped', 'engine/bench/cluster.py']
   - match: [head.cluster, head.flower_cluster]
     stage: 3
     stones: true
@@ -266,6 +286,7 @@ parts:
             gallery.cathedral_arch, profile]
     stage: 1
     rules:
+      - 'agent/STANDARD.md#Plain'
       - 'agent/skills/shanks.md?Plain band'
       - 'knowledge/expert/design_vocabulary/taxonomy.yaml#profiles.measured_note'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Measure size'
@@ -298,21 +319,23 @@ parts:
     stage: 2
     fine: true
     rules:
+      - 'agent/STANDARD.md#Filigree'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.filigree'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Engine floor'
     skills: [agent/skills/wires.md, agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/part_library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
+    tools: ['engine/bench/part_library/gallery.py#ring', 'engine/bench/part_library/filigree.py#petal', 'engine/bench/wires.py', 'engine/bench/rods.py', 'engine/bench/links.py#tapered_wire']
   - match: [openwork.lattice, openwork.pierced_sheet, motif.star_rosette, motif.quatrefoil, motif.sunburst]
     stage: 2
     fine: true
     rules:
+      - 'agent/STANDARD.md#Openwork'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.lattice'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.pierced_sheet.designer_measured'
       - 'agent/CHECKLIST.md#Metal?Openings'
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
-            'engine/bench/part_library/shank.py#lattice']
+            'engine/bench/part_library/shank.py#lattice', 'engine/bench/part_library/lace_dome.py#dome']
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -320,41 +343,43 @@ parts:
       - 'agent/CHECKLIST.md#Metal?fillet'
     skills: [agent/skills/cage.md, agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
              agent/LIBRARY.md]
-    tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/part_library/star_rosette.py#rosette', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
+      - 'agent/STANDARD.md#Sculpted'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
-    skills: [agent/skills/cage.md, agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md, agent/skills/foliage.md]
-    tools: ['engine/bench/cage.py', 'engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    skills: [agent/skills/cage.md, agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/general_body.md]
+    tools: ['engine/bench/cage.py', 'engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/general.py']
   - match: [relief.repousse_style, relief.sigil, engraving.relief_cast, head.signet_table, head.dome_plate, motif.lettering]
     stage: 4
     rules:
+      - 'agent/STANDARD.md#Sculpted'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md, agent/skills/surface.md]
-    tools: ['engine/bench/words.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/words.py', 'engine/bench/signet.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py', 'engine/bench/detail.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
     skills: [agent/skills/relief.md]
-    tools: ['engine/bench/chase.py', 'engine/cad/relief.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/detail.py', 'engine/bench/chase.py', 'engine/cad/relief.py', 'engine/bench/rectify.py']
   - match: [granulation, milgrain]
     stage: 5
     fine: true
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation.cad_default'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
-    skills: [agent/skills/filigree.md, agent/LIBRARY.md]
-    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/cad/ornaments.py',
-            'engine/surface_detail.py', 'engine/bench/units.py']
+    skills: [agent/skills/filigree.md, agent/LIBRARY.md, agent/skills/surface.md]
+    tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/bench/part_library/border.py#milgrain', 'engine/bench/part_library/border.py#rope', 'engine/cad/ornaments.py',
+            'engine/surface_detail.py', 'engine/bench/units.py', 'engine/bench/detail.py']
   - match: [texture]
     stage: 5
     fine: true
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.texture.scale']
-    skills: [agent/skills/surface.md, agent/skills/colour_and_finish.md, agent/skills/scales.md]
-    tools: ['engine/texture.py#apply_layers', 'engine/bench/scales.py', 'engine/bench/feathering.py', 'engine/bench/patterns.py', 'engine/surface_detail.py', 'engine/bench/studded.py', 'engine/bench/units.py']
+    skills: [agent/skills/surface.md, agent/skills/colour_and_finish.md, agent/skills/scales.md, agent/LIBRARY.md]
+    tools: ['engine/bench/part_library/region.py#textured', 'engine/texture.py#apply_layers', 'engine/bench/scales.py', 'engine/bench/feathering.py', 'engine/bench/patterns.py', 'engine/surface_detail.py', 'engine/bench/studded.py', 'engine/bench/units.py']
   - match: [blind_pocket]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.blind_pocket.cutout']
@@ -363,8 +388,8 @@ parts:
     stage: 5
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.enamel.champleve'
-    skills: [agent/skills/colour_and_finish.md, agent/skills/relief.md]
-    tools: ['engine/bench/finish.py', 'engine/bench/photo_cells.py']
+    skills: [agent/skills/colour_and_finish.md, agent/skills/relief.md, agent/LIBRARY.md]
+    tools: ['engine/bench/part_library/cells.py#field', 'engine/bench/finish.py', 'engine/bench/photo_cells.py']
   - match: [head.none_band]
     stage: 1
     rules: ['analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile']
@@ -376,7 +401,7 @@ parts:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger'
     skills: [agent/skills/heads.md]
-    tools: ['engine/cad/heads.py']
+    tools: ['engine/cad/heads.py', 'engine/bench/part_library/gallery.py#ring']
   - match: [chain]
     stage: 4
     rules:
@@ -406,6 +431,6 @@ parts:
 constructions:
   plain: {}                     # no technique of its own: the element's own entry says how
   sculpted:
-    rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
-    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md]
+    rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted', 'agent/STANDARD.md#Sculpted']
+    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/shape_map.md]
     tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']

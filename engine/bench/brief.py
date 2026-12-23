@@ -37,7 +37,7 @@ US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.\d+)?)\b', re.IGNORECASE)
 DEFAULT_KARAT = '18'                        # engine_defaults default_metal
 SOFT_KARATS = ('21', '22')
 NEEDED = {'ring': ('shank', 'weight'), 'bracelet': ('weight',), 'necklace': (), 'pendant': (), 'earring': (),
-          'brooch': ()}                     # what a family's brief says it lacks when no row is for this kind
+          'brooch': (), 'cufflinks': (), 'tie_bar': ()}                     # what a family's brief says it lacks when no row is for this kind
 
 
 def _table_size(us: str) -> str | None:
@@ -110,6 +110,13 @@ def _entries(element: Element, book: dict) -> list[dict]:
     names = [n for n in (element.name, element.technique) if n != OUTSIDE]
     found = [e for e in book['parts'] if any(covers(m, n) for m in e['match'] for n in names)]
     return found + [book['constructions'][n] for n in names if n in book['constructions']]
+
+
+def skill_pages(reading: Reading) -> list[str]:
+    """The skill pages the brief names for the elements of this reading."""
+    book = brief_map()
+    return list(dict.fromkeys(re.split('[#?]', ref)[0] for element in reading.elements for entry in _entries(element, book)
+                              for ref in filled(entry.get('skills', []), reading)))
 
 
 def _element(page: Page, number: int, element: Element, book: dict, reading: Reading) -> None:
@@ -207,6 +214,8 @@ def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
         page.gaps.append('no finished piece shares an element with this one')
     for piece, shared in found:
         castable = {True: 'castable', False: 'NOT castable', None: 'castable not recorded'}[piece.castable]
+        if piece.outdated:
+            castable = finished.OUTDATED
         page.add(f'**{piece.id}** ({piece.family}; {castable}; {piece.judged}); shares {", ".join(shared) or "the family"}')
         page.quote([piece.title, *piece.hard], GENERAL)
         if piece.tools:

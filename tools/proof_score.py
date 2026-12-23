@@ -80,11 +80,14 @@ def digest(path: Path) -> str:
 
 
 def engine_state() -> str:
-    """The commit the engine is at, marked when the tree has changes: the proof runs on a frozen engine."""
+    """The last commit that touched the engine, marked when the tree has changes: the proof runs on a frozen engine.
+    Committing the record of spent photos in the middle of a run does not move it."""
     def git(*args: str) -> str:
         return subprocess.run(['git', *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
-    changed = git('status', '--porcelain', '--', 'engine', 'tools', 'agent', 'knowledge', 'render')
-    return git('rev-parse', 'HEAD') + ('+changes' if changed else '')
+    paths = ('engine', 'tools', 'agent', 'knowledge', 'render')
+    changed = git('status', '--porcelain', '--', *paths)
+    present = [p for p in paths if (ROOT / p).exists()]
+    return git('log', '-1', '--format=%H', '--', *present) + ('+changes' if changed else '')
 
 
 def order_of(kind: str, size: dict | None) -> dict:
@@ -165,7 +168,7 @@ def start(run: Path, code: str, now=time.time) -> Path:
     shutil.copyfile(source, photo)
     _write(stamp, {'started': now(), 'photo': photo.name, 'engine': engine_state()})
     if split == PROOF_SPLIT:                        # a sealed photo that was shown never counts in a proof again
-        photo_bank.append_jsonl(photo_bank.bank_dir() / 'used.jsonl', {'id': source.stem.replace('_', ':')})
+        photo_bank.spend(source.stem.replace('_', ':'), row['sha256'], now())
     return photo
 
 

@@ -70,6 +70,26 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     assert has(other, 'sign_off.json: shape') and other['same'] == 'judged an older build', other
 
 
+def notes_with_reading(tmp: Path, technique: str) -> list[str]:
+    folder = make(tmp)
+    (folder / 'reading.yaml').write_text(
+        'kind: ring.band\nworn: on a finger\nmetal: 18k yellow\nsize: US 7\n'
+        f'elements:\n  - {{name: openwork.lattice, count: 1, technique: {technique}, role: main}}\n')
+    exam(tmp, folder)
+    return json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())['notes']
+
+
+def test_the_rerun_hands_the_pieces_reading_to_the_sign_off(tmp):
+    notes = notes_with_reading(tmp, 'openwork.lattice')
+    assert any(n.startswith('standard: ') and 'openings_per_cm2' in n for n in notes), notes
+
+
+def test_a_reading_that_does_not_load_is_said_and_the_piece_is_still_measured(tmp):
+    notes_with_reading(tmp, 'no.such.technique')
+    notes = json.loads(next((tmp / 'run').rglob('result.json')).read_text())['rerun']['notes']
+    assert any(n.startswith('standard: not said, ') and 'no.such.technique' in n for n in notes), notes
+
+
 def test_mismatches_and_judgement():
     rerun = {'castable': True, 'failing': [], 'grams': 2.0, 'size_mm': [20.6, 3.0, 20.6]}
     assert B.mismatches(dict(rerun), rerun) == []
@@ -78,6 +98,10 @@ def test_mismatches_and_judgement():
         assert B.mismatches(rerun | change, rerun), change
     for odd in ({'size_mm': ['20', '3', '20']}, {'failing': 5}, {'failing': [1]}):
         assert B.mismatches(rerun | odd, rerun), odd
+    now = rerun | {'rules': 'b'}                        # a sign_off.json of other rules says so, whatever it claims
+    for old in (rerun, rerun | {'rules': 'a'}):
+        assert any('outdated' in x for x in B.mismatches(old, now)), old
+    assert B.mismatches(dict(now), now) == []
     said = read_by(yes=1) | {'worst_difference': 'one leaf', 'build': 'd1'}
     assert B.judgement({}, 'd1') == ('not judged', '')
     assert B.judgement({'judged': {'same_piece': 'yes'}}, 'd1')[0] == 'not judged'
@@ -90,8 +114,19 @@ def test_mismatches_and_judgement():
 def read_by(yes: int) -> dict:
     """The verdict of three readers, as engine/bench/judging.py records it."""
     element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
-    # each reader's own words: identical readings are one reading (RJ-07)
-    return judging.block(judging.tally([{'elements': [element], 'worst': str(i), 'same_piece': i < yes} for i in range(3)]))
+    reading = lambda said, i: {'elements': [element], 'worst': str(i), 'same_piece': said}     # three readers, three answers
+    return judging.block(judging.tally([reading(i < yes, i) for i in range(3)]))
+
+
+def test_a_recorded_yes_is_counted_again_by_the_rule_of_today():
+    """A yes of an older rule (RJ-07) counts only if its recorded readings still say so."""
+    said = read_by(yes=3) | {'build': 'd1'}
+    minor, main = ['rim (EXTRA, minor)'], ['slats (EXTRA, main)']
+    assert B.judgement({'judged': said | {'wrong': [minor, [], main]}}, 'd1')[0] == 'yes'
+    assert B.judgement({'judged': said | {'wrong': [minor * 2, minor * 2, []]}}, 'd1')[0] == 'no'
+    for kept_nothing in (None, [], ['a lobed collar reads badly (one reader)']):
+        same, why = B.judgement({'judged': said | {'wrong': kept_nothing}}, 'd1')
+        assert same == 'not judged' and 'read it again' in why, (kept_nothing, same, why)
 
 
 def test_a_yes_that_no_reader_wrote_is_not_judged():

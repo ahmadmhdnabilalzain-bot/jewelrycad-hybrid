@@ -136,6 +136,18 @@ def load_build(folder: Path):
     return module.build
 
 
+def reading_of(folder: Path) -> tuple[list | None, list[str]]:
+    """(the elements of the piece's reading.yaml, for the standard's notes; why there are none although it has one)."""
+    from bench import reading
+    said = folder / 'reading.yaml'
+    if not said.is_file():
+        return None, []
+    try:
+        return reading.load(said).elements, []
+    except reading.ReadingError as e:           # an older reading; the standard only tells, so measure without it
+        return None, [f'standard: not said, {e}']
+
+
 def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
     measured so far: a lightening that runs out of time does not lose the standard version's row."""
@@ -151,11 +163,13 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    std = versions.standard(piece, out / 'rerun', photo)
-    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
+    elements, unread = reading_of(folder)
+    std = versions.standard(piece, out / 'rerun', photo, elements)
+    std['notes'] += unread
+    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight', 'rules')} | {
         'shape': shape_of(piece), 'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
-    light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo)
+    light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo, elements)
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
     save(draw_sheet(piece, photo, out / 'sheet'))
 
@@ -227,6 +241,8 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
     out = []
     if committed.get('shape') and committed['shape'] != rerun['shape']:
         out.append(f"shape {committed['shape']} committed, {rerun['shape']} rerun")
+    if committed.get('rules') != rerun.get('rules'):
+        out.append(f"outdated: signed under rules {committed.get('rules')}, these are {rerun.get('rules')}")
     if committed.get('castable') != rerun['castable']:
         out.append(f"castable {committed.get('castable')} committed, {rerun['castable']} rerun")
     a, b = committed.get('failing') or [], rerun['failing']
@@ -257,7 +273,10 @@ def judgement(committed: dict, shape: str | None) -> tuple[str, str]:
         return 'judged on pictures the files do not carry', ''
     worst = j.get('worst_difference') or j.get('worst') or ''
     worst = '; '.join(filter(None, map(str, worst))) if isinstance(worst, list) else str(worst)
-    said = 'yes' if j['same_piece'] else 'no'
+    now = judging.recount(j)
+    if j['same_piece'] and now is None:
+        return 'not judged', 'sign_off.json keeps no readings: read it again'
+    said = 'yes' if j['same_piece'] and now else 'no'
     if not j.get('build'):
         return f'{said}, no build digest', worst
     if not shape:

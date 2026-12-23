@@ -18,6 +18,8 @@ from cad.types import ANGLE_DEG, CHORD_MM
 
 TURN = math.radians(ANGLE_DEG)     # a facet turns at most this much (the gate's printer bar)
 CLEFT_FILL_MM = 1.0                # a wall or plate round a heart runs across its cleft on this radius
+WIRE_STEP_MM = 0.09                # a round wire's facets along its path, under the 0.1 mm detail edge
+WIRE_LEAST_MM = 0.02               # ... and no two of its sections closer than this
 
 
 @dataclass(frozen=True)
@@ -162,8 +164,12 @@ def rail(outline: np.ndarray, grow: float, z: float, d: float) -> tuple[m3d.Mani
 def ring_wire(path: np.ndarray, z: float, r: float) -> m3d.Manifold:
     """A round wire of radius r along a closed plane path (counter-clockwise) at height z."""
     c = contour(path)
-    n = max(int(360 / ANGLE_DEG), math.ceil(c.length() / 0.12))
-    p, nrm = c.walk(n=n)
+    # a facet under the printer's detail edge along the wire, and the path's own points kept where it turns: evenly
+    # 0.12 mm apart alone, a wire turned 20 deg a facet round a tight corner and no claw head passed (CS-07)
+    u = np.r_[np.arange(0.0, c.length(), WIRE_STEP_MM), _arc_length(c.points)[:-1]]
+    u = np.unique(np.round(u / WIRE_LEAST_MM)) * WIRE_LEAST_MM
+    p, nrm = c.along(u[u < c.length() - WIRE_LEAST_MM / 2])
+    n = len(p)
     a = np.linspace(0, 2 * math.pi, segments(r), endpoint=False)
     v = np.stack([np.c_[p + nrm * (r * math.cos(t)), np.full(n, z + r * math.sin(t))] for t in a], axis=1).reshape(-1, 3)
     return _solid(v, _quads(n, len(a), wrap=True)[:, ::-1], f"wire ring of radius {r}")

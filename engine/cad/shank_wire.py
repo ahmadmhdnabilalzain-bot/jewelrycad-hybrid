@@ -1,4 +1,6 @@
-"""Round-wire rings (brief 16): a thin closed band, a head without gallery made of wire, one stone in a tube bezel.
+"""Built for one photo's ring (rg190 and rg230), not a ring style: do not pick it for a new ring.
+
+Round-wire rings (brief 16): a thin closed band, a head without gallery made of wire, one stone in a tube bezel.
 
 The reading picks the wire head: a loop motif gives two round-wire loops standing over the band, the scroll motif a
 fan of ball-ended C scrolls lying on it, mirrored across the stone. Stone size and band come from the recommendation.

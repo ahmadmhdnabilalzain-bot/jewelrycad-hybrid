@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
+import numpy as np  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
 from PIL import Image, ImageDraw
@@ -84,7 +86,8 @@ def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight=
     (run / 'checks' / code / 'card.txt').write_text('card')
     if yes is not None:
         texts = [whole_piece("SAME" if i < yes else "WRONG") for i in range(3)]
-        texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
+        texts = [t.replace('there | there', f'there | there, as reader {i} saw it')   # one answer twice is one reader
+                 + ('\nWORST: nothing' if i < yes else '\nWORST: element 0') for i, t in enumerate(texts)]
         files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
         for f, text in zip(files, texts):
             f.write_text(text)
@@ -141,8 +144,8 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
            'difficulty': 'complex', 'image_url': SECRET_URL}
     fake = tmp / 'fake_bank.py'
     fake.write_text(f'print({json.dumps(json.dumps(row))})\n')
-    old_tool, old_dir = S.PHOTO_BANK, S.photo_bank.bank_dir
-    S.PHOTO_BANK, S.photo_bank.bank_dir = fake, lambda: bank
+    old_tool, old_dir, old_record = S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT
+    S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT = fake, lambda: bank, tmp / 'spent.txt'
     try:
         run = tmp / 'run'
         S.new(run, 'sealed', None)
@@ -151,7 +154,8 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
             S.main(['start', str(run), 'p01'])
             S.main(['report', str(run)])
     finally:
-        S.PHOTO_BANK, S.photo_bank.bank_dir = old_tool, old_dir
+        spent = S.photo_bank.read_spent()
+        S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT = old_tool, old_dir, old_record
     out = said.getvalue() + (run / 'report.md').read_text()
     for secret in ('999999', 'secret-tiger', SECRET_URL):
         assert secret not in out, secret
@@ -159,6 +163,34 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
     kept = ''.join(f.read_text() for f in run.rglob('*.json'))
     assert '999999' not in kept and SECRET_URL not in kept, kept
     assert SECRET_ID in (bank / 'used.jsonl').read_text()          # shown once: never in another proof
+    assert list(spent) == [row['sha256']], 'and the record that survives the machine'
+
+
+def test_committing_the_spent_record_keeps_the_engine_frozen(tmp):
+    repo = tmp / 'repo'
+    (repo / 'engine').mkdir(parents=True)
+
+    def git(*args):
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=t', '-c', 'user.email=t@t', *args], check=True,
+                       capture_output=True)
+
+    def commit(path, text):
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+        git('add', '-A')
+        git('commit', '-m', path)
+
+    git('init')
+    commit('engine/a.py', '1')
+    root, S.ROOT = S.ROOT, repo
+    try:
+        frozen = S.engine_state()
+        commit('analysis/proof_plan/photos/spent.txt', 'x')
+        assert S.engine_state() == frozen, 'a record of spent photos is not the engine'
+        commit('engine/a.py', '2')
+        assert S.engine_state() != frozen
+    finally:
+        S.ROOT = root
 
 
 def test_the_bar_is_sixty_of_sixty(tmp):
@@ -310,7 +342,7 @@ def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
 
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
-    from bench import versions
+    from bench import fit_photo, versions
     good = tmp / 'agent'
     good.mkdir()
     (good / 'build.py').write_text(BUILD)

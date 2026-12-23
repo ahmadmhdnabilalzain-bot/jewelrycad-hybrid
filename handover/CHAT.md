@@ -417,3 +417,29 @@ Ledger #110. The lead answers with what the sessions' own meters show; the true 
 > i need the actual cost once all fixes are done and the design generated is 100% accurate. then we test 5 different designs and check the average cost then divide that to get rate per minute
 
 Ledger #111: the cost is measured on five different designs that pass everything, after the merge and the round-trip test.
+
+No typed message between 13:23 and 13:45 UTC. Told in the chat: two stone-setting tools pass the sign-off on a small ring; a wrong rule of the lead (no claw tip above the stone) is taken out again; the animal head is rebuilt with deeper heads and its fold edges still wobble; stone size ranges are narrow for claws and wide for the rest; our lattice and spray fall short of the designer's in numbers; the merge waits for the last commits.
+
+> any sub session stalling or waiting on you?
+
+Yes: four, held back by the limit of sessions at once; the knowledge exam had been told as running but had not begun. It and a first judge were started.
+
+> all public and dont delete till you are done with them fully
+
+Answer to: private, or public with the 232 photos without a recorded licence removed? Ledger #112: public, photos stay until the work with them is done.
+
+> any sub session stalling or waiting on you?
+
+None then; two that had been refused a machine had been started again. (about 13:58 UTC)
+
+> so many sub sessions are showing yellow dot which usually means waiting for input from your side
+
+All open sessions were looked at: none waited for the founder, their questions had been answered. One real hold-up: 24 had not made the blind pictures 02 needs; ordered first. (about 14:11 UTC)
+
+> the knowledge pool need to match the brain of all the top jewelry designer in the world.
+
+Ledger #113. The lead opened three more knowledge sessions and split the whole field into six areas; the proof is exam round 4 with new sealed cases. (about 14:14 UTC)
+
+> we wont put a limit of hours. we basically quote per minute
+
+Ledger #114. Replaces the three hours. Session 30 changes the code; limits per step stay, to catch a step that hangs. (about 14:24 UTC)
