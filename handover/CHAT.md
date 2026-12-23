@@ -538,3 +538,11 @@ Ledger #120. All sessions got the wrap-up order (handover/WRAP_UP.md) at about 1
 Added to ledger #120: only what is done and tested is merged; everything open is listed with its exact status. (about 20:11 UTC)
 
 The PDF was sent at about 20:32 UTC. Told with it: page 5 shows only our own models, nothing is cast yet, no piece has passed all of today's stricter checks.
+
+> i see more than 10 sub sessions still open
+
+They were right: ten were still saving. All got a hard stop at about 20:47 UTC: save, page, close.
+
+> they have minimal work left?
+
+Told: for the sessions yes, only saving and a page each; the project itself still has much work before the designs are proven. (about 20:47 UTC)

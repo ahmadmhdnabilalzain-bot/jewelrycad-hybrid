@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: @@TIME@@ UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 23 December 2026, 20:57 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -56,7 +56,53 @@ anything is needed from them. They check often whether sessions stall and how th
 
 ## 3. Where the code stands
 
-@@CODE@@
+<!-- code:start -->
+**The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
+one GitHub check and the founder said no runs yet (#71).
+
+**Code tip: `f58dbb43`** (the second merge of 23 December); every commit after it holds pages only. Test state of f58dbb43, run by hand in
+parts on this machine: 128 test files green, the reds are listed below, the last bracelet files were not finished. **The whole suite has not
+been run in one go on this tip** (step 8). No GitHub check has run on it.
+
+### Not merged, in the order to merge
+
+"Finished" is the last hash its own session calls finished. "WIP" never goes in as it is. Every branch name starts with `claude/`.
+
+| # | Branch | Take | Never take | What is proven, what stops it |
+|---|---|---|---|---|
+| 1 | `audit-03-photo-stones` [fix-03](handover/sessions/fix-03.md) | `e79103c8` | | Setting record, words, joints and set metal survive the hand-over. The merge was under test at the close, see "The merge under test" |
+| 2 | `fix-28-proof-run` [integration-2](handover/sessions/integration-2.md) | its last green hash on the page | `14fb8ece` (30's hour cut) | The agent half in one: 01, 30, pool. Before merging: `agent/skills/openwork.md` states widths of single designer files ("1 file"); turn them into ranges over several files or take them out |
+| 3 | `audit-12-tools-docs` [integration-3](handover/sessions/integration-3.md) | the hash on its page | `5af53f95` (08, red test_quality), `d2f6d486` (27, WIP) | The checks half in one: 11, D, 26, 27, 04, 08 |
+| 4 | `bench-start-kinds` [fix-02](handover/sessions/fix-02.md) | `09510f9f` | `a79c77be`, `3ee8c71b` | Pair, brief, ring curves, start green; test_camera, test_bench and live not rerun on it |
+| 5 | `fix-24-general-body` [fix-24](handover/sessions/fix-24.md) | `3d5ef064`, once its test_jeweller is through | `3d5ef064` before that | Merge of the tip done, 9 conflicts settled, test_jeweller 11 of 42 when cut |
+| 6 | `gaps-c-follow-and-worn` [gaps-c](handover/sessions/gaps-c.md) | `f67edc09` | `d7c44a9b` (test_findings red) | test_jeweller 42 of 42 on b9e620c5; e125299c merges the tip cleanly, jeweller test not run on it |
+| 7 | `gaps-b-settings` [gaps-b](handover/sessions/gaps-b.md) | `a1cba7a7` | | No known red; free prongs, under bezel, intent, plan, brief, know not rerun after the last change of heads.py; I have not looked at the pictures of the V claw and eternity |
+| 8 | `audit-10-read-judge-render` [fix-10](handover/sessions/fix-10.md) | `1bf67f73` | `b9cc6092` until retested | Verdict rule and remarks; its merge with 28 is green but for two tiny last edits |
+| 9 | `master-b-sculpting-surface` [bench-b](handover/sessions/bench-b.md) | with 02's camera mend only | `fcc00893` alone | test_camera line 136 red: head angle 2.8 degrees, limit 2.5 |
+| 10 | `master-c-library` [bench-c](handover/sessions/bench-c.md) | `043fba2a` | `b5ab02fb` | Library of 13 parts; rg230 and rg193 have to be signed again |
+| 11 | `gaps-a-surfaces` [gaps-a](handover/sessions/gaps-a.md) | `b7be3b39` | `8f4d0397` as it is | 8f4d0397 turns test_handed_over red until the reading list in that test is extended; the signet is red |
+| 12 | `knowledge-craft` [craft](handover/sessions/craft.md) | `3f2428f3` | `4f3e3d06` | Lettering green, test_bench_brief line 266 red on its tree; the newer design has no render and no strength number |
+| 13 | `knowledge-masters` [masters](handover/sessions/masters.md) | `87b4895` | | Knowledge tests green; test_jeweller 35 of 48 when stopped, no failure. Same remark on openwork.md as row 2 |
+| 14 | `audit-06-cad-freeform` [fix-06](handover/sessions/fix-06.md) | after its step 1 and 2 | `6aba2245` untested against the tip | General body; 24 of 41 pieces have no before-figure |
+| 15 | `master-e-designer-standard` `ac4d37bb` | by hand | | Conflicts in gallery.py, test_gallery.py, LIBRARY.md, brief_map.yaml |
+| 16 | `fix-21-pave-field` `ef8e155c` | by hand | | Conflicts in engine/surface_pave.py |
+| 17 | `audit-05-cad-core` [fix-05](handover/sessions/fix-05.md) | not yet | all | Bead reach of 0.11 has no source: find one or measure it first |
+
+### Known reds on f58dbb43
+
+| Test | What it says | Cause known? |
+|---|---|---|
+| `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg" | Came with the facet check `2537fcdb` (PC-10). Either the piece is really coarse or the check takes designed edges for coarse ones: look at the 23 places first |
+| `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | as above |
+| `engine/test_agent_shapes.py` | `KeyError: 'order'` in `handed_over.signed_off_files` | Stated by session 24, on the tip as well; not mended |
+| `engine/bench/test_quick_check.py` line 98 | named an old red by session 30 | Not rechecked by me |
+| `engine/cad/test_shanks.py`, `test_locket.py` | red under `python -P` on the older `33ec7e09` | Not rechecked on this tip |
+| `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
+| `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
+
+A trap: a worktree whose `render/.venv` is a **link** makes `engine/test_jeweller_handover.py` fail with "bwrap: Can't bind
+mount". Copy it (`cp -al`), never link it.
+<!-- code:end -->
 
 ## 4. What is missing and what is wrong
 
@@ -128,8 +174,8 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | 6aba2245, not tested against this branch | Ripples, open areas of rg154, stone counts |
 | fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
 | fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | 1bf67f73 (b9cc6092 is WIP) | Which parts of a piece a photo can show |
-| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | @12@ | Combined checks: 11, D, 26, 27, 04, 08 |
-| integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | @28@ | Combined agent half: 01, 30, pool |
+| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | see its page | Combined checks: 11, D, 26, 27, 04, 08 |
+| integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | see its page | Combined agent half: 01, 30, pool |
 | fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | see page; merge 3d5ef064 is WIP | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
 | fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
 | fix-30 examples, gates, estimate | [fix-30](handover/sessions/fix-30.md) | `fix-30-examples-and-gates` | b6ee6c88 (14fb8ece is WIP) | No limit of hours; estimate per minute; the job clock removed |
