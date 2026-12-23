@@ -102,3 +102,6 @@ with no gain.
 **00:33 UTC:** fifth build restarted its carving after an early change; no pictures yet. Next step unchanged.
 
 **01:03 UTC:** fifth build is in its third carving round; no pictures yet. Next step unchanged.
+
+**01:33 UTC:** both signed builds (CB23, CB04 round 4) pass bench.stone_gap (no failing pair; CB04 closest 0.073 mm).
+Fifth build restarted its carving after a change at 01:26; no pictures yet. Check stone_gap on it before signing.
