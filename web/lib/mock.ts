@@ -19,7 +19,7 @@ const svgFile = (name: string, svg: string): MockFile => ({ name, data: Buffer.f
 
 function weights(job: Job): WeightTable {
   const piece = job.analysis?.piece_type ?? job.piece_type;
-  const vol: Record<string, number> = { ring: 300, bracelet: 900, bangle: 1300, necklace: 1100, pendant: 220, earrings: 260 };
+  const vol: Record<string, number> = { ring: 300, bracelet: 900, bangle: 1300, necklace: 1100, pendant: 220, earrings: 260, anklet: 600 };
   const v = vol[piece] ?? 300;
   const out: WeightTable = {};
   for (const k of Object.keys(DENSITY) as Karat[]) {

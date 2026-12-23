@@ -13,8 +13,7 @@ import { filePath, loadByRef, updateJob } from "./store";
 import { parseSize } from "./sizes";
 import {
   GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS,
-  type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion,
-} from "./types";
+  type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion, WORK_STAGES, type WorkStage } from "./types";
 
 const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged", "cannot_be_made"] as const;
 export type ReportedFile = { name: string; size: number; sha256?: string };
@@ -22,6 +21,7 @@ export type EngineReport = {
   status: (typeof STATUSES)[number];
   progress?: number;
   step?: string;
+  stage?: string;
   message?: string;
   result?: Record<string, unknown>;
   files?: ReportedFile[];
@@ -136,6 +136,7 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
     case "running":
       // a build waiting for a person keeps its own message; steps of the work behind it are not the customer's
       if (report.step && job.status !== "finalizing") job.step = report.step.slice(0, 140);
+      if (job.stage === "build") reach(job, report.stage);
       return {};
     case "failed":
       // nothing is shown as failed (ledger #50): a build goes to a person, the other stages are started again
@@ -192,6 +193,13 @@ const keep = (job: Job, files: StoredFile[]) => files.forEach((f) => (job.files[
 function outcomes(result: Record<string, unknown>): ChangeOutcome[] {
   const list = Array.isArray(result.changes) ? (result.changes as Partial<ChangeOutcome>[]) : [];
   return list.slice(0, 20).map((c) => ({ text: String(c.text ?? "").slice(0, 300), applied: c.applied === true, note: c.note ? String(c.note).slice(0, 300) : undefined }));
+}
+
+/** Only forward: a piece the second jeweller sends back must not read as a failure (founder rule 50). */
+function reach(job: Job, stage?: string): void {
+  const order = Object.keys(WORK_STAGES);
+  if (stage && order.indexOf(stage) > order.indexOf(job.work?.stage ?? ""))
+    job.work = { stage: stage as WorkStage, since: job.work?.since ?? job.run!.started_at };
 }
 
 /** Every requested change gets an answer. One the engine did not mention counts as not made. */

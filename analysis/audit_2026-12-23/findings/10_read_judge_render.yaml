@@ -200,3 +200,25 @@ earlier:
   RENDER-21: [open, "engine/synth.py:1041-1047 J.render_mesh only"]
   RENDER-22: [fixed, "render/scene.py:94 polish_normal"]
   RENDER-23: [open, "engine/render.py:807 small stones have no dispersion"]
+status:   # 2026-12-23, after the fixes on claude/audit-10-read-judge-render
+  RJ-01: [open, "no GPU host and no customer set approved; needs the founder's choice. Code for a smaller set: 60 minutes", 60]
+  RJ-02: [fixed, eda616c, engine/test_render_inlays.py]   # inlays only; pictures are still drawn from the mesh before export cleaning
+  RJ-03: [fixed, a6d9169, engine/test_card_design_match.py]   # recorded answers only; never run on the live model. Recorded judgments still replay the old rubric
+  RJ-04: [open, "the set below shows coarse faults only; fine faults, real photos and a proportion check in code are not done", 180]
+  RJ-05: [fixed, bb00613, engine/test_reader_wire.py]
+  RJ-06: [fixed, 72f3b1f, engine/test_model_answer.py]   # the A/B judge still asks one order per pair: position bias not addressed
+  RJ-07: [fixed, ec73ce5, engine/bench/test_judging.py]   # then 5a34734 (finished count) and 4d4efd7 (the agent's judge)
+  RJ-08: [fixed, a383e6e, engine/test_render_check.py]   # one gate in merge 4e8ee0f; among many stones of one kind a grey or wrong-coloured one still passes
+  RJ-09: [fixed, 91fb4d8, engine/test_upright.py]   # and c7be953; the sheet scripts in tools/ still open photos raw
+  RJ-10: [fixed, fd5843e, engine/test_render_judge.py]
+  RJ-11: [fixed, 80646b5, tools/test_render_setup.py]
+  PC-09: [open, "from slice 14: record the finish in judged; not done", 20]
+rj04_measured:   # analysis/judge_card/cases.py set: 56 blind cases, four fresh readers, on the card before 1730e87
+  true_builds: "14 of 14 said same piece (stand-in photos rendered from the build itself, so no real-photo noise)"
+  planted_faults: "39 of 42 refused for the planted fault. Missed: back damage on a panther (refused for another reason), a stretched ring put down to framing, back damage named as worst but graded UNSEEN"
+  limit: |
+    The planted faults are coarse: big holes, turned blocks, 20 to 40 percent stretch, whole stones. This does not show that the
+    judge sees fine faults (a soft leaf, a wrong claw shape, a 5 to 10 percent proportion), nor how often a right build is refused
+    against a real photo. The card changed afterwards (damage on any side is a fault; a WORST no element carries refuses the
+    reading) and has not been read again: these cases are used up.
+  open: "A second set with fine faults, new pieces and new readers; the same faults against real public photos; a proportion check in code, whose limit needs real photos of accepted builds"

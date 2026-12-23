@@ -590,6 +590,26 @@ def _against_clicks(fields, first: _Bed, bed: _Bed, laid: _Seats) -> tuple[list[
     return problems, resized
 
 
+def _added(skin: _Skin, fields, first: _Bed, bed: _Bed, laid: _Seats) -> list[dict]:
+    """Every stone set that was not clicked on the photo: [{at, size, field, why}]."""
+    whole, _, own = _whole(skin, bed.p, bed.d, bed.mid)
+    lay = {'rows': 'placed along a traced row', 'honeycomb': 'laid by the honeycomb'}
+    out = []
+    for p, d, i in zip(laid.p, laid.d, cKDTree(whole).query(laid.p)[1]):
+        k = own[i]
+        field = fields[bed.field[k]]
+        if cKDTree(first.home).query(bed.home[k])[0] > 1e-6:
+            why = 'filler in an open place'
+        elif i >= len(bed):
+            why = 'mirror of a stone on the seen half'
+        elif field.lay in lay:
+            why = lay[field.lay]
+        else:
+            continue
+        out.append({'at': p.round(2).tolist(), 'size': float(d), 'field': field.name, 'why': why})
+    return out
+
+
 def _open_places(skin: _Skin, field: Field, region, size: float) -> tuple[np.ndarray, np.ndarray]:
     """Places of a field where a stone of this size keeps off the outline: (places, on the mirror plane)."""
     q = region.rpts[::max(1, len(region.rpts) // 30_000)]
@@ -911,10 +931,16 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
             held[s].append(turn[best][at[best] == s][0])
             mine = at == s
             past = np.abs(np.angle(np.exp(1j * (turn[mine][:, None] - np.array(held[s])[None])))).min(1)
-            enough = _apart(held[s]) >= BEADS
+            enough = _apart(held[s]) >= BEADS and not _one_sided(held[s])
             use[mine] = np.where(holds[mine] & (past > BEAD_TURN) & (not enough), first[s] * np.minimum(past / (2 * np.pi / 3), 1), 0)
     c = np.array(chosen, int)
-    return _Beads(p[c], n[c], size[c], big[c]), np.array([_apart(h) for h in held])
+    # a stone open over more than the gate's share of its round is short, however many beads stand on the other side
+    count = [min(_apart(h), BEADS - 1) if _one_sided(h) else _apart(h) for h in held]
+    return _Beads(p[c], n[c], size[c], big[c]), np.array(count)
+
+
+def _one_sided(turns) -> bool:
+    return not turns or quality.max_angular_gap(np.array(turns)) > quality.STONE['hold_gap_deg']
 
 
 def _apart(turns) -> int:
@@ -1079,7 +1105,8 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     exact faces inside raised frames give 0.45, so that the frame's step does not tilt the stones.
     leave_out: a stone that fewer than BEADS hold on the finished metal (a wall of the form took a bead's place) is not
     set, and the report counts it in `left_out_unheld`; False reports it as a problem.
-    fill: False sets only the stones given, none in the places left open: rows that stay even, one size."""
+    fill: False sets only the stones given, none in the places left open: rows that stay even, one size.
+    report['added'] names every stone set that was not clicked (place, size, field, why); `added_count` counts them."""
     if not GAP_RANGE_MM[0] <= gap_mm <= GAP_RANGE_MM[1]:
         raise ValueError(f'gap_mm={gap_mm}: stones on a sculpted skin stand {GAP_RANGE_MM[0]} to {GAP_RANGE_MM[1]} mm apart')
     if grains not in (False, True, 'round'):
@@ -1126,14 +1153,16 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
     parts = [pins, man]
     del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
-    man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
+    man, ours, elsewhere = _mend(seats.one_casting(parts.pop() + parts.pop(), 'pave: the two halves'), cutters, skin, order)
     stones = _set_stones(laid)
     lost, resized = _against_clicks(fields, first, bed, laid)
     if lost:                                            # on the stones themselves, so that the sign-off fails the piece
         stones = [replace(s, extra={**s.extra, 'photo_problems': tuple(lost)}) for s in stones]
     gaps = _girdle_gaps(laid)
+    added = _added(skin, fields, first, bed, laid)
     report = {'stones': len(stones), 'laid_as_seen': laid_first, 'left_out_no_room': no_room.round(2).tolist(),
               'clicked_over_the_outline': hanging,
+              'added': added, 'added_count': len(added),
               'left_out_unheld': left_out, 'left_out_thin': [c for c in thin if not c['now']],
               'changed_for_gap': crowded, 'resized': resized,
               'smaller_for_metal': [c for c in thin + thin_fillers if c['now']],

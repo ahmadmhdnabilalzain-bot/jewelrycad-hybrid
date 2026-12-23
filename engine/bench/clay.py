@@ -660,6 +660,30 @@ def _near_surface(clay: Clay, bounds, within: float) -> tuple[tuple, np.ndarray]
     return at, clay.lo + np.stack(at, -1) * clay.step
 
 
+def _skin(clay: Clay, p: np.ndarray, reach: float) -> tuple[np.ndarray, np.ndarray]:
+    """For places near the skin: their distance from it, measured on the skin itself, and its outward normal there. The
+    grid's own values away from the skin are off by some 0.03 mm and ripple with the grid."""
+    from skimage.measure import marching_cubes
+    win = _window(clay, np.stack([p.min(0) - reach, p.max(0) + reach]))
+    v, f, _, _ = marching_cubes(clay.field[win], 0, spacing=(clay.step,) * 3)
+    skin = trimesh.Trimesh(v + clay.lo + np.array([w.start for w in win]) * clay.step, f, process=False)
+    _, i = cKDTree(skin.vertices).query(p, workers=-1)
+    normals = skin.vertex_normals[i]
+    distance = ((p - skin.vertices[i]) * normals).sum(1)
+    way = np.sign((distance * clay.distance(p)).sum() or 1)          # whichever way round the mesh came out
+    return distance * way, normals * way
+
+
+def _distances(clay: Clay, at: tuple, p: np.ndarray, reach: float) -> np.ndarray:
+    """The field at these cells, measured again from the skin: whatever moves cells far from it out to be the new skin
+    must, or it prints the grid's ripple on the metal."""
+    true, _ = _skin(clay, p, reach)
+    old = clay.field[at]
+    # next to the skin the grid is exact, and in a sharp fold the nearest vertex's plane is not the distance
+    blend = np.clip(np.abs(old) / clay.step - .5, 0, 1) * (np.abs(true - old) < clay.step)
+    return (old + blend * (true - old)).astype(np.float32)
+
+
 def _moved(clay: Clay, at: tuple, new: np.ndarray) -> Clay:
     field = clay.field.copy()
     field[at] = new
@@ -819,7 +843,8 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     at, p, i, d = tuple(k[ok] for k in at), p[ok], i[ok], d[ok]
     same = (clay.normal(p) * line.normals[i]).sum(1) > -.5                # not the far side of a thin wall
     at, p, i = tuple(k[same] for k in at), p[same], i[same]
-    old = clay.field[at]
+    raising = h.max() <= 0
+    old = _distances(clay, at, p, reach) if raising else clay.field[at]      # TODO: a cut's floor has the same grid ripple
     off = p - line.points[i]
     flat = np.linalg.norm(off - (off * line.normals[i]).sum(1)[:, None] * line.normals[i], axis=1)
     round_ = np.sqrt(np.maximum(d[same] ** 2 - old ** 2, 0))              # along the skin where it turns a corner;
@@ -831,7 +856,9 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     else:
         amount = _section(across, w[i], profile, sharp, clay.step)
     amount = amount * h[i] * np.clip((reach - np.abs(old)) / (reach - full), 0, 1)
-    return _moved(clay, at, old + amount.astype(np.float32))
+    was = clay.field[at]
+    taken = np.clip(np.abs(amount) / clay.step, 0, 1)                   # what the stroke does not move stays as it was
+    return _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
 
 
 def _along(line: Line, value) -> np.ndarray:
@@ -862,6 +889,105 @@ def _wall_under(clay: Clay, line: Line, depth: np.ndarray, leave: float) -> None
         i = int(short.argmin())
         raise ValueError(f'the metal is {wall[i]:.2f} mm thick at {line.points[i].round(1).tolist()}: a {depth[i]:.2f} mm cut leaves less '
                          f'than {leave} mm. Cut shallower, raise the metal beside the line instead, or thicken the clay there')
+
+
+@dataclass(frozen=True)
+class Mass:
+    """One domed body of a sculpted form (a lock, a cheek, a brow, a lobe) from its closed outline traced on the photo.
+
+    height: mm at the crest. crest: photo pixels of its own crest line, else it is highest furthest from the edge.
+    flank: 'full', steep at the edge and round on top, or 'flat', a plate with rounded shoulders. open_at: (i, j), the
+    outline's points from i to j are no edge in the photo: there it runs out softly into the skin."""
+    outline: object
+    height: float
+    crest: object = None
+    flank: str = 'full'
+    open_at: tuple[int, int] | None = None
+
+
+FLANKS = {'full': 3, 'flat': 6}
+RUN_OUT_MM = 1.5             # over this an open end fades
+VALLEY = 3.0                 # how fast a mass falls towards one that lies over it, in that one's heights per mm
+
+
+def _drawn(outline_px) -> tuple[np.ndarray, np.ndarray]:
+    """A smooth closed curve through the traced pixels, and where each of them lies on it (0..1)."""
+    from scipy.interpolate import splev, splprep
+    p = np.asarray(outline_px, float)
+    tck, u = splprep(np.vstack([p, p[:1]]).T, s=0, per=True)
+    t = np.linspace(0, 1, 400)
+    return np.stack(splev(t, tck), 1), u
+
+
+def masses(clay: Clay, cam: Camera, parts) -> Clay:
+    """Raise overlapping masses, given from the lowest to the highest: where outlines cross, the later one lies over, and
+    the earlier one falls to the skin along its edge, so they meet in a crisp valley. Widths are read across the line of
+    sight: a face turned far from the camera comes out wider."""
+    from shapely import contains_xy, distance, points
+    from shapely.geometry import LineString, Polygon
+    mm = cam.px_per_mm
+    curves, edges, fades = [], [], []
+    for part in parts:
+        if part.flank not in FLANKS:
+            raise ValueError(f'flank {part.flank!r} is one of {tuple(FLANKS)}')
+        curve, u = _drawn(part.outline)
+        if not Polygon(curve).is_valid:
+            raise ValueError('the outline crosses itself: trace it once round')
+        if part.open_at is None:
+            edges.append(LineString(np.vstack([curve, curve[:1]])))
+            fades.append(None)
+        else:
+            a, b = (int(round(u[k] * (len(curve) - 1))) for k in part.open_at)
+            edges.append(LineString(np.roll(curve, -b, 0)[:(a - b) % len(curve) + 1]))       # the firm run, j round to i
+            fades.append(LineString(np.roll(curve, -a, 0)[:(b - a) % len(curve) + 1]))
+        curves.append(curve)
+    pick(clay, cam, np.concatenate([Polygon(c).representative_point().coords for c in curves]))    # names a miss
+    rim = _hits(clay, cam, np.concatenate(curves + [c.mean(0) + .5 * (c - c.mean(0)) for c in curves]))
+    rim = rim[np.isfinite(rim[:, 0])]
+    top = max(part.height for part in parts)
+    if min(part.height for part in parts) <= 0:
+        raise ValueError('a mass stands out of the skin: its height is above 0 (`press` sinks a patch)')
+    reach = top + 4 * clay.step
+    at, p = _near_surface(clay, np.stack([rim.min(0) - top - .5, rim.max(0) + top + .5]), reach + 4 * clay.step)
+    old = _distances(clay, at, p, reach + 4 * clay.step)
+    true, normal = _skin(clay, p, reach + 4 * clay.step)
+    foot = p - true[:, None] * normal
+    xy, depth = cam.project(foot)
+    # how far towards the viewer the skin seen at each pixel lies: a mass stays on it, however the form curves away
+    box = np.stack([np.min([c.min(0) for c in curves], 0) - mm, np.max([c.max(0) for c in curves], 0) + mm])
+    grid = np.stack(np.meshgrid(np.arange(box[0, 0], box[1, 0], 2.), np.arange(box[0, 1], box[1, 1], 2.)), -1)
+    skin = _hits(clay, cam, grid).reshape(grid.shape[:2] + (3,))
+    hole = ndimage.distance_transform_edt(~np.isfinite(skin[..., 0]), return_indices=True)[1]
+    height = (skin @ cam.towards_viewer)[tuple(hole)]
+    there = ndimage.map_coordinates(height, ((xy - box[0]) / 2)[:, ::-1].T, order=1, mode='nearest')
+    facing = (normal @ cam.towards_viewer > .05) & (np.abs(foot @ cam.towards_viewer - there) < PATCH_DEEP)
+    rise = np.zeros(len(p))
+    for part, curve, edge, fade in zip(parts, curves, edges, fades):
+        poly = Polygon(curve)
+        lo, hi = curve.min(0) - mm, curve.max(0) + mm
+        near = np.nonzero(facing & (xy > lo).all(1) & (xy < hi).all(1))[0]
+        here = points(xy[near])
+        inside = contains_xy(poly, xy[near, 0], xy[near, 1])
+        # what lies under this one falls to the skin at its edge
+        falls = np.where(inside, 0, distance(here, poly.exterior) / mm) * VALLEY * part.height
+        rise[near] = np.minimum(rise[near], falls)
+        d = distance(here, edge)[inside] / mm
+        if not len(d):
+            continue
+        half = distance(here, poly.exterior)[inside].max() / mm      # of the whole outline, open or not
+        if part.crest is None:
+            u = d / half
+        else:
+            c = distance(here, LineString(np.asarray(part.crest, float)))[inside] / mm
+            u = d / np.maximum(d + c, 1e-9)
+        h = part.height * (1 - (1 - np.clip(u, 0, 1)) ** FLANKS[part.flank])
+        if fade is not None:
+            h *= _fade(distance(here, fade)[inside] / mm / min(RUN_OUT_MM, half))
+        rise[near[inside]] = h
+    rise = rise * np.clip((reach + 4 * clay.step - np.abs(old)) / (4 * clay.step), 0, 1)
+    was = clay.field[at]
+    taken = np.clip(rise / clay.step, 0, 1)
+    return _moved(clay, at, (was + taken * (old - was) - rise).astype(np.float32))
 
 
 def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:

@@ -110,6 +110,29 @@ except ValueError as e:
 else:
     raise AssertionError('a cut-out photo was cut again')
 
+# a soft shadow drags the fitted ground down, and the unshadowed ground beside it is then BRIGHTER than the fit: a soft
+# patch of the ground's own colour is ground, whichever way its light goes
+grey = np.zeros((H, W, 3)) + .72
+for cx, cy, more in ((720, 520, .07), (700, 250, .07), (190, 500, -.20)):
+    grey += more * np.exp(-(((xx - cx) / 55) ** 4 + ((yy - cy) / 40) ** 4))[..., None]
+check(cutout.cut(paint(grey, ring_cover)), ring_cover, 'soft patches')
+
+# a spot of light too strong to be told from pale metal is refused, not taken into the piece
+spot = np.zeros((H, W, 3)) + .72
+spot += .2 * np.exp(-(((xx - 690) / 90) ** 4 + ((yy - 480) / 70) ** 4))[..., None]
+try:
+    cutout.cut(paint(spot, ring_cover))
+    raise AssertionError('a spot of light was taken for the piece')
+except cutout.NotPlain as e:
+    assert 'own colour' in str(e), e
+
+# the same on a real photo (Met 451447, CC0, out of the committed sheet): the bright ground beside its lower right boss
+sheet = Image.open(Path(__file__).resolve().parents[2] / 'agent/pieces/met451447/sheet.jpg').crop((0, 0, 793, 635))
+res = cutout.cut(sheet.resize((1586, 1270), Image.LANCZOS))
+patch, boss = res.mask[915:1030, 1060:1165], res.mask[940:1000, 940:1000]
+assert boss.all() and patch.mean() < .02, ('armlet', float(boss.mean()), float(patch.mean()))
+print('armlet: patch', round(float(patch.mean()), 3))
+
 with tempfile.TemporaryDirectory() as tmp:
     src, out = Path(tmp) / 'p.png', Path(tmp) / 'c.png'
     dark_photo.save(src)

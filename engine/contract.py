@@ -17,6 +17,7 @@ Stages, each calling the module that owns the work; nothing here re-implements i
 
 A stage ends in exactly one final report. A photo too poor to use is the only decline (`needs_attention`); a build
 that did not pass, or that broke, is `finalizing` and goes to a person (ledger #50), never `failed`.
+ENGINE_AGENT_BUILD=on (off unless set) gives the build to the jeweller agent instead (`agent_build`).
 Everything the engine prints goes to DIR/engine.log, which is uploaded privately; the public log gets `say` lines.
 """
 from __future__ import annotations
@@ -50,6 +51,7 @@ NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 READINGS = (ROOT / 'analysis' / 'understanding' / 'readings.json',
             ROOT / 'analysis' / 'bench_complex' / 'readings.json')
 HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent minutes
+SAVE_S = 300                      # at most this much of an agent's work is lost with its machine
 RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
 MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
 PART_BYTES = 8 * 1024 ** 2
@@ -190,16 +192,20 @@ class App:
     def order(self) -> dict:
         return self._json('order', 'GET', '')
 
-    def running(self, step, progress=None):
-        """Progress is a courtesy: one that gets lost is replaced by the next."""
-        body = {'status': 'running', 'step': step[:140], 'progress': progress}
+    def running(self, step, progress=None, stage=None, files=None):
+        """Progress is a courtesy: one that gets lost is replaced by the next. False: nobody waits for this run."""
+        body = {'status': 'running', 'step': step[:140], 'progress': progress} | ({'stage': stage} if stage else {})
+        body |= {'files': files} if files else {}
         try:
             with self._lock:
-                status, _, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
+                status, raw, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
             if status >= 300:
                 say('progress_not_taken', run=self.run_id, status=status)
-        except OSError as e:
+                return status != 409
+            return 'ignored' not in json.loads(raw)
+        except (OSError, ValueError) as e:
             say('progress_not_taken', run=self.run_id, error=type(e).__name__)
+            return True
 
     def finish(self, status, **fields) -> dict:
         """The final report. Kept in the outbox until the app has it, so `close` can send it again."""
@@ -265,24 +271,48 @@ class Progress:
     """What the customer sees while a stage runs: each new step, and the same step again when one takes long, so the
     app never takes a working run for a lost one."""
 
-    def __init__(self, app: App, every=2.0, heartbeat=HEARTBEAT_S):
-        self.app, self.every, self.heartbeat = app, every, heartbeat
-        self.job_dir, self.last, self.at, self.sent = None, None, 0.0, 0.0
+    def __init__(self, app: App, every=2.0, heartbeat=HEARTBEAT_S, save_every=SAVE_S):
+        self.app, self.every, self.heartbeat, self.save_every = app, every, heartbeat, save_every
+        self.work, self.saved_turns, self.saved_at, self.checkpoints = None, 0, float('-inf'), 0
+        self.job_dir, self.last, self.at, self.sent, self.stage = None, None, 0.0, 0.0, None
         self._stop, self._seen = threading.Event(), None
         self.thread = threading.Thread(target=self._loop, daemon=True)
 
-    def step(self, text, progress):
+    def step(self, text, progress, stage=None):
+        """`stage`: the app's name for the part of an agent's job (web/ENGINE_CONTRACT.md)."""
         self.last, self.at = text, max(self.at, round(progress, 3))  # a second attempt does not move the bar back
-        self.sent = time.monotonic()
-        self.app.running(text, self.at)
+        self.sent, self.stage = time.monotonic(), stage
+        self.app.running(text, self.at, stage)
 
-    def watch(self, job_dir: Path):
-        """Follow a guarded job's own report from here on."""
-        self.job_dir = job_dir
+    def watch(self, job_dir: Path, work: Path | None = None):
+        """Follow a guarded job's own report, or an agent's job folder, from here on. `work`: the run's work folder,
+        for an agent's job, whose saved work then also goes to the app while it runs."""
+        self.job_dir, self.work = job_dir, work
+
+    def save(self):
+        """Upload the stage's folder when the agent has paid for another turn since the last time."""
+        try:
+            turns = json.loads((self.job_dir / 'state.json').read_text())['turns']
+        except (OSError, ValueError):  # none yet, or caught in the middle of a write: next time
+            return
+        if turns == self.saved_turns or time.monotonic() - self.saved_at < self.save_every:
+            return
+        self.saved_at = time.monotonic()
+        try:
+            zipped, _ = saved_work.archive('build', self.work, paid_only=False, name=f'work-{self.checkpoints + 1}.zip')
+            files = self.app.upload([{'name': zipped.name, 'path': str(zipped)}])
+            self.app.running(self.last, self.at, self.stage, files)
+            zipped.unlink()
+        except (NotAccepted, NotCurrent, OSError) as e:  # the job goes on; the next turn tries again
+            say('work_not_saved', run=self.app.run_id, error=describe(e))
+            return
+        self.saved_turns, self.checkpoints = turns, self.checkpoints + 1
 
     def _loop(self):
         while not self._stop.wait(self.every):
             self.poll()
+            if self.work is not None:
+                self.save()
 
     def poll(self):
         new = self._pipeline_step()
@@ -292,8 +322,10 @@ class Progress:
             order = list(STEP_PLAIN)
             at = 0.05 + 0.9 * order.index(name) / len(order) if name in STEP_PLAIN else self.at
             self.step(STEP_PLAIN.get(name, OTHER_STEP) + (' (refining the design)' if attempt != '00' else ''), at)
+        elif self.stage == 'building' and self.job_dir and any(self.job_dir.glob('handover/try_*')):
+            self.step('Checking the piece', 0.5, 'checks')
         elif self.last and time.monotonic() - self.sent >= self.heartbeat:
-            self.step(self.last, self.at)
+            self.step(self.last, self.at, self.stage)
 
     def _pipeline_step(self):
         reports = sorted(self.job_dir.glob('attempts/*/job_report.json')) if self.job_dir else []
@@ -614,6 +646,21 @@ def read_spec(photo: Path, params: dict, provider=None):
     return U.understand(photo, provider=reader if piece == 'auto' else ToldReader(reader, piece)), reader.name
 
 
+def bought_reading(photo: Path, params: dict, work: Path, provider=None):
+    """read_spec, bought once per photo and piece: it is booked with the app as soon as it is there, and a later run of
+    the design takes it from the record."""
+    note = saved_work.folder('analyze', work) / 'ledger.json'
+    key = saved_work.key_of(photo, piece_type=params.get('piece_type'))
+    if note.exists() and (kept := json.loads(note.read_text()))['key'] == key:
+        return OrderReader(kept['spec']).read(), kept['how']
+    spec, how = read_spec(photo, params, provider)
+    note.parent.mkdir(parents=True, exist_ok=True)
+    note.write_text(json.dumps({'key': key, 'spec': spec.to_dict(), 'how': how}))
+    if keep := _module('tripo_generate').keep_records:           # set by booked_first while a stage runs
+        keep()
+    return spec, how
+
+
 def _module(name):
     import importlib
     return importlib.import_module(name)
@@ -621,7 +668,7 @@ def _module(name):
 
 # ---------------------------------------------------------------- stages
 
-def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=None, gate_method=None, **_):
+def stage_analyze(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, gate_method=None, **_):
     G, J, S, W = _module('photo_gate'), _module('job'), _module('stone_policy'), _module('weight')
     progress.step(STEP_PLAIN['photo_gate'], 0.1)
     g = G.check_many([photo], method=gate_method or params.get('gate_method') or 'auto')
@@ -629,7 +676,7 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=Non
         return {'status': 'needs_attention', 'message': ' '.join(g.requests),
                 'result': {'needs_attention': {'photo': True, 'reasons': g.requests}}}
     progress.step(STEP_PLAIN['understand'], 0.4)
-    spec, how = read_spec(photo, params, provider)
+    spec, how = bought_reading(photo, params, work, provider)
     karat = karat_of(params)
     size = size_of(params)
     progress.step(STEP_PLAIN['stone_options'], 0.7)
@@ -828,7 +875,9 @@ def take_up_saved_work(order: dict, stage: str, work: Path):
 
 
 def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
-                guard=None, vision=None, **_):
+                guard=None, vision=None, model=None, **_):
+    if agent_build_on():
+        return agent_build(photo, params, progress, work, deadline or Deadline.start(), model)
     order, wishes, outcomes = plan_changes(params)
     # what the design cannot answer is said before anything is built: a wish that was not understood changes nothing
     unread = [w for w in wishes if not run_job_takes('changes') or not _module('changes').read(w['text'])]
@@ -864,7 +913,7 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
         if params.get('judgments'):
             vision = J.RecordedVisionProvider(ROOT / params['judgments'])
         elif os.environ.get('ANTHROPIC_API_KEY'):
-            vision = J.AnthropicVisionProvider()
+            vision = _module('card_judge').CardJudge()
     calls = params.get('max_tripo_calls')
     job_dir = saved_work.folder('build', work)
     asks = {'order': {k: order.get(k) for k in ORDER_FIELDS}, 'spec': spec, 'wishes': wishes}
@@ -884,6 +933,112 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
         return finalizing(report)
     progress.step('Uploading your renders and files', 0.97)
     return finished_build(report, job_dir, params, work)
+
+
+def agent_build_on() -> bool:
+    """ENGINE_AGENT_BUILD: who makes a customer's build. Unset or 'off': the older pipeline. 'on': the jeweller agent."""
+    value = os.environ.get('ENGINE_AGENT_BUILD') or 'off'
+    if value not in ('on', 'off'):
+        raise ValueError(f"ENGINE_AGENT_BUILD is 'on' or 'off', not {value!r}")
+    return value == 'on'
+
+
+def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
+    """The jeweller agent's job folder for this order, with what a change round starts from (`saved`: the design's saved
+    build folder). -> the order as written. cutout.NotPlain when the photo cannot be used."""
+    H, L = _module('handed_over'), _module('jeweller.loop')
+    applied, wishes, _ = plan_changes(params)
+    asked = H.order_of(applied, size_of(applied))
+    if wishes:
+        asked['wishes'] = [w['text'] for w in wishes]
+    accepted = saved / saved_work.ACCEPTED
+    if accepted.is_dir():
+        asked['earlier'] = EARLIER
+    L.new_job(job_dir, photo, asked)
+    if accepted.is_dir():
+        for name in ('build.py', 'reading.yaml', 'sizes.yaml'):
+            if name != 'sizes.yaml' or (accepted / name).is_file():    # a piece accepted before sizes were listed
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if (accepted / 'piece.stl').is_file():                         # outside the bench: to measure against
+            shutil.copyfile(accepted / 'piece.stl', job_dir / 'accepted.stl')
+    elif params.get('changes'):
+        say('NO_ACCEPTED_PIECE', what='changes were asked and the piece starts from the photo')
+    return asked
+
+
+EARLIER = ('the customer accepted a piece before this request: your folder holds its `build.py` and `reading.yaml`. '
+           'Read `build.py` first and change only what the wishes ask. Do not start the piece again. '
+           'Before `hand_over`, call `brief` for this `reading.yaml` and `read` the skill pages it names.')
+
+
+def accepted_piece_opened(job_dir: Path) -> bool:
+    """True when the agent read the seeded build.py before it wrote over it, by its talk log."""
+    for talk in sorted(job_dir.glob('log/talk_*.jsonl'), key=lambda p: int(p.stem.split('_')[1])):
+        for line in talk.read_text(encoding='utf-8').splitlines():
+            for block in json.loads(line)['message']['content']:
+                if block.get('type') == 'tool_use' and block['input'].get('path') == 'build.py':
+                    return block['name'] == 'read'
+    return False
+
+
+def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadline: Deadline, model=None) -> dict:
+    """The build stage by the jeweller agent, in the design's saved work, so that a run that was lost goes on from its
+    last turn: nothing is bought twice, and time and money already spent count to the same limits."""
+    H, L, G = _module('handed_over'), _module('jeweller.loop'), _module('photo_gate')
+    cutout = _module('bench.cutout')
+    applied, wishes, _ = plan_changes(params)
+    variation = params.get('variation') or {}
+    if variation.get('image_url'):
+        photo = download(variation['image_url'], work / 'input' / 'variation')
+        photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
+    build = saved_work.folder('build', work)
+    saved_work.same_order(work, saved_work.key_of(photo, order={k: applied.get(k) for k in ORDER_FIELDS}, wishes=wishes))
+    job_dir = build / saved_work.AGENT
+    if not (job_dir / 'order.json').exists():                        # else the agent goes on where it was
+        progress.step(STEP_PLAIN['photo_gate'], 0.05, 'reading')
+        gate = G.check_many([photo], method=params.get('gate_method') or 'auto')
+        reasons = list(gate.requests) if not gate.ok else []
+        if not reasons:
+            try:
+                lay_job(job_dir, params, photo, build)
+            except cutout.NotPlain as e:
+                reasons = [str(e)]
+        if reasons:                                                  # the only decline (ledger #50)
+            return {'status': 'needs_attention', 'message': ' '.join(reasons),
+                    'result': {'needs_attention': {'photo': True, 'reasons': reasons, 'attempts': 1}}}
+    forms = build / saved_work.PAID['build'] / 'forms'               # under the records booked_first books
+    forms.mkdir(parents=True, exist_ok=True)
+    if not (job_dir / 'forms').exists():
+        (job_dir / 'forms').symlink_to(Path('..') / saved_work.PAID['build'] / 'forms')
+    state = job_dir / 'state.json'
+    used = json.loads(state.read_text())['seconds'] if state.exists() else 0
+    minutes = min(L.Limits.minutes, (used + max(deadline.stl_by - time.time(), 0)) / 60)
+    progress.step('Designing your piece', 0.1, 'building')
+    progress.watch(job_dir, work)
+    order = json.loads((job_dir / 'order.json').read_text())
+    model = model or _module('jeweller.model').Model()
+    ask = model.say
+
+    def ask_while_wanted(*a, **k):                                   # a replaced run pays for no more turns
+        if not progress.app.running(progress.last, progress.at, progress.stage):
+            raise NotCurrent('progress')
+        return ask(*a, **k)
+    model.say = ask_while_wanted
+    made = L.Job(job_dir, order, model, L.Limits(minutes=minutes)).run()
+    if 'earlier' in order:                                             # a change round: was the accepted piece used?
+        say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
+    if made['status'] != 'delivered':
+        return not_delivered(made)
+    progress.step('Drawing your pictures', 0.8, 'pictures')
+    H.render(job_dir, params.get('weight_version') or 'recommended')
+    if (job_dir / 'accepted.stl').is_file():                           # what changed, asked for or not
+        since = H.moved_since_accepted(job_dir)
+        (job_dir / 'against_accepted.json').write_text(json.dumps(since, indent=1))
+        say('against_accepted', run=progress.app.run_id, **since)
+    out = handed_over_build(job_dir, params, work)
+    H.keep_accepted(job_dir, build / saved_work.ACCEPTED)
+    progress.step('Uploading your renders and files', 0.97, 'pictures')
+    return out
 
 
 STAGE_FNS = {'analyze': stage_analyze, 'variations': stage_variations, 'build': stage_build}
@@ -968,8 +1123,9 @@ def run_stage(app: App, work: Path, **kw) -> dict:
                 out = STAGE_FNS[stage](photo, params, progress, work=work, deadline=deadline, **kw)
                 if out.get('files'):
                     out['files'] = app.upload(out['files'])
-                if stage == 'build' and out['status'] == 'done':
-                    out['files'] += upload_saved_work(app, stage, work, done=True)
+                agent = (work / 'build' / saved_work.AGENT).exists()
+                if stage == 'build' and (out['status'] == 'done' or agent and out['status'] != 'finalizing'):
+                    out['files'] = out.get('files', []) + upload_saved_work(app, stage, work, done=True)
             report = None if out['status'] == 'finalizing' else app.finish(**out)
         except NotCurrent:
             raise
@@ -1046,26 +1202,17 @@ def prepare(app: App, job_dir: Path, work: Path):
         raise SystemExit('only a build can be prepared')
     if (job_dir / 'order.json').exists():
         raise SystemExit(f'{job_dir} already holds a job: give an empty folder')
-    H, L = _module('handed_over'), _module('jeweller.loop')
     params = order['params']
-    applied, wishes, _ = plan_changes(params)
-    asked = H.order_of(applied, size_of(applied))
-    if wishes:
-        asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
     url = (params.get('variation') or {}).get('image_url') or order['photo_url']
-    L.new_job(job_dir, download(url, work / 'input' / 'photo'), asked)
+    photo = download(url, work / 'input' / 'photo')
     with tempfile.TemporaryDirectory(dir=work) as tmp:           # a change round edits the piece the customer accepted
         take_up_saved_work(order, 'build', Path(tmp))
-        accepted = saved_work.folder('build', Path(tmp)) / saved_work.ACCEPTED
-        forms = saved_work.folder('build', Path(tmp)) / saved_work.PAID['build'] / 'forms'
+        saved = saved_work.folder('build', Path(tmp))
+        asked = lay_job(job_dir, params, photo, saved)
+        forms = saved / saved_work.PAID['build'] / 'forms'
         if forms.is_dir():                                       # bought once per design; they count to the job's cap
             shutil.copytree(forms, job_dir / 'forms')
-        for name in ('build.py', 'reading.yaml'):
-            if accepted.is_dir():
-                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
-        if params.get('changes') and not accepted.is_dir():
-            say('NO_ACCEPTED_PIECE', run=app.run_id, what='changes were asked and the piece starts from the photo')
-    say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(wishes))
+    say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(asked.get('wishes', [])))
 
 
 def save_design(app: App, order: dict, job_dir: Path, work: Path, accepted: bool) -> list[dict]:

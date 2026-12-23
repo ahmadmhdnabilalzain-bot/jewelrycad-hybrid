@@ -496,3 +496,7 @@ Added to ledger #118. (about 16:46 UTC)
 > how are the upgrades going.
 
 Answered about 16:47 UTC: three merges, the first in its last tests; 140 of 165 findings fixed; no finished piece proven yet; what is new and what is still weak.
+
+> any sub session waiting on you?
+
+Answered about 17:43 UTC: none on me; one (gaps A) waits for the founder's own go-ahead to open the designer practice files in `training_originals.zip`, to be typed in that session. Not given yet.

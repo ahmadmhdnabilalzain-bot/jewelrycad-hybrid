@@ -11,6 +11,7 @@ import export
 import manifold3d as m3d
 import numpy as np
 import seats
+from bench.solids import joined as _union
 
 PX_PER_MM, CENTRE_PX = 27.2, (1733.0, 1190.0)
 BALL_SEG = 72
@@ -82,10 +83,6 @@ def _ball(p, r: float) -> m3d.Manifold:
 def _bar(a, b, d: float) -> m3d.Manifold:
     """A round bar with round ends."""
     return m3d.Manifold.batch_hull([_ball(a, d / 2), _ball(b, d / 2)])
-
-
-def _union(solids) -> m3d.Manifold:
-    return m3d.Manifold.batch_boolean(list(solids), m3d.OpType.Add)
 
 
 def collars(middle, axis) -> list[m3d.Manifold]:

@@ -234,3 +234,23 @@ earlier:
   NOTESA-10: [partly, "engine/complex_seats.py:1034 still says 21.85"]
   NOTESA-11: [open, "engine/shank.py:1552 resize_two_bore has no caller but test_shank_figures.py:75"]
   WEB-29: [fixed, "engine/shank.py:42 UK_C0 = 37.5"]
+status:
+  CS-01: [fixed, 28087dc9, "engine/bench/test_sign_off_complete.py test_a_hung_piece_with_no_ordered_size_is_not_signed_off"]
+  CS-02: [fixed, cddda431, "engine/test_final_check.py test_a_hollow_with_no_way_out_for_a_2mm_probe"]
+  CS-03: [fixed, 48327b8, "on fix-23, not on this branch: engine/test_bench_stone_plan.py (stone_plan refuses floating or too-deep set-after stones, in mm)"]
+  CS-04: [fixed, 4e81bfc7, "engine/bench/test_sign_off_complete.py test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed"]
+  CS-05: [fixed, 3a65d077, "engine/bench/test_sign_off_written.py test_a_wall_under_what_a_casting_service_takes_is_noted (a note; the 0.18 fail floor is kept)"]
+  CS-06: [fixed, 23fbe16a, "engine/bench/test_sign_off_written.py test_a_slit_inside_one_casting_that_metal_would_fill_is_noted (a note, not a refusal)"]
+  CS-07: [open, "moved to slice 05 by the lead (engine/cad/heads.py, quality.py)", 60]
+  CS-08: [fixed, 234a118d, "engine/bench/test_sign_off_complete.py test_the_alloy_filed_is_the_alloy_weighed"]
+  CS-09: [fixed, 73b5cc8d, "engine/bench/test_sign_off_written.py test_the_weight_the_files_state_is_checked_against_the_stl"]
+  CS-10: [fixed, 959ba1bf, "engine/bench/test_sign_off_written.py test_a_gold_nobody_makes_is_refused_when_the_order_is_taken"]
+  CS-11: [fixed, 3a65d077, "engine/bench/test_sign_off_complete.py test_soft_gold_is_told_to_the_factory"]
+  CS-12: [fixed, 4a158164, "engine/bench/test_sign_off_complete.py test_castability_is_judged_on_the_written_file_not_the_built_mesh"]
+  CS-13: [fixed, 99f515de, "engine/bench/test_sign_off_written.py test_a_flat_thin_sheet_is_not_called_lumpy"]
+  CS-14: [fixed, 647d0594, "engine/test_lighten.py test_engine_vents_are_2mm_or_the_back_is_open (sculpt.py changed too, its own tests green)"]
+  CS-15: [fixed, 46ce760b, "tools/test_knowledge_all.py check_printers (validate.py refuses another machine's row unless the note names it, and an xy_um outside its row); d3324b98 had removed the two citations"]
+  CS-16: [open, "handed to fix-23; sign-off now also runs the analyses after the export, so it is slower than audited", 40]
+# AFTER THE MERGE of group 7 (engine/bench/standard.py): checklist.sign_off takes the reading's elements and adds
+# bench.standard.sign_off_lines(metal, elements) to its notes, never to failing. Written on claude/master-e-designer-standard
+# (a1ac6a05); not added here because the import would break this branch.
