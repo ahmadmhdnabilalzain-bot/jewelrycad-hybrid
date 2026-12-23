@@ -110,9 +110,8 @@ Mistakes already made:
   versions side by side before calling the lighter one the same piece. A clean one: loft one cutter from smoothed sections
   round the finger, wide enough to cover the whole old recess, and hand it over as `lighter=` (CB01: 14.6 % less gold). And `Piece.photo_stones`: `None` means not counted;
   `[]` means the photo shows no stone, and the sign-off then fails every stone set.
-
-- `pave(gap_mm=.06)` does not promise 0.05 mm between the finished stones: on CB01's curved head 22 pairs came out at 0.031
-  to 0.047. Run `stone_gap.problems(stones)` right after the pave, before any reader sees the piece.
+- `pave` keeps the sign-off's least gap (`stone_gap.FLOOR_MM`) on the finished stones since 2026-12-23: it nudges them apart
+  and names in `report['changed_for_gap']` any it had to make smaller or leave out. A pave laid before that is laid again.
 
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
 
