@@ -80,10 +80,34 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
         # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
         # (crown 35 deg, pavilion 41 deg): they lie nearer the axis than half the width, so it is cut shallower
-        'lozenge': (0.62, 0.11, 0.03, 0.36)}
+        'lozenge': (0.62, 0.11, 0.03, 0.36),
+        # calibrated step-cut fancies: no published proportion range (grade C: measure the stone, ask the caster)
+        'hexagon': (0.65, 0.12, 0.03, 0.45), 'kite': (0.62, 0.11, 0.03, 0.40), 'trapezoid': (0.65, 0.12, 0.03, 0.45),
+        'halfmoon': (0.62, 0.12, 0.03, 0.45)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
 TRILLION_BOW = 0.10  # a trillion's sides swell by this share of their length
+TRAPEZOID_NARROW = 0.6  # a trapezoid's short end / its wide end (grade C: calibrated pairs run 0.5-0.7)
+KITE_SHOULDER = 1 / 3   # a kite's side corners, this share of its length from its tail
+
+
+def cut_corners(shape, L, W):
+    """The corners of a straight-sided cut, counter-clockwise, length along x: a hexagon's points on x; a kite's long
+    point at +x; a trapezoid's wide end at -x."""
+    a, b = L / 2, W / 2
+    if shape == 'hexagon':
+        return np.array([(a, 0.0), (a / 2, b), (-a / 2, b), (-a, 0.0), (-a / 2, -b), (a / 2, -b)])
+    if shape == 'kite':
+        x = -a + KITE_SHOULDER * L
+        return np.array([(a, 0.0), (x, b), (-a, 0.0), (x, -b)])
+    return np.array([(a, -TRAPEZOID_NARROW * b), (a, TRAPEZOID_NARROW * b), (-a, b), (-a, -b)])
+
+
+def _sides(corners, n):
+    """About n points round a polygon, the same number on each side, every corner among them."""
+    k = max(n // len(corners), 2)
+    u = np.arange(k)[:, None] / k
+    return np.vstack([p * (1 - u) + q * u for p, q in zip(corners, np.roll(corners, -1, axis=0))])
 CABOCHON_DOME = 0.4  # dome height / width of a cabochon gem body (engine/inlays.py CAB_DEPTH)
 
 
@@ -377,6 +401,13 @@ def _outline(shape, L, W, n=64):
         # pear 8 % in its own bezel); point at +x
         import seats
         return seats.stone_outline(shape, L, W, n)
+    if shape in ('hexagon', 'kite', 'trapezoid'):
+        return _sides(cut_corners(shape, L, W), n)
+    if shape == 'halfmoon':  # half an ellipse on its flat side, the flat towards -y
+        u = np.linspace(0, np.pi, n // 2, endpoint=False)
+        flat = np.linspace(-L / 2, L / 2, n // 2, endpoint=False)
+        return np.vstack([np.c_[L / 2 * np.cos(u), W * np.sin(u) - W / 2],
+                          np.c_[flat, np.full(n // 2, -W / 2)]])
     if shape == 'cushion':
         e = 2 / 4
         return np.c_[L / 2 * np.sign(c) * np.abs(c) ** e, W / 2 * np.sign(s) * np.abs(s) ** e]

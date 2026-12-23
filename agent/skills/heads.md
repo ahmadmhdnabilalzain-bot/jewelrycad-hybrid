@@ -40,6 +40,13 @@ is the shallow bezel, an open window, a lower wall below the culet and posts joi
 at least 0.4. It stands on the band like any head; on a deep stone over a narrow band the band fills the middle of
 the window, so look at the side view.
 
+## Cornered fancy cuts: hexagon, kite, trapezoid, half-moon
+`heads.claw_head` and `heads.bezel_head` take these names. Length along x and never under the width, 1.2 to 10 mm wide.
+A kite's long point is at +x, a trapezoid's wide end at -x, a half-moon's flat side at -y. Depths are not published
+for these cuts (grade C): measure the real stone and ask the caster. A stone about 5 wide and 9 or more long on a
+narrow band (2.4) shaves the band under its light hole to slivers: widen the band or lift the head. Briolettes are
+not built.
+
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
 with filleted corners mean a sheet; round wires crossing mean wires. On rg193 two judges refused thin wires and then

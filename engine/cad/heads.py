@@ -45,6 +45,8 @@ CUTS = {**export.CUTS, "cabochon": (0.0, export.CABOCHON_DOME, 0.0, 0.0)}
 SHAPES = tuple(CUTS)
 SQUARE_CORNER = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # chamfer / W
 SQUARE = ("round", "asscher")  # cuts as long as they are wide
+CORNERED_FANCY = ("hexagon", "kite", "trapezoid", "halfmoon")
+CORNERED_FANCY_MM = (1.2, 10.0)  # width; proven (cad/test_heads small heads, cad/test_new_cuts)
 
 HEAD_RULES = {
     "fit": 0.03,              # seat = girdle + 0.03 all round (stone_policy cip_fit; setters cut 0.02–0.05)
@@ -75,6 +77,12 @@ HEAD_RULES = {
 def dims(shape: str, L: float, W: float) -> tuple[float, float]:
     if shape not in CUTS:
         raise PlanGap(f"no head for the cut {shape!r}; known: {', '.join(SHAPES)}")
+    if shape in CORNERED_FANCY:
+        if not CORNERED_FANCY_MM[0] - 1e-9 <= W <= CORNERED_FANCY_MM[1] + 1e-9:
+            raise PlanGap(f"a {shape} is proven {CORNERED_FANCY_MM[0]:g} to {CORNERED_FANCY_MM[1]:g} mm wide, not "
+                          f"{W:g}: size the stone inside that")
+        if L < W - 1e-9:
+            raise PlanGap(f"a {shape}'s length runs along x and is at least its width: give L >= W, not {L:g} x {W:g}")
     return (W, W) if shape in SQUARE else (float(L), float(W))
 
 
@@ -267,7 +275,7 @@ class Claw:
 CLAW_COUNTS = {"round": tuple(range(3, 13)), "oval": (4, 6, 8), "cushion": (4, 6, 8), "pear": (3, 4, 5, 6, 7),
                "marquise": (4, 6, 8), "heart": (3, 5, 6), "trillion": (3, 6), "princess": (4, 6, 8),
                "emerald": (4, 6, 8), "radiant": (4, 6, 8), "asscher": (4, 8), "baguette": (4, 6),
-               "lozenge": (4,)}
+               "lozenge": (4,), "hexagon": (4, 6), "kite": (4,), "trapezoid": (4,), "halfmoon": (3, 4, 5)}
 SIX_FROM_LW = 1.2  # six claws on a cornered stone: its corners and the middles of its long sides, on a long one only
 V_ARM = 1.1        # a V claw's arms run this far along the outline each way, x the claw's diameter
 
@@ -332,6 +340,14 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
         got = [facing(0, "v")] + ([facing(180, "v")] if shape == "marquise" else []) + [facing(t) for t in sides]
     elif shape == "lozenge":
         got = [facing(t, "v") for t in (0, 90, 180, 270)]
+    elif shape in ("hexagon", "kite", "trapezoid"):  # on its corners; four on a hexagon leave its two points free
+        corners_xy = export.cut_corners(shape, L, W)
+        if shape == "hexagon" and n == 4:
+            corners_xy = corners_xy[[1, 2, 4, 5]]
+        got = [facing(math.degrees(math.atan2(y, x)), "v") for x, y in corners_xy]
+    elif shape == "halfmoon":  # a V on each end of the flat side, round claws on the arc
+        ends = math.degrees(math.atan2(-b, a))
+        got = [facing(t, "v") for t in (ends, 180 - ends)] + [facing(t) for t in {3: (90,), 4: (60, 120), 5: (45, 90, 135)}[n]]
     elif shape == "trillion":
         got = [facing(t, "v") for t in (0, 120, 240)] + ([facing(t) for t in (60, 180, 300)] if n == 6 else [])
     else:

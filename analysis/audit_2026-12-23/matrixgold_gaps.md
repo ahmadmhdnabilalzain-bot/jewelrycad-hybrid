@@ -19,7 +19,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 
 | Tool (theirs) | What it does | Our call | Proven, test | State | Photos | Who |
 |---|---|---|---|---|---|---|
-| Gem loader [gvGem] | a stone of a cut and size | `export.Stone` (export.py:91), cuts export.py:74 | 13 cuts + cabochon, `test_export` | PARTLY: no kite, half-moon, trapezoid, hexagon, briolette | round 23, cabochon 5, pear 3, marquise 2, baguette 2, asscher 1, mixed 1; the five missing 0 | B |
+| Gem loader [gvGem] | a stone of a cut and size | `export.Stone` (export.py:91), cuts export.py:74 | 17 cuts + cabochon, `test_export` | PARTLY: no briolette; hexagon, kite, trapezoid, half-moon 1.2-10 mm wide, `cad/test_new_cuts` | round 23, cabochon 5, pear 3, marquise 2, baguette 2, asscher 1, mixed 1; the five added or missing 0 | B |
 | Gem creator (custom cut from a curve) | stone from any outline | none | - | MISSING | - | B |
 | Gem cutter / seat [gvGemCutter] | seat and light hole | `cad/heads.seat_cutter:206`, `seats.fancy_seat:926` | 1.2-10 mm, `cad/test_heads`, `test_single_seats` | HAVE (our 13 cuts) | every stone | B |
 | Micro prong cutter [gvMicroProngCutter] | bur cuts between melee | `bench/pave` `_cutters:819`, `_bright_cut:1061` | 0.8-2, `bench/test_pave` | PARTLY: inside pavé only, no cutter along a picked row | - | pave |
@@ -87,7 +87,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 1. **Prongs placed freely on a stone's outline**, shared between stones (7 prong pieces).
 2. **Channel walls along any path** (N1, N3; also eternity).
 3. **Gallery under a bezel** (bezel is the commonest holder, 11).
-4. **New cuts** hexagon, kite, trapezoid, half-moon, briolette: gem, seat, head (0 photos; on the founder's list).
+4. **New cuts** hexagon, kite, trapezoid, half-moon, briolette: gem, seat, head (0 photos; on the founder's list). Hexagon, kite, trapezoid, half-moon built; briolette not.
 5. **Fancy-cut pavé** and **shared-prong eternity** (0 and 1).
 6. **Invisible setting**, last (0).
 
