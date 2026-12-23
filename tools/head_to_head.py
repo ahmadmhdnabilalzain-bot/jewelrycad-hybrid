@@ -199,7 +199,7 @@ def draw(mesh: trimesh.Trimesh, photo, cam: Camera, out: Path, box, size: int, s
     how = dict(colour='yellow', size=size, samples=samples)
     made = look.render(mesh, [], cam, out / 'gold', views=('photo',), room=look.photo_room(photo), **how)
     made |= look.render(mesh, [], cam, out / 'free', views=('front', 'top', 'side', 'back'), box=box, **how)
-    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo.filename)), out / 'close', views=('photo',),
+    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo)), out / 'close', views=('photo',),
                                 room=look.photo_room(photo), **how)['photo']
     made['matt'] = look.render(mesh, [], cam, out / 'matt', views=('photo',),
                                light={'clock': 10.5, 'above_deg': look.RAKING_DEG}, **how)['photo']
