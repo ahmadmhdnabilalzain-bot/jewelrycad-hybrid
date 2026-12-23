@@ -18,6 +18,8 @@ rows from casting_rules):
 - **Weight** of the same model goes with density: platinum 950 is 2.0 x silver. Quote each metal from `weights_g`.
 - No opened page gives a platinum or silver claw or bezel size: write yours on the spec sheet as ours, for the caster
   and setter to confirm.
+- **Weight before design:** `python -m bench.estimate` gives grams of a band, hoop, tube or plate from the sizes alone;
+  run it when the order names a weight or a price, and change width, thickness or hollow before any modelling.
 - **One model for two metals**: build to the thicker floor of the two (judgement).
 - **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls
   down to the floor. Never take it from claws, shank bottom or hinges (judgement).

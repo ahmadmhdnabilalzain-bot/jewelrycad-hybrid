@@ -5,6 +5,7 @@
 everything:                    # said for every piece
   size:                        # how far the sizes can be trusted, and what to ask
     - 'agent/skills/measuring.md#7. How sure a size is from one front photo'
+    - engine/bench/estimate.py
   soft_gold:                   # said when the order is 21k or 22k
     - 'knowledge/expert/gold_production/engine_defaults.yaml#functional_parts.springs_clasp_tongues_lever_backs'
     - 'knowledge/expert/gold_production/engine_defaults.yaml#karat_multipliers.not_scaled'
