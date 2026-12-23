@@ -770,6 +770,22 @@ def finished_build(report: dict, job_dir: Path, params: dict, work: Path) -> dic
     return {'status': 'done', 'result': result, 'files': files + small}
 
 
+def handed_over_build(job_dir: Path, params: dict, work: Path) -> dict:
+    """finished_build for a job folder the jeweller agent handed over."""
+    H = _module('handed_over')
+    order = plan_changes(params)[0]
+    try:
+        report, extra, also = H.delivery(job_dir, order, size_of(order), work / 'handed_over')
+    except H.NotDeliverable as e:
+        raise SystemExit(f'not delivered: {e}') from e
+    out = finished_build(report, work / 'handed_over', params, work)
+    if out['status'] == 'done':
+        out['result'] |= extra
+        named = {f['name'] for f in out['files']}
+        out['files'] += [f for f in also if f['name'] not in named]
+    return out
+
+
 def finalizing(report: dict) -> dict:
     return {'status': 'finalizing', 'result': {'finalizing': {
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
@@ -982,11 +998,15 @@ def close(app: App, work: Path):
 
 
 def deliver(app: App, job_dir: Path, work: Path):
-    """Send a build a person finished: `job_dir` is a delivered guarded job. It passes the same checks as any other."""
+    """Send a build made outside this run: `job_dir` is a delivered guarded job, or a job folder the jeweller agent
+    handed over (handed_over.py). Either passes the same checks as any other."""
     order = app.order()
     if order['stage'] != 'build':
         raise SystemExit('only a build can be delivered')
-    out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
+    if (job_dir / 'result.json').exists():
+        out = handed_over_build(job_dir, order['params'], work)
+    else:
+        out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':
         raise SystemExit('not delivered: castability or the final renders are missing')
     app.finish(**{**out, 'files': app.upload(out['files'])})
