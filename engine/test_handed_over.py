@@ -11,6 +11,7 @@ import functools
 import hashlib
 import io
 import json
+import zipfile
 import math
 import os
 import re
@@ -18,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +32,7 @@ from jeweller import handbook
 import handed_over as H
 import render as R
 import saved_work
+from deadline import LIMIT_SECONDS, PICTURES_SECONDS
 import jeweller.loop as L
 from jeweller.form import Forms
 from jeweller.handover import Handover
@@ -144,7 +147,11 @@ def refused(job: Path, params: dict, work: Path, *said: str) -> None:
 
 def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path):
     refused(job, PARAMS, root / 'unrendered', 'catalogue renders')        # the workshop's pictures are never sold
-    H.render(job, 'recommended')
+    drawn = H.render(job, 'recommended')
+    # RJ-01: one 4000 px hero, the rest at the catalogue's size; all at 4000 did not fit the time
+    used = {f.stem: json.loads(f.read_text())['preset'] for f in (drawn / 'with_stones').glob('*.json')
+            if f.name != 'render_report.json'}
+    assert used.pop('hero') == 'final' and used and set(used.values()) == {'catalogue'}, used
     server, report = deliver(job, PARAMS, root / 'work')
     assert report['status'] == 'done', report
     result, files = report['result'], report['files']
@@ -247,6 +254,36 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
     told.write_text(json.dumps(rep))
     refused(lone, PARAMS, root / 'refused', 'lightweight', 'nothing comes out of it')
     print('ok test_a_folder_that_is_not_what_was_signed_off_is_refused')
+
+
+def test_pictures_that_run_out_of_time_keep_the_stl(job: Path, root: Path):
+    """RJ-01: a render that outlasts its time is stopped, with Blender, and said; the signed-off files stay."""
+    slow = copy_of(job, root / 'slow')
+    shutil.rmtree(slow / 'handover/try_1/catalogue')
+    stl = next((slow / 'handover/try_1/standard').glob('*.stl'))
+    signed, real, mark = stl.read_bytes(), R.render_job, root / 'blender.pid'
+
+    def never_ends(*a, **k):
+        child = subprocess.Popen(['sleep', '600'])      # Blender is a process of its own: it must stop too
+        mark.write_text(str(child.pid))
+        child.wait()
+
+    R.render_job = never_ends
+    try:
+        began = time.time()
+        try:
+            H.render(slow, 'recommended', by=began + 5)
+        except H.PicturesLate as e:
+            assert 'time' in str(e), e
+        else:
+            raise AssertionError('the pictures outlasted their time and nothing said so')
+    finally:
+        R.render_job = real
+    assert time.time() - began < 60
+    assert not os.path.exists(f'/proc/{mark.read_text()}/cwd'), 'the render process is still running'
+    assert stl.read_bytes() == signed
+    assert not list(slow.rglob('drawn.sha256')), 'an unfinished set must not be sold as drawn'
+    print('ok test_pictures_that_run_out_of_time_keep_the_stl')
 
 
 def test_the_order_goes_in_as_the_customer_left_it(root: Path):
@@ -385,6 +422,33 @@ def test_a_replaced_run_makes_no_more_model_calls(root: Path):
     print('ok test_a_replaced_run_makes_no_more_model_calls')
 
 
+def test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root: Path):
+    """JB-05: the drawing gets the run's time limit, and the signed-off piece is saved before it starts."""
+    seen = []
+
+    def late(job_dir, version, by=None):
+        seen.append(('drawn', by))
+        raise H.PicturesLate('the recommended pictures are not finished; the signed-off files are kept')
+
+    real = H.render, H.keep_accepted, L.Job.run
+    events, say = [], C.say
+    C.say = lambda event, **k: events.append(event) or say(event, **k)
+    H.render, H.keep_accepted = late, lambda job_dir, to: seen.append(('kept', None))
+    L.Job.run = lambda self: {'status': 'delivered'}
+    began = time.time()
+    try:
+        _, out = build_run(root, 'late', Scripted())
+    finally:
+        H.render, H.keep_accepted, L.Job.run = real
+        C.say = say
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert out['report']['status'] == 'finalizing', out
+    assert 'PICTURES_LATE' in events and 'stage_broke' not in events, events
+    assert [what for what, _ in seen] == ['kept', 'drawn'], seen
+    assert began < seen[1][1] <= time.time() + LIMIT_SECONDS + PICTURES_SECONDS, seen
+    print('ok test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept')
+
+
 def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
     """A change round must edit the accepted piece: the talk log shows whether it was read before it was written over."""
     def talk(name, *calls):
@@ -423,6 +487,50 @@ def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Pa
     shutil.copyfile(root / 'kept/piece.stl', again / 'accepted.stl')
     assert H.moved_since_accepted(again)['new_or_moved']['share'] == 0
     print('ok test_what_a_change_round_moved_is_measured_against_the_accepted_file')
+
+
+def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job: Path, root: Path):
+    """JB-05: pictures that outlast the job's clock are stopped by the run itself, which hands the order to us,
+    says what is missing; the record says where the time went."""
+    class Delivered:                                                # the agent is done: what it handed over is there
+        def __init__(self, folder, *a):
+            self.folder = folder
+
+        def run(self):
+            shutil.copytree(job / 'handover', self.folder / 'handover')
+            shutil.rmtree(self.folder / 'handover/try_1/catalogue', ignore_errors=True)
+            attempt = str(self.folder / 'handover/try_1')
+            (self.folder / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': attempt}))
+            return {'status': 'delivered'}
+
+    real_job, real_render = L.Job, R.render_job
+
+    def slow(*a, **k):
+        subprocess.run(['sleep', '90'])                             # the planted slow step
+        return real_render(*a, **k)
+
+    events, said = [], C.say
+    C.say = lambda event, **k: (events.append(event), said(event, **k))
+    L.Job, R.render_job = Delivered, slow
+    before = 60 * 60 + 15 * 60 - 40                                 # the job's clock: 40 s of picture time are left
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - before)
+    try:
+        began = time.time()
+        server, out = build_run(root, 'slow_run', Scripted())
+    finally:
+        L.Job, R.render_job, C.say = real_job, real_render, said
+        os.environ.pop('ENGINE_STARTED_AT')
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s for the slow step'
+    assert out['report']['status'] == 'finalizing', out               # never a failure to the customer
+    assert 'PICTURES_LATE' in events, events                          # written in the run's log
+    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
+        names = z.namelist()
+        times = json.loads(z.read('agent/times.json'))
+    assert any(n.startswith('agent/handover/try_1/standard/') and n.endswith('.stl') for n in names), names
+    assert {'photo_check', 'design', 'pictures'} <= set(times['seconds']), times
+    assert {'sign_off', 'judge', 'lighter'} <= set(times['hand_overs'][0]), times
+    print('ok test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept')
 
 
 def test_a_mistyped_setting_is_not_taken_for_off():
@@ -485,7 +593,8 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
 
 
 if __name__ == '__main__':
-    R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
+    for name in ('final', 'catalogue'):
+        R.PRESETS[name] = R.PRESETS[name] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
@@ -493,9 +602,12 @@ if __name__ == '__main__':
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
         test_a_replaced_run_makes_no_more_model_calls(root)
+        test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
         test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
         test_what_a_change_round_moved_is_measured_against_the_accepted_file(job, root)
+        test_pictures_that_run_out_of_time_keep_the_stl(job, root)
+        test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job, root)

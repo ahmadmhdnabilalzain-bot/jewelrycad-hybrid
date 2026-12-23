@@ -70,8 +70,8 @@ def test_the_catalogue_has_one_large_hero():
         assert [s for s in shots if s.preset == "final"] == shots[:1] and shots[0].view == R.HERO_VIEWS[kind][0]
         assert {s.preset for s in shots[1:]} == {"catalogue"}
         assert 2 <= sum(s.option == RS.METAL_ONLY for s in shots) <= 3
-    assert R.PRESETS["final"]["size"] == 4000 and R.PRESETS["catalogue"]["size"] == 2048
-    assert R.pixel_floors("final") == (3000, 2500) and R.pixel_floors("catalogue") == (1536, 1280)
+    assert R.PRESETS["final"]["size"] == 4000 and R.PRESETS["catalogue"]["size"] == 3000  # row 53: 3000 px or more
+    assert R.pixel_floors("final") == (3000, 2500) and R.pixel_floors("catalogue") == (2250, 1875)
 
 
 def test_runners_share_the_list_and_resume():

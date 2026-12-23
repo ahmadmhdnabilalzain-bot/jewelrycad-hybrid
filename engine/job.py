@@ -1401,14 +1401,15 @@ def _skip_render(why):
     raise Skip(f'skipped: {why}; it cannot be delivered, so no catalogue renders')
 
 
-def step_check_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+def step_check_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, inlays=()):
     """The check renders (engine/render_schedule.py stage 1): the four small views the verdict is taken from."""
     R = module('render')
     if R is None or not hasattr(R, 'job_piece') or R.find_blender() is None:
-        return step_render(mesh, gems, job_dir, gold_colour, karat, render_kwargs)  # the stub's views, as before
+        return step_render(mesh, gems, job_dir, gold_colour, karat, render_kwargs, inlays)  # the stub's views, as before
     import render_schedule
     kw = {k: v for k, v in (render_kwargs or {}).items() if k in ('exposure', 'reframe', 'kind', 'conventional')}
-    piece = R.job_piece(mesh, gems, metal=gold_colour, karat=karat, name=job_dir.name, invent_stones=False, **kw)
+    piece = R.job_piece(mesh, gems, metal=gold_colour, karat=karat, name=job_dir.name, invent_stones=False,
+                        inlays=inlays, **kw)
     files, rep = render_schedule.render_checks(piece, job_dir / 'renders', R.vision_provider())
     return files, _blender_record(rep, files, job_dir)
 
@@ -1427,7 +1428,7 @@ def _blender_record(rep, files, job_dir):
             'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
 
 
-def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, sub='renders'):
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, inlays=(), sub='renders'):
     out_dir = job_dir / sub
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
@@ -1435,7 +1436,7 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
         # only the job's own stones (#285, #194): a detected seat the job did not fill stays empty and fails the
         # with-stones gate, so a render never shows a stone the spec sheet and the STL do not have
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             invent_stones=False, **(render_kwargs or {}))
+                             invent_stones=False, inlays=inlays, **(render_kwargs or {}))
         # render_job's two-option summary (#302, ledger #53): renders/with_stones/ and renders/metal_only/, one
         # gate per option; the verdict is catalogue only when both options are (#346)
         return files, _blender_record(json.loads((out_dir / 'render_report.json').read_text()), files, job_dir)
@@ -1456,11 +1457,12 @@ RENDER_INPUT = 'render_input.pkl'
 DEFERRED = 'deferred until the other checks pass (retry.guarded_job)'
 
 
-def step_defer_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+def step_defer_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, inlays=()):
     """run_job(render=False): keep what step_render needs, render later with render_deferred."""
     import pickle
     (job_dir / RENDER_INPUT).write_bytes(pickle.dumps({'mesh': mesh, 'gems': gems, 'gold_colour': gold_colour,
-                                                       'karat': karat, 'render_kwargs': render_kwargs}))
+                                                       'karat': karat, 'render_kwargs': render_kwargs,
+                                                       'inlays': list(inlays)}))
     raise Skip(DEFERRED)
 
 
@@ -1493,8 +1495,11 @@ def _render_saved(job_dir, step) -> dict:
     a = pickle.loads((job_dir / RENDER_INPUT).read_bytes())
     report = json.loads((job_dir / 'job_report.json').read_text())
     steps = Steps()
-    renders = steps.run('render', step, a['mesh'], a['gems'], job_dir, a['gold_colour'], a['karat'],
-                        a['render_kwargs'], required=False, module_name='render')
+    stl = (report.get('output', {}).get('files') or {}).get('stl')  # draw what was delivered; a job that wrote none keeps its mesh
+    mesh = trimesh.load(job_dir / stl, force='mesh') if stl else a['mesh']
+    renders = steps.run('render', step, mesh, a['gems'], job_dir, a['gold_colour'], a['karat'],
+                        a['render_kwargs'], a.get('inlays', ()),  # a folder saved before the fills were kept has none
+                        required=False, module_name='render')
     rec = steps.records[0]
     if step is step_render:
         if rec['status'] == 'failed':
@@ -2408,15 +2413,6 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             # its seats are exactly its placements (graded by the quality gate: floating, missing seats), so the
             # render does not guess seats off the mesh (W1's spiral back bars read as 3 empty seats)
             render_kwargs = {**(render_kwargs or {}), 'conventional': True, 'seats': []}
-        doomed = attempt_failed(steps.records)
-        if doomed:  # castability or the quality gate already failed this attempt
-            renders = steps.run('render', _skip_render, doomed, required=False, module_name='render')
-        elif render:
-            renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
-                                required=False, module_name='render')
-        else:  # retry.guarded_job renders it once every other check passed (#361)
-            renders = steps.run('render', step_defer_render, mesh, gems, job_dir, colour, karat, render_kwargs,
-                                required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         FN, k = _need('factory_notes', 'main'), int(karat.rstrip('k'))
@@ -2450,6 +2446,16 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if spots:
             meta['thinnest_spot_mm'] = min(spots)
         files = steps.run('export', step_export, job_dir, mesh, gems, meta, inlay_solids, module_name='export')
+        doomed = attempt_failed(steps.records)
+        if doomed:  # castability or the quality gate already failed this attempt
+            renders = steps.run('render', _skip_render, doomed, required=False, module_name='render')
+        elif render:  # drawn from the written file: what the customer gets, not the mesh in memory
+            stl = (files or {}).get('stl')
+            renders = steps.run('render', step_render, trimesh.load(stl, force='mesh') if stl else mesh, gems, job_dir,
+                                colour, karat, render_kwargs, inlay_solids, required=False, module_name='render')
+        else:  # retry.guarded_job renders it once every other check passed (#361)
+            renders = steps.run('render', step_defer_render, mesh, gems, job_dir, colour, karat, render_kwargs, inlay_solids,
+                                required=False, module_name='render')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
         # the claim is the delivered file's (export read it back), not the in-memory mesh's index topology
         integ = next((r['report'].get('stl_integrity') for r in reversed(steps.records)
