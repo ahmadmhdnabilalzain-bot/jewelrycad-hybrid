@@ -88,6 +88,22 @@ def test_printer_detail_at_every_size():
         assert detail["pass"], (part.meta["kind"], part.meta["stone_d"], detail["failing"])
 
 
+def test_rim_rails():
+    """rim=True, the designer's narrow tile: a wire RIM_W wide along each long side, the stones and beads inside."""
+    for width, length, d in ((2.6, 10.0, 0.9), (6.0, 8.0, 1.5)):
+        part = H.pave_field(width, length, d, rim=True)
+        mesh = seats.manifold_to_trimesh(finished(part))
+        v = mesh.vertices
+        for side in (-1, 1):
+            rail = v[abs(v[:, 1] - side * (width / 2 - H.RIM_W / 2)) < 0.05]
+            top = rail[abs(rail[:, 2] - H.RIM_W / 2) < 0.02]
+            assert top[:, 0].min() < -length / 2 + 0.2 and top[:, 0].max() > length / 2 - 0.2, (d, "no rail")
+        assert max(abs(s.position[1]) for s in part.stones) + d / 2 <= width / 2 - H.RIM_W, (d, "stone under rim")
+        detail = Q.detail_check(mesh)
+        assert detail["pass"], (d, detail["failing"])
+    refused(lambda: H.pave_field(2.0, 10.0, 0.9, rim=True), "width")
+
+
 def main():
     for name, f in list(globals().items()):
         if name.startswith("test_"):

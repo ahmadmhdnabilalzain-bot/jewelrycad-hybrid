@@ -890,19 +890,25 @@ def _pave_room(name: str, what: str, have: float, d: float) -> None:
         raise PlanGap(f"{name}: {what} {have:.2f} mm, a {d:g} mm stone and its beads need {need:.2f}")
 
 
+RIM_W = seats.ROW["rail_min"]  # a pave rim wire: the designer floor for a rail
+
+
 def pave_field(width: float, length: float, stone_d: float, plate: float | None = None,
-               karat: int = 18, material: str = "diamond", name: str = "pave") -> Part:
+               karat: int = 18, material: str = "diamond", name: str = "pave", rim: bool = False) -> Part:
     """A pavé plate width × length (along x) with hex-packed melee: each stone in a real seat (cone + hole), four
     shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. A curved
-    field on a band is `pave_band`."""
+    field on a band is `pave_band`. rim: a wire RIM_W wide along each long side, the field inside them (a designer's
+    narrow tile). The metal passes the 3M-face budget (detail_metrics.DELIVER_FACES) from about 22 mm square of
+    0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit."""
     d = float(seats.snap_stone(stone_d))
-    _pave_room(name, "width", width, d)
+    inner = width - 2 * RIM_W if rim else width  # what the stones and beads have
+    _pave_room(name, "width inside the rim" if rim else "width", inner, d)
     _pave_room(name, "length", length, d)
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
     bd = seats.bead_diameter(d)
     edge = bd * 0.6 + 0.1
-    rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
+    rows = max(1, int((inner - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     per = max(1, int((length - 2 * edge - d) // pitch) + 1)
     zs, seat_kw = pave_seat(d)  # the seat plane: rg154's cone 0.05 under the plate top
     pts = []
@@ -922,7 +928,7 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     sites = []
     lean = bead_lean(d, bd)
     reach = d / 2 + bd / 2 - lean
-    hx, hy = length / 2 - edge * 0.6, width / 2 - edge * 0.6
+    hx, hy = length / 2 - edge * 0.6, inner / 2 - edge * 0.6
     line = np.linalg.matrix_rank(pts - pts.mean(0), tol=1e-6) < 2  # one row, or one stone to a row: no triangles
     if line or pitch / math.sqrt(3) > reach:  # or large stones: the triangle centres are out of a bead's reach
         sites = [np.clip(q, [-hx, -hy], [hx, hy]) for q in _between(pts, pitch, d, bd, lean)]
@@ -937,9 +943,13 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     body = cq.Workplane("XY").box(length, width, plate).translate((0, 0, -plate / 2))
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
     beads = [_bead(st, bd, zs + bead_top(d, zt - zs, bd), -plate / 2, _pave_bead_n(d)) for st in sites]
+    if rim:  # half sunk in the plate, flush with its sides
+        r = RIM_W / 2
+        wire = m3d.Manifold.cylinder(length, r, r, K.segments(r), center=True).rotate([0, 90, 0])
+        beads += [wire.translate([0, side * (width / 2 - r), 0]) for side in (-1, 1)]
     body = K.union([_tessellated(body), *beads])
     return Part(name, "setting", body, stones, cutters=cutters,
-                meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),
+                meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(sites),
                       "pitch": round(pitch, 3), "bead_d": round(bd, 3)})
 
 
@@ -960,7 +970,8 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     `thickness`, `width` along the finger, `arc_deg` of arc centred `centre_deg` from the top), melee hex-packed in
     (arc length, y) on its outer surface, each stone in its own seat on the RADIAL normal with a light hole through to
     the finger side, and beads (on stems) at the lattice's triangle centres and along the two edges. A designer's
-    pavé shank or eternity band; arc_deg = 360 gives a full eternity."""
+    pavé shank or eternity band; arc_deg = 360 gives a full eternity. As pave_field, its faces grow with the stones:
+    over about 500 mm² of 0.8 mm paving the metal passes DELIVER_FACES."""
     d = float(seats.snap_stone(stone_d))
     r_in, r_out = id_mm / 2, id_mm / 2 + thickness
     pitch = seats.pave_pitch(d)
