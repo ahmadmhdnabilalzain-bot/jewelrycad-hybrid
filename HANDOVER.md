@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 18:57 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 19:29 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 **When the founder opens a session** (ledger #119): say how many questions the agent could not answer from the knowledge pool are open in
@@ -142,6 +142,14 @@ weight and size by kind; being filled. Then a new random sample, never the repai
 **Thin spots:** rg193 was signed castable with patches of 0.16 mm and only a note "the factory may refuse it". With no refunds that may not pass: 04 finds out what decides, then the rule gets stricter.
 **Surfaces (gaps A `27ce9bba`):** from a designer's file our surfaces match within 0.05 mm at worst, from a photo they are 0.8 to 2.5 mm off: the reading is the limit, not the tool.
 Third tip, newest: 27 3c6578f4 (final), 06 1392fe1e, 10 8f4ff32f (close step for remarks), 24 19c4a518 (green), gaps C 990780b7, gaps A 27ce9bba, 11 0daccb3f, 08 5af53f95 and 05 a27b7da7 (05 final about 20:25), 03 5f8340af. Heads: griffin 60ae1e0 and ram 29e4480 seen, both one more round, then two new judges each.
+
+**19:29 UTC:** second tip: 12's 21 files green, lead's 61 green (three red ones were faults in fixtures and lists, mended). 17 files left with 12, then it is published. The lead also runs about 200 files that stood in nobody's list. `tools/test_launch_gate_c.py`
+is NOT RUN: cut at two hours after eight full customer renders; 12 makes the test render small without changing the product.
+**Heads:** ram `b9d3f68` and griffin `fb9b56f` each went to two new Opus judges: MEND FIRST four times, "outline right, planes and edges melted". **Cause measured by sculptor 3:** smoothing passes after the forms are laid (a .3 mm ledge falls from 83 to 37 degrees) and
+forms that are bell-shaped (never steeper than 23 degrees); locks thin because distance was measured through space, not along the skin. Mended in `clay.py` by session B (smooth only the bare mass, a fold with a real edge, distance along the skin); one merged list per head.
+**Knowledge pool:** `ask` says NOT IN THE POOL (`121e1994`; 3 of 15 still slipped through, so the agent must also answer "fits: yes / beside / weak") and writes the miss into `<job>/misses.yaml` (01: `80650a5f`, `d92d3bd2`), which `tools/pool_gaps.py` lists. The 38.7 % is being worked off; no new number yet.
+**No hour limit:** 30 `b6ee6c88`, first part. **Arabic name pendants:** `8c891a89` not good enough (stalks, bars, scalloped underside); redone with letters and dots in direct contact, about 21:00.
+Third tip, new: 04 9cba76cd, gaps A 98a25e8c + 0423a872 (Patch, FlowAlongSrf), D 991eebae (final), 10 1bf67f73, 06 e5d0e183. Closed: 11, D. A stray branch `claude/eloquent-mccarthy-i5h0l3-tip2` was pushed by the lead by mistake; it can't be deleted from here; nothing uses it.
 
 ## 1. The goal
 
@@ -390,6 +398,9 @@ of what uses it, look at the pictures yourself, then push. Never push red.
 - **Excusing a case from a check because older "approved" pieces fail it.** Old sign-offs prove nothing: mend the piece, not the rule.
 - **Taking outline overlap for likeness.** Drafts scored .96 from the front and .18 from the side. Measure depth on shapes whose truth is known.
 - **Ordering sheets "photo beside ours" into this public repo.** One was pushed and erased. Only our own renders go in.
+
+- **Smoothing a sculpted form after its folds are laid**, and making folds out of bell curves: every edge melts. Smooth the bare mass first, then lay forms with a real edge.
+- **Testing only "the files a change can affect"**: the broken earring draft stood in nobody's list.
 
 **Rule for every fault found:** mend the cause in the shared tool, not in the one piece; add a test that fails on the old code; look for the same pattern
 elsewhere; if the agent could repeat it, write it into the page it must read. Not closed until all four are done or a reason is written down.
