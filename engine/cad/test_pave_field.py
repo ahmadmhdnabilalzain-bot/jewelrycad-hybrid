@@ -10,6 +10,7 @@ sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\",
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import detail_metrics as DM  # noqa: E402
 import seats  # noqa: E402
 from cad import heads as H, quality as Q  # noqa: E402
 from cad.types import Assembly, PlanGap  # noqa: E402
@@ -102,6 +103,24 @@ def test_rim_rails():
         detail = Q.detail_check(mesh)
         assert detail["pass"], (d, detail["failing"])
     refused(lambda: H.pave_field(2.0, 10.0, 0.9, rim=True), "width")
+
+
+def test_an_over_budget_union_drops_only_flat_splits():
+    """A 30 x 30 field of 0.8 stones was 5.33 M faces, over export's 5 M file cap. Over the 3 M budget the union
+    merges what the booleans split flat: same solid, same detail, under 3 700 faces a stone (4 002 before)."""
+    part = H.pave_field(8.0, 8.0, 0.8)
+    asm = Assembly()
+    asm.add(part)
+    whole, budget = asm.union(), DM.DELIVER_FACES
+    DM.DELIVER_FACES = 0
+    try:
+        lean = asm.union()
+    finally:
+        DM.DELIVER_FACES = budget
+    assert lean.num_tri() < 3700 * len(part.stones) < whole.num_tri(), (lean.num_tri(), whole.num_tri())
+    assert abs(lean.volume() - whole.volume()) < 1e-4, (lean.volume(), whole.volume())
+    detail = Q.detail_check(seats.manifold_to_trimesh(lean))
+    assert detail["pass"], detail["failing"]
 
 
 def main():
