@@ -1470,6 +1470,9 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             ms = [measure(measured_on, s) for s in sts]
             row["count"] = int(sum(m["stones"] for m in ms))  # after the guards and the thin-seat drops
             problems = [p for m in ms for p in m["problems"]] + _bare_fields(row["skipped_fields"], sts)
+            from bench import pave  # the agent's sign-off: three beads, the gap, one body (one gate for both paths)
+            stones = [_gem(slot, st, stone_type) for st in sts for slot in st.stones]
+            problems += pave.check(seats.trimesh_to_manifold(measured_on), stones)
             row["measured"] = {"fields": ms, "ok": not problems, "problems": problems}
         row["seats_cut"] = row["count"]
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
