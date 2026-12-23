@@ -235,6 +235,13 @@ def test_the_wobble_of_an_edge_is_measured_along_it():
     assert .02 < np.percentile(np.abs(waved), 95) < .04
 
 
+# In use: the sculptor finds what to mend at a tooth by it. Do not remove it as unused.
+def test_a_place_names_the_lock_that_makes_it():
+    base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.2))
+    places = [(8 + .5) * around(0.0, el) for el in (-.2, .45)] + [np.array([0, 0, 30.0])]
+    assert locks.which(base, base, [a, b], DOWN, places) == [1, 0, None]
+
+
 def test_the_photos_lines_are_compared_with_the_builds_own_in_mm():
     from PIL import Image
     base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.1))

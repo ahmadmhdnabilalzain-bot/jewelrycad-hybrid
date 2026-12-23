@@ -205,6 +205,24 @@ def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrore
     return field
 
 
+def which(base: clay.Clay, seen: clay.Clay, locks, cam, places, mirrored: bool = False, keep: dict | None = None) -> list:
+    """For each place in mm (a thin wall's, a tooth's): the index of the lock that makes the skin there, the one whose own
+    surface runs nearest to it or deepest round it; None where no lock reaches. keep: as for `lay`."""
+    keep = {} if keep is None else keep
+    lay(base, seen, base.field, locks, cam, mirrored, keep)
+    cells = np.clip(np.rint((np.asarray(places, float) - base.lo) / base.step).astype(int), 0,
+                    np.array(base.field.shape) - 1)
+    best, found = np.full(len(cells), np.inf), [None] * len(cells)
+    for i, k in enumerate(locks):
+        for win, at, dist, blend in keep[pickle.dumps((k, mirrored))]:
+            own = np.full(base.field[win].shape, np.inf, np.float32)
+            own[at] = dist
+            for n, cell in enumerate(cells - [w.start for w in win]):
+                if (cell >= 0).all() and (cell < own.shape).all() and own[tuple(cell)] < min(best[n], np.max(blend)):
+                    best[n], found[n] = own[tuple(cell)], i
+    return found
+
+
 def compare(photo, cam, traced: dict, base: clay.Clay, seen: clay.Clay, locks, read_on, form: clay.Clay | None = None,
             mirrored: bool = False) -> tuple:
     """The lines traced on a photo against the build's own, from that photo's camera, in mm. traced: {name: [pixels]};
