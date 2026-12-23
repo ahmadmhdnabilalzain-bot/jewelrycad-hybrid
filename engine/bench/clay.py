@@ -927,6 +927,7 @@ def lock(cam: Camera, crest, width, height, off: float = 0.0, root: float = 0.0,
 
 
 FLANKS = {'full': 3, 'flat': 6}
+FOOT_MM = .1                 # over this a flank turns into the skin, as a chaser leaves it: no crease
 RUN_OUT_MM = 1.5             # over this an open end fades
 VALLEY = 3.0                 # how fast a mass falls towards one that lies over it, in that one's heights per mm
 
@@ -1003,10 +1004,14 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
             high = np.interp(run[inside], np.linspace(0, crest.length / mm, len(heights)), heights)
         d = distance(here, edge)[inside] / mm
         half = distance(here, poly.exterior)[inside].max(initial=0) / mm      # of the whole outline, open or not
-        if part.crest is None:
-            u = d / half
+        c = None if part.crest is None else distance(here, crest)[inside] / mm
+        # measured from the edge as if the last mm were shorter: the flank leaves the skin level, then rises. A body
+        # under half a mm wide gets none: the grid cannot draw it and the tip would go missing
+        foot_mm = np.clip((half if c is None else d + c) - 3 * clay.step, 1e-9, FOOT_MM)
+        d = np.where(d < foot_mm, d ** 2 / (2 * foot_mm), d - foot_mm / 2)
+        if c is None:
+            u = d / (half - np.clip(half - 3 * clay.step, 0, FOOT_MM) / 2)
         else:
-            c = distance(here, crest)[inside] / mm
             u = d / np.maximum(d + c, 1e-9)
         h = high * (1 - (1 - np.clip(u, 0, 1)) ** FLANKS[part.flank])
         if fade is not None:

@@ -516,6 +516,19 @@ def test_a_lock_tip_can_curl():
     assert float(proud(c, [0.0], .45 + .15)[0]) < .05, 'the eye of the curl stays empty'
 
 
+def test_a_locks_flank_runs_into_the_skin_cleanly():
+    c = C.masses(dome(), DOWN, [lock(width=(2.4, 2.4), height=1.0)])
+    span = np.linspace(-.3, .3, 500)
+    def up(mm):                                                              # el that many mm above the crest, as seen
+        return float(np.arcsin(np.sin(.45) + mm / 8))
+    for side in (-1, 1):
+        for inside in (.1, .3):                                              # mm from the outline
+            h = proud(c, span, up(side * (1.2 - inside)))
+            assert np.ptp(h - np.polyval(np.polyfit(span, h, 4), span)) < .012, (side, inside)
+        foot = float(proud(c, [0.0], up(side * 1.14))[0])
+        assert foot < .06, ('the foot is a small radius, not a wall', side, foot)
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
