@@ -174,15 +174,33 @@ def design(ctx: Context) -> Design:
 
 
 def _row_beads(placed: list) -> list:
-    """Four beads of its own round every row stone. The shared beads (cad.plan) merge two neighbours' beads into one
-    where they nearly coincide, which holds only one of the two and leaves the other open for ~250 degrees."""
+    """One bead midway between two neighbours, biting both, and a stone's own beads on the diagonals of its free sides
+    (a run's end, a wide gap): no two beads run into one. cad.plan's shared beads merged to one side at this pitch and
+    left the next stone open for ~250 degrees."""
     import seats
-    from cad.plan import _bead, _own_beads, stone_frame, BEAD_LIFT
-    out = []
-    for s in placed:
-        d = min(s.size_mm)
-        bead = _bead(seats.bead_diameter(d), BEAD_LIFT * d)
-        out += [seats.place(bead, stone_frame(q, s.direction)) for q in _own_beads(s, seats.bead_diameter(d))]
+    from cad.plan import _bead, _own_beads, stone_frame, BEAD_BITE_MM, BEAD_LIFT
+    P = [np.asarray(s.position, float) for s in placed]
+    D = [min(s.size_mm) for s in placed]
+    toward, out = [[] for _ in placed], []
+
+    def stand(q, n, d):
+        out.append(seats.place(_bead(seats.bead_diameter(d), BEAD_LIFT * d), stone_frame(q, n)))
+
+    for i in range(len(placed)):
+        for j in range(i + 1, len(placed)):
+            step = P[j] - P[i]
+            pitch, d = float(np.linalg.norm(step)), 0.5 * (D[i] + D[j])
+            at = pitch / 2 + (D[i] - D[j]) / 4  # midway between the girdles, from stone i
+            over = seats.bead_diameter(d) / 2 - BEAD_BITE_MM
+            if at > D[i] / 2 + over or pitch - at > D[j] / 2 + over:
+                continue  # one bead cannot reach both
+            stand(P[i] + step * at / pitch, np.add(placed[i].direction, placed[j].direction), d)
+            toward[i].append(step)
+            toward[j].append(-step)
+    for s, p, d, held in zip(placed, P, D, toward):
+        for q in _own_beads(s, seats.bead_diameter(d)):
+            if all(np.dot(q - p, t) <= 0 for t in held):
+                stand(q, s.direction, d)
     return out
 
 

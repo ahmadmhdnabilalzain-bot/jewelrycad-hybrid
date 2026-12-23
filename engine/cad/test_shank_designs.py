@@ -16,7 +16,7 @@ sys.path.insert(0, str(ENGINE))
 
 import design_spec as D  # noqa: E402
 import final_check as FC  # noqa: E402
-from cad import intent as I, plan, shank_crossover as SX  # noqa: E402
+from cad import intent as I, plan, shank_crossover as SX, shank_loop as SL  # noqa: E402
 
 READINGS = json.loads((ENGINE.parent / "analysis" / "understanding" / "readings.json").read_text())["readings"]
 # weight.claim needs a quote, which only an order has
@@ -75,6 +75,18 @@ def test_a_graded_row_shares_its_bead_in_the_gap():
                   for d, x in ((1.4, 0.0), (0.8, 1.22)))
     beads = plan._shared_beads([big, small])
     assert all(abs(q[0] - 0.76) < 0.02 for q, _, _ in beads), [q[0] for q, _, _ in beads]
+
+
+def test_no_two_row_beads_run_into_one():
+    from cad.types import StonePlacement
+    import seats
+    for pitch in (1.07, 1.27):  # the ribbon's and the star row's: each stone's own four beads overlapped in pairs
+        row = [StonePlacement("round", (1.0,), (i * pitch, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(4)]
+        boxes = [b.bounding_box() for b in SL._row_beads(row)]
+        at = np.array([[(b[0] + b[3]) / 2, (b[1] + b[4]) / 2] for b in boxes])
+        gaps = [np.linalg.norm(a - b) for i, a in enumerate(at) for b in at[i + 1:]]
+        assert min(gaps) >= seats.bead_diameter(1.0) - 0.01, (pitch, min(gaps))
+        assert len(at) == 7, (pitch, len(at))  # three between, two on each end's free side
 
 
 if __name__ == "__main__":
