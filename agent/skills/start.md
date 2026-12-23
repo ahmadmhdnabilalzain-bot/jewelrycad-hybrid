@@ -48,7 +48,8 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **Earrings** (`bench.pair`, run by `bench.start` itself): each patch of the cut-out is one earring, read by the elements on
   it, built face-up, delivered side by side and laid as photographed by `Piece.poses`; cast post seat and bought post on each.
   A turned one: `camera: {left: {round: [..], nearer: [x, y]}}`. Where a post shows, its lean tells the
-  tilt the round outline misses: `{left: {tilt_deg: [lean, turn]}}`, and read the red in start.png. A mirror pair: describe the left only. Settings, links and
+  tilt the round outline misses: `{left: {tilt_deg: [lean, turn]}}`, and read the red in start.png. Earrings read no other
+  `camera:` form; a known size goes in `scale:`. A mirror pair: describe the left only. Settings, links and
   hooks are yours to build (engine/seats.py, cad/heads.py, findings.py).
 - **"flat draft, no depth"**: nothing was read yet, so no score is given.
 - **Pendant**: a library loop (cad.pendants.loop_bail) is added over the body's middle of weight and `Order.bail` is set, so it

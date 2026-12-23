@@ -32,3 +32,20 @@ says `basket depth not seen` and asks for it.
 ## Blind proof
 
 `blind_stud.py` (header has the steps): the marker chooses a secret seed, marks, and only then is the truth opened.
+
+## Blind result (code frozen at 0971357d, marks by another session, scorer 2fa3200a)
+
+Bar: side view 0.90, median 0.25 mm. Not met.
+
+| stud | run | stone mm, draft / true | side overlap | median mm | p99 mm | max mm |
+|---|---|---|---|---|---|---|
+| 1 | as marked | refused (claw tips uneven) | - | - | - | - |
+| 1 | marks moved into the tool's form | 4.74 / 4.7 | 0.50 | 0.247 | 1.19 | 1.38 |
+| 2 | as marked | 16.0 / 5.5 | 0.00 | 3.61 | 7.20 | 7.94 |
+| 2 | marks moved into the tool's form | 5.51 / 5.5 | 0.40 | 0.33 | 1.50 | 1.69 |
+
+- "As marked" failed because the earring draft ignored `camera: {length: ...}` without a word.
+- The moved form (`scale:` + `camera: {left: {round, nearer}}`, same numbers) was drafted and committed before the true
+  shapes were built.
+- The draft's casting carries the post seat; the true shape is the bare head (and a post), so side view is lowered by it
+  by an amount not measured. Basket depth was not seen: the bench rule's was used.

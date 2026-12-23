@@ -321,6 +321,19 @@ def test_nothing_is_inside_a_clawed_stone_but_the_tips_bite():
             assert below <= .02 and above <= .25 * claw + .01, (size, below, above, claw)
 
 
+def test_camera_marks_the_pair_does_not_read_are_refused_not_ignored():
+    for marks in ({'length': {'ends': [[0, 0], [100, 0]], 'mm': 5}}, {'ring': {}}, {'Left': {'tilt_deg': [20, 0]}}):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (170, 170, 330, 330)), ('ellipse', (570, 170, 730, 330))],
+                         {'scale': SCALE, 'camera': marks, 'elements': studs()})
+            try:
+                start.start(folder)
+            except ValueError as e:
+                assert '`camera:`' in str(e) and 'left' in str(e), e
+            else:
+                raise AssertionError(marks)
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

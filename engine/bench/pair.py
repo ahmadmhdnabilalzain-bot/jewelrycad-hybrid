@@ -182,6 +182,9 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
 
     karat = int(str(order.get('metal', order.get('karat', 18))).rstrip('k'))
     marks = spec.get('camera') or {}
+    if unread := sorted(set(marks) - {'left', 'right'}):
+        raise ValueError(f'elements.yaml `camera:` for earrings is read per earring, `left:` and `right:`, got {unread}: '
+                         '`{left: {round: [..], nearer: [x, y]}}` or `{left: {tilt_deg: [lean, turn]}}`; a size goes in `scale:`')
     main = camera.facing(cut.size, mm_px, (cut.size[0] / 2, cut.size[1] / 2))
     made, posts, poses, parts_out, welds, gems = [], [], [], [], [], []
     missed, loose = [], []                                  # places [x, y] of read stones off the body, or not held
