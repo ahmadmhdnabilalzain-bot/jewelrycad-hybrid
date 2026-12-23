@@ -33,7 +33,7 @@ SMOOTH_N = 1.2                # mm over which the skin's direction is evened out
 
 @dataclass(frozen=True)
 class Lock:
-    line: object              # px of its crest, from root to tip
+    line: object              # px of its crest (or mm, three numbers a point), from root to tip
     back: object              # mm from the crest to the edge that lies under, one number or one per line point
     lead: object              # mm from the crest to the edge that lies over
     high: object              # mm of the crest over the base's skin
@@ -112,7 +112,8 @@ def _onto(base: clay.Clay, p: np.ndarray) -> np.ndarray:
 def place(base: clay.Clay, seen: clay.Clay, cam, k: Lock) -> tuple[np.ndarray, np.ndarray]:
     """(the crest line's feet on the base, the share of the line at which each given point lies)."""
     line, u = _curve(k.line)
-    line = clay._hits(seen, cam, line)
+    if line.shape[1] == 2:                                                      # px; a line given as (x, y, z) is in mm
+        line = clay._hits(seen, cam, line)
     miss = np.isnan(line[:, 0])
     if miss.any():
         raise ValueError(f'{int(miss.sum())} of {len(line)} places of the lock from {k.line[0]} miss the form, first '
@@ -207,7 +208,8 @@ def _one(base, field, k: Lock, c, u, side: str) -> None:
 def ball(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, px, half: float, high: float, crisp: float = CRISP,
          mirrored: bool = False) -> np.ndarray:
     """An eyeball or a bead: a dome of `half` mm across its middle that stands `high` mm over the base's skin."""
-    c = _onto(base, clay._hits(seen, cam, np.array([px], float)))[0]
+    at = np.array([px], float)
+    c = _onto(base, at if at.shape[1] == 3 else clay._hits(seen, cam, at))[0]
     out = field.copy()
     for z in (1, -1) if mirrored else (1,):
         at, p = clay._near_surface(base, np.stack([c * [1, 1, z] - 2 * half - high, c * [1, 1, z] + 2 * half + high]), high + .5)
