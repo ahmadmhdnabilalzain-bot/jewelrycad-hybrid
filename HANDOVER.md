@@ -33,6 +33,13 @@ itself (a stone crashed the hand-over; a measured likeness to the photo), 09 the
 yet is "being finalized" for the customer and an urgent alert for us, never a refusal.
 Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blender.md`): good for leaves, curls and cords; heads stay with
 `bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
+**Closing round since 09:55 UTC (#105):** every session ends its open step, pushes by 10:30 UTC and writes a `status:` line per finding in its findings yaml. Session 12 merges
+the CAD and bench branches, session 28 the agent, app, judge and master-bench ones; the lead publishes. Then the round-trip test on the 11 reserved designer files. Knowledge pool: #106, `claude/knowledge-pool`.
+
+**10:05 UTC:** RJ-04 done: 56 blind cases, 14 of 14 true pieces accepted, 39 of 42 coarse planted faults caught (fine faults untested). RJ-03 had no owner and is now with session 10; RJ-06 was
+built twice (10 and fix 27), 10 keeps one. Knowledge: baseline 54 of 140 right, 37 buried, 49 missing; the improver works on `claude/knowledge-pool`, an independent examiner on `claude/knowledge-examiner`.
+05's retention rule (no stone with more than 190 degrees free) reds builders: 05 plan.py, 21 bench/pave + sculpt_pave + band_field, 22 reading_heads + shank_star + shank_designs. WB-14 (one message) is built, not pushed: waits for the founder's yes.
+
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
 Merged since 07:00: head to head tool with a practice class, clasps and pins (07), the app that starts a stopped run again and never shows a failed
