@@ -158,6 +158,20 @@ def test_a_run_of_proof_score_is_a_set_and_a_stranger_job_is_named(tmp):
     assert passed and '1 of 1' in text and 'stranger' in text, text
 
 
+def test_the_score_shows_what_each_job_looked_up(tmp):
+    s = set_file(tmp, 'a', 'b', 'c')
+    rows = [{'tool': 'ask', 'question': 'how is a rope\nshank built?', 'places': ['agent/METHOD.md']},
+            {'tool': 'brief', 'reading_sha256': 'x', 'pages': ['agent/skills/shanks.md']},
+            {'tool': 'read', 'path': 'agent/skills/shanks.md'}]
+    (job(tmp, 'ja', 'a') / 'knowledge.json').write_text(json.dumps(rows))
+    job(tmp, 'jb', 'b')
+    (job(tmp, 'jc', 'c') / 'knowledge.json').write_text('[{"tool": "ask"')
+    text, ok = scored(tmp, s)
+    assert '- a: asked "how is a rope shank built?"; briefed agent/skills/shanks.md; read agent/skills/shanks.md' in text, text
+    assert '- b: no knowledge.json' in text, text
+    assert not ok and 'knowledge.json cannot be read' in line(text, 'c'), text
+
+
 def test_a_job_that_names_no_photo_stops_the_score(tmp):
     s = set_file(tmp, 'a')
     (job(tmp, 'ja', 'a') / 'play.json').write_text(json.dumps({'order': {}, 'started': 0}))
@@ -181,6 +195,8 @@ def test_a_real_session_job_is_scored(tmp):
         folder = tp.a_job(tmp)
         for name, text in (('build.py', tp.at.LIGHT_BUILD % 17.35), ('reading.yaml', tp.at.READING), ('lessons.yaml', '[]\n')):
             assert tp.run(folder, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))[0] == 0
+        assert tp.run(folder, 'brief')[0] == 0                             # no hand-over without the knowledge
+        assert tp.run(folder, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
         thread = threading.Thread(target=tp.readers, args=(folder, stop, []))
         thread.start()
         code, said = tp.run(folder, 'hand_over', json.dumps({'notes': 'both weights'}))
@@ -195,6 +211,7 @@ def test_a_real_session_job_is_scored(tmp):
     with contextlib.redirect_stdout(io.StringIO()) as out:
         code = J.main([str(s), str(folder)])
     assert code == 0 and '1 of 1 photos pass' in out.getvalue(), out.getvalue()
+    assert '; read agent/skills/shanks.md' in out.getvalue(), out.getvalue()     # what the real gate recorded
 
 
 if __name__ == '__main__':

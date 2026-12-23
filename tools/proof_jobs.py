@@ -106,6 +106,20 @@ def delivery(folder: Path, result: dict, line: dict) -> list[str]:
     return wrong
 
 
+def looked_up(folder: Path) -> str:
+    """What the job asked the workshop, was briefed on and read (knowledge.json, written by jeweller.workshop).
+    Raises OSError, ValueError, KeyError or TypeError for a damaged record."""
+    record = folder / 'knowledge.json'
+    if not record.is_file():
+        return 'no knowledge.json'
+    rows = proof_score._read(record)
+    asked = [f'"{" ".join(r["question"].split())}"' for r in rows if r['tool'] == 'ask']
+    briefed = [p for r in rows if r['tool'] == 'brief' for p in r['pages']]
+    read = [r['path'] for r in rows if r['tool'] == 'read']
+    return '; '.join(f'{word} {", ".join(dict.fromkeys(of)) or "nothing"}'
+                     for word, of in (('asked', asked), ('briefed', briefed), ('read', read)))
+
+
 def score(row: dict, jobs: list, spent: int | None, now: float) -> dict:
     """One photo's line. An empty list of problems is the only pass."""
     line = {'id': row['id'], 'kind': row['kind'], 'problems': []}
@@ -118,6 +132,10 @@ def score(row: dict, jobs: list, spent: int | None, now: float) -> dict:
     folder, info = jobs[0]
     started = info['started']
     since = started if spent is None else spent
+    try:
+        line['looked_up'] = looked_up(folder)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        problems.append(f'knowledge.json cannot be read: {type(e).__name__}: {e}')
     if started < since - 1:
         problems.append('built before the photo was handed out')
     try:
@@ -162,6 +180,8 @@ def table(rows: list[dict], lines: list[dict], spent: dict, strangers: list[str]
         out.append(f'- practice: {practice} photos have no record of being handed out; their clock is the job\'s own')
     if strangers:
         out.append(f'- jobs whose photo is not in the set: {", ".join(strangers)}')
+    out += ['', '### What each job looked up', '',
+            *(f'- {x["id"]}: {x["looked_up"]}' for x in lines if 'looked_up' in x)]
     return '\n'.join(out) + '\n', ok
 
 
