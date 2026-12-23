@@ -89,3 +89,15 @@ holes = [trace.to_chart(cam, trace.Flat(), px) for px in traced]       # each op
 metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10)
 metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
 ```
+
+## Looped or arcaded gallery (`gallery.ring`)
+
+The open wire work under a head: a foot rail, a top rail, and loops or round arches between them, on a plan that
+narrows to 0.8 at the foot. Union it with the head; z = 0 is the foot rail. Range: top 3 to 25 mm, oval up to 1.8,
+wire 0.6 to 1.4, rail 0.7 to 2.0, at least 5 bays, height from half the two diameters plus wire plus 0.4. Small loops
+close their corners solid. Windows cut in a wall: `seats.open_gallery`.
+
+```python
+metal = gallery.ring((9, 7), height=3, count=10, style='arches')
+metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.8)
+```

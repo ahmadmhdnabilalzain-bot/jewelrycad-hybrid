@@ -373,7 +373,7 @@ parts:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger'
     skills: [agent/skills/heads.md]
-    tools: ['engine/cad/heads.py']
+    tools: ['engine/cad/heads.py', 'engine/bench/part_library/gallery.py#ring']
   - match: [chain]
     stage: 4
     rules:
