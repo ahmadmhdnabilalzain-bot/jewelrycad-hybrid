@@ -9,6 +9,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 """
 from __future__ import annotations
 
+import functools
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -197,13 +198,16 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif stones:
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
-    told = [*remarks, *finish.plating_lines(plated)]
+    analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+    early = analyse() if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
+    soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
+    told = [*remarks, *finish.plating_lines(plated), *soft]
     if told:
         meta['warnings'] = told
     with side_by_side.start(
             lambda: _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly),
             'files', gb=FILES_GB_PER_MFACE * len(metal.faces) / 1e6) as written:
-        cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+        cast, field = early or analyse()
         qual = _quality(metal, as_set, stones, order.kind, karat, cast)
         made_by = machines.table(metal, order, field)
         files, grams, gate = written.result()
@@ -225,7 +229,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes'] + near
+    notes += holes['notes'] + near + soft + cast['risky']
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

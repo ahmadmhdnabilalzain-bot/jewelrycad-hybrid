@@ -18,6 +18,7 @@ sys.path.insert(0, str(ENGINE))
 import export  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
+import final_check  # noqa: E402
 from bench import checklist  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
@@ -25,6 +26,13 @@ from cad.bracelets import model  # noqa: E402
 def signed(man, order: checklist.Order, **more) -> list[str]:
     with tempfile.TemporaryDirectory() as d:
         return checklist.sign_off(seats.manifold_to_trimesh(man), [], order, d, **more)['failing']
+
+
+def sheet(man, order: checklist.Order) -> tuple[dict, str]:
+    """(the report, the spec sheet's text)."""
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(man), [], order, d, photo_stones=[])
+        return rep, final_check.pdf_text(rep['files']['pdf'])
 
 
 def drops(height: float) -> m3d.Manifold:
@@ -111,6 +119,26 @@ def test_the_alloy_filed_is_the_alloy_weighed():
             name = checklist.Order('ring', karat, colour).metal
             assert export.METALS[name]['density'] == weight.density(karat, colour), (name, karat, colour)
     assert checklist.Order('ring', '14k', 'white').metal.endswith('_pd')     # engine_defaults: palladium is the default
+
+
+def ring(wall: float, width: float = 2.0) -> m3d.Manifold:
+    r = 17.35 / 2
+    return (m3d.Manifold.cylinder(width, r + wall, r + wall, 360, True)
+            - m3d.Manifold.cylinder(width + 2, r, r, 360, True)).rotate([90, 0, 0])
+
+
+def test_soft_gold_is_told_to_the_factory():
+    for karat, told in (('22k', True), ('18k', False)):
+        rep, text = sheet(ring(1.0), checklist.Order('ring', karat, inner_diameter_mm=17.35))
+        assert any(f'{karat} minimum' in n for n in rep['notes']) is told, rep['notes']
+        assert ('may bend' in text) is told
+
+
+def test_a_wall_under_what_a_casting_service_takes_is_noted():
+    plate = m3d.Manifold.cube([12, 12, 0.3], True)
+    for man, noted in ((plate, True), (m3d.Manifold.cube([12, 12, 0.9], True), False)):
+        rep, _ = sheet(man, checklist.Order('pendant', length_mm=12))
+        assert any('RISKY' in n and '0.5 mm' in n for n in rep['notes']) is noted, rep['notes']
 
 
 if __name__ == '__main__':

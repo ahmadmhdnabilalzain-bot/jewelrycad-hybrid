@@ -906,6 +906,20 @@ def _shank_grade(t):
     return ('fail' if t < floor else ('warn' if t < THRESHOLDS['shank']['warn'] else 'pass')), floor, ref
 
 
+# casting_rules.csv cast.wall.abs_min (cook_claw the same): the thinnest a casting service takes. The designer files go
+# down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
+SERVICE_WALL_MM = 0.5
+
+
+def risky_walls(F, g) -> list[str]:
+    patches = thin_patches(F, g, np.full(len(F['T']), SERVICE_WALL_MM))
+    if not patches:
+        return []
+    return [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
+            f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
+            'the factory may refuse it']
+
+
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -1605,7 +1619,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
     if not prep['ok']:
-        rep.update({'verdict': 'fail', 'reason': prep['reason'],
+        rep.update({'verdict': 'fail', 'reason': prep['reason'], 'risky': [],
                     'open_surfaces': [{k: v for k, v in o.items() if k != '_mesh'} for o in prep['open_shells']][:10],
                     'debris_dropped': len(prep['debris']),
                     'checks': {'print': {'verdict': 'fail', 'reasons': ['no closed solid: zero-thickness surfaces only'],
@@ -1649,6 +1663,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
+    rep['risky'] = risky_walls(F, g)
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()
