@@ -248,7 +248,8 @@ number, the designer number is used and marked ⟵ designer (§6).
 
 - **Flush:** hole 0.75–0.85 × D, leaving a seat ledge ≥ 0.3; table flush; girdle below the surface by
   ≥ ⅓ of the crown height; burnish 0.02 over the girdle.
-  - Metal thickness ≥ the stone depth + 0.2, and ≥ 1.0.
+  - Metal thickness ≥ the stone depth + 0.2, and ≥ 1.0. Thinner than that only with a through-hole so the culet clears
+    the back; on a ring the culet stays 0.5 above the finger surface (Stuller CAD standards).
   - Practical stone size 2–3 mm, about 4 mm at most; ≥ 0.5 between stones.
   - Conflict: Lewy's gypsy essay sets the table ≥ 1 mm below the surface.
 - **Tension:** a groove 0.3–0.5 deep on each face; opening 0.6–1.0 narrower than D; Mohs ≥ 9 stones

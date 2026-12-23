@@ -18,6 +18,7 @@ prong_head:
   seat_notch_in_stl: {value: none, rules: [PR-022, PR-002],
                       note: "the setter cuts a 40-50% bearing (GIA); the STL carries no notch"}
   prong_diameter:
+    what: "Claw / prong thickness (wire diameter) for a round or fancy stone, by stone width, 18k"
     rules: [CD-033, PR-069, PR-071, PR-072]
     designer: "CONVENTIONS §3 claw/prong row; GROUP_nonring prong row"
     table:  # stone width -> prong diameter (stone_max: up to and including; stone_below: not including)
@@ -145,7 +146,8 @@ soft_gems:
   rule: >
     Ring + (Mohs < 7, or toughness 'poor', or perfect cleavage, or pointed corners/thin girdle) ->
     full bezel, half bezel or V-prong guards; never a tension setting. If the photo shows prongs on such a
-    stone, keep them but use 6 prongs, guard every point, and raise the spec-sheet warning.
+    stone, keep them, guard every corner and point (a cornered cut such as an emerald cut is held by V prongs
+    at its corners; 6 prongs only for a round or oval, from 5 mm), and raise the spec-sheet warning.
   rules: [BZ-052, BZ-053, BZ-055, BZ-056, BZ-057, BZ-058, BZ-059, BZ-060, BZ-061, PR-061, PR-063, PR-062]
   stones:
     opal: {mohs: [5, 6.5], setting: full bezel}

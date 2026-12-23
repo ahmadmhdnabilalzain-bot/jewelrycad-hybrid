@@ -89,12 +89,12 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    **Every stone of the photo clicked (or from `find_stones`): `fill=False`.** The default sets fillers in every open
    place, stones the photo may not show (`stones` minus `laid_as_seen` in the report).
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
-5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
+5. **Beads** on a curved skin: 0.35 to 0.45 mm (flat fields and rows: 0.43 to 0.65, CONVENTIONS §3), shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
    stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
    No grain stands more than 0.35 mm from a stone: readers name it as a bead that lost its stone.
-   **Stones small and lost among beads** (what judges say first): `gap_mm=.07` (0.05 to 0.15; 0.10 is the default) and no
+   **Stones small and lost among beads** (what judges say first): `gap_mm=.07` (0.05 to 0.15; 0.10 is the default **on a sculpted skin**; flat rows are laid at 0.05) and no
    `'round'`. Rows take one size, the largest that fits between their lines.
    `grains='round'` goes further: small grains ring every stone and bite its edge. Take it when the photo shows no bare
    gold in the field and the coloured stones' outlines look nibbled (look at the eye of an animal: eight bites, not four).

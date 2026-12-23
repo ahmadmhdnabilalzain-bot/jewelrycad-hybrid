@@ -168,7 +168,7 @@ sheet should prefer palladium-white or yellow heads (PR-064).
   - Cast beads ≥ 0.40 (Stuller), with 50–70 % standing proud.
   - Designer cast pins are 0.37–0.45 × stone (Ø0.43–0.65, figurative down to 0.35), shared, 3–4 per stone.
   - **Hand-raised** beads are 20–25 % of the stone (forum), sized by beading tools #0 = 0.25 mm in 0.05 mm steps (Rio/Esslinger; GRS #00 = 0.20).
-  - Stuller wants 0.4–0.5 between beads; the designers ship 0.05–0.2. Designers win, but beads must stay separate (PV-017–024, PV-040–046).
+  - Stuller wants beads at least 0.01 apart; the designers ship 0.05–0.2. Designers win, but beads must stay separate (PV-017–024, PV-040–046).
 - **Micro-pavé:**
   - Stones under about 1.0 mm, set at 10–30× magnification.
   - Bead-setting works up to about 0.03 ct (≈ 2 mm).
@@ -205,7 +205,8 @@ sheet should prefer palladium-white or yellow heads (PR-064).
   - **The engine does not thicken designer gauges.** Their files are the pre-finish CAD and already
     absorb this loss. Prong tips and bead pins are left long instead (CD-049–054).
 - **Shrinkage:**
-  - The numbers are forum anecdotes: 6–8 % from master to metal, about 5 % for sterling, 2.5–7 % for wax, and up to 10 % reported for Castable Wax 40.
+  - Casting shrinkage of 18k and other gold: about 1 % from wax or resin pattern to metal (`metals_casting` vs.shrink_comp; `gold_production` gen.shrinkage.aog_cast, ganoksin_rule 1–2 %).
+  - The other numbers are forum anecdotes: 6–8 % from master to metal, about 5 % for sterling, 2.5–7 % for wax, and up to 10 % reported for Castable Wax 40.
   - Post-cure resin shrinks under 1 % (Formlabs).
   - **The engine ships at nominal size;** the factory scales for its own process. This agrees with `gems_settings` VS-36 and `metals_casting` vs.shrink_comp. The forum habit of upsizing ¼–½ ring size conflicts with the designer files, which are sized exactly (CD-059–065).
 - **Stone-in-place:**
@@ -249,10 +250,10 @@ Most NEW rows are BENCH rules: what the setter does after casting, which our STL
 | Channel wall 1.00 before bearing (GIA) | rails 0.55 (1.5 mm stones) | 0.55 ≤ 1.5 mm, 0.8 ≥ 2.5 mm, 1.0 only for larger stones | BZ-029 |
 | Pavé gap 0.15 / 0.25 / 0.35–0.50 | field pavé gap 0.05 | 0.05 for field pavé; Stuller gaps for rows with beads between | BZ-037, PV-010–013 |
 | Border / bright cut ≥ 0.5 a side | edge rail 0.45; fashion rows 0.15–0.2 a side | floor 0.45; fashion rows per the designer | PV-001, PV-002, PV-039 |
-| Beads 0.4–0.5 apart; bead ≥ 0.40; bead 20–25 % of the stone | beads 0.05–0.2 apart; Ø0.35 on figurative skins; pins 0.37–0.45 × stone | the designer values (cast-in pins) | PV-017, PV-019, PV-040, PV-056 |
+| Bead diameter 0.4–0.5, at least 0.01 apart; bead 20–25 % of the stone | beads 0.05–0.2 apart; Ø0.35 on figurative skins; pins 0.37–0.45 × stone | the designer values (cast-in pins) | PV-017, PV-019, PV-040, PV-056 |
 | Printed holes < 0.5 may close; opening ≥ 0.4–0.5 | seat holes Ø0.34–0.40 cast | hole floor 0.35 | PV-064, CD-037 |
 | Flush hole 0.5 × stone (JCK) | — (conflicts with Ganoksin 0.75) | 0.75 | PV-057 |
-| Element 0.5 × 0.6; resin wall 0.5; filigree 0.3 | filigree 0.22–0.30 | 0.25 floor, flag below | CD-030, CD-031, CD-035, CD-036 |
+| Element 0.5 thick; resin wall 0.5; filigree 0.3 | filigree 0.22–0.30 | 0.25 floor, flag below | CD-030, CD-031, CD-035, CD-036 |
 | Hole depth ≤ about 2 × diameter | Ø0.4 through a 0.9 skin (2.25) | flag above 2.25 | CD-038, CD-039 |
 | Shank ≥ 1.2 (Stuller) | thin fashion shank 1.0 | 1.0 | CD-048 |
 | Overlap joined elements ≥ 0.15 | cups sunk 0.06–0.21 | ≥ 0.06, prefer 0.15 | CD-044 |

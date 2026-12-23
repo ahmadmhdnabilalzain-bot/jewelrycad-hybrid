@@ -275,6 +275,40 @@ def test_a_brooch_is_its_own_kind_of_order():
     assert differences(reading, 'ring', (), 0), 'a brooch ordered as a ring'
 
 
+def test_an_animal_and_every_piece_bring_their_design_pages():
+    lion = {'name': 'motif.animal', 'words': 'lion head', 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+    text = brief.brief(parse(reading_of(kind='ring.figurative', elements=[lion]), 'r.yaml'))
+    assert 'agent/skills/animals.md' in text and 'agent/skills/composition.md' in text
+    plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
+    assert 'agent/skills/composition.md' in plain and 'agent/skills/animals.md' not in plain
+
+
+def test_a_style_a_figure_and_the_back_bring_their_pages():
+    def element(name):
+        return {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+    gulf = brief.brief(parse(reading_of(kind='necklace', elements=[element('style.gulf_bridal')]), 'r.yaml'))
+    assert 'agent/skills/styles_eastern.md' in gulf and 'murta' in gulf
+    assert 'agent/skills/styles_western.md' not in gulf and 'agent/skills/back.md' in gulf
+    assert 'Bahrain' in gulf and 'Oman' in gulf, 'the countries with no record must be named in the brief'
+    deco = brief.brief(parse(reading_of(kind='pendant', elements=[element('style.art_deco')]), 'r.yaml'))
+    assert 'agent/skills/styles_western.md' in deco and 'calibr' in deco
+    figure = brief.brief(parse(reading_of(kind='pendant', elements=[element('motif.human')]), 'r.yaml'))
+    assert 'agent/skills/human_figure.md' in figure and 'agent/skills/human_figure.md' not in gulf
+
+
+def test_a_set_a_medal_and_an_amulet_case_bring_their_pages():
+    def page(kind, name='motif.leaf'):
+        element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+        return brief.brief(parse(reading_of(kind=kind, elements=[element]), 'r.yaml'))
+    for kind in ('necklace', 'earring.drop'):
+        assert 'agent/skills/suites.md' in page(kind)
+    assert 'agent/skills/medals.md' in page('pendant.medallion', 'relief.figurative')
+    assert 'agent/skills/medals.md' in page('ring.signet', 'head.signet_table')
+    amulet = page('necklace', 'style.arabian_amulet')
+    assert 'agent/skills/styles_eastern.md' in amulet and 'danglers' in amulet
+    assert 'Maghreb' in page('necklace', 'style.maghreb')
+
+
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
 # write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
 LEFT_OUT = [

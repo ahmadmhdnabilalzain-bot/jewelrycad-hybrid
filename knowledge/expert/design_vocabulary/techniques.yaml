@@ -25,7 +25,7 @@ castability:
     raised_detail: {shapeways: 0.40, sculpteo_silver: 0.50, cooksongold_text_stroke: 0.30, cooksongold_text_max_height: 0.60}
     recessed_detail: {shapeways: 0.35, materialise: 0.35, sculpteo_silver: 0.40}
     relief_aspect_max_depth_over_width: 1.0
-    polishing_loss: [0.10, 0.15]
+    polishing_loss: [0.10, 0.15]   # USE: will a detail survive. Never add it to gauges (bench_setting finishing_allowance add_to_gauges 0); Stuller 0.2-0.3 are its own CAD service allowance
     wall: 0.8
     ring_band_min: 1.0
     wire_supported: 0.8
@@ -35,7 +35,7 @@ castability:
     clearance: 0.3
     stuller_finishing_allowance: 0.2
     stuller_minimums: {design_element: 0.5, opening: 0.4, bezel_wall: 0.45, pinpoint_prong: 0.45}
-    cast_hinge: {tube_wall: 0.5, pin: 1.0}
+    cast_hinge: {tube_wall: 0.5, pin: 1.0}   # USE: the least pin of a small cast hinge. Bangle: 2.0-2.1 bought pin in a 2.2 bore (sizing_findings vs_bangle_hinge). Rivet pivot of a bracelet station: 0.8 (cad_workflow tools.yaml)
     resin_print_only: {raised: 0.1, recessed: 0.15, castable_wax_shell_wall: 0.7, note: "printer limits, not metal"}
     sources: [cadjs.hinges, formlabs.jewelry_2017, formlabs.casting, shapeways.gold, shapeways.brass, sculpteo.silver, materialise.gold, materialise.silver, cooksongold.print_pdf, cooksongold.casting, stuller.cadcam]
     conflicts: >
@@ -358,8 +358,8 @@ styles:
     markers: ["acanthus scroll panels", "fleur-de-lis", "plain rims around a relief field"]
     sources: [vam.acanthus_cossin, cooperhewitt.acanthus, repo.group_figurative]
   style.ethnic_filigree:
-    name: Regional filigree (Turkish, Middle-Eastern, Indian)
-    markers: ["dense constant-gauge lattice tubes and sheets", "granulation", "rope wire"]
+    name: Dense filigree (shared by Turkish, Middle-Eastern and Indian work)
+    markers: ["dense constant-gauge lattice tubes and sheets", "granulation", "rope wire", "a technique, not one style: three traditions differ in layout, sections, setting and finish; name which one the photo is and do not give them one look"]
     sources: [repo.group_nonring, repo.conventions]
   style.figurative_animal:
     name: Figurative animal
@@ -369,3 +369,27 @@ styles:
     name: Figurative human / mythological
     markers: ["human figure, mermaid, deity"]
     sources: [repo.group_figurative]
+  style.gulf_bridal:
+    name: Gulf bridal (Khaleeji, Emirati)
+    markers: ["layered yellow gold", "choker of hinged squares with streaming flat pieces", "coin chains", "crescent centre", "head, hand and belt ornaments"]
+    sources: [bakker.emirati_bride]
+  style.ottoman:
+    name: Ottoman / Turkish
+    markers: ["floral gold with turquoise and red cabochons", "twisted-wire filigree (telkari)"]
+    sources: [met.ottoman_pendant]
+  style.arabian_amulet:
+    name: Arabian amulet case (hirz)
+    markers: ["tube or box case worn crosswise", "danglers or bells hung below", "filigree and grains"]
+    sources: [bm.omani_hirz]
+  style.maghreb:
+    name: Maghreb (Moroccan)
+    markers: ["gold with red and green stones and pearls", "deep ear and head ornaments", "silver fibula pairs on a chain"]
+    sources: [met.morocco_ear]
+  style.kundan_meenakari:
+    name: Kundan / meenakari
+    markers: ["unclawed stones framed in bands of pure gold", "enamel on the back and inner faces"]
+    sources: [vam.kundan]
+  style.indian_temple:
+    name: Indian temple jewellery
+    markers: ["gold relief of deities and birds", "red and green stones", "coin and mango link chains"]
+    sources: [wiki.nagercoil, wiki.tamil_jewellery]

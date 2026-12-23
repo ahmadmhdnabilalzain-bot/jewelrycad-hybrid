@@ -25,7 +25,7 @@ Traced scrolls inside a frame stay `wires.Wire` (`skills/wires.md`); this page i
    strands are 0.25), beads from 0.4 mm; finer beads are rolled by hand after casting.
 8. **Granules** sit on metal: `granules(name, places, on=height of that metal)` sinks them 0.1 mm. One that misses its
    wire is refused as a loose body, with its place.
-9. **Hollows.** A sealed one is refused with its place: open a `drain` (0.8 mm) in the panel that closes it.
+9. **Hollows.** A sealed one is refused with its place: open a `drain` (0.8 mm, the least a vent may be) in the panel that closes it. A closed cavity printed in resin takes 2.0 mm vents, two of them, where the face allows (metals_casting vs.hollow_link_vents).
 10. **Look** at both sides, at the back where a wall closes, and along the frame. Then `checklist.sign_off`.
 
 What the opening check does not see: a plate close behind an opening, and openings that do not cross the chart's surface.
