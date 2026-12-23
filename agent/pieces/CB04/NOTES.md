@@ -107,3 +107,8 @@ with no gain.
 Fifth build restarted its carving after a change at 01:26; no pictures yet. Check stone_gap on it before signing.
 
 **02:03 UTC:** fifth build finished its second carving round; no pictures yet. Next step unchanged.
+
+**02:33 UTC:** fifth build still carving; no pictures yet.
+**Two weights (new owner rule):** after this round's reading, a lighter build of the same design is due (same stone and bead
+layout, hidden sides thinned to the 18k floor, the wall an argument of the script). Same for CB23 (45.1 g), by hand,
+quick_check before its sign-off.
