@@ -91,7 +91,7 @@ def _unbuilt(spec, kind: str, gems: list) -> tuple:
         if kind in ("tennis", "line"):  # line.py casts the box clasp and, when read, its safety catch
             out = [x for x in out if x != _UNBUILT["safety_catch"]]
         elif kind in ("curb", "cable", "strip", "bangle_slip_on", "cuff"):  # station.py says its own
-            out.append("box clasp (not cast on this kind of bracelet)")
+            out.append("box clasp cast on the piece (a bought one goes on the end rings)")
     if any("double strand" in f.detail.lower() for f in spec.findings):
         out.append(DOUBLE_STRAND)
     if any(g.shape == "heart" for g in gems):

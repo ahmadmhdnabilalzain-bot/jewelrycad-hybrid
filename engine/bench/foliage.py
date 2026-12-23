@@ -50,7 +50,10 @@ class Style:
     layer_mm: float = 1.0              # each layer above the one under it
     tilt_mm: tuple = (0.0, 0.4)        # added at root and tip
     arch_mm: float = 0.2               # added at the middle of the length
-    cup_mm: float = 0.2                # edges above the midrib
+    cup_mm: float = 0.2                # edges above the midrib; below 0 the thickness falls to the edge
+    hollow_mm: float = 0.0             # the face dished between the midrib and the edge
+    fade: float = 0.0                  # share of the length, from the tip, over which the midrib dies out
+    point_mm: float = 0.0              # length before the tip over which the blade narrows to it and comes down
     ridge_mm: float = 0.25             # the midrib's sharp ridge, and half its foot
     ridge_half_mm: float = 0.3
     flutes: int = 0                    # V grooves each side of the midrib
@@ -106,8 +109,20 @@ def _rows(blade: Blade, px_per_mm: float, origin_px, style: Style, number: int):
     for edge, way in ((left, normal), (right, -normal)):
         # pushed out sideways only, so that an edge never jumps back along the blade where it is narrow
         short = np.clip(style.tip_mm / 2 - np.sum((edge - middle) * way, 1), 0, None)
-        edges.append(edge + short[:, None] * way)
+        edge = edge + short[:, None] * way
+        reach = np.linalg.norm(edge - middle, axis=1)
+        least = np.minimum(style.tip_mm / 2 / np.maximum(reach, 1e-9), 1.0)      # the share that is still castable
+        keep = least + (1 - least) * _point(middle, style)                       # no corner where the taper ends
+        edges.append(middle + (edge - middle) * keep[:, None])
     return middle, edges[0], edges[1]
+
+
+def _point(middle: np.ndarray, style: Style) -> np.ndarray:
+    """1 along the blade, falling to 0 at its tip over the last point_mm."""
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))]
+    if style.point_mm <= 0:
+        return np.ones(len(run))
+    return np.sin(np.pi / 2 * np.clip((run[-1] - run) / style.point_mm, 0, 1))
 
 
 def _flat_check(middle, left, right, number: int, px_per_mm: float, origin_px) -> None:
@@ -143,11 +158,12 @@ def _half(w: float, roll: float, style: Style):
     return w, r, w - 2 * r, marks
 
 
-def _profile(top: float, side, counts: int, style: Style) -> np.ndarray:
+def _profile(top: float, side, counts: int, style: Style, ridge: float) -> np.ndarray:
     """One half, from the midrib out to the foot: (distance, height)."""
     w, r, face, marks = side
     d = np.sort(np.r_[np.linspace(0, face, counts), np.clip(marks, 0, face)])
-    z = top + style.cup_mm * (d / w) ** 2 + style.ridge_mm * np.clip(1 - d / style.ridge_half_mm, 0, None)
+    z = top + style.cup_mm * (d / w) ** 2 + ridge * np.clip(1 - d / style.ridge_half_mm, 0, None) \
+        - style.hollow_mm * np.sin(np.pi * d / face)
     for k in range(style.flutes):
         c = (k + 1) / (style.flutes + 1) * w
         z -= style.flute_mm * np.clip(1 - np.abs(d - c) / style.flute_half_mm, 0, None)
@@ -172,10 +188,13 @@ def _solid(blade: Blade, px_per_mm: float, origin_px, style: Style, number: int)
     counts = [max(int(np.ceil(h.max() / ACROSS)), 4) for h in half]
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))]
     rings, flat = [], []
+    low = 0.35 + 0.65 * _point(middle, style)                      # the tip stands at a third of the blade's height
     for i, share in enumerate(run / run[-1]):
         top = style.rise_mm + blade.layer * style.layer_mm + np.interp(share, (0, 1), style.tilt_mm) \
             + style.arch_mm * np.sin(np.pi * share)
-        halves = [_profile(top, _half(h[i], roll, style), n, style) for h, roll, n in zip(half, blade.roll_mm, counts)]
+        top *= low[i]
+        ridge = style.ridge_mm * (min((1 - share) / style.fade, 1.0) if style.fade > 0 else 1.0)
+        halves = [_profile(top, _half(h[i], roll, style), n, style, ridge) for h, roll, n in zip(half, blade.roll_mm, counts)]
         section = np.concatenate([halves[0][::-1] * (-1.0, 1.0), halves[1][1:]])
         d = section[:, 0]
         plan = np.where(d[:, None] < 0, middle[i] + (-d / half[0][i])[:, None] * (left[i] - middle[i]),
