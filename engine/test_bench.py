@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 import tempfile
+from dataclasses import replace
 
 import manifold3d
 import numpy as np
@@ -14,7 +15,8 @@ from PIL import Image
 
 import export
 import seats
-from bench import camera, checklist, look, plates, rods, straps, trace, wires
+from bench import camera, checklist, look, plates, rods, straps, strands, trace, wires
+from render_normals import corner_normals
 from cad import pendant_hang
 
 BORE = 17.35
@@ -144,6 +146,41 @@ def test_wires_keep_their_gauge_and_the_joint_is_filleted():
     cross = [*line, wires.Wire('post', [(0, 0), (0, 3)], width=.8, height=1.0)]
     sharp, soft = (wires.solid(trace.Flat(), cross, fillet=f, step=.05) for f in (.01, .3))
     assert soft.body_count == 1 and soft.volume > sharp.volume + .01, 'no metal was added in the corner'
+
+
+def _shaded(metal, chart, some, fillet=.12, apart=0.0):
+    """Against the wires' own sweep, sampled 16 times finer: (degrees p95, p99 that the render's normals lean off it,
+    mm that the furthest vertex or face middle lies off it). apart: read only the corners this far from a second wire."""
+    paths = []
+    for p in (q for w in some for q in w.paths(chart)):
+        t, at = np.arange(len(p.xyz)), np.linspace(0, len(p.xyz) - 1, 16 * len(p.xyz) - 15)
+        fine = lambda a: np.stack([np.interp(at, t, c) for c in np.atleast_2d(a.T)], 1)
+        paths.append(replace(p, xyz=fine(p.xyz), up=fine(p.up), half_width=fine(p.half_width).ravel(),
+                             half_height=fine(p.half_height).ravel()))
+
+    def off(x):
+        return wires._field(x, paths, None, fillet, .04).astype(float)
+    normal = np.stack([off(metal.vertices + e) - off(metal.vertices - e) for e in np.eye(3) * .004], 1)
+    normal = (normal / np.linalg.norm(normal, axis=1, keepdims=True))[metal.faces.ravel()]
+    lean = np.degrees(np.arccos(np.clip((corner_normals(metal.vertices, metal.faces) * normal).sum(1), -1, 1)))
+    if apart:                                        # in a groove two skins meet and no one normal is the true one
+        each = np.sort([wires._field(metal.vertices, [p], None, fillet, .04) for p in paths], 0)
+        lean = lean[each[1][metal.faces.ravel()] > apart]
+    return (*np.percentile(lean, [95, 99]), np.abs(off(np.r_[metal.vertices, metal.triangles_center])).max())
+
+
+def test_a_polished_wire_shows_no_zigzag():
+    """The grid's slivers tilt the render's normals to and fro: every highlight on polished gold came out ragged."""
+    a = [(-.56, -.53), (.43, -1.34), (1.66, -1.67), (2.91, -1.49), (3.73, -.52), (3.6, .74), (2.48, 1.2), (1.73, .23), (2.48, -.33)]
+    c = [(.07, -1.12), (.41, -1.49), (.56, -2.03), (.39, -2.51), (-.07, -2.7), (-.6, -2.56), (-1.02, -2.2), (-1.16, -1.74), (-.85, -1.3)]
+    coil = [(r * np.cos(t), r * np.sin(t)) for t, r in zip(np.linspace(0, 11, 40), np.linspace(1.6, .35, 40))]
+    pieces = {'a scroll ring': (trace.Finger(9.66), [wires.Wire('A', a, .62, .86), wires.Wire('C', c, .62, .86)]),
+              'a filigree coil': (trace.Flat(), [wires.Wire('coil', coil, .34, .5)]),
+              'a rope border': (trace.Flat(), [strands.Twisted('rope', [(-3, 0), (0, .8), (3, 0)], .9)])}
+    said = {name: _shaded(wires.solid(chart, some, step=.04), chart, some, apart=.06 if 'rope' in name else 0)
+            for name, (chart, some) in pieces.items()}
+    assert all(p95 < 1.2 and p99 < 2 and off < .006 for p95, p99, off in said.values()), \
+        {k: np.round(v, 4).tolist() for k, v in said.items()}
 
 
 def test_a_carved_crest_stays_crisp_where_a_round_wire_blurs():
