@@ -92,3 +92,12 @@ Since then the gate is given the analysis, and the files and the later samplings
 Both weights of r1 one after the other: 683 s before, 375 s after. The two weights are different meshes, so no stage's
 result is shared between them. Memory is the price: before, the two r1 sign-offs used 4.8 and 7.5 GB beyond the piece.
 `SIGN_OFF_GB` caps what the side branches may claim; `0` gives the old one-process run.
+
+## Again after the base took the cheaper skin sampling (PR 485)
+
+Same saved meshes, `sign_off.json` identical to the base's. These replace the r1 rows above.
+
+| rehearsal_r1 | base, s | this work, one process, s | this work, side by side, s | memory beyond the piece: base / side by side |
+|---|---|---|---|---|
+| standard | 259 | 209 | 136 | 4.8 / 5.2 GB |
+| lightweight | 301 | 261 | 174 | 7.5 / 7.5 GB |

@@ -79,6 +79,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
    stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
+   No grain stands more than 0.35 mm from a stone: readers name it as a bead that lost its stone.
    **Stones small and lost among beads** (what judges say first): `gap_mm=.07` (0.05 to 0.15; 0.10 is the default) and no
    `'round'`. Rows take one size, the largest that fits between their lines.
    `grains='round'` goes further: small grains ring every stone and bite its edge. Take it when the photo shows no bare
@@ -87,7 +88,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
 6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `clicked_over_the_outline` (these are pushed inwards and the row
    behind them loses a stone: widen the outline there by `over_mm`), `left_out_no_room` (stones of the lay
-   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room),
+   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room in six plans;
+   a stone that fell short chooses first in the next plan),
    `smaller_for_metal` and `left_out_thin` (under 0.35 mm of metal behind the seat: which stone took a smaller size or went; to
    keep it, `pave.thicken` before any line is carved),
    `grains`, `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself; it is among the `problems` too).
