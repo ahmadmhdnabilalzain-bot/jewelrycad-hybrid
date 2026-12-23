@@ -31,6 +31,7 @@ from jeweller import handbook
 import handed_over as H
 import render as R
 import saved_work
+from deadline import LIMIT_SECONDS, PICTURES_SECONDS
 import jeweller.loop as L
 from jeweller.form import Forms
 from jeweller.handover import Handover
@@ -420,6 +421,33 @@ def test_a_replaced_run_makes_no_more_model_calls(root: Path):
     print('ok test_a_replaced_run_makes_no_more_model_calls')
 
 
+def test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root: Path):
+    """JB-05: the drawing gets the run's time limit, and the signed-off piece is saved before it starts."""
+    seen = []
+
+    def late(job_dir, version, by=None):
+        seen.append(('drawn', by))
+        raise H.PicturesLate('the recommended pictures are not finished; the signed-off files are kept')
+
+    real = H.render, H.keep_accepted, L.Job.run
+    events, say = [], C.say
+    C.say = lambda event, **k: events.append(event) or say(event, **k)
+    H.render, H.keep_accepted = late, lambda job_dir, to: seen.append(('kept', None))
+    L.Job.run = lambda self: {'status': 'delivered'}
+    began = time.time()
+    try:
+        _, out = build_run(root, 'late', Scripted())
+    finally:
+        H.render, H.keep_accepted, L.Job.run = real
+        C.say = say
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert out['report']['status'] == 'finalizing', out
+    assert 'PICTURES_LATE' in events and 'stage_broke' not in events, events
+    assert [what for what, _ in seen] == ['kept', 'drawn'], seen
+    assert began < seen[1][1] <= time.time() + LIMIT_SECONDS + PICTURES_SECONDS, seen
+    print('ok test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept')
+
+
 def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
     """A change round must edit the accepted piece: the talk log shows whether it was read before it was written over."""
     def talk(name, *calls):
@@ -505,6 +533,7 @@ if __name__ == '__main__':
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
         test_a_replaced_run_makes_no_more_model_calls(root)
+        test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
         test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)

@@ -1027,9 +1027,13 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     if made['status'] != 'delivered':
         return not_delivered(made)
     progress.step('Drawing your pictures', 0.8, 'pictures')
-    H.render(job_dir, params.get('weight_version') or 'recommended')
+    H.keep_accepted(job_dir, build / saved_work.ACCEPTED)   # saved first: late pictures must not lose the piece
+    try:
+        H.render(job_dir, params.get('weight_version') or 'recommended', by=deadline.pictures_by)
+    except H.PicturesLate as e:
+        say('PICTURES_LATE', why=str(e))
+        return finalizing({})
     out = handed_over_build(job_dir, params, work)
-    H.keep_accepted(job_dir, build / saved_work.ACCEPTED)
     progress.step('Uploading your renders and files', 0.97, 'pictures')
     return out
 
