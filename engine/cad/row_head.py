@@ -14,7 +14,7 @@ finger, unless the row turns its stones (east-west is along the row, the way a r
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import manifold3d as m3d
 import numpy as np
@@ -68,6 +68,7 @@ class Layout:
     girdle: float        # girdle centre over the finger, at the top of the ring
     pitch: float         # girdle centre to girdle centre
     seats: tuple
+    asked: tuple | None = None  # (row_mm, across_mm) as ordered, when `fitted` had to step the stones down
 
     @property
     def width(self) -> float:
@@ -147,7 +148,7 @@ def fitted(template: str, shape: str, count: int, row_mm: float, across_mm: floa
             except PlanGap:
                 continue
             if lay.half_deg <= ROW_FIT_DEG:
-                return lay
+                return replace(lay, asked=(row_mm, across_mm))
         raise
 
 
@@ -272,4 +273,6 @@ def build(name: str, lay: Layout, path: dict, karat: int, material: str = "diamo
                                      tuple(s.normal), setting, None if lay.shape in H.SQUARE else tuple(x), material, name))
     return Part(name, "head", metal, stones, cutters, meta={
         "kind": "row", "template": lay.template, "holders": 2 * (len(stones) + 1),
-        "holder_d": round(2 * holder_radius(lay, karat), 3)})
+        "holder_d": round(2 * holder_radius(lay, karat), 3),
+        **({"said": f"{len(stones)} stones of {lay.asked[0]:g} x {lay.asked[1]:g} mm asked, too long for this finger; "
+                    f"set at {lay.row_mm:g} x {lay.across_mm:g} mm"} if lay.asked else {})})

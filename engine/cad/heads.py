@@ -98,6 +98,7 @@ def outline(shape: str, L: float, W: float, fill: bool = False) -> K.Contour:
 
 BEAD_LEAN_W = 0.09  # ... and past the girdle, at least this share of the stone's width
 BEAD_BITE_MM = 0.03  # how far a bead reaches into its stone (inside the gate's contact_mm)
+LEAST_RIM_MM = 0.2   # a pave plate or band is at least this much wider than its stone
 
 
 def proportions(shape: str, W: float) -> dict:
@@ -546,6 +547,11 @@ def bezel_head(shape: str, L: float, W: float, height: float | None = None, kara
                       "culet_clear_mm": round(zg - pr["pavilion"] - bottom, 3)})
 
 
+def _closest(pts: np.ndarray) -> float:
+    """The least distance between two of the points."""
+    return float(np.min(np.linalg.norm(pts[:, None] - pts[None], axis=2) + 1e9 * np.eye(len(pts))))
+
+
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
               retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
               edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
@@ -567,6 +573,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     # melee seat plane: the melee girdles just under the centre's
     z_m = zg_c - girdle_z("round", melee_d) - HEAD_RULES["halo_melee_drop"]
     stones, cutters, beads = [], [], []
+    short = None
     rim = outline(shape, L, W, fill=True)
     bd = seats.bead_diameter(melee_d)
     grow_in = gap - 0.1
@@ -575,7 +582,13 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     for r in range(rows):
         g = gap + melee_d / 2 + r * (melee_d + mg)
         n_fit = max(3, int(rim.length(g) // (melee_d + mg)))
-        pts, nrm = rim.walk(n=min(count, n_fit) if count and r == 0 else n_fit, d=g)
+        n = min(count, n_fit) if count and r == 0 else n_fit
+        pts, nrm = rim.walk(n=n, d=g)
+        while n > 3 and _closest(pts) < melee_d:  # across a heart's cleft they met, evenly spaced along it (CC-09)
+            n -= 1
+            pts, nrm = rim.walk(n=n, d=g)
+        if count and r == 0 and n < count:
+            short = f"{count} melee of {melee_d:g} mm asked, {n} fit round this centre; {n} set"
         for (x, y) in pts:
             stones.append(stone("round", melee_d, melee_d, "halo", material, name, (x, y), z_m))
             cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,
@@ -612,7 +625,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     return Part(name, "setting", ring, stones, cutters=cutters,
                 meta={"kind": "halo", "outline": shape, "melee_d": melee_d, "stones": len(stones), "rows": rows,
                       "retention": retention, "seat_z": round(z_m, 3), "plate_z": round(z_m - plate, 3),
-                      "size": (L, W), "rim": round(grow_out - 0.3, 3)})
+                      "size": (L, W), "rim": round(grow_out - 0.3, 3), **({"said": short} if short else {})})
 
 
 GALLERY_FRAMES = (0.33, 0.75)  # the two frames under a halo, as a share of the way from its plate down to the band
@@ -795,12 +808,14 @@ def pave_seat(d: float) -> tuple[float, dict]:
                         max(0.02, HEAD_RULES["pave_cone_depth"] * d - HEAD_RULES["rim_below_surface"]))}
 
 
-def pave_field(width: float, length: float, stone_d: float, radius: float | None = None, plate: float | None = None,
+def pave_field(width: float, length: float, stone_d: float, plate: float | None = None,
                karat: int = 18, material: str = "diamond", name: str = "pave") -> Part:
     """A pavé plate width × length (along x) with hex-packed melee: each stone in a real seat (cone + hole), four
-    shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. radius: a
-    cylindrical plate bent around the finger axis (Y of the ring frame → here x is the arc length); None = flat."""
+    shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. Flat: a
+    pave that follows the finger is pave_band."""
     d = float(seats.snap_stone(stone_d))
+    if min(width, length) < d + LEAST_RIM_MM:
+        raise PlanGap(f"pave field {width:g} x {length:g} mm: too small for a {d:g} mm stone (CC-09)")
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
     bd = seats.bead_diameter(d)
@@ -844,8 +859,6 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     part = Part(name, "setting", body, stones, cutters=cutters,
                 meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),
                       "pitch": round(pitch, 3), "bead_d": round(bd, 3)})
-    if radius:
-        part.meta["bend_radius"] = radius  # bending onto the band is done by cad.assembly / shanks (track C)
     return part
 
 
@@ -875,6 +888,9 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     full = arc_deg >= 359.9
     arc_len = math.radians(arc_deg) * r_out
+    if min(width, arc_len) < d + LEAST_RIM_MM:
+        raise PlanGap(f"pave band {width:g} mm wide over {arc_deg:g} deg ({arc_len:.1f} mm): too small for a "
+                      f"{d:g} mm stone (CC-09)")
     per = max(1, int(arc_len // pitch) if full else int((arc_len - 2 * edge - d) // pitch) + 1)
     if full:
         pitch_s = arc_len / per  # close the ring evenly

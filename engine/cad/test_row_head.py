@@ -86,6 +86,15 @@ def test_a_bar_past_the_finger_is_refused():
         raise AssertionError("a 32 mm bar on a 17 mm finger was laid out")
 
 
+def test_stepped_down_stones_are_said():
+    """9 stones asked at 5 mm came out 2.9 mm with no word of it (CC-07)."""
+    lay = RH.fitted(RH.SHARED, "round", 9, 5.0, 5.0, ID)
+    said = RH.build("row", lay, band(lay), 18).meta["said"]
+    assert "5" in said and f"{lay.width:g}" in said, said
+    fits = RH.fitted(RH.SHARED, "round", 5, 2.0, 2.0, ID)
+    assert "said" not in RH.build("row", fits, band(fits), 18).meta
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -118,6 +127,7 @@ if __name__ == "__main__":
     test_every_cut()
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
+    test_stepped_down_stones_are_said()
     test_a_bar_past_the_finger_is_refused()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")
