@@ -213,6 +213,18 @@ def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
         assert 0 < j.model._client.requests[0]['timeout'] <= 2
 
 
+def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        for script, instead in (('bench.know', 'ask'), ('bench.brief', 'brief'), ('bench.finished', 'ask')):
+            try:
+                said = j.shop.use('run', {'script': script, 'arguments': []})
+            except workshop.ToolError as e:
+                assert f'use the `{instead}` tool' in str(e), e
+            else:
+                raise AssertionError(f'{script} ran: {said}')
+
+
 def test_broken_and_cut_tool_calls_never_run():
     with tempfile.TemporaryDirectory() as d:
         cut = call('write', path='a.txt', text='half of')
