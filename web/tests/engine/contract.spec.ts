@@ -245,3 +245,31 @@ test("the engine's own client speaks this API: it starts a run, and closes one t
   await finishBuild(request, run); // a person finished it
   expect((await engine("start", run)).stdout).toContain('"current": "false"');
 });
+
+const REASON = "The wires are too fine to cast at this size.";
+
+test("WB-02: cannot_be_made is being finalized for the customer; the reason is for us only", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  expect(await (await report(request, run, { status: "cannot_be_made", message: REASON })).json()).toMatchObject({ status: "finalizing" });
+  await report(request, run, { status: "cannot_be_made", message: REASON }); // the engine may send again
+
+  const job = await getJob(request, id);
+  expect(job.status).toBe("finalizing");
+  expect(job.error).toBeUndefined();
+  expect(JSON.stringify(job)).not.toMatch(/wires|cannot|can't/i);
+
+  // the private channel carries the reason; the public issue only a reference
+  const { alerts, issues } = await state();
+  expect(alerts).toEqual([expect.objectContaining({ kind: "design_cannot_be_made", reference: run, reason: REASON })]);
+  expect(alerts[0]).toMatchObject({ text: expect.stringContaining("URGENT") });
+  expect(issues).toHaveLength(1);
+  expect(JSON.stringify(issues)).not.toContain("wires");
+  // whoever takes it over reads it with the secret
+  expect((await work(request, run)).escalation).toEqual({ reason: REASON });
+});
+
+test("WB-02: cannot_be_made without a reason still reaches a person", async ({ request }) => {
+  const { run } = await startBuild(request);
+  await report(request, run, { status: "cannot_be_made" });
+  expect((await state()).alerts).toEqual([expect.objectContaining({ kind: "design_cannot_be_made", reason: "no reason given" })]);
+});
