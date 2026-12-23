@@ -23,8 +23,8 @@ SCHEMA = {
                                                          'crossing where it should not, sharp on the skin), or "nothing"'}}}
 
 
-def _finished(who: str, model, content: list[dict], system: str, **how) -> list[str]:
-    """The texts of one finished answer. An answer that cannot be used is a tool's error, so the job goes on; only the
+def _finished(who: str, model, content: list[dict], system: str, **how) -> tuple[list[str], str | None]:
+    """(the texts, the model that answered) of one finished answer. An answer that cannot be used is a tool's error, so the job goes on; only the
     end of the job's time goes through."""
     try:
         got = model.say([{'role': 'user', 'content': content}], system, **how)
@@ -34,26 +34,26 @@ def _finished(who: str, model, content: list[dict], system: str, **how) -> list[
         if e.reason == 'time':
             raise
         raise ToolError(f'the {who} gave no usable answer ({e}); nothing is wrong with your files') from e
-    return [b['text'] for b in got['content'] if b['type'] == 'text']
+    return [b['text'] for b in got['content'] if b['type'] == 'text'], got.get('model')
 
 
 def _reading(model, content: list[dict]) -> dict:
-    texts = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000)
+    texts, answered = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000)
     try:
         said = json.loads(texts[-1])
     except (IndexError, ValueError) as e:
         raise ToolError(f'the judge gave no usable answer ({e!r:.200}); nothing is wrong with your files') from e
-    return said | {'same_piece': judging.verdict(said['elements'])}
+    return said | {'same_piece': judging.verdict(said['elements']), 'model': answered}
 
 
 def coarse(model, sheet: dict) -> str:
     """One reader's words on a rough build. sheet: the picture block of bench.coarse_look's sheet. Nothing is tallied."""
-    texts = _finished('coarse reader', model, [sheet], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
+    texts, _ = _finished('coarse reader', model, [sheet], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
     return '\n'.join(texts).strip() or 'The reader said nothing.'
 
 
 def judge(model, photo, pictures: dict, facts: dict) -> dict:
-    """{'same_piece', 'yes', 'of', 'worst_difference', 'differences', 'workmanship', 'readings'}. The differences are those of
+    """{'same_piece', 'yes', 'of', 'worst_difference', 'differences', 'workmanship', 'readings', 'models'}. The differences are those of
     the readings that said no (of all, when it passed), the faults of the main elements first."""
     from PIL import Image
     content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(preprocess.open_photo(photo).convert('RGB'))]
@@ -72,4 +72,5 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
     found = [e for r in told for e in r['elements'] if e['grade'] in (*judging.FAULTS, 'WEAK')]
     found.sort(key=lambda e: (e['grade'] == 'WEAK', not e['main']))
     return {'same_piece': same, 'yes': yes, 'of': len(readings), 'worst_difference': told[0]['worst'], 'differences': found,
-            'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings}
+            'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings,
+            'models': list(dict.fromkeys(r['model'] for r in readings if r['model']))}

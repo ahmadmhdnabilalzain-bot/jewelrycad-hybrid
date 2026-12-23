@@ -70,8 +70,8 @@ class Model:
 
     def say(self, messages: list[dict], system: str, tools=(), schema: dict | None = None,
             max_tokens: int = MAX_TOKENS) -> dict:
-        """One answer: {'content': blocks as they go back, 'stop_reason', 'usage'}. An off-form answer, or one that ran
-        out of a cap that can be raised, is asked for once more."""
+        """One answer: {'content': blocks as they go back, 'stop_reason', 'usage', 'model': the one that answered}.
+        An off-form answer, or one that ran out of a cap that can be raised, is asked for once more."""
         config = {'effort': self.effort}
         if schema:
             config['format'] = {'type': 'json_schema', 'schema': schema}
@@ -88,7 +88,8 @@ class Model:
             got = self._streamed(request)
         if got['stop_reason'] in ('refusal', 'schema_enforcement_failed'):
             raise NoAnswer(f'{got["stop_reason"]}: {(got.get("stop_details") or {}).get("category")}', got['stop_reason'])
-        return {'content': echo(got['content']), 'stop_reason': got['stop_reason'], 'usage': got.get('usage') or {}}
+        return {'content': echo(got['content']), 'stop_reason': got['stop_reason'], 'usage': got.get('usage') or {},
+                'model': got.get('model')}
 
     def _streamed(self, request: dict) -> dict:
         """The finished answer to one request; its cost is counted."""

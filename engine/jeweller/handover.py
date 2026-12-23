@@ -157,6 +157,7 @@ class Handover:
     tries: int = 0
     seconds: dict = field(default_factory=dict)   # what each stage of the last try took
     _own: object = None                           # the lighter build, started beside the pictures
+    records: object = dict                        # callable() -> what the job knows and the try's record keeps
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
@@ -173,7 +174,7 @@ class Handover:
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
         rep = self.check(out, notes)
-        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
+        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds, **self.records()}
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
