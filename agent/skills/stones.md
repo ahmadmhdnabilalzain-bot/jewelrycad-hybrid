@@ -62,6 +62,33 @@ Before casting: stone volume inside metal (a printed seat must take the stone), 
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
 
+## A row of large stones across a ring (`cad.row_head`)
+Three-stone, five-stone and the like, on a finger. Two constructions: `RH.SHARED` (claws shared between neighbours,
+the stones follow the finger) and `RH.BAR` (stones level on a straight block with a rim each side and a bead pair in
+every gap; its end stones must stay over the finger). Give the photo's count and each stone's size along the row,
+then across it. From `engine/`:
+
+    from cad import plan as P, quality as Q, row_head as RH
+
+    lay = RH.fitted(RH.SHARED, 'round', 3, 5.5, 5.5, id_mm=17.32)     # cut, count, mm along, mm across
+    asm = RH.ring(lay, band_w=2.1, band_t=1.7, karat=18)              # plain half-round band + the row
+    metal = P.union(asm)
+    report = Q.stone_checks(metal, asm.stones(), expected=3)          # report['pass'], report['problems']
+    mesh = P.to_mesh(asm)                                             # Piece.metal
+    stones = [s.to_export() for s in asm.stones()]                    # Piece.stones
+    if lay.note:
+        print(lay.note)                                               # smaller than asked: say so in the notes
+
+`fitted` keeps the count. Stones that would run too far round the finger step down, and `lay.note` says from what to
+what. A row nothing can fit raises `PlanGap`. On a band of your own, make its path with `RH.carry` and pass it to
+`RH.build`. Small stones round a band are pave (`seats.pave_field`), not this.
+
+A half or full eternity in a channel (two walls, the table flush with them) is `engine/channel_band.py`:
+
+    import channel_band
+    metal, stones, report = channel_band.build(17.32, 'round', 2.0, 2.0, 9, False, karat=18)   # True: all round
+    assert report['solid']                             # report['stones'] and report['wall_mm'] say what was made
+
 ## Pave on sculpted skin
 Tool: `bench.pave` (its first page shows the run). For every coat of stones on clay: animal, cheek, snout, petal, dome.
 Flat plates, bands and straight rows on a band stay with `seats.pave_field` and `cad/rows.py`.

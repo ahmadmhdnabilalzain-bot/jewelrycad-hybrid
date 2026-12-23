@@ -1,4 +1,6 @@
-"""Openwork motif heads (brief 17): the four-point star, the double wire loop, the mirrored scrolls and the ginkgo
+"""Old path, not for the workbench: each head is one training piece at its own size (agent/METHOD.md section 4).
+
+Openwork motif heads (brief 17): the four-point star, the double wire loop, the mirrored scrolls and the ginkgo
 leaf under a cluster. Each is drawn as the motif itself (windows, loops, curls, veins), set with the reading's stones
 by cad.heads and sunk into what carries it.
 

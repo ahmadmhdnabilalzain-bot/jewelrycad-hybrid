@@ -7,12 +7,13 @@
 - stones read too large for their count step down with the count kept; a row nothing can fit is a named gap
 Run: cd engine && uv run python cad/test_row_head.py"""
 import json
+import re
 import warnings
 from pathlib import Path
 
 import numpy as np
 
-from cad import intent as I, plan as P, quality as Q, row_head as RH
+from cad import heads as H, intent as I, plan as P, quality as Q, row_head as RH
 from cad.types import Assembly, Part, PlanGap
 
 warnings.filterwarnings("ignore")
@@ -21,7 +22,10 @@ READINGS = Path(__file__).resolve().parents[2] / "analysis" / "understanding" / 
 CUTS = [(RH.SHARED, "round", 7, 2.5, 2.5), (RH.SHARED, "emerald", 6, 3.6, 2.6), (RH.SHARED, "emerald", 7, 2.5, 3.5),
         (RH.SHARED, "oval", 5, 4.0, 3.0), (RH.SHARED, "oval", 7, 3.0, 4.0), (RH.SHARED, "princess", 7, 2.5, 2.5),
         (RH.SHARED, "cushion", 5, 3.0, 3.0), (RH.SHARED, "asscher", 5, 3.5, 3.5), (RH.SHARED, "radiant", 5, 4.0, 3.0),
-        (RH.BAR, "round", 5, 1.5, 1.5), (RH.BAR, "round", 5, 2.1, 2.1), (RH.BAR, "princess", 5, 2.0, 2.0)]
+        (RH.BAR, "round", 5, 1.5, 1.5), (RH.BAR, "round", 5, 2.1, 2.1), (RH.BAR, "princess", 5, 2.0, 2.0),
+        # large stones lean far apart round the finger: their claws missed them from 5.5 mm up (CC-03)
+        (RH.SHARED, "round", 3, 5.5, 5.5), (RH.SHARED, "round", 3, 8.0, 8.0), (RH.SHARED, "round", 3, 10.0, 10.0),
+        (RH.SHARED, "oval", 3, 8.0, 10.0), (RH.SHARED, "emerald", 3, 6.0, 8.0), (RH.BAR, "round", 3, 6.0, 6.0)]
 
 
 def band(lay):
@@ -74,6 +78,92 @@ def test_claws_hold():
     assert sum("not retained" in p for p in rep["problems"]) == 6, rep["problems"]
 
 
+def test_a_bar_past_the_finger_is_refused():
+    try:
+        RH.layout(RH.BAR, "round", 3, 10.0, 10.0, ID)
+    except PlanGap as e:
+        assert "past the finger" in str(e), e
+    else:
+        raise AssertionError("a 32 mm bar on a 17 mm finger was laid out")
+
+
+def test_stepped_down_stones_are_said():
+    """9 stones asked at 5 mm came out 2.9 mm with no word of it (CC-07)."""
+    lay = RH.fitted(RH.SHARED, "round", 9, 5.0, 5.0, ID)
+    said = RH.build("row", lay, band(lay), 18).meta["said"]
+    assert "5" in said and f"{lay.width:g}" in said, said
+    fits = RH.fitted(RH.SHARED, "round", 5, 2.0, 2.0, ID)
+    assert "said" not in RH.build("row", fits, band(fits), 18).meta
+
+
+# long stones laid along the row splay furthest, and the other cuts CC-03 named (CUTS holds the rest)
+LARGE = [("round", 6.5, 6.5), ("emerald", 6.0, 4.0), ("emerald", 8.0, 6.0), ("oval", 10.0, 8.0),
+         ("cushion", 6.0, 6.0), ("princess", 6.0, 6.0), ("pear", 8.0, 5.0), ("marquise", 10.0, 5.0)]
+
+
+def test_large_stones_held():
+    """Three stones of the usual engagement sizes: seated and held in one body, turned along the row or across it."""
+    for shape, row, across in LARGE:
+        asm, metal = ring(RH.layout(RH.SHARED, shape, 3, row, across, ID))
+        rep = Q.stone_checks(metal, asm.stones(), expected=3)
+        assert rep["pass"], (shape, row, across, rep["problems"][:3])
+        assert bodies(metal) == 1, (shape, row, across, bodies(metal))
+
+
+def test_the_agent_page():
+    """The stones page's row example runs as written and passes its own check, and the brief names the builder."""
+    import yaml
+    root = Path(__file__).resolve().parents[2]
+    section = (root / "agent/skills/stones.md").read_text().split("## A row of large stones across a ring")[1]
+    seen = {}
+    block = re.search(r"\n((?:    .*\n|\n)+)", section).group(1)     # the first indented example
+    exec("\n".join(line[4:] for line in block.split("\n")), seen)
+    assert seen["report"]["pass"] and bodies(seen["metal"]) == 1, seen["report"]["problems"][:3]
+    assert seen["mesh"].is_watertight and len(seen["stones"]) == 3 and not seen["lay"].note
+    parts = yaml.safe_load((root / "agent/brief_map.yaml").read_text())["parts"]
+    tools = lambda element: [t for p in parts if element in p["match"] for t in p.get("tools", [])]
+    for element in ("head.shared_prong", "shank.shared_prong", "head.bar"):
+        assert "engine/cad/row_head.py" in tools(element), element
+    assert "engine/channel_band.py#build" in tools("shank.channel")
+
+
+def test_claw_tips_stand_as_high_as_the_trade_rule():
+    """Over each girdle, in its own stone's frame, a row's claws stand where a one-stone claw would
+    (seat_rules.prong_tip_set): measured on the finished metal. They stood up to 1.3 mm short of it (CC-03)."""
+    for shape, size, n in (("round", 2.5, 7), ("round", 5.5, 3), ("round", 8.0, 3)):
+        lay = RH.layout(RH.SHARED, shape, n, size, size, ID)
+        asm, metal = ring(lay)
+        pr = H.proportions(shape, size)
+        rule = H.retainer_top(size, pr["girdle"] / 2, 2 * RH.holder_radius(lay, 18)) - pr["girdle"] / 2
+        verts = np.asarray(metal.to_mesh().vert_properties)[:, :3]
+        for stone in asm.stones():
+            up = np.asarray(stone.direction, float)
+            rel = verts - np.asarray(stone.position, float)
+            height = rel @ up
+            near = np.linalg.norm(rel - height[:, None] * up, axis=1) < lay.pitch / 2 + RH.holder_radius(lay, 18)
+            over = float(height[near].max()) - pr["girdle"] / 2
+            assert abs(over - rule) < 0.06, (size, round(over, 3), round(rule, 3))
+
+
+def test_the_agents_pages_run():
+    """The examples of agent/skills (row_head, channel_band, heads) run as written (CC-05)."""
+    skills = Path(__file__).resolve().parents[2] / "agent" / "skills"
+    ran = 0
+    for page in ("stones.md", "heads.md"):
+        lines = (skills / page).read_text(encoding="utf-8").split("\n")
+        blocks, code = [], []
+        for line in lines + [""]:
+            if line.startswith("    ") or (code and not line):
+                code.append(line[4:])
+            elif code:
+                blocks, code = blocks + ["\n".join(code)], []
+        for block in blocks:
+            if any(k in block for k in ("row_head", "channel_band.build", "heads as H")):
+                exec(compile(block, page, "exec"), {})
+                ran += 1
+    assert ran == 3, ran
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -106,5 +196,11 @@ if __name__ == "__main__":
     test_every_cut()
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
+    test_stepped_down_stones_are_said()
+    test_the_agents_pages_run()
+    test_a_bar_past_the_finger_is_refused()
+    test_large_stones_held()
+    test_the_agent_page()
+    test_claw_tips_stand_as_high_as_the_trade_rule()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")

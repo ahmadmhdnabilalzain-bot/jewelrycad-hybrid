@@ -173,18 +173,16 @@ def design(ctx: Context) -> Design:
     return Design([band, loop, ribbon], stones, band_w, BAND_T, r0 + RIBBON_T + 0.3, (2 * half_x, 2 * half_y))
 
 
-def _end_beads(placed: list) -> list:
-    """Two more beads on the outer side of the row's first and last stone: the shared beads of a graded row sit
-    between neighbours and leave a small end stone held on one side only."""
+def _row_beads(placed: list) -> list:
+    """Four beads of its own round every row stone. The shared beads (cad.plan) merge two neighbours' beads into one
+    where they nearly coincide, which holds only one of the two and leaves the other open for ~250 degrees."""
     import seats
     from cad.plan import _bead, _own_beads, stone_frame, BEAD_LIFT
     out = []
-    for end, inner in ((placed[0], placed[1]), (placed[-1], placed[-2])):
-        d = min(end.size_mm)
+    for s in placed:
+        d = min(s.size_mm)
         bead = _bead(seats.bead_diameter(d), BEAD_LIFT * d)
-        away = np.subtract(end.position, inner.position)
-        out += [seats.place(bead, stone_frame(q, end.direction)) for q in _own_beads(end, seats.bead_diameter(d))
-                if np.dot(q - np.asarray(end.position), away) > 0]
+        out += [seats.place(bead, stone_frame(q, s.direction)) for q in _own_beads(s, seats.bead_diameter(d))]
     return out
 
 
@@ -202,7 +200,6 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
     if e["template"] == "shank.loop.ribbon":
         from cad.plan import _stones_of, seat_stones
         solid = _strip(RIBBON, float(p["w"]), float(p["t"]), r0, "the pave ribbon")
-        cutters, beads, placed = seat_stones(_stones_of(d, e["name"]), e["name"], karat)
-        return [Part(e["name"], "setting", solid, placed, cutters=cutters,
-                     retainers=beads + (_end_beads(placed) if len(placed) > 1 else []))]
+        cutters, _, placed = seat_stones(_stones_of(d, e["name"]), e["name"], karat)
+        return [Part(e["name"], "setting", solid, placed, cutters=cutters, retainers=_row_beads(placed))]
     raise PlanGap(f"no builder for {e['template']} ({e['name']})")
