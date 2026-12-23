@@ -113,13 +113,9 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
             'rejects': [r for part in parts for r in part['rejects']]}
 
 
-def thinnest_wall(cast: dict) -> float | None:
-    return min((v for k, v in (cast.get('extremes') or {}).items() if k.startswith('thickness.')), default=None)
-
-
-def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, cast: dict, analyse_built) -> list[str]:
-    """What the written file does not share with the mesh in memory, by name. analyse_built: castability's report on the
-    built mesh, or what makes it; made only when the two already differ, as it costs a second analysis."""
+def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, order: Order, made_by: dict, analyse_built) -> list[str]:
+    """What the written file does not share with the mesh in memory, by name. analyse_built: castability.analyse of the built
+    mesh, or what makes it; made only when the two already differ, as it costs a second analysis."""
     a, b = export.stl_topology(built), export.stl_topology(sent)
     va, vb = abs(float(built.volume)), abs(float(sent.volume))
     said = [f'{name} {a[key]} -> {b[key]}' for name, key in (('shells', 'bodies'), ('open edges', 'boundary'))
@@ -128,9 +124,10 @@ def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, cast: dict, ana
         said.append(f'volume {va:.2f} -> {vb:.2f} mm3')
     if not said:
         return []
-    ta, tb = thinnest_wall((analyse_built() if callable(analyse_built) else analyse_built)[0]), thinnest_wall(cast)
-    if ta is not None and tb is not None and abs(ta - tb) > 0.01:
-        said.append(f'thinnest wall {ta:.3f} -> {tb:.3f} mm')
+    field = (analyse_built() if callable(analyse_built) else analyse_built)[1]
+    was, now = (t['measures'].get('wall') for t in (machines.table(built, order, field), made_by))
+    if was and now and abs(was['mm'] - now['mm']) > 0.01:
+        said.append(f"thinnest wall {was['mm']:.3f} -> {now['mm']:.3f} mm")
     return [f'built mesh and written file differ (judged on the written file): {", ".join(said)}']
 
 
@@ -236,7 +233,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     cast, field = castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     qual = _quality(sent, as_set, stones, order.kind, karat, cast)
     made_by = machines.table(sent, order, field)
-    differs = built_differs(metal, sent, cast, early[0] if early else analyse)
+    differs = built_differs(metal, sent, order, made_by, early or analyse)
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
