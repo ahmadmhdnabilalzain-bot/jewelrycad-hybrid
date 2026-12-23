@@ -47,6 +47,35 @@ def about(failing: list[str], *names: str) -> list[str]:
     return [f for f in failing if f.startswith(names)]
 
 
+def signed_with_the_file_replaced(built, written) -> dict:
+    """The report when the STL on disk is not the mesh the build holds."""
+    deliver = export.deliver
+
+    def other_file(*args, **kw):
+        files = deliver(*args, **kw)
+        seats.manifold_to_trimesh(written).export(files['stl'])
+        return files
+
+    export.deliver = other_file
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            return checklist.sign_off(seats.manifold_to_trimesh(built), [], checklist.Order('pendant', length_mm=20), d,
+                                      photo_stones=[])
+    finally:
+        export.deliver = deliver
+
+
+def test_castability_is_judged_on_the_written_file_not_the_built_mesh():
+    clean = m3d.Manifold.cube([12, 20, 4], True)
+    webbed = clean + m3d.Manifold.cube([8, 6, .1], True).translate([9.9, 0, 0])
+    bad = signed_with_the_file_replaced(clean, webbed)
+    assert not bad['castable'] and about(bad['failing'], 'casting: thickness'), bad['failing']
+    good = signed_with_the_file_replaced(webbed, clean)
+    assert not about(good['failing'], 'casting: thickness'), good['failing']
+    said = [n for n in good['notes'] if n.startswith('built mesh and written file differ')]
+    assert said and 'volume' in said[0] and 'thinnest wall' in said[0], good['notes']
+
+
 def test_an_earring_pair_is_held_to_the_ordered_length():
     order = checklist.Order('earrings', bodies=2, length_mm=40)
     assert about(signed(drops(150), order), 'earring.length')

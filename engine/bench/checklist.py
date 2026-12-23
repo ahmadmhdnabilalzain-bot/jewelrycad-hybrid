@@ -22,13 +22,10 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, side_by_side, stone_gap, stone_plan, swivel
+from bench import claws, finish, machines, stone_gap, stone_plan, swivel
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
-
-# writing and checking the files beside the casting analyses, per million faces of metal (measured: rehearsal_r1)
-FILES_GB_PER_MFACE = 3.0
 
 
 @dataclass(frozen=True)
@@ -114,6 +111,27 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
     failing = [f for part in parts for f in part['failing']]
     return {'verdict': 'escalate' if failing else 'pass', 'failing': failing,
             'rejects': [r for part in parts for r in part['rejects']]}
+
+
+def thinnest_wall(cast: dict) -> float | None:
+    return min((v for k, v in (cast.get('extremes') or {}).items() if k.startswith('thickness.')), default=None)
+
+
+def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, cast: dict, analyse_built) -> list[str]:
+    """What the written file does not share with the mesh in memory, by name. analyse_built: castability's report on the
+    built mesh, or what makes it; made only when the two already differ, as it costs a second analysis."""
+    a, b = export.stl_topology(built), export.stl_topology(sent)
+    va, vb = abs(float(built.volume)), abs(float(sent.volume))
+    said = [f'{name} {a[key]} -> {b[key]}' for name, key in (('shells', 'bodies'), ('open edges', 'boundary'))
+            if a[key] != b[key]]
+    if abs(va - vb) > 1e-3 * va:
+        said.append(f'volume {va:.2f} -> {vb:.2f} mm3')
+    if not said:
+        return []
+    ta, tb = thinnest_wall((analyse_built() if callable(analyse_built) else analyse_built)[0]), thinnest_wall(cast)
+    if ta is not None and tb is not None and abs(ta - tb) > 0.01:
+        said.append(f'thinnest wall {ta:.3f} -> {tb:.3f} mm')
+    return [f'built mesh and written file differ (judged on the written file): {", ".join(said)}']
 
 
 def expected(order: Order, reading, grams: float | None = None,
@@ -204,25 +222,21 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif stones:
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
+    # the early check, on the built mesh: the written file is judged below
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     early = analyse() if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     told = [*remarks, *finish.plating_lines(plated), *soft]
     if told:
         meta['warnings'] = told
-    with side_by_side.start(
-            lambda: _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly),
-            'files', gb=FILES_GB_PER_MFACE * len(metal.faces) / 1e6) as written:
-        cast, field = early or analyse()
-        qual = _quality(metal, as_set, stones, order.kind, karat, cast)
-        made_by = machines.table(metal, order, field)
-        files, grams, gate = written.result()
-    if json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['meta'].get('pinch_rods'):
-        # the export sealed pinches with rods, so the written metal is not the mesh graded above: grade the STL itself
-        sent = trimesh.load(files['stl'])
-        cast, field = castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0)
-        qual = _quality(sent, as_set, stones, order.kind, karat, cast)
-        made_by = machines.table(sent, order, field)
+    files, grams, gate = _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set,
+                                    assembly)
+    # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
+    sent = trimesh.load(files['stl'])                                 # read once, shared
+    cast, field = castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+    qual = _quality(sent, as_set, stones, order.kind, karat, cast)
+    made_by = machines.table(sent, order, field)
+    differs = built_differs(metal, sent, cast, early[0] if early else analyse)
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
@@ -235,7 +249,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
-        failing += check_bail(trimesh.load(files['stl']), order.bail)
+        failing += check_bail(sent, order.bail)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     failing += [f'holes: {problem}' for problem in holes['problems']]
     if holes.get('unchecked'):      # a photo was given and could not be compared
@@ -244,7 +258,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes'] + near + soft + cast['risky']
+    notes += holes['notes'] + near + soft + cast['risky'] + differs
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
