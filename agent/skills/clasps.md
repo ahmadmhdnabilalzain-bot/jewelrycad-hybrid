@@ -52,6 +52,8 @@ p = pearls.drilled_pearl(8.0, at=(0, 0, 0))     # half-drilled pearl: casting +=
 
 A clip back and a gimmel turn on a pin of drawn wire in a drilled hole, never on a cast gap.
 
+The toggle, fibula, gimmel, buckle ring, brooch pin and collar are not compared with a real piece: say so on the sheet.
+
 Put every clasp's `notes` on the sheet: how the hook is made hard, and a magnet's warnings.
 
 A tie bar and cufflinks are in `cad/dress.py`. A brooch pin with its catch is `bench.pin_catch`.
