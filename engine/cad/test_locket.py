@@ -139,6 +139,30 @@ def test_a_locket_nobody_can_shut_is_refused():
         raise AssertionError("a locket with no shut position was delivered")
 
 
+def test_a_lid_that_does_not_shut_is_named():
+    """The check a delivered locket must pass: the file's castings, moved home by shut_mm, meet without overlapping."""
+    it = L.build(30.0)
+    dz = float(it.case.bounding_box()[5] - it.lid.bounding_box()[2] + L.LAY_MM)    # as cad.pendant_build lays it
+    cast = seats.manifold_to_trimesh(it.case + it.lid.translate([0.0, 0.0, dz]))
+    assert L.closing_failures(cast, dz) == []
+    assert "does not shut" in L.closing_failures(cast, dz - 1.0)[0]
+    assert "overlap" in L.closing_failures(cast, dz + 1.0)[0]
+    assert "shut_mm" in L.closing_failures(cast, 0.0)[0]
+
+
+def test_the_agents_hand_over_checks_that_its_locket_shuts():
+    from types import SimpleNamespace
+
+    from jeweller import handover
+
+    it = L.build(30.0)
+    dz = float(it.case.bounding_box()[5] - it.lid.bounding_box()[2] + L.LAY_MM)
+    cast = seats.manifold_to_trimesh(it.case + it.lid.translate([0.0, 0.0, dz]))
+    said = lambda shut_mm: handover.locket_failures("kind: pendant.locket\n", SimpleNamespace(metal=cast, shut_mm=shut_mm))
+    assert said(dz) == [] and "shut_mm" in said(0.0)[0] and "does not shut" in said(dz - 1.0)[0]
+    assert handover.locket_failures("kind: pendant.bar\n", SimpleNamespace(metal=cast, shut_mm=0.0)) == []
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

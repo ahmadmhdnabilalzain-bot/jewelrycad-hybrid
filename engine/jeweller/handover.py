@@ -137,6 +137,14 @@ def order_differences(asked: dict, built: checklist.Order) -> list[str]:
             for k, v in asked.items() if v is not None and hasattr(built, k) and getattr(built, k) != v]
 
 
+def locket_failures(said: str, piece: Piece) -> list[str]:
+    """A locket (the reading says so, or the piece gives shut_mm) must shut; [] for every other piece."""
+    if 'locket' not in said.lower() and not piece.shut_mm:
+        return []
+    from cad import locket
+    return locket.closing_failures(piece.metal, piece.shut_mm)
+
+
 class Refused(Exception):
     """What the agent is told instead of an acceptance: the reasons, and what else goes into the report."""
 
@@ -227,6 +235,7 @@ class Handover:
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
+        wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
         if before := self._kept_as(digest, out):
@@ -293,7 +302,8 @@ class Handover:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
         with self._timed('lighter'):
             light, why_not = self._lighter(piece, rep, out)
-        more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
+        more |= {'shut_mm': piece.shut_mm,
+                 'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None:                                  # both weights are owed on every order
             return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [

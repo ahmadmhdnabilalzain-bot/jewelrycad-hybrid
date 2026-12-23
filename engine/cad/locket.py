@@ -15,6 +15,7 @@ import numpy as np
 import trimesh
 
 import findings as F
+import seats
 from cad import pendant_forms as PF
 from joints.base import MIN_ENGAGE, rivet
 from joints.check import OVERLAP_MM3, escape_offset, overlap
@@ -129,6 +130,30 @@ def shut(mesh: trimesh.Trimesh, dz: float) -> trimesh.Trimesh:
     case, lid = bodies
     lid.apply_translation([0.0, 0.0, -dz])
     return trimesh.util.concatenate([case, lid])
+
+
+def closing_failures(mesh: trimesh.Trimesh, dz: float) -> list[str]:
+    """The delivered file's two castings put back together (shut): the lid must meet the case and not pass into it."""
+    if dz <= 0:
+        return ["locket: no shut_mm (how far in +Z the lid was laid from the case), so it cannot be checked shut"]
+    try:
+        case, lid = (seats.trimesh_to_manifold(b) for b in shut(mesh.copy(), dz).split(only_watertight=False))
+    except ValueError:
+        return [f"locket: moved back {dz:.2f} mm, the lid does not shut: they are not two clean castings, they overlap"]
+    if overlap(case, lid) > OVERLAP_MM3:
+        return [f"locket: moved back {dz:.2f} mm, lid and case overlap by {overlap(case, lid):.2f} mm3"]
+    # rim on rim: the lip reaches up into the lid, so the smallest gap between the two says nothing about it
+    open_mm = _rim(lid, -1.0) - _rim(case, 1.0)
+    return [] if open_mm <= PLAY + 0.05 else [f"locket: moved back {dz:.2f} mm, the lid does not shut: {open_mm:.2f} mm open"]
+
+
+def _rim(half: m3d.Manifold, up: float) -> float:
+    """The height of a half's rim: its widest flat face looking up (up = 1) or down (-1)."""
+    m = seats.manifold_to_trimesh(half)
+    flat = m.face_normals[:, 2] * up > 0.9999
+    z = np.round(m.triangles_center[flat, 2], 2)
+    levels, which = np.unique(z, return_inverse=True)
+    return float(levels[np.bincount(which, m.area_faces[flat]).argmax()])
 
 
 def failures(it: Locket) -> list[str]:
