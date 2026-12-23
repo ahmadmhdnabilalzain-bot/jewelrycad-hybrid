@@ -141,11 +141,11 @@ findings:
 earlier: {}
 # Closing round. "fixed": the named test fails on the source from just before the hash.
 status:
-  BF-01: [fixed, 0f7e38b, "engine/bench/test_fit_photo.py; the check is a step the agent calls (fit_photo.head_miss), not part of heads.fit"]
+  BF-01: [fixed, 0f7e38b, "engine/bench/test_fit_photo.py; heads.fit now runs it itself (outline= required), next commit"]
   BF-02: [fixed, 301793f, engine/bench/test_heads.py]
   BF-03: [fixed, c825e12, engine/bench/test_warp.py]
   BF-04: [fixed, 712de8f, "engine/bench/test_fit_photo.py; later 31da49d, b49be93, e422383"]
   BF-05: [fixed, 0b2b894, engine/test_bench_form.py]
   BF-06: [fixed, 52980be, engine/test_bench_heightmap.py]
-  BF-07: [open, "sign_off still passes a piece with only a note when the photo cannot be cut; failing it changes what an existing test asserts, a team decision", 10]
+  BF-07: [fixed, next commit, engine/bench/test_break_through.py]
   BF-08: [fixed, 701877d, engine/test_bench_cluster.py]
