@@ -586,6 +586,18 @@ def test_the_checker_holds_the_piece_to_its_recorded_sizes():
         look.beside_photo, look.matt = real, matt
 
 
+def test_a_page_that_says_to_cut_the_photo_leads_to_the_cut_tool():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        for script in ('preprocess.py', 'engine/preprocess.py', 'engine/bench/cutout.py', 'bench.cutout'):
+            try:
+                j.shop.use('run', {'script': script, 'arguments': ['photo.png']})
+            except workshop.ToolError as e:
+                assert '`cut` tool' in str(e), e
+            else:
+                raise AssertionError(script)
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
