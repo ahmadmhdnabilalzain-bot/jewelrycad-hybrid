@@ -111,14 +111,36 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
             'rejects': [r for part in parts for r in part['rejects']]}
 
 
-def expected(order: Order, reading, grams: float | None = None) -> final_check.Expected:
+def expected(order: Order, reading, grams: float | None = None,
+             built_length_mm: float | None = None) -> final_check.Expected:
     """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
     category = 'earring' if order.kind == 'earrings' else order.kind      # final_check names one of the pair
     return final_check.Expected(
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
         length_mm=order.length_mm,
-        built_length_mm=order.built_length_mm)
+        built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
+
+
+def loop_length(assembly) -> float | None:
+    """Around the closed loop an assembly's cast and bought bodies make: an ellipse through their middles, seen flat.
+    None: they make no loop (fewer than 8 bodies, or a gap of a quarter turn), so nothing shows the length."""
+    bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
+    if len(bodies) < 8:
+        return None
+    mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for m in bodies])
+    mid -= mid.mean(0)
+    q = mid @ np.linalg.eigh(np.cov(mid.T))[1][:, [2, 1]]       # the two widest directions: the plane it lies in
+    q -= (q.min(0) + q.max(0)) / 2
+    turn = np.sort(np.arctan2(q[:, 1], q[:, 0]))
+    if np.diff(turn, append=turn[0] + 2 * np.pi).max() > np.pi / 2:
+        return None
+    x, y = q[:, 0], q[:, 1]
+    a, c, d, e = np.linalg.lstsq(np.c_[x * x, y * y, x, y], np.ones(len(x)), rcond=None)[0]
+    if a <= 0 or c <= 0:
+        return None
+    k = 1 + d * d / (4 * a) + e * e / (4 * c)
+    return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
 
 
 def size_failures(order: Order, gate) -> list[str]:
@@ -126,7 +148,7 @@ def size_failures(order: Order, gate) -> list[str]:
     if order.kind in ('pendant', 'necklace', 'earrings') and order.length_mm is None:
         return ['size: not measured: the order has no size (Order.length_mm)']
     return [f'size: not measured: {r.reason}' for r in gate.results
-            if r.name == 'earring.length' and r.status == 'warn' and r.value is None]
+            if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
 
 
 def casting_failures(cast: dict) -> list[str]:
@@ -135,11 +157,13 @@ def casting_failures(cast: dict) -> list[str]:
             for k, v in cast['checks'].items() if v['verdict'] == 'fail']
 
 
-def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set):
+def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set,
+               assembly):
     """(files, grams, the gate's report on the written files)."""
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills))
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
-    exp = expected(order, photo_stones, grams)     # None: the gate says the stones were not counted, and fails
+    # None stones: the gate says they were not counted, and fails
+    exp = expected(order, photo_stones, grams, loop_length(assembly))
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
     if as_set is not None and len(stones):
         final_check.judge_held_as_set(gate, as_set, list(stones))
@@ -176,7 +200,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if told:
         meta['warnings'] = told
     with side_by_side.start(
-            lambda: _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set),
+            lambda: _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly),
             'files', gb=FILES_GB_PER_MFACE * len(metal.faces) / 1e6) as written:
         cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
         qual = _quality(metal, as_set, stones, order.kind, karat, cast)

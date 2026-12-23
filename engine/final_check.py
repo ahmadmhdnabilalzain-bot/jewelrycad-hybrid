@@ -21,6 +21,7 @@ What is measured, and the verify check each result counts under (Result.group):
                                     and its band checks too (`.finger2` names the second, the +X one)
     ring_id       ring.swivel       a declared swivel ring (Expected.swivel) is a band and a bezel, one casting each; its
                                     size is the largest circle past both, and band and bezel close the opening together
+    ring_id       bracelet.length   a bracelet's or necklace's length (necklace.length), a bangle's inside
     ring_id       earring.length    a drop's height, a hoop's outer diameter, against the order or the wearable range
     ring_id       pendant.size      the larger of width and height against the ordered size, plus a cast bail
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
@@ -625,7 +626,7 @@ def inside_perimeter(metal: trimesh.Trimesh) -> float | None:
 
 def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """A bangle goes round the ordered hand; a flexible bracelet is the ordered length."""
-    name = 'bangle.inside' if expected.bangle else 'bracelet.length'
+    name = 'bangle.inside' if expected.bangle else f'{expected.category}.length'
     if expected.length_mm is None:  # ordered by the wrist, or not at all: nothing to hold the metal to
         return [Result(name, 'ring_id', WARN, reason='the order has no length: check the size at the bench')]
     got = inside_perimeter(metal) if expected.bangle else expected.built_length_mm
@@ -872,7 +873,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out.append(not_measured('ring.size', 'ring_id', 'the kind of piece is unknown'))
     elif expected.category == 'ring':
         out += check_band(metal, expected)
-    elif expected.category == 'bracelet':
+    elif expected.category in ('bracelet', 'necklace'):
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
         out += check_earring_length(metal, expected)
