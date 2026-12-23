@@ -413,3 +413,7 @@ After the lead told that a job is now cut at the hour. Answer from the logs: not
 > but i need to know the actual cost first to set a price per minute
 
 Ledger #110. The lead answers with what the sessions' own meters show; the true cost of a design is measured on the first complete designs after the merge.
+
+> i need the actual cost once all fixes are done and the design generated is 100% accurate. then we test 5 different designs and check the average cost then divide that to get rate per minute
+
+Ledger #111: the cost is measured on five different designs that pass everything, after the merge and the round-trip test.
