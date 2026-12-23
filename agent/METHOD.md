@@ -72,7 +72,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
 | Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
-| Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald')`: `bench.finish` draws them and tells the factory |
+| Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
@@ -123,6 +123,9 @@ names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit t
 Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
 overlaps, fills and coarse turns at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
 a pass is not a sign-off, and it lists what it left out.
+**The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
+reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
+piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
 
 ## 7. Hand over
 

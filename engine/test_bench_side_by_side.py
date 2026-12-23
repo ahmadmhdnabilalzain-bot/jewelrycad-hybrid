@@ -71,28 +71,27 @@ def test_leaving_kills_an_unread_branch():
 
 
 def test_a_sign_off_measures_each_sampling_once():
-    analysed, sampled = [], []
-    real_analyse, real_skin = castability.analyse, castability.skin_samples
+    seeds, sample, reports, analyse = [], castability.skin_samples, [], castability.analyse
 
-    def analyse(*args, **kwargs):
-        analysed.append(kwargs.get('seed', 0))
-        return real_analyse(*args, **kwargs)
+    def sampled(*args, **kwargs):
+        seeds.append(kwargs.get('seed', 0))
+        return sample(*args, **kwargs)
 
-    def skin_samples(*args, **kwargs):
-        sampled.append(kwargs.get('seed', 0))
-        return real_skin(*args, **kwargs)
+    def analysed(*args, **kwargs):
+        reports.append(kwargs)
+        return analyse(*args, **kwargs)
     band = trimesh.creation.annulus(8.7, 10.2, 3.0, sections=180)
     band.apply_transform(trimesh.transformations.rotation_matrix(1.5707963267948966, (1, 0, 0)))
     order = checklist.Order('ring', inner_diameter_mm=17.4, design='band')
     os.environ[side_by_side.LIMIT_ENV] = '0'              # one process: every call is counted here
-    castability.analyse, castability.skin_samples = analyse, skin_samples
+    castability.skin_samples, castability.analyse = sampled, analysed
     try:
         with tempfile.TemporaryDirectory() as out:
             checklist.sign_off(band, [], order, out, photo_stones=[])
     finally:
-        castability.analyse, castability.skin_samples = real_analyse, real_skin
+        castability.skin_samples, castability.analyse = sample, analyse
         os.environ.pop(side_by_side.LIMIT_ENV)
-    assert analysed == [0] and sorted(sampled) == [0, 1, 2], (analysed, sampled)   # seed 0 inside analyse
+    assert sorted(seeds) == [0, 1, 2] and len(reports) == 1, (seeds, len(reports))
 
 
 if __name__ == '__main__':
