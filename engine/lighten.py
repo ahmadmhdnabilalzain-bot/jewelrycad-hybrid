@@ -32,7 +32,8 @@ How (voxel distance field, then an exact boolean):
 3. Cavity = voxels farther than wall (+ one voxel safety margin) from every visible face. Morphological opening
    with a ball of `min_depth / 2` drops slivers and gives the channel a rounded floor. Sizing segment excluded.
 4. Cavity → manifold (`Manifold.level_set`), then `metal − cavity`. The surface outside the cavity is the
-   input's own triangles, so the visible design is unchanged.
+   input's own triangles (the cavity's level-set slivers are merged by a 1 µm `simplify` before the cut), so the visible
+   design is unchanged.
 5. Checks: no sealed void, every new wall ≥ the floor from visible faces, manifold. Then `versions` runs
    `engine/castability.py` on each delivered version: a version that castability FAILS while the input did not
    (or that fails a check the input passed) is never delivered; the next lighter safe candidate, else the
@@ -103,14 +104,13 @@ RULES = {
     "window_bridge": 1.2,        # metal between windows
     "max_voxels": 30e6,
     "pitch": 0.1,
-    "simplify_mm": 0,            # the cavity before the cut (`cut`): none. Merging at 1 µm left a plain band's scoop on
-                                 # the printer's turn limit (5.0°): 4.5-5.4° over inner 15-21 mm, walls 1.5-2.2 mm
+    "simplify_mm": 0.001,        # the cavity before the cut (`cut`): collapse edges shorter / flatter than 1 µm
     # the cavity's signed distance is smoothed before its level set (#351): the voxel staircase turned ~20-26°
     # facet to facet and failed the printer bar (detail_metrics.PRINTER, 5°) that the input passed. CB08 lightest:
     # sigma 1.5 at a half-pitch level set reads 4.5°; capping the smoothed cavity at the unsmoothed one brought
     # the staircase back (6.2°). The walls are still graded by `_checks` (every visible face ≥ the floor).
     "smooth_vox": 1.5,           # Gaussian sigma, in voxels
-    "level_set_frac": 0.4,       # the cavity's level-set edge, x pitch; with simplify_mm 0 those bands read 0.3-1.1°
+    "level_set_frac": 0.5,       # the cavity's level-set edge, x pitch
 }
 
 
