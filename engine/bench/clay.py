@@ -79,6 +79,7 @@ class Clay:
     field: np.ndarray        # float32, mm to the surface, negative in metal
     lo: np.ndarray           # place of field[0, 0, 0]
     step: float
+    edges: tuple = ()        # (places along a cut edge, mm from them that the cut reaches): later smoothing leaves them
 
     @property
     def bounds(self) -> np.ndarray:
@@ -705,15 +706,31 @@ def _moved(clay: Clay, at: tuple, new: np.ndarray) -> Clay:
     return replace(clay, field=field)
 
 
+def _held(clay: Clay, radius_mm: float, edges) -> np.ndarray:
+    """1 on every cell that smoothing by `radius_mm` must leave as it is, so that no cut edge is worn: round the edges."""
+    held = np.zeros(clay.field.shape, np.float32)
+    for points, deep in edges:
+        far = deep + 3 * radius_mm
+        win = _window(clay, np.stack([points.min(0) - far, points.max(0) + far]))
+        d = cKDTree(points).query(_places(clay, win), distance_upper_bound=far, workers=-1)[0]
+        held[win] = np.maximum(held[win], _fade((far - d) / radius_mm))
+    return held
+
+
 def smooth(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> Clay:
     """Bumps and pits smaller than about 2 x `radius_mm` ironed out of a part: melted pave, noise. Before carving, never
-    after. spare: patches inside it that stay as they are (an eye)."""
+    after. The edges that `carve`, `raise_` ('v', 'flat', 'step') and `sharpen` made are left as cut. spare: patches inside
+    it that stay as they are (an eye), and lines whose edge stays (one that no tool here made)."""
     win = _window(clay, part.bounds)
     old = clay.field[win]
     p = _places(clay, win)
     w = part.weight(p).astype(np.float32)
     for keep in spare:
-        w *= 1 - keep.weight(p).astype(np.float32)
+        if not isinstance(keep, Line):
+            w *= 1 - keep.weight(p).astype(np.float32)
+    named = tuple((k.points, 0.0) for k in spare if isinstance(k, Line))
+    if clay.edges or named:
+        w *= 1 - _held(clay, radius_mm, clay.edges + named)[win]
     field = clay.field.copy()
     field[win] = old + w * (ndimage.gaussian_filter(old, radius_mm / clay.step) - old)
     return replace(clay, field=field)
@@ -721,7 +738,7 @@ def smooth(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> 
 
 def polish(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> Clay:
     """The wheel: ridges and points are worn round to about `radius_mm`, metal only comes off, and valleys stay as sharp as
-    they were cut (`smooth` fills those too). After carving; spare: as in `smooth`."""
+    they were cut (`smooth` fills those too). After carving; edges and spare: as in `smooth`."""
     worn = smooth(clay, part, radius_mm, spare)
     return replace(clay, field=np.maximum(clay.field, worn.field))
 
@@ -768,7 +785,8 @@ def mirror(clay: Clay, plane: symmetry.Plane, keep, part: Ball) -> Clay:
         cut = field[win].reshape(-1)
         cut[do] += w[do] * (clay.distance(symmetry.reflect(p[do], n, plane.offset)) - cut[do])
         field[win] = cut.reshape(field[win].shape)
-    return replace(clay, field=field)
+    twins = tuple((symmetry.reflect(points, n, plane.offset), deep) for points, deep in clay.edges)
+    return replace(clay, field=field, edges=clay.edges + twins)
 
 
 # ---------------------------------------------------------------- lines traced on the photo
@@ -873,7 +891,8 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     was = clay.field[at]
     # only what the stroke moves, and only where the new skin will be, takes the measured distance: the rest stays
     taken = np.clip(np.abs(amount) / clay.step, 0, 1) * np.clip(2 - np.abs(was + amount) / clay.step, 0, 1)
-    return _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
+    new = _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
+    return new if profile == 'round' or not sharp else replace(new, edges=clay.edges + ((line.points, float(most)),))
 
 
 def _along(line: Line, value) -> np.ndarray:
@@ -1124,7 +1143,7 @@ def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     crisp = -way * blend(-a, -b, max(radius, 1e-6))
     keep = _fade(2 * (1 - d / reach))
     old = clay.field[at]
-    return _moved(clay, at, (old + keep * (crisp - old)).astype(np.float32))
+    return replace(_moved(clay, at, (old + keep * (crisp - old)).astype(np.float32)), edges=clay.edges + ((line.points, 0.0),))
 
 
 def crisp(clay: Clay, part: Ball | Box | Patch, reach: float, spare=()) -> Clay:
@@ -1244,7 +1263,7 @@ def _grown(clay: Clay, bounds) -> Clay:
                          'with a larger step, or finish both apart and unite them in CAD')
     far = np.float32(np.abs(np.ptp(clay.bounds, axis=0)).max())
     field = np.pad(clay.field, list(zip(before, after)), constant_values=far)
-    return Clay(field, clay.lo - before * clay.step, clay.step)
+    return replace(clay, field=field, lo=clay.lo - before * clay.step)
 
 
 def join(clay: Clay, shank, fillet: float = 0.3) -> Clay:

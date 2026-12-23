@@ -24,6 +24,10 @@ exact CAD, cut after `finish`.
    sharp (0.10 mm; 0.17 for points as worn as a coat hook). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
    the photo's lines will replace a melted detail, iron that detail away first: an old edge 0.1 mm beside the new one reads
    as damage. `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.
+   A **decided edge** comes from `carve` (`step`, `v`, `flat`), `raise_` (`v`, `flat`), `sharpen` or `plane`. `smooth`,
+   `polish` and `locks.on(even=)` leave the edges of the first three as cut, so their own bumps stay there too: iron
+   first. A `plane`'s rim or an imported edge is not remembered: pass its line in `spare`. A `round` cut or ridge, a
+   lock or a mass is smeared by the same passes. `clay.finish`, `locks.finish` and the STL take nothing off an edge.
 5. **Trace each line on the enlarged photo** and carve it:
 
    | In the photo | Tool |

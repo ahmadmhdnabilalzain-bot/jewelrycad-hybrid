@@ -429,5 +429,8 @@ def on(form: clay.Clay, field: np.ndarray, even: float = 0.0) -> clay.Clay:
     """The form with this field. even: cells over which the field is evened, the last step of a head of locks: 1.0 as
     the sculptor uses it takes most saw teeth out of the valleys (`facets.teeth` counts them) and rounds every edge as much."""
     if even:
-        field = gaussian_filter(field.astype(np.float32), even)
+        evened = gaussian_filter(field.astype(np.float32), even)
+        if form.edges:
+            evened += clay._held(form, even * form.step, form.edges) * (field - evened)
+        field = evened
     return replace(form, field=field.astype(np.float32))

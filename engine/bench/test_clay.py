@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import repair
 
 from bench import clay as C
-from bench import wires
+from bench import locks, wires
 from bench.camera import Camera
 
 BORE = 17.0
@@ -248,6 +248,49 @@ def test_patch(clay):
     raises('0.7', C.press, C._from_mesh(trimesh.creation.box((6, 6, .7)), STEP, None),
            C.patch(C._from_mesh(trimesh.creation.box((6, 6, .7)), STEP, None), CAM,
                    CAM.project(np.array([[-1, -1, .35], [1, -1, .35], [1, 1, .35], [-1, 1, .35]]))[0]), .3)
+
+
+def _block():
+    """A flat block, top at z = 0, with one bump at (0, 2), and a line along x to cut at."""
+    lo, step = np.array([-3.5, -3.5, -2.5]), .1
+    x, y, z = np.meshgrid(*(lo[k] + np.arange(n) * step for k, n in enumerate((71, 71, 36))), indexing='ij')
+    f = np.maximum.reduce([np.abs(x) - 3, np.abs(y) - 3, z, -z - 2])
+    f -= .08 * np.exp(-(x ** 2 + (y - 2) ** 2) / .02)
+    n = 101
+    line = C.Line(np.c_[np.linspace(-2.5, 2.5, n), np.zeros(n), np.zeros(n)], np.tile([0., 0, 1], (n, 1)))
+    return C.Clay(f.astype(np.float32), lo, step), line
+
+
+def _heights(clay, ys):
+    """z of the top skin over (0, y)."""
+    z = np.linspace(-1, .5, 601)
+    out = []
+    for y in ys:
+        d = clay.distance(np.c_[np.zeros_like(z), np.full_like(z, y), z])
+        i = np.flatnonzero(d < 0)[-1]
+        out.append(z[i] + (z[i + 1] - z[i]) * -d[i] / (d[i + 1] - d[i]))
+    return np.array(out)
+
+
+def test_smoothing_leaves_the_edges_that_were_cut():
+    """A sculptor's later smoothing turned an 83 degree ledge into 37 degrees."""
+    block, line = _block()
+    over = C.Box((-3, -3, -1), (3, 3, 1))
+    ys, bump = np.linspace(-.35, .35, 71), [2.0]
+    for profile in ('step', 'v'):
+        cut = C.carve(block, line, width=1.2, depth=.3, profile=profile)
+        later = {'smooth': C.smooth(cut, over, .2), 'polish': C.polish(cut, over, .2),
+                 'evened': locks.on(cut, cut.field, even=2.0)}
+        for name, after in later.items():
+            moved = np.abs(_heights(after, ys) - _heights(cut, ys)).max()
+            assert moved < .008, f'{name} moved the {profile} edge by {moved:.3f} mm'
+            assert _heights(after, bump)[0] < .5 * _heights(cut, bump)[0], f'{name} left the bump'
+    assert C._grown(cut, cut.bounds + [[-1], [1]]).edges == cut.edges       # `join` keeps them
+    # an edge that no tool laid (a plane meeting a plane, an imported form) is named by hand
+    plain = C.replace(C.carve(block, line, width=1.2, depth=.3, profile='step'), edges=())
+    named = C.smooth(plain, over, .2, spare=[line])
+    assert np.abs(_heights(C.smooth(plain, over, .2), ys) - _heights(plain, ys)).max() > .03
+    assert np.abs(_heights(named, ys) - _heights(plain, ys)).max() < .08
 
 
 def test_sharpen():
@@ -552,7 +595,6 @@ if __name__ == '__main__':
     test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away()
     test_a_wide_cut_has_no_ripples_on_its_floor()
     test_a_masses_flank_runs_into_the_skin_cleanly()
-    test_rays_are_short_round_cuts_round_a_place()
     test_a_sleeve_thickens_the_form_round_a_bore_and_nothing_else()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
@@ -561,6 +603,7 @@ if __name__ == '__main__':
     test_carve(CLAY)
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
+    test_smoothing_leaves_the_edges_that_were_cut()
     test_sharpen()
     test_polish()
     test_morph(CLAY)
