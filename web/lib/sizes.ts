@@ -52,7 +52,7 @@ export const LENGTH_HINT: Record<string, { cm: number; label: string; min: numbe
   bracelet: { cm: 18, label: "Bracelet length", min: 12, max: 26 },
   bangle: { cm: 20, label: "Around the hand (widest part)", min: 15, max: 26 },
   necklace: { cm: 45, label: "Chain length", min: 30, max: 90 },
-  anklet: { cm: 23, label: "Anklet length", min: 20, max: 30 },
+  anklet: { cm: 24, label: "Anklet length", min: 20, max: 30 },
 };
 
 /** Whether we still need the size of what the photo shows. A size given for another piece does not count: a bracelet's
