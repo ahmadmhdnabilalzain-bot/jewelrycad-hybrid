@@ -32,7 +32,7 @@ HINGE_GAP = 2.05                     # from the hinge axis to each end face
 KNUCKLE_R, PIN_D, PIN_HOLE = 1.75, 1.2, 1.5
 KNUCKLE_Z = 6.0                      # the knuckles fill |z| < this
 FLOWER_Z = 8.9                       # middle of a pin's flower head: 20 mm over both heads
-LUG_R, LUG_Z, LUG_HOLE = 1.9, 3.0, 1.5
+LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 END_STOP = 2.2                       # the arm's last collar stops this far short of the end bar
 STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
 BEZEL = 0.55
@@ -386,7 +386,7 @@ def lug(line: Line, side: str) -> m3d.Manifold:
     if side == 'left':
         p, n = (v * np.array([-1.0, 1, 1]) for v in (p, n))
     eye = cylinder_z(x, y, LUG_R, -LUG_Z, LUG_Z)
-    foot = union([cylinder_z(*(p + u * n)[:2], 1.0, -LUG_Z, LUG_Z) for u in (-2.0, 2.0)])
+    foot = union([cylinder_z(*(p + u * n)[:2], .8, -LUG_Z, LUG_Z) for u in (-1.2, 1.2)])
     return m3d.Manifold.batch_hull([eye, foot]) - cylinder_z(x, y, LUG_HOLE / 2, -10, 10)
 
 

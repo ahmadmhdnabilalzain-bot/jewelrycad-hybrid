@@ -20,10 +20,10 @@ COLLAR_D, COLLAR_T = 2.6, 0.3                  # wider than a ring is open: a st
 COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
 STRAND_AT = (-4.7, -1.55, 1.55, 4.7)          # mm along a rail, left strand first
 POST_AT = 6.3                                 # mm along a rail: the posts that carry it
-STONE_L, STONE_W = 3.2, 2.6                   # photo: the three cabochons, long axis across the box
-STONE_AT = (-3.9, 0.0, 3.9)
-BOX_HALF = (6.2, 2.6)
-FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 1.75, 0.8
+STONE_L, STONE_W = 3.6, 3.0                   # photo: the three cabochons, long axis across the box
+STONE_AT = (-4.0, 0.0, 4.0)
+BOX_HALF = (6.4, 2.8)
+FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 0.8      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.2)        # the tongue's cavity
 LEAF, LEAF_Z = 0.5, (-1.35, -0.45)            # the folded tongue spring: two leaves, 0.4 apart
 
@@ -60,7 +60,7 @@ def _seat(centre_px, along_px, rail_y: float) -> Seat:
     return Seat(px_to_mm(*centre_px), x, np.array([-x[1], x[0], 0.0]), rail_y)
 
 
-BOX = _seat((1062, 2140), (313, -126), rail_y=4.2)
+BOX = _seat((1062, 2140), (313, -126), rail_y=4.6)
 TONGUE = _seat((2120, 1983), (226, 280), rail_y=2.2)
 
 
@@ -102,6 +102,7 @@ def _rail(seat_y: float, edge_y: float) -> list[m3d.Manifold]:
     """The strand rail on a post at each end."""
     out = [_bar((-POST_AT, seat_y, 0), (POST_AT, seat_y, 0), RAIL_D)]
     out += [_bar((s * POST_AT, edge_y, 0), (s * POST_AT, seat_y, 0), 1.1) for s in (-1, 1)]
+    out += [_ball((s * POST_AT, seat_y, 0), 0.8) for s in (-1, 1)]                        # no bare rod end
     out += collars(np.array([0.0, seat_y, 0.0]), np.array([1.0, 0.0, 0.0]))
     return out
 
@@ -123,9 +124,9 @@ def _ruby_box() -> m3d.Manifold:
     body = [_box((-hx, hx), (-hy, hy), (FLOOR_Z, FACE_Z))]
     frame = _box((-hx, hx), (-hy, hy), (FACE_Z - 0.01, LIP_Z))
     for x in STONE_AT:
-        frame -= _box((x - 1.55, x + 1.55), (-1.95, 1.95), (FACE_Z - 0.1, LIP_Z + 0.1))
+        frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FACE_Z - 0.1, LIP_Z + 0.1))
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
-    body += _knob(-7.0, 0.6, 1.0) + _knob(7.0, 0.6, 1.0)
+    body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)
     cavity = _box((-SLOT_HALF_X, SLOT_HALF_X), (-hy - 1.0, hy - 0.7), SLOT_Z)
     cuts = [cavity]

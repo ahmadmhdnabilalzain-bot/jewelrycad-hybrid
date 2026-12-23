@@ -41,8 +41,8 @@ def castings(version: str) -> tuple[list, list, list, list]:
     strands, strand_links = chains.build_chains()
     parts = [('arc', arc), ('arm_left', left), ('arm_right', right), *lock.parts]
     pins = [(f'pin_{side}', body.hinge_pin(line, side)) for side in ('left', 'right')]
-    links = [(a, b) for side in ('left', 'right')
-             for a, b in (('arc', f'pin_{side}'), (f'pin_{side}', f'arm_{side}'))]
+    # the pin is held by the crown's two knuckles; the arm by the crown's knuckles and the pin together
+    links = [('arc', part) for side in ('left', 'right') for part in (f'pin_{side}', f'arm_{side}')]
     hardware = [*pins, *strands, *lock.hardware]
     return parts, hardware, [*links, *strand_links, *lock.links], [*arc_stones, *left_stones, *right_stones, *lock.stones]
 

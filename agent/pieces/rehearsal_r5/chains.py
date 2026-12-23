@@ -18,15 +18,18 @@ sys.path.insert(0, str(Path(__file__).parent))
 import clasp  # noqa: E402
 
 ARM_END = {'left': np.array([-27.6, -1.7, 0.0]), 'right': np.array([26.5, -1.7, 0.0])}
-WIRE, LINK_OD, END_OD = 0.85, 3.0, 4.0                 # photo: chunky rolo links, about as thick as their hole is wide
-PITCH = LINK_OD - 2 * WIRE + 0.06                     # interlocked rings meet when this far apart
-END_PITCH = (END_OD + LINK_OD) / 2 - 2 * WIRE + 0.06   # the same for a rail ring and its neighbour
+WIRE, LINK_OD, END_OD = 0.95, 3.0, 4.2                 # photo: solid, packed rolo links with a small hole
+PITCH = 1.3                                            # interlocked links overlap by a hair or more from 1.1 mm
+END_PITCH = 1.78                                       # a rail ring and its neighbour: clear of the rail
 END_REACH = 0.5                                        # mm from a rail to its end ring's middle
 CROSS_DROP = 3.8                                       # mm from the pin to the cross rail
 CROSS_TURN = np.radians(50)                            # the cross rail turns out of the photo plane by this
 CROSS_HALF = 7.0
 LEAD = 4.0                                             # mm a strand runs straight before its clasp rail
 LINK_SEG, WIRE_SEG = 72, 16
+COIL_D, COIL_RIDGE = 4.0, 0.55                         # photo: the chunky coil beside the flower head
+COIL_AT = (-3.2, -2.35, -1.5, 1.5, 2.35, 3.2)          # mm along X from the pin
+COIL_Z = 5.2                                           # in front of the lug, which fills z -3..3
 
 # (photo x, photo y, depth mm), from under the cross rail to over the clasp; left strand first
 PATHS = {
@@ -75,23 +78,39 @@ def cross_rail(side: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _flower(centre, petals: int = 6) -> list[m3d.Manifold]:
-    ring = [_bar(centre, centre + 1.0 * np.array([np.cos(a), np.sin(a), 0]), 0.75)
+    ring = [_ball(centre + 1.15 * np.array([np.cos(a), np.sin(a), 0]), 0.6)
             for a in np.linspace(0, 2 * np.pi, petals, endpoint=False)]
-    return [*ring, _ball(centre + (0, 0, 0.35), 0.55)]
+    return [*ring, m3d.Manifold.cylinder(0.5, 1.15, 1.15, 72, center=True).translate(tuple(centre)),
+            _ball(centre + (0, 0, 0.35), 0.65)]
+
+
+def _rope(a, b, r: float) -> list[m3d.Manifold]:
+    """A bar that reads as wound rope: beads run together."""
+    steps = int(np.ceil(np.linalg.norm(b - a) / (0.9 * r))) + 1
+    return [_bar(a, b, 1.4 * r), *(_ball(a + k * (b - a), r) for k in np.linspace(0, 1, steps))]
+
+
+def _coil(centre) -> list[m3d.Manifold]:
+    """The photo's rope coil: ridged rings on a core along X, three each side of the pin."""
+    core = _bar(centre - (3.4, 0, 0), centre + (3.4, 0, 0), 1.8)
+    ridge = m3d.Manifold.revolve(m3d.CrossSection.circle(COIL_RIDGE, 32).translate((COIL_D / 2 - COIL_RIDGE, 0)), 72)
+    along_x = np.array([[0.0, 0, 1], [1, 0, 0], [0, 1, 0]])
+    return [core, *(ridge.transform(np.column_stack([along_x, centre + (x, 0, 0)])) for x in COIL_AT)]
 
 
 def end_bar(side: str) -> m3d.Manifold:
-    """The pin through the arm's lug, its two heads, the stirrup, and the ridged cross rail."""
+    """The pin through the arm's lug with the rope coil and flower head in front, and the stirrup to the cross rail."""
     hub = ARM_END[side]
     mid, u = cross_rail(side)
-    front, back = hub + (0, 0, 4.2), hub - (0, 0, 4.2)
-    body = [_bar(back, front, 1.2), _ball(back, 1.3), *_flower(front), _bar(mid - CROSS_HALF * u, mid + CROSS_HALF * u, 1.2)]
-    for end, pin in ((mid + CROSS_HALF * u, front), (mid - CROSS_HALF * u, back)):
-        if side == 'right':
-            pin = front if pin is back else back
-        body.append(_bar(pin, end, 0.9))
-        body.append(_ball(end, 0.85))
-    body += clasp.collars(mid, u)                              # the ridged coil of the photo
+    coil, back = hub + (0, 0, COIL_Z), hub - (0, 0, 4.2)
+    body = [_bar(back, coil, 1.2), _ball(back, 1.3), *_coil(coil), *_flower(coil + (0, 0, COIL_D / 2 + 0.1)),
+            _bar(coil, coil + (0, 0, COIL_D / 2 + 0.1), 1.4), _bar(mid - CROSS_HALF * u, mid + CROSS_HALF * u, 1.2)]
+    ends = (mid + CROSS_HALF * u, mid - CROSS_HALF * u)
+    pins = (hub + (0, 0, 4.2), back) if side == 'left' else (back, hub + (0, 0, 4.2))
+    for end, pin in zip(ends, pins):
+        body += [*_rope(pin, end, 0.7), _ball(end, 1.0)]
+    body.append(_bar(hub + (0, 0, 4.2), coil, 1.2))
+    body += clasp.collars(mid, u)
     return _union(body)
 
 
