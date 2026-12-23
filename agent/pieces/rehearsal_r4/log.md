@@ -9,3 +9,5 @@
 | 7 | wrote code a tool should do | no tool for chased ornament on a tube: `relief.py` (strokes on an unrolled sheet) + `body.py`; no bought rough form (a form would have given the beaks and curls) |
 | 8 | closure | an agent writes the hinge and pin clasp on `joints/`; the bench has no closure for a sculpted hollow bangle |
 | 10 | built, first full look (std) | 223 g, 81.3 x 79.9 x 23.7 mm, 12 s build |
+| 12 | quick_check 10 refused | thin ligaments between drain windows, self-crossing curl tubes, facets too wide, heavy masses; fixed by hand, one by one |
+| 18 | size right, halves clear | 80 x 78 x 22 mm, 193 g standard |

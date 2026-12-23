@@ -9,15 +9,15 @@ from __future__ import annotations
 
 import numpy as np
 
-AX, AY = 33.2, 31.0          # semi axes of the tube's middle line (X, Y)
-BALL_HALF = (9.6, 8.6, 11.0)  # ball half sizes: along the ring, outwards, up (height 22)
+AX, AY = 32.5, 30.3          # semi axes of the tube's middle line (X, Y)
+BALL_HALF = (9.6, 8.4, 10.1)  # ball half sizes: along the ring, outwards, up (height 22)
 BALL_END_DEG = 14.0          # the ball takes |phi| below this; the beak tips touch it here
 CLASP_PHI = 16.0             # front closure: between ball and right head (+phi)
 HINGE_PHI = 180.0
 # tube half sizes against |phi| (deg): radial a, vertical b. The heads swell, the back is slim.
 _PHI = (0, 14, 22, 32, 45, 55, 75, 120, 165, 180)
 _A = (5.6, 5.6, 6.8, 7.6, 7.0, 6.2, 5.8, 5.4, 5.0, 5.0)
-_B = (7.0, 7.0, 8.4, 9.4, 8.8, 7.8, 7.2, 6.8, 6.4, 6.4)
+_B = (6.6, 6.6, 7.8, 8.6, 8.1, 7.2, 6.7, 6.3, 6.0, 6.0)
 SECTION_POWER = 2.3          # superellipse of the section: 2 = ellipse
 WALL = {'standard': 1.0, 'light': 0.7}
 

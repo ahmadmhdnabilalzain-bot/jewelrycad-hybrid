@@ -9,10 +9,11 @@ import layout as L
 import relief as R
 from mesh import torus, capped, union
 
-STEP_PHI, STEP_PSI = .27, 1.15          # deg: about 0.15 mm on the outer face
+STEP_PHI, STEP_PSI = .137, .62          # deg: under 0.1 mm on the outer face, the sign-off's facet bar
+SMOOTH = 1.6                            # grid samples the relief is evened by
 SOLID_DEG = 8.5                         # solid metal this far either side of the joints (closure.py)
 CAVITIES = ((25.0, 171.5), (188.5, 346.0))
-HOLE_EVERY_DEG, HOLE_R = 9.0, 2.0
+HOLE_EVERY_DEG, HOLE_R, HOLE_PSI = 11.0, 1.5, 228.0     # low on the inner face, out of sight
 
 _ARC_PHI = np.linspace(0, 180, 3601)
 _ARC = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(L.centre(_ARC_PHI), axis=0), axis=1))])
@@ -94,6 +95,8 @@ def scroll_strokes() -> list:
         s += _leaf([(phi - 4, -40), (phi + 1, -48), (phi + 5, -34)], 1.6, 1.1)
         s += _leaf([(phi - 5, 98), (phi, 112), (phi + 5, 106)], 1.6, .8)
         s += [R.dot(at(phi + 6.8, q), 1.5, 1.0) for q in (40 * hand, -114, 122)]
+        s += [R.line(R.spiral(at(phi, 134), .5, 2.1, 1.2, 180 * (k % 2), hand), (.8, 1.2, .7), (.6, .75, .4)),
+              R.dot(at(phi, 134), 1.3, .8)]                      # low on the inner shoulder, which the photo shows chased
     return s
 
 
@@ -110,7 +113,7 @@ def heights(phi: np.ndarray, psi: np.ndarray) -> np.ndarray:
     p, q = np.meshgrid(np.abs(L.wrap(phi)), L.wrap(psi), indexing='ij')
     x, y = along(p), q * round_mm_per_deg(p)
     h = R.apply(x, y, head_strokes() + scroll_strokes() + collar_strokes())
-    return gaussian_filter(h, .8, mode='wrap')
+    return gaussian_filter(h, SMOOTH, mode='wrap')
 
 
 def outer(phi, psi, h) -> m3d.Manifold:
@@ -120,9 +123,9 @@ def outer(phi, psi, h) -> m3d.Manifold:
 
 def cavity(phi, psi, h, span, wall: float) -> m3d.Manifold:
     """The hollow of one stretch: the skin's relief, smoothed downwards, less the wall."""
-    low = gaussian_filter(minimum_filter(h, size=(9, 9), mode='wrap'), 3, mode='wrap')
-    rows = np.flatnonzero((phi >= span[0]) & (phi <= span[1]))[::3]
-    cols = np.arange(0, len(psi), 3)
+    low = gaussian_filter(minimum_filter(h, size=(5, 5), mode='wrap'), 5, mode='wrap')   # follows the chasing
+    rows = np.flatnonzero((phi >= span[0]) & (phi <= span[1]))[::2]
+    cols = np.arange(0, len(psi), 2)
     p, q = np.meshgrid(phi[rows], psi[cols], indexing='ij')
     return capped(L.surface(p, q, low[np.ix_(rows, cols)] - wall)[0], f'cavity {span}')
 
@@ -132,11 +135,12 @@ def windows() -> list:
     holes = []
     for first, last in CAVITIES:
         for phi in np.arange(first + 5, last - 4, HOLE_EVERY_DEG):
-            _, out, _ = L.frame(phi)
-            a, _b = L.radii(phi)
-            hole = m3d.Manifold.cylinder(float(a) + 2, HOLE_R, HOLE_R, 96)
-            turn = np.degrees(np.arctan2(-out[1], -out[0]))
-            holes.append(hole.rotate([0, 90, 0]).rotate([0, 0, turn]).translate(L.centre(phi).tolist()))
+            skin, normal = L.surface(phi, HOLE_PSI, 0.0)
+            start = skin - normal * 4.0
+            turn = np.degrees(np.arctan2(normal[1], normal[0]))
+            tilt = np.degrees(np.arccos(normal[2]))
+            hole = m3d.Manifold.cylinder(6.0, HOLE_R, HOLE_R, 96).rotate([0, float(tilt), float(turn)])
+            holes.append(hole.translate(start.tolist()))
     return holes
 
 

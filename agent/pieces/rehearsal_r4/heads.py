@@ -26,13 +26,13 @@ def _on(phi, psi, lift) -> np.ndarray:
 
 def beak() -> m3d.Manifold:
     """A hooked beak along the ring, its tip at the ball: ridge on top, parted mouth line along the side."""
-    path = spline([_on(27, -2, -2.6), _on(21, -1, .3), _on(16, -4, 1.5), _on(12.4, -10, 1.7)], 140)
+    path = spline([_on(27, -2, -2.4), _on(21, 0, 1.2), _on(16, -3, 2.8), _on(12.2, -13, 2.6)], 140)
     s = np.linspace(0, 1, len(path))
     tall = np.interp(s, (0, .35, .7, 1), (4.0, 4.1, 2.6, .55))
     deep = np.interp(s, (0, .35, .7, 1), (3.0, 3.1, 2.0, .55))
     a = np.linspace(0, 2 * np.pi, 160, endpoint=False)
     bump = lambda deg, wide: np.exp(-(((np.degrees(a) - deg + 180) % 360 - 180) / wide) ** 2)
-    shape = 1 + .14 * bump(62, 12) - .12 * bump(-18, 7) + .06 * bump(-34, 8) + .04 * bump(30, 6) + .04 * bump(12, 6)
+    shape = 1 + .2 * bump(62, 14) - .12 * bump(-18, 7) + .06 * bump(-34, 8) + .04 * bump(30, 6) + .04 * bump(12, 6)
     _, out, up = L.frame(np.interp(s, (0, 1), (27, 12.4)))
     fade = np.sin(np.pi * np.clip(s, .02, .98))[:, None] ** .3
     rr = 1 + (shape - 1)[None, :] * fade
@@ -65,11 +65,11 @@ def curls() -> list:
         out.append(tube([_on(37, psi + 4 * up, -.8), _on(33.5, psi + 17 * up, 1.0), _on(29.5, psi + 12 * up, 1.9),
                          _on(phi, psi, 1.7)], (.9, 1.7, 1.95, 1.75), 'stone curl', ridges=9, ridge_mm=.14))
         out.append(tube([_on(34, psi - 1 * up, -.6), _on(29.5, psi - 9 * up, .9), _on(24.5, psi - 8 * up, 1.0),
-                         _on(23.5, psi - 1 * up, .7)], (1.0, 1.4, 1.1, .55), 'under curl', ridges=7, ridge_mm=.1))
-    out.append(tube([_on(39, 30, -.5), _on(34, 58, 1.0), _on(29, 62, 1.2), _on(29, 46, 1.0), _on(32, 47, .9)],
-                    (.8, 1.45, 1.4, 1.1, .8), 'crest curl', ridges=7, ridge_mm=.1))
-    out.append(tube([_on(39, -30, -.5), _on(34, -60, 1.0), _on(28, -62, 1.1), _on(27, -45, .9), _on(31, -46, .8)],
-                    (.8, 1.45, 1.35, 1.1, .8), 'jaw curl', ridges=7, ridge_mm=.1))
+                         _on(23.5, psi - 1 * up, .7)], (1.0, 1.4, 1.1, .55), 'under curl', ridges=5, ridge_mm=.07))
+    out.append(tube([_on(39, 30, -.5), _on(34, 58, 1.0), _on(29, 62, 1.2), _on(29, 46, 1.0)],
+                    (.8, 1.45, 1.4, .9), 'crest curl', ridges=7, ridge_mm=.1))
+    out.append(tube([_on(39, -30, -.5), _on(34, -60, 1.0), _on(28, -62, 1.1), _on(27, -45, .9)],
+                    (.8, 1.45, 1.35, .9), 'jaw curl', ridges=7, ridge_mm=.1))
     return out
 
 

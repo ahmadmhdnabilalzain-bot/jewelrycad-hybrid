@@ -22,13 +22,13 @@ def _polar(r, deg):
 
 
 def medallion() -> list:
-    s = [R.dot((0, 0), 7.4, 1.0)]
+    s = [R.dot((0, 0), 8.6, 1.0)]
     for k in range(8):
-        s.append(R.dot(_polar(2.75, 45 * k + 22.5), 2.5, 1.55))
-    s += [_ring(2.2, .7, 1.75), _ring(1.35, .6, 1.95), R.dot((0, 0), 1.5, 2.3), _ring(1.75, .3, .35, True)]
+        s.append(R.dot(_polar(3.25, 45 * k + 22.5), 2.9, 1.6))
+    s += [_ring(2.6, .8, 1.8), _ring(1.6, .7, 2.0), R.dot((0, 0), 1.8, 2.4), _ring(2.1, .35, .35, True)]
     for k in range(36):
-        s.append(R.line([_polar(3.7, 10 * k), _polar(6.3, 10 * k)], (.45, .65, .75), (.55, .85, .7)))
-    s += [_ring(6.7, .7, 1.05), _ring(7.45, .5, .7)]
+        s.append(R.line([_polar(4.4, 10 * k), _polar(6.6, 10 * k)], (.45, .65, .75), (.55, .85, .7)))
+    s += [_ring(7.0, .7, 1.05), _ring(7.7, .5, .7)]
     return s
 
 
@@ -50,9 +50,9 @@ def crown() -> list:
     return s
 
 
-def ball(grow: float = 0.0) -> m3d.Manifold:
+def ball(grow: float = 0.0, widen_mm: float = 0.0) -> m3d.Manifold:
     a, out, up = L.BALL_HALF
-    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', grow=grow)
+    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', grow=grow, widen_mm=widen_mm)
 
 
 def hollow() -> m3d.Manifold:

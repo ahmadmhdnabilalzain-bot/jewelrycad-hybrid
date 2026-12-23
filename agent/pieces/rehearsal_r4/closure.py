@@ -21,9 +21,10 @@ KARAT = 18
 KNUCKLES = 5
 SPLIT_GAP = 0.3       # between the halves' faces
 AXIAL_GAP = 0.35      # between neighbouring knuckles, and round each knuckle in the other half
-HINGE_LEN, CLASP_LEN = 12.0, 14.4
+HINGE_LEN = 12.0
 HINGE_OUT = float(L.radii(L.HINGE_PHI)[0])  # hinge axis: this far outside the tube's middle line
 CLASP_HEAD_T = 0.8    # taller than a peened head: it takes a screwdriver slot
+CLASP_LEN = 2 * (float(L.radii(L.CLASP_PHI)[1]) - HEAD_PLAY - CLASP_HEAD_T)  # heads level with the plain skin
 SLOT = (0.5, 0.35)    # width, depth
 OPEN_DEG = 35.0
 MIN_GAP = 0.25
@@ -101,6 +102,12 @@ def _stack(phi: float, out_mm: float, length: float, ball_side: int, head_t: flo
                  pin=_pin(length / 2, ka.dims, head_t, slot).transform(at), dims=ka.dims)
 
 
+def stacks() -> tuple[Stack, Stack]:
+    """(hinge, clasp) in place."""
+    return (_stack(L.HINGE_PHI, HINGE_OUT, HINGE_LEN, 1, HEAD_T, slot=False),
+            _stack(L.CLASP_PHI, 0.0, CLASP_LEN, -1, CLASP_HEAD_T, slot=True))
+
+
 def _wedge(grow: float) -> m3d.Manifold:
     """All space from CLASP_PHI round to HINGE_PHI, its two cut faces moved outwards by `grow`."""
     space = m3d.Manifold.cube([300, 300, 300], True)
@@ -110,10 +117,10 @@ def _wedge(grow: float) -> m3d.Manifold:
     return space
 
 
-def _half(name: str, host: m3d.Manifold, stacks: list[Stack]) -> m3d.Manifold:
+def _half(name: str, host: m3d.Manifold, joints: tuple[Stack, Stack]) -> m3d.Manifold:
     """The host cleared for the other half's knuckles, with its own knuckles fused in and bored."""
-    out = host - union(s.clear[name] for s in stacks) + union(s.own[name] for s in stacks)
-    out = out - union(s.bore for s in stacks)
+    out = host - union(s.clear[name] for s in joints) + union(s.own[name] for s in joints)
+    out = out - union(s.bore for s in joints)
     if _bodies(out) != 1:
         raise ClosureError(f"{name}: {_bodies(out)} bodies after fusing the knuckles, expected 1")
     return out
@@ -125,14 +132,17 @@ def _bought(item: str, length: float, stack: Stack, head_t: float, note: str) ->
             f"hard {KARAT}k", "karat": KARAT, "qty": 1, "note": note}
 
 
+def head_side() -> m3d.Manifold:
+    """The space of the head half beyond the front split: what is added to it after the split is cut to this."""
+    return _wedge(-SPLIT_GAP / 2)
+
+
 def split(body: m3d.Manifold) -> Closure:
     if _bodies(body) != 1:
         raise ClosureError(f"the body must be one closed ring, got {_bodies(body)} bodies")
-    hinge = _stack(L.HINGE_PHI, HINGE_OUT, HINGE_LEN, 1, HEAD_T, slot=False)
-    clasp = _stack(L.CLASP_PHI, 0.0, CLASP_LEN, -1, CLASP_HEAD_T, slot=True)
-    stacks = [hinge, clasp]
-    halves = [(BALL, _half(BALL, body - _wedge(SPLIT_GAP / 2), stacks)),
-              (HEAD, _half(HEAD, body ^ _wedge(-SPLIT_GAP / 2), stacks))]
+    hinge, clasp = joints = stacks()
+    halves = [(BALL, _half(BALL, body - _wedge(SPLIT_GAP / 2), joints)),
+              (HEAD, _half(HEAD, body ^ _wedge(-SPLIT_GAP / 2), joints))]
     return Closure(
         halves=halves, pins=[("hinge_pin", hinge.pin), ("clasp_pin", clasp.pin)],
         links=[(BALL, "hinge_pin"), (BALL, "clasp_pin"), (BALL, HEAD)],

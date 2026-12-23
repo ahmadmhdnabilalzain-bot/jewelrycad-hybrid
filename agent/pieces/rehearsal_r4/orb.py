@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, maximum_filter
 
 import relief as R
 from mesh import capped
 
 
-def orb(centre, axis, up, half, strokes, name: str, cell_mm: float = .15, grow: float = 0.0) -> m3d.Manifold:
+def orb(centre, axis, up, half, strokes, name: str, cell_mm: float = .15, grow: float = 0.0,
+        widen_mm: float = 0.0) -> m3d.Manifold:
     """half = (across, up, along axis) half sizes. strokes: on (x, y) = arc from the pole x (cos, sin of the azimuth)."""
     w = np.asarray(axis, float) / np.linalg.norm(axis)
     v = np.asarray(up, float) - w * np.dot(up, w)
@@ -21,6 +22,8 @@ def orb(centre, axis, up, half, strokes, name: str, cell_mm: float = .15, grow: 
     beta = np.linspace(0, 2 * np.pi, m, endpoint=False)
     t, b = np.meshgrid(theta, beta, indexing='ij')
     h = gaussian_filter(R.apply(size * t * np.cos(b), size * t * np.sin(b), strokes), .7, mode=('nearest', 'wrap'))
+    if widen_mm:                        # an envelope round the relief, for clearances
+        h = maximum_filter(h, size=int(2 * widen_mm / cell_mm) + 1, mode=('nearest', 'wrap'))
     local = np.stack([np.sin(t) * np.cos(b), np.sin(t) * np.sin(b), np.cos(t)], -1)
     radius = 1 / np.linalg.norm(local / np.asarray(half, float), axis=-1) + h + grow
     points = np.asarray(centre, float) + (local * radius[..., None]) @ np.stack([u, v, w])
