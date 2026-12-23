@@ -488,6 +488,17 @@ def test_the_hand_over_answers_every_wish_of_the_customer_by_name():
         look.beside_photo, look.matt = real, matt
 
 
+def test_bench_start_is_the_first_step_and_works_in_the_agents_folder():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert json.loads((j.bench / 'order.json').read_text())['kind'] == 'ring'
+        said = j.shop.use('run', {'script': 'bench.start', 'arguments': ['.']})[0]['text']
+        assert said.startswith('finished'), said
+        for name in ('build.py', 'elements.yaml', 'start.md', 'start.png'):
+            assert (j.bench / name).is_file(), said
+    assert '`run` `bench.start`' in handbook.system_prompt()
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
