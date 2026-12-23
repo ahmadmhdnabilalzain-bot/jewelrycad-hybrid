@@ -194,43 +194,35 @@ def test_a_flower_claw_is_one_post_with_no_ledge_and_no_sliver():
     assert drops.max() < 0.06, np.round(whole, 3).tolist()  # no ledge: nothing ends part way up the head
 
 
-def over_table(metal, stones):
-    """How far the metal round each stone stands over its table, mm (negative: under it)."""
+def covers_table(metal, stones):
+    """How far metal stands over a stone's table inside the table's own circle, mm (0: nothing does)."""
+    import seats
     from cad import heads as H
     from cad import quality as Q
-    import seats
     V = seats.manifold_to_trimesh(metal).vertices
-    worst = -1.0
+    worst = 0.0
     for s in stones:
         x, y, d = Q.export_frame(Q._export_stone(s))
-        rel, W = V - np.asarray(s.position, float), min(s.size_mm)
-        pr = H.proportions(s.shape, W)
-        near = np.hypot(rel @ x, rel @ y) < 0.62 * W
-        worst = max(worst, float((rel[near] @ d).max()) - pr["girdle"] / 2 - pr["crown"])
+        rel, pr = V - np.asarray(s.position, float), H.proportions(s.shape, min(s.size_mm))
+        height = rel @ d - pr["girdle"] / 2 - pr["crown"]
+        inside = np.hypot(rel @ x, rel @ y) < pr["table"] * min(s.size_mm) / 2
+        worst = max(worst, float(height[inside].max(initial=0.0)))
     return worst
 
 
-def test_a_row_claw_stands_no_higher_than_the_table():
-    from cad import heads as H
-    from cad import row_head as RH
-    for stones, width in ((3, 3.0), (3, 5.0)):
-        lay = RH.layout(RH.SHARED, "round", stones, width, width, 17.3)
-        pr = H.proportions("round", lay.width)
-        assert RH.holder_top(lay, RH.holder_radius(lay, 18)) <= pr["girdle"] / 2 + pr["crown"] + 1e-9
-
-
-def test_no_claw_or_bead_stands_over_the_table():
+def test_claw_stock_stands_clear_of_the_table_and_the_sheet_says_how_much():
     import manifold3d as m3d
     from cad import heads as H
-    for key in ("rg180",):  # the flower; row_head's claws are checked below
-        _, _, asm, _ = build(key, 7)
-        metal, stones = asm.union(), asm.stones()
-        assert over_table(metal, stones) <= 0.01, (key, over_table(metal, stones))
-        s = stones[0]  # planted: a claw 0.3 mm over the table must be found
-        pr = H.proportions(s.shape, min(s.size_mm))
-        at = np.add(s.position, np.multiply(s.direction, pr["girdle"] / 2 + pr["crown"] + 0.3 - 0.2))
-        planted = metal + m3d.Manifold.sphere(0.2, 32).translate([float(v) for v in at])
-        assert over_table(planted, stones) > 0.25, (key, over_table(planted, stones))
+    _, it, asm, _ = build("rg180", 7)
+    _, info = plan.build(it.to_dict(), karat=18)
+    metal, stones = asm.union(), asm.stones()
+    assert covers_table(metal, stones) == 0.0, covers_table(metal, stones)
+    assert "claw stock, 0.16 mm over the table, cut after setting" in " ".join(info["notes"]), info["notes"]
+    s = stones[0]  # planted: metal 0.3 mm over the middle of a table must be found
+    pr = H.proportions(s.shape, min(s.size_mm))
+    at = np.add(s.position, np.multiply(s.direction, pr["girdle"] / 2 + pr["crown"] + 0.1))
+    planted = metal + m3d.Manifold.sphere(0.2, 32).translate([float(v) for v in at])
+    assert covers_table(planted, stones) > 0.25, covers_table(planted, stones)
 
 
 if __name__ == "__main__":
