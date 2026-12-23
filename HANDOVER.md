@@ -95,7 +95,31 @@ all 11 of the worst kind fixed. Without an owner: PC-05, PC-06, JB-07. JB-11, SP
 
 ## 7. Pull requests
 
-@@PRS@@
+28 were open at the close, all drafts. The founder's rule (#120): only what is done **and tested** is merged; the rest is listed with its status.
+**None has the check `self-checks` that `main` demands**, because the GitHub runs are held back until all fixes are in (#71). So nothing went to `main`.
+The merging of the evening happened inside the working branch: finished and tested session branches were merged there (section 3).
+
+| Pull request | Branch into | Status | What it needs |
+|---|---|---|---|
+| [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548) | `claude/eloquent-mccarthy-i5h0l3` into `claude/sharp-shannon-jeh74i` | **The working branch: everything done is here**, all of `main` too. Tests: section 3 | Third merge, whole suite, then `self-checks` by hand, then change its base to `main` and squash. Not merged into its present base: that would delete the working branch and help nothing |
+| [#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391) | `claude/sharp-shannon-jeh74i` into `main` | Fully inside #548 (0 commits of its own) | Close when #548 is in `main` |
+| [#547](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/547), [#546](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/546), [#545](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/545), [#544](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/544), [#543](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/543), [#537](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/537), [#534](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/534), [#529](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/529), [#524](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/524), [#518](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/518) | piece and rehearsal branches into `claude/sharp-shannon-jeh74i` | Fully inside #548 (0 commits of their own): the work is merged, only the pages are open | Close, with the founder's yes |
+| [#386](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/386), [#385](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/385) | October tracks into `claude/elegant-tesla-0rm92x` | Fully inside #548 | Close, with the founder's yes |
+| [#369](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/369), [#363](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/363) | October tracks into `main` | Fully inside #548 | Close, with the founder's yes |
+| [#554](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/554) | `claude/audit-08-seats-pave` | Session fix-08. Finished part 4c240554, tests of its slice green; three red files wait for session 05's work; its head has a commit marked do not merge | [fix-08](handover/sessions/fix-08.md) |
+| [#553](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/553) | `claude/audit-06-cad-freeform` | Session fix-06, open work | [fix-06](handover/sessions/fix-06.md) |
+| [#550](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/550) | `claude/audit-03-photo-stones` | Session fix-03, important (records lost at packing), its tests were running | [fix-03](handover/sessions/fix-03.md); first in line for the next merge |
+| [#541](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/541) | `claude/proof-07-filigree` | Work in progress by its own words, 35 commits not in #548: ornament on curved skin (wire, chasing). Conflicts in `agent/brief_map.yaml` and `analysis/ci/timings.json` only | Decide: much of it was built again since (bench B and C). Compare `bench/skin.py`, `soldered`, `chase` with ours, take what is better, with tests, else close |
+| [#520](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/520) | `claude/proof-17-ring-heads` | 5 commits not in #548: refuses a light version whose removed metal shows from outside. Its author said not yet: stones do not hide metal, spots far apart are not added up. Conflicts in `HANDOVER.md`, `engine/bench/versions.py` | **Wanted**: the light version is sold. Merge by hand, mend the two limits, run test_shown_loss, test_bench_versions, test_lighten |
+| [#390](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/390) | track M filigree, October | 24 commits for the OLD pipeline (`cad/intent.py`, `cad/plan.py`); its own bar was met except an independent judgement. 3 conflicts | Not merged. Waits for the switch (section 4): if the old path goes, close; its two lattice rings are good examples for bench C |
+| [#389](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/389) | track L pendants, October | 3 commits, old pipeline, 6 conflicts, replaced in the main by later pendant work | Close after a look, with the founder's yes |
+| [#388](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/388) | track J relief, October | 7 commits, "WIP (on hold)", 5 conflicts | As #390 |
+| [#387](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/387) | track K bracelets, October | 34 commits, old pipeline, 3 conflicts. Its measured hinge, box clasp and links are of use to gaps C | As #390 |
+| [#384](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/384) | track I lattice, October | 8 commits, "WIP, on hold", 3 conflicts; organic wire web generator | As #390 |
+| [#381](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/381) | render on a rented Replicate GPU, October | 14 commits, 3 conflicts. Its one green check is a render benchmark, not a test | Only if the founder wants paid GPU renders; price first |
+| [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334) | `claude/elegant-tesla-0rm92x` into `main`, October | 18 commits not in #548, "WIP", base of the October tracks, 2 conflicts | Close together with them |
+
+Sessions without a pull request of their own have only branches: section 6.
 
 ## 8. Technical rulings (mine as lead; standing until measured otherwise)
 
