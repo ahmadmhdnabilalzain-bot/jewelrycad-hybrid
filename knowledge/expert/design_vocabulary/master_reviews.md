@@ -1,7 +1,8 @@
 # Worked reviews of museum pieces: what a master sees first, second, third, and what a weak copy gets wrong
 
 All sixteen are Metropolitan Museum Open Access, public domain (CC0), each record read and its photo looked at through the
-collection service on 2026-12-23. Sizes are the records'; ratios are measured on the front photo (about ±5%). What is
+collection service on 2026-12-23. Sizes are the records', one overall figure. Ratios are read only off straight-on views;
+angle, lens and reading leave about ±5% error. A review marked "angled view" gives no measured ratio. What is
 "seen" is this repository's trade judgement. Use them to judge a build of the same kind, never to copy the piece.
 
 ## Review brooch: Castellani mosaic cross, about 1860
@@ -41,7 +42,7 @@ collection service on 2026-12-23. Sizes are the records'; ratios are measured on
 
 ## Review bracelet: Byzantine pierced hinged panels, about 650
 - Source: https://www.metmuseum.org/art/collection/search/468419 (public domain); 17.9 x 3.1 x 0.5 cm, gold.
-- Bracelet, seen in order: one heart-and-arrow opening repeated round the wrist; then the hinge column at the front, beaded as an ornament of its own; then the toothed panel edges. Openings two to three times the metal between them.
+- Bracelet, seen in order: one heart-and-arrow opening repeated round the wrist; then the hinge column at the front, beaded as an ornament of its own; then the toothed panel edges. Angled view: openings look clearly wider than the metal between them.
 - Weak copy: openings too small so it reads as a solid band; a stiff one-piece bangle; the hinge hidden as a plain tube; panels of uneven width.
 
 ## Review necklace: South Indian tiger-claw necklace, 19th century
@@ -61,17 +62,17 @@ collection service on 2026-12-23. Sizes are the records'; ratios are measured on
 
 ## Review pendant: baroque pearl parrot, about 1600
 - Source: https://www.metmuseum.org/art/collection/search/207266 (public domain); height 7.3 cm, pearls and enamelled gold.
-- Pendant, seen in order: the one large irregular pearl read as the bird's body (about 0.2 of the height); then head, eye and perch that turn it into a bird; then the two chains to one hanging point, a pearl in the space between them and one below.
+- Pendant, seen in order: the one large irregular pearl read as the bird's body (angled view, not measured); then head, eye and perch that turn it into a bird; then the two chains to one hanging point, a pearl in the space between them and one below.
 - Weak copy: a regular round pearl forced into a body (the figure is designed round the pearl's own shape); chains as thick as the perch; the drop not free; the bird tipping because the ring is not over its weight.
 
 ## Review earring: Islamic crescent basket earring, 11th century
 - Source: https://www.metmuseum.org/art/collection/search/452941 (public domain); 5.2 x 3.2 x 1.8 cm, electrum.
-- Earring, seen in order: the crescent silhouette hung on a twisted hoop; then the row of grained bosses following the curve; then the wire scrolls inside; the flat plain rim holds them all. Depth is real (a box, over half the width).
+- Earring, seen in order (angled view): the crescent silhouette hung on a twisted hoop; then the row of grained bosses following the curve; then the wire scrolls inside; the flat plain rim holds them all. Depth is real (a box; by the record's sizes over half the width).
 - Weak copy: a flat plate with scrolls drawn on; scrolls running over the rim; bosses of random size; a smooth wire hoop where the original twists.
 
 ## Review ring: filigree ring, 11th century
 - Source: https://www.metmuseum.org/art/collection/search/453187 (public domain); 2.7 x 2.5 x 1.4 cm, 5.7 g, gold.
-- Ring, seen in order: the oval face with its ringed border; then shoulders swelling into the face with no step; then scroll openwork that grows finer toward the thin back of the band.
+- Ring, seen in order (angled view): the oval face with its ringed border; then shoulders swelling into the face with no step; then scroll openwork that grows finer toward the thin back of the band.
 - Weak copy: a solid signet with scratches (several times the weight); face set on a plain band with a seam; one scroll size everywhere; the finger side left ragged.
 
 ## Review necklace collar: Egyptian broad collar with falcon-head ends, about 1450 BC

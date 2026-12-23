@@ -557,6 +557,7 @@ class LetteredPiece:
     depth: float                # letters stand up or go in by this (0: cut out)
     report: dict
     at: tuple = (0.0, 0.0)      # (u, v) of the word's centre on the chart; `strokes` are already moved there
+    mirror: bool = False       # cut right to left, for a seal; `strokes` are already mirrored
 
     def mesh(self) -> trimesh.Trimesh:
         return SD.seats.manifold_to_trimesh(self.solid)
@@ -659,6 +660,11 @@ def moved(s: Strokes, at) -> Strokes:
     return replace(s, grid=SD.Grid(g.lo + at, g.lo + at + (np.array(g.shape[::-1]) - 0.5) * g.pitch, g.pitch))
 
 
+def mirrored(s: Strokes) -> Strokes:
+    """The same strokes right to left, as a seal is cut."""
+    return replace(s, pieces=[(t, m[:, ::-1]) for t, m in s.pieces], bodies=s.bodies[:, ::-1], joints=s.joints[:, ::-1])
+
+
 def _apply(plain: m3d.Manifold, chart, top: float, thickness: float, strokes: Strokes, style: Style):
     """The word raised from or cut into a plain solid with its surface at w = top. → (solid, depth of the letters)"""
     d2, what, depth = _distance(strokes.letters), repr(strokes.text), cut_depth(strokes, style)
@@ -671,10 +677,10 @@ def _apply(plain: m3d.Manifold, chart, top: float, thickness: float, strokes: St
     return _one_body(plain - _slab(chart, strokes.grid, d2, top - depth, top + 0.5, 0.1), what), depth
 
 
-def _surface_style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
+def _surface_style(mode: str, font: str, height: float, stroke: float | None) -> Style:
     if mode not in ("raised", "engraved"):
         raise LetteringError(f"lettering, mode: {mode!r} is not raised or engraved")
-    return _style(mode, font, height, stroke, mirror)
+    return _style(mode, font, height, stroke)
 
 
 def _ink_size(strokes: Strokes) -> np.ndarray:
@@ -686,7 +692,7 @@ def _ink_size(strokes: Strokes) -> np.ndarray:
 def lettered_plate(text: str, mode: str, height: float = 4.0, thickness: float = 1.5, font: str = "naskh",
                    stroke: float | None = None, mirror: bool = False) -> LetteredPiece:
     """A bar pendant with the word raised or engraved on it and a bail eye at each end. mirror: a seal."""
-    style = _surface_style(mode, font, height, stroke, mirror)
+    style = replace(_surface_style(mode, font, height, stroke), mirror=mirror)
     strokes = set_strokes(text, style)
     a, b = (float(x) for x in _ink_size(strokes) / 2 + 2 * MARGIN)
     x = a + EYE_HOLE_R
@@ -782,10 +788,15 @@ def _on(grid: SD.Grid, source: SD.Grid, mask: np.ndarray) -> np.ndarray:
 def read_back(mesh: trimesh.Trimesh, p: LetteredPiece, text: str | None = None, step: float = 0.04) -> dict:
     """Is `text` (default: the piece's own) what stands on the mesh? The strokes are measured with rays and compared
     with the word set again from the text. Every piece must be there, with nothing that makes it another letter."""
-    want = moved(set_strokes(p.text if text is None else text, p.style), p.at)
+    want = set_strokes(p.text if text is None else text, p.style)
+    want = moved(mirrored(want) if p.mirror else want, p.at)
     grid, w = _surface(mesh, p.chart, step)
     # only the word's own patch of the chart: a rim or a claw elsewhere on the piece is no letter
-    seen = _measured(w, p, step) & _on(grid, p.strokes.grid, np.ones(p.strokes.grid.shape, bool))
+    patch = _on(grid, p.strokes.grid, np.ones(p.strokes.grid.shape, bool))
+    seen = _measured(w, p, step) & patch
+    if p.style.mode == 'engraved':      # a cut letter has the face round it; low metal that runs out of the patch is
+        lab, _ = ndi.label(seen)        # the face's own edge (a signet's table), not a letter
+        seen &= ~np.isin(lab, np.unique(lab[patch & ~ndi.binary_erosion(patch)]))
     allowed = _on(grid, p.strokes.grid, ndi.binary_dilation(p.strokes.joints, _disc(SD.INK_TOL)))
     targets = [(t, _on(grid, want.grid, m)) for t, m in want.pieces]
     letters = np.logical_or.reduce([m for _, m in targets])

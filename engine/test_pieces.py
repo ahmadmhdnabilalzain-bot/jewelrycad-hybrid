@@ -36,6 +36,8 @@ ORDERS = {
     'ring': (reading('rg154'), {'kind': 'ring', 'system': 'US', 'value': '7', 'inner_diameter_mm': 17.32}, {'id_mm': 17.32}),
     'bracelet': (reading('glbr0020'), {'kind': 'length', 'value': 18, 'unit': 'cm', 'length_mm': 180.0}, {'length_mm': 180.0}),
     'bangle': (reading('glbr0020', type='bracelet.cuff'), {'kind': 'length', 'value': 8, 'unit': 'in'}, {'length_mm': 203.2}),
+    'anklet': (reading('glbr0020', type='bracelet.anklet'), {'kind': 'length', 'value': 25, 'unit': 'cm', 'length_mm': 250.0},
+               {'length_mm': 250.0}),
     'necklace': (reading('gpd0006', category='necklace'), {'kind': 'length', 'value': 45, 'unit': 'cm', 'length_mm': 450.0},
                  {'length_mm': 450.0}),
     'pendant': (reading('gpd0006'), {'kind': 'none'}, None),
@@ -80,17 +82,18 @@ def test_analyze_names_every_piece():
     G = C._module('photo_gate')
     kept, G.check_many = G.check_many, lambda photos, **kw: NS(ok=True)
     live, photo = C.live_reader, TMP / 'nobody_has_seen_this.png'
+    work = lambda: Path(tempfile.mkdtemp(dir=TMP))  # one design each: a design's reading is bought once
     T.Image.new('RGB', (64, 64), 'white').save(photo)
     try:
         for name, (spec, size, _) in ORDERS.items():
             C.live_reader = lambda spec=spec: Reader(spec)
             Reader.notes.clear()
-            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None))['result']
+            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None), work())['result']
             assert (r['piece_type'], r['needs_size']) == (name, size['kind'] != 'none'), (name, r['piece_type'])
             assert Reader.notes == [f'the piece is {pieces.PIECES[name].reading}'], Reader.notes
             assert pieces.PIECES[name].noun in r['summary'] and r['weights']['18k']['recommended']['g'] > 0, r['summary']
             # "not sure": the engine says what it is, without being told
-            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None))['result']
+            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None), work())['result']
             assert r['piece_type'] == name, r['piece_type']
     finally:
         G.check_many, C.live_reader = kept, live

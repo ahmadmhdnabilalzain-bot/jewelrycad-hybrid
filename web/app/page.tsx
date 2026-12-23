@@ -1,4 +1,7 @@
 import { StartForm } from "@/components/StartForm";
+import { offeredKinds } from "@/lib/kinds";
+
+export const dynamic = "force-dynamic"; // the kinds on offer are a setting of the running server
 
 export default function Home() {
   return (
@@ -16,7 +19,7 @@ export default function Home() {
           <li>Pay $20 only if you like it</li>
         </ul>
       </section>
-      <StartForm />
+      <StartForm kinds={offeredKinds()} />
     </div>
   );
 }

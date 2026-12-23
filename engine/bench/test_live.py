@@ -5,6 +5,7 @@ Needs Blender (bash render/setup.sh).
 import os
 import shutil
 import signal
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -70,6 +71,45 @@ def test_only_a_part_whose_code_or_inputs_changed_is_computed_again():
         assert sorted(live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed']) == ['left', 'right']
 
 
+KEPT = '''
+import trimesh
+from bench import camera
+from bench.live import Part, kept
+
+SIDE, TALL = 4.0, 1.0
+
+def rough(side):
+    with open(LOG, 'a') as f:
+        f.write('rough\\n')
+    return trimesh.creation.box((side, 2, 1))
+
+def head():
+    return kept(rough, SIDE).apply_scale((1, 1, TALL))
+
+def parts(photo):
+    return [Part('head', head)]
+
+def camera_of(photo):
+    return camera.facing((400, 300), .05, (200, 150))
+'''
+
+
+def test_a_long_step_inside_a_part_is_kept_until_what_it_uses_changes():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = job(Path(tmp), KEPT)
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['head'] and made(d) == ['rough']
+        job(d, KEPT.replace('TALL = 4.0, 1.0', 'TALL = 4.0, 2.0'))       # what comes after the step
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['head'] and made(d) == []
+        job(d, KEPT.replace('(side, 2, 1)', '(side, 2, 1.5)'))           # the step itself
+        assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['head'] and made(d) == ['rough']
+        assert live.kept(sorted, (2, 1)) == [1, 2], 'outside a bench build it just runs'
+        job(d, KEPT.replace('TALL = 4.0, 1.0', 'TALL = 4.0, 3.0'))       # from the command line, as the agent builds
+        env = os.environ | {'PYTHONPATH': str(Path(__file__).resolve().parents[1])}
+        subprocess.run([sys.executable, '-m', 'bench.live', 'build', 'build.py', 'photo.png'], cwd=d, env=env,
+                       check=True, capture_output=True)
+        assert made(d) == []
+
+
 def test_different_inputs_never_share_a_digest():
     root = Path(__file__).parent
     d = lambda *v: live.digest(*v, root=root)
@@ -96,6 +136,7 @@ def test_the_picture_stands_beside_the_photo_and_says_what_changed():
             # the right box and the stone are not in the photo: too much metal there, none missing on the left
             assert shot['regions']['right']['wider_mm'] > 1 and shot['regions']['left']['narrower_mm'] < .3
             assert 'top left' in shot['regions'] and 0 < shot['overlap'] < 1
+            assert 0 < shot['covered'] <= 1 and 0 < shot['inside'] < 1 and 'covered' in shot['words'] and 'inside' in shot['words']
             assert 'right: wider' in shot['words'] and 'mm' in shot['words'] and 'changed: left, right, stone' in shot['words']
             again = bench.look(d / 'photo.png', view='over', size=400)
             assert again['changed'] == [] and set(again['outlined']) == {'left', 'right', 'stone'}

@@ -33,7 +33,7 @@ copy no sacred or clan sign the customer did not supply, and sell nothing as mad
 
 - **Pieces:** hair ornaments (*kanzashi*, combs), *obidome* sash clasps, *ojime* beads and netsuke, sword fittings
   reused as jewels; rings and brooches in mixed metal.
-- **Made (C, excerpt):** coloured alloys, *shakudo* (copper with 3 to 5 percent gold, purple-black), *shibuichi* (copper and
+- **Made (C, excerpt):** coloured alloys, *shakudo* (copper with gold at 3 to 5%, purple-black), *shibuichi* (copper and
   silver, grey), inlaid with gold and silver.
 - **Sizes (A):** hairpins 130 to 166 long, 1.5 to 8 thick ([V&A FE.10-2002](https://collections.vam.ac.uk/item/O102701/),
   [FE.15-2002](https://collections.vam.ac.uk/item/O119586/)); sword guards (*tsuba*) 64 to 89 across, about 5 thick, 130 to
