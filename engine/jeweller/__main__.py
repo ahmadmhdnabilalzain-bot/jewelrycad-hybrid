@@ -13,10 +13,8 @@ from .loop import Job, Limits, new_job
 from .model import Model
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog='jeweller', description=__doc__)
-    ap.add_argument('--photo', required=True)
-    ap.add_argument('--out', required=True, help='the job folder; the same folder again goes on where it stopped')
+def order_arguments(ap: argparse.ArgumentParser) -> None:
+    """What a customer orders, and what a job may not read."""
     ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings'))
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
@@ -24,20 +22,34 @@ def main(argv=None) -> int:
     ap.add_argument('--length', type=float, help='of a bracelet or necklace, mm')
     ap.add_argument('--bangle', action='store_true')
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
+    ap.add_argument('--hide', action='append', default=[],
+                    help='a finished design (its folder or id) whose pages this job may not read')
     ap.add_argument('--wish', default='', help="the customer's own words")
+
+
+def order_of(a: argparse.Namespace) -> dict:
+    if a.kind == 'ring' and not a.diameter:
+        raise SystemExit('a ring needs --diameter')
+    return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
+            'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog='jeweller', description=__doc__)
+    ap.add_argument('--photo', required=True)
+    ap.add_argument('--out', required=True, help='the job folder; the same folder again goes on where it stopped')
+    order_arguments(ap)
     ap.add_argument('--minutes', type=float, default=Limits.minutes)
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
-    if a.kind == 'ring' and not a.diameter:
-        ap.error('a ring needs --diameter')
-    order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
-             'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
+    order = order_of(a)
     try:
         new_job(a.out, a.photo, order)
     except cutout.NotPlain as e:
         print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
         return 3
-    result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars)).run()
+    result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
+                 hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))
     return {'delivered': 0, 'not_finished': 1, 'standard_only': 1}.get(result['status'], 3)
 
