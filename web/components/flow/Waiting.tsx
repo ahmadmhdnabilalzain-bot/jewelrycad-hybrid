@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FINALIZING_MESSAGE } from "@/lib/copy";
+import { prepareImage } from "../client";
 import { useAction, type StepProps } from "./useAction";
 
 const TITLE = {
@@ -102,6 +103,13 @@ export function CannotBeMade({ job }: StepProps) {
 export function PhotoRequest({ job, onJob }: StepProps) {
   const { busy, error, run } = useAction(onJob);
   const requests = job.attention?.reasons ?? [];
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    const form = new FormData();
+    const photo = await prepareImage(file);
+    form.append("photo", photo, photo.name);
+    run(`/api/jobs/${job.id}/photo`, form);
+  };
   return (
     <section className="card" data-testid="photo-request">
       <h2>We need a clearer photo</h2>
@@ -114,7 +122,10 @@ export function PhotoRequest({ job, onJob }: StepProps) {
       )}
       <p className="sub">A sharp photo of the piece from the front, on a plain background, works best.</p>
       <div className="actions">
-        <Link className="btn btn-primary" href="/">Upload a clearer photo</Link>
+        <label className="btn btn-primary">
+          Upload a clearer photo
+          <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} />
+        </label>
         <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Try this photo again</button>
       </div>
       {error && <div className="error" role="alert">{error}</div>}

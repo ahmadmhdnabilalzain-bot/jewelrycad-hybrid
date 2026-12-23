@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
-import { createJob } from "../helpers";
-import { ANALYSIS, approved, BUILD_FILES, CHOICES, control, finishBuild, lastRun, newVisitor, picturesLoad, readPhoto, report, servePictures, startBuild, state, webhook } from "./shop";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { createJob, PNG } from "../helpers";
+import { ANALYSIS, approved, BUILD_FILES, CHOICES, control, finishBuild, lastRun, newVisitor, picturesLoad, readPhoto, report, servePictures, startBuild, state, webhook, work } from "./shop";
 
 test.beforeEach(async ({ page }) => {
   await control({ reset: true });
@@ -163,4 +163,42 @@ test("WB-05: a customer who left an email hears when the design cannot go on wit
     expect(mails.map((m) => m.subject), subject).toEqual(["Your design is on its way", subject]);
     expect(mails[1], subject).toMatchObject({ to: ["sara@example.test"], text: expect.stringContaining(`/design/${job.id}`) });
   }
+});
+
+const askForPhoto = async (request: APIRequestContext) =>
+  report(request, await lastRun(), { status: "needs_attention", result: { needs_attention: { photo: true, reasons: ["in focus"] } } });
+
+test("WB-06: a clearer photo goes onto the same design, and size and choices are kept", async ({ page, request }) => {
+  const { id } = await readPhoto(request);
+  await request.post(`/api/jobs/${id}/choices`, { data: { karat: "22k", gold_colour: "white", weight_version: "lightest", stone_type: "cz" } });
+  await askForPhoto(request);
+  await page.goto(`/design/${id}`);
+  await page.getByLabel("Upload a clearer photo").setInputFiles({ name: "sharp.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByRole("heading", { name: "Reading your photo" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/design/${id}$`));
+
+  const order = await work(request, await lastRun());
+  expect(order).toMatchObject({ stage: "analyze", params: { size: { kind: "ring", value: "7" } } });
+  expect(order.photo_url).toContain("photo_");
+
+  await report(request, await lastRun(), { status: "done", result: ANALYSIS });
+  await expect(page.getByRole("radio", { name: /^22k gold/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "White gold" })).toBeChecked();
+  await expect(page.getByTestId("weight-lightest").getByRole("radio")).toBeChecked();
+  await expect(page.getByLabel("Your order")).toContainText("Ring size US 7");
+});
+
+test("WB-06: a new photo is taken only when one was asked for, and only a few times", async ({ request }) => {
+  const { id } = await readPhoto(request);
+  const send = (type = "image/png") => request.post(`/api/jobs/${id}/photo`, { multipart: { photo: { name: "a.png", mimeType: type, buffer: PNG } } });
+  expect((await send()).status()).toBe(409);
+  await request.post(`/api/jobs/${id}/choices`, { data: CHOICES });
+  await askForPhoto(request);
+  expect((await send("text/html")).status()).toBe(400);
+  const answers: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    answers.push((await send()).status());
+    await askForPhoto(request);
+  }
+  expect(answers).toEqual([200, 200, 200, 429]);
 });
