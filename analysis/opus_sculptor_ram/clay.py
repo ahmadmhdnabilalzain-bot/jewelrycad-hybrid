@@ -47,7 +47,8 @@ class Clay:
         A, B = np.broadcast_to(a, len(line))[i], np.broadcast_to(b, len(line))[i]
         m = ((x / A) ** sharp + (y / B) ** sharp) ** (1 / sharp)
         d = np.where(m > 1, np.hypot(x, y) * (1 - 1 / np.maximum(m, 1e-6)), (m - 1) * np.minimum(A, B))
-        out[k] = np.where(rest > .3, np.hypot(np.maximum(d, 0), rest), d)
+        q = rest - .15                                       # past the end it closes without a jump in the field
+        out[k] = np.where(q > 0, np.hypot(np.maximum(d, 0), np.maximum(q, 0)) + np.minimum(d, 0) * np.clip(1 - q / .2, 0, 1), d)
         return cut, out.reshape(g.shape[:3])
 
     def strip(s, pts, up, wide, high, sharp=2.):
@@ -184,6 +185,33 @@ class Clay:
         f = s.f[cut]
         s.f[cut] = np.where(np.abs(f) < BAND, np.clip(f - off.reshape(f.shape), -BAND, BAND), f)
 
+    def score(s, line, deep, wide):
+        """A fine even line pressed into the skin."""
+        t = np.linspace(0, 1, len(line))
+        line = CubicSpline(t, line)(np.linspace(0, 1, 600))
+        cut, g = s.region(line.min(0) - 1, line.max(0) + 1)
+        far = cKDTree(line).query(g.reshape(-1, 3), workers=-1)[0].reshape(g.shape[:3])
+        s.f[cut] += (deep * np.exp(-(far / wide) ** 2)).astype(F32)
+
+    def fall(s, line, out, n, deep, wide, edge=.25):
+        """Let the skin fall away on one side (`out`) of a line on it: steepest at the line, `deep` mm (one per point) at `wide` mm, then running out."""
+        g = np.argwhere(np.abs(s.f) < BAND)
+        q = g * s.step + s.lo
+        far = cKDTree(line).query(q, workers=-1)[0]
+        k = far < 5 * wide
+        g, q, far = g[k], q[k], far[k]
+        w = np.exp(-(((q[:, None] - line) ** 2).sum(-1) - far[:, None] ** 2) / .8 ** 2)      # neighbours along the line share: no jump inside its bend
+        w /= w.sum(1, keepdims=True)
+        side = np.einsum('ij,ijk,jk->i', w, q[:, None] - line, out)
+        away = np.einsum('ij,ijk,jk->i', w, q[:, None] - line, n)
+        u = np.sqrt(np.clip(far ** 2 - away ** 2, 0, None)) * np.tanh(side / np.maximum(far, .05) * 4)
+        u = edge * np.logaddexp(0, u / edge) / wide          # the edge itself stays a little round
+        i = tuple(g.T)
+        fade = (1 - (far / (5 * wide)) ** 2) ** 2
+        for end, d in ((line[0], line[0] - line[2]), (line[-1], line[-1] - line[-3])):      # past its ends
+            fade *= np.exp(-(np.clip((q - end) @ d / np.linalg.norm(d), 0, None) / 1.6) ** 2)
+        s.f[i] = np.clip(s.f[i] + w @ deep * u * np.exp(1 - u) * fade, -BAND, BAND)
+
     def behind(s, form, line, ahead, wide):
         """The part of a form on the `ahead` side of a line drawn on the skin, cut straight in; the form's own skin comes to the line over `wide` mm."""
         cut, d = form
@@ -193,19 +221,24 @@ class Clay:
         a, b = np.array([0, .4, -.9]), line[-1] - line[-2]      # past its start it goes back over the top
         t = np.linspace(8, .1, 40)[:, None]
         long = np.vstack([line[0] + a / np.linalg.norm(a) * t, line, line[-1] + b / np.linalg.norm(b) * t[::-1]])
+        long[:60] = gaussian_filter1d(long, 6, axis=0, mode='nearest')[:60]        # no kink where the line starts
         flat = lambda q: q - (q @ n)[:, None] * n
         along = np.gradient(flat(long), axis=0)
         side = np.cross(along, n)
         side *= np.sign((side @ ahead).sum())
         side /= np.linalg.norm(side, axis=1, keepdims=True)
-        i = cKDTree(flat(long)).query(flat(g), workers=-1)[1]
+        i0 = i = cKDTree(flat(long)).query(flat(g), workers=-1)[1]
         past = ((flat(g) - flat(long)[i]) * side[i]).sum(1)
         far, i = cKDTree(line).query(g, workers=-1)
         past += 2 * np.clip((g - line.mean(0)) @ ahead - 2, 0, None) + 20 * np.clip(far - 7, 0, None)       # cut only beside the line itself
         at = ((line - s.lo) / s.step - [k.start for k in cut]).T
         off = gaussian_filter1d(np.clip(map_coordinates(d, at, order=1, mode='nearest'), -.6, .6), len(line) / 12, mode='nearest')
+        off *= np.clip(np.linspace(0, 5, len(line)), 0, 1)
         d = d - (off[i] * np.exp(-(far / wide) ** 2)).reshape(d.shape)
-        return cut, np.maximum(d, -past.reshape(d.shape))
+        past = past.reshape(d.shape)                        # past the line's start no cut face: the form rounds down into the skull
+        soft = np.maximum(np.interp(i0, [15, 42], [3., .02]) * np.clip((6 - far) / 3, 0, 1), .02).reshape(d.shape)
+        h = np.clip(.5 + .5 * (-past - d) / soft, 0, 1)
+        return cut, d * (1 - h) - past * h + soft * h * (1 - h)
 
     def onto(s, p):
         """Places near the skin, moved onto it, with the outward direction."""
@@ -234,7 +267,7 @@ class Clay:
         n = np.stack([at(p + k, f) - at(p - k, f) for k in e], 1)
         return p, n / np.linalg.norm(n, axis=1, keepdims=True)
 
-    def mesh(s, blur=.14):
+    def mesh(s, blur=.07):
         f = gaussian_filter(s.f, blur / s.step)              # mm: the same skin on any grid
         v, F, _, _ = marching_cubes(f, 0)
         n = np.stack([map_coordinates(np.gradient(f, axis=a), v.T, order=1) for a in range(3)], 1)
