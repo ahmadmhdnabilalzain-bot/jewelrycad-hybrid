@@ -69,3 +69,21 @@ No test imports them (but `petals.py`, whose own test goes with it). Notes are u
 | `tools/quality_gate_samples.py` | 36 | 61 | 2026-10-27 | CONTENT_GATE.md |
 | `tools/repair_phase0.py` | 27 | 78 | 2026-10-20 | REPAIR_RESULTS.md |
 | `tools/before_after.py` | 9 | 40 | 2026-10-27 | FINISH_RESULTS.md |
+
+## What the tests of the "goes" group cost
+
+24 test files named for a module that goes: **1,859 s of the suite's 15,863 s (12 %)**, from `analysis/ci/timings.json`
+(4 cores). `test_job.py` (667 s) is not counted: `job.py` stays in part.
+
+| seconds | test file |
+|---|---|
+| 383 | `engine/test_fine_detail.py` |
+| 278 | `engine/test_pipeline.py` |
+| 274 | `engine/test_seat_detect.py` |
+| 260 | `engine/test_castfix.py` |
+| 192 | `engine/test_escalate.py` |
+| 107 | `engine/test_bar_ring.py` |
+| 84 | `engine/cad/test_freeform_piece.py` |
+| 51 | `engine/test_hidden_sides.py` |
+| 39 | `engine/test_fit_section.py` |
+| 30 | `engine/test_baked_stones.py` (`test_seat_stones.py` also 30) |
