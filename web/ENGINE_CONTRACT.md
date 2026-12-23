@@ -116,9 +116,10 @@ Sending a report twice does no harm.
 - **`finalizing`**: the build did not pass its checks, ran out of time, or broke. The customer reads "Your design is being
   finalized" with an expected time (`result.finalizing.eta_minutes`, default 240) and pays nothing. `engine.log` and
   `work.zip` (the build folder) are saved with it (§3), and we are alerted (below).
-- **`failed`** is for `analyze` and `variations`: the customer may start the stage again, up to 3 times, on one credit
-  budget. We are alerted. A `failed` build is taken as
-  `finalizing`.
+- **`failed`** is for `analyze` and `variations`: the app starts the stage again itself, once per run, up to 3 times on
+  one credit budget, and the customer only sees it going on. The same happens to any run silent for 45 minutes, when the
+  page is next looked at. After that, and for a `failed` build, the design is `finalizing`, and a later `done` of the
+  last run is still accepted. A replaced run gets `409` or `ignored` from here on.
 - **`cannot_be_made`** (a build): taken as `finalizing`. The customer is never told (founder rule 50). `message` is the
   reason, for us only: it is kept on the order, returned by §2 as `escalation.reason`, logged, and sent with an urgent
   alert to `ALERT_WEBHOOK_URL`. The public GitHub issue carries only the reference. A change that cannot be made is

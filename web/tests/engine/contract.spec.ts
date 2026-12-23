@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createJob, PNG } from "../helpers";
-import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook, work, finishTwo, PRODUCTION, TWO_FILES, TWO_RESULT } from "./shop";
+import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook, work, finishTwo, PRODUCTION, TWO_FILES, TWO_RESULT, ANALYSIS, silence } from "./shop";
 
 test.beforeEach(() => control({ reset: true }));
 
@@ -314,4 +314,60 @@ test("WB-03: a version or page that is not all there is not for sale", async ({ 
     const { run } = await startBuild(request);
     expect(await (await finishTwo(request, run, result, given)).json(), name).toMatchObject({ status: "finalizing" });
   }
+});
+
+const runs = async () => (await state()).dispatches.length;
+const reading = async (request: APIRequestContext) => {
+  const job = await (await createJob(request, "ring", undefined, newVisitor())).json();
+  return { id: job.id as string, run: await lastRun() };
+};
+
+test("WB-12: one restart for each stopped run, however often it is reported", async ({ request }) => {
+  const { id, run } = await reading(request);
+  await Promise.all([1, 2, 3].map(() => report(request, run, { status: "failed" })));
+  await report(request, run, { status: "failed" });
+  expect(await runs()).toBe(2);
+  expect((await getJob(request, id)).status).toBe("analyzing");
+});
+
+test("WB-12: after three restarts a person takes it: finalizing, with the reason for us", async ({ request }) => {
+  const { id, run } = await reading(request);
+  for (let i = 0; i < 4; i++) await report(request, await lastRun(), { status: "failed", message: `MemoryError ${i}` });
+  expect(await runs()).toBe(4);
+  const job = await getJob(request, id);
+  expect(job.status).toBe("finalizing");
+  expect(JSON.stringify(job)).not.toContain("MemoryError");
+  expect((await state()).alerts).toContainEqual(expect.objectContaining({ kind: "design_needs_a_person", reason: expect.stringContaining("MemoryError 3") }));
+  expect(run).not.toBe(await lastRun());
+  // whoever takes it over can still deliver it
+  await report(request, await lastRun(), { status: "done", result: ANALYSIS });
+  expect(await getJob(request, id)).toMatchObject({ status: "choose" });
+  expect((await getJob(request, id)).finalizing).toBeUndefined();
+});
+
+test("WB-12: when no further run may start today, it is finalizing too", async ({ request }) => {
+  const { id, run } = await reading(request);
+  await control({ fail: { github: 500 } });
+  await report(request, run, { status: "failed" });
+  expect(await getJob(request, id)).toMatchObject({ status: "finalizing" });
+  expect((await state()).alerts.map((a) => a.kind)).toContain("design_needs_a_person");
+});
+
+test("WB-12: a silent run is started again once, even when two pages look at once; then a person takes it", async ({ request }) => {
+  const { id } = await reading(request);
+  await silence(id);
+  await Promise.all([getJob(request, id), getJob(request, id), getJob(request, id)]);
+  expect(await runs()).toBe(2);
+  for (let i = 0; i < 3; i++) {
+    await silence(id);
+    await getJob(request, id);
+  }
+  expect(await runs()).toBe(4);
+  expect((await getJob(request, id)).status).toBe("finalizing");
+});
+
+test("WB-02: a new time given with cannot_be_made is the one the customer reads", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await report(request, run, { status: "cannot_be_made", message: "x", result: { finalizing: { eta_minutes: 90, attempts: 2 } } });
+  expect((await getJob(request, id)).finalizing).toMatchObject({ eta_minutes: 90, attempts: 2 });
 });

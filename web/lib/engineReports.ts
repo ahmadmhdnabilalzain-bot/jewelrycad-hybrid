@@ -3,8 +3,9 @@ import "server-only";
 import { raiseAlert } from "./alerts";
 import { storage } from "./blobstore";
 import { FINALIZING_MESSAGE } from "./copy";
-import { findRun, isCurrent, type EngineRun } from "./engine";
+import { findRun, isCurrent, MAX_RETRIES, startStage, type EngineRun } from "./engine";
 import { Refusal } from "./http";
+import { isStale } from "./jobs";
 import { log } from "./log";
 import { sendMail } from "./mail";
 import { setAside } from "./savedWork";
@@ -78,13 +79,50 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   if (report.status !== "running")
     log("stage_reported", { job: run.ref, run: runId, stage: run.stage, attempt: run.attempt, reported: report.status, status: job.status, problem: o.problem });
   if (report.status === "cannot_be_made") await raiseAlert("design_cannot_be_made", runId, job.escalation!.reason);
-  else if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  else if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId, o.problem);
   // one calm mail when it goes to a person, so that nobody waits in silence
   if (job.status === "finalizing" && seen.status !== "finalizing") await sendMail("finalizing", job);
   if (job.status === "review") await sendMail("ready", job);
   if (job.status === "needs_attention") await sendMail("needs_attention", job);
-  if (job.status === "failed") await raiseAlert("stage_stopped", runId);
-  return { status: job.status };
+  if (job.status !== "failed") return { status: job.status };
+  await raiseAlert("stage_stopped", runId);
+  return { status: (await recover(job, o.problem)).status };
+}
+
+/**
+ * A stopped reading or variations run, and any run gone silent, is started again without asking: the customer only
+ * sees it going on (founder rule 50). When no further run may start, a person takes the design. A replaced run that is
+ * still alive is refused from here on, its paid bookings included.
+ */
+export async function recover(job: Job, reason = "the run stopped or went silent"): Promise<Job> {
+  const silent = job.status !== "finalizing" && isStale(job);
+  if (job.status !== "failed" && !silent) return job;
+  const runId = job.run!.id;
+  const unmoved = (j: Job) => j.run?.id === runId && j.status === job.status;
+  if (job.retries < MAX_RETRIES) {
+    try {
+      return await startStage(job.ref, (j) => {
+        if (!unmoved(j)) throw new Refusal("moved on");
+        j.retries += 1;
+        return j.stage;
+      });
+    } catch (e) {
+      if (!(e instanceof Refusal)) throw e; // a Refusal: someone else moved it, or no run can start now
+      reason = `${reason}; not started again: ${e.message}`;
+    }
+  }
+  let given = false;
+  await updateJob(job.ref, (j) => {
+    given = unmoved(j);
+    if (!given) return false;
+    finalize(j, {}, [], reason);
+  });
+  const now = (await loadByRef(job.ref))!;
+  if (given) {
+    await raiseAlert("design_needs_a_person", runId, reason);
+    await sendMail("finalizing", now);
+  }
+  return now;
 }
 
 type Outcome = { problem?: string };
@@ -100,8 +138,8 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
       if (report.step && job.status !== "finalizing") job.step = report.step.slice(0, 140);
       return {};
     case "failed":
-      // a build is never shown as failed: it goes to a person instead (ledger #50)
-      if (job.stage === "build") return finalize(job, {}, files, `engine: ${report.message ?? "stopped"}`);
+      // nothing is shown as failed (ledger #50): a build goes to a person, the other stages are started again
+      if (job.stage === "build" || job.status === "finalizing") return finalize(job, {}, files, `engine: ${report.message ?? "stopped"}`);
       job.status = "failed";
       return { problem: `engine: ${report.message ?? "stopped"}` };
     case "finalizing":
@@ -109,7 +147,7 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
     case "needs_attention":
       return askForPhoto(job, (result.needs_attention ?? {}) as AttentionInfo, files, report.message);
     case "cannot_be_made":
-      return escalate(job, files, report.message);
+      return escalate(job, files, (result.finalizing ?? {}) as FinalizingInfo, report.message);
     case "unchanged":
       return keepDesign(job, result);
     case "done":
@@ -190,9 +228,9 @@ function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
 }
 
 /** The customer is never told a design cannot be made (founder rule 50): it is finalizing, and a person takes it over. */
-function escalate(job: Job, files: StoredFile[], message?: string): Outcome {
+function escalate(job: Job, files: StoredFile[], info: FinalizingInfo, message?: string): Outcome {
   job.escalation = { reason: message?.slice(0, 300) || "no reason given" };
-  return finalize(job, {}, files, `engine: cannot be made: ${job.escalation.reason}`);
+  return finalize(job, info, files, `engine: cannot be made: ${job.escalation.reason}`);
 }
 
 const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);
@@ -201,6 +239,7 @@ function finish(job: Job, result: Record<string, unknown>, files: StoredFile[]):
   if (job.stage === "build") return finishBuild(job, result as Partial<BuildResult>, files);
   keep(job, files);
   job.progress = 1;
+  job.finalizing = job.escalation = undefined; // a person may have delivered it
   if (job.stage === "analyze") {
     const a = result as Partial<Analysis>;
     const piece = [a.piece_type, job.piece_type].find(isPiece);

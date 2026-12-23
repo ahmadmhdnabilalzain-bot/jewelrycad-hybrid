@@ -1,7 +1,7 @@
 // What the customer can do with a design, step by step. Each action checks where the job is and changes it in one go.
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { startStage } from "./engine";
+import { MAX_RETRIES, startStage } from "./engine";
 import { Refusal } from "./http";
 import { closeCheckout } from "./payments";
 import { isStale } from "./jobs";
@@ -15,7 +15,6 @@ import {
 } from "./types";
 
 export const MAX_CHANGE_ROUNDS = 5;
-export const MAX_RETRIES = 3;
 
 export type Photo = { name: string; type: string; data: Buffer };
 
