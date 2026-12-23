@@ -80,3 +80,9 @@ on an outline, so that shape, count and place are wrong only where the reading i
   then `{shape: hoop, shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}}`. `outside`: points on the outline of
   both shoulders, where no head covers it (thickness). `across`: the two edges of the band at one swollen place, near the
   head (width; without it the plain band's width is kept and start.md says so).
+- **A ring whose shank or top follows curves** (several wires, open ends, crossings, swirls, an outline as the top):
+  `camera: {top: {centre: [x, y]}}` (seen from straight above, the finger running up the photo; or `camera: ring:`), then
+  per curve `{shape: curve, points, width_px, thick_mm}` (`closed: true`; `smooth: false` for corners) and the plain band
+  `{shape: shank, width_mm, thick_mm, ends: [[x, y], [x, y]]}` (where it meets the top, one point each side; a
+  guessed `gap_deg` can run the band on across an opening). Parts that do not touch are refused by name. A shape the draft has no
+  word for is refused (`no draft for this shape`): never give it the nearest wrong one.

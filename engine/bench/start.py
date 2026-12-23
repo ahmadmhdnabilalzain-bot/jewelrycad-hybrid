@@ -554,7 +554,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             raise ValueError(f'element name {name!r}: give each element its own plain name')
         names.add(name)
         if shape not in SHAPES:
-            raise ValueError(f'element {name!r}: shape {shape!r} is not one of {SHAPES}')
+            raise ValueError(f'element {name!r}: no draft for this shape: {shape}. Shapes: {SHAPES}, or a ring of `curve`s')
         if not e.get('points') and shape != 'hoop':
             raise ValueError(f'element {name!r} has no points')
         made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes', 'back', 'shoulders') if k in e}
@@ -701,6 +701,9 @@ def start(folder) -> dict:
         if not spec_path.is_file():
             spec_path.write_text(TEMPLATE + '  - ' + json.dumps(body) + '\n', encoding='utf-8')
         spec = dict(spec, elements=[body])
+    if 'top' in (spec.get('camera') or {}) or any(e.get('shape') == 'curve' for e in spec['elements']):
+        from . import ring_curves                                              # it builds on this module
+        return ring_curves.run(folder, order, cut, spec)
     marks, refused = spec.get('camera'), None
     band = next((e for e in spec['elements'] if e.get('shape') == 'oval'), None)
     if band and marks:
