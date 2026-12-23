@@ -303,6 +303,8 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         res['problems'].append(f"the build process exited {m['exit']} without a result")
     if 'rerun' in got:
         rerun = got['rerun']
+        if judgement(committed, rerun['shape'])[0] == 'judged an older build':     # the rebuild can only take a yes away
+            res['same'] = 'judged an older build'
         res['castable'], res['notes'] = rerun['castable'], rerun['notes']
         res.update(weight=rerun['weight'], lightweight=got.get('lightweight'),
                    lightweight_reason=got.get('lightweight_reason'), machines=rerun['machines'],

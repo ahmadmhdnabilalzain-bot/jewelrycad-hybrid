@@ -86,6 +86,23 @@ def test_mismatches_and_judgement():
     assert B.judgement({'judged': said}, None) == ('judged, shape unknown', 'one leaf')
 
 
+def test_a_data_change_takes_the_verdict_away(tmp):
+    """TD-05: build.py may read a table beside it; the reader's yes is for the shape signed, not for the scripts."""
+    source = BUILD.format(extra="height = __import__('json').loads((__import__('pathlib').Path(__file__).parent"
+                                " / 'rows.json').read_text())[0]", kind='ring', stones='[]')
+    folder = make(tmp, source=source.replace('height=3.0', 'height=height'))
+    (folder / 'rows.json').write_text('[3.0]')
+    exam(tmp, folder)
+    signed = json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())
+    shape = json.loads((tmp / 'run' / 'result.json').read_text())['rerun']['shape']
+    make(tmp, source=source.replace('height=3.0', 'height=height'),
+         sign_off=signed | {'shape': shape, 'judged': {'same_piece': True, 'build': shape}})
+    assert exam(tmp, folder)['same'] == 'yes'
+    (folder / 'rows.json').write_text('[3.4]')
+    res = exam(tmp, folder)
+    assert res['same'] == 'judged an older build' and has(res, 'sign_off.json: shape'), res
+
+
 def test_stone_count_comes_from_the_photo(tmp):
     res = exam(tmp, make(tmp, stones="[__import__('final_check').ReadStones('centre', 'round', 3, 2.0)]"))
     assert has(res, 'check: ') and has(res, 'stone') and not res['castable'], res
