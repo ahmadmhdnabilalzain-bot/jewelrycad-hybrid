@@ -1,0 +1,2 @@
+# Photos of the sealed bank that were shown to someone who builds: "<sha256 of the photo file> <unix time first shown>".
+# Written by tools/photo_bank.py spend (and tools/proof_score.py start). Commit and push every new line.

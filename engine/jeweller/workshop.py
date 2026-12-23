@@ -6,21 +6,30 @@ nothing runs, unless a test asks for `sandbox=False`.
 """
 from __future__ import annotations
 
+import atexit
 import base64
+import functools
+import hashlib
 import io
+import json
+import math
 import os
 import re
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+import tokenize
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
 
-from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs
+from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, shape_map
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
@@ -28,7 +37,8 @@ CLOSED = ('BLIND_HOLDOUT', 'holdout')
 MAX_TEXT = 24_000                      # characters of one answer
 BENCH_TOOL = re.compile(r'bench\.[a-z_]+')
 # they read analysis/, which the walls hide from scripts; the agent's own tool gives the same
-BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask'}
+BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask',
+                **dict.fromkeys(('preprocess.py', 'engine/preprocess.py', 'engine/bench/cutout.py', 'bench.cutout'), 'cut')}
 LOOK_PX = 1568                         # the longest side the model sees without being scaled down
 RUN_MINUTES, MEMORY_GB = 15, 14
 COARSE_LOOKS = 4                       # a reader for the shapes, not a judge to be asked until it says yes
@@ -44,6 +54,8 @@ def _spec(name, description, required, **properties):
                              'additionalProperties': False}}
 
 
+KNOWLEDGE = 'knowledge.json'                  # beside the job's folders: what was asked, briefed and read
+CUT_FINAL = 'cut_final'                     # beside the job's folders: the cut may not change any more
 TEXT, WHOLE = {'type': 'string'}, {'type': 'integer'}
 TOOLS = [
     _spec('ask', 'Ask the trade knowledge one question in plain words: gauges, stone sizes, settings, casting, findings, '
@@ -74,7 +86,13 @@ TOOLS = [
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
-          ['notes'], notes=TEXT),
+          ['notes'], notes=TEXT, afresh={'type': 'string', 'description': 'only when a piece was accepted before and you '
+          'did not start from its build.py: why not'}, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
+              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}}),
+    _spec('cut', 'Cut the piece out of `photo.png` by lines you trace: `outline`, a list of closed polygons [[x, y], ..] '
+          'round the metal and stones in photo pixels, `holes`, those round what shows background through them. Gives back '
+          'the photo with your cut. Only before there is a build.py.', ['outline'],
+          outline={'type': 'array', 'items': {'type': 'array'}}, holes={'type': 'array', 'items': {'type': 'array'}}),
     _spec('stop', 'End the job without a piece. Only for a photo without readable jewelry, or a piece that cannot be made '
           'safely.', ['reason', 'needed'], reason={'type': 'string', 'enum': ['photo', 'unsafe']},
           needed={'type': 'string', 'description': 'what the customer must send or change'}),
@@ -85,12 +103,15 @@ TOOLS = [
           view={'type': 'string', 'enum': list(live.VIEWS)}, light={'type': 'string', 'enum': ['polished', 'matt']},
           box={'type': 'array', 'items': {'type': 'number'}}),
 ]
+SHAPE_TOOL = _spec('shape_map', 'The shape of the visible side read from the photo (surface direction and relative depth), '
+                   'checked, into `shape_map/`. A guide while shaping, never proof: read agent/skills/shape_map.md first. '
+                   'The same photo again is free.', [])
 _TYPES = {'string': str, 'integer': int, 'number': (int, float), 'array': list}
 
 
 def check_input(name: str, given) -> dict:
     """The input against the tool's own schema: a cut or garbled call must not run."""
-    schema = next((t['input_schema'] for t in TOOLS if t['name'] == name), None)
+    schema = next((t['input_schema'] for t in [*TOOLS, SHAPE_TOOL] if t['name'] == name), None)
     if schema is None:
         raise ToolError(f'there is no tool {name!r}')
     if not isinstance(given, dict):
@@ -122,6 +143,7 @@ class Workshop:
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
+    shapes: object = None                           # callable() -> words, see bench/shape_map.py; None: switched off
     looks: int = 0                                  # coarse looks used so far
     outcome: dict | None = field(default=None)      # set when the job is over
     bench: live.Bench | None = None                 # the open Blender of bench_look
@@ -133,6 +155,8 @@ class Workshop:
     def use(self, name: str, given) -> list[dict]:
         """Run one tool; the content blocks of its result. Raises ToolError with words for the agent."""
         given = check_input(name, given)
+        if name in ('coarse_look', 'bench_look', 'hand_over') and (self.folder / 'build.py').is_file():
+            (self.folder.parent / CUT_FINAL).touch()                # a build has been laid beside the photo
         try:
             return getattr(self, f'_{name}')(**given)
         except (OSError, UnicodeError) as e:                 # a folder where a file was meant, a name too long
@@ -153,6 +177,9 @@ class Workshop:
         rel = shop.relative_to(ROOT).as_posix() if shop.is_relative_to(ROOT) else ''
         hidden = any(h.lower() in rel.lower() for h in (*CLOSED, *self.hide))
         hidden = hidden or bool(self.hide) and rel.startswith(LESSONS)     # an exam piece may have taught one
+        if self.hide:    # the reserved designer files are the blind test: their pages and measured curves stay shut
+            hidden = hidden or rel == MEASURED_RINGS or rel.startswith(('analysis/', 'agent/pieces/')) and (
+                rel != 'analysis/CONVENTIONS.md')
         if rel.split('/')[0] not in READABLE or hidden:
             raise ToolError(f'{path} is not a file of the workshop or of your job folder')
         if not shop.is_file():
@@ -166,17 +193,78 @@ class Workshop:
             found = know.ask(question, kinds=(kind,) if kind else (), hide=self.hide)
         except ValueError as e:
             raise ToolError(str(e)) from None
-        return _text('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
+        if self.hide:
+            found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
+        self._record('ask', question=question, places=[f.where for f in found])
+        return self._unnamed('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
                      'decision, on the safe side, and it goes into your notes.')
+
+    def _unnamed(self, text: str, code: bool = False) -> list[dict]:
+        """In an exam run, the text without the names of the reserved designer files, and with a range where one of their
+        own sizes stood (not in code, which would then be wrong): every rule stays readable."""
+        if not self.hide:
+            return _text(text)
+        return _text(_reserved_names().sub('a designer file', text) if code else _exam_text(text))
 
     def _brief(self, path='reading.yaml'):
         p = self._mine(path)
         if not p.is_file():
             raise ToolError(f'no file {path} in your job folder: write your reading first')
         try:
-            return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
+            read = reading.load(p)
+            said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
+        self._record('brief', reading_sha256=_sha256(p), pages=pages)
+        return self._unnamed(said)
+
+    # ---- what the job looked up ----
+    def _record(self, tool: str, **what) -> None:
+        """Beside the job's folder, so that the agent's code cannot write it."""
+        rows = self._known() + [{'tool': tool, 'time': round(time.time()), **what}]
+        (self.folder.parent / KNOWLEDGE).write_text(json.dumps(rows, indent=1), encoding='utf-8')
+
+    def _known(self) -> list[dict]:
+        p = self.folder.parent / KNOWLEDGE
+        return json.loads(p.read_text(encoding='utf-8')) if p.is_file() else []
+
+    def _unused(self) -> str | None:
+        """What of the knowledge is still to be opened before a hand-over of this reading, in words for the agent."""
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return None                                      # the checker says that itself
+        rows = self._known()
+        briefs = [r for r in rows if r['tool'] == 'brief' and r['reading_sha256'] == _sha256(said)]
+        if not briefs:
+            return 'call `brief` for this reading.yaml first: it is not the one the last brief was made for, or there is none'
+        opened = {r['path'] for r in rows if r['tool'] == 'read'}
+        if unread := [p for p in briefs[-1]['pages'] if p not in opened]:
+            return f'open with `read` the skill pages the brief names, before you hand over: {", ".join(unread)}'
+        return None
+
+    def _change_round(self) -> bool:
+        p = self.folder.parent / 'order.json'                # the order as taken: not the agent's to write
+        return p.is_file() and 'earlier' in json.loads(p.read_text(encoding='utf-8'))
+
+    def _changing(self, p: Path) -> None:
+        """In a change round, when build.py was written over: a read after that is not of the accepted piece."""
+        if p == self.folder / 'build.py' and self._change_round():
+            self._record('write', path='build.py')
+
+    def _unopened(self, afresh: str) -> str | None:
+        """A change round starts from the accepted build.py, or the jeweller says why it does not."""
+        if not self._change_round():
+            return None
+        if afresh.strip():
+            self._record('afresh', why=afresh.strip())
+            return None
+        first = next((r['tool'] for r in self._known() if r.get('path') == 'build.py'), None)
+        if first == 'read':
+            return None
+        why = ('it was written over before you read it' if first == 'write' else
+               'it was never opened: read it with `read` and keep what the wishes do not ask to change')
+        return f'the customer accepted a piece and you did not start from its build.py ({why}), or say in `afresh` why'
+
 
     def _lessons_written(self) -> None:
         """Every job ends with its lessons, passed or not (analysis/proof_plan/23, B1); an empty list is an answer."""
@@ -191,24 +279,29 @@ class Workshop:
 
     def _read(self, path, first_line=1, lines=400):
         try:
-            rows = self._any(path).read_text(encoding='utf-8').splitlines()
+            found = self._any(path)
+            rows = found.read_text(encoding='utf-8').splitlines()
         except UnicodeDecodeError:
             raise ToolError(f'{path} is not a text file; use `look` for a picture') from None
+        self._record('read', path=found.relative_to(ROOT if found.is_relative_to(ROOT) else self.folder).as_posix(),
+                     first_line=first_line, lines=lines)
         first = max(first_line, 1)
         part = rows[first - 1:first - 1 + max(lines, 1)]
         body = '\n'.join(f'{n}\t{r}' for n, r in enumerate(part, first))
         if self.hide and any(h.lower() in body.lower() for h in self.hide):
             body = '\n'.join(r for r in body.splitlines() if not any(h.lower() in r.lower() for h in self.hide))
-        return _text(_cut(body) + f'\n({len(rows)} lines in all)')
+        return self._unnamed(_cut(body) + f'\n({len(rows)} lines in all)', code=path.endswith('.py'))
 
     def _write(self, path, text):
         p = self._mine(path)
+        self._changing(p)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding='utf-8')
         return _text(f'{path}: {len(text.splitlines())} lines written')
 
     def _edit(self, path, old, new):
         p = self._mine(path)
+        self._changing(p)
         if not p.is_file():
             raise ToolError(f'no file {path} in your job folder')
         text = p.read_text(encoding='utf-8')
@@ -230,6 +323,8 @@ class Workshop:
         code, said, took = self.program([sys.executable, *what, *map(str, arguments)], min(minutes, RUN_MINUTES))
         made = [f for f, s in self._stamps().items() if before.get(f) != s]
         end = {0: 'finished', None: 'STOPPED: out of time'}.get(code, f'FAILED with code {code}')
+        if code and 'bench/know.py' in said:
+            said += '\nThe knowledge files are not open to scripts: use the `ask` tool.'
         return _text(f'{end} after {took:.0f} s\n{_cut(said)}\nfiles made or changed: {", ".join(made[:40]) or "none"}')
 
     def _look(self, path, box=None):
@@ -287,6 +382,43 @@ class Workshop:
         if self.bench:
             self.bench.close()
 
+    def _cut(self, outline, holes=()):
+        """The same cut for agent and checker. The job's own photos lie outside the agent's folder."""
+        job, sent = self.folder.parent, self.folder.parent / 'photo_sent.png'
+        if not sent.is_file():
+            raise ToolError('the customer sent this photo already cut out')
+        if (job / CUT_FINAL).exists():
+            raise ToolError('the cut is final: a build has been compared with it')
+        if (self.folder / 'build.py').exists():
+            raise ToolError('the cut is made before build.py, never to suit it')
+        photo = Image.open(sent).convert('RGB')
+        mask = Image.new('L', photo.size, 0)
+        draw = ImageDraw.Draw(mask)
+        for polygons, fill in ((outline, 255), (holes, 0)):
+            for p in polygons:
+                if not (len(p) >= 3 and all(isinstance(q, list) and len(q) == 2 and all(
+                        isinstance(v, (int, float)) and math.isfinite(v) for v in q) for q in p)):
+                    raise ToolError('a polygon is at least three points [x, y]')
+                draw.polygon([tuple(q) for q in p], fill=fill)
+        if not mask.getbbox():
+            raise ToolError('nothing is left inside the lines')
+        cut = photo.convert('RGBA')
+        cut.putalpha(mask)
+        cut.save(job / 'photo.png')
+        shown = self._mine('photo.png')
+        shown.unlink(missing_ok=True)                           # never written through a link
+        cut.save(self.folder / 'photo.png')
+        green = photo.copy()
+        edge = np.asarray(mask) > 0
+        edge &= ~ndimage.binary_erosion(edge, iterations=max(1, round(max(photo.size) / 900)))
+        green.paste((0, 255, 0), mask=Image.fromarray(edge))
+        on_magenta = Image.composite(photo, Image.new('RGB', photo.size, (255, 0, 255)), mask)
+        both = Image.new('RGB', (photo.width * 2, photo.height))
+        both.paste(green, (0, 0))
+        both.paste(on_magenta, (photo.width, 0))
+        both.save(self.folder / 'photo_cut.png')
+        return [picture(both), *_text('Green is your line, magenta is what was cut away. Look closely: is any of the piece lost?')]
+
     def _form(self, picture, path):
         source, target = self._mine(picture), self._mine(path)
         if not source.is_file() or target.suffix != '.glb':
@@ -295,11 +427,22 @@ class Workshop:
             raise ToolError('no forms can be bought in this job; build the part by hand')
         return _text(f'{path}: {self.forms(source, target)}')
 
-    def _hand_over(self, notes):
+    def _shape_map(self):
+        if self.shapes is None:
+            raise ToolError('shape maps are switched off in this job; shape from the photo')
+        return _text(self.shapes())
+
+    def _hand_over(self, notes, changes=(), afresh=''):
+        for c in changes:
+            if not (isinstance(c, dict) and isinstance(c.get('text'), str) and isinstance(c.get('applied'), bool)
+                    and isinstance(c.get('note', ''), str)):
+                raise ToolError('a change is {text, applied: true or false, note}, note a text the customer reads')
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
         self._lessons_written()
-        rep = self.handover(notes)
+        if why := self._unopened(afresh) or self._unused():
+            raise ToolError(why)
+        rep = self.handover(notes, *([list(changes)] if changes else []))
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
             return _text('Accepted. The piece is handed over.')
@@ -349,6 +492,9 @@ class Workshop:
         for p in _programs():
             walls += ['--ro-bind-try', p, p]
         walls += [x for d in (*UNSEEN, *([LESSONS] if self.hide else [])) if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
+        walls += _no_business()
+        if self.hide:
+            walls += _exam_copies()
         for p in (self.folder, *([writable] if writable else [])):
             walls += ['--bind', str(p), str(p)]
         return [*walls, '--chdir', str(self.folder), '--', *limited]
@@ -362,6 +508,87 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 # be seen of them), other customers' jobs, history
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
 LESSONS = 'agent/lessons'
+ALSO_RUN = ('tools', 'uv.lock', 'pyproject.toml')          # not the agent's to read; the checks hash and import them
+RESERVED_NAMES, RESERVED_SIZES = 'analysis/reserved_names.txt', 'analysis/reserved_sizes.txt'
+MEASURED_RINGS = 'knowledge/design_grammar/rings.json'     # curves and heads of single designer rings, two reserved
+
+
+def _patterns(rel: str) -> re.Pattern:
+    lines = (ROOT / rel).read_text(encoding='utf-8').splitlines()
+    return re.compile('|'.join(x for x in lines if x and not x.startswith('#')), re.IGNORECASE)
+
+
+def _reserved_names() -> re.Pattern:
+    return _patterns(RESERVED_NAMES)
+
+
+def _sizes() -> list[tuple[re.Pattern, str]]:
+    rows = (ROOT / RESERVED_SIZES).read_text(encoding='utf-8').splitlines()
+    return [(re.compile(a), b) for a, b in (x.split(' => ') for x in rows if x and not x.startswith('#'))]
+
+
+def _exam_text(text: str) -> str:
+    for pattern, told in _sizes():                    # before the names: a pattern may stand on words beside a name
+        text = pattern.sub(told, text)
+    return _reserved_names().sub('a designer file', text)
+
+
+def _no_business() -> list[str]:
+    """Walls over everything else in the repository: tools, unpacked training releases (data/), the founder's notes."""
+    programs = [Path(p) for p in _programs() if Path(p) != ROOT]
+    out = []
+    for p in ROOT.iterdir():
+        if p.name in (*READABLE, *ALSO_RUN, *UNSEEN) or p.is_symlink() or any(x.is_relative_to(p) for x in programs):
+            continue
+        out += ['--tmpfs', str(p)] if p.is_dir() else ['--ro-bind', '/dev/null', str(p)]
+    return out
+
+
+def _unnamed_source(path: Path, text: str) -> str:
+    """`text` without the reserved names. Python: in its comments and strings only, so that it still runs."""
+    names = _reserved_names()
+    if path.suffix == '.json' and path == ROOT / MEASURED_RINGS:          # their curves and heads go, not only the name
+        return json.dumps({k: v for k, v in json.loads(text).items() if not names.search(k)})
+    if path.suffix != '.py':
+        return _exam_text(text)
+    starts = [0]
+    for line in io.StringIO(text):
+        starts.append(starts[-1] + len(line))
+    out, done = [], 0
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type in (tokenize.COMMENT, tokenize.STRING, getattr(tokenize, 'FSTRING_MIDDLE', -1)):
+            a, b = (starts[row - 1] + col for row, col in (tok.start, tok.end))
+            out += [text[done:a], names.sub('a designer file', text[a:b])]
+            done = b
+    return ''.join(out) + text[done:]
+
+
+@functools.cache
+def _exam_copies() -> list[str]:
+    """Binds for an exam's scripts: over every file of the workshop that names a reserved piece lies a copy without the
+    name, and over compiled Python (it keeps the docstrings) nothing."""
+    names, folder, out = _reserved_names(), Path(tempfile.mkdtemp(prefix='exam-shop-')), []
+    atexit.register(shutil.rmtree, folder, True)
+    for top in (*READABLE, 'tools'):
+        for here, dirs, files in os.walk(ROOT / top):
+            rel = Path(here).relative_to(ROOT).as_posix()
+            if any(rel == u or rel.startswith(u + '/') for u in UNSEEN) or '.venv' in dirs and dirs.remove('.venv'):
+                continue
+            if '__pycache__' in dirs:
+                dirs.remove('__pycache__')
+                out += ['--tmpfs', str(Path(here) / '__pycache__')]
+            for f in files:
+                path = Path(here) / f
+                try:
+                    text = path.read_text(encoding='utf-8')
+                except (UnicodeDecodeError, OSError):
+                    continue
+                if not names.search(text) and not (path.suffix != '.py' and _exam_text(text) != text):
+                    continue
+                copy = folder / str(len(out))
+                copy.write_text(_unnamed_source(path, text), encoding='utf-8')
+                out += ['--ro-bind', str(copy), str(path)]
+    return out
 
 
 def _programs() -> list[str]:
@@ -372,6 +599,10 @@ def _programs() -> list[str]:
             for p in (Path(given).absolute(), Path(given).resolve()):          # a virtual environment and its real python
                 homes.add(str(p.parents[1] if p.parent.name == 'bin' else p.parent if p.is_file() else p))
     return [*SYSTEM, *sorted(h for h in homes if h != '/')]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _text(text: str) -> list[dict]:

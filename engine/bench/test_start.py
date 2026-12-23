@@ -122,6 +122,38 @@ def test_a_field_of_stones_is_counted_and_placed():
         assert run_build(folder).metal.is_watertight
 
 
+def test_stones_marked_by_hand_are_taken_as_marked():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        field = [[252, 157], [348, 157], [348, 223], [252, 223]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
+        part = start.start(folder)['parts'][0]
+        assert 'by hand' in part['read'], part
+        assert '**Ask the customer: field: size uncertain: one measure only' in (folder / 'start.md').read_text()
+        assert "remarks=('field: size uncertain: one measure only" in (folder / 'build.py').read_text()
+
+
+def test_beads_or_stones_is_asked_by_name_until_it_is_answered():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        im = Image.open(folder / 'photo.png')
+        d = ImageDraw.Draw(im)
+        for x, y in [(270 + 30 * i, 175 + 30 * j) for i in range(3) for j in range(2)]:     # polished balls
+            for k in range(13, 0, -1):
+                grey = 100 + 11 * (13 - k)
+                d.ellipse((x - k, y - k, x + k, y + k), fill=(grey, grey, grey + 6, 255))
+        im.save(folder / 'photo.png')
+        boss = {'name': 'boss', 'shape': 'dome', 'points': [[240, 130], [360, 130], [360, 250], [240, 250]]}
+        field = {'name': 'halo', 'shape': 'stones', 'points': [[252, 157], [348, 157], [348, 223], [252, 223]]}
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [field, boss]}))
+        start.start(folder)
+        assert '**Decide and write down: halo: polished beads or stones?**' in (folder / 'start.md').read_text()
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [dict(field, beads=True), boss]}))
+        part = start.start(folder)['parts'][0]
+        assert 'Decide and write down' not in (folder / 'start.md').read_text() and 'polished beads' in part['read']
+
+
 def shot(folder: Path, order: dict, cam, solids) -> Path:
     """A cut-out photo of `solids` through `cam`."""
     have = np.logical_or.reduce([fit_photo.shadow(cam, m, cam.width) for m in solids])
@@ -297,6 +329,14 @@ def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_it
             'holes': [[[x, y], [x + 170, y], [x + 170, y + 170], [x, y + 170]] for x in (120, 310) for y in (120, 310)]}]}))
         again = start.start(folder)
         assert again['regions']['overlap'] > .9 and not again['parts'][0].get('read'), again
+
+
+def test_marked_stones_get_their_places_on_the_plane_for_the_pitch():
+    cut = Image.new('RGBA', (400, 400), (200, 200, 200, 255))
+    spec = {'elements': [{'name': 'row', 'shape': 'stones', 'points': [[100, 100], [300, 100], [300, 300], [100, 300]],
+                          'marked': [[[180, y], [220, y]] for y in (170, 200, 230)]}]}
+    seen = start._parts_of(spec, cut, 20.0, lambda px: px * [1, 2075 / 30000])[0]['args']['stones']
+    assert [round(d) for *_, d in seen] == [40, 40, 40], seen
 
 
 def test_a_pendant_hangs_from_a_library_loop_at_its_top_and_says_where():
@@ -532,7 +572,7 @@ def test_stones_the_finder_reads_too_small_to_set_are_not_placed_and_are_asked_t
 
 def test_start_seats_nothing_from_a_doubtful_reading():
     found = stones_on_photo.find_stones
-    stones_on_photo.find_stones = lambda photo, points: SimpleNamespace(pixels=[(280, 190), (300, 190), (320, 190)], seen_px=[8, 8, 8], why='x')
+    stones_on_photo.find_stones = lambda photo, points: SimpleNamespace(pixels=[(280, 190), (300, 190), (320, 190)], seen_px=[8, 8, 8], why='x', doubt='', ask='')
     try:
         with tempfile.TemporaryDirectory() as tmp:
             folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})

@@ -22,6 +22,7 @@ import sys
 # import; the contract is imported as the package module cad.types.
 sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\", "/").rstrip("/").endswith("engine/cad")]
 
+import math  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -32,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export  # noqa: E402
 import seat_rules  # noqa: E402
 import seats  # noqa: E402
-from cad import contour as K, heads as H, quality as Q  # noqa: E402
+from cad import contour as K, heads as H, plan as P, quality as Q  # noqa: E402
 from cad.types import Assembly, PlanGap  # noqa: E402
 
 FAILS = []
@@ -66,7 +67,7 @@ def one_cut(shape: str):
     for W, ratios in ((1.2, longs[-1:]), (2.4, longs[:1]), (10.0, longs)):
         for lw in ratios:
             heads = [("bezel", H.bezel_head(shape, W * lw, W))]
-            if shape != "cabochon":
+            if shape not in ("cabochon", "wedge"):  # no claw head: bezel-held
                 heads += [("claws", H.claw_head(shape, W * lw, W)), ("double", H.claw_head(shape, W * lw, W, double=True))]
             for kind, p in heads:
                 metal = p.shape - K.union(p.cutters)
@@ -141,7 +142,13 @@ def main():
             "asscher": 4, "baguette": 4, "lozenge": 4}
     for sh in H.SHAPES:
         L, W = (6.0, 6.0) if sh in (*H.SQUARE, "princess", "heart", "trillion") else (9.0, 6.0) if sh == "pear" else (8.0, 6.0)
-        if sh != "cabochon":
+        if sh == "wedge":  # a set wedge is held by a bezel; no claw head is made for it
+            try:
+                H.claw_head(sh, L, W)
+                check(False, "wedge: a claw head was made")
+            except PlanGap:
+                check(True, "wedge: claw head refused")
+        elif sh != "cabochon":
             p = H.claw_head(sh, L, W)
             check(p.meta["claws"] == want.get(sh, seat_rules.prong_count(W, sh, L)), f"{sh}: {p.meta['claws']} claws")
             seat_checks(Assembly([p]), f"claw {sh}")
@@ -171,8 +178,88 @@ def main():
               f"{lab}: {pb.meta['stones']} stones at arc pitch {pb.meta['pitch_arc']} (≥ stone + 0.05)")
         seat_checks(Assembly([pb]), lab)
     small_heads()
+    test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
+    test_beads_hold_melee_and_large_stones()
+    test_claw_heads_meet_the_printer_detail_bar()
+    test_a_pave_field_one_stone_wide_is_built()
+    test_sizes_that_cannot_be_made_are_refused()
+    test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count()
+    test_the_design_path_refuses_a_short_halo_by_name()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
+
+
+def test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre():
+    """The claws' height came from the smallest width and was capped under a large centre's girdle (CC-03)."""
+    for centre in (8.0, 10.0):
+        r = centre / 2 + 1.3
+        ring = [{"shape": "round", "W": 2.0, "x": r * math.cos(k * math.tau / 14), "y": r * math.sin(k * math.tau / 14)}
+                for k in range(14)]
+        part = H.cluster_head([{"shape": "round", "W": centre, "x": 0.0, "y": 0.0}] + ring)
+        held(part, f"cluster {centre}")
+
+
+def test_the_design_path_refuses_a_short_halo_by_name():
+    """A design counts its halo's stones: fewer set is another ring, not a note (CC-07)."""
+    own = [{"part": "halo", "material": "diamond"}] * 60
+    design = {"stones": own}
+    element = {"name": "halo", "params": {"stone": 1.0}}
+    centre = {"template": "head.prong_4", "params": {"shape": "round", "stone": [6.0]}}
+    gap(lambda: P.build_halo(design, element, centre, np.eye(4), 18), "60 halo stones round a 6 mm centre")
+    assert not FAILS, FAILS
+
+
+def held(part, what):
+    asm = Assembly()
+    asm.add(part)
+    rep = Q.stone_checks(asm.union(), asm.stones())
+    assert rep["pass"], (what, rep["problems"][:3])
+
+
+def test_beads_hold_melee_and_large_stones():
+    """Pave and halos held their stones at about 1.2 to 2 mm only: from one side below that, not at all above (CC-02)."""
+    for d in (0.8, 1.0, 2.0, 3.0):
+        held(H.pave_field(8.0, 8.0, d), f"field {d}")
+        held(H.pave_band(17.3, 1.8, max(2.0, d + 1), 90, d), f"band {d}")
+    for centre in (2.0, 5.0, 12.0):
+        held(H.halo_head("round", centre, centre), f"halo {centre}")
+
+
+def test_a_pave_field_one_stone_wide_is_built():
+    """A single row of stones gave the triangulation nothing to triangulate: a Qhull error (CC-04)."""
+    for width, length, d in ((2.0, 4.0, 0.8), (2.0, 6.0, 0.8), (2.5, 8.0, 1.0), (1.5, 10.0, 0.8)):
+        held(H.pave_field(width, length, d), f"field {width} x {length}, {d}")
+
+
+def test_sizes_that_cannot_be_made_are_refused():
+    """A stone wider than its plate or band, an empty arc: a wrong solid or a kernel error before (CC-09)."""
+    gap(lambda: H.pave_field(1.0, 1.0, 1.5), "field 1 x 1 under a 1.5 stone")
+    gap(lambda: H.pave_band(17.3, 1.8, 1.0, 90, 2.0), "band 1.0 wide under 2.0 stones")
+    gap(lambda: H.pave_band(17.3, 1.8, 3.0, 0, 1.5), "band of no arc")
+    gap(lambda: H.pave_band(17.3, 1.8, 3.0, 3, 1.5), "band arc shorter than a stone")
+    assert not FAILS, FAILS
+
+
+def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
+    """Stones spaced along the outline met across the heart's cleft (CC-09); 60 asked, 20 set, unsaid (CC-07)."""
+    for mm in (6.0, 8.0, 10.0):
+        held(H.halo_head("heart", mm, mm), f"heart halo {mm}")
+        p = np.array([g.position for g in H.halo_head("heart", mm, mm).stones])
+        apart = min(np.linalg.norm(a - b) for i, a in enumerate(p) for b in p[:i])
+        assert apart >= H.halo_head("heart", mm, mm).meta["melee_d"], (mm, apart)
+    short = H.halo_head("round", 6.0, 6.0, count=60)
+    assert "60" in short.meta["said"] and str(short.meta["stones"]) in short.meta["said"], short.meta
+    assert "said" not in H.halo_head("round", 6.0, 6.0, count=12).meta
+
+
+def test_claw_heads_meet_the_printer_detail_bar():
+    """The commonest solitaires were refused for coarse facets (CS-07)."""
+    import detail_metrics as DM
+    for shape, mm in (("round", 5.0), ("round", 8.0), ("princess", 5.0), ("cushion", 3.0), ("oval", 3.0)):
+        asm = Assembly()
+        asm.add(H.claw_head(shape, mm, mm))
+        fails = DM.printer_ready(DM.measure(asm.to_mesh()))["fails"]
+        assert not fails, (shape, mm, fails)
 
 
 if __name__ == "__main__":

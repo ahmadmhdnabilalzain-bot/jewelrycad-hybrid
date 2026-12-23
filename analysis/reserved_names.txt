@@ -1,0 +1,12 @@
+# Names of the designer files reserved for the agent's blind test, one pattern a line. The workshop takes them out of
+# everything an exam run (--hide) is shown. analysis/ is closed to such a run.
+KOCANL[Iiİı](?:['’]s)?
+KOCANL[Iiİı](?:['’]s)?
+TAKIM ?6(?: ?R)?(?:_brief)?
+TAKIM
+(?-i:\bEE[12]?(?:/EE[12])?\b)
+(?<![\w.])5 \(7\)(?:\.stl)?
+(?<![\w.])011(?![\w]|\.\d)(?:\.stl)?
+(?<![\w.])50/51(?![\w]|\.\d)
+(?<![\w.])(?:20|50|51|91)\.stl\b
+(?<![\w.])91(?=, 011|, GLBR| and TAKIM|, TAKIM|, audit)

@@ -38,6 +38,51 @@ def test_the_camera_is_found_with_no_clicks():
     assert F.miss(got, form(), mask)['worst_mm'] < .25
 
 
+def test_a_form_that_is_not_the_photos_shape_gets_no_camera():
+    mask = F.shadow(seen((60, -40, 100)), form())
+    other = form().apply_scale((1.0, 2.0, 1.0))
+    try:
+        F.auto_camera(other, mask, marks=[((0, 0, 0), (300, 300))])
+    except ValueError as e:
+        assert 'no camera found' in str(e) and 'by hand' in str(e), e
+    else:
+        raise AssertionError('a camera was handed out for a form of another shape')
+    assert F.auto_camera(other, mask, marks=[((0, 0, 0), (300, 300))], accept_low=True).overlap < .95
+
+
+def test_six_marks_vouch_for_a_camera_on_an_unfinished_form():
+    cam = seen((60, -40, 100))
+    mask = F.shadow(cam, form())
+    body, ball = sorted(form().split(only_watertight=False), key=lambda p: -p.extents.max())[:2]
+    draft = trimesh.util.concatenate([body, ball])                       # the peg (the smallest part) is not made yet
+    front = body.vertices[body.vertex_normals @ cam.rot[2] > .5]
+    places = front[np.linspace(0, len(front) - 1, 6).astype(int)]
+    marks = [(p, tuple(cam.project(p)[0])) for p in places]
+    got = F.auto_camera(draft, mask, marks=marks)
+    assert got.overlap < camera.MIN_OVERLAP, got.overlap
+    assert np.linalg.norm(got.project(places)[0] - cam.project(places)[0], axis=1).max() * MM_PX < .3
+    wrong = [(p, q) for p, (_, q) in zip(places, marks[::-1])]           # each mark on another's pixel
+    try:
+        F.auto_camera(draft, mask, marks=wrong)
+    except ValueError as e:
+        assert 'marks' in str(e), e
+    else:
+        raise AssertionError('a camera was handed out against its marks')
+
+
+def test_a_piece_that_looks_the_same_from_behind_is_refused_without_marks():
+    plate = trimesh.creation.box((16.0, 10.0, 2.0))
+    bump = trimesh.creation.icosphere(3, 1.5).apply_translation((4.0, 2.0, 1.0))
+    mesh = trimesh.util.concatenate([plate, bump])
+    mask = F.shadow(seen((40, 0, 0)), mesh)              # half turned it fits to the pixel
+    try:
+        F.auto_camera(mesh, mask)
+    except ValueError as e:
+        assert 'two views' in str(e), e
+    else:
+        raise AssertionError('a side was chosen that the outline cannot see')
+
+
 def test_the_right_form_passes_and_a_stretched_one_is_refused_in_mm():
     cam, mask = seen(), F.shadow(seen(), form())
     assert F.refuse(cam, form(), mask, .3)['worst_mm'] < .1
@@ -114,6 +159,19 @@ def test_a_filled_hole_and_a_missing_middle_are_errors():
     assert filled['regions']['middle']['wider_mm'] > 3.0 and filled['worst_mm'] > 3.0, filled
     holed = F.regions(disc, ring, .1)
     assert holed['regions']['middle']['narrower_mm'] > 3.0, holed
+
+
+def test_covered_and_inside_are_the_checkers_two_numbers():
+    photo, build = np.zeros((200, 200), bool), np.zeros((200, 200), bool)
+    photo[50:151, 50:151] = True
+    build[50:151, 51:152] = True                      # one pixel off: within 1.5 % of the photo piece's 100 pixels
+    assert F.covered_inside(photo, build) == (1.0, 1.0)
+    half = photo.copy()
+    half[:, 101:] = False
+    covered, inside = F.covered_inside(photo, half)
+    assert .4 < covered < .6 and inside == 1.0, (covered, inside)
+    got = F.regions(photo, half, .1)
+    assert (got['covered'], got['inside']) == (round(covered, 4), 1.0), got
 
 
 if __name__ == '__main__':

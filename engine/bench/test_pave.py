@@ -358,6 +358,19 @@ def test_without_fill_only_the_stones_given_are_set():
     assert P.held_beads(repair.to_manifold(laid.metal), laid.stones).min() >= 3
 
 
+def test_every_stone_the_photo_does_not_show_is_named():
+    clay = dome(1.6)
+    at = [(x, y, float(np.sqrt(49 - x * x - y * y)) - 3) for x in (-1.6, 0.0, 1.6) for y in (-.8, .8)]
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), (1.2,), lay='centres', at=at,
+                    seen_mm=np.full(len(at), 1.2))
+    filled = P.pave(clay, [field], ORDER).report
+    assert filled['added_count'] == len(filled['added']) == filled['stones'] - len(at) > 0, filled
+    one = filled['added'][0]
+    assert one['field'] == 'dome' and one['why'] == 'filler in an open place' and len(one['at']) == 3 and one['size'] == 1.2
+    bare = P.pave(clay, [field], ORDER, fill=False).report
+    assert bare['added'] == [] and bare['added_count'] == 0, bare['added']
+
+
 def clicked_hex(pitch: float, sizes, radius: float = 4.2, seen: float = 1.2):
     """A coat clicked in a hex grid of known pitch, its stones read `seen` wide: (clay, laid, places clicked)."""
     clay = dome(1.6)

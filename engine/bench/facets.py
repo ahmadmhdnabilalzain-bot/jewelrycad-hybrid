@@ -20,12 +20,76 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.sparse import coo_matrix
 
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import detail_metrics as D  # noqa: E402
 
 CELL_MM = 2.0
+TOOTH_DEG = 60             # edges turned further than this: saw teeth where no sharp edge was meant
+MEND_DEG = 35              # `mend` settles to here: on a render, zigzags between the two still show as dark triangles
+# Our judgement, not a standard: the sculptor's head at .08 mm, mended, keeps none. The designer's own files cannot set it, their
+# creases are meant: 40 000 to 74 000 such edges each.
+TEETH_PER_CM2 = .5
+
+
+_owed = set()                  # sculpting done in this run whose hand-over has not: `locks.lay` owes it, `locks.finish` pays
+
+
+def unfinished() -> list[str]:
+    """For the sign-off: a head laid with locks that never went through `locks.finish` is refused."""
+    return ['sculpted skin not handed over: pass it through locks.finish(form) before the CAD cuts'] if _owed else []
+
+
+def _sharp(mesh: trimesh.Trimesh, over: float, wanted) -> np.ndarray:
+    """The edges turned more than `over` degrees, less those within a `wanted` crease: [(place, radius mm)]."""
+    sharp = mesh.face_adjacency_angles > math.radians(over)
+    mid = mesh.vertices[mesh.face_adjacency_edges].mean(1)
+    for place, radius in wanted:
+        sharp &= np.linalg.norm(mid - place, axis=1) > radius
+    return sharp
+
+
+def teeth(mesh: trimesh.Trimesh, over: float = TOOTH_DEG, places: int = 5, wanted=()) -> dict:
+    """Count the saw teeth: {'count': edges turned more than `over` degrees, 'places': [(at, n)]}, the 2 mm cells that
+    hold the most. wanted: [(place, radius mm)] round creases that are meant, not counted."""
+    sharp = _sharp(mesh, over, wanted)
+    at = mesh.vertices[mesh.face_adjacency_edges[sharp]].mean(1)
+    cells, inverse, n = np.unique(np.floor(at / CELL_MM).astype(int), axis=0, return_inverse=True, return_counts=True)
+    found = [(np.median(at[inverse.reshape(-1) == c], 0).round(2).tolist(), int(n[c])) for c in np.argsort(-n)[:places]]
+    return {'count': int(sharp.sum()), 'places': found}
+
+
+def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 60) -> trimesh.Trimesh:
+    """Settles the points on the saw teeth on to the line of their valley: each moves half way to the middle of its
+    neighbours until no edge is turned more than MEND_DEG, but never further than `reach` mm from where it was, so that a
+    real edge stays an edge (and is refused unless wanted). No other point moves, and the faces stay as they are."""
+    out = mesh.copy()
+    e, n = mesh.edges_unique, len(mesh.vertices)
+    near = coo_matrix((np.ones(2 * len(e)), (e.ravel('F'), e[:, ::-1].ravel('F'))), (n, n)).tocsr()
+    count = np.asarray(near.sum(1)).ravel()
+    for _ in range(rounds):
+        sharp = _sharp(out, MEND_DEG, wanted)
+        if not sharp.any():
+            break
+        on = np.unique(out.faces[out.face_adjacency[sharp]])
+        v = np.array(out.vertices)
+        v[on] += .5 * (near[on] @ v / count[on, None] - v[on])
+        moved = v[on] - mesh.vertices[on]
+        far = np.linalg.norm(moved, axis=1, keepdims=True)
+        v[on] = mesh.vertices[on] + moved * np.minimum(1, reach / np.maximum(far, 1e-12))
+        out.vertices = v
+    return out
+
+
+def refuse_teeth(mesh: trimesh.Trimesh, wanted=()) -> None:
+    """For a sculpted skin before any CAD cut: more than TEETH_PER_CM2 is refused, with the places."""
+    said = teeth(mesh, wanted=wanted)
+    allowed = TEETH_PER_CM2 * mesh.area / 100
+    if said['count'] > allowed:
+        raise ValueError(f"{said['count']} saw teeth (edges over {TOOTH_DEG} degrees), {allowed:.0f} allowed on this skin; "
+                         f"the most at {said['places']}. Evened by `locks.on(even=1.0)`? A meant crease goes in `wanted`")
 
 
 def _graded(mesh: trimesh.Trimesh):

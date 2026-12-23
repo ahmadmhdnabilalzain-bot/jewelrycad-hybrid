@@ -236,7 +236,8 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
             centre, tilt = (centre[0] + 3 * cut.size[0], centre[1]), tilt
         cam = camera.facing(cut.size, mm_px, centre, tilt)
         if i < len(own) and own[i] and not (i == 1 and copy[1]):
-            described = start._parts_of(dict(elements=own[i]), cut)
+            described = start._parts_of(dict(elements=own[i]), cut, cam.px_per_mm,             # lies on the top plane
+                                        lambda px, cam=cam: start._cast(cam, px, False, 0.0))
             drawn = [p for p in described if p['shape'] != 'stones' or p['args'].get('stones')]
             solids, set_stones = [], []
             for p in drawn:

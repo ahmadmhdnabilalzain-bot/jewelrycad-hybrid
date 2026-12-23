@@ -243,12 +243,13 @@ PRESETS = {
     "check": {"size": 1024, "samples": 48, "adaptive_threshold": 0.03, "clamp_indirect": 8.0, "max_bounces": 16,
               "glossy": 8, "transmission": 8, "denoise": True},
     # the catalogue hero (#194: 3000 px or more, the piece ~3300 px across): 4000 px on the long side with
-    # OpenImageDenoise on albedo and normal passes. 64 samples to a 0.02 noise floor: against 96 to 0.01 the denoised
-    # pictures differ by 0.49/255 on average, for well over half the time (RENDER-06)
-    "final": {"size": 4000, "samples": 64, "adaptive_threshold": 0.02, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
+    # OpenImageDenoise on albedo and normal passes. 32 samples to a 0.05 noise floor: against 64 to 0.02 the denoised
+    # pictures differ by 0.32/255 on average, for half the time (RJ-01, on a 1536 px hero; 16 darkened the stones)
+    # sweep_px: the paper behind it, drawn finer than the other views' (render/scene.py SWEEP_PX)
+    "final": {"size": 4000, "sweep_px": 768, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
               "transmission": 16, "denoise": True},
-    # the other catalogue views
-    "catalogue": {"size": 2048, "samples": 64, "adaptive_threshold": 0.02, "clamp_indirect": 8.0, "max_bounces": 16,
+    # the other catalogue views: FOUNDER_INSTRUCTIONS row 53 wants every customer picture 3000 px or more
+    "catalogue": {"size": 3000, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16,
                   "glossy": 8, "transmission": 16, "denoise": True},
     # the gold-v1 deliverable (#162): 2048 px
     "final_2k": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
@@ -273,6 +274,10 @@ VIEWS = {
                 "high": (0, 35), "low_hero": (20, -12), "back": (180, 4)},
 }
 VIEWS["earring"] = VIEWS["pendant"]
+# a brooch (or pin) faces the camera as worn; its pin and catch are part of what is sold, so two views show the back
+# Slants are shallow: a broad polished face turned 25 degrees mirrors the dark panel and renders 70 % dark.
+VIEWS["brooch"] = {"front": (0, 4), "hero": (10, 8), "three_quarter_left": (-10, 8), "side": (75, 8),
+                   "high": (0, 20), "low_hero": (12, -10), "back": (180, 4), "back_three_quarter": (150, 10)}
 # Alternate angles for render_job: rendered only when the design has too few catalogue views, the way a
 # photographer re-shoots an angle that doesn't work (a smooth flank seen edge-on, a blown highlight). Each one is
 # still judged; only catalogue views are ever offered.
@@ -283,17 +288,18 @@ ALT_VIEWS = {
     "pendant": {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_three_quarter": (150, 10)},
 }
 ALT_VIEWS["earring"] = ALT_VIEWS["pendant"]
+ALT_VIEWS["brooch"] = {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_left": (-150, 15)}
 # from below, for the picture check only (RENDER-07): seats, galleries and drain holes that no catalogue view shows. A
 # pendant's is its back
 UNDER_VIEWS = {"ring": {"underside": (30, -38)}, "bracelet": {"underside": (30, -45)}, "pendant": {"underside": (155, -20)}}
-UNDER_VIEWS["earring"] = UNDER_VIEWS["pendant"]
+UNDER_VIEWS["earring"] = UNDER_VIEWS["brooch"] = UNDER_VIEWS["pendant"]
 # views that can open the approval page (render_01), in order of preference
 HERO_VIEWS = {"ring": ("hero", "low_hero", "three_quarter_left"), "bracelet": ("hero", "three_quarter_left", "front"),
               "pendant": ("front", "hero", "three_quarter_left")}
-HERO_VIEWS["earring"] = HERO_VIEWS["pendant"]
+HERO_VIEWS["earring"] = HERO_VIEWS["brooch"] = HERO_VIEWS["pendant"]
 JOB_MIN_VIEWS, JOB_MAX_VIEWS = 6, 8  # web/ENGINE_CONTRACT.md build: 6-8 angles
 TURNTABLE_PERCENT = 40  # turntable frames only feed a 640 px GIF
-TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
+TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8, "brooch": 8}
 
 # Khronos PBR Neutral keeps the metal's base colour through the highlights (AgX greys rose gold out) and is
 # made for product shots; it ships with Blender 4.2+.
@@ -330,6 +336,7 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
     - bracelet: laid flat, thinnest PCA axis up (the designers' STLs already lie flat in XY).
     - pendant / earring: thinnest axis towards the camera, longest axis up (bail on top for the export
       convention, where pendants lie flat with the bail towards +Y).
+    - brooch: faces the camera as the file draws it (face +Z, top +Y, pin behind), never turned onto its long side.
     """
     sub = _surface_points(mesh)
     R = np.eye(3)
@@ -345,7 +352,7 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
         flat_xy = ext[2] <= 0.6 * min(ext[0], ext[1])
         if flat_xy:
             # keep the file's own in-plane orientation; long side along X
-            R = np.eye(3) if ext[0] >= ext[1] else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
+            R = np.eye(3) if ext[0] >= ext[1] or kind == "brooch" else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
         else:
             _, vt = J._pca_frame(sub)
             R = vt.copy()  # x largest, y middle, z thinnest
@@ -353,6 +360,8 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
             # stand it up: long axis (x) → up (+Z), thin axis (z) → towards the camera (-Y), middle → -X.
             # For a flat file with the bail towards +Y this puts the bail on top and the face (+Z) to camera.
             R = np.array([[0, -1.0, 0], [0, 0, -1.0], [1.0, 0, 0]]) @ R
+        elif kind == "brooch":
+            R = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]) @ R
     if np.linalg.det(R) < 0:
         R[0] *= -1
     q = np.asarray(mesh.vertices, float) @ R.T  # exact bounds: the piece must touch the floor
@@ -773,6 +782,7 @@ class RenderJob:
     studio: str | None = None  # None = STUDIO
     conventional: bool = False  # the mesh is in the export convention already (a CAD ring, engine/cad FRAME): no
     #                             pose guess (a spiral or an eternity ring has no head for the guess to find)
+    inlays: list = field(default_factory=list)  # (inlay_key, fill mesh): laid in after casting, hidden with the stones
 
 
 def _rig_args(mk: str) -> dict:
@@ -854,6 +864,41 @@ def gem_config(key: str, size: float) -> dict:
     return {"type": "gem", **g, **({"fire": g["fire"] * MELEE_FIRE} if key.endswith("__melee") else {})}
 
 
+def inlay_key(info: dict) -> str:
+    """The look (bench.finish.material) of one fill from its 3DM record: enamel_<colour>, onyx, mother_of_pearl or a
+    stone. engine/inlays.py names the material and the colour apart; a bench fill's material already names both."""
+    from bench import finish
+    material, colour = str(info.get("material") or ""), str(info.get("colour") or "")
+    key = f"enamel_{colour}" if material in ("enamel", "lacquer") else material
+    try:
+        finish.material(key)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"inlay of material {material!r}, colour {colour!r}: no look for it") from e
+    return key
+
+
+def inlay_config(key: str) -> dict:
+    """The scene.py material of the fills of one `inlay_key`."""
+    from bench import finish
+    m = finish.material(key)
+    if "Transmission Weight" in m:
+        return gem_config(LIB.gem_key(key), LIB.GEM_COLOUR_MM)
+    return {"type": "opaque_gem", "body": list(m["Base Color"][:3]), "roughness": m["Roughness"], "n": m["IOR"],
+            "polarised": True}
+
+
+def inlays_from_3dm(path) -> list[tuple[str, trimesh.Trimesh, dict]]:
+    """The fills on layer Inlays of an export.py 3DM, as export takes them: (name, mesh, {material, colour..})."""
+    import rhino3dm
+
+    model = rhino3dm.File3dm.Read(str(path))
+    if model is None:
+        raise ValueError(f"{path}: not a readable 3DM")
+    layers = {i: lay.FullPath for i, lay in enumerate(model.Layers)}
+    return [(o.Attributes.Name, _rhino_mesh_to_trimesh(o.Geometry), dict(o.Attributes.GetUserStrings()))
+            for o in model.Objects if layers.get(o.Attributes.LayerIndex) == "Inlays"]
+
+
 def sweep_camera(c: "Camera", size: float) -> dict:
     """What scene.py needs to place the sweep for one camera. A camera under the table's top looks at the paper's
     underside: the whole frame was blank (RENDER-01: the pendant's low views), so there the sweep is not in the picture
@@ -907,6 +952,16 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
         np.savez(work / f"gem_{g}.npz", V=gm.vertices.astype(np.float32), F=gm.faces.astype(np.int32))
         objects.append({"name": f"gem_{g}", "mesh": str(work / f"gem_{g}.npz"),
                         "material": gem_config(g, float(np.median(across[g])))})
+    by_inlay: dict[str, list] = {}
+    for key, fill in job.inlays:
+        by_inlay.setdefault(key, []).append(fill.copy().apply_transform(M))
+    for key, ms in sorted(by_inlay.items()):
+        im = trimesh.util.concatenate(ms)
+        allpts.append(im.vertices)
+        if not job.show_stones:  # the metal alone: its cells empty, as its seats are
+            continue
+        np.savez(work / f"inlay_{key}.npz", V=im.vertices.astype(np.float32), F=im.faces.astype(np.int32))
+        objects.append({"name": f"inlay_{key}", "mesh": str(work / f"inlay_{key}.npz"), "material": inlay_config(key)})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
     views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {}), **UNDER_VIEWS.get(kind, {})}
@@ -1617,6 +1672,13 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     if across < piece_px:
         fails.append(f"piece {across} px across < {piece_px}")
     if stones:
+        from scipy import ndimage
+        from bench import finish
+        for o in cfg["objects"]:
+            if o["name"].startswith("gem_"):
+                key = o["name"][4:].split("__")[0]
+                own = ndimage.binary_erosion(seen_gems & mesh_silhouette(o["mesh"], cam, (h, w)))
+                fails += [f"{key} stones {why}" for why in RJ.stone_failures(im / 255, own, finish.material(key))]
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
             cont = RJ.gem_containment(gm, mm)
@@ -1633,7 +1695,7 @@ SCALED_FLOORS = (*LOOK_DEV_PRESETS, "catalogue")  # presets whose pixel floors f
 
 def pixel_floors(preset: str | None) -> tuple[int, int]:
     """(long side, piece across) floors in px for a view. The deliverable presets keep the catalogue floors
-    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px); the 2048 px catalogue views and the look-dev presets scale them by
+    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px); the 3000 px catalogue views and the look-dev presets scale them by
     their size against `final`, so a 1024 px preview is judged on its look and framing (768 / 640 px) as before #302,
     which rejected every preview view on resolution alone (#346)."""
     if preset in SCALED_FLOORS:
@@ -1928,6 +1990,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                 continue
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
+                   "sweep_px": timings.get("sweep_px", {}).get(c["name"]),  # None: no sweep behind this view
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge and mx:
                 row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
@@ -2018,21 +2081,22 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 
 def job_piece(mesh, gems, metal: str = "yellow", karat=None, name: str = "design", kind: str | None = None,
               stone_material: str | None = None, seats=None, invent_stones: bool = True, exposure: float = 0.0,
-              reframe: bool = False, conventional: bool = False):
-    """The render_schedule.Piece of a job: its metal key, its kind and its stones (`render_job` says how)."""
+              reframe: bool = False, conventional: bool = False, inlays=()):
+    """The render_schedule.Piece of a job: its metal key, its kind, its stones and fills (`render_job` says how)."""
     import render_schedule as RS
     import seat_stones as SS
     material = stone_material or (gems[0].material if gems else "diamond")
-    stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones)
+    stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones,
+                                  **({"fills": [fill for _, fill, _ in inlays]} if inlays else {}))
     return RS.Piece(mesh, stones, metal_key(metal, karat), kind or piece_kind(mesh), name, float(exposure), bool(reframe),
-                    bool(conventional), seats_found)
+                    bool(conventional), seats_found, [(inlay_key(info), fill) for _, fill, info in inlays])
 
 
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
                options=OPTIONS, views: list | None = None, invent_stones: bool = True,
-               conventional: bool = False) -> list[Path]:
+               conventional: bool = False, inlays=()) -> list[Path]:
     """The catalogue renders of a job on this machine (render_schedule.render_catalogue): the cast mesh + its
     `export.Stone` gems → two sets (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and
     out_dir/metal_only/render_01.png … (the metal with its seats, prongs and holes empty by design), hero first, plus
@@ -2041,14 +2105,15 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     gems: the job's stone placements; when there are none, a stone of `stone_material` goes into every seat that
     `seat_stones.detect_seats` finds (designer STLs, uploads). `metal` is a job.py gold colour (yellow/rose/white), a
     render key or an export alloy key; `karat` picks the karat alloy. preset (or $JOB_RENDER_PRESET): one preset for
-    every view; by default the schedule's own sizes, a 4000 px hero and 2048 px views. `exposure` and `reframe` come
+    every view; by default the schedule's own sizes, a 4000 px hero and 3000 px views. `exposure` and `reframe` come
     from the retry ladder. `vision`: see `vision_provider` (default $JOB_RENDER_VISION). invent_stones=False
     (engine/job.py, #285): only the job's own placements, a seat without one stays empty and fails the gate.
     conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
-    turntable: frames of a turntable GIF, from the first option."""
+    turntable: frames of a turntable GIF, from the first option. inlays: the fills of the cells, as export takes them
+    ((name, mesh, info)); they are drawn with the stones."""
     import render_schedule as RS
     piece = job_piece(mesh, gems, metal, karat, name, kind, stone_material, seats, invent_stones, exposure, reframe,
-                      conventional)
+                      conventional, inlays)
     preset = preset or os.environ.get("JOB_RENDER_PRESET") or None
     files, _ = RS.render_catalogue(piece, out_dir, vision_provider(vision), preset, options, views)
     if turntable:

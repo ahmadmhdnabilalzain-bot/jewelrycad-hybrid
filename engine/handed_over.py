@@ -21,14 +21,18 @@ VERSIONS = {'recommended': ('standard', ''), 'lightest': ('lightweight', 'lighte
 DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
-               'earrings': 'earring'}
-PRESET = 'final'          # every view at the hero's size: FOUNDER_INSTRUCTIONS row 53 wants 3000 px or more
+               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
+PRESET = 'final'          # what the delivery's report names: the hero's preset; the other views are 3000 px (RJ-01)
 SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01
 
 
 class NotDeliverable(Exception):
     """The folder may not be sold as this order."""
+
+
+class PicturesLate(Exception):
+    """The pictures outlasted their time. The signed-off files are untouched; a later `render` goes on where it was."""
 
 
 def order_of(order: dict, size: dict | None) -> dict:
@@ -96,6 +100,10 @@ def _signed_off(job_dir: Path) -> tuple[Path, dict]:
     rep = _read(attempt / 'handover.json')
     if rep.get('accepted') is not True:
         raise NotDeliverable('the hand-over was not accepted')
+    said = attempt / 'reading.yaml'
+    if said.is_file() and 'locket' in said.read_text(encoding='utf-8').lower() and not rep.get('shut_mm'):
+        raise NotDeliverable('a locket is cast with its lid laid clear of the case, and this hand-over records no shut_mm: '
+                             'it cannot be checked or pictured shut')
     return attempt, rep
 
 
@@ -103,8 +111,10 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def render(job_dir: Path, version: str = 'recommended') -> Path:
-    """Draw the catalogue renders of one signed-off version from its STL and stone placements -> their folder."""
+def render(job_dir: Path, version: str = 'recommended', by: float | None = None) -> Path:
+    """Draw the catalogue renders of one signed-off version from its STL and stone placements -> their folder.
+    `by` (time.time()): Blender is stopped then and PicturesLate is raised, before the run itself is killed."""
+    import deadline
     import render as R
     import trimesh
     attempt, rep = _signed_off(job_dir)
@@ -113,13 +123,32 @@ def render(job_dir: Path, version: str = 'recommended') -> Path:
     if not told:
         raise NotDeliverable(f'no lightweight version: {rep.get("lightweight_reason")}')
     folder = attempt / VERSIONS[version][0]
-    stl, manifest = (folder / Path(told['files'][k]).name for k in ('stl', 'manifest'))
+    stl, manifest, rhino = (folder / Path(told['files'][k]).name for k in ('stl', 'manifest', '3dm'))
+    cells = sum(row['cells'] for row in _read(manifest).get('inlays', ()))
+    fills = R.inlays_from_3dm(rhino)      # enamel and onyx are never in the STL: the 3DM holds them
+    if len(fills) != cells:
+        raise NotDeliverable(f'{rhino.name} holds {len(fills)} inlay fills, the manifest lists {cells}')
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
-    R.render_job(trimesh.load(stl, force='mesh'), R.stones_from_manifest(manifest), out,
-                 metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
-                 invent_stones=False, seats=[], conventional=kind == 'ring')
+    def draw():
+        mesh = trimesh.load(stl, force='mesh')
+        if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
+            from cad import locket
+            mesh = locket.shut(mesh, rep['shut_mm'])
+        R.render_job(mesh, R.stones_from_manifest(manifest), out,
+                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
+                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
+
+    if by is None:
+        draw()
+    else:
+        try:
+            deadline.watched(draw, by)
+        except deadline.Stopped as e:
+            if not e.out_of_time:
+                raise
+            raise PicturesLate(f'the {version} pictures are not finished, {e}; the signed-off files are kept') from e
     (out / 'drawn.sha256').write_text(_sha256(stl), encoding='utf-8')
     return out
 
@@ -142,27 +171,69 @@ def _renders(drawn: Path, stl: Path, into: Path, version: str) -> list[str]:
     return pictures
 
 
+def moved(before, after, tol_mm: float = 0.05, points: int = 20000) -> dict:
+    """What differs between two solids in the same coordinates: the share of each surface that lies more than `tol_mm`
+    from the other, how far at most, and the box around it."""
+    import trimesh
+    out = {}
+    for name, surface, other in (('new_or_moved', after, before), ('gone_or_moved', before, after)):
+        p, _ = trimesh.sample.sample_surface(surface, points, seed=1)
+        d = trimesh.proximity.closest_point(other, p)[1]
+        far = p[d > tol_mm]
+        out[name] = {'share': round(len(far) / points, 4), 'max_mm': round(float(d.max()), 3),
+                     'box': [far.min(0).round(2).tolist(), far.max(0).round(2).tolist()] if len(far) else None}
+    return out
+
+
+def _standard_stl(job_dir: Path) -> Path:
+    attempt, rep = _signed_off(job_dir)
+    return attempt / 'standard' / Path(rep['files']['stl']).name
+
+
+def moved_since_accepted(job_dir: Path) -> dict:
+    """`moved`, from the accepted piece this change round started from to what it delivers."""
+    import trimesh
+    load = lambda path: trimesh.load(path, force='mesh')
+    return moved(load(job_dir / 'accepted.stl'), load(_standard_stl(job_dir)))
+
+
 def keep_accepted(job_dir: Path, to: Path) -> None:
-    """The delivered piece's script, reading and order -> `to`, for the next change round."""
+    """The delivered piece's script, reading, order and standard STL -> `to`, for the next change round."""
     attempt, _ = _signed_off(job_dir)
     shutil.rmtree(to, ignore_errors=True)
     to.mkdir(parents=True)
-    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json'):
+    sizes = [attempt / 'sizes.yaml'] if (attempt / 'sizes.yaml').is_file() else []   # build.py takes its sizes from it
+    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json', *sizes):
         shutil.copyfile(source, to / source.name)
+    shutil.copyfile(_standard_stl(job_dir), to / 'piece.stl')
+
+
+def signed_off_files(job_dir: Path, order: dict, size: dict | None) -> tuple[Path, dict, dict, dict, dict]:
+    """The STL, 3DM and sheet of both versions are the ones signed off, for this order; no picture is needed to say so.
+    -> (the accepted try, its handover.json, order.json, the order's fields, what each version was signed off with)."""
+    attempt, rep = _signed_off(job_dir)
+    worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
+    wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
+    if wrong:
+        raise NotDeliverable(f'the folder is not this order: {"; ".join(wrong)}')
+    if any(worked.get(k) != v for k, v in rep['order'].items()):
+        raise NotDeliverable('order.json was changed after the hand-over: hand over again')
+    if not rep.get('lightweight'):
+        raise NotDeliverable(f'no lightweight version, and both weights are owed: {rep.get("lightweight_reason")}')
+    told = {'recommended': rep['measured'] | {'files': rep['files']}, 'lightest': rep['lightweight']}
+    for name, (folder, _) in VERSIONS.items():
+        for path in told[name]['files'].values():
+            file = attempt / folder / Path(path).name
+            if not file.is_file() or _sha256(file) != rep['sha256'].get(f'{folder}/{file.name}'):
+                raise NotDeliverable(f'{folder}/{file.name} is missing or was changed after the hand-over')
+    return attempt, rep, worked, wanted, told
 
 
 def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
     """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
     says besides, the files that go with it)."""
     from bench.look import on_white
-    attempt, rep = _signed_off(job_dir)
-    worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
-    wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
-    if wrong:
-        raise NotDeliverable(f'the folder is not this order: {"; ".join(wrong)}')
-    if not rep.get('lightweight'):
-        raise NotDeliverable(f'no lightweight version, and both weights are owed: {rep.get("lightweight_reason")}')
-    told = {'recommended': rep['measured'] | {'files': rep['files']}, 'lightest': rep['lightweight']}
+    attempt, rep, worked, wanted, told = signed_off_files(job_dir, order, size)
     shutil.rmtree(out, ignore_errors=True)
     into = out / 'delivery'
     into.mkdir(parents=True)

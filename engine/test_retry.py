@@ -312,6 +312,19 @@ def test_render_after_the_checks(tmp):
     assert rec['status'] == 'ok' and [s['status'] for s in rep['steps']] == ['ok', 'ok'], rep
     assert rep['status'] == 'ok' and rep['output']['renders'] == ['renders/hero.png'] and \
         not (jd / J.RENDER_INPUT).exists(), rep
+    # the deferred pictures are drawn from the STL as it lies on disk, not from the mesh kept in memory
+    trimesh.creation.box((2, 2, 2)).export(jd / 'a.stl')
+    (jd / J.RENDER_INPUT).write_bytes(pickle.dumps({'mesh': trimesh.creation.box(), 'gems': [], 'gold_colour': 'yellow',
+                                                    'karat': '18k', 'render_kwargs': None}))
+    (jd / 'job_report.json').write_text(json.dumps(rep | {'output': {'files': {'stl': 'a.stl'}}}))
+    drawn, orig = [], J.step_render
+    J.step_render = lambda mesh, *a: (drawn.append(mesh.extents.tolist()), ([], {'renderer': 'blender', 'verdict': 'pass'}))[1]
+    try:
+        J.render_deferred(jd)
+    finally:
+        J.step_render = orig
+    assert drawn == [[2.0, 2.0, 2.0]], drawn
+    (jd / 'job_report.json').write_text(json.dumps(rep))
     # catalogue renders that crash or miss a picture leave the check renders in place and keep the inputs for a resume
     (jd / J.RENDER_INPUT).write_bytes(pickle.dumps({'mesh': trimesh.creation.box(), 'gems': [], 'gold_colour': 'yellow',
                                                     'karat': '18k', 'render_kwargs': None}))

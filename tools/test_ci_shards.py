@@ -12,7 +12,7 @@ from pathlib import Path
 import ci_shards as S
 import yaml
 
-SHARDS = 24
+SHARDS = 30
 SECONDS = json.loads(S.TIMINGS.read_text())['seconds']
 
 
@@ -24,6 +24,13 @@ def test_every_test_file_is_planned_once():
     assert sorted(planned) == tests, f'not planned or planned twice: {set(planned) ^ set(tests)}'
     assert set(S.BLENDER_TESTS) <= set(tests)
     assert not set(SECONDS) - set(tests), f'times of files that are gone: {set(SECONDS) - set(tests)}'
+
+
+def test_every_test_that_looks_for_blender_gets_it():
+    """A file that skips its renders without Blender must be in BLENDER_TESTS, or CI never runs them (RJ-10)."""
+    asks = [f for f in S.all_tests() if re.search(r'\bfind_blender\(\)', (S.ROOT / f).read_text())]
+    assert 'engine/test_render.py' in asks
+    assert not set(asks) - set(S.BLENDER_TESTS), f'never run with Blender in CI: {set(asks) - set(S.BLENDER_TESTS)}'
 
 
 def test_the_shards_are_balanced():
@@ -67,6 +74,7 @@ def test_a_shard_runs_on_after_a_failure():
 
 
 # A script run from engine/bench has that folder first on sys.path: a name there hides the same name elsewhere.
+# ci_shards starts the tests with -P, which leaves the folder off; a script run by hand (python bench/x.py) still has it.
 # The exceptions are open faults that no test or sign-off reaches today, not harmless names.
 SAME_NAME_IN_BENCH = {
     'finish': 'engine/texture.py imports engine/finish.py; engine/cad imports texture only when a piece asks for one',
@@ -90,6 +98,13 @@ def test_nothing_in_bench_hides_a_module_that_is_imported():
     elsewhere = set().union(*(_modules(S.ROOT / d) for d in ('engine', 'render', 'tools')))
     hidden = _modules(S.ROOT / 'engine' / 'bench') & elsewhere & imported
     assert hidden == set(SAME_NAME_IN_BENCH), f'engine/bench hides (or no longer does): {hidden ^ set(SAME_NAME_IN_BENCH)}'
+
+
+def test_the_script_folder_of_cad_and_bench_files_hides_nothing():
+    files = [t for t in S.all_tests() if t.startswith(('engine/cad/', 'engine/bench/'))]
+    assert any(t.startswith('engine/bench/part_library/') for t in files)
+    assert not [t for t in files if '-P' not in S.command(t)[0]], 'started without -P'
+    assert '-P' not in S.command('engine/test_units.py')[0]
 
 
 def test_the_workflow_runs_every_shard():

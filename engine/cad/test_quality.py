@@ -82,6 +82,45 @@ def moved(s: StonePlacement, dz=0.0, dx=0.0) -> StonePlacement:
     return StonePlacement(s.shape, s.size_mm, tuple(p), s.direction, s.setting, s.x_axis, s.material, s.part)
 
 
+def without_claws(part, keep):
+    """A claw head with every claw over the girdle cut away except those `keep` picks (by the claw's (x, y))."""
+    s = part.stones[0]
+    L, W = part.meta["size"]
+    metal = metal_of(part)
+    for c in H.claw_layout(part.meta["shape"], L, W, part.meta["claws"]):
+        if not keep(*c.xy):
+            metal -= m3d.Manifold.cylinder(6.0, 1.0, 1.0, 48).translate([*c.xy, s.position[2]])
+    return Q.stone_checks(metal, [s])
+
+
+def test_retention_is_counted_round_the_stone():
+    """CC-01: metal over the girdle on one side only holds nothing, however well the basket cradles the stone."""
+    six = H.claw_head("round", 6.0, 6.0, 6)
+    assert Q.stone_checks(metal_of(six), six.stones)["pass"]
+    one = without_claws(six, lambda x, y: y > 2.5)  # one claw of six (90 deg)
+    assert any("not retained" in p for p in one["problems"]), one["problems"]
+    four = H.claw_head("round", 6.0, 6.0, 4)
+    pair = without_claws(four, lambda x, y: y > 0)  # two neighbouring claws of four
+    assert any("not retained" in p for p in pair["problems"]), pair["problems"]
+    # two claws facing each other do hold: the points of a marquise, the point and cleft of a heart (V claws)
+    marquise = H.claw_head("marquise", 8.0, 4.0, 4)
+    tips = without_claws(marquise, lambda x, y: abs(y) < 0.5)
+    assert tips["pass"], tips["problems"]
+    heart = H.claw_head("heart", 7.0, 7.0, 6)
+    ends = without_claws(heart, lambda x, y: abs(y) < 0.5)
+    assert ends["pass"], ends["problems"]
+
+
+def test_beads_on_one_side_hold_nothing():
+    """CC-01 in pave: a stone whose beads all stand to one side of it is not held."""
+    pv = H.pave_field(3.0, 4.0, 1.0)
+    s = pv.stones[0]
+    x, y, z = s.position
+    cut = m3d.Manifold.cube([0.9, 1.8, 2.0]).translate([x, y - 0.9, z])  # the beads on its +x side
+    rep = Q.stone_checks(metal_of(pv) - cut, [s])
+    assert any("not retained" in p for p in rep["problems"]), rep["problems"]
+
+
 def good():
     out = {}
     for name, part in (("claw", H.claw_head("round", 5.0, 5.0)), ("bezel", H.bezel_head("oval", 7.0, 5.0)),
@@ -301,6 +340,8 @@ def main():
     assert Q.max_angular_gap([]) == 360.0 and abs(Q.max_angular_gap(np.radians([0, 90, 180, 270])) - 90) < 1e-9
     test_culet_buried()
     test_metal_inside_many_stones()
+    test_retention_is_counted_round_the_stone()
+    test_beads_on_one_side_hold_nothing()
     g = good()
     d = defects()
     e = gate_checks()
