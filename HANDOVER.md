@@ -4,7 +4,7 @@
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #94),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #95),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -43,6 +43,7 @@ Blender and every tool, using only what is in this repo. The work sessions build
 | "Castable" always names the machines: which of ten printers and ten casting machines | #82 |
 | A plan for setting stones before or after casting; zirconia is the default | #83 |
 | The API agent is not run until it is proven strong enough | #79 |
+| No Claude API until the app is fully working: Claude sessions design and judge instead | #95 |
 | Everything the agent needs is in the repo, organised, each fact with its source, so it never has to invent | #84 |
 | The app later has nobody beside it: the setup must work alone | #85 |
 | The agent works like a senior designer with a knowledge pool: recognises the item, gets its rules, keeps the design | #86 |
@@ -213,7 +214,7 @@ A new account then opens its own sessions: one per open row above, on the model 
    guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
 3. The design brief and the lessons (brief 23) are in the code; prove blind that a build with the brief is better than one without.
 4. Tripo comparison, after the yes.
-5. One capped live run of the agent on a rented machine, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
+5. The proof pieces, designed and judged by Claude sessions with the agent's own pages and tools (#95). A live run through the Claude API only once the app is fully working, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
 6. Learning rounds of 30 never-seen photos until a round has no failure, then the 60 sealed ones.
 7. The launch gate ([analysis/LAUNCH_GATE.md](analysis/LAUNCH_GATE.md)), then the web app: app and `engine.yml` go live together.
 
