@@ -61,7 +61,7 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             job = a_job(Path(d))
             pages = (job / 'pages.md').read_text(encoding='utf-8')
             assert 'hand_over' in pages and 'inner diameter mm: 17.35' in pages
-            for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('lessons.yaml', '[]\n')):
+            for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('sizes.yaml', at.SIZES), ('lessons.yaml', '[]\n')):
                 code, said = run(job, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))
                 assert code == 0, said
             code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
@@ -133,6 +133,7 @@ def test_one_blender_stays_open_between_commands_until_the_job_ends():
         folder = d / 'job'
         play.main(['start', str(folder), '--photo', str(d / 'ring.png'), '--kind', 'ring', '--diameter', '17.35'])
         (folder / 'bench' / 'build.py').write_text(at.BUILD % 17.35)
+        (folder / 'bench' / 'sizes.yaml').write_text(at.SIZES)
         bench = live.Bench(folder / 'bench' / 'live', folder / 'bench_live')
         try:
             assert play.main([str(folder), 'bench_look']) == 0

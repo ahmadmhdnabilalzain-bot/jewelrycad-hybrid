@@ -177,6 +177,10 @@ plate, the underside of a band.
 
 ## 7. Hand over
 
+The workshop's `hand_over` is refused, and says what is missing, until: `brief` was called for this `reading.yaml` and the
+skill pages it names were opened; `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
+(`bench.sizes`); and there are both weights.
+
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.
 

@@ -24,6 +24,11 @@ of `ask`. Never from memory. If it finds nothing, decide on the safe side and sa
 - `brief`: after you looked, write `reading.yaml` and call it; it brings the rules, pages, tools and earlier pieces of \
 exactly this piece. Read it before you build, then open with `read` every skill page it names: `hand_over` is refused \
 until both are done for your current `reading.yaml`. `build.py` sets `Piece.built` to the elements you made.
+- `sizes.yaml`: the sizes that decide the piece, about ten rows of `{name, mm or g, source}`; `build.py` takes each \
+with `bench.sizes.size("name")`, numbers of form stay in the code. Always `finger` (ring, bangle) or `length`, `thinnest \
+wall`, `target weight` (g), and with stones `stone ...` and `claw ...`, `bead ...` or `bezel ...`. `source` is `photo`, \
+`order`, the `file:line` an `ask` answered or `read` showed, or `own` with a one-line `why`. A row only the light build \
+takes is named `light ...`. Pieces signed before this have no such record.
 - `read`: any page or code of the workshop that an answer points to, and your own files.
 - `write`, `edit`: your own files in the job folder, nothing else.
 - `run`: a Python script of yours. The engine is importable (`from bench import camera, trace, wires, rods, forms, \

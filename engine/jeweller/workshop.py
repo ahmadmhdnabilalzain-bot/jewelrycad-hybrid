@@ -33,7 +33,8 @@ CLOSED = ('BLIND_HOLDOUT', 'holdout')
 MAX_TEXT = 24_000                      # characters of one answer
 BENCH_TOOL = re.compile(r'bench\.[a-z_]+')
 # they read analysis/, which the walls hide from scripts; the agent's own tool gives the same
-BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask'}
+BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask',
+                **dict.fromkeys(('preprocess.py', 'engine/preprocess.py', 'engine/bench/cutout.py', 'bench.cutout'), 'cut')}
 LOOK_PX = 1568                         # the longest side the model sees without being scaled down
 RUN_MINUTES, MEMORY_GB = 15, 14
 COARSE_LOOKS = 4                       # a reader for the shapes, not a judge to be asked until it says yes
