@@ -998,7 +998,7 @@ BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, howev
 HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
 
 
-HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider
+HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider; no room for it under 1 mm
 BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
 
 
@@ -1123,7 +1123,7 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                              if held(c, m)[i]])
             gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
             k = int(np.argmax(gaps))
-            if count[i] >= HELD_BY and math.degrees(gaps[k]) <= STONE["hold_gap_deg"] - HOLD_MARGIN_DEG:
+            if count[i] >= HELD_BY and math.degrees(gaps[k]) <= STONE["hold_gap_deg"] - (HOLD_MARGIN_DEG if sizes[i] >= 1.0 else 0.0):
                 break
             middle = turns[k] + gaps[k] / 2
             for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
@@ -1274,18 +1274,35 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     # no stone without beads: one that no pass can hold is left out, and its neighbours' beads are laid again
     unheld = []  # where a stone was left out, and its size
-    # the sign-off's own gap, on the gem bodies as they will stand (bench.stone_gap): of a close pair the smaller goes
+    # the sign-off's own gap, on the gem bodies as they will stand (bench.stone_gap): of a close pair the larger takes
+    # the next melee size down; only a stone already at the smallest is left out
     import export
     from bench import stone_gap
-    gems = [export.Stone("round", (float(d),), tuple(x - sd * n + n * seats.girdle_level("round", d, pavilion_deg)),
-                         tuple(n)) for x, n, d in zip(P, N, np.broadcast_to(sizes, len(P)))]
-    out_gap: set[int] = set()
-    for c in stone_gap.close_pairs(gems, stone_gap.FLOOR_MM):
-        if c.i not in out_gap and c.j not in out_gap:
-            out_gap.add(c.j if gems[c.j].size_mm[0] <= gems[c.i].size_mm[0] else c.i)
-    if out_gap:
-        unheld += [{"at": np.round(P[i], 2).tolist(), "size_mm": float(gems[i].size_mm[0])} for i in sorted(out_gap)]
-        keep = np.setdiff1d(np.arange(len(P)), sorted(out_gap))
+    sizes = np.array(np.broadcast_to(sizes, len(P)), float)
+    gone: set[int] = set()
+    for _round in range(12):
+        alive = [i for i in range(len(P)) if i not in gone]
+        gems = [export.Stone("round", (float(sizes[i]),),
+                             tuple(P[i] + N[i] * (seats.girdle_level("round", sizes[i], pavilion_deg) - sd)),
+                             tuple(N[i])) for i in alive]
+        pairs = stone_gap.close_pairs(gems, stone_gap.FLOOR_MM)
+        if not pairs:
+            break
+        done: set[int] = set()
+        for c in pairs:
+            i, j = alive[c.i], alive[c.j]
+            if i in done or j in done:
+                continue
+            k = i if sizes[i] >= sizes[j] else j
+            smaller = [m for m in seats.MELEE_MM if m < sizes[k] - 1e-9]
+            if smaller:
+                sizes[k] = smaller[-1]
+            else:
+                gone.add(k)
+            done.add(k)
+    if gone:
+        unheld += [{"at": np.round(P[i], 2).tolist(), "size_mm": float(sizes[i])} for i in sorted(gone)]
+        keep = np.setdiff1d(np.arange(len(P)), sorted(gone))
         P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     while True:
         seats_pts = P - sd * N
