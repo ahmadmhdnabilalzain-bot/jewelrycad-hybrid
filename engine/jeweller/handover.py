@@ -34,7 +34,7 @@ from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 
-from . import factory
+from . import factory, likeness
 
 MAX_FACES = 12_000_000
 NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
@@ -203,6 +203,13 @@ class Handover:
 
     def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
+        try:
+            wrong, overlay = likeness.against_photo(self.photo, piece)
+        except ValueError as e:
+            raise Refused(str(e)) from e
+        if wrong:
+            overlay.save(out / 'likeness.png')
+            raise Refused(wrong, sheet=str(out / 'likeness.png'))
         try:
             rep = versions.standard(piece, out, self.photo)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job

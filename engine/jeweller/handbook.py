@@ -34,7 +34,8 @@ and again after casting fixes; correct what it names first. Its silence is not a
 be constructed: bands, settings, wires, links.
 - `hand_over`: gives your `build.py` to the workshop's checker. It rebuilds the piece from the photo in a fresh process, \
 measures the casting standard on the written files, draws it, and shows it to a jeweller who did not build it. It is \
-accepted, or you get the reasons and go on working. There is no other way to finish a piece.
+accepted, or you get the reasons and go on working. Before that it lays the outline of your build, on your camera, over \
+the piece in the photo: a build that lacks part of the piece, or has much the photo does not show, is refused. There is no other way to finish a piece.
 - `stop`: only for a photo that shows no jewelry or cannot be read, or a piece that cannot be made safely as it is \
 drawn. Say what is needed instead. Never to escape a difficult piece: difficult pieces are the work.
 
