@@ -26,6 +26,12 @@ map: shape from the photo and say nothing is missing. Never ask for another view
    shows in the angles only.
 6. Change what the photo also shows. Where map and photo disagree, the photo wins.
 
+## What it gives
+
+**Direction, and rise or hollow. Never a depth in mm of its own:** the depth picture has no unit, and every millimetre
+comes from your camera (`mass_of`) or your build (`compare`). `mass_of` on seven masses traced on real photos: 3 gave a
+rise, within 0.3 mm of the designer's file; 3 were called a hollow, as the file itself was; 1 disagreed.
+
 ## What it cannot know
 
 - Anything nobody sees: backs, insides, far sides. Those stay your decision, marked as assumed.
@@ -35,3 +41,10 @@ map: shape from the photo and say nothing is missing. Never ask for another view
 - It is no proof. It can be wrong with every check passed, and a low error does not make the piece right. Where parts
   overlap (a paw over a body) the depth check often flags depth that is in fact right: then go by the normals.
 - Thin engraved lines and tiny detail score high angle errors even on a correct build. It never replaces `coarse_look`, `bench_look` or the sign-off.
+
+## Stored maps (for tests, no call to Google)
+
+rg193 and rg230 only, as they came: `analysis/audit_2026-12-23/nano_banana/normal_<piece>.png` and `depth_<piece>.png`.
+`maps = shape_map.check(Image.open(normal), Image.open(depth), mask)`, `mask` being the cut photo's alpha; the result
+goes into `mass_of` and `compare` as it is (rg193's mirrored map is turned back there). Maps of other pieces are not in
+git: the repository is public.
