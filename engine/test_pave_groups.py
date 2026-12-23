@@ -62,6 +62,16 @@ def test_field_says_it_is_set_after_casting():
     assert out.gems and not any(g.extra["cast_in_place"] for g in out.gems)
 
 
+def test_count_refit_never_moves_a_stone_against_the_count():
+    """Audit SP-04: a 3 mm field is outside the melee table's 0.8-2.0; whichever way its count is off, the refit must
+    not cut it down to 2.0."""
+    for placed in (14, 30):
+        for photo in (3.0, None):
+            got = CS.fit_count({"count": 20, "width_mm": 3.0}, placed, photo)
+            assert got is None or (got - 3.0) * (placed - 20) > 0, (placed, photo, got)
+    assert CS.fit_count({"count": 100, "width_mm": 1.0}, 150, 1.1) > 1.0  # an ordinary refit still steps
+
+
 def test_one_stone_alone():
     mesh = plate(8, 8)
     det = sd.Detection([field(mesh, 0, 0, 2.6)], [], [group(1, 1.5)])

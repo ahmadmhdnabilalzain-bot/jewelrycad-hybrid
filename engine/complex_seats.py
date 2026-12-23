@@ -999,7 +999,9 @@ def fit_count(group, placed: int, photo_mm: float | None = None):
     if photo_mm:  # a graduation, not a different stone: within 0.75–1.35× the photo's size
         lo, hi = max(lo, FIT_WINDOW[0] * photo_mm), min(hi, FIT_WINDOW[1] * photo_mm)
     new = float(seats.snap_stone(min(hi, max(lo, want))))
-    return None if abs(new - d) < 1e-6 else new
+    # a size outside the table (or a window it cannot meet) must not come back against the count: a 3 mm field with
+    # too many stones was cut down to 2.0
+    return None if abs(new - d) < 1e-6 or lo > hi or (new - d) * (want - d) <= 0 else new
 
 
 def _hot_spots(flow) -> np.ndarray:
