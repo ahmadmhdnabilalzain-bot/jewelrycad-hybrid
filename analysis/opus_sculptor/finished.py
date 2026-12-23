@@ -32,6 +32,7 @@ def head_walls(metal: trimesh.Trimesh, head: trimesh.Trimesh) -> list[tuple[floa
     return [(t, w.min(), np.percentile(w, 1), np.median(w)) for t, w in tenths if len(w)]
 
 
+LIGHT_HEAD = .76               # mm: the lighter head's wall; at .70 it read .48 under the trench beside the eye
 HOOP, HEAD_LEFT = .85, .85     # mm: the hoop's tube was .8 and read .577 at its thinnest; the heads' least wall was .75
 
 
@@ -39,9 +40,10 @@ def main(out: str) -> int:
     old.head_clay = lambda step=old.STEP: whole.head(step)             # everything else of the piece stays as it was signed
     old.WALL, old.SKIN_LEFT = HOOP, HEAD_LEFT                          # both grow inwards: the outside does not move
     old.STANDARD = old.Walls(old.SKIN, HEAD_LEFT, HOOP)
+    light = old.Walls(LIGHT_HEAD, LIGHT_HEAD, old.LIGHT.hoop)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    pieces = {name: old.build(Path('view 1'), walls) for name, walls in (('standard', old.STANDARD), ('lightweight', old.LIGHT))}
+    pieces = {name: old.build(Path('view 1'), walls) for name, walls in (('standard', old.STANDARD), ('lightweight', light))}
     head = whole.head(old.STEP).mesh()
     for name, piece in pieces.items():
         piece.metal.export(out / f'{name}.stl')

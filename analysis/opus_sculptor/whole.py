@@ -187,12 +187,29 @@ def nose(form: clay.Clay, at: Places) -> None:
     cut(form, p, p, NOTCH[1])
 
 
+def over_the_tube(form: clay.Clay) -> clay.Clay:
+    """The bare neck behind the collar raised over the hoop's bore: else the lighter head is .38 mm thick there."""
+    a, b = old.hoop_place(np.array([-1.2, -4.2]), np.zeros(2), np.zeros(2))
+    r = old.TUBE_R + OVER
+    lo, hi = np.minimum(a, b) - r - .6, np.maximum(a, b) + r + .6
+    win = tuple(slice(max(int(x), 0), int(y) + 1) for x, y in zip((lo - form.lo) / form.step, (hi - form.lo) / form.step))
+    g = np.stack(np.meshgrid(*(form.lo[k] + form.step * np.arange(form.field.shape[k])[win[k]] for k in range(3)), indexing='ij'), -1)
+    w = b - a
+    long = np.linalg.norm(w)
+    t = ((g - a) @ w) / long
+    tube = np.maximum(np.linalg.norm(g - a - t[..., None] * w / long, axis=-1) - r, np.maximum(-t, t - long))       # flat ends
+    field = form.field.copy()
+    was = field[win]
+    field[win] = np.minimum(was, tube) - np.maximum(.4 - np.abs(was - tube), 0) ** 2 / 1.6
+    return replace(form, field=field)
+
+
 def slim(form: clay.Clay) -> clay.Clay:
     """The head brought to the depth of the museum's piece; the collar, which holds the hoop, keeps its own."""
     x, y = (form.lo[k] + form.step * np.arange(form.field.shape[k]) for k in (0, 1))
     xy = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
     share = cKDTree(old._axis_at(np.linspace(0, 1, 400))[0][:, :2]).query(xy, workers=-1)[1] / 400
-    thin = 1 - (1 - SLIM) * old.ease((share - .06) / .24).reshape(len(x), len(y))
+    thin = 1 - (1 - SLIM) * old.ease((share - .10) / .26).reshape(len(x), len(y))
     thin = gaussian_filter(thin, 1.0 / form.step).ravel()                      # the axis is read in steps: they must not show
     z = form.lo[2] + form.step * np.arange(form.field.shape[2])
     j = np.clip((z / thin[:, None] - form.lo[2]) / form.step, 0, len(z) - 1.001)
@@ -202,6 +219,7 @@ def slim(form: clay.Clay) -> clay.Clay:
     return replace(form, field=(f[row, k] * (1 - (j - k)) + f[row, k + 1] * (j - k)).reshape(form.field.shape).astype(np.float32))
 
 
+OVER = .17                     # mm of the head's own metal outside the hoop's tube, whose bore runs 4 mm into the neck
 SLIM = .84                     # share of the depth kept in front of the collar
 NOTCH = .45, .36               # mm, radius of the tool for the nose's notches and for the ring's pit
 RAY = .19                      # mm, radius of the rosette's cuts: .36 wide at the skin, .13 deep
@@ -238,4 +256,4 @@ def head(step: float) -> clay.Clay:
     rays(form, at)
     nose(form, at)
     punched(form, crown, low)
-    return old.hammered(slim(form))
+    return old.hammered(over_the_tube(slim(form)))
