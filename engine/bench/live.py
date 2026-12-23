@@ -157,14 +157,20 @@ def _write(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
+def repair_mesh(solid) -> trimesh.Trimesh:
+    """A part's solid as a trimesh, whichever it came as."""
+    if isinstance(solid, trimesh.Trimesh):
+        return solid
+    import repair
+    return repair.from_manifold(solid)
+
+
 def _save(folder: Path, name: str, key: str, mesh, material: str, smooth: bool, by: str) -> dict:
     """One part's mesh on disk, and its entry. key names the content: the same key, the same file."""
     if not NAME.fullmatch(name):
         raise LiveError(f'part name {name!r}: letters, digits, _ . : - and at most 60')
     finish.material(material)                                      # a wrong name fails here, with the list
-    if not isinstance(mesh, trimesh.Trimesh):
-        import repair
-        mesh = repair.from_manifold(mesh)
+    mesh = repair_mesh(mesh)
     if not len(mesh.faces):
         raise LiveError(f'part {name}: no triangles')
     (folder / 'parts').mkdir(parents=True, exist_ok=True)
