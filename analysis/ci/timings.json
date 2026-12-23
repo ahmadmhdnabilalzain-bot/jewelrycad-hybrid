@@ -41,6 +41,7 @@
   "engine/bench/test_warp.py": 20,
   "engine/cad/test_band_field.py": 47,
   "engine/cad/test_bracelet_bangle.py": 85,
+  "engine/cad/test_bracelet_chain.py": 133,
   "engine/cad/test_bracelet_job.py": 39,
   "engine/cad/test_categories.py": 6,
   "engine/cad/test_chains.py": 218,
