@@ -10,7 +10,7 @@ Also: shank too shiny, teeth too bright.
 Advice left by the check: 7 masses want their own feeder, 281 abrupt thick-to-thin steps, 1 thin patch above the fail floor.
 
 ## Next
-State: DONE. Passed the card 3 of 3 (agent/JUDGE.md). Standard 30.6 g and lightweight 29.0 g, both castable; sign_off.json holds both.
+State: NOT DONE since 2026-12-23: the new check `bench.stone_gap` finds 26 pairs of stones closer than 0.05 mm (closest 0.029) in both weights; space the pave again, same count and rows, and sign again. The likeness stands: passed the card 3 of 3 (agent/JUDGE.md). Standard 30.6 g and lightweight 29.0 g, both castable; sign_off.json holds both.
 Named WEAK by all three readers, for a later round: coral skull planes soft, skull pave without clear rows, teeth flat, bare rim round the jaw, shank too parallel, snake head blunt.
 Right-side body fix that worked: fuller body against the cranium, seven 1.25 mm stones down its middle, six 0.9 mm on the outer edge.
 Camera: 798 px photo, lens 30 deg above the finger's plane, centre (406, 545) px, focal 38000 px at 2000 mm; `judging.pack` refines it.
