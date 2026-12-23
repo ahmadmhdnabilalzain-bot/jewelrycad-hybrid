@@ -2,7 +2,7 @@
 # pool was looked at. `answer` is what the examiner holds to be right; `source` names where it was checked, or says it is a
 # trade opinion. `check: true` marks the 60 held back: their grades are not looked at while the pool is being fixed.
 # Run: uv run python tools/knowledge_exam.py record NAME / table NAME. This folder is NOT part of the pool (know.py skips it).
-# 2026-12-23: definition questions among the open ones were replaced by builder cases (ids -cNN). Earlier rounds are in git (d4bcce7).
+# 2026-12-23: definition questions among the open ones were replaced by builder cases (ids -cNN). The -cNN cases are SEARCH cases: answered from repo files, they show whether `ask` finds a page, never whether the pool knows enough. Earlier rounds are in git (d4bcce7).
 - id: rings_shanks-01
   topic: rings_shanks
   q: What finger size should I use when the order gives none, for a woman's ring?
