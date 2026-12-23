@@ -497,6 +497,42 @@ def test_a_break_at_the_edge_never_takes_most_of_the_band_away():
     assert F._open_slots(local, breaks, extent, r, 1.2, 40.0)[0] == []
 
 
+def test_a_split_that_runs_together_ends_round_and_runs_on_as_a_fading_groove():
+    """A split between two rails ends in metal as a V. It stays open down to 0.4 mm, ends there with a round end, and
+    the line goes on as an outside groove as deep as it is wide, gone within 2 mm: the eye still sees the line."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    z = lambda section, lo, hi: section.extrude(hi - lo).translate((0.0, 0.0, lo))
+    local = z(m3d.CrossSection.circle(r + 1.5, 720) - m3d.CrossSection.circle(r, 720), -1.4, 1.4)
+    gap = lambda deg: 1.2 - 0.8 * (deg - 200.0) / 70.0                 # 1.2 mm at 200 deg, 0.4 mm at 270 deg
+    for d in range(200, 270):
+        local -= m3d.Manifold.hull_points([(rr * math.cos(math.radians(a)), rr * math.sin(math.radians(a)), h)
+                                           for rr in (r - 0.5, r + 2.0) for a in (d, d + 1.02)
+                                           for h in (-gap(a) / 2, gap(a) / 2)])
+    frame = F.S.frame_at(hole.centre, hole.axis)
+    out = F._finger_hole(local.transform(frame[:3]), hole, []).transform(np.linalg.inv(frame)[:3])
+    top = lambda deg, h: max((b for _, b in F._radial_spans(out, math.radians(deg), h, 40)), default=0.0)
+    past = lambda mm: 270.0 + math.degrees(mm / (r + 1.5))
+    assert top(262.0, 0.0) == 0.0, f"open down to the end: {top(262.0, 0.0)}"
+    assert 0.2 < r + 1.5 - top(past(0.4), 0.0) < 0.45, f"a groove carries the line on: {r + 1.5 - top(past(0.4), 0.0)}"
+    assert r + 1.5 - top(past(1.0), 0.0) < r + 1.5 - top(past(0.4), 0.0), f"and it fades: {r + 1.5 - top(past(1.0), 0.0)}"
+    assert r + 1.5 - top(past(2.2), 0.0) < 0.02, "gone within 2 mm"
+    assert r + 1.5 - top(past(0.4), 0.5) < 0.02, "no wider than the line"
+    pieces = [round(p.volume(), 4) for p in out.decompose() if p.volume() > 0.001]    # apply() drops the specks
+    assert len(pieces) == 1, pieces
+
+
+def test_an_opening_whose_far_side_is_outside_the_hoops_width_stays_open():
+    """rg154: further round, the second rail has left the band altogether; the opening begins inside the hoop's width
+    and ends beyond it. Filling the part inside closes the split all the same."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    local = m3d.Manifold.cylinder(0.05, r + 0.7, r + 0.7, 360, False).translate((0.0, 0.0, -1.5))
+    extent = np.array([[-1.4, 0.72]] * F.BAND_SECTORS)
+    breaks = [[(0.3, 1.36)] for _ in range(F.BAND_SECTORS)]
+    assert F._open_slots(local, breaks, extent, r, 1.2, 40.0)[0] == [(0.3, 0.72)]
+
+
 def test_a_rail_leaving_the_hoops_width_keeps_its_opening():
     """rg154: the split shank's second rail leaves the band sideways, so only a sliver of it is inside the width the
     lower half says the band has. The opening beside it is still the design's."""
