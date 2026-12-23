@@ -233,9 +233,10 @@ class Handover:
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
         measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')}
+        drawn = replace(piece, metal=trimesh.load(rep['files']['stl'], force='mesh'))  # what the customer gets, not memory
         try:
             with self._timed('sheet'):
-                sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
+                sheet, pictures = look.beside_photo(self.photo, drawn, out / 'pictures')
         except ValueError as e:                              # poses that do not fit the castings
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
@@ -245,7 +246,7 @@ class Handover:
         with ThreadPoolExecutor(1) as beside:                   # a program of its own, so it costs no time of its own
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
-                pictures |= look.matt(piece, out / 'pictures')      # a mirror polish hides how deep the relief is
+                pictures |= look.matt(drawn, out / 'pictures')      # a mirror polish hides how deep the relief is
         with self._timed('judge'):
             verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
         if not verdict['same_piece']:

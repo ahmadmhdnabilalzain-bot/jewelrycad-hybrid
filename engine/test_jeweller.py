@@ -448,6 +448,37 @@ def test_the_checker_rebuilds_and_measures_for_itself():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_pictures_are_drawn_from_the_written_stl():
+    """What the judge sees is the file the customer gets: a change to the STL after building shows in the picture."""
+    from bench import look, versions
+    real = look.beside_photo, look.matt, versions.standard
+    drawn = []
+
+    def changed(piece, out, photo=None):
+        rep = real[2](piece, out, photo)
+        stl = trimesh.load(rep['files']['stl'], force='mesh')
+        stl.apply_scale(1.1)
+        stl.export(rep['files']['stl'])
+        return rep
+
+    look.beside_photo = lambda photo, piece, out: (drawn.append(piece.metal), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: drawn.append(piece.metal) or {}
+    versions.standard = changed
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': False, 'worst_difference': '-', 'workmanship': '-',
+                                                'differences': []}
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            written = trimesh.load(rep['files']['stl'], force='mesh').extents
+            assert len(drawn) == 2 and all(np.allclose(m.extents, written, atol=1e-3) for m in drawn), \
+                (written, [m.extents for m in drawn])
+    finally:
+        look.beside_photo, look.matt, versions.standard = real
+
+
 def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)

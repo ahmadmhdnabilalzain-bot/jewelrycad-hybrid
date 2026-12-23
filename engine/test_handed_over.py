@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -140,7 +141,11 @@ def refused(job: Path, params: dict, work: Path, *said: str) -> None:
 
 def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path):
     refused(job, PARAMS, root / 'unrendered', 'catalogue renders')        # the workshop's pictures are never sold
-    H.render(job, 'recommended')
+    drawn = H.render(job, 'recommended')
+    # RJ-01: one 4000 px hero, the rest at the catalogue's size; all at 4000 did not fit the time
+    used = {f.stem: json.loads(f.read_text())['preset'] for f in (drawn / 'with_stones').glob('*.json')
+            if f.name != 'render_report.json'}
+    assert used.pop('hero') == 'final' and used and set(used.values()) == {'catalogue'}, used
     server, report = deliver(job, PARAMS, root / 'work')
     assert report['status'] == 'done', report
     result, files = report['result'], report['files']
@@ -237,6 +242,36 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
     print('ok test_a_folder_that_is_not_what_was_signed_off_is_refused')
 
 
+def test_pictures_that_run_out_of_time_keep_the_stl(job: Path, root: Path):
+    """RJ-01: a render that outlasts its time is stopped, with Blender, and said; the signed-off files stay."""
+    slow = copy_of(job, root / 'slow')
+    shutil.rmtree(slow / 'handover/try_1/catalogue')
+    stl = next((slow / 'handover/try_1/standard').glob('*.stl'))
+    signed, real, mark = stl.read_bytes(), R.render_job, root / 'blender.pid'
+
+    def never_ends(*a, **k):
+        child = subprocess.Popen(['sleep', '600'])      # Blender is a process of its own: it must stop too
+        mark.write_text(str(child.pid))
+        child.wait()
+
+    R.render_job = never_ends
+    try:
+        began = time.time()
+        try:
+            H.render(slow, 'recommended', by=began + 5)
+        except H.PicturesLate as e:
+            assert 'time' in str(e), e
+        else:
+            raise AssertionError('the pictures outlasted their time and nothing said so')
+    finally:
+        R.render_job = real
+    assert time.time() - began < 60
+    assert not os.path.exists(f'/proc/{mark.read_text()}/cwd'), 'the render process is still running'
+    assert stl.read_bytes() == signed
+    assert not list(slow.rglob('drawn.sha256')), 'an unfinished set must not be sold as drawn'
+    print('ok test_pictures_that_run_out_of_time_keep_the_stl')
+
+
 def test_the_order_goes_in_as_the_customer_left_it(root: Path):
     """A picked variation's picture is the photo; a change that is an order field is applied, any other goes as written."""
     server = LoopbackApp()
@@ -313,7 +348,8 @@ def test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root: Path)
 
 
 if __name__ == '__main__':
-    R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
+    for name in ('final', 'catalogue'):
+        R.PRESETS[name] = R.PRESETS[name] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
@@ -322,3 +358,4 @@ if __name__ == '__main__':
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
+        test_pictures_that_run_out_of_time_keep_the_stl(job, root)

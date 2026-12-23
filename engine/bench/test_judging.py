@@ -2,13 +2,15 @@
 import json
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+import trimesh
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import judging
+from bench import judging, look
 
 # after what readers answered on the signet of agent/JUDGE.md: the designer's own file, and the same file blurred by 0.12 mm
 TRUE = """SAME | main | signet outline | broad head | the same
@@ -55,6 +57,32 @@ def test_a_reading_with_fewer_elements_than_the_card_asks_is_no_yes():
 def test_the_same_answer_twice_is_one_reader():
     got = judging.tally([SIX, SIX + '\n', MELTED])
     assert (got['yes'], got['of'], got['same_piece']) == (1, 2, False), got
+
+
+def test_the_pictures_are_drawn_from_the_written_file():
+    """A reader judges what the customer gets: the STL, not the mesh still in memory."""
+    @dataclass
+    class Built:
+        metal: trimesh.Trimesh
+
+    class Drawn(Exception):
+        pass
+
+    def beside(photo, piece, out, **k):
+        raise Drawn(float(piece.metal.extents.max()))
+
+    real, look.beside_photo = look.beside_photo, beside
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            trimesh.creation.box((3, 3, 3)).export(Path(tmp) / 'piece.stl')
+            for written, width in ((None, 1.0), (Path(tmp) / 'piece.stl', 3.0)):
+                try:
+                    judging.pack(Image.new('RGB', (8, 8)), Built(trimesh.creation.box((1, 1, 1))), Path(tmp) / 'out',
+                                 written=written)
+                except Drawn as e:
+                    assert abs(e.args[0] - width) < 1e-6, (written, e.args[0])
+    finally:
+        look.beside_photo = real
 
 
 def test_an_answer_out_of_form_is_no_verdict():

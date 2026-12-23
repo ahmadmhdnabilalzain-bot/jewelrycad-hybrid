@@ -44,6 +44,9 @@ built twice (10 and fix 27), 10 keeps one. Knowledge: baseline 54 of 140 right, 
 sessions mend it: `claude/knowledge-pool` (wrong lines, contradictions, search; integrates), `claude/knowledge-design`, `claude/knowledge-craft`; then round 2 with new sealed cases. Web session 13 is archived
 at f184cb2d; wake it when 07 has pushed the brooch, cufflinks and tie bar rows.
 
+**10:27 UTC, closing round, newest hashes:** fix 22 ab0da6a, fix 26 637902a, fix 27 0217150e, fix 29 26c596f7 (archived; session 11 owns `bench.detail`), fix 30 d397094, 03 b8995fd1, C 4c39a7d9, B c036d949 (head NOT passed; `mass()` ordered),
+fix 28 integration ab701f77. Known reds: `test_plan` H3 end stones (05), `test_job:407` (08, PR 554), `test_quick_check:98` (04). Group 6 = `c812816d`, tests running in the lead's worktree and in session 12.
+
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
 Merged since 07:00: head to head tool with a practice class, clasps and pins (07), the app that starts a stopped run again and never shows a failed
