@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 10:36 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 11:05 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -51,6 +51,13 @@ fix 28 integration ab701f77. Known reds: `test_plan` H3 end stones (05), `test_j
 Group 7 (session 28): 01 05eefe83 (no hand-over without the brief and its pages opened, `knowledge.json`), 09 ab6141a, 30 d397094, B, D e05e2c7, shape map 5f6796b (off by default); waits for 10 (with 26, 27) and E. Group 6 alone refuses straight chain bracelets: never ship without 04.
 Next steps ordered beside the merge: `bench.start` for more kinds (02, `claude/bench-start-kinds`; today only a plain band with an openwork head), shoulders and split shank (06), cufflinks and tie bar (07), `mass()` in the clay (B), crisp edges (11: ours .43 to .64, the designer 1.00), third bead (08),
 render time and "a job keeps its STL when pictures run out of time" (26), sizes traced to a source (01), `tools/round_trip.py` (D).
+
+**11:05 UTC:** group 6 = `3491f3b9` + 08's mend of five pave stones held by two beads (test_seat_detect, SP-09); 30 of the lead's 31 tests done, 29 green; test_fine_detail green, test_texture_geometry running (shape map session).
+Group 8 (session 12) = `b514ee0a`, untested: also 04 36734efa (open back first, then 2.5 mm vents), fix 22 a7d77a51 (row heads: four points a stone); still to take 03 bf7039ec, 06 e090b538 and fix 23 a7967a99 if final, 05, 11, 21, 08's mend.
+Then group 7 (28, 00b5d694) onto group 8, then the whole suite ONCE on that tip, sharded. No earlier sign-off counts: the first old piece signed again (N5) failed, its size was never measured.
+Found: outline overlap is not likeness (02: stud .75 outline but .54 side; pendant .96 but .18, its 35 degree lean unread), so depth and tilt come before new kinds; our ring is heavier because the designer hollows the back (D builds the house rule
+`hollow_back`); soft edges come from the carving's 0.10 mm blend (11). Auto camera refuses below .95 overlap, so real photos need the agent's hand marks (24). Stones: hand marks place 38 of 38, but white stone sizes are up to 26 % off (03).
+Knowledge pool 99344942 (design 572f5eb5 to follow): the brief must carry the ten deciding facts, then examiner round 2. An Opus sculptor tries five hair locks (`claude/opus-sculptor`).
 
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
