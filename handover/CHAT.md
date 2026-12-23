@@ -471,3 +471,16 @@ None waits on the founder. All 28 looked at, 25 at work, one running tests, two 
 > what is the status of the knowledge pool
 
 Much larger (guide pages 67,000 to 115,000 words), not finished and not at the level of #113: last sealed exam 44 % with the pool, 14 % without, mark 95 %. Open: decision table, weak numbers, hidden sides, makers, examples being tested, Arabic cut-outs. Then freeze, exam round 4. (about 16:13 UTC)
+
+> designers who use matrix gold or rhino. what advantages they have over our agent with blender
+
+The eye and constant correction (88 of 96 recorded misses are shape, count, place, depth), depth, free sculpture and rich openwork, experience, mature tools and parts. We can lead in checking, smoothness, scale, no forgotten mistakes. (about 16:17 UTC)
+
+> is there anything online to fill in the gaps of the tools available in matrix gold and rhino and add them to our disk and blender?
+
+Free: Instant Meshes, ocp-gordon (trial), SAM 3 later (rented machine, price first). JewelCraft duplicates ours. No free parts library or form-to-Rhino-surface tool found. (about 16:21 UTC)
+
+> i wont buy neither softwares, you have to build the gaps.
+> reverse engineer or find something useful online to save you time
+
+Ledger #117. Three sessions started. (about 16:25 UTC)
