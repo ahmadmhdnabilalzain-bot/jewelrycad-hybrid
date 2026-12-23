@@ -306,6 +306,7 @@ def test_a_set_a_medal_and_an_amulet_case_bring_their_pages():
     assert 'agent/skills/medals.md' in page('ring.signet', 'head.signet_table')
     amulet = page('necklace', 'style.arabian_amulet')
     assert 'agent/skills/styles_eastern.md' in amulet and 'danglers' in amulet
+    assert 'Maghreb' in page('necklace', 'style.maghreb')
 
 
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would

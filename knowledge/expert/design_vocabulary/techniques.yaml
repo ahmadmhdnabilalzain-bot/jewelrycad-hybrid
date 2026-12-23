@@ -381,6 +381,10 @@ styles:
     name: Arabian amulet case (hirz)
     markers: ["tube or box case worn crosswise", "danglers or bells hung below", "filigree and grains"]
     sources: [bm.omani_hirz]
+  style.maghreb:
+    name: Maghreb (Moroccan)
+    markers: ["gold with red and green stones and pearls", "deep ear and head ornaments", "silver fibula pairs on a chain"]
+    sources: [met.morocco_ear]
   style.kundan_meenakari:
     name: Kundan / meenakari
     markers: ["unclawed stones framed in bands of pure gold", "enamel on the back and inner faces"]

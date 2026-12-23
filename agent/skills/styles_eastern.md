@@ -82,12 +82,13 @@ Two different things: the old court and bridal work, and today's Turkish 22 k wo
 
 ## Ottoman and Turkish reference pieces
 
-Read through search results; open the record before quoting more.
+Met rows with a number were opened through its data service; the others were read as search excerpts.
 
 | Piece, date | What it is |
 |---|---|
-| [Girdle clasp, late 18th c., Turkey or Iraq](https://www.metmuseum.org/art/collection/search/881755) | gold, inlaid turquoise, glass cabochons; 4.4 x 12.1 x 1.1 cm |
-| [Pendant, late 18th c.](https://www.metmuseum.org/art/collection/search/881757) | gold floral work, turquoise and red stones or glass, bridal |
+| [Girdle clasp, late 18th c., Turkey or Iraq](https://www.metmuseum.org/art/collection/search/881755) | 2022.463.1: gold inlaid with stones and glass; 4.4 x 12.1 x 1.1 cm |
+| [Pendant, late 18th c.](https://www.metmuseum.org/art/collection/search/881757) | 2022.463.2: gold, stones and glass; 4.8 x 4.8 x 1.4 cm |
+| [Coin pendant of a pair, late 18th c.](https://www.metmuseum.org/art/collection/search/881765) | 2022.463.10: gold, stones and glass; 1.6 x 7.9 x 1.0 cm |
 | Girdle clasp, Met 91.1.1104a, attributed to Turkey | gold, coral, turquoise, pearl; date very broad |
 | [Aigrette holders, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B28%3Ben) | gold, a moulded flower with gold leaves, diamonds, rubies, green enamel ground |
 | [Belts, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B31%3Ben) | layered; gold flowers with ruby and turquoise centres on leaf tendrils |
@@ -134,16 +135,46 @@ Read through search results; open the record before quoting more.
 - **Build:** the figure as a relief raised from sheet (repoussé) and pierced, hollow behind ([relief](relief.md),
   [human figure](human_figure.md)); stones in closed collets along the outlines; beads as separate balls
   (`bench.strands.granules`).
-- **Back** (judgement): hollow and smooth, following the front; loops for cord.
+- **Sections and back:** pierced repoussé sheet over a matching back plate, so the back is closed: red foil between them
+  shows through the piercings, lac fills the hollow ([necklace](https://collections.vam.ac.uk/item/O1313450/necklace/),
+  [braid ornament](https://collections.vam.ac.uk/item/O1313494/braid-ornament/), gold on silver backs). A thin flat necklet also exists
+  ([Met 15.95.51](https://www.metmuseum.org/art/collection/search/454098), 10 x 9.5 x 0.1 cm). Cast translation: hollow from behind, drain holes, no lac; say so.
+  Loops for cord.
+- **How units stack** (judgement): back plate, foil, pierced relief, stones in collets proud of the relief, drops below.
 - **Wrong when:** the figure is flat line engraving; outlines lose their stone rows; the drops cannot move.
 
 ## Temple reference pieces
 
+Met rows were opened through its data service; V&A rows read as search excerpts.
+
 | Piece | What it is |
 |---|---|
-| [Jasmine bud necklace, 19th c.](https://www.metmuseum.org/art/collection/search/39408) | gold and rubies, units on black thread; 69.9 cm long |
-| [Tiger-claw necklace, 19th c., Tamil Nadu](https://www.metmuseum.org/art/collection/search/784629) | kundan setting, rubies, emeralds, diamonds; 39.1 cm, 137.2 g |
+| [Jasmine bud necklace, 19th c.](https://www.metmuseum.org/art/collection/search/39408) | 1991.32.2: gold and rubies on black thread; 69.9 cm long, each bud unit 10.2 cm |
+| [Tiger-claw necklace, 19th c., Tamil Nadu](https://www.metmuseum.org/art/collection/search/784629) | 2018.197: gold, gold beads, rubies, emeralds, diamonds, claws; 39.1 cm, 137.2 g |
 | [Marriage necklace, Chettiar](https://collections.vam.ac.uk/item/O94164/marriage-necklace-kazhutthuru-necklace-unknown/) | repoussé and piercing; pendant with Shiva and Parvati |
+| [Marriage necklace (thali), Chettiar, late 19th c.](https://www.metmuseum.org/art/collection/search/39409) | 1991.32.3: gold on black thread; 84.5 cm |
+| [Plait ornament, 18th-19th c.](https://www.metmuseum.org/art/collection/search/453427) | 19.111.4: gold, rock crystal, rubies, emeralds, amethysts; 60 x 8 cm |
+| [Bangle of a pair, 19th c.](https://www.metmuseum.org/art/collection/search/446738) | 15.95.39: gold and rubies; 7.8 x 8 x 2.2 cm |
+
+## Maghreb (Morocco)
+
+- **Know it:** gold with red and green stones and pearls, deep ear and head ornaments; large silver fibulae in pairs
+  joined by a chain.
+- **Shared by the five gold pieces below:** green stones on 5 of 5, pearls on 4.
+- **Layout and back** (judgement): a symmetrical openwork or plate body, pendants below; no record read here says how the
+  back is made, so ask for a photo of it.
+- **Build:** stones in collets or closed beds (the [earring](https://www.metmuseum.org/art/collection/search/453039) adds champlevé enamel); pearls bought and
+  pinned; give a 4 to 5 cm deep ornament real hollow depth, then weigh it ([wearing](wearing.md)).
+- **Wrong:** drawn flat; Gulf or Ottoman motifs mixed in.
+
+| Met record, opened | What it is |
+|---|---|
+| [65.265.1, 18th to mid-20th c.](https://www.metmuseum.org/art/collection/search/451812) | ear ornament, gold, rubies, emeralds, pearls; 9.5 x 8.7 x 4.8 cm |
+| [65.265.2](https://www.metmuseum.org/art/collection/search/451813) | ear ornament, gold, rubies, green beryl, glass, pearls; 8.7 x 9.2 x 5.1 cm |
+| [1981.5.16](https://www.metmuseum.org/art/collection/search/453039) | earring, gold, emerald, ruby, enamel, pearl; 8 x 2.5 cm |
+| [1981.5.19, 18th c.](https://www.metmuseum.org/art/collection/search/453042) | bead, gold, emeralds, rubies or garnets; 2.6 cm long, 5.3 cm across |
+| [65.265.6](https://www.metmuseum.org/art/collection/search/451817) | head ornament, gold, topaz, green beryl, glass, pearls; 6.4 x 4.9 x 1.3 cm |
+| [1981.5.2](https://www.metmuseum.org/art/collection/search/453026) | silver and enamelled glass fibulae; chain 118 cm, pendant 19.5 cm wide |
 
 ## Arabian amulet cases (hirz): Oman and Yemen
 
