@@ -64,9 +64,9 @@ geometry, not the stones the factory bought; buy them before printing and test-f
 
 ## A full shared-prong eternity (`cad.eternity`)
 `eternity.build(stone_d, id_mm)` is the whole ring: rounds 1.5 to 3.5 mm, 0.1 mm apart, all round an inside of 14 to
-22 mm, on a band no wider than the stones, two claws with flat tips out at the edges of every joint, the sides
-scalloped, seats open to the finger. The stone size is trimmed a little to close the circle: print the asset's "said"
-line when it is there. It cannot be resized after: order the finger's size. Print "not compared with a photo of a real
+22 mm, on a band no wider than the stones, two claws with flat tips out at the edges of every joint, the side walls
+cut out in a U under every stone, seats open to the finger. A stone is trimmed 0.1 mm at most to close the circle, else
+the gap widens: print the asset's "said" line when it is there. It cannot be resized after: order the finger's size. Print "not compared with a photo of a real
 piece". A half row across the top is `head.shared_prong` (`cad.row_head.ring`).
 
 ## Fancy-cut pave (`cad.fancy_pave`)
