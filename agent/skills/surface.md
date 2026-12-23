@@ -66,8 +66,8 @@ metal = words.lay(metal, said)                                                  
 ```
 
 - Read off the photo: `shape` (oval, round, cushion, hexagon, rectangle, octagon, shield: flat top edge, pointed below;
-  marquise: pointed at both ends of the longer side), for the last four the outline's corner radius (`corner`, default
-  0.2 mm: sharp; their table is the drawn outline to 0.05 mm, a marquise from 4 mm a side), the table's size (8 to 18 mm a side), `shoulder` (`soft`
+  marquise: pointed at both ends of the longer side). Every table is the drawn outline to 0.05 mm (a marquise from
+  4 mm a side); for hexagon, rectangle, octagon, shield and marquise give the corner radius (`corner`, default 0.2 mm: sharp), the table's size (8 to 18 mm a side), `shoulder` (`soft`
   rounded, `flat` square-edged, `ridge` rising to a line) and `shoulder_w`, their width at the head (default, and the
   most: 1.2 mm past the table along the finger). Finger holes US 5 to 13. Outside this, or with other shoulders, build by hand (shanks.md).
 - The lighter version: `hollow=True, height=3.4` opens the head from the finger side up to 1.6 under the table.
