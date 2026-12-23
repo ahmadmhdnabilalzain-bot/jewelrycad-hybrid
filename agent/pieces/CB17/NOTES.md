@@ -1,24 +1,19 @@
 # CB17, pair of panther-head tassel earrings (18k white)
 
-- **Counted on the photo, per earring:** four tassels (the right earring shows the fourth; on the left it hides), 13 links, 2 pear eyes, 5 black spots, black nose, pave strap with a square end. The head pave is too blurred to count: about 100 is an estimate.
+- **Counted on the photo, per earring:** four tassels (the right earring shows the fourth; on the left it hides), 13 links, 2 pear eyes, 3 black spots on the side that shows (6 built, mirrored), black nose, pave strap with a square end. The head pave is too blurred to count: about 100 is an estimate.
 - **Built:** a head and 13 links = 14 castings per earring, 28 per pair, none touching. Every link is chained by closed loops with about 0.32 mm of play, cannot come out, and swings freely fore and aft and sideways. Post and clip are bought parts.
-- **Head:** the paid 3D sketch was clay only, fitted to the photo and mirrored true. Brow and nose line, ears, collar, strap, eyes, spots, nose and every seat are built on top. The pave is laid by the bench tool with round grains; stones beside crevices too narrow to cast were left out.
+- **Head:** the paid 3D sketch was clay only, fitted to the photo and mirrored true. Whisker pads, cut mouth, chin, the onyx nose (a domed cap that is the tip itself, on a glued peg), brow line, ears, collar, strap, eyes, spots and every seat are built on top. The pave is laid by the bench tool with round grains.
 - **Decided, not seen:** open hollow back, the clip, the fourth tassel behind the others and its folded place behind the strap on the left (picture only).
 - **Red bars:** polished white gold; the red is read as a reflection, as told.
-- **Castable, both versions,** nothing failing. Resin patterns only: wax casting is refused for thin walls, and half the listed printers are refused for one shallow V groove finer than their pixels. Stones are set after casting, the onyx glued last.
-- **Lightweight** saves only about 5 %: thinner head walls and hollowed bars.
-- **Still differs:** the head pave stands bumpier than the photo's; cheeks show gaps between stones; the lip line is faint and the chin a little heavy; the spots' rims are fine grains, not rope; links have sharper corners, and their loops read as rings, not curled ends; the eyes are darker green.
-- Judged by the card (agent/JUDGE.md): 1 of 3 say same piece. WRONG: the muzzle and mouth read blunt and melted; the top metal links look dented with ragged ends.
+- **Castable, both versions,** nothing failing, base ad246eb. Resin patterns only: wax casting is refused for thin walls, and five of ten listed printers are refused for one shallow V groove finer than their pixels. Stones are set after casting, the onyx glued last.
+- **Lightweight** is castable at 9.39 g an earring against 9.86 g, about 5 % less: thinner head walls and hollowed bars.
+- **Still differs:** the head pave is less dense than the photo's, with grains instead of stones below the ear and at the chin's front; the outline is still finely beaded; the spots' rims are fine grains, not rope, and the forehead spot has a plain ledge; the dark line beside the nose is plain metal; links have sharper corners, their loops read as rings; the eyes are darker green.
+- Judged by the card (agent/JUDGE.md): this build is pending. The build before it: 1 of 3, WRONG for the muzzle and mouth and for the top metal links; both are rebuilt here.
 
 ## Next
-- Last tally (by the card, base fca4d8e): 1 of 3 say same piece; 2 of 3 needed. That build was castable, standard and lightweight (resin patterns only).
-- Readers named WRONG: (1) muzzle and mouth, a blunt wedge without a lip line; (2) the plain polished top links, dented with ragged ends.
-- Cause of (2): not the facet splitting. The links were drawn as one waving ribbon, so their mirror face was never a plane. Now two exact plates: a slanted bar, and on it a flat mirror plate with S-cut ends and a 0.17 mm bevel swept round the outline. All five kinds pass the detail gate and every printer; only the onyx bar still refuses wax (wall 0.33 mm).
-- A bevel made from one hull per layer leaves hollow curves square and ragged; a swept (Minkowski) bevel does not.
-- Muzzle rebuilt on the clay: two whisker pads, a chin of its own, a mouth cut 0.45 mm deep and about 0.35 mm wide, the nose cut flat with a flush onyx. bench.face on the bare form: nose tip 0.05 mm, chin 0.06 mm, eye 0.12 mm off; lip outline 0.07 mm, mouth line 0.15 mm (its chance figure is high, so look at the picture too).
-- Also changed: drop rims are a full 0.30 mm round; the forehead spot sits where the photo shows it, as a pair; link ends reach down over the joints; onyx field shorter.
-- Pave now: 0.8 mm stones on the muzzle (the smallest the tool sets), 0.9 and 0.8 mm elsewhere, 0.07 mm apart, beads 0.08 mm over the skin (0.12 and 0.15 read as bristles).
-- Camera: straight on, lens 2000 mm away, 15.5 px per mm; the right earring is turned about 31 degrees in the picture plane, 3 degrees out of it.
-- Pictures need care: the photo pose must move each inlay and clip part with its own link (the tool takes the nearest box).
-- Next step: see the paved head, sign standard and lightweight from the saved heads (two at once ran out of memory in one go), judging.pack, three fresh readers.
-- Running at 21:04 UTC on 2026-12-22: the standard and lightweight heads are being paved and checked on the current base; no sign-off or judging of this round yet. A piece now also needs a castable lightweight version, or the tool's reason why none is safe (agent/skills/reading_the_card.md for what passes the card).
+
+- Last tally (round 3, by the card, on 2026-12-22): 0 of 3 say same piece; the round before: 1 of 3. One round without gain.
+- All three readers name WRONG: (1) muzzle, mouth and jaw: the mouth gapes, a thin ragged lower lip sticks out, the muzzle is narrow and pointed, the skin lumpy; (2) the plain top links: flat straight-cut plates with a scratched arc. The photo has bevelled faces and deep S-shaped scooped, curving ends that flow into the joints. One reader also names the joints (bare rings, straight pegs, gaps; minor).
+- Tried and did not work: a mouth cut 0.45 mm deep (reads as gaping); two exact flat plates with an arc (reads as flat slabs); a thin flush onyx slab for the nose (ragged sliver).
+- Next step: close the mouth to a fine shallow line and join the lower lip to the chin; make the muzzle short, full and blunt with a rounded chin; sculpt each top link's outline and volume from the photo's curves (scooped S ends, bevelled and domed face), not an arc cut into a plate; let the link ends cover the joint rings; then close the pave on cheek and under the ear (about half covered).
+- Running at 00:10 UTC on 2026-12-23: round 4, the muzzle and top links being remade and looked at on bare renders before the heads are built. Not signed off or judged yet.

@@ -11,12 +11,14 @@ bead, widen the slit): a drawn line or a slot narrower than the limit must be re
 """
 from __future__ import annotations
 
-import export
 import manifold3d as m3d
 import numpy as np
-import seats
 import trimesh
+from job import release_memory
 from scipy import ndimage
+
+import export
+import seats
 
 from . import clay, machines
 
@@ -40,12 +42,32 @@ def close(metal: trimesh.Trimesh, stones, order, limit_mm: float) -> tuple[trime
     return (metal if solid is before else seats.manifold_to_trimesh(solid)), {'closed': closed, 'left': left}
 
 
+def plug(metal: trimesh.Trimesh, stones, order, limit_mm: float, ball_mm: float = 0.26, rounds: int = 3,
+         ) -> tuple[trimesh.Trimesh, list[dict]]:
+    """(metal, left): for the slits that `close` leaves, a small ball of metal at each place under limit_mm, cut free of
+    every stone's room. Blunter than `close` (it stands proud of the skin), so run it after, and LOOK at the places."""
+    solid = seats.trimesh_to_manifold(metal)
+    rooms = [_room(s) for s in stones]
+    left = _search(solid, order, limit_mm)
+    for turn in range(rounds):
+        if not left:
+            break
+        for place in left:
+            ball = m3d.Manifold.sphere((ball_mm + 0.06 * turn) / 2, 24).translate(tuple(place['at']))
+            near = _near(rooms, [ball])
+            fill = m3d.Manifold.batch_boolean([ball, *near], m3d.OpType.Subtract) if near else ball
+            bodies = sorted((solid + fill).decompose(), key=lambda b: b.volume())
+            solid = m3d.Manifold.compose(bodies[-order.bodies:])          # a crumb of a cut ball is not a casting
+        left = _search(solid, order, limit_mm)
+    return seats.manifold_to_trimesh(solid), left
+
+
 def close_solid(solid: m3d.Manifold, rooms, order, limit_mm: float, ours=lambda at: True, simplify_mm: float = 0.0,
                 ) -> tuple[m3d.Manifold, list[dict], list[dict]]:
     """(metal, closed, left). rooms: solids that stay free. ours: which places may be filled; the others are only left.
     simplify_mm: how the metal is simplified before it is handed over, so that this is what gets measured.
     The whole piece is searched first and last, a minute or more each; in between only round the places that were filled."""
-    closed, left = [], _search(solid, order, limit_mm)
+    closed, left = [], _search_whole(solid, order, limit_mm)
     todo = [g for g in left if ours(g['at'])]
     for turn in range(ROUNDS):
         fillers = [f for g in todo if (f := _filler(solid, np.array(g['at']), limit_mm + ROUND_MM * (1 + turn))) is not None]
@@ -56,7 +78,7 @@ def close_solid(solid: m3d.Manifold, rooms, order, limit_mm: float, ours=lambda 
         solid = max((solid + filler).simplify(simplify_mm).decompose(), key=lambda b: b.volume())
         after = _search_round(solid, todo, order, limit_mm)
         if not after or turn == ROUNDS - 1:
-            left = _search(solid, order, limit_mm)
+            left = _search_whole(solid, order, limit_mm)
             after = [g for g in left if ours(g['at'])]
         closed += [g for g in todo if not _named(g, after)]
         todo = after
@@ -65,6 +87,13 @@ def close_solid(solid: m3d.Manifold, rooms, order, limit_mm: float, ours=lambda 
 
 def _search(solid: m3d.Manifold, order, limit_mm: float) -> list[dict]:
     return machines.too_fine(seats.manifold_to_trimesh(solid), order, limit_mm)
+
+
+def _search_whole(solid: m3d.Manifold, order, limit_mm: float) -> list[dict]:
+    """`_search` on the whole piece, which takes the most memory of all steps: what the steps before it freed goes back
+    first (1 GB on a pave ring of 1.6 M faces)."""
+    release_memory()
+    return _search(solid, order, limit_mm)
 
 
 def _search_round(solid: m3d.Manifold, places, order, limit_mm: float) -> list[dict]:

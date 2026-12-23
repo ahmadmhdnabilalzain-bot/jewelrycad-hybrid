@@ -1,6 +1,7 @@
 # rehearsal_r1: swivel signet ring
 
-One order photo, US 8, 18k yellow gold. **Not castable by the checklist, and the judge rule is not met (1 of 3).**
+One order photo, US 8, 18k yellow gold. **Castable by the checklist in both weights, and judge rule met (3 of 3, round 7, on the signed-off build).**
+About 155 minutes from the photo: over the hour.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
 sha256 `8112d3bb53531dded129cfcab13b3e6e1175ba57a434ce0b531bc8f45fb31203`. It stays out of git.
@@ -28,11 +29,11 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
 
 | version | cast weight, 18k (two castings) | size mm | sign-off |
 |---|---|---|---|
-| standard | 92.01 g | 38.33 x 13.40 x 36.56 | 350 s, 3.4 GB peak |
-| lightweight | 44.23 g | 38.33 x 13.40 x 36.56 | 350 s, 4.5 GB peak |
+| standard | 92.40 g | 38.33 x 13.40 x 36.56 | 410 s, 5.8 GB peak |
+| lightweight | 44.61 g | 38.33 x 13.40 x 36.56 | 439 s, 8.8 GB peak |
 
-The builder alone takes about 60 to 70 s (both sign-offs running side by side). Full records: `sign_off.json` and
-`sign_off_lightweight.json`.
+The builder alone takes about 50 s. Both weights are in `sign_off.json`, written by
+`tools/sign_record.py sign rehearsal_r1=PHOTO`.
 
 ## First full result and the rebuild after the root fix
 
@@ -68,29 +69,30 @@ Run `bash render/setup.sh` once before any render.
 | 3 | 0 of 3 | scarab, zigzag | every sign a solid sunk level with patina |
 | 4 | 1 of 3 | central sign | hatched wing case, folded head |
 | 5 | 1 of 3 | scarab (2 readings), crocodile (1) | none: shape frozen here |
+| 6 (rebuild) | 3 of 3 | none | signs traced on the flattened faces (`bench.rectify`) |
+| 7 (swivel declared) | **3 of 3** | none | none: the build signed off |
 
-Rounds 1 to 4 and round 5 used different reader models, so round 5 is not strictly comparable.
+Round 5 used a different reader model from rounds 1 to 4; rounds 6 and 7 used one same model. Round 7 is recorded
+in `sign_off.json`. Its WEAK grades: scarab, crocodile scales, the two discs, the three short strokes, knob ends.
 
-## Known faults, in order
+## Known faults
 
-1. Scarab: reads as a peanut shape; its legs are loose dashes, not joined to the body.
-2. Crocodile: saw-tooth tail, beak-like snout, stub legs, straight cuts instead of modelled scales.
-3. Discs read as domes on the matt views; knobs are longer and more faceted than the photo's.
-4. Wire wrap is more regular than hand-wound wire; a small bump on the inner edge of the foot.
+1. Knob ends a little slimmer and more pointed than the photo's.
+2. Scarab body texture and crocodile scales are simpler than the photo's; the three short strokes read shallow.
+3. Tracing is one person's reading of a photo with about 12 px per mm; all depths are chosen.
 
-## Checklist failures (not loosened)
+## Checklist: passes, with these notes (`sign_off.json`)
 
-- `band.closed` (and `band.width` on the light one): the ring checks assume a round hole with band all round. A swivel
-  ring's opening is oval and closed by the bezel. This needs a checker for swivel rings, not a change to this piece.
-- `detail` (edge p95 just over 0.1 mm, turn p95 over 5 degrees): a real fault. Measured casting by casting, the shank is
-  the coarse one (edge p95 0.14 mm, turn p95 19 to 21 degrees); the bezel's edges are fine (0.05 mm).
-- Printers: DWS XFAB, Solidscape S300, MJP 2500W and FlashForge WJ530 accept both versions. The Asiga, Formlabs and
-  B9 profiles refuse them for a 0.04 mm detail (most also for a gap under 0.1 mm).
+The order declares `swivel=True`, so the band is checked as a swivel ring's (`bench.swivel`). No limit was changed.
+
+- Flow: some masses need their own feeder (18 standard, one severe; 4 lightweight). The caster must sprue for it.
+- One 0.15 mm gap fuses in casting (the parts in question are meant to be one casting).
+- Shank thickness was **not graded**: the thickness check finds no finger hole along a world axis.
+- Printers that accept both weights: DWS DW 029MKIII HR, Solidscape S300, MJP 2500W, FlashForge WJ530. The other six refuse a
+  gap of 0.04 to 0.05 mm, details of 0.04 mm and, some, a 0.12 mm V cut, all in the wire wrap or at the knobs.
+- Not proven: the bezel clearing the band through a full turn is not measured, and nothing has been cast.
 
 ## Next
 
-1. Tessellate the shank finer (`_tube` rows and `around`, the wire wrap and knobs first), then sign off again.
-2. Find the sub-0.1 mm gap near (9.9, -0.8, -5.7): it sits in the right arm's wire wrap.
-3. Scarab, then crocodile, drawn again from a larger crop; then a new judge round.
-4. Missing tools this piece showed: a swivel joint in `engine/joints`, sign-off for non-round and swivel shanks, a
-   camera fit for a face-on ring photo with a background.
+1. Open the fine gaps of the wire wrap (positions in `sign_off.json`) so the pixel printers accept the ring.
+2. Feeders for the heavy masses; a finer scale texture on the crocodile and the scarab.

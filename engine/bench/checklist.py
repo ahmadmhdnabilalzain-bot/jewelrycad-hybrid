@@ -21,10 +21,13 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, stone_plan
+from bench import claws, finish, machines, side_by_side, stone_plan, swivel
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
+
+# writing and checking the files beside the casting analyses, per million faces of metal (measured: rehearsal_r1)
+FILES_GB_PER_MFACE = 3.0
 
 
 @dataclass(frozen=True)
@@ -36,6 +39,9 @@ class Order:
     inner_diameter_mm: float | None = None    # a ring's finger hole
     design: str = 'design'
     open_shank: bool = False
+    # a bezel cast on its own, between the two ends of the band on pivot pins, closes the finger opening: the opening need
+    # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
+    swivel: bool = False
     bangle: bool = False
     length_mm: float | None = None            # a bracelet's or necklace's
     built_length_mm: float | None = None
@@ -71,12 +77,14 @@ def assembly_failures(order: Order, assembly) -> list[str]:
     return [f'assembly: {f}' for f in failures]
 
 
-def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int) -> dict:
-    """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form."""
+def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed) -> dict:
+    """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form.
+    analysed: castability's report on `metal`, so the gate does not measure it a second time."""
     if as_set is None:
-        return quality.gate(metal, list(stones), kind=kind, karat=karat)
+        return quality.gate(metal, list(stones), kind=kind, karat=karat, castability=analysed)
     claws.check_as_set(as_set, metal, stones)
-    cast = quality.gate(metal, kind=kind, karat=karat, checks=tuple(c for c in quality.CHECKS if c != 'stones'))
+    cast = quality.gate(metal, kind=kind, karat=karat, castability=analysed,
+                        checks=tuple(c for c in quality.CHECKS if c != 'stones'))
     held = quality.gate(as_set, list(stones), kind=kind, karat=karat, checks=('stones',))
     parts = (cast, held)
     failing = [f for part in parts for f in part['failing']]
@@ -84,22 +92,48 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
             'rejects': [r for part in parts for r in part['rejects']]}
 
 
+def expected(order: Order, reading, grams: float | None = None) -> final_check.Expected:
+    """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
+    return final_check.Expected(
+        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
+        cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
+        length_mm=order.length_mm,
+        built_length_mm=order.built_length_mm)
+
+
+def casting_failures(cast: dict) -> list[str]:
+    """castability.analyse's report: the checks that stop the casting."""
+    return [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
+            for k, v in cast['checks'].items() if v['verdict'] == 'fail']
+
+
+def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set):
+    """(files, grams, the gate's report on the written files)."""
+    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills))
+    grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
+    exp = expected(order, photo_stones if photo_stones is not None else read_stones(list(stones)), grams)
+    gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
+    if as_set is not None and len(stones):
+        final_check.judge_held_as_set(gate, as_set, list(stones))
+    return files, grams, gate
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
-             assembly=None, fills=(), remarks=(), plated=(), as_set=None) -> dict:
+             assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
     the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
     and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together. fills: bench.finish.
     remarks: lines for the bench on the spec sheet. plated: Piece.plated, told to the factory on that sheet too.
     as_set: Piece.as_set, the metal with the claws pushed over (bench.claws). `metal` is what is cast and delivered; only
-    whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only."""
+    whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
+    holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
+    says so)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
     stones = stone_plan.marked(stones, order.stone, order.before_casting)
     plan = stone_plan.plan(metal, stones, order.stone, karat, order.colour, order.before_casting)
-    cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
-    qual = _quality(metal, as_set, stones, order.kind, karat)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
     if order.inner_diameter_mm:
         meta['inner_diameter_mm'] = order.inner_diameter_mm
@@ -113,30 +147,29 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     told = [*remarks, *finish.plating_lines(plated)]
     if told:
         meta['warnings'] = told
-    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings),
-                           inlays=finish.fill_table(fills))
-    grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
-    exp = final_check.Expected(
-        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour,
-        photo_stones if photo_stones is not None else read_stones(list(stones)), grams, cast_in_place=order.before_casting,
-        open_shank=order.open_shank, bangle=order.bangle, length_mm=order.length_mm,
-        built_length_mm=order.built_length_mm)
-    gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
-    if as_set is not None and len(stones):
-        final_check.judge_held_as_set(gate, as_set, list(stones))
-    failing = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
-               for k, v in cast['checks'].items() if v['verdict'] == 'fail']
+    with side_by_side.start(
+            lambda: _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set),
+            'files', gb=FILES_GB_PER_MFACE * len(metal.faces) / 1e6) as written:
+        cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+        qual = _quality(metal, as_set, stones, order.kind, karat, cast)
+        made_by = machines.table(metal, order, field)
+        files, grams, gate = written.result()
+    failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    if order.swivel:
+        failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
-    made_by = machines.table(metal, order, field)
+    holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
+    failing += [f'holes: {problem}' for problem in holes['problems']]
     failing += machines.no_route(made_by)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
+    notes += holes['notes']
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,

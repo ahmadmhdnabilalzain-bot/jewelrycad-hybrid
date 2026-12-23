@@ -48,3 +48,5 @@
 - tool missing: flat plate with holes, tapered wire through 3D points, figure-eight link, drilled pearl, stripe cells on a rod (hand code).
 - tool missing: no way to run only the failing gates again; each try costs a full 8-10 min sign-off.
 - min 81: base merged (bench.flat_plate now exists there; kept both pages' text).
+- min 173: round two merged (long lapping feathers, base tools, claws, striped tail, bench.quick_check); quick check run before sign-off.
+- min 198: quick check found eye-cup facets (48 segments) and had a false refusal of its own (chain cut off by its crop); both fixed, 7 tests pass. Full build and sign-off started.

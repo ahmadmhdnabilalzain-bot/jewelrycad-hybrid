@@ -69,6 +69,7 @@ SEAM_MAX_SHARE = 0.5   # lines touching more than half the smooth pairs are a re
                        # features (designer file 5 (7).stl: 85 %; the pave dome 25 %); turn_surface_deg then reads
                        # turn_wide_deg
 PRINTER = {'chord_um': 10.0, 'detail_edge_mm': 0.10, 'turn_deg': 5.0}   # issue #280 item 2
+GRADE_PCT = 95         # each printer grade reads this percentile over its facet pairs
 WIDE_MIN_SHARE = 1e-3  # fewer wide pairs than this share of the smooth pairs are a few stretched facets, not a
                        # surface the printer sees: turn_wide_deg / turn_surface_deg read 0, as with none (#312: H2's
                        # finished skin has 3 wide pairs in 997 k, and their p95 of 20.5 deg failed the bar)
@@ -142,6 +143,26 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
         return out | _stats(*_EMPTY) | {'features': _NO_FEATURES} | ({'finest': []} if spots else {}) | (
             {'regions': {k: _region(m, np.asarray(v, bool), adj, None) for k, v in regions.items()}}
             if regions is not None else {})
+    t, kappa, h, smooth, band, mid, feat, share = _facet_pairs(m)
+    pairs = (t, kappa, h, smooth, band)
+    out |= _stats(*_pair_view(pairs, np.ones(len(t), bool)))
+    out['features'] = feat | {'share': round(share, 4), 'used': share <= SEAM_MAX_SHARE}
+    if spots:
+        radius = np.full(len(t), np.inf)
+        radius[smooth] = 1.0 / kappa[smooth]
+        fine = smooth & (radius <= DETAIL_R_MM)
+        nrm = m.face_normals[adj[fine, 0]] + m.face_normals[adj[fine, 1]]
+        out['finest'] = finest_spots(mid[fine], nrm, radius[fine], h[fine], spots, m.centroid)
+    if regions is not None:
+        out['regions'] = {k: _region(m, np.asarray(v, bool), adj, pairs) for k, v in regions.items()}
+    return out
+
+
+def _facet_pairs(m: trimesh.Trimesh):
+    """Per adjacent facet pair (rows of m.face_adjacency): turning angle t (rad), curvature kappa (1/mm) across the
+    shared edge, facet extent h (mm) across it, `smooth` (a pair on a curve), `band` (touches a feature line) and the
+    shared edge's midpoint; then the feature lines found and the share of smooth pairs they touch."""
+    adj = m.face_adjacency
     t = m.face_adjacency_angles                                   # radians
     e = m.vertices[m.face_adjacency_edges]
     ev = e[:, 1] - e[:, 0]
@@ -159,19 +180,31 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
     share = float((smooth & band).sum() / max(smooth.sum(), 1))
     if share > SEAM_MAX_SHARE:
         band[:] = False
-    pairs = (t, kappa, h, smooth, band)
-    out |= _stats(*_pair_view(pairs, np.ones(len(t), bool)))
-    out['features'] = feat | {'share': round(share, 4), 'used': share <= SEAM_MAX_SHARE}
-    if spots:
-        radius = np.full(len(t), np.inf)
-        radius[smooth] = 1.0 / kappa[smooth]
-        fine = smooth & (radius <= DETAIL_R_MM)
-        mid = e.mean(axis=1)[fine]
-        nrm = m.face_normals[adj[fine, 0]] + m.face_normals[adj[fine, 1]]
-        out['finest'] = finest_spots(mid, nrm, radius[fine], h[fine], spots, m.centroid)
-    if regions is not None:
-        out['regions'] = {k: _region(m, np.asarray(v, bool), adj, pairs) for k, v in regions.items()}
-    return out
+    return t, kappa, h, smooth, band, e.mean(axis=1), feat, share
+
+
+def _wide(h) -> np.ndarray:
+    """Pairs whose facets are wider than the printer's detail edge; none when they are too few to be a surface."""
+    wide = h > PRINTER['detail_edge_mm']
+    return wide if wide.sum() >= WIDE_MIN_SHARE * len(h) else np.zeros(len(h), bool)
+
+
+def _graded(t, kappa, h, off) -> dict:
+    """What each printer grade reads over smooth pairs: {grade: (which pairs, a value per pair in PRINTER's unit)}."""
+    return {'chord': (np.ones(len(h), bool), kappa * h ** 2 / 8.0 * 1e3),
+            # facet size across the curvature: a long side along a straight ruling is not a print problem
+            'edge': (kappa >= 1.0 / DETAIL_R_MM, h),
+            'turn': (_wide(h) & off, np.degrees(t))}
+
+
+def graded_pairs(m: trimesh.Trimesh) -> dict:
+    """Where each printer grade of `measure` reads: {grade of PRINTER_GRADES: (edge midpoints (n, 3), values (n,))},
+    the very pairs and values its p95 is taken over (um, mm, deg as in PRINTER)."""
+    if not len(m.face_adjacency):
+        return {g: (np.zeros((0, 3)), np.zeros(0)) for g in PRINTER_GRADES}
+    t, kappa, h, smooth, band, mid, _, _ = _facet_pairs(m)
+    graded = _graded(*_pair_view((t, kappa, h, smooth, band), np.ones(len(t), bool)))
+    return {g: (mid[smooth][sel], values[sel]) for g, (sel, values) in graded.items()}
 
 
 def _pair_view(pairs, sel):
@@ -189,19 +222,15 @@ _NO_FEATURES = {'lines': 0, 'length_mm': 0.0, 'share': 0.0, 'used': True}
 def _stats(t, kappa, h, off) -> dict:
     """chord_um, turn_deg, turn_wide_deg, turn_surface_deg, detail_edge_mm, resolvable_mm over smooth facet pairs
     (module docstring); `off` marks the pairs off the feature lines."""
-    sag = kappa * h ** 2 / 8.0
-    fine = kappa >= 1.0 / DETAIL_R_MM
-    de = h[fine]   # facet size across the curvature: a long side along a straight ruling is not a print problem
-    wide = h > PRINTER['detail_edge_mm']
-    if wide.sum() < WIDE_MIN_SHARE * len(h):
-        wide = np.zeros(len(h), bool)
-    return {'chord_um': {'p95': round(_pct(sag, 95) * 1e3, 2), 'max': round(float(sag.max(initial=0)) * 1e3, 2)},
-            'turn_deg': round(math.degrees(_pct(t, 95)), 2),
-            'turn_wide_deg': round(math.degrees(_pct(t[wide], 95)), 2),
-            'turn_surface_deg': round(math.degrees(_pct(t[wide & off], 95)), 2),
-            'detail_edge_mm': {'p95': round(_pct(de, 95), 4), 'max': round(float(de.max(initial=0)), 4),
-                               'n': int(fine.sum())},
-            'resolvable_mm': round(FEATURE_EDGES * _pct(de, 95), 3)}
+    graded = _graded(t, kappa, h, off)
+    sag, de, turn = (values[sel] for sel, values in (graded[g] for g in ('chord', 'edge', 'turn')))
+    return {'chord_um': {'p95': round(_pct(sag, GRADE_PCT), 2), 'max': round(float(sag.max(initial=0)), 2)},
+            'turn_deg': round(math.degrees(_pct(t, GRADE_PCT)), 2),
+            'turn_wide_deg': round(math.degrees(_pct(t[_wide(h)], GRADE_PCT)), 2),
+            'turn_surface_deg': round(_pct(turn, GRADE_PCT), 2),
+            'detail_edge_mm': {'p95': round(_pct(de, GRADE_PCT), 4), 'max': round(float(de.max(initial=0)), 4),
+                               'n': int(len(de))},
+            'resolvable_mm': round(FEATURE_EDGES * _pct(de, GRADE_PCT), 3)}
 
 
 def _region(m: trimesh.Trimesh, mask: np.ndarray, adj: np.ndarray, pairs) -> dict:

@@ -25,6 +25,29 @@ class Bail:
     chain_mm: float
 
 
+class OpenBail(ValueError):
+    """The opening of a bail is not closed all round."""
+
+
+def _reach(metal: trimesh.Trimesh, bail: Bail) -> np.ndarray:
+    """From the middle of the opening to the metal, along BAIL_RAYS directions in the opening's plane, straight up first."""
+    c, k = np.asarray(bail.centre, float), 'XYZ'.index(bail.axis)
+    turn = np.linspace(0, 2 * np.pi, BAIL_RAYS, endpoint=False)
+    out = np.zeros((BAIL_RAYS, 3))
+    out[:, 2 - k], out[:, 1] = np.sin(turn), np.cos(turn)
+    at, ray, _ = metal.ray.intersects_location(np.tile(c, (BAIL_RAYS, 1)), out)
+    away = np.full(BAIL_RAYS, np.inf)
+    np.minimum.at(away, ray, np.linalg.norm(at - c, axis=1))
+    if not np.isfinite(away).all():
+        raise OpenBail(f'the opening at {np.round(c, 2).tolist()} is not closed all round: the chain falls out')
+    return away
+
+
+def bearing_point(metal: trimesh.Trimesh, bail: Bail) -> np.ndarray:
+    """The top of the opening, where the chain or jump ring bears."""
+    return np.asarray(bail.centre, float) + [0, _reach(metal, bail)[0], 0]
+
+
 def check_bail(metal: trimesh.Trimesh, bail: Bail | None) -> list[str]:
     """What is wrong with the way a pendant hangs, measured on its metal: the opening must be closed all round, the
     chain must pass it, and the centre of gravity must lie under it (cad/pendant_hang.py owns the limits)."""
@@ -34,16 +57,11 @@ def check_bail(metal: trimesh.Trimesh, bail: Bail | None) -> list[str]:
         return [f'pendant.bail: the opening runs along {bail.axis!r}, not X or Z']
     c, k = np.asarray(bail.centre, float), 'XYZ'.index(bail.axis)
     solid = trimesh_to_manifold(metal)
-    turn = np.linspace(0, 2 * np.pi, BAIL_RAYS, endpoint=False)
-    out = np.zeros((BAIL_RAYS, 3))
-    out[:, 2 - k], out[:, 1] = np.sin(turn), np.cos(turn)          # the first ray goes straight up
-    at, ray, _ = metal.ray.intersects_location(np.tile(c, (BAIL_RAYS, 1)), out)
-    away = np.full(BAIL_RAYS, np.inf)
-    np.minimum.at(away, ray, np.linalg.norm(at - c, axis=1))
-    if not np.isfinite(away).all():
-        return [f'pendant.bail: the opening at {np.round(c, 2).tolist()} is not closed all round: the chain falls out']
-    bad, r = [], bail.chain_mm / 2
-    pivot = c + [0, away[0], 0]
+    try:
+        away = _reach(metal, bail)
+    except OpenBail as e:
+        return [f'pendant.bail: {e}']
+    bad, r, pivot = [], bail.chain_mm / 2, c + [0, away[0], 0]
     # the chain lies against the top of the opening; 1 % under its size, to stay off the opening's own facets
     room = manifold3d.Manifold.cylinder(2 * away.max() + 2 * bail.chain_mm, .99 * r, .99 * r, 48, True)
     room = (room.rotate([0, 90, 0]) if k == 0 else room).translate((pivot - [0, r * 1.02, 0]).tolist())

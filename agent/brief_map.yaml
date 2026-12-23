@@ -13,19 +13,25 @@ everything:                    # said for every piece
   order_of_building: ['agent/METHOD.md#5. Build in layers and look after each one?Coarse', 'agent/METHOD.md#6. Finish']
   photo:                       # reading the photo, before any geometry
     - engine/bench/cutout.py
+    - engine/bench/openings.py
+    - engine/bench/repeats.py
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/views.py
     - engine/bench/trace.py
   compare:                     # after each layer, and before the sign-off
     - engine/bench/look.py
+    - engine/bench/lens.py
     - engine/bench/edges.py
+    - engine/bench/break_through.py
     - engine/bench/checklist.py
+    - engine/bench/quick_check.py
   clean:                       # what makes a built skin castable and printable
     - engine/bench/crevices.py
     - engine/bench/tidy.py
     - engine/bench/even_skin.py
     - engine/bench/facets.py
+    - engine/bench/detail_report.py
     - engine/bench/cuts.py
   versions:
     - engine/bench/versions.py
@@ -37,7 +43,7 @@ stones:                        # when an element or the piece carries stones
   tools: ['engine/bench/stone_plan.py#plan', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, finished, judging, know, lessons, piece, reading, refs, safe_yaml, vocabulary]
+left_out: [brief, finished, judging, know, lessons, piece, reading, refs, safe_yaml, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -54,7 +60,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
       - 'agent/CHECKLIST.md#Worn?Ring'
       - 'agent/CHECKLIST.md#Worn?scratches'
-    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py']
+    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py']
   ring.band:
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Thin fashion shank'
@@ -119,15 +125,16 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-061'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-027'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-093'
-    hangs: ['agent/CHECKLIST.md#Worn?Bracelet, bangle, chain']
+    hangs: ['agent/skills/necklaces.md#Does it hang right', 'agent/CHECKLIST.md#Worn?Bracelet, bangle, chain']
     bought:
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
     skills: [agent/skills/necklaces.md]
-    tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight']
+    tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py']
   pendant:
     hangs:
+      - 'agent/skills/necklaces.md#Does it hang right'
       - 'agent/CHECKLIST.md#Worn?Pendant'
       - 'knowledge/expert/design_vocabulary/proportions.yaml#non_ring.bail_opening'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-042'
@@ -137,14 +144,15 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-02']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.hidden']
     skills: [agent/skills/pendants.md]
-    tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py']
+    tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py', 'engine/bench/hanging.py']
   earring:
     comfort:
       - 'agent/CHECKLIST.md#Worn?Earrings'
       - 'knowledge/expert/sizing_findings/earring_findings.csv#lobe_thickness'
     floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.{karat}']
     skills: [agent/skills/prongs_and_studs.md]
-    tools: ['engine/cad/earring_post.py', 'engine/cad/earring_build.py']
+    tools: ['engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py']
+    hangs: ['agent/skills/necklaces.md#Does it hang right']
   earring.stud:
     sizes: ['knowledge/expert/sizing_findings/earring_findings.csv#post_dia_standard_0p76']
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-09', 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-10']
@@ -156,17 +164,19 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.drop_earring']
     tools: ['engine/findings.py#french_hook', 'engine/bench/pearls.py']
   earring.huggie:
-    closes: ['knowledge/expert/sizing_findings/earring_findings.csv#huggie_stuller_20120', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_id_range', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
+    closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_stuller_20120', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_id_range', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
     tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   earring.hoop:
-    closes: ['knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_tube_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
+    closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_tube_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
     tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   brooch:
     closes:
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-110'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
-    tools: ['engine/joints/hinge.py']
+    bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
+    skills: [agent/skills/pendants.md]
+    tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
 # rules, by the order of agent/KNOWLEDGE.md; where that order ties, `why` says what settles it. `rules` and `over` are
@@ -236,7 +246,6 @@ parts:
     fine: true
     rules:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Halo'
-      - 'knowledge/expert/design_vocabulary/taxonomy.yaml#heads.head.halo'
     skills: [agent/skills/heads.md]
     tools: ['engine/seats.py#halo_head', 'engine/bench/cluster.py']
   - match: [head.cluster, head.flower_cluster]

@@ -5,7 +5,9 @@
   "casting: flow: 1 masses need their own feeder (0 severe)"
  ],
  "grams": 1.976,
- "faces": 218652,
+ "findings": [],
+ "remarks": [],
+ "faces": 218632,
  "size_mm": [
   19.82,
   9.53,
@@ -17,6 +19,7 @@
   "problems": [],
   "rows": [
    {
+    "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
      0.9,
@@ -48,53 +51,71 @@
    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
   ]
  },
+ "files": {
+  "stl": "ring008_ring_US7.04_18Y_v1_mm.stl",
+  "3dm": "ring008.3dm",
+  "pdf": "ring008_spec.pdf",
+  "manifest": "ring008_manifest.json"
+ },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.043,
+    "mm": 0.679,
     "at": [
-     1.85,
-     0.0,
-     -8.93
+     0.71,
+     -1.39,
+     10.36
     ]
    },
    "wire": {
-    "mm": 0.607,
+    "mm": 0.656,
     "at": [
-     1.29,
-     2.06,
-     9.17
+     2.5,
+     0.63,
+     8.92
     ]
    },
    "gap": {
-    "mm": 0.29,
+    "mm": 0.289,
     "at": [
-     -2.19,
-     1.14,
-     9.51
+     2.2,
+     -1.15,
+     9.54
     ]
    },
    "detail": {
-    "mm": 0.213,
+    "mm": 0.206,
     "at": [
-     -5.44,
-     -0.16,
-     7.82
+     -5.45,
+     0.16,
+     7.8
     ]
    },
    "spot": {
-    "mm": 0.566,
+    "mm": 0.638,
     "at": [
-     -2.2,
-     0.58,
-     9.0
+     1.18,
+     0.89,
+     9.19
     ]
    },
    "size_mm": [
     19.82,
     9.53,
     20.22
-   ]
+   ],
+   "cut": {
+    "mm": 0.319,
+    "at": [
+     0.03,
+     -3.68,
+     9.25
+    ],
+    "open_deg": 90,
+    "surface_mm": 0.69,
+    "depth_mm": 0.254
+   },
+   "unmeasured_cuts": []
   },
   "printers": {
    "asiga_max_x27": {
@@ -102,7 +123,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
@@ -110,7 +131,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
@@ -118,7 +139,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
@@ -126,7 +147,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "dws_xfab": {
@@ -134,7 +155,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
@@ -142,11 +163,11 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
@@ -154,11 +175,11 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
@@ -166,7 +187,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -174,7 +195,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
@@ -182,11 +203,11 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -307,6 +328,21 @@
    }
   }
  },
+ "weight": {
+  "cast_g": 1.976,
+  "stones_g": 0.012,
+  "total_g": 1.988,
+  "polished_g": 1.932,
+  "polished_g_range": [
+   1.917,
+   1.946
+  ],
+  "melt_g": [
+   3.952,
+   4.347
+  ]
+ },
+ "lightweight_reason": "no lighter safe option than recommended",
  "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
@@ -315,6 +351,41 @@
    "shoulders: the photo's strands taper to a crisp point onto a smooth shank; the build's stay wide and end in a blunt Y with grooves and ripples",
    "strand section: crowned and soft in the photo, flat-topped with a hard inner edge in the build",
    "end prongs: merged into the frame in the photo, only touching it in the build"
+  ],
+  "build": "1648089a8f87"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": null,
+  "yes": 3,
+  "of": 3,
+  "same_piece": true,
+  "wrong": [
+   [],
+   [],
+   []
+  ],
+  "weak": [
+   [
+    "Two wavy rails forming the eye frame (WEAK, main)",
+    "Shoulders where the rails meet the shank (WEAK, main)"
+   ],
+   [
+    "Cross-section of the frame strands (WEAK, minor)",
+    "Left junction of frame and shank (WEAK, minor)",
+    "Right junction of frame and shank (WEAK, minor)"
+   ],
+   [
+    "Rail cross-section and edges (WEAK, minor)",
+    "Rail junctions at the shoulders (WEAK, main)",
+    "Band at the shoulders (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "Clean up the two shoulders: taper the rails to crisp points that flow smoothly onto the shank, with the lower rail sweeping over the right shoulder to a sharp tip, and remove the step and lump in the outline.",
+   "the frame-to-shank junctions, the right one first: the lower strand should run over the upper one and end in a clean sharp point on the shoulder, without the blended lump and notch; then give the left strand tips the same crisp separation.",
+   "the rail junctions at both shoulders: keep the lower rail as a clean separate strand over the upper one, tapering to a sharp tip on the band, and remove the soft lump and step there."
   ],
   "build": "1648089a8f87"
  }

@@ -76,6 +76,20 @@ def test_no_sketch_needed_when_every_part_has_a_builder():
 
 
 test_no_sketch_needed_when_every_part_has_a_builder()
+def test_a_brooch_is_refused_before_anything_is_paid():
+    from types import SimpleNamespace as NS
+    job.refuse_without_fittings(NS(piece=NS(category='pendant', type='pendant.charm')))
+    try:
+        job.refuse_without_fittings(NS(piece=NS(category='pendant', type='brooch.pin')))
+    except RuntimeError as e:
+        assert 'pin and a catch' in str(e), e
+    else:
+        raise AssertionError('a brooch would be cast with a bail')
+
+
+test_a_brooch_is_refused_before_anything_is_paid()
+
+
 def test_full_cad_never_falls_back():
     with tempfile.TemporaryDirectory() as tmp:
         try:

@@ -10,6 +10,7 @@ is known speaks against it". Page: agent/skills/machines.md.
 """
 from __future__ import annotations
 
+import contextlib
 
 import numpy as np
 import yaml
@@ -17,9 +18,10 @@ import yaml
 import castability
 import printers
 
-from . import cuts
+from . import cuts, side_by_side
 
 CASTING_YAML = printers.PROFILES_YAML.with_name('casting_machines.yaml')
+SAMPLING_GB_PER_MFACE = 1.5   # one more sampling of the skin beside (measured: rehearsal_r1)
 SEEDS = 3                    # samplings of the skin that a crevice is looked for in
 BORDERLINE = 0.5             # `too_fine` also names crevices of this share of the smallest patch that counts: the next mesh
                              # of the same piece (written, read, simplified) may put them over it
@@ -126,17 +128,29 @@ def _grooves(F, graph, width, mask, min_area=castability.MIN_PATCH_AREA) -> list
     return sorted(out, key=lambda g: g['mm'])
 
 
-def _all_grooves(metal, order, first=None, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
+def _all_grooves(metal, first=None, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
     """`_grooves` over SEEDS samplings of the skin, narrowest first, each place once. A crevice between a bead and a wall
     covers about as much as the smallest patch that counts, so one sampling finds it and the next does not: the same
-    file was a yes and a no on seven printers. first: the thickness field already measured (seed 0)."""
-    found = []
-    for seed in range(SEEDS):
-        field = first if seed == 0 and first is not None else castability.analyse(
-            metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')), scale=1.0, seed=seed)[1]
+    file was a yes and a no on seven printers. first: the thickness field already measured (seed 0).
+    The metal is read once and only its skin is sampled: a whole `castability.analyse` for each sampling read a pave ring
+    of 1.6 M faces three times over, and measured walls and flow that nobody asked for."""
+    # not metal.triangles, which the mesh would keep: 0.14 GB that is needed only here
+    bodies = castability.solid_bodies(metal.vertices.view(np.ndarray)[metal.faces])
+
+    def sampled(seed: int) -> list[dict]:
+        field = first if seed == 0 and first is not None else castability.skin_samples(bodies, seed=seed)[0]
         width, cosine = _outside_widths(field)
         mask = (width < 2 * GAP_REACH_MM - 1e-6) & (cosine < FACING['detail'])
-        found += _grooves(field, castability.sample_graph(field), width, mask, min_area)
+        return _grooves(field, castability.sample_graph(field), width, mask, min_area)
+
+    # the samplings are independent: the later ones run beside the first where there is memory for them
+    gb = SAMPLING_GB_PER_MFACE * len(metal.faces) / 1e6
+    with contextlib.ExitStack() as running:
+        later = [running.enter_context(side_by_side.start(lambda s=s: sampled(s), f'sampling {s}', gb))
+                 for s in range(1, SEEDS)]
+        found = sampled(0)
+        for branch in later:
+            found += branch.result()
     out = []
     for g in sorted(found, key=lambda g: g['mm']):
         if all(np.linalg.norm(np.subtract(g['at'], h['at'])) > SAME_PLACE_MM for h in out):
@@ -149,7 +163,7 @@ def too_fine(metal, order, limit_mm: float) -> list[dict]:
     narrowest and takes minutes; this takes one. limit_mm: twice the pixel of the printer that says no (its 'why' gives
     the figure). Most are chance crevices between a bead, a seat and a wall: close or widen them, then ask again. Open V
     cuts are left out (`cuts.find` lists them): `crevices.close` fills what is named here, and must not fill an engraving."""
-    found = _all_grooves(metal, order, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
+    found = _all_grooves(metal, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
     return [g for g in found if g['mm'] < limit_mm]
 
 
@@ -310,7 +324,7 @@ def table(metal, order, field=None) -> dict:
                 'casting_process': {p: dict(refused) for p in data['process_floor']},
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
-    measures['detail'] = next(iter(_all_grooves(metal, order, field)), None)
+    measures['detail'] = next(iter(_all_grooves(metal, field)), None)
     found, unmeasured = cuts.find(metal)
     coarsest = max(limit['detail'][0] for p in machines.values() if 'detail' in (limit := printer_limits(p)))
     measures['cut'] = next(iter(found), None)
@@ -322,13 +336,21 @@ def table(metal, order, field=None) -> dict:
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
 
 
+def usable_printers(answers: dict) -> list[str]:
+    """The printers whose pattern casting can also fill. A printer's own `yes` says only that it can print the piece: a wax
+    printer is no use to a piece that fills from resin alone. answers: `table`."""
+    patterns = pattern_machines()
+    return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
+            if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
+
+
 def no_route(answers: dict) -> list[str]:
     """Why nobody can make the piece: 'castable' names a machine, so a piece needs a printer whose pattern a casting
     machine can fill. Empty when there is such a pair. answers: `table`."""
     patterns = {n: p['pattern'] for n, p in pattern_machines().items()}
     filled = {p for p, a in answers['casting_process'].items() if a['answer'] == 'yes'}
     printed = {patterns[n] for n, a in answers['printers'].items() if a['answer'] == 'yes'}
-    if printed & filled and any(a['answer'] == 'yes' for a in answers['casters'].values()):
+    if usable_printers(answers) and any(a['answer'] == 'yes' for a in answers['casters'].values()):
         return []
     def why(answered) -> str:
         return '; '.join(sorted({w for a in answered for w in a['why']})[:3])

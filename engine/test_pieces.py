@@ -149,8 +149,10 @@ def fake_modules(**more):
 
 
 def test_piece_without_cad_goes_to_a_person():
-    """No CAD builder for the category: the honest reason is on record, nothing is bought and no AI mesh goes out."""
-    with fake_modules():
+    """No CAD builder for the category (each has one now: here they are taken away): the honest reason is on record,
+    nothing is bought and no AI mesh goes out."""
+    ring_only = NS(BUILDERS={'ring': J.module('cad.categories').BUILDERS['ring']})
+    with fake_modules(**{'cad.categories': ring_only}):
         for name in ('bracelet', 'bangle', 'necklace', 'pendant', 'earrings'):
             spec, _, size = ORDERS[name]
             photo, cache = T.setup(TMP)

@@ -96,22 +96,44 @@ def _finding_solid(name: str, mesh: trimesh.Trimesh):
         raise ValueError(f'fill check: finding {name} ({len(mesh.faces)} faces): {e}') from e
 
 
+def held_findings(metal_solid, findings) -> tuple[list, list[str]]:
+    """(solids of the bought parts that hang together with the metal, names of those that float). A part is held when it
+    touches the metal or another held part, so a chain of bought parts counts and a loose one holds nothing."""
+    loose = [(name, _finding_solid(name, mesh)) for name, mesh in findings]
+    held, reach = [], [metal_solid]
+    while reach:
+        holder = reach.pop()
+        touching = [f for f in loose if f[1].min_gap(holder, TOUCH_MM) < TOUCH_MM]
+        loose = [f for f in loose if f not in touching]
+        held += [solid for _, solid in touching]
+        reach += [solid for _, solid in touching]
+    return held, [name for name, _ in loose]
+
+
 def fill_problems(metal: trimesh.Trimesh, fills, findings=()) -> list[str]:
-    """What is wrong with the fills. findings: bought parts in place, (name, mesh): a fill that touches one is held."""
+    """What is wrong with the fills. findings: bought parts in place, (name, mesh): a fill that touches one is held, if
+    that part is itself held by the metal (directly or through other bought parts)."""
     import seats
     if not len(fills):
         return []
-    solid, out = seats.trimesh_to_manifold(metal), []
-    holders = [solid, *(_finding_solid(name, mesh) for name, mesh in findings)]
-    for name, mesh in fills:
-        material(name)                                                        # an unknown name raises here
-        body = seats.trimesh_to_manifold(mesh)
-        shared = (body ^ solid).volume() / max(body.volume(), 1e-9)
-        if shared > LAID_IN:
-            out.append(f'fill {name}: {100 * shared:.0f} % of it lies in solid metal: cut its cell first')
-        elif all(body.min_gap(holder, TOUCH_MM) >= TOUCH_MM for holder in holders):
-            out.append(f'fill {name}: touches no metal and no finding within {TOUCH_MM} mm')
-    return out
+    solid = seats.trimesh_to_manifold(metal)
+    held, floating = held_findings(solid, findings)
+    return [said for fill in fills for said in fill_problem(solid, held, floating, fill)]
+
+
+def fill_problem(solid, held, floating, fill) -> list[str]:
+    """One fill's. solid: the metal, or all of it near the fill; held, floating: `held_findings` of the WHOLE metal."""
+    import seats
+    name, mesh = fill
+    material(name)                                                            # an unknown name raises here
+    body = seats.trimesh_to_manifold(mesh)
+    shared = (body ^ solid).volume() / max(body.volume(), 1e-9)
+    if shared > LAID_IN:
+        return [f'fill {name}: {100 * shared:.0f} % of it lies in solid metal: cut its cell first']
+    if shared <= 0 and all(body.min_gap(holder, TOUCH_MM) >= TOUCH_MM for holder in (solid, *held)):    # an overlap is a touch
+        loose = f' (not counted, they float themselves: {", ".join(floating)})' if floating else ''
+        return [f'fill {name}: touches no metal and no finding within {TOUCH_MM} mm{loose}']
+    return []
 
 
 def fill_table(fills) -> list[tuple[str, trimesh.Trimesh, dict]]:

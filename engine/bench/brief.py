@@ -21,7 +21,7 @@ from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
 from .refs import BrokenRef, Line, follow, rank
 
-LONGEST = 400                               # characters of one quoted line
+LONGEST = 380                               # characters of one quoted line
 SIMILAR = 3                                 # finished pieces shown
 KIND_PARTS = (('recipe', 'How it is put together'), ('sizes', 'Sizes'), ('shank', 'Shank'), ('floors', 'Floors'), ('weight', 'Weight'),
               ('hangs', 'How it hangs'), ('closes', 'How it closes'), ('comfort', 'Comfort'), ('bought', 'Bought, not cast'),

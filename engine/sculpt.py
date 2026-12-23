@@ -42,14 +42,9 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 from skimage.morphology import convex_hull_image
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import judge as _judge
-    import karat as _karat
-    import lighten as L
-except ImportError:  # pragma: no cover
-    from . import judge as _judge
-    from . import karat as _karat
-    from . import lighten as L
+import judge as _judge
+import karat as _karat
+import lighten as L
 
 # --- Rules (designer evidence in the module docstring) ---------------------------------------------------------
 # wall: metal left under every visible face (the sculpted skin); rail: behind side faces (ring edges).

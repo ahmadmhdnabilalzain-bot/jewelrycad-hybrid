@@ -67,6 +67,11 @@ Mistakes already made:
 - **Drops move.** Closed eye through closed staple, 0.6 mm wire, 1.24 mm inside, so 0.32 mm free all round. On a ring of drops
   check the inner corners of the neighbours' bezels too: they meet long before the fronts do. Give `sign_off` an
   `assembly` (parts, bought pin, links): it proves that nothing touches and nothing comes away.
+- **Look at the links again in the lightweight version.** A wider bore behind the collar cut the inner leg of every staple
+  open. The front looked the same and only `holds:` in the sign-off said it. Give the whole staples back after the hollow is
+  cut. `cad.bracelets.check.link_failures(piece.assembly)` tells it in minutes, before the long sign-off.
+- **Show the drops' faces.** Readers call a deep bezel a drum: a cup of 1.05 mm was enough for a 3 mm stone. Turn the side
+  drops towards the eye as they hang in the photo; their staples stay square to the collar.
 - **Hanging:** the loop goes over the centre of mass in depth, or the face nods. Check it with `pendant_hang`.
 - **Clip bail:** body and gate with three knuckles, 0.3 mm free everywhere, a bought pin. Its spring or snap is not cast.
   Seen from the front it shows only a thin seam and two pin heads: put the pivot behind the front face, the tongue on the
@@ -75,7 +80,13 @@ Mistakes already made:
 - **Spikes:** long ones are cones of their own, laid in as `Piece.fills`. A round stone set upside down is too stubby.
 - **A height field with a hard edge tears the skin** into saw teeth. Smooth the drawn field by about one marching step first.
 - **Behind a deep bed (an eye, a nose) the wall gets thin** where the hollow does not know the bed: thicken it there.
-- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
+- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material='ruby_cz')` ([page](colour_and_finish.md)).
+- **Mixed pavé that readers accept:** click the large stones one by one, carry the same large sizes round the turned side,
+  and let `bench.pave` fill only what stays open, with two or three small sizes. Even small stones were named wrong by two
+  readers of three; the mixed coat passed all three with fewer stones (190 against 225). `pave.SQUEEZE_MM` at half its 0.30
+  keeps the fillers from pushing the large ones apart; at 0 the rows get holes. A field's least size decides how many come.
+- **Girdles too close are only a line in `report['problems']`** ("two girdles are 0.031 mm apart"); the sign-off does not
+  refuse them. Take the smaller stone of every pair under 0.05 mm out before the beads are set; grains fill its place.
 - **Hundreds of coarse grains fail the whole piece.** The detail check looks at the 95th percentile, and grains are most of the
   curved skin. Turn each pin as one profile: 24 sides, 9 degrees a step over the dome, no seam between pin and dome.
 - Merge facets at 0.0005 mm: at 0.002 mm the skin's facets grew past the printer's 0.1 mm.
@@ -137,11 +148,27 @@ Mistakes already made:
   fill, its seat a cut 0.06 mm larger, a cast peg holds it. A drop pearl on a bought pin is a fill held by the finding.
 - **Lay the plumage with `bench.feathering` from the start.** Cells cut by colour read as blobs: three of three readers named it.
 - **A head made of one pearl still needs its beak and brow** as forms of their own; a smooth ball with a knob reads as a button.
-- Plumage read as polka dots by 3 of 3 readers (rehearsal_r2): short upright leaves with gold all round. Make leaves at
-  least twice the row pitch long, nearly touching side by side, and turned to follow the body.
+- **Plumage that reads as feathers** (rehearsal_r2; short upright leaves read as polka dots to every reader): leaves at least
+  twice the row pitch long and a little wider than the column pitch (24 x 56 px on 22 x 27), `rows(flow=flow_along(strokes))` with
+  strokes drawn root to tip down the photo, `lift` about 0.35 mm, `rim_mm` 0.18, colours read at each leaf's open part,
+  `None` for the gold fringe, `back=` for the far side. The bird's step takes about 150 s and 5 GB: run no other heavy job beside it.
 - A spare block over the perch also swallowed the tail behind it: spare the parts themselves, then look at the front.
 
 ## A flat plate with openings (`bench.flat_plate`)
 `flat_plate(outline, thickness, holes=(...), round=.2)`: traced (x, y) loops in mm, both faces' edges rounded. It refuses
 a sheet or web under 0.5 mm (filigree sheet: `floor=.25`) and an opening under 0.4 mm. Domed or blended into other metal:
 use `bench.prism.Prism` with `bench.forms`. Test: `engine/bench/test_flat_plate.py`.
+
+## The pin of a brooch (`bench.pin_catch`)
+
+Its first page shows the run and names the source of every number. Test: `engine/bench/test_pin_catch.py`.
+
+1. **Finish the back first**, then `closure(host)`, `fit(host)`, and `failures(metal)` on the finished casting. It swings the
+   stem to 90 degrees and names the part and the angle where something is in the way.
+2. **Only the two pads are cast.** Joint, rivet, stem and catch are bought: `findings=c.findings()` puts them in the 3DM,
+   `c.bought` is the order. Say in the remarks: solder joint and catch in line, rivet the stem in last, away from the heat.
+3. **Place.** Without `at` the pin lies 1 mm over the centre of weight, so the brooch does not tip forward. The back must be
+   26.4 mm long along the pin (shortest pin back 25.4, 0.5 at each end); a shorter one is refused with the missing number.
+4. **Measure the bought joint and catch** before casting: no source gives their sizes, the drawn ones are stand-ins.
+5. **On a hollow back the pads become posts** (`dims['pad_tallest']`): 5 mm posts in a 0.6 mm dome gave two masses that need
+   their own feeder. Move the pin nearer the rim or a rib, or give the feeders' places in the remarks.

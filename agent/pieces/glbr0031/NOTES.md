@@ -7,6 +7,9 @@
 7. Clasp: U spring rooted in the short box; its step stands behind a tab in the long box; press the thumb piece 0.6 mm to pull it out. The step is lower behind the tab than in the photo, or the bend would not pass out.
 8. Safety: strap on a bought 0.8 mm riveted pin; its hidden peg stands inside the U spring, so the tongue cannot leave if the spring tires. Its closing snap is adjusted at the bench. The spring is short: work-harden it.
 9. Still different: harder, chamfered edges instead of the photo's soft ones; claws show less over the stones; stone tables sit about 0.3 mm lower; thumb piece and knuckles simpler; short box recess 0.45 mm, shallower than in the photo.
-10. Setting: seats are cut for the stones as drawn; claws are pushed over the four corners; the short box's floor closes the back of one stone (as in the photo), harder to clean.
+10. Setting: the 31 zirconias are cast in place (order: cz, before casting). Claws stay as drawn, closed over the corners; seats are the stone + 0.03 mm (ST-E04).
+11. Casting change: the short box's floor has a 2.48 mm hole under the culet (0.45 x stone, ST-E08); the photo's panel is closed. Without it the investment cannot reach the 31st stone (CIP-031/032). The other 30 are open below.
+12. Diamonds of 5.5 mm need another claw: in place the limit is 3 mm (ST-E05), and for a setter less than 0.45 mm of claw stands beside the girdle. Said on the spec sheet.
+13. Risk: rose gold with stones in place cracks stones when quenched early (CIP-050). Cast one test link first.
 
-**Scoreboard:** castable NO (26.86 g standard, - g lightweight, printers 9/10, casters 10/10); same piece 3/3 by the card; worst: clasp box panel; no room for claws beside the princesses.
+**Scoreboard:** castable YES, stones cast in place (26.79 g standard, no lightweight: "no lighter safe option than recommended", printers 9/10, casters 10/10); same piece 3/3 by the card, judged before the hole in the clasp floor; worst: clasp box panel.

@@ -1,0 +1,219 @@
+"""The checks that stop builds most often, in about a minute, at the sign-off's own limits.
+
+    uv run --no-sync python -m bench.quick_check ../agent/pieces/<id>/build.py photo.jpg     # from engine/
+    rep = quick_check(piece);  rep.refused, rep.thin, rep.seconds                            # piece: bench.piece.Piece
+
+Run it after every change; `checklist.sign_off` decides. Each check calls the function sign_off calls and holds no limit of
+its own, so what is refused here is refused there; what passes here has only passed these checks (NOT_CHECKED lists the
+rest). Every place is named: which casting, and the fill or bought part nearest to it.
+"""
+from __future__ import annotations
+
+import re
+import sys
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+
+import castability
+import export
+import final_check
+import seats
+from cad import quality
+
+from . import checklist, finish, machines
+from .piece import Piece
+
+NOT_CHECKED = (
+    'export: open edges and pinches of the written STL, and what closing them adds to the metal; the 3DM and the spec sheet',
+    'size and weight: ring size, band, bracelet or earring length, grams',
+    'stones: seats, whether they are held, their count and the order of setting',
+    "a pendant's bail and how it hangs; a bracelet's links",
+    'surface (lumps, polish) and content of the quality gate',
+    'V cuts, and crevices that only the second and third sampling of the skin find (machines)',
+    'the lightweight version; whether it is the piece in the photo')
+PLACE = re.compile(r'[(\[](-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)[)\]]')      # how every check writes a place
+
+
+@dataclass
+class QuickReport:
+    refused: list[str] = field(default_factory=list)      # each one also stops sign_off
+    thin: list[str] = field(default_factory=list)         # thinner than a casting process fills, but not refused by itself
+    seconds: dict[str, float] = field(default_factory=dict)
+
+
+# ------------------------------------------------------------------------------------------------- naming a place
+
+class Places:
+    """Which casting a place lies on, and the fill or bought part nearest to it."""
+
+    def __init__(self, piece: Piece):
+        metal = piece.metal
+        edges = np.asarray(metal.faces)[:, [0, 1, 1, 2]].reshape(-1, 2)
+        n = len(metal.vertices)
+        self._casting = connected_components(coo_matrix((np.ones(len(edges)), edges.T), shape=(n, n)), directed=False)[1]
+        self._count = np.bincount(self._casting)
+        self._metal = cKDTree(metal.vertices)
+        self._names = [f'fill {i} {name}' for i, (name, _) in enumerate(piece.fills, 1)]
+        self._names += [f'bought part {name}' for name, _ in piece.findings]
+        parts = [mesh.vertices for _, mesh in (*piece.fills, *piece.findings)]
+        self._owner = np.repeat(np.arange(len(parts)), [len(p) for p in parts])
+        self._parts = cKDTree(np.concatenate(parts)) if parts else None
+
+    def name(self, at) -> str:
+        body = self._casting[self._metal.query(at)[1]]
+        rank = 1 + int((self._count > self._count[body]).sum())
+        said = f'body {rank} of {int((self._count > 0).sum())} by faces'
+        if self._parts is None:
+            return said
+        gap, near = self._parts.query(at)
+        return f'{said}, {gap:.1f} mm from {self._names[self._owner[near]]}'
+
+    def named(self, line: str) -> str:
+        """The line with every place in it named."""
+        return PLACE.sub(lambda m: f'{m[0]} [{self.name([float(v) for v in m.groups()])}]', line)
+
+
+# ----------------------------------------------------------------------------------------------------- the checks
+
+def stray_and_overlap(piece: Piece) -> list[str]:
+    """Stray bodies, sealed hollows, metal counted twice: on the mesh welded as an STL reader welds it."""
+    results = final_check.check_bodies(export.snap_weld(piece.metal), checklist.expected(piece.order, piece.photo_stones))
+    return [r.line() for r in results if not r.ok]
+
+
+def coarse_turns(metal: trimesh.Trimesh) -> list[str]:
+    """The gate's detail check. The one place to change when there is a detail report per casting."""
+    return [f'quality gate: {quality.reject_text(r)}' for r in quality.detail_check(metal)['rejects']]
+
+
+def _near(solid: m3d.Manifold, bounds: np.ndarray) -> m3d.Manifold:
+    """The metal inside a box wide enough that whatever finish.fill_problem measures there is unchanged."""
+    lo, hi = bounds[0] - 2 * finish.TOUCH_MM, bounds[1] + 2 * finish.TOUCH_MM
+    return solid ^ m3d.Manifold.cube(tuple(hi - lo)).translate(tuple(lo))
+
+
+def _fill_problem(solid: m3d.Manifold, number: int, fill: tuple, held: list, floating: list[str]) -> list[str]:
+    at = ', '.join(f'{v:.2f}' for v in fill[1].bounds.mean(0))
+    return [f'{said} (fill {number} of the list, middle at ({at}))'
+            for said in finish.fill_problem(solid, held, floating, fill)]
+
+
+def _fills_in(solid: m3d.Manifold, numbered: list[tuple[int, tuple]], held: list, floating: list[str]) -> list[str]:
+    """held, floating: the bought parts, told apart on the whole piece. Divided by place until one fill is left with the metal round it: a boolean against the whole piece per fill is
+    most of the time sign_off spends here. A box without any metal keeps the metal it was cut from."""
+    bounds = np.array([mesh.bounds for _, (_, mesh) in numbered])
+    box = np.array([bounds[:, 0].min(0), bounds[:, 1].max(0)])
+    cropped = _near(solid, box)
+    solid = solid if cropped.is_empty() else cropped
+    if len(numbered) == 1:
+        return _fill_problem(solid, *numbered[0], held, floating)
+    axis = int(np.ptp(box, 0).argmax())
+    long = np.ptp(bounds, 1)[:, axis] > np.ptp(box, 0)[axis] / 2        # one long fill would keep its half's box whole
+    order = np.argsort(bounds.mean(1)[:, axis])
+    order = order[~long[order]]
+    parts = [[i] for i in np.flatnonzero(long)] + [half for half in np.array_split(order, 2) if len(half)]
+    return [said for part in parts for said in _fills_in(solid, [numbered[i] for i in part], held, floating)]
+
+
+def buried_or_loose(piece: Piece) -> list[str]:
+    """finish.fill_problems for each fill, which names it by its number and place."""
+    if not piece.fills:
+        return []
+    solid = seats.trimesh_to_manifold(piece.metal)
+    return _fills_in(solid, list(enumerate(piece.fills, 1)), *finish.held_findings(solid, piece.findings))
+
+
+def _thin_patches(cast: dict, level: str) -> list[dict]:
+    return [x for x in cast['checks'].get('thickness', {}).get('locations', []) if x['level'] == level]
+
+
+def _patch_line(patch: dict) -> str:
+    return (f"{patch['class']} {patch.get('kind', 'patch')} {patch['thickness_mm']:g} mm, floor {patch['floor_mm']:g} mm, "
+            f"at {patch['centre']}")
+
+
+def _gauges(piece: Piece, cast: dict, karat: int) -> list[str]:
+    """What castability refuses: the reasons, the gate's rejects with their places, and the thin places it leaves out."""
+    gate = quality.gauge_check(piece.metal, piece.order.kind, karat, cast)
+    told = {str(r['where']) for r in gate['rejects']}
+    return (checklist.casting_failures(cast) + [f'quality gate: {quality.reject_text(r)}' for r in gate['rejects']]
+            + [f'casting: thickness: {_patch_line(x)}' for x in _thin_patches(cast, 'fail') if str(x['centre']) not in told])
+
+
+def _machine_answers(measures: dict) -> dict:
+    """machines.table's answers from one sampling of the skin and without the V cuts: those only add reasons to say no."""
+    data = machines.casting_data()
+    sections = {p: machines.judge_section(measures, p, data) for p in data['process_floor']}
+    return {'casting_process': sections,
+            'printers': {n: machines.judge_printer(measures, p, sections[p['pattern']])
+                         for n, p in machines.pattern_machines().items()},
+            'casters': {m['id']: machines.judge_caster(measures, m, sections) for m in data['machines']}}
+
+
+def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
+    """(refused, thin): walls and wires under the casting floors, or that no printer and casting machine can make.
+    `machines` names only the thinnest wall and wire; thin: the other patches (no tips) under what the best process
+    fills, among the 25 that castability lists."""
+    karat = int(piece.order.karat.rstrip('k'))
+    cast, skin = castability.analyse(piece.metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0)   # mm
+    refused = _gauges(piece, cast, karat)
+    if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
+        return refused, []
+    refused += machines.no_route(_machine_answers(machines.measure(skin)))
+    fills = min(floor['filigree_mm'][0] for floor in machines.casting_data()['process_floor'].values())
+    return refused, [_patch_line(x) for x in _thin_patches(cast, 'warn')
+                     if x.get('kind') != 'tip' and x['thickness_mm'] < fills]
+
+
+# ------------------------------------------------------------------------------------------------------- the run
+
+def quick_check(piece: Piece, tell: Callable[[str], None] = lambda line: None) -> QuickReport:
+    """tell: is given each finding as soon as it is known, the quick checks first."""
+    rep, places = QuickReport(), Places(piece)
+
+    def named(lines: list[str]) -> list[str]:
+        return [places.named(line) for line in lines]
+    checks = {'bodies and overlap': lambda: (named(stray_and_overlap(piece)), []),
+              'coarse turns': lambda: (named(coarse_turns(piece.metal)), []),
+              'fills': lambda: (buried_or_loose(piece), []),                   # each names itself
+              'thin metal': lambda: map(named, thin_metal(piece))}
+    for name, check in checks.items():
+        started = time.time()
+        refused, thin = check()
+        rep.seconds[name] = round(time.time() - started, 1)
+        rep.refused += refused
+        rep.thin += thin
+        tell(f'{name}: {"refused" if refused else "ok"} ({rep.seconds[name]:.0f} s)')
+        for line in refused:
+            tell(f'  REFUSED {line}')
+        for line in thin:
+            tell(f'  thin    {line}')
+    return rep
+
+
+def main(build_py: str, photo: str) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+    from bench_exam import load_build
+    started = time.time()
+    piece = load_build(Path(build_py).resolve().parent)(Path(photo).resolve())
+    print(f'built in {time.time() - started:.0f} s: {len(piece.metal.faces):,} faces', flush=True)
+    rep = quick_check(piece, lambda line: print(line, flush=True))
+    print(f'{len(rep.refused)} refused in {sum(rep.seconds.values()):.0f} s'
+          + ('' if rep.refused else ': run the full sign-off, this is not one'))
+    print('\n'.join(['not checked:', *(f'  {what}' for what in NOT_CHECKED)]))
+    return 1 if rep.refused else 0
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        sys.exit('usage: python -m bench.quick_check <piece folder>/build.py <photo>')
+    sys.exit(main(*sys.argv[1:]))

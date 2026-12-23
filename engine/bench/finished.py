@@ -3,6 +3,7 @@
     from bench import finished
     finished.most_like('ring', {'pave.bead_set', 'motif.serpent'}, without=('the_piece_under_exam',))
     python -m bench.finished        # the score of the hard set and of the museum pieces (met*)
+    python -m bench.finished --public      # every other piece, one row each, from its sign_off.json
 
 Nothing is listed here by hand. A folder with NOTES.md or sign_off.json is a piece; its family, parts, tools and skills
 are read from NOTES.md, sign_off.json and its python files each time, so a new piece is found by itself.
@@ -19,6 +20,7 @@ import ast
 import json
 import math
 import re
+import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -398,6 +400,9 @@ def _note_lines(lines: list[str], folder: Path) -> Iterator[Line]:
     """What the notes say still differs; a line that only opens a list gives the list's items."""
     opened = False
     for i, line in enumerate(lines):
+        if line.startswith('**Scoreboard:**'):              # a copy of sign_off.json by hand, which goes stale: never quoted
+            opened = False
+            continue
         item = re.match(r'\s*(?:[-*]|\d+\.)\s', line)
         listed = opened and item
         if not listed and HARD.search(line):
@@ -501,6 +506,14 @@ def _museum_set() -> list[str]:
     return sorted(f.name for f in PIECES.glob('met*') if f.is_dir())
 
 
+def _same_stones(data: dict, light: dict) -> bool:
+    """The lighter version carries the standard's stones: records keep their weight, which moves with one stone more or
+    less. A record that says nothing of stones is not refused for it."""
+    whole = data['standard'] if isinstance(data.get('standard'), dict) else data
+    a, b = ((v.get('weight') or {}).get('stones_g') for v in (whole, light))
+    return a is None or b is None or abs(a - b) <= 0.0015          # rounded to 0.001 g each
+
+
 def _both_weights(piece: Finished) -> bool:
     """agent/EXAM.md asks for standard and lightweight; brief 21 lets the reason why not stand for the second."""
     folder = PIECES / piece.id
@@ -510,7 +523,7 @@ def _both_weights(piece: Finished) -> bool:
         return pair
     light = data.get('lightweight')
     if isinstance(light, dict):
-        return light.get('castable') is True
+        return light.get('castable') is True and _same_stones(data, light)
     return bool(data.get('lightweight_reason'))
 
 
@@ -550,5 +563,59 @@ def score_table() -> str:
     return '\n'.join(rows)
 
 
-if __name__ == '__main__':          # python -m bench.finished
-    print(score_table())
+# ---- the other pieces: one row each, read from their records ---------------------------------------------------------
+
+PUBLIC_HEAD = ('| piece | standing | castable | standard g | lightweight g | printers | casters | card | signed | worst |\n'
+               '|---|---|---|---|---|---|---|---|---|---|')
+
+
+def public_ids() -> list[str]:
+    """Every piece that is neither in the hard set nor a museum piece."""
+    scored = {*_hard_set(), *_museum_set()}
+    return [p.id for p in index() if p.id not in scored]
+
+
+def _makers(data: dict, group: str) -> str:
+    table = data.get('machines') or {}
+    answers = table.get(group)
+    if not answers:
+        return '-'
+    if group == 'printers' and table.get('casting_process'):
+        from . import machines                  # only this table needs the measuring code
+        return f'{len(machines.usable_printers(table))}/{len(answers)}'
+    said = [a['answer'] if isinstance(a, dict) else a for a in answers.values()]       # an old record holds the word
+    return f"{said.count('yes')}/{len(said)}"
+
+
+def _lighter(data: dict) -> str:
+    light = data.get('lightweight')
+    if isinstance(light, dict) and light.get('castable') is True:
+        return f"{light['grams']:g}"
+    standing = data.get('castable') is True                          # a refused standard has no lighter one to speak of
+    return 'none safe' if standing and data.get('lightweight_reason') else 'not signed'
+
+
+def _public_row(piece: Finished) -> str:
+    data, _ = _sign_off(PIECES / piece.id)
+    judged = data.get('judged') if piece.judged != 'not judged by the card' else None
+    worst = (judged or {}).get('worst') or data.get('failing') or ['-']
+    cells = [piece.id, _standing(piece), 'withdrawn' if piece.withdrawn else {True: 'yes', False: 'no'}.get(piece.castable, '-'),
+             f'{piece.grams:g}' if piece.grams else '-', _lighter(data), _makers(data, 'printers'),
+             _makers(data, 'casters'), f"{judged['yes']}/{judged['of']}" if judged else '-',
+             'yes' if 'machines' in data else 'old record',
+             str(worst[0] if isinstance(worst, list) else worst)]
+    return '| ' + ' | '.join(c.replace('|', '/').replace('\n', ' ')[:110] for c in cells) + ' |'
+
+
+def public_table() -> str:
+    pieces = {p.id: p for p in index()}
+    names = public_ids()
+    score = _score(names)
+    counts = ', '.join(f'{standing} {len(found)}' for standing, found in score.items())
+    return '\n'.join([f'public pieces: {len(names)}; {counts}', '', PUBLIC_HEAD, *(_public_row(pieces[n]) for n in names)])
+
+
+if __name__ == '__main__':          # python -m bench.finished [--public]
+    if sys.argv[1:] not in ([], ['--public']):
+        raise SystemExit('usage: python -m bench.finished [--public]')
+    print(public_table() if sys.argv[1:] else score_table())
