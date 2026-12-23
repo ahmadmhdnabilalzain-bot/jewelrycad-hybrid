@@ -182,7 +182,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/cad/rows.py | 181 | yes | yes | yes |  |
 | engine/cad/sculpt.py | 1627 | yes | yes | yes |  |
 | engine/cad/shank_crossover.py | 77 | yes | yes | yes |  |
-| engine/cad/shank_designs.py | 56 | yes | yes | yes |  |
+| engine/cad/shank_designs.py | 59 | yes | yes | yes |  |
 | engine/cad/shank_loop.py | 208 | yes | yes | yes |  |
 | engine/cad/shank_star.py | 196 | yes | yes | yes |  |
 | engine/cad/shank_types.py | 164 | yes | yes | yes |  |
@@ -252,7 +252,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/pave_dome.py | 632 | yes | yes | yes |  |
 | engine/pave_extent.py | 85 | yes |  | yes |  |
 | engine/pendant.py | 165 | yes | yes | yes | 22 |
-| engine/petals.py | 549 |  |  |  | 390 |
+| engine/petals.py | 552 |  |  |  | 390 |
 | engine/photo_gate.py | 355 | yes |  | yes |  |
 | engine/photo_map.py | 324 | yes |  | yes |  |
 | engine/pieces.py | 50 | yes |  | yes |  |
