@@ -214,6 +214,7 @@ translation, say so (judgement).
 - **Cast:** the sheet as a plate 0.7 with filigree wire 0.4 standing on it, beads separate, cases hollow
   ([filigree](filigree.md)). **Measure:** wire proud of the plate at least 0.3. **False when:** openwork where the
   original has a backing sheet, or a gold translation not named as one (C).
+- **Build one:** a necklace front (C): one crosswise cylinder case 60 x 12, wall 0.8, end caps with a loop each, 5 rows of filigree scrolls in wire 0.4 on its front, 11 drops of 6 beads 3.0 on separate rings, spacing even. Reads false: a solid bar, drops cast together, lettering made up.
 
 ## Levant: Syria, Lebanon, Palestine
 
@@ -225,6 +226,7 @@ translation, say so (judgement).
 - **Know it (C):** plaited and woven wire, filigree ends, hollow forms, coins and hanging discs.
 - **Cast:** a woven strap flexes: cast it in jointed sections and say so; hollow anklet with two drain holes, rattling
   balls only if ordered. Name the town or people only when the order or the photo's record does.
+- **Build one:** a strap bracelet (C): 7 sections 22 x 14 of three-strand plait in wire 1.0 between two edge wires 1.2, hinged on 1.0 pins, a filigree terminal 18 long each end, box clasp; inside length from the wrist. Reads false: one rigid cuff with engraved plait, no terminals.
 
 ## Persia and Central Asia
 
@@ -237,6 +239,7 @@ translation, say so (judgement).
 - **Know it (C):** flower-and-bird enamel on domes; Turkmen work is broad flat plates with flat carnelians and many drops.
 - **Cast:** dome hollow with a smooth field for enamel (0.4 raised walls only if the photo shows cells; painted enamel
   has none); carnelians in flat collets; drops linked. **False when:** enamel read as raised wire cells.
+- **Build one:** a drop earring 80 long (C): top dome 14 across, wall 0.6, smooth for enamel; hexagonal prism drop 10 x 16 below on a ring; a fringe of 7 pearls 3.0 and leaf plates 6 x 3, 0.5 thick, each on its own loop. Reads false: flat discs for domes, fringe fused.
 
 ## Africa beyond the Maghreb
 
@@ -262,6 +265,7 @@ translation, say so (judgement).
 - **Cast:** a thumb ring is one solid form with a tongue; a jade body is carved by a lapidary, not cast in gold: offer
   the gold mounts and say so (C). Kundan rules above; enamel is fired before stones are set.
 - **Measure:** thumb ring length / width about 1.3.
+- **Build one:** an enamel-back ring (C): flat octagon head 19 x 22, one foiled stone 9 x 11 in a kundan-style seat flush with 0.5 metal borders, 16 small flat stones round it, back and shoulders carved with a flower sunk 0.3 for enamel, shank 3 to 5 wide. Reads false: claw head, blank back, brilliant cuts.
 
 ## Nepal and Tibet
 

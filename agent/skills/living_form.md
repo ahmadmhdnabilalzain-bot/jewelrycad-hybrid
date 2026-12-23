@@ -31,18 +31,95 @@ the first step the size cannot hold.
 - **Mistake:** every part of nature copied at one depth, a grey texture. **Mend:** delete the finest level, deepen the first.
 
 ## Depth per creature
-Depth of a whole jewel as a share of the shorter side of its outline (**A**, computed from recorded sizes of 33 museum
-brooches and pendants: `knowledge/expert/design_vocabulary/animal_depth.yaml`; a brooch's depth includes its pin).
+Depth of the whole jewel as a share of the shorter side of its outline (**A**, computed from the recorded sizes of 52 museum
+pieces: `knowledge/expert/design_vocabulary/animal_depth.yaml`). **The pin or bail is included, so the body alone is
+less**; it could be taken off none of them (no side picture was measured). It tells a flat plate from a full body, no more.
 
-| Family | Pieces | Usual (median) | Range |
-|---|---|---|---|
-| Bird | 11 | 0.42 | 0.19 to 0.54; one round owl 1.31 |
-| Fish | 9 | 0.53 | 0.30 to 0.83 |
-| Insect | 9 | 0.36 | 0.14 to 1.07; flat butterflies low, a solid bee high |
-| Snake, big cat, lizard, crocodile, crab, shell | under 3 | measure the photo | |
+| Kind | Pieces | Depth share |
+|---|---|---|
+| Butterfly, moth, flat wings | 6 | median 0.27, 0.15 to 0.54 |
+| Bee, beetles (full body) | 3 | by piece: bee 1.07, beetle on a leaf 0.47, stag beetle 0.14 |
+| Bird, spread wings | 4 | by piece: 0.19, 0.22, 0.44, 0.47 |
+| Bird, pose not in the record | 10 | median 0.41, 0.19 to 0.54; one round owl 1.31 |
+| Fish | 9 | median 0.53, 0.30 to 0.83 |
+| Frog | 5 | median 0.50, 0.25 to 0.54; one crouching in the round 2.14 |
+| Lion, head or body in the round | 5 | median 0.63, 0.43 to 1.50 |
+| Lion, flat pendant | 1 | 0.21 |
+| Crocodile, double pendant | 5 | median 0.50, 0.20 to 0.75 |
+| Snake | 2 | 0.38, 0.46 |
+| Lizard | 1 | 0.16 |
+| Shell (a gold cowrie) | 1 | 0.56 |
 
-Use it to check a model: depth (mesh extent along the view) / shorter outline side. Far under the range is a flat plate.
-Relief heights and steps measured on our figurative practice pairs: `analysis/pairs/GROUP_figurative.md`, section 4.
+Not 5 found with a recorded depth for snake, lizard, shell or crab (none): measure the photo. Far under the range is a
+flat plate.
+
+## How deep things are carved
+**A**, sections across height maps of designer practice meshes (one model per row; 10th to 90th percentile; pixel 0.045 mm;
+script and section lines: `analysis/pairs/scripts_figurative/grooves.py`). Adds grooves, eyes and edges to the relief
+heights in `analysis/pairs/GROUP_figurative.md`, section 4. Share = depth / the element's own width (crest to crest).
+
+| Feature | Places | Depth mm | Width mm | Share | V angle | Crest radius mm |
+|---|---|---|---|---|---|---|
+| Groove between toes (cat paw) | 9 | 0.12 (0.06 to 0.39) | 0.92 | 0.19 | 139° | 0.24 |
+| Between and along petals | 101 | 0.29 (0.06 to 1.18) | 0.74 | 0.33 | 113° | 0.12 |
+| Between seed granules | 13 | 0.12 (0.04 to 0.34) | 0.58 | 0.19 | 139° | 0.28 |
+| Scale over its neighbour | 25 | 0.19 (0.05 to 0.73) | 0.80 | 0.29 | 120° | 0.06 |
+| Grooves of a low-relief scroll | 25 | 0.22 (0.19 to 0.34) | 1.00 | 0.28 | 122° | 0.10 |
+
+Scales lie on a curved flank measured from above, so their depth may read high.
+
+Eyes (one big cat head 5 mm wide, 2 eyes, 3 sections each): the eye is 1.3 mm, 0.26 of the head; the brow stands 0.52 mm
+(0.38 to 0.58) over the lid groove, 0.40 of the eye's width; the eyeball rises only 0.08 mm (0.01 to 0.12), 0.06 of it.
+So cut the socket under a strong brow; do not set a ball on the face.
+
+Not measured: undercut, feathers (no practice model), a second animal for any row.
+
+## Measured proportions
+**A**, measured on the picture; pixels, errors and object numbers in `knowledge/expert/design_vocabulary/animal_measures.yaml`.
+Few pieces each, several stylised: a check on a model, the photo wins.
+
+| Family | Pieces | Reading |
+|---|---|---|
+| Fish, side | 2 (3 fish) | head 0.35 to 0.40 of length to the tail root, depth 0.45 to 0.50, tail 0.28 to 0.38 |
+| Bee, top | 1 | abdomen 1.56 thorax lengths, head as wide as thorax, abdomen 0.89 of thorax width, wingspan 1.16 body lengths |
+| Lion head, front | 1 | eye 0.21 of face width, eye centres 0.53 apart, muzzle pads 0.65, eyes 0.27 down from the brow top |
+| Human-like face, front | 1 (a gorgon) | eye 0.18 of face width, the gap between eyes 1.1 eyes |
+| Rosette flower | 2 | 10 petals each, petal 0.36 of the radius and 1.7 to 1.8 times as long as wide, centre 0.16 to 0.23 of the disc |
+| Sheet leaf | 1 (4 leaves) | 3.3 to 4.1 times as long as wide, widest near the middle |
+| Frog, top | 2 | nose to rump 2.9 to 3.2 body widths |
+
+Horse, snake, hand, scroll: no usable front view among the pieces found; measure the photo.
+
+## Heads: what stands in front of what
+**A**, one piece each, so an example and not a rule; the photo wins. Sizes are scaled to the head's width W from the
+measured head, not measured at 8, 15 or 25 mm.
+
+**Big cat, face on** (designer practice mesh, W 5 mm; 0 = the lid groove, plus = towards the viewer):
+
+| Part | Share of W | W 8 mm | W 15 mm | W 25 mm |
+|---|---|---|---|---|
+| Nose tip | +0.40 | +3.2 | +6.0 | +10.0 |
+| Nose bridge | +0.28 | +2.2 | +4.2 | +7.0 |
+| Forehead | +0.13 | +1.0 | +2.0 | +3.3 |
+| Brow ledge | +0.08 to +0.10 | +0.7 | +1.3 | +2.2 |
+| Cheek, lid groove | 0 | 0 | 0 | 0 |
+| Ear tip | -0.22 | -1.8 | -3.3 | -5.5 |
+
+**Ram** (Met 547771; F = face width at the eyes): muzzle 0.53 F wide, ears 0.69 F long, horns are separate coils with air
+between them and the face, each standing 0.5 F out beyond the cheek; horn tube 0.23 of the head length at the root,
+0.07 near the tip.
+
+**Griffin** (Met 324171; W 20.6, length 25.4, height 19.1 mm): beak tip 0.37 W ahead of the eye, upper beak 0.23 W thick,
+lower 0.05 W, mouth open 0.63 W wide, eye centres 0.38 W apart.
+
+Five volume faults to check on a model (which are commonest is judgement):
+1. Flat face: the nose tip stands less than 0.25 W ahead of the eyes (cat 0.40, griffin beak 0.37).
+2. Ball eyes: the eyeball rises more than 0.1 of the eye's width over its lid (measured 0.06).
+3. No brow: the brow stands less than 0.05 W over the lid groove.
+4. Horns or ears pasted on: no air between horn and cheek, ears no further back than the eyes.
+5. Plate body: depth / shorter outline side far under the family's range in the depth table.
+
+Not measured: undercut angle, wall behind a relief, hair strands, feathers.
 
 ## Measure on the model
 - **Ratios:** render from the photo's camera and from the side (`bench.look`), measure the same two points on photo and

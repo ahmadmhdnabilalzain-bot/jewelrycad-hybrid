@@ -37,6 +37,7 @@ SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measureme
 UNCONFIRMED = re.compile(r'\[\d{4}-\d\d-\d\d:(?:[^\]]*\bnot (?:confirmed|found)\b|(?![^\]]*\bconfirmed)[^\]]*\bnot reachable\b)')
 SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
 MEASURED = 'agent/STANDARD.md'         # what finished files measure: a bar to compare with, not a rule of how to build
+DECISIONS = 'knowledge/decisions/'        # one answer per question; the rows it replaces are not shown
 PROCESS = 'agent/skills/start.md'      # how to run a job: commands, not a rule of design
 
 # words a jeweller uses for the same thing; the first is the one searched
@@ -96,13 +97,41 @@ class Fact:
 
 # ---- readers, one per file type ----------------------------------------------------------------------------------------
 
+def decisions() -> dict[str, tuple[Path, dict]]:
+    """Every decided answer, by its key: (its file, the row). A key in two files is an error."""
+    out: dict[str, tuple[Path, dict]] = {}
+    for path in sorted((ROOT / DECISIONS).glob('*.yaml')):
+        for key, row in yaml.safe_load(path.read_text(encoding='utf-8'))['decisions'].items():
+            if key in out:
+                raise ValueError(f'{path}: the question "{key}" is already answered in {out[key][0]}')
+            out[key] = (path, row)
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def superseded() -> frozenset[str]:
+    """Ids of the rows that a decision replaces: neither `ask` nor `brief` shows them."""
+    return frozenset(i for _, row in decisions().values() for i in row['supersedes'])
+
+
+def _decision_facts():
+    for key, (path, d) in decisions().items():
+        lines = path.read_text(encoding='utf-8').splitlines()
+        yield Fact('rule', d['question'], f'{d["answer"]} [grade {d["grade"]}] ({d["basis"]}; reasons: {d["page"]})',
+                   f'{path.relative_to(ROOT).as_posix()}:{lines.index(f"  {key}:") + 1}',
+                   f'{key.replace("_", " ")} {d["when"]}')
+
+
 def _csv_facts(path: Path, rel: str):
     with path.open(encoding='utf-8', newline='') as f:
         reader = csv.DictReader(f)
         rows = []
         for row in reader:
             rows.append((reader.line_num, {k: (v or '').strip() for k, v in row.items() if isinstance(v, str) or v is None}))
+    closed = superseded()
     for line, r in rows:
+        if next(iter(r.values()), '') in closed:      # answered once in knowledge/decisions/
+            continue
         name = r.get('rule') or r.get('parameter') or r.get('part') or r.get('topic') or next(iter(r.values()), '')
         low, high = r.get('value_min', ''), r.get('value_max', '')
         value = r.get('value', '')
@@ -222,6 +251,8 @@ def _code_facts(path: Path, rel: str):
 def _read_all():
     for path in sorted((ROOT / 'knowledge').rglob('*')):
         rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith(DECISIONS):                                # read together below
+            continue
         if rel.startswith('knowledge/exam/'):                        # the examiner's answers are not the pool's
             continue
         if path.suffix == '.csv':
@@ -230,6 +261,7 @@ def _read_all():
             yield from _yaml_facts(path, rel, 'rule' if path.name == 'engine_defaults.yaml' else 'recipe')
         elif path.suffix == '.md':
             yield from _doc_facts(path, rel, 'research')
+    yield from _decision_facts()
     for path in sorted((ROOT / 'agent').rglob('*.md')):
         rel = path.relative_to(ROOT).as_posix()
         if path.name not in ('README.md', 'EXAM.md') and not rel.startswith('agent/pieces/'):
@@ -290,12 +322,15 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         size = sum(bag.values()) / mean
         score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
         covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
-        scored.append((-score * KINDS[fact.kind] * covered, i))
+        ours = 1.2 if fact.where.startswith(DECISIONS) else 1       # the one answer stands before the rows round it
+        scored.append((-score * KINDS[fact.kind] * covered * ours, i))
     out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
     per_file: Counter = Counter()
     ranked = sorted(scored)
-    floor = ranked[0][0] * NEAR if ranked else 0       # scores are negative: a rule far behind the best does not lead
-    lead = list(KINDS).index(facts[ranked[0][1]].kind) if ranked else 0
+    # the bar is set by the pool's best line, not by a decision's boost, so a decision does not cut the lines behind it
+    best = next(((s, i) for s, i in ranked if not facts[i].where.startswith(DECISIONS)), ranked[0] if ranked else None)
+    floor = best[0] * NEAR if best else 0             # scores are negative: a rule far behind the best does not lead
+    lead = list(KINDS).index(facts[best[1]].kind) if best else 0
     for score, i in ranked:
         if score > floor and len(out) >= MIN_ANSWERS:
             break
