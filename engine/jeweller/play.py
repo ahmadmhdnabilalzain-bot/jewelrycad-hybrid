@@ -6,11 +6,13 @@ Each tool is one command; a reader the workshop needs is a folder that a separat
     python -m jeweller.play answer <job>/readers/ask_001 <file or ->
 
 Exit 0: done. 1: the tool refused (its words are printed). 3: the job is closed or its time is over.
+`tools/proof_jobs.py` scores the job folders.
 """
 from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import sys
 import time
@@ -90,13 +92,20 @@ def start(argv) -> int:
     ap.add_argument('--minutes', type=float, default=Limits.minutes)
     a = ap.parse_args(argv)
     folder, order = Path(a.job).resolve(), order_of(a)
+    if (folder / 'play.json').exists():
+        print(f'{folder} already holds a job; its clock does not restart')
+        return 1
+    photo = hashlib.sha256(Path(a.photo).read_bytes()).hexdigest()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'play.json').write_text(json.dumps({'order': order, 'started': time.time(), 'minutes': a.minutes,
+                                                  'hide': a.hide, 'photo_sha256': photo}), encoding='utf-8')
     try:
         new_job(folder, a.photo, order)
-    except cutout.NotPlain as e:
+    except cutout.NotPlain as e:                           # an answer too, and the score counts it
+        (folder / 'result.json').write_text(json.dumps({'status': 'needs_better_photo', 'needed': str(e), 'minutes': 0}),
+                                            encoding='utf-8')
         print(f'needs a better photo: {e}')
         return 3
-    (folder / 'play.json').write_text(json.dumps({'order': order, 'started': time.time(), 'minutes': a.minutes,
-                                                  'hide': a.hide}), encoding='utf-8')
     tools = '\n'.join(f'- `{t["name"]}`: {t["description"]}\n  `{json.dumps(t["input_schema"])}`' for t in TOOLS)
     (folder / 'pages.md').write_text(f'{handbook.system_prompt()}\n\n# The tools\n{tools}\n\n# This job\n'
                                      f'{handbook.order_text(order)}\n', encoding='utf-8')

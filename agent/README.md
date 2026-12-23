@@ -62,5 +62,8 @@ No key, no paid call; the same pages, tools, checker and handed-over folder. Fro
   earlier verdict.
 - The clock (`--minutes`, 60) runs from `start`, waiting included. When it ends, `result.json` says so.
 - The `form` tool is off: it is a paid call.
+- The score of the jobs, every photo of the set counted: `uv run python tools/proof_jobs.py <set.yaml or RUN/run.json>
+  <jobs folder>` (from the repo root; the set and the rules are in [tools/proof_jobs.py](../tools/proof_jobs.py)). The jobs of
+  [tools/proof_run.py](../tools/proof_run.py) and the launch gate are the older pipeline's.
 - Use only these commands on the job. Your session has its own shell and files; `--hide` closes a design to the tools,
   not to you, so an exam also needs a session that has not read it.

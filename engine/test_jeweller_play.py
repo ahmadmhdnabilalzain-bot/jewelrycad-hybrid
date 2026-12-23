@@ -4,6 +4,7 @@ files, the same checker and the same handed-over folder. Only the pictures of th
     PYTHONPATH=engine python engine/test_jeweller_play.py
 """
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
@@ -77,6 +78,26 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
     finally:
         stop.set()
         look.beside_photo, look.matt = real, matt
+
+
+def test_a_start_names_its_photo_and_its_clock_cannot_be_reset():
+    with tempfile.TemporaryDirectory() as d:
+        job = a_job(Path(d))
+        info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
+        assert info['photo_sha256'] == hashlib.sha256((Path(d) / 'sent.png').read_bytes()).hexdigest(), info
+        code, said = run('start', job, '--photo', Path(d) / 'sent.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code != 0 and 'already' in said, said
+        assert json.loads((job / 'play.json').read_text(encoding='utf-8')) == info
+
+
+def test_a_refused_photo_leaves_a_job_that_can_be_counted():
+    with tempfile.TemporaryDirectory() as d:
+        Image.effect_noise((600, 600), 90).convert('RGB').save(Path(d) / 'noise.png')
+        code, said = run('start', Path(d) / 'job', '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code == 3 and 'better photo' in said, said
+        assert (Path(d) / 'job' / 'play.json').is_file()
+        result = json.loads((Path(d) / 'job' / 'result.json').read_text(encoding='utf-8'))
+        assert result['status'] == 'needs_better_photo' and result['minutes'] == 0, result
 
 
 def test_the_session_is_held_to_the_agents_limits():
