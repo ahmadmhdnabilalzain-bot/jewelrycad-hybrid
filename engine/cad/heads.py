@@ -37,7 +37,6 @@ import export
 import seat_rules
 import seats
 from cad import contour as K
-from cad import quality
 from cad.types import ANGLE_DEG, CHORD_MM, Part, PlanGap, StonePlacement
 
 # table, crown height, girdle thickness, pavilion depth (fractions of the width): export.CUTS itself, so the seat is
@@ -100,7 +99,6 @@ def outline(shape: str, L: float, W: float, fill: bool = False) -> K.Contour:
 # --- gems and seats ---------------------------------------------------------------------------------------------
 
 BEAD_LEAN_W = 0.09  # ... and past the girdle, at least this share of the stone's width
-BEAD_MARGIN_W = 0.03   # more lean, so the metal stands inside the 150 deg bare arc (quality.bare_arc_deg)
 BEAD_BITE_MM = 0.03  # how far a bead reaches into its stone (inside the gate's contact_mm)
 
 
@@ -676,7 +674,6 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
             cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,
                                        hole_ratio=HEAD_RULES["cup_hole_ratio"]).translate([x, y, z_m]))
         n = len(pts)
-        spots = []  # where this row's beads stand
         for i in range(n):
             p, q = pts[i], pts[(i + 1) % n]
             mid = (p + q) / 2
@@ -686,20 +683,20 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
             reach = melee_d / 2 + bd / 2 - bead_lean(melee_d, bd)
             if retention == "beads" and h <= reach:  # one bead on the inner and one on the outer edge of every gap
                 off = _hold_offset(h, melee_d / 2, bd / 2, bead_lean(melee_d, bd))
-                spots += [mid + sgn * nm * off for sgn in (1, -1)]
+                for sgn in (1, -1):
+                    c = mid + sgn * nm * off
+                    beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
             elif retention == "beads":  # melee spread wider than a bead spans (H1's 18 where 26 fit): a shared bead
                 # stood off both girdles, holding neither; each stone gets its own pair, 45 deg off the gap's line
                 t = (q - p) / (2 * h)
                 for c0, tt in ((p, t), (q, -t)):
-                    spots += [c0 + reach * math.sqrt(0.5) * (tt + sgn * nm) for sgn in (1, -1)]
+                    for sgn in (1, -1):
+                        c = c0 + reach * math.sqrt(0.5) * (tt + sgn * nm)
+                        beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
             else:  # a shared claw in every gap, leaning over both girdles
                 cd = max(seats.RULES["prong_min_d"], 0.4 * melee_d)
                 beads.append(_bead(mid, cd, z_m + bead_top(melee_d, zt_m - z_m, cd),
                                    z_m - plate / 2))
-        if retention == "beads":  # round a heart's cleft and tip one stone's beads stand to one side of it
-            more = _close_round(pts, spots, reach, bd, most_deg=quality.STONE["hold_gap_deg"])[len(spots):]
-            spots += [q for q in more if all(np.linalg.norm(q - b) > bd / 2 for b in spots)]
-        beads += [_bead(c, bd, z_m + top_b, z_m - plate / 2) for c in spots]
         grow_out = g + melee_d / 2 + 0.3
     edge = min(HALO_EDGE_MM if edge is None else edge, 0.4 * plate)
     ring = (K.slab(rim, z_m - plate, z_m, grow_out, round_top=edge)
@@ -741,23 +738,22 @@ def halo_gallery(halo: Part, room: float, collet: float, frame_d: float, name: s
                       "prong_d": frame_d})
 
 
-def _close_round(centres, beads, reach: float, bead_d: float, within=None, most_deg: float = 180.0) -> list:
-    """`beads` and one more for every stone whose beads all stand to one side of it (a gap over `most_deg`), in the
+def _close_round(centres, beads, reach: float, bead_d: float, within=None) -> list:
+    """`beads` and one more for every stone whose beads all stand to one side of it (no bead over half a turn), in the
     middle of that side at `reach` from its centre, or as near as `within` (half-extents of the plate) lets it."""
     out = list(beads)
     for c in np.asarray(centres, float):
-        for _ in range(3):  # one bead a pass: an end stone can be bare on both sides after the first
-            on = [q - c for q in out if np.linalg.norm(q - c) < reach + bead_d / 4]
-            turns = sorted(math.atan2(v[1], v[0]) for v in on)
-            gaps = [(b - a, a) for a, b in zip(turns, turns[1:] + [turns[0] + 2 * math.pi])] if turns else []
-            if not turns:
-                new = [c + reach * np.array([math.cos(t), math.sin(t)]) for t in np.arange(4) * math.pi / 2 + math.pi / 4]
-            elif max(gaps)[0] > math.radians(most_deg) + 1e-6:
-                t = max(gaps)[1] + max(gaps)[0] / 2
-                new = [c + reach * np.array([math.cos(t), math.sin(t)])]
-            else:
-                break
-            out += new if within is None else [np.clip(q, -np.asarray(within), within) for q in new]
+        on = [q - c for q in out if np.linalg.norm(q - c) < reach + bead_d / 4]
+        turns = sorted(math.atan2(v[1], v[0]) for v in on)
+        gaps = [(b - a, a) for a, b in zip(turns, turns[1:] + [turns[0] + 2 * math.pi])] if turns else []
+        if not turns:
+            new = [c + reach * np.array([math.cos(t), math.sin(t)]) for t in np.arange(4) * math.pi / 2 + math.pi / 4]
+        elif max(gaps)[0] > math.pi + 1e-6:
+            t = max(gaps)[1] + max(gaps)[0] / 2
+            new = [c + reach * np.array([math.cos(t), math.sin(t)])]
+        else:
+            continue
+        out += new if within is None else [np.clip(q, -np.asarray(within), within) for q in new]
     return out
 
 
@@ -864,7 +860,7 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
 def bead_lean(W: float, bd: float) -> float:
     """How far a bead reaches past a girdle: the halo's share of the bead, and on a large stone enough of the stone
     that the metal left over its crown (the seat takes HEAD_RULES['fit'] of it) still holds it (CC-02)."""
-    return min(max(seats.RULES["halo_bead_overlap"] * bd, BEAD_LEAN_W * W) + BEAD_MARGIN_W * W, 0.4 * bd)
+    return min(max(seats.RULES["halo_bead_overlap"] * bd, BEAD_LEAN_W * W), 0.4 * bd)
 
 
 def bead_top(W: float, zt: float, bd: float) -> float:
@@ -957,7 +953,7 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
             c = pts[t].mean(0)
             if np.max(np.linalg.norm(pts[t] - c, axis=1)) < pitch * 0.75:
                 sites.append(c)
-    sites = _close_round(pts, sites, reach, bd, (hx, hy))  # the edge stones' outer side
+    sites = _close_round(pts, sites, reach, bd, within=(hx, hy))  # the edge stones' outer side
     zt = zs + girdle_z("round", d) + proportions("round", d)["girdle"]  # girdle top
     body = cq.Workplane("XY").box(length, width, plate).translate((0, 0, -plate / 2))
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
@@ -1064,8 +1060,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     reach = d / 2 + bd / 2 - bead_lean(d, bd)
     turn = [-arc_len, 0.0, arc_len] if full else [0.0]  # a full ring's seam sees the beads across it
     around = [b + [t, 0.0] for b in beads for t in turn]
-    for q in _close_round(sites, around, reach, bd, within=(np.inf, hy),
-                          most_deg=quality.STONE["hold_gap_deg"])[len(around):]:
+    for q in _close_round(sites, around, reach, bd, within=(np.inf, hy))[len(around):]:
         if all(np.linalg.norm(q - b) > bd / 2 for b in beads):
             beads.append(q)
     bead = _bead((0.0, 0.0), bd, zs + bead_top(d, zt - zs, bd), -thickness / 2, _pave_bead_n(d))

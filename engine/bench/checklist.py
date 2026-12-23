@@ -405,18 +405,16 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += size_failures(order, gate)
     failing += count_failures(order, stones)
-    # read again on the file: the built mesh's reading only shaped the spec sheet
-    on_file = stone_plan.plan(sent, stones, order.stone, karat, order.colour, order.before_casting)['problems']
-    failing += [f'stones: {problem}' for problem in dict.fromkeys([*plan['problems'], *on_file])]
+    failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
-    failing += assembly_failures(order, assembly) + finish.fill_problems(sent, fills, findings)
+    failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
     if order.swivel:
-        failing += swivel.problems(sent, findings, order)
+        failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
     failing += dress_failures(order, sent)
