@@ -16,7 +16,7 @@ from mesh import union
 
 STEP = .35                   # mm, voxel: a finer cavity skin is millions of hidden faces the sign-off cannot hold
 LEAST_MM3 = 25.0             # smaller pockets stay solid
-SMOOTH_PASSES, MOVE_MM = 10, .25     # of the cavity skin, and the furthest it may move a point on each axis
+SMOOTH_PASSES, MOVE_MM = 3, .25      # of the cavity skin, and the furthest it may move a point on each axis
 BLUR_MM = .45                # of the depth field, so the cavity has no voxel steps
 
 
