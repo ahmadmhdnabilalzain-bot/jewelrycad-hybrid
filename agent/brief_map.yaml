@@ -330,7 +330,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md, agent/skills/surface.md]
-    tools: ['engine/bench/words.py', 'engine/bench/photo_strokes.py', 'engine/bench/signet.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/words.py', 'engine/bench/signet.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
