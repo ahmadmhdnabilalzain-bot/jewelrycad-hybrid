@@ -88,6 +88,8 @@ def _sweep(profile, q, side, z, closed: bool) -> m3d.Manifold:
 def build(points, up, shape: str, across: float, along: float | None = None, *, count: int | None = None,
           closed: bool = False, wall: float | None = None, karat: int = 18, material: str = "diamond",
           drill_mm: float = 1.0, name: str = "channel") -> Part:
+    """Channel walls along a 3D path for rounds or straight-sided stones: points at the wall top, up the surface's
+    normal, across/along the girdle in mm. See the module's notes."""
     if shape not in CUTS:
         raise PlanGap(f"a channel holds rounds and cuts with straight sides ({', '.join(CUTS)}), not a {shape}: "
                       "bezel or prong it")
