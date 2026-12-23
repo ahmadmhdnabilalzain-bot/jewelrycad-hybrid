@@ -252,6 +252,10 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     m.merge_vertices(digits_vertex=weld_digits)
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
+    # counted before the split: trimesh's split fills a small hole unasked, so nothing later sees it
+    e = np.sort(np.asarray(m.edges), axis=1).astype(np.int64)
+    _, uses = np.unique(e[:, 0] * len(m.vertices) + e[:, 1], return_counts=True)
+    n_open_edges = int((uses == 1).sum())
     comps = _split(m.vertices, m.faces)
     del m
     solids, inverted, opened, debris = [], [], [], []
@@ -307,10 +311,12 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     # tiny closed debris (CONVENTIONS §7.3) is kept: if it overlaps the body the union absorbs it; else it is an island
     if not solids:
         return {'ok': False, 'units': units, 'scale': scale or 1.0, 'reason': 'no closed solid shell',
-                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
+                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris,
+                'n_open_edges': n_open_edges}
     return _assemble(solids, inverted, {'units': units, 'scale': scale or 1.0, 'n_input_faces': len(tris),
                                         'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': debris,
-                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0]}, t0,
+                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0],
+                                        'n_open_edges': n_open_edges}, t0,
                      designer_file=designer_file)
 
 
@@ -1359,8 +1365,11 @@ def check_print(F, g, prep, bodies_info, inner):
     if prep['nested_shells']:
         v, _ = _verdict(v, 'warn'), reasons.append(f"{len(prep['nested_shells'])} closed shells nested inside the solid "
                                                    "(even-odd slicers print them as sealed cavities)")
+    if prep.get('n_open_edges'):
+        v, _ = _verdict(v, 'warn'), reasons.append(f"{prep['n_open_edges']} open edges in the file as read: "
+                                                   "a hole or an unjoined seam")
     if prep['debris']:
-        reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped")
+        reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped (under 4 faces each: 0 mm3 of metal)")
     if n_fail:
         v = 'fail'
     reasons += _print_patch_reasons(locs)
@@ -1652,6 +1661,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         return rep, None
     U = prep['solid']
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
+                     'open_edges_as_read': prep.get('n_open_edges', 0),     # 0 for a solid handed in by the caller
                      'holes_capped': prep['n_capped_holes'], 'open_shells': len(prep['open_shells']),
                      'debris_dropped': len(prep['debris']), 'inverted_placeholders': len(prep['inverted_placeholders']),
                      'enclosed_inverted_shells': len(prep['inverted_enclosed']), 'bodies': len(bodies),
