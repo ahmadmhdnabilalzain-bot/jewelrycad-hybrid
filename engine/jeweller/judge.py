@@ -46,7 +46,8 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
     # the first NEEDED readers are asked side by side: each is blind to the others, and the rule wants them all anyway.
     # None of them can read the others' prompt cache, so each pays for the pictures once
     with ThreadPoolExecutor(judging.NEEDED) as beside:
-        readings = list(beside.map(lambda _: _reading(model, content), range(judging.NEEDED)))
+        sent = [beside.submit(_reading, model, content) for _ in range(judging.NEEDED)]
+        readings = [f.result() for f in sent]           # not `map`: it may cancel the second when the first fails
     yes = sum(r['same_piece'] for r in readings)
     while len(readings) < judging.READERS and judging.NEEDED not in (yes, len(readings) - yes):   # they disagree
         readings.append(_reading(model, content))
