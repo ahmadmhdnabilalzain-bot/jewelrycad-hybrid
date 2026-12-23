@@ -1,7 +1,7 @@
 """The one place that talks to the model: which one, how, and what it has cost so far.
 
-Settings (environment): JEWELLER_MODEL, the model's id, has no default on purpose, because a job that quietly ran on
-another model than the one that passed the exam would prove nothing; ANTHROPIC_API_KEY as the SDK reads it;
+Settings (environment): JEWELLER_MODEL only to try another model than MODEL, the founder's choice (ledger #92), because
+the exam proves nothing about any other; ANTHROPIC_API_KEY as the SDK reads it;
 JEWELLER_EFFORT; JEWELLER_PRICES, dollars per million tokens "input,output,cache read" when the model's price changes.
 """
 from __future__ import annotations
@@ -10,6 +10,7 @@ import os
 from dataclasses import dataclass, field
 
 BETAS = ('server-side-fallback-2026-07-01',)
+MODEL = 'claude-opus-5-6'
 MAX_TOKENS = 128_000
 KEEP = {'type': 'ephemeral', 'ttl': '1h'}            # a build can run for longer than the short cache lives
 UNREADABLE_TRIES = 3                                  # a tool call whose JSON arrived broken is asked for again
@@ -49,9 +50,7 @@ def echo(content: list[dict]) -> list[dict]:
 
 class Model:
     def __init__(self, client=None, name: str | None = None, effort: str | None = None, prices=None):
-        self.name = name or os.environ.get('JEWELLER_MODEL') or ''
-        if not self.name:
-            raise RuntimeError('JEWELLER_MODEL is not set: name the model that passed the exam')
+        self.name = name or os.environ.get('JEWELLER_MODEL') or MODEL
         self.effort = effort or os.environ.get('JEWELLER_EFFORT') or 'high'
         prices = prices or tuple(float(x) for x in os.environ.get('JEWELLER_PRICES', '4,20,0.2').split(','))
         self.meter, self._client = Meter(tuple(prices)), client

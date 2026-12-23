@@ -508,13 +508,12 @@ def test_the_handbook_is_whole_and_steady():
     tools = {t['name'] for t in workshop.TOOLS}
     assert all(f'`{t}`' in prompt for t in tools), tools
     assert all(hasattr(workshop.Workshop, f'_{t}') for t in tools)
-    try:
-        os.environ.pop('JEWELLER_MODEL', None)
-        model.Model()
-    except RuntimeError as e:
-        assert 'JEWELLER_MODEL' in str(e)
-    else:
-        raise AssertionError('ran without a named model')
+
+
+def test_the_designer_is_the_founders_choice_of_model():
+    os.environ.pop('JEWELLER_MODEL', None)
+    assert model.Model().name == 'claude-opus-5-6'
+    assert model.Model(name='another').name == 'another'
 
 
 if __name__ == '__main__':

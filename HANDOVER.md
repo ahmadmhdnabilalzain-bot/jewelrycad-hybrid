@@ -4,7 +4,7 @@
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #91),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #92),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -272,7 +272,7 @@ of what uses it, look at the pictures yourself, then push. Never push red.
 
 ## 10. Accounts and settings the product needs (names only)
 
-- Agent's machine: `ANTHROPIC_API_KEY`, `JEWELLER_MODEL`, `TRIPO_API_KEY`.
+- Agent's machine: `ANTHROPIC_API_KEY`, `TRIPO_API_KEY`; the model is fixed in `engine/jeweller/model.py` (ledger #92).
 - GitHub: secrets `ANTHROPIC_API_KEY`, `TRIPO_API_KEY`, `ENGINE_CALLBACK_SECRET`; variable `ENGINE_APP_URL`. Branch protection asks for
   the check `self-checks`. The release `launch-gate` is full (1,000 files).
 - Vercel: `BLOB_READ_WRITE_TOKEN`, `ENGINE_CALLBACK_SECRET`, `GITHUB_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
