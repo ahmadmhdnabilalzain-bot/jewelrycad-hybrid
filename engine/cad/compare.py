@@ -30,6 +30,7 @@ import hashlib
 import json
 import time
 from pathlib import Path
+import preprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 ANSWERS = ROOT / "analysis" / "compare" / "answers.json"
@@ -174,7 +175,7 @@ def sheet(photo, renders, out, size: int = 640):
     pixels (the founder saw H6's two pave rows that the whole photo hid). Row 3: the CAD hero in the same quarters.
     Returns (path, sha256)."""
     from PIL import Image, ImageDraw
-    ph = Image.open(photo).convert("RGB")
+    ph = preprocess.open_photo(photo).convert("RGB")
     rs = [(f"CAD {Path(r).stem}", Image.open(r).convert("RGB")) for r in renders]
     hero = next((im for lab, im in rs if lab.endswith("hero")), rs[0][1] if rs else ph)
     rows = [[("photo", ph)] + rs,
@@ -202,8 +203,7 @@ def detail(photo, spec, id_mm: float, mask=None) -> dict:
     diameter (ID + 2 x a 1.8 mm band), and the reading sizes the stones against the finger. Under DETAIL_MIN_PX the
     counts the judge makes are uncertain and the customer is asked for a closer photo (never invented by upscaling)."""
     import numpy as np
-    from PIL import Image
-    im = Image.open(photo)
+    im = preprocess.open_photo(photo)
     if mask is not None and np.asarray(mask).any():  # the job's own matte of the piece (engine/preprocess.py)
         ys, xs = np.nonzero(np.asarray(mask))
         x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())

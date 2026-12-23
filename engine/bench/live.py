@@ -40,6 +40,7 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_erosion, distance_transform_edt
+import preprocess
 
 from . import finish, look
 from .camera import Camera, photo_mask
@@ -462,7 +463,7 @@ class Bench:
             parts.append({'name': name, 'file': str(file), 'digest': f'{e["digest"]}{e["material"]}',
                           'material': material, 'smooth': bool(e['smooth'])})
         bounds = np.array([e['bounds'] for e in manifest['parts'].values()], float)
-        photo = Image.open(photo) if not isinstance(photo, Image.Image) else photo
+        photo = preprocess.open_photo(photo)
         from_camera = view in ('photo', 'over')
         cam = manifest['camera']
         if from_camera and not cam:

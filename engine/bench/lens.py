@@ -18,6 +18,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 from scipy.optimize import least_squares
 from scipy.signal import fftconvolve
+import preprocess
 
 from .camera import Camera, photo_mask
 from .edges import build_edges, raster
@@ -79,7 +80,7 @@ def work_scale(cam: Camera) -> float:
 def fit(photo, sharp, cam: Camera, metal, gems=()) -> Fit:
     """photo: the cut-out the camera was found on. sharp: the bench's own picture of the build from `cam`, without a lens.
     metal, gems: trimeshes as they lie in the photo; what shows through a stone has no depth of its own and is not read."""
-    photo, sharp = (im if isinstance(im, Image.Image) else Image.open(im) for im in (photo, sharp))
+    photo, sharp = (preprocess.open_photo(im) for im in (photo, sharp))
     if photo.size != (cam.width, cam.height):
         raise ValueError(f'the photo is {photo.size[0]}x{photo.size[1]} px but the camera was found on '
                          f'{cam.width}x{cam.height}: pass that photo, or find the camera on this one')

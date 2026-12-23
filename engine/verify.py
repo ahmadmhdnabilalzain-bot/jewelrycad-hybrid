@@ -54,6 +54,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import numpy as np
+import preprocess
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -370,7 +371,7 @@ def check_design_match(v: JobView, vision=None, vision_key=None, offline=False, 
         raise Unverifiable('no renders to show the judge')
     key = judgment_key(v, vision, vision_key)
     require_judged(v, vision, key, offline)
-    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=key)
+    vj = vision.judge([Image.open(r) for r in renders[:6]], preprocess.open_photo(v.photo), key=key)
     sil = (v.step_report('judge') or {}).get('silhouette')
     seats = pave = None
     stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []

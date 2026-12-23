@@ -276,8 +276,8 @@ def step_preprocess(photo, job_dir, pre=None):
         return (out, pre.mask), {**pre.info, 'file': 'input/preprocessed.png', 'from': 'photo_gate'}
     P = module('preprocess')
     if P is None:  # STUB until PR #31 merges: the photo goes on as it is, and the mask is "not background-white"
-        from PIL import Image
-        im = Image.open(photo).convert('RGB')
+        from PIL import Image, ImageOps
+        im = ImageOps.exif_transpose(Image.open(photo)).convert('RGB')
         im.save(out)
         a = np.asarray(im, float) / 255
         mask = a.min(2) < 0.92

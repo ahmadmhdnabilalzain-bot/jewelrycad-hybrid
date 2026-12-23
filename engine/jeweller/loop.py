@@ -21,7 +21,7 @@ import traceback
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image
 
 import preprocess
 from bench import cutout
@@ -235,8 +235,7 @@ def new_job(folder, photo, order: dict) -> Path:
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
     target = folder / 'photo.png'
     if not target.exists():
-        with Image.open(photo) as im:
-            im = ImageOps.exif_transpose(im)
+        with preprocess.open_photo(photo) as im:
             clean = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
             clean.info = {}
         if preprocess.load(clean)[1] is None:

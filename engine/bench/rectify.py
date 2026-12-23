@@ -25,6 +25,7 @@ import shapely
 from PIL import Image, ImageDraw
 from shapely.geometry import LineString, MultiLineString, Polygon
 from skimage import measure
+import preprocess
 
 from . import heights, judging, relief, trace
 
@@ -180,7 +181,7 @@ class FlatPicture:
 
 def flatten(photo, face: Face, px_per_mm: float = PX_PER_MM) -> FlatPicture:
     """The photo as seen square on to the face."""
-    image = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    image = preprocess.open_photo(photo)
     ends = face.photo_px([(a, b) for a in face.s for b in face.v])
     if (ends < 0).any() or (ends > np.array(image.size) - 1).any():
         raise ValueError(f'the face runs out of the photo {image.size}: its corners are at {ends.round(1).tolist()}')

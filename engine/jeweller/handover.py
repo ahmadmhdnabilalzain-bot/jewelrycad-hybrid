@@ -27,7 +27,6 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from PIL import Image
 
 import seats
 from bench import checklist, look, reading, versions
@@ -35,6 +34,7 @@ from bench.camera import Camera
 from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
+import preprocess
 
 from . import factory, likeness
 
@@ -295,7 +295,7 @@ class Handover:
                 raise Refused('the script left links in place of the piece')
             if light and not any(packed.iterdir()):
                 return None
-            return unpack(packed, Image.open(self.photo).size), _digest(packed)
+            return unpack(packed, preprocess.open_photo(self.photo).size), _digest(packed)
         except (OSError, ValueError, TypeError, KeyError) as e:
             raise Refused(f'the piece could not be read: {type(e).__name__}: {e}') from e
         finally:

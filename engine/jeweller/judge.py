@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 
 from bench import coarse_look, judging
+import preprocess
 
 from .workshop import picture
 
@@ -37,7 +38,7 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
     """{'same_piece', 'yes', 'of', 'worst_difference', 'differences', 'workmanship', 'readings'}. The differences are those of
     the readings that said no (of all, when it passed), the faults of the main elements first."""
     from PIL import Image
-    content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(Image.open(photo).convert('RGB'))]
+    content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(preprocess.open_photo(photo).convert('RGB'))]
     for name, path in pictures.items():
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
                     picture(Image.open(path).convert('RGB'))]

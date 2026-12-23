@@ -43,6 +43,7 @@ import numpy as np
 import requests
 import yaml
 from PIL import Image, ImageFilter
+import preprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1019,7 +1020,7 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
     with `judged: false`. Existing files are reused: reruns never pay twice."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    src = Image.open(photo).convert("RGB")
+    src = preprocess.open_photo(photo).convert("RGB")
     up = out / "_input.png"
     results = []
     for v in plan.variations:

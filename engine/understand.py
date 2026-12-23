@@ -22,6 +22,7 @@ from typing import Protocol
 from PIL import Image
 
 import design_spec as D
+import preprocess
 import stone_count
 
 READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
@@ -215,7 +216,7 @@ class RecordedProvider:
 
 
 def _png_b64(im: Image.Image, max_side: int = 1568) -> str:
-    im = im.convert("RGB")
+    im = preprocess.open_photo(im).convert("RGB")
     im.thumbnail((max_side, max_side))
     buf = io.BytesIO()
     im.save(buf, "PNG")
@@ -276,7 +277,7 @@ def understand(image_path: str | Path | None = None, key: str | None = None,
                provider: UnderstandProvider | None = None) -> D.DesignSpec:
     """Photo → DesignSpec with the given provider (default: the recorded readings, by key)."""
     provider = provider or RecordedProvider()
-    image = Image.open(image_path) if image_path else None
+    image = preprocess.open_photo(image_path) if image_path else None
     return provider.read(image, key=key)
 
 
@@ -329,7 +330,7 @@ def check_reading(spec: D.DesignSpec, provider=None, key: str | None = None, pho
         paths = ([photo] if photo else []) + views
         rec["images"] = [Path(v).name for v in paths]
         try:
-            images = [Image.open(v) for v in paths]
+            images = [preprocess.open_photo(v) for v in paths]
             again = provider.read_views(images, key=key, stage=stage)
         except KeyError as e:  # recorded provider: this re-read was never recorded
             rec["status"] = f"unavailable: {e}"
