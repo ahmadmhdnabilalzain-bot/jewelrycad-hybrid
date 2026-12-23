@@ -52,7 +52,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 | Pavé freeform, several sizes (4.1 Advanced Pavé) | fill a surface | `bench/pave.pave:1090`, `cad/heads.pave_field:911`, `surface_pave` | 0.8-2 mm, `bench/test_pave`, `test_pave_held` | HAVE (rounds) | 14 | pave |
 | Locked stones, border distance | keep clicked stones, margin to the edge | `bench/pave.Field` `lay='centres'`, `gives_mm` (pave.py:82) | `bench/test_pave` | PARTLY: border set by rule, not asked | - | pave |
 | Fancy-cut pavé | pavé of baguette, princess, pear | `cad/fancy_pave.build` (square cuts), `cad/channel_path` (baguette) | 1.3-3 mm, 1-4 rows, 30-200 deg, `cad/test_fancy_pave` | PARTLY: no pear | 0 (CB17 asks pear pavé drops, rounds) | B |
-| Invisible / mystery | no metal seen between stones | none | - | **MISSING** | 0 | B, last |
+| Invisible / mystery | no metal seen between stones | none | - | **NOT BUILT**: held by grooves under the girdle; our gate (`cad/quality.stone_checks`) asks metal over the girdle and our stones have no grooves | 0 | B, needs grooved stones and a setter |
 | Eternity | full / half row round the band | `channel_band.build:179`, `cad/heads.pave_band:982`, `cad/eternity.build`, `row_head.ring` (half) | shared prong: 1.5-3.5 mm, inside 14-22, `cad/test_eternity` | HAVE | 1 | B |
 
 ## Shanks, form and surface
@@ -89,7 +89,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 3. **Gallery under a bezel** (bezel is the commonest holder, 11).
 4. **New cuts** hexagon, kite, trapezoid, half-moon, briolette: gem, seat, head (0 photos; on the founder's list). Hexagon, kite, trapezoid, half-moon built; briolette not.
 5. **Fancy-cut pavé** and **shared-prong eternity** (0 and 1).
-6. **Invisible setting**, last (0).
+6. **Invisible setting**, last (0). Not built, see its row. Scallop cutter not built either (0 photos).
 
 Trillion needs nothing: gem, seat, claw (3 and 6) and bezel heads pass the holding check today.
 A: free rail / profile, signet shapes, resize that re-lays stones. C: half-drilled pearl cup. Pave sessions: asked
