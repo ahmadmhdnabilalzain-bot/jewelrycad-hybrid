@@ -79,6 +79,23 @@ def test_guards(P):
     print('guards: a wrong reading back or no detail layer keeps the input')
 
 
+def kept(P, rd, *needles):
+    mesh, rgb, alpha = P
+    try:
+        FD.rebuild(mesh, rgb, alpha, rd, kind=None)
+    except FD.Unchanged as e:
+        assert all(n in str(e) for n in needles), e
+        return
+    raise AssertionError(f'the rebuild shipped; wanted it kept for {needles}')
+
+
+def test_a_word_with_no_strokes_keeps_the_input(P):
+    lettering = READING['layers'][0]
+    lost = {'text': 'FOREVER', 'layout': 'arc', 'band_mm': [6.5, 7.0]}      # nothing is drawn out there
+    kept(P, READING | {'layers': [lettering | {'segments': [*lettering['segments'], lost]}]}, 'FOREVER', 'no strokes')
+    print('guards: a word with no strokes keeps the input')
+
+
 def test_job_step(P, tmp):
     import job
     from PIL import Image
@@ -132,6 +149,7 @@ if __name__ == '__main__':
     test_rebuild(P)
     test_rebuild_raised('Sara', 1.2)     # raised (SURFACE-13) and with small letters (SURFACE-14)
     test_guards(P)
+    test_a_word_with_no_strokes_keeps_the_input(P)
     with tempfile.TemporaryDirectory() as d:
         test_job_step(P, Path(d))
     test_judgment_key()
