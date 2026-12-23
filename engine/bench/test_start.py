@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -294,10 +295,14 @@ def test_a_camera_under_the_gate_is_not_built_on():
         (folder / 'elements.yaml').write_text(yaml.safe_dump({
             'camera': {'ring': {'head_foot': [300, 200], 'head_top': [300, 160]}},
             'elements': [{'name': 'band', 'shape': 'hoop'}]}))
-        got = start.start(folder)
-        assert got['question'] and '0.95' in got['question'] and [p['name'] for p in got['parts']] == ['body'], got
-        assert got['regions']['overlap'] > .93 and (folder / 'camera.png').is_file()
-        assert run_build(folder).metal.is_watertight
+        try:
+            start.start(folder)
+        except ValueError as e:                             # refused with the reason: no flat stand-in is handed over
+            assert 'BELOW 0.95' in str(e) and 'camera.png' in str(e), e
+            assert all(k in str(e) for k in ('ignore', 'head_foot', 'inner_px', 'outer_px', 'another photo')), e
+        else:
+            raise AssertionError('built on a camera under its limit')
+        assert (folder / 'camera.png').is_file() and not (folder / 'build.py').is_file()
 
 
 def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_its_strokes():
@@ -503,6 +508,59 @@ def test_read_stones_become_seats_and_the_ones_not_held_are_counted():
     assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1 and metal.volume < body.volume
 
 
+def test_a_cup_rises_under_a_stone_seen_just_past_the_body():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    px = lambda at: [*cam.project(np.array([at], float))[0][0].tolist(), 1.3 / .025]
+    near, far = [0.0, 3.6, 1.25], [4.0, 6.0, 1.25]                                   # 0.6 and 3 mm past the edge
+    metal, stones, missed, loose = start.seated(body, cam, [px(near), px(far)])
+    assert len(stones) == 1 and len(missed) == 1 and np.allclose(missed[0], px(far)[:2], atol=.1) and loose == [], (len(stones), missed, loose)
+    seen = cam.project(np.array([stones[0].position]))[0][0]
+    assert np.linalg.norm(seen - px(near)[:2]) < 6, (seen, px(near)[:2])                    # where the photo shows it
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+
+
+def test_a_stone_too_small_for_a_bead_seat_is_set_at_the_smallest_one_and_held():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), .5 / .025] for x in (-2.0, 2.0)]
+    metal, stones, missed, loose = start.seated(body, cam, seen)
+    assert [s.size_mm[0] for s in stones] == [start.BEAD_STONE_MIN_MM] * 2 and missed == [] and loose == [], (stones, missed, loose)
+
+
+def test_stones_too_small_to_be_set_by_hand_are_named_as_a_doubtful_reading():
+    parts = [{'name': 'cluster', 'shape': 'stones', 'args': {'stones': [[0, 0, 1], [9, 9, 1], [5, 5, 1]]}}]
+    sized = lambda *mm: [SimpleNamespace(size_mm=(m,)) for m in mm]
+    said = '\n'.join(start.unfinished(parts, 'ring', setting=(sized(.6, .7, 1.1), [], [])))
+    assert '2 of them are under 0.8 mm' in said and 'beads' in said, said
+    assert 'under 0.8 mm' not in '\n'.join(start.unfinished(parts, 'ring', setting=(sized(1.0, 1.1, 1.1), [], [])))
+
+
+def test_crowded_stones_move_apart_at_most_a_tenth_each_and_none_is_dropped():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (0.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    at = lambda x: [*cam.project(np.array([[x, -3.0, 0.0]]))[0][0].tolist(), 1.0 / .025]     # the face toward the lens
+    _, stones, missed, _ = start.seated(body, cam, [at(-.43), at(.43), at(4.0), at(4.4)])
+    x = [s.position[0] for s in stones]
+    assert len(stones) == 4 and missed == []
+    assert abs((x[1] - x[0]) - 1.0) < .02, x                                     # .86 apart: each gives way .07
+    assert abs((x[3] - x[2]) - .6) < .02, x                                      # .4 apart: .1 each, no more
+
+
+def test_marked_stones_are_checked_against_the_marked_beads():
+    stones = [[100, 100, 60], [200, 100, 60]]
+    beads = [[60, 100], [100, 60], [100, 140], [150, 100], [240, 100]]              # the right one has only two
+    said = start.beads_of(stones, beads)
+    assert said == '2 stones and 5 beads marked; fewer than 3 beads round the stone at [200, 100]: a bead taken for a stone, or a bead not marked'
+    assert start.beads_of(stones[:1], beads) == '1 stones and 5 beads marked, 3 or more beads round each'
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q
@@ -555,6 +613,69 @@ def test_a_field_the_finder_does_not_read_is_named_seen_not_placed():
         text = (folder / 'start.md').read_text()
         for name in ('pair', 'row'):
             assert f'- {name}: seen in the photo, not placed' in text, text
+
+
+def test_a_domes_back_is_hollowed_when_asked_and_the_wall_stays_castable():
+    volumes = {}
+    for back in ({}, {'back': 'hollow'}):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), {'kind': 'pendant'})
+            t = np.linspace(0, 2 * np.pi, 36, endpoint=False)
+            (folder / 'elements.yaml').write_text(yaml.safe_dump({
+                'scale': {'from': [100, 0], 'to': [500, 0], 'mm': 16.0},
+                'elements': [{'name': 'body', 'shape': 'dome', 'height_mm': 3.0, **back,
+                              'points': np.stack([300 + 180 * np.cos(t), 300 + 200 * np.sin(t)], 1).round().tolist()}]}))
+            start.start(folder)
+            metal = run_build(folder).metal
+            assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+            volumes[bool(back)] = metal.volume
+            if not back:
+                solid = metal
+            else:
+                assert 'back hollowed to 0.8 mm' in (folder / 'start.md').read_text()
+                new = metal.vertices[trimesh.proximity.closest_point(solid, metal.vertices)[1] > .05]     # the inner face
+                new = new[new[:, 2] > new[:, 2].min() + 1.0]                  # the back is open: not a wall
+                thinnest = trimesh.proximity.closest_point(solid, new)[1].min()
+                assert thinnest > .75, thinnest
+    assert volumes[True] < .55 * volumes[False], volumes
+
+
+def test_shoulders_take_their_thickness_from_the_outline_and_their_width_from_two_marks():
+    cam = camera.facing((900, 900), .03, (450, 450), (-58.0, 0.0))
+    r_in, shape = 8.6, [2.2, 0, 0, 1.3, 0, 0, 0.3]
+    flare = lambda d: np.exp(-(d / np.radians(45)) ** 2)                        # d: angle from the head  # noqa: E731
+    at = lambda d, t, y: [(r_in + t) * np.sin(d), y, (r_in + t) * np.cos(d)]    # noqa: E731
+    outline = []
+    for d in np.radians([-75, -55, -35, -15, 0, 15, 35, 55, 75]):
+        both = cam.project(np.array([at(d, 1.3 + flare(d), y * (2.2 + 3 * flare(d)) / 2) for y in (-1, 1)]))[0]
+        outline.append(max(both, key=lambda q: np.linalg.norm(q - (450, 450))).tolist())
+    d = np.radians(35)
+    w, t = 2.2 + 3 * flare(d), 1.3 + flare(d)
+    across = cam.project(np.array([at(d, t, -w / 2), at(d, t, w / 2)]))[0].tolist()
+    m = start.hoop(shape, r_in, cam, shoulders={'outside': outline, 'across': across})
+    assert m.is_watertight
+    v = m.vertices
+    ang = np.arctan2(v[:, 0], v[:, 2])
+    for deg in (0, 35, -55, 180):
+        near = np.abs(np.angle(np.exp(1j * (ang - np.radians(deg))))) < np.radians(1.6)     # sections are 3 degrees apart
+        f = flare(np.angle(np.exp(1j * np.radians(deg))))
+        thick = np.linalg.norm(v[near][:, [0, 2]], axis=1).max() - r_in
+        assert abs(thick - (1.3 + f)) < .2, (deg, thick, 1.3 + f)
+        assert abs(np.ptp(v[near, 1]) - (2.2 + 3 * f)) < .5, (deg, np.ptp(v[near, 1]), 2.2 + 3 * f)
+
+
+def test_on_a_tilted_ring_a_head_stands_where_its_outline_was_drawn():
+    cam = camera.facing((900, 900), .03, (450, 450), (-55.0, 0.0))
+    t = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    round_ = np.stack([450 + 120 * np.cos(t), 200 + 90 * np.sin(t)], 1)
+    for shape, points, args, edge in (('dome', round_, {'height_mm': 2.0}, 0.0), ('plate', round_, {'thick_mm': 2.0}, 0.0),
+                                      ('wire', [[350, 200], [550, 200]], {'width_px': 60}, 30.0)):
+        m = start.solid(shape, points, cam, ('side', 0.0), **args)
+        px = cam.project(m.vertices)[0]
+        want = np.asarray(points, float)
+        mid, got = (want.min(0) + want.max(0)) / 2, (px.min(0) + px.max(0)) / 2
+        assert np.abs(got - mid).max() < 4, (shape, got, mid)                   # no shift off the drawing
+        assert px[:, 1].min() < want[:, 1].min() - edge + 4, (shape, px[:, 1].min())        # and not short of it
 
 
 if __name__ == '__main__':

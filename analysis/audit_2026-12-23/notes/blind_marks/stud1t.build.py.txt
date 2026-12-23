@@ -1,0 +1,32 @@
+# written by bench.start: d6d98d12e88b6a11
+"""A starting pair from bench.start: each casting upright in start_parts/, laid as the photo shows it by poses."""
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+import export
+
+from bench import camera
+from bench.checklist import Order
+from bench.piece import Piece
+
+CAMERA = {'rot': [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], 'dist': 2000.0, 'focal': 143579.766536965, 'cx': 300.0, 'cy': 300.0, 'width': 600, 'height': 600, 'overlap': None, 'band': {}}
+POSES = [[[1.0, 0.0, -0.0, 4.76494], [-0.0, 0.835301, -0.549792, 0.807913], [0.0, 0.549792, 0.835301, 0.0], [0.0, 0.0, 0.0, 1.0]], [[1.0, 0.0, -0.0, 20.343723], [-0.0, 0.835301, -0.549792, 0.807913], [0.0, 0.549792, 0.835301, -0.0], [0.0, 0.0, 0.0, 1.0]]]
+STONES = [('round', (4.74,), (-4.764996993275731, -1.0008390943339691, 0.6022644000000001), (0.0, 0.0, 1.0), 'prong', None, 'diamond'), ('round', (4.74,), (4.729389918116481, -1.0008390943339691, 0.6022644000000001), (0.0, 0.0, 1.0), 'prong', None, 'diamond')]
+MADE = Path(__file__).resolve().parent / 'start_parts'
+
+
+def camera_of(photo):
+    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
+
+
+def part(name):
+    return trimesh.load(MADE / f'{name}.ply', process=False)
+
+
+def build(photo):
+    metal = trimesh.util.concatenate([part('left'), part('right')])
+    posts = (('ear post a', part('post_left')), ('ear post b', part('post_right')))
+    return Piece(metal, [export.Stone(*row) for row in STONES], Order(**{'design': 'design', 'kind': 'earrings', 'karat': '18k', 'colour': 'yellow', 'bodies': 2}), camera_of(photo), [], findings=posts,
+                 poses=tuple(np.array(p) for p in POSES))

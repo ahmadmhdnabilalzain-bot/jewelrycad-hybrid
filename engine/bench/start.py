@@ -9,6 +9,7 @@ bangle's stand round the finger. Depth and thickness are starting values that no
 """
 from __future__ import annotations
 
+import itertools
 import hashlib
 import json
 import sys
@@ -34,6 +35,11 @@ from .flat_plate import FLOOR_MM
 
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
 BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger stone takes claws
+BEAD_STONE_MIN_MM = 0.6   # under it the library's bead seat fails its own stone check: beads are too big for the stone
+HAND_SET_MIN_MM = 0.8     # under it nobody sets beads by hand: the reading is doubted, not the bench
+CROWD_MOVE_MM = 0.1       # the most a crowded stone moves from where it was read
+BEADS_ROUND = 3
+BEAD_ROUND_D = 0.85       # a stone's own beads stand within this many of its widths from its middle
 HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
@@ -57,6 +63,8 @@ TEMPLATE = """# What the photo shows. Fill this in from the photo, then run `pyt
 # scale: {from: [x, y], to: [x, y], mm: 17.3}        # any one dimension, if the order states one
 # A ring or a bangle: mark where the head leaves the band and where it ends, and box everything that is not plain band.
 #   camera: {ring: {head_foot: [x, y], head_top: [x, y], ignore: [[x0, y0, x1, y1]]}}      # + {shape: hoop} is its band
+#   shoulders swelling by the head: box them too, and on the hoop give
+#     shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}   # the outline of both shoulders; two points across one
 # A turned flat piece: a round stone of known size, or a known length with the outline of anything round in the face.
 #   camera: {stone: {outline: [[x, y], ..], mm: 6.5, nearer: [x, y]}}
 #   camera: {length: {ends: [[x, y], [x, y]], mm: 18}, round: [[x, y], ..], nearer: [x, y]}
@@ -147,6 +155,16 @@ def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.
     return cam, f"flat_camera: tilted {cam.band['tilt_deg']} deg, lengths to {cam.band['scale_error_pct']} %"
 
 
+def _under_its_limit(cam: camera.Camera, note: str) -> None:
+    """A pixel read through a camera under its limit lands in the wrong place: nothing is built on it."""
+    if cam.overlap < camera.MIN_OVERLAP:
+        raise ValueError(f'nothing is built: the camera marks do not fit ({note}). Do next, running again after each: '
+                         '(1) `ignore:` boxes round everything that is not plain round band (head, shoulders, twists, stones); '
+                         '(2) `head_foot:` and `head_top:` on the head\'s middle line; (3) click 6 or more `inner_px:` on the '
+                         'finger hole\'s nearer rim and `outer_px:` on the band\'s outside. A band that is not round, or hidden '
+                         'for most of the way, cannot fit: ask for another photo')
+
+
 def traced(mask: np.ndarray) -> tuple[list, list]:
     """The mask's largest outline and the openings inside it, as polygons."""
     def lines(m):
@@ -182,8 +200,16 @@ def _domed(face, span: float, height_mm: float) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
 
 
+def _inwards(body: m3d.Manifold, wall: float) -> m3d.Manifold:
+    """The part of a dome at least `wall` under its top and sides, down to its flat back: what is common to its copies
+    shifted by `wall` every way but upwards. (A smaller stepped dome leaves half the wall where the steps cross.)"""
+    ball = np.asarray(m3d.Manifold.sphere(wall * 1.15, 24).to_mesh().vert_properties)[:, :3]     # 15 %: the steps' corners
+    return m3d.Manifold.batch_boolean([body.translate([float(v) for v in d]) for d in ball if d[2] <= 1e-6],     # a copy shifted down bounds what lies above
+                                      m3d.OpType.Intersect)
+
+
 def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_mm: float = THICK_MM, height_mm: float = 2.0,
-          width_px: float = 0.0, z_mm: float = 0.0, stones=(), holes=()) -> trimesh.Trimesh:
+          width_px: float = 0.0, z_mm: float = 0.0, stones=(), holes=(), back: str = 'solid') -> trimesh.Trimesh:
     """One element's starting solid in piece mm, on the outline that `cam` sees. plane: ('top', z0), the face of a flat
     piece or the top of a ring's band, built up from z0 + z_mm; ('side', 0), the plane through a ring's finger hole across
     the finger, its profile built both ways along the finger and moved z_mm towards the lens."""
@@ -222,16 +248,23 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
             made = face.extrude(thick_mm)
         else:
             made = _domed(face, float(np.ptp(xy, axis=0).max()), height_mm)
-            if holes:                                                                  # openwork: a shell, open behind
-                inside = face.offset(-SHELL_MM, m3d.JoinType.Round)
-                if inside.area() > 0 and height_mm > SHELL_MM:
-                    made -= _domed(inside, float(np.ptp(xy, axis=0).max()), height_mm - SHELL_MM).translate((0, 0, -.01))
+            if back not in ('solid', 'hollow'):
+                raise ValueError(f'a dome\'s back is solid or hollow, not {back!r}')
+            if back == 'hollow' and height_mm <= SHELL_MM:
+                raise ValueError(f'a dome {height_mm} mm high cannot be hollowed: its wall is {SHELL_MM} mm')
+            if holes or back == 'hollow':                                # openwork, or a hollowed back: a shell, open behind
+                inside = _inwards(made, SHELL_MM)
+                if height_mm > SHELL_MM and inside.volume() > 0:
+                    made -= inside.translate((0, 0, -.01))
+            if holes:
                 windows = m3d.CrossSection([_cast(cam, q, side, at + deep / 2) for q in holes], m3d.FillRule.Positive
                                            ) + m3d.CrossSection([_cast(cam, q, side, at + deep / 2)[::-1] for q in holes],
                                                                 m3d.FillRule.Positive)
                 made -= windows.extrude(deep + 2).translate((0, 0, -1))
-        if side:
-            made = made.translate((0.0, 0.0, -made.bounding_box()[5] / 2))        # both ways from its plane
+        if side and shape == 'dome':                        # both ways from its plane: its widest section on the drawing
+            made += made.mirror((0.0, 0.0, 1.0))
+        elif side and shape != 'wire':                      # a wire's balls sit on the plane as they are
+            made = made.translate((0.0, 0.0, -made.bounding_box()[5] / 2))
     if side:                                                                      # (u, v, w) -> (x, y, z) = (u, -w, v)
         made = made.transform([[1, 0, 0, 0], [0, 0, -1, at], [0, 1, 0, 0]])
     else:
@@ -239,7 +272,81 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
     return _mesh(made, shape)
 
 
-def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trimesh.Trimesh:
+def _shoulder_marks(shape, r_in: float, cam: camera.Camera, outside, across) -> tuple:
+    """(angle from the head, thickness) at each marked point of the outline, and the width where `across` was marked
+    (None without). The outline is made by whichever side edge of the band reaches further out, so of the two edges
+    that could explain a point the one needing less thickness is it."""
+    d = np.linspace(-np.pi, np.pi, 1441)[:-1][:, None]
+    t = np.linspace(.4, 8, 381)[None]
+    w, base = float(shape[0]), float(shape[3])
+    wide, slope = None, 0.0                                         # slope: mm of width for each mm of thickness
+    for _ in range(8):                                              # the width moves the edges, the edges the thickness
+        half = 0 * d * t + np.maximum(w + slope * (t - base), FLOOR_MM) / 2
+        sheets = [cam.project(np.stack([(r_in + t) * np.sin(d) + 0 * half, y, (r_in + t) * np.cos(d) + 0 * half],
+                                       -1).reshape(-1, 3))[0] for y in (-half, half)]
+        read = []
+        for q in np.atleast_2d(np.asarray(outside, float)):
+            fits = []
+            for px in sheets:
+                miss = np.linalg.norm(px - q, axis=1)
+                i, j = np.unravel_index(int(np.argmin(miss)), (d.shape[0], t.shape[1]))
+                fits.append((miss.min() > 4, float(t[0, j]), float(d[i, 0])))
+            far, thick, angle = min(fits)
+            if far:
+                raise ValueError(f'shoulders: outside point {q.round().tolist()} is not on the band\'s outline')
+            read.append((angle, thick))
+        read = np.array(sorted(read))
+        if across is None:
+            return read, None, None
+        ys, angles = [], []
+        for q in np.asarray(across, float):
+            origin, ray = (np.atleast_2d(a)[0] for a in cam.rays([q]))
+            thick = float(np.interp(0 if not ys else angles[0], read[:, 0], read[:, 1], left=base, right=base))
+            for _ in range(3):                                      # where the ray meets the outside of the band there
+                a, b = ray[[0, 2]] @ ray[[0, 2]], 2 * origin[[0, 2]] @ ray[[0, 2]]
+                c = origin[[0, 2]] @ origin[[0, 2]] - (r_in + thick) ** 2
+                if b * b < 4 * a * c:
+                    raise ValueError(f'shoulders: across point {q.round().tolist()} is not on the band')
+                hits = [origin + ray * (-b + s * np.sqrt(b * b - 4 * a * c)) / (2 * a) for s in (-1, 1)]
+                angle, hit = min(((float(np.arctan2(h[0], h[2])), h) for h in hits), key=lambda q: abs(q[0]))     # the head's side
+                thick = float(np.interp(angle, read[:, 0], read[:, 1], left=base, right=base))
+            ys.append(hit[1])
+            angles.append(angle)
+        wide, where = float(abs(ys[1] - ys[0])), float(np.mean(angles))
+        there = float(np.interp(where, read[:, 0], read[:, 1], left=base, right=base)) - base
+        if there < .15:
+            raise ValueError('shoulders: mark `across` where the band has thickened, near the head')
+        slope = .5 * slope + .5 * float(np.clip((wide - w) / there, 0, 8))
+    return read, wide, where
+
+
+def _shouldered(v: np.ndarray, shape, r_in: float, cam: camera.Camera, marks: dict) -> np.ndarray:
+    """The band's vertices with the marked shoulders: thickness from the outline, easing back to the fitted band 30
+    degrees beyond the outermost marks; width grows with the thickness, by what `across` shows at its place."""
+    read, wide, where = _shoulder_marks(shape, r_in, cam, marks['outside'], marks.get('across'))
+    if marks.get('symmetric', True):              # one profile for both shoulders: a mark's error on one side is halved
+        far = np.linspace(0, np.abs(read[:, 0]).max(), 40)
+        sides = [read[read[:, 0] * s >= 0] * (s, 1) for s in (1, -1)]
+        both = [np.interp(far, side[:, 0][np.argsort(side[:, 0])], side[:, 1][np.argsort(side[:, 0])]) for side in sides if len(side)]
+        read = np.array(sorted([*zip(far, np.mean(both, 0)), *zip(-far[1:], np.mean(both, 0)[1:])]))
+        where = None if where is None else abs(where)
+    angle = np.arctan2(v[:, 0], v[:, 2])
+    r = np.linalg.norm(v[:, [0, 2]], axis=1)
+    band_t = shape[3] + shape[4] * np.cos(np.arctan2(v[:, 2], v[:, 0])) + shape[5] * np.sin(np.arctan2(v[:, 2], v[:, 0]))
+    band_w = shape[0] + shape[1] * np.cos(np.arctan2(v[:, 2], v[:, 0])) + shape[2] * np.sin(np.arctan2(v[:, 2], v[:, 0]))
+    ease = np.radians(30)
+    at = np.r_[read[0, 0] - ease, read[:, 0], read[-1, 0] + ease]
+    extra = np.interp(angle, at, np.r_[0.0, read[:, 1] - shape[3], 0.0], left=0.0, right=0.0)
+    thick = np.maximum(band_t + extra, FLOOR_MM)
+    out = v.copy()
+    out[:, [0, 2]] *= ((r_in + (r - r_in) * thick / band_t) / r)[:, None]
+    if wide is not None:
+        there = float(np.interp(where, at, np.r_[0.0, read[:, 1] - shape[3], 0.0]))
+        out[:, 1] *= 1 + np.clip(extra * (wide - shape[0]) / there, 0, None) / band_w
+    return out
+
+
+def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=(), shoulders: dict | None = None) -> trimesh.Trimesh:
     """The band that `camera.fit_ring` found on the photo (`cam.band['shape']`), round the finger hole of radius r_in.
     heads: (outline on the photo, mm towards the lens, mm along the finger) of each head across the finger: the band is
     cut away from its underside up, kept FLOOR_MM inside it so that the two weld."""
@@ -249,6 +356,8 @@ def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trim
     i, j = np.meshgrid(np.arange(len(loops)), np.arange(n), indexing='ij')
     a, b = (i * n + j).ravel(), ((i + 1) % len(loops) * n + j).ravel()
     c, d = ((i + 1) % len(loops) * n + (j + 1) % n).ravel(), (i * n + (j + 1) % n).ravel()
+    if shoulders:
+        v = _shouldered(v, shape, r_in, cam, shoulders)
     m = trimesh.Trimesh(v, np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]))
     if m.volume < 0:
         m.invert()
@@ -339,6 +448,81 @@ def on_band(points, cam: camera.Camera, band: dict, thick_mm: float = THICK_MM) 
     return _mesh(made.transform(np.column_stack([frame, spot]).tolist()), 'element on the band')
 
 
+def _table(stone) -> tuple[float, float, float]:
+    """(diameter, the table's height over the stone's girdle along its axis, the reach of its claws or beads) in mm."""
+    from cad import heads as H
+    size = float(np.atleast_1d(stone.size_mm)[0])
+    return size, float(H.gem_solid('round', size, size).bounding_box()[5]), size / 2 + .4
+
+
+def proud(metal: trimesh.Trimesh, stones: list) -> list[float]:
+    """For each stone, how far the metal over and beside it stands above its table (mm; 0 or less: none does)."""
+    pts = np.concatenate([metal.vertices, trimesh.sample.sample_surface(metal, 100_000, seed=0)[0]])
+    out = []
+    for stone in stones:
+        _, table, reach = _table(stone)
+        axis = np.asarray(stone.direction, float)
+        rel = pts - np.asarray(stone.position, float)
+        h = rel @ axis
+        over = h[np.linalg.norm(rel - h[:, None] * axis, axis=1) < reach - .02]      # inside the dressing
+        out.append(round(float(over.max(initial=table)) - table, 3))
+    return out
+
+
+def _cups(metal: trimesh.Trimesh, cam: camera.Camera, px: np.ndarray, origin, d) -> trimesh.Trimesh:
+    """A stone seen within one of its own widths of the body, but off it, stands in a cup the outline did not draw: the
+    cup rises to the stone, level with the body's metal nearest to it in the photo. Farther off, it stays a miss."""
+    off = np.flatnonzero(~metal.ray.intersects_any(origin, d))
+    if not len(off):
+        return metal
+    skin = trimesh.sample.sample_surface(metal, 40000, seed=0)[0]
+    at_px, depth = cam.project(skin)
+    cups = []
+    for i in off:
+        gap = np.linalg.norm(at_px - px[i, :2], axis=1)
+        k = int(np.argmin(gap))
+        if gap[k] > px[i, 2]:
+            continue
+        size = px[i, 2] * (cam.dist - depth[k]) / cam.focal
+        top = origin[i] + d[i] * ((skin[k] - origin[i]) @ d[i])                  # on its ray, at that depth
+        face = trimesh.creation.cylinder(radius=size * .75, height=size * .9, sections=32)
+        face.apply_transform(trimesh.geometry.align_vectors((0, 0, 1), -d[i]))
+        face.apply_translation(top + d[i] * size * .45)                                   # its front face at the stone
+        foot = trimesh.creation.icosphere(2, .5)
+        foot.apply_translation(skin[k] + d[i] * .3)
+        cups.append(trimesh.util.concatenate([face, foot]).convex_hull)
+    return join([metal, *cups]) if cups else metal
+
+
+def _give_way(specs: list) -> None:
+    """Stones read closer than their widths move apart along the line between them, each at most CROWD_MOVE_MM from
+    where it was read. One that still crowds stays: the stone check lists it."""
+    read = [np.array(s['position'], float) for s in specs]
+    now = [p.copy() for p in read]
+    for _ in range(20):
+        for i, j in itertools.combinations(range(len(specs)), 2):
+            apart = now[j] - now[i]
+            far = np.linalg.norm(apart)
+            short = (specs[i]['size_mm'][0] + specs[j]['size_mm'][0]) / 2 - far
+            if short > 0 and far > 1e-6:
+                for k, way in ((i, -1), (j, 1)):
+                    moved = now[k] + way * apart / far * short / 2 - read[k]
+                    now[k] = read[k] + moved * min(1.0, CROWD_MOVE_MM / max(np.linalg.norm(moved), 1e-9))
+    for spec, p in zip(specs, now):
+        spec['position'] = p.tolist()
+
+
+def beads_of(stones: list, beads: list) -> str:
+    """The two marked lists held against each other: in a bead setting every stone has BEADS_ROUND beads or more round
+    it, one bead often shared. -> the line for start.md."""
+    said = f'{len(stones)} stones and {len(beads)} beads marked'
+    at = np.asarray(beads, float)
+    bare = [[round(x), round(y)] for x, y, d in stones if (np.linalg.norm(at - (x, y), axis=1) < BEAD_ROUND_D * d).sum() < BEADS_ROUND]
+    if not bare:
+        return f'{said}, {BEADS_ROUND} or more beads round each'
+    return f'{said}; fewer than {BEADS_ROUND} beads round the stone at {", ".join(map(str, bare))}: a bead taken for a stone, or a bead not marked'
+
+
 def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
@@ -352,11 +536,12 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
     px = np.asarray(seen, float)
     origin, d = cam.rays(px[:, :2])
     origin = np.broadcast_to(origin, d.shape)
+    metal = _cups(metal, cam, px, origin, d)
     hits, ray, face = metal.ray.intersects_location(origin, d, multiple_hits=False)
-    melee, big, where = [], [], []
+    melee, big = [], []
     for at, i, f in sorted(zip(hits.tolist(), ray.tolist(), face.tolist()), key=lambda q: q[1]):
         at = np.array(at)
-        size = round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2)
+        size = max(BEAD_STONE_MIN_MM, round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2))
         near = np.linalg.norm(metal.triangles_center - at, axis=1) < size / 2
         near &= metal.face_normals @ metal.face_normals[f] > .5                   # this face of the body, not its wall
         normal = (metal.face_normals[near] * metal.area_faces[near, None]).sum(0) if near.any() else metal.face_normals[f]
@@ -376,10 +561,17 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
         whole, stones = item.solid, [placed.to_export() for placed, _ in item.stones]
         order = [i for i, _ in big]
     if melee:
+        _give_way([spec for _, spec in melee])
         item = earring_item.seated(whole, [s for _, s in melee], 'body', karat, None)
         whole = item.solid
         stones += [placed.to_export() for placed, _ in item.stones]
         order += [i for i, _ in melee]
+    for stone in stones:                                  # no claw or bead tip above a table: dressed down to it
+        size, table, reach = _table(stone)
+        cut = m3d.Manifold.cylinder(size, reach, reach, 48).translate((0, 0, table))
+        frame = trimesh.geometry.align_vectors((0, 0, 1), stone.direction)
+        frame[:3, 3] = stone.position
+        whole -= cut.transform(frame[:3].tolist())
     loose = [order[k] for k, row in enumerate(quality.stone_checks(whole, stones)['rows']) if row['problems']] if stones else []
     place = lambda rows: [[round(float(v), 1) for v in px[i, :2]] for i in sorted(rows)]        # noqa: E731
     stones = [st for _, st in sorted(zip(order, stones), key=lambda q: q[0])]
@@ -469,16 +661,19 @@ def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float, on_plane) -> list[
             raise ValueError(f'element name {name!r}: give each element its own plain name')
         names.add(name)
         if shape not in SHAPES:
-            raise ValueError(f'element {name!r}: shape {shape!r} is not one of {SHAPES}')
+            raise ValueError(f'element {name!r}: no draft for this shape: {shape}. Shapes: {SHAPES}, or a ring of `curve`s')
         if not e.get('points') and shape != 'hoop':
             raise ValueError(f'element {name!r} has no points')
-        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes') if k in e}
+        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes', 'back', 'shoulders') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
         if on := e.get('on'):
             if on != 'band' or shape != 'plate':
                 raise ValueError(f'element {name!r}: `on: band` seats a plate on the band; got on {on!r}, shape {shape!r}')
             part['on'] = on
-        if shape == 'stones' and e.get('beads'):                  # the answer to "polished beads or stones?"
+        if shape == 'stones' and e.get('stones'):                       # marked by the agent: taken as they are
+            made['stones'] = [[float(v) for v in row] for row in e['stones']]
+            part['read'] = beads_of(made['stones'], e['beads']) if e.get('beads') else f"{len(made['stones'])} stones marked"
+        elif shape == 'stones' and e.get('beads') is True:       # the answer to "polished beads or stones?"
             made['stones'] = []
             part['read'] = 'decided: polished beads, no stones'
         elif shape == 'stones':
@@ -515,7 +710,8 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
             'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '']
     for p in drawn:
         args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
-        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
+        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r}, {p['args'].get('shoulders')!r})"
+                if p['shape'] == 'hoop' else
                 f"start.bail(**{p['args']!r})" if p['shape'] == 'bail' else
                 f"start.oval(**{p['args']!r})" if p['shape'] == 'oval' else
                 f"start.on_band({p['points']}, camera_of(photo), **{p['args']!r})" if p.get('on') else
@@ -568,19 +764,30 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
     lines = ['', '## Not finished: a draft, not the piece', '',
              '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
-                             (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above); '
-                              f'miss the body at photo px {setting[1] or "none"}; not held by the stone check at '
+                             (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above; a smaller stone than {BEAD_STONE_MIN_MM} mm is set at that size); '
+                              f'miss the body at photo px {setting[1] or "none"}; not held, size or place to be decided, at '
                               f'{setting[2] or "none"}') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
              '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
+             *([f'- **doubt the reading of the stones**: {tiny} of them are under {HAND_SET_MIN_MM} mm, which nobody sets by hand. '
+                'Likely beads or glints were read as stones: count them on the photo and name the fields yourself']
+               if (tiny := sum(st.size_mm[0] < HAND_SET_MIN_MM for st in (setting[0] if setting else ()))) else []),
              *(f"- {p['name']}: seen in the photo, not placed: {p.get('read')}. Give each stone as `shape: head` or set it in build.py"
                for p in parts if p['shape'] == 'stones' and not p['args'].get('stones')),
              *(f"- {p['name']}: basket depth read {p['basket_mm']} mm (the foot's radius is the library's)" if p.get('basket_mm')
                else f"- {p['name']}: basket depth not seen: the bench rule's is used. Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
              '- the back, hinges, clasps and links are not built']
-    lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`"
-              for p in parts if p['shape'] == 'dome' and not p['args'].get('holes')]
+    lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
+              'if its back is open (ask, or a photo of the back), `back: hollow`'
+              for p in parts if p['shape'] == 'dome' and not p['args'].get('holes') and p['args'].get('back') != 'hollow']
+    lines += [f"- {p['name']}: back hollowed to {SHELL_MM} mm wall" for p in parts if p['args'].get('back') == 'hollow']
+    for p in parts:
+        if p['shape'] == 'hoop' and p['args'].get('shoulders'):
+            if not p['args']['shoulders'].get('across'):
+                lines.append(f"- {p['name']}: shoulder width not seen (mark `across:`, or ask): the plain band's width is kept")
+        elif p['shape'] == 'hoop':
+            lines.append(f"- {p['name']}: if the band swells into shoulders by the head, mark them (`shoulders:`)")
     if scale_from.startswith('ASSUMED'):
         lines += [f'- every size is {scale_from}: give one real dimension as `scale:` in elements.yaml']
     return lines
@@ -618,7 +825,10 @@ def start(folder) -> dict:
         if not spec_path.is_file():
             spec_path.write_text(TEMPLATE + '  - ' + json.dumps(body) + '\n', encoding='utf-8')
         spec = dict(spec, elements=[body])
-    marks, refused = spec.get('camera'), None
+    if 'top' in (spec.get('camera') or {}) or any(e.get('shape') == 'curve' for e in spec['elements']):
+        from . import ring_curves                                              # it builds on this module
+        return ring_curves.run(folder, order, cut, spec)
+    marks = spec.get('camera')
     band = next((e for e in spec['elements'] if e.get('shape') == 'oval'), None)
     if band and marks:
         raise ValueError('an oval band sets the camera itself: take `camera:` out of elements.yaml')
@@ -627,10 +837,7 @@ def start(folder) -> dict:
         question, scale_from = None, 'the camera marks'
         if 'ring' in marks:
             camera.band_over(folder / 'cutout.png', cam, order['inner_diameter_mm']).save(folder / 'camera.png')
-            if cam.overlap < camera.MIN_OVERLAP:            # a pixel would land in the wrong place: build nothing on it
-                marks, refused, flat = None, camera_note, True
-                outer, openings = traced(mask)
-                spec = dict(spec, elements=[dict(name='body', shape='plate', points=outer, holes=openings)])
+            _under_its_limit(cam, camera_note)
     if band:
         cam, made_oval, camera_note, question = _oval_camera(order, band, cut.size)
         scale_from = 'the band\'s middle line'
@@ -639,12 +846,7 @@ def start(folder) -> dict:
         ys, xs = np.nonzero(mask)
         cam = camera.facing(cut.size, float(mm_px), ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
         camera_note = 'NOT READ: taken as face-on'
-        if refused:
-            camera_note = f'NOT USED, taken as face-on. {refused}'
-            wrong = (f'the camera marks reach {camera.MIN_OVERLAP} nowhere (see camera.png). Until they do, your elements are '
-                     'not built: this is the outline as a flat plate in the photo\'s plane')
-            question = f'{question}; and {wrong}' if question else wrong
-        elif order['kind'] in ROUND_THE_FINGER:
+        if order['kind'] in ROUND_THE_FINGER:
             turned = 'mark the camera (`camera: ring:` in elements.yaml). Until then this is a flat draft in the photo\'s plane'
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
@@ -696,7 +898,7 @@ def start(folder) -> dict:
             heads.append((p['points'], p['args'].get('z_mm', 0.0), thick))
     if not drawn:
         raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
-    solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
+    solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads, p['args'].get('shoulders')) if p['shape'] == 'hoop'
               else on_band(p['points'], cam, **p['args']) if p.get('on')
               else oval(**p['args']) if p['shape'] == 'oval'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}

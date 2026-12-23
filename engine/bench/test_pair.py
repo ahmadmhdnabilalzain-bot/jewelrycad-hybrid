@@ -281,6 +281,31 @@ def bites(metal: trimesh.Trimesh, stone, gem: trimesh.Trimesh) -> tuple[float, f
     return tuple(float(depth[m].max(initial=0.0)) for m in (h <= girdle, h > girdle))
 
 
+def test_no_claw_or_bead_stands_above_the_stones_table():
+    import manifold3d as m3d
+    from bench import camera
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 8, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    for size in (1.0, 1.2, 1.4, 2.0, 4.0):
+        seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), size / .025] for x in (-4.0, 4.0)]
+        metal, stones, _, loose = start.seated(body, cam, seen)
+        assert not loose and max(start.proud(metal, stones)) <= .01, (size, loose, start.proud(metal, stones))
+    st = stones[0]                                                                  # plant the two defects
+    top = np.asarray(st.position) + np.asarray(st.direction) * H.gem_solid('round', 4.0, 4.0).bounding_box()[5]
+    tip = trimesh.creation.icosphere(2, .2)
+    tip.apply_translation(top + [2.0, 0, 0] + np.asarray(st.direction) * .1)                    # 0.3 mm over the table
+    assert start.proud(trimesh.util.concatenate([metal, tip]), stones)[0] > .28
+    ball = trimesh.creation.icosphere(3, .6)                                        # a 1.2 mm stone cast as metal
+    face = trimesh.creation.box((4, 4, 1))
+    face.apply_translation((0, 0, -.5))
+    pave = dict(shape='round', size_mm=[1.2], position=[0, 0, 0], direction=[0, 0, 1])
+    from cad.types import StonePlacement
+    one = StonePlacement.__new__(StonePlacement)
+    one.__dict__.update(pave)
+    assert start.proud(trimesh.util.concatenate([face, ball]), [one])[0] > .3
+
+
 def test_nothing_is_inside_a_clawed_stone_but_the_tips_bite():
     import manifold3d as m3d
     from bench import camera, pair
@@ -294,6 +319,19 @@ def test_nothing_is_inside_a_clawed_stone_but_the_tips_bite():
         for st in stones:
             below, above = bites(metal, st, pair._gem(st))
             assert below <= .02 and above <= .25 * claw + .01, (size, below, above, claw)
+
+
+def test_camera_marks_the_pair_does_not_read_are_refused_not_ignored():
+    for marks in ({'length': {'ends': [[0, 0], [100, 0]], 'mm': 5}}, {'ring': {}}, {'Left': {'tilt_deg': [20, 0]}}):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (170, 170, 330, 330)), ('ellipse', (570, 170, 730, 330))],
+                         {'scale': SCALE, 'camera': marks, 'elements': studs()})
+            try:
+                start.start(folder)
+            except ValueError as e:
+                assert '`camera:`' in str(e) and 'left' in str(e), e
+            else:
+                raise AssertionError(marks)
 
 
 if __name__ == '__main__':
