@@ -23,6 +23,7 @@ from . import camera, forms
 
 LENS_MM = 2000.0          # lens distance of a camera found here
 OFF = .08                 # of a head's length: an outline further out than this means other proportions (or another animal)
+RIVAL_DEG, RIVAL_APART = 15.0, .002      # a pose this far round that fits within this much is a second answer
 WIDTH = 800               # px: a larger photo is compared at this width
 NAMES = (('top left', 'top', 'top right'), ('left', 'middle', 'right'), ('bottom left', 'bottom', 'bottom right'))
 
@@ -54,7 +55,8 @@ def _apart(a: np.ndarray, b: np.ndarray) -> float:
 def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 24) -> camera.Camera:
     """The camera that lays the mesh's outline best on `mask`, searched from 60 turns. `.overlap` says how well it fits:
     below .9 the form is not the photo's, or `stretch` is needed. One outline can look the same from two sides: give marks,
-    two or three (place on the mesh in mm, photo pixel) well inside the outline (an eye, a nostril), to settle it."""
+    two or three (place on the mesh in mm, photo pixel) well inside the outline (an eye, a nostril), to settle it.
+    Without marks it raises when it finds a second view that fits as well."""
     mask = np.asarray(mask, bool)
     if not mask.any():
         raise ValueError('the photo mask is empty')
@@ -101,6 +103,18 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 
     best = min((search(c, 200, (.2, .2, .2, .05, .03, .03)) for _, c in rough), key=lambda r: r[0])[1]
     best = search(best, min(full, 500), (.05, .05, .05, .02, .01, .01))[1]
     apart = _apart(shadow(best, mesh, min(full, 500)), _shrunk(mask, min(full, 500)))
+    if not len(marks):
+        # a second pose that fits as well: the outline is all that was asked, so it cannot say which is seen
+        for turn in np.radians([(35, 0, 0), (-35, 0, 0), (0, 35, 0), (0, -35, 0)]):
+            tilted = placed(Rotation.from_rotvec(turn).as_matrix() @ best.rot)
+            other = search(search(tilted, 200, (.2, .2, .2, .05, .03, .03))[1], min(full, 500),
+                           (.05, .05, .05, .02, .01, .01))[1]
+            turned = np.degrees(Rotation.from_matrix(other.rot @ best.rot.T).magnitude())
+            off = _apart(shadow(other, mesh, min(full, 500)), _shrunk(mask, min(full, 500)))
+            if turned > RIVAL_DEG and off <= apart + RIVAL_APART:
+                raise ValueError(f'the outline cannot tell two views of this form apart: {turned:.0f} degrees from each '
+                                 f'other, overlap {1 - apart:.3f} and {1 - off:.3f}. Give marks: two or three places well '
+                                 'inside the outline (eye, nostril) with their photo pixels')
     return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, round(1 - apart, 4))
 
 
@@ -112,16 +126,22 @@ def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
         raise ValueError(f'the mask is {mask.shape[1]}x{mask.shape[0]}, the camera {cam.width}x{cam.height}')
     width = min(cam.width, WIDTH)
     want, have = _shrunk(mask, width), shadow(cam, mesh, width)
+    return regions(want, have, cam.width / width / cam.px_per_mm)
+
+
+def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:
+    """`miss` on two masks of one size: the photo's outline `want`, the form's `have`, `mm_px` mm to a pixel."""
+    if want.shape != have.shape:
+        raise ValueError(f'the two masks differ in size: {want.shape} and {have.shape}')
     if not want.any() or not have.any():
         raise ValueError('nothing to compare: the photo outline or the form is outside the picture')
-    mm_px = cam.width / width / cam.px_per_mm
     ys, xs = np.nonzero(want | have)
     far = {}
     for key, shape, other in (('wider_mm', have, want), ('narrower_mm', want, have)):
         edge = shape & ~ndi.binary_erosion(shape)
         y, x = np.nonzero(edge)
         far[key] = (y, x, ndi.distance_transform_edt(~other)[y, x] * mm_px)
-    regions = {}
+    out = {}
     for row in range(3):
         for col in range(3):
             got = {}
@@ -129,10 +149,10 @@ def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
                 here = ((np.minimum((y - ys.min()) * 3 // (np.ptp(ys) + 1), 2) == row)
                         & (np.minimum((x - xs.min()) * 3 // (np.ptp(xs) + 1), 2) == col))
                 got[key] = round(float(np.percentile(d[here], 98)), 3) if here.any() else 0.0
-            regions[NAMES[row][col]] = got
-    worst = max(regions, key=lambda n: max(regions[n].values()))
-    return dict(worst=worst, worst_mm=max(regions[worst].values()), overlap=round(1 - _apart(want, have), 4),
-                regions=regions)
+            out[NAMES[row][col]] = got
+    worst = max(out, key=lambda n: max(out[n].values()))
+    return dict(worst=worst, worst_mm=max(out[worst].values()), overlap=round(1 - _apart(want, have), 4),
+                regions=out)
 
 
 def refuse(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray, limit_mm: float) -> dict:
