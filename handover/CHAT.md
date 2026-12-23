@@ -492,3 +492,7 @@ Ledger #118. Web part waits (#107); the weight range before the design is engine
 > thats why we cant have a faulty design since we dont refund.
 
 Added to ledger #118. (about 16:46 UTC)
+
+> how are the upgrades going.
+
+Answered about 16:47 UTC: three merges, the first in its last tests; 140 of 165 findings fixed; no finished piece proven yet; what is new and what is still weak.
