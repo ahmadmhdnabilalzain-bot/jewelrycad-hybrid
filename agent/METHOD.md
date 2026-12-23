@@ -89,7 +89,8 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
-| Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
+| Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
+| Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
 | Raised leaves or petals wrapped round a turned form: a collar, a bangle's side, a bail | `bench.wrapped_leaf.leaf(place, Leaf(...))`: midrib, grooves and rim, facets already under the detail bar |
