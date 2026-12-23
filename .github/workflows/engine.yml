@@ -22,6 +22,8 @@ defaults:
 env:
   RUN_ID: ${{ inputs.run_id }}  # through env, never interpolated into a shell
   ENGINE_APP_URL: ${{ vars.ENGINE_APP_URL }}
+  # Who makes a build: the older pipeline (unset or 'off') or the jeweller agent ('on'). Stays off until the founder says.
+  ENGINE_AGENT_BUILD: ${{ vars.ENGINE_AGENT_BUILD }}
 
 jobs:
   stage:
@@ -51,6 +53,12 @@ jobs:
         if: steps.start.outputs.stage == 'build'
         timeout-minutes: 10
         run: bash render/setup.sh
+      - name: The agent's sandbox (bubblewrap)
+        if: steps.start.outputs.stage == 'build' && env.ENGINE_AGENT_BUILD == 'on'
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # Ubuntu 24.04 blocks bwrap without it
       - name: Run the stage
         if: steps.start.outputs.current == 'true'
         timeout-minutes: 90
@@ -61,7 +69,9 @@ jobs:
           JOB_RENDER_VISION: anthropic
           TRIPO_CACHE: 'off'  # the shared cache is public; a customer's mesh stays in the job's own folder
         run: |
-          ulimit -v 13600000  # 13 GB of the runner's 16: a runaway step raises MemoryError inside its attempt, not the runner
+          # 13 GB of the runner's 16: a runaway step raises MemoryError inside its attempt, not the runner. The agent's
+          # sandbox sets 14 GB for itself (jeweller/workshop.py MEMORY_GB), which a lower limit here would refuse.
+          if [ "$ENGINE_AGENT_BUILD" = on ]; then ulimit -v 14680064; else ulimit -v 13600000; fi
           uv run python engine/contract.py run
       - name: Send the final report, when the stage was cut off
         if: failure() || cancelled()
