@@ -183,6 +183,10 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
     skills: [agent/skills/pendants.md]
     tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
+  cufflinks:
+    tools: ['engine/cad/dress.py#cufflinks']
+  tie_bar:
+    tools: ['engine/cad/dress.py#tie_bar']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
 # rules, by the order of agent/KNOWLEDGE.md; where that order ties, `why` says what settles it. `rules` and `over` are

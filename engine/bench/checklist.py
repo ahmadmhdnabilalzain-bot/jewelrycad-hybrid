@@ -216,9 +216,9 @@ def size_failures(order: Order, gate) -> list[str]:
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
 
 
-# the sizes a dress piece is worn at, mm: a cufflink's face across, a tie bar's length (retail guides, search snippets:
-# taxonomy cufflinks.*, tie_bar.clip; a skinny tie takes 25, a wide one 57)
-DRESS_MM = {'cufflinks': (14.0, 19.0), 'tie_bar': (25.0, 57.0)}
+# the sizes a dress piece is worn at, mm: a cufflink's face across (retail listings run 10 to 25) and a tie bar's length
+# (usually 35 to 55; a skinny tie takes 25, a wide one 57). Search snippets, low confidence.
+DRESS_MM = {'cufflinks': (10.0, 25.0), 'tie_bar': (25.0, 57.0)}
 DRESS_TOL_MM = 0.5
 
 
