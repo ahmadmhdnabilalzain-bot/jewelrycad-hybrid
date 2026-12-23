@@ -13,3 +13,4 @@ jobs/
 !web/app/api/jobs/
 regression/
 .cache/
+*.checks/

@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import trimesh
-from bench import camera, checklist, look, versions
+from bench import camera, checklist, look, solids, versions
 from bench.piece import Piece
 from cad import chains
 from cad import contour as K
@@ -203,11 +203,9 @@ def butterfly(name: str, outlines: list, eyes: list) -> tuple[m3d.Manifold, list
     metal = metal - K.union(cutters) + K.union([b for w in wings for b in w[2]])
     stones = [p for w in wings for p in w[3]]
     zs = heads.pave_seat(d)[0]
-    pieces = sorted(metal.simplify(0.0004).decompose(), key=lambda m: m.volume(), reverse=True)
-    if len(pieces) > 1 and pieces[1].volume() > 0.02:
-        raise ValueError(f'H5 {name}: the casting falls apart, second body {pieces[1].volume():.3f} mm3')
+    casting = solids.only_body(metal.simplify(0.0004), f'H5 {name}')
     gems = [export.Stone('round', (d,), p, (0.0, 0.0, 1.0), 'pave', (1.0, 0.0, 0.0)) for p in stones]
-    return pieces[0], gems, K.union([w[4] for w in wings]) - trim
+    return casting, gems, K.union([w[4] for w in wings]) - trim
 
 
 def build_cast():

@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from skimage.feature import canny
 from skimage.morphology import skeletonize
+import preprocess
 
 from .camera import Camera, photo_mask
 
@@ -193,7 +194,7 @@ def _picture(photo: Image.Image, shape, found, missing, extra, lines, k: float) 
 def compare(photo, cam: Camera, metal: trimesh.Trimesh, gems=(), tol_mm: float = TOL_MM) -> EdgeReport:
     """photo: the cut-out the camera was found on (path or image). Inside a seen stone nothing is compared: a photo's
     facets and fire are not geometry that a build can be held to."""
-    photo = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    photo = preprocess.open_photo(photo)
     if photo.size != (cam.width, cam.height):
         raise ValueError(f'the photo is {photo.size[0]}x{photo.size[1]} px but the camera was found on '
                          f'{cam.width}x{cam.height}: pass that photo, or find the camera on this one')

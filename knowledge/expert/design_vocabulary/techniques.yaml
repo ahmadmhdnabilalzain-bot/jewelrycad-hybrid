@@ -379,6 +379,102 @@ styles:
     name: Figurative human / mythological
     markers: ["human figure, mermaid, deity"]
     sources: [repo.group_figurative]
+  style.mesopotamian:
+    name: Ancient Near East (Sumer, Assyria, Iran)
+    markers: ["hammered sheet, leaves and rosettes", "large lunate earrings", "lapis and carnelian"]
+    sources: [met.sumer_earring]
+  style.egyptian:
+    name: Egyptian
+    markers: ["bead broad collars", "scarab swivel rings", "cells of blue, turquoise and red"]
+    sources: [vam.scarab_ring]
+  style.greek:
+    name: Greek / Hellenistic
+    markers: ["animal-head hoops", "small modelled Eros or dove earrings", "filigree borders"]
+    sources: [vam.greek_earring]
+  style.etruscan:
+    name: Etruscan
+    markers: ["granulation fields and triangles", "grape-cluster and box earrings", "embossed rosettes"]
+    sources: [vam.etruscan_earring]
+  style.roman:
+    name: Roman
+    markers: ["intaglio signet rings", "serpent bracelets", "pierced gold"]
+    sources: [met.roman_intaglio]
+  style.byzantine:
+    name: Byzantine
+    markers: ["pierced openwork lunate earrings", "enamel and niello", "crosses and birds"]
+    sources: [vam.byzantine_earring]
+  style.migration:
+    name: Migration period (Frankish, Gothic, Anglo-Saxon)
+    markers: ["garnet cloisonne on foil", "bow and disc brooches", "animal-head ends"]
+    sources: [met.frankish_bow]
+  style.viking:
+    name: Viking and Nordic
+    markers: ["plaited wire rings", "oval brooches", "penannular brooches"]
+    sources: [vam.viking_ring]
+  style.celtic:
+    name: Celtic
+    markers: ["torcs", "interlace with over and under", "penannular brooches"]
+    sources: [met.celtic_torc]
+  style.medieval:
+    name: Medieval European
+    markers: ["stirrup and cabochon rings", "ring brooches with inscriptions", "irregular polished stones"]
+    sources: [met.stirrup_ring]
+  style.renaissance:
+    name: Renaissance
+    markers: ["enamelled figural pendants", "three pearl drops", "table-cut stones in box collets"]
+    sources: [vam.renaissance_pendant]
+  style.arts_crafts:
+    name: Arts and Crafts
+    markers: ["hand-made wire foliage", "cabochons and blister pearls", "hammered surface"]
+    sources: [vam.gaskin_pendant]
+  style.yemeni:
+    name: Yemeni silver
+    markers: ["filigree on sheet", "cylindrical amulet cases", "rows of small beads with spacers"]
+    sources: [vam.yemen_necklace]
+  style.levantine:
+    name: Levantine (Syrian, Lebanese, Palestinian)
+    markers: ["woven and plaited wire straps", "filigree terminals", "hollow anklets"]
+    sources: [vam.syria_strap]
+  style.persian:
+    name: Persian and Central Asian (Turkmen)
+    markers: ["painted enamel domes with flower and bird", "flat carnelians in silver plates", "many drops"]
+    sources: [vam.qajar_earring]
+  style.african:
+    name: African beyond the Maghreb (Asante, Ethiopian, Amazigh)
+    markers: ["cast gold with beaded edges", "repousse discs", "enamelled silver fibulae"]
+    sources: [vam.asante_ring]
+  style.mughal:
+    name: Mughal and court India
+    markers: ["jade thumb rings", "enamelled backs", "foiled stones"]
+    sources: [vam.mughal_thumb]
+  style.himalayan:
+    name: Nepali and Tibetan
+    markers: ["amulet boxes", "turquoise mosaic", "coral beads"]
+    sources: [vam.gau]
+  style.chinese:
+    name: Chinese
+    markers: ["gold filigree hairpins", "jade", "cloud, phoenix and lotus forms"]
+    sources: [vam.china_hairpin]
+  style.korean:
+    name: Korean
+    markers: ["gold earrings of linked rings and pendants", "norigae", "binyeo"]
+    sources: [met.silla_earring]
+  style.japanese:
+    name: Japanese
+    markers: ["mixed-metal inlay", "asymmetry on empty ground", "kanzashi"]
+    sources: [vam.kanzashi]
+  style.southeast_asian:
+    name: South East Asian
+    markers: ["plaited gold", "dragon-head ends", "high gold colour"]
+    sources: [vam.burma_bracelet]
+  style.precolumbian:
+    name: Pre-Columbian
+    markers: ["hammered sheet ornaments", "cast false filigree", "nose and ear ornaments"]
+    sources: [met.moche_ear]
+  style.native_american:
+    name: Native American (Dine, Hopi, Zuni)
+    markers: ["overlay silver", "tufa casting and stampwork", "inlay and petit point"]
+    sources: [met.hopi_belt]
   style.gulf_bridal:
     name: Gulf bridal (Khaleeji, Emirati)
     markers: ["layered yellow gold", "choker of hinged squares with streaming flat pieces", "coin chains", "crescent centre", "head, hand and belt ornaments"]

@@ -176,9 +176,11 @@ def in_bank(test):
     def run():
         with tempfile.TemporaryDirectory() as tmp:
             os.environ['PHOTO_BANK_DIR'] = tmp + '/bank'
+            record, B.SPENT = B.SPENT, Path(tmp) / 'spent.txt'       # never the repository's own record
             try:
                 test(Path(tmp))
             finally:
+                B.SPENT = record
                 del os.environ['PHOTO_BANK_DIR']
     return run
 
@@ -290,6 +292,50 @@ def test_restore_never_writes_outside_its_folder(tmp):
     manifest.write_text(yaml.safe_dump({'splits': {'sealed': {'list_sha256': hashlib.sha256(text.encode()).hexdigest()}}}))
     assert 'not a photo id' in refused(B.restore, Pictures(a=b'a'), manifest)
     assert not list(tmp.rglob('*.jpg'))
+
+
+@in_bank
+def test_a_spent_photo_stays_spent_when_the_machine_is_lost(tmp):
+    bank, rows, manifest = listed_bank()
+    B.spend('commons:a:0', rows[0]['sha256'], now=1000.0)
+    B.spend('commons:a:0', rows[0]['sha256'], now=9999.0)             # its hour began the first time
+    text = B.SPENT.read_text()
+    assert B.read_spent() == {rows[0]['sha256']: 1000}, text
+    for secret in ('commons', 'https', 'x/a'):
+        assert secret not in text, 'the record names nobody and links to nothing'
+    (bank / 'used.jsonl').unlink()                                    # a new machine, the bank from an older backup
+    assert [r['id'] for r in B.unused_rows(bank)['sealed']] == ['commons:b:0']
+    with contextlib.redirect_stdout(io.StringIO()):
+        B.restore(Pictures(b=b'b'), manifest)
+    assert [p.name for p in (bank / 'photos' / 'sealed').iterdir()] == ['commons_b_0.jpg']
+
+
+@in_bank
+def test_a_spent_photo_is_not_dealt_into_a_new_bank(tmp):
+    B.SPENT.write_text(f'{hashlib.sha256(b"new").hexdigest()} 1000\n')
+    (B.bank_dir() / 'known.json').write_text('{}')
+    B.append_jsonl(B.bank_dir() / 'candidates.jsonl', candidate('new'))
+    B.append_jsonl(B.bank_dir() / 'fetched.jsonl', {'id': 'commons:new:0', 'file': 'n.jpg', 'dhash': '0' * 64,
+                                                    'sha256': hashlib.sha256(b'new').hexdigest()})
+    (B.bank_dir() / 'labels').mkdir()
+    B.append_jsonl(B.bank_dir() / 'labels' / 'a.jsonl', {'id': 'commons:new:0', 'accept': True, 'kind': 'ring'})
+    assert B.records(B.bank_dir()) == []
+
+
+@in_bank
+def test_a_damaged_record_stops_the_run(tmp):
+    bank, _, _ = listed_bank()
+    B.SPENT.write_text('not-a-hash 12\n')
+    assert 'spent' in refused(B.unused_rows, bank)
+
+
+@in_bank
+def test_spend_by_id_writes_both_records(tmp):
+    bank, rows, _ = listed_bank()
+    with contextlib.redirect_stdout(io.StringIO()):
+        B.main(['spend', 'commons:a:0'])
+    assert rows[0]['sha256'] in B.read_spent() and 'commons:a:0' in (bank / 'used.jsonl').read_text()
+    assert 'no list' in refused(B.main, ['spend', 'commons:typo:0'])
 
 
 class Museum:

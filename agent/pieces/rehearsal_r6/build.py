@@ -21,7 +21,7 @@ import trimesh
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 import seats
-from bench import camera, checklist, judging, look, versions
+from bench import camera, checklist, judging, look, solids, versions
 from bench.bail import Bail
 from bench.piece import Piece
 
@@ -34,7 +34,6 @@ import trace as read
 PHOTO_PX = (3116, 4000)
 CHAIN_MM = 1.0
 MERGE_MM = 0.003                            # faces that differ less than this are one
-DUST_MM3 = 0.05                             # a boolean's zero-volume chips, all together
 BACK_MM = {False: 0.0, True: 0.55}          # where the back of the plates lies: standard, lightweight
 
 
@@ -64,11 +63,7 @@ def casting(name: str, parts: list, cuts: list, fitted: list, after: list | tupl
         heads += [head.transform(move) for head in seat.heads]
     solid = shape(body) - m3d.Manifold.batch_boolean(seat_cuts, m3d.OpType.Add)
     solid = m3d.Manifold.batch_boolean([solid, *heads], m3d.OpType.Add)
-    bodies = sorted(solid.decompose(), key=lambda m: -m.volume())
-    loose = [(round(b.volume(), 3), [round(float(v), 1) for v in b.bounding_box()[:3]]) for b in bodies[1:]]
-    if sum(v for v, _ in loose) > DUST_MM3:
-        raise ValueError(f'{name}: falls into {len(bodies)} bodies, loose (mm3, corner): {loose[:8]}')
-    return seats.manifold_to_trimesh(bodies[0].simplify(MERGE_MM)), stones
+    return seats.manifold_to_trimesh(solids.only_body(solid, name).simplify(MERGE_MM)), stones
 
 
 def lens() -> camera.Camera:
