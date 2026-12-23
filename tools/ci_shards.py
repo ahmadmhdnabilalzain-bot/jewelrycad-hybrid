@@ -1,8 +1,8 @@
 """The CI test plan: every test file of the repository, once, split into shards of about equal time.
 
-    uv run python tools/ci_shards.py plan --shards 20            # what each shard runs
-    uv run python tools/ci_shards.py run --shard 3/20            # run shard 3 (1-20); exit 1 when any file failed
-    uv run python tools/ci_shards.py needs-blender --shard 3/20  # prints yes when it holds a test that renders
+    uv run python tools/ci_shards.py plan --shards 24            # what each shard runs
+    uv run python tools/ci_shards.py run --shard 3/24            # run shard 3 (1-24); exit 1 when any file failed
+    uv run python tools/ci_shards.py needs-blender --shard 3/24  # prints yes when it holds a test that renders
 
 A new test file needs no entry anywhere: it is found by its place and name, and counts as DEFAULT_SECONDS until
 analysis/ci/timings.json has its time.
@@ -78,7 +78,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('cmd', choices=('plan', 'run', 'needs-blender'))
     ap.add_argument('--shard', help='i/n, i from 1')
-    ap.add_argument('--shards', type=int, default=20)
+    ap.add_argument('--shards', type=int, default=24)
     a = ap.parse_args(argv)
     seconds = json.loads(TIMINGS.read_text())['seconds']
     if a.cmd == 'plan':
