@@ -398,8 +398,8 @@ def start(folder) -> dict:
     if question:
         lines += [f'**Ask first: {question}.**', '']
     for p in (q for q in parts if 'ask' in q):
-        lines += [f"**Decide and write down: {p['name']}: {p['ask']}** Look at `stones_on_photo.enlarged`. In elements.yaml give "
-                  'it `beads: true` (and draw the beads as a plate or dome), or `marked:` with every stone.', '']
+        lines += [(f"**Decide and write down: {p['name']}: {p['ask']}** Look at `stones_on_photo.enlarged`. In elements.yaml give "
+                   'it `beads: true` (and draw the beads as a plate or dome), or `marked:` with every stone.'), '']
     lines += [f'- scale: {1 / cam.px_per_mm:.4f} mm per px, from {scale_from}',
               f'- camera: {camera_note}',
               f'- cut-out: cutout.png, {int(mask.sum())} px of piece; picture: start.png (red: where the shape and the photo differ)',

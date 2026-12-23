@@ -279,6 +279,11 @@ The second row is the one to expect on a new photo: whole fields are sometimes r
 - **A lone large stone on white metal is never read as one stone.** Its facets are refused when they match poorly
   (median confidence under 0.85, a bar set on two photos); a few small ones can still come through. Count the circles
   on `over_photo` against the stones you see.
+
+**How true hand marks are** (renders of rg158 and N7, sizes known; a render is cleaner than a photo). Yellow gold, the
+reader alone: 10 of 10, disc size -2 to -8%, `upto_px` -1 to +6%. White metal, the reader: 0 of 10, all refused; by hand:
+claws over the girdle read 10% small (worst 12%), a white seat read as stone 23% large (worst 26%). On white metal take
+the size from the order, and mark only to say where the stones are.
 - Pale and rose gold are read relative to the metal's colour, with a higher bar against glints.
 - **Its size in mm is a reading, not the order's size.** Where claws or a tilt hide the rim it gives a range in `why`
   ("sizes read A px, up to B px"): the disc that fits, and the widest arc that shows (`upto_px`). The designer's sizes
