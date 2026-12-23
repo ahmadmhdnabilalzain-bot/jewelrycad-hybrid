@@ -9,9 +9,11 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bench import brief, brief_page, lessons, must
+from bench import brief, brief_page, lessons, must, reading
 from bench.know import ROOT
 from bench.reading import load
 from bench.refs import Line, follow
@@ -107,6 +109,17 @@ def test_must_lines_alone_over_the_limit_are_refused_and_not_cut():
         assert 'must lines alone' in str(e)
     else:
         raise AssertionError('a must line was cut')
+
+
+def test_a_reading_with_too_many_elements_or_questions_is_refused():
+    base = yaml.safe_load(EXAMPLES[0].read_text(encoding='utf-8'))
+    for what, many in (('elements', base['elements'][:1] * 31), ('questions', ['why?'] * 31)):
+        try:
+            reading.parse(base | {what: many}, 'r.yaml')
+        except reading.ReadingError as e:
+            assert f'31 {what}, at most 30' in str(e), e
+        else:
+            raise AssertionError(f'31 {what} were read')
 
 
 def test_every_m_line_and_what_it_names_is_covered():

@@ -17,7 +17,7 @@ import re
 import yaml
 
 from . import finished, lessons, vocabulary
-from .brief_page import GENERAL, WRONG, Page, short
+from .brief_page import GENERAL, WRONG, BriefTooLong, Page, short
 from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
 from .refs import BrokenRef, Line, follow
@@ -271,7 +271,7 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     try:
         print(brief(load(a.reading), tuple(a.without)), end='')
-    except ReadingError as e:
+    except (ReadingError, BriefTooLong) as e:
         print(f'refused: {e}')
         return 1
     return 0

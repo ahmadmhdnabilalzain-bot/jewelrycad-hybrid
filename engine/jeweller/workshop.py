@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from bench import brief, know, lessons, reading, refs
+from bench import brief, brief_page, know, lessons, reading, refs
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
@@ -156,7 +156,7 @@ class Workshop:
             raise ToolError(f'no file {path} in your job folder: write your reading first')
         try:
             return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
-        except (reading.ReadingError, refs.BrokenRef) as e:
+        except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
 
     def _lessons_written(self) -> None:
