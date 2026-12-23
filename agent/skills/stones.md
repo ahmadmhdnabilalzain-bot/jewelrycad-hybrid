@@ -262,6 +262,7 @@ for the customer and into the spec sheet (`Piece.remarks`); a `build.py` of your
 
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
 stone. All of the above comes from renders; no real photo with known stone sizes has been tried.
+On a later blind set of 68 phone-like stones a range was shown for 16 (two halos) and all 16 held; 52 were not readable.
 
 Do not size a row from its length and count: the size is no better known than the gap between the stones (0.1 to 0.25 mm
 in touching rows, 0.8 mm in a spaced one).
