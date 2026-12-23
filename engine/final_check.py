@@ -54,7 +54,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from scipy.ndimage import binary_dilation, distance_transform_edt, find_objects, label
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, find_objects, label
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -144,6 +144,7 @@ class Expected:
     piece_type: str | None = None                # the reading's type ('earring.hoop'): which earring limits apply
     built_length_mm: float | None = None         # the builder's measured length of a flexible bracelet, clasp included
     chain_bought_mm: float | None = None         # chain bought, not in the file: length_mm is the cast part's size
+    wall_mm: float | None = None                 # a ring: the hollow or thin worn wall its builder declares
 
 
 @dataclass
@@ -536,6 +537,58 @@ def check_two_fingers(metal: trimesh.Trimesh, expected: Expected) -> list[Result
     return out
 
 
+WORN_WALL_MM = 0.5          # casting_rules.csv cast.wall.abs_min: a worn wall under it is said, and has to be declared
+WALL_EDGE_MM = 0.5          # the sides of a band run out to nothing on every rounded profile: not read as a wall
+WALL_AREA_MM2 = 1.0         # our measuring floor: less of it in one place is an edge or a groove, not a wall
+WALL_TOL_MM = 0.02          # the rays are exact on the file; this is its tessellation
+
+
+def check_wall(metal: trimesh.Trimesh, expected: Expected) -> Result:
+    """A ring's skin over the finger and outside, read by radial rays: thin only where the builder declares it, and then
+    no thinner, at its thinnest and typically. A wall that leans to the ray reads thick by 1/cos."""
+    name, source, want = 'wall.declared', 'casting_rules.csv cast.wall.abs_min; the order', expected.wall_mm
+    band = measure_band(metal)
+    if band is None:
+        return not_measured(name, 'castability', 'no finger hole on the +Y axis')
+    grid = MR.radial(np.asarray(metal.triangles) - [band.centre[0], 0.0, band.centre[1]],
+                     math.radians(RAY_DEG), RAY_STEP_MM)
+    ray, start, end = grid.crossings.runs()
+    order = np.lexsort((start, ray))
+    ray, start, end = ray[order], start[order], end[order]
+    cell, at = np.unique(ray, return_index=True)
+    last = np.r_[at[1:], len(ray)] - 1
+    skin, radius = np.full(grid.shape, np.inf), np.zeros(grid.shape)
+    for i in (at, last):                        # the run over the finger, then the outermost: the thinner of the two
+        t = end[i] - start[i]
+        thinner = t < skin.flat[cell]
+        skin.flat[cell[thinner]] = t[thinner]
+        radius.flat[cell[thinner]] = (start[i] + end[i])[thinner] / 2
+    hollow = np.zeros(grid.shape, bool)
+    hollow.flat[cell[last > at]] = True
+    inside = binary_erosion(np.isfinite(skin), np.ones((1, 2 * round(WALL_EDGE_MM / RAY_STEP_MM) + 1), bool))
+    floor = max(WORN_WALL_MM, want or 0.0) - WALL_TOL_MM
+    found, n = label(inside & (skin < floor))
+    cell_mm2 = radius * math.radians(RAY_DEG) * RAY_STEP_MM
+    areas = np.bincount(found.ravel(), cell_mm2.ravel())[1:]
+    thin = np.isin(found, 1 + np.flatnonzero(areas >= WALL_AREA_MM2))
+    read = thin | (hollow & inside)
+    if not read.any():
+        said = f'declared {want:g} mm; no thin or hollow wall found' if want else 'no thin worn wall'
+        return Result(name, 'castability', PASS, None, want, 'mm', source, reason=said)
+    thinnest, typical = (float(np.percentile(skin[read], q)) for q in (1, 50))
+    said = f'thinnest {thinnest:.2f} mm, typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2'
+    under = f'; a worn wall under {WORN_WALL_MM} mm' if thinnest < WORN_WALL_MM - WALL_TOL_MM else ''
+    if want is None:
+        if not thin.any():
+            return Result(name, 'castability', PASS, thinnest, None, 'mm', source, reason=f'hollow: {said}')
+        # TODO(lead): a refusal once the pave builders declare; the designer's own pave rings read 0.24 mm under stones
+        return Result(name, 'castability', WARN, thinnest, WORN_WALL_MM, 'mm', source,
+                      reason=f'wall {thinnest:.2f} mm found where the design says solid: {said}')
+    ok = thinnest >= want - WALL_TOL_MM
+    return Result(name, 'castability', PASS if ok else FAIL, thinnest, want, 'mm', source,
+                  reason=f'declared {want:g} mm; {said}{under}' + ('' if ok else ': thinner than declared'))
+
+
 def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Ring size, and the band's thinnest and narrowest place over the full 360 degrees."""
     if expected.second_diameter_mm is not None:
@@ -546,7 +599,7 @@ def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     if band is None:
         why = 'no finger hole on the +Y axis'
         return [not_measured('ring.size', 'ring_id', why), not_measured('band.thickness', 'castability', why)]
-    return [_ring_size(band, expected), *_band_section(band, expected)]
+    return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected)]
 
 
 SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees

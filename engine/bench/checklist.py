@@ -60,6 +60,7 @@ class Order:
     chain_bought_mm: float | None = None
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
+    wall_mm: float | None = None      # a ring's hollow or thin worn wall, as its builder declares it
 
     def __post_init__(self):
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
@@ -151,7 +152,7 @@ def expected(order: Order, reading, grams: float | None = None,
     return final_check.Expected(
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
-        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm,
+        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
@@ -352,6 +353,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.chain_bought_mm:
         told.append(f'bought chain {order.chain_bought_mm:g} mm (not in the file) + cast part {order.length_mm:g} mm = '
                     f'{order.chain_bought_mm + order.length_mm:g} mm')
+    if order.kind == 'ring':
+        wall = final_check.check_wall(metal, expected(order, None))
+        if order.wall_mm or wall.status == final_check.WARN:
+            told.append(wall.reason)
     if told:
         meta['warnings'] = told
     files, grams, gate = _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set,

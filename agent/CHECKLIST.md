@@ -36,6 +36,7 @@ the file that owns them, and that file wins.
 - [ ] M As many stones as the photo's reading counts, hidden side included (`Order.stone_counts`)
 - [ ] M Words the customer asked for: `Order.ordered_text` (and `Order.seal` for a seal), and the piece declares them (`Piece.words`)
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
+- [ ] M Ring with a hollow or a worn wall under 0.5 mm: `Order.wall_mm` declares it; the file is measured against it and the sheet says it
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart
 - [ ] M Necklace, bracelet: the length is measured round the assembly, never taken from the script: put the whole loop in it, the bought chain and clasp too

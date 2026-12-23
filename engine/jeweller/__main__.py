@@ -25,6 +25,7 @@ def main(argv=None) -> int:
     ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
     ap.add_argument('--chain', type=float,
                     help='a chain to be bought, mm: --length is then the cast part alone')
+    ap.add_argument('--wall', type=float, help="a ring's hollow or thin worn wall, as built, mm: measured on the file")
     ap.add_argument('--bangle', action='store_true')
     ap.add_argument('--text', help='the words the customer asks for on the piece')
     ap.add_argument('--seal', action='store_true', help='a seal: the words are cut mirrored')
@@ -43,7 +44,7 @@ def main(argv=None) -> int:
         ap.error(str(refused))
     order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
              'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish,
-             'ordered_text': a.text, 'seal': a.seal, 'chain_bought_mm': a.chain}
+             'ordered_text': a.text, 'seal': a.seal, 'chain_bought_mm': a.chain, 'wall_mm': a.wall}
     try:
         new_job(a.out, a.photo, order)
     except cutout.NotPlain as e:
