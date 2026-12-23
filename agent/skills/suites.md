@@ -9,7 +9,7 @@ place on the body, not one scale factor.
 
 | Suite | Sizes, mm (high or long x wide) |
 |---|---|
-| [c. 1810, pink topaz, gold and silver](https://collections.vam.ac.uk/item/O1810584/pink-topaz-and-diamond-parure-parure/) | necklace 430 long (ten graduated stones); brooch 87 x 28; earrings 43 x 11; tiara 130 across |
+| [c. 1810, pink topaz, gold and silver](https://collections.vam.ac.uk/item/O1810584/pink-topaz-and-diamond-parure-parure/) (UNCONFIRMED: search preview; the V&A data service has no such record) | necklace 430 long (ten graduated stones); brooch 87 x 28; earrings 43 x 11; tiara 130 across |
 | [1808, carnelian intaglios, gold and enamel](https://collections.vam.ac.uk/item/O138154/parure-unknown/) | diadem 70 high; comb 107 x 124; belt ornament 44 x 56; earrings 42 x 24 |
 | [c. 1840-50, gold and enamel](https://www.metmuseum.org/art/collection/search/205102) | necklace 419; brooch 70 x 54; earrings 70 high without the loop; buckle 95 long |
 | c. 1975, 18 ct, one maker | earring [29 x 19 x 18](https://collections.vam.ac.uk/item/O1769753/earrings-albert-gilbert/); [ring](https://collections.vam.ac.uk/item/O1769754/ring-albert-gilbert/) 28 x 21 x 28; [bracelet](https://collections.vam.ac.uk/item/O1769755/bracelet-albert-gilbert/) 43 x 69 x 67; [necklace](https://collections.vam.ac.uk/item/O1683575/suite-of-jewellery-gilbert-albert/) 331 long as worn, 140 wide |

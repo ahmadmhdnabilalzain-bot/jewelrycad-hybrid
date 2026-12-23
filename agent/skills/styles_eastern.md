@@ -90,9 +90,9 @@ Met rows with a number were opened through its data service; the others were rea
 | [Pendant, late 18th c.](https://www.metmuseum.org/art/collection/search/881757) | 2022.463.2: gold, stones and glass; 4.8 x 4.8 x 1.4 cm |
 | [Coin pendant of a pair, late 18th c.](https://www.metmuseum.org/art/collection/search/881765) | 2022.463.10: gold, stones and glass; 1.6 x 7.9 x 1.0 cm |
 | Girdle clasp, Met 91.1.1104a, attributed to Turkey | gold, coral, turquoise, pearl; date very broad |
-| [Aigrette holders, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B28%3Ben) | gold, a moulded flower with gold leaves, diamonds, rubies, green enamel ground |
-| [Belts, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B31%3Ben) | layered; gold flowers with ruby and turquoise centres on leaf tendrils |
-| [Aigrette, 18th c. (auction record)](https://www.sothebys.com/en/auctions/ecatalogue/2016/arts-islamic-world-l16220/lot.162.html) | rose-cut diamonds, emeralds, rubies, large foiled emerald; gold and silver |
+| [Aigrette holders, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B28%3Ben) (UNCONFIRMED: search preview) | gold, a moulded flower with gold leaves, diamonds, rubies, green enamel ground |
+| [Belts, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B31%3Ben) (UNCONFIRMED: search preview) | layered; gold flowers with ruby and turquoise centres on leaf tendrils |
+| [Aigrette, 18th c. (auction record)](https://www.sothebys.com/en/auctions/ecatalogue/2016/arts-islamic-world-l16220/lot.162.html) (UNCONFIRMED: search preview) | rose-cut diamonds, emeralds, rubies, large foiled emerald; gold and silver |
 | [Earring, 1860-67](https://collections.vam.ac.uk/item/O79278/earring-earring-unknown/) | silver-gilt, red and green pastes; Turkey or the Balkans |
 
 ## Kundan and meenakari
@@ -190,11 +190,11 @@ translation, say so (judgement).
 
 - **Know it:** a tube or flat box lying crosswise, repeated danglers hung evenly below it.
 - **Layout and sections:** case [35 mm high, 110 wide, die-stamped front, spiral wirework and grains on the back, 14
-  danglers, 435 g](https://islamicworld.britishmuseum.org/collection/RRM41253); a rectangular case
-  [opening at one side, 9 crescent danglers](https://www.britishmuseum.org/collection/object/W_2009-6023-238); a framed
-  central rosette, [15 fixed loops above and 8 pairs of bells](https://www.britishmuseum.org/collection/object/W_2012-6010-352);
-  a Yemeni [case 130 mm](https://www.imj.org.il/en/collections/375701-0).
-- **Technique:** [twisted-wire filigree and grains](https://yemeni.ch/hirz-en.html).
+  danglers, 435 g](https://islamicworld.britishmuseum.org/collection/RRM41253) (UNCONFIRMED: search preview); a rectangular case
+  [opening at one side, 9 crescent danglers](https://www.britishmuseum.org/collection/object/W_2009-6023-238) (UNCONFIRMED: search preview); a framed
+  central rosette, [15 fixed loops above and 8 pairs of bells](https://www.britishmuseum.org/collection/object/W_2012-6010-352) (UNCONFIRMED: search preview);
+  a Yemeni [case 130 mm](https://www.imj.org.il/en/collections/375701-0) (UNCONFIRMED: search preview).
+- **Technique:** [twisted-wire filigree and grains](https://yemeni.ch/hirz-en.html) (UNCONFIRMED: search preview).
 - **Yemen, opened records (1850-1900, silver):** filigree applied on plain sheet, or open filigree beads, with
   pyramids of grains; the amulet case is cylindrical and often does not open, the shape being enough
   ([M.98-1909](https://collections.vam.ac.uk/item/O79319/necklace-unknown/), 32.5 cm wide; [M.101-1909](https://collections.vam.ac.uk/item/O79309/necklace-unknown/), 35 x 10 cm;

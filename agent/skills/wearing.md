@@ -5,7 +5,7 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
 
 ## How many grams can an earring weigh (heavy earrings, the ear lobe)
 - One earring, not the pair: about **1 to 4 g** all day, **5 to 7 g** statement pieces worn for hours, **8 g or more** heavy,
-  short wear only; thin lobes tolerate less ([jeweller's guide](https://robinsonsjewelers.com/blogs/news/is-3-grams-heavy-for-an-earring);
+  short wear only; thin lobes tolerate less ([jeweller's guide](https://robinsonsjewelers.com/blogs/news/is-3-grams-heavy-for-an-earring) (UNCONFIRMED: search preview);
   retail opinion, not a standard). Count stones and pearls in the weight.
 - Over 7 g: lighten (hollow back, pierced gallery) before changing the look; wide disc back or omega back
   ([findings](findings.md)); say the grams in the remarks.
@@ -23,7 +23,7 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
 - **See:** a low head or a wide halo sits below or beyond the band's edge, so a second ring cannot lie flat against it.
 - **Do:** look along the finger axis: does anything of the head stick out sideways past the shank's face near the finger?
   Raise the gallery (cathedral) or draw the head in; else say "needs a shaped band". No sourced clearance in mm
-  ([jewellers on flush fit](https://lebrusanstudio.com/blogs/commitment/how-to-make-a-wedding-band-fit-perfectly-flush-to-your-engagement-ring)).
+  ([jewellers on flush fit](https://lebrusanstudio.com/blogs/commitment/how-to-make-a-wedding-band-fit-perfectly-flush-to-your-engagement-ring) (UNCONFIRMED: search preview)).
 
 ## Edges that catch cloth, hair and skin
 - Every claw tip rounded and laid to the stone, no open hook under a gallery, no lone point sticking out, leaf tips
