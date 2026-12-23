@@ -28,3 +28,4 @@
 | 78 | compared, three readers (round 3) | 0 of 3: one main WRONG left, the collars ("smooth tulip buds", photo has layered narrow leaves with veins); joint flowers WRONG (minor) for two |
 | 80 | decision | round 3 is the first full result: sign both weights, then fix at the root, then build once more (22_rehearsal) |
 | 100-102 | trap | the container restarted and killed the light sign-off part way; a sign-off keeps no checkpoint, so it starts again |
+| 113-133 | root fix + round 4 | `bench.wrapped_leaf` (tool + test), METHOD rows (`ruby_cz`, wrapped leaves), brief_map; collars rebuilt with it. Step 1b (ask for the brief) was never run: it points to the petals page. `test_bench_brief` already fails on the base (ring_halo 30107 characters) |

@@ -80,7 +80,7 @@ def cross_rail(side: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _flower(centre) -> list[m3d.Manifold]:
-    return [*body.petals(centre, 2.1), _ball(centre + (0, 0, 0.45), 0.65)]
+    return [*body.petals(centre, 1.8), _ball(centre + (0, 0, 0.55), 0.75)]
 
 
 def _rope(a, b, r: float) -> list[m3d.Manifold]:

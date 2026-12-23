@@ -15,6 +15,7 @@ from scipy.interpolate import CubicSpline
 
 import export
 import seats
+from bench.wrapped_leaf import Leaf, leaf
 
 # The centre line of the right half, read on the photo: crown, hinge, arm, arm's end (mm)
 PATH = ((0.0, 36.0), (8.0, 35.1), (15.5, 32.9), (21.5, 29.2), (26.0, 24.6), (27.6, 22.2), (29.7, 17.3),
@@ -37,9 +38,11 @@ END_STOP = 2.2                       # the arm's last collar stops this far shor
 STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
 BEZEL = 0.55
 CRUMB_MM3 = 0.05
-MERGE_MM = 0.0003                        # facets that leave the skin by less are merged: a lighter, faster file
+MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
 SECTION_POINTS = 440                     # round a section: 0.09 mm facets, for the printer's detail bar
-PETALS, LEAF_HIGH, LEAF_CURL = 6, 0.95, 0.55     # photo: broad pointed petals in deep relief, tips flaring
+LEAVES = 7                                # photo: many narrow pointed leaves, in two layers
+TIERS = ((.0, .05, .68, .0, .55, .15),    # (turn, from, to, lift of its foot, height, curl of the tip)
+         (.5, .40, 1.06, .3, .65, .6))
 CROWN_BEAD_D = 0.7                       # the crown's outer face: a grain line (photo: a fine grainy edge, no stones)
 
 
@@ -222,38 +225,21 @@ class Collar:
 
     def ornament(self) -> list[m3d.Manifold]:
         out = [rope(lambda q: self.skin(.04, q, .1), 58, 1.15), rope(lambda q: self.skin(.14, q, 0), 64, .7)]
-        for k in range(PETALS):                     # one row of broad petals, a short sepal in each gap
-            for turn, t0, t1, half in ((.0, .08, 1.04, .43), (.5, .50, .98, .17)):
-                q = (k + turn) / PETALS
-                if self.u_at(q) > -HALF_H + .8:     # none against the wrist
-                    out += [self.leaf(q, t0, t1, half / PETALS)]
+        size = np.array([self.skin(.5, q) for q in np.linspace(0, 1, 90)])
+        around = float(np.linalg.norm(np.diff(size, axis=0), axis=1).sum())
+        for turn, t0, t1, base, height, curl in TIERS:       # two tiers, the upper one over the gaps of the lower
+            for k in range(LEAVES):
+                q = (k + turn) / LEAVES
+                if self.u_at(q) > -HALF_H + .8:             # none against the wrist
+                    out.append(self.leaf(q, t0, t1, base, around, Leaf(.54 * around / LEAVES, height, curl, groove=.2)))
         return out
+
+    def leaf(self, q: float, t0: float, t1: float, base: float, around: float, shape: Leaf) -> m3d.Manifold:
+        return leaf(lambda f, across, lift: self.skin(t0 + (t1 - t0) * f, q + across / around, base + lift), shape)
 
     def u_at(self, q: float) -> float:
         closed = np.r_[self.base, self.base[:1]]
         return float(np.interp(q % 1, self._q, closed[:, 0]))
-
-    def leaf(self, q: float, t0: float, t1: float, half: float) -> m3d.Manifold:
-        """A thick pointed petal on the skin: midrib and raised rim with a groove between, tip curling out."""
-        f = np.linspace(0, 1, 60)                   # stations close enough for the petal's curve to stay smooth
-        t = t0 + (t1 - t0) * f
-        wide = half * np.maximum(np.sin(math.pi * (.16 + .84 * f)), .05) ** .85
-        high = LEAF_HIGH * np.sin(math.pi * (.12 + .6 * f)) ** .7 + LEAF_CURL * f ** 4
-        x = np.sin(np.linspace(-math.pi / 2, math.pi / 2, 81))       # close at the edges, where it drops
-        profile = (1 - x ** 8) * (.45 + .55 * np.cos(math.pi * x) ** 2)
-        rings = []
-        for a, w, h in zip(t, wide, high):
-            top = [self.skin(a, q + u * w, .05 + h * y) for u, y in zip(x, profile)]
-            side = lambda u: [self.skin(a, q + u * w, z) for z in np.linspace(.05, -.35, 8)[1:-1]]   # short edges
-            under = [self.skin(a, q + u * w, -.35) for u in x[::-1]]
-            rings.append(np.array(top + side(1) + under + side(-1)[::-1]))
-        return skin(rings, 'petal')
-
-
-def _even3(corners: np.ndarray, count: int) -> np.ndarray:
-    """A closed polygon in space as `count` points, the same number on each side."""
-    f = np.linspace(0, 1, count // len(corners), endpoint=False)[:, None]
-    return np.concatenate([a + (b - a) * f for a, b in zip(corners, np.roll(corners, -1, 0))])
 
 
 def rope(point_at, count: int, diameter: float) -> m3d.Manifold:
@@ -420,7 +406,7 @@ def lug(line: Line, side: str) -> m3d.Manifold:
 def petals(centre, radius: float, count: int = 6) -> list[m3d.Manifold]:
     """A flower's petals in the plane across Z: narrow at the heart, broad, then pointed."""
     c, f = np.array(centre, float), np.linspace(0, 1, 12)
-    d = .45 + .85 * np.sin(math.pi * .9 * f) - .15 * f
+    d = .6 + .8 * np.sin(math.pi * .72 * f)                     # short, round-ended (photo)
     out = []
     for k in range(count):
         a = 2 * math.pi * k / count
@@ -438,6 +424,6 @@ def hinge_pin(line: Line, side: str) -> m3d.Manifold:
         neck = math.copysign(KNUCKLE_Z + .2, z)
         parts.append(cylinder_z(h[0], h[1], 1.0, min(neck, z), max(neck, z)))
         out = math.copysign(.5, z)
-        parts.append(ball((h[0], h[1], z + out), 1.3))
+        parts.append(ball((h[0], h[1], z + 1.2 * out), 1.5))
         parts += petals((h[0], h[1], z), 2.1)
     return union(parts)
