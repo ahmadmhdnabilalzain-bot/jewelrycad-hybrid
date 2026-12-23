@@ -27,7 +27,7 @@ from bench import clay
 SAMPLES = 500
 DEEP = 1.2                    # mm the body of a lock runs on under the base's skin
 NEAR = .6                    # mm under the base's skin where the field is still worked out
-CRISP = .07                   # mm of blend where two locks meet: a valley that still casts
+CRISP = .18                   # mm of blend where two locks meet: at .07 the valley is saw teeth on a .06 grid, at .25 the folds go dull
 SMOOTH_N = 1.2                # mm over which the skin's direction is evened out along a line
 
 

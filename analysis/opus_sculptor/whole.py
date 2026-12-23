@@ -67,8 +67,8 @@ def forms(at: Places) -> list:
         Lock(at.ring(.035), back=.8, lead=.65, high=.95, side='right', hollow=.0, under=.1, root=.1, heel=0, tip=0),
         Lock(at.ring(.105), back=.8, lead=.55, high=.9, side='right', hollow=.35, under=.1, root=.1, heel=0, tip=0),
         # the crown: broad and low, its edges run under the rims; then the bridge and the bulb of the nose, a bead between them
-        Lock(at.middle(.335, .665), back=[2.0, 3.0, 3.3, 3.2, 2.4], lead=[2.0, 3.0, 3.3, 3.2, 2.4], high=[.5, .75, .85, .8, .6], hollow=.0, under=0, root=.3, heel=2, tip=2),
-        Lock(at.middle(.66, .95), back=[1.3, 1.7, 2.3, 2.7, 2.3], lead=[1.3, 1.7, 2.3, 2.7, 2.3], high=[.45, .65, .95, 1.1, .95], hollow=.0, under=0, root=.5, grow=1, heel=1.6, tip=1.6),
+        Lock(at.middle(.335, .665), back=[2.0, 3.0, 3.3, 3.2, 2.4], lead=[2.0, 3.0, 3.3, 3.2, 2.4], high=[.45, .65, .72, .68, .5], hollow=.0, under=0, root=.3, heel=2, tip=2),
+        Lock(at.middle(.66, .95), back=[1.3, 1.7, 1.8, 1.9, 1.8], lead=[1.3, 1.7, 1.8, 1.9, 1.8], high=[.45, .65, .95, 1.1, .95], hollow=.0, under=0, root=.5, grow=1, heel=1.6, tip=1.6),
         (at.middle(.685, .695)[7], .8, 1.0),
         # the end of the muzzle, in front of the folds
         Lock([(1175, 740), (1212, 640), (1225, 530), (1215, 430), (1180, 340)], back=[1.0, 1.2, 1.2, 1.1, .7], lead=[.7, .9, .9, .8, .5], high=[.7, .9, .95, .9, .6], side='right', hollow=.1),
@@ -109,14 +109,14 @@ def forms(at: Places) -> list:
              back=[.25, .4, .5, .6, .7, .85, .95, .85, .6, .3], lead=[.2, .35, .4, .45, .55, .7, .8, .75, .55, .25], high=[.6, .85, .95, 1.05, 1.15, 1.25, 1.4, 1.45, 1.3, .95],
              side='right', root=.2, hollow=.35, under=.3, tip=1.6),
         # leaves cut into the lobe's end: their roots lie inside its body, their tips come out from under it like claws
-        Lock([(560, 372), (690, 352), (800, 372), (870, 432), (895, 500), (880, 548)], back=[.4, .7, .8, .7, .5, .25], lead=[.4, .7, .8, .7, .5, .25],
-             high=[.9, 1.5, 1.72, 1.6, 1.35, .95], side='right', hollow=.2, root=.2, heel=2, tip=1.5),
-        Lock([(560, 440), (690, 438), (780, 462), (838, 512), (850, 565), (828, 598)], back=[.4, .6, .75, .65, .45, .22], lead=[.4, .6, .7, .6, .4, .2],
-             high=[.9, 1.4, 1.65, 1.6, 1.4, 1.1], side='left', hollow=.2, root=.2, heel=2, tip=1.4),
+        Lock([(650, 372), (745, 362), (828, 388), (885, 445), (902, 505), (884, 550)], back=[.4, .7, .8, .7, .5, .25], lead=[.4, .7, .8, .7, .5, .25],
+             high=[.8, 1.4, 1.62, 1.5, 1.3, .95], side='right', hollow=.2, root=.2, heel=2, tip=1.5),
+        Lock([(640, 470), (735, 478), (805, 502), (848, 540), (850, 580), (822, 604)], back=[.4, .6, .75, .65, .45, .22], lead=[.4, .6, .7, .6, .4, .2],
+             high=[.8, 1.2, 1.45, 1.4, 1.25, 1.0], side='left', hollow=.2, root=.2, heel=2, tip=1.4),
         # the lobe, the brow over the eye
-        Lock([(262, 712), (245, 645), (285, 545), (360, 468), (470, 412), (590, 390), (700, 398), (780, 428), (835, 480)],
-             back=[.3, .5, .8, 1.15, 1.4, 1.5, 1.4, 1.0, .5], lead=[.25, .45, .75, 1.15, 1.6, 1.85, 1.7, 1.15, .5],
-             high=[.6, .9, 1.25, 1.5, 1.8, 1.98, 1.98, 1.8, 1.3], side='right', hollow=.0, root=.15, grow=.1, tip=2.2),
+        Lock([(262, 712), (245, 645), (285, 545), (360, 468), (470, 412), (590, 392), (710, 402), (805, 440), (862, 505)],
+             back=[.3, .5, .8, 1.15, 1.45, 1.65, 1.6, 1.2, .5], lead=[.25, .5, .9, 1.4, 1.95, 2.3, 2.1, 1.4, .5],
+             high=[.6, .9, 1.25, 1.55, 1.85, 2.05, 2.08, 1.9, 1.35], side='right', hollow=.0, root=.15, grow=.1, tip=2.4),
         # the rim's tail curls into a small volute beside the fan
         Lock(at.front([(470, 470), (400, 480), (350, 515), (348, 570), (385, 603), (425, 580), (418, 545)]), back=[.5, .7, .75, .7, .6, .45, .25], lead=[.25, .38, .42, .42, .4, .32, .2],
              high=[.7, 1.0, 1.15, 1.15, 1.1, 1.0, .85], side='left', hollow=.2, root=.3, heel=1.4, tip=.8),
@@ -136,8 +136,8 @@ def frill(at: Places) -> list:
         a = np.radians(deg)
         way = t * np.cos(a) + side * np.sin(a)
         long = 3.4 if deg > 90 else 2.6
-        out.append(Lock(np.array([c + way * r for r in (.35, 1.2, 2.1, long)]), back=[.22, .56, .92, .75], lead=[.2, .48, .78, .65], high=[.65, .85, .95, .6],
-                        hollow=.15, root=.12, heel=.3, tip=1.1, side='left'))
+        out.append(Lock(np.array([c + way * r for r in (.35, 1.2, 2.1, long)]), back=[.18, .34, .52, .55], lead=[.16, .3, .46, .5], high=[.65, .9, 1.05, .8],
+                        hollow=.0, under=0, root=.12, crisp=.12, heel=.3, tip=.9, side='left'))
     return out + [(c, .8, 1.3)]
 
 
@@ -163,4 +163,5 @@ def head(step: float) -> clay.Clay:
     lo = np.clip(np.floor(j).astype(int), 0, field.shape[2] - 2)
     w = (j - lo).astype(np.float32)
     whole = field[:, :, lo] * (1 - w) + field[:, :, lo + 1] * w
-    return replace(plain, field=gaussian_filter(whole, .7).astype(np.float32))
+    form = replace(plain, field=gaussian_filter(whole, 1.0).astype(np.float32))
+    return old.hammered(form)
