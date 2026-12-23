@@ -112,6 +112,13 @@ def test_a_question_without_an_answer_says_so():
         raise AssertionError('a bad question was accepted')
 
 
+def test_a_row_that_no_page_confirmed_says_so_beside_its_value():
+    said = {f.title.split()[0]: f.text for f in know.index()[0] if f.where.endswith(tuple('0123456789')) and '.csv:' in f.where}
+    assert said['anklet_l'].startswith('250..280 mm (UNCONFIRMED')
+    assert said['PV-056'].startswith('1 count (UNCONFIRMED')
+    assert 'UNCONFIRMED' not in said['PV-040'] and 'UNCONFIRMED' not in said['tr.fineness']
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

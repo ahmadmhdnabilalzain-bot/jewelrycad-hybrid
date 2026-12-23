@@ -31,6 +31,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = {'rule': 1.35, 'recipe': 1.15, 'research': 1.0, 'lesson': 0.85, 'tool': 1.0}
 SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measurements of the sealed designs are never handed out
+# a dated source check that did not find the figure; `confirmed ... not reachable` (a second source failed) is not one
+UNCONFIRMED = re.compile(r'\[\d{4}-\d\d-\d\d:(?:[^\]]*\bnot (?:confirmed|found)\b|(?![^\]]*\bconfirmed)[^\]]*\bnot reachable\b)')
 SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
 
 # words a jeweller uses for the same thing; the first is the one searched
@@ -103,6 +105,8 @@ def _csv_facts(path: Path, rel: str):
         if low and high and low != high:
             value = f'{value} ({low} to {high})'.strip()
         said = [f'{value} {r.get("unit", "")}'.strip()]
+        if UNCONFIRMED.search(r.get('note') or r.get('notes') or ''):
+            said[0] += ' (UNCONFIRMED, see note)'
         for label, keys in (('for', ('applies_to', 'applies_when', 'cut', 'stone_type')), ('when', ('condition',)),
                             ('our decision', ('engine_rule', 'engine_decision')), ('verdict', ('verdict',)),
                             ('designers', ('designer_evidence', 'designer_value')), ('note', ('note', 'notes')),
