@@ -39,6 +39,9 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   one `height` gives the same alif in each. **No thuluth, no diwani, no stacked composition:** say so in the remarks;
   offer a traced drawing (`bench.rectify`, strokes checked sign by sign) only when the photo is sharp and the word is
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
+- **Arabic cut-out plates are refused for delivery** (two outside readers, 2026-12-23: false joins along the baseline, dot
+  pairs in one lump, eyes swallowing end letters), until a reworked tool passes them. Raise the name on a plate instead
+  (`lettered_plate(name, 'raised')`) and say so. What the tool does today:
 - **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). No pins: each dot or pair is moved
   straight up or down over its own tooth until it melts about 0.35 into its letter. `name_plate` refuses ruqah, nastaliq,
   dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. A stroke's
@@ -93,12 +96,12 @@ a mirrored word that should read, a word sitting low.
 ## 8. Another script or a foreign sign (Chinese, Japanese, Hebrew, Cyrillic, runes, symbols)
 Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very
 font and size to be cast, and have the customer confirm it character by character before anything is made (jewellers ask
-for this before engraving: grade B search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
+for this before engraving: grade C, search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
 the customer's to vouch for, not yours. The tool refuses a character its font lacks: **no tool**, say so; never swap in a
 look-alike or draw the sign freehand.
 
 ## 9. Smallest safe sizes
-Start from the floors of section 3 (the tool's own, grade A); no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
+Start from the floors of section 3 (the tool's own); no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
 0.2 lines: <https://help.printify.com/hc/en-us/articles/39536650178193-What-are-the-design-guidelines-for-fiber-laser-engraved-jewelry>,
-search result; not a casting rule; grade B). Under the floors, enlarge the word or the piece, or drop to hand engraving after
+search result; not a casting rule; grade C: ask the caster). Under the floors, enlarge the word or the piece, or drop to hand engraving after
 casting and say so. A child's piece: [wearing](wearing.md).

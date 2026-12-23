@@ -27,3 +27,5 @@ One designer piece only (a key with a layered rosette bow about 5 across), so a 
 holes round a centre, 0.64 to 0.72 wide, bars 0.32 to 0.62 (middle value 0.48); the layer behind, holes of 0.45,
 bars about 0.6; inside corners left nearly sharp, radius 0.1 or less. The floors in `techniques.yaml` (openwork.lattice)
 still decide what is built; bars by span, polish inside a pierced wall, azures and lattice on a curved band: not measured.
+Both stand, each for its own piece: bars under 0.6 are for a small lit rosette held all round; a free name plate or a
+bar that carries weight keeps the 0.6 floor.
