@@ -544,6 +544,8 @@ parts:
     skills: ['agent/skills/styles_asia_americas.md#Pre-Columbian (Andes, Colombia, Panama, Mexico)']
   - match: [style.native_american]
     skills: ['agent/skills/styles_asia_americas.md#Native American (Diné/Navajo, Hopi, Zuni and others)']
+  - match: [style.native_american, style.african, style.maghreb, style.himalayan, style.yemeni, style.arabian_amulet, style.mughal, style.indian_temple, style.chinese, style.japanese, style.celtic, style.byzantine, motif.lettering, motif.flower_of_life]
+    skills: ['agent/skills/signs_meaning.md']
   - match: [style.georgian]
     skills: ['agent/skills/styles_western.md#Georgian (1714 to 1837)']
   - match: [style.edwardian]
