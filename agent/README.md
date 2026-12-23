@@ -61,6 +61,8 @@ No key, no paid call; the same pages, tools, checker and handed-over folder. Fro
   wait. Start a **new** session, give it that folder and nothing else, and record its answer:
   `python -m jeweller.play answer jobs/a1/readers/ask_NNN answer.json`. It must not see the build, your notes or an
   earlier verdict.
+  A reader on another machine: `python -m jeweller.play ask-pack jobs/a1/readers/ask_NNN <new folder>` (public pieces
+  only if the folder goes through git), then `answer` with the file it sends back.
 - The clock (`--minutes`, 60) runs from `start`, waiting included. When it ends, `result.json` says so.
 - The `form` tool is off: it is a paid call.
 - The score of the jobs, every photo of the set counted: `uv run python tools/proof_jobs.py <set.yaml or RUN/run.json>

@@ -122,6 +122,48 @@ def test_the_session_is_held_to_the_agents_limits():
         assert json.loads((job / 'result.json').read_text(encoding='utf-8'))['status'] == 'not_finished'
 
 
+def test_one_blender_stays_open_between_commands_until_the_job_ends():
+    from bench import live
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        at.a_photo(d / 'ring.png')
+        folder = d / 'job'
+        play.main(['start', str(folder), '--photo', str(d / 'ring.png'), '--kind', 'ring', '--diameter', '17.35'])
+        (folder / 'bench' / 'build.py').write_text(at.BUILD % 17.35)
+        bench = live.Bench(folder / 'bench' / 'live', folder / 'bench_live')
+        try:
+            assert play.main([str(folder), 'bench_look']) == 0
+            pid = bench.pid()
+            assert bench.alive(), 'the next command finds it open'
+            assert play.main([str(folder), 'bench_look', '{"view": "top"}']) == 0 and bench.pid() == pid
+            (folder / 'bench' / 'lessons.yaml').write_text('[]')
+            assert play.main([str(folder), 'stop', '{"reason": "unsafe", "needed": "a test"}']) == 0
+            assert (folder / 'result.json').exists() and not bench.alive(), 'the job has ended, so has its Blender'
+        finally:
+            bench.close()
+
+
+def test_a_readers_question_can_travel_to_another_machine():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        readers = play.Readers(d / 'readers')
+        readers.until = time.monotonic()                        # nobody answers here
+        picture = {'type': 'image', 'source': {'media_type': 'image/png', 'data': 'iVBORw0KGgo='}}
+        try:
+            readers.say([{'content': [picture, {'type': 'text', 'text': 'which is it?'}]}], 'You are a jeweller.')
+        except play.NoAnswer:
+            pass
+        ask = d / 'readers' / 'ask_001'
+        assert play.main(['ask-pack', str(ask), str(d / 'out')]) == 0
+        names = sorted(f.name for f in (d / 'out').iterdir())
+        assert names == ['picture_00.png', 'prompt.md', 'schema.json'], names
+        prompt = (d / 'out' / 'prompt.md').read_text()
+        assert '[look at picture_00.png]' in prompt and str(d) not in prompt, prompt
+        (d / 'out' / 'answer.txt').write_text('the first')
+        assert play.main(['answer', str(ask), str(d / 'out' / 'answer.txt')]) == 0
+        assert play.main(['ask-pack', str(ask), str(d / 'out')]) == 1, 'nothing is packed over another question'
+
+
 if __name__ == '__main__':
     tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
     for name, fn in tests:

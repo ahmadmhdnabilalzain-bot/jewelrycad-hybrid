@@ -3,6 +3,7 @@ Each tool is one command; a reader the workshop needs is a folder that a separat
 
     python -m jeweller.play start <job> --photo ring.png --kind ring --diameter 17.35       (from engine/)
     python -m jeweller.play <job> <tool> '<json>'                                          (or - to read it from stdin)
+    python -m jeweller.play ask-pack <job>/readers/ask_001 <new folder>                    (for a reader elsewhere)
     python -m jeweller.play answer <job>/readers/ask_001 <file or ->
 
 Exit 0: done. 1: the tool refused (its words are printed). 3: the job is closed or its time is over.
@@ -14,13 +15,14 @@ import argparse
 import base64
 import hashlib
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
 
 from PIL import Image
 
-from bench import judging
+from bench import judging, live
 
 from . import handbook
 from .__main__ import order_arguments, order_of
@@ -50,7 +52,7 @@ class Readers:
         ask.mkdir(parents=True)
         parts = [system, '']
         for i, block in enumerate(messages[-1]['content']):
-            parts.append(block['text'] if block['type'] == 'text' else f'[look at {_picture(block, ask / f"picture_{i:02d}")}]')
+            parts.append(block['text'] if block['type'] == 'text' else f'[look at {_picture(block, ask / f"picture_{i:02d}").name}]')
         parts.append('Answer with JSON of this schema and nothing else:\n' + json.dumps(schema) if schema else
                      'Answer in plain words.')
         (ask / 'schema.json').write_text(json.dumps(schema), encoding='utf-8')
@@ -86,6 +88,15 @@ def answer(ask: Path, text: str) -> None:
     part.replace(ask / 'answer.json')
 
 
+def pack(ask: Path, out: Path) -> None:
+    """One question as a plain folder, to take to a reader on another machine. It holds the job's pictures: a customer's
+    never go into a repository."""
+    out.mkdir(parents=True)
+    for f in ask.iterdir():
+        if f.name in ('prompt.md', 'schema.json') or f.name.startswith('picture_'):
+            shutil.copy(f, out / f.name)
+
+
 def start(argv) -> int:
     ap = argparse.ArgumentParser(prog='jeweller.play start')
     ap.add_argument('job')
@@ -109,6 +120,12 @@ def start(argv) -> int:
     return 0
 
 
+def _closed(job: Job, outcome: dict) -> None:
+    """End the job, and the Blender that bench_look keeps open from one command to the next."""
+    live.Bench(job.shop.folder / 'live', job.folder / 'bench_live').close()
+    job.close(outcome)
+
+
 def use(folder: Path, name: str, given: str) -> int:
     if (folder / 'result.json').exists():
         print('the job is closed:', (folder / 'result.json').read_text(encoding='utf-8'))
@@ -126,7 +143,7 @@ def use(folder: Path, name: str, given: str) -> int:
     share, _ = job.used()
     if share >= 1:
         print("the job's time is over")
-        job.close({'status': 'not_finished', 'why': "the job's time is over"})
+        _closed(job, {'status': 'not_finished', 'why': "the job's time is over"})
         return 3
     code, blocks = 0, []
     try:
@@ -134,11 +151,9 @@ def use(folder: Path, name: str, given: str) -> int:
     except (ToolError, json.JSONDecodeError) as e:
         code, blocks = 1, [{'type': 'text', 'text': str(e)}]
     except NoAnswer as e:
-        job.close({'status': 'not_finished', 'why': str(e)})
+        _closed(job, {'status': 'not_finished', 'why': str(e)})
         print(e)
         return 3
-    finally:
-        job.shop.close()                                   # bench_look's open Blender does not outlive its command
     seen = folder / 'seen'
     seen.mkdir(exist_ok=True)
     for block in blocks:
@@ -151,7 +166,7 @@ def use(folder: Path, name: str, given: str) -> int:
     state.write_text(json.dumps(saved), encoding='utf-8')
     job.state.update(saved)
     if job.shop.outcome:
-        job.close(job.shop.outcome)
+        _closed(job, job.shop.outcome)
     else:
         print(job.used()[1])
     return code
@@ -161,6 +176,13 @@ def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ['start']:
         return start(argv[1:])
+    if len(argv) == 3 and argv[0] == 'ask-pack':
+        try:
+            pack(Path(argv[1]).resolve(), Path(argv[2]).resolve())
+        except OSError as e:
+            print(f'not packed: {e}')
+            return 1
+        return 0
     if len(argv) == 3 and argv[0] == 'answer':
         try:
             text = sys.stdin.read() if argv[2] == '-' else Path(argv[2]).read_text(encoding='utf-8')
