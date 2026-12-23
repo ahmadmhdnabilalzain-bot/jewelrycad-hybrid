@@ -1,7 +1,7 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
-Rows in mm: A 86, B 193, C 1000. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 193, C 374.
+Rows in mm: A 86, B 198, C 995. Grades: knowledge/source_grades.yaml.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 369.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
 ## fails or breaks: bench_setting (22)
@@ -35,13 +35,8 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - AL001 min_component_gap: 0.2 (knowledge/expert/gems_settings/settings_pave_channel.csv:119)
 - SPB-126 gauge_to_mm: 0.81 (knowledge/expert/gems_settings/settings_prong_bezel.csv:127)
 
-## fails or breaks: gold_production (6)
+## fails or breaks: gold_production (1)
 
-- min.prong.18k.stuller Minimum prong diameter (pinpoint setting): 0.45 (knowledge/expert/gold_production/karat_min_dimensions.csv:22)
-- min.bead.18k.stuller Minimum bead size: 0.40 (knowledge/expert/gold_production/karat_min_dimensions.csv:23)
-- min.bezel.18k.stuller Minimum bezel wall thickness: 0.45 (knowledge/expert/gold_production/karat_min_dimensions.csv:24)
-- min.wall.18k.stuller Minimum metal thickness, design elements / scroll work: 0.5 (knowledge/expert/gold_production/karat_min_dimensions.csv:25)
-- min.shank.18k.stuller Recommended minimum shank thickness (diagram values): 1.2;1.7 (knowledge/expert/gold_production/karat_min_dimensions.csv:26)
 - printer.table.dws_029mkiii_hr.wall Smallest wall: 0.1 (knowledge/expert/gold_production/printers.csv:196)
 
 ## fails or breaks: metals_casting (2)
