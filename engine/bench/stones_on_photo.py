@@ -83,6 +83,7 @@ class Found:
     confidence: np.ndarray
     why: str
     upto_px: np.ndarray | None = None          # set by find_stones; None on a Found put together by a caller
+    ceiling_only: bool = False                 # each size may be far over the stone's: seen_mm gives no number
 
     def seen_mm(self, cam: Camera, at: np.ndarray) -> np.ndarray:
         """The diameters in mm. at: the same stones on the clay, from clay.pick."""
@@ -90,7 +91,11 @@ class Found:
             raise ValueError(f'stones_on_photo.seen_mm: 0 stones, {self.why}')
         if len(at) != len(self.pixels):
             raise ValueError(f'stones_on_photo.seen_mm: {len(at)} places for {len(self.pixels)} stones')
-        return self.seen_px * (cam.dist - cam.project(at)[1]) / cam.focal
+        mm = (cam.dist - cam.project(at)[1]) / cam.focal
+        if self.ceiling_only:
+            raise ValueError(f'stones_on_photo.seen_mm: rim not certain, so no single size: at most '
+                             f'{np.round(self.upto_px * mm, 2).tolist()} mm. Take the size from the order')
+        return self.seen_px * mm
 
 
 # ---------------------------------------------------------------- what is looked at
@@ -462,8 +467,8 @@ def _alone(view: _View, patches: list[_Patch]) -> Found:
     size = np.array([min(p.across, p.moments) for p in patches])
     upto = np.array([p.across for p in patches])
     return Found(np.array([p.at for p in patches]) + view.corner, size, np.full(len(patches), .8),
-                 f'{len(patches)} stones alone, seen by their colour; a white metal rim round one is read as part of it'
-                 + _range(size, upto), upto)
+                 f'{len(patches)} stones alone, seen by their colour; rim not certain: a white metal rim is read as part of '
+                 'the stone, so each size is at most what is read' + _range(size, upto), upto, ceiling_only=True)
 
 
 def _range(seen: np.ndarray, upto: np.ndarray) -> str:
@@ -537,7 +542,8 @@ def _with_lone(view: _View, found: Found) -> Found:
         return found
     seen, upto = np.r_[found.seen_px[keep], seen], np.r_[found.upto_px[keep], upto]
     return Found(np.vstack([found.pixels[keep], at]), seen, np.r_[found.confidence[keep], sure],
-                 f'{len(seen)} stones, {len(at)} of them added from patches of their colour' + _range(seen, upto), upto)
+                 f'{len(seen)} stones, {len(at)} of them added from patches of their colour (rim not certain for those)'
+                 + _range(seen, upto), upto)
 
 
 def _nothing(why: str) -> Found:
@@ -586,7 +592,8 @@ def _field(view: _View) -> Found:
     at = laid[:, :2] + view.corner
     disc = 2 * laid[:, 2]
     upto = _shown(view, at, disc)
-    return Found(at, disc, sure, f'{len(laid)} stones of about {seen:.0f} px, clearness {clear:.0f}' + _range(disc, upto),
+    rim = '; rim not certain: white metal beside a stone can read as part of it' if view.gold is None else ''
+    return Found(at, disc, sure, f'{len(laid)} stones of about {seen:.0f} px, clearness {clear:.0f}' + _range(disc, upto) + rim,
                  upto)
 
 
@@ -596,6 +603,48 @@ def find_stones(rgba: np.ndarray, outline_px) -> Found:
     trusted comes back empty with the reason in `why`."""
     view = _view(*_checked(rgba, outline_px))
     return _with_lone(view, _field(view))
+
+
+# ---------------------------------------------------------------- stones marked by hand
+
+BIG_PX = 1600                # long side of the enlarged view a person marks on
+
+
+def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
+    """The photo round the outline blown up, with a grid labelled in the photo's own pixels, to read the two ends of
+    each stone's long axis off for `marked`."""
+    a, poly = _checked(rgba, outline_px)
+    x0, y0, x1, y1 = (int(v) for v in (*np.floor(poly.bounds[:2]), *np.ceil(poly.bounds[2:])))
+    scale = BIG_PX / max(x1 - x0, y1 - y0)
+    im = Image.fromarray(a[y0:y1, x0:x1, :3]).resize((round((x1 - x0) * scale), round((y1 - y0) * scale)), Image.BICUBIC)
+    draw = ImageDraw.Draw(im)
+    step = min((s for s in (5, 10, 20, 50, 100, 200, 500) if s * scale >= 100), default=1000)
+    for x in range((x0 // step + 1) * step, x1, step):
+        draw.line([((x - x0) * scale, 0), ((x - x0) * scale, im.height)], fill=(60, 140, 255))
+        draw.text(((x - x0) * scale + 3, 3), str(x), fill=(0, 0, 0))
+    for y in range((y0 // step + 1) * step, y1, step):
+        draw.line([(0, (y - y0) * scale), (im.width, (y - y0) * scale)], fill=(60, 140, 255))
+        draw.text((3, (y - y0) * scale + 3), str(y), fill=(0, 0, 0))
+    return im
+
+
+def marked(rgba: np.ndarray, outline_px, ends) -> Found:
+    """Stones a person marked, the same `Found` as `find_stones` gives: look at them with `over_photo`. ends: (n, 2, 2),
+    per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises."""
+    _, poly = _checked(rgba, outline_px)
+    pairs = np.asarray(ends, float)
+    if pairs.ndim != 3 or pairs.shape[1:] != (2, 2) or not len(pairs):
+        raise ValueError(f'stones_on_photo.marked: marks of shape {pairs.shape}, give two ends (x, y) for each stone')
+    at, across = pairs.mean(1), np.linalg.norm(pairs[:, 1] - pairs[:, 0], axis=1)
+    out = ~contains_xy(poly, at[:, 0], at[:, 1])
+    if out.any():
+        raise ValueError(f'stones_on_photo.marked: stones at {at[out].round().tolist()} are outside the outline')
+    if (across < 3).any():
+        raise ValueError(f'stones_on_photo.marked: stones at {at[across < 3].round().tolist()} are under 3 px across')
+    for i, j in cKDTree(at).query_pairs(across.max()):
+        if np.linalg.norm(at[i] - at[j]) < (across[i] + across[j]) / 4:
+            raise ValueError(f'stones_on_photo.marked: marks {i} and {j} are on the same stone')
+    return Found(at, across, np.ones(len(at)), f'{len(at)} stones marked by hand', across)
 
 
 def over_photo(rgba: np.ndarray, found: Found, outline_px, scale: float = 2.0) -> Image.Image:

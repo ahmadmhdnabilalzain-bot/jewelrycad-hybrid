@@ -310,7 +310,8 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
         made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
         if shape == 'stones':
-            got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
+            got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked']) if 'marked' in e
+                   else stones_on_photo.find_stones(np.asarray(cut), e['points']))
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why

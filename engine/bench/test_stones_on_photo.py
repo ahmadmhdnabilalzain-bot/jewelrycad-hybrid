@@ -158,6 +158,21 @@ def test_one_or_two_lone_stones_are_found_and_sized():
         assert np.abs(found.seen_px / across - 1).max() < .05, f'{found.seen_px.round()} for {across}'
 
 
+def test_a_lone_stone_in_a_white_rim_gets_no_single_size():
+    """A white bezel reads as more of the stone, so a size read by colour is a ceiling and is never handed over alone."""
+    img, x, y = _lone([(200, 200)], 90)
+    out = np.hypot(x - 200, y - 200)
+    img[(out >= 45) & (out < 56)] = (225 - 3 * (out - 45))[(out >= 45) & (out < 56)][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == 1 and 'rim not certain' in found.why, found.why
+    _refuses('rim not certain', lambda: found.seen_mm(CAM, np.zeros((1, 3))))
+
+
+def test_stones_on_white_metal_say_the_rim_is_not_certain():
+    found = S.find_stones(field(WHITE)[0], OUTLINE)
+    assert len(found.pixels) and 'rim not certain' in found.why, found.why
+
+
 def test_a_smooth_bright_oval_on_gold_is_no_stone():
     x, y = _grid()
     img = np.empty((*x.shape, 3))
@@ -284,6 +299,21 @@ def test_it_feeds_a_pave_field():
     assert np.abs(CAM.project(coat.at)[0] - found.pixels).max() < .1
     assert np.abs(coat.seen_mm[i] / (size / CAM.px_per_mm) - 1).max() < .13
     assert S.over_photo(photo, found, OUTLINE).size == (2 * (SIDE - 2 * EDGE),) * 2
+
+
+def test_stones_marked_by_hand_are_stones_like_any_other():
+    """Where the reader finds none, each stone is marked by the two ends of its long axis on the enlarged photo."""
+    photo = _photo(_lone([(150, 200), (260, 200)], 90, metal=WHITE)[0])
+    big = S.enlarged(photo, OUTLINE)
+    assert max(big.size) >= 1000
+    found = S.marked(photo, OUTLINE, [[(105, 200), (195, 200)], [(260, 155), (260, 245)]])
+    assert np.allclose(found.pixels, [(150, 200), (260, 200)]) and np.allclose(found.seen_px, 90), found.pixels
+    assert found.seen_mm(CAM, np.zeros((2, 3))).shape == (2,) and 'by hand' in found.why
+    assert S.over_photo(photo, found, OUTLINE).getpixel((2 * (150 - EDGE) + 90, 2 * (200 - EDGE))) == (230, 20, 20)
+    _refuses('same stone', lambda: S.marked(photo, OUTLINE, [[(105, 200), (195, 200)], [(110, 205), (190, 205)]]))
+    _refuses('outside the outline', lambda: S.marked(photo, OUTLINE, [[(5, 5), (25, 5)]]))
+    _refuses('two ends', lambda: S.marked(photo, OUTLINE, [(105, 200), (195, 200)]))
+    _refuses('under 3 px', lambda: S.marked(photo, OUTLINE, [[(150, 200), (151, 200)]]))
 
 
 def _refuses(text, call):

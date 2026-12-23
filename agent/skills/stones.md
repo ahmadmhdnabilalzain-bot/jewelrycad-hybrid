@@ -114,7 +114,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    next size of the field down (`resized` in the report), so give `sizes` under the seen one (`fillers`). A clicked stone
    that is still lost or past `gives_mm` is in `problems`, and travels on the stones: the sign-off fails the piece.
    **Every stone of the photo clicked (or from `find_stones`): `fill=False`.** The default sets fillers in every open
-   place, stones the photo may not show (`stones` minus `laid_as_seen` in the report).
+   place, stones the photo may not show. The report names every stone that was not clicked in `added` (place, size, field,
+   why) and counts them in `added_count`: look at each against the photo, or lay with `fill=False`.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
@@ -280,7 +281,15 @@ its middle is within half a stone of a counted one.
 
 94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
 
-**"None found, look yourself" is not "no stones".** Then count them on the photo and give their places by hand.
+**"None found, look yourself" is not "no stones".** Then mark them by hand, and likewise a missed stone, a lone large
+stone on white metal, and a field whose circles do not sit on its stones:
+
+    stones_on_photo.enlarged(rgba, outline).save('big.png')          # look: the grid is labelled in photo pixels
+    found = stones_on_photo.marked(rgba, outline, [[(x1, y1), (x2, y2)], ...])     # the two ends of each long axis
+    stones_on_photo.over_photo(rgba, found, outline).save('over.png')  # look: every stone ringed, on its girdle
+
+`found` is used like the finder's (`seen_mm`, `bench.stones_compare`). Mark the girdle, not the seat or a white rim round
+it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
 The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 
 | Photos | Stones | Found | Missed | False |
@@ -291,7 +300,9 @@ The three photos above were not rerun after the lone-stone path was added. On pu
 The second row is the one to expect on a new photo: whole fields are sometimes refused (a halo, a tilted flower).
 
 - **One or two lone stones are found on yellow and rose gold only**, by their colour. Not on white metal, and a square
-  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large).
+  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large). So a size read by
+  colour says "rim not certain" and `seen_mm` gives no number for a lone stone, only the most it can be. White-metal
+  fields say "rim not certain" too.
 - **A lone large stone on white metal is never read as one stone.** Its facets are refused when they match poorly
   (median confidence under 0.85, a bar set on two photos); a few small ones can still come through. Count the circles
   on `over_photo` against the stones you see.
