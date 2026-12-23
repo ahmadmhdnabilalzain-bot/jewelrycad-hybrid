@@ -206,6 +206,22 @@ def test_the_order_and_sign_off_refuse_a_wrong_letter_and_pass_the_right_one():
         assert rep['castable'] == ok and bool(lettering) != ok, (cut_as, rep['failing'])
 
 
+def test_traces_nobody_checked_reach_the_sheet_when_no_remarks_are_given():
+    metal, table = signet.ring(ID, TABLE)
+    art = Image.new('L', (400, 400), 190)
+    ImageDraw.Draw(art).line([(80, 200), (320, 200)], fill=40, width=16)
+    face = rectify.from_corners([(0, 0), (399, 0), (399, 399), (0, 399)], (-5, 5), (-5, 5))
+    crop = detail.crop(art.convert('RGB'), (-5, 5), (-5, 5), face=face, metal='relief')
+    reading = detail.read_lines(crop)                                   # and the builder forgets about it
+    order = checklist.Order('ring', inner_diameter_mm=ID, design='signet-unchecked')
+    for settled in (False, True):
+        if settled:
+            reading.checked()                                           # looked at: none of them is a cut
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(metal, [], order, out, photo_stones=[])
+        assert any('NOT CHECKED' in r for r in rep['remarks']) != settled, (settled, rep['remarks'])
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

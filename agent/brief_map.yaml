@@ -343,7 +343,7 @@ parts:
       - 'agent/CHECKLIST.md#Metal?fillet'
     skills: [agent/skills/network_surface.md, agent/skills/cage.md, agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
              agent/LIBRARY.md]
-    tools: ['engine/bench/surface.py', 'engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/part_library/star_rosette.py#rosette', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    tools: ['engine/bench/surface.py', 'engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/part_library/star_rosette.py#rosette', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/locks.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
@@ -351,7 +351,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
     skills: [agent/skills/cage.md, agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/general_body.md]
-    tools: ['engine/bench/cage.py', 'engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/general.py']
+    tools: ['engine/bench/cage.py', 'engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/general.py', 'engine/bench/locks.py']
   - match: [relief.repousse_style, relief.sigil, engraving.relief_cast, head.signet_table, head.dome_plate, motif.lettering]
     stage: 4
     rules:
@@ -433,4 +433,4 @@ constructions:
   sculpted:
     rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted', 'agent/STANDARD.md#Sculpted']
     skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md, agent/skills/shape_map.md]
-    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/locks.py']
