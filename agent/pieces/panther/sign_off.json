@@ -911,5 +911,63 @@
   "worst_difference": "the head and shoulders are a thin, lumpy, see-through figure, not a solid muscular cat",
   "also": "ears are round knobs, paws and claws melted, rails beside the stones missing, one colour instead of two",
   "version": "the inflated panther, before the head was built from planes"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-23",
+  "round": null,
+  "yes": 3,
+  "of": 3,
+  "same_piece": true,
+  "wrong": [
+   [],
+   [],
+   []
+  ],
+  "weak": [
+   [
+    "Panther head (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Panther back, shoulder and body (WEAK, main)",
+    "Forelegs (WEAK, main)",
+    "Paws and claws (WEAK, main)",
+    "Cracked-ground lines on the rose band below the paws (WEAK, main)",
+    "Prongs of the stone row (WEAK, minor)",
+    "Raised border rails beside the stone row (WEAK, minor)",
+    "Open space under the chest and the pierced gallery (WEAK, minor)",
+    "Hollow end of the white body at the back of the band (WEAK, minor)",
+    "Lower band (WEAK, minor)"
+   ],
+   [
+    "cat's head (WEAK, main)",
+    "eyes, brow and muzzle detail (WEAK, minor)",
+    "back, shoulders and flank (WEAK, main)",
+    "forelegs (WEAK, main)",
+    "paws and claws (WEAK, main)",
+    "openings under the chest and behind the head (WEAK, minor)",
+    "crackle pattern on the rose crown (WEAK, main)",
+    "prongs of the stone row (WEAK, minor)",
+    "raised borders of the stone row (WEAK, minor)",
+    "lower band and its edges (WEAK, minor)"
+   ],
+   [
+    "Panther head (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Panther body, back and shoulder (WEAK, main)",
+    "Paws and claws (WEAK, main)",
+    "Crack pattern on the rose band below the paws (WEAK, main)",
+    "Prongs of the stone row (WEAK, minor)",
+    "Rail borders at the stone row (WEAK, minor)",
+    "Openwork under the head and chest (WEAK, minor)",
+    "White metal end at the right shoulder with hollow underside (WEAK, minor)",
+    "Rose band, lower shank (WEAK, main)"
+   ]
+  ],
+  "worst": [
+   "the panther's head: blend the domed skull smoothly into the neck, lay the near ear lower, and recut the cheek, jaw and muzzle as clean firm planes so that it reads as a panther.",
+   "the cat's head: flatten the bulging skull cap, fill the neck behind it so the forehead runs smoothly into the back, and give it a smooth broad cheek with one clean jaw edge and a crisp brow, so that it reads as a panther; then thicken the forelegs.",
+   "Panther head: flatten the domed skull so it runs smoothly into the neck, smooth the lumpy cheek and jaw, broaden the muzzle and lay the ears lower, so it reads clearly as a panther."
+  ],
+  "build": "cd5f1cca897c"
  }
 }
