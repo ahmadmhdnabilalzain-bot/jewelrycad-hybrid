@@ -14,9 +14,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
+import numpy as np  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
 
@@ -55,6 +56,16 @@ def rows_file(tmp: Path, kinds) -> Path:
     return tmp / 'rows.yaml'
 
 
+def ring_photo(path: Path, blue: int):
+    """The band of BUILD as its camera sees it (7000 px focal, 300 mm away, face on): a gold ring on white."""
+    photo = Image.new('RGB', (600, 600), (250, 250, blue))
+    draw = ImageDraw.Draw(photo)
+    for mm, colour in ((10.2, (186, 140, 60)), (8.455, (250, 250, blue))):
+        px = mm * 7000 / 300
+        draw.ellipse([300 - px, 300 - px, 300 + px, 300 + px], fill=colour)
+    photo.save(path)
+
+
 def whole_piece(first: str) -> str:
     """A reading of as many elements as the card asks, the first graded `first` and the others SAME."""
     grades = [first] + ['SAME'] * 5
@@ -75,7 +86,8 @@ def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight=
     (run / 'checks' / code / 'card.txt').write_text('card')
     if yes is not None:
         texts = [whole_piece("SAME" if i < yes else "WRONG") for i in range(3)]
-        texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
+        texts = [t.replace('there | there', f'there | there, as reader {i} saw it')   # one answer twice is one reader
+                 + ('\nWORST: nothing' if i < yes else '\nWORST: element 0') for i, t in enumerate(texts)]
         files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
         for f, text in zip(files, texts):
             f.write_text(text)
@@ -330,13 +342,16 @@ def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
 
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
-    from bench import versions
+    from bench import fit_photo, versions
     good = tmp / 'agent'
     good.mkdir()
     (good / 'build.py').write_text(BUILD)
     versions.two_versions(C.bench_exam.load_build(good)(None), good)
     run = tmp / 'run'
-    S.new(run, None, rows_file(tmp, ['ring', 'ring', 'ring']))
+    rows = rows_file(tmp, ['ring', 'ring', 'ring'])
+    for i in range(3):      # the photo shows the band BUILD makes: a photo with no piece in it stops the sign-off
+        ring_photo(tmp / f'{i}.png', 250 - i)
+    S.new(run, None, rows)
     for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
         folder = tmp / f'd_{code}'
         shutil.copytree(good, folder)

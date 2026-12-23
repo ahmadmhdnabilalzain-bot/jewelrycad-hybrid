@@ -80,12 +80,12 @@ SIZES = """
 - {name: stone, mm: 1.5, source: photo}
 - {name: bezel wall, mm: 0.4, source: photo}
 """
-VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': ''}
+VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': '', 'models': []}
 
 
 def photo(to: Path) -> Path:
-    """The example's photo: the left half of its committed sheet (bench.look.sheet pastes it at 980/2212), cut out."""
-    half = Image.open(RG230 / 'sheet.jpg').convert('RGB').crop((10, 48, 990, 1040))
+    """The example's photo, stood in for by our own render of it from the photo's camera (980 px of its 2212), cut out."""
+    half = Image.open(RG230 / 'own_render.png').convert('RGB')
     im = np.asarray(half.resize((2212, round(992 * 2212 / 980)), Image.LANCZOS))
     alpha = ((im.min(2) < 243) & (im.max(2) > 30)).astype(np.uint8) * 255
     Image.fromarray(np.dstack([im, alpha]), 'RGBA').save(to)
@@ -209,7 +209,7 @@ def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path)
     for name in ('build.py', 'reading.yaml'):
         assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
     told = handbook.order_text(json.loads((again / 'order.json').read_text()))     # and the agent is told of them
-    assert 'build.py' in told and 'accepted' in told, told
+    assert 'build.py' in told and 'accepted' in told and '`brief`' in told, told
     assert json.loads((again / 'order.json').read_text())['wishes'] == ['thinner scrolls']
 
     work = root / 'older'
@@ -414,6 +414,30 @@ def test_the_record_says_whether_the_accepted_piece_was_opened(root: Path):
     print('ok test_the_record_says_whether_the_accepted_piece_was_opened')
 
 
+def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Path, root: Path):
+    """The customer sees first what changed without being asked: how much of the surface moved, and where."""
+    band = trimesh.creation.annulus(8.0, 9.5, 2.0, sections=128)
+    bead = trimesh.creation.icosphere(subdivisions=3, radius=1.0)
+    bead.apply_translation((0.0, 9.5, 0.0))
+    same, added = H.moved(band, band), H.moved(band, trimesh.util.concatenate([band, bead]))
+    assert all(same[k]['share'] == 0 and same[k]['box'] is None for k in ('new_or_moved', 'gone_or_moved')), same
+    assert added['gone_or_moved']['share'] == 0 and 0 < added['new_or_moved']['share'] < 0.2, added
+    low, high = added['new_or_moved']['box']
+    assert low[1] > 8 and high[1] > 10 and -1.1 < low[0] < high[0] < 1.1, 'and it says where'
+
+    (job / 'handover/try_1/sizes.yaml').write_text('- {name: band.width, mm: 2.0}\n')
+    H.keep_accepted(job, root / 'kept')                       # the next round needs the accepted file itself
+    assert (root / 'kept/sizes.yaml').is_file(), 'and the sizes its build.py takes its figures from'
+
+    stl = next((job / 'handover/try_1/standard').glob('*.stl'))
+    assert (root / 'kept/piece.stl').read_bytes() == stl.read_bytes()
+    again = root / 'measured'
+    shutil.copytree(job, again, symlinks=True)
+    shutil.copyfile(root / 'kept/piece.stl', again / 'accepted.stl')
+    assert H.moved_since_accepted(again)['new_or_moved']['share'] == 0
+    print('ok test_what_a_change_round_moved_is_measured_against_the_accepted_file')
+
+
 def test_a_mistyped_setting_is_not_taken_for_off():
     os.environ['ENGINE_AGENT_BUILD'] = 'yes'
     try:
@@ -470,6 +494,8 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
         assert len(bought) == 1 and first.booked, bought
         again = Scripted([('form', {'picture': 'photo.png', 'path': 'form.glb'}),
                           ('write', {'path': 'lessons.yaml', 'text': '[]'}),
+                          ('brief', {}),                                  # no hand-over without it and its pages
+                          *(('read', {'path': f'agent/skills/{n}.md'}) for n in ('shanks', 'stones', 'heads')),
                           ('hand_over', {'notes': 'the worked example'})])
         second, out = build_run(root, 'second', again, records=first.booked[-1], zip=first.files['work.zip'])
     finally:
@@ -498,3 +524,4 @@ if __name__ == '__main__':
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
+        test_what_a_change_round_moved_is_measured_against_the_accepted_file(job, root)

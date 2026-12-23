@@ -877,8 +877,8 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
     asked = width, depth
     width = float(np.clip(width, w0, w1))
     depth = float(np.clip(depth, d0, min(d1, width)))
-    clamped = {} if (width, depth) == asked else {'note': f'engraving asked {asked[0]:g} x {asked[1]:g} mm, cut '
-                                                          f'{width:g} x {depth:g} (graver limits)'}
+    note = None if (width, depth) == asked else (f'engraving asked {asked[0]:g} x {asked[1]:g} mm (width {asked[0]:g}, '
+                                                 f'depth {asked[1]:g}), cut {width:g} x {depth:g}: graver limits')
     n = np.asarray(normal, float) / np.linalg.norm(normal)
     if isinstance(solid, Part):
         solid = solid.shape
@@ -903,7 +903,8 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
             continue
         out = out.cut(cut)
         cutters += 1
-    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters, strokes_refused=failed, **clamped)
+    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters, strokes_refused=failed,
+                 **({'note': note} if note else {}))
 
 
 # --- Textures (on the tessellation) -------------------------------------------------------------------------------

@@ -52,7 +52,9 @@ for each what it is made of, its relief against its width, and what it lies over
 (as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
 and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
 not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
-repeats the elements you made: the checker refuses a piece that is not what its reading says.
+repeats the elements you made: the checker refuses a piece that is not what its reading says. `Piece.element_metal` carries
+(name, closed mesh) for each copy of each element, its own metal or what an engraving or a hammered skin cut away; an
+element whose solid is not in the finished file is refused by name ([`engine/bench/in_solid.py`](../engine/bench/in_solid.py)).
 
 ## 2. Find the camera
 
@@ -60,6 +62,11 @@ repeats the elements you made: the checker refuses a piece that is not what its 
   `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
 - A flat piece (pendant, earring, brooch): `camera.facing`, or `bench.flat_camera` when it was taken at a slant; scale from a known stone, chain or ordered size.
 - A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
+- No camera yet and a generated form (`bench.fit_photo.auto_camera`): **you** mark 6 or more places, the customer is
+  never asked. Look at two views of the form (`clay.picture`), take places you can name on both (rim corners and tips,
+  where the head meets the band, the band's far left, bottom and far right), over the whole piece and its depth, `clay.pick`
+  them and pass `marks=[(place, photo pixel), ..]`. About 1 to 2 minutes (7 marks on one ring took 1). With the marks it
+  refuses on their miss, not on the outline, which an unfinished form cannot fill; without them it needs 0.95 overlap.
 - Save the camera. Every later comparison uses the same one.
 
 ## 3. Read the sizes
@@ -86,6 +93,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
 | A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
+| A chunky sculpted solid you already hold as a rough 3D form | `bench.general`: the form posed by `clay.fit`, one castable body out ([page](skills/general_body.md)) |
 | Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
 | Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
@@ -93,6 +101,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
+| Engraved lines, hatching, small motifs, milgrain to be read off the photo | `bench.detail` ([page](skills/surface.md)) |
 | Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
 | Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |

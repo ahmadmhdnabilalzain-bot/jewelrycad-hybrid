@@ -143,6 +143,7 @@ if __name__ == "__main__":
         f()
         print(f"ok {f.__name__}")
     if R.find_blender() is None:
+        assert not os.environ.get("REQUIRE_BLENDER"), "CI installs Blender for this test, and it was not found"
         print("Blender not available: 3 render checks skipped (run render/setup.sh to enable)")
     else:
         for f in [v for k, v in here.items() if k.startswith("blender_")]:

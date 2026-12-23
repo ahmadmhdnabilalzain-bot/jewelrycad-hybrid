@@ -913,7 +913,7 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
         if params.get('judgments'):
             vision = J.RecordedVisionProvider(ROOT / params['judgments'])
         elif os.environ.get('ANTHROPIC_API_KEY'):
-            vision = J.AnthropicVisionProvider()
+            vision = _module('card_judge').CardJudge()
     calls = params.get('max_tripo_calls')
     job_dir = saved_work.folder('build', work)
     asks = {'order': {k: order.get(k) for k in ORDER_FIELDS}, 'spec': spec, 'wishes': wishes}
@@ -956,15 +956,19 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
         asked['earlier'] = EARLIER
     L.new_job(job_dir, photo, asked)
     if accepted.is_dir():
-        for name in ('build.py', 'reading.yaml'):
-            shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        for name in ('build.py', 'reading.yaml', 'sizes.yaml'):
+            if name != 'sizes.yaml' or (accepted / name).is_file():    # a piece accepted before sizes were listed
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if (accepted / 'piece.stl').is_file():                         # outside the bench: to measure against
+            shutil.copyfile(accepted / 'piece.stl', job_dir / 'accepted.stl')
     elif params.get('changes'):
         say('NO_ACCEPTED_PIECE', what='changes were asked and the piece starts from the photo')
     return asked
 
 
 EARLIER = ('the customer accepted a piece before this request: your folder holds its `build.py` and `reading.yaml`. '
-           'Read `build.py` first and change only what the wishes ask. Do not start the piece again.')
+           'Read `build.py` first and change only what the wishes ask. Do not start the piece again. '
+           'Before `hand_over`, call `brief` for this `reading.yaml` and `read` the skill pages it names.')
 
 
 def accepted_piece_opened(job_dir: Path) -> bool:
@@ -1027,6 +1031,10 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         return not_delivered(made)
     progress.step('Drawing your pictures', 0.8, 'pictures')
     H.render(job_dir, params.get('weight_version') or 'recommended')
+    if (job_dir / 'accepted.stl').is_file():                           # what changed, asked for or not
+        since = H.moved_since_accepted(job_dir)
+        (job_dir / 'against_accepted.json').write_text(json.dumps(since, indent=1))
+        say('against_accepted', run=progress.app.run_id, **since)
     out = handed_over_build(job_dir, params, work)
     H.keep_accepted(job_dir, build / saved_work.ACCEPTED)
     progress.step('Uploading your renders and files', 0.97, 'pictures')

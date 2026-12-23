@@ -42,6 +42,7 @@ from scipy.spatial import cKDTree
 
 import seats
 import stone_policy
+from cad.quality import STONE
 from seats import RULES, Setting, StoneSlot
 
 # --- Measured rules -------------------------------------------------------------------------------
@@ -994,7 +995,8 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 
 BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
 BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
-HELD_BY = 2        # beads without which a stone is not set at all
+HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
+BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
 
 
 def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: SurfaceRegion | None = None,
@@ -1019,6 +1021,7 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
     tris.sort(key=stretch)
     count = np.zeros(len(P), int)
     used_edges, sites, normals = set(), [], []
+    holders: list[list] = [[] for _ in P]  # per stone, the beads that reach it, each a place of its own
 
     def far_from_sites(c, dmin):
         return not sites or np.min(np.linalg.norm(np.array(sites) - c, axis=1)) >= dmin
@@ -1030,11 +1033,32 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
         aside = np.linalg.norm(at - np.einsum("ij,ij->i", at, N)[:, None] * N, axis=1)
         return (np.linalg.norm(rel, axis=1) < pitch * 1.3) & (aside <= sizes / 2 + bead_d / 2 - BEAD_HOLD)
 
+    def new_place(i, c):
+        """Two beads that touch hold as one: bench.pave.held_beads counts the separate places on the finished metal."""
+        return all(np.linalg.norm(c - s) >= bead_d for s in holders[i])
+
+    def tally(c, n):
+        for i in np.flatnonzero(held(c, n)):
+            if new_place(i, c):
+                holders[i].append(c)
+                count[i] += 1
+
+    def lay(c, n):
+        tally(c, n)
+        sites.append(c), normals.append(n)
+
+    def recount():
+        """The places again from the beads as they stand, after one was moved."""
+        count[:] = 0
+        for h in holders:
+            h.clear()
+        for c, n in zip(sites, normals):
+            tally(c, n)
+
     def add(t, c):
         n = N[list(t)].sum(0)
         n /= np.linalg.norm(n)
-        sites.append(c), normals.append(n)
-        count[held(c, n)] += 1
+        lay(c, n)
         used_edges.update({(t[0], t[1]), (t[0], t[2]), (t[1], t[2])})
 
     def centre(t):
@@ -1072,12 +1096,46 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 c = P[i] + r * (math.cos(a) * u + math.sin(a) * v)
                 d_st = np.linalg.norm(P - c, axis=1) - (sizes + gap) / math.sqrt(3)
                 d_st[i] = np.inf
-                if d_st.min() < -0.03 or not far_from_sites(c, apart):
+                if d_st.min() < -0.03 or not far_from_sites(c, apart) or not new_place(i, c):
                     continue
                 if region is not None and not region.inside(c, n):
                     continue
+                lay(c, n)
+    # pass 5: a stone held from one side only (cad.quality.STONE's hold_gap_deg) takes a bead on its open side; one
+    # that has no place for it counts as unheld, and the caller leaves it out and says how many
+    loose = []
+    for i in range(len(P)):
+        n = N[i]
+        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+        v = np.cross(n, u)
+        r = (sizes[i] + bead_d) / 2 - BEAD_REACH
+        while count[i] >= HELD_BY:
+            turns = np.sort([math.atan2((c - P[i]) @ v, (c - P[i]) @ u) for c, m in zip(sites, normals)
+                             if held(c, m)[i]])
+            gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
+            k = int(np.argmax(gaps))
+            if math.degrees(gaps[k]) <= STONE["hold_gap_deg"]:
+                break
+            middle = turns[k] + gaps[k] / 2
+            for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
+                c = P[i] + r * (math.cos(middle + off) * u + math.sin(middle + off) * v)
+                into = sizes / 2 + bead_d / 2 - np.linalg.norm(P - c, axis=1)  # over each girdle, seen from above
+                into[i] = 0.0
+                if into.max() > BEAD_MOST or not held(c, n)[i] or not (region is None or region.inside(c, n)):
+                    continue
+                # a neighbour's bead just short of this stone is moved in, if it still holds what it held
+                near = [j for j, q in enumerate(sites) if np.linalg.norm(q - c) < bead_d / 2]
+                if any((held(sites[j], normals[j]) & ~held(c, n)).any() for j in near):
+                    continue
+                for j in reversed(near):
+                    del sites[j], normals[j]
                 sites.append(c), normals.append(n)
-                count[held(c, n)] += 1
+                recount()
+                break
+            else:
+                loose.append(i)
+                break
+    count[loose] = 0
     return np.array(sites), np.array(normals), count
 
 
@@ -1162,7 +1220,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         if len(P) == 0:  # the region is narrower than one stone and its border
             return Setting(kind="surface_pave", stone_d=D,
                            meta={"seat_frames": [], "sizes": [], "bead_frames": [], "pitch": p, "skin": skin,
-                                 "report": {"stones": 0, "stone_d": D, "beads": 0, "sizes": {},
+                                 "report": {"stones": 0, "stone_d": D, "beads": 0, "sizes": {}, "left_out_at": [],
                                             "beads_per_stone": {}, "pitch_nn_p10_p50_p90": [None] * 3,
                                             "bead_d": round(bd, 3), "hole_d": round(hole_ratio * D, 3),
                                             "hole_ratio": hole_ratio, "skin": skin,
@@ -1203,14 +1261,28 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         keep = keep[far]
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     # no stone without beads: one that no pass can hold is left out, and its neighbours' beads are laid again
-    n_unheld = 0
+    unheld = []  # where a stone was left out, and its size
+    # the sign-off's own gap, on the gem bodies as they will stand (bench.stone_gap): of a close pair the smaller goes
+    import export
+    from bench import stone_gap
+    gems = [export.Stone("round", (float(d),), tuple(x - sd * n + n * seats.girdle_level("round", d, pavilion_deg)),
+                         tuple(n)) for x, n, d in zip(P, N, np.broadcast_to(sizes, len(P)))]
+    out_gap: set[int] = set()
+    for c in stone_gap.close_pairs(gems, stone_gap.FLOOR_MM):
+        if c.i not in out_gap and c.j not in out_gap:
+            out_gap.add(c.j if gems[c.j].size_mm[0] <= gems[c.i].size_mm[0] else c.i)
+    if out_gap:
+        unheld += [{"at": np.round(P[i], 2).tolist(), "size_mm": float(gems[i].size_mm[0])} for i in sorted(out_gap)]
+        keep = np.setdiff1d(np.arange(len(P)), sorted(out_gap))
+        P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     while True:
         seats_pts = P - sd * N
         sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
         ok = per_stone >= HELD_BY
         if ok.all():
             break
-        n_unheld += int((~ok).sum())
+        unheld += [{"at": np.round(x, 2).tolist(), "size_mm": float(d)}
+                   for x, d in zip(P[~ok], np.broadcast_to(sizes, len(P))[~ok])]
         P, N, Dirs, sizes = P[ok], N[ok], Dirs[ok], sizes[ok]
     frames = [seats.frame_at(s, n, d) for s, n, d in zip(seats_pts, N, Dirs)]
 
@@ -1346,7 +1418,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         "sizes": {f"{k:g}": int(v) for k, v in zip(*np.unique(sizes, return_counts=True))},
         "girdle_clash_dropped": len(drop),
         "beads": int(len(sites)), "bead_d": round(bd, 3), "bead_height": bead_height,
-        "left_out_unheld": n_unheld,
+        "left_out_unheld": len(unheld), "left_out_at": unheld,
         "beads_per_stone": {str(k): int(v) for k, v in zip(*np.unique(per_stone, return_counts=True))},
         "hole_d": round(hole_ratio * D, 3), "hole_ratio": hole_ratio,
         "skin": skin, "seat_depth": round(sd, 3), "conforming_shells": shells, "open_back_or_through": n_open, "blind_holes": n_blind,

@@ -263,6 +263,7 @@ def test_polished_balls_are_no_stones():
             _bead(img, x, y, (a, b), 40, WHITE * 1.6)
     found = S.find_stones(_photo(img), OUTLINE)
     assert not len(found.pixels) and 'polished' in found.why, found.why
+    assert found.ask == 'polished beads or stones?', found.why
 
 
 def test_too_few_pixels_says_the_number():
@@ -513,6 +514,83 @@ def test_the_comparison_names_what_it_lacks():
     _refuses(f'metal hides all {len(stones)}', lambda: K.built(OUTLINE, lid, stones, CAM))
     _refuses('2 stones in one outline', lambda: _against(places[:2], size[:2]))
     _refuses('not round', lambda: K.built(OUTLINE, PLATE, [Stone('oval', (2., 1.), (0, 0, 0))], CAM))
+
+
+def _across(x, y, d):
+    return [(x - d / 2, y), (x + d / 2, y)]
+
+
+def test_a_white_seat_read_as_stone_is_flagged_by_the_pitch_and_the_mark_stands():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    xs = [150, 191.5, 233]                                   # 2.0 mm stones, 0.075 mm apart, 20 px per mm
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 50) for x in xs], px_per_mm=20)       # each edge read 25 % wide
+    assert np.allclose(got.seen_px, 50), got.seen_px
+    assert got.doubt == 'size uncertain: 2.0 to 2.5 mm (3 of 3 stones)', got.doubt
+
+
+def test_two_measures_that_agree_give_a_melee_size_and_no_doubt():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 41) for x in (150, 191.5, 233)], px_per_mm=20)
+    assert np.allclose(got.seen_px, 40) and not got.doubt, (got.seen_px, got.doubt)
+
+
+def test_a_lone_stone_is_bounded_by_its_table_and_claw_tips():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    edge = [_across(200, 200, 123)]                                               # a 5.0 mm stone, seat read with it
+    alone = S.marked(photo, OUTLINE, edge, px_per_mm=20)
+    assert alone.doubt == 'size uncertain: one measure only, 6.2 mm (1 of 1 stones)', alone.doubt
+    table = S.marked(photo, OUTLINE, edge, px_per_mm=20, table=[_across(200, 200, 57)])
+    assert np.allclose(table.seen_px, 123) and table.doubt == 'size uncertain: 5.0 to 6.2 mm (1 of 1 stones)', table.doubt
+    claws = S.marked(photo, OUTLINE, [_across(200, 200, 90)], px_per_mm=20, claws=[_across(200, 200, 96)])
+    assert np.allclose(claws.seen_px, 90) and not claws.doubt, (claws.seen_px, claws.doubt)
+
+
+def test_stones_far_apart_are_no_row():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 40) for x in (100, 250)], px_per_mm=20)
+    assert np.allclose(got.seen_px, 40) and 'one measure only' in got.doubt, got.doubt
+
+
+def test_spaced_stones_are_not_sized_by_their_pitch():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 40) for x in (150, 206, 262)], px_per_mm=20)     # 0.8 mm apart
+    assert np.allclose(got.seen_px, 40) and 'one measure only' in got.doubt, (got.seen_px, got.doubt)
+
+
+def test_the_longer_pitch_counts_because_a_tilted_view_only_shortens_it():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 40) for x in (170, 206, 247.5)], px_per_mm=20)
+    assert np.allclose(got.seen_px[1], 40), got.seen_px
+
+
+def test_the_pitch_is_measured_where_the_stones_sit_not_in_a_tilted_picture():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    ends = [_across(200, y, 40) for y in (170, 200, 230)]                    # 30 px apart in the picture, seen at a slant
+    flat = S.marked(photo, OUTLINE, ends, px_per_mm=20)
+    assert np.allclose(flat.seen_px, 40) and flat.doubt, (flat.seen_px, flat.doubt)     # the picture's pitch only flags
+    there = S.marked(photo, OUTLINE, ends, px_per_mm=20, places=[(10, y) for y in (0, 2.075, 4.15)])
+    assert np.allclose(there.seen_px, 40) and not there.doubt, (there.seen_px, there.doubt)
+
+
+def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one_does_not():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    for edge, want, doubted in ((41, 40, False), (43, 43, True)):            # 2.05 and 2.15 mm, the pitch says 2.0
+        got = S.marked(photo, OUTLINE, [_across(x, 200, edge) for x in (150, 191.5, 233)], px_per_mm=20)
+        assert np.allclose(got.seen_px, want) and bool(got.doubt) == doubted, (edge, got.seen_px, got.doubt)
+        assert got.unsure.tolist() == [doubted] * 3, got.unsure
+
+
+def test_a_stone_under_its_setting_is_always_uncertain_even_where_the_measures_agree():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    ends = [_across(x, 200, 41) for x in (150, 191.5, 233)]
+    got = S.marked(photo, OUTLINE, ends, px_per_mm=20, setting='prong')
+    assert np.allclose(got.seen_px, 40) and got.doubt == 'size uncertain: prong setting covers the girdle, 2.0 to 2.0 mm (3 of 3 stones)', got.doubt
+    try:
+        S.marked(photo, OUTLINE, ends, px_per_mm=20, setting='claw')
+    except ValueError as e:
+        assert 'claw' in str(e)
+    else:
+        raise AssertionError('an unknown setting was taken')
 
 
 if __name__ == '__main__':

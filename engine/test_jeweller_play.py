@@ -45,7 +45,8 @@ def readers(job: Path, stop: threading.Event, answered: list):
         for ask in sorted(job.glob('readers/ask_*')):
             if (ask / 'prompt.md').is_file() and not (ask / 'answer.json').exists():
                 assert list(ask.glob('picture_*')), ask
-                text = json.dumps({'elements': SIX, 'worst': 'nothing', 'workmanship': 'nothing'})
+                six = [SIX[0] | {'build': f'b, as reader {len(answered)} saw it'}, *SIX[1:]]   # RJ-07: one answer twice is one reader
+                text = json.dumps({'elements': six, 'worst': 'nothing', 'workmanship': 'nothing'})
                 assert run('answer', ask, '-', stdin=text)[0] == 0
                 answered.append((ask / 'prompt.md').read_text(encoding='utf-8'))
         time.sleep(.1)

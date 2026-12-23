@@ -1052,7 +1052,6 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     stones = list(stones)
     job_dir = Path(job_dir)
     stem = stem or str(meta.get('design', 'design')).replace(' ', '_')
-    report = metal_report(metal_mesh, meta)
     extra = printers.extra_formats(meta)
     if meta.get('printer') is not None:
         printers.profile(meta['printer'])  # unknown names raise before anything is written

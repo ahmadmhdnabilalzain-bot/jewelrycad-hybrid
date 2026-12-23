@@ -40,6 +40,7 @@ import time
 
 import numpy as np
 
+import seats
 from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
@@ -74,6 +75,7 @@ BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung ou
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
 BEAD_SLACK_MM = 0.04       # ... and this much further is still a bite, not a bead in the stone
 BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
+BEAD_RISE_MM = 0.08         # a bead set this much over a stone's seat plane passes above its crown's edge
 
 
 # =================================================================================================================
@@ -841,12 +843,27 @@ def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
         o = np.asarray([st.position for st in part.stones], float)
         return _corners(o, part.meta.get("seat_z", 0.0))
     elif m.get("feet"):  # a cluster's own feet, on its outermost baskets (already in the ring frame)
-        return np.asarray(m["feet"], float)
+        return _under_girdle(np.asarray(m["feet"], float))
     else:  # anything else: the outermost stones, under their pavilions
         P = np.asarray([st.position for st in part.stones], float)
         return _corners(P, None) - [0, 0, 0.6 * float(np.mean([min(st.size_mm) for st in part.stones]))]
     R, t = frame[:3, :3], frame[:3, 3]
     return np.array([R @ q + t for q in loc])
+
+
+def _under_girdle(feet: np.ndarray) -> np.ndarray:
+    """A cluster's post ends half a 1 mm post down toward the finger, two within a post's width made one: at basket
+    height the end stood round the side stone's girdle, and two side by side ran into one lump torn by the stone."""
+    out: list[np.ndarray] = []
+    for f in feet:
+        radial = np.array([f[0], 0.0, f[2]])
+        f = f - 0.5 * radial / np.linalg.norm(radial)
+        near = next((i for i, g in enumerate(out) if np.linalg.norm(g - f) < 1.0), None)
+        if near is None:
+            out.append(f)
+        else:
+            out[near] = (out[near] + f) / 2
+    return np.array(out)
 
 
 def _corners(P: np.ndarray, z=None) -> np.ndarray:
@@ -1426,7 +1443,7 @@ def _loose_placement(s: dict, name: str) -> StonePlacement:
 
 
 def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = False,
-                close_ends: bool = False) -> tuple[list, list, list[StonePlacement]]:
+                close_ends: bool = False, standing: list = ()) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
     frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
@@ -1444,7 +1461,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
         cutters.append(seats.place(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
         placed.append(_loose_placement(s, name))
     made, retainers = {}, []
-    for b, n, dm in _shared_beads(placed, field, close_ends):
+    for b, n, dm in _close_sides(placed, _shared_beads(placed, field, close_ends), standing):
         bd = seats.bead_diameter(dm)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
@@ -1453,13 +1470,13 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
     return cutters, retainers, placed
 
 
-def _bead(bd: float, lift: float):
+def _bead(bd: float, lift: float, fine: bool = False):
     """A domed bead on a stem into the metal, raised `lift` over the girdle, as a setter raises it over the crown's
     edge (at the girdle it sank under the band's surface: H6's pavé read as drilled holes)."""
     import manifold3d as m3d
 
     stem = m3d.Manifold.cylinder(BEAD_STEM_MM, 0.3 * bd, 0.3 * bd, K.segments(0.3 * bd, strict=False))
-    return (K.ball(bd / 2, strict=False) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
+    return (K.ball(bd / 2, strict=fine) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
 def _shared_beads(placed: list[StonePlacement], field: bool = False,
@@ -1519,6 +1536,58 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
         elif close_ends and not _surrounded(s, [b[0] for b in kept if np.linalg.norm(b[0] - P[i]) < reach]):
             kept = _standing(own, kept, lambda b: not _in_a_stone(b, tree, D))  # never into the neighbour (H3 stone 2)
     return kept
+
+
+def _close_sides(placed: list[StonePlacement], beads: list, standing: list = ()) -> list:
+    """`beads` and, for every round they leave more open than quality.STONE['hold_gap_deg'] (held from one side only:
+    two stones' shared pair, a rail's end) or at two points only, more on the open side, each clear of the other stones. A side with no such
+    place is left as it is: the gate then refuses the stone by number. `standing`: where other parts' beads and prongs
+    already are, which no added bead may crowd. A neighbour's bead standing just short of the
+    stone is moved in rather than doubled, if it still holds the stones it held."""
+    from scipy.spatial import cKDTree
+    P = np.array([s.position for s in placed], float)
+    D = np.array([min(s.size_mm) for s in placed], float)
+    tree = cKDTree(P)
+
+    def holds(at, dm):  # the stones a bead at `at` stands over
+        import seats
+        return set(np.flatnonzero(np.linalg.norm(P - at, axis=1)
+                                  < D / 2 + seats.bead_diameter(dm) / 2 - BEAD_BITE_MM + 0.01))
+
+    for s, q, d in zip(placed, P, D):
+        if s.shape == "round":
+            beads = _close_side(s, q, float(d), beads, lambda b: not _in_a_stone(b, tree, D) and all(
+                np.linalg.norm(b[0] - a) > BEAD_SHARE_MM for a in standing), holds)
+    return beads
+
+
+def _close_side(s: StonePlacement, q: np.ndarray, d: float, kept: list, clear, holds) -> list:
+    """`kept` and the beads that close this round's open side."""
+    import seats
+    bd = seats.bead_diameter(d)
+    reach = d / 2 + bd / 2 - BEAD_BITE_MM
+    R = stone_frame(s.position, s.direction, s.x_axis)[:3, :3]
+    while True:
+        rel = np.array([b[0] - q for b in kept]).reshape(-1, 3) @ R
+        over = (np.hypot(rel[:, 0], rel[:, 1]) < reach + 0.01)  # further off, a bead stands clear of the crown
+        over &= (rel[:, 2] < BEAD_RISE_MM) & (rel[:, 2] > -d)  # nor one set higher, or across the band
+        turns = np.sort(np.arctan2(rel[over, 1], rel[over, 0]))
+        if not len(turns):
+            turns = np.zeros(1)  # no bead reaches it: all round is open
+        gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
+        k = int(np.argmax(gaps))
+        if over.sum() >= 3 and math.degrees(gaps[k]) <= quality.STONE["hold_gap_deg"]:
+            return kept  # three points: between two opposite ones the stone tips
+        middle = turns[k] + gaps[k] / 2
+        for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
+            place = q + reach * (R[:, 0] * math.cos(middle + off) + R[:, 1] * math.sin(middle + off))
+            new = (place, np.asarray(s.direction, float), d)
+            near = [j for j, k in enumerate(kept) if np.linalg.norm(place - k[0]) <= BEAD_SHARE_MM]
+            if clear(new) and all(holds(kept[j][0], kept[j][2]) <= holds(place, d) for j in near):
+                kept = [k for j, k in enumerate(kept) if j not in near] + [new]
+                break
+        else:
+            return kept
 
 
 def _surrounded(s: StonePlacement, beads: list) -> bool:
@@ -1646,7 +1715,11 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     check_counts(d.get("counts") or [], laid, asm)
     asm.meta |= {"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}, "category": category,
                  "cast_bodies": int(d.get("cast_bodies") or 1), "seconds": round(time.time() - t0, 1)}
+    from cad.shank_loop import ROW_BEAD_NOTE
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
+                 "notes": ([ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [])
+                 + [f"{p.name}: claw stock, {p.meta['stock_mm']:.2f} mm over the table, cut after setting."
+                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0],
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
                  **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),
@@ -1797,9 +1870,10 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
         asm.add(posts)
         report.append({"element": name, "built": f"{posts.meta['posts']} posts into the band"})
         fillets = [blend.fillet(K.union([robust_manifold(p.shape) for p in asm.parts if p.role == "shank"]), K.union(posts.retainers),
-                                POST_FILLET_MM)]
+                                POST_FILLET_MM, smooth=kind == "cluster")]
         if kind != "claw":  # a claw runs on into its own leg: no corner there
-            fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM))
+            fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM,
+                                        smooth=kind == "cluster"))
         posts.shape = K.union(fillets)
     seat_loose(d, asm, seated, karat, report)
     return asm
@@ -1816,10 +1890,18 @@ def seat_loose(d: dict, asm: Assembly, seated: set, karat: int, report: list) ->
         loose.setdefault(s.get("part") or "shank", []).append(s)
     ends = any(e["params"].get("close_row_ends") for e in d["elements"])  # asked by the head the rows stop at
     for part_name, st in loose.items():
-        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st), ends)
+        standing = [_middle(r) for p in asm.parts for r in p.retainers]
+        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st), ends, standing)
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
+
+
+def _middle(shape) -> np.ndarray:
+    """The middle of a retainer's box (manifold3d, or CadQuery)."""
+    if hasattr(shape, "bounding_box"):
+        return np.reshape(shape.bounding_box(), (2, 3)).mean(axis=0)
+    return np.array((shape.val() if hasattr(shape, "val") else shape).Center().toTuple())
 
 
 def _empty():
@@ -1828,7 +1910,7 @@ def _empty():
 
 
 MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
-DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
+DEBRIS_MM3 = seats.CRUMB_MM3  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 LEAST_BEAD_MM3 = 0.01  # a bead of 0.3 mm, the smallest anyone sets, holds 0.014: less than this is a boolean's sliver
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 

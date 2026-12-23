@@ -7,6 +7,7 @@ import json
 import sys
 
 import stone_policy
+from bench import cutout
 from bench.checklist import Order
 
 from .loop import Job, Limits, new_job
@@ -15,7 +16,7 @@ from .model import Model
 
 def order_arguments(ap: argparse.ArgumentParser) -> None:
     """What a customer orders, and what a job may not read."""
-    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings'))
+    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch'))
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
@@ -51,7 +52,15 @@ def main(argv=None) -> int:
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
     order = order_of(a)
-    new_job(a.out, a.photo, order)
+    try:
+        Order(a.kind, a.karat, a.colour)
+    except ValueError as refused:
+        ap.error(str(refused))
+    try:
+        new_job(a.out, a.photo, order)
+    except cutout.NotPlain as e:
+        print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
+        return 3
     result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
                  hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))

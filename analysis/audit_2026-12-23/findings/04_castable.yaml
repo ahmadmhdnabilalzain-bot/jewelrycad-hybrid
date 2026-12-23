@@ -237,7 +237,7 @@ earlier:
 status:
   CS-01: [fixed, 28087dc9, "engine/bench/test_sign_off_complete.py test_a_hung_piece_with_no_ordered_size_is_not_signed_off"]
   CS-02: [fixed, cddda431, "engine/test_final_check.py test_a_hollow_with_no_way_out_for_a_2mm_probe"]
-  CS-03: [open, "handed to fix-23 by the lead; no code of mine", 40]
+  CS-03: [fixed, 48327b8, "on fix-23, not on this branch: engine/test_bench_stone_plan.py (stone_plan refuses floating or too-deep set-after stones, in mm)"]
   CS-04: [fixed, 4e81bfc7, "engine/bench/test_sign_off_complete.py test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed"]
   CS-05: [fixed, 3a65d077, "engine/bench/test_sign_off_written.py test_a_wall_under_what_a_casting_service_takes_is_noted (a note; the 0.18 fail floor is kept)"]
   CS-06: [fixed, 23fbe16a, "engine/bench/test_sign_off_written.py test_a_slit_inside_one_casting_that_metal_would_fill_is_noted (a note, not a refusal)"]
@@ -251,3 +251,6 @@ status:
   CS-14: [fixed, 647d0594, "engine/test_lighten.py test_engine_vents_are_2mm_or_the_back_is_open (sculpt.py changed too, its own tests green)"]
   CS-15: [fixed, 46ce760b, "tools/test_knowledge_all.py check_printers (validate.py refuses another machine's row unless the note names it, and an xy_um outside its row); d3324b98 had removed the two citations"]
   CS-16: [open, "handed to fix-23; sign-off now also runs the analyses after the export, so it is slower than audited", 40]
+# AFTER THE MERGE of group 7 (engine/bench/standard.py): checklist.sign_off takes the reading's elements and adds
+# bench.standard.sign_off_lines(metal, elements) to its notes, never to failing. Written on claude/master-e-designer-standard
+# (a1ac6a05); not added here because the import would break this branch.

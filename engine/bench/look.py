@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
+import preprocess
 
 from . import finish
 from .lens import Fit, Lens, fit, work_scale
@@ -155,7 +156,7 @@ def matt(piece, out_dir, size: int = 900) -> dict[str, Path]:
 
 
 def on_white(im) -> Image.Image:
-    im = (im if isinstance(im, Image.Image) else Image.open(im)).convert('RGBA')
+    im = preprocess.open_photo(im).convert('RGBA')
     bg = Image.new('RGBA', im.size, (255, 255, 255, 255))
     bg.alpha_composite(im)
     return bg.convert('RGB')
@@ -185,7 +186,7 @@ def photo_room(photo) -> str:
     """The kind of light a cut-out photo was taken in: 'tent' where next to nothing on the piece is dark, else 'studio'.
     A photo that is not cut out cannot tell (its background counts as metal): 'studio'."""
     from .camera import photo_mask
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     if 'A' not in im.getbands():
         return 'studio'
     brightest = np.asarray(im.convert('RGB')).max(-1)[photo_mask(im)]

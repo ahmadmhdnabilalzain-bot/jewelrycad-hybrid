@@ -23,7 +23,7 @@ Your tools:
 of `ask`. Never from memory. If it finds nothing, decide on the safe side and say that it was your decision.
 - `brief`: after you looked, write `reading.yaml` and call it; it brings the rules, pages, tools and earlier pieces of \
 exactly this piece. Read it before you build, then open with `read` every skill page it names: `hand_over` is refused \
-until both are done for your current `reading.yaml`. `build.py` sets `Piece.built` to the elements you made.
+until both are done for your current `reading.yaml`. `build.py` sets `Piece.built` to the elements you made, and `Piece.element_metal` to (name, closed mesh) for each copy of each: its own metal, or for an engraving or a hammered skin what you cut away. A named element whose solid is not in the finished file is refused. A brooch: `c = bench.pin_catch.closure(host)` seats the bought pin and catch; give `c.fit(host)` as the metal, `findings=c.findings()` and `Order(..., pin=c.record)`, or it is refused.
 - `knows`: then call it; it searches the pool for every part of your reading and for metal, weight, wearing and size. \
 Open one answer of each search and name it with what you apply in `applied.yaml` (`key: path:line, the rule`). "The pool \
 knows nothing on ..." needs no entry; decide on the safe side and say it in your notes. `hand_over` asks for this.

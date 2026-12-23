@@ -232,3 +232,5 @@ sources:
   instagram.eternity: {title: "Seller post: radiant cut eternity band", url: "https://www.instagram.com/reel/DUZo1loj2j3/", tier: C, access: snippet}
   usajewels.cluster: {title: "USA Jewels: 18k two stone cluster ring", url: "https://www.usajewels.com/rings/2-stone-cluster-diamond-ring/rovr-84798/drngprg8i2l13084798", tier: C, access: snippet}
   ebay.cluster: {title: "eBay: 18k cluster ring listing with weight by size", url: "https://www.ebay.com/itm/267496149443", tier: C, access: snippet}
+  sizecharts.cufflinks: {title: "size-charts.com: cufflinks size chart", url: "https://size-charts.com/size-charts/cufflinks-size-chart-and-buying-guide", tier: C, access: snippet}
+  otaa.tie_bar: {title: "OTAA: correct tie bar length", url: "https://otaa.com/blogs/gentlemans-guide/correct-tie-bar-length", tier: C, access: snippet}

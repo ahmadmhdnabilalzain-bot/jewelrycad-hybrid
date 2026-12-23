@@ -62,25 +62,29 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
 
 
 def solid(cam, step: float = 0.04):
+    """(metal, stones, each element's own metal: the shank as built, and what the tube setting adds to it)."""
     band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
     metal = wires.solid(SCROLL, curves(cam), band, fillet=0.12, step=step)
     (s, v), rim, _ = tube(cam)
     foot = trace.Finger(BORE / 2 - 0.12)
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
     setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.4)
-    man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), [setting], max_faces=None)
+    bare = seats.trimesh_to_manifold(metal).simplify(0.0004)
+    man = seats.apply_settings(bare, [setting], max_faces=None)
     man = solids.only_body(man - wires.finger_hole(BORE), 'rg230')
     seat = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
-    return seats.manifold_to_trimesh(man), [gem]
+    own = (('shank.plain', seats.manifold_to_trimesh(man ^ bare)), ('head.bezel', seats.manifold_to_trimesh(man - bare)))
+    return seats.manifold_to_trimesh(man), [gem], own
 
 
 def build(photo) -> Piece:
     cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
-    metal, gems = solid(cam)
+    metal, gems, own = solid(cam)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
-    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)])   # one diamond on the photo
+    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one diamond on the photo
+                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=own)
 
 
 def main(photo: str, out: str) -> int:

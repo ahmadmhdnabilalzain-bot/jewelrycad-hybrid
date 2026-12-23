@@ -2,6 +2,7 @@
 cannot separate, stones in seats. Run: cd engine && uv run python cad/test_bracelet_chain.py"""
 import resource
 import sys
+import tempfile
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -19,6 +20,7 @@ import final_check  # noqa: E402
 import joints as J  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
+from bench import checklist  # noqa: E402
 from cad import bracelets as K  # noqa: E402
 from cad import quality  # noqa: E402
 from cad.bracelets import chain, check, ends  # noqa: E402
@@ -156,6 +158,17 @@ def stretched_end_links_hold_no_metal_twice():
                 assert abs(width - stretch) < 0.02, (kind, stretch, side, width)
 
 
+def a_chain_bracelet_is_signed_off():
+    """WN-02: laid out straight it makes no loop, and the sign-off could not measure its length."""
+    for kind in KINDS:
+        piece = chain.build(design(kind, 180.0))
+        order = checklist.Order("bracelet", bodies=len(piece.parts), design=kind, length_mm=180.0)
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(seats.manifold_to_trimesh(piece.metal()), [], order, out, photo_stones=[],
+                                     assembly=piece)
+        assert rep["castable"], (kind, rep["failing"])
+
+
 def sets_stones(kind):
     gems = (K.Gem("accent", "round", 2.0, 2.0, 5, "prong", "line"),)
     order = design(kind, gems=gems)
@@ -207,6 +220,7 @@ def refuses_what_does_not_fit():
 
 def main():
     names_the_clasp_that_was_read()
+    a_chain_bracelet_is_signed_off()
     an_anklet_is_a_chain_at_ankle_length()
     a_plain_anklet_is_a_fine_chain()
     stretched_end_links_hold_no_metal_twice()

@@ -931,10 +931,16 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
             held[s].append(turn[best][at[best] == s][0])
             mine = at == s
             past = np.abs(np.angle(np.exp(1j * (turn[mine][:, None] - np.array(held[s])[None])))).min(1)
-            enough = _apart(held[s]) >= BEADS
+            enough = _apart(held[s]) >= BEADS and not _one_sided(held[s])
             use[mine] = np.where(holds[mine] & (past > BEAD_TURN) & (not enough), first[s] * np.minimum(past / (2 * np.pi / 3), 1), 0)
     c = np.array(chosen, int)
-    return _Beads(p[c], n[c], size[c], big[c]), np.array([_apart(h) for h in held])
+    # a stone open over more than the gate's share of its round is short, however many beads stand on the other side
+    count = [min(_apart(h), BEADS - 1) if _one_sided(h) else _apart(h) for h in held]
+    return _Beads(p[c], n[c], size[c], big[c]), np.array(count)
+
+
+def _one_sided(turns) -> bool:
+    return not turns or quality.max_angular_gap(np.array(turns)) > quality.STONE['hold_gap_deg']
 
 
 def _apart(turns) -> int:
@@ -1147,7 +1153,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
     parts = [pins, man]
     del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
-    man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
+    man, ours, elsewhere = _mend(seats.one_casting(parts.pop() + parts.pop(), 'pave: the two halves'), cutters, skin, order)
     stones = _set_stones(laid)
     lost, resized = _against_clicks(fields, first, bed, laid)
     if lost:                                            # on the stones themselves, so that the sign-off fails the piece

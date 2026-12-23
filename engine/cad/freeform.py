@@ -38,6 +38,7 @@ from cad import freeform_snap as SN
 from cad import freeform_surface as SF
 from cad import freeform_walls as W
 from cad.freeform_types import Back, FingerHole, FreeformError, Pad, Request, Seat  # noqa: F401 - the public API
+from cad.freeform_types import MAX_ADDED_SHARE
 from cad.types import Part, StonePlacement
 
 SNAP_TOL_MM = 0.12         # a face, tube or edge the sketch holds within this is meant as one (Tripo noise ±0.05)
@@ -128,9 +129,13 @@ def _mirror_plane(mesh: trimesh.Trimesh, request: Request):
     return _engine("symmetry").detect(mesh, ring=request.finger_hole is not None)[0][1]
 
 
+DRAFT_EDGE_MM = 0.10           # a draft's delivered edge (full: 0.05) and voxel pitch (full: 0.06)
+DRAFT_PITCH_MM = 0.09
+
+
 def _surface(volume: trimesh.Trimesh, request: Request) -> tuple[trimesh.Trimesh, list[dict]]:
     """Every body of the clean volume as its own subdivision surface."""
-    cage_mm, final_edge = SF.edges_for(volume.area)
+    cage_mm, final_edge = SF.edges_for(volume.area, finest_mm=DRAFT_EDGE_MM if request.draft else 0.0)
     bodies = volume.split(only_watertight=False) if request.bodies > 1 else [volume]
     fitted, infos = [], []
     for i, body in enumerate(bodies):
@@ -159,8 +164,15 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
 
     placed, info = place_sketch(sketch, request)
     done("place", **info)
-    volume, info = W.solidify(placed, request.min_wall_mm, request.bodies, _mirror_plane(placed, request))
+    volume, info = W.solidify(placed, request.shape_floor_mm, request.bodies, _mirror_plane(placed, request),
+                              hold=request.hold,
+                              **({"pitch": DRAFT_PITCH_MM} if request.draft else {}))
     done("walls", **info)
+    if info["thickened_mm3"] > MAX_ADDED_SHARE * info["volume_in_mm3"]:
+        raise FreeformError("walls", request.part,
+                            f"walls of {request.shape_floor_mm} mm would add {info['thickened_mm3']:.1f} mm3 to "
+                            f"{info['volume_in_mm3']:.1f} mm3 ({100 * info['thickened_mm3'] / info['volume_in_mm3']:.0f} %), "
+                            f"most around {tuple(info['thickened_at'] or ())} mm: not built")
     if request.finger_hole is not None:
         solid, info = FN.fill_band(SF._manifold_of(volume), request.finger_hole)
         volume = _engine("seats").manifold_to_trimesh(solid)

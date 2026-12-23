@@ -46,6 +46,7 @@ import units
 from bench import judging, look
 from bench.camera import Camera, photo_mask
 from cad import quality
+import preprocess  # noqa: E402
 
 MIN_DESIGNS, MIN_READERS = 10, 3
 HARD_KINDS = ('sculpted', 'filigree')
@@ -136,7 +137,7 @@ def place(mesh: trimesh.Trimesh, cam: Camera, mask: np.ndarray, photo) -> tuple[
         m[:3, 3] = aim + x[3:6] - m[:3, :3] @ middle
         return m
 
-    shot = Image.open(photo).convert('RGBA')
+    shot = preprocess.open_photo(photo).convert('RGBA')
     seen = _edges(np.asarray(look.on_white(shot).convert('L').resize(target.shape[::-1])))
     inside = ndimage.binary_erosion(target, iterations=4)
 
@@ -198,7 +199,7 @@ def draw(mesh: trimesh.Trimesh, photo, cam: Camera, out: Path, box, size: int, s
     how = dict(colour='yellow', size=size, samples=samples)
     made = look.render(mesh, [], cam, out / 'gold', views=('photo',), room=look.photo_room(photo), **how)
     made |= look.render(mesh, [], cam, out / 'free', views=('front', 'top', 'side', 'back'), box=box, **how)
-    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo.filename)), out / 'close', views=('photo',),
+    made['close'] = look.render(mesh, [], zoom(cam, close_window(photo)), out / 'close', views=('photo',),
                                 room=look.photo_room(photo), **how)['photo']
     made['matt'] = look.render(mesh, [], cam, out / 'matt', views=('photo',),
                                light={'clock': 10.5, 'above_deg': look.RAKING_DEG}, **how)['photo']
@@ -214,7 +215,7 @@ def zoom(cam: Camera, window) -> Camera:
 
 def close_window(photo) -> tuple[int, int, int, int]:
     """The square, two fifths of the piece's box wide, where the photo has the most edges."""
-    im = Image.open(photo).convert('RGBA')
+    im = preprocess.open_photo(photo).convert('RGBA')
     x0, y0, x1, y1 = judging._crop(im)
     side = max(x1 - x0, y1 - y0) * 2 // 5
     grey = np.asarray(look.on_white(im).convert('L'), float)
@@ -263,7 +264,7 @@ def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=No
     solid as fitted to the photo (`place`), for the outline; everything else is read from the file."""
     mesh = load_mm(stl, unit)
     out = {'minutes': minutes,
-           'outline': look.outline(Image.open(photo), cam, shown or mesh)['overlap']}
+           'outline': look.outline(preprocess.open_photo(photo), cam, shown or mesh)['overlap']}
     out |= solid_numbers(mesh, ring)
     if stones is not None:
         held = 0
@@ -275,9 +276,9 @@ def measure_side(stl, photo, cam: Camera, *, stones=None, minutes=None, views=No
             out['notes'].append('not a closed solid: no stone checked in it')
         out['stones'] = {'listed': len(stones), 'held': held}
     if views:
-        box = judging._crop(Image.open(photo))
+        box = judging._crop(preprocess.open_photo(photo))
         seen = views['photo'].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
-        shot = Image.open(photo).convert('RGBA').crop(box)
+        shot = preprocess.open_photo(photo).convert('RGBA').crop(box)
         out['detail_vs_photo'] = round(edge_share(seen) / max(edge_share(shot), 1e-6), 3)
     return out
 
@@ -342,15 +343,15 @@ def _cell(im: Image.Image, label: str, side: int) -> Image.Image:
 
 
 def sheet(photo, pictures: dict, key: dict, cam: Camera, side: int = 700) -> Image.Image:
-    box = judging._crop(Image.open(photo))
+    box = judging._crop(preprocess.open_photo(photo))
 
     def seen(letter, view):
         return pictures[key[letter]][view].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
     letters = sorted(key)
-    rows = [[_cell(Image.open(photo).convert('RGBA').crop(box), 'photo', side)]
+    rows = [[_cell(preprocess.open_photo(photo).convert('RGBA').crop(box), 'photo', side)]
             + [_cell(seen(x, 'photo'), x, side) for x in letters],
             [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in letters],
-            [_cell(Image.open(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
+            [_cell(preprocess.open_photo(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
             + [_cell(pictures[key[x]]['close'], f'{x}, close', side) for x in letters]]
     rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in letters]
     out = Image.new('RGB', (4 * side, len(rows) * side), 'white')
@@ -367,7 +368,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     case = json.loads(case_path.read_text(encoding='utf-8'))
     here, ring = case_path.parent, case.get('ring', True)
     photo, cam = here / case['photo'], Camera(**{**case['camera'], 'rot': np.array(case['camera']['rot'])})
-    mask = photo_mask(Image.open(photo))
+    mask = photo_mask(preprocess.open_photo(photo))
     work = keys / f'{case["id"]}.work'
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
@@ -384,7 +385,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     pictures, measured = {}, {}
     for who in versions:                                       # one after another: memory
         entry = case[who]
-        pictures[who] = draw(meshes[who], Image.open(photo), cam, work / who, box, size, samples)
+        pictures[who] = draw(meshes[who], preprocess.open_photo(photo), cam, work / who, box, size, samples)
         stones = entry.get('stones')
         measured[who] = measure_side(here / entry['stl'], photo, cam, ring=ring, minutes=entry.get('minutes'),
                                      views=pictures[who], shown=meshes[who], unit=mm[who], stones=None if stones is None else json.loads((here / stones).read_text()))

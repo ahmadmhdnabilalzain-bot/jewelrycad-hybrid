@@ -283,8 +283,8 @@ def step_preprocess(photo, job_dir, pre=None):
         return (out, pre.mask), {**pre.info, 'file': 'input/preprocessed.png', 'from': 'photo_gate'}
     P = module('preprocess')
     if P is None:  # STUB until PR #31 merges: the photo goes on as it is, and the mask is "not background-white"
-        from PIL import Image
-        im = Image.open(photo).convert('RGB')
+        from PIL import Image, ImageOps
+        im = ImageOps.exif_transpose(Image.open(photo)).convert('RGB')
         im.save(out)
         a = np.asarray(im, float) / 255
         mask = a.min(2) < 0.92
@@ -1385,7 +1385,7 @@ def cast_bodies(steps) -> int:
 def handwork(steps) -> list:
     """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
     FN = _need('factory_notes', 'main')
-    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
+    notes = [n for step in ('cad_build', 'texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
     return list(dict.fromkeys(FN.plain_warning(str(n)) for n in notes))
 
 
@@ -1408,14 +1408,15 @@ def _skip_render(why):
     raise Skip(f'skipped: {why}; it cannot be delivered, so no catalogue renders')
 
 
-def step_check_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+def step_check_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, inlays=()):
     """The check renders (engine/render_schedule.py stage 1): the four small views the verdict is taken from."""
     R = module('render')
     if R is None or not hasattr(R, 'job_piece') or R.find_blender() is None:
-        return step_render(mesh, gems, job_dir, gold_colour, karat, render_kwargs)  # the stub's views, as before
+        return step_render(mesh, gems, job_dir, gold_colour, karat, render_kwargs, inlays)  # the stub's views, as before
     import render_schedule
     kw = {k: v for k, v in (render_kwargs or {}).items() if k in ('exposure', 'reframe', 'kind', 'conventional')}
-    piece = R.job_piece(mesh, gems, metal=gold_colour, karat=karat, name=job_dir.name, invent_stones=False, **kw)
+    piece = R.job_piece(mesh, gems, metal=gold_colour, karat=karat, name=job_dir.name, invent_stones=False,
+                        inlays=inlays, **kw)
     files, rep = render_schedule.render_checks(piece, job_dir / 'renders', R.vision_provider())
     return files, _blender_record(rep, files, job_dir)
 
@@ -1434,7 +1435,7 @@ def _blender_record(rep, files, job_dir):
             'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
 
 
-def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, sub='renders'):
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, inlays=(), sub='renders'):
     out_dir = job_dir / sub
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
@@ -1442,7 +1443,7 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
         # only the job's own stones (#285, #194): a detected seat the job did not fill stays empty and fails the
         # with-stones gate, so a render never shows a stone the spec sheet and the STL do not have
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             invent_stones=False, **(render_kwargs or {}))
+                             invent_stones=False, inlays=inlays, **(render_kwargs or {}))
         # render_job's two-option summary (#302, ledger #53): renders/with_stones/ and renders/metal_only/, one
         # gate per option; the verdict is catalogue only when both options are (#346)
         return files, _blender_record(json.loads((out_dir / 'render_report.json').read_text()), files, job_dir)
@@ -1463,11 +1464,12 @@ RENDER_INPUT = 'render_input.pkl'
 DEFERRED = 'deferred until the other checks pass (retry.guarded_job)'
 
 
-def step_defer_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+def step_defer_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, inlays=()):
     """run_job(render=False): keep what step_render needs, render later with render_deferred."""
     import pickle
     (job_dir / RENDER_INPUT).write_bytes(pickle.dumps({'mesh': mesh, 'gems': gems, 'gold_colour': gold_colour,
-                                                       'karat': karat, 'render_kwargs': render_kwargs}))
+                                                       'karat': karat, 'render_kwargs': render_kwargs,
+                                                       'inlays': list(inlays)}))
     raise Skip(DEFERRED)
 
 
@@ -1501,7 +1503,8 @@ def _render_saved(job_dir, step) -> dict:
     report = json.loads((job_dir / 'job_report.json').read_text())
     steps = Steps()
     renders = steps.run('render', step, a['mesh'], a['gems'], job_dir, a['gold_colour'], a['karat'],
-                        a['render_kwargs'], required=False, module_name='render')
+                        a['render_kwargs'], a.get('inlays', ()),  # a folder saved before the fills were kept has none
+                        required=False, module_name='render')
     rec = steps.records[0]
     if step is step_render:
         if rec['status'] == 'failed':
@@ -2421,10 +2424,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             renders = steps.run('render', _skip_render, doomed, required=False, module_name='render')
         elif render:
             renders = steps.run('render', step_render, pictured(steps, mesh), gems, job_dir, colour, karat, render_kwargs,
-                                required=False, module_name='render')
+                                inlay_solids, required=False, module_name='render')
         else:  # retry.guarded_job renders it once every other check passed (#361)
             renders = steps.run('render', step_defer_render, pictured(steps, mesh), gems, job_dir, colour, karat, render_kwargs,
-                                required=False, module_name='render')
+                                inlay_solids, required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         FN, k = _need('factory_notes', 'main'), int(karat.rstrip('k'))

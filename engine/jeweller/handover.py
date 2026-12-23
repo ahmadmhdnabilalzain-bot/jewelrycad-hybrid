@@ -31,16 +31,18 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, sizes, trace, versions, words
+from bench import checklist, in_solid, look, reading, sizes, trace, versions, words
 from bench.camera import Camera
+from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
+import preprocess
 
 from . import factory, likeness
 
 MAX_FACES = 12_000_000
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
-NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
+NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -143,14 +145,23 @@ def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
 
 
 def _order(facts: dict) -> checklist.Order:
-    hung = facts.get('bail')
-    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])})})
+    hung, pin = facts.get('bail'), facts.get('pin')
+    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])}),
+                                      'pin': pin and PinBack(**pin)})          # PinBack checks its own numbers
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:
     """Where the script's order is not the customer's. `asked`: the fields of checklist.Order the customer gave."""
     return [f'the order says {k.replace("_", " ")} {v}, the piece was built for {getattr(built, k)}'
             for k, v in asked.items() if v is not None and hasattr(built, k) and getattr(built, k) != v]
+
+
+def locket_failures(said: str, piece: Piece) -> list[str]:
+    """A locket (the reading says so, or the piece gives shut_mm) must shut; [] for every other piece."""
+    if 'locket' not in said.lower() and not piece.shut_mm:
+        return []
+    from cad import locket
+    return locket.closing_failures(piece.metal, piece.shut_mm)
 
 
 class Refused(Exception):
@@ -176,6 +187,7 @@ class Handover:
     seconds: dict = field(default_factory=dict)   # what each stage of the last try took
     _own: object = None                           # the lighter build, started beside the pictures
     wishes: list = field(default_factory=list)    # what the customer asked to be changed, in their words
+    records: object = dict                        # callable() -> what the job knows and the try's record keeps
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
@@ -198,7 +210,7 @@ class Handover:
                      for f in told['files'].values()]
             rep |= {'order': self.order, 'applied': self.workshop.named(), 'pool_gaps': self.workshop.gaps(),
                     'sha256': {f'{v}/{f.name}': hashlib.sha256(f.read_bytes()).hexdigest() for v, f in files}}
-        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
+        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds, **self.records()}
         if self.wishes:                                  # a wish the jeweller does not name is not made
             said = {c['text'].strip(): c for c in changes}
             rep['changes'] = [{'text': w} | {k: v for k, v in said.get(w.strip(), {
@@ -248,17 +260,19 @@ class Handover:
             wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '
                          'ask the customer with `stop`, reason "photo", needed "Type the words exactly as they should '
                          'read on the piece, and say if it is a seal."')
+        wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
+        digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
             try:
-                rep, more = self._standard(piece, out)
+                rep, more = self._standard(piece, seen, out)
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
-        return self._both(piece, rep, more, out, notes)
+        return self._both(piece, seen, rep, more, out, notes)
 
     def _unsized(self, out: Path, piece: Piece, taken: set) -> list[str]:
         """Why the sizes that decide this piece are not on record."""
@@ -272,7 +286,7 @@ class Handover:
         except (ValueError, yaml.YAMLError) as e:
             return [str(e)]
 
-    def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
+    def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             wrong, overlay = likeness.against_photo(self.photo, piece)
@@ -283,7 +297,7 @@ class Handover:
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
         try:
             with self._timed('sign_off'):
-                rep = versions.standard(piece, out, self.photo)
+                rep = versions.standard(piece, out, self.photo, seen.elements)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
@@ -295,8 +309,9 @@ class Handover:
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
-        if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
-            raise Refused(*rep['failing'], **more)
+        absent = _absent(seen, piece, rep)
+        if not rep['castable'] or absent:          # nobody judges the looks of a piece that cannot be cast or lacks a part
+            raise Refused(*rep['failing'], *absent, **more)
         with ThreadPoolExecutor(1) as beside:                   # a program of its own, so it costs no time of its own
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
@@ -311,11 +326,12 @@ class Handover:
                           verdict=verdict, **more)
         return rep, more | {'verdict': verdict}
 
-    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
+    def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
         with self._timed('lighter'):
-            light, why_not = self._lighter(piece, rep, out)
-        more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
+            light, why_not = self._lighter(piece, seen, rep, out)
+        more |= {'shut_mm': piece.shut_mm,
+                 'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None:                                  # both weights are owed on every order
             return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [
@@ -324,7 +340,7 @@ class Handover:
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
-    def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
+    def _lighter(self, piece: Piece, seen: reading.Reading, rep: dict, out: Path) -> tuple[dict | None, str | None]:
         """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
         try:
             own = self._own.result() if self._own else self._rebuilt(out, light=True)
@@ -336,7 +352,16 @@ class Handover:
                 return None, f'it has {other} than the standard'
             if lighter and (other := likeness.other_shape(piece, lighter)):
                 return None, other
-            return versions.lightweight(piece, rep, out, lighter, self.photo)
+            if lighter and (piece.shut_mm or lighter.shut_mm):     # one shut_mm pictures and checks both weights
+                if lighter.shut_mm != piece.shut_mm:
+                    return None, f'the lighter locket lays its lid {lighter.shut_mm} mm clear, the standard {piece.shut_mm}'
+                if bad := locket_failures('locket', lighter):
+                    return None, '; '.join(bad)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
+            # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
+            if light and lighter and (absent := _absent(seen, lighter, light)):
+                return None, '; '.join(absent)
+            return light, why_not
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
 
@@ -357,7 +382,7 @@ class Handover:
             if light and not any(packed.iterdir()):
                 return None
             taken = set(json.loads((packed / TAKEN).read_text(encoding='utf-8')))
-            return unpack(packed, Image.open(self.photo).size), _digest(packed), taken
+            return unpack(packed, preprocess.open_photo(self.photo).size), _digest(packed), taken
         except (OSError, ValueError, TypeError, KeyError) as e:
             raise Refused(f'the piece could not be read: {type(e).__name__}: {e}') from e
         finally:
@@ -380,6 +405,15 @@ class Handover:
         text = (before / KEPT).read_text(encoding='utf-8').replace(json.dumps(str(before))[1:-1] + '/', json.dumps(str(out))[1:-1] + '/')
         (out / KEPT).write_text(text, encoding='utf-8')
         return json.loads(text)
+
+
+def _absent(seen: reading.Reading, piece: Piece, rep: dict) -> list[str]:
+    """The elements of the reading that the written STL does not hold."""
+    try:
+        return in_solid.problems(seen, trimesh.load(rep['files']['stl']), piece.element_metal, piece.fills,
+                                 piece.plated, piece.findings)
+    except ValueError as e:
+        return [str(e)]
 
 
 def _digest(packed: Path) -> str:

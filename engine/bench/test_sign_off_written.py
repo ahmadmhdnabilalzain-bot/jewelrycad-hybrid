@@ -152,6 +152,27 @@ def test_a_ring_ordered_as_a_chain_is_refused_by_name():
     assert found, found
 
 
+def test_a_spec_sheet_that_says_other_figures_than_the_file_is_refused():
+    band = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=128)
+    order = checklist.Order('ring', inner_diameter_mm=17.35, design='sheet')
+    stone = export.Stone('round', (1.5,), (0, 0, 10.4), setting='pave', material='cz')
+    meta = {'design': 'sheet', 'metal': order.metal, 'inner_diameter_mm': 17.35}
+    true = export.metal_report(band, meta)
+    with tempfile.TemporaryDirectory() as d:
+        def told(name, meta=meta, stones=(stone,), report=true) -> list[str]:
+            pdf = export.spec_sheet(meta, band, list(stones), Path(d) / f'{name}.pdf', previews=[], report=report)
+            return checklist.sheet_problems(pdf, band, [stone], order)
+        assert told('true') == []
+        heavier = true | {'weights_g': {k: v + .3 for k, v in true['weights_g'].items()}}
+        wrong = {'weight': told('w', report=heavier),
+                 'metal': told('m', meta=meta | {'metal': 'gold_14k_yellow'}),
+                 'stone': told('s', stones=(stone, stone)),
+                 'ring size': told('r', meta=meta | {'inner_diameter_mm': 16.0}),
+                 'overall size': told('e', report=true | {'extents_mm': [30.0, 30.0, 3.0]})}
+        for what, lines in wrong.items():
+            assert any(line.startswith('sheet: ') and what in line for line in lines), (what, lines)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

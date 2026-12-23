@@ -398,3 +398,32 @@ Four steps for every fault, now a rule in HANDOVER.md section 8; two guards buil
 Ledger #108.
 
 The founder allowed 19 websites (sources of our numbers, the Met) at 11:35 UTC. Open question to them: pictures without a recorded source, make the repo private or take them out.
+
+No typed message between 11:45 and 12:10 UTC; the founder allowed two more addresses of the Met (its data service and its picture server). Told in the chat: the knowledge exam (64 %, not enough yet), the animal head and its faults, the wrong reason given earlier for our heavier ring (his band is thinner, not hollowed), Arabic names in four scripts (two only raised or engraved), the parts library, the pass mark of the designer test, pictures in 14 minutes for a simple ring.
+
+No typed message between 12:10 and 12:45 UTC; the founder allowed the V&A's data service. Told in the chat: the pave layout is not ready and no longer holds up the rest, stone sizes from phone pictures are not reliable yet and the agent must ask instead of guessing, the lion's mane went from 415 jagged spots to 1, cut-out Arabic names are not good enough. Still open to them: private repo, or public without the photos that have no recorded licence.
+
+No typed message between 12:45 and 13:15 UTC. Told in the chat: the first merge group was not published because one stone test failed (5 of 93 stones on two beads), all three groups land together after the pave layout; stone sizes can be trusted from 100 pixels across; the leaf fan was thrown out; six fair designer pieces remain for the test; the third knowledge exam runs; cut-out Arabic names (picture sent) are much better, four small faults sent back.
+
+> thats not a solution. i need a reason why an hour is needed.
+
+After the lead told that a job is now cut at the hour. Answer from the logs: nothing in the work needs an hour, repeats after late faults do. Ledger #109; fix 30 measures every step, fix 26 the pictures.
+
+> fine so lets give the customer an estimate for the design time it need with a maximum duration of 3 hours.
+> but i need to know the actual cost first to set a price per minute
+
+Ledger #110. The lead answers with what the sessions' own meters show; the true cost of a design is measured on the first complete designs after the merge.
+
+> i need the actual cost once all fixes are done and the design generated is 100% accurate. then we test 5 different designs and check the average cost then divide that to get rate per minute
+
+Ledger #111: the cost is measured on five different designs that pass everything, after the merge and the round-trip test.
+
+No typed message between 13:23 and 13:45 UTC. Told in the chat: two stone-setting tools pass the sign-off on a small ring; a wrong rule of the lead (no claw tip above the stone) is taken out again; the animal head is rebuilt with deeper heads and its fold edges still wobble; stone size ranges are narrow for claws and wide for the rest; our lattice and spray fall short of the designer's in numbers; the merge waits for the last commits.
+
+> any sub session stalling or waiting on you?
+
+Yes: four, held back by the limit of sessions at once; the knowledge exam had been told as running but had not begun. It and a first judge were started.
+
+> all public and dont delete till you are done with them fully
+
+Answer to: private, or public with the 232 photos without a recorded licence removed? Ledger #112: public, photos stay until the work with them is done.

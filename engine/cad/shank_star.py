@@ -1,4 +1,6 @@
-"""The split band with a star frame (brief 16; training pair rg154): a closed flat band with a bead-set row, a second
+"""Built for one photo's ring (rg154), not a ring style: do not pick it for a new ring.
+
+The split band with a star frame (brief 16; training pair rg154): a closed flat band with a bead-set row, a second
 strip that parts from it at the back and climbs one side to the centre stone, and three open rhombus leaves round a
 claw head (the fourth quarter is the strip's).
 
@@ -92,7 +94,7 @@ def design(ctx: Context) -> Design:
                           "star_head", ci)]
     r = r0 + BAND_T - GIRDLE_SINK
     for x in row_arcs(int(row.count), rw, k):
-        a = x / r0
+        a = x / r  # at the stones' own radius: measured at the finger they stood 1.13x too far apart
         stones.append(StoneIntent(row.shape, (rw,), (round(r * math.sin(a), 4), round(y_row, 4), round(r * math.cos(a), 4)),
                                   (round(math.sin(a), 6), 0.0, round(math.cos(a), 6)), "pave", "shank", ri))
     soft = {"edges": "soft", "edge_radius": SL.EDGE}
@@ -177,7 +179,8 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
         solid = _band(r0, float(p["w"]), float(p["t"]), float(p["y"]))
         stones = P._stones_of(d, e["name"])
         cutters, _, placed = P.seat_stones(stones, e["name"], karat)
-        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed))]
+        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed),
+                     meta={"row_beads": True})]
     if e["template"] == "shank.star.strand":
         return [Part(e["name"], "shank", _strand(r0, float(p["w"]), float(p["t"]), float(p["y_row"]),
                                                  float(p["y_stone"])))]
