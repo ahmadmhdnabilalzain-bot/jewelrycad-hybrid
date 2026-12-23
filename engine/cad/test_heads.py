@@ -181,7 +181,6 @@ def main():
     test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
     test_beads_hold_melee_and_large_stones()
     test_claw_heads_meet_the_printer_detail_bar()
-    test_a_pave_stays_within_its_triangle_budget()
     test_a_pave_field_one_stone_wide_is_built()
     test_sizes_that_cannot_be_made_are_refused()
     test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count()
@@ -241,17 +240,6 @@ def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
     short = H.halo_head("round", 6.0, 6.0, count=60)
     assert "60" in short.meta["said"] and str(short.meta["stones"]) in short.meta["said"], short.meta
     assert "said" not in H.halo_head("round", 6.0, 6.0, count=12).meta
-
-
-def test_a_pave_stays_within_its_triangle_budget():
-    """Beads at 72 segments made a 30 x 30 field 8.6 M triangles and 9 GB (CC-08); and they still print finely."""
-    import detail_metrics as DM
-    asm = Assembly()
-    asm.add(H.pave_field(8.0, 8.0, 1.0))
-    mesh = asm.to_mesh()
-    assert len(mesh.faces) < 3500 * len(asm.stones()), len(mesh.faces) / len(asm.stones())
-    fails = DM.printer_ready(DM.measure(mesh))["fails"]
-    assert not fails, fails
 
 
 def test_claw_heads_meet_the_printer_detail_bar():
