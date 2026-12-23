@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 11:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 12:10 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -77,6 +77,13 @@ Group 8 (session 12) takes C 84048d2e, 11 8231c82, 03 bbe3fca9, 04 74eacac0; wai
 30 ef801ce, 09 d026f5eb; waits for 10 and for 04 on `test_jeweller:441` (does the lightened ring really pass, or is the check too soft?). Whole suite once on the final tip: `analysis/ci/final_run.py` (cdfb83b3), ten machines, about an hour.
 New: ledger #108 (not a single mistake): 04 builds a fault bank, every known fault planted, all must be caught. `claude/guards` (222c812e: every image has a source line, every "fixed" finding a test) waits for the founder's answer on pictures without a recorded source.
 Found: rg230 lost its collet in silence (23 mends the pattern everywhere); white stone sizes 11 % off, target 5 (03, fresh blind set next); lion head half way by crest-led locks (`claude/opus-sculptor`), B makes that lock the one tool. Examiner round 2 runs. 19 source sites and the Met are allowed in the environment.
+
+**12:10 UTC:** group 6 (`eada93d0`) still HELD for 08's layout; cause found by fix 21: a drop of close pairs before the beads are laid. 25 of its tests done, 23 green, the two known red; `test_nonring` runs.
+Group 8 = `21c9e0ef` (red: `test_pave_groups`, session 12 looks for the merge that broke it); still to come: 05's joint hash with 469e608c (21 and 22; about 12:45), 08, 23, 07 ee669727 (cufflinks, tie bar), C f89f76da after its rosette is mended, 02 7f1525f5.
+Group 7 = `792b25eb` + 01 efd9114 or newer, 09 e103933f, 10 21c878c (a new hash comes: its picture gate refuses a correct flat pendant), 30 c52a35f3, E 41906635, 27 35f063e4, B d9966ee2, D 8af22260. Known red: `test_jeweller:441`, fix 30's 12e69c6b thins the printer measure (5.03 to 4.95 on the same file).
+**Knowledge, examiner round 2 (3858cc9): NO, 64 % on unseen cases, brief alone 32 %.** Round 3: pool (integrates, about 13:05), design, craft; 01 builds "every part of the photo gets its searches, or no hand-over". Sealed cases of two writers wait with the examiner (session_013JoX2esZ17GFE5R5S5s3AL): send it ONE frozen hash; do not read its cases. Bar: 95 %, no wrong answer.
+**Round trip (#105):** pass mark agreed before any run (seven lines, D's `round_trip_pass_mark.md`). Must be merged first: fix 30's list of files the agent may not read (its `read`, `ask` and `brief` DO reach analysis/, where about 20 pages show the reserved pieces).
+Rule for holding: open arc under 180 degrees by mechanics, 150 until 05, 23 and E's measurement of the designer's files give one number. Pictures: eleven in 866 s on 4 cores for a simple ring (26, 73c8b35), a heavy piece is being timed. The designer does not hollow with honeycomb; channel only under masses over 2 mm, thin bands with comfort fit (D).
 
 ## 1. The goal
 
