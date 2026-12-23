@@ -10,11 +10,11 @@ OUT/reader.txt and OUT/sheet.jpg only. KEYS holds which letter is ours and the m
 
 CASE.json (paths relative to it):
     {"id": "..", "kind": "sculpted|filigree|stones|plain", "honest": true, "photo": "cut-out.png", "camera": {..},
-     "photo_stones": 0, "ring": true, "place": true,
-     "ours": {"stl": "..", "stones": "stones.json", "minutes": 40}, "designer": {"stl": ".."}}
-camera: bench.camera.Camera.to_dict(), the photo's. place: put each solid where its outline best fits the photo (same
-procedure for both); needed for a designer file drawn in another frame. It forgives a wrong position, so leave it out
-when both files are already in the camera's frame.
+     "photo_stones": 0, "ring": true,
+     "ours": {"stl": "..", "stones": "stones.json", "minutes": 40}, "designer": {"stl": "..", "place": true}}
+camera: bench.camera.Camera.to_dict(), the photo's, in the frame of the solid that was built to it. place (per side): put
+this solid where its outline best fits the photo, for a file drawn in another frame. It forgives a wrong position, so
+leave it out for a solid already in the camera's frame.
 """
 from __future__ import annotations
 
@@ -243,9 +243,9 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     for who in ('ours', 'designer'):
         mesh = trimesh.load(here / case[who]['stl'], force='mesh')
         stls[who] = here / case[who]['stl']
-        if case.get('place'):                                  # its stones go with it: the check reads them as given
+        if case[who].get('place'):
             if case[who].get('stones'):
-                raise ValueError('place moves the solid and not its stone list: give stones only in the camera frame')
+                raise ValueError(f'{who}: place moves the solid and not its stone list')
             mesh, stls[who] = place(mesh, cam, mask), work / f'{who}.stl'
             mesh.export(stls[who])
         meshes[who] = mesh
@@ -261,7 +261,7 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)
     (out / 'reader.txt').write_text(READER.format(sheet=out / 'sheet.jpg'), encoding='utf-8')
     record = {'id': case['id'], 'kind': case['kind'], 'honest': honest(case['id'], case.get('honest')),
-              'placed': bool(case.get('place')), 'sheet_dir': str(out),
+              'placed': [w for w in ('ours', 'designer') if case[w].get('place')], 'sheet_dir': str(out),
               'axes': compare(measured['ours'], measured['designer'], case.get('photo_stones', 0))} | measured
     (keys / f'{case["id"]}.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{case["id"]}.measure.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
@@ -337,16 +337,21 @@ def read_case(sheet_dir: Path, keys: Path) -> dict:
 
 # ---------------------------------------------------------------- our build as files
 
-def piece(folder, photo, out) -> None:
-    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. Imports and runs that build."""
+def load_build(folder: Path):
+    """A piece's build.py as a module, its own folder importable beside it."""
     import importlib.util
-    out = outside(out)
-    out.mkdir(parents=True, exist_ok=True)
-    folder = Path(folder).resolve()
     sys.path.insert(0, str(folder))
     spec = importlib.util.spec_from_file_location('piece_build', folder / 'build.py')
-    module = importlib.util.module_from_spec(spec)
+    module = sys.modules['piece_build'] = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def piece(folder, photo, out) -> None:
+    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. Imports and runs that build."""
+    out = outside(out)
+    out.mkdir(parents=True, exist_ok=True)
+    module = load_build(Path(folder).resolve())
     made = module.build(Path(photo).resolve())
     from bench.piece import as_photographed
     made = as_photographed(made)
