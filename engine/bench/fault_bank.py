@@ -9,6 +9,7 @@ are our own: a pendant and a plain ring made below, and the pave ring agent/piec
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import tempfile
 import time
@@ -58,6 +59,12 @@ def pave_ring() -> tuple[Piece, Path]:
     return bench_exam.load_build(folder)(photo), photo
 
 
+def plain(piece: Piece) -> Piece:
+    """The same piece with a big plain slab fused to it: easy surface that must not soften any verdict."""
+    at = {'pendant': box([12, 8, 1.5], (-10, 0, 0)), 'ring': box([4, 3, 8], (12, 0, 0))}[piece.order.kind]
+    return add(piece, at)
+
+
 # ---- planting ---------------------------------------------------------------------------------------------------------
 
 def add(piece: Piece, *bodies: m3d.Manifold) -> Piece:
@@ -81,7 +88,8 @@ def rough(piece: Piece) -> Piece:
     m = m.subdivide_to_size(0.25)
     v = np.array(m.vertices)
     near = np.linalg.norm(v - v[v[:, 1].argmax()], axis=1) < 2.5
-    v[near] += np.random.default_rng(1).uniform(-.08, .08, (int(near.sum()), 3))
+    # by position, not by vertex order: the same patch on the same loop whatever else the piece carries
+    v[near] += .08 * np.sin(v[near] @ np.array([[91.0, 17, 43], [29, 83, 61], [71, 37, 97]]))
     return replace(piece, metal=trimesh.Trimesh(v, m.faces))
 
 
@@ -163,13 +171,12 @@ def other_3dm(real, metal_mesh, *a, **k):
 
 
 def other_karat_sheet(real, meta, *a, **k):
-    return real(meta | {'metal': '14k Yellow Gold'}, *a, **k)
+    return real(meta | {'metal': 'gold_14k_yellow'}, *a, **k)
 
 
-def other_weight_sheet(real, meta, mesh_, *a, **k):
-    wrong = mesh_.copy()
-    wrong.apply_scale(1.4)
-    return real(meta, wrong, *a, **k)
+def other_weight_sheet(real, meta, mesh_, stones, path, previews, report, *a):
+    wrong = report | {'weights_g': {k: round(1.4 * v, 2) for k, v in report['weights_g'].items()}}
+    return real(meta, mesh_, stones, path, previews, wrong, *a)
 
 
 # name: (piece, the fault planted into it, a Written fault or None)
@@ -199,6 +206,17 @@ FAULTS = {
     'metal closed over a stone': ('pave', capped, None),
     'one stone missing': ('pave', one_stone_less, None),
 }
+
+# "same metal, easier number": these again on the piece with the plain slab ('pendant+'); every complaint must remain
+for _name in ('wall under the floor', 'sealed cavity', 'self-overlap (two shells)', 'stray body', 'coarse facets',
+              'blemish patch'):
+    FAULTS[f'{_name} + plain area'] = ('pendant+', FAULTS[_name][1], None)
+
+
+def complaints(lines: list[str]) -> set[str]:
+    """Each complaint without its numbers and places, so two pieces' verdicts can be compared."""
+    return {re.sub(r'[\d.\-]+', '#', part.split(' at ')[0].strip()) for line in lines for part in line.split('; ')}
+
 
 PIECES: dict = {}       # filled before the workers fork: name -> (piece, photo)
 
@@ -247,8 +265,15 @@ def table(results: dict[str, tuple[list[str], float]]) -> str:
         if failing and failing[0].startswith('not planted'):
             caught, by = 'not tried', failing[0]
         else:
-            caught = 'yes' if new else 'NO'
-            by = '; '.join(sorted({f.split(':')[0] for f in new}))
+            # a sign-off that crashed signs nothing, but it did not find the fault: not a yes
+            caught = 'stopped' if any(f.startswith('sign-off stopped') for f in new) else 'yes' if new else 'NO'
+            by = '; '.join(new if caught == 'stopped' else sorted({f.split(':')[0] for f in new}))
+        small = name.removesuffix(' + plain area')
+        if small != name and small in results and caught == 'yes':
+            was = {f.split(':')[0] for f in results['clean pendant'][0]}
+            lost = complaints([f for f in results[small][0] if f.split(':')[0] not in was]) - complaints(new)
+            if lost:
+                caught, by = 'NO', f'softer than without the plain area: lost {sorted(lost)}'
         out.append(f"| {name} | {key} | {caught} | {by.replace('|', '/')[:200]} | {seconds:.0f} |")
     found = stale()
     out.append(f"| stale sign-off | any | {'yes' if found else 'NO'} | bench_exam: outdated | 0 |")
@@ -266,9 +291,11 @@ def main() -> int:
     names = [n for n in (a.only.split(',') if a.only else FAULTS)]
     if unknown := [n for n in names if n not in FAULTS]:
         raise SystemExit(f'--only: no such fault: {unknown}')
-    keys = sorted({FAULTS[n][0] for n in names})
+    names += [n.removesuffix(' + plain area') for n in names if n.removesuffix(' + plain area') not in names]
+    keys = sorted({FAULTS[n][0] for n in names} | ({'pendant'} if any(FAULTS[n][0] == 'pendant+' for n in names) else set()))
+    build = {'pendant': pendant, 'ring': ring, 'pendant+': lambda: plain(pendant())}
     for key in keys:
-        PIECES[key] = pave_ring() if key == 'pave' else ({'pendant': pendant, 'ring': ring}[key](), None)
+        PIECES[key] = pave_ring() if key == 'pave' else (build[key](), None)
     results = {}
     # an executor's workers may start processes of their own (the sign-off runs analyses beside each other); a Pool's may not
     with ProcessPoolExecutor(a.jobs, mp_context=get_context('fork')) as pool:
