@@ -36,10 +36,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import gate_rules as GR  # noqa: E402
 import launch_gate_local as GL  # noqa: E402
 import proof_run as P  # noqa: E402
+from bench import judging  # noqa: E402
 
 PIECES = ROOT / 'agent' / 'pieces'
 KNOWN = ROOT / 'analysis' / 'proof_plan' / 'sets' / 'known.yaml'
 MEM_CAP_GB, KILL_GB = 13.0, 14.0
+ONE_WEIGHT_UP_TO_G = 5.0  # agent/METHOD.md: every piece above 5 g is delivered in two weights
 
 
 def child_env() -> dict:
@@ -243,12 +245,17 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
 
 
 def judgement(committed: dict, digest: str) -> tuple[str, str]:
-    """(yes | no | not judged | judged an older build | <yes|no>, no build digest; worst difference) from
-    sign_off.json's `judged`."""
+    """(yes | no | not judged | judged an older build | <yes|no>, no build digest; worst difference, or why it is not
+    judged) from sign_off.json's `judged`: only a verdict of the readers, as engine/bench/judging.py checks it."""
     j = committed.get('judged')
-    if not isinstance(j, dict) or not isinstance(j.get('same_piece'), bool):
+    if not isinstance(j, dict):
         return 'not judged', ''
-    worst = str(j.get('worst_difference') or '')
+    try:
+        judging.check(j, 'sign_off.json')
+    except ValueError as e:
+        return 'not judged', str(e)
+    worst = j.get('worst_difference') or j.get('worst') or ''
+    worst = '; '.join(filter(None, map(str, worst))) if isinstance(worst, list) else str(worst)
     said = 'yes' if j['same_piece'] else 'no'
     if not j.get('build'):
         return f'{said}, no build digest', worst
@@ -315,9 +322,19 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         if rerun['bangle'] != (row['kind'] == 'bangle'):  # a bangle is measured inside, not by its builder's length
             res['problems'].append(f"order.bangle is {rerun['bangle']}, the set says {row['kind']}")
         res['problems'] += [f'check: {f}' for f in rerun['failing']]
+        if 'lightweight_reason' in got:  # the second weight was tried: the process did not die before it
+            res['problems'] += filter(None, [missing_weight(rerun['weight']['cast_g'], got['lightweight'])])
         if not broken:
             res['problems'] += [f'sign_off.json: {x}' for x in mismatches(committed, rerun)]
     return res
+
+
+def missing_weight(cast_g: float, lightweight: dict | None) -> str | None:
+    """Why one file is not the whole delivery; None when it is. No reason typed for a missing second weight counts."""
+    if lightweight or cast_g <= ONE_WEIGHT_UP_TO_G:
+        return None
+    return (f'{cast_g} g and no lightweight version: every piece above {ONE_WEIGHT_UP_TO_G:g} g is delivered in two weights '
+            '(agent/METHOD.md)')
 
 
 def passes(res: dict) -> bool:

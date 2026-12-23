@@ -23,11 +23,12 @@ function WhatIsIt(props: StepProps) {
 
 function Order({ job, onJob }: StepProps) {
   const a = job.analysis!;
-  const [karat, setKarat] = useState<Karat>("18k");
-  const [colour, setColour] = useState<GoldColour | null>(null);
-  const [weight, setWeight] = useState<WeightVersion>("recommended");
-  const [stone, setStone] = useState<string | null>(a.stone_options.find((o) => o.recommended)?.stone_type ?? a.stone_options[0]?.stone_type ?? null);
-  const [variations, setVariations] = useState(false);
+  const before = job.choices; // set when the photo was read a second time
+  const [karat, setKarat] = useState<Karat>(before?.karat ?? "18k");
+  const [colour, setColour] = useState<GoldColour | null>(before?.gold_colour ?? null);
+  const [weight, setWeight] = useState<WeightVersion>(before?.weight_version ?? "recommended");
+  const [stone, setStone] = useState<string | null>((a.stone_options.find((o) => o.stone_type === before?.stone_type) ?? a.stone_options.find((o) => o.recommended) ?? a.stone_options[0])?.stone_type ?? null);
+  const [variations, setVariations] = useState(before?.variations ?? false);
   const [email, setEmail] = useState("");
   const kind = sizeKind(a.piece_type);
   const needsSize = sizeWanted(job, a.piece_type);

@@ -103,7 +103,8 @@ def bought_list(d: Design, piece: Piece) -> list[dict]:
         if read_clasp and item["item"] == "lobster clasp" and read_clasp != "lobster clasp":
             item = item | {"item": read_clasp, "spec": "bought, soldered to the end rings"}
         out.append(item)
-    if d.findings & {"safety_catch", "finding.safety_catch"}:
+    built = any(item["item"].startswith("safety catch") for item in piece.bought)
+    if d.findings & {"safety_catch", "finding.safety_catch"} and not built:
         out.append({"item": "safety catch", "spec": "figure-eight, soldered beside the clasp", "karat": d.karat,
                     "qty": 1})
     return out
