@@ -1,4 +1,4 @@
-# integration-2 (session 12: tools and docs audit, integrator of the first tip, then of checks and tools)
+# integration-3 (session 12: tools and docs audit, integrator of the first tip, then of checks and tools)
 
 ## Branch and hashes
 - Branch `claude/audit-12-tools-docs`.
@@ -35,8 +35,10 @@ test_jeweller_play, test_render_schedule, test_render, test_job_gate; bench/test
 Red, and identically red on `f58dbb43`: engine/cad/test_bracelet_line ("faceting not proven: 23 creases", piece
 'line'). Not mended here.
 
-Not run to the end on `fb01e295`: engine/test_job, test_bench, test_flow_steady (over 22 min on an earlier tree,
-never finished there), bench/test_nicks, test_handed_over, and the whole suite. Web tests, test_nonring*: not run.
+Then run to the end on a clean `fb01e295`, all green: engine/test_handed_over (1786 s), test_job (1660 s),
+test_bench, bench/test_nicks, test_flow_steady (1906 s).
+
+Not run on `fb01e295`: cad/test_nonring (about 64 min), the other test_nonring files, web tests, the whole suite.
 
 Earlier, on `31e155b1` (11 + D), green: bench/test_nicks, test_writing, test_bench, test_bench_finished,
 test_bench_brief, test_jeweller_handover, scrollband/test_parts, round_trip and round_trip_local (1729 s / 393 s),
