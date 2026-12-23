@@ -1,0 +1,54 @@
+import sys, json, importlib.util; sys.path[:0]=['engine']
+import numpy as np, trimesh, manifold3d as m3d
+from PIL import Image, ImageDraw
+from bench import start
+from cad import earring_item
+from bench import pair
+from cad import heads as H, plan
+S='/tmp/claude-0/s/592564272083/scratchpad/five'
+# by eye on the photo: girdle centre, girdle width px, claws
+EYE={'p2':((745,285),285,4),'p3':((750,228),160,4),'p5':((752,268),300,4)}
+p=sys.argv[1]; c,w,n=EYE[p]
+spec=importlib.util.spec_from_file_location('b',f'{S}/{p}/build.py'); b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+photo=f'{S}/{p}/cutout.png'; cam=b.camera_of(photo); band=b.build(photo).metal
+mask=np.asarray(Image.open(photo).getchannel('A'))>128
+zs,ds=[a.ravel() for a in np.meshgrid(np.linspace(6,18,1201),np.radians(np.linspace(-25,25,201)))]
+q=cam.project(np.stack([zs*np.sin(ds),0*zs,zs*np.cos(ds)],1))[0]
+k=int(np.argmin(np.linalg.norm(q-c,axis=1))); z=float(zs[k]); off=float(ds[k])
+Ry=np.array([[np.cos(off),0,np.sin(off)],[0,1,0],[-np.sin(off),0,np.cos(off)]]); miss=float(np.linalg.norm(q-c,axis=1).min())
+d=round(w/cam.px_per_mm,2)
+r_in=b.CAMERA['band']; 
+v=band.vertices; u=v@Ry; top=float(u[(np.abs(u[:,0])<.3)&(u[:,2]>0),2].max())
+pav=H.claw_head('round',d,d,n_claws=n).meta
+probe=H.claw_head('round',d,d,n_claws=n); gz=float(probe.stones[0].position[2])
+base=z-top+start.HEAD_SINK_MM-gz
+head=H.claw_head('round',d,d,n_claws=n,base_mm=round(max(base,.6),2))
+def placed(turn):
+    f=plan.stone_frame(np.array([0,0,z-gz]),np.array([0,0,1.]))
+    T=np.eye(4); a=np.radians(turn); T[:2,:2]=[[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]
+    item=earring_item.solidify([H.place(head,f)],'head'); m=item.solid
+    msh=m.to_mesh(); V=np.asarray(msh.vert_properties)[:,:3].astype(float); V=V@T[:3,:3].T@Ry.T
+    stones=[s.to_export() for s,_ in item.stones]
+    for s in stones: s.position=(Ry@T[:3,:3]@np.asarray(s.position))
+    return trimesh.Trimesh(V,np.asarray(msh.tri_verts)),stones
+box=(c[0]-w*.75,c[1]-w*.75,c[0]+w*.75,c[1]+w*.35)
+def fit(turn):
+    m,st=placed(turn); im=Image.new('1',mask.shape[::-1]); pen=ImageDraw.Draw(im)
+    for mesh in (m,band,*map(pair._gem,st)):
+        P=cam.project(mesh.vertices)[0]
+        for t in P[mesh.faces]: pen.polygon([tuple(x) for x in t],fill=1)
+    x0,y0,x1,y1=map(int,box); a=np.asarray(im)[max(y0,0):y1,x0:x1]; s=mask[max(y0,0):y1,x0:x1]
+    return (a&s).sum()/max((a|s).sum(),1)
+scores={t:fit(t) for t in range(0,90,3)}; turn=max(scores,key=scores.get)
+m,stones=placed(turn)
+whole=trimesh.boolean.union([band,m],engine='manifold')
+cuts=[x for x in stones]
+whole.export(f'{S}/{p}/{p}.stl'); trimesh.util.concatenate([whole,*map(pair._gem,stones)]).export(f'{S}/{p}/seen.ply')
+print(json.dumps(dict(p=p,stone_mm=d,girdle_over_axis_mm=round(z,2),centre_miss_px=round(miss,1),band_top=round(top,2),basket=round(base,2),turn=turn,head_angle_deg=round(float(np.degrees(off)),1),head_overlap=round(float(scores[turn]),3),watertight=bool(whole.is_watertight),bodies=len(whole.split(only_watertight=False)),faces=len(whole.faces),stones=len(stones))))
+r=b.CAMERA['band']['shape']
+def section(deg):
+    a=np.radians(deg)+off; radial=np.array([np.sin(a),0,np.cos(a)]); tang=np.array([np.cos(a),0,-np.sin(a)])
+    sec=band.section(plane_origin=[0,0,0],plane_normal=tang)
+    P=sec.discrete; pts=np.concatenate(P); pts=pts[pts@radial>0]
+    rr=pts@radial; return round(float(rr.max()-rr.min()),2), round(float(np.ptp(pts[:,1])),2)
+print(p,'deg: (radial thickness, width)',{g:section(g) for g in (-180,-90,-60,-30,-15,0,15,30,60,90)})

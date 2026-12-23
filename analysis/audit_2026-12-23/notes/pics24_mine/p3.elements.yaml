@@ -1,0 +1,16 @@
+camera:
+  ring:
+    head_foot: [757, 345]
+    head_top: [750, 190]
+    ignore:
+    - [500, 120, 1010, 450]
+elements:
+- name: band
+  shape: hoop
+  shoulders:
+    outside:
+    - [450, 383]
+    - [540, 330]
+    - [870, 333]
+    - [960, 402]
+    - [1044, 480]

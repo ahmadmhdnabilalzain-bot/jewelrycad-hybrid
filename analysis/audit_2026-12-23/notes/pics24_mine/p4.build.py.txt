@@ -1,0 +1,40 @@
+# written by bench.start: adf0e634eee94b85
+"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""
+import numpy as np
+
+from bench import camera, start
+from bench.bail import Bail
+from bench.piece import Piece
+from bench.checklist import Order
+
+CAMERA = {'rot': [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], 'dist': 2000.0, 'focal': 130283.22440087146, 'cx': 750.0, 'cy': 753.5, 'width': 1500, 'height': 1500, 'overlap': None, 'band': {}}
+
+
+def camera_of(photo):
+    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
+
+
+def part_oval(photo):
+    return start.solid('wire', [[780.1, 408.5], [746.4, 410.2], [712.8, 419.6], [679.8, 436.6], [648.1, 460.8], [618.1, 491.8], [590.4, 529.2], [565.4, 572.3], [543.6, 620.2], [525.3, 672.4], [510.9, 727.7], [500.5, 785.3], [494.5, 844.2], [492.8, 903.4], [495.6, 961.9], [502.7, 1018.6], [514.1, 1072.6], [529.5, 1123.0], [548.6, 1169.0], [571.3, 1209.6], [597.0, 1244.3], [625.3, 1272.5], [655.8, 1293.5], [687.9, 1307.2], [721.1, 1313.3], [754.7, 1311.6], [788.4, 1302.2], [821.3, 1285.2], [853.1, 1261.0], [883.1, 1230.0], [910.8, 1192.6], [935.8, 1149.5], [957.6, 1101.6], [975.9, 1049.4], [990.3, 994.1], [1000.6, 936.5], [1006.7, 877.6], [1008.3, 818.4], [1005.6, 760.0], [998.5, 703.2], [987.1, 649.2], [971.7, 598.8], [952.5, 552.8], [929.9, 512.2], [904.2, 477.5], [875.8, 449.4], [845.4, 428.3], [813.3, 414.6], [780.1, 408.5]], camera_of(photo), ('top', 0.0), width_px=84)
+
+
+def part_bar(photo):
+    return start.solid('wire', [[772, 400], [752, 755], [732, 1300]], camera_of(photo), ('top', 0.0), width_px=78)
+
+
+def part_stone(photo):
+    return start.solid('stones', [[853.0, 755.0], [848.0, 786.5], [833.5, 815.0], [811.0, 837.5], [782.5, 852.0], [751.0, 857.0], [719.5, 852.0], [691.0, 837.5], [668.5, 815.0], [654.0, 786.5], [649.0, 755.0], [654.0, 723.5], [668.5, 695.0], [691.0, 672.5], [719.5, 658.0], [751.0, 653.0], [782.5, 658.0], [811.0, 672.5], [833.5, 695.0], [848.0, 723.5]], camera_of(photo), ('top', 0.0), stones=[[751.0, 755.0, 205.0]])
+
+
+def part_bail(photo):
+    return start.bail(**{'anchor': [0.005, 6.027, 0.002], 'inner_d': 2.0, 'wire': 1.0})
+
+
+def parts(photo):
+    from bench.live import Part
+    return [Part('oval', part_oval, photo), Part('bar', part_bar, photo), Part('stone', part_stone, photo, material='white'), Part('bail', part_bail, photo)]
+
+
+def build(photo):
+    metal, stones, _, _ = start.seated(start.join([part_oval(photo), part_bar(photo), part_bail(photo)]), camera_of(photo), [[751.0, 755.0, 205.0]], 18)
+    return Piece(metal, stones, Order(**{'kind': 'pendant', 'design': 'design'}, bail=Bail((0.005, 7.727, 0.002), 'Z', 1.5)), camera_of(photo), None)
