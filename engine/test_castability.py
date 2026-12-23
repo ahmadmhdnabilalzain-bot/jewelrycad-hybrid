@@ -26,6 +26,19 @@ def steps(m):
     return f['transitions']['abrupt_count'], f['reasons']
 
 
+# a hole in the delivered file is named, whoever closes it (trimesh's split fills a one-triangle hole unasked)
+ball = trimesh.creation.icosphere(subdivisions=3, radius=4.0).triangles
+for t, n in ((ball, 0), (ball[1:], 3)):
+    r = analyse(t, kind='pendant', scale=1.0, max_points=100_000)[0]
+    said = [x for x in r['checks']['print']['reasons'] if 'open edges' in x]
+    assert r['repair']['open_edges_as_read'] == n and bool(said) == bool(n), (n, r['repair'], said)
+print('ok a one-triangle hole in the file is named')
+
+# dropped fragments are counted with their volume: under 4 faces closes no body, so it is 0 mm3
+r = analyse(np.concatenate([ball, ball[:1] + 9.0]), kind='pendant', scale=1.0, max_points=100_000)[0]
+assert '1 debris triangles/fragments dropped (under 4 faces each: 0 mm3 of metal)' in r['checks']['print']['reasons'], r
+print('ok dropped debris is counted with its volume')
+
 # 0. an abrupt step is a thin section on a thick one, never the thick one's own corner (a bevel along a bar)
 for deg in (60, 70, 80):
     bevel = trimesh.creation.extrude_polygon(Polygon([(0, 0), (6, 0), (6 - 3 / np.tan(np.radians(deg)), 3), (0, 3)]), 8.0)

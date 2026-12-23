@@ -145,6 +145,63 @@ def test_floating_head(tmp):
     assert '27.000 mm3' in rep.failing[0].where, rep.failing[0]
 
 
+def test_a_hollow_with_no_way_out_for_a_2mm_probe(tmp):
+    """CS-02, casting_rules.csv cast.hollow.escape: a pinhole lets no resin or investment out."""
+    ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+
+    def drilled(d, *turns):
+        hole = m3d.Manifold.cylinder(6, d / 2, d / 2, 64)
+        return ball - m3d.Manifold.batch_boolean([hole.rotate([a, 0, 0]) for a in turns], m3d.OpType.Add)
+
+    for d in (0.3, 1.2):
+        r = fails(gate(deliver(tmp, drilled(d, 0), name=f'pin{d}'), expected(ball, category='pendant')), 'hollow.drain')
+        assert 'no 2 mm way out' in r.text(), r.text()
+    man = drilled(2.3, 0, 180)
+    rep = gate(deliver(tmp, man, name='drained'), expected(man, category='pendant'))
+    assert rep.passed, rep.text()
+
+
+def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
+    """CS-02, the lead's calibration: openwork drains through its windows together, and designer files carry pockets of a
+    single ball. Twelve windows are told, not refused; two pinholes stay refused."""
+    ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+    phi = (1 + 5 ** 0.5) / 2
+    ring_of = [(0, a, b * phi) for a in (-1, 1) for b in (-1, 1)]
+    twelve = ring_of + [(y, z, x) for x, y, z in ring_of] + [(z, x, y) for x, y, z in ring_of]
+
+    def drilled(d, dirs):
+        holes = [m3d.Manifold.cylinder(6, d / 2, d / 2, 48).rotate(
+            [0, np.degrees(np.arccos(z / np.linalg.norm((x, y, z)))), np.degrees(np.arctan2(y, x))]) for x, y, z in dirs]
+        return ball - m3d.Manifold.batch_boolean(holes, m3d.OpType.Add)
+
+    for d in (1.5, 1.0):
+        man = drilled(d, twelve)
+        rep = gate(deliver(tmp, man, name=f'open{d}'), expected(man, category='pendant'))
+        found = [r for r in rep.results if r.name == 'hollow.drain']
+        assert [r.status for r in found] == ['warn'], rep.text()
+    man = drilled(1.2, [(0, 0, 1), (0, 0, -1)])
+    r = fails(gate(deliver(tmp, man, name='two'), expected(man, category='pendant')), 'hollow.drain')
+    assert 'no 2 mm way out' in r.text(), r.text()
+    # designer file 20 drains through 1.6 mm mouths: from there up to 2 mm is the caster's note, under it a refusal
+    man = drilled(1.7, [(0, 0, 1), (0, 0, -1)])
+    rep = gate(deliver(tmp, man, name='mouths'), expected(man, category='pendant'))
+    assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['warn'], rep.text()
+    pocket = (m3d.Manifold.sphere(3.0, 96) - m3d.Manifold.sphere(1.08, 96)
+              - m3d.Manifold.cylinder(5, 0.8, 0.8, 64))
+    rep = gate(deliver(tmp, pocket, name='pocket'), expected(pocket, category='pendant'))
+    assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
+
+
+def test_pavedome_one_small_hole_under_a_large_hollow_stays_refused(tmp):
+    """Expected refusal, do not loosen: designer file pavedome holds 369 mm3 behind one 1.0 mm hole, which does not wash
+    out, and on our own pieces the back can always be opened. 91.stl and 20.stl, which the record names, pass."""
+    man = (m3d.Manifold.sphere(5.7, 128) - m3d.Manifold.sphere(4.45, 128)
+           - m3d.Manifold.cylinder(8, 0.5, 0.5, 48))
+    r = fails(gate(deliver(tmp, man, name='pavedome'), expected(man, category='pendant')), 'hollow.drain')
+    assert 'no 2 mm way out' in r.text(), r.text()
+    assert [x for x in r.results if x.name == 'hollow.drain'][0].value > 100, r.text()
+
+
 def test_every_kind_of_piece(tmp):
     """The gate runs on what is no ring: no finger size, no band; a chain of links must say how many bodies it is."""
     bangle, drop = band(r=30.0), m3d.Manifold.sphere(4.0, 96)
