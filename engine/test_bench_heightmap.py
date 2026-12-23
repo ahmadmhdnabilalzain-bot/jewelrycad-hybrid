@@ -38,12 +38,12 @@ def test_every_pale_scale_of_a_photo_is_one_form_and_dark_ground_is_none():
     for x, y in at:
         light += 100 * np.exp(-(((xx - x) / 11) ** 2 + ((yy - y) / 16) ** 2) ** 2)
     light[128:, :] = 15
-    leaf, cell = H.scales(light, np.pad(np.ones((180, 180), bool), 10))
+    leaf, cell = H.scales(light, np.pad(np.ones((180, 180), bool), 10), width_px=20)
     peaks = [leaf[y, x] for x, y in at]
     assert min(peaks) > .4 and len({cell[y, x] for x, y in at}) == len(at), peaks
     assert leaf[80, 60] < .5 * min(peaks), (leaf[80, 60], peaks)               # the dark line between two stays a valley
     assert leaf[150:].max() == 0
-    heart, _ = H.scales(light, np.pad(np.ones((180, 180), bool), 10), hearts=[(80, 80)])
+    heart, _ = H.scales(light, np.pad(np.ones((180, 180), bool), 10), hearts=[(80, 80)], width_px=20)
     assert heart[60, 53] > leaf[60, 53]
 
 
@@ -79,6 +79,21 @@ def test_tiles_fill_their_cell_side_by_side():
     assert (bodies[0] ^ bodies[1]).volume() < 1e-3
     assert not fill_problems(metal, [('enamel_blue', made[0]), ('enamel_white', made[1])])
     assert abs(sum(m.volume for m in made.values()) - np.clip(cell - .03, 0, None).sum() / PX ** 2) < 1.0
+
+
+def test_the_same_scales_on_a_photo_of_any_size():
+    from scipy.ndimage import zoom
+    at = [(60, 60), (60, 100), (100, 60), (100, 100), (140, 80)]
+    light = np.full((200, 200), 90.)
+    yy, xx = np.indices(light.shape)
+    for x, y in at:
+        light += 100 * np.exp(-(((xx - x) / 11) ** 2 + ((yy - y) / 16) ** 2) ** 2)
+    light[128:, :] = 15
+    where = np.pad(np.ones((180, 180), bool), 10)
+    for k in (2, 3):
+        leaf, cell = H.scales(zoom(light, k, order=1), zoom(where.astype(float), k, order=0) > .5, width_px=20 * k)
+        found = len(np.unique(cell[leaf > .4]))
+        assert found == len(at), (k, found)
 
 
 if __name__ == '__main__':

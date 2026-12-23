@@ -20,13 +20,15 @@ from pathlib import Path
 
 from PIL import Image
 
-from bench import brief, brief_page, coarse_look, know, lessons, reading, refs
+from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
 CLOSED = ('BLIND_HOLDOUT', 'holdout')
 MAX_TEXT = 24_000                      # characters of one answer
 BENCH_TOOL = re.compile(r'bench\.[a-z_]+')
+# they read analysis/, which the walls hide from scripts; the agent's own tool gives the same
+BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask'}
 LOOK_PX = 1568                         # the longest side the model sees without being scaled down
 RUN_MINUTES, MEMORY_GB = 15, 14
 COARSE_LOOKS = 4                       # a reader for the shapes, not a judge to be asked until it says yes
@@ -70,11 +72,18 @@ TOOLS = [
           'piece or part, sharp and whole. Takes minutes and money, a few per job; the same picture again is free.',
           ['picture', 'path'], picture=TEXT, path={'type': 'string', 'description': 'where to put it, ending in .glb'}),
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
+          'It takes several minutes of the job: not for the last ones. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
           ['notes'], notes=TEXT),
     _spec('stop', 'End the job without a piece. Only for a photo without readable jewelry, or a piece that cannot be made '
           'safely.', ['reason', 'needed'], reason={'type': 'string', 'enum': ['photo', 'unsafe']},
           needed={'type': 'string', 'description': 'what the customer must send or change'}),
+    _spec('bench_look', 'Your piece beside the photo, in seconds, as often as you like: only the parts of `build.py` that '
+          'changed are built again (page agent/skills/live_bench.md). `view` photo (side by side), over (part outlines on '
+          'the photo and the outline error in mm per region), front, top, side, back, under. `light` matt shows depth. '
+          '`box` (left, top, right, bottom in photo pixels) shows that part of the photo view at full detail.', [],
+          view={'type': 'string', 'enum': list(live.VIEWS)}, light={'type': 'string', 'enum': ['polished', 'matt']},
+          box={'type': 'array', 'items': {'type': 'number'}}),
 ]
 _TYPES = {'string': str, 'integer': int, 'number': (int, float), 'array': list}
 
@@ -115,6 +124,7 @@ class Workshop:
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
     looks: int = 0                                  # coarse looks used so far
     outcome: dict | None = field(default=None)      # set when the job is over
+    bench: live.Bench | None = None                 # the open Blender of bench_look
 
     def __post_init__(self):
         self.folder = Path(self.folder).resolve()
@@ -208,6 +218,8 @@ class Workshop:
         return _text(f'{path}: changed')
 
     def _run(self, script, arguments=(), minutes=RUN_MINUTES):
+        if script in BEHIND_WALLS:
+            raise ToolError(f'{script} cannot run in the workshop: use the `{BEHIND_WALLS[script]}` tool instead')
         if BENCH_TOOL.fullmatch(script) and (ROOT / 'engine' / f'{script.replace(".", "/")}.py').is_file():
             what = ['-m', script]
         elif self._mine(script).is_file():
@@ -253,6 +265,27 @@ class Workshop:
         shown = picture(Image.open(sheet).convert('RGB'))
         self.looks += 1
         return [shown, *_text(f'{self.reader(shown)}\n({COARSE_LOOKS - self.looks} coarse looks left)')]
+
+    def _bench_look(self, view='photo', light='polished', box=None):
+        if not self._mine('build.py').is_file():
+            raise ToolError('there is no build.py in your job folder yet')
+        code, said, _ = self.program([sys.executable, '-m', 'bench.live', 'build', 'build.py', 'photo.png'], RUN_MINUTES)
+        if code != 0:
+            raise ToolError(f'build.py {"ran out of time" if code is None else "failed"}:\n{_cut(said)}')
+        self._mine('live/manifest.json')                  # a link planted there leads nowhere
+        if box is not None and (len(box) != 4 or not all(isinstance(v, (int, float)) for v in box)):
+            raise ToolError('box is left, top, right, bottom')
+        if self.bench is None:                            # Blender's files lie outside what the job's code can write
+            self.bench = live.Bench(self.folder / 'live', self.folder.parent / 'bench_live')
+        try:
+            shot = self.bench.look(self._mine('photo.png'), view, light == 'matt', box)
+        except (live.LiveError, OSError, ValueError, KeyError, TypeError) as e:
+            raise ToolError(f'bench_look: {e}') from None
+        return [picture(Image.open(shot['path']).convert('RGB')), *_text(shot['words'])]
+
+    def close(self) -> None:
+        if self.bench:
+            self.bench.close()
 
     def _form(self, picture, path):
         source, target = self._mine(picture), self._mine(path)

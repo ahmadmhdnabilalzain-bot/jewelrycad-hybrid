@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageOps
+import preprocess
 
 CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
 CARD_NAME = 'agent/JUDGE.md'        # how a verdict in a sign_off.json says which card was read
@@ -159,7 +160,7 @@ def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_o
     (out / 'lens.json').unlink(missing_ok=True)
     lens = _photo_lens(photo, lens_on or piece, out) if fit_lens else None
     made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
-    shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    shot = preprocess.open_photo(photo)
     box = _crop(shot)
 
     def seen(name: str) -> Image.Image:

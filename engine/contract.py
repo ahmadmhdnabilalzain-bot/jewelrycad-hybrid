@@ -26,7 +26,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -664,6 +666,8 @@ def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, 
     paid = saved_work.folder(stage='variations', work=work)  # what earlier runs of this design bought is in there
     # a picture belongs to the photo and the design it was made from: another one starts an empty folder, on one budget
     out = paid / saved_work.key_of(photo, spec=spec.to_dict())
+    # the pictures' cap, not a design's whole: the build buys forms under its own (retry.MAX_TRIPO_CALLS, 3 of 40
+    # credits), so one design is up to 220 credits
     res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
                                 'n': int(params.get('n') or 4), 'budget_path': str(paid / 'credits.json'),
                                 'budget_cap': float(params.get('variation_credit_cap') or 100)},
@@ -770,9 +774,39 @@ def finished_build(report: dict, job_dir: Path, params: dict, work: Path) -> dic
     return {'status': 'done', 'result': result, 'files': files + small}
 
 
+def handed_over_build(job_dir: Path, params: dict, work: Path) -> dict:
+    """finished_build for a job folder the jeweller agent handed over."""
+    H = _module('handed_over')
+    order = plan_changes(params)[0]
+    try:
+        report, extra, also = H.delivery(job_dir, order, size_of(order), work / 'handed_over')
+    except H.NotDeliverable as e:
+        raise SystemExit(f'not delivered: {e}') from e
+    out = finished_build(report, work / 'handed_over', params, work)
+    if out['status'] == 'done':
+        out['result'] |= extra
+        named = {f['name'] for f in out['files']}
+        out['files'] += [f for f in also if f['name'] not in named]
+    return out
+
+
 def finalizing(report: dict) -> dict:
     return {'status': 'finalizing', 'result': {'finalizing': {
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
+
+
+def not_delivered(made: dict) -> dict:
+    """An agent job that ended without both versions -> the build's report. Only a poor photo is ever said to the
+    customer (FOUNDER_INSTRUCTIONS row 50); the rest is `finalizing` to them and a reason for us."""
+    status, why = made.get('status'), str(made.get('needed') or made.get('why') or '')
+    if status == 'needs_better_photo' and why:
+        return {'status': 'needs_attention', 'message': why, 'result': {'needs_attention': {'photo': True, 'reasons': [why]}}}
+    if status in ('cannot_be_made', 'not_finished'):
+        say('TAKE_THIS_PIECE_OVER', agent=status, why=why)
+        return {**finalizing({}), 'status': 'cannot_be_made', 'message': f'{status}: {why}'[:300]}
+    if status == 'standard_only':
+        return {**finalizing({}), 'message': 'only the standard version is done: the lightweight version is still owed'}
+    raise SystemExit(f'not delivered: an agent job that ended {status!r} is not understood')
 
 
 def take_up_saved_work(order: dict, stage: str, work: Path):
@@ -982,14 +1016,69 @@ def close(app: App, work: Path):
 
 
 def deliver(app: App, job_dir: Path, work: Path):
-    """Send a build a person finished: `job_dir` is a delivered guarded job. It passes the same checks as any other."""
+    """Send a build made outside this run: `job_dir` is a delivered guarded job, or a job folder the jeweller agent
+    handed over (handed_over.py). Either passes the same checks as any other."""
     order = app.order()
     if order['stage'] != 'build':
         raise SystemExit('only a build can be delivered')
-    out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
+    if (job_dir / 'result.json').exists():
+        made = json.loads((job_dir / 'result.json').read_text())
+        if made.get('status') != 'delivered':
+            end = not_delivered(made)
+            app.finish(**end, files=save_design(app, order, job_dir, work, accepted=False))
+            return
+        out = handed_over_build(job_dir, order['params'], work)
+    else:
+        out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':
         raise SystemExit('not delivered: castability or the final renders are missing')
-    app.finish(**{**out, 'files': app.upload(out['files'])})
+    if not (job_dir / 'result.json').exists():
+        app.finish(**{**out, 'files': app.upload(out['files'])})
+        return
+    app.finish(**{**out, 'files': app.upload(out['files']) + save_design(app, order, job_dir, work, accepted=True)})
+
+
+def prepare(app: App, job_dir: Path, work: Path):
+    """Lay an app build order out as the jeweller agent's job folder, for whoever works it: order.json and photo.png
+    (the picked variation's picture, when there is one). What came of it goes back with `deliver`."""
+    order = app.order()
+    if order['stage'] != 'build':
+        raise SystemExit('only a build can be prepared')
+    if (job_dir / 'order.json').exists():
+        raise SystemExit(f'{job_dir} already holds a job: give an empty folder')
+    H, L = _module('handed_over'), _module('jeweller.loop')
+    params = order['params']
+    applied, wishes, _ = plan_changes(params)
+    asked = H.order_of(applied, size_of(applied))
+    if wishes:
+        asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
+    url = (params.get('variation') or {}).get('image_url') or order['photo_url']
+    L.new_job(job_dir, download(url, work / 'input' / 'photo'), asked)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:           # a change round edits the piece the customer accepted
+        take_up_saved_work(order, 'build', Path(tmp))
+        accepted = saved_work.folder('build', Path(tmp)) / saved_work.ACCEPTED
+        forms = saved_work.folder('build', Path(tmp)) / saved_work.PAID['build'] / 'forms'
+        if forms.is_dir():                                       # bought once per design; they count to the job's cap
+            shutil.copytree(forms, job_dir / 'forms')
+        for name in ('build.py', 'reading.yaml'):
+            if accepted.is_dir():
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if params.get('changes') and not accepted.is_dir():
+            say('NO_ACCEPTED_PIECE', run=app.run_id, what='changes were asked and the piece starts from the photo')
+    say('job_prepared', run=app.run_id, kind=asked.get('kind'), wishes=len(wishes))
+
+
+def save_design(app: App, order: dict, job_dir: Path, work: Path, accepted: bool) -> list[dict]:
+    """Put an agent job into the design's saved work, with what earlier runs left there: the forms it bought (their
+    records are booked with the app) and, after a delivery, the accepted piece. -> the uploaded files."""
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        take_up_saved_work(order, 'build', Path(tmp))
+        root = saved_work.folder('build', Path(tmp))
+        if accepted:
+            _module('handed_over').keep_accepted(job_dir, root / saved_work.ACCEPTED)
+        if (job_dir / 'forms').is_dir():
+            shutil.copytree(job_dir / 'forms', root / saved_work.PAID['build'] / 'forms', dirs_exist_ok=True)
+        return upload_saved_work(app, 'build', Path(tmp), done=True)
 
 
 def _photo_ext(p: Path) -> str:
@@ -1006,13 +1095,13 @@ def _photo_ext(p: Path) -> str:
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="One stage of a customer's design (web/ENGINE_CONTRACT.md).")
-    ap.add_argument('command', choices=('start', 'run', 'close', 'deliver'))
+    ap.add_argument('command', choices=('start', 'run', 'close', 'prepare', 'deliver'))
     ap.add_argument('--run-id', default=os.environ.get('RUN_ID'))
     ap.add_argument('--work', type=Path, default=ROOT / 'jobs' / 'stage')
     ap.add_argument('--job-dir', type=Path)
     a = ap.parse_args(argv)
-    if a.command == 'deliver' and not a.job_dir:
-        ap.error('deliver needs --job-dir')
+    if a.command in ('prepare', 'deliver') and not a.job_dir:
+        ap.error(f'{a.command} needs --job-dir')
     a.work.mkdir(parents=True, exist_ok=True)
     app = App(a.run_id, work=a.work)
     os.environ.pop('ENGINE_CALLBACK_SECRET', None)  # nothing the stage starts needs it
@@ -1023,6 +1112,8 @@ def main(argv=None):
             run_stage(app, a.work)
         elif a.command == 'close':
             close(app, a.work)
+        elif a.command == 'prepare':
+            prepare(app, a.job_dir, a.work)
         else:
             deliver(app, a.job_dir, a.work)
     except NotCurrent:

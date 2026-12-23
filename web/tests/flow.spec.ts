@@ -78,7 +78,7 @@ test("a customer goes from one photo to downloaded files", async ({ page }) => {
   // 7. the factory reports a casting problem (field report, issue #133)
   await page.getByTestId("report-problem").locator("summary").click();
   await page.getByLabel("What went wrong?").selectOption("broken_prong");
-  await page.getByLabel("Where on the piece? (optional)").selectOption("prong");
+  await page.getByLabel("Where on the piece? (optional)").selectOption("shank"); // a ring has one
   await page.getByLabel("Photos of the problem (up to 4)").setInputFiles({ name: "claw.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("button", { name: "Send report" }).click();
   await expect(page.getByTestId("report-sent")).toBeVisible();
@@ -205,4 +205,10 @@ test("WEB-25: text and controls stand out enough", async ({ page, request }) => 
   expect(contrast.gold).toBeGreaterThanOrEqual(4.5);
   expect(contrast.badge).toBeGreaterThanOrEqual(4.5);
   expect(contrast.edge).toBeGreaterThanOrEqual(3);
+});
+
+test("WB-11: the home page invites every kind the form offers", async ({ page }) => {
+  await page.goto("/");
+  const invitation = page.locator(".hero p");
+  for (const kind of ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings"]) await expect(invitation).toContainText(kind);
 });

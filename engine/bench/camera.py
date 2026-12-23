@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 import numba as nb
 import numpy as np
 from PIL import Image, ImageDraw
+import preprocess
 
 FIT_PX = 320                 # the outline is compared at this size first, then at FINE_PX
 FINE_PX = 640
@@ -105,7 +106,7 @@ class Camera:
 
 def photo_mask(photo) -> np.ndarray:
     """The piece in a cut-out photo (its alpha). A photo with a background goes through engine/preprocess.py first."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     if 'A' not in im.getbands():
         raise ValueError('the photo has a background: cut the piece out first (engine/preprocess.py)')
     return np.asarray(im.getchannel('A')) > 128
@@ -355,7 +356,7 @@ def _turned(rot: np.ndarray, shape: np.ndarray, turn: float) -> tuple[np.ndarray
 
 
 def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore=(), inner_px=(), outer_px=(),
-             thickness_mm: float | None = None) -> list[Camera]:
+             thickness_mm: float | None = None, accept_low: bool = False) -> list[Camera]:
     """Both cameras that a ring's outline allows, best first. mask: the piece (photo_mask); head_foot_px, head_top_px:
     where the head's middle leaves the band and where it ends, in photo pixels; ignore: (x0, y0, x1, y1) boxes round
     everything that is not plain band.
@@ -364,7 +365,10 @@ def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore
     inner_px on the rim of the finger hole that is nearer to the viewer, outer_px on the band's outside against the
     background. thickness_mm: the band's known mean thickness, needed where no edge of the hole is seen or the ring is side-on.
 
-    Check `overlap` against MIN_OVERLAP, `band['head_lean_deg']` (small), `band['compared']` (the share of the band that the
+    A first reading under MIN_OVERLAP is refused. accept_low: take it all the same, to look at it or to give it to
+    `refine` on a build whose band alone does not fix the camera.
+
+    Check `band['head_lean_deg']` (small), `band['compared']` (the share of the band that the
     outline was compared on) and `band['click_miss_mm']` (the worst click)."""
     mask = np.asarray(mask, bool)
     if thickness_mm is not None and not 0.4 <= thickness_mm <= 8:
@@ -402,8 +406,13 @@ def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore
         p[3:6] *= FINE_PX / FIT_PX
         p, f = _search(p, r_in, fine, fine_use, fine_near, free, 2)
         out.append((f, _reading(p, r_in, fine, fine_use, fine_near, fine_k, mask.shape[::-1], head_foot_px, head_top_px)))
-    return [cam for _, cam in sorted(out, key=lambda q: (not q[1].band['head_on_outer_face'],
+    cams = [cam for _, cam in sorted(out, key=lambda q: (not q[1].band['head_on_outer_face'],
                                                          q[1].band['head_lean_deg'] > MAX_LEAN_DEG, q[0]))]
+    if cams[0].overlap < MIN_OVERLAP and not accept_low:
+        raise ValueError(f'the best camera overlaps the outline {cams[0].overlap} of {MIN_OVERLAP}: the largest hole may not '
+                         'be the finger hole, or something that is not plain band is in the outline. Box that with ignore, '
+                         'or click inner_px and outer_px on the band (accept_low=True returns this camera to look at)')
+    return cams
 
 
 def _reading(p, r_in: float, target, use, clicks: _Clicks, k: float, size, foot_px, top_px) -> Camera:

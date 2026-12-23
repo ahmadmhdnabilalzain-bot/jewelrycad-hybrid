@@ -5,11 +5,13 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 from unittest import mock
 
 import manifold3d as m3d
 import numpy as np
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export
@@ -18,7 +20,7 @@ import symmetry
 from cad import quality
 
 from bench import clay as C
-from bench import machines, stone_gap, trays
+from bench import checklist, machines, stone_gap, trays
 from bench import pave as P
 from bench.camera import Camera
 from bench.checklist import Order
@@ -346,13 +348,6 @@ def test_crevice_is_closed():
     assert (mended ^ cutters[0]).volume() < 1e-4 and mended.volume() - block.volume() > .8 * slit.volume() / 2
 
 
-if __name__ == '__main__':
-    for name, test in list(globals().items()):
-        if name.startswith('test_'):
-            test()
-            print(name, 'ok')
-
-
 def test_without_fill_only_the_stones_given_are_set():
     clay = dome(1.6)
     at = [(x, y, float(np.sqrt(49 - x * x - y * y)) - 3) for x in (-1.6, 0.0, 1.6) for y in (-.8, .8)]
@@ -361,3 +356,57 @@ def test_without_fill_only_the_stones_given_are_set():
     laid = P.pave(clay, [field], ORDER, fill=False)
     assert len(laid.stones) == len(at) and laid.report['problems'] == [], laid.report
     assert P.held_beads(repair.to_manifold(laid.metal), laid.stones).min() >= 3
+
+
+def clicked_hex(pitch: float, sizes, radius: float = 4.2, seen: float = 1.2):
+    """A coat clicked in a hex grid of known pitch, its stones read `seen` wide: (clay, laid, places clicked)."""
+    clay = dome(1.6)
+    pts = np.array([(pitch * i + (j % 2) * pitch / 2, pitch * .866 * j) for i in range(-5, 6) for j in range(-4, 5)])
+    pts = pts[np.linalg.norm(pts, axis=1) < 2.9]
+    at = C.pick(clay, FROM_ABOVE, pts * [60, -60] + 450)
+    field = P.Field('coat', (C.patch(clay, FROM_ABOVE, circle(radius)),), sizes, lay='centres', at=at,
+                    seen_mm=np.full(len(at), seen))
+    return clay, P.pave(clay, [field], ORDER, fill=False), at
+
+
+def drift(laid: P.Laid, at) -> np.ndarray:
+    """Per clicked place: mm to the nearest stone set, measured at the skin."""
+    top = np.array([np.add(s.position, P.SEAT_UNDER_MM * np.asarray(s.direction)) for s in laid.stones])
+    return cKDTree(top).query(at)[0]
+
+
+def test_a_clicked_stone_left_out_is_a_problem():
+    _, laid, at = clicked_hex(1.3, (1.2,), radius=2.6)          # the outline cuts through the outer stones
+    lost = len(at) - len(laid.stones)
+    said = [p for p in laid.report['problems'] if 'is not set' in p]
+    assert lost > 0 and len(said) == lost, (lost, laid.report['problems'])
+    with tempfile.TemporaryDirectory() as out:                  # and the piece is not signed off
+        failing = checklist.sign_off(laid.metal, laid.stones, ORDER, out)['failing']
+    assert set(said) <= set(failing), failing
+
+
+def test_a_clicked_stone_moved_past_what_it_gives_is_a_problem():
+    _, laid, at = clicked_hex(1.0, P.fillers(1.2))              # 1.0 mm apart: no listed size fits
+    far = int((drift(laid, at) > .17).sum())
+    assert far > 0 and any('from its click' in p or 'is not set' in p for p in laid.report['problems']), laid.report
+
+
+def test_clicked_stones_read_large_shrink_and_stay_where_they_were_clicked():
+    _, laid, at = clicked_hex(1.2, P.fillers(1.2))              # 1.1 mm stones keep the 0.1 mm gap at this pitch
+    assert len(laid.stones) == len(at) and laid.report['problems'] == [], laid.report['problems']
+    assert drift(laid, at).max() <= .17, drift(laid, at).round(2)
+    assert laid.report['resized'] and all(c['now'] < c['size'] for c in laid.report['resized']), laid.report['resized']
+
+
+def test_a_seen_size_far_outside_the_fields_sizes_is_refused():
+    at = np.zeros((4, 3))
+    refused(lambda: P.Field('coat', (), P.fillers(1.2), 'centres', at=at, seen_mm=(0.8, 1.2, 1.8, 2.0)),
+            '[0.8, 1.8, 2.0]', 'list their sizes')
+    P.Field('coat', (), P.fillers(1.2), 'centres', at=at, seen_mm=(1.05, 1.1, 1.2, 1.25))      # one step: snapped
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print(name, 'ok')
