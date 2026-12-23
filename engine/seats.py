@@ -1583,6 +1583,26 @@ def apply_settings(metal_mesh, settings: list[Setting], max_faces: int | None = 
     return manifold_to_trimesh(man) if is_tm else man
 
 
+# --- one casting ------------------------------------------------------------------------------------
+
+CRUMB_MM3 = 1.0  # a loose piece under this is a cut-off end, not a part of the design (cad.plan.DEBRIS_MM3)
+
+
+def one_casting(man: m3d.Manifold, step: str, refuse: bool = True) -> m3d.Manifold:
+    """The largest body of `man`, for a step that means to leave one casting. Another body of CRUMB_MM3 or more is a
+    part that did not join (rg230 lost its collet so): refused with its volume. refuse=False, for the meshes of an
+    image-to-3D model, drops it and says so."""
+    kept, *rest = sorted(man.decompose(), key=lambda b: -b.volume())
+    lost = [round(b.volume(), 2) for b in rest if b.volume() >= CRUMB_MM3]
+    if lost:
+        said = (f'{step}: keeping the largest body ({kept.volume():.2f} mm3) would drop {len(lost)} more of '
+                f'{", ".join(f"{v:.2f}" for v in lost[:5])} mm3')
+        if refuse:
+            raise ValueError(f'{said}; join them to it')
+        print(said, flush=True)
+    return kept
+
+
 # --- Gem bodies (3DM only) ------------------------------------------------------------------------
 
 @cache

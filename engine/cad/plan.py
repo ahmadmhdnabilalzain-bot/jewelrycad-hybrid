@@ -40,6 +40,7 @@ import time
 
 import numpy as np
 
+import seats
 from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
@@ -1907,7 +1908,7 @@ def _empty():
 
 
 MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
-DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
+DEBRIS_MM3 = seats.CRUMB_MM3  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 LEAST_BEAD_MM3 = 0.01  # a bead of 0.3 mm, the smallest anyone sets, holds 0.014: less than this is a boolean's sliver
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 

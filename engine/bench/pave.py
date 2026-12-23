@@ -1153,7 +1153,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
     parts = [pins, man]
     del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
-    man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
+    man, ours, elsewhere = _mend(seats.one_casting(parts.pop() + parts.pop(), 'pave: the two halves'), cutters, skin, order)
     stones = _set_stones(laid)
     lost, resized = _against_clicks(fields, first, bed, laid)
     if lost:                                            # on the stones themselves, so that the sign-off fails the piece
