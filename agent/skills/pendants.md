@@ -67,6 +67,11 @@ Mistakes already made:
 - **Drops move.** Closed eye through closed staple, 0.6 mm wire, 1.24 mm inside, so 0.32 mm free all round. On a ring of drops
   check the inner corners of the neighbours' bezels too: they meet long before the fronts do. Give `sign_off` an
   `assembly` (parts, bought pin, links): it proves that nothing touches and nothing comes away.
+- **Look at the links again in the lightweight version.** A wider bore behind the collar cut the inner leg of every staple
+  open. The front looked the same and only `holds:` in the sign-off said it. Give the whole staples back after the hollow is
+  cut. `cad.bracelets.check.link_failures(piece.assembly)` tells it in minutes, before the long sign-off.
+- **Show the drops' faces.** Readers call a deep bezel a drum: a cup of 1.05 mm was enough for a 3 mm stone. Turn the side
+  drops towards the eye as they hang in the photo; their staples stay square to the collar.
 - **Hanging:** the loop goes over the centre of mass in depth, or the face nods. Check it with `pendant_hang`.
 - **Clip bail:** body and gate with three knuckles, 0.3 mm free everywhere, a bought pin. Its spring or snap is not cast.
   Seen from the front it shows only a thin seam and two pin heads: put the pivot behind the front face, the tongue on the
@@ -76,6 +81,12 @@ Mistakes already made:
 - **A height field with a hard edge tears the skin** into saw teeth. Smooth the drawn field by about one marching step first.
 - **Behind a deep bed (an eye, a nose) the wall gets thin** where the hollow does not know the bed: thicken it there.
 - Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
+- **Mixed pavé that readers accept:** click the large stones one by one, carry the same large sizes round the turned side,
+  and let `bench.pave` fill only what stays open, with two or three small sizes. Even small stones were named wrong by two
+  readers of three; the mixed coat passed all three with fewer stones (190 against 225). `pave.SQUEEZE_MM` at half its 0.30
+  keeps the fillers from pushing the large ones apart; at 0 the rows get holes. A field's least size decides how many come.
+- **Girdles too close are only a line in `report['problems']`** ("two girdles are 0.031 mm apart"); the sign-off does not
+  refuse them. Take the smaller stone of every pair under 0.05 mm out before the beads are set; grains fill its place.
 - **Hundreds of coarse grains fail the whole piece.** The detail check looks at the 95th percentile, and grains are most of the
   curved skin. Turn each pin as one profile: 24 sides, 9 degrees a step over the dome, no seam between pin and dome.
 - Merge facets at 0.0005 mm: at 0.002 mm the skin's facets grew past the printer's 0.1 mm.
