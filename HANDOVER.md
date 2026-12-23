@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 12:10 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 12:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -84,6 +84,14 @@ Group 7 = `792b25eb` + 01 efd9114 or newer, 09 e103933f, 10 21c878c (a new hash 
 **Knowledge, examiner round 2 (3858cc9): NO, 64 % on unseen cases, brief alone 32 %.** Round 3: pool (integrates, about 13:05), design, craft; 01 builds "every part of the photo gets its searches, or no hand-over". Sealed cases of two writers wait with the examiner (session_013JoX2esZ17GFE5R5S5s3AL): send it ONE frozen hash; do not read its cases. Bar: 95 %, no wrong answer.
 **Round trip (#105):** pass mark agreed before any run (seven lines, D's `round_trip_pass_mark.md`). Must be merged first: fix 30's list of files the agent may not read (its `read`, `ask` and `brief` DO reach analysis/, where about 20 pages show the reserved pieces).
 Rule for holding: open arc under 180 degrees by mechanics, 150 until 05, 23 and E's measurement of the designer's files give one number. Pictures: eleven in 866 s on 4 cores for a simple ring (26, 73c8b35), a heavy piece is being timed. The designer does not hollow with honeycomb; channel only under masses over 2 mm, thin bands with comfort fit (D).
+
+**12:45 UTC:** group 6 goes out WITHOUT 08's bead layout: publish `bc5fc7bb` (in the lead's `wt5`) once `test_escalate` and `test_seat_detect` are green there; `eada93d0` is dropped. 08's merged layout is RED (fbcf3a1, tip of
+`claude/audit-08-seats-pave`: never merge; last green 18205cb): one sunk stone of 9 %, the job-path row of `test_seat_detect`, and two stones of the wave field open at 194 and 296 degrees (fix 21 mends that part as a patch to 08; both report 13:15). SP-09 stays open and lands as the last commit.
+Group 8 = `e6348dd5` (+ 05 20c64182 with 21 and 22, 22 67fd3a5e, 23 48327b8, 04 cdeb16e3, 02 085ccfc4, 07 417c0dde, 06 179a1c08). Red: pave tests until 08; `test_jeweller_handover` (23 states `element_metal` in the ring fixture); a shard 2 s too long. 03 stays at 4c6332d3.
+Group 7 (28) starts again from `792b25eb`: 30 2537fcdb (dilution mended), 09 e103933f, E 41906635, 27 35f063e4, 26 73c8b35, B 242837e5 or 2908b10e, D 83baa4c0, 01 and 10 when their hashes come.
+Findings: three machines with the runner of `claude/findings-table` (56d029c3 or newer; a "no" from before is not real). Knowledge pool freezes 12:55 for examiner round 3 (design d02a5955 final; rows known only from a search preview print UNCONFIRMED).
+**Stone sizes from phone-like pictures FAIL** (03 f367c0f4: real pieces median 8.4 %, worst 41 %, the shown range right in 15 of 25): the tool must say "not readable" and ask; bar 95 of 100 ranges on a new blind set. Lion head: `locks.finish` (B 2908b10e) takes 415 jagged teeth to 1; sign_off must refuse a sculpted
+piece that skipped it. Library (C 514f772d, 15 parts) waits for four mends and one sheet. Arabic cut-out names wait: dots must touch their letters, no pins, two blind readers.
 
 ## 1. The goal
 
