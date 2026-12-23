@@ -27,6 +27,7 @@ from pathlib import Path
 
 from . import judging, vocabulary
 from .know import ROOT, SEALED, words
+from .reading import OUTSIDE
 from .refs import Line
 
 PIECES = ROOT / 'agent/pieces'
@@ -478,8 +479,9 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
     First those the readers passed as the same piece, then, if there is room, one refused or unjudged for its lesson.
     A build of a sealed design is never offered: it would be the answer to a blind exam. Nor is a withdrawn one.
     """
-    if family not in FAMILY_WORDS:
-        raise ValueError(f'no such family: {family!r}; there are {list(FAMILY_WORDS)}')
+    known = {*FAMILY_WORDS, *vocabulary.families(), OUTSIDE}   # a family no past piece belongs to still has parts in common
+    if family not in known:
+        raise ValueError(f'no such family: {family!r}; there are {sorted(known)}')
     unknown = sorted(set(elements) - set(vocabulary.parts()))
     if unknown:
         raise ValueError(f'not in the design vocabulary: {unknown}')

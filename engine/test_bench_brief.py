@@ -39,6 +39,14 @@ def test_an_element_outside_the_vocabulary_is_said_loudly_with_what_search_finds
     assert 'colour_and_finish.md' in line
 
 
+def test_cufflinks_and_a_piece_with_no_name_get_a_brief():
+    """Examiner round 3: a cufflinks reading crashed the brief, a head ornament could not be written down."""
+    assert 'cufflinks' in brief.brief(parse(reading_of(kind='cufflinks.swivel', worn='shirt cuff', size='18 mm'), 'r.yaml'))
+    text = brief.brief(parse(reading_of(kind=OUTSIDE, words='forehead ornament', worn='on the forehead'), 'r.yaml'))
+    assert 'forehead ornament' in text and 'no id for this piece' in text
+    assert 'words' in refused(reading_of(kind=OUTSIDE))
+
+
 def refused(data: dict) -> str:
     try:
         parse(data, 'r.yaml')

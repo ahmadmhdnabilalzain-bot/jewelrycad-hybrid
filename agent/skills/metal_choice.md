@@ -24,7 +24,8 @@ rows from casting_rules):
 - **Too heavy**, in this order: hollow from behind (`bench.hollow`, `lighten`), pierce the hidden back, then thin walls
   down to the floor. Never take it from claws, shank bottom or hinges (judgement).
 - **Shrinkage**: files go out at true size, scale 1.000; the factory compensates. Scale only when the factory asks, by its figure; typical
-  1 % gold and silver (1.01), 2 % platinum (`vs.shrink_comp`). Printed resin cast direct shrinks 2 to 3 %, rubber-mould copies 6 to 12 %
+  1 % gold and silver (1.01), 2 % platinum (`vs.shrink_comp`). Printed resin cast direct shrinks 2 to 3 %, a rubber-mould master runs 6 to 12 % over (Stuller, `ffr.stuller.master_shrink`; some forum figures are higher or lower):
+  never scale for it unasked, ask the mould maker's figure and use theirs
   (SPB-120, SPB-121).
 - **Polish** takes up to 0.2 (`allow.finish.stuller`), but designer gauges are final: do not thicken them
   (`vs.finishing`). Optional +0.1 on plain polished surfaces only, never on wire or filigree.
