@@ -229,9 +229,9 @@ def size_failures(order: Order, gate) -> list[str]:
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
 
 
-# the sizes a dress piece is worn at, mm: a cufflink's face across, a tie bar's length (retail guides, search snippets:
-# taxonomy cufflinks.*, tie_bar.clip; a skinny tie takes 25, a wide one 57)
-DRESS_MM = {'cufflinks': (14.0, 19.0), 'tie_bar': (25.0, 57.0)}
+# the sizes a dress piece is worn at, mm: a cufflink's face across (retail listings run 10 to 25) and a tie bar's length
+# (usually 35 to 55; a skinny tie takes 25, a wide one 57). Search snippets, low confidence.
+DRESS_MM = {'cufflinks': (10.0, 25.0), 'tie_bar': (25.0, 57.0)}
 DRESS_TOL_MM = 0.5
 
 
@@ -245,6 +245,8 @@ def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
     if not low <= order.length_mm <= high:
         return [f'size: {order.length_mm:.0f} mm ordered, a {order.kind} is worn at {low:.0f} to {high:.0f} mm']
     parts = sent.split(only_watertight=False) if order.kind == 'cufflinks' else [sent]
+    largest = max(abs(p.volume) for p in parts)
+    parts = [p for p in parts if abs(p.volume) > largest / 2]     # a chain link's rings are not faces
     got = [float(np.ptp(p.bounds, 0)[:2].max()) for p in parts]
     return [f'size: {g:.2f} mm, ordered {order.length_mm:.1f}: {g - order.length_mm:+.2f} mm off'
             for g in got if abs(g - order.length_mm) > DRESS_TOL_MM]
