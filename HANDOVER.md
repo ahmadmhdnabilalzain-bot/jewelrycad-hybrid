@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 15:39 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 17:55 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #114),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #118),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -113,6 +113,12 @@ Group 7 (28) starts again from `792b25eb`: 30 2537fcdb (dilution mended), 09 e10
 Findings: three machines with the runner of `claude/findings-table` (56d029c3 or newer; a "no" from before is not real). Knowledge pool freezes 12:55 for examiner round 3 (design d02a5955 final; rows known only from a search preview print UNCONFIRMED).
 **Stone sizes from phone-like pictures FAIL** (03 f367c0f4: real pieces median 8.4 %, worst 41 %, the shown range right in 15 of 25): the tool must say "not readable" and ask; bar 95 of 100 ranges on a new blind set. Lion head: `locks.finish` (B 2908b10e) takes 415 jagged teeth to 1; sign_off must refuse a sculpted
 piece that skipped it. Library (C 514f772d, 15 parts) waits for four mends and one sheet. Arabic cut-out names wait: dots must touch their letters, no pins, two blind readers.
+
+**17:55 UTC:** first tip is in (`543759db`; web tests 118 of 118; `tools/test_launch_gate_c.py` runs again alone, its first run hit a time limit with every printed check ok).
+Second tip (28, `claude/fix-28-proof-run`, `6e7e41c7`): waits for a ray check that refuses a lightened band under the wall floor, and `test_jeweller`; then 30's `f96d1d7d` (a refused scoop is cut again finer).
+Third tip (about 20:30): newest since 17:32 are 11 `0daccb3f` (suites run again), 08 `4c240554`, 02 `1f3b0d48` (not frozen), 24 `089c95b3`, workshop `85a1f45` (final, into the pool). NOT yet: gaps B `3616a09` (corner claws like sticks, foot in the air, 0.09 mm slivers under the light hole), gaps A `b540fd6`, 10 `176e980f` (photo gate refuses 15 clear photos; becomes a check per part).
+Measured: from one photo, within 3 %: stone 16 of 20, band width 10 of 20, thickness 3 of 20, so the builder chooses thickness inside a range and the sheet says so. A wrong stone size: claws from 3 %, bezel 5 %, 27 of 37 pavé stones not checked (03's seat record closes it). A part 5 % too big is not seen by the camera score (24 tries a signed edge measure).
+The wall check does not see a hollow from the inside (reads 1.256 for a real 0.72): 04 mends it. Gaps A was refused the designer files in `training_originals.zip` by its permission check: only the founder can allow it, by typing in that session; do not work round it.
 
 ## 1. The goal
 
@@ -272,35 +278,25 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 ## 5. What is running now
 
-One coordinating session reviews, merges and tests; the others each own one topic and push to their own branch.
+One coordinating session reviews, merges and tests; each other session owns one topic and pushes only to its own branch. The state of each is in the dated entries above, newest last.
 
-| Branch `claude/…` | Work now |
+| Session | Work now |
 |---|---|
-| `proof-01-general-body` | CB01: light version and record |
-| `proof-02-figures` | a sign-off in both weights on 2.2 million faces takes 521 s instead of 695 (panther ring), same files to the byte: in the base. Now CB09's lighter version by hand |
-| `proof-03-bracelets` | `bench.stone_gap` in the base, CB21 mended. Now: a tool that makes convincing animal heads from landmarks on the photo, because both rehearsals R4 and R5 failed there |
-| `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
-| `proof-05-earrings` | CB18 done; CB17 round 4 |
-| `proof-06-necklaces` | `bench.hanging` is in the base (it warns, it never decides "castable"). Now: the three bracelet tests of over 900 s; faster engine code found, same answers on 219 records, being timed |
-| `proof-07-filigree` | a wire lying on a curved skin and chased ornament with real depth, as tools: both were missing in the rehearsals |
-| `proof-10-reader-judges` | a dry run of the whole proof chain with spoiled deliveries. It found that every white or rose piece would have failed (weighed as yellow gold): fixed and in the base. The table is still to come |
-| `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
-| `proof-13-proof-runner` | glbr0031 and the panther ring are done; N7 is being redesigned |
-| `proof-16-ring-bands` | CB02 round 5 |
-| `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): its second review found a crash on earring pairs and losses that still pass; being fixed, do not merge before it says so. Then CB06: pave spaced again. Decided: metal seen only through a stone is no loss |
-| `proof-18-design-brief` | the design brief has a budget per section, nothing is dropped unsaid. Now a blind pilot: does a builder with the brief do better than one without, and which pointers does nobody open |
-| `rehearsal-r1` | ring done in 155 minutes. Its study of 96 reader faults led to `bench.coarse_look` (one reader at minute 18). It tested four measurements that could find a wrong volume without a reader: none is good enough. Now: compare the depth of the build with what the reading says |
-| `rehearsal-r2` | the never-seen parrot pendant: castable, 18.02 g, 3 of 3 in round two. Now its lighter version, built by hand |
-| `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |
-| `rehearsal-r4` | never-seen bangle, round two |
-| `rehearsal-r7` | started 02:35 UTC on 2026-12-23: a never-seen pair of cluster earrings. r5 is closed: bracelet castable, 0 of 3 on its carved leaf collars; its tool `bench.wrapped_leaf` is in the base |
-| `rehearsal-r6` | started 02:04 UTC on 2026-12-23: a never-seen pendant full of stones, the first with the new order of work (rough build and one reader by minute 18). Four more photos wait (ring with heads, necklace, brooch, cuff); their links are only in the photo bank's and the coordinator's sessions |
-
-A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
-pushed yet". `proof-08-relief` has a fix, not committed: its permission check refused, and it waits for the owner's
-yes in that session. It lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
-Finished: 09, 12 (photo bank: 159 unused
-never-seen photos, 60 of them sealed for the proof), 14, 15.
+| 01 agent | the "Decided" section of the brief: decisions and lessons reach the agent |
+| 02 bench form | sizes from one photo, ring head as a start tool |
+| 03 stones | a record of every seat, so every gem is compared with its own seat |
+| 04 castable | wall check from inside, short wires, bending and wear, separate bodies |
+| 05 cad core | one bead chooser, one measure of how a stone is held |
+| 06 freeform | shank joins, rg154 (its gap stays open) |
+| 08 seats | three holding points in every builder, then closed |
+| 10 judges | closing of remarks, photo check per part |
+| 11, 24, 26, 27 | last tests; camera proof; faster pictures; flow count |
+| 28, 12 | merges of the second and third tip; plan of the final test run (`analysis/ci/final_run.py`) |
+| 30 order flow | no limit of hours (#114), then weight range, cost and time before payment (#118) |
+| B, C, D | wire skin and joints; scroll ring rg230; round-trip mark |
+| gaps A, B, C | surfaces, stone settings, worn parts that MatrixGold has and we lacked (#117) |
+| two sculptors | griffin and ram heads |
+| pool, craft, masters, workshop | knowledge, Arabic cut-outs; freeze about 19:30, then the examiner's sealed round 4 |
 
 **If this account is lost,** these are lost with it, because they live only in its cloud sessions:
 - the build scripts of the CB pieces (their notes, weights and lessons are in the repo);
@@ -314,15 +310,14 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 ## 6. Next steps, in order
 
-1. The records of CB01 and CB16, then the 5 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
-   new readers.
-2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
-   guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
-3. The design brief and the lessons (brief 23) are in the code; prove blind that a build with the brief is better than one without.
-4. Tripo comparison, after the yes.
-5. The proof pieces, designed and judged by Claude sessions with the agent's own pages and tools (#95). A live run through the Claude API only once the app is fully working, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
-6. Learning rounds of 30 never-seen photos until a round has no failure, then the 60 sealed ones.
-7. The launch gate ([analysis/LAUNCH_GATE.md](analysis/LAUNCH_GATE.md)), then the web app: app and `engine.yml` go live together.
+1. Second and third tip merged and tested; every finding of the audit gets its true status.
+2. All finished pieces rebuilt and judged again (none counts as proven now); then the whole suite once, 15 shards.
+3. Knowledge pool frozen, exam round 4 (bar 95 %, no wrong answer).
+4. Round trip on six reserved designer pieces (#105), with the frozen pass mark.
+5. Five different designs for the real cost per minute (#111), one real API run only after a price and a yes.
+6. The founder's 13 photos (#97, #116), only once the lead has confirmed 1 to 4.
+7. Learning rounds of never-seen photos, then the 60 sealed ones with no failure (#108); the launch gate; the web pages (#107, #118).
+8. Merging into `main` and anything that costs money: only with the founder's yes. The photos without a recorded licence go at the very end (#112).
 
 Known engineering debts, none hidden:
 - Signing a large piece needs 6 to 12 GB and up to 20 minutes; on 16 GB run one at a time.
