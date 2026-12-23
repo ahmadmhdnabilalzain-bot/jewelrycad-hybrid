@@ -123,4 +123,13 @@ for wrong, what in (({'length_mm': N * PITCH * 1.12, 'count': N}, 'the links as 
     assert warned and fit.questions and what in said and 'ask the customer' in said, (what, fit.questions, said)
     print(said)
 
+# a piece that closes on itself (a bangle's two halves, a fastened bracelet): the last link meets the first
+ring = chain([euler(0, a, 0) for a in np.linspace(0, 360, N, endpoint=False)])
+ring = [(euler(55, 0, 0) * r, euler(55, 0, 0).apply(c)) for r, c in ring]         # seen aslant, as a bangle is
+fit = fit_links(SIZE, shot(ring, 1.0), closed=True, **ordered)
+turn, pin = off(fit, ring)
+print(f'closed ring: turn {turn:.1f} deg, pin {pin:.2f} mm, joint {max(fit.joint_mm):.2f} mm')
+assert len(fit.joint_mm) == N and turn < 6 and pin < 1.5
+refused('joint', shot(ring, 1.0)[:-1], closed=True, **ordered)
+
 print('ok')

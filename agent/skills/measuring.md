@@ -42,7 +42,7 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 per link, neighbours meeting at their pins. It returns `camera` and `poses` for `Piece`.
 
 1. Per link, in order along the chain, none left out: 4 or more points of its shape (its casting's own coordinates), its
-   two pins, and the same points clicked on the photo. Not all points in one plane: take one off the link's face (a piece that lies flat as
+   two pins (`closed=True` where the last link meets the first: a bangle's halves, a fastened bracelet), and the same points clicked on the photo. Not all points in one plane: take one off the link's face (a piece that lies flat as
    a whole is read with `camera_from_length`, section 2).
 2. **No scale in the photo: use the order's length** (`length_mm=`, `count=` links in that length), **never a guess.**
    One known stone does where there is no length (`stone=`). A wrong length scales the whole piece and nothing here sees it.

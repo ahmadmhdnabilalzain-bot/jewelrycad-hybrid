@@ -94,11 +94,13 @@ def _read(links, length_mm, count, stone) -> tuple[list[Link], float]:
 
 
 def fit_links(size_px, links, *, length_mm: float | None = None, count: int | None = None, stone=None,
-              focal_px: float | None = None) -> LinkFit:
-    """See the module. length_mm, count: the ordered length and how many links make it (not only those seen)."""
+              focal_px: float | None = None, closed: bool = False) -> LinkFit:
+    """See the module. length_mm, count: the ordered length and how many links make it (not only those seen).
+    closed: the last link given also meets the first (a bangle's halves, a fastened bracelet, every link given)."""
     links, unit = _read(links, length_mm, count, stone)
     shapes = [(l.points * unit, l.pins * unit, l.pixels) for l in links]
     centre = np.array(size_px, float) / 2
+    meet = [(i, i + 1) for i in range(len(links) - 1)] + ([(len(links) - 1, 0)] if closed else [])
     px_per_mm = float(np.median([np.ptp(px, axis=0).max() / np.ptp(p, axis=0).max() for p, _, px in shapes]))
     focal = float(focal_px or LONG_LENS_MM * px_per_mm)
 
@@ -132,8 +134,7 @@ def fit_links(size_px, links, *, length_mm: float | None = None, count: int | No
     def together(start):
         def residual(flat):
             x = flat.reshape(-1, 6)
-            joints = [(seen(a, sa[1])[1] - seen(b, sb[1])[0]) / JOINT_MM
-                      for a, b, sa, sb in zip(x, x[1:], shapes, shapes[1:])]
+            joints = [(seen(x[a], shapes[a][1])[1] - seen(x[b], shapes[b][1])[0]) / JOINT_MM for a, b in meet]
             return np.concatenate([miss(v, s) for v, s in zip(x, shapes)] + joints)
         r = least_squares(residual, np.concatenate(start), x_scale=np.tile([1, 1, 1, 5, 5, focal / px_per_mm / 10], len(start)))
         return 2 * r.cost, r.x.reshape(-1, 6)
@@ -158,15 +159,14 @@ def fit_links(size_px, links, *, length_mm: float | None = None, count: int | No
 
     link_mm = tuple(float(np.sqrt(np.mean(np.sum((miss(v, s) * CLICK_PX).reshape(-1, 2) ** 2, 1))) * -seen(v, s[0])[:, 2].mean()
                           / focal) for v, s in zip(x, shapes))
-    joint_mm = tuple(float(np.linalg.norm(seen(a, sa[1])[1] - seen(b, sb[1])[0]))
-                     for a, b, sa, sb in zip(x, x[1:], shapes, shapes[1:]))
+    joint_mm = tuple(float(np.linalg.norm(seen(x[a], shapes[a][1])[1] - seen(x[b], shapes[b][1])[0])) for a, b in meet)
     worst = int(np.argmax(link_mm))
     if link_mm[worst] > LIMIT_MM:
         raise ValueError(f'link {worst + 1}: its clicks are missed by {link_mm[worst]:.2f} mm (limit {LIMIT_MM}): check '
                          'their order and that the shape given is this link\'s')
     if joint_mm and max(joint_mm) > LIMIT_MM:
         i = int(np.argmax(joint_mm))
-        raise ValueError(f'joint between links {i + 1} and {i + 2} is {max(joint_mm):.2f} mm open (limit {LIMIT_MM}): '
+        raise ValueError(f'joint between links {meet[i][0] + 1} and {meet[i][1] + 1} is {max(joint_mm):.2f} mm open (limit {LIMIT_MM}): '
                          'check the links\' order, that none is left out, their pins and the ordered length')
 
     depth = float(np.median([-seen(v, s[0])[:, 2].mean() for v, s in zip(x, shapes)]))
