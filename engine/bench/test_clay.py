@@ -467,57 +467,10 @@ def test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away():
         assert np.ptp(h - np.polyval(np.polyfit(along, h, 6), along)) < .008, (el, np.ptp(h))
 
 
-CREST = np.linspace(-.5, .5, 30)                                              # the crest of a lock along the dome, 6.5 mm
-
-
-def lock(**kw):
-    kw = {'width': (1.6, 1.6), 'height': (.8, .8), **kw}
-    return C.lock(DOWN, px(CREST, .45), kw.pop('width'), kw.pop('height'), **kw)
-
-
-def along(c, share, across=0.0) -> float:
-    """mm proud at this share of the crest, `across` mm up from it."""
-    return float(proud(c, [-.5 + share], .45 + across / 8)[0])
-
-
-def test_a_lock_swells_and_tapers_to_a_point():
-    c = C.masses(dome(), DOWN, [lock(width=(.8, 2.0, 0), height=.8)])
-    wide = [np.sum(proud(c, -.5 + s, .45 + np.linspace(-1.3, 1.3, 261) / 8) > .02) * .01 for s in (.15, .5, .9)]
-    assert abs(wide[1] - 2.0) < .25 and wide[0] < wide[1] - .3 and wide[2] < .7, wide
-    assert along(c, .97) < .4 < .75 < along(c, .5), 'it sinks as it thins'
-
-
-def test_a_lock_has_the_height_asked_along_its_crest():
-    c = C.masses(dome(), DOWN, [lock(height=(0, 1.0, .4))])
-    got = [along(c, s) for s in (.03, .5, .75, .97)]
-    assert got[0] < .12 and abs(got[1] - 1.0) < .04 and abs(got[2] - .7) < .05 and abs(got[3] - .43) < .06, got
-
-
-def test_a_lock_grows_out_of_what_lies_under_it():
-    under = C.Mass(oval(-.4, .45, 2.0, 2.0), .6)
-    alone, c = C.masses(dome(), DOWN, [under]), C.masses(dome(), DOWN, [under, lock(root=3.0)])
-    for across in (0, .6, 1.0):                                              # at the root the form under is untouched
-        assert abs(along(c, .02, across) - along(alone, .02, across)) < .03, across
-    steps = [along(c, s) for s in np.linspace(.05, .7, 14)]
-    assert max(abs(np.diff(steps))) < .09 and abs(steps[-1] - .8) < .04, steps
-
-
-def test_a_lock_can_have_its_crest_off_the_middle():
-    c = C.masses(dome(), DOWN, [lock(width=(2.4, 2.4), off=.5)])
-    assert along(c, .5, .6) > along(c, .5, -.6) + .12 or along(c, .5, -.6) > along(c, .5, .6) + .12
-
-
-def test_a_lock_tip_can_curl():
-    t = np.linspace(0, 1.5 * np.pi, 20)
-    crest = np.concatenate([px(np.linspace(-.5, 0, 15), .45), px(.15 / 8 * 8 * np.sin(t), .45 + .15 * (1 - np.cos(t)))[1:]])
-    c = C.masses(dome(), DOWN, [C.lock(DOWN, crest, (1.2, 1.0, 0), (.7, .7))])
-    on = np.linalg.norm(C.pick(c, DOWN, crest[[5, 18, 22, 26]]), axis=1) - 8
-    assert (on > .25).all(), on                                               # round the turn
-    assert float(proud(c, [0.0], .45 + .15)[0]) < .05, 'the eye of the curl stays empty'
-
-
-def test_a_locks_flank_runs_into_the_skin_cleanly():
-    c = C.masses(dome(), DOWN, [lock(width=(2.4, 2.4), height=1.0)])
+def test_a_masses_flank_runs_into_the_skin_cleanly():
+    az = np.linspace(-.5, .5, 30)
+    outline = np.concatenate([px(az, np.arcsin(np.sin(.45) + 1.2 / 8)), px(az[::-1], np.arcsin(np.sin(.45) - 1.2 / 8))])
+    c = C.masses(dome(), DOWN, [C.Mass(outline, 1.0, crest=px(az, .45))])
     span = np.linspace(-.3, .3, 500)
     def up(mm):                                                              # el that many mm above the crest, as seen
         return float(np.arcsin(np.sin(.45) + mm / 8))

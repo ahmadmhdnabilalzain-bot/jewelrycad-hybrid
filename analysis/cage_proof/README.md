@@ -16,12 +16,6 @@ the delivered one; nothing in `agent/pieces/met446732` changed. No sign-off and 
 The three locks of view 1 as overlapping domed bodies from outlines and crests, on the same big form: whole, smooth,
 crisp valleys. Closer to the photo than the strokes of `relief.py`; still without the photo's waves and curled tips.
 
-## Five locks with `clay.lock` (`lock.py`, `lock.jpg`; upper row raking light, lower row gold)
-
-They grow out of the skin over a third of their length, overlap, curl and carry a groove. Judged by their builder only:
-still slimmer and flatter than the old head's, the three lower ones read as blades because each cuts into the one under
-it, no shared rounded valley, no curl at any root, and the grooves are uneven in the gold row. Not passed.
-
 ## Big form (cage)
 
 Eight rings, no mirror, 10 mm held, outlines only. Converges at 0.3 mm: rings 0.06-0.13 mm rms, worst 0.31. View 2's

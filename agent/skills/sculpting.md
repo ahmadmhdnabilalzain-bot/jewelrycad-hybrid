@@ -65,22 +65,22 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
-## Mass or stroke
+## Lock, mass or stroke
 
 A sculpted head is **masses that overlap** (locks, cheek, brow, lobe), not lines on a smooth body. Build the masses
 first, then cut.
 
+- **Hair, mane, folds, a lobe that curls: `bench.locks`**, never `masses`.
+  `field = lay(base, seen, field, [Lock(crest_px, back, lead, high, ...), ...], cam)`, lowest first, then `on(form, field)`.
+  The line is the crest, root to tip; `back` and `lead` are the mm to the edge that lies under and the one that lies over;
+  `back`, `lead`, `high` take one number or several along the lock. `tip`/`heel`: mm over which an end closes to a point.
+  `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
   points with no edge in the photo, where it runs out softly. About 1 to 6 mm wide.
 - `raise_` / `carve`: what is a line in the metal (a vein, a lid, a lip, a hair cut, a punched dot). A wide `raise_` reads
   as a hose laid on the body.
-- `lock(cam, crest_px, widths_mm, height, off=0, root=mm)` gives `masses` a lock: crest from root to tip (it may curl),
-  widths swelling to 0 at a point, height one number or several along it, `root` mm over which it grows out of what lies
-  under it. **For a mane, do not use it in place of the old way yet**: on the kada head plain masses read as sausages
-  beside the old locks, and five `lock`s are still slimmer than the old ones and cut into each other like blades.
-  A root of a third of the length lets a lock grow out of the skin.
 - Widths are read across the line of sight: a face turned far from the camera comes out wider.
 
 ## When the judges say "not the same piece": rebuild what reads first
