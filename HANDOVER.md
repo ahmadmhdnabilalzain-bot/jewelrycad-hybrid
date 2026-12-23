@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 05:31 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 07:10 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -22,6 +22,24 @@ them, write the plan in `analysis/audit_2026-12-23/README.md`, send the fixes to
 **First diagnosis, before the findings:** the agent (`engine/jeweller`) has never run live; the web app and the workflows
 still start the older pipeline, not the agent; the first shape of sculpted pieces is wrong (88 of 96 reader misses are shape,
 count, place or depth); no never-seen photo passed within the hour.
+
+
+**Audit so far (2026-12-23 06:55 UTC): all 14 slices merged in `analysis/audit_2026-12-23/findings/`** (12 finishes its test run).
+Fix sessions, each on its own `claude/audit-NN-*` branch and its own files: 02 forms fitted to the photo, 03 pave and camera, 04 castable check,
+05 stones held and claws at every size, 07 clasps, brooch, locket, 08 seats, 10 the "same piece" rule, 12 exam, CI, README, 13 the app
+(no payments), 14 verdict tied to the shape; 06 thin work in the general body; 01 the agent
+itself (a stone crashed the hand-over; a measured likeness to the photo), 09 the join from the app to the agent
+([app_to_agent.md](analysis/audit_2026-12-23/app_to_agent.md)). Row 50 of the founder's list holds there: a piece that cannot be made
+yet is "being finalized" for the customer and an urgent alert for us, never a refusal.
+Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blender.md`): good for leaves, curls and cords; heads stay with
+`bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
+**The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
+[MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
+Merged since 07:00: head to head tool, box clasps and hoop catch (07), both weights in the app (13). In review: 04 (waits for its hollow rule to be
+checked on designers' files), 09 (pictures of 3000 px and both weights), live bench, sculpting surface. New: the designers' files as the agent's
+standard of a good STL (#100). No more designer files exist: do not ask.
+**Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
+a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 
 ## 1. The goal
 

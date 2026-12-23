@@ -170,8 +170,9 @@ def parse(data, source: str) -> Reading:
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions))
 
 
-# the order's kind is one of checklist.Order.kind; it has no brooch, which is ordered and built as a pendant
-ORDER_FAMILIES = {'ring': ('ring',), 'bracelet': ('bracelet',), 'necklace': ('necklace',), 'earrings': ('earring',),
+# the order's kind is one of checklist.Order.kind. A brooch is its own kind; a pendant order still takes a brooch
+# reading, for a brooch also worn on a chain
+ORDER_FAMILIES = {'brooch': ('brooch',), 'ring': ('ring',), 'bracelet': ('bracelet',), 'necklace': ('necklace',), 'earrings': ('earring',),
                   'pendant': ('pendant', 'brooch')}
 
 

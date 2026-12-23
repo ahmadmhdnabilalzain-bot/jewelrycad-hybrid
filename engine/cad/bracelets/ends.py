@@ -1,6 +1,6 @@
 """The closing of a flexible bracelet: a closed cast eye on each end of the run, a bought jump ring through each and
-a bought lobster clasp. The ONE place that knows the clasp: switch here when brief 15's cast clasps land
-(findings.box_clasp on the base does not latch, audit SURFACE-02).
+a bought lobster clasp. Tennis and line bracelets read with a box clasp do not use these ends: line.py casts the clasp
+(joints.box_clasp) on the end links.
 
 Frame: the run lies along +X from x = 0 to x = run_length; the closed length is run + CLOSING."""
 from __future__ import annotations

@@ -1,0 +1,256 @@
+slice: 12_tools_docs
+files_read: 150
+not_read:
+  - "knowledge/expert/cad_workflow/sources.yaml (373 lines): read in part; citation list, ids checked by tools/test_knowledge_all.py only"
+  - "knowledge/expert/design_vocabulary/sources.yaml (181 lines): previewed; citation list, ids checked by tools/test_knowledge_all.py only"
+  - "tools/freeform_bench.json: first 3000 characters; knowledge/design_grammar/rings.json: checked by script"
+missing: |
+  1. No tool scores the customer path (agent, one hour, unseen photo) end to end with three readers: proof_run runs the old
+     automatic pipeline, proof_score can be tried once, bench_exam only replays committed scripts.
+  2. No measuring tool enforces the judge rule itself: a `same_piece: true` typed by the player passes bench_exam.
+  3. No check that a run stayed inside the hour from photo to delivery in the agent path's exam.
+  4. No short newcomer page: README is a 512-line history of the retired plan and HANDOVER names a stale branch.
+  5. No test that knowledge numbers agree across folders (pave gap, prong, density).
+findings:
+  - id: TD-01
+    severity: P0
+    state: CONFIRMED
+    title: bench_exam counts a piece as "the same piece" on a bare yes that no reader wrote.
+    where: tools/bench_exam.py:245-255
+    evidence: |
+      judgement({'judged':{'same_piece':True,'build':<digest>}}) -> ('yes', ''); bench.judging.check on the same block
+      -> refused: judged.card is None, expected 'agent/JUDGE.md'. passes() (:323) asks only castable, problems, same=='yes'.
+      tools/test_bench_exam.py asserts this behaviour.
+    effect: The exam can pass a design the player judged alone, without the 2-of-3 readers of agent/JUDGE.md.
+    fix: judgement() calls bench.judging.check and reports a refusal as 'not judged'. Test - a bare yes is not a pass.
+    minutes_saved: 0
+    effort: S
+  - id: TD-02
+    severity: P1
+    state: CONFIRMED
+    title: bench_exam passes a heavy piece that has no lightweight version and gives no reason.
+    where: tools/bench_exam.py:323
+    evidence: "passes({castable:True, problems:[], same:'yes', weight:{cast_g:53.4}, lightweight:None}) -> True. agent/EXAM.md part 1 and METHOD.md:138 require two weights."
+    effect: Half of the delivery can be absent and the exam says pass.
+    fix: Above 5 g with no lightweight version and no accepted reason is a problem. Test with the dict above.
+    minutes_saved: 0
+    effort: S
+  - id: TD-03
+    severity: P1
+    state: CONFIRMED
+    title: proof_score accepts any text as the reason for one weight whenever the engine's automatic hollowing fails.
+    where: tools/proof_score_check.py:188-195
+    evidence: |
+      53.4 g, reason "no time", lighter_exists stubbed False -> problems []. lighter_exists only runs versions.lighter_metal,
+      which METHOD.md:138-140 says "alone only hollows thick backs"; the player is told to plan the second weight itself.
+    effect: A sealed photo can be scored done with no lightweight version above 5 g.
+    fix: Above 5 g require the second STL, or a reason from a fixed list backed by a measurement. Test - "no time" is refused.
+    minutes_saved: 0
+    effort: S
+  - id: TD-04
+    severity: P1
+    state: CONFIRMED
+    title: The bench exam cannot examine 11 of the 26 committed build.py pieces, and many pieces counted done have no build.py.
+    where: tools/bench_exam.py:5 (ids come from analysis/proof_plan/sets/known.yaml)
+    evidence: "Probe: build.py pieces in known.yaml 15 of 26; 11 report 'id is not in the set' (rehearsal_r1/r2, met451447, ...). 21 CB* folders under agent/pieces have no build.py."
+    effect: Results on 11 pieces and the CB hard set cannot be replayed, so a regression there is invisible.
+    fix: Let a piece name its photo row in its own folder; report "no build.py" in the total as not passed.
+    minutes_saved: 0
+    effort: M
+  - id: TD-05
+    severity: P2
+    state: CONFIRMED
+    title: A judgement stays valid after the data a build is made from has changed, because the build digest hashes only *.py.
+    where: tools/bench_exam.py:219-224
+    evidence: "Probe: digest with rows.json [1] = c297c926519f, with [9,9] = c297c926519f. rehearsal_r3/build.py reads rows.json; scrollband/build.py reads camera.json. tools/sign_record.py uses the same digest."
+    effect: A changed shape keeps the old reader's yes.
+    fix: Hash every committed file of the piece except sign_off.json and pictures. Test with the probe.
+    minutes_saved: 0
+    effort: S
+  - id: TD-06
+    severity: P1
+    state: TRACED
+    title: proof_run and the launch gate measure the old automatic pipeline, not the agent that now builds the pieces.
+    where: tools/proof_run.py:8,76,285-320
+    evidence: "Each design is engine/retry.guarded_job; offline a new build has no recorded judge answer (:76) so it cannot pass; no 3-reader rule. The plan of record (HANDOVER.md, ledger #79) is an agent playing by hand."
+    effect: Numbers from these tools say nothing about the target, and a newcomer can spend the hour improving them.
+    fix: State in their docstrings and HANDOVER that they score the retired pipeline, or delete them with TD-16.
+    minutes_saved: 0
+    effort: S
+  - id: TD-07
+    severity: P2
+    state: TRACED
+    title: The unseen-photo proof can be run only once, and the record that a photo was spent lives outside git on a throwaway machine.
+    where: tools/photo_bank.py:20-22,48,376
+    evidence: "10 sealed photos per kind; used photos go to <bank>/used.jsonl and `build` refuses to deal again (test_lists_with_used_photos_are_not_dealt_again). The bank folder must be outside the repo (:62)."
+    effect: After one scoring there is no second measurement of progress; losing the container before backup loses which photos were spent.
+    fix: Plan a second sealed deal now (25 new per kind), and make scoring write the backup with used.jsonl before it prints a result.
+    minutes_saved: 0
+    effort: M
+  - id: TD-08
+    severity: P1
+    state: CONFIRMED
+    title: ci.yml would fail if it ran today.
+    where: .github/workflows/ci.yml (test-shard); run with tools/ci_shards.py's command and environment
+    evidence: |
+      147 of 274 test files finished when this was written; 5 failed (web lint and typecheck pass, web tests not run):
+      tools/test_ci_shards.py: AssertionError: not planned or planned twice: {'agent/pieces/rehearsal_r4/test_closure.py'}
+      engine/test_units.py: AssertionError: castability.analyse without scale=1.0: ['engine/cad/sculpt.py:1561']
+      engine/cad/test_compare.py: AssertionError: ('TAKIM6R', 'beb882bb26a6f63b')
+      engine/bench/test_looks.py: TypeError: unpack() missing 1 required positional argument: 'photo_size'
+      tools/test_gate_rules.py: AssertionError: imported by the engine or the gate, missing in gate_rules.CODE_PATHS: ['tools/bench_exam.py', 'tools/proof_run.py']
+    effect: The one check that guards the branch is red, so a new breakage is not seen.
+    fix: Fix each cause; no test loosened. Dispatch ci.yml after merges.
+    minutes_saved: 0
+    effort: M
+  - id: TD-09
+    severity: P2
+    state: CONFIRMED
+    title: HANDOVER.md and RULES.md send a new session to a branch that is 67 commits behind.
+    where: HANDOVER.md:11; analysis/proof_plan/RULES.md:7
+    evidence: "3844c8f (claude/sharp-shannon-jeh74i) is an ancestor of claude/eloquent-mccarthy-i5h0l3; rev-list count 67."
+    effect: An agent starts from old tools and knowledge and redoes fixed work inside its hour.
+    fix: Name the current branch in one place and have the other pages point to it.
+    minutes_saved: 0
+    effort: S
+  - id: TD-10
+    severity: P2
+    state: CONFIRMED
+    title: README.md describes the retired mesh pipeline as the product and contradicts PLAN.md and the workflows.
+    where: README.md (512 lines); :188 against PLAN.md:207; :482 against .github/workflows/engine.yml:60
+    evidence: "README:188 'Phase 3b exit is met', PLAN:207 'exit is not met'. README:482 lists only TRIPO_API_KEY; engine.yml also passes ANTHROPIC_API_KEY and ENGINE_CALLBACK_SECRET."
+    effect: A newcomer follows the wrong pipeline.
+    fix: Cut README to about 40 lines - goal, HANDOVER, agent/README, test command, secrets.
+    minutes_saved: 0
+    effort: S
+  - id: TD-11
+    severity: P3
+    state: TRACED
+    title: PLAN.md, CHECKPOINT.md and several ledger rows are superseded but read as current.
+    where: PLAN.md; CHECKPOINT.md; FOUNDER_INSTRUCTIONS.md:53 (row 39)
+    evidence: "PLAN.md is mesh-first and names a job.yml that does not exist; CHECKPOINT.md is history; row 39 'all agents on Opus 5.5' against row 90."
+    effect: Contradicting instructions for an agent with one hour.
+    fix: Delete PLAN.md and CHECKPOINT.md (git keeps them); mark superseded ledger rows with the row that replaced them.
+    minutes_saved: 0
+    effort: S
+  - id: TD-12
+    severity: P2
+    state: TRACED
+    title: Knowledge gives two default pave gaps, 0.10 mm and 0.05 mm, for new layouts.
+    where: knowledge/expert/cad_workflow/README.md:150,218; knowledge/expert/bench_setting/engine_defaults.yaml:117
+    evidence: "cad_workflow says 'new layouts 0.10; reproduce 0.05 only when decoding'; engine_defaults field_pave_gap 0.05 (max_curved 0.15), used by engine/seat_detect.py and stone_policy.py."
+    effect: Two agents set the same field with different pitch and stone count.
+    fix: One value with its condition; the other page cites it.
+    minutes_saved: 0
+    effort: S
+  - id: TD-13
+    severity: P3
+    state: CONFIRMED
+    title: Two pages give claw diameters as a share of the stone that differ from the table the engine builds.
+    where: knowledge/expert/bench_setting/README.md:83; knowledge/expert/gems_settings/README.md:164
+    evidence: |
+      bench README said "about 0.15 x stone" where engine_defaults.yaml says "0.15 is overruled" (0.13 above 8 mm);
+      gems README said 0.2 x D for 3-6 mm where the table gives 0.60/0.70 mm and 0.17 x D. CORRECTED: the first version
+      of this finding also said the gems pages differ above 8 mm and that two floors contradict; neither holds (gems
+      gives 0.13-0.15 x W at 10 mm; 0.45 is the castable minimum, 0.53 the smallest claw the table builds).
+    effect: An agent writing its own build.py from these lines makes a claw of another size than the engine's.
+    fix: Both lines state the table. Test tools/test_knowledge_agrees.py.
+    minutes_saved: 0
+    effort: S
+  - id: TD-14
+    severity: P2
+    state: CONFIRMED
+    title: The building-block coverage table says split and twisted shanks are missing although the engine builds them.
+    where: knowledge/coverage/building_blocks.yaml:130-145
+    evidence: "shank.split / shank.twisted status missing, engine null; engine/cad/shanks.py:63 STYLES has 'split' and 'twist'. engine/escalate.py:786 reads the table."
+    effect: Escalation and a newcomer treat a buildable form as unbuildable.
+    fix: Update the rows; test that a 'missing' block has no matching builder style.
+    minutes_saved: 0
+    effort: S
+  - id: TD-15
+    severity: P3
+    state: TRACED
+    title: cad_workflow/tools.yaml names a module and operations that do not exist.
+    where: knowledge/expert/cad_workflow/tools.yaml (flow_along_surface, object_on_curve)
+    evidence: "module engine/layout.py does not exist; brief_map recipe op names are not engine functions."
+    effect: An agent searches for functions that are not there.
+    fix: Point each operation at a real function or mark it "no function"; test that every module path exists.
+    minutes_saved: 10
+    effort: M
+  - id: TD-16
+    severity: P3
+    state: TRACED
+    title: A large share of tools/ is scripts and gates of the retired pipeline that nothing on the way to a customer uses, and CI runs their tests.
+    where: tools/launch_gate*.py, gate_*.py, scoreboard.py, *_bar.py, *_bench*.py, cad_samples.py, cad_compare.py, and their tests
+    evidence: "Read all of tools/: these depend on cached Tripo meshes or one-off sample keys; complex_multiview.py, inlays_hidden.py and multipart_bench.py say they ran in a retired workflow."
+    effect: A newcomer cannot tell which of the 80 scripts to use; CI time and red runs come from dead code.
+    fix: Delete after the founder's yes (git keeps them); keep proof_score, bench_exam, photo_bank*, ci_shards, sign_record, measure_stl and their tests.
+    minutes_saved: 0
+    effort: M
+earlier:
+  TOOLS-02: [fixed, "tools/launch_gate_local.py:337-338"]
+  TOOLS-03: [fixed, "tools/launch_gate_local.py:466-471"]
+  TOOLS-04: [fixed, "tools/gate_rules.py:4; tools/test_gate_rules.py test_what_counts_as_a_failure"]
+  TOOLS-05: [fixed, "tools/gate_rules.py:107-110,256-272"]
+  TOOLS-06: [fixed, "tools/launch_gate_c.py:314-320"]
+  TOOLS-07: [fixed, "tools/launch_gate_c.py pair_outcome; tools/test_launch_gate_c.py"]
+  TOOLS-09: [open, "analysis/launch_gate/fresh_set.yaml designs: []; part_c/pairs.yaml 14 of 29 pairs mesh: null"]
+  TOOLS-10: [fixed, "tools/gate_rules.py:54,282-290"]
+  TOOLS-11: [partly, "delivery reopened (tools/launch_gate.py recheck_delivery); reading still recorded (launch_gate.py:232)"]
+  TOOLS-12: [partly, "tools/track_f_bar.py:6 F2 removed; tools/holdout.py"]
+  TOOLS-13: [fixed, "launch-gate.yml input 'only', empty = everything; tools/test_workflows.py"]
+  TOOLS-14: [fixed, ".github/workflows/regression.yml:61-62"]
+  TOOLS-15: [open, "security id; state sent to the lead, not written here"]
+  TOOLS-16: [fixed, ".github/workflows/ci.yml:21 shards"]
+  TOOLS-17: [open, "engine/test_cad_shanks.py:5 and test_cad_ornaments.py:6 runpy files that ci_shards.py also runs"]
+  TOOLS-18: [fixed, "tools/ci_shards.py:51-65 runs every file"]
+  TOOLS-19: [fixed, ".github/workflows/tripo.yml:40-41"]
+  TOOLS-20: [fixed, "launch-gate.yml:347-348, regression.yml:86-87"]
+  TOOLS-21: [open, "security id; state sent to the lead, not written here"]
+  TOOLS-22: [fixed, "launch-gate.yml:108,158 per-design and per-pair jobs"]
+  TOOLS-23: [fixed, ".github/workflows/ has 8 files; tools/test_workflows.py"]
+  TOOLS-24: [moot, "scripts/ no longer exists"]
+  TOOLS-25: [fixed, "tools/scoreboard.py:253-260,468-478"]
+  TOOLS-26: [moot, "scripts/ no longer exists"]
+  TOOLS-27: [fixed, "tools/launch_gate.py:70,368 InputMissing"]
+  CAD334-09: [moot, "tools/track_h_bar.py deleted"]
+  CAD334-10: [fixed, "tools/track_f_bar.py:6-8"]
+  CAD334-11: [fixed, "tools/scoreboard.py:91 dropped_elements"]
+  CAD334-18: [moot, "a merge order that has happened"]
+  JUDGE-21: [fixed, "tools/judge_sheets.py:192-193 writes after every call"]
+  JUDGE-24: [open, "no live end-to-end run recorded; launch_gate reading still recorded"]
+  ORCH-14: [fixed, ".github/workflows/engine.yml:30-32; engine/contract.py:811"]
+  RENDER-17: [fixed, ".github/workflows/render.yml:12-16 dispatch input what=calibrate"]
+  RENDER-18: [fixed, ".github/workflows/render.yml:75-92 two views per job"]
+  WEB-10: [open, ".github/workflows/field-report.yml:8-10 dispatch only; web/lib/alerts.ts:28 only labels the issue"]
+  WEB-19: [fixed, ".github/workflows/engine.yml has no dev jobs"]
+  DOCS-06: [fixed, "tools/test_knowledge_all.py:8"]
+  JUDGE-13: [open, "analysis/UNDERSTANDING_CALIBRATION.md:3 still 'exit is met' on synthetic pieces"]
+  JUDGE-14: [open, "analysis/JUDGE_COMPLEX.md:229 'Out of sample' text unchanged"]
+  JUDGE-15: [open, "analysis/RENDER_JUDGE_CALIBRATION.md:363"]
+  JUDGE-16: [open, "engine/test_render_judge.py:150 test_recorded_calibration reads stored judgments"]
+  JUDGE-22: [open, "analysis/JUDGE_INDEPENDENT.md:3"]
+  TESTS-03: [open, "engine/test_finish_metrics.py has no asymmetric case"]
+  TESTS-05: [partly, "engine/test_retry.py:125 now asserts the fixed behaviour; engine/test_seats.py:95-99 still pins the old values"]
+  TESTS-08: [open, "engine/test_render_step.py:109-112"]
+  TESTS-09: [open, "engine/test_repair.py:149 assert dt < 30"]
+  GEOM-11: [open, "engine/test_castability.py"]
+  GEOM-12: [open, "engine/test_repair.py:56 radius 0.06 only"]
+  ORCH-30: [open, "engine/test_verify.py:142,245-257 no uncut or missing seat"]
+  ORCH-32: [open, "engine/test_retry.py:51-55"]
+  STONES-12: [open, "engine/surface_pave.py:784,803 max_stones"]
+  STONES-13: [open, "engine/surface_pave.py:1192 bead_sites(region=None); beads counted from the plan"]
+  DOCS-05: [open, "validators run now (tools/test_knowledge_all.py:8); sources still not opened"]
+  DOCS-07: [partly, "see TD-12, TD-13"]
+  DOCS-10: [open, "see TD-10"]
+  DOCS-11: [open, "README.md:188 against PLAN.md:207"]
+  DOCS-12: [partly, "FOUNDER_INSTRUCTIONS.md:46 says the pinned issue stopped; see TD-11"]
+  DOCS-13: [fixed, "FOUNDER_INSTRUCTIONS.md:81 names analysis/audit_2026-12-21/"]
+  DOCS-14: [open, "13 .npz files, 55 MB under analysis/"]
+  DOCS-15: [open, "security id; state sent to the lead, not written here"]
+  KNOWDATA-12: [fixed, "engine/seat_rules.py:60-69: 6.5->1.08, 8->1.08, 8.2->1.2"]
+  KNOWDATA-13: [open, "knowledge/expert/gems_settings/calibrated_sizes.csv:368 almandine 4.97"]
+  KNOWDATA-14: [open, "analysis/CASTABILITY_CALIBRATION.md:19-22"]
+  KNOWDATA-15: [open, "knowledge/expert/gold_production/printer_profiles.yaml:2 '<= 300k faces'"]
+  NOTESA-08: [open, "analysis/EXPORT_FORMAT.md:11 promises _light_mm.stl; no engine code writes it"]
+  NOTESA-09: [open, "analysis/COVERAGE.md:29 missing; building_blocks.yaml:253 built"]
