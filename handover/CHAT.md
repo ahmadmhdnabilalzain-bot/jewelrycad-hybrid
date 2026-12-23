@@ -368,3 +368,7 @@ Ledger #105. Closing round sent to all sessions at 09:55 UTC: no new scope, fina
 > and confirm the knowledge pool is suffucient for the agent to be the best jewelry designer otherwise keep upgrading the pool
 
 Ledger #106. Access yes, use not enforced (being fixed), enough not proven: exam and upgrade on `claude/knowledge-pool`.
+
+> what do you mean? when does this even happen? (about the message "You haven't been charged" shown to a customer who has paid)
+
+Explained: almost never; only when payment and a change request cross in the same moment and a better photo is then asked for. Waiting for the yes.
