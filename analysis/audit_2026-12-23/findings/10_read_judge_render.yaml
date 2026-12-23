@@ -222,3 +222,5 @@ rj04_measured:   # analysis/judge_card/cases.py set: 56 blind cases, four fresh 
     against a real photo. The card changed afterwards (damage on any side is a fault; a WORST no element carries refuses the
     reading) and has not been read again: these cases are used up.
   open: "A second set with fine faults, new pieces and new readers; the same faults against real public photos; a proportion check in code, whose limit needs real photos of accepted builds"
+later:
+  - "web/ (parked, ledger #107): web/lib/engineReports.ts apply() ignores files while a job is running, so verified files cannot reach the customer before the pictures."
