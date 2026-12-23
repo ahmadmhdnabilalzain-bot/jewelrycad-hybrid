@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from cad import intent as I, plan as P, quality as Q, row_head as RH
+from cad import heads as H, intent as I, plan as P, quality as Q, row_head as RH
 from cad.types import Assembly, Part, PlanGap
 
 warnings.filterwarnings("ignore")
@@ -21,7 +21,10 @@ READINGS = Path(__file__).resolve().parents[2] / "analysis" / "understanding" / 
 CUTS = [(RH.SHARED, "round", 7, 2.5, 2.5), (RH.SHARED, "emerald", 6, 3.6, 2.6), (RH.SHARED, "emerald", 7, 2.5, 3.5),
         (RH.SHARED, "oval", 5, 4.0, 3.0), (RH.SHARED, "oval", 7, 3.0, 4.0), (RH.SHARED, "princess", 7, 2.5, 2.5),
         (RH.SHARED, "cushion", 5, 3.0, 3.0), (RH.SHARED, "asscher", 5, 3.5, 3.5), (RH.SHARED, "radiant", 5, 4.0, 3.0),
-        (RH.BAR, "round", 5, 1.5, 1.5), (RH.BAR, "round", 5, 2.1, 2.1), (RH.BAR, "princess", 5, 2.0, 2.0)]
+        (RH.BAR, "round", 5, 1.5, 1.5), (RH.BAR, "round", 5, 2.1, 2.1), (RH.BAR, "princess", 5, 2.0, 2.0),
+        # large stones lean far apart round the finger: their claws missed them from 5.5 mm up (CC-03)
+        (RH.SHARED, "round", 3, 5.5, 5.5), (RH.SHARED, "round", 3, 8.0, 8.0), (RH.SHARED, "round", 3, 10.0, 10.0),
+        (RH.SHARED, "oval", 3, 8.0, 10.0), (RH.SHARED, "emerald", 3, 6.0, 8.0), (RH.BAR, "round", 3, 6.0, 6.0)]
 
 
 def band(lay):
@@ -74,9 +77,27 @@ def test_claws_hold():
     assert sum("not retained" in p for p in rep["problems"]) == 6, rep["problems"]
 
 
-# the sizes CC-03 (audit 2026-12-23) found unheld: the claws stood under the girdles of every row from 5.5 mm
-LARGE = [("round", 5.5, 5.5), ("round", 6.5, 6.5), ("round", 8.0, 8.0), ("emerald", 6.0, 4.0), ("emerald", 8.0, 6.0),
-         ("oval", 10.0, 8.0), ("cushion", 6.0, 6.0), ("princess", 6.0, 6.0), ("pear", 8.0, 5.0), ("marquise", 10.0, 5.0)]
+def test_a_bar_past_the_finger_is_refused():
+    try:
+        RH.layout(RH.BAR, "round", 3, 10.0, 10.0, ID)
+    except PlanGap as e:
+        assert "past the finger" in str(e), e
+    else:
+        raise AssertionError("a 32 mm bar on a 17 mm finger was laid out")
+
+
+def test_stepped_down_stones_are_said():
+    """9 stones asked at 5 mm came out 2.9 mm with no word of it (CC-07)."""
+    lay = RH.fitted(RH.SHARED, "round", 9, 5.0, 5.0, ID)
+    said = RH.build("row", lay, band(lay), 18).meta["said"]
+    assert "5" in said and f"{lay.width:g}" in said, said
+    fits = RH.fitted(RH.SHARED, "round", 5, 2.0, 2.0, ID)
+    assert "said" not in RH.build("row", fits, band(fits), 18).meta
+
+
+# long stones laid along the row splay furthest, and the other cuts CC-03 named (CUTS holds the rest)
+LARGE = [("round", 6.5, 6.5), ("emerald", 6.0, 4.0), ("emerald", 8.0, 6.0), ("oval", 10.0, 8.0),
+         ("cushion", 6.0, 6.0), ("princess", 6.0, 6.0), ("pear", 8.0, 5.0), ("marquise", 10.0, 5.0)]
 
 
 def test_large_stones_held():
@@ -102,6 +123,24 @@ def test_the_agent_page():
         assert any(element in p["match"] and "engine/cad/row_head.py" in p.get("tools", []) for p in parts), element
 
 
+def test_claw_tips_stand_as_high_as_the_trade_rule():
+    """Over each girdle, in its own stone's frame, a row's claws stand where a one-stone claw would
+    (seat_rules.prong_tip_set): measured on the finished metal. They stood up to 1.3 mm short of it (CC-03)."""
+    for shape, size, n in (("round", 2.5, 7), ("round", 5.5, 3), ("round", 8.0, 3)):
+        lay = RH.layout(RH.SHARED, shape, n, size, size, ID)
+        asm, metal = ring(lay)
+        pr = H.proportions(shape, size)
+        rule = H.retainer_top(size, pr["girdle"] / 2, 2 * RH.holder_radius(lay, 18)) - pr["girdle"] / 2
+        verts = np.asarray(metal.to_mesh().vert_properties)[:, :3]
+        for stone in asm.stones():
+            up = np.asarray(stone.direction, float)
+            rel = verts - np.asarray(stone.position, float)
+            height = rel @ up
+            near = np.linalg.norm(rel - height[:, None] * up, axis=1) < lay.pitch / 2 + RH.holder_radius(lay, 18)
+            over = float(height[near].max()) - pr["girdle"] / 2
+            assert abs(over - rule) < 0.06, (size, round(over, 3), round(rule, 3))
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -119,13 +158,7 @@ def test_recorded_rings():
 
 
 def test_too_large_for_the_count():
-    with warnings.catch_warnings(record=True) as told:
-        warnings.simplefilter("always")
-        lay = RH.fitted(RH.SHARED, "emerald", 6, 7.0, 5.0, ID)
-    assert any("7 x 5 mm asked" in str(w.message) for w in told), [str(w.message) for w in told]
-    meta = RH.build("row", lay, band(lay), 18).meta
-    assert meta["asked_mm"] == (7.0, 5.0) and meta["built_mm"] == (lay.row_mm, lay.across_mm) and lay.note == meta["note"]
-    assert RH.fitted(RH.SHARED, "round", 3, 3.0, 3.0, ID).note == ""
+    lay = RH.fitted(RH.SHARED, "emerald", 6, 7.0, 5.0, ID)
     assert len(lay.seats) == 6 and lay.half_deg <= RH.ROW_FIT_DEG and abs(lay.row_mm / lay.across_mm - 1.4) < 0.01, lay
     try:
         RH.fitted(RH.SHARED, "round", 60, 3.0, 3.0, ID)
@@ -140,7 +173,10 @@ if __name__ == "__main__":
     test_every_cut()
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
+    test_stepped_down_stones_are_said()
+    test_a_bar_past_the_finger_is_refused()
     test_large_stones_held()
     test_the_agent_page()
+    test_claw_tips_stand_as_high_as_the_trade_rule()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")

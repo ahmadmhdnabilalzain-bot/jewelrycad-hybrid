@@ -493,6 +493,8 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
                        material=(own[0].get("material") if own else None) or "diamond", name=e["name"],
                        edge=_edge_radius(e, H.HALO_EDGE_MM),
                        gap=_halo_gap(centre_el, karat), count=len(own) or None)
+    if "said" in part.meta:  # the design's stones are counted: a halo short of them is another ring (CC-07)
+        raise PlanGap(f"{e['name']}: {part.meta['said']}")
     return H.place(part, centre_frame)
 
 
