@@ -259,6 +259,46 @@ def test_broken_and_cut_tool_calls_never_run():
         assert 'refusal' in j.run()['why']
 
 
+def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
+    """AG-14: the coarse reader and the judge, each stop reason."""
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    same = text(json.dumps({'worst': 'nothing', 'workmanship': 'nothing', 'elements': [
+        {'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]}))
+    thought = {'content': [{'type': 'thinking', 'thinking': '', 'signature': 's'}], 'stop_reason': 'max_tokens', 'usage': {}}
+    bad = {'max_tokens': thought, 'cut json': text('{"worst":', 'max_tokens'),
+           'schema': text('x', 'schema_enforcement_failed'), 'refusal': text('', 'refusal')}
+    try:
+        for name, answer in bad.items():
+            tries = 1 if name == 'refusal' else 2
+            with tempfile.TemporaryDirectory() as d:
+                j, client = job(d, [call('write', path='build.py', text=BUILD % 17.35), call('coarse_look'),
+                                    *[answer] * tries, call('stop', reason='unsafe', needed='x')])
+                assert j.run()['status'] == 'cannot_be_made', (name, j.run())
+                told = client.requests[-1]['messages'][-1]['content'][0]
+                assert told['is_error'] and 'reader' in told['content'][0]['text'], (name, told)
+            with tempfile.TemporaryDirectory() as d:
+                j, client = job(d, [call('hand_over', notes='x'), *[answer] * tries, call('stop', reason='unsafe', needed='x')])
+                (j.bench / 'build.py').write_text(BUILD % 17.35)
+                (j.bench / 'reading.yaml').write_text(READING)
+                out = j.run()
+                assert out['status'] == 'cannot_be_made', (name, out)
+                told = client.requests[-1]['messages'][-1]['content'][0]
+                assert told['is_error'] and 'judge' in told['content'][0]['text'], (name, told)
+        for name in ('max_tokens', 'cut json', 'schema'):                 # asked again, the answer counts
+            with tempfile.TemporaryDirectory() as d:
+                j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same])
+                (j.bench / 'build.py').write_text(BUILD % 17.35)
+                (j.bench / 'reading.yaml').write_text(READING)
+                assert j.run()['status'] == 'delivered', (name, j.run())
+                asked = [r['max_tokens'] for r in client.requests[1:3]]
+                assert asked == ([32_000, 32_000] if name == 'schema' else [32_000, 64_000]), (name, asked)
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_the_fallback_model_gets_no_thoughts_of_the_first():
     first = [{'type': 'thinking', 'thinking': '', 'signature': 'a'}, {'type': 'text', 'text': 'so far'},
              {'type': 'tool_use', 'id': 'x', 'name': 'ask', 'input': {}}]

@@ -11,7 +11,8 @@ import json
 from bench import coarse_look, judging
 import preprocess
 
-from .workshop import picture
+from .model import NoAnswer
+from .workshop import ToolError, picture
 
 SCHEMA = {
     'type': 'object', 'additionalProperties': False, 'required': ['elements', 'worst', 'workmanship'],
@@ -22,16 +23,33 @@ SCHEMA = {
                                                          'crossing where it should not, sharp on the skin), or "nothing"'}}}
 
 
+def _finished(who: str, model, content: list[dict], system: str, **how) -> list[str]:
+    """The texts of one finished answer. An answer that cannot be used is a tool's error, so the job goes on; only the
+    end of the job's time goes through."""
+    try:
+        got = model.say([{'role': 'user', 'content': content}], system, **how)
+        if got['stop_reason'] != 'end_turn':
+            raise NoAnswer(got['stop_reason'], got['stop_reason'])
+    except NoAnswer as e:
+        if e.reason == 'time':
+            raise
+        raise ToolError(f'the {who} gave no usable answer ({e}); nothing is wrong with your files') from e
+    return [b['text'] for b in got['content'] if b['type'] == 'text']
+
+
 def _reading(model, content: list[dict]) -> dict:
-    got = model.say([{'role': 'user', 'content': content}], judging.card(), schema=SCHEMA, max_tokens=32_000)
-    said = json.loads(next(b['text'] for b in reversed(got['content']) if b['type'] == 'text'))
+    texts = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000)
+    try:
+        said = json.loads(texts[-1])
+    except (IndexError, ValueError) as e:
+        raise ToolError(f'the judge gave no usable answer ({e!r:.200}); nothing is wrong with your files') from e
     return said | {'same_piece': judging.verdict(said['elements'])}
 
 
 def coarse(model, sheet: dict) -> str:
     """One reader's words on a rough build. sheet: the picture block of bench.coarse_look's sheet. Nothing is tallied."""
-    got = model.say([{'role': 'user', 'content': [sheet]}], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
-    return '\n'.join(b['text'] for b in got['content'] if b['type'] == 'text').strip() or 'The reader said nothing.'
+    texts = _finished('coarse reader', model, [sheet], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
+    return '\n'.join(texts).strip() or 'The reader said nothing.'
 
 
 def judge(model, photo, pictures: dict, facts: dict) -> dict:
