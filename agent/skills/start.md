@@ -16,7 +16,7 @@ makes separately, write them into `elements.yaml` (the template says how), and r
 3. **Elements:** `wire` (points along the middle, `width_px`), `plate` and `dome` (outline, `holes`), `stones` (the
    outline of one field: the stones in it are found, `bench.stones_on_photo`; where some are missed or wrong, add
    `marked: [[[x1,y1],[x2,y2]], ...]`, the two ends of every stone's long axis read off `stones_on_photo.enlarged`. Where start.md asks "polished beads or stones?", answer it there with
-   `marked:` or `beads: true`), `hoop` (the band the ring camera found,
+   `marked:` or `beads: true`). With `marked:` give `table:` and `claws:` too (agent/skills/stones.md), `hoop` (the band the ring camera found,
    no points). Count what you see; give each a name. Round a finger, `plate`, `dome` and `wire` lie on the head's top
    plane or on the plane across the finger, whichever the camera sees better (column `plane` of the table).
    - **Heights from the photo's own symmetry** (large forms only, 100 mm and up: see [measuring](measuring.md); flat piece, mirrored or repeating, seen 20 deg or more aside; `camera:` with

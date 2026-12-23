@@ -516,6 +516,41 @@ def test_the_comparison_names_what_it_lacks():
     _refuses('not round', lambda: K.built(OUTLINE, PLATE, [Stone('oval', (2., 1.), (0, 0, 0))], CAM))
 
 
+def _across(x, y, d):
+    return [(x - d / 2, y), (x + d / 2, y)]
+
+
+def test_a_white_seat_read_as_stone_is_caught_by_the_pitch():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    xs = [150, 191.5, 233]                                   # 2.0 mm stones, 0.075 mm apart, 20 px per mm
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 50) for x in xs], px_per_mm=20)       # each edge read 25 % wide
+    assert np.allclose(got.seen_px, 40), got.seen_px
+    assert got.doubt == 'size uncertain: 2.0 to 2.5 mm (3 of 3 stones)', got.doubt
+
+
+def test_two_measures_that_agree_give_a_melee_size_and_no_doubt():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 41) for x in (150, 191.5, 233)], px_per_mm=20)
+    assert np.allclose(got.seen_px, 40) and not got.doubt, (got.seen_px, got.doubt)
+
+
+def test_a_lone_stone_is_bounded_by_its_table_and_claw_tips():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    edge = [_across(200, 200, 123)]                                               # a 5.0 mm stone, seat read with it
+    alone = S.marked(photo, OUTLINE, edge, px_per_mm=20)
+    assert alone.doubt == 'size uncertain: one measure only, 6.2 mm (1 of 1 stones)', alone.doubt
+    table = S.marked(photo, OUTLINE, edge, px_per_mm=20, table=[_across(200, 200, 57)])
+    assert np.allclose(table.seen_px, 100) and table.doubt == 'size uncertain: 5.0 to 6.2 mm (1 of 1 stones)', table.doubt
+    claws = S.marked(photo, OUTLINE, [_across(200, 200, 90)], px_per_mm=20, claws=[_across(200, 200, 96)])
+    assert np.allclose(claws.seen_px, 96) and not claws.doubt, (claws.seen_px, claws.doubt)
+
+
+def test_stones_far_apart_are_no_row():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 40) for x in (100, 250)], px_per_mm=20)
+    assert np.allclose(got.seen_px, 40) and 'one measure only' in got.doubt, got.doubt
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

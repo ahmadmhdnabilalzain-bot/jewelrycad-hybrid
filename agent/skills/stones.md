@@ -263,6 +263,13 @@ stone on white metal, and a field whose circles do not sit on its stones:
 
 `found` is used like the finder's (`seen_mm`, `bench.stones_compare`). Mark the girdle, not the seat or a white rim round
 it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
+
+**Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), and per stone, where it shows, `table=` (two
+ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). In a row the pitch less the gap
+(0.075 mm) is the second measure; a lone stone has its table (0.57 of it) and claws. More than 8 % apart, or only one
+measure: `doubt` says "size uncertain: A to B mm". `bench.start` passes it (keys `marked`, `table`, `claws`) to
+`start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
+
 The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 
 | Photos | Stones | Found | Missed | False |

@@ -242,7 +242,7 @@ def join(solids) -> trimesh.Trimesh:
     return _mesh(m3d.Manifold.batch_boolean(made, m3d.OpType.Add), 'build')
 
 
-def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
+def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float) -> list[dict]:
     out, names = [], set()
     for e in spec['elements']:
         name, shape = str(e.get('name', '')), e.get('shape')
@@ -259,11 +259,14 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             made['stones'] = []
             part['read'] = 'decided: polished beads, no stones'
         elif shape == 'stones':
-            got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked']) if 'marked' in e
+            got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked'], px_per_mm, e.get('table'), e.get('claws'))
+                   if 'marked' in e
                    else stones_on_photo.find_stones(np.asarray(cut), e['points']))
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why
+            if got.doubt:
+                part['doubt'] = got.doubt
             if got.ask:
                 part['ask'] = got.ask
         p = np.asarray(part['points'], float)
@@ -276,6 +279,8 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
     kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
     kept.setdefault('design', 'design')
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
+    remarks = tuple(f"{p['name']}: {p['doubt']}; confirm the stone sizes with the customer" for p in parts if 'doubt' in p)
+    told = f', remarks={remarks!r}' if remarks else ''                       # printed on the spec sheet
     body = ['"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""',
             'import numpy as np', '', 'from bench import camera, start', 'from bench.piece import Piece',
             'from bench.checklist import Order', '',
@@ -290,7 +295,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
                        for p in drawn)
     metal = ', '.join(f"part_{p['name']}(photo)" for p in drawn if p['shape'] != 'stones')
     body += ['def parts(photo):', '    from bench.live import Part', f'    return [{listed}]', '', '',
-             'def build(photo):', f'    return Piece(start.join([{metal}]), [], Order(**{kept!r}), camera_of(photo), [])', '']
+             'def build(photo):', f'    return Piece(start.join([{metal}]), [], Order(**{kept!r}), camera_of(photo), []{told})', '']
     return '\n'.join(body)
 
 
@@ -345,7 +350,7 @@ def start(folder) -> dict:
             turned = 'mark the camera (`camera: ring:` in elements.yaml). Until then this is a flat draft in the photo\'s plane'
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
-    parts = _parts_of(spec, cut)
+    parts = _parts_of(spec, cut, cam.px_per_mm)
     depth_lines = []
     if spec.get('depth'):
         if not marks or 'ring' in marks or not marks.get('focal_px'):
@@ -397,6 +402,8 @@ def start(folder) -> dict:
     loose = sum((patches == i).sum() > .001 * mask.sum() for i in range(1, n + 1)) - 1
     if question:
         lines += [f'**Ask first: {question}.**', '']
+    for p in (q for q in parts if 'doubt' in q):
+        lines += [f"**Ask the customer: {p['name']}: {p['doubt']}.**", '']
     for p in (q for q in parts if 'ask' in q):
         lines += [(f"**Decide and write down: {p['name']}: {p['ask']}** Look at `stones_on_photo.enlarged`. In elements.yaml give "
                    'it `beads: true` (and draw the beads as a plate or dome), or `marked:` with every stone.'), '']

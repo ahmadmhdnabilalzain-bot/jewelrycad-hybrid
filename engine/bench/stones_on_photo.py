@@ -24,6 +24,7 @@ from dataclasses import dataclass, replace
 
 import numba as nb
 import numpy as np
+import seats
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.fft import irfft2, next_fast_len, rfft2
@@ -83,6 +84,7 @@ class Found:
     confidence: np.ndarray
     why: str
     upto_px: np.ndarray | None = None          # set by find_stones; None on a Found put together by a caller
+    doubt: str = ''                            # hand marks: the two measures differ, for the order's questions and the sheet
     ask: str = ''                              # what the photo cannot say, for the agent to decide and write down
     ceiling_only: bool = False                 # each size may be far over the stone's: seen_mm gives no number
 
@@ -630,9 +632,44 @@ def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
     return im
 
 
-def marked(rgba: np.ndarray, outline_px, ends) -> Found:
+GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in place 0.10 (CIP-029/030)
+AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
+
+
+def _checked_size(at: np.ndarray, edge: np.ndarray, px_per_mm: float, table, claws) -> tuple[np.ndarray, str]:
+    """Each hand-marked edge held against a second measure: the pitch to the neighbours in a row, the table facet, the
+    claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. Returns the
+    sizes in px (a melee size where one lies in the range) and what is uncertain."""
+    sizes, unsure = edge.copy(), []
+    for i, p in enumerate(at):
+        far = np.linalg.norm(at - p, axis=1)
+        like = (np.maximum(edge, edge[i]) < 1.3 * np.minimum(edge, edge[i])) & (far < 1.5 * np.maximum(edge, edge[i]))
+        like[i] = False
+        second = [np.sort(far[like])[:2].mean() - GIRDLE_GAP_MM * px_per_mm] if like.any() else []
+        if table is not None and table[i] is not None:
+            second.append(np.linalg.norm(np.subtract(*np.asarray(table[i], float))) / seats.GEM['table'])
+        least = 0 if claws is None or claws[i] is None else np.linalg.norm(np.subtract(*np.asarray(claws[i], float)))
+        values = [edge[i], *second]
+        if least > min(values):
+            values.append(least)
+        lo, hi = max(min(values), least) / px_per_mm, max(values) / px_per_mm
+        best = np.clip((np.median(second) if second else edge[i]) / px_per_mm, lo, hi)
+        melee = [m for m in seats.MELEE_MM if lo - .025 <= m <= hi + .025]
+        sizes[i] = (min(melee, key=lambda m: abs(m - best)) if melee else best) * px_per_mm
+        if len(values) == 1 or max(values) > AGREE * min(values):
+            unsure.append((min(values) / px_per_mm, max(values) / px_per_mm, len(values) == 1))
+    if not unsure:
+        return sizes, ''
+    lo, hi = min(u[0] for u in unsure), max(u[1] for u in unsure)
+    said = f'one measure only, {hi:.1f} mm' if all(u[2] for u in unsure) else f'{lo:.1f} to {hi:.1f} mm'
+    return sizes, f'size uncertain: {said} ({len(unsure)} of {len(at)} stones)'
+
+
+def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None) -> Found:
     """Stones a person marked, the same `Found` as `find_stones` gives: look at them with `over_photo`. ends: (n, 2, 2),
-    per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises."""
+    per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises.
+    px_per_mm: the camera's; with it each edge is held against a second measure (`_checked_size`) and `doubt` says what
+    is uncertain. table, claws: per stone, the two ends of the table facet, of the inner tips of two facing claws; or None."""
     _, poly = _checked(rgba, outline_px)
     pairs = np.asarray(ends, float)
     if pairs.ndim != 3 or pairs.shape[1:] != (2, 2) or not len(pairs):
@@ -646,7 +683,14 @@ def marked(rgba: np.ndarray, outline_px, ends) -> Found:
     for i, j in cKDTree(at).query_pairs(across.max()):
         if np.linalg.norm(at[i] - at[j]) < (across[i] + across[j]) / 4:
             raise ValueError(f'stones_on_photo.marked: marks {i} and {j} are on the same stone')
-    return Found(at, across, np.ones(len(at)), f'{len(at)} stones marked by hand', across)
+    why = f'{len(at)} stones marked by hand'
+    if px_per_mm is None:
+        return Found(at, across, np.ones(len(at)), why, across)
+    for name, extra in (('table', table), ('claws', claws)):
+        if extra is not None and len(extra) != len(at):
+            raise ValueError(f'stones_on_photo.marked: {len(extra)} {name} marks for {len(at)} stones, give None where none')
+    sizes, doubt = _checked_size(at, across, px_per_mm, table, claws)
+    return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt)
 
 
 def over_photo(rgba: np.ndarray, found: Found, outline_px, scale: float = 2.0) -> Image.Image:

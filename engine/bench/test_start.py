@@ -123,7 +123,9 @@ def test_stones_marked_by_hand_are_taken_as_marked():
         (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
             {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
         part = start.start(folder)['parts'][0]
-        assert part['args']['stones'] == [[275.0, 190.0, 30.0]] and 'by hand' in part['read'], part
+        assert 'by hand' in part['read'], part
+        assert '**Ask the customer: field: size uncertain: one measure only' in (folder / 'start.md').read_text()
+        assert "remarks=('field: size uncertain: one measure only" in (folder / 'build.py').read_text()
 
 
 def test_beads_or_stones_is_asked_by_name_until_it_is_answered():
