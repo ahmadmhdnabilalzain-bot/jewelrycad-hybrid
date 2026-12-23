@@ -566,7 +566,7 @@ def test_the_sign_off_hears_the_readings_elements():
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
-            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
             assert rep['accepted'] and heard == [['shank.plain']] * 2, (rep['reasons'], heard)    # each weight is signed with it
