@@ -432,3 +432,13 @@ bead a margin (hash to 12 about 16:30), then makes the gate exact. The lead's ow
 settled before a piece passes, in the code too (10). No bar between Arabic letters that do not join; name plates stay refused until new readers accept a new sheet (craft).
 **Judges of the head** (archived, for a new sheet use fresh ones): session_013JoX2fjJSqkyWBuz7ZosZV, session_013JoX2focQTyA4QE7N4yg53.
 **#116:** two more photos for the founder's own test (13 now); given in the coordinating session's chat, not in git, nobody opens them before the confirmation of #97.
+
+**16:20 UTC. First tip = 12's `f500ac1a`** (4360ba8c plus two test fixtures: a thin band as the case without a light version, a 3DM in the locket's made-up hand-over; no assertion weaker). Tests on it: all files nothing of 08's touches are green
+(61 split between 12 and the lead, one of each side still running), test_jeweller 40 of 40 (39, plus the mended one run alone). Missing: 08's bead margin 0.083 mm (about 16:50; no stone left out silently: larger beads, better places, pitch, else
+refused by number), then 15 files only: pave_held, pave_groups, surface_pave, surface_pave_batch, sculpt_pave, single_seats, main_stone, pave_args, petals, parts, seat_detect, bench/test_pave, job, handed_over, bench_finished.
+The whole suite (about 14.6 h in one line) runs once, on the final tip, dealt over about 8 machines (12 writes the plan in `analysis/ci`).
+**Second tip = 28's `31ee9082` + `9620d8d5`.** Red there: the lighter version of a plain 1.7 mm band (printer turn 5.03 against 5.0, seen since PC-10 reads stricter, which is right); 28 cuts the scoop finer. 01 with the pool joins it if green by 17:30, else third tip.
+A test that turns red because the product answers differently is reported with the reason, never rewritten to go round it.
+**Third tip, new hashes:** 04 a075b6b4 (free wires), 24 fcea9eae (angle not proven is said on the sheet), 27 d2f6d486 (flow count steady when turned; 04's yes missing), 30 #114 started. A length read off the photo carries the error of its unproven direction;
+over 2 % on a deciding size it is an open line. Open planted faults: stone missing, wire 0.12 at its root (04), beads on one side, stone on two beads (08).
+**Knowledge pool `66f36d36`** (all writers' pages, one red: enamel line, 01). Decision table: five sessions write their rows, the pool edits. New: stones e368831, heads and carving depths 26c955d, styles b0f882a (examples being built and checked). Then C numbers, freeze, exam round 4.
