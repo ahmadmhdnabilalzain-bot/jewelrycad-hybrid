@@ -10,7 +10,8 @@ A Claude session plays the agent. No runner change, no model call:
 1. The app's build ends as `finalizing` (or the lead starts it by hand).
 2. `contract.py prepare --run-id R --job-dir D` writes the agent's job folder `D` from the app's order.
 3. The session works `D` with the jeweller workshop and hands over (`engine/jeweller`).
-4. `contract.py deliver --run-id R --job-dir D` checks `D` and sends it to the app.
+4. `engine/handed_over.py D [--version lightest]` draws the catalogue renders, on any machine with Blender.
+5. `contract.py deliver --run-id R --job-dir D` checks `D` and sends it to the app.
 
 Later the runner does step 3 itself. The adapter reads only the folder, so it does not care who made it.
 
@@ -35,8 +36,9 @@ A field that cannot be mapped is an error, never dropped.
 |---|---|---|
 | `deliverables` stl, 3dm, pdf | `standard/` or `lightweight/` | the ordered version |
 | the other version's files, `FACTORY.md`, `sheet.png` | try folder | uploaded now; the app cannot show them until WB-03 |
-| `weights` | both STL volumes × density (`weight.exact`) | 14k to 22k; `recommended` = standard, `lightest` = lightweight, absent if there is none |
-| `renders`, `renders_metal_only` | delivered STL + its stone manifest, `render.render_job` | same renderer and 6-view floor as today |
+| `weights` | both STL volumes × density (`weight.exact`) | 14k to 22k; `recommended` = standard, `lightest` = lightweight; **both are owed**, a folder without one is refused with `lightweight_reason` |
+| `renders`, `renders_metal_only` | the delivered STL + stone placements, `render.render_job`, 4000 px | until they exist `deliver` refuses and the order stays `finalizing` |
+| `comparison_*.png` | the hand-over's six `pictures/` | to compare only, never sold as renders |
 | `checks.castable` | `sign_off.json` of the delivered version | the checker's own record |
 
 Refused, with the reason, before anything is uploaded: a folder whose `order.json` differs from the app's order; a
@@ -48,8 +50,8 @@ missing file; a sign-off that is not castable; a weight that does not match the 
 |---|---|
 | `delivered` | `done` |
 | `needs_better_photo` | `needs_attention` with `needed` as the reason |
-| `standard_only`, `not_finished` | `finalizing` |
-| `cannot_be_made` | `finalizing` with `needed` in `message`; the app has no end state for it yet (WB-02) |
+| `standard_only` | `finalizing`; the message says the lighter version is owed |
+| `not_finished`, `cannot_be_made` | `cannot_be_made`: the app treats it as `finalizing` plus an urgent alert; `needed` is for us, never shown (founder row 50; payload agreed with slice 13) |
 
 Each wish is answered `{text, applied, note}` in `handover.json` `changes`. No answer counts as not applied. If no wish
 of the latest request can be applied, the report is `unchanged` and the customer keeps the design.
@@ -81,5 +83,9 @@ in `handed_over` before they are bought.
 
 ## Not solved here
 
-Catalogue renders take far longer than the hour on 4 cores (`analysis/LAUNCH_GATE.md`): today's path has the same
-limit. The seconds will be measured in step 2.
+The renders' time. Measured on 4 cores, one view of the one-stone test ring: 505 s at 3000 px, 854 s at 4000 px. A
+delivery is 16 views per version: about 3.8 hours (2.2 at 3000 px), far over the founder's hour (row 72). A GPU is the
+founder's decision.
+
+Still to come: hashes of the signed-off files and the checked order in `handover.json`, so that a swapped file or an
+edited `order.json` is refused (asked of slice 01).
