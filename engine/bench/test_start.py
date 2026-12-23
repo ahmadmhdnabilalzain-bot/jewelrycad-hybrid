@@ -555,6 +555,12 @@ def test_a_draft_claims_no_stone_count_of_the_photo():
         assert 'photo_stones' in (folder / 'start.md').read_text()
 
 
+def test_a_drafted_band_says_its_width_and_thickness_were_not_measured():
+    band = [{'name': 'band', 'shape': 'hoop', 'args': {}}]
+    assert any('were not measured' in line for line in start.unfinished(band, 'the camera'))
+    assert not any('were not measured' in line for line in start.unfinished([], 'the camera'))
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q

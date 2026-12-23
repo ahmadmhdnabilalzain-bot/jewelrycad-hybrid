@@ -228,6 +228,48 @@ def check_photo(folder: Path, r: Real) -> None:
     assert abs(cam.band['width_mm'] / r.width - 1) < 0.15, cam.band
 
 
+def drawn_band(bore: float, width: float, thick: float, comfort: float, dist: float, size: int = 1500):
+    """A plain ring of known sizes and its cut-out, drawn here and not by the camera's own band model: the inner face is a
+    circular arc `comfort` mm deep, the outside edges are rounded. -> (mask, the true camera, head foot, head top)."""
+    tilt, turn = np.radians((58, 35))
+    y = np.array([np.sin(tilt) * np.cos(turn), np.sin(tilt) * np.sin(turn), np.cos(tilt)])
+    z = np.array([-np.sin(turn), np.cos(turn), 0.0])
+    true = camera.Camera(np.stack([np.cross(y, z), y, z], 1), dist, .66 * size / (bore + 2 * thick) * dist,
+                         size / 2, size / 2, size, size)
+    across = np.linspace(-width / 2, width / 2, 12)
+    radius = ((width / 2) ** 2 + comfort ** 2) / (2 * max(comfort, 1e-6))
+    inner = radius - np.sqrt(radius ** 2 - across ** 2)
+    outer = thick - .35 * (1 - np.sqrt(np.clip(1 - (2 * across / width) ** 2, 0, 1)))
+    section = [*zip(across, inner), *zip(across[::-1], outer[::-1])]
+    turns = np.linspace(0, 2 * np.pi, 241)
+    loops = [true.project(np.stack([(bore / 2 + h) * np.sin(turns), np.full_like(turns, a),
+                                    (bore / 2 + h) * np.cos(turns)], 1))[0] for a, h in section]
+    im = Image.new('L', (2 * size, 2 * size))
+    draw = ImageDraw.Draw(im)
+    for u, v in zip(loops, loops[1:] + loops[:1]):
+        for k in range(len(turns) - 1):
+            draw.polygon([tuple(2 * u[k]), tuple(2 * u[k + 1]), tuple(2 * v[k + 1]), tuple(2 * v[k])], fill=255)
+    foot, top = true.project(np.array([[0, 0, bore / 2 + thick], [0, 0, bore / 2 + thick + 3]]))[0]
+    return np.asarray(im.resize((size, size), Image.BOX)) > 127, true, foot, top
+
+
+def band_errors(bore: float, width: float, thick: float, comfort: float, dist: float) -> dict:
+    """Fitted over true: the size of a millimetre where the head stands (a stone's size), the band's width and thickness."""
+    mask, true, foot, top = drawn_band(bore, width, thick, comfort, dist)
+    got = camera.fit_ring(mask, bore, foot, top)[0]
+    head = np.array([[0, 0, bore / 2 + thick + 3]])
+    local = [c.focal / (c.dist - c.project(head)[1][0]) for c in (got, true)]
+    return dict(stone=local[0] / local[1], width=got.band['width_mm'] / width, thickness=got.band['thickness_mm'] / thick)
+
+
+def test_a_drawn_rings_scale_is_read_within_three_per_cent():
+    """A stone's size follows from the scale. NOT MET, and not asserted: the lead's same 3 % for the band's width and
+    thickness. On these rings they are up to 6 % and 14 % off; one outline barely tells thickness from comfort fit."""
+    for case in ((16.0, 2.8, 1.2, 0.0, 250), (17.1, 2.0, 1.4, 0.3, 250), (18.0, 2.6, 1.25, 0.3, 400)):
+        got = band_errors(*case)
+        assert abs(got['stone'] - 1) <= .03, (case, {k: round(float(v), 3) for k, v in got.items()})
+
+
 if __name__ == '__main__':
     jobs = [(n, f, ()) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
     if len(sys.argv) > 1:

@@ -781,6 +781,8 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
                f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
              '- the stones on the photo are not counted: write `Piece.photo_stones` (`[]` for none), or hand-over refuses',
+             *(['- the band\'s width and thickness come from one outline and were not measured: they can be 15 % or more '
+                'off (shoulders most). Ask the customer, or take them from a second view'] if any(p['shape'] == 'hoop' for p in parts) else []),
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
               'if its back is open (ask, or a photo of the back), `back: hollow`'
