@@ -199,8 +199,7 @@ NOT_IT = {"محمد": "محمر", "زينب": "زينت", "خديجة": "حدي�
 SCRIPTS = ("naskh", "kufic", "ruqah", "nastaliq")
 PLATE = {"naskh": 4.0, "kufic": 4.0, "ruqah": 4.0, "nastaliq": 4.5}      # raised and engraved letter height
 CUT_OUT = ("naskh", "kufic")                                             # the scripts offered as a cut-out plate
-# in kufic these would hang a dot on a pin long enough to read as an alif
-LONG_PIN = ("زينب", "زكرياء")
+KUFIC_PLATE = ("محمد",)                                                   # no dots: the others are refused in kufic
 
 
 def alif(script):
@@ -216,14 +215,60 @@ def test_scripts(tmp):
         for name in NAMES:
             for mode in ("raised", "engraved"):
                 check(L.lettered_plate(name, mode, font=script, height=PLATE[script]), (NOT_IT[name],), tmp)
-            if script in CUT_OUT and not (script == "kufic" and name in LONG_PIN):
+            if script in CUT_OUT and (script != "kufic" or name in KUFIC_PLATE):
                 p = L.name_plate(name, font=script)
                 mesh, _ = check(p, (NOT_IT[name],), tmp)
                 assert not added_strokes(mesh, p), (script, name, added_strokes(mesh, p))
+                assert_seated(p)
+                assert_sawn(p)
             else:
                 refused(f"{script} {name} cut out", lambda name=name, script=script: L.name_plate(name, font=script),
-                        "read as a stroke" if script in CUT_OUT else script)
+                        "dots" if script in CUT_OUT else script)
             print(f"{script} {name}: ok")
+
+
+def assert_seated(p):
+    """Every dot and accent melts into its own letter: each joined piece is one patch of the font's strokes, and the
+    only added bars run level between letters."""
+    for text, mask in p.strokes.pieces:
+        assert ndi.label(mask, np.ones((3, 3)))[1] == 1, (p.text, text, "a dot stands apart")
+    assert all(angle <= L.SLANT for length, angle in p.strokes.bars if length > L.TOUCH), (p.text, p.strokes.bars)
+    letters = p.strokes.letters     # no spike: nothing reaches far past where a round of the stroke's width fits
+    round_end = ndi.binary_opening(letters, SD._disk(int(0.5 * p.style.stroke / L.PITCH)))
+    out = ndi.distance_transform_edt(~round_end)[letters & ~round_end] * L.PITCH
+    assert not out.size or out.max() <= 0.5 * p.style.stroke + 2 * L.PITCH, (p.text, "a spike", float(out.max()))
+    U, V = p.strokes.grid.centres()
+    outer = L.EYE_HOLE_R + L.EYE_WALL
+    for u, v in p.strokes.bails:     # a loop bites at most 0.45 into a letter, and never a dot or an open eye
+        r = np.hypot(U - u, V - v)
+        assert outer - 0.45 <= r[p.strokes.letters].min() <= outer, (p.text, "loop on the letter", r[p.strokes.letters].min())
+        assert not p.strokes.marks.any() or r[p.strokes.marks].min() > outer, (p.text, "a loop touches a dot")
+        eyes = ndi.binary_fill_holes(p.strokes.letters) & ~p.strokes.letters
+        assert not eyes.any() or r[eyes].min() > outer, (p.text, "a loop covers an eye")
+
+
+def assert_sawn(p):
+    """A goldsmith's outline on the plate as built: no opening under the least, no inside corner a file cannot work."""
+    metal = p.strokes.letters | p.strokes.joints
+    lab, n = ndi.label(ndi.binary_fill_holes(metal) & ~metal)
+    inside = ndi.distance_transform_edt(lab > 0)
+    for k in range(1, n + 1):
+        width = 2 * inside[lab == k].max() * L.PITCH
+        assert width >= L.GAUGES["cut_out"].eye - L.PITCH, (p.text, "an opening", round(float(width), 2))
+    for k, (_, piece) in enumerate(p.strokes.pieces):     # a dot is never welded to a neighbouring letter
+        dots = piece & p.strokes.marks
+        others = np.logical_or.reduce([m for j, (_, m) in enumerate(p.strokes.pieces) if j != k]
+                                      or [np.zeros_like(piece)]) & ~piece
+        if dots.any() and others.any():
+            gap = ndi.distance_transform_edt(~dots)[others].min() * L.PITCH
+            assert gap > 2 * L.NOTCH, (p.text, "a dot and the next letter", round(float(gap), 2))
+    if p.text == "زكرياء":
+        assert n == 2, (p.text, "only the two bail holes: the hamza's mouth and the letters stay open", int(n))
+    r = round(L.NOTCH / L.PITCH) - 1
+    left = ndi.binary_closing(np.pad(metal, r + 2), SD._disk(r))[r + 2:-r - 2, r + 2:-r - 2] & ~metal
+    bits, n = ndi.label(left)
+    worst = max(ndi.sum(left, bits, range(1, n + 1)), default=0) * L.PITCH ** 2
+    assert worst <= 0.02, (p.text, "an inside corner under the radius", round(float(worst), 3))
 
 
 def added_strokes(mesh, p):
@@ -244,7 +289,12 @@ def test_added_strokes(tmp):
     for name in ("Sara", "José", "Zoë", "Fatima", "1989", f"Sara {SARA}"):
         p = L.name_plate(name)
         assert not added_strokes(from_stl(p.solid, tmp), p), name
-    assert len(L.name_plate("فاطمة").strokes.bars) == 2, "the two dots of ة hang on one pin, the dot of ف on another"
+        assert_seated(p)
+    z = L.name_plate("زكرياء").strokes
+    (_, hamza), (_, alef) = z.pieces[:2]
+    assert (hamza & alef).any(), "the hamza sits on the alef's foot"
+    # zay-kaf, and ra-ya, which the ya's dots hold apart: nothing else is bridged
+    assert len(z.bars) == 2 and min(length for length, _ in z.bars) <= 0.6, z.bars
     p = L.name_plate("Sara")
     u0, (u1, v1) = p.strokes.grid.lo[0], p.strokes.grid.lo + np.array(p.strokes.grid.shape[::-1]) * L.PITCH
     bridge = m3d.Manifold.cube((8, p.top, 0.8), True).rotate((0, 45, 0)).translate(((u0 + u1) / 2, -p.top / 2, v1 - 1))

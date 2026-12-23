@@ -27,6 +27,19 @@ The photo is the order; a canon only fills what the photo hides or blurs. Lines 
   it as one solid mass, then comb strands into it.
 - **Skull:** flat teeth, soft planes, a bare rim round the jaw (`agent/pieces/CB06`).
 
+## Children, and checks in thirds and fifths
+
+- **Face, front:** hairline to brow, brow to nose base and nose base to chin are about equal; eyes near half the height of
+  the whole head; the face is about five eye widths across, one eye width between the eyes
+  ([drawing guide](https://www.thedrawingsource.com/figure-drawing-proportions.html), excerpt). Use to check a model, the
+  photo's face wins. **Mistake:** eyes set high, a small skull. **Mend:** drop the eyes, grow the cranium.
+- **Child:** larger head on the body, high forehead, small low face; the brows, not the eyes, sit near half the head
+  ([children's proportions](https://www.oreilly.com/library/view/drawing-people-with/9781560101567/xhtml/ch13.html), excerpt).
+  **Mistake:** a small adult. **Mend:** shrink the face under a bigger skull.
+- **Hand:** from the wrist crease to the middle fingertip the palm is about 0.57 and the middle finger about 0.43
+  (computed from the means of [a firefighter survey](https://pmc.ncbi.nlm.nih.gov/articles/PMC4681492/), excerpt).
+  **Mistake:** a mitten with short stubs, or claw fingers. **Mend:** measure palm and finger on the render and reset.
+
 ## Stance
 
 - Weight on one leg: that hip rises, the shoulders tilt the other way, the free knee bends

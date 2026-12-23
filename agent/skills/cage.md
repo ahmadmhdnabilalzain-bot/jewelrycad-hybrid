@@ -86,6 +86,8 @@ Cut features before moving anything into them; two features do not share faces. 
 - **Inner relief** (mouth, fur, teeth) moves only where you traced a line on a cage loop. Fine chasing goes on afterwards
   (`bench.chase`, `bench.blender`).
 - **The delivered solid is full.** Hollow it before casting if it is heavy.
+- A fit that lands on the outline can still be a smooth lump: its error says nothing about depth or relief. Hold a known
+  width (an oblique view inflates it) and judge the bare head by eye before chasing it.
 - Proof on a museum piece, with its numbers and limits: `analysis/cage_proof/README.md`.
 
 ## Before you cut features (learned on a real head)

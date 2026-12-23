@@ -39,10 +39,12 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   one `height` gives the same alif in each. **No thuluth, no diwani, no stacked composition:** say so in the remarks;
   offer a traced drawing (`bench.rectify`, strokes checked sign by sign) only when the photo is sharp and the word is
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
-- **Cut-out plates: naskh, `script`, and some kufic.** `name_plate` refuses ruqah and nastaliq, and any word that
-  would need a slanted bridge or a long upright pin (kufic زينب, زكرياء): such metal reads as a stroke, so a wrong
-  name. Then raise or engrave it on a plate. Look at what it does add: short upright pins to dots, level bars between
-  letters that do not join.
+- **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). No pins: each dot or pair is moved
+  straight up or down over its own tooth until it melts about 0.35 into its letter. `name_plate` refuses ruqah, nastaliq,
+  dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. A stroke's
+  point is ended in a round 0.6 end, never a spike; no inside corner is under radius 0.25, a mouth too narrow
+  for that is widened to 0.5 and never filled, the two dots of a pair stay two touching lozenges; a jump ring round an eye of a 0.9 plate needs an inner diameter of 1.2. Letters
+  that do not join are linked by overlap or a level 0.8 bar at the baseline. Have someone who is not told the name read it.
 - Kufic here sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show the customer
   the render first. Nastaliq needs 4.5 mm letters.
 - Joins and baseline at 5 to 15 mm: the joins between letters are part of the stroke, as wide as it; keep one baseline
@@ -57,8 +59,8 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 | engraved | 0.4 | 0.25 | 0.35 | up to 0.5, 0.9 metal left under |
 
 Trade floors for comparison: raised text 0.3 stroke, at most 0.6 high, 0.3 apart; recessed 0.3 stroke, at most 0.5 deep
-(`metals_casting/casting_rules.csv` cast.detail.raised_text, recessed_text). Dots no smaller than the stroke is wide, and
-a clear gap between a dot and its letter, or it reads as a blot (judgement).
+(`metals_casting/casting_rules.csv` cast.detail.raised_text, recessed_text). Dots no smaller than the stroke is wide; raised and
+engraved, a clear gap between a dot and its letter, or it reads as a blot; cut out, the dot touches its letter (judgement).
 
 ## 4. Seal or not: when it is mirrored
 - **Seal or stamp** (the photo shows a sunk, reversed word, or the order says it prints wax or ink): cut it **mirrored**,
@@ -85,5 +87,18 @@ places the eyes, `bench.hanging` checks.
 ## 7. Check, and what wrong looks like
 `lettering.read_back(solid, p)["ok"]` or `words.problems`; then render flat on at the size worn and have the word read back
 by someone who is not told it. Wrong: letters separated or left to right (Arabic typed as isolated letters), a dot touching
-its letter or missing, a joint that reads as an extra letter, even-width strokes where the pen swelled, a filled eye,
+its letter (raised or engraved), on the wrong tooth or missing, a joint that reads as an extra letter, even-width strokes where the pen swelled, a filled eye,
 a mirrored word that should read, a word sitting low.
+
+## 8. Another script or a foreign sign (Chinese, Japanese, Hebrew, Cyrillic, runes, symbols)
+Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very
+font and size to be cast, and have the customer confirm it character by character before anything is made (jewellers ask
+for this before engraving: search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
+the customer's to vouch for, not yours. The tool refuses a character its font lacks: **no tool**, say so; never swap in a
+look-alike or draw the sign freehand.
+
+## 9. Smallest safe sizes
+Start from the floors of section 3; no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
+0.2 lines: <https://help.printify.com/hc/en-us/articles/39536650178193-What-are-the-design-guidelines-for-fiber-laser-engraved-jewelry>,
+search result; not a casting rule). Under the floors, enlarge the word or the piece, or drop to hand engraving after
+casting and say so. A child's piece: [wearing](wearing.md).
