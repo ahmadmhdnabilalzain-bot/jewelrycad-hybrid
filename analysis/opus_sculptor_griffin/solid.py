@@ -30,6 +30,9 @@ def field(v, f, step, lo=LO, hi=HI, band=3.):
     # exact near the skin: distance to the plane of the nearest dense sample
     q = v[f]; fn = np.cross(q[:,1]-q[:,0], q[:,2]-q[:,0]); fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
     vn = np.zeros_like(v); [np.add.at(vn, f[:,k], fn) for k in range(3)]; vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-9)
-    near = np.argwhere(far < 2.2*step); x = lo+near*step; d, i = cKDTree(v).query(x, k=6, workers=-1); w = 1/(d+.15*step)**3; w /= w.sum(1, keepdims=True)
-    s = (((x[:,None]-v[i])*vn[i]).sum(-1)*w).sum(1); s = np.sign(out[tuple(near.T)])*np.clip(np.abs(s), 1e-3, 3*step) if False else np.clip(s, -3*step, 3*step)
-    out[tuple(near.T)] = s; return Field(out, step, lo)
+    near = np.argwhere(far < 4.2*step); x = lo+near*step; d, i = cKDTree(v).query(x, k=6, workers=-1); w = 1/(d+.15*step)**3; w /= w.sum(1, keepdims=True)
+    s = (((x[:,None]-v[i])*vn[i]).sum(-1)*w).sum(1); s = np.sign(out[tuple(near.T)])*np.clip(np.abs(s), 1e-3, 3*step) if False else np.clip(s, -5*step, 5*step)
+    out[tuple(near.T)] = s
+    # farther out: the way to the nearest exact cell plus what that cell says, so that the field stays smooth where swells carry the skin away
+    m = np.zeros(out.shape, bool); c = near[np.abs(s) < .9*step]; m[tuple(c.T)] = True; w, i = nd.distance_transform_edt(~m, return_indices=True); g = w*step*np.where(ins, -1, 1)+out[tuple(i)]*(w > 0)
+    k = (far >= 4.2*step); out[k] = g[k].astype(np.float32); return Field(out, step, lo)

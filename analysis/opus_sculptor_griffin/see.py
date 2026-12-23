@@ -33,15 +33,26 @@ def cast(F, cam, box, scale):
     T = _cast(F.f, F.lo, F.step, np.broadcast_to(o, d.shape).copy(), d, mid-24, mid+24)
     return T.reshape(H, W), (o+d*T[:, None]).reshape(H, W, 3), d.reshape(H, W, 3)
 
+def sky(F, p, n, turns=10, reach=9.):
+    """How much open sky each place sees."""
+    k = np.arange(turns)+.5; z = 1-k/turns*.92; a = k*2.39996; d = np.stack([np.sqrt(1-z*z)*np.cos(a), np.sqrt(1-z*z)*np.sin(a), z], 1)
+    u = np.cross(n, np.where(np.abs(n[:, :1]) < .8, [[1., 0, 0]], [[0, 1., 0]])); u /= np.linalg.norm(u, axis=1, keepdims=True); w = np.cross(n, u); s = np.zeros(len(p)); g = np.random.default_rng(0).random(len(p))*2*np.pi; c, e = np.cos(g)[:, None], np.sin(g)[:, None]; u, w = u*c+w*e, w*c-u*e; o = p+n*F.step*1.6
+    for q in d: s += q[2]*np.isnan(_cast(F.f, F.lo, F.step, o, u*q[0]+w*q[1]+n*q[2], 0., reach))
+    return s/d[:, 2].sum()
 def picture(F, cam, box, scale=1., tone=(205, 200, 192), occl=True):
     T, X, D = cast(F, cam, box, scale); hit = np.isfinite(T); im = np.full(T.shape+(3,), 246, np.uint8)
     p = X[hit]; n = F.normal(p, F.step*.75)
     key = cam.R.T@np.array([-.30, .74, .60]); fill = cam.R.T@np.array([.75, .15, .65])
     sh = .20+.58*np.clip(n@(key/np.linalg.norm(key)), 0, 1)+.24*np.clip(n@(fill/np.linalg.norm(fill)), 0, 1)+.06*n[:, 1]
     if occl:
+        m = np.zeros(T.shape); m[hit] = sky(F, p, n); z = np.where(hit, T, 1e3); num, den = np.zeros(T.shape), np.zeros(T.shape)      # smoothed over neighbours at the same depth
+        r = max(2, int(4*scale))
+        for a in range(-r, r+1):
+            for b in range(-r, r+1): w = np.abs(np.roll(z, (a, b), (0, 1))-z) < .35; num += np.roll(m, (a, b), (0, 1))*w; den += w
+        calm = (num/den)[hit]
         ao = 0
         for r in (.25, .6, 1.2): ao = ao+np.clip((r-F(p+n*r))/r, 0, 1.5)/3
-        sh = sh*(1-.62*np.clip(ao, 0, 1))
+        sh = sh*(1-.45*np.clip(ao, 0, 1))*(.25+.75*calm)*1.12
     im[hit] = np.clip(sh[:, None]*np.array(tone)*1.12, 0, 255)
     return Image.fromarray(im)
 def beside(photo, clay): 

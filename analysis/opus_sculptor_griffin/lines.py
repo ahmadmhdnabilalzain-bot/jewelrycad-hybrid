@@ -80,6 +80,15 @@ add('crest front face, R edge','r', F=[(2050,680),(2005,740),(1970,830),(1952,93
 # ---- lines seen well in one photo only: name, kind, photo, px, height over the calm mass (mm, set by eye)
 ONE = {}
 def one(n, k, view, px, h): ONE[n] = (k, view, px, h)
+# the lips and the jaw once more, point matched to point: their course runs nearly along the sight lines, so the pairs are set from the marks (lip chip, lip dashes, beak tip)
+add('lip R groove','v', F=[(2125,1885),(2000,1845),(1880,1795),(1780,1755),(1680,1745),(1590,1770),(1515,1810),(1500,1880),(1505,1960),(1540,2030)], R=[(3195,1875),(3110,1875),(3040,1864),(2975,1857),(2860,1854),(2730,1874),(2620,1912),(2520,1968),(2430,2036),(2350,2110)])
+add('lip R crest','r', F=[(2150,1925),(2050,1895),(1950,1870),(1850,1840),(1740,1820),(1640,1805),(1560,1830),(1527,1900),(1530,1980),(1580,2045)], R=[(3205,1915),(3135,1923),(3080,1920),(3025,1914),(2965,1906),(2810,1902),(2690,1932),(2600,1980),(2520,2048),(2440,2145)])
+add('lip R lower edge','e', F=[(2150,1957),(2050,1940),(1950,1922),(1850,1900),(1757,1885),(1665,1876),(1600,1893)], R=[(3195,1940),(3130,1949),(3075,1955),(3020,1957),(2972,1958),(2840,1980),(2740,2002)])
+add('jaw R edge','e', F=[(2060,2085),(1980,2060),(1900,2053),(1800,2045),(1720,2030),(1640,1990)], R=[(3095,2045),(3035,2053),(2985,2063),(2930,2067),(2835,2068),(2695,2070)])
+add('lip L groove','v', F=[(2125,1885),(2200,1860),(2300,1820),(2400,1790),(2500,1772),(2590,1778),(2670,1800),(2720,1840),(2730,1890),(2690,1950)], L=[(735,1624),(835,1631),(885,1638),(970,1652),(1120,1690),(1250,1757),(1350,1832),(1420,1890),(1465,1932),(1500,1960)])
+add('lip L crest','r', F=[(2150,1925),(2230,1885),(2330,1860),(2430,1840),(2530,1815),(2620,1815),(2680,1850),(2695,1900),(2660,1950)], L=[(690,1675),(845,1684),(905,1693),(1015,1718),(1165,1771),(1300,1848),(1390,1915),(1440,1955),(1480,1985)])
+add('lip L lower edge','e', F=[(2150,1957),(2230,1940),(2320,1918),(2430,1900),(2520,1885),(2590,1875),(2650,1885)], L=[(700,1700),(845,1721),(895,1733),(1015,1764),(1150,1810),(1255,1854),(1345,1907)])
+add('jaw L edge','e', F=[(2060,2085),(2150,2070),(2250,2060),(2350,2047),(2450,2030),(2530,1995),(2600,1960)], L=[(765,1835),(830,1846),(895,1860),(960,1878),(1095,1916),(1245,1946),(1365,1958)])
 RUFF_L = [(1,.45,[(2175,1572),(2240,1578),(2310,1600),(2380,1625)]), (2,.05,[(2170,1672),(2260,1668),(2360,1664),(2430,1700)]), (3,.5,[(2200,1725),(2280,1725),(2350,1735),(2420,1760),(2480,1790)]),
  (4,.5,[(2250,1830),(2330,1855),(2420,1880),(2500,1897)]), (5,.55,[(2282,1915),(2320,1965),(2400,2020),(2510,2078)]), (6,.55,[(2312,2090),(2350,2140),(2420,2190),(2480,2235)]), (7,.5,[(2305,2215),(2330,2280),(2380,2340),(2420,2325)])]
 VALE_L = [(1,-.4,[(2170,1642),(2250,1632),(2350,1634),(2435,1685),(2460,1735)]), (3,-.4,[(2195,1762),(2270,1772),(2380,1785),(2490,1803)]), (4,-.4,[(2270,1890),(2350,1905),(2450,1935),(2520,1958)]),
@@ -97,15 +106,37 @@ one('ruff L rear step', 'v', 'L', [(2330,1550),(2430,1625),(2490,1725),(2520,181
 one('ruff R front valley', 'v', 'R', [(1810,1885),(1760,1950),(1690,2040),(1640,2100),(1620,2170)], -.3)
 one('ruff R rear step', 'v', 'R', [(1575,1700),(1460,1800),(1395,1920),(1370,1985)], -.25)
 one('cheek R groove A rear', 'v', 'R', [(1740,2115),(1820,2110),(1920,2095),(2000,2062)], -.3)
-one('cheek R bag', 'r', 'R', [(1850,2000),(1950,1960),(2080,1920)], .3)
+one('cheek R bag', 'r', 'R', [(1850,2000),(1950,1960),(2080,1910)], .55)
 one('cheek R under fold', 'r', 'R', [(1760,2150),(1850,2142),(1950,2115),(2040,2070)], .15)
 one('cheek L groove A2', 'v', 'L', [(1650,1735),(1680,1800),(1760,1858),(1850,1893),(1960,1930),(2050,1965),(2130,2003)], -.35)
 one('cheek L under fold', 'r', 'L', [(1830,1950),(1920,1995),(2020,2045)], .2)
+# broad swells and hollows
+one('beak flank R', 'r', 'R', [(2800,1770),(2940,1765),(3080,1775)], .35)
+one('beak flank L', 'r', 'L', [(1300,1570),(1100,1545),(950,1530),(850,1530)], .35)
+one('cere body R', 'r', 'R', [(2800,1500),(2900,1535),(3030,1600)], .25)
+one('cere body L', 'r', 'L', [(1160,1285),(1030,1300),(900,1335)], .25)
+one('under cere R', 'v', 'R', [(2750,1628),(2880,1658),(3000,1680),(3130,1686)], -.22)
+one('between the brows', 'v', 'F', [(2075,1030),(2060,1120),(2045,1210),(2045,1290)], -.3)
+one('cheekbone L', 'r', 'L', [(1610,1592),(1760,1592),(1950,1622),(2060,1705)], .15)
+one('over cheekbone L', 'v', 'L', [(1560,1545),(1700,1528),(1900,1540),(2050,1590),(2130,1685)], -.3)
+one('neck R behind crest', 'v', 'R', [(1375,985),(1390,1080),(1420,1190)], -.35)
+one('neck R dent', 'v', 'R', [(1125,1420),(1145,1490),(1130,1560)], -.3)
+one('neck R dents, upper', 'v', 'R', [(1235,1290),(1250,1400),(1255,1500)], -.18)
+one('neck L crease', 'r', 'L', [(2560,1340),(2620,1440),(2740,1550),(2930,1640)], .3)
+one('neck L edge', 'r', 'L', [(2550,1350),(2530,1480),(2510,1610)], .25)
+one('neck L hollow', 'v', 'L', [(2640,1640),(2670,1800),(2720,1960)], -.4)
+one('neck L groove', 'v', 'L', [(2610,1900),(2680,2060),(2760,2140),(2850,2150)], -.35)
+one('neck L foot roll', 'r', 'L', [(2660,2190),(2770,2225),(2880,2215)], .25)
+one('neck L dent at rim', 'v', 'L', [(2835,2060),(2760,2060)], -.4)
 # height of the lines met from two photos over the calm mass (mm, set by eye): the calm mass gives where, these give relief
-H = {'brow R crest':.45,'brow L crest':.5,'brow R groove':-.2,'brow L groove':-.2,'lid R crest':.12,'lid L crest':.15,'socket R':-.35,'socket L':-.4,'ring R':None,'ring L':None,'lower lid R groove':-.3,'lower lid R upper':.05,'lower lid R lower':.15,
+H = {'brow R crest':.45,'brow L crest':.5,'brow R groove':-.2,'brow L groove':-.2,'lid R crest':.16,'lid L crest':.18,'socket R':-.35,'socket L':-.4,'ring R':None,'ring L':None,'lower lid R groove':-.3,'lower lid R upper':.05,'lower lid R lower':.15,
  'jugal R groove':-.3,'jugal R ridge':.15,'cheek R upper crest':None,'cheek R groove A':-.35,'cheek R strip B':-.25,'cheek R front fold':.3,'cheek R valley C':-.35,'lip R groove':-.3,'lip R crest':.3,'lip R lower edge':.1,'jaw R edge':.1,
- 'culmen':.12,'cere R edge':.12,'cheek L rear edge':None,'cheek L upper crest':.3,'cheek L groove A':None,'cheek L strip B':-.3,'cheek L front fold':.3,'cheek L valley C':-.3,'lip L groove':-.3,'lip L crest':.3,'lip L lower edge':.1,'jaw L edge':.1,'cere L edge':.12,'cere L groove':-.2}
+ 'culmen':.08,'cere R edge':.12,'cheek L rear edge':None,'cheek L upper crest':.55,'cheek L groove A':-.25,'cheek L strip B':-.3,'cheek L front fold':.3,'cheek L valley C':-.3,'lip L groove':-.3,'lip L crest':.3,'lip L lower edge':.1,'jaw L edge':.1,'cere L edge':.12,'cere L groove':-.2}
 for n in [n for n in S if n.startswith('ruff')]: del S[n]      # traced anew above
 # half width of each swell (mm)
-W = {'brow R crest':.55,'brow L crest':.6,'socket R':.7,'socket L':.7,'cheek R front fold':.6,'cheek L front fold':.6,'cheek R bag':1.3,'cheek L upper crest':1.0,'lip R crest':.45,'lip L crest':.45,'culmen':.5,'jugal R ridge':.45,'jugal R groove':.45,
+W = {'lid R crest':.3,'lid L crest':.3,'brow R groove':.25,'brow L groove':.25,'beak flank R':1.1,'beak flank L':1.1,'cere body R':.7,'cere body L':.7,'under cere R':.28,'between the brows':.6,'cheekbone L':.5,'over cheekbone L':.45,'neck R behind crest':.7,'neck R dent':.6,'neck R dents, upper':.5,'neck L crease':.5,'neck L edge':.5,'neck L hollow':1.1,'neck L groove':.5,'neck L foot roll':.5,'neck L dent at rim':.45,
+ 'brow R crest':.55,'brow L crest':.6,'socket R':.7,'socket L':.7,'cheek R front fold':.6,'cheek L front fold':.6,'cheek R bag':1.3,'cheek L upper crest':1.0,'lip R crest':.45,'lip L crest':.45,'culmen':.5,'jugal R ridge':.45,'jugal R groove':.45,
  'ruff L rear step':.4,'ruff R rear step':.4,'ruff L front valley':.35,'ruff R front valley':.35,'cheek R valley C':.4,'cheek L valley C':.45,'ruff L lock 1':.6,'ruff L lock 2':.5,'ruff R lock 1':.5,'lower lid R upper':.2,'lower lid R lower':.25,'lower lid R groove':.2,'lip R lower edge':.3,'lip L lower edge':.3}
+# what a line's height is multiplied by: neighbouring rolls and grooves eat into each other, so they are laid stronger than they end up
+DEEPER = {'ruff':1.45,'brow':1.4,'lid':2.,'socket':1.35,'cheek':1.3,'lip':1.25,'jugal':1.3,'lower lid':1.3}
+def height(n, h): return h*next((k for p, k in sorted(DEEPER.items(), key=lambda a: -len(a[0])) if n.startswith(p)), 1.)
