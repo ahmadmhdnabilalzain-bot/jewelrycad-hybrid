@@ -449,6 +449,43 @@ def test_a_loop_marked_on_the_photo_gives_the_bail_its_size():
         assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
 
 
+def test_read_stones_become_seats_and_the_ones_not_held_are_counted():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (12.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    px = lambda at, d: [*cam.project(np.array([at], float))[0][0].tolist(), d / .025]
+    at = [[x, 0.0, 1.25] for x in (-3.0, -1.5, 0.0, 1.5, 3.0)]
+    metal, stones, missed, loose = start.seated(body, cam, [px(q, 1.3) for q in at] + [[20.0, 20.0, 60.0]])    # the last: off it
+    assert (len(stones), missed, loose) == (5, 1, 0), (len(stones), missed, loose)
+    for st, q in zip(stones, at):
+        assert np.linalg.norm(np.array(st.position) - q) < .2 and abs(st.size_mm[0] - 1.3) < .05, (st.position, st.size_mm)
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1 and metal.volume < body.volume
+    assert start.seated(body, cam, [px([0, 0, 1.25], 2.5)])[3] == 1        # the pave beads do not hold a stone this big
+
+
+def test_the_draft_seats_the_stones_it_reads():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        im = Image.new('RGBA', (600, 600))
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 200, 500, 360), fill=(200, 160, 80, 255))
+        for x in (200, 260, 320, 380):
+            d.ellipse((x - 22, 258, x + 22, 302), fill=(90, 90, 110, 255))
+            for k in range(8):                                # facets, light and dark in turn
+                grey = (245, 135, 215, 100)[k % 4]
+                d.pieslice((x - 18, 262, x + 18, 298), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
+        im.save(folder / 'photo.png')
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 280], 'to': [500, 280], 'mm': 10.0},
+            'bail': 'none', 'elements': [{'name': 'bar', 'shape': 'plate', 'thick_mm': 2.5,
+                                          'points': [[100, 200], [500, 200], [500, 360], [100, 360]]},
+                                         {'name': 'row', 'shape': 'stones', 'points': [[165, 245], [415, 245], [415, 315], [165, 315]]}]}))
+        start.start(folder)
+        piece = run_build(folder)
+        assert len(piece.stones) == 4, [s.size_mm for s in piece.stones]
+        assert '4 set in the body' in (folder / 'start.md').read_text()
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

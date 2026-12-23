@@ -337,6 +337,35 @@ def on_band(points, cam: camera.Camera, band: dict, thick_mm: float = THICK_MM) 
     return _mesh(made.transform(np.column_stack([frame, spot]).tolist()), 'element on the band')
 
 
+def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, int]:
+    """Read stones ([x, y, diameter] in photo px) as round stones in the front of the drafted body, with the library's
+    seats and shared beads (cad.earring_item.seated). -> (metal, stones, how many
+    miss the body, how many the library's stone check does not find held)."""
+    from cad import earring_item
+    if not len(seen):
+        return metal, [], 0, 0
+    px = np.asarray(seen, float)
+    origin, d = cam.rays(px[:, :2])
+    origin = np.broadcast_to(origin, d.shape)
+    hits, ray, face = metal.ray.intersects_location(origin, d, multiple_hits=False)
+    found = []
+    for at, i, f in zip(hits, ray, face):
+        size = round(float(px[i, 2] * (cam.dist - cam.project(at[None])[1][0]) / cam.focal), 2)
+        near = np.linalg.norm(metal.triangles_center - at, axis=1) < size / 2
+        near &= metal.face_normals @ metal.face_normals[f] > .5                   # this face of the body, not its wall
+        normal = (metal.face_normals[near] * metal.area_faces[near, None]).sum(0) if near.any() else metal.face_normals[f]
+        found.append((i, dict(shape='round', size_mm=[size], position=at.tolist(),
+                              direction=(normal / np.linalg.norm(normal)).tolist())))
+    stones = [s for _, s in sorted(found, key=lambda q: q[0])]
+    item = earring_item.seated(m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32))),
+                               stones, 'body', karat, None)
+    import seats                                          # its conversion keeps the union's vertices; ours would re-merge them
+    from cad import quality
+    set_ = [placed.to_export() for placed, _ in item.stones]
+    loose = sum(bool(row['problems']) for row in quality.stone_checks(item.solid, set_)['rows'])
+    return seats.manifold_to_trimesh(item.solid), set_, len(px) - len(stones), loose
+
+
 def _oval_camera(order: dict, element: dict, size) -> tuple[camera.Camera, dict, str, str | None]:
     """(camera, the band's inner axes and tube, what was assumed, the question). The tube's middle line, marked on the
     photo, is an ellipse: its long axis gives the scale, how open it is gives the lean over the band."""
@@ -464,13 +493,18 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
     listed = ', '.join(f"Part('{p['name']}', part_{p['name']}, photo" + (", material='white')" if p['shape'] == 'stones' else ')')
                        for p in drawn)
     metal = ', '.join(f"part_{p['name']}(photo)" for p in drawn if p['shape'] != 'stones')
+    seen = [q for p in drawn if p['shape'] == 'stones' for q in p['args']['stones']]
     apart = ', weld=False' if order['kind'] == 'earrings' else ''
     hangs = ''
     if hung:
         hangs = f", bail=Bail({hung['centre']!r}, 'Z', {hung['chain']!r})"
         body.insert(body.index('from bench.piece import Piece'), 'from bench.bail import Bail')
+    built = f'start.join([{metal}]{apart})'
+    lines = [f'    metal, stones = {built}, []']
+    if seen:
+        lines = [f'    metal, stones, _, _ = start.seated({built}, camera_of(photo), {seen!r}, {kept.get("karat", 18)!r})']
     body += ['def parts(photo):', '    from bench.live import Part', f'    return [{listed}]', '', '',
-             'def build(photo):', f'    return Piece(start.join([{metal}]{apart}), [], Order(**{kept!r}{hangs}), camera_of(photo), [])', '']
+             'def build(photo):', *lines, f'    return Piece(metal, stones, Order(**{kept!r}{hangs}), camera_of(photo), [])', '']
     return '\n'.join(body)
 
 
@@ -497,12 +531,14 @@ def nearest(order: dict, spec: dict) -> list[str]:
         'no finished piece shares an element']
 
 
-def unfinished(parts, scale_from: str) -> list[str]:
+def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str]:
     """The start.md lines that keep a draft from being taken for the piece."""
     seen = sum(len(p['args'].get('stones', ())) for p in parts if p['shape'] == 'stones')
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
     lines = ['', '## Not finished: a draft, not the piece', '',
              '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
+                             (f'{seen} stones seen, {len(setting[0])} set in the body with pave seats and beads; {setting[1]} miss the body, '
+                              f'{setting[2]} are not held by the stone check (give those claws or a bezel)') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
              '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
              '- the back, hinges, clasps and links are not built']
@@ -590,7 +626,7 @@ def start(folder) -> dict:
         if p['shape'] == 'plate' and (p['args'].get('holes') or p['plane'][0] == 'top') and 'thick_mm' not in p['args']:
             wide = _stroke_px(mask, p['points']) / cam.px_per_mm
             p['args']['thick_mm'] = round(float(np.clip(wide, FLOOR_MM, THICK_MM)), 2)          # a thin part is as deep as wide
-    if seated := [p for p in parts if p.get('on')]:
+    if on_parts := [p for p in parts if p.get('on')]:
         if any(p['shape'] == 'oval' for p in parts):
             under = dict(made_oval)
         elif ringed:
@@ -598,7 +634,7 @@ def start(folder) -> dict:
             under = dict(r_mm=round(float(top), 3), width_mm=round(width, 3), deep_mm=round(thick, 3))
         else:
             raise ValueError('`on: band` needs a band under it: a shape: oval element, or a ring\'s camera')
-        for p in seated:
+        for p in on_parts:
             p['args'] = dict(band=under, thick_mm=p['args'].get('thick_mm', THICK_MM))
             p['plane'] = ('on the band', 0.0)
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
@@ -631,7 +667,9 @@ def start(folder) -> dict:
         part['box_px'] = [*box.min(0).round().tolist(), *box.max(0).round().tolist()]
         parts, drawn = parts + [part], drawn + [part]
     welds: list = []
-    join([solids[p['name']] for p in drawn if p['shape'] != 'stones'], welds, weld=order['kind'] != 'earrings')
+    joined = join([solids[p['name']] for p in drawn if p['shape'] != 'stones'], welds, weld=order['kind'] != 'earrings')
+    read = [q for p in drawn if p['shape'] == 'stones' for q in p['args']['stones']]
+    setting = seated(joined, cam, read, order.get('karat', 18))[1:] if read else None
     width = min(cut.width, fit_photo.WIDTH)
     have = np.logical_or.reduce([fit_photo.shadow(cam, s, width) for s in solids.values()])
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
@@ -663,7 +701,7 @@ def start(folder) -> dict:
         lines += ['', f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}",
                   '', '| region | wider mm | narrower mm |', '|---|---|---|']
         lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
-    lines += unfinished(parts, scale_from)
+    lines += unfinished(parts, scale_from, setting)
     lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
     library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
     lines += ['', '## Library parts (agent/LIBRARY.md)', '']
