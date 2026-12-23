@@ -4,7 +4,8 @@
     metal = solid(Finger(9.66), curves, base=RingBand(17.35, width=1.1, thickness=1.0), fillet=.12, step=.04)
 
 Everything is one distance field, so wires that meet flow into each other as cast metal does: no seams, no needles, no
-edge that a caster has to clean. Exact parts (bore, seats, bails, posts) are cut or added afterwards by CAD.
+edge that a caster has to clean. Where the photo shows a sharp line (a carved midrib, a blade's spine) that softness is
+wrong: use `crest`, a section with a ridge along its top. Exact parts (bore, seats, bails, posts) are cut or added afterwards by CAD.
 """
 from __future__ import annotations
 
@@ -21,7 +22,8 @@ from scipy.spatial import cKDTree
 
 SAMPLES = 400                # points along a wire, at least
 SAMPLE_MM = 0.025            # and never further apart than this: a wire is as round as its samples are close
-SHAPE = 2.2                  # section: 2 = ellipse, higher = squarer
+SHAPE = 2.2                  # section: 2 = ellipse, higher = squarer, 1 = a V
+CREST = 1.1                  # `crest`: still an edge, and passes the surface bar at step .04 where a true V (1) does not
 BAND_CORNER = 0.38           # mm, corner radius of the band's outside edges
 BORE_SPARE = 0.4             # mm of metal inside the finger hole, so that the exact cut leaves no skin
 BLOCK = 32                   # the grid is worked in cubes of this many cells, only where metal has a surface
@@ -60,6 +62,8 @@ class Wire:
     lift: object = 0.0
     smooth: float | None = 0.004  # mm^2 that the curve may leave the traced points by, in all; 0 = exactly through
     #                               them, None = straight from point to point
+    shape: float = SHAPE          # the section (SHAPE above)
+    fillet: float = np.inf        # caps the solid's fillet where this wire meets the ones before it
 
     def curve(self) -> np.ndarray:
         """Rows of s, v, half width, half height, lift."""
@@ -82,7 +86,7 @@ class Wire:
     def paths(self, chart) -> list[Path]:
         c = self.curve()
         xyz = chart.place(c[:, 0], c[:, 1], c[:, 4])
-        return [Path(xyz, _square_to(xyz, chart.normal(c[:, 0], c[:, 1]), self.name), c[:, 2], c[:, 3])]
+        return [Path(xyz, _square_to(xyz, chart.normal(c[:, 0], c[:, 1]), self.name), c[:, 2], c[:, 3], self.shape, self.fillet)]
 
 
 def _square_to(xyz: np.ndarray, normal: np.ndarray, name: str) -> np.ndarray:
@@ -94,6 +98,13 @@ def _square_to(xyz: np.ndarray, normal: np.ndarray, name: str) -> np.ndarray:
     if size.min() < 0.1:
         raise ValueError(f'wire {name}: it runs straight up from the chart at {xyz[size.argmin()].round(2).tolist()}')
     return up / size
+
+
+def crest(name: str, points, width, height, lift=0.0, smooth: float | None = 0.004) -> Wire:
+    """A carved line: a wire with a ridge along its top. Lay it on a blade; where forms flow into each other, use a
+    plain Wire. Build at step .04 or finer. Its joints take the solid's own fillet: under .04 mm the grid steps along
+    them and the surface fails the sign-off."""
+    return Wire(name, points, width, height, lift, smooth, shape=CREST)
 
 
 def layered(name: str, corners, width: float, height: float, over: float, crown: float, closed: bool = False,
@@ -302,13 +313,13 @@ def _bodies(m: trimesh.Trimesh) -> list[tuple[float, np.ndarray]]:
 
 
 def _without_pinholes(m: trimesh.Trimesh) -> trimesh.Trimesh:
-    """The mesh without the surfaces of sealed hollows too small to be anything but the grid's own (PINHOLE)."""
+    """The mesh without the sealed hollows and loose specks too small to be anything but the grid's own (PINHOLE)."""
     a, b, c = m.faces.T
     links = coo_matrix((np.ones(2 * len(a), bool), (np.r_[a, b], np.r_[b, c])), shape=(len(m.vertices),) * 2)
     n, of_vertex = connected_components(links, directed=False)
     of_face = of_vertex[a]
     volume = np.bincount(of_face, (m.vertices[a] * np.cross(m.vertices[b], m.vertices[c])).sum(1), n) / 6
-    drop = ((volume < 0) & (volume > -PINHOLE))[of_face]
+    drop = ((np.abs(volume) < PINHOLE) & (np.abs(volume) < np.abs(volume).max()))[of_face]
     if not drop.any():
         return m
     out = trimesh.Trimesh(m.vertices, m.faces[~drop], process=False)

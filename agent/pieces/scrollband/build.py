@@ -43,7 +43,8 @@ TIP_W = 0.45                                  # mm: a blade's tip is no sharper 
 RIB_FROM = 0.55                               # mm: blades this wide carry a midrib
 PEG_D, PEG_OVERLAP, PEG_ABOVE = 0.90, 0.15, 0.35   # mm: flat-topped round pegs, as the photo shows
 SEAT_OVER_FIELD = 0.30                        # mm: the seat plane stands this high over the field
-STEP = 0.055
+STEP = 0.04                     # mm: the carving's ridges stay edges and the surface passes; .055 passes neither
+BLEND = 0.04                    # mm, blade into blade and field: carved edges, not flowing metal
 BAND_SEGMENTS = 540             # facets round the band
 SIMPLIFY = 0.0004               # mm the relief may move when its facets are merged; 0.002 fails the finish check
 
@@ -112,7 +113,7 @@ def _wire(name: str, traced, offset: float, flip_s: bool = False, flip_v: bool =
     p += [offset, 0]
     out = [wires.Wire(name, p, width=list(np.clip(np.multiply(width, BLADE_FULL), TIP_W, None)), height=RELIEF_H, lift=RELIEF_LIFT, smooth=0.002)]
     if max(width) >= RIB_FROM:
-        out.append(wires.Wire(f'{name} rib', p, width=RIB_W, height=RIB_H, lift=RIB_LIFT, smooth=0.002))
+        out.append(wires.crest(f'{name} rib', p, RIB_W, RIB_H, RIB_LIFT, smooth=0.002))     # the photo's sharp line
     return out
 
 
@@ -161,7 +162,7 @@ def stones(settings) -> list[export.Stone]:
 
 
 def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
-    relief = wires.solid(FIELD, ornament(), Backing(), fillet=0.10, step=step)
+    relief = wires.solid(FIELD, ornament(), Backing(), fillet=BLEND, step=step)
     settings = stations()
     metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
     man = seats.apply_settings(metal, settings, max_faces=None)
@@ -213,7 +214,7 @@ class OneRepeat(Backing):
 def _carving(traced: dict, mirrors, step: float):
     """One ornament, computed once and set at every repeat, on the hidden shell that joins its blades."""
     found = [w for name, t in traced.items() for flip_s, flip_v in mirrors for w in _wire(name, t, 0, flip_s, flip_v)]
-    carved = seats.trimesh_to_manifold(wires.solid(FIELD, found, OneRepeat(), fillet=0.10, step=step))
+    carved = seats.trimesh_to_manifold(wires.solid(FIELD, found, OneRepeat(), fillet=BLEND, step=step))
     under = manifold3d.Manifold.cylinder(WIDTH, FIELD.r - 0.03, FIELD.r - 0.03, BAND_SEGMENTS, True)
     carved -= under.rotate((90, 0, 0))                     # the shell hides under the field: not drawn
     return _placed(manifold3d.Manifold.batch_boolean(

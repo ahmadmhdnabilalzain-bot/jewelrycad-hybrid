@@ -9,5 +9,6 @@
 7. NOT the same piece (judge): leaves and fleur are smooth wires, the photo's are pointed, veined, cupped carving (relief work).
 8. Build: `python agent/pieces/scrollband/build.py photo.png out/` (photo: release gate-meshes, scrollband.input.png).
 9. 256 s, 3.4 GB peak, 570k faces, step 0.052 mm. No designer file was opened.
+10. Crisp edges (later): midribs are `wires.crest`, blend 0.04, step 0.04: 887k faces, turn p95 3.9 deg, sign-off green.
 
 **Scoreboard:** castable NO (13.48 g standard, - g lightweight, printers 5/10, casters 10/10); same piece 0/3 by the card; worst: central palmette; surface detail 6.0 deg over 5.0.

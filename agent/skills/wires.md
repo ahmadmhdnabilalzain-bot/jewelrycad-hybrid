@@ -17,6 +17,11 @@ Tools: `bench.trace`, `bench.wires`, `bench.look`. Worked example: `pieces/rg230
 6. **Section.** Round wire looks round because of its highlight: `width` close to `height`. Flat rolled wire: height about
    0.6 of the width. Tapering tendrils: one width per point, never under the casting floor at the tip.
 7. **Fillet** 0.10 to 0.15 mm at joints for wires of 0.6 to 0.9 mm. More looks melted, less leaves a crack line.
+8. **Carving is not wire.** Where the photo shows a sharp line along a leaf (midrib, spine), lay `wires.crest(name,
+   points, width, height, lift)` on the blade, take the solid's `fillet` down to 0.04 and build at `step=.04`. On
+   scrollband that took edge crispness from 0.65 to 0.86 with the sign-off green. Under 0.04 the surface check fails, and
+   so does a ridge on a coarser grid. One wire that must join more sharply than the rest: `Wire(.., fillet=..)`.
+   A hard edge on sculpted clay: `clay.raise_` (profile 'v'), `carve` 'step' or `sharpen` along the traced line.
 
 Mistakes already made: scroll sunk into the band after "improving" the outline (step 2), a vine's end stuck out in front of
 the band (step 5), a wire traced on its edge at the far side (step 3), scrolls cut off by the grid (now automatic).

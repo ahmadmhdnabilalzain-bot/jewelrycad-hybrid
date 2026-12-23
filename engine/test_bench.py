@@ -9,6 +9,7 @@ import tempfile
 
 import manifold3d
 import numpy as np
+import trimesh
 from PIL import Image
 
 import export
@@ -143,6 +144,32 @@ def test_wires_keep_their_gauge_and_the_joint_is_filleted():
     cross = [*line, wires.Wire('post', [(0, 0), (0, 3)], width=.8, height=1.0)]
     sharp, soft = (wires.solid(trace.Flat(), cross, fillet=f, step=.05) for f in (.01, .3))
     assert soft.body_count == 1 and soft.volume > sharp.volume + .01, 'no metal was added in the corner'
+
+
+def test_a_carved_crest_stays_crisp_where_a_round_wire_blurs():
+    """Degrees the surface turns from 0.05 mm on one side of the top line to 0.05 mm on the other: an edge is over 45."""
+    line, turns = [(-4, 0), (4, 0)], []
+    for wire in (wires.Wire('soft', line, width=.6, height=.8, lift=.4), wires.crest('crest', line, .6, .8, lift=.4)):
+        metal = wires.solid(trace.Flat(), [wires.Wire('bed', line, width=1.6, height=.8), wire], fillet=.1, step=.03)
+        top = (np.abs(metal.triangles_center[:, 0]) < 1) & (metal.face_normals[:, 2] > 0)
+        at, normal = metal.triangles_center[top], metal.face_normals[top]
+        side = [normal[(np.abs(at[:, 1] - y) < .012) & (at[:, 2] > .6)].mean(0) for y in (-.05, .05)]
+        side = [v / np.linalg.norm(v) for v in side]
+        turns.append(float(np.degrees(np.arccos(side[0] @ side[1]))))
+    assert turns[0] < 30 and turns[1] > 45, turns
+
+
+def test_a_speck_the_grid_leaves_is_dropped_and_a_real_piece_is_not():
+    ball, speck, stud = (trimesh.creation.icosphere(2, r) for r in (2.0, .05, .3))
+    speck.apply_translation((3, 0, 0))
+    stud.apply_translation((0, 3, 0))
+    assert len(wires.one_body(wires._without_pinholes(trimesh.util.concatenate([ball, speck]))).faces) == len(ball.faces)
+    try:
+        wires.one_body(wires._without_pinholes(trimesh.util.concatenate([ball, stud])))
+    except ValueError as e:
+        assert '2 separate bodies' in str(e), e
+    else:
+        raise AssertionError('a loose stud passed')
 
 
 def test_a_wire_that_touches_nothing_is_refused_by_place():
