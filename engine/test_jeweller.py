@@ -7,6 +7,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -301,6 +302,16 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert rep['lightweight'] or rep['lightweight_reason'], 'the second version, or why there is none'
     finally:
         look.beside_photo, look.matt = real, matt
+
+
+def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'build.py').write_text('import time\ntime.sleep(60)')
+        j.shop.deadline = time.monotonic() + 1
+        said = j.shop.handover('')['reasons'][0]
+        assert "the job's time ran out" in said and 'not at fault' in said and 'build.py ran out' not in said, said
 
 
 def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
