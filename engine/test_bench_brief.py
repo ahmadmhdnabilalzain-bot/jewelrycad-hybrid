@@ -39,6 +39,14 @@ def test_an_element_outside_the_vocabulary_is_said_loudly_with_what_search_finds
     assert 'colour_and_finish.md' in line
 
 
+def test_cufflinks_and_a_piece_with_no_name_get_a_brief():
+    """Examiner round 3: a cufflinks reading crashed the brief, a head ornament could not be written down."""
+    assert 'cufflinks' in brief.brief(parse(reading_of(kind='cufflinks.swivel', worn='shirt cuff', size='18 mm'), 'r.yaml'))
+    text = brief.brief(parse(reading_of(kind=OUTSIDE, words='forehead ornament', worn='on the forehead'), 'r.yaml'))
+    assert 'forehead ornament' in text and 'no id for this piece' in text
+    assert 'words' in refused(reading_of(kind=OUTSIDE))
+
+
 def refused(data: dict) -> str:
     try:
         parse(data, 'r.yaml')
@@ -289,6 +297,24 @@ def test_an_animal_and_every_piece_bring_their_design_pages():
     assert 'agent/skills/animals.md' in text and 'agent/skills/composition.md' in text
     plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
     assert 'agent/skills/composition.md' in plain and 'agent/skills/animals.md' not in plain
+
+
+def test_any_living_thing_brings_the_reading_method():
+    for name in ('motif.animal', 'motif.human', 'motif.flower', 'motif.wing'):
+        element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+        text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
+        assert 'agent/skills/living_form.md' in text, name
+    assert 'human eye on an animal' in brief.brief(parse(reading_of(kind='pendant', elements=[
+        {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
+
+
+def test_old_and_regional_types_bring_their_pages():
+    def page(kind, name):
+        element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+        return brief.brief(parse(reading_of(kind=kind, elements=[element]), 'r.yaml'))
+    for name in ('motif.clasped_hands', 'motif.buckle', 'motif.coil', 'style.najdi'):
+        assert 'agent/skills/old_types.md' in page('ring', name), name
+    assert 'agent/skills/old_types.md' in page('brooch', 'motif.leaf')
 
 
 def test_a_style_a_figure_and_the_back_bring_their_pages():

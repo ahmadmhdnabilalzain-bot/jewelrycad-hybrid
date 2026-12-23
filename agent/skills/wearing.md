@@ -36,6 +36,16 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
   point of hang or a wider chain when the pendant is large (judgement; `bench.hanging` for turn and nod). Back links small,
   clasp at the nape. A collar rests on the collarbone ([findings](findings.md)).
 
+## Children, small letters, small safe sizes
+- **A child's necklace** must come apart under a pull (ASTM F2923, ages 12 and under, about 15 lb; UNCONFIRMED: search
+  preview, the standard not opened): order a breakaway chain or clasp. No small loose part and no necklace at all for a
+  child under three (same preview). No sourced thickness for a child's piece: keep the adult floors, round every edge.
+- **Name or letter pendant:** shops list plates 0.7 to 1.1 mm thick (UNCONFIRMED: search preview). Where two letters meet,
+  overlap them by at least the stroke's width; a dot or accent gets its own bridge (judgement).
+- **Engraving:** 0.5 mm deep at most (`casting_design` CD-040) and the wall floor left under it (judgement).
+- **Openwork on a shank** closes up toward the palm: stop the openings where a strut would fall under the floor and leave
+  the back plain (judgement).
+
 ## Bangles and bracelets
 - Inside shape: oval sits closer and turns less than round; flat or domed inside, never a ridge against the wrist bone
   (judgement). Wider pieces need a larger size (sizes: `sizing_findings/other_sizes.csv` bangle rows). A heavy head on a

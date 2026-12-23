@@ -84,11 +84,11 @@ def _size_gap(page: Page, reading: Reading) -> None:
 
 
 def _kind(page: Page, reading: Reading, book: dict) -> None:
-    page.head(f'## This kind: {reading.kind}', 'kind')
+    page.head(f'## This kind: {reading.said}', 'kind')
     if reading.kind in vocabulary.kinds():
         _term(page, vocabulary.kinds()[reading.kind])
     else:
-        page.gaps.append(f'kind {reading.kind!r}: the vocabulary has no id for this piece, only its family')
+        page.gaps.append(f'kind {reading.said!r}: the vocabulary has no id for this piece, only its family')
     entries = [body for key, body in book['kinds'].items() if covers(key, reading.kind)]
     if not entries:
         page.gaps.append(f'kind {reading.kind!r}: no standards (sizes, weight, how it is worn) for this family')
@@ -278,7 +278,7 @@ def _questions(page: Page, reading: Reading, book: dict) -> None:
 def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
     book, page = brief_map(), Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
-    page.add(f'# Design brief: {reading.kind}, {reading.worn}, {reading.metal}, size {reading.size}')
+    page.add(f'# Design brief: {reading.said}, {reading.worn}, {reading.metal}, size {reading.size}')
     page.add('Quoted lines, each with its place. The photo and the order come first; then rule, recipe, research, lesson.')
     _kind(page, reading, book)
     _elements(page, reading, book)
