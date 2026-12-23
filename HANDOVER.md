@@ -169,22 +169,24 @@ Known red on the base: `engine/test_job.py:407` (session 08), `engine/test_units
 
 **The hard set** (luxury and museum pieces, one photo each; the list is in
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
-three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too. Since 02:20 UTC
+three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too AND the verdict is for the shape that is signed now. Since 02:20 UTC
 on 2026-12-23 a reason instead of the lighter version counts only below 5 g: the tool's "no lighter safe option" only means that
 it found no thick back to hollow, while a wall can be built thinner by hand. That moved six pieces out of "done". Print the score from the records:
 `cd engine && PYTHONPATH=. uv run python -m bench.finished`.
 
 | State | Pieces |
 |---|---|
-| **Done, both weights: 11** | CB03 hedgehog ring, CB08 mermaid signet, CB11 lattice bombé ring (4.7 g, nothing comes out), CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, Met 238030 owl brooch, Met 446732 kada |
-| **Castable and the same piece, the lighter version is still to be built: 6** | CB05 tiger ring (session 10; wax-jet printers only), CB07 pierced leaf band (07), CB09 flower ring (02), CB23 floral bracelet (11; read through the photo's fitted lens blur, `bench/lens.py`), Met 451447 armlet (nobody yet; wax-jet printers only), CB16 panther pendant (04; the lighter one is signed with the same stones, being compared) |
+| **Done: 0** | No record yet holds the signed shape, so none shows that the readers saw what is signed today. Each piece has to be signed and read again |
+| **Judged, shape unknown: 17** | the two rows below: 11 with both weights signed, 6 with the standard only |
+| Of the 17, both weights signed: 11 | CB03 hedgehog ring, CB08 mermaid signet, CB11 lattice bombé ring (4.7 g, nothing comes out), CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, Met 238030 owl brooch, Met 446732 kada |
+| Of the 17, the lighter version is still to be built: 6 | CB05 tiger ring (session 10; wax-jet printers only), CB07 pierced leaf band (07), CB09 flower ring (02), CB23 floral bracelet (11; read through the photo's fitted lens blur, `bench/lens.py`), Met 451447 armlet (nobody yet; wax-jet printers only), CB16 panther pendant (04; the lighter one is signed with the same stones, being compared) |
 | **Same piece, not castable today: 2** | CB01 panther ring (3 of 3; 22 pairs of stones closer than 0.05 mm: `bench.pave` is mended, both weights are built again, then read again) and CB06 skull and snake ring (3 of 3; 26 pairs too close, the pave is spaced again, session 17) |
 | **Castable, not yet the same piece: 3** | CB04, CB10, Met 450957 |
 | **Stones too close** | since 01:20 UTC on 2026-12-23 the sign-off refuses stones closer than 0.05 mm (`bench.stone_gap`). Every piece of this table was checked: CB21 failed by 0.003 mm and is mended and signed again; CB06 (26 pairs) and CB17 (11 pairs an earring) fail and must be laid again; all others pass or carry no small stones |
 | **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the count is firm for the standard versions only |
 | **Not castable, not yet alike: 2** | CB02 (round 5: not castable, 117 visible stones against 143 on the photo; a coarse reader named the shapes, round 6 corrects those first) and CB17 (stones too close; round 4 is being built) |
 | Dropped | CB19 |
-| Public pieces outside the 24, read from their records: 20 | 9 done: H5, N6, panther ring (12.48 / 11.13 g), neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); standard weight only 2: **rehearsal_r2, a never-seen parrot pendant, 18.02 g, 3 of 3 in its second round**, and glbr0031 (26.8 g); castable only 6, among them rehearsal_r5, a never-seen bracelet (71.6 g, 0 of 3); not signed 3. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
+| Public pieces outside the 24, read from their records: 22 | done 0; judged, shape unknown 11, of which both weights signed 9: H5, N6, panther ring (12.48 / 11.13 g), neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); the standard weight only 2: **rehearsal_r2, a never-seen parrot pendant, 18.02 g, 3 of 3 in its second round**, and glbr0031 (26.8 g); castable only 6, among them rehearsal_r5, a never-seen bracelet (71.6 g, 0 of 3); not signed 5. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
 
 The finished ones, as cast (18k, read from their records). A printer counts only when casting can also fill its kind of pattern: a
 wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). CB18 is one earring.

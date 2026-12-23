@@ -11,6 +11,7 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 from PIL import Image
 
 ENGINE = Path(__file__).resolve().parents[1]
@@ -20,8 +21,12 @@ import export  # noqa: E402
 import seats  # noqa: E402
 from bench import break_through, checklist, stone_plan  # noqa: E402
 from jeweller import __main__ as jeweller  # noqa: E402
-from test_break_through import drill, piece as drilled  # noqa: E402
-from test_sign_off_complete import about, signed, sheet, ring  # noqa: E402
+from bench.test_break_through import drill, piece as drilled  # noqa: E402
+import design_spec  # noqa: E402
+import final_check  # noqa: E402
+from cad import bracelets  # noqa: E402
+from cad.bracelets import chain  # noqa: E402
+from bench.test_sign_off_complete import about, signed, sheet, ring  # noqa: E402
 
 
 def test_a_wall_under_what_a_casting_service_takes_is_noted():
@@ -109,6 +114,63 @@ def test_ordered_lettering_the_piece_does_not_declare_stops_the_sign_off():
     order = checklist.Order('pendant', length_mm=20, ordered_text='AMIR')
     failing = signed(m3d.Manifold.cube([12, 20, 2], True), order, photo_stones=[])
     assert about(failing, 'lettering: the order asks for "AMIR"'), failing
+
+
+def test_a_chain_laid_straight_is_measured_end_to_end_with_its_play_and_clasp():
+    for kind in ('curb', 'cable'):
+        spec = design_spec.from_dict({'piece': {'category': 'bracelet', 'type': 'bracelet.link'}, 'notes': f'{kind} chain'})
+        read = bracelets.read(spec, bracelets.Order(length_mm=180), karat=18)
+        built = chain.build(bracelets.Design(read.kind, read.order, (), 18))
+        got = checklist.loop_length(built)
+        assert got is not None and abs(got - built.size_mm) <= final_check.LENGTH_TOL_MM, (kind, got, built.size_mm)
+
+
+def chain_bracelet(length: int):
+    spec = design_spec.from_dict({'piece': {'category': 'bracelet', 'type': 'bracelet.link'}, 'notes': 'curb chain'})
+    read = bracelets.read(spec, bracelets.Order(length_mm=length), karat=18)
+    return chain.build(bracelets.Design(read.kind, read.order, (), 18))
+
+
+def test_a_chain_is_measured_from_the_written_file_and_a_short_one_fails():
+    order = checklist.Order('bracelet', length_mm=180)
+    for length, cut, wanted in ((180, 0, 'pass'), (170, 0, 'fail'), (180, 4, 'fail')):
+        built = chain_bracelet(length)
+        links = [m for _, m in built.parts][:len(built.parts) - cut]     # cut: the file holds fewer links than the build
+        with tempfile.TemporaryDirectory() as d:
+            trimesh.util.concatenate([seats.manifold_to_trimesh(m) for m in links]).export(f'{d}/sent.stl')
+            sent = trimesh.load(f'{d}/sent.stl')
+        got = checklist.loop_length(built, sent)
+        exp = checklist.expected(order, [], built_length_mm=got)
+        said = [r.status for r in final_check.check_bracelet_size(sent, exp)]
+        assert said == [wanted], (length, cut, got, said)
+
+
+def test_a_ring_ordered_as_a_chain_is_refused_by_name():
+    ring = m3d.Manifold.cylinder(2, 12, 12, 96, True) - m3d.Manifold.cylinder(3, 10, 10, 96, True)
+    found = about(signed(ring, checklist.Order('bracelet', length_mm=180), photo_stones=[]),
+                  'size: not measured', 'bracelet.length')
+    assert found, found
+
+
+def test_a_spec_sheet_that_says_other_figures_than_the_file_is_refused():
+    band = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=128)
+    order = checklist.Order('ring', inner_diameter_mm=17.35, design='sheet')
+    stone = export.Stone('round', (1.5,), (0, 0, 10.4), setting='pave', material='cz')
+    meta = {'design': 'sheet', 'metal': order.metal, 'inner_diameter_mm': 17.35}
+    true = export.metal_report(band, meta)
+    with tempfile.TemporaryDirectory() as d:
+        def told(name, meta=meta, stones=(stone,), report=true) -> list[str]:
+            pdf = export.spec_sheet(meta, band, list(stones), Path(d) / f'{name}.pdf', previews=[], report=report)
+            return checklist.sheet_problems(pdf, band, [stone], order)
+        assert told('true') == []
+        heavier = true | {'weights_g': {k: v + .3 for k, v in true['weights_g'].items()}}
+        wrong = {'weight': told('w', report=heavier),
+                 'metal': told('m', meta=meta | {'metal': 'gold_14k_yellow'}),
+                 'stone': told('s', stones=(stone, stone)),
+                 'ring size': told('r', meta=meta | {'inner_diameter_mm': 16.0}),
+                 'overall size': told('e', report=true | {'extents_mm': [30.0, 30.0, 3.0]})}
+        for what, lines in wrong.items():
+            assert any(line.startswith('sheet: ') and what in line for line in lines), (what, lines)
 
 
 if __name__ == '__main__':

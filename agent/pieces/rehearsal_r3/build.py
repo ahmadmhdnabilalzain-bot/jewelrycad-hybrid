@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'engine')]
 
 import seats
-from bench import checklist, forms, look
+from bench import checklist, forms, look, solids
 from bench.camera import Camera
 from bench.piece import Piece
 
@@ -249,10 +249,7 @@ def earring(light: bool = False, kx: float = 1.0, kz: float = 1.0, step: float =
     skin = seats.trimesh_to_manifold(forms.mesh(body(hoop, light), step)).simplify(0.0004)
     extras = disc(hoop) + [_sphere(q, GRANULE_D / 2) for q in granules(hoop)]
     metal = m3d.Manifold.batch_boolean([skin, *extras], m3d.OpType.Add)
-    parts = sorted(metal.decompose(), key=lambda m: -m.volume())
-    if len(parts) > 1 and parts[1].volume() > 0.01:
-        raise ValueError(f'earring: {len(parts)} separate bodies, the second has {parts[1].volume():.3f} mm3')
-    return seats.manifold_to_trimesh(parts[0])
+    return seats.manifold_to_trimesh(solids.only_body(metal, 'earring'))
 
 
 def sized(light: bool) -> tuple[trimesh.Trimesh, float, float]:

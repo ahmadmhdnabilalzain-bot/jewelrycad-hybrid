@@ -14,11 +14,9 @@ from .loop import Job, Limits, new_job
 from .model import Model
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog='jeweller', description=__doc__)
-    ap.add_argument('--photo', required=True)
-    ap.add_argument('--out', required=True, help='the job folder; the same folder again goes on where it stopped')
-    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings'))
+def order_arguments(ap: argparse.ArgumentParser) -> None:
+    """What a customer orders, and what a job may not read."""
+    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch'))
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
@@ -29,19 +27,35 @@ def main(argv=None) -> int:
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
     ap.add_argument('--hide', action='append', default=[],
                     help='a finished design (its folder or id) whose pages this job may not read')
-    ap.add_argument('--wish', default='', help="the customer's own words")
+    ap.add_argument('--wish', action='append', default=[], help="one wish about the design, in the customer's words")
+
+
+def order_of(a: argparse.Namespace) -> dict:
+    if a.kind == 'ring' and not a.diameter:
+        raise SystemExit('a ring needs --diameter')
+    try:
+        Order(a.kind, a.karat, a.colour)                  # a gold nobody makes is refused when the order is taken
+    except ValueError as refused:
+        print(f'jeweller: error: {refused}', file=sys.stderr)
+        raise SystemExit(2) from None
+    return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
+            'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish,
+            'ordered_text': a.text, 'seal': a.seal}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog='jeweller', description=__doc__)
+    ap.add_argument('--photo', required=True)
+    ap.add_argument('--out', required=True, help='the job folder; the same folder again goes on where it stopped')
+    order_arguments(ap)
     ap.add_argument('--minutes', type=float, default=Limits.minutes)
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
-    if a.kind == 'ring' and not a.diameter:
-        ap.error('a ring needs --diameter')
+    order = order_of(a)
     try:
         Order(a.kind, a.karat, a.colour)
     except ValueError as refused:
         ap.error(str(refused))
-    order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
-             'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish,
-             'ordered_text': a.text, 'seal': a.seal}
     try:
         new_job(a.out, a.photo, order)
     except cutout.NotPlain as e:

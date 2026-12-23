@@ -1,6 +1,7 @@
 """A hole that breaks through the outside of the metal: the build sees through where the photo shows closed metal.
 
     found = check(piece, photo)            # photo: cut out (its alpha), or on a plain ground, which is then cut out here
+                                           # (any other fails the piece: engine/preprocess.py cuts it out)
     found['problems']                      # ['hole of 0.62 mm at (312, 375) px, 0.4 mm from stone 3 (round 1.20 mm): ..', ..]
     checklist.sign_off(.., holes=found)    # problems fail the sign-off, notes say what was not settled
 
@@ -30,6 +31,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 from scipy import ndimage
+import preprocess
 
 from . import cutout, look, openings
 from .camera import photo_mask
@@ -57,7 +59,7 @@ class Photo:
 
 def read(photo) -> Photo:
     """Raises cutout.NotPlain when the piece cannot be told from its ground."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     if 'A' not in im.getbands():
         im = cutout.cut(im).image
     rgb, piece = np.asarray(im.convert('RGB')), photo_mask(im)
@@ -75,7 +77,7 @@ def smallest_mm(px_per_mm: float) -> float:
 def check(piece: Piece, photo) -> dict:
     """{'problems': [..], 'notes': [..]}: see the top of the file. What is wrong with the camera is a problem, because the
     build brings it; only what is wrong with the photo leaves the piece unchecked."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     if wrong := _camera_problems(piece, im.size, _name(photo)):
         return {'problems': wrong, 'notes': []}
     laid, wide = as_photographed(piece.shown()), im.width
@@ -155,7 +157,8 @@ def _overlap(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def _not_checked(why: str) -> dict:
-    return {'problems': [], 'notes': [f'holes through the outside were not checked: {why}'], 'unchecked': why}
+    """A photo that was given and cannot be read fails the piece: an unchecked opening is not a passed one."""
+    return {'problems': [f'holes through the outside were not checked: {why}'], 'notes': [], 'unchecked': why}
 
 
 def _name(photo) -> str:

@@ -79,7 +79,8 @@ EARRING_EYE_MM = F.RULES['drop_eye'][0] + 2 * F.RULES['drop_eye'][1]  # a drop's
 PENDANT_BAIL_MM = F.RULES['rabbit_void'][1] + F.RULES['rabbit_wire_eq']  # a cast bail above the body (gpd0006 §3)
 # piece type -> (comfortable from, to, smallest that can be worn) in mm; first prefix that matches wins
 EARRING_MM = {
-    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4; the smallest sold is 6 inside = 8 outside (huggie_id_range)
+    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4. The floor of 8 outside (6 inside) is our judgement: the page
+    # huggie_id_range cites quotes 8-12 mm and does not say inside; 6 inside is one other shop's clicker, not checked
     'earring.huggie': (8.0, 23.0, 8.0),
     'earring.hoop': (12.0, 60.0, 8.0),    # taxonomy earring.hoop: outer diameter, small 12 to large 60
     'earring.drop': (15.0, 60.0, 0.0),    # other_sizes.csv earring_drop_small 15-45, earring_drop_comfort 40-60

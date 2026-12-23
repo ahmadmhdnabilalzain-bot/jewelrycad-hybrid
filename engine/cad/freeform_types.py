@@ -10,9 +10,13 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-# Wall floor of the general body, mm. engine/castability.py warns below 0.25 (wire, plate, structural: CONVENTIONS §4,
-# designers ship 0.22-0.30); the body is built with a margin over that so subdivision fitting cannot drop it under.
+# Wall floor of the exact functional CAD (under a stone, behind a scooped back), mm. engine/castability.py warns below
+# 0.25 (wire, plate, structural: CONVENTIONS §4, designers ship 0.22-0.30).
 MIN_WALL_MM = 0.60
+# Floor the sketch's own shape is thickened to. CONVENTIONS §4: the engine floor is what designers ship, never a safer
+# number of our own; 0.35 keeps a margin for the surface fit and clears castability's prong fail line (0.33).
+SHAPE_FLOOR_MM = 0.35
+MAX_ADDED_SHARE = 0.05  # walls may add this share of the sketch's volume; past it the shape would be another: refused
 MIN_PRONG_MM = 0.50   # castability.THRESHOLDS['prong']['warn']
 
 
@@ -111,8 +115,11 @@ class Request:
     pads: list[Pad] = field(default_factory=list)
     symmetry: str | None = None    # 'mirror' or None
     min_wall_mm: float = MIN_WALL_MM
+    shape_floor_mm: float = SHAPE_FLOOR_MM
     bodies: int = 1                # separate bodies the piece is made of (a pair of earrings: 2)
     karat: int = 18
+    hold: list = field(default_factory=list)   # ((x, y, z), radius) mm: named holes, wires, claws the walls leave alone
+    draft: bool = False            # coarser grid and faces, about half the time: to look at and measure, never delivered
     framed: bool = False           # the sketch already stands in the canonical frame at the ordered size (the ring's
     #                                hole on its axis at id_mm): it is placed as given, so places measured on it hold
 

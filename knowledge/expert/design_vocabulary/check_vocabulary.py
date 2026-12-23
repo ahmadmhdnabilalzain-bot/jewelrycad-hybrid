@@ -73,7 +73,7 @@ def main():
                 errors.append(f"{name}:{path}: unknown source '{sid}'")
 
     # every item has at least one source
-    tax_sections = ["piece_types", "profiles", "shanks", "heads", "galleries", "chains", "bails", "findings"]
+    tax_sections = ["piece_types", "bench_kinds", "profiles", "shanks", "heads", "galleries", "chains", "bails", "findings"]
     ids = {}
     for sec in tax_sections:
         for iid, item in taxonomy[sec].items():
