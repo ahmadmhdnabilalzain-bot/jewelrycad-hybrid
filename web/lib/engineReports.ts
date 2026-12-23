@@ -77,9 +77,12 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   if (!job || !o) return { ignored: "not the current run, or already received" };
   if (report.status !== "running")
     log("stage_reported", { job: run.ref, run: runId, stage: run.stage, attempt: run.attempt, reported: report.status, status: job.status, problem: o.problem });
-  if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  if (report.status === "cannot_be_made") await raiseAlert("design_cannot_be_made", runId, job.escalation!.reason);
+  else if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  // one calm mail when it goes to a person, so that nobody waits in silence
+  if (job.status === "finalizing" && seen.status !== "finalizing") await sendMail("finalizing", job);
   if (job.status === "review") await sendMail("ready", job);
-  if (job.status === "needs_attention" || job.status === "cannot_be_made" || job.status === "failed") await sendMail(job.status, job);
+  if (job.status === "needs_attention") await sendMail("needs_attention", job);
   if (job.status === "failed") await raiseAlert("stage_stopped", runId);
   return { status: job.status };
 }
@@ -106,7 +109,7 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
     case "needs_attention":
       return askForPhoto(job, (result.needs_attention ?? {}) as AttentionInfo, files, report.message);
     case "cannot_be_made":
-      return cannotBeMade(job, files, report.message);
+      return escalate(job, files, report.message);
     case "unchanged":
       return keepDesign(job, result);
     case "done":
@@ -179,34 +182,17 @@ function takeOrder(job: Job, order: unknown): void {
 function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   if (!job.previous_build) return finalize(job, {}, [], "engine: unchanged, but there is no earlier design");
   recordChanges(job, result);
-  backToDesign(job);
-  return { problem: "no requested change could be made" };
-}
-
-function backToDesign(job: Job): void {
   job.build = job.previous_build;
   job.previous_build = undefined;
   job.finalizing = undefined;
   job.status = "review";
+  return { problem: "no requested change could be made" };
 }
 
-const CANNOT_BE_MADE_MESSAGE = "We couldn't make this design so that it can be cast in gold.";
-
-/** The honest end, with the reason. A change that cannot be made leaves the customer the design they had. */
-function cannotBeMade(job: Job, files: StoredFile[], message?: string): Outcome {
-  keep(job, files);
-  job.mock = undefined;
-  const reason = message?.slice(0, 300) || CANNOT_BE_MADE_MESSAGE;
-  const change = job.change_requests.at(-1);
-  if (job.stage === "build" && job.previous_build && change) {
-    change.outcomes = [{ text: change.text.slice(0, 300), applied: false, note: reason }];
-    backToDesign(job);
-  } else {
-    job.status = "cannot_be_made";
-    job.error = reason;
-    job.attention = job.finalizing = undefined;
-  }
-  return { problem: "cannot be made" };
+/** The customer is never told a design cannot be made (founder rule 50): it is finalizing, and a person takes it over. */
+function escalate(job: Job, files: StoredFile[], message?: string): Outcome {
+  job.escalation = { reason: message?.slice(0, 300) || "no reason given" };
+  return finalize(job, {}, files, `engine: cannot be made: ${job.escalation.reason}`);
 }
 
 const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);

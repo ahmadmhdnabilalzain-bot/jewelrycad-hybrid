@@ -127,15 +127,12 @@ test("WEB-26: a wrong reading can be corrected, and drawbacks look different fro
   await expect(page.getByRole("heading", { name: "Reading your photo" })).toBeVisible();
 });
 
-test("WB-02: the page says why a design cannot be made and what to do", async ({ page, request }) => {
+test("WB-02: the page never says a design cannot be made", async ({ page, request }) => {
   const { id, run } = await startBuild(request);
   await report(request, run, { status: "cannot_be_made", message: "This piece has no part we can cast." });
   await page.goto(`/design/${id}`);
-  await expect(page.getByRole("heading", { name: "We can't make this one" })).toBeVisible();
-  await expect(page.getByText("This piece has no part we can cast.")).toBeVisible();
-  await expect(page.getByText("You haven't been charged.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Start with another photo" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /again/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Your design is being finalized" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/can.t make|cannot|no part we can cast/i);
 });
 
 test("WB-02: after the expected time the page does not keep promising 'very soon'", async ({ page, request }) => {
@@ -144,15 +141,22 @@ test("WB-02: after the expected time the page does not keep promising 'very soon
   await page.clock.setFixedTime(Date.now() + 2 * 3600_000);
   await page.goto(`/design/${id}`);
   await expect(page.getByTestId("finalizing-eta")).toHaveText("This is taking longer than we expected.");
+  // a person gives a new time: the open page shows it
+  await report(request, run, { status: "finalizing", result: { finalizing: { eta_minutes: 6 * 60 } } });
+  await page.reload();
+  await expect(page.getByTestId("finalizing-eta")).toContainText("Expected ready: about 4 hours");
 });
 
-test("WB-05: a customer who left an email hears when the design cannot go on without them", async ({ request }) => {
-  const cases: [Record<string, unknown>, string, Record<string, unknown>?][] = [
-    [{ status: "needs_attention", result: { needs_attention: { photo: true } } }, "We need a clearer photo"],
-    [{ status: "cannot_be_made", message: "No part of it can be cast." }, "We can't make your design"],
-    [{ status: "failed" }, "Your design needs another try", { variations: true }],
+test("WB-05: mail asks for a clearer photo, or says we are still finishing; never that a design failed", async ({ request }) => {
+  const still = "We're still finishing your design";
+  const cases: [Record<string, unknown>, string[], Record<string, unknown>?][] = [
+    [{ status: "needs_attention", result: { needs_attention: { photo: true } } }, ["We need a clearer photo"]],
+    [{ status: "cannot_be_made", message: "No part of it can be cast." }, [still]],
+    [{ status: "finalizing" }, [still]],
+    [{ status: "failed" }, [still]], // a build that stops goes to a person
+    [{ status: "failed" }, [], { variations: true }], // the page offers it again; we are alerted
   ];
-  for (const [ending, subject, extra] of cases) {
+  for (const [ending, subjects, extra] of cases) {
     await control({ reset: true });
     const job = await readPhoto(request);
     await request.post(`/api/jobs/${job.id}/choices`, { data: { ...CHOICES, ...extra, email: "sara@example.test" } });
@@ -160,8 +164,9 @@ test("WB-05: a customer who left an email hears when the design cannot go on wit
     await report(request, run, ending);
     await report(request, run, ending); // the engine may send again
     const { mails } = await state();
-    expect(mails.map((m) => m.subject), subject).toEqual(["Your design is on its way", subject]);
-    expect(mails[1], subject).toMatchObject({ to: ["sara@example.test"], text: expect.stringContaining(`/design/${job.id}`) });
+    expect(mails.map((m) => m.subject), String(ending.status)).toEqual(["Your design is on its way", ...subjects]);
+    expect(JSON.stringify(mails), String(ending.status)).not.toMatch(/can't|cannot|couldn't|didn't|fail|No part/i);
+    for (const m of mails) expect(m).toMatchObject({ to: ["sara@example.test"], text: expect.stringContaining(`/design/${job.id}`) });
   }
 });
 

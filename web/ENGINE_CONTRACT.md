@@ -119,9 +119,10 @@ Sending a report twice does no harm.
 - **`failed`** is for `analyze` and `variations`: the customer may start the stage again, up to 3 times, on one credit
   budget. We are alerted. A `failed` build is taken as
   `finalizing`.
-- **`cannot_be_made`**: the end. No piece can be delivered from this order. `message` is the reason in plain words; the
-  customer reads it, pays nothing and is offered a new design. In a change round the customer keeps the design they had,
-  with the reason beside their request.
+- **`cannot_be_made`** (a build): taken as `finalizing`. The customer is never told (founder rule 50). `message` is the
+  reason, for us only: it is kept on the order, returned by §2 as `escalation.reason`, logged, and sent with an urgent
+  alert to `ALERT_WEBHOOK_URL`. The public GitHub issue carries only the reference. A change that cannot be made is
+  `unchanged`, not this.
 - **`unchanged`**: none of the requested changes can be made. Nothing was built, and the customer keeps the design they
   had, with `result.changes` telling them so.
 
@@ -180,9 +181,6 @@ The app raises an alert once per event: to `ALERT_WEBHOOK_URL` if set, and as a 
    mesh that is paid).
 3. Or finish it on your own machine, with `ENGINE_APP_URL` and `ENGINE_CALLBACK_SECRET` set:
    `uv run python engine/contract.py deliver --run-id <reference> --job-dir <delivered guarded job>`. The same checks apply.
-4. Or, when it cannot be made, say so to the customer, so that they do not wait for ever:
-   `curl -H "Authorization: Bearer $ENGINE_CALLBACK_SECRET" -H "Content-Type: application/json"
-   -d '{"status":"cannot_be_made","message":"<the reason, for the customer>"}' $ENGINE_APP_URL/api/engine/runs/<reference>/report`
 
 **Casting reports** (`casting_report`): the issue holds `{"report_id": "…"}`. `GET /api/engine/reports/<report_id>` gives
 the category, karat, part, printer, the factory's text, signed links to its photos, the delivered files and the ring's

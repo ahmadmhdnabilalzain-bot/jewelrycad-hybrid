@@ -160,10 +160,7 @@ function countRetry(j: Job): void {
 export function retry(job: Job): Promise<Job> {
   return startStage(job.ref, (j) => {
     if (j.status !== "failed" && j.status !== "needs_attention" && !isStale(j))
-      throw new Refusal(
-        j.status === "finalizing" ? "Your design is being finalized."
-          : j.status === "cannot_be_made" ? "We can't make this design. Please start with another photo."
-          : "This design is still being worked on.");
+      throw new Refusal(j.status === "finalizing" ? "Your design is being finalized." : "This design is still being worked on.");
     countRetry(j);
     return j.stage;
   });
@@ -176,7 +173,7 @@ export function retry(job: Job): Promise<Job> {
 export async function newPhoto(job: Job, form: FormData): Promise<Job> {
   const check = (j: Job) => {
     if (j.status !== "needs_attention") throw new Refusal("This design isn't waiting for a new photo.");
-    if (j.retries >= MAX_RETRIES) throw new Refusal("We've tried a few photos now. Please start again with another piece.", 429);
+    if (j.retries >= MAX_RETRIES) throw new Refusal("We've tried a few photos now. Please start again with another photo.", 429);
   };
   check(job); // before anything is stored
   const photo = await photoIn(form, `photo_${randomUUID().slice(0, 8)}`);

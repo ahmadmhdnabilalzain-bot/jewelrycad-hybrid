@@ -85,20 +85,6 @@ export function Finalizing({ job, onJob }: StepProps) {
   );
 }
 
-/** The end of a design we cannot deliver: the reason, and the way on. */
-export function CannotBeMade({ job }: StepProps) {
-  return (
-    <section className="card" data-testid="cannot-be-made">
-      <h2>We can&apos;t make this one</h2>
-      <p className="lead">{job.error}</p>
-      <p className="sub">You haven&apos;t been charged. A photo of another piece, or a clearer view of this one, may work.</p>
-      <div className="actions">
-        <Link className="btn btn-primary" href="/">Start with another photo</Link>
-      </div>
-    </section>
-  );
-}
-
 /** The photo is too poor to use, the only reason a photo is declined (ledger #50): ask for a clearer one. */
 export function PhotoRequest({ job, onJob }: StepProps) {
   const { busy, error, run } = useAction(onJob);
