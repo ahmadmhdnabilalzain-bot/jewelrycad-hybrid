@@ -28,6 +28,7 @@ import field_report as FR
 import handed_over as H
 import render as R
 import saved_work
+from jeweller.form import Forms
 from jeweller.handover import Handover
 from jeweller.loop import ORDER_FIELDS
 from jeweller.workshop import Workshop
@@ -285,12 +286,37 @@ def test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root: Pat
     print('ok test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer')
 
 
+def test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root: Path):
+    """However the job ended, what it bought is booked, comes back to the next job of the design, and counts to its cap."""
+    job = root / 'bought'
+    (job / 'forms').mkdir(parents=True)
+    photo(job / 'photo.png')
+    (job / 'result.json').write_text(json.dumps({'status': 'not_finished', 'why': 'the allowance is used up'}))
+    (job / 'forms/0123456789abcdef.task.json').write_text(json.dumps({'task_id': 't-1'}))
+    (job / 'forms/0123456789abcdef.glb').write_bytes(b'form')
+    server, report = deliver(job, PARAMS, root / 'work_bought')
+    assert 'tripo/forms/0123456789abcdef.task.json' in server.booked[-1], server.booked
+    assert [f['name'] for f in report['files']] == ['work.zip'], report
+
+    saved = server.files['work.zip']
+    again = LoopbackApp()
+    run = again.offer('build', (job / 'photo.png').read_bytes(), PARAMS | {'karat': '21k'}, records=server.booked[-1],
+                      saved_files=[{'name': 'work.zip', 'sha256': hashlib.sha256(saved).hexdigest(), 'url': f'{again.url}/saved'}])
+    again.public['saved'] = saved
+    os.environ.update(ENGINE_APP_URL=again.url, ENGINE_CALLBACK_SECRET=again.secret)
+    C.main(['prepare', '--run-id', run, '--job-dir', str(root / 'next'), '--work', str(root / 'work_next')])
+    assert (root / 'next/forms/0123456789abcdef.glb').read_bytes() == b'form'
+    assert Forms(root / 'next/forms').bought() == {'0123456789abcdef'}
+    print('ok test_a_form_bought_for_a_design_is_booked_and_never_bought_again')
+
+
 if __name__ == '__main__':
     R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
         test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
+        test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
