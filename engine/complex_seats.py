@@ -421,8 +421,16 @@ def dome_frame(mesh, dome, shape: str, L: float, W: float) -> tuple[np.ndarray, 
     axes = vec[:, ::-1].T if L > 1.02 * W and val[1] > 1.1 * val[0] else np.eye(2)
     lo, hi = np.percentile((uv - mean) @ axes.T, [0.5, 99.5], axis=0)
     mid = mean + ((lo + hi) / 2) @ axes
+    if shape == "trillion":  # as long as wide: its points are the third angular moment of the top
+        z = (uv - mean) @ [1, 1j]
+        turn = np.angle((area * z ** 3).sum()) / 3
+        axes = np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])
+        lo, hi = np.percentile((uv - mean) @ axes.T, [0.5, 99.5], axis=0)
+        mid = mean + ((lo + hi) / 2) @ axes
     long = axes[0]
-    if shape in ("pear", "heart") and (mean - mid) @ long > 0:  # the area lies in the round end, away from the point
+    heavy = (mean - mid) @ long  # which end holds more of the top
+    # a pear's and a heart's lies in the round end, away from the point (+x); a wedge's in its wide end, which is +x
+    if (shape in ("pear", "heart") and heavy > 0) or (shape == "wedge" and heavy < 0):
         long = -long
     return dome.point + top * n + mid[0] * x + mid[1] * y, long[0] * x + long[1] * y
 
@@ -536,6 +544,12 @@ def fit_single(solid, shape: str, L: float, W: float, frame, r: dict, karat: int
     return [], reason
 
 
+def _sized_as(shape: str) -> str:
+    """The calibrated table a cut's size comes from. A wedge has none: it is a cushion narrowed towards one end
+    (seats.stone_outline), so it takes the cushion's."""
+    return "cushion" if shape == "wedge" else shape
+
+
 def single_settings(mesh, solid, det, group, stone_type, karat, taken=(), bore=None):
     """The seats of a group of single stones, one at each of its domes, all of one size: the largest standard size at
     which the most of them seat. taken: (point, radius) of the stones already seated.
@@ -548,7 +562,7 @@ def single_settings(mesh, solid, det, group, stone_type, karat, taken=(), bore=N
         return [], None, (read, read), [f"no seat is known for a {shape} stone"]
     best = None
     for f in SINGLE_FIT:
-        s = recommend.snap_stone(shape, read * f, (group.get("colour") or "colourless") in ("colourless", "white"))
+        s = recommend.snap_stone(_sized_as(shape), read * f, (group.get("colour") or "colourless") in ("colourless", "white"))
         L, W = float(s["length"]), float(s["width"])
         if W > read + 1e-9 or (best and W >= best[2][1]):
             continue
@@ -789,7 +803,7 @@ def with_main_stone(mesh, det, spec, karat: int):
     out.domes, out.groups = list(det.domes), [dict(g) for g in det.groups]
     for g in (g for g in out.groups if any(g["group"] == c["group"] for c in centres)):
         shape, W = g.get("shape") or "round", float(g["width_mm"])
-        L = float(recommend.snap_stone(shape, W)["length"]) if shape in seats.SEATED_SHAPES else W
+        L = float(recommend.snap_stone(_sized_as(shape), W)["length"]) if shape in seats.SEATED_SHAPES else W
         places, g["not_located"] = main_stones(mesh, category, shape, L, W, g.get("setting"), karat)
         g["domes"] = list(range(len(out.domes), len(out.domes) + len(places)))
         out.domes += [seat_detect.Dome(p.top, p.normal, W, 0.0) for p in places]
