@@ -3,6 +3,7 @@
     filigree    fine wire fill inside rails, on a flat, cupped or curled petal
     granules    packed grain: a granulated dome, or a field in a rail, flat or cupped
     rope        petals and leaves of twisted wire, and a ring of them
+    shank       an openwork ring shank: rails, lattice, sizing plate
 
 One page with an example of each: agent/LIBRARY.md.
 """
