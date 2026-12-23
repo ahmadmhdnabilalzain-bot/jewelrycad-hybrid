@@ -56,7 +56,6 @@ export async function workOrder(run: EngineRun, job: Job) {
     attempt: run.attempt,
     photo_url: await signed(job.photo),
     ...(await savedWork(job, run.stage)),
-    ...otherRecords(job, run.stage),
     params: {
       stage: run.stage,
       attempt: run.attempt,
@@ -96,12 +95,6 @@ async function savedWork(job: Job, stage: Stage) {
     ),
     records: saved.records,
   };
-}
-
-/** What the design's other stages paid for, to read only: a limit on spending counts the whole design. */
-function otherRecords(job: Job, stage: Stage) {
-  const others = Object.entries(job.saved_work ?? {}).filter(([s, w]) => s !== stage && w.records && Object.keys(w.records).length);
-  return others.length ? { other_records: Object.fromEntries(others.map(([s, w]) => [s, w.records])) } : {};
 }
 
 const RUNNING = { analyze: "analyzing", variations: "varying", build: "building" } as const;

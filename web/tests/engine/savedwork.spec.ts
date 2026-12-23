@@ -175,20 +175,3 @@ test("WB-12: every restart by the app and the change round after them get all th
   expect(w.saved_files.map((f: { name: string }) => f.name).sort()).toEqual(["engine.log", "work.zip"]);
   expect(await content(w.saved_files.find((f: { name: string }) => f.name === "work.zip").url)).toBe("PK mesh");
 });
-
-test("WB-12: a run also reads what the design's other stages booked, and books only its own", async ({ request }) => {
-  const { id, run } = await startVariations(request);
-  expect((await work(request, run)).other_records).toBeUndefined();
-  await book(request, run, RECORDS);
-  await report(request, run, { status: "done", files: await sendFiles(request, run, { "variation_v1.png": PNG }), result: { variations: [{ id: "v1", title: "Oval", image: "variation_v1.png" }] } });
-  await request.post(`/api/jobs/${id}/variation`, { data: { variation_id: "v1" } });
-  const build = await lastRun();
-  const w = await work(request, build);
-  expect(w.other_records).toEqual({ variations: RECORDS });
-  expect(w.records).toBeUndefined();
-
-  // what the build books stays the build's
-  const mesh = { "tripo/ledger.json": "[1]" };
-  await book(request, build, mesh);
-  expect(await work(request, build)).toMatchObject({ records: mesh, other_records: { variations: RECORDS } });
-});
