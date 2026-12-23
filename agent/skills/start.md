@@ -43,3 +43,5 @@ on an outline, so that shape, count and place are wrong only where the reading i
   inside it on a slant. A part thinner than its own depth vanishes there: give a smaller `thick_mm`, or a `wire`.
 - **Welds** in the page are metal nobody saw (a 1 mm wire between parts that did not touch): move the parts until they meet.
 - **A camera under 0.95 is not built on:** you get the flat outline and the question. Fix the marks, look at camera.png.
+- **Openwork:** draw one outline round each cluster (several plates for one head); ground seen inside becomes openings by
+  itself. Without `thick_mm` an upright plate is as deep as its strokes are wide. A raised part (a bezel) is its own element.

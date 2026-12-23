@@ -34,6 +34,7 @@ ROUND_THE_FINGER = ('ring', 'bracelet')
 ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
 STAGGER_MM = 2e-3            # parts are moved apart by this much each before they are joined
 SPECK_MM3 = 1e-3             # a body smaller than this is a leaf the union left, not metal to weld to
+OPENING_PX = 100             # a patch of ground inside an outline below this is a glint of the cut, not an opening
 LEVELS = 10                    # steps of a starting dome
 THICK_MM = 1.2                 # a plate's and a dome's starting depth, until a stated size or a second view says
 MARK = '# written by bench.start: '
@@ -41,6 +42,7 @@ TEMPLATE = """# What the photo shows. Fill this in from the photo, then run `pyt
 # Points are photo pixels. One element per thing a jeweller would make separately.
 #   - {name: band, shape: wire, points: [[x, y], ..], width_px: 60}           # along its middle
 # A plate's or a dome's outline is what the photo shows of it, its walls included: the solid stays inside it.
+# Ground seen inside a plate's outline becomes its openings by itself: draw round the openwork, not each window.
 #   - {name: face, shape: plate, points: [[x, y], ..], thick_mm: 1.2, z_mm: 0}   # its outline; holes: [[..], ..] its openings
 #   - {name: boss, shape: dome, points: [[x, y], ..], height_mm: 2.0, z_mm: 1.2} # its outline
 #   - {name: melee, shape: stones, points: [[x, y], ..]}                      # the outline of one field of stones
@@ -271,6 +273,30 @@ def join(solids, welds: list | None = None, weld: bool = True) -> trimesh.Trimes
     return _mesh(whole, 'build')
 
 
+def _openings(mask: np.ndarray, outline, drawn=()) -> list:
+    """The ground that the photo shows inside a plate's outline, past what is `drawn` as holes already: no metal there."""
+    im = Image.new('1', mask.shape[::-1])
+    pen = ImageDraw.Draw(im)
+    pen.polygon([tuple(q) for q in outline], fill=1)
+    taken = Image.new('1', mask.shape[::-1])
+    for hole in drawn:
+        ImageDraw.Draw(taken).polygon([tuple(q) for q in hole], fill=1, outline=1)
+    inside = ndi.binary_erosion(np.asarray(im), iterations=2) & ~mask & ~ndi.binary_dilation(np.asarray(taken), iterations=4)
+    patches, n = ndi.label(inside)
+    big = np.isin(patches, 1 + np.flatnonzero(ndi.sum_labels(inside, patches, np.arange(1, n + 1)) >= OPENING_PX))
+    return [np.round(approximate_polygon(q - 1, 1.5)[:, ::-1], 1).tolist()
+            for q in find_contours(np.pad(big, 1).astype(float), .5)]
+
+
+def _stroke_px(mask: np.ndarray, outline) -> float:
+    """How wide the metal inside `outline` is, taken as long strokes: twice its area over the length of its edge."""
+    im = Image.new('1', mask.shape[::-1])
+    ImageDraw.Draw(im).polygon([tuple(q) for q in outline], fill=1)
+    metal = mask & np.asarray(im)
+    edge = metal & ~ndi.binary_erosion(metal)
+    return 2 * float(metal.sum()) / max(int(edge.sum()), 1)
+
+
 def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
     out, names = [], set()
     for e in spec['elements']:
@@ -289,6 +315,10 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}'
+        if shape == 'plate':
+            if found := _openings(np.asarray(cut.getchannel('A')) > 128, e['points'], e.get('holes', ())):
+                made['holes'] = [*e.get('holes', ()), *found]
+                part['read'] = f'{len(found)} openings seen on the photo'
         p = np.asarray(part['points'], float)
         part['box_px'] = [*p.min(0).round().tolist(), *p.max(0).round().tolist()] if len(p) else 'the whole band'
         out.append(part)
@@ -388,6 +418,9 @@ def start(folder) -> dict:
     for p in parts:                       # round the finger, an outline lies on the plane that the camera sees best
         view = np.abs(cam.towards_viewer)
         p['plane'] = ('side', 0.0) if ringed and view[1] > view[2] else ('top', round(float(top), 3))
+        if p['shape'] == 'plate' and (p['args'].get('holes') or p['plane'][0] == 'top') and 'thick_mm' not in p['args']:
+            wide = _stroke_px(mask, p['points']) / cam.px_per_mm
+            p['args']['thick_mm'] = round(float(np.clip(wide, FLOOR_MM, THICK_MM)), 2)          # a thin part is as deep as wide
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
     heads = []
     for p in drawn if ringed else ():                    # a head stands over the finger's middle line: it takes the band there
