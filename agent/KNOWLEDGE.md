@@ -5,7 +5,7 @@
 with sizes count as measured). **B** the maker's or caster's own data sheet, opened. **C** everything else, any search
 result not opened included: a range, never a bare figure, and **ask the caster** or **measure** before it decides the build.
 
-**One answer per question.** `knowledge/decisions.yaml` holds the decided figure for what breaks a piece or loses a
+**One answer per question.** `knowledge/decisions/` holds the decided figure for what breaks a piece or loses a
 stone; `ask` and `brief` do not show the rows it replaces. A new source that disagrees changes the decision or is listed
 under it, never stands beside it.
 

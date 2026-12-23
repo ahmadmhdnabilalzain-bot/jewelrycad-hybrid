@@ -10,6 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 import seats  # noqa: E402
+from bench import know  # noqa: E402
 from cad import shanks  # noqa: E402
 
 TOOLS = yaml.safe_load((ROOT / 'knowledge/expert/cad_workflow/tools.yaml').read_text())
@@ -100,7 +101,7 @@ def test_no_page_adds_a_polish_allowance_or_forgets_the_climber():
 
 
 def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
-    said = yaml.safe_load((ROOT / 'knowledge/decisions.yaml').read_text(encoding='utf-8'))['decisions']
+    said = {key: row for key, (_, row) in know.decisions().items()}     # refuses a key in two files
     ids = set()
     for path in (ROOT / 'knowledge/expert').rglob('*.csv'):
         with path.open(encoding='utf-8', newline='') as f:
@@ -110,7 +111,10 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
     assert not set(closed) - ids, sorted(set(closed) - ids)
     assert len({d['question'] for d in said.values()}) == len(said), 'a question has two answers'
     for key, d in said.items():
+        need = {'question', 'when', 'page', 'answer', 'grade', 'basis', 'agrees', 'supersedes'}
+        assert need <= set(d) <= need | {'choices'}, (key, need ^ set(d))
         assert d['grade'] in ('A', 'B', 'C'), key
+        assert (ROOT / d['page'].partition('#')[0]).is_file(), (key, d['page'])
         for a in d['agrees']:
             where, _, path = a['at'].partition('#' if '#' in a['at'] else ':')
             node = yaml.safe_load((ROOT / where).read_text(encoding='utf-8')) if '#' in a['at'] else \
