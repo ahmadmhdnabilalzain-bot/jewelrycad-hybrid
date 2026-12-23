@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 07:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 09:35 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #100),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #104),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -88,6 +88,9 @@ How to answer them: short, plain words, the result first, honest about what is n
 
 **The count by today's rules is 0** (07:45 UTC): no verdict below is tied to the signed shape, and castable is not to be trusted before 04 and
 05. The tables below are the older records; what is missing, ranked: [the audit's README](analysis/audit_2026-12-23/README.md).
+
+**Nano Banana 3 (09:35 UTC, #102 to #104):** reads the shape of the visible side from one photo, same angle; tested on six photos, method and
+numbers in [nano_banana_shape.md](analysis/audit_2026-12-23/nano_banana_shape.md). Not wired in: that sends customer photos to Google, the founder decides.
 
 **Sessions since 08:55 UTC** (30 at once is the platform's ceiling, ledger #101): slices 01 to 14, Blender, master bench A to E as before; new:
 `fix-21` pave field, `fix-22` row heads, `fix-23` checks at hand-over (CS-03, CC-06), `fix-24` general body (FF-03, 06, 07), `fix-26` pictures,
