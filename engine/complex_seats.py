@@ -1407,32 +1407,42 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips, solid=solid, regions=regions, keep_off=taken)
     replated = False
-    for _round in range(2 if settings else 0):
+    for _round in range(5 if settings else 0):  # until nothing changes; a stone still faulty after it fails the row
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
         changed = False
         for i, st in enumerate(settings):
             if st.kind != "surface_pave":
                 continue
+            from bench import pave as gate  # only for pave: cad and bench are not loaded for other jobs
+            from cad import quality
             pu = plate_under(metal, st)
             shut = st.meta.get("closed") or [False] * len(pu)
             thin_open = [f[:3, 3] for f, t, c in zip(st.meta["seat_frames"], pu, shut)
                          if np.isfinite(t) and t < CHECK["plate_min"] and not c]
             thin_shut = [f[:3, 3] for f, t, c in zip(st.meta["seat_frames"], pu, shut)
                          if np.isfinite(t) and t < CHECK["plate_min"] and c]
-            if not thin_open and not thin_shut:
+            # a stone the gate would refuse on the cut metal (open on one side, sunk, under three beads) is not set
+            man, stones = seats.trimesh_to_manifold(metal), [_gem(slot, st, stone_type) for slot in st.stones]
+            loose = [(f[:3, 3], float(slot[0])) for f, slot, r, n in
+                     zip(st.meta["seat_frames"], st.stones, quality.stone_checks(man, stones)["rows"],
+                         gate.held_beads(man, stones)) if r["problems"] or n < gate.BEADS]
+            if not thin_open and not thin_shut and not loose:
                 continue
             prev_pts, prev_r = st.meta.get("closed_near") or (None, 2.5)
             n_prev = 0 if prev_pts is None else len(prev_pts)
             pts = np.array(([] if prev_pts is None else list(prev_pts)) + thin_open).reshape(-1, 3)
             rr = np.concatenate([np.broadcast_to(np.asarray(prev_r, float), (n_prev,)), np.full(len(thin_open), 0.3)])
             ex_prev = st.meta.get("exclude_near")
-            ex = np.array(([] if ex_prev is None else list(ex_prev)) + thin_shut).reshape(-1, 3)
+            ex = np.array(([] if ex_prev is None else list(ex_prev)) + thin_shut
+                          + [at for at, _d in loose]).reshape(-1, 3)
             g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
             new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, only=[st.meta["field"]],
                                     closed_near=pts if len(pts) else None, closed_r=rr if len(pts) else 2.5,
                                     exclude_near=ex if len(ex) else None, back=st.meta["back"], **pave)
             if new:
+                new[0].meta["loose_at"] = st.meta.get("loose_at", []) + [
+                    {"at": np.round(at, 2).tolist(), "size_mm": d} for at, d in loose]
                 for row in rows:
                     row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
                 settings[i] = new[0]
@@ -1475,7 +1485,8 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             problems += pave.check(seats.trimesh_to_manifold(measured_on), stones)
             row["measured"] = {"fields": ms, "ok": not problems, "problems": problems}
         if row["role"] and sts and sts[0].kind == "surface_pave":
-            row["left_out_unheld"] = [one for s in sts for one in s.meta["report"]["left_out_at"]]
+            row["left_out_unheld"] = [one for s in sts
+                                      for one in s.meta["report"]["left_out_at"] + s.meta.get("loose_at", [])]
             if row["left_out_unheld"]:
                 row["seat"] += (f"; {len(row['left_out_unheld'])} left out, no room for three beads and the gap: "
                                 + ", ".join(f"{o['size_mm']:g} mm at {o['at']}" for o in row["left_out_unheld"][:5])
