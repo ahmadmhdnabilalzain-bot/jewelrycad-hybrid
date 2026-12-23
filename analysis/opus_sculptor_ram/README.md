@@ -10,22 +10,24 @@ Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.2. Only W set
 ## Outline miss, mm (photo to clay and back, openings included, places touched by the stand left out)
 | view | median | 90 % under | worst |
 |---|---|---|---|
-| front | 0.13 | 0.45 | 2.69 |
-| left profile | 0.12 | 0.31 | 3.86 |
-| right profile | 0.17 | 0.48 | 0.86 |
-| three-quarter | 0.15 | 0.48 | 4.38 |
+| front | 0.11 | 0.44 | 2.70 |
+| left profile | 0.11 | 0.34 | 0.73 |
+| right profile | 0.20 | 0.50 | 0.88 |
+| three-quarter | 0.16 | 0.48 | 4.36 |
 
 The cameras now come from 32 marks alone; no outline took part. (Before, they were settled on the clay's own outline, which made the
 right profile look better, 0.08, than it was.) The clay itself was shaped to these photos, so the table shows fit, not proof.
-The worst misses are openings between horn and ear that the clay has and the photo shows filled or dark.
+The worst miss is the opening between horn and ear in the three-quarter view: the clay has it, the photo shows a pinhole.
 
 ## Are the cameras right? (`checks/marks.txt`)
 - Leaving one mark out turns every camera by 1.0 degree or less for 29 of the 32. The other three: ear tip on the -x side turns the right camera 3.4,
   horn tip on the +x side 1.4, ear tip on the +x side 1.5 (left camera). They are the only marks far out to the side.
+- Eight marks kept out together (nostril, muzzle, tear duct, both ear joins, hole, neck, hairline): they still meet within 0.03 to 0.24 mm,
+  but the right camera turns 1.9 degrees and the three-quarter 1.5 (`checks/kept_out.txt`). Ear and horn tips were not in that group.
 - Three cobra grooves kept out of the fit: sight lines meet within 0.04, 0.09, 0.14 mm.
 - Outlines, now unused, would turn the left camera 0.7 degrees and the right one 0.6 to 2.8 (`checks/held_out.txt`). The right camera is the weak one.
-- Size: turned 25 degrees about the ear axis the clay is 42.2 high, 21.2 deep; recorded 42 and 20. First round: 42.2 and 20.2. So depth is now 1.2 mm over.
-- Volume 4.23 cm3, 72 to 80 g if solid; recorded 65 g. The clay is heavier than the gold, or the gold is hollow somewhere. Not explained.
+- Size: turned 25 degrees about the ear axis the clay is 42.2 high, 21.2 deep; recorded 42 and 20 (good to about 0.8 mm if taken in inches). First round: 42.2 and 20.2. So depth is now 1.2 mm over.
+- Volume 4.33 cm3, 74 to 82 g if solid; recorded 65 g. The clay is heavier than the gold, or the gold is hollow somewhere. Not explained.
 
 ## Not in any photo, so guessed plain
 Back of the head and neck, throat and underside of the jaw, backs of the ears, inner back faces of the horns,
