@@ -8,8 +8,8 @@
 - **`test_bench_signet.py` is RED on both** wherever `b540fd69`'s shapes meet PC-10 (`2537fcdb`): see Tests. The surface
   and shank tools are green and safe: `2b1dac71` (surfaces), `8f4d0397` (rail).
 - Contents since `f500ac1a`: `engine/bench/surface.py` (`through`, `between`, `patch`, `flow`), `engine/bench/rail.py`
-  (shank drawn freely), `engine/bench/signet.py` (rectangle, octagon, shield, marquise tables; all eight tables are the
-  drawn outline), skill pages `network_surface.md`, `free_shank.md`, `surface.md`, `brief_map.yaml` lines, their tests.
+  (shank drawn freely), `engine/bench/signet.py` (rectangle, octagon, shield, marquise tables, on the drawn outline; the other
+  four only in the WIP commit), skill pages `network_surface.md`, `free_shank.md`, `surface.md`, `brief_map.yaml` lines, their tests.
 
 ## Tests
 Run from `engine/` (or the file's own folder with `PYTHONPATH=engine`), `python -P` for `engine/bench`.
