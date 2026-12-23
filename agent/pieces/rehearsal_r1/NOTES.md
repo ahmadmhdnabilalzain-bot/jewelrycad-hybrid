@@ -32,8 +32,8 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
 | standard | 92.40 g | 38.33 x 13.40 x 36.56 | 410 s, 5.8 GB peak |
 | lightweight | 44.61 g | 38.33 x 13.40 x 36.56 | 439 s, 8.8 GB peak |
 
-The builder alone takes about 50 s. Full records: `sign_off.json` and
-`sign_off_lightweight.json`.
+The builder alone takes about 50 s. Both weights are in `sign_off.json`, written by
+`tools/sign_record.py sign rehearsal_r1=PHOTO`.
 
 ## First full result and the rebuild after the root fix
 
@@ -81,7 +81,7 @@ in both sign-off files. Its WEAK grades: scarab, crocodile scales, the two discs
 2. Scarab body texture and crocodile scales are simpler than the photo's; the three short strokes read shallow.
 3. Tracing is one person's reading of a photo with about 12 px per mm; all depths are chosen.
 
-## Checklist: passes, with these notes (`sign_off*.json`)
+## Checklist: passes, with these notes (`sign_off.json`)
 
 The order declares `swivel=True`, so the band is checked as a swivel ring's (`bench.swivel`). No limit was changed.
 
@@ -94,5 +94,5 @@ The order declares `swivel=True`, so the band is checked as a swivel ring's (`be
 
 ## Next
 
-1. Open the fine gaps of the wire wrap (positions in the sign-off files) so the pixel printers accept the ring.
+1. Open the fine gaps of the wire wrap (positions in `sign_off.json`) so the pixel printers accept the ring.
 2. Feeders for the heavy masses; a finer scale texture on the crocodile and the scarab.
