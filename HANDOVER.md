@@ -431,3 +431,4 @@ bead a margin (hash to 12 about 16:30), then makes the gate exact. The lead's ow
 **Rulings:** the fitted camera is worked out again by the hand-over from saved inputs, the build's own word is not accepted (24). What a check cannot read holds the sign-off, a note is not enough (03, open claws). Every remark of every judge is
 settled before a piece passes, in the code too (10). No bar between Arabic letters that do not join; name plates stay refused until new readers accept a new sheet (craft).
 **Judges of the head** (archived, for a new sheet use fresh ones): session_013JoX2fjJSqkyWBuz7ZosZV, session_013JoX2focQTyA4QE7N4yg53.
+**#116:** two more photos for the founder's own test (13 now); given in the coordinating session's chat, not in git, nobody opens them before the confirmation of #97.

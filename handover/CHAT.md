@@ -459,3 +459,7 @@ Ledger #115. Right: the lead stopped the work on that photo; its verdicts do not
 > isnt their any other 3d tough model?
 
 Yes: a ram's head and a griffin head from the Met, gold, four sharp photos each. Two sculptors work on them. (about 15:34 UTC)
+
+> add these to the tests later (two photos of rings, not in git)
+
+Ledger #116: added to the founder's own test, now 13 photos; nobody works on them before everything is confirmed. (about 15:38 UTC)
