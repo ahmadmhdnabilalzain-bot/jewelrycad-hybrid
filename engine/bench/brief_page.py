@@ -14,14 +14,14 @@ import functools
 import re
 from dataclasses import dataclass
 
-from . import know, must
+from . import grade, know, must
 from .know import SEALED
 from .refs import Line, follow, rank
 
 LIMIT = 30_000                              # characters of a whole brief
 LONGEST = 400                               # characters of one quoted line
 WRONG, THIS, GENERAL = 1, 2, 3              # why a line is there: it stops a piece; its own elements need it; advice
-BUDGETS = {'kind': 6000, 'elements': 10000, 'conditional': 3500, 'sizes': 1200, 'photo': 2500, 'similar': 1500,
+BUDGETS = {'design': 1500, 'kind': 6000, 'elements': 10000, 'conditional': 3500, 'sizes': 1200, 'photo': 2500, 'similar': 1500,
            'wrong': 3000}                   # characters of quoted lines a section keeps before others have to give way
 
 
@@ -42,7 +42,10 @@ class Quote:
         said = _flat(self.line.text)
         if not self.kept and len(said) > LONGEST:
             said = said[:LONGEST].rsplit(' ', 1)[0] + ' ...'
-        return f'- [{self.line.kind}] {said}  ({self.line.where})'
+        graded = ''                                                     # a csv row already says its own
+        if grade.FIGURE.search(said) and '[grade ' not in said:
+            graded = f' [grade {grade.of_text(self.line.text, self.line.where)}]'
+        return f'- [{self.line.kind}] {said}{graded}  ({self.line.where})'
 
 
 def _flat(text: str) -> str:
@@ -69,11 +72,13 @@ def _place(line: Line) -> tuple[str, str, str]:
     return path, '', re.split(r'[:(\s]', _flat(line.text), maxsplit=1)[0]
 
 
-def _pointers(quotes: list[Quote]) -> list[str]:
-    """One line per file: the headings, and the lines or names under each."""
+def _pointers(quotes: list[Quote], closed: re.Pattern | None) -> list[str]:
+    """One line per file: the headings, and the lines or names under each. A heading naming a left-out piece is dropped."""
     files: dict[str, dict[str, list[str]]] = {}
     for q in quotes:
         path, heading, item = _place(q.line)
+        if closed and closed.search(heading):
+            heading = ''
         files.setdefault(path, {}).setdefault(heading, []).append(item)
     out = []
     for path, headings in files.items():
@@ -154,7 +159,7 @@ class Page:
                 out.append(item.text())
             last = at + 1 == len(self.items) or self.items[at + 1][0] != section
             if last:
-                out += _pointers([q for q in pointed if q.section == section])
+                out += _pointers([q for q in pointed if q.section == section], self.closed)
         if pointed:
             count: dict[str, int] = {}
             for q in pointed:

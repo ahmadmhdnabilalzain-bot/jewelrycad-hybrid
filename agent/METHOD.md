@@ -41,7 +41,8 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 1. The kind of piece, and how it is worn.
 2. Every element, each with a count: stones (cut, setting, how many), wires, leaves, links, texture, findings.
 3. How the elements meet: what lies over what, what grows out of what, where light comes through.
-4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
+4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision. For each
+   element: seen, inferred or guessed; a highlight is not an edge (`design_craft.yaml#reading_a_photo_honestly`).
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
 
 ## 1b. Ask for the brief
@@ -127,6 +128,10 @@ in them are one training piece at its own size: do not take them for your piece.
 | `intent`, `plan`, `fit`, `coverage`, `content`, `compare`, `categories`, `isolate` | the path itself; of `plan` take only `union` and `to_mesh` |
 | `rows` | where stones of a row sit; it builds no metal |
 
+**Backs and shanks** are a design step like any other: [`skills/back.md`](skills/back.md) (no honeycomb on the finger
+side; what is hollowed, what stays solid, wall gauges). A back left solid under a tall head needs its reason written at
+the hand-over.
+
 ## 5. Build in layers and look after each one
 
 The pictures need Blender, which `uv sync` does not bring: run `bash render/setup.sh` once, before the first look.
@@ -181,7 +186,8 @@ plate, the underside of a band.
 ## 7. Hand over
 
 The workshop's `hand_over` is refused, and says what is missing, until: `brief` was called for this `reading.yaml` and the
-skill pages it names were opened; `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
+skill pages it names were opened; `knows` was called for it and `applied.yaml` names, for every search with answers, one
+answer you opened and what you apply from it (`python -m bench.searches reading.yaml` outside the workshop); `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
 (`bench.sizes`); and there are both weights.
 
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was

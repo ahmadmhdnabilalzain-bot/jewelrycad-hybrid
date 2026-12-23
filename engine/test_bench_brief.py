@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from bench import brief, brief_page, finished, refs, vocabulary
 from bench.know import ROOT
 from bench.reading import (
+    OUTSIDE,
     Element,
     Reading,
     ReadingError,
@@ -29,6 +30,21 @@ def reading_of(**changed) -> dict:
     element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': 1}
     return {'kind': 'ring.solitaire', 'worn': 'on a finger', 'metal': '18k yellow', 'size': 'US 7',
             'elements': [element]} | changed
+
+
+def test_an_element_outside_the_vocabulary_is_said_loudly_with_what_search_finds():
+    element = {'name': OUTSIDE, 'words': 'champleve enamel cell', 'count': 1, 'technique': 'plain', 'role': 'main'}
+    text = brief.brief(parse(reading_of(elements=[element]), 'r.yaml'))
+    line = next(l for l in text.splitlines() if l.startswith('OUTSIDE THE VOCABULARY'))
+    assert 'colour_and_finish.md' in line
+
+
+def test_cufflinks_and_a_piece_with_no_name_get_a_brief():
+    """Examiner round 3: a cufflinks reading crashed the brief, a head ornament could not be written down."""
+    assert 'cufflinks' in brief.brief(parse(reading_of(kind='cufflinks.swivel', worn='shirt cuff', size='18 mm'), 'r.yaml'))
+    text = brief.brief(parse(reading_of(kind=OUTSIDE, words='forehead ornament', worn='on the forehead'), 'r.yaml'))
+    assert 'forehead ornament' in text and 'no id for this piece' in text
+    assert 'words' in refused(reading_of(kind=OUTSIDE))
 
 
 def refused(data: dict) -> str:
@@ -235,6 +251,12 @@ def test_a_hostile_reading_is_refused_and_not_crashed_on():
         raise AssertionError(f'{field} took a structure')
 
 
+def test_a_kind_outside_the_vocabulary_says_that_no_family_rules_apply():
+    text = brief.brief(parse(reading_of(kind='not in the vocabulary', words='hair comb'), 'x'))
+    assert 'hair comb' in text and 'no family rules apply' in text and 'ask the customer' in text
+    assert 'only its family' not in text
+
+
 def test_every_brief_says_how_sure_its_sizes_are():
     for path in sorted((ROOT / 'agent/examples/readings').glob('*.yaml')):
         text = brief.brief(load(path))
@@ -273,6 +295,67 @@ def test_a_brooch_is_its_own_kind_of_order():
     reading = Reading('brooch', 'w', 'm', 's', ())
     assert differences(reading, 'brooch', (), 0) == []
     assert differences(reading, 'ring', (), 0), 'a brooch ordered as a ring'
+
+
+def test_an_animal_and_every_piece_bring_their_design_pages():
+    lion = {'name': 'motif.animal', 'words': 'lion head', 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+    text = brief.brief(parse(reading_of(kind='ring.figurative', elements=[lion]), 'r.yaml'))
+    assert 'agent/skills/animals.md' in text and 'agent/skills/composition.md' in text
+    plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
+    assert 'agent/skills/composition.md' in plain and 'agent/skills/animals.md' not in plain
+
+
+def test_any_living_thing_brings_the_reading_method():
+    for name in ('motif.animal', 'motif.human', 'motif.flower', 'motif.wing'):
+        element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+        text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
+        assert 'agent/skills/living_form.md' in text, name
+    assert 'human eye on an animal' in brief.brief(parse(reading_of(kind='pendant', elements=[
+        {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
+
+
+def test_each_kind_of_living_thing_brings_its_page():
+    for name, page in (('motif.fish', 'living_creatures'), ('motif.sea_life', 'living_creatures'),
+                       ('motif.wing', 'living_creatures'), ('motif.leaf', 'living_plants'),
+                       ('motif.seed_head', 'living_plants')):
+        element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+        text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
+        assert f'agent/skills/{page}.md' in text, name
+
+
+def test_old_and_regional_types_bring_their_pages():
+    def page(kind, name):
+        element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+        return brief.brief(parse(reading_of(kind=kind, elements=[element]), 'r.yaml'))
+    for name in ('motif.clasped_hands', 'motif.buckle', 'motif.coil', 'style.najdi'):
+        assert 'agent/skills/old_types.md' in page('ring', name), name
+    assert 'agent/skills/old_types.md' in page('brooch', 'motif.leaf')
+
+
+def test_a_style_a_figure_and_the_back_bring_their_pages():
+    def element(name):
+        return {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+    gulf = brief.brief(parse(reading_of(kind='necklace', elements=[element('style.gulf_bridal')]), 'r.yaml'))
+    assert 'agent/skills/styles_eastern.md' in gulf and 'murta' in gulf
+    assert 'agent/skills/styles_western.md' not in gulf and 'agent/skills/back.md' in gulf
+    assert 'Bahrain' in gulf and 'Oman' in gulf, 'the countries with no record must be named in the brief'
+    deco = brief.brief(parse(reading_of(kind='pendant', elements=[element('style.art_deco')]), 'r.yaml'))
+    assert 'agent/skills/styles_western.md' in deco and 'calibr' in deco
+    figure = brief.brief(parse(reading_of(kind='pendant', elements=[element('motif.human')]), 'r.yaml'))
+    assert 'agent/skills/human_figure.md' in figure and 'agent/skills/human_figure.md' not in gulf
+
+
+def test_a_set_a_medal_and_an_amulet_case_bring_their_pages():
+    def page(kind, name='motif.leaf'):
+        element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+        return brief.brief(parse(reading_of(kind=kind, elements=[element]), 'r.yaml'))
+    for kind in ('necklace', 'earring.drop'):
+        assert 'agent/skills/suites.md' in page(kind)
+    assert 'agent/skills/medals.md' in page('pendant.medallion', 'relief.figurative')
+    assert 'agent/skills/medals.md' in page('ring.signet', 'head.signet_table')
+    amulet = page('necklace', 'style.arabian_amulet')
+    assert 'agent/skills/styles_eastern.md' in amulet and 'danglers' in amulet
+    assert 'Maghreb' in page('necklace', 'style.maghreb')
 
 
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would

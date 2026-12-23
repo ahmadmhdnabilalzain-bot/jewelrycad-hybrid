@@ -45,3 +45,6 @@ examples: `pieces/neck10010/worn.py` (pendant), `pieces/rehearsal_r3/worn.py` (e
   higher or a longer drop also lowers the angle). The body behind the piece and friction backs are not modelled.
 - The pivot and which hinges are free are your reading of the joint: say them.
 
+
+## Links that must not turn over, rows, graduation, sliders, clasps, chain order
+All on one page: [hang](hang.md).

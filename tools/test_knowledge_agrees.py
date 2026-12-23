@@ -1,4 +1,5 @@
 """Run: uv run python tools/test_knowledge_agrees.py (the knowledge pages say what the code builds)."""
+import re
 import sys
 from pathlib import Path
 
@@ -49,6 +50,51 @@ def test_every_named_module_exists():
             if module.endswith('.py') and not (ROOT / module).is_file():
                 gone.append((name, module))
     assert not gone, gone
+
+
+def test_the_exceptions_an_examiner_found_stay_stated():
+    """analysis/audit_2026-12-23/knowledge_exam.md: six lines that led to a wrong piece."""
+    checklist = read('agent/CHECKLIST.md')
+    assert 'foiled or closed-back setting' in checklist and 'graduated or living row' in checklist
+    soft = yaml.safe_load(read('knowledge/expert/bench_setting/engine_defaults.yaml'))['soft_gems']['rule']
+    assert 'use 6 prongs' not in soft and 'V prongs' in soft
+    joints = read('knowledge/expert/bench_setting/rules_casting_design.csv')
+    assert 'overlap >= 0.06' not in joints and '>= 0.15' in joints
+    assert 'not one style' in read('knowledge/expert/design_vocabulary/techniques.yaml')
+    assert '**top third**' in read('agent/skills/pendants.md')
+
+
+def test_one_number_for_each_use():
+    """The examiner's contradictions: the page that lost says which use it is, or says it is not the number to build."""
+    assert 'flat rows and layouts' in read('knowledge/expert/cad_workflow/tools.yaml') and seats.RULES['pave_gap'] == 0.05
+    cap = yaml.safe_load(read('knowledge/expert/gold_production/engine_defaults.yaml'))
+    assert '3000000' in read('knowledge/expert/cad_workflow/production.yaml') and '5000000' in str(cap)
+    assert 'NOT the number to build' in read('knowledge/expert/bench_setting/rules_bezel_channel_flush.csv')
+    assert 'not the number to build' in read('knowledge/expert/metals_casting/casting_rules.csv')
+
+
+# a number the agent's pages may state only one way. The test sees the quantities listed here, no others: add a row when
+# two pages are caught disagreeing. Seat light holes (0.35) are another quantity and are worded otherwise.
+ONE_VALUE = {
+    'smallest plate opening, mm': (r'openings?(?: at least| under)? (0\.\d+)', '0.4'),
+    'gold shrinkage, %': (r'(\d(?:\.\d+)?) ?% (?:for )?gold', '1'),
+    'rubber-mould shrinkage, %': (r'rubber-mould[^.\n]{0,40}?(\d+ to \d+) ?%', '6 to 12'),
+}
+
+
+def test_a_quantity_has_one_value_on_every_page():
+    pages = [*(ROOT / 'agent/skills').glob('*.md'), ROOT / 'agent/CHECKLIST.md', ROOT / 'agent/METHOD.md']
+    for quantity, (pattern, value) in ONE_VALUE.items():
+        said = [(p.name, v) for p in pages for v in re.findall(pattern, p.read_text(encoding='utf-8'), re.IGNORECASE)]
+        assert said and {v for _, v in said} == {value}, (quantity, said)
+
+
+def test_no_page_adds_a_polish_allowance_or_forgets_the_climber():
+    """Examiner round 3: designer gauges are final, and an ear climber's post is at its lower end."""
+    for p in (ROOT / 'agent/skills').glob('*.md'):
+        assert 'comes off the model: add it' not in p.read_text(encoding='utf-8'), p.name
+    for rel in ('agent/skills/findings.md', 'knowledge/expert/design_vocabulary/design_craft.yaml'):
+        assert 'climber' in read(rel), rel
 
 
 if __name__ == '__main__':

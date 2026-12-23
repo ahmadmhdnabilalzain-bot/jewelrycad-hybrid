@@ -52,3 +52,12 @@ at the polished picture too (`bench.live`):
 - A narrow blade gets a shallower midrib and hollow by itself (at most 0.14 of its width).
 - Union and merge afterwards with `simplify(1e-4)` at most, never `4e-4`; coarser merging fails the sign-off's facet-turn bar.
 - No tool here makes the fine hatching a photo may show inside a leaf (0.05 to 0.1 mm, below the casting floor).
+
+## Flower sprays and branches
+
+- Jewellers build a spray from separate heads on stalks joined to one main stem, often taken apart: a
+  [spray brooch 130 mm high with hinged drops](https://collections.vam.ac.uk/item/O115384/brooch-unknown/); roses and carnations,
+  some [on springs so they tremble](https://collections.vam.ac.uk/item/O74518/spray-ornament-unknown/).
+- Order: the main stem's line, the branches off it, the large heads, then leaves, then buds (judgement).
+- A stem thins toward its tip and every join is a swelling, not two sticks crossing; each leaf or head touches metal in
+  two places where it can (judgement). Cast springs do not tremble: join rigidly and say so.

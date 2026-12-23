@@ -80,7 +80,7 @@ def test_a_must_line_is_never_shortened():
     page.head('## x', 'kind')
     page.quote([Line(line.text + ' and more' * 100, line.where, line.kind), Line('advice ' * 100, 'agent/METHOD.md:1', 'rule')])
     text = page.render()
-    assert text.splitlines()[-2].endswith(f'({line.where})') and 'and more  (' in text.splitlines()[-2], text
+    assert text.splitlines()[-2].endswith(f'({line.where})') and line.text + ' and more' * 100 in text.splitlines()[-2], text       # whole; a grade tag may follow
     assert ' ...  (agent/METHOD.md:1)' in text
 
 

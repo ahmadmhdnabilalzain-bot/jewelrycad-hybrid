@@ -16,7 +16,7 @@ import re
 
 import yaml
 
-from . import finished, lessons, vocabulary
+from . import finished, know, lessons, vocabulary
 from .brief_page import GENERAL, WRONG, BriefTooLong, Page, short
 from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
@@ -25,6 +25,7 @@ from .refs import BrokenRef, Line, follow
 SIMILAR = 3                                 # finished pieces shown
 KIND_PARTS = (('recipe', 'How it is put together'), ('sizes', 'Sizes'), ('shank', 'Shank'), ('floors', 'Floors'), ('weight', 'Weight'),
               ('hangs', 'How it hangs'), ('closes', 'How it closes'), ('comfort', 'Comfort'), ('bought', 'Bought, not cast'),
+              ('design', 'Composing and finishing it'),
               ('skills', 'Pages'), ('tools', 'Tools'))
 
 
@@ -83,11 +84,16 @@ def _size_gap(page: Page, reading: Reading) -> None:
 
 
 def _kind(page: Page, reading: Reading, book: dict) -> None:
-    page.head(f'## This kind: {reading.kind}', 'kind')
+    page.head(f'## This kind: {reading.said}', 'kind')
+    if reading.kind == OUTSIDE:
+        page.add('This kind is not in the vocabulary: no family rules apply. Measure nothing from the photo alone: ask the '
+                 'customer the size of what it goes on or into and how it is held; without the answer it is built on a '
+                 'stated assumption and is not signed off as finished.')
     if reading.kind in vocabulary.kinds():
         _term(page, vocabulary.kinds()[reading.kind])
     else:
-        page.gaps.append(f'kind {reading.kind!r}: the vocabulary has no id for this piece, only its family')
+        family = '' if reading.kind == OUTSIDE else ', only its family'
+        page.gaps.append(f'kind {reading.said!r}: the vocabulary has no id for this piece{family}')
     entries = [body for key, body in book['kinds'].items() if covers(key, reading.kind)]
     if not entries:
         page.gaps.append(f'kind {reading.kind!r}: no standards (sizes, weight, how it is worn) for this family')
@@ -123,6 +129,10 @@ def _element(page: Page, number: int, element: Element, book: dict, reading: Rea
     stones = f', {element.stones} stones' if element.stones else ''
     page.head(f'### {number}. {element.said} x{element.count}, {element.role}; {element.technique}{stones}')
     _seen(page, element)
+    if element.name == OUTSIDE:
+        found = [f.where for f in know.ask(element.words, hide=page.without)] if know.words(element.words) else []
+        page.add('OUTSIDE THE VOCABULARY: no rule or tool is mapped to this element. Read before building: '
+                 + (', '.join(found) or 'nothing found, decide on the safe side and say so'))
     for name in dict.fromkeys((element.name, element.technique)):
         if name in vocabulary.parts():
             _term(page, vocabulary.parts()[name])
@@ -190,6 +200,11 @@ def _sizes(page: Page, book: dict) -> None:
     page.refs('From a front photo', book['everything']['size'], WRONG, keep=True)
 
 
+def _design(page: Page, book: dict) -> None:
+    page.head('## How a designer composes it, and what the photo hides', 'design')
+    page.refs('Design', book['everything']['design'], GENERAL)
+
+
 def _photo(page: Page, book: dict) -> None:
     page.head('## Tools for every piece', 'photo')
     for key, label in (('photo', 'Read the photo'), ('compare', 'Compare and sign off'), ('clean', 'Make it castable'),
@@ -244,7 +259,7 @@ def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -
         page.gaps.append('lessons of earlier jobs are not quoted while a piece is left out (an exam)')
     elif not found:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
-    page.refs('On every piece', book['everything']['usually_wrong'], WRONG)
+    page.refs('On every piece', book['everything']['usually_wrong'], GENERAL)       # give way before this piece's own lessons
 
 
 def _conflicts(page: Page, reading: Reading, book: dict) -> None:
@@ -277,12 +292,15 @@ def _questions(page: Page, reading: Reading, book: dict) -> None:
 def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
     book, page = brief_map(), Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
-    page.add(f'# Design brief: {reading.kind}, {reading.worn}, {reading.metal}, size {reading.size}')
+    page.add(f'# Design brief: {reading.said}, {reading.worn}, {reading.metal}, size {reading.size}')
     page.add('Quoted lines, each with its place. The photo and the order come first; then rule, recipe, research, lesson.')
+    page.add('Grade of a figure: A measured, standard, museum, laboratory or patent; B a maker\'s or caster\'s data; C forum, '
+             'shop or our judgement: ask the caster or measure before it decides the build.')
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
     _sizes(page, book)
+    _design(page, book)
     _photo(page, book)
     _similar(page, reading, without)
     _wrong(page, reading, book, without)

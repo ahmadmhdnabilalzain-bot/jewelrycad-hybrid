@@ -28,22 +28,33 @@ from pathlib import Path
 
 import yaml
 
+from . import grade
+
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = {'rule': 1.35, 'recipe': 1.15, 'research': 1.0, 'lesson': 0.85, 'tool': 1.0}
 SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measurements of the sealed designs are never handed out
+# a dated source check that did not find the figure; `confirmed ... not reachable` (a second source failed) is not one
+UNCONFIRMED = re.compile(r'\[\d{4}-\d\d-\d\d:(?:[^\]]*\bnot (?:confirmed|found)\b|(?![^\]]*\bconfirmed)[^\]]*\bnot reachable\b)')
 SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
+MEASURED = 'agent/STANDARD.md'         # what finished files measure: a bar to compare with, not a rule of how to build
 
 # words a jeweller uses for the same thing; the first is the one searched
 SAME = [
     'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin',
     'width wide broad', 'bore finger-hole inside-diameter inner-diameter', 'shank band hoop-of-ring',
-    'weight gram grams heavy', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
-    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'porosity shrinkage', 'openwork filigree lattice ajour',
+    'weight gram grams heavy', 'cufflink cuff-link cuff-links', 'tie-bar tie-clip tie-slide', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
+    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm',
 ]
-STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small'])
+NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
+STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
+            'one', 'does', 'differ', 'usual', 'usually', 'typical', 'common', 'make', 'made', 'piece', 'pieces', 'jewelry',
+            'jewellery', 'kind', 'way', 'get', 'used', 'use', 'someone', 'your', 'you',
+            'photo', 'photos', 'show', 'shows', 'say', 'says', 'build', 'order', 'no', 'not',
+            'look', 'looks', 'like', 'too', 'there', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
@@ -63,9 +74,10 @@ def _compound(text: str) -> str:
 _CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' not in t}
 
 
-def words(text: str) -> list[str]:
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ')))
-    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP]
+def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
+    """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ').replace('-', ' ')))
+    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
 @dataclass(frozen=True)
@@ -97,6 +109,9 @@ def _csv_facts(path: Path, rel: str):
         if low and high and low != high:
             value = f'{value} ({low} to {high})'.strip()
         said = [f'{value} {r.get("unit", "")}'.strip()]
+        if UNCONFIRMED.search(r.get('note') or r.get('notes') or ''):
+            said[0] += ' (UNCONFIRMED, see note)'
+        said[0] += f' [grade {grade.of_text(" ".join(v for v in r.values() if v))}]'
         for label, keys in (('for', ('applies_to', 'applies_when', 'cut', 'stone_type')), ('when', ('condition',)),
                             ('our decision', ('engine_rule', 'engine_decision')), ('verdict', ('verdict',)),
                             ('designers', ('designer_evidence', 'designer_value')), ('note', ('note', 'notes')),
@@ -207,6 +222,8 @@ def _code_facts(path: Path, rel: str):
 def _read_all():
     for path in sorted((ROOT / 'knowledge').rglob('*')):
         rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith('knowledge/exam/'):                        # the examiner's answers are not the pool's
+            continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
@@ -216,7 +233,7 @@ def _read_all():
     for path in sorted((ROOT / 'agent').rglob('*.md')):
         rel = path.relative_to(ROOT).as_posix()
         if path.name not in ('README.md', 'EXAM.md') and not rel.startswith('agent/pieces/'):
-            yield from _doc_facts(path, rel, 'rule')
+            yield from _doc_facts(path, rel, 'lesson' if rel == MEASURED else 'rule')
     yield from _doc_facts(ROOT / 'analysis/CONVENTIONS.md', 'analysis/CONVENTIONS.md', 'rule')
     notes = [*(ROOT / 'analysis').glob('*.md'), *(ROOT / 'analysis').glob('[A-E]_*/notes.md'),
              *(ROOT / 'analysis/pairs').glob('*.md'), *(ROOT / 'agent/pieces').glob('*/NOTES.md')]
@@ -261,6 +278,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         raise ValueError('the question has no word to search for')
     facts, bags, seen, mean = index()
     closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.IGNORECASE) if hide else None
+    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.4 if w[0].isdigit() else 1) for w in asked}
+    all_said = sum(idf.values())
     scored = []
     for i, (fact, bag) in enumerate(zip(facts, bags, strict=True)):
         if kinds and fact.kind not in kinds:
@@ -269,19 +288,27 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         if not hits:
             continue
         size = sum(bag.values()) / mean
-        score = sum(math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size))
-                    * (.4 if w[0].isdigit() else 1) for w in hits)         # 6.5 stands in many rows, prong says what is asked
-        scored.append((-score * KINDS[fact.kind] * (len(hits) / len(asked)) ** .5, i))
+        score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
+        covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
+        scored.append((-score * KINDS[fact.kind] * covered, i))
     out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
     per_file: Counter = Counter()
-    for _, i in sorted(scored):
+    ranked = sorted(scored)
+    floor = ranked[0][0] * NEAR if ranked else 0       # scores are negative: a rule far behind the best does not lead
+    lead = list(KINDS).index(facts[ranked[0][1]].kind) if ranked else 0
+    for score, i in ranked:
+        if score > floor and len(out) >= MIN_ANSWERS:
+            break
         fact = facts[i]
+        if score > floor and list(KINDS).index(fact.kind) < lead:     # it would be sorted ahead of a far better answer
+            continue
         source = fact.where.rsplit(':', 1)[0]
         if closed and source.startswith('agent/lessons/'):
             continue
         if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
-        if per_file[source] >= max(3, limit // 2):        # one long page must not push the others out
+        if per_file[source] >= (1 if source == MEASURED else max(3, limit // 2)):   # one long page must not push the others out;
+            # the measured bar repeats one line a kind of work, so it gets one
             continue
         per_file[source] += 1
         out.append(fact)

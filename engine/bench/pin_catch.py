@@ -8,7 +8,7 @@
 
 The pin runs level across the back, the joint on the left as seen from the front (as on the back photo of met238030); for
 the other side mirror the finished solids. `at` is a point the pin's middle passes, its depth is not used; without it the
-pin lies just over the centre of weight, in the middle of the back. Both pads end at one height, over the higher of
+pin lies in the top third of the piece (and always over the centre of weight), in the middle of the back. Both pads end at one height, over the higher of
 their two places, so joint and catch stay in line on a domed or hollow back. Each pad reaches down to the metal under
 it, whatever its shape, and never through to the front. `pad_mm` lifts the pin when something on the back is in its way.
 
@@ -81,7 +81,8 @@ TIP_MM, POINT_MM = 2.0, 1.5     # the stem past the catch, and how much of that 
 LEDGE_MM = 0.4         # pad left free round a foot, for the solder
 EDGE_MM = 0.5          # from either end of the pin back to the edge of the piece
 CLOTH_MM = 1.0         # between the shut stem and the back, for the cloth
-OVER_WEIGHT_MM = 1.0   # the pin over the centre of weight when no place is asked
+OVER_WEIGHT_MM = 1.0   # the least the pin lies over the centre of weight when no place is asked
+TOP_THIRD = 2 / 3      # and never lower than this share of the height: ganoksin.com/article/pinback-placement-hints
 OPEN_DEG = 90.0        # as far as the stem has to open
 SWEEP_DEG = 2.5        # the swing is swept without gaps between these steps (0.01 mm off at the tip of the longest stem)
 HELD_DEG = 3.0         # a shut stem must meet the catch before it has turned this far either way
@@ -501,7 +502,9 @@ def closure(host: m3d.Manifold, at=None, length: float | None = None, stem: floa
     turn, s = _back_frame(back, up), Sizes(stem, karat)
     seen = host.transform(np.column_stack([turn.T, np.zeros(3)]))
     middle = None if at is None else turn.T @ np.asarray(at, float)
-    x = float(_centre_of_weight(seen)[0]) + OVER_WEIGHT_MM if middle is None else float(middle[0])
+    low, high = seen.bounding_box()[0], seen.bounding_box()[3]
+    x = (max(float(_centre_of_weight(seen)[0]) + OVER_WEIGHT_MM, low + TOP_THIRD * (high - low)) if middle is None
+         else float(middle[0]))
     start, tip = _placed_length(_run(seen, x, s.pad_half), length, None if middle is None else float(middle[1]))
     if tip - start < s.shortest:
         raise JointError(f'pin back: {tip - start:.1f} mm is too short for a Ø{stem} stem, needs {s.shortest:.1f}')
