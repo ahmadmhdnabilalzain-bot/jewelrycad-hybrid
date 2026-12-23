@@ -1,0 +1,10 @@
+SAME | main | openwork eye-shaped head | two arms part from the band, swell round an open almond and meet again | the same two arms, same swell and same almond opening
+SAME | main | band | slim plain band, rounded outside, of even width | the same slim plain band
+WRONG | main | small round stones, count | 13 round stones filling every seat of the lozenge cluster | 10 round stones; the middle seat and the next two in line toward the right-hand point are empty holes
+SAME | main | lozenge cluster layout | a square grid set on its point, standing free in the middle of the opening | the same grid in the same place and size
+SAME | minor | cylinder prongs | tall round flat-topped pins between and around the stones | the same tall flat-topped pins, same count and size
+SAME | minor | shoulder junctions | the arms cross into the band with a soft fold and a sharp inner V | the same soft fold and inner V
+SAME | minor | gaps in the cluster | small openings between the seats and slots at the lozenge edge | the same small openings and slots
+SAME | minor | joints of cluster to frame | the cluster touches the frame at its upper and lower points only | the same two contact points
+SAME | minor | arm section and edges | rounded top, flat inner wall with a crisp inner edge | the same rounded top and flat inner wall
+WORST: set the three missing round stones in the empty seats, from the centre of the lozenge out to its right-hand point, to make 13.

@@ -1,0 +1,10 @@
+WRONG | main | overall proportions | a low, compact head; the whole ring reads wide and flat, height a little under half its width | the whole piece is stretched along the finger, about a quarter to a third taller at the same width; the loop runs down out of the picture
+WEAK | main | big oval wire loop | a slanting egg-shaped loop, passing over the left arm and ending on the right shoulder | the same loop in the same place, but drawn out longer and narrower
+WEAK | main | flat band | a plain flat band of moderate width with soft edges | the same plain flat band, visibly wider
+SAME | main | pointed peak | the left arm rises to a sharp upright point, then folds down in a thin leg to the stone row | the same sharp peak and thin leg, only a little taller
+SAME | main | stone row, count and cut | six round brilliants in a wavy row, largest in the middle, smallest at the right end | six round brilliants in the same wavy row and the same grading of sizes
+WEAK | minor | bead prongs | small round ball prongs between the stones, above and below | prongs in the same places, but drawn out to long oval grains
+WEAK | minor | stone row setting | a slim wavy bar with a small pointed tip at the left | the same wavy bar and tip, but deeper, with more bare metal above and below the stones
+SAME | main | right shoulder | the right arm tapers and slips up under the stone row | the same tapering arm under the stone row
+SAME | minor | right end of the stone row | the row curls down and rests on the shoulder, leaving a small three-cornered opening | the same curl and the same small opening
+WORST: bring the height along the finger down by about a quarter at unchanged width, so that the loop, the band and the peak sit as low and compact as in the photo and the prongs become round balls again.

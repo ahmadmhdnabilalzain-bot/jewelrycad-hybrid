@@ -1,0 +1,10 @@
+WRONG | main | scrollwork ornament as a whole | one connected spray of scrolls lying flat along the top left of the band | broken in two; the left part is torn loose, tipped up steeply and floats above the band
+WRONG | main | big front scroll | a C-shaped scroll that ends in a curl resting on the band, left of the stone | the scroll stands up in the air, turned over, with its curl away from the band; only a small sliver is left on the band
+WRONG | main | far left scroll | a long arm running from behind the stone out to a curl at the far left | the arm is cut through; its curl hangs down at the far left on the tipped part
+SAME | minor | small scroll at the back | a small round curl behind the long arm | the same small curl in the same place
+SAME | main | leaf-like branch right of the stone | a forked, ridged branch running down to the right shoulder | the same forked branch, same length and place
+SAME | main | round stone in tube bezel | one small round brilliant in a tall plain tube at the top of the band | the same small round brilliant in the same tall tube
+EXTRA | main | curved blade | nothing of the kind | a large, thin, sharp-edged blade of metal stands up left of the stone, across the scrolls
+WRONG | minor | left shoulder of the band | the band runs up to the stone at even thickness | a slice is cut out of the top of the band left of the stone, leaving it thin with a step
+SAME | main | rest of the band | slim plain band, rounded outside, flat inside | the same slim plain band
+WORST: put the loose left part of the scrollwork back down flat on the band, joined to the arm behind the stone, with the front curl resting on the left shoulder; the blade and the cut in the band must go with it.

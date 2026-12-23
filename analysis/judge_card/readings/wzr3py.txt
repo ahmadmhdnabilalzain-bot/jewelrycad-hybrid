@@ -1,0 +1,9 @@
+WRONG | main | head outline | one whole four-cornered head with curved sides and pointed corners, lying flat on the band | the head is snapped in two; the left part is turned up on its side and stands apart from the right part
+WRONG | main | flower cluster of round stones | seven round stones, six close round one in the middle, all in one plane | the flower is split: five stones stay on the right part, two sit on the tilted left part facing another way
+WRONG | main | band | a closed slim band running up to the underside of the head on both sides | the band is cut off at the upper left; an open gap lies between its raw end and the head
+WRONG | main | wire frame of the head | one unbroken curved wire border round the whole head | the border is cut at the front and at the back; the pieces end in blunt stumps and do not meet
+WEAK | minor | openwork between frame and stones | small many-sided openings with thin struts all round the flower | the same openings and struts on the right part; broken across at the split
+SAME | minor | prongs | slim round prongs with ball tips between the stones | the same ball-tipped prongs
+WRONG | minor | base under the head | the head rests on a small round seat on top of the band, closed from the front | the base is torn open and bare plate edges show slanting through the gap
+SAME | minor | band section | slim, rounded outside, flat inside | the same slim section, rounded outside, flat inside
+WORST: join the head again into one flat piece: turn the left part back into the plane of the right part, so that the seven stones make one flower inside an unbroken frame, then close the band up to it.

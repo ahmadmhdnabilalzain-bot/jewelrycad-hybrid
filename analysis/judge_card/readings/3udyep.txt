@@ -1,0 +1,11 @@
+SAME | main | band form and proportions | wide, heavy cylindrical band, flat outside and smooth inside | the same wide band with the same width and wall
+SAME | main | raised rims | plain polished flat rim along both edges, standing above the middle field | the same two plain rims of the same width
+SAME | minor | step between rim and field | a narrow line groove along each rim | the same narrow line groove
+SAME | main | large scroll motif | paired C-scrolls with curled ends and inner tendrils, mirrored on the band's middle line | the same paired C-scrolls and tendrils, equally raised and crisp
+SAME | main | leaf ends of the scrolls | acanthus-like fingers spreading toward the stones | the same leaf fingers in the same direction
+SAME | main | palmette between the scrolls | a small motif with a middle stem, fanned leaves and four curls | the same stem, fanned leaves and curls
+SAME | main | blue round stones | round blue stones spaced between the scroll panels, two in view on the outside | the same round blue stones, two in view, same size and place
+SAME | main | stone settings | four stout round prongs with flat ends, standing high off the band | the same four stout flat-ended prongs, equally high
+SAME | minor | holes behind the stones | a round hole inside the band with the blue stone showing | the same round hole with the blue stone showing
+SAME | minor | background of the ornament | smooth plain ground with free space around the motifs | the same smooth plain ground
+WORST: nothing

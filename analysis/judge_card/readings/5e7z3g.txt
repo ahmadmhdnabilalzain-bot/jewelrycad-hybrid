@@ -1,0 +1,12 @@
+SAME | main | key outline and proportions | long slim key: round head, turned stem, bit at the lower right | the same key with the same proportions
+SAME | main | round pierced head | a deep round rim holding an eight-pointed star of straight wires | the same rim depth and the same eight-pointed star
+SAME | main | inner lattice | eight kite-shaped openings around a small eight-petalled flower with short spokes | the same openings, petals and spokes
+SAME | main | centre stone | one small round stone in the middle of the flower | one small round stone in the same place and of the same size
+SAME | main | stem | baluster stem with a collar below the head and swelling above and below the middle | the same baluster stem and collar
+SAME | minor | rings on the stem | a group of narrow turned rings in the middle of the stem | the same group of narrow rings
+SAME | main | key bit | square bit with clipped corners, a star-shaped cut-out and a slot open to the right | the same bit, cut-out and slot
+SAME | minor | engraving on the bit | a fine angular line pattern round the cut-out | the same fine angular pattern
+SAME | minor | end knob | small ringed knob at the foot of the stem | the same small ringed knob
+SAME | minor | hanging loop | a round eye on the head, joined to the chain by one link | the same round eye and link
+SAME | main | chain | oval cable links falling in a V from both sides | the same oval cable links in the same V
+WORST: nothing

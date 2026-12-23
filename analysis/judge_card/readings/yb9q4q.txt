@@ -1,0 +1,13 @@
+MISSING | main | central flower boss | a raised round flower with a beaded middle on the crown of the dome | not there; a big ragged round hole lets you see through to the inside of the band
+WRONG | main | pointed petal rosette round the boss | full rings of pointed openwork petals, with a zigzag gallery below | only a part of the ring at the back left is left; the front and right side are cut away
+WRONG | main | domed head outline | a closed, high rounded dome running smoothly from shoulder to shoulder | the dome is torn open from the centre to the right shoulder, with a broken rim
+WRONG | main | beaded ray ring | long loops with beads inside, fanning out evenly all round the dome | whole at the left only; at the front and right the rays are cut short to stubs, or gone
+SAME | main | grained paisley leaves | swelling leaf shapes filled with fine grains at the four corners of the head | the same grained leaves in the same places
+WEAK | main | shoulder panel | arched panel with grain border, a cluster of long oval beads and a field of grains | the same panel and beads, but its inner end next to the dome is broken off
+SAME | minor | spoked discs | small round spoked wheel with a bead in the middle, low on the shoulder | the same spoked wheel with a bead
+SAME | minor | wire scrolls | small curls between the leaves and the rim | the same small curls
+SAME | main | pierced side gallery | a wavy side wall with a row of upright oval slots | the same wavy wall and oval slots
+SAME | minor | twisted rope edge | fine rope wire along both edges of the band and head | the same fine rope wire
+SAME | main | band | wide band, narrower to the back, smooth inside, ribbed outside | the same wide tapering band
+SAME | minor | rectangular piercings inside the band | double rows of small rectangular cuts on each side | the same double rows of small cuts
+WORST: close the hole in the top of the dome: put back the complete central flower with its beaded middle, pointed petals and all the beaded rays at the front and right.

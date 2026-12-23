@@ -1,0 +1,11 @@
+WRONG | main | metal colour of the big cat | the cat is of the same rose metal as the band; the whole ring is one colour | the cat is of white metal on a rose band; the ring is two-coloured
+SAME | main | crouching cat, body and pose | a big cat lying over the top of the ring, back arched, shoulders high, body running into the back of the band | the same cat in the same pose, same bulk and outline
+SAME | main | cat's head | lowered head with small ears, heavy brow, deep eyes and short muzzle | the same head, ears, brow, eyes and muzzle, equally crisp
+SAME | main | forelegs and paws | two bent forelegs reaching forward, paws with spread toes and claws | the same two forelegs and spread paws in the same places
+SAME | minor | open space under the cat | deep hollow behind the head with struts and small cut-outs in the floor | the same hollow, struts and cut-outs
+SAME | minor | scratched ground before the paws | fine irregular raised lines and cracks on a smooth surface | the same irregular lines in the same places
+SAME | main | row of stones | five round brilliants in a row across the band below the paws | five round brilliants of the same size in the same row
+SAME | minor | beads of the stone row | pairs of small ball prongs between the stones | the same pairs of ball prongs
+SAME | minor | ridge above the stones | a narrow raised ridge across the band | the same narrow raised ridge
+SAME | main | band | wide plain band, domed outside, flat inside, tapering to the back | the same wide domed band
+WORST: make the cat in the same rose metal as the band, so that the whole ring is one colour.

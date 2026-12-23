@@ -1,0 +1,10 @@
+SAME | main | open bypass outline | the band ends do not meet: one runs to a small round head in front, the other to a large round head behind it | the same bypass, both ends running to the same heads
+SAME | main | band | slim plain band, rounded outside and flat inside | the same slim plain band
+SAME | main | large round head | a deep drum with a rounded, slightly overhanging rim | the same deep drum and rim, same size
+SAME | main | stones in the large head | seven round brilliants, six round one in the middle | seven round brilliants in the same flower
+SAME | minor | beads between the stones | small round ball prongs, an inner ring and an outer ring | the same ball prongs in the same places
+SAME | main | small round head | a small tube bezel with one round brilliant | the same small tube bezel with one round brilliant
+SAME | minor | rim of the small bezel | smooth, fairly thick flat rim round the stone | the same smooth thick rim
+SAME | minor | link between the heads | a short thin bar joining the small bezel to the drum | the same short thin bar
+SAME | minor | joints of band and heads | the band runs straight into the side of each head without ornament | the same plain joints
+WORST: nothing

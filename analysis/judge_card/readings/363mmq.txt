@@ -1,0 +1,10 @@
+WRONG | main | outline of the bracelet | a closed, unbroken oval ring of links all the way round | the ring is broken open at the right front; a wide gap runs from the fourth link right of the centre seam to the right end
+WRONG | main | row of square stones, count | an unbroken row of stones right round the right-hand bend to the back | about three stones are absent at the right-hand bend, and the last one past the gap sits exposed with its pavilion showing
+SAME | main | cut and size of the stones | large square princess-cut stones, almost edge to edge | the same square princess-cut stones of the same size
+SAME | main | corner prongs | small square block prongs at the four corners of each stone | the same square block prongs at the corners
+SAME | minor | link side walls | each link has a rectangular window in its upper edge between flat bars | the same rectangular windows and flat bars
+SAME | minor | inside of the links | open rectangular frames joined by small hinge tabs | the same open frames and hinge tabs
+SAME | minor | clasp box | two longer links at the back, one a plate with a round hole, one with a cut-out slot and curved tongue | the same plate with round hole and the same slotted link
+SAME | minor | safety latch | a tall flat upright bar across the clasp with a hinge barrel on top | the same upright bar and hinge barrel
+SAME | minor | push-button | small ribbed oval thumb-piece standing above the clasp | the same ribbed oval thumb-piece
+WORST: close the ring: put back the missing links with their square stones at the right-hand bend, so that the bracelet runs unbroken from front to back.

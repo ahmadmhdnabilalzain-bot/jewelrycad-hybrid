@@ -1,0 +1,9 @@
+WRONG | main | outline of the heads | compact heads as high as they are wide, square with the round stone | heads stretched upright into a tall oval, plainly higher than wide; the right stud runs out of the picture below
+SAME | main | stones, count and cut | a pair of studs, each with one large round brilliant | a pair of studs, each with one large round brilliant
+WRONG | main | fit of the stone in the setting | the stone fills the head from edge to edge and hides the ring behind it; the prongs grip its edge | the setting is too tall for the stone; open gaps with bare ring show above and below it, and the prongs stand off its edge
+WEAK | main | four prongs | four thick rounded claws set in a square, with ball-like tips | four thick claws, but set in an upright rectangle and with tips drawn out to long ovals
+WRONG | minor | upper gallery ring | a round wire ring close behind the stone's edge | an upright oval ring standing out beyond the stone at top and bottom
+WEAK | minor | lower gallery ring | a second, smaller round ring behind the first, with narrow gaps between them | the same second ring, but oval and with taller gaps
+SAME | main | threaded post | a straight round post with a fine screw thread, out of the back of the head | the same straight post with fine screw thread
+SAME | minor | arrangement of the pair | the left stud turned to show its side, the right one seen from the front | the same arrangement
+WORST: make the heads round and square again: cut the height of the setting by about a quarter until both gallery rings are circles and the four prongs grip the edge of the round stone without gaps.

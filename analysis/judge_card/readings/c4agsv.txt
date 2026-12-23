@@ -1,0 +1,10 @@
+SAME | main | three-petalled flower | three lozenge petals, up, right and down, spreading from one stone | the same three lozenge petals in the same directions and size
+SAME | main | openings in the petals | a smaller lozenge cut out of each petal, close to the stone | the same lozenge cut-outs
+SAME | main | flower's middle stone | one round brilliant, clearly larger than the row stones | one round brilliant of the same size
+SAME | minor | prongs of the middle stone | three round ball prongs, two at the left and one at the right | the same three ball prongs
+WRONG | main | row of small stones on the band | an unbroken row of small round stones; stones show through the opening of the upper petal and directly right of it | the row is broken behind the flower: empty drilled holes show in the opening of the upper petal and directly right of it, at least two stones lacking
+SAME | minor | beads of the stone row | pairs of small ball beads between the stones, above and below | the same pairs of small ball beads
+SAME | main | split band | the band divides at the left into a stone-set upper arm and a plain lower arm that carries the flower | the same division and the same two arms
+SAME | main | band section | plain flat-faced band of even width with crisp edges | the same flat-faced band and width
+SAME | minor | edges of the petals | flat faces with sharp edges and softly rounded points | the same flat faces, edges and points
+WORST: set the missing small round stones in the empty holes of the band row behind and just right of the upper petal, so that the row runs unbroken.

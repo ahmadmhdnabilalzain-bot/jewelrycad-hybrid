@@ -1,0 +1,9 @@
+SAME | main | round centre stone | one large round brilliant filling the whole head | one large round brilliant of the same size, filling the head
+SAME | main | square head outline | the four corners make a square block around the round stone | the same square block with the same proportions
+SAME | main | corner claws | four broad claws with a faceted, pyramid-like top | the same four broad claws with pyramid-like tops
+SAME | minor | lower side of the head | the claws turn in at the foot as short L-shaped arms with a gap in the middle | the same L-shaped arms and gap
+SAME | minor | side bar of the head | a short straight piece of metal showing beside the stone below the upper claws | the same short piece of metal beside the stone
+SAME | minor | hanging rings | one small round ring at each upper corner | the same small round ring at each upper corner
+SAME | main | chain | fine chain of long oval links, every second one seen edge-on | the same fine chain of long oval links
+SAME | main | hang of the chain | both sides rise from the corners in a steep, almost straight V | the same steep V
+WORST: nothing

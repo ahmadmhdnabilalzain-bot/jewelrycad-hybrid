@@ -1,0 +1,10 @@
+EXTRA | main | big plain ring at the left front | nothing in front of the first square setting | a thick smooth round ring, about twice as wide as the bangle tube, stands in front of the first square setting and hides most of it
+SAME | main | bangle outline | oval hinged bangle of smooth round tube | the same oval bangle of smooth round tube
+SAME | main | square settings, count and spacing | four square blocks spread over the front half | four square blocks at the same spacing
+SAME | main | stones, count and cut | one small round brilliant in each block, four in all | one small round brilliant in each block, four in all
+SAME | minor | claws of the stones | slim claws in a round sunken opening, holding the stone high | the same slim claws in a round sunken opening
+SAME | minor | ball beads on the blocks | three small balls along the top and three along the bottom edge | the same three small balls at top and bottom
+SAME | main | twisted wire | fine rope wire wound slantwise round the tube between the blocks | the same fine rope wire, same slant
+SAME | minor | end blocks | squared sleeves at both sides where the halves meet | the same squared sleeves
+SAME | minor | small eyelets | two small wire loops at the right end block, one upright and one pointing outward | the same two small loops
+WORST: take away the big plain ring standing in front of the first square setting at the left.
