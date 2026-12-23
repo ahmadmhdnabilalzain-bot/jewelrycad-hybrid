@@ -119,6 +119,10 @@ in them are one training piece at its own size: do not take them for your piece.
 | `intent`, `plan`, `fit`, `coverage`, `content`, `compare`, `categories`, `isolate` | the path itself; of `plan` take only `union` and `to_mesh` |
 | `rows` | where stones of a row sit; it builds no metal |
 
+**Backs and shanks** are a design step like any other: [`skills/back.md`](skills/back.md) (no honeycomb on the finger
+side; what is hollowed, what stays solid, wall gauges). A back left solid under a tall head needs its reason written at
+the hand-over.
+
 ## 5. Build in layers and look after each one
 
 The pictures need Blender, which `uv sync` does not bring: run `bash render/setup.sh` once, before the first look.
