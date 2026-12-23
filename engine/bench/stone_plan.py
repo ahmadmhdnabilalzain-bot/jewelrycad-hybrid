@@ -13,16 +13,16 @@ from __future__ import annotations
 
 import dataclasses
 
-import manifold3d as m3d
-import numpy as np
-
 import export
 import factory_notes
 import gem_weight
+import manifold3d as m3d
+import numpy as np
 import seats
 import stone_policy
-from bench import stone_gap
 from cad import quality
+
+from bench import stone_gap
 
 CLIP_SHARE = 0.005          # stone volume inside metal: above this the stone does not press into a printed seat
 HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, probed just under it
@@ -32,9 +32,8 @@ OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the 
 HANG_MM3 = 1e-3             # claw metal reaching in over the girdle past what stands under it: the stone cannot drop in
 SEARCH_MM = 2.0             # mm: how far a refusal looks for where the stone would sit
 SEARCH_STEP = 0.02          # mm
-SUNK_LIFT = 0.3             # mm: if raising a stone this far frees most of what is buried, it is drawn below its seat
-SUNK_SHARE = 0.05           # ... asked past this share and not of beads: signed claw and bezel seats bury up to 0.024
-BEADS = ('pave', 'bead')    # cast over the girdle and into the seat; the bur of the stone's size cuts both (BENCH_TOOL)
+DEEPEST = 0.3               # mm: no stone is drawn deeper than this below its seat, whatever its size (no source: under 0.4)
+BEADS = ('pave', 'bead')    # beads lean over the girdle as cast; the bur of the stone's size cuts them (BENCH_TOOL)
 SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
           'request (export shrink_factor)')
 BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against the stone's
@@ -162,9 +161,37 @@ def _sits_high(man, stone) -> float:
     return hi
 
 
+def _depth(man, stone) -> float | None:
+    """mm the stone is drawn below where the metal under its girdle lets it rest: the rise up its axis that frees it
+    of that metal. Claws and beads above the girdle are not counted. None: not freed within SEARCH_MM."""
+    axis = export._frame(stone)[2]
+    plane = -float(np.asarray(stone.position, float) @ axis - 0.5 * quality.GIRDLE * min(stone.dims))
+    body = _body(stone)
+    under, low = body.trim_by_plane(tuple(-axis), plane), man.trim_by_plane(tuple(-axis), plane)
+
+    def free(h: float) -> bool:
+        return (low ^ under.translate(tuple(h * axis))).volume() <= 1e-4 * body.volume()
+    if free(0.0):
+        return 0.0
+    if (hi := _first(free)) is None:
+        return None
+    lo = hi - SEARCH_STEP
+    for _ in range(5):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if free(mid) else (mid, hi)
+    return hi
+
+
+def depth_limit(stone) -> float:
+    """mm of that rise a setter's seat may take, for every setting: the depth seats.py draws a seat under the girdle
+    for a stone of this width (`girdle_height`: the pavilion rests on the cone rim and the bur cuts from there) plus the
+    seat's fit tolerance (cad.quality.STONE `contact_mm`), and never past DEEPEST."""
+    return min(seats.girdle_height(float(min(stone.dims))) + quality.STONE['contact_mm'], DEEPEST)
+
+
 def _seat_fault(man, stone) -> str | None:
     """Why a setter's stone would not come to rest where the piece draws it (cad.quality.STONE's tolerances): no
-    bearing all round within `contact_mm` under it, pavilion buried past `culet`, or nothing beside the girdle for
+    bearing all round within `contact_mm` under it, drawn below its seat past `depth_limit`, or nothing beside the girdle for
     the setter to push over it."""
     x, y, axis = export._frame(stone)
     at = np.asarray(stone.position, float)
@@ -176,15 +203,12 @@ def _seat_fault(man, stone) -> str | None:
     buried = (man ^ seat).volume() / body.volume()
     if buried > quality.STONE['sunk']:
         return f'{100 * buried:.1f} % of it, below the girdle, is inside metal (limit {100 * quality.STONE["sunk"]:g} %)'
-    # claws that bite a stone from the side are the setter's to cut, and stay in it when it is raised; a seat the stone
-    # is drawn below lets go of it
-    def at_height(lift: float) -> float:
-        return (man ^ seat.translate(tuple(lift * axis))).volume() / body.volume()
+    deep, limit = _depth(man, stone), depth_limit(stone)
+    if deep is None or deep > limit:
+        how = f'more than {SEARCH_MM:g} mm' if deep is None else f'{deep:.2f} mm'
+        return (f'it is drawn {how} below its seat (the bur takes at most {limit:.2f} mm on a stone this size); move '
+                f'it up its axis by {how}, or cut its seat there')
     drop = quality.STONE['contact_mm']
-    if stone.setting not in BEADS and buried > SUNK_SHARE and at_height(drop) > quality.STONE['culet'] and at_height(SUNK_LIFT) < buried / 2:
-        rise = _first(lambda h: at_height(h) <= quality.STONE['culet'])
-        return (f'{100 * buried:.1f} % of it, below the girdle, is inside metal: it is drawn below its seat; '
-                f'move it up its axis by {rise:.2f} mm')
     if _spread(man ^ seat.translate(tuple(-drop * axis)), stone) > quality.STONE['max_gap_deg']:
         return _floats(man, seat, axis, stone)
     outline = export._outline(stone.shape, *stone.dims, 96)
