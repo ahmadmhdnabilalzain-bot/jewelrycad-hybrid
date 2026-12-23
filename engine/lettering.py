@@ -543,10 +543,11 @@ def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
     eyes = ndi.binary_fill_holes(letters) & ~letters
     rows, cols = np.ogrid[:letters.shape[0], :letters.shape[1]]
     outer, out, sink = EYE_HOLE_R + EYE_WALL, round((EYE_HOLE_R + EYE_WALL) / PITCH), round(0.4 / PITCH)
-    low = int(np.argwhere(letters)[:, 0].mean() + 0.5 / PITCH)
+    ink = np.flatnonzero(letters.any(0))[[0, -1]]      # a ring stands at the end of the word, never inside it
+    low = int(np.argwhere(letters)[:, 0].mean() + 0.6 / PITCH)
     tall = int(0.8 / PITCH)
-    name = np.logical_or.reduce(bodies)     # at this height the outermost letter may be the next one in
-    ends = (name, -1), (name, 1)
+    name = np.logical_or.reduce(bodies)
+    points = np.argwhere(name & ~ndi.binary_erosion(name))[::3]
     wanted = low + round(1.0 / PITCH)
     # how far each cell is from the writing kept at its distance, and from a dot: a ring fits where both exceed its radius
     near = ndi.distance_transform_edt(~_dilated(letters, SD._disk(round(RING_AIR / PITCH) - 1))) * PITCH
@@ -555,28 +556,30 @@ def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
         best = None
         for row in range(low, int(np.flatnonzero(letters.any(1))[-1]), 4):
             found = []
-            for body, side in ends:
-                here = np.flatnonzero(body[row])
-                if not len(here):
-                    break
-                edge = int(here[-1] if side > 0 else here[0])
-                window = slice(max(edge - round(1.5 / PITCH), 0), edge + round(1.5 / PITCH))
-                if stem and not (body[row - tall, window].any() and body[row + tall, window].any()):
-                    break
-                column = edge + side * (out + round(RING_AIR / PITCH))
-                for _ in range(400):       # outward until nothing of the name is under it
-                    if not 0 <= column < near.shape[1] or near[row, column] > outer:
-                        break
+            for side in (-1, 1):
+                column = int(ink[int(side > 0)]) - side * 2 * out      # at the end of the word, never inside it
+                while 0 <= column < near.shape[1] and near[row, column] <= outer:
                     column += side * 2
-                if abs(column - edge) * PITCH > BAR_REACH:
+                if not out <= column < near.shape[1] - out or dot[row, column] <= outer:
                     break
-                bar = _bar(letters.shape, np.array([row, edge - side * sink], float),
-                           np.array([row, column - side * round((EYE_HOLE_R + 0.45) / PITCH)], float), BAR)
-                if not out <= column < near.shape[1] - out or (bar & eyes).any() or dot[row, column] <= outer:    # eye, dot, off the canvas
+                centre = np.array([row, column], float)
+                far = np.hypot(*(points - centre).T) * PITCH - outer
+                held = None
+                for k in np.argsort(far)[:int((far <= BAR_REACH).sum())]:     # the shortest way behind to a stroke
+                    end = points[k]
+                    if stem and not (name[min(end[0] + tall, len(name) - 1), end[1] - tall:end[1] + tall].any()
+                                     and name[max(end[0] - tall, 0), end[1] - tall:end[1] + tall].any()):
+                        continue
+                    way = (end - centre) / np.linalg.norm(end - centre)
+                    bar = _bar(letters.shape, centre + way * (EYE_HOLE_R + 0.45) / PITCH, end + way * sink, BAR)
+                    if not (bar & eyes).any():
+                        held = float(far[k]), abs(int(end[0]) - row) * PITCH, bar
+                        break
+                if held is None:
                     break
-                found.append((row, column, edge, side, bar))
-            if len(found) == 2:
-                cost = abs(row - wanted) * PITCH + sum(abs(f[1] - f[2]) for f in found) * PITCH
+                found.append((row, column, *held))
+            if len(found) == 2:     # near the wanted height, short and level
+                cost = abs(row - wanted) * PITCH + sum(f[2] + f[3] for f in found)
                 if best is None or cost < best[0]:
                     best = cost, found
         if best:
@@ -585,7 +588,7 @@ def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
         raise LetteringError(f"lettering, rings of {what}: no height at which both stand beside the end letters; raise "
                              f"or engrave it on a plate")
     rings, bars, centres = np.zeros_like(letters), np.zeros_like(letters), []
-    for row, column, edge, side, bar in best[1]:
+    for row, column, _, _, bar in best[1]:
         disc = np.hypot(rows - row, cols - column) * PITCH <= outer
         rings |= disc & (np.hypot(rows - row, cols - column) * PITCH >= EYE_HOLE_R)
         bars |= bar

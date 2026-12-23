@@ -69,6 +69,7 @@ DOTS = dict.fromkeys("بجخذزضظغفن", 1) | dict.fromkeys("تقية", 2) |
 
 
 THREE_DOTS = ("شادي", "عثمان", "منتشا")
+ENDS = ("سلطان", "أنس", "لمى")    # ends that are low or deep: low first teeth, a final sin, a final alef maqsura
 
 
 @functools.cache
@@ -160,13 +161,17 @@ def test_back_is_hidden_and_firm():
 
 def ring_faults(s):
     """Two rings, level, above the middle of the metal, clear of the writing and held from behind."""
-    (_, vl), (_, vr) = s.bails
+    (ul, vl), (ur, vr) = s.bails
     U, V = s.grid.centres()
     faults = []
     if abs(vl - vr) > 0.05:
         faults.append("not level")
     if min(vl, vr) < V[s.letters | s.joints | s.back].mean() + 0.3:
         faults.append("not above the middle")
+    ink = U[s.letters]
+    width = 2 * (L.EYE_HOLE_R + L.EYE_WALL) + 0.1     # at an end: at most its own width in
+    if ul > ink.min() + width or ur < ink.max() - width:
+        faults.append("inside the word")
     for u, v in s.bails:
         r = np.hypot(U - u, V - v)
         if r[s.letters].min() < L.EYE_HOLE_R + L.EYE_WALL:
@@ -177,7 +182,7 @@ def ring_faults(s):
 
 
 def test_rings_level():
-    for name, s in plates():
+    for name, s in [*plates(), *[(n, built(n).strokes) for n in ENDS]]:
         assert not ring_faults(s), (name, ring_faults(s))
     s = dict(plates())["زينب"]
     (ul, vl), right = s.bails
