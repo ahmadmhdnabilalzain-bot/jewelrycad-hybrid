@@ -31,15 +31,12 @@ SCHEMA = {
 
 
 def _finished(who: str, model, content: list[dict], system: str, **how) -> tuple[list[str], str | None]:
-    """(the texts, the model that answered) of one finished answer. An answer that cannot be used is a tool's error, so the job goes on; only the
-    end of the job's time goes through."""
+    """(the texts, the model that answered) of one finished answer. An answer that cannot be used is a tool's error, so the job goes on; """
     try:
         got = model.say([{'role': 'user', 'content': content}], system, **how)
         if got['stop_reason'] != 'end_turn':
             raise NoAnswer(got['stop_reason'], got['stop_reason'])
     except NoAnswer as e:
-        if e.reason == 'time':
-            raise
         raise ToolError(f'the {who} gave no usable answer ({e}); nothing is wrong with your files') from e
     return [b['text'] for b in got['content'] if b['type'] == 'text'], got.get('model')
 

@@ -41,6 +41,7 @@ import preprocess
 from . import factory, likeness
 
 MAX_FACES = 12_000_000
+REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
 NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
 LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
@@ -406,10 +407,8 @@ class Handover:
         packed = out / 'packed'
         packed.mkdir()
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
-                                               *(['light'] if light else [])], 30, writable=packed)
+                                               *(['light'] if light else [])], REBUILD_MINUTES, writable=packed)
         try:
-            if code is None and self.workshop.deadline is not None and time.monotonic() >= self.workshop.deadline:
-                raise Refused("the job's time ran out while the checker was rebuilding the piece; build.py is not at fault")
             if code != 0:
                 raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
             if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):

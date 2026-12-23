@@ -26,7 +26,6 @@ from pathlib import Path
 from PIL import Image
 
 import preprocess
-from deadline import LIMIT_SECONDS
 from bench import cutout, shape_map
 
 from . import handbook
@@ -39,7 +38,6 @@ from .workshop import SHAPE_TOOL, TOOLS, ToolError, Workshop, picture
 
 @dataclass(frozen=True)
 class Limits:
-    minutes: float = LIMIT_SECONDS / 60          # the ceiling (tools/gate_rules.py), not a time to fill
     dollars: float = 25
     turns: int = 400
     forms: int = 3                               # rough 3D forms it may buy
@@ -71,9 +69,7 @@ class Job:
         kept = self.state.get('hide', [] if self.talk.exists() else hide)
         self.state['hide'] = [h for h in kept if h in hide]
         self.start = clock() - self.state['seconds']
-        until = time.monotonic() + limits.minutes * 60 - self.state['seconds']
-        self.model.until = self.judging.until = until
-        self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=until)
+        self.shop = Workshop(self.bench, tuple(hide), sandbox)
         self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         self.tools = TOOLS
@@ -165,9 +161,9 @@ class Job:
     def used(self) -> tuple[float, str]:
         """(share of the tightest limit used, all of it in words)."""
         minutes, dollars = (self.clock() - self.start) / 60, self.spent()
-        share = max(minutes / self.limits.minutes, dollars / self.limits.dollars, self.state['turns'] / self.limits.turns)
-        return share, (f'[{minutes:.0f} of {self.limits.minutes:.0f} minutes and {100 * share:.0f} % of the whole allowance '
-                       f'used' + ('; hand over what you have, then improve it]' if share > HURRY else ']'))
+        share = max(dollars / self.limits.dollars, self.state['turns'] / self.limits.turns)     # no total time (#114)
+        return share, (f'[{minutes:.0f} minutes so far, {100 * share:.0f} % of the whole allowance used'
+                       + ('; hand over what you have, then improve it]' if share > HURRY else ']'))
 
     # ---- the work ----
     def _opening(self) -> list[dict]:
