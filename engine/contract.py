@@ -956,8 +956,11 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
         asked['earlier'] = EARLIER
     L.new_job(job_dir, photo, asked)
     if accepted.is_dir():
-        for name in ('build.py', 'reading.yaml'):
-            shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        for name in ('build.py', 'reading.yaml', 'sizes.yaml'):
+            if name != 'sizes.yaml' or (accepted / name).is_file():    # a piece accepted before sizes were listed
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        if (accepted / 'piece.stl').is_file():                         # outside the bench: to measure against
+            shutil.copyfile(accepted / 'piece.stl', job_dir / 'accepted.stl')
     elif params.get('changes'):
         say('NO_ACCEPTED_PIECE', what='changes were asked and the piece starts from the photo')
     return asked
@@ -1028,6 +1031,10 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         return not_delivered(made)
     progress.step('Drawing your pictures', 0.8, 'pictures')
     H.render(job_dir, params.get('weight_version') or 'recommended')
+    if (job_dir / 'accepted.stl').is_file():                           # what changed, asked for or not
+        since = H.moved_since_accepted(job_dir)
+        (job_dir / 'against_accepted.json').write_text(json.dumps(since, indent=1))
+        say('against_accepted', run=progress.app.run_id, **since)
     out = handed_over_build(job_dir, params, work)
     H.keep_accepted(job_dir, build / saved_work.ACCEPTED)
     progress.step('Uploading your renders and files', 0.97, 'pictures')
