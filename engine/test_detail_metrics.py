@@ -185,4 +185,13 @@ for k, graded in ((3, False), (int(0.01 * n), True)):
     assert (st['turn_surface_deg'] == st['turn_wide_deg'] == 20.0) == graded, (k, st)
     assert graded or st['turn_wide_deg'] == 0.0, (k, st)
 
+# PC-10: a ball of flat facets about 3 mm wide, cut into triangles under 0.1 mm, is as faceted as before
+ball = trimesh.creation.icosphere(subdivisions=1, radius=5.0)
+for _ in range(6):
+    ball = ball.subdivide()                     # midpoints stay on the flat facets
+got = D.measure(ball)
+assert got['turn_surface_deg'] > D.PRINTER['turn_deg'], got
+assert any(f.startswith('turn p95') for f in D.printer_ready(got)['fails']), got
+assert len(D.graded_pairs(ball)['turn'][1])
+
 print('detail_metrics ok')

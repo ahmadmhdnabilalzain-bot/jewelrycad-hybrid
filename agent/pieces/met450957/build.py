@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'engine'))
 
 import repair  # noqa: E402
-from bench import forms  # noqa: E402
+from bench import forms, solids  # noqa: E402
 from bench.camera import Camera  # noqa: E402
 from bench.checklist import Order  # noqa: E402
 from bench.forms import Ball, Limb, Shape, Stroke  # noqa: E402
@@ -829,21 +829,17 @@ def work():
 @lru_cache(maxsize=2)
 def cast_solid(step: float) -> trimesh.Trimesh:
     man = repair.to_manifold(forms.mesh(work(), step)).scale((1, ALONG_FINGER, 1)) - finger_hole(BORE_MM)
-    parts = sorted(man.decompose(), key=lambda m: -m.volume())
-    loose = [m for m in parts[1:] if m.volume() > .05]
-    if loose:
-        where = '; '.join(f'{m.volume():.2f} mm3 at {repair.from_manifold(m).centroid.round(1).tolist()}' for m in loose)
-        raise ValueError(f'met450957: {len(loose)} loose parts or hollows beside the ring: {where}')
-    return one_body(repair.from_manifold(parts[0].simplify(SIMPLIFY_MM)))
+    casting = solids.only_body(man, 'met450957')
+    return one_body(repair.from_manifold(casting.simplify(SIMPLIFY_MM)))
 
 
 def order() -> Order:
     return Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, design='met450957')
 
 
-def build(photo: Path, step: float = STEP_MM) -> Piece:
+def build(photo: Path) -> Piece:
     camera = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
-    return Piece(cast_solid(step), [], order(), camera, [])
+    return Piece(cast_solid(STEP_MM), [], order(), camera, [])
 
 
 # ---------------------------------------------------------------- pictures and the sign-off

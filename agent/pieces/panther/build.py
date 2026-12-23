@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import final_check
 import seats
-from bench import camera, checklist, figure, forms, look, piece, wires
+from bench import camera, checklist, figure, forms, look, piece, solids, wires
 from bench.forms import Ball, Half, Limb, Shape, Stroke
 
 BORE = 17.35                                    # US 7
@@ -432,14 +432,14 @@ def coat(panther: list, step: float = 0.08) -> trimesh.Trimesh:
     return forms.mesh([Stroke(Shape(lambda p: forms.distance(panther, p) - COAT, box))], step)
 
 
-def build(photo: Path, step: float = 0.045) -> piece.Piece:
+def build(photo: Path) -> piece.Piece:
     cam = figure.ring_from_rims(camera.photo_mask(photo), BORE, NEAR_RIM, FAR_RIM, STONES)[0]
     setting, gems = settings()
     panther = panther_work(cam)
-    clay = seats.trimesh_to_manifold(forms.solid([*ring_work(cam), *panther], step)).simplify(FACET)
+    clay = seats.trimesh_to_manifold(forms.solid([*ring_work(cam), *panther], 0.045)).simplify(FACET)
     rail = seats.trimesh_to_manifold(rails()).simplify(FACET)
     metal = seats.apply_settings(clay, [setting], max_faces=None) + rail - wires.finger_hole(BORE)
-    metal = seats.manifold_to_trimesh(max(metal.decompose(), key=lambda m: m.volume()))
+    metal = seats.manifold_to_trimesh(solids.only_body(metal, 'panther'))
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='panther')
     counted = [final_check.ReadStones('accent', 'round', len(STONES), SEAT['stone'])]
     return piece.Piece(metal, gems, order, cam, counted, plated=(('rhodium', coat(panther)),))

@@ -59,6 +59,7 @@ import statistics
 import subprocess
 import sys
 import time
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -237,6 +238,13 @@ def fetch_file(source: dict, dest: Path) -> Path:
     try:
         if 'path' in source:
             f = ROOT / source['path']
+        elif 'url' in source:          # a piece's own photo.yaml: a public picture, fetched once
+            f = dest / 'photo'
+            if not f.exists():
+                dest.mkdir(parents=True, exist_ok=True)
+                request = urllib.request.Request(source['url'], headers={'User-Agent': 'jewelrycad-bench'})
+                with urllib.request.urlopen(request, timeout=60) as answer:
+                    f.write_bytes(answer.read())
         elif 'zip' in source:
             f = _zip_index(source['release'], source['zip']).get(want)
             if f is None:
