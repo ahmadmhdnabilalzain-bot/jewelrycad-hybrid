@@ -68,6 +68,26 @@ def test_claw_tips_biting_the_girdle_are_not_read_as_a_seat_and_the_stone_is_sai
     assert gem_fit.problems(metal, [stone]) == [] and gem_fit.unchecked(metal, [stone]) == 1
 
 
+def _cup(d, hole, deg):
+    """Open claws over a cup: the library's seat cone, the gem's girdle well above the cup's rim (rg193, ring008)."""
+    plane = -(seats.girdle_height(d, 'seat') + seats.GEM['girdle'] * d / 2)
+    cut = seats.cq_to_manifold(seats.round_seat_cutter(d, d, hole, cone_half_angle_deg=deg), *seats.MELEE_TESS)
+    cup = m3d.Manifold.cylinder(.6 * d, .65 * d, .65 * d, 96).translate((0, 0, -.6 * d))
+    claws = [m3d.Manifold.cylinder(d, .15 * d, .15 * d, 48, True).translate((.59 * d * np.cos(a), .59 * d * np.sin(a), 0))
+             for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    metal = cup.translate((0, 0, plane)) - cut.translate((0, 0, plane))
+    return metal + m3d.Manifold.batch_boolean(claws, m3d.OpType.Add), export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
+
+
+def test_a_gem_in_open_claws_is_held_against_the_cone_of_its_cup():
+    for d, hole, deg in ((1.6, .45, 47), (.9, .69, 47), (3.0, .45, 50)):
+        metal, stone = _cup(d, hole, deg)
+        assert gem_fit.problems(metal, [stone]) == [] and gem_fit.unchecked(metal, [stone]) == 0, (d, gem_fit.problems(metal, [stone]))
+        for by in (.97, .92):
+            got = gem_fit.problems(metal, [_shrunk(stone, by)])
+            assert len(got) == 1 and 'too small for its seat' in got[0], (d, by, got)
+
+
 def test_a_stone_with_no_metal_round_it_is_left_to_the_seating_check():
     far, stone = m3d.Manifold.cube((1, 1, 1)).translate((10, 10, 10)), export.Stone('round', (1.5,), (0, 0, 0))
     assert gem_fit.problems(far, [stone]) == [] and gem_fit.unchecked(far, [stone]) == 1
