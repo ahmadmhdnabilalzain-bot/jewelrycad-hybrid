@@ -1,4 +1,4 @@
-"""The kada's whole left head (Met 446732), every form a crest-led lock (lock.py), as clay: `head(step)`.
+"""The kada's whole left head (Met 446732), every form a crest-led lock (`bench.locks`), as clay: `head(step)`.
 
 Pixels: 'side' is view 1's crop and 'front' view 2's crop in agent/pieces/met446732/sheet.jpg, both enlarged five times; checked
 and corrected on the Met's originals (README), cut to the same frames.
@@ -17,10 +17,10 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'agent/pieces/met446732'), str(Path(__file__).resolve().parent)]
 import build as old
-import lock
+from bench import locks as lock
 from bench import clay
 from bench.camera import Camera
-from lock import Lock
+from bench.locks import Lock
 from region import camera as side_camera
 
 MIDDLE = -.4                    # mm: where view 2's middle line is taken to lie, half way between the maker's and ours
@@ -204,8 +204,20 @@ def over_the_tube(form: clay.Clay) -> clay.Clay:
     return replace(form, field=field)
 
 
+def eased(form: clay.Clay) -> clay.Clay:
+    """The one crevice evened twice as much as the rest, where a fold's root meets the jaw: it stayed a row of saw teeth."""
+    g = np.stack(np.meshgrid(*(form.lo[k] + form.step * np.arange(form.field.shape[k]) for k in (0, 1)), indexing='ij'), -1)
+    z = form.lo[2] + form.step * np.arange(form.field.shape[2])
+    d = np.sqrt(((g - CREVICE[:2]) ** 2).sum(-1)[..., None] + (np.abs(z) - CREVICE[2]) ** 2)
+    w = 1 - old.ease((d - .5) / .5)
+    return replace(form, field=(form.field * (1 - w) + gaussian_filter(form.field, .12 / form.step) * w).astype(np.float32))
+
+
+CREVICE = -15.12, 20.54, 3.8   # mm, on both sides
+
+
 def slim(form: clay.Clay) -> clay.Clay:
-    """The head brought to the depth of the museum's piece; the collar, which holds the hoop, keeps its own."""
+    """The head brought to the depth read on the photo; the collar, which holds the hoop, keeps its own."""
     x, y = (form.lo[k] + form.step * np.arange(form.field.shape[k]) for k in (0, 1))
     xy = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
     share = cKDTree(old._axis_at(np.linspace(0, 1, 400))[0][:, :2]).query(xy, workers=-1)[1] / 400
@@ -220,7 +232,7 @@ def slim(form: clay.Clay) -> clay.Clay:
 
 
 OVER = .17                     # mm of the head's own metal outside the hoop's tube, whose bore runs 4 mm into the neck
-SLIM = .84                     # share of the depth kept in front of the collar
+SLIM = .965                    # share of the depth kept in front of the collar: 12.4 mm over all, read on view 2 (README)
 NOTCH = .45, .36               # mm, radius of the tool for the nose's notches and for the ring's pit
 RAY = .19                      # mm, radius of the rosette's cuts: .36 wide at the skin, .13 deep
 EDGE = .45                     # mm of plain metal between the punching and whatever lies over the crown
@@ -256,4 +268,4 @@ def head(step: float) -> clay.Clay:
     rays(form, at)
     nose(form, at)
     punched(form, crown, low)
-    return old.hammered(over_the_tube(slim(form)))
+    return eased(old.hammered(over_the_tube(slim(form))))

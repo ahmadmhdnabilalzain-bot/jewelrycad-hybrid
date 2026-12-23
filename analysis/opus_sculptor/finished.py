@@ -1,6 +1,6 @@
 """The whole kada with the new heads: hollowed, clasped, hinged and signed off by the piece's own build, no limit changed.
 
-    .venv/bin/python analysis/opus_sculptor/finished.py out/          # about 22 minutes, 7 GB; writes out/standard/, out/lightweight/
+    .venv/bin/python analysis/opus_sculptor/finished.py out/          # about 17 minutes, 7 GB; writes out/standard/, out/lightweight/
                                                                       # and the two sign-offs
 """
 from __future__ import annotations
@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
@@ -17,7 +18,7 @@ from shapely import STRtree
 from shapely.affinity import translate
 
 import whole
-from bench import versions
+from bench import clay, locks, versions
 
 old = whole.old
 
@@ -38,7 +39,7 @@ def head_walls(metal: trimesh.Trimesh, head: trimesh.Trimesh) -> list[tuple[floa
 
 LIGHT_HEAD = .76               # mm: the lighter head's wall; at .70 it read .48 under the trench beside the eye
 HEAD_LEFT = .85                # mm: the standard heads' least wall; it was .75. Both grow inwards: the outside does not move
-BAR = .48                      # mm between two openings of the hoop on its skin; the narrowest were .35 and read .52 to .58 as a wall; .46 read .594
+BAR = .48                      # mm between two openings of the hoop on its skin; the narrowest were .35 and read .52 to .58 as a wall
 
 
 def with_bars(lattice):
@@ -62,8 +63,8 @@ def with_bars(lattice):
 
 
 def with_full_root(clasp_knuckles):
-    """The left knuckle's root made higher where it stands in the hollow, until it is one with the wall over it: the slimmer
-    head left a wedge of .08 mm there, too narrow for the investment and for a printer."""
+    """The left knuckle's root made higher where it stands in the hollow, until it is one with the wall over it: its corner
+    left a wedge of .1 mm there, too narrow for the investment and for a printer."""
     def fuller():
         left, *others = clasp_knuckles()
         x, y = old.on_plane(old.CLASP_AT)
@@ -73,11 +74,17 @@ def with_full_root(clasp_knuckles):
     return fuller
 
 
-ROOT_UP = 2.45                 # mm over the middle plane: the hollow's roof lies at 2.05 there, 2.29 in the lighter head, the skin over 2.6
+ROOT_UP = 2.7                  # mm over the middle plane: the hollow's roof lies at 2.55 there, the skin over 2.8
 
 
 def main(out: str) -> int:
-    old.head_clay = lambda step=old.STEP: whole.head(step)             # everything else of the piece stays as it was signed
+    head = whole.head(old.STEP)
+    skin, report = locks.finish(head)                                  # refuses a skin with saw teeth
+    print('locks.finish', report, flush=True)
+    plain_finish = clay.finish
+    old.head_clay = lambda: head                                       # everything else of the piece stays as it was signed
+    # the piece's build finishes its head itself: it gets the mended skin for this head, and the plain finish for its hollow
+    old.clay = SimpleNamespace(**vars(clay) | {'finish': lambda form, *more, **named: (skin, report) if form is head else plain_finish(form, *more, **named)})
     old.SKIN_LEFT = HEAD_LEFT
     old.lattice = with_bars(old.lattice)
     old.clasp_knuckles = with_full_root(old.clasp_knuckles)
@@ -86,11 +93,10 @@ def main(out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pieces = {name: old.build(Path('view 1'), walls) for name, walls in (('standard', old.STANDARD), ('lightweight', light))}
-    head = whole.head(old.STEP).mesh()
     for name, piece in pieces.items():
         piece.metal.export(out / f'{name}.stl')
         print(name, 'watertight', piece.metal.is_watertight, piece.metal.extents.round(2), 'mm', flush=True)
-        for row in head_walls(piece.metal, head):
+        for row in head_walls(piece.metal, skin):
             print('head wall at share %.1f: least %.2f, 1st percentile %.2f, median %.2f mm' % row, flush=True)
     made = versions.two_versions(pieces['standard'], out, lighter=pieces['lightweight'])
     (out / 'sign_off.json').write_text(json.dumps(made, indent=1, default=str))

@@ -100,7 +100,7 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
 
 Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as sausages; bars mended with `masses`,
 `raise_` and `carve` read as scars; **locks drawn by their crest won**, and made the whole head (`whole.py`). Tool:
-`analysis/opus_sculptor/lock.py`. Tried on one head only.
+`bench.locks` (`analysis/opus_sculptor/lock.py` is its first draft). Tried on one head only.
 
 1. **Ground.** Take the plain form (the head with no detail) twice: `seen`, at the height of the crests, on which pixels
    are read; and `base`, sunk under it and evened by 0.4 mm, on which locks stand. One form for both: outer pixels miss.
@@ -131,8 +131,9 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
     0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`whole.rays`: 0.36 wide, 0.13 deep).
 
 11. **Fetch the original photo before the first crest.** A 527 px copy gave the folds rightly and the nose, lobe end and matting wrongly.
-12. **Size last, with one number**: bring the head to the source's depth by scaling across it (`whole.slim`), blended out before the collar, and
-    smooth that blend: read in steps it left ribs in the polish.
+12. **Depth comes from the photo, not from a rounded museum figure**: "1 cm" was the hoop's tube, the heads are 12 to 14 mm. Fit the camera on a plain part
+    (the hoop), read the head's depth as a ratio to it (`analysis/opus_sculptor/depth.py`), and lay the outline over the photo before any
+    sign-off. To change it, scale across the head (`whole.slim`), blended out before the collar, the blend smoothed or it leaves ribs in the polish.
 13. **Section the metal yourself where another part runs into the head** (hoop bore, clasp, pin). Behind the collar the lighter head was 0.38 mm and
     both the head's own wall table and the first look missed it. And ask what a thin reading is before mending it: 0.58 "wall" was the metal beside a pierced opening.
     A slimmer head also moves its hollow against the clasp: look for new wedges there.
