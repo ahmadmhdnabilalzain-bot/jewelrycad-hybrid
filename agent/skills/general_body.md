@@ -20,7 +20,8 @@ A draft is not checked for blemishes and is never delivered or signed off.
 A hole, wire or claw that comes out closed or swollen: name it, `general(..., hold=[((x, y, z), radius)])` (mm, piece
 frame). Nothing is thickened inside that sphere; the sign-off still judges what is there.
 
-A plain shank: give `shank=(width, thickness)` in mm, read on the photo. The lower half of the hoop is then the
+A plain shank: give `shank=(width, thickness)` in mm, read on the photo; where it tapers, samples
+`shank=((0, w, t), (30, w, t), (60, w, t), (90, w, t))`, degrees from the bottom. The lower half of the hoop is then the
 catalogue's exact band, not the form's surface, with inner corners at its two ends blended (about 2 mm, bore kept round); look at where it meets the head.
 
 A plain polished band, however it was built: declare it on the order, `Order(..., plain_arc_deg=120)` (degrees each side

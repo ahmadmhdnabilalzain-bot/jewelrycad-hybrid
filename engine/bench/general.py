@@ -65,14 +65,16 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
     if shank:                              # a plain band is exact CAD, never the form's surface (rg193: it rippled)
         if not bore_mm:
             raise ValueError("an exact shank goes round a finger hole: give bore_mm")
-        width, thickness = shank
-        joined, asked = (exact_shank(seats.trimesh_to_manifold(m), FingerHole(bore_mm), width, thickness)
+        taper = isinstance(shank[0], (tuple, list))              # (degrees from the bottom, width, thickness) samples
+        given = {"section": shank} if taper else {"width": shank[0], "thickness": shank[1]}
+        joined, asked = (exact_shank(seats.trimesh_to_manifold(m), FingerHole(bore_mm), **given)
                          for m in (mesh, reference))
         if len(joined.decompose()) != 1:
             raise ValueError("the exact shank does not meet the body in one piece: check width and thickness")
         # graded against the sketch with the same band on it: the band was asked for, its join is still graded
         mesh, reference = seats.manifold_to_trimesh(joined), seats.manifold_to_trimesh(asked)
-        report = {**report, "shank": {"width_mm": width, "thickness_mm": thickness}}
+        said = {"section": [list(v) for v in shank]} if taper else {"width_mm": shank[0], "thickness_mm": shank[1]}
+        report = {**report, "shank": said}
     if draft:
         return mesh, {**report, "draft": True, "blemish": {"graded": False}}
     dropped = dropped_openings(result.placed, mesh)

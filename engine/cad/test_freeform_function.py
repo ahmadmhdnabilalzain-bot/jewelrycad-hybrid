@@ -453,6 +453,22 @@ def test_an_exact_shank_takes_the_ripple_out_of_the_lower_hoop_and_leaves_the_he
     assert abs((out ^ above).volume() - (body ^ above).volume()) < 1e-3
 
 
+def test_the_exact_shank_tapers_as_the_photo_measured_it():
+    """Most shanks are not one section all round: width and thickness given by angle from the bottom."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    band = m3d.CrossSection.circle(r + 1.4, 720) - m3d.CrossSection.circle(r, 720)
+    body = band.extrude(3.0).translate((0.0, 0.0, -1.5)).rotate((90, 0, 0))
+    out = F.exact_shank(body, hole, section=((0, 2.0, 1.05), (30, 2.2, 1.15), (60, 2.6, 1.3), (90, 3.0, 1.4)))
+    assert len(out.decompose()) == 1
+    for deg, width, thickness in ((0, 2.0, 1.05), (30, 2.2, 1.15), (60, 2.6, 1.3), (-60, 2.6, 1.3)):
+        a = math.radians(deg - 90.0)                              # from the bottom (-Z) of the hoop, bore along Y
+        ray = m3d.Manifold.cube((8.0, 8.0, 0.02), True).translate((r + 0.5, 0.0, 0.0))
+        cut = (out ^ ray.rotate((0, -math.degrees(a), 0))).rotate((0, math.degrees(a), 0))
+        x0, y0, _, x1, y1, _ = cut.bounding_box()
+        assert abs((y1 - y0) - width) < 0.03 and abs(x1 - (r + thickness)) < 0.02, (deg, y1 - y0, x1 - r)
+
+
 def test_the_exact_shank_meets_a_shoulder_in_one_fair_surface_not_a_notch():
     """CB03: the new band under the hollow head left a crevice against the shoulders."""
     hole = FingerHole(17.3)

@@ -584,17 +584,21 @@ def _blend(solid: m3d.Manifold, at: np.ndarray, half: float, bore_r: float) -> m
     return solid + ((S.trimesh_to_manifold(closed).translate(tuple(at)) ^ keep) - bore)
 
 
-def exact_shank(body: m3d.Manifold, hole, width: float, thickness: float, arc_deg: float = 180.0,
-                profile: str = "flat") -> m3d.Manifold:
+def exact_shank(body: m3d.Manifold, hole, width: float | None = None, thickness: float | None = None,
+                arc_deg: float = 180.0, profile: str = "flat", section=None) -> m3d.Manifold:
     """The body with the lower `arc_deg` of its hoop (away from the head, +Z) replaced by the catalogue's plain band
     (cad.shanks), so a plain shank carries none of the sketch's ripple. The band runs JOIN_DEG into the kept body; inner
-    corners at its two ends are blended (JOIN_R), the bore stays round."""
+    corners at its two ends are blended (JOIN_R), the bore stays round. One `width` and `thickness` all round, or
+    `section`: (degrees from the bottom, width, thickness) samples read on the photo, for a shank that tapers."""
+    samples = tuple(sorted(section or ((0.0, width, thickness), (180.0, width, thickness))))
+    (_, width, thickness), seam = samples[0], float(np.interp(arc_deg / 2, *np.asarray(samples)[:, [0, 2]].T))
     frame = S.frame_at(hole.centre, hole.axis)
     local = body.transform(np.linalg.inv(frame)[:3])
     down = frame[:3, :3].T @ np.array([0.0, 0.0, -1.0])
     bottom = math.atan2(down[1], down[0])
     band = shanks.build(shanks.ShankParams(style="plain", id_mm=hole.id_mm, profile=profile, width_bottom=width,
-                                           thickness_bottom=thickness, width_top=width, thickness_top=thickness))[0]
+                                           thickness_bottom=thickness, width_top=width, thickness_top=thickness,
+                                           section=samples if section else None))[0]
     far = 4 * float(np.abs(np.asarray(local.bounding_box(), float)).max())
 
     def wedge(half_deg: float) -> m3d.Manifold:
@@ -602,11 +606,14 @@ def exact_shank(body: m3d.Manifold, hole, width: float, thickness: float, arc_de
         ring = [(0.0, 0.0), *zip(far * np.cos(angles), far * np.sin(angles))]
         return m3d.CrossSection([ring]).extrude(2 * far).translate((0.0, 0.0, -far))
 
-    swept = S.cq_to_manifold(band.shape, 0.005, 0.05) ^ wedge(arc_deg / 2 + JOIN_DEG)
+    # measured samples are swept as a mesh already; one section all round comes as exact CAD
+    solid = band.shape if isinstance(band.shape, m3d.Manifold) else S.cq_to_manifold(band.shape, 0.005, 0.05)
+    # the catalogue's head is +y of its own frame: turned so that its bottom is the hoop's
+    swept = solid.rotate((0.0, 0.0, math.degrees(bottom) + 90.0)) ^ wedge(arc_deg / 2 + JOIN_DEG)
     joined = (local - wedge(arc_deg / 2)) + swept
     for end in bottom + np.radians([-arc_deg / 2, arc_deg / 2]):
-        middle = (hole.id_mm / 2 + thickness / 2) * np.array([math.cos(end), math.sin(end), 0.0])
-        joined = _blend(joined, middle, thickness + 2.5 * JOIN_R, hole.id_mm / 2)
+        middle = (hole.id_mm / 2 + seam / 2) * np.array([math.cos(end), math.sin(end), 0.0])
+        joined = _blend(joined, middle, seam + 2.5 * JOIN_R, hole.id_mm / 2)
     return joined.transform(frame[:3])
 
 
