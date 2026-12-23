@@ -10,6 +10,7 @@ Every number read on the photo is in the photo's pixels (LAYOUT), converted by o
 `plate` is the only difference between the standard and the lightweight version.
 """
 import sys
+from functools import cache
 from pathlib import Path
 
 import manifold3d as m3d
@@ -31,7 +32,8 @@ STANDARD, LIGHT = 2.2, 1.7           # plate depth behind the face, mm
 FACE_Z = 0.45                        # the face over the girdle plane: the bezel wall the setter closes
 STONE = 'chrysoberyl_cz'                 # zirconia in the photo's pale yellow green
 RIM = 0.42                           # least metal outside a girdle
-GAP = 0.34                           # least metal between two girdles: the photo's stones nearly meet
+SCALLOP = 0.3                        # how far the circle and pear stay inside, so that the stones' rims show
+GAP = 0.32                           # least metal between two girdles: the photo's stones nearly meet
 START, GROW, NUDGE, TURN, STRAY = 0.55, 0.08, 0.12, 4.0, 1.0   # fitting steps (mm, mm, degrees), and how far a stone may leave the photo
 HOLE = 0.6                           # through-hole x stone width
 BEAD_D, BEAD_Z = 0.85, FACE_Z - 0.05
@@ -44,34 +46,34 @@ APEX_Y = 2.8                         # where the drop's neck starts
 TAPER = ((0.0, 7.65), (1.5, 7.55), (3.5, 7.1), (5.5, 6.35), (7.0, 5.55), (8.5, 4.6), (10.0, 3.55), (11.1, 2.75),
          (12.2, 2.0), (13.2, 1.25), (13.8, 0.6))
 HINGE_Y, KNUCKLE_R, BORE_D, PIN_D, PLAY = 4.0, 1.0, 0.9, 0.8, 0.15
-ARCH_AT, ARCH_R, ARCH_D = (0.6, 19.75), 2.05, 1.3
+ARCH_AT, ARCH_R, ARCH_D = (0.6, 20.3), 2.2, 1.0
 POST_D, POST_LEN = 0.8, 10.5
 
 # (cut, centre x, centre y, length, width) as read on the enlarged left earring, mm from each part's middle.
 # A cushion's length points away from the cluster's middle.
 CLUSTER = (
     ('round', 0.00, 0.00, 6.7, 6.7),
-    ('cushion', 0.45, 5.75, 3.85, 4.5),
-    ('cushion', -3.95, 4.40, 3.9, 4.2),
-    ('cushion', 4.65, 4.05, 4.0, 4.2),
-    ('cushion', -5.70, 0.10, 4.0, 4.3),
-    ('cushion', 5.75, -0.05, 3.9, 4.4),
-    ('cushion', -4.35, -3.85, 4.0, 4.4),
-    ('cushion', -0.40, -5.80, 3.75, 4.6),
-    ('cushion', 4.15, -4.30, 4.3, 4.45),
+    ('wedge', 0.45, 5.75, 3.85, 4.5),
+    ('wedge', -3.95, 4.40, 3.9, 4.2),
+    ('wedge', 4.65, 4.05, 4.0, 4.2),
+    ('wedge', -5.70, 0.10, 4.0, 4.3),
+    ('wedge', 5.75, -0.05, 3.9, 4.4),
+    ('wedge', -4.35, -3.85, 4.0, 4.4),
+    ('wedge', -0.40, -5.80, 3.75, 4.6),
+    ('wedge', 4.15, -4.30, 4.3, 4.45),
 )
 DROP = (     # measured from the middle of the drop's round foot
     ('pear', -0.20, 2.15, 9.0, 6.0),
-    ('cushion', -0.05, 11.15, 3.8, 4.0),
-    ('cushion', -2.45, 8.55, 3.6, 3.9),
-    ('cushion', 2.25, 8.25, 3.6, 3.8),
-    ('cushion', -4.65, 5.55, 3.9, 4.0),
-    ('cushion', 4.20, 5.30, 3.8, 4.0),
-    ('cushion', -5.55, 1.45, 3.9, 3.9),
-    ('cushion', 5.30, 1.35, 3.8, 3.9),
-    ('cushion', -4.35, -2.95, 4.0, 4.2),
-    ('cushion', 0.00, -4.60, 4.1, 5.1),
-    ('cushion', 4.40, -2.75, 3.9, 4.3),
+    ('wedge', -0.05, 11.15, 3.8, 4.0),
+    ('wedge', -2.45, 8.55, 3.6, 3.9),
+    ('wedge', 2.25, 8.25, 3.6, 3.8),
+    ('wedge', -4.65, 5.55, 3.9, 4.0),
+    ('wedge', 4.20, 5.30, 3.8, 4.0),
+    ('wedge', -5.55, 1.45, 3.9, 3.9),
+    ('wedge', 5.30, 1.35, 3.8, 3.9),
+    ('wedge', -4.35, -2.95, 4.0, 4.2),
+    ('wedge', 0.00, -4.60, 4.1, 5.1),
+    ('wedge', 4.40, -2.75, 3.9, 4.3),
 )
 
 
@@ -132,7 +134,7 @@ def fit_layout(layout, edge: m3d.CrossSection) -> list:
 
     for _ in range(90):
         moved = False
-        for i in range(1, len(rows)):
+        for i in sorted(range(1, len(rows)), key=lambda k: rows[k][3] * rows[k][4]):    # the smallest first
             shape, x, y, L, W, u = rows[i]
             for dL, dW in ((GROW, GROW), (GROW, 0), (0, GROW), (GROW, -GROW / 2), (-GROW / 2, GROW)):
                 for dx, dy, turn in ((0, 0, 0), (NUDGE, 0, 0), (-NUDGE, 0, 0), (0, NUDGE, 0), (0, -NUDGE, 0),
@@ -204,14 +206,30 @@ def placed(layout, x: float, y: float) -> list:
     return [(s, sx + x, sy + y, L, W) for s, sx, sy, L, W in layout]
 
 
+@cache
+def layouts() -> tuple:
+    """The fitted stones of one earring at x = 0, the same for both of the pair and both weights."""
+    return (fit_layout(placed(CLUSTER, 0, CLUSTER_Y), circle(0, CLUSTER_Y, CLUSTER_R)),
+            fit_layout(placed(DROP, 0, DROP_Y), drop_edge(0, DROP_Y)))
+
+
+def moved(rows, x: float) -> list:
+    return [(shape, sx + x, sy, L, W, u) for shape, sx, sy, L, W, u in rows]
+
+
+def scalloped(core: m3d.CrossSection, rows) -> m3d.CrossSection:
+    """The outline as the photo has it: each outer stone's own rim stands out of the circle or pear."""
+    for row in rows:
+        core += outline2d(*row, grow=RIM)
+    return core
+
+
 def earring(x: float, depth: float):
     """One earring at x: (cluster metal, drop metal, stones, bought parts)."""
     z = -depth / 2
-    top = placed(CLUSTER, x, CLUSTER_Y)
-    low = placed(DROP, x, DROP_Y)
-    top_edge = circle(x, CLUSTER_Y, CLUSTER_R)
-    low_edge = drop_edge(x, DROP_Y)
-    top, low = fit_layout(top, top_edge), fit_layout(low, low_edge)
+    top, low = (moved(rows, x) for rows in layouts())
+    top_edge = scalloped(circle(x, CLUSTER_Y, CLUSTER_R - SCALLOP), top)
+    low_edge = scalloped(drop_edge(x, DROP_Y).offset(-SCALLOP, m3d.JoinType.Round), low)
 
     cluster = slab(top_edge, depth) + arch(depth).translate((x, 0, 0))
     cluster, top_stones = set_stones(cluster, top, top_edge, depth)
@@ -219,7 +237,7 @@ def earring(x: float, depth: float):
     drop, low_stones = set_stones(drop, low, low_edge, depth)
 
     # the hinge: two knuckles under the cluster, one on the drop's neck between them
-    mine, theirs = [(x - 2.3, x - 1.1), (x + 1.1, x + 2.3)], (x - 0.95, x + 0.95)
+    mine, theirs = [(x - 1.95, x - 0.95), (x + 0.95, x + 1.95)], (x - 0.8, x + 0.8)
     drop -= m3d.Manifold.batch_boolean([barrel(a - PLAY, b + PLAY, z, KNUCKLE_R + PLAY) for a, b in mine], m3d.OpType.Add)
     cluster -= barrel(theirs[0] - PLAY, theirs[1] + PLAY, z, KNUCKLE_R + PLAY)
     for a, b in mine:
@@ -228,7 +246,7 @@ def earring(x: float, depth: float):
     bore = barrel(x - 3, x + 3, z, BORE_D / 2)
     cluster, drop = cluster - bore, drop - bore
 
-    pin = barrel(x - 2.45, x + 2.45, z, PIN_D / 2)
+    pin = barrel(x - 2.1, x + 2.1, z, PIN_D / 2)
     post_at = (x + ARCH_AT[0], ARCH_AT[1] + ARCH_R)
     post = m3d.Manifold.cylinder(POST_LEN, POST_D / 2, POST_D / 2, 64).translate((*post_at, -depth - POST_LEN + 0.3))
     parts = [('hinge pin', seats.manifold_to_trimesh(pin)), ('ear post', seats.manifold_to_trimesh(post))]

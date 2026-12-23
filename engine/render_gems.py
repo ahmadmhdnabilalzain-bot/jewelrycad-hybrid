@@ -24,7 +24,7 @@ from scipy.spatial import HalfspaceIntersection, cKDTree
 import seats
 from export import CUTS, Stone, cabochon_mesh
 
-BRILLIANTS = ("round", "oval", "pear", "marquise", "cushion", "princess", "radiant", "heart")
+BRILLIANTS = ("round", "oval", "pear", "marquise", "cushion", "wedge", "princess", "radiant", "heart")
 KNOWN_CUTS = (*seats.FANCY_SHAPES, "baguette", "triangle", "cabochon")
 N_MAINS = 8  # bezels on the crown and mains on the pavilion, aligned
 STAR_LENGTH = 0.55  # star facet: share of the way from the table edge to the girdle (GIA Excellent 0.45-0.65)
