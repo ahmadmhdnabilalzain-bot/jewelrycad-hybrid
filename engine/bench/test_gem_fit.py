@@ -122,6 +122,33 @@ def test_a_gem_no_seat_can_be_read_for_holds_the_sign_off():
     assert not report['castable']
 
 
+def _moved(stone, up=0.0, tilt=0.0):
+    x, _, n = (np.asarray(v, float) for v in export._frame(stone))
+    t = np.radians(tilt)
+    return export.Stone('round', stone.size_mm, tuple(np.asarray(stone.position, float) + up * n),
+                        tuple(n * np.cos(t) + x * np.sin(t)), stone.setting)
+
+
+def test_a_gem_drawn_5_degrees_off_its_seats_axis_is_refused():
+    for d in SIZES[1:]:
+        built = {k: (m, _shrunk(s, 1.0)) for k, (m, s) in _built(d).items() if k != 'claw'}
+        built['cup'] = _cup(d, .45, 47)
+        for kind, (metal, stone) in built.items():
+            got = gem_fit.problems(metal, [_moved(stone, tilt=5)])
+            assert any('tilted' in line for line in got), (d, kind, got)
+
+
+def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
+    seats_at = [_pave(1.5, (x, 0.0)) for x in (0.0, 5.0, 10.0)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    assert gem_fit.problems(metal, stones) == []
+    for up in (.1, -.1):
+        got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
+        assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
+        assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
+
+
 def test_a_stone_with_no_metal_round_it_is_left_to_the_seating_check():
     far, stone = m3d.Manifold.cube((1, 1, 1)).translate((10, 10, 10)), export.Stone('round', (1.5,), (0, 0, 0))
     assert gem_fit.problems(far, [stone]) == [] and gem_fit.unchecked(far, [stone]) == 1

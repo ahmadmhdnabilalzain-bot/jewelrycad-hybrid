@@ -6,7 +6,9 @@ A library seat is cut for one size of gem. At the girdle's middle a claw or beze
 the gem; a pave seat bears on its cone, whose radius there says which gem it was cut for. A gem smaller than its seat
 reads as a gap. Limits: round gems only, and only where a seat is seen (a wall round the girdle, a pave cone, or the
 cone of a claw stone's cup as the library places it): others are NOT checked, and `unchecked` counts those. A gem too BIG is
-cad.quality's clash and sinking.
+cad.quality's clash and sinking. 3 % small is told from 0.5 mm up (bezel, claw, cup) and 0.9 mm up (pave); under
+that it is inside the seat's own slack. Tilt (5 degrees) needs a seat round at four depths; a stone 0.1 mm high or deep is
+told only against two or more others of its size and setting. A single stone's height is not checked.
 """
 from __future__ import annotations
 
@@ -29,6 +31,10 @@ AZIMUTHS = 36
 SAME_MM = .006                           # radii within this are one wall
 PUSH = .03                               # x size a gem may be drawn off the middle of its notches
 SURROUND = math.radians(150)             # widest opening between claws that still hold a stone in
+SEAT_DEPTHS = tuple(np.arange(.04, .40, .012))   # x size under the girdle's middle: where a seat's axis is read
+ROUND = .012                             # x size a seat may be off round and still give its axis
+TILT_DEG = 2.5                           # true seats read under 0.1 degree; 5 planted reads 4.9 and more
+ALIKE_MM = .008                          # true gems of one size read the same seat within 0.001
 
 
 def _gaps(metal: m3d.Manifold, stones, below: float = 0.0) -> list[np.ndarray]:
@@ -102,6 +108,56 @@ def _notch(near: np.ndarray, d: float) -> float:
     return float(np.linalg.norm(points[None] - centres[:, None], axis=2).min(1).max())
 
 
+def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
+    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there,
+    or None where the metal does not surround the gem in one circle."""
+    out: list[list] = [[] for _ in stones]
+    turn = (np.arange(AZIMUTHS) + .5) * 2 * np.pi / AZIMUTHS
+    for depth in SEAT_DEPTHS:
+        for i, (s, near) in enumerate(zip(stones, _gaps(metal, stones, below=depth))):
+            seen, ring = np.isfinite(near), None
+            at = turn[seen]
+            if len(at) >= 9 and np.diff(at, append=at[0] + 2 * np.pi).max() <= SURROUND:
+                points = near[seen, None] * np.column_stack([np.cos(at), np.sin(at)])
+                a = np.column_stack([2 * points, np.ones(len(points))])
+                centre = np.linalg.lstsq(a, (points ** 2).sum(1), rcond=None)[0][:2]
+                rad = np.linalg.norm(points - centre, axis=1)
+                if np.ptp(rad) < max(2 * SAME_MM, ROUND * s.size_mm[0]):     # a tilted gem cuts its seat oval
+                    ring = (depth * s.size_mm[0], centre, float(rad.mean()))
+            out[i].append(ring)
+    return out
+
+
+def _seating(metal, rounds) -> list[str]:
+    """Gems tilted against their seat's own axis, and gems of one size and setting that sit unlike the others."""
+    stones = [s for _, s in rounds]
+    rings = _rings(metal, stones)
+    out = []
+    for (k, s), mine in zip(rounds, rings):
+        at = [r for r in mine if r]
+        if len(at) >= 4 and at[-1][0] - at[0][0] >= .08 * s.size_mm[0]:
+            slope = np.polyfit([r[0] for r in at], np.array([r[1] for r in at]), 1)[0]
+            lean = math.degrees(math.atan(float(np.linalg.norm(slope))))
+            if lean > TILT_DEG:
+                out.append(f'stone {k} (round {s.size_mm[0]:g} mm) sits tilted {lean:.1f} degrees to its seat')
+    groups: dict[tuple, list[int]] = {}
+    for i, s in enumerate(stones):
+        groups.setdefault((round(s.size_mm[0], 3), s.setting), []).append(i)
+    for members in groups.values():
+        off = np.zeros(len(members))
+        for j in range(len(SEAT_DEPTHS)):
+            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j]]
+            if len(here) >= 3:                           # two cannot say which of them is out
+                middle = np.median([r for _, r in here])
+                for n, r in here:
+                    off[n] = max(off[n], abs(r - middle))
+        for n in np.flatnonzero(off > ALIKE_MM):
+            k, s = rounds[members[n]]
+            out.append(f'stone {k} (round {s.size_mm[0]:g} mm) sits higher or lower than the others of its size: its seat '
+                       f'reads {off[n]:.3f} mm off theirs')
+    return out
+
+
 def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
     """(index, stone, how far its seat stands off it in mm or None when no seat is seen, how far it may) per round gem.
     A seat is seen as a wall round the girdle: a third of the circle or more at one radius, at or past the gem's edge
@@ -135,8 +191,13 @@ def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
 
 
 def problems(metal, stones) -> list[str]:
-    """One line for each round gem smaller than the seat cut for it. metal: a Manifold or a closed trimesh."""
-    return [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm off it, '
+    """One line for each round gem smaller than its seat, tilted in it, or sitting unlike its group. metal: a Manifold or a
+    closed trimesh."""
+    if not isinstance(metal, m3d.Manifold):
+        metal = seats.trimesh_to_manifold(metal)
+    stones = [quality._export_stone(s) for s in stones]
+    seating = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
+    return seating + [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm off it, '
             f'{most:.3f} is allowed' for k, s, gap, most in _read(metal, stones) if gap is not None and gap > most]
 
 
