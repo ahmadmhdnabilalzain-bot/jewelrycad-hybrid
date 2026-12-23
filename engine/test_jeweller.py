@@ -316,6 +316,7 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 j, client = job(d, [call('hand_over', notes='x'), *[answer] * tries, call('stop', reason='unsafe', needed='x')])
                 (j.bench / 'build.py').write_text(BUILD % 17.35)
                 (j.bench / 'reading.yaml').write_text(READING)
+                briefed(j)
                 out = j.run()
                 assert out['status'] == 'cannot_be_made', (name, out)
                 told = client.requests[-1]['messages'][-1]['content'][0]
@@ -325,6 +326,7 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same2])
                 (j.bench / 'build.py').write_text(BUILD % 17.35)
                 (j.bench / 'reading.yaml').write_text(READING)
+                briefed(j)
                 assert j.run()['status'] == 'delivered', (name, j.run())
                 asked = [r['max_tokens'] for r in client.requests[1:3]]
                 assert asked == ([32_000, 32_000] if name == 'schema' else [32_000, 64_000]), (name, asked)
@@ -349,6 +351,7 @@ def test_the_records_name_the_models_that_answered_not_the_one_asked():
                            {**same, 'model': 'third'}, {**same2, 'model': 'third'}])
             (j.bench / 'build.py').write_text(BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             out = j.run()
             assert out['status'] == 'delivered', out
             kept = json.loads((Path(out['folder']) / 'handover.json').read_text())
@@ -511,7 +514,7 @@ def test_the_sign_off_hears_the_readings_elements():
             (j.bench / 'build.py').write_text(BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
-            assert rep['accepted'] and heard == [['shank.plain']], (rep['reasons'], heard)
+            assert rep['accepted'] and heard == [['shank.plain']] * 2, (rep['reasons'], heard)    # each weight is signed with it
             assert 'standard: heard' in rep['measured']['notes'], rep['measured']['notes']
     finally:
         look.beside_photo, look.matt, standard.sign_off_lines = real, matt, told
