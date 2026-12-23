@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
 from bench.checklist import Order  # noqa: E402
 from bench.piece import Piece, as_photographed  # noqa: E402
-from jeweller import handbook, judge, loop, model, workshop  # noqa: E402
+from jeweller import misses, handbook, judge, loop, model, workshop  # noqa: E402
 
 WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
@@ -748,8 +748,14 @@ def briefed(j):
     if not (j.bench / 'reading.yaml').exists():
         (j.bench / 'reading.yaml').write_text(READING)
     j.shop.use('brief', {})
-    j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+    open_pages(j)
     looked_up(j)
+
+
+def open_pages(j):
+    """Every page the last brief names, opened."""
+    for page in next(r['pages'] for r in reversed(j.shop._known()) if r['tool'] == 'brief'):
+        j.shop.use('read', {'path': page})
 
 
 def looked_up(j):
@@ -781,7 +787,7 @@ def test_a_change_round_starts_from_the_accepted_piece_or_says_why_not():
                 j.shop.use('write', {'path': 'build.py', 'text': 'x = 1'})
                 j.shop.use('read', {'path': 'build.py'})
             j.shop.use('brief', {})
-            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            open_pages(j)
             looked_up(j)
             try:
                 j.shop.use('hand_over', {'notes': ''} | ({'afresh': why} if why else {}))
@@ -815,14 +821,16 @@ def test_nothing_is_handed_over_before_the_knowledge_was_used():
         assert '`brief`' in refused(), 'another reading needs its own brief'
         assert not seen
         j.shop.use('brief', {})
+        open_pages(j)
         assert '`knows`' in refused()
         looked_up(j)
         j.shop.use('hand_over', {'notes': ''})
         assert seen == [1]
         record = json.loads((j.folder / 'knowledge.json').read_text())
-        assert [r['tool'] for r in record][:5] == ['ask', 'brief', 'read', 'brief', 'knows'], record
+        tools = [r['tool'] for r in record]
+        assert tools[:4] == ['ask', 'brief', 'read', 'brief'] and 'knows' in tools[4:], record
         assert record[0]['question'].startswith('bead') and all(':' in p for p in record[0]['places']), record[0]
-        assert record[1]['pages'] == ['agent/skills/shanks.md'] and record[2]['path'] == 'agent/skills/shanks.md'
+        assert 'agent/skills/shanks.md' in record[1]['pages'] and record[2]['path'] == 'agent/skills/shanks.md'
         (j.bench / 'know.py').write_text("import sys\nfrom bench import know\nknow.ask('bead size')\n")
         said = j.shop.use('run', {'script': 'know.py'})[0]['text']
         assert 'FAILED' in said and '`ask` tool' in said, said
@@ -924,6 +932,7 @@ def test_a_page_the_brief_only_points_to_is_opened_too():
             assert 'agent/CHECKLIST.md' in j.shop._unused() and 'nothing_here' not in j.shop._unused()
             assert 'lens.py' not in j.shop._unused(), 'a tool is run, not read'
             j.shop.use('read', {'path': 'agent/CHECKLIST.md'})
+            open_pages(j)
             looked_up(j)
             assert j.shop._unused() is None, j.shop._unused()
     finally:
@@ -938,7 +947,7 @@ def test_the_pool_is_searched_for_every_part_and_the_rule_applied_is_named():
             j, _ = job(d, [])
             (j.bench / 'reading.yaml').write_text(READING)
             j.shop.use('brief', {})
-            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            open_pages(j)
             assert '`knows`' in j.shop._unused(), j.shop._unused()                       # skipped: stopped
             said = j.shop.use('knows', {})[0]['text']
             assert 'element1.part' in said and 'the pool knows nothing on ring band worn' in said, said
@@ -1024,6 +1033,49 @@ def test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settl
             assert list(answers) == ['element1.part'] and 'drawn to' in answers['element1.part'], answers
     finally:
         look.beside_photo, look.matt = real, matt
+
+
+def test_every_question_the_pool_cannot_answer_leaves_a_row():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        said = j.shop.use('ask', {'question': 'zqxv vbnk plmok'})[0]['text']
+        assert 'miss1' in said and 'applied.yaml' in said, said
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})                     # asked again: one row, one question
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert [r['question'] for r in kept['misses']] == ['zqxv vbnk plmok'] and kept['misses'][0]['why'] == 'none', kept
+        assert kept['asked'] == 1 and kept['counts'] == {'strong': 0, 'weak': 0, 'none': 1, 'beside': 0}, kept
+        assert not (j.bench / 'misses.yaml').exists(), 'the list is outside the folder the agent writes'
+        j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert kept['asked'] == 2 and kept['counts']['strong'] == 1 and len(kept['misses']) == 1, kept
+        (j.bench / 'applied.yaml').write_text("miss1: 'did: a plain 1.0 mm wall; measured: thickness on the last mesh'\n")
+        rows = misses.settled(j.folder, j.shop.all_said())
+        assert rows[0]['improvised'] == 'a plain 1.0 mm wall' and rows[0]['check'] == 'thickness on the last mesh', rows
+        rows = misses.settled(j.folder, {'settings#pave_bead': 'did: 0.3 beads; measured: no check exists'})
+        assert (rows[-1]['why'], rows[-1]['improvised'], rows[-1]['check']) == ('beside', '0.3 beads', 'no check exists'), rows
+
+
+def test_no_answer_fits_is_said_only_after_an_answer_was_read_and_is_kept():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        briefed(j)
+        search = next(s for s in j.shop._searched() if s['places'])
+        named = yaml.safe_load((j.bench / 'applied.yaml').read_text())
+        named[search['key']] = 'none fits: the answers are for another stone; did: took 0.6; measured: no check exists'
+        (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named))
+        assert j.shop._unused() is None, j.shop._unused()
+        rows = [r for r in misses.settled(j.folder, j.shop.all_said()) if r['why'] == 'beside']
+        assert [(r['part'], r['improvised'], r['check']) for r in rows] == [(search['key'], 'took 0.6', 'no check exists')], rows
+        (j.folder / 'knowledge.json').write_text(json.dumps([r for r in j.shop._known() if r['tool'] != 'read']))
+        assert search['key'] in j.shop._unapplied(), 'no offered line was opened'
+
+
+def test_over_three_percent_without_an_answer_is_said_to_us_first():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert misses.to_us(j.folder) is None
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})
+        assert misses.to_us(j.folder).startswith('1 of 1 questions had no answer'), misses.to_us(j.folder)
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
