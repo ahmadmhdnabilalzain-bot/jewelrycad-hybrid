@@ -36,8 +36,8 @@ def cast(F, cam, box, scale):
 def picture(F, cam, box, scale=1., tone=(205, 200, 192), occl=True):
     T, X, D = cast(F, cam, box, scale); hit = np.isfinite(T); im = np.full(T.shape+(3,), 246, np.uint8)
     p = X[hit]; n = F.normal(p, F.step*.75)
-    key = cam.R.T@np.array([-.45, .72, .53]); fill = cam.R.T@np.array([.8, .1, .6])
-    sh = .17+.70*np.clip(n@(key/np.linalg.norm(key)), 0, 1)+.14*np.clip(n@(fill/np.linalg.norm(fill)), 0, 1)+.06*n[:, 1]
+    key = cam.R.T@np.array([-.30, .74, .60]); fill = cam.R.T@np.array([.75, .15, .65])
+    sh = .20+.58*np.clip(n@(key/np.linalg.norm(key)), 0, 1)+.24*np.clip(n@(fill/np.linalg.norm(fill)), 0, 1)+.06*n[:, 1]
     if occl:
         ao = 0
         for r in (.25, .6, 1.2): ao = ao+np.clip((r-F(p+n*r))/r, 0, 1.5)/3

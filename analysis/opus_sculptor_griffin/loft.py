@@ -25,11 +25,12 @@ SEC = {
  -17.: [(6.6,0),(6.5,2),(6.2,3.8),(5.2,5),(3.5,5.5),(1.8,6.3),(0,6.2),(-1.2,5.6),(-2.4,4.4),(-3.7,3),(-4.7,1.5),(-5.1,0)],
  -21.: [(6.6,0),(6.5,2),(6.2,3.8),(5.2,5),(3.5,5.5),(1.8,6.3),(0,6.2),(-1.2,5.6),(-2.4,4.4),(-3.7,3),(-4.7,1.5),(-5.1,0)]}
 def wider(x, y): return 1+.12*np.exp(-((x-.5)/3.5)**2)*(1/(1+np.exp((y+2)*2)))+.06*np.exp(-((x+8)/4)**2)*(1/(1+np.exp((y+.5)*2)))
-def half(q, n=60):
-    q = np.array(q, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = np.linspace(0, s[-1], n)
+def half(q, x, n=60):
+    q = np.array(q, float); top = np.interp(x, [-11, -6.5, -3.5, -2, 0], [7.0, 6.7, 6.2, 5.9, 20]); q[:, 0] = np.where(q[:, 0] > top-.03*q[:, 1]**2, top-.03*q[:, 1]**2, q[:, 0])   # the crest is a body of its own
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = np.linspace(0, s[-1], n)
     return np.stack([np.interp(t, s, q[:, k]) for k in (0, 1)], 1)
 def loft(step):
-    xs = np.array(sorted(SEC)); H = np.stack([half(SEC[x]) for x in xs]); n = np.ceil((HI-LO)/step).astype(int)+1
+    xs = np.array(sorted(SEC)); H = np.stack([half(SEC[x], x) for x in xs]); n = np.ceil((HI-LO)/step).astype(int)+1
     ys, zs = LO[1]+np.arange(n[1])*step, LO[2]+np.arange(n[2])*step; YZ = np.stack(np.meshgrid(ys, zs, indexing='ij'), -1).reshape(-1, 2)
     f = np.empty(n, np.float32)
     for i in range(n[0]):

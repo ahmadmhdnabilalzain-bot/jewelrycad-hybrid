@@ -4,6 +4,7 @@
 
 Piece frame, mm: X to the beak, Y up, Z to the head's own right side."""
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
@@ -79,11 +80,10 @@ def aligned(cams):
 REST = 0.                     # mm that the rim's rearmost place lies behind its foot (read after the first alignment)
 def left_out(x):
     """Each mark in turn left out of the fit: how far its sight lines then pass each other (mm)."""
-    out = {}
-    for n in MARKS:
-        if n.endswith('~'): continue
-        c = unpack(fit({k:v for k,v in MARKS.items() if k != n}, x)); out[n] = 2*max(meet(c, MARKS[n])[1].values())
-    return out
+    names = [n for n in MARKS if not n.endswith('~')]
+    with ProcessPoolExecutor() as ex: return dict(zip(names, ex.map(_without, names, [x]*len(names))))
+def _without(n, x):
+    c = unpack(fit({k:v for k,v in MARKS.items() if k != n}, x)); return 2*max(meet(c, MARKS[n])[1].values())
 
 if __name__ == '__main__':
     x = fit(MARKS); cams = unpack(x); cams, k = aligned(cams)

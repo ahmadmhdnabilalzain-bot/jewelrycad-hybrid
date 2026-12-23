@@ -42,4 +42,11 @@ MARKS = {
  'ruff L lock 3 end~': dict(L=(2480,1790), B=(1250,1585)),
  'ruff L lock 4 end~': dict(L=(2515,1903), B=(1195,1740)),
  'ruff L lock 5 end~': dict(L=(2520,2090), B=(1210,1925)),
+ # the locks' outermost swellings: they tie front and back together in width
+ 'ruff L tip 3~': dict(F=(2935,1480), B=(1062,1480), L=(2330,1732)),
+ 'ruff L tip 4~': dict(F=(2946,1610), B=(1042,1612), L=(2340,1857)),
+ 'ruff L tip 5~': dict(F=(2939,1760), B=(1043,1770), L=(2345,1982)),
+ 'ruff R tip 1~': dict(F=(1162,1510), B=(2952,1580), R=(1680,1692)),
+ 'ruff R tip 2~': dict(F=(1168,1660), B=(2947,1740), R=(1560,1882)),
+ 'ruff R tip 3~': dict(F=(1218,1770), B=(2892,1890), R=(1480,2015)),
 }

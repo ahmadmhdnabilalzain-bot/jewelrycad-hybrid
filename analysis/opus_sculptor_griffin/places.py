@@ -21,6 +21,10 @@ def outline(masks, v, every=6, over=True):
     if v == 'R': who[(x > 2238) & (x < 2790) & (y < 1012)] = EAR_L; who[(x > 2985) & (y > 1946) & (y < 2046)] = 'mouth'
     if v == 'L': who[(x > 1405) & (x < 1935) & (y < 800)] = EAR_R; who[(x < 1435) & (x > 1400) & (y >= 800) & (y < 945)] = EAR_L; who[(x < 1060) & (y > 1702) & (y < 1826)] = 'mouth'
     if v == 'B': who[(x < 1825) & (y < 1270)] = EAR_L; who[(x > 2370) & (y < 1240)] = EAR_R
+    if v == 'F': who[(y < 975) & (x > 1690) & (x < 2245)] = 'crest'
+    if v == 'B': who[(y < 975) & (x > 1820) & (x < 2400)] = 'crest'
+    if v == 'R': who[(y < 1010) & (x > 1440) & (x < 2245)] = 'crest'; who[x < 1125] = 'rim'
+    if v == 'L': who[(y < 1130) & (x > 1930) & (x < 2740)] = 'crest'; who[x > 2790] = 'rim'
     if over and v in OVER:
         q = dense(OVER[v], int(1200/every)); c = np.concatenate([c, q]); who = np.r_[who, np.full(len(q), 'core', object)]
     return c, who

@@ -76,3 +76,36 @@ add('crest rear, front edge','r', L=[(2262,712),(2250,760),(2248,830)], R=[(1925
 add('ear R inner rim','e', F=[(1580,840),(1562,900),(1550,1000),(1560,1080),(1530,1140),(1450,1195),(1350,1215),(1250,1195),(1190,1150),(1145,1050)],
     R=[(2660,1095),(2660,1145),(2580,1185),(2450,1235),(2330,1285),(2200,1325),(2110,1370),(2000,1395),(1920,1412),(1870,1380)])
 add('crest front face, R edge','r', F=[(2050,680),(2005,740),(1970,830),(1952,930)], R=[(2235,785),(2205,840),(2172,920),(2150,985)])
+
+# ---- lines seen well in one photo only: name, kind, photo, px, height over the calm mass (mm, set by eye)
+ONE = {}
+def one(n, k, view, px, h): ONE[n] = (k, view, px, h)
+RUFF_L = [(1,.45,[(2175,1572),(2240,1578),(2310,1600),(2380,1625)]), (2,.05,[(2170,1672),(2260,1668),(2360,1664),(2430,1700)]), (3,.5,[(2200,1725),(2280,1725),(2350,1735),(2420,1760),(2480,1790)]),
+ (4,.5,[(2250,1830),(2330,1855),(2420,1880),(2500,1897)]), (5,.55,[(2282,1915),(2320,1965),(2400,2020),(2510,2078)]), (6,.55,[(2312,2090),(2350,2140),(2420,2190),(2480,2235)]), (7,.5,[(2305,2215),(2330,2280),(2380,2340),(2420,2325)])]
+VALE_L = [(1,-.4,[(2170,1642),(2250,1632),(2350,1634),(2435,1685),(2460,1735)]), (3,-.4,[(2195,1762),(2270,1772),(2380,1785),(2490,1803)]), (4,-.4,[(2270,1890),(2350,1905),(2450,1935),(2520,1958)]),
+ (5,-.45,[(2300,2030),(2380,2075),(2470,2110),(2520,2142)]), (6,-.45,[(2310,2180),(2370,2230),(2420,2255),(2450,2268)])]
+RUFF_R = [(1,.4,[(1600,1690),(1720,1692),(1850,1692),(1945,1690)]), (2,.45,[(1430,1908),(1520,1890),(1600,1870),(1710,1843)]), (3,.45,[(1400,2025),(1500,2015),(1580,1985),(1650,1935)]),
+ (4,.4,[(1420,2112),(1490,2105),(1550,2080),(1590,2050)]), (5,.4,[(1430,2178),(1470,2180),(1530,2150),(1560,2120)])]
+VALE_R = [(0,-.35,[(1610,1642),(1700,1636),(1850,1640),(1945,1655),(1972,1695)]), (1,-.4,[(1480,1800),(1580,1790),(1720,1778),(1850,1775),(1970,1738)]), (2,-.35,[(1405,1965),(1500,1950),(1600,1930),(1720,1885)]),
+ (3,-.35,[(1415,2072),(1500,2062),(1580,2030),(1640,1975)]), (4,-.35,[(1420,2143),(1490,2140),(1560,2108)])]
+for i, h, p in RUFF_L: one(f'ruff L lock {i}', 'r', 'L', p, h)
+for i, h, p in VALE_L: one(f'ruff L valley {i}', 'v', 'L', p, h)
+for i, h, p in RUFF_R: one(f'ruff R lock {i}', 'r', 'R', p, h)
+for i, h, p in VALE_R: one(f'ruff R valley {i}', 'v', 'R', p, h)
+one('ruff L front valley', 'v', 'L', [(2100,1660),(2150,1730),(2190,1795),(2225,1860),(2265,1950),(2285,2050),(2288,2140),(2270,2230)], -.35)
+one('ruff L rear step', 'v', 'L', [(2330,1550),(2430,1625),(2490,1725),(2520,1810),(2550,1930),(2570,2060),(2560,2170)], -.25)
+one('ruff R front valley', 'v', 'R', [(1810,1885),(1760,1950),(1690,2040),(1640,2100),(1620,2170)], -.3)
+one('ruff R rear step', 'v', 'R', [(1575,1700),(1460,1800),(1395,1920),(1370,1985)], -.25)
+one('cheek R groove A rear', 'v', 'R', [(1740,2115),(1820,2110),(1920,2095),(2000,2062)], -.3)
+one('cheek R bag', 'r', 'R', [(1850,2000),(1950,1960),(2080,1920)], .3)
+one('cheek R under fold', 'r', 'R', [(1760,2150),(1850,2142),(1950,2115),(2040,2070)], .15)
+one('cheek L groove A2', 'v', 'L', [(1650,1735),(1680,1800),(1760,1858),(1850,1893),(1960,1930),(2050,1965),(2130,2003)], -.35)
+one('cheek L under fold', 'r', 'L', [(1830,1950),(1920,1995),(2020,2045)], .2)
+# height of the lines met from two photos over the calm mass (mm, set by eye): the calm mass gives where, these give relief
+H = {'brow R crest':.45,'brow L crest':.5,'brow R groove':-.2,'brow L groove':-.2,'lid R crest':.12,'lid L crest':.15,'socket R':-.35,'socket L':-.4,'ring R':None,'ring L':None,'lower lid R groove':-.3,'lower lid R upper':.05,'lower lid R lower':.15,
+ 'jugal R groove':-.3,'jugal R ridge':.15,'cheek R upper crest':None,'cheek R groove A':-.35,'cheek R strip B':-.25,'cheek R front fold':.3,'cheek R valley C':-.35,'lip R groove':-.3,'lip R crest':.3,'lip R lower edge':.1,'jaw R edge':.1,
+ 'culmen':.12,'cere R edge':.12,'cheek L rear edge':None,'cheek L upper crest':.3,'cheek L groove A':None,'cheek L strip B':-.3,'cheek L front fold':.3,'cheek L valley C':-.3,'lip L groove':-.3,'lip L crest':.3,'lip L lower edge':.1,'jaw L edge':.1,'cere L edge':.12,'cere L groove':-.2}
+for n in [n for n in S if n.startswith('ruff')]: del S[n]      # traced anew above
+# half width of each swell (mm)
+W = {'brow R crest':.55,'brow L crest':.6,'socket R':.7,'socket L':.7,'cheek R front fold':.6,'cheek L front fold':.6,'cheek R bag':1.3,'cheek L upper crest':1.0,'lip R crest':.45,'lip L crest':.45,'culmen':.5,'jugal R ridge':.45,'jugal R groove':.45,
+ 'ruff L rear step':.4,'ruff R rear step':.4,'ruff L front valley':.35,'ruff R front valley':.35,'cheek R valley C':.4,'cheek L valley C':.45,'ruff L lock 1':.6,'ruff L lock 2':.5,'ruff R lock 1':.5,'lower lid R upper':.2,'lower lid R lower':.25,'lower lid R groove':.2,'lip R lower edge':.3,'lip L lower edge':.3}
