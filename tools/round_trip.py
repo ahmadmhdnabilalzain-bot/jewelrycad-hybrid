@@ -430,7 +430,8 @@ Also look for these by name, and say which side (A or B) has one that the other 
 - a leaf or other motif moved aside (about 1 mm)
 - a claw or bead missing from a stone seat
 - relief shallower (flatter)
-- an engraved line that is not there
+- an engraved line that is not there, however fine
+- edges softer (more rounded) than on the other
 '''
 
 

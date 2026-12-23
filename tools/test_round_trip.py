@@ -179,7 +179,7 @@ if find_blender():
     assert 'outline' in (tmp / 'keys' / 'original.compare.txt').read_text()
     text = (tmp / 'sheets' / 'reader.txt').read_text().lower()
     assert 'ours' not in text and 'original' not in text and (tmp / 'sheets' / 'sheet.jpg').exists(), text
-    for thing in ('moved', 'claw', 'shallower', 'engraved line'):                    # what no line of the mark catches
+    for thing in ('moved', 'claw', 'shallower', 'engraved line', 'softer'):                    # what no line of the mark catches
         assert thing in text, thing
 else:
     print('no Blender: the pictures are not checked')

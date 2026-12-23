@@ -31,6 +31,25 @@ Planted on practice files (one each, 2026-12-23): a motif moved 1 mm, a claw cut
 engraved line missing each passed every line a file can answer. Line 4 (the eye) and line 7 must catch them; the
 readers' sheet names all four.
 
+Line 8's limits were set on training files between twelve honest near-copies (remeshed, 0.05 mm skin, 1 % in size,
+edges smoothed by at most 0.05 mm; all read 0.01 mm2 or less) and the four faults above (0.29 to 4.9 mm2), then tried
+once, unchanged, on eight new faults:
+
+| fault planted after the freeze | patch, mm2 | line 8 |
+|---|---|---|
+| a bead of 0.35 mm radius gone | 0.45 | caught |
+| another claw cut | 0.73 | caught |
+| a blob of metal added | 0.79 | caught |
+| a dent | 0.37 | caught |
+| a tip 0.4 mm shorter | 0.27 | caught |
+| a patch turned 20 degrees | 2.25 | caught |
+| an engraved line 0.2 wide, 0.2 deep | 0.10 | MISSED |
+| edges softened (surface under 0.12 mm off) | 0.00 | MISSED |
+
+The two misses are for the readers, by name. Not built: a per-stone claw count (the files carry no stones and the seat
+detector is unreliable). Not tried: an independently built honest copy, so what a good build from a picture reads on
+line 8 is unknown.
+
 Where the numbers come from: two earlier hand-made builds of practice designs, which were not told the finger size,
 read medians of about 0.4 mm on the seen side (the sunflower: 0.44 mm over the whole piece) and size errors of 6 to
 9 %. Neither would pass. No two hand-made
