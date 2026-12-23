@@ -3,6 +3,13 @@
 Sizes: face 10-25 mm, stem 12-20 mm, tie bar 35-55 mm (knowledge: design_craft cufflink_construction and
 tie_bar_construction); the stem default 12.7 mm is one bench forum's (low confidence). No source was found for the
 other numbers (thicknesses, post and ear widths, the fixed back, the bar's width): they are choices, say so.
+
+What the wearer feels:
+- toggle: the bought swivel turns on a rivet 1.5 mm below the post's foot, so its end must have a radius of 1.5 mm or
+  less to turn (our judgement; no swivel was measured). Ear gap 1.6 mm, about 1.75 after polishing (CD-051).
+- post: 12.4 mm clear between a fixed face and its back, for a double cuff's four layers (our judgement: no source for
+  the cloth's thickness). The fixed back is 4 x 3 mm seen end on, to pass a buttonhole (our judgement).
+- tie bar: the grip gap and the spring are the bought clip's; only its two pads are cast, 0.7 mm proud (our judgement).
 """
 from __future__ import annotations
 
