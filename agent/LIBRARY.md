@@ -108,7 +108,8 @@ metal = gallery.ring((9, 7), height=3.6, count=10, style='scroll')     # or 'tre
 
 Two walls, grooves for the girdles and a hole under every round stone, following any line on a flat face (z = 0). Union
 it with the piece. Range: stones 1.2 to 3.5 mm, walls 0.55 to 1.2 (default by stone size), the line bending on a radius
-of 3 stones or more and never coming back beside itself. Straight or round a band: `seats.channel_head`.
+of 3 stones or more and never coming back beside itself. Seats are cut for setting after casting; culets stay above
+z = 0, and over solid metal the holes are blind until cut on through it. Straight or round a band: `seats.channel_head`.
 
 ```python
 metal, stones = channel.along(line_mm, 1.8)          # line: (x, y) traced down the middle of the row

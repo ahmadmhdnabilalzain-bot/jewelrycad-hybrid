@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 import repair
 
+from cad import quality
+
+from bench import stone_plan
 from bench.part_library import channel
 
 
@@ -56,6 +59,23 @@ def test_walls_follow_the_line_and_every_stone_has_room():
             assert abs(s.position[2] + channel.table_above_girdle_middle(d) - top) < .03, (d, 'the table is not flush')
         walls = np.ptp(metal.vertices[metal.vertices[:, 2] > top - .02][:, :2], 0)
         assert (walls > 0).all()
+
+
+def test_joined_onto_a_solid_face_no_culet_is_buried():
+    for line, d in CASES:
+        metal, stones = channel.along(line, d)
+        low, high = metal.bounds
+        plate = m3d.Manifold.cube((high[0] - low[0], high[1] - low[1], 2.0)).translate((low[0], low[1], -2.0))
+        got = quality.stone_checks(repair.to_manifold(metal) + plate, stones)
+        assert not got['problems'], (d, got['problems'][:3])
+
+
+def test_a_setter_can_put_every_stone_in():
+    for line, d in CASES:
+        metal, stones = channel.along(line, d)
+        stones = stone_plan.marked(stones, 'cz', False)          # set after casting
+        got = stone_plan.plan(metal, stones, 'cz', 18, 'yellow', False)
+        assert not got['problems'], (d, got['problems'][:2])
 
 
 def refused(words: str, *args, **kw):
