@@ -50,3 +50,8 @@
 - min 81: base merged (bench.flat_plate now exists there; kept both pages' text).
 - min 173: round two merged (long lapping feathers, base tools, claws, striped tail, bench.quick_check); quick check run before sign-off.
 - min 198: quick check found eye-cup facets (48 segments) and had a false refusal of its own (chain cut off by its crop); both fixed, 7 tests pass. Full build and sign-off started.
+- 23 Dec, round two: cartouche facets traced with bench.detail_report: bench.flat_plate (marching cubes) and simplify(0.002) were the cause; exact plates, wire step
+  0.03. Tail spare block sheared the back feathers (35 deg): trimmed to the tail's depth. Gate detail 35 -> 5.56 deg (bar 5); not chased further.
+- tool limit: detail gate grades only facets over 0.1 mm (650 of 2.4 M faces here): a few junctions decide it, and a casting alone "passes" vacuously.
+- 23 Dec, round two: bell profile was straight pieces, kinking over the detail bar (>2 min search); smooth profile: castable,
+  18.024 g. Three fresh readers on that build: 3 of 3 same piece (recorded in sign_off.json). Lightweight fails on overlap.

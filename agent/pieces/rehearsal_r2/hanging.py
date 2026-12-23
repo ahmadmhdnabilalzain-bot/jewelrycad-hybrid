@@ -10,13 +10,14 @@ import trimesh
 from shapely.geometry import Point, Polygon
 
 import seats
-from bench.flat_plate import flat_plate
+from scipy.interpolate import PchipInterpolator
 from bench.links import figure_eight, tapered_wire
 from bench.pearls import peg_floor, drilled_pearl
 from cad import chains
 from frame import Parts, length, mm
 
 SEG = 96
+WIRE_STEP, SIMPLIFY = 0.03, 0.001      # mm: coarser turns the cartouche's facets over the 5 degree detail bar
 ENAMEL_DEPTH = 0.3          # mm, champleve cell
 
 # --- cartouche, read on the 4x zoom of the top -----------------------------------------------------------
@@ -88,7 +89,7 @@ def smooth(points: np.ndarray, per: int = 5) -> np.ndarray:
 
 
 def wire(points, diameters, floor: float = RIB_FLOOR) -> m3d.Manifold:
-    return seats.trimesh_to_manifold(tapered_wire(points, diameters, floor=floor))
+    return seats.trimesh_to_manifold(tapered_wire(points, diameters, floor=floor, step=WIRE_STEP))
 
 
 def outline(pixels) -> Polygon:
@@ -100,10 +101,18 @@ def disc(pixel, r_px: float) -> Polygon:
 
 
 def plate(shape: Polygon, half_z: float, round_r: float = 0.25) -> m3d.Manifold:
-    """A flat cast plate, z = +-half_z, its front and back edges rounded; the outline's holes stay open."""
-    holes = [np.array(ring.coords)[:-1] for ring in shape.interiors]
-    mesh = flat_plate(np.array(shape.exterior.coords)[:-1], 2 * half_z, holes=holes, round=round_r)
-    return seats.trimesh_to_manifold(mesh)
+    """A flat cast plate, z = +-half_z, its front and back edges rounded; the outline's holes stay open.
+
+    Not bench.flat_plate: its marching-cubes faces turn 12 degrees on plates this small (bench.detail_report, bar 5)."""
+    rings = [np.array(r.coords)[:-1].tolist() for r in (shape.exterior, *shape.interiors)]
+    section = m3d.CrossSection(rings, m3d.FillRule.EvenOdd)
+    layers = []
+    for a in np.linspace(0, np.pi / 2, 9):
+        inset = round_r * (1 - np.cos(a))
+        h = half_z - round_r + round_r * np.sin(a)
+        ring = section.offset(-inset, m3d.JoinType.Round, circular_segments=SEG) if inset else section
+        layers.append(ring.extrude(2 * h).translate([0, 0, -h]))
+    return union(layers)
 
 
 def turned(profile_rv) -> m3d.Manifold:
@@ -132,7 +141,9 @@ def enamel_ring(outer: float) -> m3d.Manifold:
 
 
 def bell() -> m3d.Manifold:
-    body = turned([(length(r), v) for v, r in BELL])
+    rows, half = np.array(BELL, float).T                  # a smooth profile: straight pieces kink over the detail bar
+    fine = np.linspace(rows[0], rows[-1], 120)
+    body = turned([(length(r), v) for v, r in zip(fine, PchipInterpolator(rows, half)(fine))])
     x = mm(AXIS_U, 0)[0]
     return body.translate([-x, 0, 0]).scale([1, 1, BELL_Z]).translate([x, 0, 0])
 
@@ -280,6 +291,6 @@ def build() -> Parts:
     findings += [(f"figure_eight_{i}", link(*v)) for i, v in enumerate(LINKS_V, 1)]
     drop = small_pearl()
     findings += [("pearl_pin", mesh_of(pearl_pin(drop.peg)))]
-    return Parts(metal=[mesh_of(cartouche().simplify(0.002))], cuts=[mesh_of(cell)],
+    return Parts(metal=[mesh_of(cartouche().simplify(SIMPLIFY))], cuts=[mesh_of(cell)],
                  fills=[("enamel_blue", mesh_of(enamel_ring(length(COLLAR_R)))), ("pearl", drop.pearl)],
                  findings=findings)

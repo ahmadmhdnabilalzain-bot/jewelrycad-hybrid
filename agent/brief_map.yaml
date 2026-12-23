@@ -310,7 +310,7 @@ parts:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
       - 'agent/CHECKLIST.md#Metal?fillet'
     skills: [agent/skills/petals.md, agent/skills/sculpting.md]
-    tools: ['engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py']
+    tools: ['engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:

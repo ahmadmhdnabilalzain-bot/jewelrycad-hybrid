@@ -492,7 +492,11 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
 
 # ---- the score of the set we answer for: the hard set and the museum pieces -------------------------------------
 
-DONE, CASTABLE_ONLY, NOT_SIGNED = 'done', 'castable only', 'not signed'
+DONE, ONE_WEIGHT, CASTABLE_ONLY, NOT_SIGNED = 'done', 'standard only', 'castable only', 'not signed'
+# Every design is delivered in two weights. Below this a ring or stud is a wire frame that already stands at the casting
+# floor, and the reason why nothing comes out is an answer; above it `lighten` finding no thick back is none: the walls and
+# the section can be built thinner by hand (bench.versions, `lighter`)
+REASON_UP_TO_G = 5.0
 
 
 def _hard_set() -> list[str]:
@@ -515,7 +519,7 @@ def _same_stones(data: dict, light: dict) -> bool:
 
 
 def _both_weights(piece: Finished) -> bool:
-    """agent/EXAM.md asks for standard and lightweight; brief 21 lets the reason why not stand for the second."""
+    """A castable lighter version with the standard's own stones; on a slight piece the reason why there is none."""
     folder = PIECES / piece.id
     data, _ = _sign_off(folder)
     pair = _pair_castable(data, 'lightweight', folder)
@@ -524,21 +528,23 @@ def _both_weights(piece: Finished) -> bool:
     light = data.get('lightweight')
     if isinstance(light, dict):
         return light.get('castable') is True and _same_stones(data, light)
-    return bool(data.get('lightweight_reason'))
+    return bool(data.get('lightweight_reason')) and piece.grams is not None and piece.grams <= REASON_UP_TO_G
 
 
 def _standing(piece: Finished | None) -> str:
-    """done: castable, both weights signed (or why there is no lighter one) and the same piece by the card.
-    castable only: signed, something of that is missing."""
+    """done: castable, the same piece by the card, both weights signed. standard only: the lighter weight is missing.
+    castable only: not the same piece, or not judged."""
     if piece is None or not piece.castable:
         return NOT_SIGNED
-    return DONE if piece.judged == 'same piece' and _both_weights(piece) else CASTABLE_ONLY
+    if piece.judged != 'same piece':
+        return CASTABLE_ONLY
+    return DONE if _both_weights(piece) else ONE_WEIGHT
 
 
 def _score(names: list[str]) -> dict[str, list[str]]:
-    """The names under done, castable only and not signed (no sign-off, not castable or withdrawn)."""
+    """The names under each standing; not signed: no sign-off, not castable or withdrawn."""
     pieces = {p.id: p for p in index()}
-    score = {DONE: [], CASTABLE_ONLY: [], NOT_SIGNED: []}
+    score = {DONE: [], ONE_WEIGHT: [], CASTABLE_ONLY: [], NOT_SIGNED: []}
     for name in names:
         score[_standing(pieces.get(name))].append(name)
     return score
@@ -592,7 +598,7 @@ def _lighter(data: dict) -> str:
     if isinstance(light, dict) and light.get('castable') is True:
         return f"{light['grams']:g}"
     standing = data.get('castable') is True                          # a refused standard has no lighter one to speak of
-    return 'none safe' if standing and data.get('lightweight_reason') else 'not signed'
+    return 'none found' if standing and data.get('lightweight_reason') else 'not signed'
 
 
 def _public_row(piece: Finished) -> str:

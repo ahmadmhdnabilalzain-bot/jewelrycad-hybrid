@@ -133,3 +133,36 @@ creased lower band. One piece and one reader: a sign that it works, not a proof.
 | sunflower | shoulder side panel | WRONG main 3/3 | - | - | unknown | yes | no |
 | sunflower | gallery under head | WRONG main 1/3 | - | - | unknown | yes | no |
 | sunflower | side-edge openwork | WRONG minor 3/3 | small, not through | - | unknown | yes | no |
+
+## Can a number see a volume miss without a reader? Tried, and no
+
+The idea: compare one boxed element of the photo with the same box of the build drawn from the photo's camera in the
+photo's kind of light, and say "flatter or deeper than the photo". **None of four measures separates the faulted
+elements from the accepted ones, so no check was built.** A check that cries wolf is worse than none.
+
+Data: the committed builds of four public pieces near their first graded round (`glbr0031` 2e6b28b, `panther` 4e0e7ac,
+`rg158` 8861292, `scrollband` c81fc85), rebuilt from their photos; 6 elements the readers faulted for volume, 20 they
+did not name. Boxes drawn by hand on each photo.
+
+| Measure inside the box | faulted elements | accepted elements | AUC | caught with no false alarm |
+|---|---|---|---|---|
+| detail strength, build over photo (below 1: flatter) | 0.44 to 1.08 | 0.48 to 1.83 | 0.57 | 1 of 6 |
+| correlation of the broad shading | -0.14 to 0.46 | 0.00 to 0.64 | 0.67 | 2 of 6 |
+| correlation of the fine detail | -0.01 to 0.36 | -0.07 to 0.39 | 0.72 | 0 of 6 |
+| photo lines the build lacks (`bench.edges`) | 0.14 to 0.33 | 0.02 to 0.83 | 0.62 | 0 of 6 |
+
+AUC 0.5 is chance and 1 is full separation. The "caught" thresholds were picked after seeing the answers, so they
+flatter the measures.
+
+Why, as far as the pictures show: on polished gold the light and dark in a box come from what the surface mirrors more
+than from its depth, so a small difference of angle or room changes them as much as a wrong volume does; the photos also
+carry two metals, patina and drawn guide lines that the build's picture does not.
+
+Limits: 6 faulted elements are few; `glbr0031`'s commit is the build that passed, with its one minor fault; "accepted"
+means not named; only the photo's view was compared; `met451447` was left out (its photo is not in the repository) and
+the CB heads have no build script in git. Of rehearsal r1 to r5 only two misses are recorded as volume (r2 parrot head,
+r3 see-through opening), and `openings.compare` already answers the second.
+
+What still works for volume is a reader's eye on the side views (`bench.coarse_look`). Untested idea, not built: hold
+the build's own relief against width, element by element, to the `relief` answered in `reading.yaml`; it needs no photo
+shading, but it is only as good as that answer.

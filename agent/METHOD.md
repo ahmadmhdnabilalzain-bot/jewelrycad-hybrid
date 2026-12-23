@@ -81,6 +81,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
+| Raised leaves or petals wrapped round a turned form: a collar, a bangle's side, a bail | `bench.wrapped_leaf.leaf(place, Leaf(...))`: midrib, grooves and rim, facets already under the detail bar |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
@@ -134,6 +135,11 @@ a pass is not a sign-off, and it lists what it left out.
 **The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
 reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
 piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
+**Plan it from the start: every piece above 5 g is delivered in two weights.** `versions` alone only hollows thick backs, and
+"no lighter safe option" means that it found no thick back, not that nothing can come out. Let the script take the wall and
+section as arguments: `build(photo)` with the standard's, a second call with the casting floor's (`ask` "minimum wall 18k"),
+handed over as `two_versions(piece, out, lighter=...)`. Thin what nobody sees: the inside of a hollow body, the back of a
+plate, the underside of a band. Below 5 g the tool's reason stands.
 
 ## 7. Hand over
 

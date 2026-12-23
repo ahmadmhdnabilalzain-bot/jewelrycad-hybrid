@@ -113,6 +113,10 @@ Mistakes already made:
 - `pave` keeps the sign-off's least gap (`stone_gap.FLOOR_MM`) on the finished stones since 2026-12-23: it nudges them apart
   and names in `report['changed_for_gap']` any it had to make smaller or leave out. A pave laid before that is laid again.
 
+- Animal heads on a shank built as swept bodies never passed the card (Met 450957, rounds 3 to 6): a smooth sweep read as
+  another animal, and separate small parts (comb, eye on a strut) read as hardware. A matching silhouette did not help.
+  Use this page's method for any head that the customer would name.
+
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
 
 ## When the generated body is wrong, not only the face
