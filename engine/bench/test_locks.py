@@ -209,7 +209,7 @@ def test_the_hand_over_evens_the_triangles_without_moving_the_form():
     form, _ = bars(.04)                                                      # fine enough to be handed over as it is
     way = clay._unit(np.array([1.0, .37, .21]))
     ends = [(end * 3.5 * way, 1.7) for end in (-1, 1)]
-    rough, metal = clay.finish(form)[0], locks.finish(form, ends)[0]
+    rough, metal = clay.finish(form, rounds=0)[0], locks.finish(form, ends)[0]   # rough: the grid's own triangles
 
     def turned(m):                                                    # the smooth skin: a face on a crease leans by right
         crisp = m.face_adjacency_edges[m.face_adjacency_angles > np.radians(facets.MEND_DEG)]

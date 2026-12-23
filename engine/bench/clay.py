@@ -36,6 +36,7 @@ import repair
 import symmetry
 from cad import freeform_walls as walls
 
+from . import facets
 from .camera import Camera
 from .trace import _ruler
 from .wires import MAX_CELLS, blend, finger_hole
@@ -1296,10 +1297,10 @@ def morph(clay: Clay, form, part: Ball | Box) -> Clay:
     return replace(clay, field=field)
 
 
-def finish(clay: Clay, bore_mm: float | None = None) -> tuple[trimesh.Trimesh, dict]:
+def finish(clay: Clay, bore_mm: float | None = None, rounds: int = 2) -> tuple[trimesh.Trimesh, dict]:
     """The clay as one closed solid, the finger hole cut exactly. Crumbs under castability's debris volume are dropped and
-    counted; a loose part above it raises."""
-    man = repair.to_manifold(clay.mesh())
+    counted; a loose part above it raises. rounds: of `facets.even`; 0 for a caller that evens the skin itself."""
+    man = repair.to_manifold(facets.even(clay.mesh(), clay, rounds=rounds))   # the grid's slivers show on polished gold
     if not repair._ok(man):
         raise ValueError(f'the skin is not closed ({man.status().name}): the clay runs out of its grid, give `model` a larger box')
     if bore_mm:

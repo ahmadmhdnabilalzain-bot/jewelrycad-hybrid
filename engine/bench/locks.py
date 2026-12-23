@@ -416,7 +416,7 @@ def finish(form: clay.Clay, wanted=()) -> tuple:
     if form.step > HAND_OVER_STEP:
         n = np.array(form.field.shape)
         form = replace(form, field=zoom(form.field, (2 * n - 1) / n, order=3).astype(np.float32), step=form.step / 2)
-    metal, report = clay.finish(form)
+    metal, report = clay.finish(form, rounds=0)                 # evened once, below, after the mend
     rough = metal.vertices.view(np.ndarray).copy()
     metal = facets.mend(metal, 1.5 * form.step, wanted)         # one step leaves a whole head's last teeth
     metal = facets.even(metal, form, hold=np.any(metal.vertices != rough, axis=1))

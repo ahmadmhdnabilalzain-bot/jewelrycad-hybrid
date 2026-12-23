@@ -12,6 +12,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import repair
+from render_normals import corner_normals
 
 from bench import clay as C
 from bench import locks, wires
@@ -270,6 +271,27 @@ def _heights(clay, ys):
         i = np.flatnonzero(d < 0)[-1]
         out.append(z[i] + (z[i + 1] - z[i]) * -d[i] / (d[i + 1] - d[i]))
     return np.array(out)
+
+
+def test_a_polished_form_shows_no_zigzag():
+    """The grid's slivers tilt the render's normals to and fro: every highlight on polished gold came out ragged."""
+    T = trimesh.transformations.euler_matrix(np.pi / 2 + .12, .07, 0)[:3, :3]
+
+    def off(p):                                        # a tilted torus, exact: ring 2 mm, tube .5 mm
+        q = p @ T
+        return np.hypot(np.hypot(q[..., 0], q[..., 1]) - 2, q[..., 2]) - .5
+    step = .1
+    at = -2.9 + step * np.arange(59)
+    form = C.Clay(off(np.stack(np.meshgrid(at, at, at, indexing='ij'), -1)).astype(np.float32), np.full(3, -2.9), step)
+    metal, _ = C.finish(form)
+    normal = np.stack([off(metal.vertices + e) - off(metal.vertices - e) for e in np.eye(3) * 1e-4], 1)
+    normal = (normal / np.linalg.norm(normal, axis=1, keepdims=True))[metal.faces.ravel()]
+    lean = np.degrees(np.arccos(np.clip((corner_normals(metal.vertices, metal.faces) * normal).sum(1), -1, 1)))
+    p95, p99 = np.percentile(lean, [95, 99])
+    assert p95 < 1.2 and p99 < 2 and np.abs(off(np.r_[metal.vertices, metal.triangles_center])).max() < .007, (p95, p99)
+    bored, _ = C.finish(form, bore_mm=3.1)             # the finger hole stays the exact cut: no point slid into it
+    hole = repair.from_manifold(repair.to_manifold(bored) ^ wires.finger_hole(3.1))
+    assert abs(float(hole.volume)) < 1e-4, hole.volume
 
 
 def test_smoothing_leaves_the_edges_that_were_cut():
@@ -603,6 +625,7 @@ if __name__ == '__main__':
     test_carve(CLAY)
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
+    test_a_polished_form_shows_no_zigzag()
     test_smoothing_leaves_the_edges_that_were_cut()
     test_sharpen()
     test_polish()
