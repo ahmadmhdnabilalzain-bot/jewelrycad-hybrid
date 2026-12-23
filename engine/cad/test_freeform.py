@@ -25,6 +25,51 @@ def framed_ring() -> trimesh.Trimesh:
     return trimesh.util.concatenate([band, head])
 
 
+def _as_drawn(mesh: trimesh.Trimesh, bodies: int = 1):
+    """A non-ring general body of `mesh`, placed as given."""
+    return FF.build(mesh, Request(part="piece", kind="pendant", size_mm=float(mesh.extents.max()), framed=True,
+                                  bodies=bodies))
+
+
+def _holes(mesh: trimesh.Trimesh) -> int:
+    return sum((2 - b.euler_number) // 2 for b in mesh.split(only_watertight=False))
+
+
+def test_a_wire_lattice_keeps_its_openings():
+    """Every section was thickened to 0.6 mm, above what designers ship (CONVENTIONS §4): filigree closed (FF-05)."""
+    rods = [trimesh.creation.cylinder(0.25, segment=seg) for k in range(5)
+            for seg in ([(k, -0.25, 0), (k, 4.25, 0)], [(-0.25, k, 0), (4.25, k, 0)])]
+    lattice = trimesh.boolean.union(rods, engine="manifold")
+    result = _as_drawn(lattice)
+    assert _holes(result.mesh) == _holes(lattice) == 16, _holes(result.mesh)
+    assert abs(result.mesh.volume / lattice.volume - 1) < 0.1, (result.mesh.volume, lattice.volume)
+
+
+def test_a_chain_stays_links():
+    """Three interlocked links of 0.5 mm wire stay three bodies, not a rod (FF-05)."""
+    links = []
+    for k in range(3):
+        link = trimesh.creation.torus(1.5, 0.25, major_sections=96, minor_sections=24)
+        if k % 2:
+            link.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        links.append(link.apply_translation((1.9 * k, 0, 0)))
+    chain = trimesh.util.concatenate(links)
+    result = _as_drawn(chain, bodies=3)
+    walls = result.report["stages"]["walls"]
+    assert result.report["bodies"] == 3 and not walls["bridges"], walls
+    assert abs(result.mesh.volume / chain.volume - 1) < 0.1, (result.mesh.volume, chain.volume)
+
+
+def test_a_sketch_that_would_be_thickened_away_is_refused_with_where_and_how_much():
+    """A sheet far under the floor was thickened without a word into another shape (FF-05)."""
+    try:
+        _as_drawn(trimesh.creation.box((8.0, 8.0, 0.12)))
+    except FreeformError as e:
+        assert e.step == "walls" and "mm3" in str(e) and "around (" in str(e), e
+    else:
+        raise AssertionError("built a sheet of twice the metal and said nothing")
+
+
 def test_a_framed_sketch_stays_where_it_is():
     """Stone places are measured on the framed sketch: placing it again must not move or scale it."""
     ring = framed_ring()

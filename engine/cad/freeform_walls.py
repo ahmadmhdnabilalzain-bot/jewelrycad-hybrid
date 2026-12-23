@@ -575,6 +575,12 @@ def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=N
     volume_in = _volume(field, g.pitch)
 
     centres, half, relief = thin_places(P, N, inside, g, r_repair, relief_repair, sheet)
+    thickened_at = None
+    if len(centres):                              # the middle of the 2 mm cube that holds most thin places
+        cube = np.floor(centres / 2.0).astype(np.int64)
+        _, which, count = np.unique(cube, axis=0, return_inverse=True, return_counts=True)
+        worst = centres[which.ravel() == count.argmax()].mean(0)
+        thickened_at = trimesh.transform_points(worst[None], np.linalg.inv(frame))[0].round(2).tolist()
     thin_fraction = (half < np.where(relief, relief_min, r_min)).sum() / max(len(P), 1)
     _thicken(field, g, centres, np.where(relief, relief_radius, radius))
     if plane is not None:
@@ -616,6 +622,7 @@ def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=N
     if not repair._ok(status):
         raise FreeformError("walls", PART, f"the finished mesh is not a manifold: {status.status().name}")
     return out, {"pitch": round(g.pitch, 4), "thickened_mm3": round(_volume(field, g.pitch) - volume_in, 3),
+                 "volume_in_mm3": round(volume_in, 3), "thickened_at": thickened_at,
                  "thin_fraction_before": round(float(thin_fraction), 4), "thin_left_mm2": round(thin_left, 4),
                  "bodies_in": parts_in, "bridges": bridges,
                  "specks_dropped": n_specks + slivers, "voids_filled_mm3": round(voids * g.pitch ** 3, 3),
