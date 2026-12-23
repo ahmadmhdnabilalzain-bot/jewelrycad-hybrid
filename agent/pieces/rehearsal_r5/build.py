@@ -50,6 +50,7 @@ def castings(version: str) -> tuple[list, list, list, list]:
 def build(photo: Path, version: str = 'standard') -> Piece:
     image = Image.open(photo)
     parts, hardware, links, stones = castings(version)
+    lock = clasp.build_clasp()
     assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
                            hardware=hardware, links=links)
     metal = trimesh.util.concatenate([seats.manifold_to_trimesh(m) for _, m in parts])
@@ -58,7 +59,8 @@ def build(photo: Path, version: str = 'standard') -> Piece:
     return Piece(metal, stones, order,
                  camera.facing(image.size, 1 / PX_PER_MM, CENTRE_PX, dist=LENS_MM),
                  # three on the clasp, clear in the photo; the others show as red domes along the outer edge only
-                 [final_check.ReadStones('centre', 'cabochon', len(stones), body.STONE_D)],
+                 [final_check.ReadStones('centre', 'cabochon', len(lock.stones), max(lock.stones[0].dims)),
+                  final_check.ReadStones('accent', 'cabochon', len(stones) - len(lock.stones), body.STONE_D)],
                  findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in hardware),
                  assembly=assembly,
                  remarks=('Hinge pins: thread the arm, then solder the second flower head.',

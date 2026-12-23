@@ -37,6 +37,7 @@ END_STOP = 2.2                       # the arm's last collar stops this far shor
 STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
 BEZEL = 0.55
 CRUMB_MM3 = 0.05
+MERGE_MM = 0.0003                        # facets that leave the skin by less are merged: a lighter, faster file
 SECTION_POINTS = 440                     # round a section: 0.09 mm facets, for the printer's detail bar
 ARC_STONES_S = (0.0, 4.9, 9.8, 14.7)     # along the crown from its middle, mirrored (decided: barely seen)
 
@@ -189,6 +190,10 @@ class Collar:
         steps = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[base, base[:1]], axis=0), axis=1))]
         self._q = steps / steps[-1]
 
+    def swell(self, t: float) -> float:
+        """How much wider than the tube the collar is at t."""
+        return float(self._k(t))
+
     def s(self, t: float) -> float:
         return self.s_ring + (self.s_lip - self.s_ring) * t
 
@@ -224,15 +229,15 @@ class Collar:
 
     def leaf(self, q: float, t0: float, t1: float, half: float) -> list[m3d.Manifold]:
         """A pointed leaf standing on the skin: two rim wires and a midrib meeting at the tip."""
-        f = np.linspace(0, 1, 12)
+        f = np.linspace(0, 1, 40)                   # stations close enough for the blade's curve to stay smooth
         t = t0 + (t1 - t0) * f
         wide = half * np.sin(math.pi * np.clip(f * .85 + .12, 0, 1)) ** .8 * (1 - f ** 3)
         sides = [[self.skin(a, q + side * b, .14) for a, b in zip(t, wide)] for side in (-1, 1)]
-        rims = [wire(edge, np.linspace(.62, .5, 12)) for edge in sides]
+        rims = [wire(edge, np.linspace(.62, .5, len(f))) for edge in sides]
         mid = [self.skin(a, q, .05 + .5 * b) for a, b in zip(t, f)]
         deep = [self.skin(a, q, -.35) for a in t]
         blade = skin([_even3(np.array(ring), 48) for ring in zip(sides[0], mid, sides[1], deep)], 'leaf blade')
-        return [*rims, blade, wire(mid, np.linspace(.5, .9, 12))]
+        return [*rims, blade, wire(mid, np.linspace(.5, .9, len(f)))]
 
 
 def _even3(corners: np.ndarray, count: int) -> np.ndarray:
@@ -264,11 +269,22 @@ def rails(line: Line, s0: float, s1: float) -> list[m3d.Manifold]:
 
 # ------------------------------------------------------------------------------------------------ hollow and stones
 
-def cavity(line: Line, s0: float, s1: float, walls: Walls) -> m3d.Manifold:
-    """The open back: the tube hollowed from the wrist side."""
+def cavity(line: Line, s0: float, s1: float, walls: Walls, collars=()) -> m3d.Manifold:
+    """The open back: the tube hollowed from the wrist side. Under a collar the hollow swells with it, so that a
+    collar is a shell of the tube's own wall and no heavy ring that would shrink and tear the thin wall beside it."""
     inner = section(HALF_H - walls.outer, HALF_W - walls.side, .6, DOME_FROM)
-    inner[inner[:, 0] < -HALF_H + walls.outer + .7, 0] = -HALF_H - 3.0
-    return loft(line, stations(s0, s1, .3), lambda s: inner)
+    opening = inner[:, 0] < -HALF_H + walls.outer + .7
+
+    def outline(s: float) -> np.ndarray:
+        uw = inner.copy()
+        for c in collars:
+            t = (s - c.s_ring) / (c.s_lip - c.s_ring)
+            if 0 <= t <= 1:
+                uw = uw * max(1.0, float(c.swell(t)))
+        uw[opening, 0] = -HALF_H - 4.0
+        return uw
+
+    return loft(line, stations(s0, s1, .1), outline)
 
 
 @dataclass(frozen=True)
@@ -315,7 +331,7 @@ def pin_hole(line: Line) -> m3d.Manifold:
 
 def filled(m: m3d.Manifold) -> m3d.Manifold:
     """Without the pockets a leaf shuts in over the skin, and without crumbs: the casting's outer skins only."""
-    mesh = seats.manifold_to_trimesh(m)
+    mesh = seats.manifold_to_trimesh(m.simplify(MERGE_MM))
     keep = [p for p in mesh.split(only_watertight=False) if p.volume > CRUMB_MM3]
     if len(keep) != 1:
         raise ValueError(f'a casting is {len(keep)} bodies: {[round(float(p.volume), 2) for p in keep]} mm3')
@@ -341,7 +357,7 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     half = [loft(line, stations(0, s_plain + .3), lambda s: section()), collar.body(), *collar.ornament(),
             *rails(line, BEAD_PITCH / 2, s_plain - .3)]
     half = union(half)
-    hollow = cavity(line, 0, end - 1.0, walls)
+    hollow = cavity(line, 0, end - 1.0, walls, [collar])
     # the collar's inner face and lip must stay clear of the arm and its knuckle
     half = half - hollow
     offsets = [s for s in ARC_STONES_S if s < s_plain - 1.5]
@@ -361,10 +377,10 @@ def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list
     bottom = Collar(line, s1, stop)
     metal = union([loft(line, stations(s0 - .3, s1 + .3), lambda s: section()), top.body(), bottom.body(),
                    *top.ornament(), *bottom.ornament(), *rails(line, s0 + .6, s1 - .4)])
-    hollow = cavity(line, start + 1.0, stop - 1.2, walls)
+    hollow = cavity(line, start + 1.0, stop - 1.2, walls, [top, bottom])
     metal = metal - hollow
     metal = (metal + knuckle(line, 1, -2.0, 2.0)) - pin_hole(line)
-    seats_ = [seat_at(line, s) for s in np.linspace(s0 + 2.1, s1 - 2.1, 2)]
+    seats_ = [seat_at(line, (s0 + s1) / 2)]     # one: the plain tube between the collars is 5.4 mm
     metal = union([metal, *(x.boss - hollow for x in seats_)]) - union([x.cut for x in seats_])
     stones = [x.stone for x in seats_]
     if side == 'left':
