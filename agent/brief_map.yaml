@@ -403,5 +403,5 @@ constructions:
   plain: {}                     # no technique of its own: the element's own entry says how
   sculpted:
     rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
-    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md]
-    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py']
+    skills: [agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,]
+    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/general.py']
