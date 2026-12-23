@@ -63,6 +63,33 @@ def test_an_exam_asking_by_kind_is_told_no_reserved_row():
             assert rule in said[-1], f'an exam lost the rule: {rule}'        # as strong as the real agent, in ranges
 
 
+def test_a_rule_from_several_pieces_is_rounded_and_a_colour_is_no_size():
+    with tempfile.TemporaryDirectory() as d:
+        use = _shop(d, ('rg230',))
+        assert '3–4 wide × 1.2–1.6 thick, 7–9 mm of arc' in use('read', path='analysis/CONVENTIONS.md', lines=2000)
+        assert '19–24.4' in use('read', path='knowledge/expert/metals_casting/README.md', lines=2000)
+
+
+def test_the_data_an_exam_script_loads_keeps_its_shape():
+    """A range written where a number stood would turn it into a word for the code that reads it."""
+    import csv
+    import io
+    import yaml
+
+    def shape(v):
+        if isinstance(v, dict):
+            return {shape(k) if not isinstance(k, str) else '': shape(x) for k, x in v.items()} | {'n': len(v)}
+        return [shape(x) for x in v] if isinstance(v, list) else type(v) in (int, float)
+
+    for rel, text in _tracked():
+        if rel.endswith(('.yaml', '.csv')):
+            told = workshop._unnamed_source(know.ROOT / rel, text)
+            if rel.endswith('.yaml'):
+                assert shape(yaml.safe_load(told)) == shape(yaml.safe_load(text)), rel
+            else:
+                assert [len(r) for r in csv.reader(io.StringIO(told))] == [len(r) for r in csv.reader(io.StringIO(text))], rel
+
+
 def test_a_customer_job_reads_the_workshop_as_before():
     with tempfile.TemporaryDirectory() as d:
         use = _shop(d, ())
