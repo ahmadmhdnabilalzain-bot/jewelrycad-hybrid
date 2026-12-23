@@ -35,6 +35,7 @@ from bench import look
 from bench.camera import Camera
 from head_to_head import outside
 
+DRAWN_FACES = 500_000           # a finer file is drawn from a reduced copy: Blender passes its 10 minutes at 3000 px
 SAMPLES = 20000                 # points per surface for the distances
 BANDS = (0.1, 0.2, 0.3)         # mm
 SEEN_CELL, SEEN_DEPTH = 0.08, 0.25
@@ -93,7 +94,7 @@ def best_view(mesh: trimesh.Trimesh) -> np.ndarray:
     return max(ways, key=shown)
 
 
-def picture(stl, out, keys, size: int = 3000, samples: int = 48) -> dict:
+def picture(stl, out, keys, size: int = 3000, samples: int = 16) -> dict:
     stl, out, keys = Path(stl).resolve(), outside(out), outside(keys)
     if keys.is_relative_to(out):
         raise ValueError('the key folder is inside the picture folder: the builder would see it')
@@ -104,7 +105,8 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 48) -> dict:
     towards = best_view(mesh)
     cam = camera_at(mesh, towards, size)
     with tempfile.TemporaryDirectory() as tmp:
-        made = look.render(mesh, [], cam, Path(tmp), 'yellow', views=('photo',), size=size, samples=samples)
+        drawn = mesh.simplify_quadric_decimation(face_count=DRAWN_FACES) if len(mesh.faces) > DRAWN_FACES else mesh
+        made = look.render(drawn, [], cam, Path(tmp), 'yellow', views=('photo',), size=size, samples=samples)
         Image.open(made['photo']).save(out / 'picture.png')
     record = {'name': stl.stem, 'original': str(stl), 'picture': str(out / 'picture.png'), 'unit_scale': unit,
               'camera': cam.to_dict(), 'towards': towards.tolist(), 'size_mm': np.ptp(mesh.bounds, 0).round(2).tolist(),
