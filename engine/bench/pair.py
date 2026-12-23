@@ -26,6 +26,7 @@ SECOND = .2                     # the other earring's patch is at least this sha
 MIRRORED = .9                   # one outline flipped against the other: their overlap, above which they are a mirror pair
 GAP_MM = 4.0                    # between the two as delivered
 DEPTH_LEAN_DEG = 40.0       # flatter than this, an error in the foot's radius grows (x cot lean) past the depth's use
+OPEN_BASKET = 0.75          # an open basket's foot under the girdle, as a share of the pavilion's depth
 TIP_OFF_DEG = 15.0          # a marked claw tip this far from even spacing: the camera or the marks are wrong
 
 
@@ -109,6 +110,12 @@ def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trim
         raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
                 claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'])
+    basket = element.get('basket', 'open')
+    if basket not in ('open', 'deep'):
+        raise ValueError(f"element {element['name']!r}: basket is `open` (rails round the pavilion, the culet free below) "
+                         f"or `deep` (under the culet), got {basket!r}")
+    if basket == 'open':                                              # assumed for a stud: the usual form
+        made['base_mm'] = round(OPEN_BASKET * H.proportions('round', width)['pavilion'] - H.girdle_z('round', width), 2)
     lean = np.degrees(np.arccos(np.clip(cam.rot[2][2], -1, 1)))
     if element.get('basket_low') is not None and lean >= DEPTH_LEAN_DEG:
         made['base_mm'] = _basket(H.claw_head(**made), cam, element['basket_low'], girdle)
