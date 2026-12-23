@@ -555,6 +555,51 @@ def test_a_draft_claims_no_stone_count_of_the_photo():
         assert 'photo_stones' in (folder / 'start.md').read_text()
 
 
+def test_a_rings_head_stands_where_its_girdle_was_traced_and_reaches_the_band():
+    tilt = Rotation.from_euler('xy', (55, 20), degrees=True).as_matrix()
+    cam = camera.Camera(tilt, 250.0, 250.0 * 40, 750.0, 750.0, 1500, 1500)
+    lean, rho, r_top = 0.15, 12.5, 10.0
+    n = np.array([np.sin(lean), 0.0, np.cos(lean)])
+    across = np.array([0.0, 1.0, 0.0])
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    girdle = rho * n + 3.0 * (np.outer(np.cos(a), across) + np.outer(np.sin(a), np.cross(n, across)))
+    element = dict(name='head', shape='head', points=cam.project(girdle)[0].tolist(), claws=4)
+    metal, stones = start.ring_head(element, cam, r_top)
+    assert len(stones) == 1
+    assert np.linalg.norm(np.array(stones[0].position) - rho * n) < 0.15
+    assert abs(float(np.atleast_1d(stones[0].size_mm)[0]) / 6.0 - 1) < 0.02
+    reach = metal.vertices @ n
+    assert reach.min() < r_top and reach.max() > rho                     # the basket sinks into the band, the claws pass
+
+
+def test_a_ring_with_a_head_builds_its_stone_and_one_body():
+    import test_camera
+    bore, width, thick, dist = 17.0, 2.6, 1.6, 250
+    mask, true, foot, top = test_camera.drawn_band(bore, width, thick, 0.0, dist)
+    r_top = bore / 2 + thick
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    girdle = true.project(np.stack([3.0 * np.cos(a), 3.0 * np.sin(a), np.full_like(a, r_top + 2.0)], 1))[0]
+    pts = np.concatenate([girdle, true.project(np.stack([1.5 * np.cos(a), 1.5 * np.sin(a), np.full_like(a, r_top - .3)], 1))[0]])
+    im = Image.fromarray(np.where(mask, 255, 0).astype(np.uint8))
+    ImageDraw.Draw(im).polygon([tuple(q) for q in pts[ConvexHull(pts).vertices]], fill=255)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        photo = Image.new('RGBA', im.size, (210, 170, 80, 255))
+        photo.putalpha(im)
+        photo.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'inner_diameter_mm': bore}))
+        box = [*(pts.min(0) - 8).tolist(), *(pts.max(0) + 8).tolist()]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'ring': {'head_foot': foot.tolist(), 'head_top': top.tolist(), 'ignore': [box], 'thickness_mm': thick}},
+            'elements': [{'name': 'band', 'shape': 'hoop'},
+                         {'name': 'head', 'shape': 'head', 'points': girdle.tolist(), 'claws': 4}]}))
+        start.start(folder)
+        piece = run_build(folder)
+        assert len(piece.stones) == 1 and piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        assert abs(float(np.atleast_1d(piece.stones[0].size_mm)[0]) / 6.0 - 1) < 0.04
+        assert 'ring head' in (folder / 'start.md').read_text()
+
+
 def test_a_drafted_band_asks_for_its_thickness_and_says_what_was_not_measured():
     band = [{'name': 'band', 'shape': 'hoop', 'args': {}}]
     lines = '\n'.join(start.unfinished(band, 'the camera'))
