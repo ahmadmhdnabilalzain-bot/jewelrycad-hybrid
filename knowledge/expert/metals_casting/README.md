@@ -71,7 +71,7 @@ Expert notes, all sourced in the CSV:
   - Au/Ag shrink 5–6 % by volume going from liquid to solid, which is why sprues must feed from thick to thin.
   - Metal alone contracts about 1 % linear.
   - Caster rule for patterns printed directly: **~1 % Au/Ag, ~2 % Pt**.
-  - The rubber-mould chain adds 5–8 %.
+  - A rubber-mould master runs 6 to 12 % over (Stuller); the mould maker's figure decides (`agent/skills/metal_choice.md`).
 - **Hardness and minimum dimensions.** No supplier publishes a minimum gauge per metal. Bureaus use one minimum for every metal (0.8 wall, 0.5 claw). Hardness is still the reason to go thicker:
   - **Soft metals** need more section to resist bending: 925 at ~55 HV, Pd-white at 70–115, Pt950Ir at ~80. The one per-metal ratio found (cast hinges) asks silver for ~1.5× the gold/Pt section.
   - **Ni-white gold** (170–230 HV) springs back, is hard to set and gets firescale.

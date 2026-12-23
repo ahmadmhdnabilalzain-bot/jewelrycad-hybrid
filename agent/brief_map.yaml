@@ -5,6 +5,7 @@
 everything:                    # said for every piece
   size:                        # how far the sizes can be trusted, and what to ask
     - 'agent/skills/measuring.md#7. How sure a size is from one front photo'
+    - engine/bench/estimate.py
   soft_gold:                   # said when the order is 21k or 22k
     - 'knowledge/expert/gold_production/engine_defaults.yaml#functional_parts.springs_clasp_tongues_lever_backs'
     - 'knowledge/expert/gold_production/engine_defaults.yaml#karat_multipliers.not_scaled'
@@ -52,7 +53,7 @@ stones:                        # when an element or the piece carries stones
   tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, brief_page, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary]
+left_out: [brief, brief_page, coarse_look, must, finished, grade, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -171,7 +172,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
-    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
+    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/assembly.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
             'engine/joints/rings.py', 'engine/joints/box_clasp.py']
   pendant:
@@ -486,6 +487,9 @@ parts:
     stage: 3
     stones: true
     skills: [agent/skills/settings_rare.md]
+  - match: [head.bezel, head.v_prong, shank.pave, head.dome_pave, head.signet_table]     # rough stones, cameo, coin, old cuts, tilt
+    stage: 3
+    skills: [agent/skills/uncut_stones.md]
   - match: [bail.hinged]     # parts that move
     stage: 4
     skills: [agent/skills/moving_parts.md]

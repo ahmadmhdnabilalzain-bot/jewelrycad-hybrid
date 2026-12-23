@@ -41,7 +41,9 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
 - **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). No pins: each dot or pair is moved
   straight up or down over its own tooth until it melts about 0.35 into its letter. `name_plate` refuses ruqah, nastaliq,
-  dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. Letters
+  dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. A stroke's
+  point is ended in a round 0.6 end, never a spike; no inside corner is under radius 0.25, a mouth too narrow
+  for that is widened to 0.5 and never filled, the two dots of a pair stay two touching lozenges; a jump ring round an eye of a 0.9 plate needs an inner diameter of 1.2. Letters
   that do not join are linked by overlap or a level 0.8 bar at the baseline. Have someone who is not told the name read it.
 - Kufic here sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show the customer
   the render first. Nastaliq needs 4.5 mm letters.
@@ -87,3 +89,16 @@ places the eyes, `bench.hanging` checks.
 by someone who is not told it. Wrong: letters separated or left to right (Arabic typed as isolated letters), a dot touching
 its letter (raised or engraved), on the wrong tooth or missing, a joint that reads as an extra letter, even-width strokes where the pen swelled, a filled eye,
 a mirrored word that should read, a word sitting low.
+
+## 8. Another script or a foreign sign (Chinese, Japanese, Hebrew, Cyrillic, runes, symbols)
+Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very
+font and size to be cast, and have the customer confirm it character by character before anything is made (jewellers ask
+for this before engraving: search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
+the customer's to vouch for, not yours. The tool refuses a character its font lacks: **no tool**, say so; never swap in a
+look-alike or draw the sign freehand.
+
+## 9. Smallest safe sizes
+Start from the floors of section 3; no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
+0.2 lines: <https://help.printify.com/hc/en-us/articles/39536650178193-What-are-the-design-guidelines-for-fiber-laser-engraved-jewelry>,
+search result; not a casting rule). Under the floors, enlarge the word or the piece, or drop to hand engraving after
+casting and say so. A child's piece: [wearing](wearing.md).
