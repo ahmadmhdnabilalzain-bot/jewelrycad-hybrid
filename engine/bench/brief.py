@@ -25,6 +25,7 @@ from .refs import BrokenRef, Line, follow
 SIMILAR = 3                                 # finished pieces shown
 KIND_PARTS = (('recipe', 'How it is put together'), ('sizes', 'Sizes'), ('shank', 'Shank'), ('floors', 'Floors'), ('weight', 'Weight'),
               ('hangs', 'How it hangs'), ('closes', 'How it closes'), ('comfort', 'Comfort'), ('bought', 'Bought, not cast'),
+              ('design', 'Composing and finishing it'),
               ('skills', 'Pages'), ('tools', 'Tools'))
 
 

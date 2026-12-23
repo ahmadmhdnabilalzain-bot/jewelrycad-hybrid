@@ -23,7 +23,7 @@ Write these five answers in the notes; each is checked at the end.
    ground. Look at each step with the whole piece in view (`bench.look`), not only close up.
 2. **Leader and supports** (judgement; head widths and heights measured on our pairs:
    `analysis/pairs/GROUP_figurative.md`, section 4): the leader stands highest, biggest or brightest, in at least two of the three.
-   Supports are clearly smaller: if you hesitate which is the leader, the second is a rival. Height in steps: leader over
+   Supports (side stones round a centre stone) are clearly smaller: if you hesitate which is the leader, the second is a rival. Height in steps: leader over
    supports over ground, each step casting its own shadow in the render.
 3. **Graduation:** largest at the centre or front, each next one smaller by an even share, mirrored about the centre. Set
    it as a law (size = start x share^n, or a straight line of size against length), not by eye. Neighbours that differ too
@@ -35,7 +35,7 @@ Write these five answers in the notes; each is checked at the end.
 5. **Flowing lines:** a curve leaves another along its tangent, with no kink; curvature tightens steadily to the end;
    every branch grows out of a stem, over its neighbour's root, and ends in a point or a ball. A line that stops in the
    air, or two that almost touch, is wrong: join them or part them clearly.
-6. **Empty space:** keep openings of related size, larger where the eye should rest, round the leader a clear margin so
+6. **Empty space** (bare metal that feels empty round a flower, or a crowded field): keep openings of related size, larger where the eye should rest, round the leader a clear margin so
    it stands out. Filling a gap "to make it richer" is the usual way a piece gets busy.
 7. **Visual weight:** dense pave, dark enamel and solid mass weigh more than openwork and plain thin wire. In an
    asymmetric piece answer a heavy side with a longer, lighter run; keep the real centre of mass under the bail or post

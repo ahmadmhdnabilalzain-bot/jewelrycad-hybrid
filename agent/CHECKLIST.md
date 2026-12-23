@@ -27,7 +27,9 @@ the file that owns them, and that file wins.
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
 - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
 - [ ] E Soft or treated stones: the setting and the casting schedule suit them (`stone_policy`)
-- [ ] E Light reaches the back of every transparent stone, and a cloth can clean it
+- [ ] E Light reaches the back of every transparent stone, and a cloth can clean it. **Except** where the style closes
+      it: a foiled or closed-back setting (kundan, polki, Georgian rose cuts) stays closed
+      (`design_vocabulary/techniques.yaml` styles)
 
 ## Worn
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
@@ -42,4 +44,6 @@ the file that owns them, and that file wins.
 - [ ] E Element by element against the list of step 1: present, right place, right size, right side up
 - [ ] E `judging.tally` of three fresh readers says the same piece (card: `agent/JUDGE.md`)
 - [ ] E The hidden sides look designed, not left over
-- [ ] E Nothing looks melted, swollen or copied by a machine: lines run clean, curves are one curve, repeats are equal
+- [ ] E Nothing looks melted, swollen or copied by a machine: lines run clean, curves are one curve. Machine-regular repeats
+      (claws, beads, links, gallery arches) are equal; a graduated or living row (leaves, petals, feathers, locks) varies
+      as the photo shows

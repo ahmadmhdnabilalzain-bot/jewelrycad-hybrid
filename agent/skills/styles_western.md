@@ -28,7 +28,7 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 - **Back:** where enamel is translucent the back is open and the gold walls are finished on both sides (judgement).
 - **Wrong when:** mirrored halves where the photo is not; parts laid on a plate; kinks in the curves; stones leading.
 
-## Art Deco
+## Art Deco: stepped geometric, baguettes, black onyx
 
 - **Know it:** strict geometry and symmetry, straight lines and exact circles; platinum or white gold with diamonds against
   black onyx or strong colour; millegrain, knife-wire, openwork; baguette, emerald, triangle, shield cuts and calibré

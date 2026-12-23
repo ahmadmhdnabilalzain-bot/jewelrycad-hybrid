@@ -122,7 +122,7 @@ ops:
       GH: Peacock Gems by Curve
     params:
       gap: {value: 0.2, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default, note: "RG6 tutorial uses 0.50; Stuller min girdle-girdle 0.15; measured pave pitch = stone + 0.05 (gap 0.05!)"}
-      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "designer pave rows; tighter than every pro guideline -> the engine builds 0.05 (engine/seats.py RULES pave_gap); see README conflicts"}
+      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "USE: flat rows and layouts (engine/seats.py RULES pave_gap builds 0.05). Stones on a sculpted skin use bench.pave gap_mm, 0.10 default. See README conflicts"}
       diameter: {value: 1.5, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default}
       spacing_method: {value: minimum_scaled, src: [MG19], basis: engine, note: "MG Fixed 'will not line up with the end point'; for closed loops use count rounding (eternity_count)"}
       eternity_count: {value: "N = floor(pi * D_girdle / (stone + gap)); actual gap = pi*D_girdle/N - stone", src: [ETERNITY_CALC, ORCHID_ETERNITY], basis: standard, note: "D_girdle = diameter of the girdle circle, NOT the outer surface (overcounts)"}
