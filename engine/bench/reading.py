@@ -173,7 +173,7 @@ def parse(data, source: str) -> Reading:
 # the order's kind is one of checklist.Order.kind. A brooch is its own kind; a pendant order still takes a brooch
 # reading, for a brooch also worn on a chain
 ORDER_FAMILIES = {'brooch': ('brooch',), 'ring': ('ring',), 'bracelet': ('bracelet',), 'necklace': ('necklace',), 'earrings': ('earring',),
-                  'pendant': ('pendant', 'brooch')}
+                  'pendant': ('pendant', 'brooch'), 'cufflinks': ('cufflinks',), 'tie_bar': ('tie_bar',)}
 
 
 def differences(reading: Reading, order_kind: str, built: tuple, photo_stones: int) -> list[str]:
