@@ -1,8 +1,9 @@
 {
+ "scale": 0.982,
  "size_mm": {
-  "length": 26.48,
-  "width": 20.37,
-  "height": 18.65
+  "length": 26.07,
+  "width": 19.85,
+  "height": 18.54
  },
  "recorded_mm": {
   "length": 25.4,
@@ -10,28 +11,28 @@
   "height": 19.1
  },
  "scale_to_record": {
-  "length": 0.959,
-  "width": 1.011,
-  "height": 1.024
+  "length": 0.974,
+  "width": 1.038,
+  "height": 1.03
  },
  "closed": {
   "head": true,
   "bar": true
  },
  "volume_mm3": {
-  "head": 872.6,
-  "bar": 28.7
+  "head": 761.5,
+  "bar": 36.3
  },
  "wall_mm": {
   "all": [
-   0.3,
-   0.58,
-   3.0
+   0.28,
+   0.6,
+   1.8
   ],
   "neck": [
-   0.22,
-   0.32,
-   0.48
+   0.2,
+   0.34,
+   0.52
   ]
  }
 }

@@ -89,30 +89,26 @@ add('lip L groove','v', F=[(2125,1885),(2200,1860),(2300,1820),(2400,1790),(2500
 add('lip L crest','r', F=[(2150,1925),(2230,1885),(2330,1860),(2430,1840),(2530,1815),(2620,1815),(2680,1850),(2695,1900),(2660,1950)], L=[(690,1675),(845,1684),(905,1693),(1015,1718),(1165,1771),(1300,1848),(1390,1915),(1440,1955),(1480,1985)])
 add('lip L lower edge','e', F=[(2150,1957),(2230,1940),(2320,1918),(2430,1900),(2520,1885),(2590,1875),(2650,1885)], L=[(700,1700),(845,1721),(895,1733),(1015,1764),(1150,1810),(1255,1854),(1345,1907)])
 add('jaw L edge','e', F=[(2060,2085),(2150,2070),(2250,2060),(2350,2047),(2450,2030),(2530,1995),(2600,1960)], L=[(765,1835),(830,1846),(895,1860),(960,1878),(1095,1916),(1245,1946),(1365,1958)])
-RUFF_L = [(1,.45,[(2175,1572),(2240,1578),(2310,1600),(2380,1625)]), (2,.05,[(2170,1672),(2260,1668),(2360,1664),(2430,1700)]), (3,.5,[(2200,1725),(2280,1725),(2350,1735),(2420,1760),(2480,1790)]),
- (4,.5,[(2250,1830),(2330,1855),(2420,1880),(2500,1897)]), (5,.55,[(2282,1915),(2320,1965),(2400,2020),(2510,2078)]), (6,.55,[(2312,2090),(2350,2140),(2420,2190),(2480,2235)]), (7,.5,[(2305,2215),(2330,2280),(2380,2340),(2420,2325)])]
-VALE_L = [(1,-.4,[(2170,1642),(2250,1632),(2350,1634),(2435,1685),(2460,1735)]), (3,-.4,[(2195,1762),(2270,1772),(2380,1785),(2490,1803)]), (4,-.4,[(2270,1890),(2350,1905),(2450,1935),(2520,1958)]),
- (5,-.45,[(2300,2030),(2380,2075),(2470,2110),(2520,2142)]), (6,-.45,[(2310,2180),(2370,2230),(2420,2255),(2450,2268)])]
-RUFF_R = [(1,.4,[(1600,1690),(1720,1692),(1850,1692),(1945,1690)]), (2,.45,[(1430,1908),(1520,1890),(1600,1870),(1710,1843)]), (3,.45,[(1400,2025),(1500,2015),(1580,1985),(1650,1935)]),
- (4,.4,[(1420,2112),(1490,2105),(1550,2080),(1590,2050)]), (5,.4,[(1430,2178),(1470,2180),(1530,2150),(1560,2120)])]
-VALE_R = [(0,-.35,[(1610,1642),(1700,1636),(1850,1640),(1945,1655),(1972,1695)]), (1,-.4,[(1480,1800),(1580,1790),(1720,1778),(1850,1775),(1970,1738)]), (2,-.35,[(1405,1965),(1500,1950),(1600,1930),(1720,1885)]),
- (3,-.35,[(1415,2072),(1500,2062),(1580,2030),(1640,1975)]), (4,-.35,[(1420,2143),(1490,2140),(1560,2108)])]
-for i, h, p in RUFF_L: one(f'ruff L lock {i}', 'r', 'L', p, h)
-for i, h, p in VALE_L: one(f'ruff L valley {i}', 'v', 'L', p, h)
-for i, h, p in RUFF_R: one(f'ruff R lock {i}', 'r', 'R', p, h)
-for i, h, p in VALE_R: one(f'ruff R valley {i}', 'v', 'R', p, h)
+# the locks: full rolls that touch, each with the crease under it, top to bottom (L: left photo, R: right photo); their height is set where they are laid (compose.py, `locks`)
+ROLLS = dict(L=[[(2180,1575),(2300,1585),(2400,1635)], [(2170,1665),(2300,1670),(2445,1705)], [(2195,1730),(2340,1738),(2480,1785)], [(2215,1795),(2350,1805),(2490,1828)], [(2250,1845),(2380,1875),(2510,1905)], [(2285,1925),(2410,1960),(2535,2030)], [(2305,1990),(2400,2035),(2515,2095)], [(2315,2085),(2410,2135),(2500,2195)], [(2315,2130),(2370,2195),(2480,2255)], [(2312,2235),(2350,2305),(2410,2345)], [(2275,2290),(2300,2370)]],
+             R=[[(1625,1665),(1750,1668),(1930,1680)], [(1590,1732),(1740,1732),(1940,1712)], [(1490,1830),(1640,1830),(1800,1800)], [(1430,1915),(1580,1900),(1740,1850)], [(1405,1985),(1530,1970),(1660,1920)], [(1415,2048),(1510,2035),(1630,1980)], [(1425,2090),(1500,2085),(1590,2045)], [(1435,2130),(1490,2130),(1560,2105)], [(1445,2180),(1490,2182),(1560,2150)], [(1490,2225),(1540,2245),(1600,2225)]])
+CREASES = dict(L=[[(2170,1632),(2320,1628),(2430,1662)], [(2180,1708),(2310,1708),(2450,1738)], [(2200,1762),(2340,1775),(2490,1802)], [(2235,1825),(2360,1838),(2505,1866)], [(2260,1888),(2390,1908),(2520,1950)], [(2295,1958),(2400,1992),(2525,2062)], [(2305,2042),(2410,2090),(2520,2142)], [(2325,2115),(2390,2165),(2490,2228)], [(2310,2180),(2350,2240),(2430,2292)], [(2295,2260),(2320,2330),(2345,2385)]],
+               R=[[(1605,1640),(1750,1640),(1960,1655)], [(1600,1700),(1750,1700),(1960,1695)], [(1500,1794),(1700,1782),(1940,1740)], [(1455,1878),(1600,1868),(1770,1825)], [(1415,1962),(1560,1938),(1710,1880)], [(1405,2022),(1500,2010),(1640,1955)], [(1412,2075),(1510,2062),(1620,2012)], [(1420,2106),(1500,2103),(1580,2075)], [(1432,2157),(1500,2152),(1570,2128)], [(1465,2207),(1520,2200),(1590,2180)]])
+for s in 'LR':
+    for i, p in enumerate(ROLLS[s]): one(f'ruff {s} roll {i}', 'r', s, p, .3)
+    for i, p in enumerate(CREASES[s]): one(f'ruff {s} crease {i}', 'v', s, p, -.3)
 one('ruff L front valley', 'v', 'L', [(2100,1660),(2150,1730),(2190,1795),(2225,1860),(2265,1950),(2285,2050),(2288,2140),(2270,2230)], -.35)
 one('ruff L rear step', 'v', 'L', [(2330,1550),(2430,1625),(2490,1725),(2520,1810),(2550,1930),(2570,2060),(2560,2170)], -.25)
 one('ruff R front valley', 'v', 'R', [(1810,1885),(1760,1950),(1690,2040),(1640,2100),(1620,2170)], -.3)
 one('ruff R rear step', 'v', 'R', [(1575,1700),(1460,1800),(1395,1920),(1370,1985)], -.25)
-one('cheek R groove A rear', 'v', 'R', [(1740,2115),(1820,2110),(1920,2095),(2000,2062)], -.3)
-one('cheek R bag', 'r', 'R', [(1850,2000),(1950,1960),(2080,1910)], .55)
+one('cheek R groove A rear', 'v', 'R', [(1740,2115),(1820,2110),(1920,2095),(2000,2062)], -.4)
+one('cheek R bag', 'r', 'R', [(1790,2010),(1950,1965),(2110,1890)], .7)
 one('cheek R under fold', 'r', 'R', [(1760,2150),(1850,2142),(1950,2115),(2040,2070)], .15)
-one('cheek L long groove', 'v', 'L', [(1545,1604),(1600,1699),(1645,1788),(1722,1870),(1800,1950),(1845,2053),(1886,2162),(1913,2235)], -.33)
-one('cheek L branch', 'v', 'L', [(1690,1815),(1745,1862),(1886,1910),(2036,1968),(2158,2017)], -.3)
-one('cheek L strip', 'r', 'L', [(1810,1910),(1900,1945),(2000,1985),(2090,2020)], .16)
-one('cheek L long fold', 'r', 'L', [(1590,1755),(1690,1880),(1770,1985),(1810,2090),(1840,2190)], .3)
-one('cheek L bag', 'r', 'L', [(1740,1765),(1880,1800),(2020,1850),(2120,1915)], .3)
+one('cheek L long groove', 'v', 'L', [(1545,1604),(1600,1699),(1645,1788),(1722,1870),(1800,1950),(1845,2053),(1886,2162),(1913,2235)], -.28)
+one('cheek L branch', 'v', 'L', [(1690,1815),(1745,1862),(1886,1910),(2036,1968),(2158,2017)], -.2)
+one('cheek L strip', 'r', 'L', [(1810,1910),(1900,1945),(2000,1985),(2090,2020)], .08)
+one('cheek L long fold', 'r', 'L', [(1590,1755),(1690,1880),(1770,1985),(1810,2090),(1840,2190)], .12)
+one('cheek L bag', 'r', 'L', [(1740,1765),(1880,1800),(2020,1850),(2120,1915)], .4)
 one('cheek L lower bag', 'r', 'L', [(1960,2080),(2060,2140),(2140,2200)], .35)
 # the locks go on under the chin; front and back photo show only their tips, how they run beneath is a guess
 for i, p in enumerate([[(1825,2140),(1845,2185),(1860,2222)], [(2060,2150),(2075,2190),(2085,2215)], [(2185,2150),(2190,2185),(2195,2212)], [(2320,2140),(2340,2185),(2355,2228)], [(2525,2125),(2550,2165),(2565,2195)]]): one(f'ruff chin lock {i}', 'r', 'F', p, .35)
@@ -123,7 +119,9 @@ one('beak flank L', 'r', 'L', [(1300,1570),(1100,1545),(950,1530),(850,1530)], .
 one('cere body R', 'r', 'R', [(2800,1500),(2900,1535),(3030,1600)], .25)
 one('cere body L', 'r', 'L', [(1160,1285),(1030,1300),(900,1335)], .25)
 one('under cere R', 'v', 'R', [(2750,1628),(2880,1658),(3000,1680),(3130,1686)], -.22)
-one('between the brows', 'v', 'F', [(2075,1030),(2060,1120),(2045,1210),(2045,1290)], -.3)
+one('between the brows', 'v', 'F', [(2075,1030),(2060,1120),(2045,1210),(2045,1290)], -.12)
+one('brow top R', 'r', 'F', [(1790,1035),(1870,1025),(1935,1050)], .3)      # the brows' flat tops, up against the crest's foot
+one('brow top L', 'r', 'F', [(2390,1040),(2270,1025),(2205,1050)], .3)
 one('cheekbone L', 'r', 'L', [(1610,1592),(1760,1592),(1950,1622),(2060,1705)], .15)
 one('over cheekbone L', 'v', 'L', [(1330,1545),(1450,1550),(1560,1545),(1700,1528),(1900,1540),(2050,1590),(2130,1685)], -.3)
 one('neck R behind crest', 'v', 'R', [(1375,985),(1390,1080),(1420,1190)], -.35)
@@ -137,13 +135,13 @@ one('neck L foot roll', 'r', 'L', [(2660,2190),(2770,2225),(2880,2215)], .25)
 one('neck L dent at rim', 'v', 'L', [(2840,2060),(2740,2055)], -.6)
 one('neck R upper edge', 'r', 'R', [(1015,1185),(1150,1188),(1290,1185),(1400,1180)], .15)
 # height of the lines met from two photos over the calm mass (mm, set by eye): the calm mass gives where, these give relief
-H = {'brow R crest':.55,'brow L crest':.6,'brow R groove':-.2,'brow L groove':-.2,'lid R crest':.16,'lid L crest':.18,'socket R':-.35,'socket L':-.4,'ring R':None,'ring L':None,'lower lid R groove':-.3,'lower lid R upper':.05,'lower lid R lower':.15,
- 'jugal R groove':-.3,'jugal R ridge':.15,'cheek R upper crest':None,'cheek R groove A':-.35,'cheek R strip B':-.25,'cheek R front fold':.3,'cheek R valley C':-.35,'lip R groove':-.2,'lip R crest':.2,'lip R lower edge':.1,'jaw R edge':.25,
+H = {'brow R crest':.55,'brow L crest':.6,'brow R groove':-.28,'brow L groove':-.28,'lid R crest':.22,'lid L crest':.24,'socket R':-.35,'socket L':-.4,'ring R':None,'ring L':None,'lower lid R groove':-.3,'lower lid R upper':.05,'lower lid R lower':.15,
+ 'jugal R groove':-.3,'jugal R ridge':.15,'cheek R upper crest':None,'cheek R groove A':-.4,'cheek R strip B':-.25,'cheek R front fold':.3,'cheek R valley C':-.35,'lip R groove':-.2,'lip R crest':.2,'lip R lower edge':.1,'jaw R edge':.25,
  'culmen':.08,'cere R edge':.24,'cheek L rear edge':None,'cheek L upper crest':.3,'cheek L groove A':None,'cheek L strip B':None,'cheek L front fold':None,'cheek L valley C':None,'lip L groove':-.22,'lip L crest':.2,'lip L lower edge':.1,'jaw L edge':.25,'cere L edge':.24,'cere L groove':-.2}
 for n in [n for n in S if n.startswith('ruff')]: del S[n]      # traced anew above
 # half width of each swell (mm)
-W = {'cheek L long groove':.42,'cheek L branch':.42,'jaw R edge':.65,'jaw L edge':.65,'cheek L long fold':.55,'cheek L bag':.9,'cheek L lower bag':1.1,'cheek L strip':.3,'lid R crest':.3,'lid L crest':.3,'brow R groove':.25,'brow L groove':.25,'beak flank R':1.1,'beak flank L':1.1,'cere body R':.7,'cere body L':.7,'under cere R':.28,'between the brows':.6,'cheekbone L':.5,'over cheekbone L':.45,'neck R behind crest':.7,'neck R dent':.6,'neck R dents, upper':.6,'neck L crease':.5,'neck L edge':.5,'neck L hollow':1.1,'neck L groove':.5,'neck L foot roll':.5,'neck L dent at rim':.45,
- 'brow R crest':.55,'brow L crest':.6,'socket R':.7,'socket L':.7,'cheek R front fold':.6,'cheek L front fold':.6,'cheek R bag':1.3,'cheek L upper crest':1.0,'lip R crest':.45,'lip L crest':.45,'culmen':.5,'jugal R ridge':.45,'jugal R groove':.45,
+W = {'cheek L long groove':.42,'cheek L branch':.42,'jaw R edge':.65,'jaw L edge':.65,'cheek L long fold':.55,'cheek L bag':.9,'cheek L lower bag':1.1,'cheek L strip':.3,'lid R crest':.2,'lid L crest':.2,'brow R groove':.17,'brow L groove':.17,'beak flank R':1.1,'beak flank L':1.1,'cere body R':.7,'cere body L':.7,'under cere R':.28,'between the brows':.6,'cheekbone L':.5,'over cheekbone L':.45,'neck R behind crest':.7,'neck R dent':.6,'neck R dents, upper':.6,'neck L crease':.5,'neck L edge':.5,'neck L hollow':1.1,'neck L groove':.5,'neck L foot roll':.5,'neck L dent at rim':.45,
+ 'brow R crest':.85,'brow L crest':.88,'socket R':.5,'socket L':.5,'between the brows':.55,'brow top R':.85,'brow top L':.85,'cheek R front fold':.6,'cheek L front fold':.6,'cheek R bag':1.6,'cheek L upper crest':1.0,'lip R crest':.45,'lip L crest':.45,'culmen':.5,'jugal R ridge':.45,'jugal R groove':.45,
  'ruff L rear step':.4,'ruff R rear step':.4,'ruff L front valley':.35,'ruff R front valley':.35,'cheek R valley C':.4,'cheek L valley C':.45,'ruff L lock 1':.6,'ruff L lock 2':.5,'ruff R lock 1':.5,'lower lid R upper':.2,'lower lid R lower':.25,'lower lid R groove':.2,'lip R lower edge':.3,'lip L lower edge':.3}
 # what a line's height is multiplied by: neighbouring rolls and grooves eat into each other, so they are laid stronger than they end up
 DEEPER = {'ruff':1.45,'brow':1.4,'lid':2.,'socket':1.35,'cheek':1.3,'lip':1.25,'jugal':1.3,'lower lid':1.3}

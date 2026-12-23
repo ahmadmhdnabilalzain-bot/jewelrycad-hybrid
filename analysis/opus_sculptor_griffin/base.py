@@ -8,7 +8,7 @@ def edge_px(masks, name, every=9, calm={}):
     for v in 'FRLB':
         c, w = outline(masks, v, every, False); c = nd.gaussian_filter1d(c, calm.get(v, .01), axis=0, mode='wrap'); t = unit(np.roll(c, -2, 0)-np.roll(c, 2, 0)); way = np.stack([t[:,1], -t[:,0]], 1)
         m = nd.gaussian_filter(masks[v].astype(float), 4); q = c+way*8; inside = m[np.clip(q[:,1].astype(int), 0, m.shape[0]-1), np.clip(q[:,0].astype(int), 0, m.shape[1]-1)] > .5
-        way[inside] *= -1; k = w == name; out[v] = (c[k], way[k])
+        way[inside] *= -1; k = w == name if name else np.ones(len(w), bool); out[v] = (c[k], way[k])
     return out
 def over_px():
     q = dense(OVER['F'], 120); t = unit(np.gradient(q, axis=0)); way = np.stack([t[:,1], -t[:,0]], 1); way[way[:,1] > 0] *= -1

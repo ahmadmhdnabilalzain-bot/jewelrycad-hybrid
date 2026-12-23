@@ -85,22 +85,8 @@ def left_out(x):
 def _without(n, x):
     c = unpack(fit({k:v for k,v in MARKS.items() if k != n}, x)); return 2*max(meet(c, MARKS[n])[1].values())
 
-BEHIND = dict(F=(2150, 1957), R=(3195, 1942)), (1880, 1842)      # the beak's lower tip, seen in the back photo through the neck and the mouth, against the light (blurred, about .15 mm)
-def back_again(cams):
-    """The back camera alone once more. All its other marks lie in the rear half, which leaves its tilt loose: it stood 1.8 degrees too low. The proof is the clay's outline, not used here: the
-    same clay missed the back photo's by .156 mm (median) and .43 (95 %) before, .112 and .28 after."""
-    rest = {v: cams[v] for v in 'FRL'}; b = cams['B']; tip = meet(rest, BEHIND[0])[0]
-    def cam(x): return Cam(Rotation.from_rotvec(x[:3]).as_matrix()@b.R, [b.t[0]+x[3], b.t[1]+x[4], b.t[2]*np.exp(x[5])], b.f*np.exp(x[5]+x[6]), b.c)
-    def off(x):
-        c = dict(rest, B=cam(x)); out = []
-        for n, s in MARKS.items():
-            if 'B' in s:
-                p = meet(c, s)[0]
-                for v, px in s.items(): o, d = c[v].rays(px); out.append((np.eye(3)-np.outer(d, d))@(p-o)/(.25 if n.endswith('~') else .07))
-        return np.r_[np.concatenate(out), (c['B'].project(tip)[0]-BEHIND[1])/c['B'].px_mm/.15, x[5]/.1, x[6]/.05]
-    return dict(rest, B=cam(least_squares(off, np.zeros(7), loss='soft_l1', x_scale=[.05, .05, .05, 1, 1, .1, .05]).x))
 if __name__ == '__main__':
-    x = fit(MARKS); cams = unpack(x); cams, k = aligned(cams); cams = back_again(cams)
+    x = fit(MARKS); cams = unpack(x); cams, k = aligned(cams)
     for v in VIEWS: print(v, 'away', round(-cams[v].t[2]), 'px/mm', round(cams[v].px_mm,1), 'looks from', (cams[v].R[2]).round(2))
     for n,s in MARKS.items():
         p,m = meet(cams,s); print(f'{n:24}', p.round(2), {q:round(a,2) for q,a in m.items()})
