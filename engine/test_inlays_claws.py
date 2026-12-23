@@ -1,5 +1,5 @@
 """Self-check for engine/inlays.py prong places (audit SP-01): every point of a pointed cut and every corner of a
-cornered cut has a claw on it, and every claw bites the girdle.
+cornered cut has a claw on it, and every claw bites the girdle. A cut is never swapped for another in silence (SP-06).
 
     uv run python engine/test_inlays_claws.py
 """
@@ -18,17 +18,36 @@ SIZES = {"pear": (8, 5), "marquise": (10, 5), "heart": (6, 6), "trillion": (6, 6
          "baguette": (5, 2.5), "oval": (7, 5), "cabochon": (8, 6)}
 
 
-def claws(shape, L, W):
+def setting_of(shape, L, W):
     r = inlays.Region(kind="stone", colour="blue", mask=None, area_px=0, centre_px=(0, 0), axes_px=(L, W), angle=0,
                       compact=1, shape=shape, material="sapphire", setting="prong")
     st = inlays.StonePlan(r, np.zeros(3), np.array([0, 0, 1.0]), np.array([1.0, 0, 0]), (L, W), (L, W), 0.0,
                           np.array([], int))
-    s, _gem, meta = inlays.stone_setting(st, 18)
+    return inlays.stone_setting(st, 18)
+
+
+def claws(shape, L, W):
+    s, _gem, meta = setting_of(shape, L, W)
     boxes = [p.bounding_box() for p in s.retainers]
     return np.array([((b[0] + b[3]) / 2, (b[1] + b[4]) / 2) for b in boxes]), meta["prong_d"]
 
 
+def cuts_are_never_swapped_silently():
+    """Audit SP-06: a group read as "mixed" keeps its measured length (it was drawn as a round of one size), and a cut
+    nothing can draw is refused by name."""
+    _s, gem, meta = setting_of("mixed", 7, 5)
+    assert gem.shape == "oval" and tuple(gem.size_mm) == (7, 5) and any("mixed" in n for n in meta["notes"]), (gem, meta)
+    assert setting_of("mixed", 5, 5)[1].shape == "round"
+    try:
+        setting_of("hexagon", 5, 5)
+    except ValueError as e:
+        assert "hexagon" in str(e), e
+    else:
+        raise AssertionError("a hexagon was set as something else")
+
+
 def main():
+    cuts_are_never_swapped_silently()
     bad = []
     for shape, (L, W) in SIZES.items():
         C, pd = claws(shape, L, W)

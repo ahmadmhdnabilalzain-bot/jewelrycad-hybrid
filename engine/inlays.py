@@ -1088,7 +1088,9 @@ class Result:
 
 
 def _stone_type(region: Region) -> str:
-    return region.material if region.material in stone_policy.STONE_TYPES else "onyx"
+    if region.material not in (*stone_policy.STONE_TYPES, "onyx"):
+        raise ValueError(f"unknown stone material {region.material!r} for a {region.colour} stone")
+    return region.material
 
 
 def _policy(st: StonePlan, karat: int) -> dict:
@@ -1114,7 +1116,11 @@ def _gem_dims(st: StonePlan) -> tuple[str, float, float, float, float]:
     L, W = st.size
     if st.region.shape.startswith("cabochon") or st.region.shape == "cabochon":
         return "cabochon", L, W, CAB_DEPTH * W, 0.0
-    shape = st.region.shape if st.region.shape in export.CUTS else "round"
+    shape = st.region.shape
+    if shape == "mixed":  # one cut was not read for the group: its own proportions say round or oval
+        shape = "round" if L / max(W, 1e-6) < 1.15 else "oval"
+    if shape not in export.CUTS:
+        raise ValueError(f"no {st.region.colour} stone of cut {shape!r} can be drawn; known: {sorted(export.CUTS)}")
     table, crown, girdle, pav = export.CUTS[shape]
     return shape, L, W, (crown + girdle / 2) * W, (pav + girdle / 2) * W
 
@@ -1132,7 +1138,9 @@ def stone_setting(st: StonePlan, karat: int = 18) -> tuple[seats.Setting, export
     outline = _outline(shape, L, W)
     clear = st.lump + LUMP_CLEAR + 0.5
     meta = {"shape": shape, "size": (L, W), "setting": setting, "cast_in_place": cip,
-            "stone_type": rules["stone_type"], "source": st.region.source, "notes": rules.get("notes", [])}
+            "stone_type": rules["stone_type"], "source": st.region.source, "notes": list(rules.get("notes", []))}
+    if st.region.shape == "mixed":
+        meta["notes"].append(f"cut read as mixed: set as {shape} {L:g} x {W:g} mm, check it on the photo")
     if setting == "prong" and shape == "round" and st.region.shape != "cabochon":
         # round faceted stone in prongs: seats.prong_head itself, standing on the cut-back surface
         kw = dict(rules["seats_kwargs"]["prong_head"]) if "seats_kwargs" in rules else {}
