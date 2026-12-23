@@ -78,6 +78,10 @@ def test_mismatches_and_judgement():
         assert B.mismatches(rerun | change, rerun), change
     for odd in ({'size_mm': ['20', '3', '20']}, {'failing': 5}, {'failing': [1]}):
         assert B.mismatches(rerun | odd, rerun), odd
+    now = rerun | {'rules': 'b'}                        # a sign_off.json of other rules says so, whatever it claims
+    for old in (rerun, rerun | {'rules': 'a'}):
+        assert any('outdated' in x for x in B.mismatches(old, now)), old
+    assert B.mismatches(dict(now), now) == []
     said = read_by(yes=1) | {'worst_difference': 'one leaf', 'build': 'd1'}
     assert B.judgement({}, 'd1') == ('not judged', '')
     assert B.judgement({'judged': {'same_piece': 'yes'}}, 'd1')[0] == 'not judged'
