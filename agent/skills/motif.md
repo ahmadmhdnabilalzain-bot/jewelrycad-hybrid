@@ -6,9 +6,7 @@ Decides how far to simplify what the photo shows, and how to complete a blurred 
 ## Decide the level before carving
 
 - **Read which school the photo is, then simplify as that school does;** mixing levels (a naturalistic head on a geometric body) is the fault a master sees first (judgement).
-- **Silhouette first:** the species or flower must be named from the black silhouette at fingernail size. If not, exaggerate the two or three signs that name it (ear, beak, petal count, leaf outline) before adding any surface (judgement).
-- **Living repeats differ, set repeats do not:** leaves, petals, buds and pearls on a spray vary in size, turn and curl along one line (four drop pearls graded and turned differently, Met 702563); rows of stones and links are exact copies.
-- **A vein is a design line:** where the photo draws a midrib in stones or wire, it tapers to nothing toward the tip and follows the leaf's curl; only as many leaves carry it as on the photo (three on Met 702563).
+- **Living form is not here:** masses, depths, silhouette, what survives at small size and how repeats differ are in [living form](living_form.md); species in [animals](animals.md) and [foliage](foliage.md).
 
 ## By school
 
@@ -28,3 +26,9 @@ Decides how far to simplify what the photo shows, and how to complete a blurred 
 | Scandinavian modern, Jensen and Torun (judgement) | one smooth organic volume or one flowing line | texture, small stones | few surfaces, continuous curvature, no kink |
 
 - **Where the photo is blurred:** complete it in the level of simplification the sharp parts show, never finer than them; say it is completed (judgement).
+
+## Geometry and script
+
+- **Geometry is exact where living form varies:** read the symmetry order and the one module from the photo, build the module once and array it; a hand-made unevenness is copied only if the photo shows it (judgement).
+- **Schools of geometry:** Art Deco nests arcs, steps and fans about an axis; Islamic strapwork interlaces from a star grid, the band passing over and under in turn; Akan and Najd work counts rings and triangles of grain or wire ([Central Arabian geometry](old_types.md)) (judgement).
+- **Script is drawing and reading at once:** keep the photo's script and letter order, never tidy a letter into a shape that reads differently; ornament stays off the letters. Scripts, joints and checks: [lettering](lettering.md).

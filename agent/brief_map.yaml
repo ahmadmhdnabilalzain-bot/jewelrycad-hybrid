@@ -594,14 +594,16 @@ parts:
     skills: [agent/skills/prongs_and_studs.md, agent/skills/clasps.md]
     tools: ['engine/findings.py#ear_post', 'engine/findings.py#french_hook', 'engine/joints/earwire.py#lever_back',
             'engine/joints/earwire.py#omega_back']
-  - match: [motif.flower, motif.leaf, motif.garland, motif.ginkgo]     # masters' judgement
-    rules: ['agent/skills/motif.md#Decide the level before carving?Living repeats']
-  - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, motif.human, motif.fleur_de_lis]     # masters' judgement
-    rules: ['agent/skills/motif.md#Decide the level before carving?Silhouette']
+  - match: [motif.flower, motif.leaf, motif.garland, motif.ginkgo, motif.animal, motif.serpent, motif.butterfly, motif.wing, motif.human, motif.fleur_de_lis]     # masters' judgement
+    rules: ['agent/skills/motif.md#Decide the level before carving?Read which school']
   - match: [motif.scroll, motif.acanthus, motif.whiplash, motif.swirl]     # masters' judgement
     rules: ['agent/skills/motif.md#By school?Islamic']
   - match: [motif.star_rosette, motif.quatrefoil, motif.sunburst, motif.flower_of_life, motif.ribbed_rosette]     # masters' judgement
     rules: ['agent/skills/motif.md#By school?Akan']
+  - match: [motif.star_rosette, motif.flower_of_life, motif.quatrefoil]     # masters' judgement
+    rules: ['agent/skills/motif.md#Geometry and script?Geometry is exact']
+  - match: [motif.lettering]     # masters' judgement
+    rules: ['agent/skills/motif.md#Geometry and script?Script is']
   - match: [head.prong, head.double_claw, head.v_prong, head.compass, head.basket, head.trellis, head.crown, head.peg, head.tulip, head.tension]     # masters' judgement
     rules: ['agent/skills/light_and_stone.md#How the metal serves the stone?claw solitaire']
   - match: [head.bezel]     # masters' judgement
