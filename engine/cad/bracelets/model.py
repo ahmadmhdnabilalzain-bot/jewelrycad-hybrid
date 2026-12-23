@@ -21,6 +21,7 @@ class Order:
     length_mm: float | None = None
     wrist_mm: float | None = None
     inner_mm: float | None = None
+    default_mm: float | None = None  # the length when none is ordered and no wrist one applies (an anklet)
 
 
 @dataclass(frozen=True)

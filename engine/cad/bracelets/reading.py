@@ -3,10 +3,13 @@ the reading that no bracelet builder makes (listed in `unbuilt`, never dropped s
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import recommend as R
 
 from .model import BANGLE_KINDS, BEADED_BOX, BraceletError, Design, Gem, Order
+
+ANKLET_MM = 240.0  # taxonomy bracelet.anklet: 9-10 in fits most adult women
 
 # words in the piece type / subtypes / techniques / notes / findings -> the surface or family (whole words only)
 _SURFACE_WORDS = {"braid": ("braid", "braided", "plait", "plaited", "woven", "weave"),
@@ -46,7 +49,7 @@ def _kind(spec, text: str) -> tuple[str, str]:
                          ("bracelet.bangle", "bangle_slip_on")):
         if any(x.startswith(prefix) for x in types[:1]):
             return kind, f"piece type {t}"
-    if t.startswith(("bracelet.link", "bracelet.bolo")):
+    if t.startswith(("bracelet.link", "bracelet.bolo", "bracelet.anklet")):
         if _has(text, ("curb", "cuban")):
             return "curb", "a curb link"
         if _has(text, _SURFACE_WORDS["braid"]):
@@ -124,5 +127,8 @@ def read(spec, order: Order = Order(), karat: int = 18) -> Design:
         else:
             gems.append(Gem(g.role, g.shape, L, W, int(g.count), g.setting, g.arrangement, material, i, _head(g)))
         decisions.append(("stones", f"{g.count} x {g.shape} {size['length']}x{size['width']}", str(size["rule"])))
+    if spec.piece.type.startswith("bracelet.anklet") and order.length_mm is None:
+        order = replace(order, default_mm=ANKLET_MM)
+        decisions.append(("length", f"{ANKLET_MM:.0f} mm", "an anklet with no size ordered: assumed"))
     return Design(kind, order, tuple(gems), int(karat), surface, frozenset(f.type for f in spec.findings),
                   tuple(decisions), _unbuilt(spec, kind, gems))
