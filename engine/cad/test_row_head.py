@@ -21,7 +21,10 @@ READINGS = Path(__file__).resolve().parents[2] / "analysis" / "understanding" / 
 CUTS = [(RH.SHARED, "round", 7, 2.5, 2.5), (RH.SHARED, "emerald", 6, 3.6, 2.6), (RH.SHARED, "emerald", 7, 2.5, 3.5),
         (RH.SHARED, "oval", 5, 4.0, 3.0), (RH.SHARED, "oval", 7, 3.0, 4.0), (RH.SHARED, "princess", 7, 2.5, 2.5),
         (RH.SHARED, "cushion", 5, 3.0, 3.0), (RH.SHARED, "asscher", 5, 3.5, 3.5), (RH.SHARED, "radiant", 5, 4.0, 3.0),
-        (RH.BAR, "round", 5, 1.5, 1.5), (RH.BAR, "round", 5, 2.1, 2.1), (RH.BAR, "princess", 5, 2.0, 2.0)]
+        (RH.BAR, "round", 5, 1.5, 1.5), (RH.BAR, "round", 5, 2.1, 2.1), (RH.BAR, "princess", 5, 2.0, 2.0),
+        # large stones lean far apart round the finger: their claws missed them from 5.5 mm up (CC-03)
+        (RH.SHARED, "round", 3, 5.5, 5.5), (RH.SHARED, "round", 3, 8.0, 8.0), (RH.SHARED, "round", 3, 10.0, 10.0),
+        (RH.SHARED, "oval", 3, 8.0, 10.0), (RH.SHARED, "emerald", 3, 6.0, 8.0), (RH.BAR, "round", 3, 6.0, 6.0)]
 
 
 def band(lay):
@@ -74,6 +77,15 @@ def test_claws_hold():
     assert sum("not retained" in p for p in rep["problems"]) == 6, rep["problems"]
 
 
+def test_a_bar_past_the_finger_is_refused():
+    try:
+        RH.layout(RH.BAR, "round", 3, 10.0, 10.0, ID)
+    except PlanGap as e:
+        assert "past the finger" in str(e), e
+    else:
+        raise AssertionError("a 32 mm bar on a 17 mm finger was laid out")
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -106,5 +118,6 @@ if __name__ == "__main__":
     test_every_cut()
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
+    test_a_bar_past_the_finger_is_refused()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")
