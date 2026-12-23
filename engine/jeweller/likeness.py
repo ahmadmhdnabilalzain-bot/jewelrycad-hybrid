@@ -27,6 +27,7 @@ PLACE_MM = .5                       # a marked place lies on the model
 TURN_DEG = 5.0
 TURN_NOISE = .06                    # a flat pendant's 5 degree lean moves .050 even on ideal pictures: too little to trust
 OPEN_ERROR = .02                    # a length that decides something is not proven beyond this
+GAP_OPEN = .013                     # outline_gap: rg230's true camera reads .0117, its 1 degree errors .0185 or more
 INNER_MISS = .015                   # a mark agrees within this share of the piece's size
 
 
@@ -61,6 +62,29 @@ def camera_unproven(photo, piece: Piece) -> str | None:
     if cam.miss is not None and abs(miss - cam.miss) > MISS_SLACK:
         return f'the camera has a miss of {cam.miss} recorded and {miss:.4f} measured here'
     return None
+
+
+def outline_gap(a: np.ndarray, b: np.ndarray) -> float:
+    """Mean distance between the two silhouettes' outlines, both ways, against the piece's size in `a`. Overlap would
+    mostly read how thin the piece is: rg230's true camera overlaps .875, as low as a 1 degree error."""
+    ea, eb = a & ~ndimage.binary_erosion(a), b & ~ndimage.binary_erosion(b)
+    away = ndimage.distance_transform_edt(~eb)[ea].mean() + ndimage.distance_transform_edt(~ea)[eb].mean()
+    return float(away / 2 / np.sqrt(a.sum()))
+
+
+def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
+    """The open line for a camera that was not solved from marks (camera_unproven measures those): the hand-over's own
+    measure of the final build against the customer's photo. No score that the build recorded counts."""
+    p = as_photographed(piece.shown())
+    if p.camera.marks is not None:
+        return []
+    b = look.silhouette(p.camera, _mesh(p), width)
+    gap = outline_gap(np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1])) > 0, b)
+    if gap <= GAP_OPEN:
+        return []
+    line = (f"OPEN: camera not proven: the build's outline is {gap:.1%} of the piece's size from the photo's, "
+            f'{GAP_OPEN:.1%} allowed; a camera a few degrees off reads so, and so does a build that differs from the photo there')
+    return [line]
 
 
 def unproven_angles(photo, piece: Piece, width: int = 900) -> list[str]:

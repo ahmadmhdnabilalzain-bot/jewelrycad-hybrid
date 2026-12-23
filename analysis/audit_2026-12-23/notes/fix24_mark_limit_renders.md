@@ -34,3 +34,21 @@ photos. What the hand-over measures itself is the miss on marks; a stored camera
 Cells: smallest planted error refused, degrees (1, 2, 3, 5, 8, 12 tried). 10 of the 12 refused on the worst axes.
 The gap is a flat piece leaning towards the lens: its outline only shortens by the cosine (.968 at 3, .950 at 5).
 Not tried: cameras solved from marks, a turn about a ring's finger hole (.9776 against .9788 true at 8 degrees).
+
+## The measure in use now: mean outline distance, open over 1.3 % of the piece's size
+
+No score the build records counts. It is measured on the final mesh and the customer's photo; over the floor the sheet
+says `OPEN: camera not proven`, no refusal (a build that differs from its photo reads high too: true cameras on the 13
+cut-out committed sheets read .003 to .070 between the two panels).
+
+| piece | true camera | smallest planted error over the floor: lean, swing, spin (deg) |
+|---|---|---|
+| rg230 (real photo, full size) | .0117 | 1, 1, 1 |
+| ring rg154 (render) | 0 | 2, 3, 3 |
+| bracelet glbr0031 (render) | 0 | 3, 5, 5 |
+| flat pendant (render) | 0 | none up to 12, 8, 3 |
+
+Not caught: the pendant leaning to the lens (12 deg = .0064; its outline only shortens by the cosine: 3 deg is 0.14 %
+of a length, 0.03 mm on 18 mm; 5 deg 0.38 %, 0.07 mm; 12 deg 2.2 %, 0.4 mm), a bracelet swung or spun 3 deg, a turn
+about a ring's finger hole. What would catch them: three inner marks, or a second known length. Only one real photo at
+full size stands behind the floor.

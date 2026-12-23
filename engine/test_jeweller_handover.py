@@ -13,7 +13,7 @@ import trimesh
 from PIL import Image
 
 import test_jeweller as at
-from bench import look
+from bench import camera, look
 from jeweller import likeness, loop
 
 # BUILD's camera line, with the score a stored camera must carry to be handed over
@@ -134,6 +134,19 @@ def test_an_angle_the_outline_cannot_judge_is_said_unless_inner_marks_hold_it():
         assert with_marks(rows[:2]) == said                                    # two marks are not three
         astray = [(*row[:3], row[3] + 40, row[4]) for row in rows]
         assert with_marks(astray) == said                                      # nor are marks that disagree
+
+
+def test_a_camera_two_degrees_off_is_left_open_whatever_score_the_build_claims():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        build: dict = {}
+        exec(BUILD, build)  # noqa: S102 - this file's own text
+        piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
+        photo = d / 'job' / 'photo.png'
+        assert likeness.camera_open(photo, piece) == [], likeness.camera_open(photo, piece)
+        off = camera.facing((1200, 1200), .022, (600, 600), (2, 50))          # the shape check lets this one by
+        said = likeness.camera_open(photo, replace(piece, camera=replace(off, overlap=.97)))
+        assert len(said) == 1 and said[0].startswith('OPEN: camera not proven'), said
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
