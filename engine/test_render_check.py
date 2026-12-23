@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import trimesh
 from PIL import Image
 from scipy import ndimage
 
@@ -14,6 +15,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import render as R  # noqa: E402
 import render_judge as RJ  # noqa: E402
+import render_schedule as RS  # noqa: E402
 from bench import finish  # noqa: E402
 
 SIZE = 512
@@ -169,6 +171,21 @@ def test_a_mostly_black_ring_blocks():
     black = piece & ((np.arctan2(yy, xx) + np.pi) < 0.65 * 2 * np.pi)
     img[black] = 0.02
     assert [f for f in check(img, piece, "yellow").failures if f.startswith("dark_share")]
+
+
+def test_a_brooch_is_shown_as_worn_front_and_back():
+    plate = trimesh.creation.box([20, 30, 2])
+    pin = trimesh.creation.box([1, 20, 1])
+    pin.apply_translation([0, 0, -3])
+    mesh = trimesh.util.concatenate([plate, pin])
+    M = R.pose_matrix(mesh, "brooch")
+    face, back = (trimesh.transform_points(m.vertices, M) for m in (plate, pin))
+    assert np.allclose(np.ptp(face, axis=0), [20, 2, 30]), "width across, height up, as the file draws it"
+    assert back[:, 1].min() > face[:, 1].max(), "the pin is behind: the camera in front is at -Y"
+    views = R.VIEWS["brooch"]
+    assert len(views) >= 6 and {"front", "back", "back_three_quarter"} <= set(views), views
+    for kind_keyed in (R.ALT_VIEWS, R.UNDER_VIEWS, R.HERO_VIEWS, R.TURNTABLE_ELEVATION, RS.CHECK_VIEWS, RS.METAL_VIEWS):
+        assert "brooch" in kind_keyed
 
 
 def test_a_stone_in_the_finger_hole_is_not_held():
