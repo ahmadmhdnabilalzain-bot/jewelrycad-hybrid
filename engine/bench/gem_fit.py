@@ -128,16 +128,18 @@ def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
     return out
 
 
-def _seating(metal, rounds) -> list[str]:
-    """Gems tilted against their seat's own axis, and gems of one size and setting that sit unlike the others."""
+def _seating(metal, rounds) -> tuple[list[str], set[int], set[int]]:
+    """Gems tilted against their seat's own axis, and gems of one size and setting that sit unlike the others; then the
+    stones whose height and whose tilt could be read."""
     stones = [s for _, s in rounds]
     rings = _rings(metal, stones)
-    out = []
+    out, high, tilt = [], set(), set()
     for (k, s), mine in zip(rounds, rings):
         at = [r for r in mine if r]
         if len(at) >= 4 and at[-1][0] - at[0][0] >= .08 * s.size_mm[0]:
             slope = np.polyfit([r[0] for r in at], np.array([r[1] for r in at]), 1)[0]
             lean = math.degrees(math.atan(float(np.linalg.norm(slope))))
+            tilt.add(k)
             if lean > TILT_DEG:
                 out.append(f'stone {k} (round {s.size_mm[0]:g} mm) sits tilted {lean:.1f} degrees to its seat')
     groups: dict[tuple, list[int]] = {}
@@ -149,13 +151,14 @@ def _seating(metal, rounds) -> list[str]:
             here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j]]
             if len(here) >= 3:                           # two cannot say which of them is out
                 middle = np.median([r for _, r in here])
+                high.update(rounds[members[n]][0] for n, _ in here)
                 for n, r in here:
                     off[n] = max(off[n], abs(r - middle))
         for n in np.flatnonzero(off > ALIKE_MM):
             k, s = rounds[members[n]]
             out.append(f'stone {k} (round {s.size_mm[0]:g} mm) sits higher or lower than the others of its size: its seat '
                        f'reads {off[n]:.3f} mm off theirs')
-    return out
+    return out, high, tilt
 
 
 def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
@@ -190,15 +193,34 @@ def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
     return out
 
 
-def problems(metal, stones) -> list[str]:
-    """One line for each round gem smaller than its seat, tilted in it, or sitting unlike its group. metal: a Manifold or a
-    closed trimesh."""
+def check(metal, stones) -> tuple[list[str], list[str]]:
+    """(faults, open lines) of the gems against their own seats. A fault is a gem smaller than its seat, tilted in it, or
+    sitting unlike its group. An open line names the gems whose size, height or tilt could not be read: not passed, to be
+    settled by a judge. metal: a Manifold or a closed trimesh."""
     if not isinstance(metal, m3d.Manifold):
         metal = seats.trimesh_to_manifold(metal)
     stones = [quality._export_stone(s) for s in stones]
-    seating = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
-    return seating + [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm off it, '
-            f'{most:.3f} is allowed' for k, s, gap, most in _read(metal, stones) if gap is not None and gap > most]
+    seating, high, tilt = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
+    read = _read(metal, stones)
+    faults = seating + [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm '
+                        f'off it, {most:.3f} is allowed' for k, s, gap, most in read if gap is not None and gap > most]
+    sized = {k for k, _, gap, _ in read if gap is not None}
+    unread: dict[tuple, list[int]] = {}
+    for k, s in enumerate(stones):
+        missing = tuple(what for what, done in (('size', sized), ('height', high), ('tilt', tilt)) if k not in done)
+        if missing:
+            unread.setdefault((s.name, missing), []).append(k)
+    still_open = []
+    for (name, missing), who in unread.items():
+        what = ' and '.join(filter(None, (', '.join(missing[:-1]), missing[-1])))
+        still_open.append(f'open: stone{"s" if len(who) > 1 else ""} {", ".join(map(str, who))} ({name}): {what} not read '
+                          'off the seat; a judge settles it from a section picture of 1000 px or more')
+    return faults, still_open
+
+
+def problems(metal, stones) -> list[str]:
+    """The faults of check()."""
+    return check(metal, stones)[0]
 
 
 def unchecked(metal, stones) -> int:

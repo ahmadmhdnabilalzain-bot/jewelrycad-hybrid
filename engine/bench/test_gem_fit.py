@@ -118,15 +118,15 @@ def test_a_gem_no_seat_can_be_read_for_holds_the_sign_off():
     stone = export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
     with tempfile.TemporaryDirectory() as out:
         report = checklist.sign_off(metal, [stone], checklist.Order('brooch'), out)
-    assert any('not checked against' in line for line in report['failing']), report['failing']
+    assert any('size, height and tilt not read' in line for line in report['failing']), report['failing']
     assert not report['castable']
 
 
 def _moved(stone, up=0.0, tilt=0.0):
     x, _, n = (np.asarray(v, float) for v in export._frame(stone))
     t = np.radians(tilt)
-    return export.Stone('round', stone.size_mm, tuple(np.asarray(stone.position, float) + up * n),
-                        tuple(n * np.cos(t) + x * np.sin(t)), stone.setting)
+    return export.Stone(stone.shape, stone.size_mm, tuple(np.asarray(stone.position, float) + up * n),
+                        tuple(n * np.cos(t) + x * np.sin(t)), stone.setting, tuple(x))
 
 
 def test_a_gem_drawn_5_degrees_off_its_seats_axis_is_refused():
@@ -147,6 +147,37 @@ def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
         got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
         assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
         assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
+
+
+def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
+    lone_metal, lone = _built(1.5)['bezel']
+    pair = [_pave(1.5, (x, 0.0)) for x in (0.0, 5.0)]
+    trio = [_pave(1.5, (x, 0.0)) for x in (0.0, 5.0, 10.0)]
+    for metal, stones, named in ((lone_metal, [lone], 'stone 0'),
+                                 (m3d.Manifold.batch_boolean([m for m, _ in pair], m3d.OpType.Add), [s for _, s in pair], 'stones 0, 1')):
+        found, still_open = gem_fit.check(metal, stones)
+        assert found == [] and len(still_open) == 1, (found, still_open)
+        assert still_open[0].startswith(f'open: {named} (round 1.50 mm): height not read'), still_open
+        assert 'section picture' in still_open[0] and '1000 px' in still_open[0]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in trio], m3d.OpType.Add)
+    assert gem_fit.check(metal, [s for _, s in trio]) == ([], [])
+
+
+def test_an_oval_and_a_pear_are_open_lines_raised_tilted_or_not():
+    plate = m3d.Manifold.cube((8, 8, 1), True).translate((0, 0, -1))
+    for shape in ('oval', 'pear'):
+        stone = export.Stone(shape, (4.0, 3.0), (0, 0, 0), (0, 0, 1), 'prong', (1, 0, 0))
+        for drawn in (stone, _moved(stone, up=.1), _moved(stone, tilt=5)):
+            found, still_open = gem_fit.check(plate, [drawn])
+            assert len(still_open) == 1 and f'({shape}' in still_open[0], (shape, found, still_open)
+            assert 'size, height and tilt not read' in still_open[0], still_open
+
+
+def test_the_sign_off_holds_a_lone_stone_with_a_named_open_line():
+    metal, stone = _built(1.5)['bezel']
+    with tempfile.TemporaryDirectory() as out:
+        report = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, 1.0)], checklist.Order('brooch'), out)
+    assert any(line.startswith('stones: open: stone 0 ') for line in report['failing']), report['failing']
 
 
 def test_a_stone_with_no_metal_round_it_is_left_to_the_seating_check():

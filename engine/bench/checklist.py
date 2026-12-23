@@ -165,10 +165,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
-    failing += [f'stones: {problem}' for problem in gem_fit.problems(metal, stones)]
-    loose_fit = gem_fit.unchecked(metal, stones)
-    if loose_fit:
-        failing.append(f'stones: open: {loose_fit} of {len(stones)} gems not checked against their own seat')
+    faults, still_open = gem_fit.check(metal, stones)
+    failing += [f'stones: {line}' for line in (*faults, *still_open)]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     if order.swivel:
