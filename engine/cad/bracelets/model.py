@@ -21,6 +21,7 @@ class Order:
     length_mm: float | None = None
     wrist_mm: float | None = None
     inner_mm: float | None = None
+    default_mm: float | None = None  # the length when none is ordered and no wrist one applies (an anklet)
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class Design:
     order: Order = Order()
     gems: tuple = ()  # Gem, the reading's order (main stone group first)
     karat: int = 18
+    wire_mm: float | None = None  # a link chain's 18k wire, where the style's own is too heavy (an anklet)
     surface: str = "plain"  # SURFACES (bangle family)
     findings: frozenset = frozenset()  # the reading's finding ids
     decisions: tuple = ()  # (element, what, why) strings, for the report

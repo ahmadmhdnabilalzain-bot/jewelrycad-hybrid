@@ -2,7 +2,7 @@
 knuckles on a riveted pin at the left, and a lip on the case that snaps under a groove in the lid at the right.
 
     it = locket.build(25.0, outline="oval", karat=18)
-    it.case, it.lid     the two castings, shut          it.pin, it.bought   the bought hinge pin wire
+    it.case, it.lid     the two halves, shut            it.pin, it.bought   the bought hinge pin wire
     locket.failures(it)                                 [] when it shuts, holds, swings open and stays on its pin
 
 Frame: the outline in XY, the front +Z, the parting plane z = 0, the hinge axis along Y. Own choices are marked."""
@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 import findings as F
 from cad import pendant_forms as PF
@@ -29,6 +30,8 @@ BAND = 2 * (LIP_H + 0.2 + FACE)  # side band of the outline: under it the dome s
 PIN_D, PIN_WALL, KNUCKLES = 0.8, 0.45, 3   # own choices; FCW-073: at least three knuckles
 OPEN_DEG, STEP_DEG = 150.0, 2.5
 DUST_MM3 = 0.01
+FINE = (900, 90)  # facets round and up the dome: detail edges under the gate's 0.1 mm bar
+LAY_MM = 1.0  # own choice: room between the two castings in the file, past the 0.3 clearance rule
 
 
 @dataclass(frozen=True)
@@ -52,14 +55,14 @@ def build(size: float, thickness: float | None = None, outline: str = "oval", ka
     if t < BAND + 0.4:
         raise ValueError(f"locket: {t} mm deep leaves no room inside, needs {BAND + 0.4:.1f}")
     P = PF._shape(outline, size, max(1.2, 0.2 * t))
-    shell = PF._pillow(P, t, BAND)
+    shell = PF._pillow(P, t, BAND, *FINE)
     plan = PF._cs(P)
 
     def inset(by: float, z0: float, z1: float) -> m3d.Manifold:
         return PF._extrude(PF._offset(plan, -by), z0, z1)
 
     def hollow(by: float) -> m3d.Manifold:  # the outline's own dome, FACE inside it
-        return PF._pillow(PF._loop(PF._offset(plan, -by), "locket inside"), t - 2 * FACE, BAND - 2 * FACE)
+        return PF._pillow(PF._loop(PF._offset(plan, -by), "locket inside"), t - 2 * FACE, BAND - 2 * FACE, *FINE)
 
     deep = t / 2 - FACE
     inner = RIM + PLAY + LIP_T
@@ -117,6 +120,17 @@ def build(size: float, thickness: float | None = None, outline: str = "oval", ka
     return Locket(halves[0], halves[1], riveted, sprung, pivot, float((cavity ^ shell).volume()), (pin.bought,))
 
 
+def shut(mesh: trimesh.Trimesh, dz: float) -> trimesh.Trimesh:
+    """The delivered castings put back together for the pictures and the length checks: the lid, laid `dz` in front
+    of the case in the file for the caster, moved home."""
+    bodies = sorted(mesh.split(only_watertight=False), key=lambda m: m.bounds[:, 2].sum())
+    if len(bodies) != 2:
+        raise ValueError(f"locket.shut: {len(bodies)} bodies, expected the case and the lid")
+    case, lid = bodies
+    lid.apply_translation([0.0, 0.0, -dz])
+    return trimesh.util.concatenate([case, lid])
+
+
 def failures(it: Locket) -> list[str]:
     """Everything wrong with the shut locket, its snap, its swing and its pin; [] when it works."""
     out = []
@@ -135,4 +149,4 @@ def failures(it: Locket) -> list[str]:
     return out
 
 
-__all__ = ["Locket", "build", "failures", "PLAY", "OPEN_DEG"]
+__all__ = ["Locket", "build", "failures", "shut", "LAY_MM", "PLAY", "OPEN_DEG"]

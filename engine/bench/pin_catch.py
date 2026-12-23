@@ -90,6 +90,10 @@ UNDER_MM = 0.1         # how far under the foot that is looked for
 SEEN_MM2 = 0.01        # numerical noise of the outline
 RUN_STEP_MM = 0.1
 PAD_GRID = 16          # each side of a pad follows the back in this many steps
+# The most a brooch weighs for the pin to carry it on cloth. No standard was found; our own limit, just over the heaviest
+# of the 18k retail listings seen (search snippets only, 2026-12-23, pages not opened: about 5 to 24.6 g).
+MAX_BROOCH_G = 25.0
+BOUGHT = ('joint', 'joint rivet', 'catch', 'catch ring', 'pin stem')
 
 
 @dataclass(frozen=True)
@@ -432,6 +436,18 @@ class PinBack:
         return [f'pin back: {line}' for line in (
             *sound_failures(made.joint), *closed_failures(made.joint), *made._seated(metal), *made._held(),
             *made._travel(metal), *made._worn(metal))]
+
+
+def brooch_failures(casting: trimesh.Trimesh, pin: PinBack | None, findings, grams: float, karat: int) -> list[str]:
+    """What stops a brooch: no pin and catch, bought parts that are not there, a pin that does not work on the written
+    casting (it shuts, is held, swings open, stands clear, hangs straight), or more weight than cloth carries."""
+    heavy = [f'brooch weight: {grams:.1f} g cast, cloth carries up to {MAX_BROOCH_G:.0f} g'] if grams > MAX_BROOCH_G else []
+    if pin is None:
+        return ['pin back: not measured: the order does not say where the pin back sits (Order.pin)', *heavy]
+    there = {name for name, _ in findings}
+    missing = [f'pin back: the {name} is not among the bought parts: the brooch cannot be worn'
+               for name in BOUGHT if name not in there]
+    return [*missing, *pin.failures(casting, karat), *heavy]
 
 
 def _back_frame(back, up) -> np.ndarray:

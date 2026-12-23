@@ -27,6 +27,7 @@ from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import words as lettered
 from bench.bail import Bail, check_bail
+from bench.pin_catch import PinBack, brooch_failures
 from cad import quality
 from cad.bracelets import chain, ends, check as bracelet_check
 from cad.bracelets.model import BraceletError
@@ -51,6 +52,7 @@ class Order:
     stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
+    pin: PinBack | None = None                # a brooch's: without it the piece is not signed off
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
 
@@ -288,6 +290,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
+    if order.kind == 'brooch':
+        failing += brooch_failures(sent, order.pin, findings, grams, karat)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     failing += [f'holes: {problem}' for problem in holes['problems']]
     if holes.get('unchecked'):      # a photo was given and could not be compared
