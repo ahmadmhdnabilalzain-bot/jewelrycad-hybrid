@@ -16,7 +16,7 @@ the file that owns them, and that file wins.
       `prong_waist`, and `prong_diameter_small_stones` for the diameter to model; `castability` itself fails only under 0.33)
 - [ ] M Metal can reach every part: thick feeds thin, no heavy lump behind a thin neck (`castability` flow). A warning is
       answered with the feeder's place
-- [ ] M Openings 0.4 mm or more, or closed on purpose; no hole deeper than it can be invested (`castability` clearance)
+- [ ] M Openings 0.4 mm or more (a seat's light hole 0.35, as the designers cast it), or closed on purpose; no hole deeper than it can be invested (`castability` clearance)
 - [ ] E Every joint has a fillet; no wire touches at a point; no knife edge that catches
 - [ ] E Nothing hangs free that will bend: a long wire end is tied down or thick enough
 - [ ] M Weight fits the kind of piece (`analysis/CONVENTIONS.md` §8) and the quoted grams are the file's

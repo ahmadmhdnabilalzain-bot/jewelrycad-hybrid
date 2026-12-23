@@ -88,7 +88,7 @@ the clay, after the carving and before `finish`:
 1. `photo_cells.beads` for rows of dots along a traced line (whiskers, millegrain); a `carve` alone reads as a scratch.
 2. `tidy.no_slivers`: a cell cut across the clay's own groove leaves fins and slits that no caster fills.
 3. `hollow.shell(clay, wall=1.1, bore_mm=..., keep=seats)`: one even section under every surface, drained from inside the
-   finger hole. What the customer sees does not move. Keep solid only round stone seats that CAD cuts later.
+   finger hole. What the customer sees does not move. Keep solid only round stone seats that CAD cuts later. 1.1 is for a thick body that must feed (38 mm piece below); a small hollow head (about 25 mm) ships at 0.45–0.6, never under 0.3 (analysis/CONVENTIONS.md, Hollow shells).
 4. `tidy.clear_loose`: lumps the cuts set free. Read what it took and say it in the notes.
 5. Behind a large centre stone and its halo, cut an azure down into the cavity: the CAD pedestal is a solid lump too.
 

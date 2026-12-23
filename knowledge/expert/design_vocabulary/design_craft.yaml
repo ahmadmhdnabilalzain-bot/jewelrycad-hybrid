@@ -115,8 +115,8 @@ bail_and_jump_ring_for_pendant:
   text: "A pendant hangs from a bail whose inner opening passes the chain AND its end (sizes: proportions.yaml non_ring.bail_opening), on the vertical through the centre of weight, turned so the face looks forward. A jump ring that hangs a pendant on a chain: 5 to 8 mm across in 0.8 to 1 mm wire, soldered closed, turns the hang a quarter."
   sources: [perlesandco.open_ring, gk]
 toggle_clasp_proportion:
-  text: "Toggle: a bar through a ring. The bar must be clearly longer than the ring's inner opening or it slips back through; bought sets run about 1.5 to 1.7 times the ring's outer diameter. Leave a few small links next to the bar so it can turn and pass."
-  sources: [wirejewelry.toggle]
+  text: "Toggle: a bar through a ring. The bar must be clearly longer than the ring's inner opening or it slips back through; measure on the INSIDE of the ring: longer than it, and at most about twice it, or one half of the bar cannot pass through (Ganoksin Orchid, toggle clasp math). The ring's thickness does not enter. Leave a few small links next to the bar so it can turn and pass."
+  sources: [ganoksin.toggle_math]
 magnetic_clasp_limit:
   text: "Magnetic clasp: only for light pieces that may be lost without harm, or with a safety chain; magnets are bought, set in caps, never cast, and lose strength with casting or soldering heat."
   basis: trade opinion, no source
