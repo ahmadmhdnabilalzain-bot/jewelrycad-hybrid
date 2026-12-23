@@ -951,14 +951,30 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
     asked = H.order_of(applied, size_of(applied))
     if wishes:
         asked['wishes'] = [w['text'] for w in wishes]
-    L.new_job(job_dir, photo, asked)
     accepted = saved / saved_work.ACCEPTED
+    if accepted.is_dir():
+        asked['earlier'] = EARLIER
+    L.new_job(job_dir, photo, asked)
     if accepted.is_dir():
         for name in ('build.py', 'reading.yaml'):
             shutil.copyfile(accepted / name, job_dir / 'bench' / name)
     elif params.get('changes'):
         say('NO_ACCEPTED_PIECE', what='changes were asked and the piece starts from the photo')
     return asked
+
+
+EARLIER = ('the customer accepted a piece before this request: your folder holds its `build.py` and `reading.yaml`. '
+           'Read `build.py` first and change only what the wishes ask. Do not start the piece again.')
+
+
+def accepted_piece_opened(job_dir: Path) -> bool:
+    """True when the agent read the seeded build.py before it wrote over it, by its talk log."""
+    for talk in sorted(job_dir.glob('log/talk_*.jsonl'), key=lambda p: int(p.stem.split('_')[1])):
+        for line in talk.read_text(encoding='utf-8').splitlines():
+            for block in json.loads(line)['message']['content']:
+                if block.get('type') == 'tool_use' and block['input'].get('path') == 'build.py':
+                    return block['name'] == 'read'
+    return False
 
 
 def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadline: Deadline, model=None) -> dict:
@@ -1005,6 +1021,8 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         return ask(*a, **k)
     model.say = ask_while_wanted
     made = L.Job(job_dir, order, model, L.Limits(minutes=minutes)).run()
+    if 'earlier' in order:                                             # a change round: was the accepted piece used?
+        say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
     if made['status'] != 'delivered':
         return not_delivered(made)
     progress.step('Drawing your pictures', 0.8, 'pictures')
