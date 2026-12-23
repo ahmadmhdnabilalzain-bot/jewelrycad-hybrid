@@ -7,6 +7,7 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 |---|---|
 | [METHOD.md](METHOD.md) | How the agent works, step by step, and when it must stop |
 | [CHECKLIST.md](CHECKLIST.md) | The casting standard it signs before a file leaves the bench |
+| [STANDARD.md](STANDARD.md) | What the designers' files measure, per kind of work, and what stops a sign-off |
 | [KNOWLEDGE.md](KNOWLEDGE.md) | How to ask the trade knowledge, and what wins when sources disagree |
 | [brief_map.yaml](brief_map.yaml), `examples/readings/` | The design brief of a new piece: a reading of the photo in, every rule, page, tool and similar piece out |
 | [`lessons/`](lessons) | What finished jobs taught: each job writes its own, `tools/lessons.py` pools them |
