@@ -9,6 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
+import rhino3dm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -109,7 +110,9 @@ def drawn_from(told_more: dict, kind: str) -> list:
         folder.mkdir(parents=True)
         cast.export(folder / "locket.stl")
         (folder / "manifest.json").write_text(json.dumps({"stone_placements": []}))
-        told = {"accepted": True, **told_more, "files": {"stl": "locket.stl", "manifest": "manifest.json"}}
+        rhino3dm.File3dm().Write(str(folder / "locket.3dm"), 7)         # render reads the inlay fills from it: none
+        told = {"accepted": True, **told_more, "files": {"stl": "locket.stl", "manifest": "manifest.json",
+                                                         "3dm": "locket.3dm"}}
         (job / "handover/try_1/reading.yaml").write_text(f"kind: {kind}\n")
         (job / "handover/try_1/handover.json").write_text(json.dumps(told))
         (job / "result.json").write_text(json.dumps({"status": "delivered", "folder": "try_1"}))

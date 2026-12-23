@@ -19,8 +19,10 @@ import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
+import trimesh
 
 import export
 import lighten
@@ -31,6 +33,13 @@ from .piece import Piece
 
 CARAT_G = 0.2
 SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
+# the scoop's surface meshed finer, used only when the normal one fails the printer's turn grade: level-set edge 0.4 x
+# pitch and no merging before the cut read 0.3-1.1 deg on plain bands that failed at 5.0-5.4
+FINE_CAVITY = {'level_set_frac': 0.4, 'simplify_mm': 0}
+# its memory grows with the surface (measured peak: 2.9 GB at 1000 mm2, 4.1 at 1250, 7.2 at 2240), so a larger piece keeps
+# the normal scoop and its refusal; a plain ring is 450-760 mm2. TODO: a finer pass for large pieces needs less memory
+FINE_MAX_AREA_MM2 = 1500
+SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the scoop
 MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
 POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
@@ -95,24 +104,29 @@ def standard(piece: Piece, out_dir, photo=None, elements=None) -> dict:
     return _signed(piece, Path(out_dir) / 'standard', photo, elements)
 
 
-FINER_LEVEL_SET_FRAC = 0.35   # of lighten's voxel: the example band reads turn p95 5.03 deg at 0.5, under 5 here
+def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
+    """The thinnest wall behind the surface the scoop made: from points of the lighter mesh that are not on the mesh as
+    built, the shortest way to a face of it that is seen (the cutter's own split; the finger side is concealed). A cut
+    that breaks through reads 0. TODO: until the sign-off's own wall measure sees an open scoop; then the two agree."""
+    points = trimesh.sample.sample_surface(lighter, SCOOP_POINTS, seed=0)[0]
+    new = points[trimesh.proximity.closest_point(metal, points)[1] > 1e-3]
+    concealed, _ = lighten.classify_faces(metal, lighten.detect_frame(metal, category, None))
+    seen = metal.submesh([np.flatnonzero(~concealed)], append=True)
+    return float(trimesh.proximity.closest_point(seen, new)[1].min())
 
 
 def lighter_metal(piece: Piece) -> tuple:
     """(metal, how) or (None, why nothing comes out)."""
     o = piece.order
     category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
-    usual = lighten.RULES['level_set_frac']
-    try:        # a scoop the printer bar refuses is cut once more with finer facets (~15 % more of them, hence only then)
-        for frac in (usual, FINER_LEVEL_SET_FRAC):
-            lighten.RULES['level_set_frac'] = frac
-            found = lighten.versions(piece.metal, karat=o.karat, category=category)
-            found = lighten.printer_guard(piece.metal, found)
-            if 'rejected_printer' not in found['lightest'].checks:
-                break
-    finally:
-        lighten.RULES['level_set_frac'] = usual
-    best = found['lightest']
+    def scoop():
+        return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, category=category))['lightest']
+
+    best = scoop()
+    turned = (best.checks.get('rejected_printer') or {}).get('regressions') or []
+    if any(w.startswith('printer turn') for w in turned) and piece.metal.area <= FINE_MAX_AREA_MM2:
+        with patch.dict(lighten.RULES, FINE_CAVITY):
+            best = scoop()                                   # it too must pass, or no light version, with why
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
         rejected = list(best.checks.get('refused') or [])
         rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
@@ -120,7 +134,11 @@ def lighter_metal(piece: Piece) -> tuple:
         why = best.checks.get('note') or (f'{100 * best.saved_frac:.1f} % could come out: no concealed mass is thicker '
                                           f'than the {o.karat} wall floor')
         return None, '; '.join([why, *rejected])
-    return lighten.to_trimesh(best.manifold), {'strategy': best.strategy,
+    metal = lighten.to_trimesh(best.manifold)
+    floor = lighten.floors(o.karat, 'lightest')['wall']
+    if (wall := wall_over_scoop(piece.metal, metal, category)) < floor:
+        return None, f'{wall:.2f} mm of wall over the scoop, under the {floor} mm floor of {o.karat}'
+    return metal, {'strategy': best.strategy,
                                                'saved_pct': round(100 * best.saved_frac, 1), **best.params}
 
 

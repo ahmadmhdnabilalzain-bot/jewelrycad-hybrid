@@ -243,12 +243,13 @@ PRESETS = {
     "check": {"size": 1024, "samples": 48, "adaptive_threshold": 0.03, "clamp_indirect": 8.0, "max_bounces": 16,
               "glossy": 8, "transmission": 8, "denoise": True},
     # the catalogue hero (#194: 3000 px or more, the piece ~3300 px across): 4000 px on the long side with
-    # OpenImageDenoise on albedo and normal passes. 64 samples to a 0.02 noise floor: against 96 to 0.01 the denoised
-    # pictures differ by 0.49/255 on average, for well over half the time (RENDER-06)
-    "final": {"size": 4000, "samples": 64, "adaptive_threshold": 0.02, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
+    # OpenImageDenoise on albedo and normal passes. 32 samples to a 0.05 noise floor: against 64 to 0.02 the denoised
+    # pictures differ by 0.32/255 on average, for half the time (RJ-01, on a 1536 px hero; 16 darkened the stones)
+    # sweep_px: the paper behind it, drawn finer than the other views' (render/scene.py SWEEP_PX)
+    "final": {"size": 4000, "sweep_px": 768, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
               "transmission": 16, "denoise": True},
-    # the other catalogue views
-    "catalogue": {"size": 2048, "samples": 64, "adaptive_threshold": 0.02, "clamp_indirect": 8.0, "max_bounces": 16,
+    # the other catalogue views: FOUNDER_INSTRUCTIONS row 53 wants every customer picture 3000 px or more
+    "catalogue": {"size": 3000, "samples": 32, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16,
                   "glossy": 8, "transmission": 16, "denoise": True},
     # the gold-v1 deliverable (#162): 2048 px
     "final_2k": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
@@ -1694,7 +1695,7 @@ SCALED_FLOORS = (*LOOK_DEV_PRESETS, "catalogue")  # presets whose pixel floors f
 
 def pixel_floors(preset: str | None) -> tuple[int, int]:
     """(long side, piece across) floors in px for a view. The deliverable presets keep the catalogue floors
-    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px); the 2048 px catalogue views and the look-dev presets scale them by
+    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px); the 3000 px catalogue views and the look-dev presets scale them by
     their size against `final`, so a 1024 px preview is judged on its look and framing (768 / 640 px) as before #302,
     which rejected every preview view on resolution alone (#346)."""
     if preset in SCALED_FLOORS:
@@ -1989,6 +1990,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                 continue
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
+                   "sweep_px": timings.get("sweep_px", {}).get(c["name"]),  # None: no sweep behind this view
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge and mx:
                 row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
@@ -2103,7 +2105,7 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     gems: the job's stone placements; when there are none, a stone of `stone_material` goes into every seat that
     `seat_stones.detect_seats` finds (designer STLs, uploads). `metal` is a job.py gold colour (yellow/rose/white), a
     render key or an export alloy key; `karat` picks the karat alloy. preset (or $JOB_RENDER_PRESET): one preset for
-    every view; by default the schedule's own sizes, a 4000 px hero and 2048 px views. `exposure` and `reframe` come
+    every view; by default the schedule's own sizes, a 4000 px hero and 3000 px views. `exposure` and `reframe` come
     from the retry ladder. `vision`: see `vision_provider` (default $JOB_RENDER_VISION). invent_stones=False
     (engine/job.py, #285): only the job's own placements, a seat without one stays empty and fails the gate.
     conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
