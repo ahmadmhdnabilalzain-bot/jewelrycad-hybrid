@@ -12,6 +12,21 @@ The photo is the order; a canon only fills what the photo hides or blurs. Lines 
   (Vitruvius, same page). The face divides into three: forehead, nose, chin (same page).
 - **Check:** count head lengths on the photo and on the build from the same camera; the counts must agree.
 
+- Widest part of a woman's figure: two head lengths (Loomis). A toddler is about 4 heads tall
+  ([guide, weak](https://gridmakerpro.com/grids/artist-guides/figure-proportion/)); other ages: count on the photo.
+
+## What our readers faulted (read this before building a figure or face)
+
+- **Face:** smoother and more drawn than the chased original, eye too open, lips a slit (`agent/pieces/CB15`, `CB08`).
+  What passed on a profile: a small wedge lid hung from an overhanging brow by the nose bridge, one nose, a lip line, a
+  cheekbone over a hollow. What failed: a frontal almond eye on a profile face; relief taken from the photo's light and
+  dark (a hard face).
+- **Hands and arms:** a hand left as a blunt stump; an arm as a pointed stump with no elbow (`CB08`). Give every visible
+  arm an elbow and every hand its thumb mass.
+- **Hair:** strands missing, hair smoother and more orderly than the original, a hollow round the face (`CB08`). Build
+  it as one solid mass, then comb strands into it.
+- **Skull:** flat teeth, soft planes, a bare rim round the jaw (`agent/pieces/CB06`).
+
 ## Stance
 
 - Weight on one leg: that hip rises, the shoulders tilt the other way, the free knee bends
@@ -33,13 +48,22 @@ head), a flat face with features stuck on, lips as two tubes (judgement).
 - A finger that stands free is a casting risk: join fingers to each other, to the body or to what they hold, and keep them
   at the floors of `agent/CHECKLIST.md`.
 
+## Gestures of deities and saints
+
+A wrong hand changes who the figure is: read it on the photo and name it. South Asian images
+([Met essay](https://www.metmuseum.org/essays/recognizing-the-gods),
+[Smithsonian](https://asia.si.edu/glossary/abhaya-mudra/)): *abhaya*, open palm raised facing out (protection);
+*varada*, hand lowered, fingers down (giving); *dhyana*, both palms up in the lap (meditation). No sourced list for
+Christian gestures yet: copy the photo's fingers exactly.
+
 ## Cloth: folds that show the body
 
 - Cloth follows the form under it: it lies smooth and close where the body pushes it (breast, hip, knee) and breaks into
   folds between those points; clinging drapery follows the planes of the body and shows its twist
   ([Drapery](https://en.wikipedia.org/wiki/Drapery), after Kenneth Clark).
 - Build the body first, then the cloth as a skin over it, then folds as cuts and ridges that start at a point of pull
-  (shoulder, hip, gathered hand) and fade out: `clay.trace_line`, then `clay.carve` and `clay.raise_`.
+  (shoulder, hip, gathered hand) and fade out: `clay.trace_line`, then `clay.carve`; a fold, lock or cheek that is a body of its own is a `clay.masses` part
+  (see [animals](animals.md), "Mane in large locks").
 - Few deep folds of unequal width beat many equal ones (judgement). Wrong: parallel grooves like a comb, folds that ignore
   the knee, cloth that hides where the body is.
 
@@ -54,4 +78,5 @@ head), a flat face with features stuck on, lips as two tubes (judgement).
 ## Small sizes
 
 Keep the silhouette, the stance, the brow shadow and the hands' gesture; drop lids, lips' line, finger partings and fine
-folds before they fall under the floors ([relief](relief.md), step 8).
+folds before they fall under the floors ([relief](relief.md), step 8). Whole figures are worn very small: a gold
+repoussé pendant with a figure is 3.8 x 2.1 x 0.2 cm ([Met](https://www.metmuseum.org/art/collection/search/256925)).
