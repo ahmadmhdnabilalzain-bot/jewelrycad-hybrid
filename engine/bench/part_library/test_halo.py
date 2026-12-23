@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 import repair
+import seats
 from cad import heads
 
 from bench.part_library import halo
@@ -38,6 +39,19 @@ def test_scalloped_edge_open_seats_one_casting():
             assert min(lobe) - max(valley) > .1, (min(lobe), max(valley))
         rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
         assert not [k for k, v in rep['checks'].items() if v['verdict'] == 'fail'], (shape, rep['checks'])
+
+
+def test_every_stone_is_held():
+    """No gap over 150 degrees round a stone without metal beside it above its girdle."""
+    for case in CASES:
+        metal, stones = halo.scalloped(*case)
+        man = repair.to_manifold(metal)
+        for st in stones:
+            W = st.size_mm[0]
+            frame = np.eye(4)
+            frame[:3, 3] = (*st.position[:2], st.position[2] - seats.girdle_level('round', W))
+            gap = seats.held_gap(man, 'round', W, W, frame)
+            assert gap <= 150, (W, st.position, gap)
 
 
 def test_outside_the_range_it_says_why():

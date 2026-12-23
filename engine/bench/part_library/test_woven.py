@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 import repair
+import seats
 from cad import heads
 
 from bench.part_library import woven
@@ -38,6 +39,19 @@ def test_every_claw_is_over_the_girdle_the_seat_is_open_and_it_casts():
         assert stones[0].size_mm == (d,)
         rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
         assert not [k for k, v in rep['checks'].items() if v['verdict'] == 'fail'], (d, rep['checks'])
+
+
+def test_every_stone_is_held():
+    """No gap over 150 degrees round a stone without metal beside it above its girdle."""
+    for d, n, wire in CASES:
+        metal, stones = woven.claws(d, n, wire=wire)
+        man = repair.to_manifold(metal)
+        for st in stones:
+            W = st.size_mm[0]
+            frame = np.eye(4)
+            frame[:3, 3] = (*st.position[:2], st.position[2] - seats.girdle_level('round', W))
+            gap = seats.held_gap(man, 'round', W, W, frame)
+            assert gap <= 150, (W, st.position, gap)
 
 
 def test_outside_the_range_it_says_why():
