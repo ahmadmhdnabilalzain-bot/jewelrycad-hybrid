@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
 
@@ -52,6 +52,16 @@ def rows_file(tmp: Path, kinds) -> Path:
         rows.append({'id': f'r{i}', 'kind': kind, 'photo': f'{i}.png', 'size': {'id_mm': 16.91} if kind == 'ring' else None})
     (tmp / 'rows.yaml').write_text(json.dumps(rows))
     return tmp / 'rows.yaml'
+
+
+def ring_photo(path: Path, blue: int):
+    """The band of BUILD as its camera sees it (7000 px focal, 300 mm away, face on): a gold ring on white."""
+    photo = Image.new('RGB', (600, 600), (250, 250, blue))
+    draw = ImageDraw.Draw(photo)
+    for mm, colour in ((10.2, (186, 140, 60)), (8.455, (250, 250, blue))):
+        px = mm * 7000 / 300
+        draw.ellipse([300 - px, 300 - px, 300 + px, 300 + px], fill=colour)
+    photo.save(path)
 
 
 def whole_piece(first: str) -> str:
@@ -306,7 +316,10 @@ def test_a_real_delivery(tmp):
     (good / 'build.py').write_text(BUILD)
     versions.two_versions(C.bench_exam.load_build(good)(None), good)
     run = tmp / 'run'
-    S.new(run, None, rows_file(tmp, ['ring', 'ring', 'ring']))
+    rows = rows_file(tmp, ['ring', 'ring', 'ring'])
+    for i in range(3):      # the photo shows the band BUILD makes: a photo with no piece in it stops the sign-off
+        ring_photo(tmp / f'{i}.png', 250 - i)
+    S.new(run, None, rows)
     for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
         folder = tmp / f'd_{code}'
         shutil.copytree(good, folder)
