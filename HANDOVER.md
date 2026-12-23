@@ -94,8 +94,6 @@ been run in one go on this tip** (step 8). No GitHub check has run on it.
 |---|---|---|
 | `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg" | Came with the facet check `2537fcdb` (PC-10). Either the piece is really coarse or the check takes designed edges for coarse ones: look at the 23 places first |
 | `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | as above |
-| `engine/bench/test_quick_check.py` line 98 | named an old red by session 30 | Not rechecked by me |
-| `engine/cad/test_shanks.py`, `test_locket.py` | red under `python -P` on the older `33ec7e09` | Not rechecked on this tip |
 | `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
 | `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
 
