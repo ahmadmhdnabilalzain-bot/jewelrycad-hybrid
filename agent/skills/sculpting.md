@@ -65,6 +65,19 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
+## Mass or stroke
+
+A sculpted head is **masses that overlap** (locks, cheek, brow, lobe), not lines on a smooth body. Build the masses
+first, then cut.
+
+- `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
+  a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
+  along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
+  points with no edge in the photo, where it runs out softly. About 1 to 6 mm wide.
+- `raise_` / `carve`: what is a line in the metal (a vein, a lid, a lip, a hair cut, a punched dot). A wide `raise_` reads
+  as a hose laid on the body.
+- Widths are read across the line of sight: a face turned far from the camera comes out wider.
+
 ## When the judges say "not the same piece": rebuild what reads first
 
 A figural ring with paved forehead plates and gem eyes (CB04) failed three blind judgements while the chasing was being
