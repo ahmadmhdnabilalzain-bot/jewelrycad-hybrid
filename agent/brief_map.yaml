@@ -172,7 +172,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
-    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
+    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/assembly.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
             'engine/joints/rings.py', 'engine/joints/box_clasp.py']
   pendant:
