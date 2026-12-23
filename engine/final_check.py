@@ -53,6 +53,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.ndimage import binary_dilation, distance_transform_edt, find_objects, label
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -100,7 +101,10 @@ RAY_DEG = 0.5
 COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
 DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
-DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
+DRAIN_PITCH_MM = 0.2
+DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
+# room for under two probe balls is no hollow (no published row: designer files carry pockets of 3.9 mm3, one ball)
+DRAIN_POCKET_MM3 = 8.4        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
 
 
 # ---------------------------------------------------------------- what is asked, what is found
@@ -341,10 +345,24 @@ def _voids(sh: Shells, expected: Expected) -> Result:
                   'sealed hollow: resin stays trapped in it' if bad else '')
 
 
+def _openings(air, fits, edt, outside: int, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
+    """(the room in pocket c, mm3; the width of each way from it to the outer air, mm): `necks` is the air neither side's
+    probe sweeps, labelled."""
+    lab, boxes = necks
+    pad = int(np.ceil(probe / p)) + 4
+    box = tuple(slice(max(0, b.start - pad), b.stop + pad) for b in find_objects((fits == c).astype(np.int8))[0])
+    room = distance_transform_edt(fits[box] != c, sampling=p) < probe
+    near = binary_dilation(room, iterations=2)
+    out = binary_dilation(distance_transform_edt(fits[box] != outside, sampling=p) < probe, iterations=2)
+    here = lab[box]
+    ways = np.intersect1d(np.unique(here[near]), np.unique(here[out]))
+    wide = [float(2 * edt[boxes[i - 1]][lab[boxes[i - 1]] == i].max()) for i in ways[ways > 0]]
+    return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
+
+
 def check_drain(metal: trimesh.Trimesh) -> Result:
     """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for resin and investment to get
     out. Read on a grid, the metal by rays. A fully sealed hollow is `voids`' too."""
-    from scipy.ndimage import distance_transform_edt, label
     p, probe = DRAIN_PITCH_MM, DRAIN_HOLE_MM / 2
     cross, xy = MR.lattice(np.asarray(metal.triangles), p)
     ray, lo, hi = cross.runs()
@@ -357,17 +375,30 @@ def check_drain(metal: trimesh.Trimesh) -> Result:
     solid = np.cumsum(ends[:, :nz], axis=1, dtype=np.int16) > 0
     margin = int(np.ceil(probe / p)) + 1
     air = np.pad(~solid.reshape(nx, -1, nz), margin, constant_values=True)
-    fits, n = label(distance_transform_edt(air, sampling=p) >= probe)   # where the probe's centre can be
-    trapped = np.bincount(fits.ravel(), minlength=n + 1)
-    trapped[[0, fits[0, 0, 0]]] = 0                                     # metal, and the air outside
-    worst = int(np.argmax(trapped))
-    if not trapped[worst]:
-        return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', 'casting_rules.csv cast.hollow.escape')
+    edt = distance_transform_edt(air, sampling=p)
+    fits, n = label(edt >= probe)                                       # where the probe's centre can be
+    count = np.bincount(fits.ravel(), minlength=n + 1)
+    count[[0, fits[0, 0, 0]]] = 0                                       # metal, and the air outside
+    source = 'casting_rules.csv cast.hollow.escape'
+    held, open_all_over, necks = [], [], None
+    for c in np.flatnonzero(count):
+        if necks is None:
+            lab = label(air & ~(distance_transform_edt(fits == 0, sampling=p) < probe), np.ones((3, 3, 3)))[0]
+            necks = lab, find_objects(lab)
+        room, wide = _openings(air, fits, edt, fits[0, 0, 0], c, p, probe, necks)
+        if room <= DRAIN_POCKET_MM3:                                    # no bigger than the probe: no hollow
+            continue
+        area = sum(np.pi * w * w / 4 for w in wide)
+        many = len(wide) >= 3 and area >= 2 * np.pi * probe ** 2        # as open as the two holes the rule asks for
+        (open_all_over if many else held).append((float(count[c]) * p ** 3, c, len(wide), area))
+    if not held and not open_all_over:
+        return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', source)
+    value, worst, ways, area = max(held or open_all_over)
     at = np.argwhere(fits == worst).mean(0) - margin
     where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
-    return Result('hollow.drain', 'watertight', FAIL, float(trapped[worst]) * p ** 3, 0.0, 'mm3',
-                  'casting_rules.csv cast.hollow.escape', where,
-                  f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it')
+    said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it' if held else
+            f'no {DRAIN_HOLE_MM:g} mm way out, but {ways} openings, {area:.0f} mm2 together: check that it washes out')
+    return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said)
 
 
 def check_closed(topo: dict) -> Result:

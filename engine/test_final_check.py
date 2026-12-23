@@ -161,6 +161,33 @@ def test_a_hollow_with_no_way_out_for_a_2mm_probe(tmp):
     assert rep.passed, rep.text()
 
 
+def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
+    """CS-02, the lead's calibration: openwork drains through its windows together, and designer files carry pockets of a
+    single ball. Twelve windows are told, not refused; two pinholes stay refused."""
+    ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+    phi = (1 + 5 ** 0.5) / 2
+    ring_of = [(0, a, b * phi) for a in (-1, 1) for b in (-1, 1)]
+    twelve = ring_of + [(y, z, x) for x, y, z in ring_of] + [(z, x, y) for x, y, z in ring_of]
+
+    def drilled(d, dirs):
+        holes = [m3d.Manifold.cylinder(6, d / 2, d / 2, 48).rotate(
+            [0, np.degrees(np.arccos(z / np.linalg.norm((x, y, z)))), np.degrees(np.arctan2(y, x))]) for x, y, z in dirs]
+        return ball - m3d.Manifold.batch_boolean(holes, m3d.OpType.Add)
+
+    for d in (1.5, 1.0):
+        man = drilled(d, twelve)
+        rep = gate(deliver(tmp, man, name=f'open{d}'), expected(man, category='pendant'))
+        found = [r for r in rep.results if r.name == 'hollow.drain']
+        assert [r.status for r in found] == ['warn'], rep.text()
+    man = drilled(1.2, [(0, 0, 1), (0, 0, -1)])
+    r = fails(gate(deliver(tmp, man, name='two'), expected(man, category='pendant')), 'hollow.drain')
+    assert 'no 2 mm way out' in r.text(), r.text()
+    pocket = (m3d.Manifold.sphere(3.0, 96) - m3d.Manifold.sphere(1.08, 96)
+              - m3d.Manifold.cylinder(5, 0.8, 0.8, 64))
+    rep = gate(deliver(tmp, pocket, name='pocket'), expected(pocket, category='pendant'))
+    assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
+
+
 def test_every_kind_of_piece(tmp):
     """The gate runs on what is no ring: no finger size, no band; a chain of links must say how many bodies it is."""
     bangle, drop = band(r=30.0), m3d.Manifold.sphere(4.0, 96)

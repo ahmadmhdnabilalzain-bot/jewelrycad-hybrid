@@ -5,7 +5,7 @@ the piece. **E** = looked at in the pictures and answered in words. One rule liv
 the file that owns them, and that file wins.
 
 ## The file
-- [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal; a hollow drains by a 2 mm hole or more (`final_check` stl.*, voids, hollow.drain)
+- [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal; a hollow drains by a 2 mm hole or more, or by three or more openings of 6 mm2 together (`final_check` stl.*, voids, hollow.drain)
 - [ ] M Millimetres, true size, no shrinkage added unless ordered (`export.shrink_factor`)
 - [ ] M 3DM holds the same metal, every stone and every bought finding (`final_check` 3dm.*)
 - [ ] E Every RISKY and soft-gold note of the sign-off is passed on with the piece
