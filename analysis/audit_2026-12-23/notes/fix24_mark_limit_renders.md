@@ -52,3 +52,23 @@ Not caught: the pendant leaning to the lens (12 deg = .0064; its outline only sh
 of a length, 0.03 mm on 18 mm; 5 deg 0.38 %, 0.07 mm; 12 deg 2.2 %, 0.4 mm), a bracelet swung or spun 3 deg, a turn
 about a ring's finger hole. What would catch them: three inner marks, or a second known length. Only one real photo at
 full size stands behind the floor.
+
+## Floor on five real pieces, two kept aside; camera fault told from build fault
+
+Each build run once, its camera mapped onto its sheet panel (mapping overlap .95 to .98 on the five, .87 and .83 on the
+two aside). Gap = mean outline distance over the size. Re-fit = the best small turn, size and shift from there.
+
+| piece | true camera gap | camera turned 2 to 5 deg: gap, then after re-fit | part 5 % too big |
+|---|---|---|---|
+| rg230 | .0117 | .015 to .042, then .011 to .014 | .0119 (not seen) |
+| rg154 | .0053 | .016 to .050, then .005 to .008 | .0085 (not seen) |
+| rg173 | .0068 | .013 to .055, then .008 to .012 | .0079 (not seen) |
+| glbr0031 | .0054 | .008 to .054, then .004 to .008 (swing 2, 3, 5 under the floor: not seen) | .0075 (not seen) |
+| rg193 | .0090 | .011 to .031, then .008 to .009 (lean 2, spin 2 not seen) | .0106 (not seen) |
+| aside: rg158 | .0182 | stays .015 after re-fit: said "build differs" | |
+| aside: ring008 | .0193 | stays over .03 after re-fit: said "build differs" | |
+
+The five set the floor at .013. Both pieces kept aside read over it with their own cameras and are said to differ from
+the photo, not to have a wrong camera (their builds do differ there; their mapping is also the weakest, so this is not
+a clean proof). I had seen all seven pieces' panel readings before choosing which two to keep aside.
+Turns the measure cannot see stay listed by the unproven-angle lines.

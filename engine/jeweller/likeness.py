@@ -11,6 +11,7 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 
 from bench import camera, look
@@ -27,7 +28,9 @@ PLACE_MM = .5                       # a marked place lies on the model
 TURN_DEG = 5.0
 TURN_NOISE = .06                    # a flat pendant's 5 degree lean moves .050 even on ideal pictures: too little to trust
 OPEN_ERROR = .02                    # a length that decides something is not proven beyond this
-GAP_OPEN = .013                     # outline_gap: rg230's true camera reads .0117, its 1 degree errors .0185 or more
+GAP_OPEN = .013                     # outline_gap of true cameras on 5 real photos: .0053 to .0117 (rg230 highest)
+REFIT_CLOSES = .6                   # a re-fit that brings the gap under this share of itself found a camera fault,
+REFIT_SIZE = .03                    # unless it rescaled more than this: a 9 % shrink once hid a lump (2 degrees: .7 %)
 INNER_MISS = .015                   # a mark agrees within this share of the piece's size
 
 
@@ -72,18 +75,44 @@ def outline_gap(a: np.ndarray, b: np.ndarray) -> float:
     return float(away / 2 / np.sqrt(a.sum()))
 
 
+def _refitted(a: np.ndarray, cam, mesh, width: int = 400) -> tuple[float, float, float]:
+    """(outline gap as the camera stands, after the best small turn, size and shift, how far that size is from 1)."""
+    if len(mesh.faces) > 20000:
+        mesh = mesh.simplify_quadric_decimation(face_count=20000)
+    k = width / cam.width
+    want = np.asarray(Image.fromarray(a).resize((width, round(cam.height * k)))) > 0
+    low = replace(cam, focal=cam.focal * k, cx=cam.cx * k, cy=cam.cy * k, width=width, height=want.shape[0])
+
+    def gap(q) -> float:
+        moved = replace(low, rot=Rotation.from_rotvec(q[:3]).as_matrix() @ low.rot, focal=low.focal * np.exp(q[3]),
+                        cx=low.cx + q[4], cy=low.cy + q[5])
+        return outline_gap(want, look.silhouette(moved, mesh, width))
+    steps = np.diag([.05, .05, .05, .03, 8.0, 8.0])
+    got = minimize(gap, np.zeros(6), method='Nelder-Mead',
+                   options={'initial_simplex': np.vstack([np.zeros(6), steps]), 'maxiter': 250, 'xatol': 1e-4, 'fatol': 1e-6})
+    return gap(np.zeros(6)), float(got.fun), float(abs(np.expm1(got.x[3])))
+
+
 def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
     """The open line for a camera that was not solved from marks (camera_unproven measures those): the hand-over's own
     measure of the final build against the customer's photo. No score that the build recorded counts."""
     p = as_photographed(piece.shown())
     if p.camera.marks is not None:
         return []
-    b = look.silhouette(p.camera, _mesh(p), width)
-    gap = outline_gap(np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1])) > 0, b)
+    mesh = _mesh(p)
+    b = look.silhouette(p.camera, mesh, width)
+    a = np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1])) > 0
+    gap = outline_gap(a, b)
     if gap <= GAP_OPEN:
         return []
-    line = (f"OPEN: camera not proven: the build's outline is {gap:.1%} of the piece's size from the photo's, "
-            f'{GAP_OPEN:.1%} allowed; a camera a few degrees off reads so, and so does a build that differs from the photo there')
+    cam, k = p.camera, width / p.camera.width
+    small = replace(cam, focal=cam.focal * k, cx=cam.cx * k, cy=cam.cy * k, width=width, height=b.shape[0])
+    before, after, resized = _refitted(a, small, mesh)
+    reads = f"the build's outline is {gap:.1%} of the piece's size from the photo's, {GAP_OPEN:.1%} allowed"
+    if after <= max(GAP_OPEN, REFIT_CLOSES * before) and resized <= REFIT_SIZE:
+        line = f'OPEN: camera not proven: {reads}, and a small turn of the camera closes it: the camera is off'
+    else:
+        line = f'OPEN: the build differs from the photo: {reads}, and no small turn of the camera closes it'
     return [line]
 
 

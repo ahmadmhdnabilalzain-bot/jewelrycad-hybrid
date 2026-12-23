@@ -147,6 +147,11 @@ def test_a_camera_two_degrees_off_is_left_open_whatever_score_the_build_claims()
         off = camera.facing((1200, 1200), .022, (600, 600), (2, 50))          # the shape check lets this one by
         said = likeness.camera_open(photo, replace(piece, camera=replace(off, overlap=.97)))
         assert len(said) == 1 and said[0].startswith('OPEN: camera not proven'), said
+        assert 'closes it: the camera is off' in said[0], said                 # a re-fit closes it: the camera
+        lump = trimesh.creation.box((3, 3, 3))
+        lump.apply_translation(piece.metal.bounds.mean(0) + (0, 0, np.ptp(piece.metal.bounds, 0)[2] / 2 + 1))
+        said = likeness.camera_open(photo, replace(piece, metal=trimesh.util.concatenate([piece.metal, lump])))
+        assert len(said) == 1 and said[0].startswith('OPEN: the build differs from the photo'), said   # no turn does
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
