@@ -216,6 +216,10 @@ not done. CB21 was passed by readers and failed, with stones from another detect
 NOT READ, the side wall among them. The band still rests on one piece. Bead width there, from beads 3.5 to 6.5 px wide
 (about 25 % uncertain), failed the forehead at 1.41 although its readers passed it: do not judge beads from under 6 px.
 
+**CB16 adds no band evidence.** The finder found none of its stones, and hand clicks give only a lower bound on the photo's
+count. Against them the muzzle and cheeks read 0.30 stones per mm2 where round 2 (refused) built 0.88 and round 3 (passed,
+WEAK) 0.79: both FAIL, so a lower-bound photo side cannot tell the two apart. Do not run the comparison on such a side.
+
 **What else it does not see.** The row bands rest on drawn fields alone. In one round the back petals alone fail (1.52 times
 the stones) while the petals as a whole pass: compare the element a reader would name.
 

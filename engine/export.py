@@ -637,20 +637,24 @@ def stl_topology(mesh_or_path) -> dict:
     more than two faces (non-manifold) or one (boundary), faces of no area, bodies, watertight."""
     if isinstance(mesh_or_path, (str, Path)):
         mesh_or_path = trimesh.load(mesh_or_path, force='mesh', process=False)
-    m = snap_weld(trimesh.Trimesh(np.asarray(mesh_or_path.vertices, np.float32).astype(float),
-                                  np.asarray(mesh_or_path.faces), process=False), drop=False)
+    return welded_topology(snap_weld(trimesh.Trimesh(np.asarray(mesh_or_path.vertices, np.float32).astype(float),
+                                                     np.asarray(mesh_or_path.faces), process=False), drop=False))
+
+
+def welded_topology(m) -> dict:
+    """`stl_topology` of a mesh that `snap_weld(drop=False)` has already welded, for a caller that needs it welded too."""
     f = np.asarray(m.faces)
     e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
     e = e[e[:, 0] != e[:, 1]]  # a collapsed face's own zero-length edge is no edge; its other edges count
-    _, c = np.unique(e, axis=0, return_counts=True)
+    nv = len(m.vertices)
+    c = np.unique(e[:, 0] * nv + e[:, 1], return_counts=True)[1]      # one number an edge: 30 times faster than rows
     deg = int((_areas(np.asarray(m.vertices), f) < DEGENERATE_MM2).sum())
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
-    nv = len(m.vertices)
     g = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(nv, nv))
     bodies = connected_components(g, directed=False)[0] - (nv - len(np.unique(f)))
     nm, bd = int((c > 2).sum()), int((c == 1).sum())
-    return {'faces': int(len(mesh_or_path.faces)), 'nonmanifold': nm, 'boundary': bd, 'degenerate': deg,
+    return {'faces': len(f), 'nonmanifold': nm, 'boundary': bd, 'degenerate': deg,
             'degenerate_share': round(deg / max(1, len(f)), 6), 'bodies': int(bodies),
             'watertight': nm == 0 and bd == 0}
 
@@ -680,15 +684,15 @@ def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
         out, fl = flip_needles(snap_weld(mesh))
         out = needles.collapse(out, DEGENERATE_MM2)[0]  # what a flip has to leave
         rep['flips'] += fl
-        if not stl_ok(stl_topology(out), STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
-                manifold3d.Error.NoError:
+        rep['topology'] = stl_topology(out)
+        if not stl_ok(rep['topology'], STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or \
+                _manifold(mesh).status() != manifold3d.Error.NoError:
             break
         sealed, rods = seal_pinches(mesh, bore=bore)
         if not len(sealed.faces):
             break
         mesh = sealed
         rep['rods'] += rods
-    rep['topology'] = stl_topology(out)
     rep['volume_change_mm3'] = round(abs(float(out.volume)) - built, 4)
     if abs(rep['volume_change_mm3']) > SEAL_MAX_REL * built:
         raise RuntimeError(f"export: closing the STL's pinches changed the metal from {built:.2f} by "
