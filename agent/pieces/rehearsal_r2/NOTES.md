@@ -1,5 +1,9 @@
 # rehearsal_r2: a parrot pendant, 73 mm, 18k yellow
 
+**Not finished: known fault.** The gold mount cuts two chips of 0.35 mm3 each off a bought pearl (`pearls()` in
+`body.py` keeps the largest body and drops them). A bought pearl cannot be cut: whoever reshapes this piece must
+move the mount or seat the pearl, then sign it again. Do not count it as finished until then.
+
 Status, round two (23 Dec 2026): **standard version castable, 3 of 3 readers "same piece"**; lightweight not delivered.
 Photo: the Met, CC0, https://images.metmuseum.org/CRDImages/es/original/DP-35997-001.jpg
 

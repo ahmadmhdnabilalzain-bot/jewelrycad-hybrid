@@ -916,7 +916,7 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
         if params.get('judgments'):
             vision = J.RecordedVisionProvider(ROOT / params['judgments'])
         elif os.environ.get('ANTHROPIC_API_KEY'):
-            vision = J.AnthropicVisionProvider()
+            vision = _module('card_judge').CardJudge()
     calls = params.get('max_tripo_calls')
     job_dir = saved_work.folder('build', work)
     asks = {'order': {k: order.get(k) for k in ORDER_FIELDS}, 'spec': spec, 'wishes': wishes}

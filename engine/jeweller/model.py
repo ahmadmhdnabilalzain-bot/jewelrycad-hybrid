@@ -10,15 +10,13 @@ import os
 import time
 from dataclasses import dataclass, field
 
+from model_answer import NoAnswer
+
 BETAS = ('server-side-fallback-2026-07-01',)
 MODEL = 'claude-opus-5-6'
 MAX_TOKENS = 128_000
 KEEP = {'type': 'ephemeral', 'ttl': '1h'}            # a build can run for longer than the short cache lives
 UNREADABLE_TRIES = 3                                  # a tool call whose JSON arrived broken is asked for again
-
-
-class NoAnswer(RuntimeError):
-    """The model gave nothing that can be used: refused, cut off, or unreadable again and again."""
 
 
 @dataclass
@@ -67,12 +65,13 @@ class Model:
     def _left(self) -> float:
         left = float('inf') if self.until is None else self.until - time.monotonic()
         if left <= 0:
-            raise NoAnswer("the job's time ran out while the model was answering")
+            raise NoAnswer("the job's time ran out while the model was answering", 'time')
         return left
 
     def say(self, messages: list[dict], system: str, tools=(), schema: dict | None = None,
             max_tokens: int = MAX_TOKENS) -> dict:
-        """One answer: {'content': blocks as they go back, 'stop_reason', 'usage'}."""
+        """One answer: {'content': blocks as they go back, 'stop_reason', 'usage', 'model': the one that answered}.
+        An off-form answer, or one that ran out of a cap that can be raised, is asked for once more."""
         config = {'effort': self.effort}
         if schema:
             config['format'] = {'type': 'json_schema', 'schema': schema}
@@ -81,6 +80,19 @@ class Model:
                    'betas': list(BETAS), 'fallbacks': 'default'}
         if tools:
             request['tools'] = list(tools)
+        got = self._streamed(request)
+        cut = got['stop_reason'] == 'max_tokens' and max_tokens < MAX_TOKENS
+        if cut or got['stop_reason'] == 'schema_enforcement_failed':
+            if cut:
+                request['max_tokens'] = min(2 * max_tokens, MAX_TOKENS)
+            got = self._streamed(request)
+        if got['stop_reason'] in ('refusal', 'schema_enforcement_failed'):
+            raise NoAnswer(f'{got["stop_reason"]}: {(got.get("stop_details") or {}).get("category")}', got['stop_reason'])
+        return {'content': echo(got['content']), 'stop_reason': got['stop_reason'], 'usage': got.get('usage') or {},
+                'model': got.get('model')}
+
+    def _streamed(self, request: dict) -> dict:
+        """The finished answer to one request; its cost is counted."""
         for attempt in range(UNREADABLE_TRIES):
             if self.until is not None:                     # a silent line is cut by the SDK, a talking one below
                 request['timeout'] = self._left()
@@ -94,6 +106,4 @@ class Model:
                 if attempt == UNREADABLE_TRIES - 1:
                     raise NoAnswer(f'unreadable tool calls: {e}') from e
         self.meter.add(got.get('usage') or {})
-        if got['stop_reason'] in ('refusal', 'schema_enforcement_failed'):
-            raise NoAnswer(f'{got["stop_reason"]}: {(got.get("stop_details") or {}).get("category")}')
-        return {'content': echo(got['content']), 'stop_reason': got['stop_reason'], 'usage': got.get('usage') or {}}
+        return got

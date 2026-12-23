@@ -17,6 +17,7 @@ from scipy.interpolate import CubicSpline
 sys.path.insert(0, str(Path(__file__).parent))
 import body
 import clasp
+from bench.solids import joined as _union
 
 ARM_END = {'left': np.array([-27.6, -1.7, 0.0]), 'right': np.array([26.5, -1.7, 0.0])}
 WIRE, LINK_OD, END_OD = 1.0, 3.1, 4.2                  # photo: solid rolo links with a small hole; END_OD clears the rail
@@ -60,10 +61,6 @@ def _ball(p, r: float, seg: int = 32) -> m3d.Manifold:
 
 def _bar(a, b, d: float) -> m3d.Manifold:
     return m3d.Manifold.batch_hull([_ball(a, d / 2), _ball(b, d / 2)])
-
-
-def _union(solids) -> m3d.Manifold:
-    return m3d.Manifold.batch_boolean(list(solids), m3d.OpType.Add)
 
 
 def _ring(centre, t: np.ndarray, a: np.ndarray, od: float) -> m3d.Manifold:

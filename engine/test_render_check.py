@@ -74,7 +74,15 @@ def half_missing(img, piece, colour):
     return out
 
 
-FAILURES = {"black": painted(0.0), "near black": painted(0.03), "flat": flat, "noisy": noisy, "grey plastic": painted(0.5),
+def part_black(img, piece, colour):
+    """65 % of the metal black, the rest as it was."""
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE] / SIZE - 0.5
+    out = img.copy()
+    out[piece & ((np.arctan2(yy, xx) + np.pi) / (2 * np.pi) < 0.65)] = 0.02
+    return out
+
+
+FAILURES = {"most of it black": part_black, "black": painted(0.0), "near black": painted(0.03), "flat": flat, "noisy": noisy, "grey plastic": painted(0.5),
             "missing": missing, "half missing": half_missing}
 
 
@@ -219,6 +227,47 @@ def test_a_vision_reject_blocks_the_view():
         assert judged("reject", 5)["verdict"] == "reject", "the rubric never rescues a measured reject"
     views = R.vision_views([{"name": "side"}, {"name": "top"}, {"name": "hero"}], "ring")
     assert views == ["hero", "side"], views
+
+def test_stones_painted_over_block_the_view():
+    """A stone's pixels were never looked at: black, flat grey and pink diamonds passed (RJ-08)."""
+    img, piece = torus("yellow")
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE] / SIZE - 0.5
+    stones = np.zeros_like(piece)
+    for a in np.linspace(0, 2 * np.pi, 12, endpoint=False):
+        stones |= np.hypot(xx - 0.32 * np.cos(a), yy - 0.32 * np.sin(a)) < 0.045
+    facets = np.random.default_rng(1).uniform(0.3, 0.95, (SIZE // 8, SIZE // 8)).repeat(8, 0).repeat(8, 1)
+    cut = img.copy()
+    cut[stones] = facets[stones][:, None]
+    one = stones & (np.hypot(xx - 0.32, yy) < 0.045)
+    planted = {"black": 0.0, "flat grey": 0.5, "pink": (1.0, 0.1, 0.8)}
+    saved = R.piece_mask, R.seen_masks, R.object_masks, R.mesh_silhouette
+    cam = {"name": "hero"}
+    cfg = {"metal": "gold_18k_yellow", "preset": "preview",
+           "objects": [{"name": "gem_diamond", "mesh": "", "material": {"type": "gem"}}]}
+    with tempfile.TemporaryDirectory() as d:
+        def stone_fails(picture, config=cfg):
+            png = Path(d) / "hero.png"
+            Image.fromarray((np.clip(picture, 0, 1) * 255).round().astype(np.uint8)).save(png)
+            return [f for f in R.matrix_verdict(config, cam, png, True)["failures"] if "stones " in f]
+        try:
+            R.piece_mask = lambda *a: piece
+            R.seen_masks = lambda *a: (stones, piece & ~stones)
+            R.object_masks = lambda *a: (stones, piece & ~stones)
+            R.mesh_silhouette = lambda *a: stones
+            assert not stone_fails(cut)
+            for name, value in planted.items():
+                out = cut.copy()
+                out[stones] = value
+                assert stone_fails(out), name
+            out = cut.copy()
+            out[one] = 0.0
+            assert stone_fails(out), "one black stone of twelve"
+            ruby = cfg | {"objects": [{"name": "gem_ruby", "mesh": "", "material": {"type": "gem"}}]}
+            out[stones] = planted["pink"]
+            assert stone_fails(out, ruby), "a ruby painted magenta"
+        finally:
+            R.piece_mask, R.seen_masks, R.object_masks, R.mesh_silhouette = saved
+
 
 if __name__ == "__main__":
     for f in [v for k, v in dict(globals()).items() if k.startswith("test_")]:

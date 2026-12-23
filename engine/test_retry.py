@@ -324,6 +324,22 @@ def test_render_after_the_checks(tmp):
     finally:
         J.step_render = orig
     assert drawn == [[2.0, 2.0, 2.0]], drawn
+    # a locket's STL is the cast state, lid laid 3 mm in front of the case: the pictures show it shut
+    lid = trimesh.creation.box((2, 2, 1))
+    lid.apply_translation((0, 0, 4))
+    trimesh.util.concatenate([trimesh.creation.box((2, 2, 1)), lid]).export(jd / 'a.stl')
+    (jd / J.RENDER_INPUT).write_bytes(pickle.dumps({'mesh': trimesh.creation.box(), 'gems': [], 'gold_colour': 'yellow',
+                                                    'karat': '18k', 'render_kwargs': None}))
+    built = [{'step': 'cad_build', 'status': 'ok', 'verdict': 'pass', 'seconds': 0, 'report': {'shut_mm': 3.0}}]
+    (jd / 'job_report.json').write_text(json.dumps(rep | {'steps': built + rep['steps'],
+                                                          'output': {'files': {'stl': 'a.stl'}}}))
+    drawn = []
+    J.step_render = lambda mesh, *a: (drawn.append(mesh.extents.tolist()), ([], {'renderer': 'blender', 'verdict': 'pass'}))[1]
+    try:
+        J.render_deferred(jd)
+    finally:
+        J.step_render = orig
+    assert drawn == [[2.0, 2.0, 2.0]], drawn
     (jd / 'job_report.json').write_text(json.dumps(rep))
     # catalogue renders that crash or miss a picture leave the check renders in place and keep the inputs for a resume
     (jd / J.RENDER_INPUT).write_bytes(pickle.dumps({'mesh': trimesh.creation.box(), 'gems': [], 'gold_colour': 'yellow',

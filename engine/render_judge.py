@@ -33,6 +33,7 @@ from PIL import Image
 from scipy import ndimage
 
 import judge as J
+import model_answer
 
 CATALOGUE, ACCEPTABLE, REJECT = "CATALOGUE", "ACCEPTABLE", "REJECT"
 VERDICTS = (CATALOGUE, ACCEPTABLE, REJECT)
@@ -380,16 +381,15 @@ class AnthropicRenderProvider:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
-        if usage := os.environ.get('JOB_PICTURE_USAGE'):               # engine/job_cost.py: paid for, whatever it says
-            with open(usage, 'a', encoding='utf-8') as f:
-                f.write(json.dumps(resp.usage.model_dump()) + '\n')
-        if resp.stop_reason == "refusal":
-            raise RuntimeError("render judge refused")
-        if resp.stop_reason == "schema_enforcement_failed":
-            raise RuntimeError("render judge gave an answer outside the rubric's form")
-        text = next(b.text for b in resp.content if b.type == "text")
-        return parse_render_judgment(json.loads(text), self.name)
+        def create(**request):
+            resp = self._client.messages.create(**request)
+            if usage := os.environ.get('JOB_PICTURE_USAGE'):           # engine/job_cost.py: paid for, whatever it says
+                with open(usage, 'a', encoding='utf-8') as f:
+                    f.write(json.dumps(resp.usage.model_dump()) + '\n')
+            return resp
+
+        return model_answer.ask(create, self.build_request(image, metal, has_stones),
+                                lambda text: parse_render_judgment(json.loads(text), self.name), "render judge")[0]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -560,7 +560,7 @@ MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do
 # test_render_check.py; the catalogue look (MATRIX_RANGES) stays an advisory until its reference calibration (#340).
 MATRIX_BLOCKING = {"fill_side", "bg_level"}
 MATRIX_LIMITS = {
-    "dark_share": (0.0, 0.50),  # black or unlit metal (correct pictures measured: 0.37 at most)
+    "dark_share": (0.0, 0.40),  # black or unlit metal (correct pictures measured: 0.37 at most)
     "metal_contrast": (0.12, 1.0),  # flat, reflectionless metal; a plate that faces the lens is calm, never even
     "noise": (0.0, 0.02),  # grain
     "outline": (0.60, 1.0),  # the piece is not in the picture
@@ -570,8 +570,6 @@ MATRIX_LIMITS = {
 MATRIX_HUE = {"yellow": (34.0, 50.0), "rose": (8.0, 34.0)}
 MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
 WHITE_SAT_MAX = 0.12  # rhodium white: any more colour is another metal
-
-
 # Each stone group of a view, on its own pixels, against the look it was ordered with (RJ-08). Floors are set well
 # under every library stone and real piece measured (analysis/RENDER_CHECK.md) and above a black, grey or pink one.
 STONE_MIN_PX = 30  # fewer pixels say nothing about a colour
@@ -581,11 +579,15 @@ STONE_NEUTRAL_MAX_SAT = 0.25  # a white, grey or black stone that reads coloured
 STONE_MIN_V = 0.15  # painted black
 STONE_CLEAR_MIN_V = 0.45  # a colourless transparent stone that reads grey
 STONE_MIN_SPREAD = 0.07  # V p95-p5: no facet and no highlight, one flat paint
+STONE_CLEAR_MIN_SPREAD = 0.10  # a colourless cut stone is never that even
+STONE_BLACK_V = 0.1
+STONE_BLACK_MAX = 0.10  # colourless transparent: share of the group's pixels that are black
+STONE_BLACK_ONE_MAX = 0.25  # the same of one stone (or one touching group): the medians do not see it
 
 
 def stone_failures(rgb: np.ndarray, mask: np.ndarray, look: dict) -> list[str]:
-    """rgb (0-1) inside `mask` against `look` (bench.finish.material of the stone). Judged per stone group: one wrong
-    stone among many good ones of its kind does not move the medians."""
+    """rgb (0-1) inside `mask` against `look` (bench.finish.material of the stone). Judged per stone group: one grey or
+    wrongly coloured stone among many of its kind does not move the medians; a black clear one is counted by itself."""
     if mask.sum() < STONE_MIN_PX:
         return []
     hue, sat, val = (x[mask] for x in _hsv(rgb))
@@ -609,8 +611,16 @@ def stone_failures(rgb: np.ndarray, mask: np.ndarray, look: dict) -> list[str]:
     floor = STONE_CLEAR_MIN_V if clear and not coloured else STONE_MIN_V
     if not dark and v < floor:
         fails.append(f"black or unlit: value {v:.2f} < {floor}")
-    if (clear or dark) and spread < STONE_MIN_SPREAD:
-        fails.append(f"flat: value spread {spread:.2f} < {STONE_MIN_SPREAD}")
+    least = STONE_CLEAR_MIN_SPREAD if clear and not coloured and not dark else STONE_MIN_SPREAD
+    if (clear or dark) and spread < least:
+        fails.append(f"flat: value spread {spread:.2f} < {least}")
+    if clear and not coloured and not dark:
+        black = rgb.max(-1) < STONE_BLACK_V
+        groups, n = ndimage.label(mask)
+        one = max((float(black[groups == i].mean()) for i in range(1, n + 1) if (groups == i).sum() > STONE_MIN_PX),
+                  default=0.0)
+        if black[mask].mean() > STONE_BLACK_MAX or one > STONE_BLACK_ONE_MAX:
+            fails.append(f"black in part: {float(black[mask].mean()):.2f} of all, {one:.2f} of one")
     return fails
 
 

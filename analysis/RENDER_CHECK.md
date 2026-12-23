@@ -24,7 +24,7 @@ saw metal, whatever their colour. Before, black or grey pixels dropped out of th
 | hue, yellow / rose | 34–50° / 8–34° | yellow 37–40, rose 25–31 (14k to 22k) | the other gold |
 | saturation, white | ≤ 0.12 | 0.02–0.05 | yellow or rose for white: ≥ 0.41 |
 | metal contrast | ≥ 0.12 | ≥ 0.129 (white solitaire from the front: little margin), next 0.24 (a flat pendant that faces the lens) | flat colour: 0 |
-| dark share | ≤ 0.50 | ≤ 0.13; 0.37 on a broad flat plate | black: 1.0; 65 % black: 0.65 |
+| dark share | ≤ 0.40 | ≤ 0.27 on a low view; 0.37 on a broad flat plate | black: 1.0; 65 % black: 0.65 |
 | noise | ≤ 0.02 | ≤ 0.004 | grain: ≥ 0.08 |
 | outline seen in the picture | ≥ 0.60 | ≥ 0.97 | empty frame: 0 |
 | piece seen by the camera | ≥ 0.97 | ≥ 0.999 | half a piece |
@@ -33,14 +33,20 @@ saw metal, whatever their colour. Before, black or grey pixels dropped out of th
 
 Each stone group is also measured on its own pixels against its library colour (`render_judge.stone_failures`):
 
-| Stones | Limit | Correct pictures (every library stone, six ring and pendant pieces) | Blocks |
+| Stones | Limit | Correct pictures | Blocks |
 |---|---|---|---|
 | coloured | hue within 30°, saturation ≥ 0.04 | within 21°, ≥ 0.06 | black, grey |
 | colourless, grey, black | saturation ≤ 0.25 | ≤ 0.11 | pink |
 | all but black | median value ≥ 0.15; colourless transparent ≥ 0.45 | ≥ 0.27; ≥ 0.56 | black; grey |
-| transparent and black | value spread ≥ 0.07 | ≥ 0.19 | flat paint |
+| black, and transparent coloured | value spread ≥ 0.07 | ≥ 0.19 | flat paint |
+| colourless transparent | value spread ≥ 0.10 | ≥ 0.25 | flat paint |
+| colourless transparent | black pixels ≤ 0.10 of the group, ≤ 0.25 of one stone | ≤ 0.003, ≤ 0.011 | one black stone among many |
 
-One wrong stone among many of its kind does not move the medians, and a red stone painted pink still passes.
+Correct pictures: every library stone on six ring and pendant pieces, and 32 views of four diamond pieces (black share
+measured on the diamonds only).
+
+Known gaps: among many stones of one kind, one that is grey or wrongly coloured (not black) does not move the medians;
+a red stone painted pink still passes.
 
 **Stones held.** A stone counts as held when it touches the metal or fills its own opening. The finger hole is not metal any more.
 A stone in front of the metal looks held in any picture, so the seats are measured in 3D by the final check, not here.

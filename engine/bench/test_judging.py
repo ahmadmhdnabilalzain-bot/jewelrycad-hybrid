@@ -143,6 +143,19 @@ def test_the_verdict_is_recorded_in_the_sign_off_and_a_wrong_count_is_refused():
                 raise AssertionError(f'{wrong} was accepted')
 
 
+def test_a_worst_thing_that_no_element_carries_refuses_the_reading():
+    """RJ-04: a reader saw damage at the back, wrote it as WORST and graded it UNSEEN, so no fault was counted."""
+    lines = ''.join(f'SAME | main | part {i} | p | b\n' for i in range(5)) + 'UNSEEN | minor | the back | p | a hole\n'
+    try:
+        judging.read(lines + 'WORST: close the hole in the back')
+    except ValueError as e:
+        assert 'WORST' in str(e)
+    else:
+        raise AssertionError('a reading with a named fault and none counted was taken')
+    assert judging.read(lines + 'WORST: nothing')['same_piece']
+    assert judging.read(lines.replace('SAME | main | part 0', 'WEAK | main | part 0') + 'WORST: deepen part 0')['same_piece']
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

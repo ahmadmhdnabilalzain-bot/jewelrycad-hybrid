@@ -6,11 +6,12 @@ import { Refusal } from "./http";
 import { closeCheckout } from "./payments";
 import { isStale } from "./jobs";
 import { canEmail, parseEmail, sendMail } from "./mail";
+import { offeredKinds } from "./kinds";
 import { parseSize, sizeKind, sizeWanted } from "./sizes";
 import { IMAGE_TYPES } from "./images";
 import { createJob, deleteJob, refOf, saveFile, updateJob } from "./store";
 import {
-  GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS,
+  GOLD_COLOURS, KARATS, WEIGHT_VERSIONS,
   type Analysis, type GoldColour, type Job, type Karat, type MainSize, type PieceType, type WeightVersion,
 } from "./types";
 
@@ -97,7 +98,7 @@ export function choose(job: Job, body: Record<string, unknown>): Promise<Job> {
 
 /** "That's not what it is": read the photo again, this time told what the piece is. */
 export function correctPiece(job: Job, piece: unknown): Promise<Job> {
-  const known = PIECE_TYPES.filter((p): p is Analysis["piece_type"] => p !== "auto");
+  const known = offeredKinds().filter((p): p is Analysis["piece_type"] => p !== "auto");
   return startStage(job.ref, (j) => {
     if (j.status !== "choose") throw new Refusal("This can't be changed right now.");
     const right = oneOf(piece, known, "Please choose what kind of piece it is.");

@@ -21,7 +21,7 @@ VERSIONS = {'recommended': ('standard', ''), 'lightest': ('lightweight', 'lighte
 DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
-               'earrings': 'earring'}
+               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
 PRESET = 'final'          # what the delivery's report names: the hero's preset; the other views are 3000 px (RJ-01)
 SAME_MM, SAME_G = 0.05, 0.01
 
@@ -99,6 +99,10 @@ def _signed_off(job_dir: Path) -> tuple[Path, dict]:
     rep = _read(attempt / 'handover.json')
     if rep.get('accepted') is not True:
         raise NotDeliverable('the hand-over was not accepted')
+    said = attempt / 'reading.yaml'
+    if said.is_file() and 'locket' in said.read_text(encoding='utf-8').lower() and not rep.get('shut_mm'):
+        raise NotDeliverable('a locket is cast with its lid laid clear of the case, and this hand-over records no shut_mm: '
+                             'it cannot be checked or pictured shut')
     return attempt, rep
 
 
@@ -126,8 +130,13 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
+    mesh = trimesh.load(stl, force='mesh')
+    if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
+        from cad import locket
+        mesh = locket.shut(mesh, rep['shut_mm'])
+
     def draw():
-        R.render_job(trimesh.load(stl, force='mesh'), R.stones_from_manifest(manifest), out,
+        R.render_job(mesh, R.stones_from_manifest(manifest), out,
                      metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
                      invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
 

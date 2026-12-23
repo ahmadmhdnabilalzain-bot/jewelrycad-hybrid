@@ -60,23 +60,34 @@ elements:
 BUILD = """import importlib.util
 from dataclasses import replace
 
+from bench import sizes
+
 _spec = importlib.util.spec_from_file_location('rg230', {example!r})
 m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
 
 def build(photo, light=False):
+    for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
+        sizes.size(name)
     if light:
         band = m.wires.RingBand
         m.wires.RingBand = lambda bore, **k: band(bore, **k | {{'thickness': 0.9, 'back_thickness': 0.95}})
     return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
-VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': ''}
+SIZES = """
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.0, source: photo}
+- {name: target weight, g: 5.0, source: photo}
+- {name: stone, mm: 1.5, source: photo}
+- {name: bezel wall, mm: 0.4, source: photo}
+"""
+VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': '', 'models': []}
 
 
 def photo(to: Path) -> Path:
-    """The example's photo: the left half of its committed sheet (bench.look.sheet pastes it at 980/2212), cut out."""
-    half = Image.open(RG230 / 'sheet.jpg').convert('RGB').crop((10, 48, 990, 1040))
+    """The example's photo, stood in for by our own render of it from the photo's camera (980 px of its 2212), cut out."""
+    half = Image.open(RG230 / 'own_render.png').convert('RGB')
     im = np.asarray(half.resize((2212, round(992 * 2212 / 980)), Image.LANCZOS))
     alpha = ((im.min(2) < 243) & (im.max(2) > 30)).astype(np.uint8) * 255
     Image.fromarray(np.dstack([im, alpha]), 'RGBA').save(to)
@@ -92,6 +103,7 @@ def handed_over(root: Path) -> Path:
     order = {k: v for k, v in order.items() if k in ORDER_FIELDS}
     (job / 'bench/build.py').write_text(BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
     (job / 'bench/reading.yaml').write_text(READING, encoding='utf-8')
+    (job / 'bench/sizes.yaml').write_text(SIZES, encoding='utf-8')
     shop = Workshop(job / 'bench', sandbox=False)
     hand_over = Handover(shop, job / 'photo.png', order, job / 'handover', lambda *a: VERDICT)
     rep = hand_over('the worked example, for the adapter test')
@@ -600,6 +612,7 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     try:
         write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
                  ('write', {'path': 'reading.yaml', 'text': READING}),
+                 ('write', {'path': 'sizes.yaml', 'text': SIZES}),
                  ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
         first, out = build_run(root, 'first', Scripted(write, None))
         assert out['report']['status'] == 'finalizing', (out, first.finished)

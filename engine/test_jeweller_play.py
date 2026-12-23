@@ -4,6 +4,7 @@ files, the same checker and the same handed-over folder. Only the pictures of th
     PYTHONPATH=engine python engine/test_jeweller_play.py
 """
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
@@ -45,7 +46,8 @@ def readers(job: Path, stop: threading.Event, answered: list):
         for ask in sorted(job.glob('readers/ask_*')):
             if (ask / 'prompt.md').is_file() and not (ask / 'answer.json').exists():
                 assert list(ask.glob('picture_*')), ask
-                text = json.dumps({'elements': SIX, 'worst': 'nothing', 'workmanship': 'nothing'})
+                six = [SIX[0] | {'build': f'b, as reader {len(answered)} saw it'}, *SIX[1:]]   # RJ-07: one answer twice is one reader
+                text = json.dumps({'elements': six, 'worst': 'nothing', 'workmanship': 'nothing'})
                 assert run('answer', ask, '-', stdin=text)[0] == 0
                 answered.append((ask / 'prompt.md').read_text(encoding='utf-8'))
         time.sleep(.1)
@@ -61,7 +63,7 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             job = a_job(Path(d))
             pages = (job / 'pages.md').read_text(encoding='utf-8')
             assert 'hand_over' in pages and 'inner diameter mm: 17.35' in pages
-            for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('lessons.yaml', '[]\n')):
+            for name, text in (('build.py', at.LIGHT_BUILD % 17.35), ('reading.yaml', at.READING), ('sizes.yaml', at.SIZES), ('lessons.yaml', '[]\n')):
                 code, said = run(job, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))
                 assert code == 0, said
             code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
@@ -81,6 +83,32 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
     finally:
         stop.set()
         look.beside_photo, look.matt = real, matt
+
+
+def test_a_start_names_its_photo_and_its_clock_cannot_be_reset():
+    with tempfile.TemporaryDirectory() as d:
+        job = a_job(Path(d))
+        info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
+        assert info['photo_sha256'] == hashlib.sha256((Path(d) / 'sent.png').read_bytes()).hexdigest(), info
+        code, said = run('start', job, '--photo', Path(d) / 'sent.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code != 0 and 'already' in said, said
+        assert json.loads((job / 'play.json').read_text(encoding='utf-8')) == info
+
+
+def test_a_refused_photo_leaves_a_job_that_can_be_counted():
+    """No background declines a job at the start (the founder's row 50); the session declines a photo it cannot read, and
+    that answer is on disk with the job's clock and photo."""
+    with tempfile.TemporaryDirectory() as d:
+        Image.effect_noise((600, 600), 90).convert('RGB').save(Path(d) / 'noise.png')
+        job = Path(d) / 'job'
+        code, said = run('start', job, '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code == 0, said
+        assert run(job, 'write', '-', stdin=json.dumps({'path': 'lessons.yaml', 'text': '[]\n'}))[0] == 0
+        code, said = run(job, 'stop', json.dumps({'reason': 'photo', 'needed': 'a sharp photo'}))
+        assert 'closed' in said, (code, said)
+        assert json.loads((job / 'play.json').read_text(encoding='utf-8'))['photo_sha256']
+        result = json.loads((job / 'result.json').read_text(encoding='utf-8'))
+        assert result['status'] == 'needs_better_photo' and result['needed'] == 'a sharp photo', result
 
 
 def test_the_session_is_held_to_the_agents_limits():
@@ -107,6 +135,7 @@ def test_one_blender_stays_open_between_commands_until_the_job_ends():
         folder = d / 'job'
         play.main(['start', str(folder), '--photo', str(d / 'ring.png'), '--kind', 'ring', '--diameter', '17.35'])
         (folder / 'bench' / 'build.py').write_text(at.BUILD % 17.35)
+        (folder / 'bench' / 'sizes.yaml').write_text(at.SIZES)
         bench = live.Bench(folder / 'bench' / 'live', folder / 'bench_live')
         try:
             assert play.main([str(folder), 'bench_look']) == 0

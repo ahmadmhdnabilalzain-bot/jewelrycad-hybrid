@@ -62,6 +62,33 @@ Before casting: stone volume inside metal (a printed seat must take the stone), 
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
 
+## A row of large stones across a ring (`cad.row_head`)
+Three-stone, five-stone and the like, on a finger. Two constructions: `RH.SHARED` (claws shared between neighbours,
+the stones follow the finger) and `RH.BAR` (stones level on a straight block with a rim each side and a bead pair in
+every gap; its end stones must stay over the finger). Give the photo's count and each stone's size along the row,
+then across it. From `engine/`:
+
+    from cad import plan as P, quality as Q, row_head as RH
+
+    lay = RH.fitted(RH.SHARED, 'round', 3, 5.5, 5.5, id_mm=17.32)     # cut, count, mm along, mm across
+    asm = RH.ring(lay, band_w=2.1, band_t=1.7, karat=18)              # plain half-round band + the row
+    metal = P.union(asm)
+    report = Q.stone_checks(metal, asm.stones(), expected=3)          # report['pass'], report['problems']
+    mesh = P.to_mesh(asm)                                             # Piece.metal
+    stones = [s.to_export() for s in asm.stones()]                    # Piece.stones
+    if lay.note:
+        print(lay.note)                                               # smaller than asked: say so in the notes
+
+`fitted` keeps the count. Stones that would run too far round the finger step down, and `lay.note` says from what to
+what. A row nothing can fit raises `PlanGap`. On a band of your own, make its path with `RH.carry` and pass it to
+`RH.build`. Small stones round a band are pave (`seats.pave_field`), not this.
+
+A half or full eternity in a channel (two walls, the table flush with them) is `engine/channel_band.py`:
+
+    import channel_band
+    metal, stones, report = channel_band.build(17.32, 'round', 2.0, 2.0, 9, False, karat=18)   # True: all round
+    assert report['solid']                             # report['stones'] and report['wall_mm'] say what was made
+
 ## Pave on sculpted skin
 Tool: `bench.pave` (its first page shows the run). For every coat of stones on clay: animal, cheek, snout, petal, dome.
 Flat plates, bands and straight rows on a band stay with `seats.pave_field` and `cad/rows.py`.
@@ -87,7 +114,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    next size of the field down (`resized` in the report), so give `sizes` under the seen one (`fillers`). A clicked stone
    that is still lost or past `gives_mm` is in `problems`, and travels on the stones: the sign-off fails the piece.
    **Every stone of the photo clicked (or from `find_stones`): `fill=False`.** The default sets fillers in every open
-   place, stones the photo may not show (`stones` minus `laid_as_seen` in the report).
+   place, stones the photo may not show. The report names every stone that was not clicked in `added` (place, size, field,
+   why) and counts them in `added_count`: look at each against the photo, or lay with `fill=False`.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
@@ -252,6 +280,56 @@ its middle is within half a stone of a counted one.
 | white on white, washed out (two fields) | 5 + 6 | refused | - |
 
 94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
+
+**"None found, look yourself" is not "no stones".** Then mark them by hand, and likewise a missed stone, a lone large
+stone on white metal, and a field whose circles do not sit on its stones:
+
+    stones_on_photo.enlarged(rgba, outline).save('big.png')          # look: the grid is labelled in photo pixels
+    found = stones_on_photo.marked(rgba, outline, [[(x1, y1), (x2, y2)], ...])     # the two ends of each long axis
+    stones_on_photo.over_photo(rgba, found, outline).save('over.png')  # look: every stone ringed, on its girdle
+
+`found` is used like the finder's (`seen_mm`, `bench.stones_compare`). Mark the girdle, not the seat or a white rim round
+it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
+
+**Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), `places=` (where the stones' middles sit, from `clay.pick` or the camera's
+rays onto their plane: a slanted picture shortens the pitch, rg193 read 22 % low without), and per stone, where it shows, `table=` (two
+ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). Always give `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml): each covers
+part of the girdle, so the size is then always flagged. The mark is never overruled. In a row the pitch less the
+gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
+table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
+`doubt` says "size uncertain: A to B mm" and the size stays as marked. Only where all agree does a melee size within
+0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
+`start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
+
+**Not accurate enough to order by.** A blind reader, 7 rendered white pieces, 44 stones: size within 10 % on 18
+(12 by the edge alone), median error 11 %, worst 27 %; the rule's last form was set after these marks. The flag and the question to the customer are the result, not the number.
+
+The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
+
+| Photos | Stones | Found | Missed | False |
+|---|---|---|---|---|
+| 9 the limits were set on (and an empty mount) | 38 | 37 | 1 | 8 |
+| 9 they were not (2 with no stones) | 38 | 19 | 19 | 0 |
+
+The second row is the one to expect on a new photo: whole fields are sometimes refused (a halo, a tilted flower).
+
+- **One or two lone stones are found on yellow and rose gold only**, by their colour. Not on white metal, and a square
+  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large). So a size read by
+  colour says "rim not certain" and `seen_mm` gives no number for a lone stone, only the most it can be. White-metal
+  fields say "rim not certain" too.
+- **A lone large stone on white metal is never read as one stone.** Its facets are refused when they match poorly
+  (median confidence under 0.85, a bar set on two photos); a few small ones can still come through. Count the circles
+  on `over_photo` against the stones you see.
+
+**How true hand marks are** (renders of rg158 and N7, sizes known; a render is cleaner than a photo). Yellow gold, the
+reader alone: 10 of 10, disc size -2 to -8%, `upto_px` -1 to +6%. White metal, the reader: 0 of 10, all refused; by hand:
+claws over the girdle read 10% small (worst 12%), a white seat read as stone 23% large (worst 26%). On white metal take
+the size from the order, and mark only to say where the stones are.
+- Pale and rose gold are read relative to the metal's colour, with a higher bar against glints.
+- **Its size in mm is a reading, not the order's size.** Where claws or a tilt hide the rim it gives a range in `why`
+  ("sizes read A px, up to B px"): the disc that fits, and the widest arc that shows (`upto_px`). The designer's sizes
+  fell inside on three pieces: 0.91 to 0.94 for 0.90, 1.03 to 1.19 for 1.05, 1.40 to 1.60 for 1.6. Take the size from
+  the order; without one, compare with the seat or cup round the stone. Scale from the fitted ring camera.
 
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,

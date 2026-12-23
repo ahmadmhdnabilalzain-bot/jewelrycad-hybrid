@@ -204,6 +204,13 @@ def last_report(steps, name):
     return rep if isinstance(rep, dict) else {}
 
 
+def pictured(steps, mesh):
+    """The piece as it is worn, for the pictures, the comparison and the quality checks: a locket is cast with its lid
+    laid clear of its case (cad_build's shut_mm) and shown shut. Every other piece is shown as cast."""
+    dz = last_report(steps, 'cad_build').get('shut_mm')
+    return module('cad.locket').shut(mesh, dz) if dz else mesh
+
+
 def _verdict_of(rep):
     """A step's own verdict; no verdict is a pass, a word this list does not know ('skip') is a warning, not a pass."""
     if not isinstance(rep, dict) or rep.get('verdict') is None:
@@ -276,8 +283,8 @@ def step_preprocess(photo, job_dir, pre=None):
         return (out, pre.mask), {**pre.info, 'file': 'input/preprocessed.png', 'from': 'photo_gate'}
     P = module('preprocess')
     if P is None:  # STUB until PR #31 merges: the photo goes on as it is, and the mask is "not background-white"
-        from PIL import Image
-        im = Image.open(photo).convert('RGB')
+        from PIL import Image, ImageOps
+        im = ImageOps.exif_transpose(Image.open(photo)).convert('RGB')
         im.save(out)
         a = np.asarray(im, float) / 255
         mask = a.min(2) < 0.92
@@ -1378,7 +1385,7 @@ def cast_bodies(steps) -> int:
 def handwork(steps) -> list:
     """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
     FN = _need('factory_notes', 'main')
-    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
+    notes = [n for step in ('cad_build', 'texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
     return list(dict.fromkeys(FN.plain_warning(str(n)) for n in notes))
 
 
@@ -1496,7 +1503,10 @@ def _render_saved(job_dir, step) -> dict:
     report = json.loads((job_dir / 'job_report.json').read_text())
     steps = Steps()
     stl = (report.get('output', {}).get('files') or {}).get('stl')  # draw what was delivered; a job that wrote none keeps its mesh
-    mesh = trimesh.load(job_dir / stl, force='mesh') if stl else a['mesh']
+    built = Steps()
+    built.records = report.get('steps', [])
+    # a saved mesh is already shut; the STL is as cast
+    mesh = pictured(built, trimesh.load(job_dir / stl, force='mesh')) if stl else a['mesh']
     renders = steps.run('render', step, mesh, a['gems'], job_dir, a['gold_colour'], a['karat'],
                         a['render_kwargs'], a.get('inlays', ()),  # a folder saved before the fills were kept has none
                         required=False, module_name='render')
@@ -2166,7 +2176,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         C = module('cad.compare')
         still, asked = [], module('changes').on_purpose(plan)
         for rnd in range(C.ROUNDS + 1 if C else 0):
-            res = steps.run(f'compare_{rnd}', step_compare, built[0], built[1], photo, job_dir, design, rnd, judge,
+            res = steps.run(f'compare_{rnd}', step_compare, pictured(steps, built[0]), built[1], photo, job_dir, design, rnd, judge,
                             colour, karat, category, asked, required=False, module_name='cad.compare')
             if not res:
                 break  # pending (the session answers), skipped or failed: the build stands as it is
@@ -2407,7 +2417,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring', int(karat.rstrip('k')),
                          stone_rows, stone_type, module_name='castability')
         if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
-            steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, required=False,
+            steps.run('quality', step_quality, pictured(steps, mesh), gems, karat,
+                      {**cad_info, 'cad_mesh': pictured(steps, cad_info['cad_mesh'])}, cast, required=False,
                       module_name='cad.quality')
         if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find);
             # its seats are exactly its placements (graded by the quality gate: floating, missing seats), so the
@@ -2451,11 +2462,12 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             renders = steps.run('render', _skip_render, doomed, required=False, module_name='render')
         elif render:  # drawn from the written file: what the customer gets, not the mesh in memory
             stl = (files or {}).get('stl')
-            renders = steps.run('render', step_render, trimesh.load(stl, force='mesh') if stl else mesh, gems, job_dir,
-                                colour, karat, render_kwargs, inlay_solids, required=False, module_name='render')
+            written = trimesh.load(stl, force='mesh') if stl else mesh
+            renders = steps.run('render', step_render, pictured(steps, written), gems, job_dir, colour, karat,
+                                render_kwargs, inlay_solids, required=False, module_name='render')
         else:  # retry.guarded_job renders it once every other check passed (#361)
-            renders = steps.run('render', step_defer_render, mesh, gems, job_dir, colour, karat, render_kwargs, inlay_solids,
-                                required=False, module_name='render')
+            renders = steps.run('render', step_defer_render, pictured(steps, mesh), gems, job_dir, colour, karat,
+                                render_kwargs, inlay_solids, required=False, module_name='render')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
         # the claim is the delivered file's (export read it back), not the in-memory mesh's index topology
         integ = next((r['report'].get('stl_integrity') for r in reversed(steps.records)

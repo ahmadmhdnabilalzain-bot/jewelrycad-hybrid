@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import time
+import warnings
 from dataclasses import dataclass, field
 
 import manifold3d as m3d
@@ -47,6 +48,8 @@ STEP_MM = .6                     # no cage point moves further than this in one 
 SAMPLE_MM = .2                   # trace points are spaced this far apart
 MASK_PX = 1600                   # the silhouette is drawn no larger than this
 MARK_WEIGHT, REF_WEIGHT = 1.0, .25
+PUSH_WALL = 3                    # a push stops this many walls short of the far side: smoothing thins what is left
+HOLD_SHARE = .95                 # an edit that would fold is taken to this share of the last step that does not
 ONE_WAY_DEG = 25.0               # photos whose lines of sight differ by less than this do not show depth
 
 
@@ -66,10 +69,43 @@ class Cage:
     rings: list = field(default_factory=list)       # the loft's ring names, in order along it
     part: list = field(default_factory=list)        # per point: the name it is reported under
     sharp: dict = field(default_factory=dict)
+    patches: dict = field(default_factory=dict)     # name of an extruded loop -> the faces inside it
+    held: list = field(default_factory=list)        # words: the edits taken only as far as the cage could go
+    sizes: list = field(default_factory=list)       # (unit axis, mm) that stay through every fit
 
     def copy(self) -> Cage:
         return Cage(self.V.copy(), self.F.copy(), self.normal, {k: list(v) for k, v in self.names.items()},
-                    set(self.closed), list(self.rings), list(self.part), dict(self.sharp))
+                    set(self.closed), list(self.rings), list(self.part), dict(self.sharp),
+                    {k: list(v) for k, v in self.patches.items()}, list(self.held), list(self.sizes))
+
+    # ------------------------------------------------------------------------------------------ held sizes
+
+    def hold(self, axis, mm: float) -> None:
+        """Make the whole form `mm` long along `axis` ('x', 'y', 'z' or a direction) and keep it so through every fit:
+        a width the trade knows, a depth from a second view, a size from the order. No photo can move it."""
+        a = np.asarray({'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[axis] if isinstance(axis, str) else axis, float)
+        a = a / np.linalg.norm(a)
+        if self.normal is not None and 1e-6 < abs(a @ self.normal) < 1 - 1e-6:
+            raise ValueError('hold an axis along the mirror normal or square to it: a slanted one breaks the mirror')
+        self.sizes = [(b, v) for b, v in self.sizes if abs(a @ b) < 1 - 1e-6] + [(a, float(mm))]
+        matrix = self.surface(FIT_LEVEL)[1]
+        self.V = self._sized(matrix, self.V)[0]
+
+    def _sized(self, matrix, *more):
+        """`more` point sets, scaled as it takes for the surface of the first to have the held sizes."""
+        sets = list(more)
+        for a, mm in self.sizes:
+            along = (matrix @ sets[0]) @ a
+            middle, k = (along.max() + along.min()) / 2, mm / np.ptp(along)
+            sets = [V + np.outer((k - 1) * (V @ a - middle), a) for V in sets]
+        return sets
+
+    # ------------------------------------------------------------------------------------------ folds
+
+    def _hold_back(self, what: str, parts, asked: float, got: float) -> None:
+        words = f'{what}: held at {got:.2f} of {asked:.2f} mm, more turns a face over at {", ".join(parts)}'
+        self.held.append(words)
+        warnings.warn(words, stacklevel=3)
 
     # ------------------------------------------------------------------------------------------ names and the mirror
 
@@ -126,17 +162,37 @@ class Cage:
     def move(self, name: str, mm) -> None:
         """Move a loop by `mm`. With a mirror, the other side moves as its mirror image."""
         mm = np.asarray(mm, float)
-        ids = self.loop(name)
+        ids = self._carried(name)
+        to = self.V.copy()
         if self.normal is None:
-            self.V[ids] += mm
+            to[ids] += mm
         elif f'{name}~' in self.names:
-            self.V[ids] += mm
-            self.V[self.names[f'{name}~']] += self._reflect(mm)
+            to[ids] += mm
+            to[self._carried(f'{name}~')] += self._reflect(mm)
         else:
             side = self.V[ids] @ self.normal
             on = np.abs(side) < 1e-9
             flat = mm - (mm @ self.normal) * self.normal
-            self.V[ids] += np.where(on[:, None], flat, np.where(side[:, None] > 0, mm, self._reflect(mm)))
+            to[ids] += np.where(on[:, None], flat, np.where(side[:, None] > 0, mm, self._reflect(mm)))
+        share, bad = _room(lambda f: _flipped(self.V, self.V + f * (to - self.V), self.F))
+        if share < 1:
+            asked = float(np.linalg.norm(mm))
+            self._hold_back(f'move {name}', self._parts_of(bad), asked, share * asked)
+        self.V = self.V + share * (to - self.V)
+
+    def _carried(self, name: str) -> list[int]:
+        """A loop's points and, for a feature, all that was cut inside it afterwards."""
+        ids = set(self.loop(name))
+        if inside := set(self.patches.get(name, ())):
+            later = list(self.patches)[list(self.patches).index(name):]
+            for key in later:
+                if set(self.patches[key]) <= inside:
+                    ids |= set(self.names[key])
+            ids |= {int(v) for n in inside for v in self.F[n] if v >= 0}
+        return sorted(ids)
+
+    def _parts_of(self, faces) -> list[str]:
+        return sorted({self.part[int(v)] for f in faces for v in self.F[f] if v >= 0})
 
     def crease(self, name: str, sharpness: float = S.CREASE_SHARPNESS) -> None:
         """A crisp edge along a loop (0 makes it smooth again)."""
@@ -166,6 +222,9 @@ class Cage:
                     part.append(name)
             faces[i] = np.array([a0, mid[a0, b0], mid[a1, b1], a1])
             faces.append(np.array([mid[a0, b0], b0, b1, mid[a1, b1]]))
+            for inside in self.patches.values():
+                if i in inside:
+                    inside.append(len(faces) - 1)
         self.V, self.F, self.part = np.array(V), np.array(faces), part
         halves = {tuple(sorted(e)): m for e, m in mid.items()}
         for e, m in halves.items():
@@ -186,30 +245,41 @@ class Cage:
     def _pairs_of(ids, closed):
         return list(zip(ids, ids[1:] + ids[:1] if closed else ids[1:]))
 
-    def extrude(self, a: str, b: str, cols, by=(0, 0, 0), shrink: float = 0.0, name: str = 'patch') -> None:
-        """The faces between rings `a` and `b` from column cols[0] to cols[1], moved by `by` mm and shrunk towards their
-        middle by `shrink` (0 to 1). Their new rim is the loop `name`; with a mirror the other side does the same."""
-        i, j = sorted((self.rings.index(a), self.rings.index(b)))
-        around = len(self.loop(self.rings[i]))
-        columns = [(cols[0] + k) % around for k in range((cols[1] - cols[0]) % around + 1)]
-        wanted = {self.loop(r)[c] for r in self.rings[i:j + 1] for c in columns}
-        patch = [n for n, f in enumerate(self.F) if f[3] >= 0 and set(map(int, f)) <= wanted]
-        if len(patch) != (j - i) * (len(columns) - 1) or not patch:
-            raise ValueError(f'the faces from {a!r} to {b!r}, columns {cols}, are not whole any more: inset them first')
+    def extrude(self, a: str, b: str | None = None, cols=None, by=(0, 0, 0), shrink: float = 0.0, name: str = 'patch',
+                out: float = 0.0) -> None:
+        """The faces between rings `a` and `b` from column cols[0] to cols[1], or (without `b`) the faces inside the loop
+        `a` of an earlier extrude: moved by `by` mm and `out` mm away from the form (below 0: into it), and shrunk towards
+        their middle by `shrink` (0 to 1). Their new rim is the loop `name`; with a mirror the other side does the same."""
+        if b is None:
+            if a not in self.patches:
+                raise ValueError(f'no patch {a!r}: extrude or inset one first')
+            what, patch = repr(a), self.patches[a]
+        else:
+            what = f'the faces from {a!r} to {b!r}, columns {cols}'
+            i, j = sorted((self.rings.index(a), self.rings.index(b)))
+            around = len(self.loop(self.rings[i]))
+            columns = [(cols[0] + k) % around for k in range((cols[1] - cols[0]) % around + 1)]
+            wanted = {self.loop(r)[c] for r in self.rings[i:j + 1] for c in columns}
+            patch = [n for n, f in enumerate(self.F) if f[3] >= 0 and set(map(int, f)) <= wanted]
+            if len(patch) != (j - i) * (len(columns) - 1) or not patch:
+                raise ValueError(f'{what}, are not whole any more: extrude the loop inside them by its name')
         twin = self.twins()
-        verts = sorted({int(v) for n in patch for v in self.F[n]})
+        verts = sorted({int(v) for n in patch for v in self.F[n] if v >= 0})
         mirror_verts = {int(twin[v]) for v in verts}
         two = mirror_verts != set(verts)
         if two and mirror_verts & set(verts):
-            raise ValueError(f'columns {cols} cross the mirror plane unevenly: give them the same on both sides')
-        by = np.asarray(by, float)
+            raise ValueError(f'{what} cross the mirror plane unevenly: give them the same on both sides')
+        away = S.poly_normals(self.V, self.F[patch])[1].sum(0)
+        away /= np.linalg.norm(away)
+        by = np.asarray(by, float) + out * away
         if not two and self.normal is not None:
             by = by - (by @ self.normal) * self.normal
-        new_at = self.V[verts] + by + shrink * (self.V[verts].mean(0) - self.V[verts])
+        step = by + shrink * (self.V[verts].mean(0) - self.V[verts])
+        new_at = self.V[verts] + self._room_for(name, patch, verts, step, away) * step
         sides = [(patch, verts, new_at, name)]
         if two:
             images = {tuple(sorted(int(twin[v]) for v in self.F[n])) for n in patch}
-            other = [n for n, f in enumerate(self.F) if f[3] >= 0 and tuple(sorted(map(int, f))) in images]
+            other = [n for n, f in enumerate(self.F) if tuple(sorted(map(int, f))) in images]
             sides.append((other, [int(twin[v]) for v in verts], self._reflect(new_at), f'{name}~'))
         V, F, part = list(self.V), [f.copy() for f in self.F], list(self.part)
         loops = {}
@@ -233,14 +303,86 @@ class Cage:
             while len(walk) < len(rim):
                 walk.append(rim[walk[-1]])
             loops[label] = [new[v] for v in walk]
+            self.patches[label] = list(faces)
         self.V, self.F, self.part = np.array(V), np.array(F), part
         for label, ids in loops.items():
             self.names[label] = ids
             self.closed.add(label)
 
+    def _room_for(self, name: str, patch, verts, step, away) -> float:
+        """The share of `step` the patch can take: no face of it turns over, and pushed into the form it stops a wall
+        short of the far side."""
+        def turned(f):
+            V = self.V.copy()
+            V[verts] += f * step
+            return _flipped(self.V, V, self.F[patch])
+        share, bad = _room(turned)
+        parts = [name]
+        deep = float(np.max(-(step @ away)))
+        if deep > 1e-9:
+            rest = [f for f in self.F if not set(map(int, f)) & set(verts)]
+            tris = self.V[np.array([t for f in rest for t in ([f[:3]] if f[3] < 0 else [f[:3], f[[0, 2, 3]]])])]
+            nearest = min((_ray_hit(self.V[v], -away, tris) for v in verts), default=math.inf)
+            share = min(share, max(nearest - PUSH_WALL * WALL_MM, 0) / deep)
+        if share < 1:
+            asked = float(np.linalg.norm(step, axis=1).max())
+            self._hold_back(f'extrude {name}', parts, asked, share * asked)
+        return share
+
     def inset(self, a: str, b: str, cols, by: float = .3, name: str = 'inset') -> None:
         """Faces shrunk within themselves: a new loop inside them, for an eye or a nostril."""
         self.extrude(a, b, cols, shrink=by, name=name)
+
+    # ------------------------------------------------------------------------------------------ features of a face
+    # Each is cut into the faces between rings `a` and `b`, columns `cols`; its size is in mm, `name` is the loop a
+    # traced line follows, and with a mirror both sides get it. Shapes after agent/skills/figures.md.
+
+    def ridge(self, a: str, b: str, cols, out: float = .6, name: str = 'ridge', crease: float = 2.0) -> None:
+        """A raised form with an edge: brow ridge, lock of a mane; `crease` 0 for a cheek."""
+        self.extrude(a, b, cols, shrink=.25, out=out, name=name)
+        self.crease(name, crease)
+
+    def hollow(self, a: str, b: str, cols, depth: float = .6, name: str = 'hollow', opening: float = .3,
+               pointed: float = 0.0) -> None:
+        """A sunk form behind a crisp rim `name` with a floor `name_floor`: a nostril, a mouth between parted lips (a strip
+        one column wide)."""
+        self.inset(a, b, cols, by=opening, name=name)
+        if pointed:
+            self._point(a, b, name, pointed)
+        self.crease(name)
+        self.extrude(name, shrink=.15, out=-depth, name=f'{name}_floor')
+
+    def eye(self, a: str, b: str, cols, depth: float = .7, ball: float = .5, name: str = 'eye') -> None:
+        """An eye: the lid's rim `name`, a socket `name_floor` `depth` deep, and in it a round ball `name_ball` standing
+        `ball` mm off the floor, the socket's corners left open."""
+        self.hollow(a, b, cols, depth=depth, name=name, pointed=.7)
+        self.extrude(f'{name}_floor', shrink=.3, out=ball, name=f'{name}_ball')
+
+    def _point(self, a: str, b: str, name: str, share: float) -> None:
+        """Narrow a rim towards its two ends along the form (from ring `a` to ring `b`): an almond, not a box."""
+        along = self.V[self.loop(b)].mean(0) - self.V[self.loop(a)].mean(0)
+        to = self.V.copy()
+        for key in (name, f'{name}~'):
+            if key not in self.names:
+                continue
+            ids = self.names[key]
+            rim = self.V[ids] - self.V[ids].mean(0)
+            u = along / np.linalg.norm(along)
+            away = S.poly_normals(self.V, self.F[self.patches[key]])[1].sum(0)
+            across = np.cross(away, u)
+            across /= np.linalg.norm(across)
+            t = rim @ u / np.abs(rim @ u).max()
+            to[ids] -= np.outer(share * t ** 2 * (rim @ across), across)
+        room = _room(lambda f: _flipped(self.V, self.V + f * (to - self.V), self.F))[0]
+        self.V = self.V + room * (to - self.V)
+
+    def ear(self, a: str, b: str, cols, height_mm: float = 2.0, depth: float = .8, name: str = 'ear') -> None:
+        """An ear standing `height_mm` out: its root `name`, its rim `name_rim`, its hollow `name_floor`."""
+        self.extrude(a, b, cols, shrink=.3, out=height_mm, name=name)           # it tapers to its tip
+        self.crease(name, 1.0)
+        self.extrude(name, shrink=.35, name=f'{name}_rim')              # a rim that casts
+        self.crease(f'{name}_rim')
+        self.extrude(f'{name}_rim', shrink=.15, out=-depth, name=f'{name}_floor')
 
     # ------------------------------------------------------------------------------------------ the surface
 
@@ -314,6 +456,39 @@ class Cage:
         if solid.status() != m3d.Error.NoError:
             raise ValueError(f'the cage is not one closed solid: {solid.status().name}')
         return solid
+
+
+def _flipped(was: np.ndarray, now: np.ndarray, F: np.ndarray) -> np.ndarray:
+    """The faces that look the other way after a change."""
+    return np.flatnonzero((S.poly_normals(was, F)[1] * S.poly_normals(now, F)[1]).sum(1) < 0)
+
+
+def _room(turned) -> tuple[float, np.ndarray]:
+    """(share of a change that can be taken without a face turning over, the faces the whole change would turn)."""
+    bad = turned(1.0)
+    if not len(bad):
+        return 1.0, bad
+    low, high = 0.0, 1.0
+    for _ in range(20):
+        mid = (low + high) / 2
+        low, high = (low, mid) if len(turned(mid)) else (mid, high)
+    return HOLD_SHARE * low, bad
+
+
+def _ray_hit(origin, direction, tris: np.ndarray) -> float:
+    """Distance along a unit ray to the nearest triangle ahead, or inf (Moeller-Trumbore)."""
+    e1, e2 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    p = np.cross(direction, e2)
+    det = (e1 * p).sum(1)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+    t = origin - tris[:, 0]
+    u = (t * p).sum(1) * inv
+    q = np.cross(t, e1)
+    v = (q @ direction) * inv
+    dist = (q * e2).sum(1) * inv
+    hit = ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (dist > 1e-6)
+    return float(dist[hit].min()) if hit.any() else math.inf
 
 
 def loft(rings, up, around: int = 12, mirror: str | None = None) -> Cage:
@@ -549,6 +724,7 @@ class Report:
     not_seen: dict                  # part -> words: what the photos could not tell
     moved_mm: float                 # the furthest a cage point moved
     seconds: float
+    held: list = field(default_factory=list)        # words: held sizes, and where the fold limit stopped the fit
 
     def __str__(self) -> str:
         rows = [f'fit: {self.seconds:.0f} s, cage moved up to {self.moved_mm:.2f} mm',
@@ -556,6 +732,7 @@ class Report:
         for name, e in self.parts.items():
             rows.append(f'{name:<16}{e.before_rms:>10.2f}/{e.before_max:<7.2f}{e.after_rms:>10.2f}/{e.after_max:<7.2f}')
         rows += [f'{name}: {words}' for name, words in self.not_seen.items()]
+        rows += self.held
         return '\n'.join(rows)
 
 
@@ -591,14 +768,6 @@ def _reference_pairs(poly, normals, ref, tree, far_mm: float):
     return ok, ref_n[j[ok]], ((points[j[ok]] - poly.V[ok]) * ref_n[j[ok]]).sum(1)
 
 
-def _turned(cage: Cage, start: np.ndarray) -> list[str]:
-    """Parts where a cage face has turned over."""
-    was = S.poly_normals(start, cage.F)[1]
-    now = S.poly_normals(cage.V, cage.F)[1]
-    bad = np.flatnonzero((was * now).sum(1) < 0)
-    return sorted({cage.part[int(v)] for f in bad for v in cage.F[f] if v >= 0})
-
-
 def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: float = .3,
         iterations: int = ITERATIONS) -> tuple[Cage, Report]:
     """A copy of the cage moved onto the photos. within: the rms in mm that every traced part must reach (its worst point
@@ -614,6 +783,8 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
                        {name: _resample(np.asarray(q, float), px) for name, q in view.lines.items()}))
     if not any(o or lines or v.marks for v, (o, lines) in zip(views, traces)) and reference is None:
         raise ValueError('nothing to fit to: give a view an outline, lines or marks')
+    if fitted.sizes:
+        fitted.V = fitted._sized(fitted.surface(FIT_LEVEL)[1], fitted.V)[0]
     before = _errors(fitted, views, traces)[0]
 
     n = len(cage.V)
@@ -630,6 +801,8 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
     q = np.zeros(B.shape[1])
     start = fitted.V.copy()
     seen_rows: list = []
+    stopped: set = set()
+    unmirror = sp.diags(1 / np.asarray(B.multiply(B).sum(0)).ravel()) @ B.T      # moves of the points -> q
     for it in range(iterations):
         share = min(it / max(iterations * .7, 1), 1)
         far = FAR_MM * (NEAR_MM / FAR_MM) ** share
@@ -655,8 +828,20 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
         longest = np.linalg.norm(step, axis=1).max()
         if longest > STEP_MM:
             dq *= STEP_MM / longest
+        while len(bad := _flipped(start, start + np.asarray(B @ (q + dq)).reshape(3, n).T, fitted.F)):
+            verts = np.unique(fitted.F[bad])
+            verts = verts[verts >= 0]
+            stuck = np.unique(B[np.concatenate([verts, verts + n, verts + 2 * n])].indices)
+            stopped |= set(fitted._parts_of(bad))
+            if not np.abs(dq[stuck]).sum():
+                dq[:] = 0
+                break
+            dq[stuck] = 0
         q += dq
         fitted.V = start + np.asarray(B @ q).reshape(3, n).T
+        if fitted.sizes:
+            fitted.V, start = fitted._sized(matrix, fitted.V, start)
+            q = unmirror @ (fitted.V - start).T.ravel()
 
     after, where = _errors(fitted, views, traces)
     rms = lambda v: float(np.sqrt(np.mean(v ** 2)))
@@ -665,15 +850,36 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
                          round(rms(v), 3), round(float(v.max()), 3)) for name, v in after.items()}
     report = Report(parts, _not_seen(fitted, seen_rows, views, matrix, reference is not None),
                     round(float(np.linalg.norm(fitted.V - start, axis=1).max()), 3), round(time.time() - t0, 1))
-    if folded := _turned(fitted, start):
-        raise NotFitted(f'the cage folded over itself at {", ".join(folded)}: check the traces there, or add a ring.\n'
-                        f'{report}')
+    report.held = [f'held: {"xyz"[int(np.argmax(np.abs(a)))] if np.abs(a).max() > 1 - 1e-6 else np.round(a, 2)} {mm:.2f} mm'
+                   for a, mm in fitted.sizes]
+    if stopped:
+        report.held.append(f'held at the fold limit: {", ".join(sorted(stopped))}')
     missed = [f'{name} {e.after_rms:.2f} mm (worst {e.after_max:.2f}, {where[name]})' for name, e in parts.items()
               if e.after_rms > within or e.after_max > 4 * within]
     if missed:
         raise NotFitted(f'not converged: over {within} mm rms at {", ".join(missed)}. Build those rings nearer the photo, '
                         f'add a ring or check the trace.\n{report}')
     return fitted, report
+
+
+def measure(cage: Cage, reference: trimesh.Trimesh, towards=None) -> dict[str, tuple[float, float]]:
+    """(rms, worst) mm from each part of the cage's surface to a reference file, and as 'file' from the reference back
+    to the cage: what it has and the cage does not reach. For practice and judging only, never to build from. Cut the
+    reference to the form first; `towards` keeps the side of both that faces that way (a relief has no back)."""
+    poly, matrix = cage.surface(FIT_LEVEL)
+    P = np.asarray(matrix @ cage.V)
+    mesh, names = poly.to_trimesh(), cage.labels(matrix)
+    theirs, face = trimesh.sample.sample_surface_even(reference, len(P), seed=0)
+    mine, keep = theirs, np.ones(len(P), bool)
+    if towards is not None:
+        t = np.asarray(towards, float) / np.linalg.norm(towards)
+        keep = S.poly_normals(P, poly.F)[0] @ t > 0
+        mine = theirs[reference.face_normals[face] @ t > 0]
+    said = lambda d: (float(np.sqrt(np.mean(d * d))), float(d.max()))
+    d = trimesh.proximity.closest_point(reference, P)[1]
+    out = {str(n): said(d[keep & (names == n)]) for n in np.unique(names[keep])}
+    out['file'] = said(trimesh.proximity.closest_point(mesh, mine)[1])
+    return out
 
 
 def _surface_faces(cage: Cage, it: int) -> np.ndarray:

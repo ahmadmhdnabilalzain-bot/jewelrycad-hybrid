@@ -7,6 +7,8 @@ import json
 import sys
 
 import stone_policy
+from bench import cutout
+from bench.checklist import Order
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -14,12 +16,14 @@ from .model import Model
 
 def order_arguments(ap: argparse.ArgumentParser) -> None:
     """What a customer orders, and what a job may not read."""
-    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings'))
+    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch'))
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
-    ap.add_argument('--length', type=float, help='of a bracelet or necklace, mm')
+    ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
     ap.add_argument('--bangle', action='store_true')
+    ap.add_argument('--text', help='the words the customer asks for on the piece')
+    ap.add_argument('--seal', action='store_true', help='a seal: the words are cut mirrored')
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
     ap.add_argument('--hide', action='append', default=[],
                     help='a finished design (its folder or id) whose pages this job may not read')
@@ -29,8 +33,14 @@ def order_arguments(ap: argparse.ArgumentParser) -> None:
 def order_of(a: argparse.Namespace) -> dict:
     if a.kind == 'ring' and not a.diameter:
         raise SystemExit('a ring needs --diameter')
+    try:
+        Order(a.kind, a.karat, a.colour)                  # a gold nobody makes is refused when the order is taken
+    except ValueError as refused:
+        print(f'jeweller: error: {refused}', file=sys.stderr)
+        raise SystemExit(2) from None
     return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
-            'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish}
+            'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish,
+            'ordered_text': a.text, 'seal': a.seal}
 
 
 def main(argv=None) -> int:
@@ -42,7 +52,15 @@ def main(argv=None) -> int:
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
     order = order_of(a)
-    new_job(a.out, a.photo, order)
+    try:
+        Order(a.kind, a.karat, a.colour)
+    except ValueError as refused:
+        ap.error(str(refused))
+    try:
+        new_job(a.out, a.photo, order)
+    except cutout.NotPlain as e:
+        print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
+        return 3
     result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
                  hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))

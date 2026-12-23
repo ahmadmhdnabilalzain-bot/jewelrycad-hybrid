@@ -68,6 +68,7 @@ export default defineConfig({
         NODE_OPTIONS: `--require ${path.resolve("tests/fakes/preload.cjs")}`,
         FAKE_SERVICES_URL: FAKE_URL,
         ENGINE_MODE: "github",
+        ENGINE_AGENT_BUILD: "on",
         GITHUB_TOKEN: "fake-github-token",
         STRIPE_SECRET_KEY: "sk_test_fake",
         STRIPE_WEBHOOK_SECRET: "whsec_fake",
