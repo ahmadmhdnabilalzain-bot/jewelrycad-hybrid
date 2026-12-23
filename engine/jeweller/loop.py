@@ -169,6 +169,8 @@ class Job:
             outcome = self._work()
         except NoAnswer as e:
             outcome = {'status': 'not_finished', 'why': str(e)}
+        finally:
+            self.shop.close()
         return self.close(outcome)
 
     def close(self, outcome: dict) -> dict:

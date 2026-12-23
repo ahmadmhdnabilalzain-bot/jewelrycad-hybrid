@@ -62,8 +62,9 @@ class Built:
     report: dict = field(default_factory=dict)
 
 
-def _rules(stone_type, cut, d, karat, setting, colour=None):
-    return S.construction_rules(stone_type, cut, float(d), int(karat), setting, stone_colour=colour)
+def _rules(stone_type, cut, d, karat, setting, colour=None, cast_in_place=None):
+    return S.construction_rules(stone_type, cut, float(d), int(karat), setting, stone_colour=colour,
+                                cast_in_place=cast_in_place)
 
 
 def _outward(mesh):
@@ -349,7 +350,8 @@ def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fie
     back = back or "open"
     regions = regions or Regions(mesh)
     d = float(d or group["width_mm"])
-    r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave", group.get("colour"))
+    # surface_pave cuts setter-set seats only, so the row, the gems and the casting notes must say the same
+    r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave", group.get("colour"), cast_in_place=False)
     kw = r["seats_kwargs"]["pave_field"]
     out = []
 
@@ -997,7 +999,9 @@ def fit_count(group, placed: int, photo_mm: float | None = None):
     if photo_mm:  # a graduation, not a different stone: within 0.75–1.35× the photo's size
         lo, hi = max(lo, FIT_WINDOW[0] * photo_mm), min(hi, FIT_WINDOW[1] * photo_mm)
     new = float(seats.snap_stone(min(hi, max(lo, want))))
-    return None if abs(new - d) < 1e-6 else new
+    # a size outside the table (or a window it cannot meet) must not come back against the count: a 3 mm field with
+    # too many stones was cut down to 2.0
+    return None if abs(new - d) < 1e-6 or lo > hi or (new - d) * (want - d) <= 0 else new
 
 
 def _hot_spots(flow) -> np.ndarray:
@@ -1355,7 +1359,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                          "count": int(sum(s.meta["report"]["stones"] for s in sts)), "size_mm": [g["width_mm"]] * 2,
                          "count_fit": g.get("count_fit"),
                          "setting": r["setting"], "cast_in_place": r["cast_in_place"],
-                         "seat": f"cut at {len(sts)} detected pavé fields (surface_pave)" if sts else "not cut: no field large enough",
+                         "seat": f"cut at {len(sts)} detected pavé fields (surface_pave), stones set after casting" if sts else "not cut: no field large enough",
                          "_settings": sts})
         elif g.get("found") == "domes" and g.get("width_mm"):
             seated, r, size, why = singles[g["group"]]

@@ -132,6 +132,8 @@ def use(folder: Path, name: str, given: str) -> int:
         job.close({'status': 'not_finished', 'why': str(e)})
         print(e)
         return 3
+    finally:
+        job.shop.close()                                   # bench_look's open Blender does not outlive its command
     seen = folder / 'seen'
     seen.mkdir(exist_ok=True)
     for block in blocks:

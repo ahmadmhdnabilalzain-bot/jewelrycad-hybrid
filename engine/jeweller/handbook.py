@@ -31,6 +31,8 @@ arguments `build.py`, `photo.png`.
 and again after casting fixes; correct what it names first. Its silence is not a pass. Where the pages ask for a fresh reader, three readers or judge packs: you \
 cannot start readers. `coarse_look` stands for them while you build and `hand_over`'s jeweller for the final three. For a \
 detail, `look` at it yourself and say in your notes that no one else read it.
+- `bench_look`: your piece beside the photo seconds after a change. Look after every change, about a hundred times in a \
+job; looking at your own work is free.
 - `look`: a picture, whole or a part of it enlarged. Look after every layer. You cannot judge what you did not look at.
 - `form`: a rough 3D form of a sculpted part from one picture. Clay to carve, never the piece. Not for anything that can \
 be constructed: bands, settings, wires, links.
