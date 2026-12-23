@@ -201,6 +201,18 @@ def test_a_gold_nobody_makes_is_refused_when_the_order_is_taken():
             raise AssertionError('the command line took 22k rose')
 
 
+def test_the_weight_the_files_state_is_checked_against_the_stl():
+    band, order = ring(1.0), checklist.Order('ring', inner_diameter_mm=17.35)
+    assert not [f for f in signed(band, order) if 'weight.claim' in f]
+    real = export.DENSITY[order.metal]
+    export.DENSITY[order.metal] = 12.6          # the sheet weighs another alloy than the order's
+    try:
+        failing = signed(band, order)
+    finally:
+        export.DENSITY[order.metal] = real
+    assert [f for f in failing if 'weight.claim' in f], failing
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import functools
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -169,6 +169,9 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
     exp = expected(order, photo_stones, grams, loop_length(assembly))
+    # the quote checked is the one the manifest and spec sheet state, not one reckoned here from the same file
+    stated = json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['metal']
+    exp = replace(exp, grams=stated['weights_g'][order.metal])
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
     if as_set is not None and len(stones):
         final_check.judge_held_as_set(gate, as_set, list(stones))
