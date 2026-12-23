@@ -1,6 +1,6 @@
 import { storage } from "@/lib/blobstore";
 import { Refusal, route } from "@/lib/http";
-import { getJob } from "@/lib/jobs";
+import { getJob, productionNames } from "@/lib/jobs";
 
 export const runtime = "nodejs";
 
@@ -13,9 +13,9 @@ const LINK_SECONDS = 15 * 60;
 export const GET = route<{ id: string; name: string }>("jobs.file", async (_req, { id, name }) => {
   const job = await getJob(id);
   const b = job.build;
-  const deliverable = Object.values(b?.deliverables ?? {}).includes(name);
+  const deliverable = productionNames(b).includes(name);
   if (deliverable && job.status !== "paid") throw new Refusal("Please complete the payment to download.", 402);
-  const viewable = [job.photo, ...(b?.renders ?? []), ...(b?.renders_metal_only ?? []), ...Object.values(b?.previews ?? {}), ...(job.variations ?? []).map((v) => v.image)];
+  const viewable = [job.photo, ...(b?.renders ?? []), ...(b?.renders_metal_only ?? []), ...Object.values(b?.previews ?? {}), b?.comparison, ...(job.variations ?? []).map((v) => v.image)];
   const file = job.files[name];
   if (!file || !(deliverable || viewable.includes(name))) throw new Refusal("Not found", 404);
   const url = await storage().signGet(file.path, LINK_SECONDS, deliverable);

@@ -130,23 +130,21 @@ blocks:
   shank.split:
     slot: shank
     taxonomy: [shank.split, shank.crossover, shank.bypass, ring.bypass, ring.toi_et_moi]
-    engine: null
-    status: missing
+    engine: "engine/cad/shanks.py build(style='split' | 'bypass' | 'crossover')"
+    status: built
     params: {}
     synth: null
-    test_status: {self_check: null}
+    test_status: {self_check: engine/cad/test_shanks.py}
     issues: ["#70"]
-    follow_up: "split / bypass / crossover shank builder (two rails meeting at the head)"
   shank.twisted:
     slot: shank
     taxonomy: [shank.twisted, shank.wire_bundle, twisted_wire.rope]
-    engine: null
-    status: missing
+    engine: "engine/cad/shanks.py build(style='twist')"
+    status: built
     params: {}
     synth: null
-    test_status: {self_check: null}
+    test_status: {self_check: engine/cad/test_shanks.py}
     issues: ["#70"]
-    follow_up: "twisted / rope / wire-bundle shank builder (GROUP_nonring ruled-rod bundle)"
   shank.euro_knife:
     slot: shank
     taxonomy: [shank.euro, shank.knife_edge, profile.knife_edge, profile.court]

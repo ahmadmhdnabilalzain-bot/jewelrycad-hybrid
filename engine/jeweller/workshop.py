@@ -70,6 +70,7 @@ TOOLS = [
           'piece or part, sharp and whole. Takes minutes and money, a few per job; the same picture again is free.',
           ['picture', 'path'], picture=TEXT, path={'type': 'string', 'description': 'where to put it, ending in .glb'}),
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
+          'It takes several minutes of the job: not for the last ones. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
           ['notes'], notes=TEXT),
     _spec('stop', 'End the job without a piece. Only for a photo without readable jewelry, or a piece that cannot be made '
