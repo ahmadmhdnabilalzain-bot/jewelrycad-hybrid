@@ -27,6 +27,8 @@ READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
 CLOSED = ('BLIND_HOLDOUT', 'holdout')
 MAX_TEXT = 24_000                      # characters of one answer
 BENCH_TOOL = re.compile(r'bench\.[a-z_]+')
+# they read analysis/, which the walls hide from scripts; the agent's own tool gives the same
+BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask'}
 LOOK_PX = 1568                         # the longest side the model sees without being scaled down
 RUN_MINUTES, MEMORY_GB = 15, 14
 COARSE_LOOKS = 4                       # a reader for the shapes, not a judge to be asked until it says yes
@@ -216,6 +218,8 @@ class Workshop:
         return _text(f'{path}: changed')
 
     def _run(self, script, arguments=(), minutes=RUN_MINUTES):
+        if script in BEHIND_WALLS:
+            raise ToolError(f'{script} cannot run in the workshop: use the `{BEHIND_WALLS[script]}` tool instead')
         if BENCH_TOOL.fullmatch(script) and (ROOT / 'engine' / f'{script.replace(".", "/")}.py').is_file():
             what = ['-m', script]
         elif self._mine(script).is_file():

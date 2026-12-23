@@ -136,6 +136,10 @@ findings:
       contract.py:819-820 sets cad=True, cad_only=True for every job; job.py:2355 runs non_ring_geometry only when
       not cad. bracelet, nonring, parts, pendant, earring, pieces, bar_ring, bypass, channel_band total 4131 lines
       (pieces and some helpers are still imported elsewhere, so not all of it can go).
+      Rechecked 2026-12-23: not all of it is dead. pieces.py is the customer contract's; bracelet.py is imported by
+      cad/bracelets; parts.py by cad/earring_bodies and earring_fit; nonring.CLASS_SIZE_MM sizes the general body
+      (cad/freeform_piece.py). Customer jobs do not reach job.non_ring_geometry, pendant.py or earring.py.
+      bar_ring, bypass and channel_band are imported only by escalate.py's mesh regions.
     effect: Known faults stay alive in it (nonring.py:558 uses the sliding line_link) and its tests cost time.
     fix: Move the helpers still imported out, then delete the mesh path and its tests in one reviewed change.
     minutes_saved: 0

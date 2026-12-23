@@ -312,8 +312,9 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.lattice'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.pierced_sheet.designer_measured'
       - 'agent/CHECKLIST.md#Metal?Openings'
-    skills: [agent/skills/filigree.md, agent/skills/museum_views.md]
-    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal']
+    skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
+    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
+            'engine/bench/part_library/shank.py#lattice']
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
