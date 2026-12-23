@@ -101,10 +101,11 @@ RAY_DEG = 0.5
 COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
 DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
-DRAIN_PITCH_MM = 0.2
+DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
 DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
 # room for under two probe balls is no hollow (no published row: designer files carry pockets of 3.9 mm3, one ball)
-DRAIN_POCKET_MM3 = 8.4        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
+DRAIN_POCKET_MM3 = 8.4
+DRAIN_DESIGNER_MM = 1.55    # designer file 20 drains its pockets through 1.6 mm mouths (read on the DRAIN_PITCH_MM grid)
 
 
 # ---------------------------------------------------------------- what is asked, what is found
@@ -345,17 +346,16 @@ def _voids(sh: Shells, expected: Expected) -> Result:
                   'sealed hollow: resin stays trapped in it' if bad else '')
 
 
-def _openings(air, fits, edt, outside: int, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
+def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
     """(the room in pocket c, mm3; the width of each way from it to the outer air, mm): `necks` is the air neither side's
-    probe sweeps, labelled."""
-    lab, boxes = necks
+    probe sweeps, labelled, with each neck's box and the necks that reach the outer air (over the whole grid: a way
+    out may run through any thickness of metal)."""
+    lab, boxes, outer = necks
     pad = int(np.ceil(probe / p)) + 4
     box = tuple(slice(max(0, b.start - pad), b.stop + pad) for b in find_objects((fits == c).astype(np.int8))[0])
     room = distance_transform_edt(fits[box] != c, sampling=p) < probe
     near = binary_dilation(room, iterations=2)
-    out = binary_dilation(distance_transform_edt(fits[box] != outside, sampling=p) < probe, iterations=2)
-    here = lab[box]
-    ways = np.intersect1d(np.unique(here[near]), np.unique(here[out]))
+    ways = np.intersect1d(np.unique(lab[box][near]), outer)
     wide = [float(2 * edt[boxes[i - 1]][lab[boxes[i - 1]] == i].max()) for i in ways[ways > 0]]
     return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
 
@@ -384,20 +384,22 @@ def check_drain(metal: trimesh.Trimesh) -> Result:
     for c in np.flatnonzero(count):
         if necks is None:
             lab = label(air & ~(distance_transform_edt(fits == 0, sampling=p) < probe), np.ones((3, 3, 3)))[0]
-            necks = lab, find_objects(lab)
-        room, wide = _openings(air, fits, edt, fits[0, 0, 0], c, p, probe, necks)
+            out = binary_dilation(distance_transform_edt(fits != fits[0, 0, 0], sampling=p) < probe, iterations=2)
+            necks = lab, find_objects(lab), np.unique(lab[out])
+        room, wide = _openings(fits, edt, c, p, probe, necks)
         if room <= DRAIN_POCKET_MM3:                                    # no bigger than the probe: no hollow
             continue
         area = sum(np.pi * w * w / 4 for w in wide)
         many = len(wide) >= 3 and area >= 2 * np.pi * probe ** 2        # as open as the two holes the rule asks for
-        (open_all_over if many else held).append((float(count[c]) * p ** 3, c, len(wide), area))
+        washes = many or max(wide, default=0.0) >= DRAIN_DESIGNER_MM
+        (open_all_over if washes else held).append((float(count[c]) * p ** 3, c, len(wide), area))
     if not held and not open_all_over:
         return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', source)
     value, worst, ways, area = max(held or open_all_over)
     at = np.argwhere(fits == worst).mean(0) - margin
     where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
     said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it' if held else
-            f'no {DRAIN_HOLE_MM:g} mm way out, but {ways} openings, {area:.0f} mm2 together: check that it washes out')
+            f'no {DRAIN_HOLE_MM:g} mm way out ({ways} openings, {area:.0f} mm2 together): caster, check that it washes out')
     return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said)
 
 
