@@ -288,3 +288,7 @@ Done: disk `jewelry-agent`; how it went is in ledger #93.
 > and i need all blender skills installed permemntalty in code so that the agent use them
 
 A session builds them (ledger #94).
+
+> do any of these help the agent who uses blender: (24 GitHub links)
+
+Three do, for sculpted parts; none is made for jewelry and none is tested on it yet: scenario-labs/skills and EL4CTEO/blender-skills (MIT), Sandflow-ai/sand3d (Apache-2.0, ideas only: it needs bpy 5.2). Passed to the `claude/blender-skills` session; no new dependency.
