@@ -77,9 +77,9 @@ def assembly_failures(order: Order, assembly) -> list[str]:
     return [f'assembly: {f}' for f in failures]
 
 
-def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed) -> dict:
+def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None) -> dict:
     """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form.
-    analysed: castability's report on `metal`, so the gate does not measure it a second time."""
+    analysed: castability's report on `metal`, so the gate does not measure it a second time; None: it measures."""
     if as_set is None:
         return quality.gate(metal, list(stones), kind=kind, karat=karat, castability=analysed)
     claws.check_as_set(as_set, metal, stones)
