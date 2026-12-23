@@ -1,4 +1,5 @@
 """bench/stone_plan.py: the seats in the metal must be the ones the chosen way needs.  python engine/test_bench_stone_plan.py"""
+import dataclasses
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -8,7 +9,8 @@ import manifold3d as m3d
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export
 import seats
-from bench import stone_plan
+from bench import claws, stone_plan
+from cad import heads
 
 D = 1.5
 
@@ -56,6 +58,44 @@ def test_cast_in_place_seats_are_refused_for_the_setter() -> None:
     assert any('setter cannot' in p for p in wrong['problems']), wrong
 
 
+@lru_cache(maxsize=None)
+def _claw_head(size: float, opened: bool):
+    """A basket head of cad.heads, its claws as drawn (closed over the crown) or as cast for a setter, and its stone."""
+    part = heads.claw_head('round', size, size)
+    man = part.shape
+    for cutter in part.cutters:
+        man = man - cutter
+    metal, stone = seats.manifold_to_trimesh(man), part.stones[0].to_export()
+    return (claws.open_claws(metal, [stone])[0] if opened else metal), stone
+
+
+def test_a_set_after_stone_must_sit_on_its_seat() -> None:
+    for size in (5.0, 6.5):
+        metal, stone = _claw_head(size, opened=True)
+        assert stone_plan.plan(metal, [stone], 'cz', 18, 'yellow', False)['problems'] == [], size
+        for opened, lift in [(o, z) for o in (True, False) for z in (0.4, 0.8, -0.5)] + [(True, 0.15), (True, -0.2)]:
+            metal, stone = _claw_head(size, opened)
+            x, y, z = stone.position
+            moved = dataclasses.replace(stone, position=(x, y, z + lift))
+            problems = stone_plan.plan(metal, [moved], 'cz', 18, 'yellow', False)['problems']
+            assert problems, f'{size} mm, claws {"open" if opened else "closed"}, stone moved {lift}: passed'
+
+
+def test_a_refusal_names_the_stone_the_distance_and_the_way() -> None:
+    metal, stone = _claw_head(5.0, opened=True)
+    x, y, z = stone.position
+    for lift, way in ((0.4, 'down'), (-0.5, 'up')):
+        moved = dataclasses.replace(stone, position=(x, y, z + lift))
+        said = stone_plan.plan(metal, [moved], 'cz', 18, 'yellow', False)['problems'][0]
+        assert said.startswith('stones: ') is False and said.startswith('stone 0 (round 5 mm)'), said
+        assert f'{way} its axis by' in said, said
+        mm = float(said.split(' by ')[1].split()[0]) if way == 'up' else float(said.split('floats ')[1].split()[0])
+        assert abs(mm - abs(lift)) <= 0.15, said
+    high = dataclasses.replace(stone, position=(x, y, z + 0.04))
+    plan = stone_plan.plan(metal, [high], 'cz', 18, 'yellow', False)
+    assert plan['problems'] == [] and any('above its seat' in n for n in plan['notes']), plan
+
+
 def test_stones_that_cannot_take_the_flask_are_refused() -> None:
     metal, stones = _piece(True)
     wrong = stone_plan.plan(metal, stones, 'emerald', 18, 'yellow', True)
@@ -63,7 +103,6 @@ def test_stones_that_cannot_take_the_flask_are_refused() -> None:
 
 
 def test_a_stone_that_names_its_kind_keeps_it() -> None:
-    import dataclasses
     metal, stones = _piece(True)
     green = [dataclasses.replace(stones[0], material='emerald_cz')]
     assert stone_plan.marked(green, 'cz', True)[0].material == 'emerald_cz'
@@ -78,7 +117,6 @@ def test_a_stone_that_names_its_kind_keeps_it() -> None:
 
 
 def test_a_red_stone_in_a_zirconia_order_is_said_to_be_planned_as_a_natural_ruby() -> None:
-    import dataclasses
     metal, stones = _piece(False)
     red, cz = ([dataclasses.replace(s, material=m) for s in stones] for m in ('ruby', 'ruby_cz'))
     said = [n for n in stone_plan.plan(metal, red, 'cz', 18, 'yellow', False)['notes'] if "material='ruby_cz'" in n]
