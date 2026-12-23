@@ -19,6 +19,7 @@ SHARP_DEG = 8.0          # faces turning more than this from each other: a desig
 ACROSS_MM = 0.9          # a sharp spot whose box diagonal is no longer (a round one 0.6 mm wide) is a mark, not a form
 DEEP_MM = 0.02           # shallower goes in normal polishing
 GAP_EDGES = 2            # sharp places this many edges apart belong to one spot
+JUDGED_MM = 0.45         # a place this near a sharp edge has no plain face around it to judge by
 RING_MM = 0.25           # the surface around a spot that its depth is measured from
 
 
@@ -44,28 +45,54 @@ def find(metal: trimesh.Trimesh) -> list[dict]:
     tree = cKDTree(V)
     out = []
     for spot in np.split(order, np.flatnonzero(np.diff(label[order])) + 1):
-        at = V[spot]
-        low, high = at.min(0), at.max(0)
-        across = float(np.linalg.norm(high - low))
-        if across > ACROSS_MM:
-            continue
-        centre, radius = (low + high) / 2, across / 2
-        outer = np.array(tree.query_ball_point(centre, radius + RING_MM), int)
-        far = np.linalg.norm(V[outer] - centre, axis=1)
-        inner, ring = outer[far <= radius], outer[far > radius + RING_MM / 3]
-        if sharp[ring].any():                                       # not a mark in a plain face: design is around it
-            continue
-        up = N[ring].mean(0)
-        depth = _under(V[inner], V[ring], up)
-        if depth >= DEEP_MM and not any(np.linalg.norm(centre - q['at']) < radius + q['across_mm'] / 2 for q in out):
-            out.append({'at': centre.round(3).tolist(), 'depth_mm': round(depth, 3), 'across_mm': round(across, 3)})
+        while True:
+            at = V[spot]
+            low, high = at.min(0), at.max(0)
+            across = float(np.linalg.norm(high - low))
+            if across > ACROSS_MM:
+                break
+            centre, radius = (low + high) / 2, across / 2
+            outer = np.array(tree.query_ball_point(centre, radius + RING_MM), int)
+            far = np.linalg.norm(V[outer] - centre, axis=1)
+            inner, ring = outer[far <= radius], outer[far > radius + RING_MM / 3]
+            more = np.setdiff1d(ring[sharp[ring]], spot)
+            if len(more):                  # one pit's rim can come in arcs further apart than GAP_EDGES: take them in
+                spot = np.r_[spot, more]
+                continue
+            if len(ring) < 6 or sharp[ring].any():      # nothing around to judge by, or design around it
+                break
+            depth = _under(V[inner], V[ring], N[ring].mean(0))
+            if depth >= DEEP_MM and not any(np.linalg.norm(centre - q['at']) < radius + q['across_mm'] / 2 for q in out):
+                out.append({'at': centre.round(3).tolist(), 'depth_mm': round(depth, 3), 'across_mm': round(across, 3)})
+            break
     return sorted(out, key=lambda q: -q['depth_mm'])
 
 
+def unjudged(metal: trimesh.Trimesh) -> str:
+    """Where `find` cannot see a nick, for the spec sheet: the sides of the piece and how much of each lies within
+    JUDGED_MM of a sharp edge; '' where next to nothing does. Top is +Z, left -X, front -Y."""
+    V = np.array(metal.vertices)
+    marked = np.unique(metal.face_adjacency_edges[metal.face_adjacency_angles > np.radians(SHARP_DEG)])
+    if not len(marked):
+        return ''
+    middles = np.array(metal.triangles_center)
+    near = np.isfinite(cKDTree(V[marked]).query(middles, distance_upper_bound=JUDGED_MM, workers=-1)[0])
+    area = np.array(metal.area_faces)
+    out = (middles - metal.bounds.mean(0)) / np.maximum(np.ptp(metal.bounds, 0), 1e-9)
+    axis = np.abs(out).argmax(1)
+    side = 2 * axis + (out[np.arange(len(out)), axis] > 0)
+    said = []
+    for k, name in enumerate(('left', 'right', 'front', 'back', 'bottom', 'top')):
+        all_of = area[side == k].sum()
+        share = area[(side == k) & near].sum() / all_of if all_of else 0.0
+        if share >= 0.05:
+            said.append(f'{name} ({share:.0%})')
+    return ', '.join(said)
+
+
 def _under(spot: np.ndarray, ring: np.ndarray, up: np.ndarray) -> float:
-    """How far the spot goes under the smooth surface (a quadric) through the ring around it."""
-    if len(ring) < 6:
-        return 0.0
+    """How far the spot goes under the smooth surface (a quadric) through the ring around it; 0 where the ring is not
+    one smooth face, or dips half as far itself (the hollow between two ridges of a texture)."""
     up = up / max(np.linalg.norm(up), 1e-12)
     side = np.linalg.svd(np.eye(3) - np.outer(up, up))[0][:, :2]
     centre = ring.mean(0)
@@ -76,7 +103,9 @@ def _under(spot: np.ndarray, ring: np.ndarray, up: np.ndarray) -> float:
 
     a, h = terms(ring)
     fit = np.linalg.lstsq(a, h, rcond=None)[0]
-    if np.sqrt(np.mean((a @ fit - h) ** 2)) > DEEP_MM / 2:          # what is around is not one smooth face
+    off = a @ fit - h
+    if np.sqrt(np.mean(off ** 2)) > DEEP_MM / 2:
         return 0.0
     a, h = terms(spot)
-    return float(max((a @ fit - h).max(), 0.0))
+    depth = float(max((a @ fit - h).max(), 0.0))
+    return depth if depth >= 2 * off.max() else 0.0

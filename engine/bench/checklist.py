@@ -356,6 +356,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
     remarks = (*remarks, *(line for line in detail.unchecked() if line not in remarks))   # not left to the builder
+    if blind := nicks.unjudged(metal):              # an open line until a judge has seen those parts
+        remarks = (*remarks, f'nicks not judged by measuring on: {blind}; and nowhere when wider than 0.6 mm. Look at '
+                             'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
@@ -403,12 +406,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if holes.get('unchecked'):      # a photo was given and could not be compared
         failing.append(f"holes: not measured: {holes['unchecked']}")
     failing += machines.no_route(made_by)
+    failing += [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
+                for n in nicks.find(sent)[:5]]
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
-    notes += [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
-              for n in nicks.find(sent)[:5]]
     if elements:
         notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,

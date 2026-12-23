@@ -39,7 +39,7 @@ def test_plain_and_gently_waved_faces_have_none():
     assert nicks.find(trimesh.creation.icosphere(5, 2.0)) == []
 
 
-def test_the_sign_off_names_a_nick_in_a_plain_face():
+def test_the_sign_off_refuses_a_nick_and_says_where_it_cannot_judge():
     ring, _ = signet.ring(17.3, (12, 10))
     v = ring.vertices.copy()
     at = v[v[:, 2].argmin()]                                        # the bottom of the hoop, outside: plain
@@ -48,7 +48,16 @@ def test_the_sign_off_names_a_nick_in_a_plain_face():
     order = checklist.Order('ring', inner_diameter_mm=17.3, design='nicked')
     with tempfile.TemporaryDirectory() as out:
         rep = checklist.sign_off(trimesh.Trimesh(v, ring.faces), [], order, out, photo_stones=[])
-    assert any(n.startswith('nick: ') for n in rep['notes']), rep['notes']
+    assert any(n.startswith('nick: ') for n in rep['failing']) and not rep['castable'], rep['failing']
+    assert any(r.startswith('nicks not judged by measuring on: ') for r in rep['remarks']), rep['remarks']
+
+
+def test_where_no_face_is_plain_nothing_is_called_judged():
+    assert 'top (100%)' not in nicks.unjudged(_plate())                        # only along its rim
+    grooved = _plate()
+    v = grooved.vertices.copy()
+    v[v[:, 2] > .49, 2] -= .1 * np.abs(np.sin(v[v[:, 2] > .49, 0] * 8))          # hatched all over
+    assert 'top (100%)' in nicks.unjudged(trimesh.Trimesh(v, grooved.faces))
 
 
 if __name__ == '__main__':
