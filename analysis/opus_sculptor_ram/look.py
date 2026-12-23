@@ -80,9 +80,9 @@ def miss(mesh, cam, view, folder):
     m = traces.mask(view, folder)[int(y):int(y + h * k), int(x):int(x + w * k)]
     on = see(mesh, cam, view, m.shape[1])[0][:m.shape[0]]
     m = m[:on.shape[0]]
-    keep = np.ones(m.shape, bool)                          # not judged where the stand touches the outline
+    keep = np.ones(m.shape, bool)                          # not judged where the stand touches the outline, or in a named shadow
     from skimage.draw import polygon
-    for q in traces.STAND[view]:
+    for q in traces.STAND[view] + traces.SHADOW[view]:
         q = (np.array(q, float)) * k
         r, c = polygon(q[:, 1], q[:, 0], m.shape)
         keep[r, c] = False

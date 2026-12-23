@@ -162,26 +162,30 @@ class Clay:
         h = np.clip(.5 - .5 * (a + b) / soft, 0, 1)
         s.f[i] = np.clip(a * (1 - h) - b * h + soft * h * (1 - h), -BAND, BAND)
 
-    def clip(s, body, point, out, soft):
-        """A body ended by a plane: only what lies on the `out` side of it stays, the edge rounded by `soft`."""
-        cut, d = body
-        g = s.lo + s.step * np.stack(np.meshgrid(*(k.start + np.arange(n) for k, n in zip(cut, d.shape)), indexing='ij'), -1)
-        e = -((g - np.asarray(point, float)) @ (np.asarray(out, float) / np.linalg.norm(out)))
-        h = np.maximum(soft - np.abs(d - e), 0) / soft
-        return cut, np.maximum(d, e) + h ** 2 * soft / 4
-
     def hollow(s, cam, outline, inner, middle):
         """What to take out of a shell: inside a photo's `outline`, as deep as the `inner` body goes; open to the front of its `middle` (x -> z)."""
         from matplotlib.path import Path as Shape
         cut, d = inner
-        _, g = s.region(s.lo + np.array([k.start for k in cut]) * s.step, s.lo + np.array([k.stop - 2 for k in cut]) * s.step)
-        g = g[:d.shape[0], :d.shape[1], :d.shape[2]]
+        g = np.stack(np.meshgrid(*[s.lo[k] + np.arange(cut[k].start, cut[k].start + d.shape[k]) * s.step for k in range(3)], indexing='ij'), -1)
         o = np.asarray(outline, float)
         n = len(o)
         o = PchipInterpolator(np.arange(n + 1), np.vstack([o, o[:1]]))(np.linspace(0, n, 600, endpoint=False))
         px, z = cam.project(g.reshape(-1, 3))
         e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
         return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
+
+    def onto(s, p):
+        """Places near the skin, moved onto it, with the outward direction."""
+        f, p = gaussian_filter(s.f, .15 / s.step), np.array(p, float)
+        slope = np.gradient(f, s.step)
+        at = lambda a: map_coordinates(a, ((p - s.lo) / s.step).T, order=1, mode='nearest')
+        for _ in range(20):
+            n = np.stack([at(g) for g in slope], 1)
+            n /= np.linalg.norm(n, axis=1, keepdims=True)
+            p -= n * np.clip(at(s.f), -.3, .3)[:, None]
+        if np.abs(at(s.f)).max() > .05:
+            raise ValueError(f'not on the skin: {at(s.f).round(2)}')
+        return p, n
 
     def hit(s, eye, rays):
         """Where sight lines meet the clay, and the outward direction there."""

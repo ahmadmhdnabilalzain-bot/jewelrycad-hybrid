@@ -30,6 +30,9 @@ STAND = {'F': [[(600, 1345), (640, 1362), (672, 1385), (690, 1415), (600, 1415)]
          'L': [[(585, 1284), (600, 1275), (695, 1262), (700, 1425), (570, 1425)]],
          'R': [[(640, 1222), (655, 1231), (735, 1254), (745, 1372), (640, 1372)]], 'Q': []}
 
+# deep shadow under the +x horn beside the opening: the mask takes it for background, so this stretch of outline is not judged
+SHADOW = {'F': [[(1004, 672), (1030, 676), (1055, 690), (1068, 706), (1050, 716), (1006, 714)]], 'L': [], 'R': [], 'Q': []}
+
 OPEN = {'F': [(990, 700), (395, 665)], 'L': [(1092, 580)], 'R': [(280, 580)], 'Q': []}      # a place in every opening one sees through
 
 

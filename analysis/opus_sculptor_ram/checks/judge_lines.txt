@@ -1,13 +1,13 @@
-- horn, lower outer edge                     F  median 0.05  worst 0.19
+- horn, lower outer edge                     F  median 0.05  worst 0.18
 - horn, lower outer edge                     R  median 0.03  worst 0.39
 - horn, upper arm                            F  median 0.08  worst 0.37
 - horn, upper arm                            R  median 0.11  worst 0.37
-- horn, tip                                  F  median 0.21  worst 0.32
+- horn, tip                                  F  median 0.25  worst 0.36
 - horn, tip                                  R  median 0.13  worst 0.34
-- horn, tip                                  Q  median 0.05  worst 0.27
-+ horn, upper arm                            F  median 0.10  worst 1.01
+- horn, tip                                  Q  median 0.12  worst 0.34
++ horn, upper arm                            F  median 0.10  worst 0.37
 + horn, outer edge                           L  median 0.02  worst 0.40
-+ horn, tip                                  F  median 0.08  worst 0.77
++ horn, tip                                  F  median 0.13  worst 0.45
 ring, back edge                              L  median 0.13  worst 0.33
 ring, back edge                              R  median 0.18  worst 0.48
 disc, height at its middle (first is the top) L  photo 4.28  clay 4.71; edges off by -0.05 and +0.38
@@ -18,5 +18,5 @@ hood, width at row 380                       F  photo 5.89  clay 5.76; edges off
 chin tab                                     L  median 0.07  worst 0.11
 chin tab                                     F  median 0.03  worst 0.12
 brow, widest on the - side: photo x -7.1 at row 738; clay x -7.07 at row 728 (-0.27 mm down)
-brow edge above the eye, + x on the clay [6.89 6.91 6.98] ; from photo pairs 6.8 6.9 6.9
-brow edge above the eye, - x on the clay [-7.07 -6.96 -6.56] ; from photo pairs -7.1 -6.7 -6.3
+brow edge above the eye, + x on the clay [6.9  6.91 6.98] ; from photo pairs 6.8 6.9 6.9
+brow edge above the eye, - x on the clay [-7.05 -6.97 -6.63] ; from photo pairs -7.1 -6.7 -6.3
