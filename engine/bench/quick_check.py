@@ -65,6 +65,9 @@ class Places:
         self._names = [f'fill {i} {name}' for i, (name, _) in enumerate(piece.fills, 1)]
         self._names += [f'bought part {name}' for name, _ in piece.findings]
         parts = [mesh.vertices for _, mesh in (*piece.fills, *piece.findings)]
+        empty = [name for name, part in zip(self._names, parts) if not len(part)]
+        if empty:
+            raise ValueError(f'quick_check: {", ".join(empty)}: empty mesh, the build made no geometry for it')
         self._owner = np.repeat(np.arange(len(parts)), [len(p) for p in parts])
         self._parts = cKDTree(np.concatenate(parts)) if parts else None
 

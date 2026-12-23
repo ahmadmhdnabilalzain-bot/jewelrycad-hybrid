@@ -17,7 +17,6 @@ import solids
 
 GAP_MM = 0.12                   # girdle to girdle (bench.stone_gap asks 0.05)
 UNDER_MM = 0.02                 # the girdle's middle under the field
-LEAST_MM = 0.8
 BEAD_OVER_MM = 0.3              # a bead's top over the girdle's middle
 BEADS = 3
 BED_MM = 0.4                    # metal round a stone, also where its plate's outline runs through it

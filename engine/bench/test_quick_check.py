@@ -141,6 +141,17 @@ def test_a_fill_on_a_chain_of_bought_parts_is_not_called_loose():
     assert quick_check.buried_or_loose(piece) == []
 
 
+def test_an_empty_bought_part_is_refused_by_name():
+    metal, at = _sound()
+    nothing = trimesh.Trimesh(np.zeros((0, 3)), np.zeros((0, 3), int))
+    try:
+        quick_check.Places(_piece(mesh(metal), at, findings=[('jump ring left', nothing)]))
+    except ValueError as said:
+        assert 'bought part jump ring left: empty mesh' in str(said), said
+    else:
+        raise AssertionError('an empty bought part passed')
+
+
 def test_the_command_runs_a_build_and_says_what_it_leaves_out():
     source = 'from bench import test_quick_check as t\n\n\ndef build(photo):\n    return t._stray_body()\n'
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
