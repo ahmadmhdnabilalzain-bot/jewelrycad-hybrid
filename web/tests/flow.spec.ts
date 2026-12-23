@@ -206,3 +206,9 @@ test("WEB-25: text and controls stand out enough", async ({ page, request }) => 
   expect(contrast.badge).toBeGreaterThanOrEqual(4.5);
   expect(contrast.edge).toBeGreaterThanOrEqual(3);
 });
+
+test("WB-11: the home page invites every kind the form offers", async ({ page }) => {
+  await page.goto("/");
+  const invitation = page.locator(".hero p");
+  for (const kind of ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings"]) await expect(invitation).toContainText(kind);
+});
