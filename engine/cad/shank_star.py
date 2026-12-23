@@ -1,4 +1,6 @@
-"""The split band with a star frame (brief 16; training pair rg154): a closed flat band with a bead-set row, a second
+"""Built for one photo's ring (rg154), not a ring style: do not pick it for a new ring.
+
+The split band with a star frame (brief 16; training pair rg154): a closed flat band with a bead-set row, a second
 strip that parts from it at the back and climbs one side to the centre stone, and three open rhombus leaves round a
 claw head (the fourth quarter is the strip's).
 

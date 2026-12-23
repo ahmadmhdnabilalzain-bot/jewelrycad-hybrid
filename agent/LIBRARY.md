@@ -56,3 +56,8 @@ plate 6 mm up to half the ring. The finger hole is cut exactly.
 metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
 metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 ```
+
+## Not ring styles: `cad.shank_star`, `cad.shank_wire`, `cad.shank_loop`
+
+Each was traced on one training photo (rg154, rg190/rg230, rg158) and finds no other ring. Do not pick them for a new
+ring.
