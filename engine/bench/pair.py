@@ -118,8 +118,8 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
                     raise ValueError('a hoop is a ring\'s band: an earring takes plate, dome, wire and stones')
                 p['plane'], p['side'] = ('top', 0.0), side
                 solids.append(start.solid(p['shape'], p['points'], cam, p['plane'], **p['args']))
-            metal = start.join(solids, welds)
-            parts_out += described
+            metal = start.join([m for p, m in zip(drawn, solids) if p['shape'] != 'stones'], welds)       # stones are not cast
+            parts_out += [dict(p, side=side) for p in described]             # an unread stone field too: it is told
             upright, post = _posted(metal, karat)
         else:                                                   # the same casting again, mirrored for a mirror pair
             upright, post = made[0].copy(), posts[0].copy()
@@ -172,8 +172,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
         lines += [f'- **{len(welds)} weld(s) added** across {welds} mm: metal not read on the photo']
     lines += ['', '## Parts', '', '| part | earring | shape | box on the photo (px) | read |', '|---|---|---|---|---|']
     lines += [f"| {p['name']} | {p['side']} | {p['shape']} | {p['box_px']} | {p.get('read', '')} |" for p in parts_out]
-    lines += ['', '## To build by you', '', '- settings round any stone: engine/seats.py, engine/cad/heads.py (never traced)',
-              '- links, drops, hooks: engine/findings.py, engine/parts.py', '']
+    lines += start.unfinished(parts_out, scale_from) + ['']
     lines += ['## Outline: flat draft, no depth', '', 'The outline was extruded. Read the elements and their depth.'] if flat else [
         f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}"]
     (folder / 'start.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')

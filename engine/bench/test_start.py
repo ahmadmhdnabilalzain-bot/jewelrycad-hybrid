@@ -339,6 +339,26 @@ def test_an_oval_bangle_is_swept_at_the_lean_its_middle_line_shows():
         assert 'ASSUMED' in (folder / 'start.md').read_text()           # the inner oval's ratio was not given
 
 
+def test_a_dome_with_windows_is_an_open_shell_and_a_solid_one_says_so():
+    circle = lambda x, y, r: [[round(float(x + r * np.cos(a)), 1), round(float(y + r * np.sin(a)), 1)]
+                              for a in np.linspace(0, 2 * np.pi, 32, endpoint=False)]
+    cam = camera.facing((600, 600), .05, (300, 300))
+    solid = start.solid('dome', circle(300, 300, 160), cam, height_mm=3.0)
+    open_ = start.solid('dome', circle(300, 300, 160), cam, height_mm=3.0,
+                        holes=[circle(240, 300, 40), circle(360, 300, 40)])
+    assert open_.is_watertight and len(open_.split(only_watertight=False)) == 1
+    assert open_.volume < .5 * solid.volume, (open_.volume, solid.volume)
+    have = fit_photo.shadow(cam, open_, 600)
+    assert not have[300, 240] and not have[300, 360] and have[300, 300]
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'head', 'shape': 'dome', 'points': circle(300, 400, 150)}]}))
+        start.start(folder)
+        text = (folder / 'start.md').read_text()
+        assert '## Not finished' in text and 'head: a solid dome' in text and 'ASSUMED' in text and '`scale:`' in text, text
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

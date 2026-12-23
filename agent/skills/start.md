@@ -57,3 +57,7 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **Oval bangle**: one element `{shape: oval, points: [the tube's middle line, all round, 5 or more], width_px: tube}` and no
   `camera:`. `inner_mm: [major, minor]` if the order says; without it 0.85 is assumed and the lean rests on that. The hinge,
   clasp and boxes are yours (cad/bracelets).
+- **It takes several passes, and they are yours.** Run it, open start.png, correct what the red shows (an outline, the lean,
+  a depth, plate instead of dome: a dome only where the face visibly swells), run again. Three passes is normal.
+- **The overlap says nothing about depth or likeness.** A plate is a slab cut to the outline: it can score 0.9 and look
+  nothing like a claw setting. Turn it in the live bench and build the real parts.

@@ -105,6 +105,39 @@ def test_a_lean_and_a_turn_can_be_given_and_nothing_else_is_guessed():
         raise AssertionError('an unknown camera mark passed')
 
 
+def test_stones_seen_are_never_cast_as_metal():
+    from bench import pair, stones_on_photo
+    found = stones_on_photo.find_stones
+    stones_on_photo.find_stones = lambda photo, points: type('Got', (), dict(
+        pixels=[(250, 250), (650, 250)], seen_px=[100, 100], why='read'))()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
+                'scale': SCALE, 'elements': studs() + [{'name': 'gem', 'shape': 'stones', 'points': ring(250, 250, 60, 60)}]})
+            start.start(folder)
+            assert len(built(folder).metal.split(only_watertight=False)) == 2
+            z = built(folder).metal.bounds[1][2]
+            assert z < 3.5, z                                                  # the 4 mm ball is not in the casting
+            text = (folder / 'start.md').read_text()
+            assert '## Not finished' in text and '2 stones seen' in text, text
+    finally:
+        stones_on_photo.find_stones = found
+
+
+def test_a_stone_field_that_reads_nothing_is_reported_not_a_crash():
+    from bench import stones_on_photo
+    found = stones_on_photo.find_stones
+    stones_on_photo.find_stones = lambda photo, points: type('Got', (), dict(pixels=[], seen_px=[], why='too few edges'))()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (130, 130, 370, 370)), ('ellipse', (530, 130, 770, 370))], {
+                'scale': SCALE, 'elements': studs() + [{'name': 'gem', 'shape': 'stones', 'points': ring(250, 250, 60, 60)}]})
+            start.start(folder)
+            assert 'too few edges' in (folder / 'start.md').read_text()
+    finally:
+        stones_on_photo.find_stones = found
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

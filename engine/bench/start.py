@@ -34,6 +34,7 @@ from .flat_plate import FLOOR_MM
 
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval')
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
+SHELL_MM = .8                  # the wall of a dome with windows
 BANGLE_MM = 58.0               # inner major axis, likewise
 ROUND_THE_FINGER = ('ring', 'bracelet')
 ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
@@ -156,6 +157,17 @@ def _cast(cam: camera.Camera, pixels, side: bool, at: float) -> np.ndarray:
     return (o + d * ((at - o[..., 1]) / d[:, 1])[:, None])[:, [0, 2]]
 
 
+def _domed(face, span: float, height_mm: float) -> m3d.Manifold:
+    """A dome on `face` from z = 0: LEVELS steps, each the outline drawn in by what a half ellipse of this height takes off."""
+    low, high = 0.0, span
+    for _ in range(20):
+        mid = (low + high) / 2
+        low, high = (mid, high) if face.offset(-mid, m3d.JoinType.Round).area() > 0 else (low, mid)
+    steps = [face.offset(-low * (1 - np.sqrt(1 - (i / LEVELS) ** 2)), m3d.JoinType.Round).extrude(.3 + height_mm * (i + 1) / LEVELS)
+             for i in range(LEVELS)]
+    return m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
+
+
 def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_mm: float = THICK_MM, height_mm: float = 2.0,
           width_px: float = 0.0, z_mm: float = 0.0, stones=(), holes=()) -> trimesh.Trimesh:
     """One element's starting solid in piece mm, on the outline that `cam` sees. plane: ('top', z0), the face of a flat
@@ -185,8 +197,9 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
         # the traced outline shows the walls too: keep what lies inside it on both faces, or a slanted view draws the depth twice
         deep = thick_mm if shape == 'plate' else .3 + height_mm
         ends = (at - deep / 2, at + deep / 2) if side else (at, at + deep)
+        cut = () if shape == 'dome' else holes                              # a dome's windows are cut through it below
         face = m3d.CrossSection.batch_boolean(
-            [m3d.CrossSection([_cast(cam, q, side, e) for q in (p, *holes)], m3d.FillRule.EvenOdd) for e in ends],
+            [m3d.CrossSection([_cast(cam, q, side, e) for q in (p, *cut)], m3d.FillRule.EvenOdd) for e in ends],
             m3d.OpType.Intersect)
         if face.area() <= 0:
             raise ValueError(f'this {shape} is narrower on the photo than its own depth of {deep} mm seen at this slant: '
@@ -194,17 +207,15 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
         if shape == 'plate':
             made = face.extrude(thick_mm)
         else:
-            # a dome as LEVELS steps, each the outline drawn in by what a half ellipse of this height takes off there
-            low, high = 0.0, float(np.ptp(xy, axis=0).max())
-            for _ in range(20):
-                mid = (low + high) / 2
-                low, high = (mid, high) if face.offset(-mid, m3d.JoinType.Round).area() > 0 else (low, mid)
-            steps = []
-            for i in range(LEVELS):
-                up = i / LEVELS
-                ring = face.offset(-low * (1 - np.sqrt(1 - up ** 2)), m3d.JoinType.Round)
-                steps.append(ring.extrude(.3 + height_mm * (i + 1) / LEVELS))
-            made = m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
+            made = _domed(face, float(np.ptp(xy, axis=0).max()), height_mm)
+            if holes:                                                                  # openwork: a shell, open behind
+                inside = face.offset(-SHELL_MM, m3d.JoinType.Round)
+                if inside.area() > 0 and height_mm > SHELL_MM:
+                    made -= _domed(inside, float(np.ptp(xy, axis=0).max()), height_mm - SHELL_MM).translate((0, 0, -.01))
+                windows = m3d.CrossSection([_cast(cam, q, side, at + deep / 2) for q in holes], m3d.FillRule.Positive
+                                           ) + m3d.CrossSection([_cast(cam, q, side, at + deep / 2)[::-1] for q in holes],
+                                                                m3d.FillRule.Positive)
+                made -= windows.extrude(deep + 2).translate((0, 0, -1))
         if side:
             made = made.translate((0.0, 0.0, -made.bounding_box()[5] / 2))        # both ways from its plane
     if side:                                                                      # (u, v, w) -> (x, y, z) = (u, -w, v)
@@ -425,6 +436,20 @@ def nearest(order: dict, spec: dict) -> list[str]:
         'no finished piece shares an element']
 
 
+def unfinished(parts, scale_from: str) -> list[str]:
+    """The start.md lines that keep a draft from being taken for the piece."""
+    seen = sum(len(p['args'].get('stones', ())) for p in parts if p['shape'] == 'stones')
+    lines = ['', '## Not finished: a draft, not the piece', '',
+             '- stones: ' + (f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
+             '; seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',
+             '- the back, hinges, clasps and links are not built']
+    lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`"
+              for p in parts if p['shape'] == 'dome' and not p['args'].get('holes')]
+    if scale_from.startswith('ASSUMED'):
+        lines += [f'- every size is {scale_from}: give one real dimension as `scale:` in elements.yaml']
+    return lines
+
+
 def picture(folder: Path, cut: Image.Image, mask: np.ndarray, have: np.ndarray, parts) -> None:
     """start.png: the photo, red where the shape and the photo differ, a box round each element."""
     shot = Image.alpha_composite(Image.new('RGBA', cut.size, 'white'), cut).convert('RGB')
@@ -559,6 +584,7 @@ def start(folder) -> dict:
         lines += ['', f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}",
                   '', '| region | wider mm | narrower mm |', '|---|---|---|']
         lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
+    lines += unfinished(parts, scale_from)
     lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
     library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
     lines += ['', '## Library parts (agent/LIBRARY.md)', '']
