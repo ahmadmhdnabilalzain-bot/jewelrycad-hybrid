@@ -248,6 +248,49 @@ def test_a_lighter_version_is_the_same_piece_with_metal_out(tmp):
             raise AssertionError(word)
 
 
+def test_the_colour_is_the_builds_and_a_foreign_kind_is_refused(tmp):
+    from bench.checklist import Order
+
+    class Built:
+        order = Order('ring', colour='white')
+    assert C.held_to_order(Built, S.order_of('ring', None)).colour == 'white'
+    try:
+        C.held_to_order(Built, {'kind': 'brooch', 'karat': '18k'})
+    except C.Refused as error:
+        assert "not one of the proof's kinds" in str(error)
+    else:
+        raise AssertionError('a brooch was taken')
+
+
+def test_an_stl_that_is_no_closed_solid_is_named_not_crashed_on(tmp):
+    ball = trimesh.creation.icosphere(2, 5.0)
+    good, holed, junk = tmp / 'good.stl', tmp / 'holed.stl', tmp / 'junk.stl'
+    ball.export(good)
+    assert len(C.read_metal(good).faces) == len(ball.faces)
+    trimesh.Trimesh(ball.vertices, ball.faces[20:]).export(holed)
+    junk.write_bytes(good.read_bytes() + b'x')
+    for stl, word in ((holed, 'not castable'), (junk, 'does not read')):
+        try:
+            C.read_metal(stl)
+        except C.Refused as error:
+            assert word in str(error), error
+        else:
+            raise AssertionError(word)
+
+
+def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
+    """The engine's sign-off skips that search without a photo, and says so only in a note."""
+    asked, real = [], C.versions.standard
+    C.versions.standard = lambda piece, out, photo=None: asked.append(photo) or {'castable': False}
+    lighter, C.versions.lighter_metal = C.versions.lighter_metal, lambda piece: (trimesh.creation.box((1, 1, 1)), {})
+    try:
+        piece = C.proof_score_piece.Piece(trimesh.creation.box((2, 2, 2)), [], None, None, [])
+        C.lighter_exists(piece, piece.metal, tmp, 'the-photo.png')
+    finally:
+        C.versions.standard, C.versions.lighter_metal = real, lighter
+    assert asked == ['the-photo.png'], asked
+
+
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
     from bench import versions

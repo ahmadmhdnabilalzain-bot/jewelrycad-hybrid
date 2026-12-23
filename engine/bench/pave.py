@@ -60,6 +60,7 @@ BEAD_TURN = math.radians(50)           # two beads nearer than this round a ston
 FUSED = 0.8                  # beads nearer than this x their diameter are one lump, else they stand clear of CREVICE_MM
 GRAIN_SIZES = (0.40, 0.35, 0.30, 0.25)  # raised grains that hold nothing: the largest that fits
 GRAIN_OVER_MM = 0.25         # a grain's top over the skin where `bead_over_mm` does not say
+GRAIN_BESIDE_MM = 0.35       # a grain's middle to the nearest girdle: further off it is a loose ball without a stone
 GRAIN_REACH_MM = 0.60        # bare ground lies between stones where three girdles are nearer than this
 ROUND_SIZES = (0.30, 0.25)   # grains='round': a ring of small ones that nibble each stone's edge
 ROUND_OVER_MM = 0.09         # how far such a grain reaches over a girdle: under HOLD_MM's most, so it moves like a bead
@@ -866,7 +867,7 @@ def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_ston
     if not round_stones:
         # the field's outline closes a bare spot in as a girdle does: else the strip along a polished part stays bare
         around = np.sort(np.c_[girdle, skin.edge(q)[0]], axis=1)
-        room[around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM] = 0
+        room[(around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM) | (girdle[:, 0] > GRAIN_BESIDE_MM)] = 0
     raised = [(p, s) for p, s in zip(beads.p, beads.size)]
     first = len(raised)
     wide = np.min([room] + [np.linalg.norm(q - p, axis=1) - s / 2 - clear for p, s in raised], axis=0)
@@ -953,7 +954,7 @@ def _largest(man: m3d.Manifold) -> m3d.Manifold:
 def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimesh.Trimesh | None = None,
          bright_cut_mm: float | None = None, bead_over_mm: float | None = None,
          grains: bool | str = False, gap_mm: float = GAP_MM, normal_mm: float | None = None,
-         leave_out: bool = False) -> Laid:
+         leave_out: bool = False, fill: bool = True) -> Laid:
     """Stones, seats and beads over the fields. clay: ironed (`iron`) and carved. metal: the solid to cut, where something
     was cut into it since clay.finish (inlays, the finger hole); None finishes the clay here. free: parts that stay
     polished. mirror: clay.find_mirror's plane; the fields are then given on the half that is seen.
@@ -967,7 +968,8 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     normal_mm: radius of the skin a seat is squared to; None: about one stone, which bridges a sculpted clay's noise. On
     exact faces inside raised frames give 0.45, so that the frame's step does not tilt the stones.
     leave_out: a stone that fewer than BEADS hold on the finished metal (a wall of the form took a bead's place) is not
-    set, and the report counts it in `left_out_unheld`; False reports it as a problem."""
+    set, and the report counts it in `left_out_unheld`; False reports it as a problem.
+    fill: False sets only the stones given, none in the places left open: rows that stay even, one size."""
     if not GAP_RANGE_MM[0] <= gap_mm <= GAP_RANGE_MM[1]:
         raise ValueError(f'gap_mm={gap_mm}: stones on a sculpted skin stand {GAP_RANGE_MM[0]} to {GAP_RANGE_MM[1]} mm apart')
     if grains not in (False, True, 'round'):
@@ -980,7 +982,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     no_room = first.home[cKDTree(bed.home).query(first.home)[0] > 1e-6] if len(bed) else first.home
     bed, thin = _keep_off_thin(skin, bed, fields, normal_mm)
     laid_first = len(_whole(skin, bed.p, bed.d, bed.mid)[0])
-    bed, thin_fillers = _keep_off_thin(skin, _fill(skin, bed, fields), fields, normal_mm)
+    bed, thin_fillers = _keep_off_thin(skin, _fill(skin, bed, fields) if fill else bed, fields, normal_mm)
     laid = _seats(skin, bed, normal_mm)
     laid, beads, left_out = _hold_all(skin, laid, grains == 'round', bead_over_mm)
     if metal is None:

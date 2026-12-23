@@ -46,7 +46,8 @@ Finish the simple piece on the bench now if it is within an hour; do not start a
 ## What every finished piece states (sign-off, spec sheet, exam table)
 
 - **Two versions, standard and lightweight**, each its own STL, 3DM and complete sign-off. Same look, same seats. If gold
-  cannot be taken out safely, say so with the reason; never two equal files with two names.
+  cannot be taken out safely, say so with the reason; never two equal files with two names. Above 5 g a
+  reason is not enough since 2026-12-23: the lighter one is built (agent/METHOD.md; `bench.finished`: "standard only").
 - **The weight as cast** of each: grams of gold for the ordered karat from the written file, the stones' weight apart, and
   the total. With it the grams after polishing, and the gold to melt with its feeders, each marked as an estimate with its
   source.

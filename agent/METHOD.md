@@ -10,10 +10,18 @@ One finished piece in 60 minutes. Look at the clock at each mark and write the m
 
 | By minute | Must be true | If it is not |
 |---|---|---|
-| 10 | photo read, brief read, camera saved, every element listed with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
-| 20 | a coarse build (step 0.07) of every element, looked at over the photo once | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
-| 35 | first sign-off running, and the readers packed from the same build | no new detail; finish what is in the build |
+| 10 | photo read, the per-element questions answered, brief read, camera saved, every element with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
+| 18 | a coarse build (step 0.07) of every element, and the coarse look at it by one fresh reader (below) | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
+| 30 | what the coarse look named is changed in the construction; only then fine detail and casting fixes | keep the worst two changes, name the rest |
+| 35 | first sign-off running, and the three readers packed from the same build | no new detail; finish what is in the build |
 | 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
+
+**The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
+draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
+only. It is **not** the verdict: the rule of `agent/JUDGE.md` with its three readers is unchanged. Do no casting work
+before it: a wrong shape found later costs a rebuild. **Look again after casting fixes**: a floor, a smoothing or a
+widened slit can erase what passed, so draw the sheet again and hold what the fix touched against the photo.
+([what first rounds found](../analysis/proof_plan/runs/first_round_misses.md))
 
 While a sign-off or the readers run, keep working: the other weight, the notes, `lessons.yaml`. Both weights are part of
 the order. When late, drop in this order: texture finer than the readers see, a third judge round, a tool that could be
@@ -31,8 +39,8 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 
 ## 1b. Ask for the brief
 
-Write what you saw as `reading.yaml` (kind, how worn, metal, size, every element with its count, technique and role;
-format: [`engine/bench/reading.py`](../engine/bench/reading.py)) and get the brief: `python -m bench.brief reading.yaml`
+Write what you saw as `reading.yaml` (kind, how worn, metal, size, every element with its count, technique and role, and
+for each what it is made of, its relief against its width, and what it lies over; format: [`engine/bench/reading.py`](../engine/bench/reading.py)) and get the brief: `python -m bench.brief reading.yaml`
 (as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
 and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
 not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
@@ -73,6 +81,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
+| Raised leaves or petals wrapped round a turned form: a collar, a bangle's side, a bail | `bench.wrapped_leaf.leaf(place, Leaf(...))`: midrib, grooves and rim, facets already under the detail bar |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
@@ -126,6 +135,11 @@ a pass is not a sign-off, and it lists what it left out.
 **The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
 reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
 piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
+**Plan it from the start: every piece above 5 g is delivered in two weights.** `versions` alone only hollows thick backs, and
+"no lighter safe option" means that it found no thick back, not that nothing can come out. Let the script take the wall and
+section as arguments: `build(photo)` with the standard's, a second call with the casting floor's (`ask` "minimum wall 18k"),
+handed over as `two_versions(piece, out, lighter=...)`. Thin what nobody sees: the inside of a hollow body, the back of a
+plate, the underside of a band. Below 5 g the tool's reason stands.
 
 ## 7. Hand over
 

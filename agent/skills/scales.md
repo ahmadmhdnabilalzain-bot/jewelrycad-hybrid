@@ -26,3 +26,6 @@ Tool: `bench.scales` (with `bench.coil` when the band coils). Tests: `engine/tes
    and `lip` (a half-round bead on the front edge) on `Scale`; a blunt domed head is `scales.Snout` (its own outline and
    height curve). Keep the edge rounding small (0.3 mm) on the head: field points lie on the face, and a wide round edge
    drops them off the skin and their stones with them.
+10. **Even rows**: give `pave.Field(lay='centres')` the places in rows and call `pave.pave(..., fill=False)`: nothing is
+    set in the places left open. A seat needs metal beside it: keep rows off a ridge or crease by half a stone, and lay
+    on flat faces (a hull face that bulges half a millimetre loses the stones on its folds).

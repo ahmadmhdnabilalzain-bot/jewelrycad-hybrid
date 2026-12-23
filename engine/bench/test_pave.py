@@ -128,7 +128,7 @@ def test_a_stone_short_of_beads_chooses_first_next_time():
     places, size = P._bead_places(skin, laid)
     for share, seed in ((.3, 4), (.2, 2), (.2, 5), (.12, 0), (.12, 5)):
         few = np.random.default_rng(seed).random(len(places)) < share
-        with mock.patch.object(P, '_bead_places', lambda *_: (places[few], size[few])):
+        with mock.patch.object(P, '_bead_places', lambda *_, few=few: (places[few], size[few])):
             assert (P._bead_plan(skin, laid, over_mm=.15)[1] < P.BEADS).any(), 'the first plan is short here'
             assert P._hold_all(skin, laid, over_mm=.15)[2] == [], f'a stone was given up: {share}, {seed}'
 
@@ -233,6 +233,9 @@ def test_grains_beside_a_polished_part():
     laid = P.pave(clay, [field], ORDER, free=(free,), bead_over_mm=.15, grains=True)
     edge = P._Skin(clay, [field], (free,), None).edge(laid.grains)[0]
     assert (edge < .4).sum() >= 2 and not laid.report['problems'], (edge, laid.report)
+    at = np.array([s.position for s in laid.stones])
+    off = (np.linalg.norm(laid.grains[:, None] - at[None], axis=2) - [s.dims[0] / 2 for s in laid.stones]).min(1)
+    assert off.max() < P.GRAIN_BESIDE_MM + .02, f'a loose ball {off.max():.2f} mm from the nearest stone'
 
 
 def test_grains_round_the_stones():
@@ -329,3 +332,13 @@ if __name__ == '__main__':
         if name.startswith('test_'):
             test()
             print(name, 'ok')
+
+
+def test_without_fill_only_the_stones_given_are_set():
+    clay = dome(1.6)
+    at = [(x, y, float(np.sqrt(49 - x * x - y * y)) - 3) for x in (-1.6, 0.0, 1.6) for y in (-.8, .8)]
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), (1.2,), lay='centres', at=at,
+                    seen_mm=np.full(len(at), 1.2))
+    laid = P.pave(clay, [field], ORDER, fill=False)
+    assert len(laid.stones) == len(at) and laid.report['problems'] == [], laid.report
+    assert P.held_beads(repair.to_manifold(laid.metal), laid.stones).min() >= 3

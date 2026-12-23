@@ -29,7 +29,7 @@ import final_check
 import seats
 from cad import quality
 
-from . import checklist, finish, machines, stone_gap
+from . import checklist, detail_report, finish, machines, stone_gap
 from .piece import Piece
 
 NOT_CHECKED = (
@@ -91,8 +91,20 @@ def stray_and_overlap(piece: Piece) -> list[str]:
 
 
 def coarse_turns(metal: trimesh.Trimesh) -> list[str]:
-    """The gate's detail check. The one place to change when there is a detail report per casting."""
-    return [f'quality gate: {quality.reject_text(r)}' for r in quality.detail_check(metal)['rejects']]
+    """The gate's detail check on the whole mesh, as the sign-off runs it; a refusal carries detail_report's worst
+    places, casting by casting. A casting is not refused on its own: the sign-off could pass what that refuses."""
+    rejects = quality.detail_check(metal)['rejects']
+    if not rejects:
+        return []
+    places = _turn_places(detail_report.report(metal))
+    return [f'quality gate: {quality.reject_text(r)}{places}' for r in rejects]
+
+
+def _turn_places(report: detail_report.Report) -> str:
+    """' ; by casting: 2 at (x, y, z) 88 pairs, ...': where each casting over a printer bar has most of its pairs."""
+    said = [f'{number} {grade.name} at ({spot.where[0]:g}, {spot.where[1]:g}, {spot.where[2]:g}) {spot.over} pairs'
+            for number, casting in enumerate(report.castings, 1) for grade in casting.grades for spot in grade.spots[:2]]
+    return f' ; by casting: {", ".join(said)}' if said else ''
 
 
 def _near(solid: m3d.Manifold, bounds: np.ndarray) -> m3d.Manifold:

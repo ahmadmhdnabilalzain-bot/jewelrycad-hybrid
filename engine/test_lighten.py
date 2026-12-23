@@ -117,7 +117,17 @@ def test_thin_band_stays_solid():
     out = L.versions(band, "18k", "ring", field_=f)
     assert abs(out["recommended"].volume_mm3 - v) < 1e-6, out["recommended"].summary()
     assert abs(out["lightest"].volume_mm3 - v) < 1e-6, out["lightest"].summary()
+    assert out["lightest"].checks["refused"] == ["open_back takes out 0.0 %"], out["lightest"].checks
     print(f"thin band 1.2 thick: unchanged in both versions ({v:.0f} mm³)")
+
+
+def test_a_refused_candidate_says_what_failed():
+    checks = {"manifold": True, "min_wall_mm": 0.41, "visible_unchanged": False, "bodies_in": 1, "bodies_out": 2,
+              "sealed_voids": 0, "specks_ok": True, "passed": False, "would_save_pct": 12.5}
+    r = L.LightenResult("open_back", "18k", "lightest", None, 10.0, 10.0, {"wall": 0.6, "rail": 1.0,
+                                                                           "specks_dropped_mm3": 0.0}, checks)
+    assert L._why_not(r) == ("open_back would take out 12.5 %, but 0.41 mm left under a visible face, 0.6 needed, "
+                             "it falls into 2 bodies, not 1"), L._why_not(r)
 
 
 def test_pendant_open_back():
@@ -296,6 +306,7 @@ if __name__ == "__main__":
     test_sealed_void_detected()
     test_signet()
     test_thin_band_stays_solid()
+    test_a_refused_candidate_says_what_failed()
     test_pendant_open_back()
     test_deep_slab_mouth_square()
     test_pendant_openwork_back()

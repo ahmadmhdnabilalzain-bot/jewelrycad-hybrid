@@ -1,9 +1,21 @@
 # rehearsal_r2: a parrot pendant, 73 mm, 18k yellow
 
-Status (22 Dec 2026, clock started 20:04:48 UTC): **not castable yet** (two checks fail), readers 0 of 3.
+Status, round two (23 Dec 2026): **standard version castable, 3 of 3 readers "same piece"**; lightweight not delivered.
 Photo: the Met, CC0, https://images.metmuseum.org/CRDImages/es/original/DP-35997-001.jpg
 
-## Results side by side
+## Round two result
+| | standard | lightweight |
+|---|---|---|
+| Castable | yes, no failing check | no: the hollowed back overlaps itself (0.59 mm3 at 2.13, -12.78, 0.85) |
+| Cast / polished, 18k yellow | 18.024 g / 17.618 g (melt 36.0-39.7 g) | - |
+| Enamel (estimate) | 0.18-0.27 g | - |
+
+- Readers (Sonnet, three fresh): no element WRONG, MISSING or EXTRA. WEAK in all three: plumage (larger, more even leaves than the
+  photo's chips), top scroll mount (flat). Named by some: smooth legs, head, perch stripes too broad.
+- Pearls about 3.36 g (density a guess). No cut stone shows: none set.
+- Builder 272 s; sign-off of both versions about 37 min, pictures 5 min.
+
+## Round one, for comparison
 | | first (min 26) | second (min 58) | third (min 75, not read) |
 |---|---|---|---|
 | Castable | no | no | no |
@@ -40,8 +52,7 @@ Photo: the Met, CC0, https://images.metmuseum.org/CRDImages/es/original/DP-35997
 - Castings: bird with perch, top cartouche, two eye cups. Pearls and enamel go in after casting.
 
 ## Next
-1. Wire 0.12 mm at (7.33, -1.01, 1.26): the collar's right edge after feathering. Name a spare spot or carry the edge.
-2. Detail turn at (-0.97, -20.89, -2.24): back of the tail. Find which surface is faceted there.
-3. Plumage reads as dots: leaves longer than twice the row pitch, nearly touching side by side, turned along the body.
-4. The tail's front is blank: `feathers.below(1655, -0.6)` in build.py spares it. Spare the perch and feet only.
-5. Then: sign-off, lightweight, three fresh readers on `<out>/card.txt`.
+1. Lightweight: `bench.versions.lighter_metal` (lighten open_back) leaves shells overlapping. Either fix that in lighten.py
+   with a test, or pass `two_versions(..., lighter=...)` a build with the breast hollowed by hand.
+2. Plumage: narrower pointed leaves, denser, mostly green (bench.feathering rows: size and pitch).
+3. Top mount: deeper curls, a raised bud, round eyes.

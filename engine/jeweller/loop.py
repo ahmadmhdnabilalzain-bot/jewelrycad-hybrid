@@ -24,7 +24,7 @@ from PIL import Image, ImageOps
 from . import handbook
 from .form import Forms
 from .handover import Handover
-from .judge import judge
+from .judge import coarse, judge
 from .model import Model, NoAnswer
 from .workshop import TOOLS, ToolError, Workshop, picture
 
@@ -57,11 +57,12 @@ class Job:
         self.bench, self.log = self.folder / 'bench', self.folder / 'log'
         self.log.mkdir(parents=True, exist_ok=True)
         self.state = self._read('state.json', {'seconds': 0.0, 'dollars': 0.0, 'turns': 0, 'reminders': 0, 'talk': 1,
-                                               'talk_tokens': 0, 'tries': 0})
+                                               'talk_tokens': 0, 'tries': 0, 'looks': 0})
         self.model.meter.dollars = self.state['dollars']
         self.start = clock() - self.state['seconds']
         self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=time.monotonic() + limits.minutes * 60
                              - self.state['seconds'])
+        self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
@@ -98,7 +99,7 @@ class Job:
     def _say(self, messages: list, role: str, content: list) -> None:
         messages.append({'role': role, 'content': content})
         self.state |= {'seconds': self.clock() - self.start, 'dollars': self.model.meter.dollars,
-                       'tries': self.shop.handover.tries}
+                       'tries': self.shop.handover.tries, 'looks': self.shop.looks}
         with self.talk.open('a', encoding='utf-8') as f:
             f.write(json.dumps({'message': messages[-1], 'at_minute': round(self.state['seconds'] / 60, 1),
                                 'dollars': round(self.state['dollars'], 3)}) + '\n')

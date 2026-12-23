@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from bench import judging
+from bench import coarse_look, judging
 
 from .workshop import picture
 
@@ -25,6 +25,12 @@ def _reading(model, content: list[dict]) -> dict:
     got = model.say([{'role': 'user', 'content': content}], judging.card(), schema=SCHEMA, max_tokens=32_000)
     said = json.loads(next(b['text'] for b in reversed(got['content']) if b['type'] == 'text'))
     return said | {'same_piece': judging.verdict(said['elements'])}
+
+
+def coarse(model, sheet: dict) -> str:
+    """One reader's words on a rough build. sheet: the picture block of bench.coarse_look's sheet. Nothing is tallied."""
+    got = model.say([{'role': 'user', 'content': [sheet]}], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
+    return '\n'.join(b['text'] for b in got['content'] if b['type'] == 'text').strip() or 'The reader said nothing.'
 
 
 def judge(model, photo, pictures: dict, facts: dict) -> dict:

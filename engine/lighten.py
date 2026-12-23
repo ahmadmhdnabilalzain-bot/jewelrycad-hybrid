@@ -743,6 +743,7 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     ch["passed"] = ch["passed"] and ch["specks_ok"]
     if not ch["passed"]:  # never deliver an unsafe lightening: fall back to the unchanged metal
         ch["fallback"] = "unchanged (a check failed)"
+        ch["would_save_pct"] = round(100 * (1 - out.volume() / vin), 1)
         out = f.man
     return LightenResult(strategy, karat, version, out, vin, out.volume(), params, ch)
 
@@ -791,6 +792,20 @@ def _cast_ok(f: Field, r: LightenResult) -> bool:
     return not v["regression"]
 
 
+def _why_not(r: LightenResult) -> str:
+    """Why a candidate is not the lighter version, with the numbers a builder needs to make one by hand."""
+    ch = r.checks
+    if ch["passed"]:
+        return f"{r.strategy} takes out {100 * r.saved_frac:.1f} %"
+    said = {"manifold": (not ch["manifold"], "the metal is no closed solid"),
+            "wall": (not ch["visible_unchanged"], f"{ch['min_wall_mm']} mm left under a visible face, "
+                                                  f"{min(r.params['wall'], r.params['rail']):g} needed"),
+            "bodies": (ch["bodies_out"] > ch["bodies_in"], f"it falls into {ch['bodies_out']} bodies, not {ch['bodies_in']}"),
+            "voids": (ch["sealed_voids"] > 0, f"{ch['sealed_voids']} sealed hollows"),
+            "specks": (not ch["specks_ok"], f"{r.params['specks_dropped_mm3']} mm3 comes off loose")}
+    return f"{r.strategy} would take out {ch['would_save_pct']} %, but " + ", ".join(t for bad, t in said.values() if bad)
+
+
 def _unchanged(f: Field, karat: str, version: str, note: str) -> LightenResult:
     return LightenResult("none", karat, version, f.man, f.man.volume(), f.man.volume(), {}, {"passed": True,
                          "note": note})
@@ -825,11 +840,13 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
         rec = _unchanged(f, karat, "recommended", "recommended scoop failed castability: metal as built")
         rec.checks["rejected_castability"] = bad
         _cast_ok(f, rec)
-    cands = []
+    cands, refused = [], []
     for s in strategies or default_strategies(f, category, piece_type, openwork):
         r = lighten(f, s, karat, "lightest")
         if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3:  # a dropped one frees its solid now, not at the end
             cands.append(r)                                       # (CB18: 4.2 M faces a candidate, #376)
+        else:
+            refused.append(_why_not(r))
         del r
     cands.sort(key=lambda r: r.volume_mm3)
     best, rejected = None, []
@@ -843,6 +860,7 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     if best is None:
         best = LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
                              rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
+    best.checks["refused"] = refused
     if rejected:
         best.checks["rejected_castability"] = rejected
     return {"recommended": rec, "lightest": best}
