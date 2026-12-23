@@ -1,9 +1,9 @@
 # Skill: a master designer's judgement: order of decisions and what gets sent back
 
 The photo is the order: judgement settles what the photo hides or blurs, says where to look on it, and finds a weak
-build before sign-off. It never moves what the photo shows. "Measured" numbers were read off public-domain museum
-photos against the recorded size (about ±5%, few pieces: [the reviews](../../knowledge/expert/design_vocabulary/master_reviews.md));
-they say what to expect and check, not what to impose. "(judgement)" is trade opinion without a source.
+build before sign-off. It never moves what the photo shows. "Measured" numbers are ratios read off straight-on
+public-domain museum photos: angle, lens and reading leave about ±5% error, a record gives one overall size only, and
+the pieces are few ([the reviews](../../knowledge/expert/design_vocabulary/master_reviews.md)). They say what to expect and check, not what to impose. "(judgement)" is trade opinion without a source.
 Reading the photo and the build order: [composition](composition.md). Who does it which way: [the masters](../../knowledge/expert/design_vocabulary/masters.md).
 
 ## Settle in this order
@@ -37,7 +37,7 @@ Reading the photo and the build order: [composition](composition.md). Who does i
 ## Empty space
 
 - **Rest beside ornament:** masters leave a plain part that lets the worked part speak: plain cord at the nape (a quarter to a third of a necklace, Met 784629), a plain waisted middle between two decorated ends (hairpin, ends about 0.2 of the length each, Met 58438), a smooth rim round a dense field (Met 452941). Never fill such a rest.
-- **Openwork:** openings are shapes, repeated and related; measured on a Byzantine bracelet (Met 468419) the openings are two to three times the width of the metal between them. Check the openings from the photo's camera (`bench.openings`). Floors for the smallest opening are in the plate rules, not here.
+- **Openwork:** openings are shapes, repeated and related; on a Byzantine bracelet (Met 468419, seen at an angle, so not measured) they are clearly wider than the metal between them (judgement). Check the openings from the photo's camera (`bench.openings`). Floors for the smallest opening are in the plate rules, not here.
 
 ## The eye's path
 
@@ -73,5 +73,5 @@ The brief quotes the line of the piece's kind; its rules and reviews are above a
 - **Pendant, master's check:** leader about 0.4 of the width, one ring of small repeats with four stations, one hanging point over the centre of mass, the drop free; wrong: chains as thick as the body. (Met 236764, 207266)
 - **Earring, master's check:** what swings swings, each part on its own ring; drops wider than their pitch alternate length; a pair mirrors; wrong: solid domes where sheet gold weighed 6 to 7 g. (Met 250672, 253134)
 - **Necklace, master's check:** equal units stay equal, a fringe graded stays graded; radial drops point at the neck's centre; a quarter to a third at the nape stays plain; a bead or ring between units so it bends. (Met 784629, 547636)
-- **Bracelet or bangle, master's check:** openings two to three times the metal between them, one unit repeated exactly, the hinge or clasp a designed column, inner face smooth; wrong: a solid band with lines. (Met 468419)
+- **Bracelet or bangle, master's check:** openings clearly wider than the metal between them (judgement), one unit repeated exactly, the hinge or clasp a designed column, inner face smooth; wrong: a solid band with lines. (Met 468419)
 - **Cufflinks, tie bar, anklet, master's check:** one bold shape readable small; concentric bands about 0.1 of the diameter each with a height step; repeats exactly equal; nothing that catches cloth or skin. (judgement)
