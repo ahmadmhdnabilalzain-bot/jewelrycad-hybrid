@@ -911,7 +911,8 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. A curved
     field on a band is `pave_band`. rim: a wire RIM_W wide along each long side, the field inside them (a designer's
     narrow tile). The metal passes the 3M-face budget (detail_metrics.DELIVER_FACES) from about 22 mm square of
-    0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit."""
+    0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit. A large field is
+    heavy: 30 x 30 of 0.8 (1,307 stones) is 4.7 M faces, under export's 5 M cap, and checking it takes 7.7 GB."""
     d = float(seats.snap_stone(stone_d))
     inner = width - 2 * RIM_W if rim else width  # what the stones and beads have
     _pave_room(name, "width inside the rim" if rim else "width", inner, d)
