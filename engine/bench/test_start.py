@@ -581,24 +581,38 @@ def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
                                                        - cam.project(np.array([[x, 0.0, 1.25]]))[0][0]) < 8, st.position
 
 
-def test_the_draft_seats_the_stones_it_reads():
+def _four_stones(tmp: str, **row) -> tuple[Path, object]:
+    """A bar with four faceted stones on the photo; `row` adds to the stones element."""
+    folder = job(Path(tmp), {'kind': 'pendant'})
+    im = Image.new('RGBA', (600, 600))
+    d = ImageDraw.Draw(im)
+    d.rectangle((100, 200, 500, 360), fill=(200, 160, 80, 255))
+    for x in (200, 260, 320, 380):
+        d.ellipse((x - 22, 258, x + 22, 302), fill=(90, 90, 110, 255))
+        for k in range(8):                                # facets, light and dark in turn
+            grey = (245, 135, 215, 100)[k % 4]
+            d.pieslice((x - 18, 262, x + 18, 298), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
+    im.save(folder / 'photo.png')
+    (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 280], 'to': [500, 280], 'mm': 10.0},
+        'bail': 'none', 'elements': [{'name': 'bar', 'shape': 'plate', 'thick_mm': 2.5,
+                                      'points': [[100, 200], [500, 200], [500, 360], [100, 360]]},
+                                     {'name': 'row', 'shape': 'stones', 'points': [[165, 245], [415, 245], [415, 315], [165, 315]], **row}]}))
+    start.start(folder)
+    return folder, run_build(folder)
+
+
+def test_the_draft_seats_no_stone_nobody_marked_and_asks():
     with tempfile.TemporaryDirectory() as tmp:
-        folder = job(Path(tmp), {'kind': 'pendant'})
-        im = Image.new('RGBA', (600, 600))
-        d = ImageDraw.Draw(im)
-        d.rectangle((100, 200, 500, 360), fill=(200, 160, 80, 255))
-        for x in (200, 260, 320, 380):
-            d.ellipse((x - 22, 258, x + 22, 302), fill=(90, 90, 110, 255))
-            for k in range(8):                                # facets, light and dark in turn
-                grey = (245, 135, 215, 100)[k % 4]
-                d.pieslice((x - 18, 262, x + 18, 298), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
-        im.save(folder / 'photo.png')
-        (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 280], 'to': [500, 280], 'mm': 10.0},
-            'bail': 'none', 'elements': [{'name': 'bar', 'shape': 'plate', 'thick_mm': 2.5,
-                                          'points': [[100, 200], [500, 200], [500, 360], [100, 360]]},
-                                         {'name': 'row', 'shape': 'stones', 'points': [[165, 245], [415, 245], [415, 315], [165, 315]]}]}))
-        start.start(folder)
-        piece = run_build(folder)
+        folder, piece = _four_stones(tmp)
+        assert len(piece.stones) == 0, [s.size_mm for s in piece.stones]
+        text = (folder / 'start.md').read_text()
+        assert 'mark them by hand' in text and 'polished beads or stones?' in text, text
+
+
+def test_the_draft_seats_the_stones_marked_by_hand():
+    marks = [[[x - 22, 280], [x + 22, 280]] for x in (200, 260, 320, 380)]        # both ends of each stone
+    with tempfile.TemporaryDirectory() as tmp:
+        folder, piece = _four_stones(tmp, marked=marks)
         assert len(piece.stones) == 4, [s.size_mm for s in piece.stones]
         text = (folder / 'start.md').read_text()
         assert '4 set in the body' in text, text
