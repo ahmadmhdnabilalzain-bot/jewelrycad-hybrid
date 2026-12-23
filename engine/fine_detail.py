@@ -28,12 +28,8 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-try:
-    import judge as J
-    import surface_detail as SD
-except ImportError:  # pragma: no cover
-    from . import judge as J
-    from . import surface_detail as SD
+import judge as J
+import surface_detail as SD
 
 ROOT = Path(__file__).resolve().parents[1]
 READINGS = ROOT / 'analysis' / 'fine_detail' / 'readings.json'

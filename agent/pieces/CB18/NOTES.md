@@ -8,3 +8,5 @@
 - After casting: blacken the groove bottoms, rub the coils bright. 18k gold hardly blackens in the solution used for silver, so the workshop must choose its own way; the sheet also shows the pair as cast, not blackened.
 - Judged, round 4, by the card (agent/JUDGE.md): same piece, 3 of 3 readers, nothing WRONG; weakest: rope lines, lining. Still castable on fca4d8e's checks (standard). Stopped here.
 - Rebuild: `python agent/pieces/CB18/build.py <photo> <out>` (local, not in git).
+
+- Re-checked on base 7a50d88 (2026-12-23): standard and lightweight castable, nothing failing, both earrings; 14.9 g and 13.4 g each.
