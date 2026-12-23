@@ -34,6 +34,7 @@ import surface_detail as SD
 ROOT = Path(__file__).resolve().parents[1]
 READINGS = ROOT / 'analysis' / 'fine_detail' / 'readings.json'
 _RANK = {'pass': 0, 'warn': 1, 'fail': 2}
+HALO_MM = 0.35       # CB13's recorded halo: the old letters' soft edge goes, the sculpt beside them stays
 
 
 class Unchanged(Exception):
@@ -102,9 +103,10 @@ def region_rings(face, frac):
 
 def flatten_rings(face, rd):
     """The region rebuilt to h (readings 'flatten'): True → the footprint, {'inset_mm'} → the footprint
-    shrunk (a table inside its bezel), {'region_frac'} → a box on the face (a patch on a sculpt)."""
+    shrunk (a table inside its bezel), {'region_frac'} → a box on the face (a patch on a sculpt). Absent → None:
+    only a halo round the re-cut strokes (halo_mm), so detail the reading does not list is not planed off."""
     import manifold3d as m3d
-    fl = rd.get("flatten", True)
+    fl = rd.get("flatten", False)
     if fl is True:
         return face.footprint
     if not fl:
@@ -115,6 +117,12 @@ def flatten_rings(face, rd):
     if "region_frac" in fl:
         cs = cs ^ SD.cross_section(region_rings(face, fl["region_frac"]))
     return [np.asarray(p) for p in cs.to_polygons()]
+
+
+def halo_mm(L, rd):
+    """How far round a layer's strokes the face is rebuilt: the layer's 'around_mm'; HALO_MM when the reading says
+    nothing about flattening; None when its 'flatten' decides."""
+    return L.get("around_mm", None if "flatten" in rd else HALO_MM)
 
 
 def split_strokes(A, rd):
@@ -219,11 +227,11 @@ def build_one(mesh, A, rd):
         print("lettering fit", fit_rep, flush=True)
         for w, lay in zip(words, lays):
             taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | w["target"], iterations=int(round(0.25 / g.pitch)))
-            if "around_mm" in L:  # rebuild only a halo round the letters; the emblem beside them stays
+            if (around := halo_mm(L, rd)) is not None:  # only a halo round the letters; the emblem beside them stays
                 import manifold3d as m3d
                 lay.space_max = L.get("space_max_mm")  # a crowded arc word stays in its sector; the build keeps to it too
                 lay.space(min(SD.RULES["web_min"], 0.3))  # final spacing before the halo is drawn
-                halo = SD.cross_section(lay.rings()).offset(L["around_mm"], m3d.JoinType.Round)
+                halo = SD.cross_section(lay.rings()).offset(around, m3d.JoinType.Round)
                 A["flatten_rings"] = (A.get("flatten_rings") or []) + [np.asarray(q) for q in halo.to_polygons()]
             layouts.append(lay)
             layers.append({"kind": "lettering", "layout": lay, "mode": L.get("mode", "intaglio"),
@@ -252,9 +260,9 @@ def build_one(mesh, A, rd):
                 # as proud as the AI made it (its p90 over the strokes), so the rebuilt strokes are crisp,
                 # not lower than the soft ones
                 lay_m["depth"] = float(np.clip(np.percentile(SD._fill_nan(A["hm"])[m], 90), 0.3, 0.8))
-            if "around_mm" in L:  # flatten only a halo round these strokes: the sculpt beside them stays
+            if (around := halo_mm(L, rd)) is not None:  # only a halo round these strokes: the sculpt beside them stays
                 import manifold3d as m3d
-                halo = SD.cross_section(lay_m["rings"]).offset(L["around_mm"], m3d.JoinType.Round)
+                halo = SD.cross_section(lay_m["rings"]).offset(around, m3d.JoinType.Round)
                 A["flatten_rings"] = (A.get("flatten_rings") or []) + [np.asarray(q) for q in halo.to_polygons()]
             layers.append(lay_m)
         else:

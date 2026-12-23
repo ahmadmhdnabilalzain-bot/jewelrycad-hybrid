@@ -340,8 +340,8 @@ parts:
       - 'agent/STANDARD.md#Sculpted'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
-    skills: [agent/skills/relief.md]
-    tools: ['engine/bench/words.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
+    skills: [agent/skills/relief.md, agent/skills/surface.md]
+    tools: ['engine/bench/words.py', 'engine/bench/photo_strokes.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
@@ -360,8 +360,8 @@ parts:
     stage: 5
     fine: true
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.texture.scale']
-    skills: [agent/skills/colour_and_finish.md, agent/skills/scales.md]
-    tools: ['engine/bench/scales.py', 'engine/bench/feathering.py', 'engine/bench/patterns.py', 'engine/surface_detail.py', 'engine/bench/studded.py', 'engine/bench/units.py']
+    skills: [agent/skills/surface.md, agent/skills/colour_and_finish.md, agent/skills/scales.md]
+    tools: ['engine/texture.py#apply_layers', 'engine/bench/scales.py', 'engine/bench/feathering.py', 'engine/bench/patterns.py', 'engine/surface_detail.py', 'engine/bench/studded.py', 'engine/bench/units.py']
   - match: [blind_pocket]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.blind_pocket.cutout']
