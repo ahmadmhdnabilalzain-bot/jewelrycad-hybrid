@@ -193,7 +193,7 @@ def _reach_x(lay: Layout, radius: float) -> float:
     """How far along the row from a stone's middle a joint's holder stands, at the height it closes over the girdle."""
     if lay.template != SHARED:
         return lay.pitch / 2
-    top = H.retainer_top(lay.width, H.proportions(lay.shape, lay.width)["girdle"] / 2, 2 * radius)
+    top = holder_top(lay, radius)
     # the stones of a row round the finger lean apart upwards: at the claw's dome the joint is further from them
     return (lay.r_in + lay.girdle + top - radius) * math.tan(math.radians(lay.pitch_deg / 2))
 
@@ -228,6 +228,12 @@ def _joints(lay: Layout) -> list[tuple[np.ndarray, np.ndarray]]:
     return out
 
 
+def holder_top(lay: Layout, radius: float) -> float:
+    """A claw's or bead's top over its girdle's middle: where its setter rule puts it, never over the table."""
+    pr = H.proportions(lay.shape, lay.width)
+    return min(H.retainer_top(lay.width, pr["girdle"] / 2, 2 * radius), pr["girdle"] / 2 + pr["crown"])
+
+
 def holder_radius(lay: Layout, karat: int) -> float:
     """The tip radius of the row's claws or beads."""
     if lay.template == BAR:
@@ -250,8 +256,7 @@ def _lift(lay: Layout) -> float:
 def _holders(lay: Layout, karat: int) -> m3d.Manifold:
     """The claws or beads: a pair at every joint, each a round post from inside the metal to its tip over the crowns."""
     radius = holder_radius(lay, karat)
-    pr = H.proportions(lay.shape, lay.width)
-    top = H.retainer_top(lay.width, pr["girdle"] / 2, 2 * radius)  # over the girdle's middle
+    top = holder_top(lay, radius)  # over the girdle's middle
     off = _holder_offset(lay, radius)
     foot = lay.under - lay.girdle - FOOT_MM
     wide = CLAW_FOOT if lay.template == SHARED else 1.0
