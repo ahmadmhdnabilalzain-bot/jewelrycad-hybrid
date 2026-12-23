@@ -18,7 +18,9 @@ import sys
 import time
 from pathlib import Path
 
-from bench import cutout, judging
+from PIL import Image
+
+from bench import judging
 
 from . import handbook
 from .__main__ import order_arguments, order_of
@@ -99,16 +101,10 @@ def start(argv) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'play.json').write_text(json.dumps({'order': order, 'started': time.time(), 'minutes': a.minutes,
                                                   'hide': a.hide, 'photo_sha256': photo}), encoding='utf-8')
-    try:
-        new_job(folder, a.photo, order)
-    except cutout.NotPlain as e:                           # an answer too, and the score counts it
-        (folder / 'result.json').write_text(json.dumps({'status': 'needs_better_photo', 'needed': str(e), 'minutes': 0}),
-                                            encoding='utf-8')
-        print(f'needs a better photo: {e}')
-        return 3
+    new_job(folder, a.photo, order)                        # a start that dies here is still a job the score counts
     tools = '\n'.join(f'- `{t["name"]}`: {t["description"]}\n  `{json.dumps(t["input_schema"])}`' for t in TOOLS)
     (folder / 'pages.md').write_text(f'{handbook.system_prompt()}\n\n# The tools\n{tools}\n\n# This job\n'
-                                     f'{handbook.order_text(order)}\n', encoding='utf-8')
+                                     f'{handbook.order_text(order, Image.open(folder / "photo.png").mode != "RGBA")}\n', encoding='utf-8')
     print(f'Read {folder / "pages.md"}, then look at {folder / "bench" / "photo.png"}.')
     return 0
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import io
+import math
 import os
 import re
 import shutil
@@ -18,7 +19,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
 
 from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs
 
@@ -44,6 +47,7 @@ def _spec(name, description, required, **properties):
                              'additionalProperties': False}}
 
 
+CUT_FINAL = 'cut_final'                     # beside the job's folders: the cut may not change any more
 TEXT, WHOLE = {'type': 'string'}, {'type': 'integer'}
 TOOLS = [
     _spec('ask', 'Ask the trade knowledge one question in plain words: gauges, stone sizes, settings, casting, findings, '
@@ -74,7 +78,12 @@ TOOLS = [
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
-          ['notes'], notes=TEXT),
+          ['notes'], notes=TEXT, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
+              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}}),
+    _spec('cut', 'Cut the piece out of `photo.png` by lines you trace: `outline`, a list of closed polygons [[x, y], ..] '
+          'round the metal and stones in photo pixels, `holes`, those round what shows background through them. Gives back '
+          'the photo with your cut. Only before there is a build.py.', ['outline'],
+          outline={'type': 'array', 'items': {'type': 'array'}}, holes={'type': 'array', 'items': {'type': 'array'}}),
     _spec('stop', 'End the job without a piece. Only for a photo without readable jewelry, or a piece that cannot be made '
           'safely.', ['reason', 'needed'], reason={'type': 'string', 'enum': ['photo', 'unsafe']},
           needed={'type': 'string', 'description': 'what the customer must send or change'}),
@@ -133,6 +142,8 @@ class Workshop:
     def use(self, name: str, given) -> list[dict]:
         """Run one tool; the content blocks of its result. Raises ToolError with words for the agent."""
         given = check_input(name, given)
+        if name in ('coarse_look', 'bench_look', 'hand_over') and (self.folder / 'build.py').is_file():
+            (self.folder.parent / CUT_FINAL).touch()                # a build has been laid beside the photo
         try:
             return getattr(self, f'_{name}')(**given)
         except (OSError, UnicodeError) as e:                 # a folder where a file was meant, a name too long
@@ -287,6 +298,43 @@ class Workshop:
         if self.bench:
             self.bench.close()
 
+    def _cut(self, outline, holes=()):
+        """The same cut for agent and checker. The job's own photos lie outside the agent's folder."""
+        job, sent = self.folder.parent, self.folder.parent / 'photo_sent.png'
+        if not sent.is_file():
+            raise ToolError('the customer sent this photo already cut out')
+        if (job / CUT_FINAL).exists():
+            raise ToolError('the cut is final: a build has been compared with it')
+        if (self.folder / 'build.py').exists():
+            raise ToolError('the cut is made before build.py, never to suit it')
+        photo = Image.open(sent).convert('RGB')
+        mask = Image.new('L', photo.size, 0)
+        draw = ImageDraw.Draw(mask)
+        for polygons, fill in ((outline, 255), (holes, 0)):
+            for p in polygons:
+                if not (len(p) >= 3 and all(isinstance(q, list) and len(q) == 2 and all(
+                        isinstance(v, (int, float)) and math.isfinite(v) for v in q) for q in p)):
+                    raise ToolError('a polygon is at least three points [x, y]')
+                draw.polygon([tuple(q) for q in p], fill=fill)
+        if not mask.getbbox():
+            raise ToolError('nothing is left inside the lines')
+        cut = photo.convert('RGBA')
+        cut.putalpha(mask)
+        cut.save(job / 'photo.png')
+        shown = self._mine('photo.png')
+        shown.unlink(missing_ok=True)                           # never written through a link
+        cut.save(self.folder / 'photo.png')
+        green = photo.copy()
+        edge = np.asarray(mask) > 0
+        edge &= ~ndimage.binary_erosion(edge, iterations=max(1, round(max(photo.size) / 900)))
+        green.paste((0, 255, 0), mask=Image.fromarray(edge))
+        on_magenta = Image.composite(photo, Image.new('RGB', photo.size, (255, 0, 255)), mask)
+        both = Image.new('RGB', (photo.width * 2, photo.height))
+        both.paste(green, (0, 0))
+        both.paste(on_magenta, (photo.width, 0))
+        both.save(self.folder / 'photo_cut.png')
+        return [picture(both), *_text('Green is your line, magenta is what was cut away. Look closely: is any of the piece lost?')]
+
     def _form(self, picture, path):
         source, target = self._mine(picture), self._mine(path)
         if not source.is_file() or target.suffix != '.glb':
@@ -295,11 +343,15 @@ class Workshop:
             raise ToolError('no forms can be bought in this job; build the part by hand')
         return _text(f'{path}: {self.forms(source, target)}')
 
-    def _hand_over(self, notes):
+    def _hand_over(self, notes, changes=()):
+        for c in changes:
+            if not (isinstance(c, dict) and isinstance(c.get('text'), str) and isinstance(c.get('applied'), bool)
+                    and isinstance(c.get('note', ''), str)):
+                raise ToolError('a change is {text, applied: true or false, note}, note a text the customer reads')
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
         self._lessons_written()
-        rep = self.handover(notes)
+        rep = self.handover(notes, *([list(changes)] if changes else []))
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
             return _text('Accepted. The piece is handed over.')

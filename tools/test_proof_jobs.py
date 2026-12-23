@@ -179,11 +179,11 @@ def test_a_real_session_job_is_scored(tmp):
     stop = threading.Event()
     try:
         folder = tp.a_job(tmp)
-        for name, text in (('build.py', tp.at.BUILD % 17.35), ('reading.yaml', tp.at.READING), ('lessons.yaml', '[]\n')):
+        for name, text in (('build.py', tp.at.LIGHT_BUILD % 17.35), ('reading.yaml', tp.at.READING), ('lessons.yaml', '[]\n')):
             assert tp.run(folder, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))[0] == 0
         thread = threading.Thread(target=tp.readers, args=(folder, stop, []))
         thread.start()
-        code, said = tp.run(folder, 'hand_over', json.dumps({'notes': 'one weight'}))
+        code, said = tp.run(folder, 'hand_over', json.dumps({'notes': 'both weights'}))
         stop.set()
         thread.join()
         assert code == 0 and 'Accepted' in said, said

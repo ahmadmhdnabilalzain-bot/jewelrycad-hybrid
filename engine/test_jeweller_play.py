@@ -91,13 +91,19 @@ def test_a_start_names_its_photo_and_its_clock_cannot_be_reset():
 
 
 def test_a_refused_photo_leaves_a_job_that_can_be_counted():
+    """No background declines a job at the start (the founder's row 50); the session declines a photo it cannot read, and
+    that answer is on disk with the job's clock and photo."""
     with tempfile.TemporaryDirectory() as d:
         Image.effect_noise((600, 600), 90).convert('RGB').save(Path(d) / 'noise.png')
-        code, said = run('start', Path(d) / 'job', '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--diameter', '17.35')
-        assert code == 3 and 'better photo' in said, said
-        assert (Path(d) / 'job' / 'play.json').is_file()
-        result = json.loads((Path(d) / 'job' / 'result.json').read_text(encoding='utf-8'))
-        assert result['status'] == 'needs_better_photo' and result['minutes'] == 0, result
+        job = Path(d) / 'job'
+        code, said = run('start', job, '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--diameter', '17.35')
+        assert code == 0, said
+        assert run(job, 'write', '-', stdin=json.dumps({'path': 'lessons.yaml', 'text': '[]\n'}))[0] == 0
+        code, said = run(job, 'stop', json.dumps({'reason': 'photo', 'needed': 'a sharp photo'}))
+        assert 'closed' in said, (code, said)
+        assert json.loads((job / 'play.json').read_text(encoding='utf-8'))['photo_sha256']
+        result = json.loads((job / 'result.json').read_text(encoding='utf-8'))
+        assert result['status'] == 'needs_better_photo' and result['needed'] == 'a sharp photo', result
 
 
 def test_the_session_is_held_to_the_agents_limits():

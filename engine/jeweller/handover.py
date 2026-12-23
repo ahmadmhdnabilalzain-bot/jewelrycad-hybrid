@@ -156,6 +156,7 @@ class Handover:
     tries: int = 0
     seconds: dict = field(default_factory=dict)   # what each stage of the last try took
     _own: object = None                           # the lighter build, started beside the pictures
+    wishes: list = field(default_factory=list)    # what the customer asked to be changed, in their words
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
@@ -166,7 +167,7 @@ class Handover:
             self.seconds[stage] = round(time.monotonic() - start, 1)
             print(f'hand_over {self.tries}: {stage} {self.seconds[stage]} s', file=sys.stderr, flush=True)
 
-    def __call__(self, notes: str) -> dict:
+    def __call__(self, notes: str, changes: list = ()) -> dict:
         self.tries += 1
         self.seconds, self._own = {}, None
         out = self.out / f'try_{self.tries}'
@@ -178,6 +179,11 @@ class Handover:
             rep |= {'order': self.order,
                     'sha256': {f'{v}/{f.name}': hashlib.sha256(f.read_bytes()).hexdigest() for v, f in files}}
         rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds}
+        if self.wishes:                                  # a wish the jeweller does not name is not made
+            said = {c['text'].strip(): c for c in changes}
+            rep['changes'] = [{'text': w} | {k: v for k, v in said.get(w.strip(), {
+                'applied': False, 'note': 'the jeweller did not say it was made'}).items() if k in ('applied', 'note')}
+                for w in self.wishes]
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
@@ -201,6 +207,8 @@ class Handover:
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
+        if self.photo.with_name('photo_sent.png').is_file() and Image.open(self.photo).mode != 'RGBA':
+            return no('photo.png is not cut out yet: trace the piece with the `cut` tool, then hand over')
         try:
             with self._timed('rebuild'):
                 piece, digest = self._rebuilt(out)
