@@ -24,6 +24,7 @@ import trimesh
 from PIL import Image
 
 import contract as C
+import field_report as FR
 import handed_over as H
 import render as R
 import saved_work
@@ -160,6 +161,7 @@ def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path)
     assert set(versions['lightest'].values()) <= names
     assert result['factory_page'] in names and result['comparison'] in names
     a_change_round_starts_from_it(job, server, root)
+    a_factory_report_is_checked_against_it(server, result, root)
 
     # the customer who ordered the lighter version gets its files, and renders of that file
     lightest = PARAMS | {'weight_version': 'lightest'}
@@ -194,6 +196,17 @@ def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path)
     saved_work.same_order(work, 'another order')
     assert (work / 'build/accepted/build.py').is_file()
     assert saved_work.archive('build', work, paid_only=True)[0] is not None
+
+
+def a_factory_report_is_checked_against_it(delivered: LoopbackApp, result: dict, root: Path) -> None:
+    """field_report gets what the app keeps of a delivery, the STL and job_report.json, and measures the ordered size."""
+    kept = root / 'reported'
+    kept.mkdir()
+    for name in (result['deliverables']['stl'], 'job_report.json'):
+        (kept / name).write_bytes(delivered.files[name])
+    said = FR.validate({'report_id': 'a1b2c3d4-0001', 'category': 'size_wrong', 'piece': 'ring'})
+    found = FR.run(said, kept)
+    assert found['caught'] == 'file_in_tolerance', (found['caught'], found['candidate'])
 
 
 def copy_of(job: Path, to: Path) -> Path:

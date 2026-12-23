@@ -176,7 +176,9 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
                         into, version)
 
     notes = rep['measured'].get('notes') or []
+    ring_size = wanted.get('inner_diameter_mm') if wanted.get('kind') == 'ring' else None
     (into / 'job_report.json').write_text(json.dumps({
+        'order': {'karat': worked['karat'], **({'target_id_mm': ring_size} if ring_size else {})},   # field_report.py
         'output': {'files': {k: ordered[k] for k in DOWNLOADS}, 'renders': pictures, 'grams': grams},
         'steps': [{'step': 'render', 'report': {'preset': PRESET}}],
         'changes': rep.get('changes') or []}, indent=1), encoding='utf-8')
