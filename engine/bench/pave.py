@@ -60,6 +60,7 @@ BEAD_TURN = math.radians(50)           # two beads nearer than this round a ston
 FUSED = 0.8                  # beads nearer than this x their diameter are one lump, else they stand clear of CREVICE_MM
 GRAIN_SIZES = (0.40, 0.35, 0.30, 0.25)  # raised grains that hold nothing: the largest that fits
 GRAIN_OVER_MM = 0.25         # a grain's top over the skin where `bead_over_mm` does not say
+GRAIN_BESIDE_MM = 0.35       # a grain's middle to the nearest girdle: further off it is a loose ball without a stone
 GRAIN_REACH_MM = 0.60        # bare ground lies between stones where three girdles are nearer than this
 ROUND_SIZES = (0.30, 0.25)   # grains='round': a ring of small ones that nibble each stone's edge
 ROUND_OVER_MM = 0.09         # how far such a grain reaches over a girdle: under HOLD_MM's most, so it moves like a bead
@@ -866,7 +867,7 @@ def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_ston
     if not round_stones:
         # the field's outline closes a bare spot in as a girdle does: else the strip along a polished part stays bare
         around = np.sort(np.c_[girdle, skin.edge(q)[0]], axis=1)
-        room[around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM] = 0
+        room[(around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM) | (girdle[:, 0] > GRAIN_BESIDE_MM)] = 0
     raised = [(p, s) for p, s in zip(beads.p, beads.size)]
     first = len(raised)
     wide = np.min([room] + [np.linalg.norm(q - p, axis=1) - s / 2 - clear for p, s in raised], axis=0)
