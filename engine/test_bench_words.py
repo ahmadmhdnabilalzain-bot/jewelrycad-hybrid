@@ -60,6 +60,7 @@ def test_a_seal_word_is_cut_mirrored_in_its_script():
     word = words.Words('محمد', 'engraved', 3.0, Flat(FACE), font='ruqah', mirror=True)
     metal = words.lay(plate(), word)
     assert words.problems(metal, (word,), ordered='محمد', seal=True) == []
+    assert words.problems(metal, (word,), ordered='محمد'), 'mirrored, and the order is for no seal'
     assert words.problems(metal, (replace(word, mirror=False),), seal=True), 'the word is not mirrored'
 
 
