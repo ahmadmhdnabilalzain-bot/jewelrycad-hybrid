@@ -33,7 +33,8 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 5. Always pass `check=([c, d], mm2)`, a second known length in another direction, where there is one.
 6. **Read the error**: `cam.band['scale_error_pct']`, `flat_camera.mm_error(cam, length)`, `band['check_mm']`. Over 3 %,
    find a larger reference or a second photo before building to those millimetres. A flexible piece (chain, bracelet)
-   that does not lie flat needs one camera per link: the error says nothing of that.
+   that does not lie flat needs one camera per link: the error says nothing of that. The sign-off prints the error
+   (`Piece.camera`) and warns over 3 % where no second length bore it out.
 
 ## 3. Wire widths
 
