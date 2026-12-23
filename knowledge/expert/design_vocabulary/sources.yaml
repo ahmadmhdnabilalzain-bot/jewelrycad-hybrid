@@ -44,7 +44,7 @@ sources:
   gia.retro: {title: "GIA 4Cs: Vintage engagement rings: Retro style", url: "https://4cs.gia.edu/en-us/blog/vintage-engagement-rings-retro-style/", tier: A, access: snippet}
   gia.retro_to_abstract: {title: "GIA (S. Thomas): 'Modern' Jewelry: Retro to Abstract (PDF)", url: "https://www.gia.edu/dam/migrated-assets/docs/doc1/SP87A1.pdf", tier: A, access: snippet}
   gia.negative_space: {title: "GIA: Negative space in jewelry", url: "https://www.gia.edu/UK-EN/jewelry-negative-space", tier: A, access: snippet}
-  gia.georgian_fake: {title: "GIA: How to spot a Georgian fake (Mogavero)", url: "https://www.gia.edu/washington-dc-chapter-spot-georgian-fake-nicholle-mogavero", tier: A, access: snippet}
+  gia.georgian_fake: {title: "GIA: How to spot a Georgian fake (Mogavero). DEAD LINK 2026-12-23: what rests on it alone is UNCONFIRMED", url: "https://www.gia.edu/washington-dc-chapter-spot-georgian-fake-nicholle-mogavero", tier: A, access: snippet}
   gia.old_mine: {title: "GIA 4Cs: Old mine cut diamond guide", url: "https://4cs.gia.edu/en-us/blog/old-mine-cut-diamond-guide/", tier: A, access: snippet}
 
   # ---------------- museums / reference ----------------

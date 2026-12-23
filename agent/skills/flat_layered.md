@@ -1,5 +1,7 @@
 # Skill: flat and layered pieces: thin plate, disc pendant, plaque, stencil (cut-out), back plate and frame, layered brooch, stacked sheets
 
+0. **Total depth of a layered piece from a front photo is not known: ask the customer** or take a side photo. For scale
+   only: four Art Nouveau jewels in the V&A are 0.8 to 1.2 cm deep (rows in [styles_western](styles_western.md)).
 1. **One flat plate or several layers?** Look for shadow lines and parts crossing over: each step is a layer. Count
    them before modelling, and state the total depth (a sum of layers and gaps, judgement when the photo is from the
    front only).

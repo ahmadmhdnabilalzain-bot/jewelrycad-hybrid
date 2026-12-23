@@ -24,6 +24,16 @@ decision; a back photo or the order beats this page. Lines marked (judgement) ha
 | Modern | a regular pattern of openings, one per stone or per cell | judgement |
 | Sculpted figure or head | hollowed, following the front, edge rounded | [pendants](pendants.md) |
 
+## Under a tall head, and the plain shank (measured on designer ring files)
+
+- **No honeycomb on the finger side.** Hollow only a tall head: one open channel from the finger side
+  (`engine/lighten.py open_back`), the sizing segment left solid (about 95 to 220 degrees), at least 1.2 kept over the
+  channel. Seen on 3 files, heads 4.6 to 7.2 over the finger. Sections up to 2.1 are solid; 2.1 to 4.6: nothing is known.
+- Openwork all round (2 files) is a pierced design, not a hidden hollow. A back left solid under a tall head needs its
+  reason written at the hand-over.
+- **Plain shank, wall at mid-width:** width 1.0 to 1.8: wall 0.8 to 1.1 (median 1.0, 11 files); width 2.1 to 4.4: wall
+  1.4 to 2.1 (4 files). Finger face flat on all 15; comfort fit only on a wide band, as the jeweller's choice.
+
 ## Eight backs to copy
 
 Measured from designer files (the reading is in `analysis/pairs/<name>.md`) and from our own CB15. Sizes are those
