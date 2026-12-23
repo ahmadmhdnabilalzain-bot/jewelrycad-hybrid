@@ -7,6 +7,8 @@ real designer's, the same camera, scale, gold and light, no names.
 
 OUT and KEYS stay outside the repository (it is public and the sheets show the designer's piece). A reader gets
 OUT/reader.txt and OUT/sheet.jpg only. KEYS holds which letter is ours and the measurements.
+A case may name three versions instead ("versions": ["old", "new", "designer"], one entry each): a practice pack, in
+which the readers rank all three.
 
 CASE.json (paths relative to it):
     {"id": "..", "kind": "sculpted|filigree|stones|plain", "honest": true, "photo": "cut-out.png", "camera": {..},
@@ -54,17 +56,28 @@ SCALE_WARN = .10             # a file that needs more than this to lie on the ph
 EDGE = 60                   # Sobel magnitude (0-255 grey) that counts as an edge
 EDGE_PX = 700               # both pictures are read at this width
 QUESTIONS = {'closer': 'CLOSER', 'better': 'BETTER_MADE'}
-READER = """You are a senior jeweller. Two CAD files, A and B, were made of the same design. You do not know who made either.
+READER = """You are a senior jeweller. {count} CAD files, {letters}, were made of the same design. You do not know who made any.
 Open only this picture: {sheet}
-Row 1: the customer's photo, A, B, all from the photo's camera. Row 2: A and B as matt metal under one low light. Row 3:
-the same detail close up: photo, A, B. Rows 4 and 5: A, then B, from other sides, at one scale. No stones are drawn in A or B; judge their seats and claws.
+Row 1: the customer's photo, then {letters}, all from the photo's camera. Row 2: the files as matt metal under one low
+light. Row 3: the same detail close up: photo, then each file. Then one row for each file, {letters}, from other sides,
+at one scale. No stones are drawn; judge the seats and claws.
 1. Which is closer to the photo?
 2. Which is better made (what would you rather cast and sell)?
-Answer in exactly these lines and nothing else; CANNOT TELL is a right answer when they are equal to your eye.
-CLOSER: A | B | CANNOT TELL
-BETTER_MADE: A | B | CANNOT TELL
+Answer in exactly these lines and nothing else; {how}
+CLOSER: {form}
+BETTER_MADE: {form}
 WHY: one sentence
 """
+
+
+def reader(sheet_path, key: dict) -> str:
+    letters = sorted(key)
+    three = len(letters) == 3
+    return READER.format(
+        sheet=sheet_path, count='Three' if three else 'Two', letters=', '.join(letters[:-1]) + f' and {letters[-1]}',
+        how=('rank all three, best first, ">" for better than and "=" where they are equal to your eye.' if three else
+             'CANNOT TELL is a right answer when they are equal to your eye.'),
+        form='for example C > A = B' if three else 'A | B | CANNOT TELL')
 
 
 def outside(path) -> Path:
@@ -237,11 +250,10 @@ def compare(a: dict, b: dict, photo_stones: int) -> dict:
         'minutes': 'unmeasured' if a.get('minutes') is None else 'tie' if a['minutes'] <= MAX_MINUTES else 'worse'}
 
 
-def sides(seed=None) -> dict:
+def sides(seed=None, names=('ours', 'designer')) -> dict:
     """Which file is A: chance, unless a seed is given."""
     pick = random.SystemRandom() if seed is None else random.Random(seed)
-    a, b = pick.sample(('ours', 'designer'), 2)
-    return {'A': a, 'B': b}
+    return dict(zip('ABC', pick.sample(names, len(names))))
 
 
 def _cell(im: Image.Image, label: str, side: int) -> Image.Image:
@@ -259,12 +271,13 @@ def sheet(photo, pictures: dict, key: dict, cam: Camera, side: int = 700) -> Ima
 
     def seen(letter, view):
         return pictures[key[letter]][view].resize((cam.width, cam.height), Image.LANCZOS).crop(box)
+    letters = sorted(key)
     rows = [[_cell(Image.open(photo).convert('RGBA').crop(box), 'photo', side)]
-            + [_cell(seen(x, 'photo'), x, side) for x in 'AB'],
-            [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in 'AB'],
+            + [_cell(seen(x, 'photo'), x, side) for x in letters],
+            [_cell(seen(x, 'matt'), f'{x}, matt', side) for x in letters],
             [_cell(Image.open(photo).convert('RGBA').crop(close_window(photo)), 'photo, close', side)]
-            + [_cell(pictures[key[x]]['close'], f'{x}, close', side) for x in 'AB']]
-    rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in 'AB']
+            + [_cell(pictures[key[x]]['close'], f'{x}, close', side) for x in letters]]
+    rows += [[_cell(pictures[key[x]][v], f'{x}, {v}', side) for v in ('front', 'top', 'side', 'back')] for x in letters]
     out = Image.new('RGB', (4 * side, len(rows) * side), 'white')
     for j, row in enumerate(rows):
         for i, cell in enumerate(row):
@@ -283,23 +296,34 @@ def run(case_path, out, keys, seed=None, size: int = 900, samples: int = 24) -> 
     work = keys / f'{case["id"]}.work'
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
+    versions = case.get('versions', ['ours', 'designer'])
+    if len(versions) not in (2, 3) or versions[-1] != 'designer':
+        raise ValueError(f'versions {versions}: two or three, the designer\'s last')
     meshes, scales = {}, {}
-    for who in ('ours', 'designer'):
+    for who in versions:
         meshes[who], scales[who] = place(trimesh.load(here / case[who]['stl'], force='mesh'), cam, mask)
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
     pictures, measured = {}, {}
-    for who in ('ours', 'designer'):                           # one after another: memory
+    for who in versions:                                       # one after another: memory
         entry = case[who]
         pictures[who] = draw(meshes[who], Image.open(photo), cam, work / who, box, size, samples)
         stones = entry.get('stones')
         measured[who] = measure_side(here / entry['stl'], photo, cam, ring=ring, minutes=entry.get('minutes'),
                                      views=pictures[who], shown=meshes[who], stones=None if stones is None else json.loads((here / stones).read_text()))
-    key = sides(seed)
+    key = sides(seed, versions)
     sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)
-    (out / 'reader.txt').write_text(READER.format(sheet=out / 'sheet.jpg'), encoding='utf-8')
-    record = {'id': case['id'], 'kind': case['kind'], 'honest': honest(case['id'], case.get('honest')),
+    (out / 'reader.txt').write_text(reader(out / 'sheet.jpg', key), encoding='utf-8')
+    def against(x, y):
+        return compare(measured[x], measured[y], case.get('photo_stones', 0))
+    if len(versions) == 2:
+        axes = against(*versions)
+    else:
+        old, new, theirs = versions
+        axes = {f'{x} against {y}': against(x, y) for x, y in ((new, old), (old, theirs), (new, theirs))}
+    record = {'id': case['id'], 'kind': case['kind'],
+              'honest': len(versions) == 2 and honest(case['id'], case.get('honest')),
               'scale': scales, 'warnings': scale_warnings(scales), 'sheet_dir': str(out),
-              'axes': compare(measured['ours'], measured['designer'], case.get('photo_stones', 0))} | measured
+              'axes': axes} | measured
     (keys / f'{case["id"]}.json').write_text(json.dumps(key), encoding='utf-8')
     (keys / f'{case["id"]}.measure.json').write_text(json.dumps(record, indent=1), encoding='utf-8')
     return record
@@ -312,9 +336,15 @@ def read_answer(text: str, key: dict) -> dict:
     for name, word in QUESTIONS.items():
         said = [line.split(':', 1)[1].strip(' *.').upper() for line in text.splitlines()
                 if line.strip(' *').upper().startswith(word + ':')]
-        if len(said) != 1 or said[0] not in ('A', 'B', 'CANNOT TELL'):
+        if len(key) == 3:
+            ranks = [group.split('=') for group in said[0].split('>')] if len(said) == 1 else []
+            if sorted(x.strip() for group in ranks for x in group) != sorted(key):
+                raise ValueError(f'no single "{word}:" line ranking {", ".join(sorted(key))} once each')
+            out[name] = {key[x.strip()]: i for i, group in enumerate(ranks) for x in group}
+        elif len(said) != 1 or said[0] not in ('A', 'B', 'CANNOT TELL'):
             raise ValueError(f'no single "{word}: A | B | CANNOT TELL" line in this answer')
-        out[name] = key.get(said[0], 'tie')
+        else:
+            out[name] = key.get(said[0], 'tie')
     return out
 
 
@@ -322,6 +352,17 @@ def wilson(share: float, n: int, z: float = 1.96) -> tuple[float, float]:
     mid = (share + z * z / (2 * n)) / (1 + z * z / n)
     half = z * math.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n)
     return round(max(0.0, mid - half), 3), round(min(1.0, mid + half), 3)
+
+
+def _votes(votes: list) -> dict:
+    """Two sides: each name's picks. Three: for every pair, who was ranked above whom."""
+    if not votes or isinstance(votes[0], str):
+        return {'ours': votes.count('ours'), 'designer': votes.count('designer'), 'cannot_tell': votes.count('tie')}
+    out = {}
+    for x, y in (('old', 'new'), ('old', 'designer'), ('new', 'designer')):
+        out |= {f'{x}>{y}': sum(r[x] < r[y] for r in votes), f'{y}>{x}': sum(r[y] < r[x] for r in votes),
+                f'{x}={y}': sum(r[x] == r[y] for r in votes)}
+    return out
 
 
 def tally(designs: list[dict]) -> dict:
@@ -354,9 +395,7 @@ def tally(designs: list[dict]) -> dict:
         if not d['honest']:
             row = {'id': d['id'], 'axes': d['axes'], 'scale': d.get('scale')}
             for q in QUESTIONS:
-                votes = [a[q] for a in d['answers']]
-                row[q] = {'ours': votes.count('ours'), 'designer': votes.count('designer'),
-                          'cannot_tell': votes.count('tie')}
+                row[q] = _votes([a[q] for a in d['answers']])
             out['practice'].append(row)
     for axis in sorted({a for d in counted for a in d['axes']}):
         for state, words in (('worse', 'ours is worse on'), ('unmeasured', 'not measured:')):

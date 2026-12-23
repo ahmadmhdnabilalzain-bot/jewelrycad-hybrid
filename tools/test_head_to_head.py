@@ -163,6 +163,26 @@ except ValueError:
 else:
     raise AssertionError('an answer out of form was read')
 
+# three versions of one design (a pilot): the readers rank them, "=" is cannot tell
+three_key = H.sides(3, ('old', 'new', 'designer'))
+assert sorted(three_key) == ['A', 'B', 'C'] and sorted(three_key.values()) == ['designer', 'new', 'old']
+assert {H.sides(seed, ('old', 'new', 'designer'))['A'] for seed in range(30)} == {'old', 'new', 'designer'}
+abc = {'A': 'old', 'B': 'new', 'C': 'designer'}
+ranked = H.read_answer('CLOSER: C > B = A\nBETTER_MADE: B > C > A\nWHY: x', abc)
+assert ranked == {'closer': {'designer': 0, 'new': 1, 'old': 1}, 'better': {'new': 0, 'designer': 1, 'old': 2}}, ranked
+for wrong in ('CLOSER: C > B\nBETTER_MADE: B > C > A', 'CLOSER: C > B > B\nBETTER_MADE: B > C > A', answer):
+    try:
+        H.read_answer(wrong, abc)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(wrong)
+pilot = {'id': 'p', 'kind': 'sculpted', 'honest': False, 'axes': {}, 'answers': [ranked, ranked]}
+row = H.tally([pilot])['practice'][0]
+assert row['closer'] == {'old>new': 0, 'new>old': 0, 'old=new': 2, 'old>designer': 0, 'designer>old': 2,
+                         'old=designer': 0, 'new>designer': 0, 'designer>new': 2, 'new=designer': 0}, row['closer']
+assert row['better']['new>old'] == 2 and row['better']['new>designer'] == 2, row['better']
+
 # ---- guards: a design decoded in analysis/pairs, or a holdout, is never honest; no pictures inside the repository
 assert not H.honest('rg154', True) and not H.honest('H3', True) and H.honest('brand-new', True)
 try:
@@ -193,6 +213,17 @@ if find_blender():
     assert abs(measured['scale']['designer'] - 1 / 1.2) < .03 and measured['warnings'], measured
     assert measured['axes']['area'] == 'worse' and measured['axes']['detail'] != 'unmeasured', measured['axes']
     assert {H.sides(seed)['A'] for seed in range(20)} == {'ours', 'designer'}
+    pilot_case = {k: v for k, v in case.items() if k != 'ours'} | {
+        'id': 'pilot', 'versions': ['old', 'new', 'designer'], 'old': {'stl': str(tmp / 'o.stl')},
+        'new': {'stl': str(save(ring(4), 'n'))}}
+    (tmp / 'pilot.json').write_text(json.dumps(pilot_case))
+    record = H.run(tmp / 'pilot.json', tmp / 'out1', tmp / 'keys', seed=1, size=300, samples=4)
+    text = (tmp / 'out1' / 'reader.txt').read_text()
+    assert not {'old', 'new', 'designer', 'ours'} & set(text.lower().replace(':', ' ').split()), text
+    assert 'A, B and C' in text and record['honest'] is False and sorted(record['scale']) == ['designer', 'new', 'old']
+    assert sorted(record['axes']) == ['new against designer', 'new against old', 'old against designer'], record['axes']
+    assert Image.open(tmp / 'out1' / 'sheet.jpg').size == (4 * 700, 6 * 700)
+    assert sorted(json.loads((tmp / 'keys' / 'pilot.json').read_text()).values()) == ['designer', 'new', 'old']
 else:
     print('no Blender: the sheet is not checked')
 
