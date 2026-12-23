@@ -759,7 +759,19 @@ def nearest(order: dict, spec: dict) -> list[str]:
         'no finished piece shares an element']
 
 
-def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str]:
+def length_check(cam: camera.Camera, r_top: float, given: dict) -> str:
+    """A ring's camera takes its scale from the finger size; a second known length, read at the head, proves it."""
+    px = float(np.hypot(*np.subtract(given['to'], given['from'])))
+    if not (px > 0 and given['mm'] > 0):
+        raise ValueError(f'elements.yaml scale needs two different points and mm above 0, got {given}')
+    depth = cam.project(np.array([[0.0, 0.0, r_top]]))[1][0]
+    read = px * (cam.dist - depth) / cam.focal
+    off = 100 * (read / given['mm'] - 1)
+    return (f"- given length {given['mm']} mm (`scale:`) reads {read:.2f} mm on this camera, {off:+.1f} %" +
+            (': **do not trust the sizes** until one of the two is explained' if abs(off) > 3 else ''))
+
+
+def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_given: bool = False) -> list[str]:
     """The start.md lines that keep a draft from being taken for the piece."""
     seen = sum(len(p['args'].get('stones', ())) for p in parts if p['shape'] == 'stones')
     heads = sum(2 if p.get('copied') else 1 for p in parts if p['shape'] == 'head')
@@ -781,8 +793,11 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
                f"- {p['name']}: basket depth not seen, ASSUMED: an open basket round the pavilion, the post on a cross bar under the culet (`basket: deep` for rails under it). Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
              '- the stones on the photo are not counted: write `Piece.photo_stones` (`[]` for none), or hand-over refuses',
-             *(['- the band\'s width and thickness come from one outline and were not measured: they can be 15 % or more '
-                'off (shoulders most). Ask the customer, or take them from a second view'] if any(p['shape'] == 'hoop' for p in parts) else []),
+             *((['- the band\'s width was not measured: 26 of 54 drawn rings came within 3 %, the worst 9 % off']
+                if thickness_given else
+                ['- **ASK** the customer: the band\'s thickness in mm at the bottom (or a side photo), then `thickness_mm:` under '
+                 '`camera: ring:` and draft again. The band\'s width and thickness were not measured: one outline puts the '
+                 'thickness up to 19 % off and the width up to 9 %']) if any(p['shape'] == 'hoop' for p in parts) else []),
              '- the back, hinges, clasps and links are not built']
     lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
               'if its back is open (ask, or a photo of the back), `back: hollow`'
@@ -947,7 +962,9 @@ def start(folder) -> dict:
         lines += ['', f"## Outline against the photo: overlap {regions['overlap']}, worst {regions['worst_mm']} mm at the {regions['worst']}",
                   '', '| region | wider mm | narrower mm |', '|---|---|---|']
         lines += [f"| {n} | {r['wider_mm']} | {r['narrower_mm']} |" for n, r in regions['regions'].items()]
-    lines += unfinished(parts, scale_from, setting)
+    if ringed and spec.get('scale'):
+        lines.append(length_check(cam, float(top), spec['scale']))
+    lines += unfinished(parts, scale_from, setting, ringed and 'thickness_mm' in marks['ring'])
     lines += ['', '## Nearest finished pieces', ''] + [f'- {s}' for s in nearest(order, spec)]
     library = Path(__file__).resolve().parents[2] / 'agent' / 'LIBRARY.md'
     lines += ['', '## Library parts (agent/LIBRARY.md)', '']

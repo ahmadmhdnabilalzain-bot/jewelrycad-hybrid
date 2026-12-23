@@ -555,10 +555,22 @@ def test_a_draft_claims_no_stone_count_of_the_photo():
         assert 'photo_stones' in (folder / 'start.md').read_text()
 
 
-def test_a_drafted_band_says_its_width_and_thickness_were_not_measured():
+def test_a_drafted_band_asks_for_its_thickness_and_says_what_was_not_measured():
     band = [{'name': 'band', 'shape': 'hoop', 'args': {}}]
-    assert any('were not measured' in line for line in start.unfinished(band, 'the camera'))
-    assert not any('were not measured' in line for line in start.unfinished([], 'the camera'))
+    lines = '\n'.join(start.unfinished(band, 'the camera'))
+    assert '**ASK**' in lines and 'thickness in mm' in lines and 'were not measured' in lines
+    given = '\n'.join(start.unfinished(band, 'the camera', thickness_given=True))
+    assert 'thickness in mm' not in given and 'width was not measured' in given
+    assert 'ASK' not in '\n'.join(start.unfinished([], 'the camera'))
+
+
+def test_a_second_known_length_on_a_ring_reports_how_far_the_camera_misses_it():
+    cam = camera.Camera(np.eye(3), 1000.0, 1000.0 * 40, 750.0, 750.0, 1500, 1500)          # 40 px per mm at the origin
+    at_head = 1000.0 * 40 / (1000.0 - 10)                                                  # the head stands 10 mm nearer
+    stone = {'from': [700, 700], 'to': [700 + 5 * at_head, 700], 'mm': 5.0}
+    assert '+0.0 %' in start.length_check(cam, 10.0, stone)
+    line = start.length_check(cam, 10.0, dict(stone, mm=5.5))
+    assert '-9.1 %' in line and 'do not trust' in line
 
 
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
