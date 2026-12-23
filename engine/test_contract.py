@@ -438,6 +438,16 @@ with C.Progress(app, every=0.02, heartbeat=0.1) as progress:
     time.sleep(0.2)
 assert APP.reports[-1]["step"] == C.OTHER_STEP and C.HEARTBEAT_S < 45 * 60 / 3
 
+# an agent's job has no step reports: its first hand-over is what says the piece is being checked
+app = C.App(APP.offer("build", PHOTO, BUILD), APP.url, APP.secret)
+with C.Progress(app, every=0.02, heartbeat=0.1) as progress:
+    progress.step("Designing your piece", 0.1, "building")
+    progress.watch(TMP / "agent")
+    (TMP / "agent" / "handover" / "try_1").mkdir(parents=True)
+    time.sleep(0.3)
+assert APP.reports[0]["stage"] == "building", APP.reports
+assert APP.reports[-1] == {"status": "running", "step": "Checking the piece", "progress": 0.5, "stage": "checks"}, APP.reports
+
 # 11. a large file goes up in parts
 APP.offer("build", PHOTO, BUILD)
 APP.multipart, big = True, os.urandom(2500)

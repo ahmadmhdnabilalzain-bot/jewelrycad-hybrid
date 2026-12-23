@@ -397,6 +397,8 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     assert out['report']['status'] == 'done', (out, (root / 'second/engine.log').read_text()[-3000:])
     assert len(bought) == 1, bought
     assert again.seen[0] > 1, 'the first turn was paid for again'
+    stages = [r['stage'] for r in second.reports if 'stage' in r]
+    assert stages[0] == 'building' and stages[-1] == 'pictures', second.reports
     result = json.loads((root / 'second/build/agent/result.json').read_text())
     assert result['turns'] == 2 and result['dollars'] >= 2, result   # one bill, the lost run's turn in it
     print('ok test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice')

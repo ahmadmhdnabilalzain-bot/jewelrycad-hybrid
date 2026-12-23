@@ -191,9 +191,9 @@ class App:
     def order(self) -> dict:
         return self._json('order', 'GET', '')
 
-    def running(self, step, progress=None):
+    def running(self, step, progress=None, stage=None):
         """Progress is a courtesy: one that gets lost is replaced by the next."""
-        body = {'status': 'running', 'step': step[:140], 'progress': progress}
+        body = {'status': 'running', 'step': step[:140], 'progress': progress} | ({'stage': stage} if stage else {})
         try:
             with self._lock:
                 status, _, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
@@ -268,17 +268,18 @@ class Progress:
 
     def __init__(self, app: App, every=2.0, heartbeat=HEARTBEAT_S):
         self.app, self.every, self.heartbeat = app, every, heartbeat
-        self.job_dir, self.last, self.at, self.sent = None, None, 0.0, 0.0
+        self.job_dir, self.last, self.at, self.sent, self.stage = None, None, 0.0, 0.0, None
         self._stop, self._seen = threading.Event(), None
         self.thread = threading.Thread(target=self._loop, daemon=True)
 
-    def step(self, text, progress):
+    def step(self, text, progress, stage=None):
+        """`stage`: the app's name for the part of an agent's job (web/ENGINE_CONTRACT.md)."""
         self.last, self.at = text, max(self.at, round(progress, 3))  # a second attempt does not move the bar back
-        self.sent = time.monotonic()
-        self.app.running(text, self.at)
+        self.sent, self.stage = time.monotonic(), stage
+        self.app.running(text, self.at, stage)
 
     def watch(self, job_dir: Path):
-        """Follow a guarded job's own report from here on."""
+        """Follow a guarded job's own report, or an agent's job folder, from here on."""
         self.job_dir = job_dir
 
     def _loop(self):
@@ -293,8 +294,10 @@ class Progress:
             order = list(STEP_PLAIN)
             at = 0.05 + 0.9 * order.index(name) / len(order) if name in STEP_PLAIN else self.at
             self.step(STEP_PLAIN.get(name, OTHER_STEP) + (' (refining the design)' if attempt != '00' else ''), at)
+        elif self.stage == 'building' and self.job_dir and any(self.job_dir.glob('handover/try_*')):
+            self.step('Checking the piece', 0.5, 'checks')
         elif self.last and time.monotonic() - self.sent >= self.heartbeat:
-            self.step(self.last, self.at)
+            self.step(self.last, self.at, self.stage)
 
     def _pipeline_step(self):
         reports = sorted(self.job_dir.glob('attempts/*/job_report.json')) if self.job_dir else []
@@ -929,7 +932,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     saved_work.same_order(work, saved_work.key_of(photo, order={k: applied.get(k) for k in ORDER_FIELDS}, wishes=wishes))
     job_dir = build / saved_work.AGENT
     if not (job_dir / 'order.json').exists():                        # else the agent goes on where it was
-        progress.step(STEP_PLAIN['photo_gate'], 0.05)
+        progress.step(STEP_PLAIN['photo_gate'], 0.05, 'reading')
         gate = G.check_many([photo], method=params.get('gate_method') or 'auto')
         reasons = list(gate.requests) if not gate.ok else []
         if not reasons:
@@ -947,15 +950,17 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     state = job_dir / 'state.json'
     used = json.loads(state.read_text())['seconds'] if state.exists() else 0
     minutes = min(L.Limits.minutes, (used + max(deadline.stl_by - time.time(), 0)) / 60)
-    progress.step('Designing your piece', 0.1)
+    progress.step('Designing your piece', 0.1, 'building')
+    progress.watch(job_dir)
     order = json.loads((job_dir / 'order.json').read_text())
     made = L.Job(job_dir, order, model or _module('jeweller.model').Model(), L.Limits(minutes=minutes)).run()
     if made['status'] != 'delivered':
         return not_delivered(made)
-    progress.step('Drawing your pictures', 0.8)
+    progress.step('Drawing your pictures', 0.8, 'pictures')
     H.render(job_dir, params.get('weight_version') or 'recommended')
     out = handed_over_build(job_dir, params, work)
     H.keep_accepted(job_dir, build / saved_work.ACCEPTED)
+    progress.step('Uploading your renders and files', 0.97, 'pictures')
     return out
 
 
