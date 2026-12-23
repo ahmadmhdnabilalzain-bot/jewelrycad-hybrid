@@ -17,7 +17,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline, RBFInterpolator, splev, splprep
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, map_coordinates, spline_filter
 from scipy.optimize import least_squares
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
@@ -50,16 +50,16 @@ BAND_HEAD, BAND_BACK, BAND_T = 1.03, 1.40, 1.02         # width at the head (pho
 BAND_ROUND = 0.46                               # corner radius over width: the outside is nearly half round
 POST_R = 0.90                                   # the round post under the head
 SHEET = 0.55                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
-SHEET_LEAST = 0.50                              # narrower scraps between a window and the rim go; corners are rounded to it
+SHEET_LEAST = 0.40                              # narrower scraps between a window and the rim go; corners are rounded to it
 SHEET_EDGE = 0.12                               # its edges are rounded by this
-WEB = 0.64                                      # least metal between two windows: read 0.35 and up, floor 0.6
-CORNER = 0.13                                   # the windows' corner radius
+WEB = 0.45                                      # least metal between two windows: read 0.35 and up, wire floor 0.25
+CORNER = 0.18                                   # the windows' corner radius
 RIM_W, RIM_H = 0.50, 0.66                       # the rim's section, leaning with the sheet: seen edge on in front (65 px),
 RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from above at the back (49 px): half of each, px
 RIM_REACH = 0.36                                # its outer edge from its middle, in plan
 RIM_ENDS = (0.20, 0.02)                         # past the last readings: the blunt lower-right end, the end it passes
 TUCK = 0.15                                     # the sheet rises this much at the rim, so that it does not hang below it
-TIP_SOLID = 0.75                                # the sheet is whole this far in from each tip: a sliver would stand there
+TIP_SOLID = 0.45                                # the sheet is whole this far in from each tip: a sliver would stand there
 RIM_TRIM = 8                                    # readings left off the end that the other passes (the corner's own px)
 UNDER_RIM = 0.25                                # a window's outer edge runs on this far, under the rim: no sheet beside it
 RIM_SHAPE = 2.4                                 # 2 = ellipse, higher = squarer
@@ -229,7 +229,8 @@ def windows(cam: camera.Camera, sheet: Sheet, rim: np.ndarray) -> m3d.CrossSecti
     """All windows as read, the slots at their least width, drawn back from each other until WEB of metal stands."""
     read = {n: sheet.under_pixels(cam, px) for n, px in WINDOWS.items()}
     for n, px in TWIN_WINDOWS.items():
-        read[n] = np.vstack([read[n], turned(sheet.under_pixels(cam, px))])
+        seen = np.vstack([read[n], turned(sheet.under_pixels(cam, px))])
+        read[n] = seen[ConvexHull(seen).vertices]         # two part readings of one window, which is convex
     read = {n: under_the_rim(p, rim) for n, p in read.items()}
     a, b = (p - INWARD['slot'] * p / np.linalg.norm(p) for p in sheet.under_pixels(cam, SLOT[:2]))
     dot = m3d.CrossSection.circle(SLOT[2] / 2, 48)
@@ -242,12 +243,11 @@ def windows(cam: camera.Camera, sheet: Sheet, rim: np.ndarray) -> m3d.CrossSecti
     first = 2 * list(read).index('left')
     for i in (first, first + 1):
         middle = np.mean(np.vstack(shapes[i].to_polygons()), axis=0)
-        grown = shapes[i] + shapes[i].translate(tuple(-INWARD['left'] * middle / np.linalg.norm(middle)))
+        grown = (shapes[i] + shapes[i].translate(tuple(-INWARD['left'] * middle / np.linalg.norm(middle)))).hull()
         shapes[i] = grown - offset(sum(shapes[:i] + shapes[i + 1:], slot), WEB)
     out = sum((offset(offset(s, -CORNER), CORNER) for s in shapes), m3d.CrossSection())        # rounds the corners
     under = both(polygon(UNDER)) - offset(out + slot, WEB)
     return out + slot + offset(offset(under, -CORNER), CORNER)
-
 
 def apart(one: m3d.CrossSection, others: list, slots: list) -> m3d.CrossSection:
     """One window with WEB of metal to every other: two windows share what is missing, a slot gives nothing."""
