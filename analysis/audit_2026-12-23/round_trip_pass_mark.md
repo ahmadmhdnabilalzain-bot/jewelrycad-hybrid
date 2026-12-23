@@ -72,6 +72,16 @@ faults:
 KNOWN FALSE ALARM of line 9: an even 0.05 mm skin on a granulated piece (grains close together: an even skin moves the
 valleys more). The line is not loosened; a patch of that kind goes to an eye before it counts.
 
+LINE 6 WHEN THE ORIGINAL HAS OPEN EDGES (the lead's ruling, 2026-12-23, before any run). A copy only is closed: the
+rim welded within 0.01 mm, holes with an edge loop under 1 mm filled and counted. If the copy is watertight and two
+ways of closing (that copy, and castability's own on the file as it is) give volumes within 0.5 %, the volume counts
+and the sheet says "original repaired for weighing". If not, line 6 reads "original not measurable": it neither passes
+nor fails, the report says so first, and lines 1-5 and 7-9 decide. Our own build gets no such repair: an open edge
+fails, as before.
+
+PROVEN: tool and facet differences do not trip lines 8 and 9 (a second builder's copy from a written drawing, another
+kernel: no patch on either). NOT PROVEN: that a build from a picture passes.
+
 Claws per stone are not counted by the tool: seats found from geometry read 5 for 5 stones, 10 for 7, 5 for 1 and 2
 for 1 on four training files. A lost claw is caught as a local patch; the count is for the eye (line 4).
 

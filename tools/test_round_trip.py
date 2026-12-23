@@ -128,6 +128,36 @@ said = '\n'.join(R.words(missing))
 for part in ('whole piece', 'side the picture shows', 'side the picture hides', 'median', '95 %', 'mm', 'weight', 'wall', 'seats', 'crisp'):
     assert part in said, (part, said)
 
+# line 6, an original with open edges is closed on a copy only, to be weighed; ours never is
+def line6(record):
+    return {w: ok for w, ok, _ in R.judge(record | {'outline_overlap': 1.0})}['weight']
+
+
+whole = piece()
+pinched = trimesh.Trimesh(whole.vertices, np.vstack([whole.faces, whole.faces[0][[0, 0, 1]]]), process=False)
+got = R.compare_solids(save(whole, 'ours_whole'), save(pinched, 'pinched'), towards=(0, 0, 1))
+assert got['original_weight'] == 'original repaired for weighing (0 holes filled)', got.get('original_weight')
+assert abs(got['original']['grams_18k'] - same['original']['grams_18k']) < 0.02 and line6(got), got['original']
+
+faces = whole.faces
+sides = np.linalg.norm(np.diff(whole.triangles[:, [0, 1, 2, 0]], axis=1), axis=2)
+tiny = int(np.argmin(np.where(sides.min(1) > 0.02, sides.sum(1), np.inf)))     # no corner within the weld
+holed = trimesh.Trimesh(whole.vertices, np.delete(faces, tiny, axis=0), process=False)
+got = R.compare_solids(save(whole, 'ours_whole'), save(holed, 'holed'), towards=(0, 0, 1))
+assert got['original_weight'] == 'original repaired for weighing (1 holes filled)', got.get('original_weight')
+
+near = np.linalg.norm(whole.triangles_center - whole.triangles_center[0], axis=1) < 1.5
+broken = trimesh.Trimesh(whole.vertices, faces[~near], process=False)
+got = R.compare_solids(save(whole, 'ours_whole'), save(broken, 'broken'), towards=(0, 0, 1))
+assert got['original_weight'] == 'original not measurable' and got['original']['grams_18k'] is None, got
+assert line6(got) is None, line6(got)                                   # neither passes nor fails
+assert 'original not measurable' in R.words(got | {'outline_overlap': 1.0})[0]
+
+got = R.compare_solids(save(holed, 'ours_holed'), original, towards=(0, 0, 1))
+assert line6(got) is False and got['ours']['grams_18k'] is None, got['ours']
+got = R.compare_solids(save(holed, 'ours_holed'), save(broken, 'broken'), towards=(0, 0, 1))
+assert line6(got) is False, 'our open build gets no mercy from an unmeasurable original'
+
 # lines 1-7 and the local lines are reported apart, every patch with its place and which way it is off; minutes exact
 said = R.words(missing | {'minutes': {'picture': 2.4, 'builder': 37.5}})
 one, two = next(i for i, w in enumerate(said) if w.startswith('lines 1 to 7')), next(i for i, w in enumerate(said) if w.startswith('lines 8 and 9'))

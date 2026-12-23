@@ -38,6 +38,7 @@ from scipy.spatial.transform import Rotation
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'engine')]
 
+import castability
 import finish_metrics
 import head_to_head as H
 from bench import look
@@ -369,6 +370,69 @@ def local_miss(ours: trimesh.Trimesh, original: trimesh.Trimesh, towards) -> dic
     return worst | {'patches': patches, 'fine': largest(FINE_SKIN, FINE_DEPTH, FINE_AREA, None)}
 
 
+def close_small_holes(mesh: trimesh.Trimesh) -> tuple[trimesh.Trimesh, int]:
+    """A copy with its open edges closed where that is small: the rim welded within 0.01 mm, then every hole whose
+    edge loop is under 1 mm filled. Returns the copy and the number filled."""
+    V, F = mesh.vertices.copy(), mesh.faces.copy()
+
+    def solid(F):                                        # a triangle with a corner twice encloses nothing
+        return F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+
+    def rim(F):                                          # the edges one face alone uses, in that face's direction
+        e = F[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+        _, at, uses = np.unique(np.sort(e, axis=1), axis=0, return_inverse=True, return_counts=True)
+        return e[uses[at.ravel()] == 1]
+
+    F = solid(F)
+    edge = np.unique(rim(F))
+    if len(edge):
+        to = np.arange(len(V))
+        for a, b in sorted(cKDTree(V[edge]).query_pairs(0.01)):
+            to[to == to[edge[b]]] = to[edge[a]]
+        F = solid(to[F])
+    follow: dict[int, list[int]] = {}
+    for a, b in rim(F).tolist():
+        follow.setdefault(a, []).append(b)
+    V, fans, filled = list(V), [], 0
+    while follow:
+        walk = [next(iter(follow))]
+        while walk[-1] in follow and walk[-1] not in walk[:-1]:
+            at = walk[-1]
+            walk.append(follow[at].pop())
+            if not follow[at]:
+                del follow[at]
+        if walk[-1] not in walk[:-1]:
+            continue                                     # a rim that does not come back stays open
+        start = walk.index(walk[-1])
+        loop = walk[start:-1]
+        for a, b in zip(walk[:start], walk[1:start + 1]):
+            follow.setdefault(a, []).append(b)
+        round_ = np.array([V[i] for i in loop])
+        if np.linalg.norm(round_ - np.roll(round_, 1, axis=0), axis=1).sum() < 1.0:
+            V.append(round_.mean(0))
+            fans += [[b, a, len(V) - 1] for a, b in zip(loop, loop[1:] + loop[:1])]
+            filled += 1
+    F = np.vstack([F, fans]) if fans else F
+    return trimesh.Trimesh(np.array(V), F, process=False), filled
+
+
+def weigh_original(mesh: trimesh.Trimesh) -> tuple[float | None, str]:
+    """Line 6 for an original with open edges (the lead's ruling, 2026-12-23): the volume of a closed copy, if it is
+    watertight and two ways of closing (ours, and castability's own on the file as it is) agree within 0.5 %.
+    Returns (grams of 18k yellow or None, what the sheet says)."""
+    copy, filled = close_small_holes(mesh)
+    found = []
+    if copy.is_volume:
+        for one in (copy, mesh):
+            report, _ = castability.analyse(one.triangles, kind='ring', karat=18, scale=1.0, designer_file=True)
+            weight = report['checks'].get('weight') or {}
+            open_ = (report.get('repair') or {}).get('open_shells')
+            found.append({} if open_ else weight)
+    if not (found and all(found)) or abs(found[0]['volume_mm3'] / found[1]['volume_mm3'] - 1) > 0.005:
+        return None, 'original not measurable'
+    return found[0]['grams']['gold_18k_yellow'], f'original repaired for weighing ({filled} holes filled)'
+
+
 def facts(mesh: trimesh.Trimesh, ring: bool = True) -> dict:
     """Volume, weight, openings, stone seats and walls of one file."""
     closed = mesh.is_volume
@@ -382,7 +446,8 @@ def facts(mesh: trimesh.Trimesh, ring: bool = True) -> dict:
 
 def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None, kind: str = 'ring',
                    told: float | None = None) -> dict:
-    original, notes_o = solid_of(H.load_mm(original_stl, unit or H.file_unit(original_stl)))
+    as_filed = H.load_mm(original_stl, unit or H.file_unit(original_stl))
+    original, notes_o = solid_of(as_filed)
     ours, notes_u = solid_of(H.load_mm(ours_stl, 1.0))                  # our builds are mm
     miss, move, unsure = align(ours, original)
     mirror = ours.copy().apply_transform(np.diag((-1.0, 1, 1, 1)))
@@ -396,7 +461,10 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
     axes = np.linalg.svd(p - p.mean(0), full_matrices=False)[2]          # the original's own axes
     size = 100 * (np.ptp(ours.vertices @ axes.T, axis=0) / np.ptp(original.vertices @ axes.T, axis=0) - 1)
     a, b = facts(ours, kind == 'ring'), facts(original, kind == 'ring')
-    return {
+    weighed = {}
+    if b['grams_18k'] is None:
+        b['grams_18k'], weighed['original_weight'] = weigh_original(as_filed)
+    return weighed | {
         'faults': [name for name, is_so in (('mirrored', mirrored), ('turn not certain', unsure)) if is_so],
         'moved_mm': round(moved_mm, 3),
         'turned_deg': round(math.degrees(Rotation.from_matrix(move[:3, :3]).magnitude()), 2),
@@ -415,9 +483,10 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
     }
 
 
-def judge(record: dict) -> list[tuple[str, bool, str]]:
+def judge(record: dict) -> list[tuple[str, bool | None, str]]:
     """The agreed pass mark (analysis/audit_2026-12-23/round_trip_pass_mark.md), the lines a file can answer; the
-    motif count and the two readers are a person's. What is not measured fails."""
+    motif count and the two readers are a person's. What is not measured fails, but for one: where the original itself
+    cannot be weighed, line 6 neither passes nor fails (None)."""
     ours, his, seen = record['ours'], record['original'], record['seen']
     told, outline, patch = record['number'], record.get('outline_overlap'), record['worst_patch_mm']
     grams = None if ours['grams_18k'] is None or not his['grams_18k'] else 100 * (ours['grams_18k'] / his['grams_18k'] - 1)
@@ -439,8 +508,10 @@ def judge(record: dict) -> list[tuple[str, bool, str]]:
          f"largest patch {record['local']['fine']['area_mm2']} mm2 more than {FINE_DEPTH} mm off (on "
          f"{record['local']['fine']['on']}, at {record['local']['fine']['at']}; {FINE_AREA} mm2 or less)"),
         ('castable', measured and ours['castable'] == 'pass', str(ours['castable'] if measured else 'not measured')),
-        ('weight', grams is not None and abs(grams) <= 15.0,
-         'unmeasured' if grams is None else f"{grams:+.0f} % (within 15{', give the reason' if abs(grams) > 10 else ''})"),
+        ('weight', None if ours['grams_18k'] is not None and record.get('original_weight') == 'original not measurable'
+         else grams is not None and abs(grams) <= 15.0,
+         record.get('original_weight', 'unmeasured') if grams is None else
+         f"{grams:+.0f} % (within 15{', give the reason' if abs(grams) > 10 else ''}) {record.get('original_weight', '')}"),
     ]
 
 
@@ -455,7 +526,8 @@ def words(record: dict) -> list[str]:
     def both(name: str, key: str, unit: str = '') -> str:
         a, b = (record[who].get(key) for who in ('ours', 'original'))
         return f"{name}: ours {'unmeasured' if a is None else a}, designer's {'unmeasured' if b is None else b} {unit}".rstrip()
-    lines = {what: f"{'PASS' if ok else 'FAIL'} {what} {why}".rstrip() for what, ok, why in judge(record)}
+    lines = {what: f"{'NOT JUDGED' if ok is None else 'PASS' if ok else 'FAIL'} {what} {why}".rstrip()
+             for what, ok, why in judge(record)}
     local = [lines.pop('local miss'), lines.pop('fine miss')]
     patches = sorted(record['local']['patches'], key=lambda p: -p['area_mm2'])
     local += [f"  patch {p['area_mm2']} mm2, up to {p['depth_mm']} mm off, {p['off']}, at {p['at']} (on {p['on']})"
@@ -464,6 +536,8 @@ def words(record: dict) -> list[str]:
     took = record.get('minutes', {})
     verdict = ['lines 1 to 7 (by eye, not here: every stone, opening and motif; two readers name no difference):',
                *lines.values(), 'lines 8 and 9, local:', *local]
+    if record.get('original_weight') == 'original not measurable':
+        verdict.insert(0, 'line 6: original not measurable, so it neither passes nor fails; lines 1-5 and 7-9 decide')
     return verdict + [
             f"faults: {', '.join(record['faults']) or 'none'}",
             f"outline from the picture's camera: {record.get('outline_overlap', 'unmeasured')}",
