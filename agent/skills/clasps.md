@@ -31,10 +31,10 @@ from joints import catches, worn
 from bench import pearls
 
 t = catches.toggle(ring_id=9.0)            # ring inside 6 to 14; the bar is 1.8 x that unless given
-assert catches.failures(t) == []           # a toggle and a magnet are checked here, not by J.verify
-h = catches.hook_clasp(wire=1.6)           # wire 1.2 to 2.2; hook on side a, eye on side b; work-harden the gold
-s = catches.s_clasp(wire=1.6)              # one end closed at the bench, the other snaps
-J.verify(h); J.verify(s)
+assert catches.failures(t) == []           # clasps here are checked by catches.failures, not J.verify
+h = catches.hook_clasp(wire=1.6)           # wire 1.2 to 2.2; holds by the pull, nothing bends to open it
+s = catches.s_clasp(wire=1.6)              # one end squeezed shut at the bench, the other a hook
+assert catches.failures(h) == [] and catches.failures(s) == []
 m = catches.magnetic_clasp('D41-N52')      # or 'D32'; bought K&J discs; add a safety chain on a bracelet of value
 assert catches.failures(m) == []
 

@@ -1,13 +1,13 @@
 """Clasps the other modules do not have: toggle, hook and eye, S, magnetic. Frame and checks as in joints/base.py.
 
-A toggle and a magnet are not held in every direction, so they are proven by `failures` here (held against what pulls
-them when worn). The hook and the S hold all round and are proven by joints.failures.
+None of these is held in every direction, so each is proven by `failures` here: held against what pulls it when worn.
+No cast part is made to spring: gold that was cast takes a set long before a mouth has opened.
 
 Sizes and where they come from (knowledge grade; every C is a range: ask the caster):
   toggle   bar longer than the ring's inside, at most twice it (FCW-070 and FCW-071, L, one heuristic each); ring inside
            6 to 14 mm and wires 1.6 / 1.8 (C, retail findings sheets).
-  hook, S  wire 1.2 to 2.2 (C); the mouth is MIN_ENGAGE narrower than the wire it takes (joints/base.py), and opens by
-           springing: cast gold is soft, ask the caster to work-harden or to use a hard drawn wire.
+  hook, S  wire 1.2 to 2.2 (C). The mouth is wider than the wire and the pull holds the eye (a 0.3 snap would strain
+           the bend about 5 %). The S's other end is squeezed shut once at the bench.
   magnetic K&J Magnetics D41-N52 (1/4 x 1/16 in, 0.67 kg) and D32 (3/16 x 1/8 in, 0.62 kg): pull against thick steel
            at contact, from the maker's pages as a search showed them (B for the maker, C until the data sheet is read).
 """
@@ -25,7 +25,9 @@ TOGGLE_RING = (6.0, 14.0)
 HOOK_WIRE = (1.2, 2.2)
 MAGNETS = {'D41-N52': (6.35, 1.59, 0.67), 'D32': (4.76, 3.18, 0.62)}   # diameter, thickness, pull kg
 # what each loose clasp must not do when worn: (the check's words, the ways side b may try to creep)
-HELD = {'toggle': ('the bar pulls through the ring', ((0, -1), (0, 1), (1, 1), (2, -1), (2, 1))),     # never back: -Y
+_PULL_ONLY = ((0, -1), (0, 1), (1, 1), (2, -1), (2, 1))       # every way but back, -Y
+HELD = {'hook clasp': ('the eye pulls out of the hook', _PULL_ONLY), 'S clasp': ('the eye pulls out of the S', _PULL_ONLY),
+        'toggle': ('the bar pulls through the ring', ((0, -1), (0, 1), (1, 1), (2, -1), (2, 1))),     # never back: -Y
         'magnetic clasp': ('the halves slide apart sideways', ((0, -1), (0, 1), (2, -1), (2, 1)))}    # Y: the magnets'
 
 
@@ -50,8 +52,15 @@ def failures(joint: Joint) -> list[str]:
     slack = {}
     if joint.kind == 'toggle':      # the bar rattles anywhere inside the ring: out is farther than that
         slack = {'reach': joint.dims['ring_id'] + 2.0, 'step': 0.3}
+    elif 'eye_id' in joint.dims:    # the eye slides about on its own ring before it is out
+        slack = {'reach': joint.dims['eye_id'] + 2.0, 'step': 0.25}
     off = escape_offset(fixed, moving, moves=moves, **slack)
-    return out + ([f'{words}: free at offset {off} mm'] if off is not None else [])
+    out += [f'{words}: free at offset {off} mm'] if off is not None else []
+    if joint.kind == 'S clasp':     # its other eye is squeezed in at the bench and must not leave at all
+        kept = union(b.solid for b in joint.bodies if b.name != 'eye_a')
+        shut = escape_offset(kept, joint.body('eye_a').solid)
+        out += [f'the closed eye comes out: free at offset {shut} mm'] if shut is not None else []
+    return out
 
 
 def toggle(ring_id: float = 9.0, karat: int = 18, bar: float | None = None) -> Joint:
@@ -93,9 +102,8 @@ class _Hook:
     def __init__(self, wire: float):
         self.wire = wire
         self.r = wire + CLEARANCE                              # centre line: the eye wire (= wire) hangs free in it
-        self.mouth = wire - MIN_ENGAGE
-        self.open = self.r + 0.05                              # sprung: the eye wire leaves level with its own centre
-        self.travel = self._tip(self.open)[0] * -1 + wire + 0.2       # how far the eye moves to be out
+        self.mouth = self.r + 0.05                             # the eye wire passes level with its own centre
+        self.travel = self._tip(self.mouth)[0] * -1 + wire + 0.2      # how far the eye moves to be out
         self.eye_id = round(self.travel + self.r + 0.2, 2)     # its far side does not meet the hook on the way
 
     def _tip(self, mouth: float) -> tuple:
@@ -112,8 +120,8 @@ class _Hook:
         """An eye whose near wire lies at (y, 0), running to +Y."""
         return ring_solid(self.eye_id, self.wire, 'Z', 96).translate([0, y + (self.eye_id + self.wire) / 2, 0])
 
-    def release(self, name: str, solid) -> Release:
-        return Release('spring the mouth open', {name: solid}, Motion('slide', (0, -1, 0), 0.0, self.travel))
+    def release(self) -> Release:
+        return Release('slacken and pass the eye out of the mouth', {}, Motion('slide', (0, -1, 0), 0.0, self.travel))
 
 
 def _flip(solid):
@@ -135,12 +143,13 @@ def hook_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
     anchors = {'a': Anchor((0, a_y - a_id - wire, h.r), (0, -1, 0), a_id, wire),
                'b': Anchor((0, h.eye_id + 1.5 * wire, 0), (0, 1, 0), h.eye_id, wire)}
     return Joint('hook clasp', (Body('hook', hook(h.mouth), 'a'), Body('eye', h.eye(0.0), 'b')), anchors, CLEARANCE,
-                 release=h.release('hook', hook(h.open)),
-                 dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'engage': MIN_ENGAGE})
+                 release=h.release(),
+                 dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id},
+                 notes=('holds only while pulled: for a necklace or a bracelet worn close',))
 
 
 def s_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
-    """An S between two eyes: the a end is closed at the bench and never opens, the b end snaps."""
+    """An S between two eyes: the a end is squeezed shut at the bench, the b end is a hook."""
     _within(wire, HOOK_WIRE, 'S clasp: wire')
     wire = F.karat_value(wire, 'round', karat)
     h = _Hook(wire)
@@ -154,11 +163,10 @@ def s_clasp(wire: float = 1.6, karat: int = 18) -> Joint:
 
     eye_a = _flip(h.eye(0.0)).translate([0, -half, 0])
     eye_b = h.eye(half)
-    release = h.release('s', s(h.open))
     anchors = {'a': Anchor((0, -half - h.eye_id - wire, 0), (0, -1, 0), h.eye_id, wire),
                'b': Anchor((0, half + h.eye_id + 1.5 * wire, 0), (0, 1, 0), h.eye_id, wire)}
     return Joint('S clasp', (Body('eye_a', eye_a, 'a'), Body('s', s(h.mouth), 'a'), Body('eye_b', eye_b, 'b')), anchors,
-                 CLEARANCE, release=release,
+                 CLEARANCE, release=h.release(),
                  dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'length': round(2 * (half + h.r), 2)})
 
 

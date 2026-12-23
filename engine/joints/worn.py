@@ -136,7 +136,7 @@ def insert_failures(joint: Joint) -> list[str]:
 
 
 def ring_guard(bore: float, sizes_down: float, band_width: float, karat: int = 18) -> Part:
-    """A sprung strip inside the bottom of a ring that is too large (finger axis Y, head +Z): soldered to the shank at
+    """A strip inside the bottom of a ring that is too large (finger axis Y, head +Z): soldered to the shank at
     its +X end, the other end free. The finger passes a hole `sizes_down` US sizes smaller."""
     _within(sizes_down, GUARD_SIZES, 'ring guard: sizes down')
     _within(band_width, (1.8, 8.0), 'ring guard: band width (mm)')
@@ -158,7 +158,7 @@ def ring_guard(bore: float, sizes_down: float, band_width: float, karat: int = 1
     def sector(lo, hi):
         angles = np.linspace(lo, hi, 90)
         return m3d.CrossSection([np.vstack([arc(out, angles), arc(rn, angles[::-1])])], m3d.FillRule.Positive)
-    # the +X half reaches into the shank and is soldered there; the other end stops just short of it: it springs
+    # the +X half reaches into the shank and is soldered there; the other end stops just short of it: it lies free
     face = (sector(0.0, span) ^ disc(r + 0.05)) + (sector(-span, 0.02) ^ disc(r - 0.05))
     solid = face.extrude(float(band_width)).translate([0, 0, -band_width / 2]).rotate([90, 0, 0])
     foot = arc((rn + min(out, r)) / 2, np.array([min(meets, span)]))[0]

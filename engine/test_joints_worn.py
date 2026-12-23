@@ -41,14 +41,17 @@ def test_toggle_holds_under_pull_only_because_the_bar_is_longer_than_the_ring():
     refused(lambda: catches.toggle(9.0, bar=10.0), 'bar', 'longer')
 
 
-def test_hook_and_s_snap_shut_open_when_sprung_and_hold():
+def test_hook_and_s_hold_by_the_pull_and_nothing_cast_has_to_bend():
+    """Cast gold springs back from about half a percent of strain: a snap mouth would stay bent. The eye goes in through
+    a mouth wider than its wire, and the pull holds it."""
     for wire in (1.2, 1.6, 2.2):
         for make in (catches.hook_clasp, catches.s_clasp):
             j = make(wire)
-            assert J.failures(j) == [], (make.__name__, wire, J.failures(j))
+            assert catches.failures(j) == [], (make.__name__, wire, catches.failures(j))
+            assert j.dims['mouth'] >= j.dims['wire'] + 0.1 and not j.release.shapes, (make.__name__, j.dims)
     j = catches.hook_clasp(1.6)
-    open_mouth = with_body(j, 'hook', j.release.shapes['hook'])
-    assert any('comes out' in s for s in J.failures(open_mouth)), 'a sprung-open hook held'
+    no_bend = j.body('hook').solid - box((-9, 9), (-99, 99), (-9, 0.7))          # the lower half of the bend gone
+    assert any('pulls out' in s for s in catches.failures(with_body(j, 'hook', no_bend))), 'a hook with no bend held'
     refused(lambda: catches.hook_clasp(0.8), '1.2', '2.2')
 
 
