@@ -435,14 +435,15 @@ def test_a_replaced_run_makes_no_more_model_calls(root: Path):
 
 
 def test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root: Path):
-    """JB-05: the drawing gets the run's time limit, and the signed-off piece is saved before it starts."""
+    """JB-05: the files are checked and stamped and the piece saved before the drawing, which gets the run's limit."""
     seen = []
 
     def late(job_dir, version, by=None):
         seen.append(('drawn', by))
         raise H.PicturesLate('the recommended pictures are not finished; the signed-off files are kept')
 
-    real = H.render, H.keep_accepted, L.Job.run
+    real = H.render, H.keep_accepted, L.Job.run, H.signed_off_files
+    H.signed_off_files = lambda job_dir, order, size: seen.append(('verified', None))
     events, say = [], C.say
     C.say = lambda event, **k: events.append(event) or say(event, **k)
     H.render, H.keep_accepted = late, lambda job_dir, to: seen.append(('kept', None))
@@ -451,13 +452,15 @@ def test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root: Path)
     try:
         _, out = build_run(root, 'late', Scripted())
     finally:
-        H.render, H.keep_accepted, L.Job.run = real
+        H.render, H.keep_accepted, L.Job.run, H.signed_off_files = real
         C.say = say
         os.environ.pop('ENGINE_AGENT_BUILD', None)
     assert out['report']['status'] == 'finalizing', out
     assert 'PICTURES_LATE' in events and 'stage_broke' not in events, events
-    assert [what for what, _ in seen] == ['kept', 'drawn'], seen
-    assert began < seen[1][1] <= time.time() + LIMIT_SECONDS + PICTURES_SECONDS, seen
+    assert [what for what, _ in seen] == ['verified', 'kept', 'drawn'], seen
+    times = json.loads(next((root / 'late').rglob('times.json')).read_text())
+    assert times['files_verified_at'].endswith('Z') and 'pictures' in times['seconds'], times
+    assert began < seen[2][1] <= time.time() + LIMIT_SECONDS + PICTURES_SECONDS, seen
     print('ok test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept')
 
 

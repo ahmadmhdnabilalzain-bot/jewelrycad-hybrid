@@ -575,11 +575,11 @@ def render_linear(path: str) -> np.ndarray:
     return load_linear(path)
 
 
-def render_on_sweep(base: str, pieces, cyc, pct: int) -> tuple[np.ndarray, int]:
+def render_on_sweep(base: str, pieces, cyc, pct: int, sweep_px: int) -> tuple[np.ndarray, int]:
     """(the view, the sweep's long side in px): sweep and piece rendered apart, each at the size it needs."""
     sc = bpy.context.scene
     long_side = max(sc.render.resolution_x, sc.render.resolution_y)
-    sc.render.resolution_percentage = max(1, min(pct, round(100 * SWEEP_PX / long_side)))
+    sc.render.resolution_percentage = max(1, min(pct, round(100 * sweep_px / long_side)))
     for ob in pieces:
         ob.visible_camera = False  # it still casts its shadow and shows in the paper's faint reflection
     sweep = render_linear(base + ".sweep.exr")
@@ -860,7 +860,8 @@ def main():
             # scene-referred pixels: render.py meters the exposure and applies the view transform itself
             base = str(Path(c["linear_out"]).with_suffix(""))
             if cyc is not None and c["sweep"]:
-                view, timings["sweep_px"][c["name"]] = render_on_sweep(base, pieces, cyc, pct)
+                view, timings["sweep_px"][c["name"]] = render_on_sweep(base, pieces, cyc, pct,
+                                                                        r.get("sweep_px", SWEEP_PX))
             else:
                 view = render_linear(base + ".exr")
             np.save(c["linear_out"], view)
