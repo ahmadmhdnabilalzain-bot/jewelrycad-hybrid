@@ -139,7 +139,7 @@ def test_a_card_verdict_carries_the_round_it_judged():
         folder.mkdir()
         (folder / 'sign_off.json').write_text(json.dumps({'shape': 'c' * 16, 'stamp': {'round': 2}}), encoding='utf-8')
         readings = Path(t) / 'r.json'
-        readings.write_text(json.dumps([{'name': 'k', 'answers': [{'elements': [], 'worst': '', 'same_piece': True}] * 3}]),
+        readings.write_text(json.dumps([{'name': 'k', 'answers': [{'elements': [], 'worst': str(i), 'same_piece': True} for i in range(3)]}]),
                             encoding='utf-8')
         real, R.PIECES = R.PIECES, Path(t)
         try:

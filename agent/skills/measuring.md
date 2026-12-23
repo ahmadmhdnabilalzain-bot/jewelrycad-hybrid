@@ -13,7 +13,7 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 3. Seen nearly side-on (over 86 degrees): give `thickness_mm` too, or ask for another photo. Without it the size can be
    7 % wrong at an overlap of 0.995.
 4. Accept only with `overlap` >= 0.95, a small `head_lean_deg` and `click_miss_mm` under about 0.3, then look at
-   `camera.band_over(photo, cam, bore)`. A low overlap is not raised as an error: check it.
+   `camera.band_over(photo, cam, bore)`. A first reading under 0.95 raises; `accept_low=True` returns it to look at.
 5. Flared shanks and signets usually fail. Do not trace through such a camera.
 6. **Then `camera.refine` on the first coarse build** (or the clay): it turns, shifts and also finds how far away the lens
    was, in seconds. It is needed for every piece with a tall head: from a lens taken too far away a head looks up to 14 % too
@@ -23,10 +23,18 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 ## 2. Camera of a flat piece
 
 1. Pick the largest, least covered round stone or rim whose diameter is ordered or known.
-2. `flat_camera.camera_from_stone(photo.size, clicks, stone_mm, nearer_px=...)`. The edge whose side wall you can see is
-   the nearer one. Both tilt readings come back: overlay and check a second known size.
-3. Phone close-up: pass `focal_px` from the EXIF, or sizes can be off by about 4 %.
-4. No round stone: `camera_from_length(photo.size, [a, b], mm, tilt_deg=...)`, which assumes square-on unless told.
+2. Lens first: `f = flat_camera.lens_from_photo(original)` reads the file's EXIF (before any cut-out or crop; None: the
+   file does not say). Pass `focal_px=f` always. Without it depth is read wrong by about 0.7 % per mm (phone at 150 mm).
+3. `flat_camera.camera_from_stone(photo.size, clicks, stone_mm, focal_px=f, nearer_px=...)`. The edge whose side wall you
+   can see is the nearer one. Both tilt readings come back: overlay them.
+4. No round stone of known size: `camera_from_length(photo.size, [a, b], mm, focal_px=f, tilt_deg=...)`. The tilt comes
+   from `tilts_from_round(photo.size, clicks, f)[0]`, clicks round anything round that lies in the face (a seat, a jump
+   ring), of any size. Left out, the piece is read square on: 30 degrees of tip then costs 13 % down the tip.
+5. Always pass `check=([c, d], mm2)`, a second known length in another direction, where there is one.
+6. **Read the error**: `cam.band['scale_error_pct']`, `flat_camera.mm_error(cam, length)`, `band['check_mm']`. Over 3 %,
+   find a larger reference or a second photo before building to those millimetres. A flexible piece (chain, bracelet)
+   that does not lie flat needs one camera per link: the error says nothing of that. The sign-off prints the error
+   (`Piece.camera`) and warns over 3 % where no second length bore it out.
 
 ## 3. Wire widths
 

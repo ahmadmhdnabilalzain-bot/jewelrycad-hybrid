@@ -255,6 +255,7 @@
   "tools/test_holdout.py": 3,
   "tools/test_inlays_hidden.py": 1,
   "tools/test_judge_sheets.py": 3,
+  "tools/test_knowledge_agrees.py": 2,
   "tools/test_knowledge_all.py": 1,
   "tools/test_launch_gate.py": 90,
   "tools/test_launch_gate_c.py": 145,

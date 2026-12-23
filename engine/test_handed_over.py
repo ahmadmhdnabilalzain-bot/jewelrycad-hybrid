@@ -1,0 +1,257 @@
+"""engine/handed_over.py: a job folder the jeweller agent handed over reaches the app as a delivery it sells.
+
+The folder is made here by the real hand-over (engine/jeweller/handover.py) from the public worked example
+agent/pieces/rg230, with its stone: the checker builds it, measures it and writes both versions. Only the judge's
+verdict is written down, because it is a model. The catalogue renders are the product's own, only drawn at 512 px so
+that a test can afford them. It needs Blender and Node 22.6 or newer.
+
+    PYTHONPATH=engine uv run python engine/test_handed_over.py
+"""
+import io
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+import contract as C
+import handed_over as H
+import render as R
+from jeweller.handover import Handover
+from jeweller.loop import ORDER_FIELDS
+from jeweller.workshop import Workshop
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from contract_loopback import LoopbackApp
+
+RG230 = ROOT / 'agent/pieces/rg230'
+ORDER = {'kind': 'ring', 'karat': '18k', 'colour': 'rose', 'inner_diameter_mm': 17.35, 'stone': 'cz'}
+PARAMS = {'piece_type': 'ring', 'karat': '18k', 'gold_colour': 'rose', 'stone_type': 'cz', 'weight_version': 'recommended',
+          'size': {'kind': 'ring', 'system': 'US', 'value': '7', 'inner_diameter_mm': 17.35}}
+READING = """kind: ring.band
+worn: on the ring finger
+metal: 18k rose
+size: US 7
+elements:
+  - {name: shank.plain, count: 1, technique: plain, role: main}
+  - {name: head.bezel, count: 1, technique: setting.bezel_tube, role: main, stones: 1}
+"""
+# the worked example's build(), with the two lines an agent adds: what it built, and a lighter version (a thinner band)
+BUILD = """import importlib.util
+from dataclasses import replace
+
+_spec = importlib.util.spec_from_file_location('rg230', {example!r})
+m = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(m)
+
+
+def build(photo, light=False):
+    if light:
+        band = m.wires.RingBand
+        m.wires.RingBand = lambda bore, **k: band(bore, **k | {{'thickness': 0.9, 'back_thickness': 0.95}})
+    return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
+"""
+VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': ''}
+
+
+def photo(to: Path) -> Path:
+    """The example's photo: the left half of its committed sheet (bench.look.sheet pastes it at 980/2212), cut out."""
+    half = Image.open(RG230 / 'sheet.jpg').convert('RGB').crop((10, 48, 990, 1040))
+    im = np.asarray(half.resize((2212, round(992 * 2212 / 980)), Image.LANCZOS))
+    alpha = ((im.min(2) < 243) & (im.max(2) > 30)).astype(np.uint8) * 255
+    Image.fromarray(np.dstack([im, alpha]), 'RGBA').save(to)
+    return to
+
+
+def handed_over(root: Path) -> Path:
+    """The job folder as an agent leaves it: order.json, handover/try_1, result.json."""
+    job = root / 'job'
+    prepare(job, photo(root / 'cut.png').read_bytes(), PARAMS, root / 'work_prepare')
+    order = json.loads((job / 'order.json').read_text())
+    assert order == ORDER, order
+    order = {k: v for k, v in order.items() if k in ORDER_FIELDS}
+    (job / 'bench/build.py').write_text(BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
+    (job / 'bench/reading.yaml').write_text(READING, encoding='utf-8')
+    shop = Workshop(job / 'bench', sandbox=False)
+    hand_over = Handover(shop, job / 'photo.png', order, job / 'handover', lambda *a: VERDICT)
+    rep = hand_over('the worked example, for the adapter test')
+    assert rep['accepted'], rep['reasons']
+    (job / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': rep['folder']}), encoding='utf-8')
+    return job
+
+
+def apps_refusal(result: dict, files: list[dict]) -> str | None:
+    """web/lib/engineReports.ts whyNotForSale, the app's own code, on this report."""
+    source = (ROOT / 'web/lib/engineReports.ts').read_text(encoding='utf-8')
+    types = (ROOT / 'web/lib/types.ts').read_text(encoding='utf-8')
+    rule = re.search(r'export const MIN_RENDERS.*?(?=^function finishBuild)', source, re.S | re.M).group(0)
+    weights = re.search(r'^(export )?const WEIGHT_VERSIONS.*?;\n', types, re.S | re.M).group(0)
+    with tempfile.TemporaryDirectory() as d:
+        script = Path(d) / 'rule.mts'
+        script.write_text((weights + rule).replace('export ', '') + 'const [b, f] = JSON.parse(process.argv[2]);\n'
+                          'console.log(JSON.stringify(whyNotForSale(b, f)));\n', encoding='utf-8')
+        out = subprocess.run(['node', '--experimental-strip-types', str(script), json.dumps([result, files])],
+                             capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def serve(params: dict, photo_bytes: bytes) -> tuple[LoopbackApp, str]:
+    """The stand-in app holding one build order."""
+    server = LoopbackApp()
+    run = server.offer('build', photo_bytes, params)
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    return server, run
+
+
+def prepare(job: Path, photo_bytes: bytes, params: dict, work: Path) -> None:
+    _, run = serve(params, photo_bytes)
+    C.main(['prepare', '--run-id', run, '--job-dir', str(job), '--work', str(work)])
+
+
+def deliver(job: Path, params: dict, work: Path) -> tuple[LoopbackApp, dict]:
+    """`contract.py deliver` against the stand-in app -> (the app, its final report)."""
+    server, run = serve(params, (job / 'photo.png').read_bytes())
+    work.mkdir(parents=True, exist_ok=True)
+    C.deliver(C.App(run, work=work), job, work)
+    return server, server.reports[-1]
+
+
+def refused(job: Path, params: dict, work: Path, *said: str) -> None:
+    try:
+        deliver(job, params, work)
+    except SystemExit as e:
+        assert all(w in str(e) for w in said), e
+    else:
+        raise AssertionError(f'delivered, and should have been refused: {said}')
+
+
+def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path):
+    refused(job, PARAMS, root / 'unrendered', 'catalogue renders')        # the workshop's pictures are never sold
+    H.render(job, 'recommended')
+    server, report = deliver(job, PARAMS, root / 'work')
+    assert report['status'] == 'done', report
+    result, files = report['result'], report['files']
+    assert apps_refusal(result, files) is None
+    assert len(result['renders']) >= C.MIN_RENDERS and all(n.startswith('with_stones_') for n in result['renders'])
+    assert result['renders_metal_only'] and all(n.startswith('metal_only_') for n in result['renders_metal_only'])
+    assert all(server.files[f['name']] for f in files), 'every file the report names is uploaded'
+    names = {f['name'] for f in files}
+    assert {'comparison_photo.png', 'comparison_front.png'} <= names
+    assert not any(n.startswith('comparison_') for n in result['renders'] + result['renders_metal_only'])
+
+    rep = json.loads((job / 'handover/try_1/handover.json').read_text())
+    light = rep['lightweight']['weight']['cast_g']
+    for karat in ('14k', '18k', '21k', '22k'):
+        assert result['weights'][karat]['lightest']['g'] < result['weights'][karat]['recommended']['g']
+    assert abs(result['weights']['18k']['recommended']['g'] - rep['measured']['grams']) < 0.01
+    assert abs(result['weights']['18k']['lightest']['g'] - light) < 0.01
+
+    versions = result['versions']
+    assert result['deliverables'] == versions['recommended'] != versions['lightest']
+    assert set(versions['lightest'].values()) <= names
+    assert result['factory_page'] in names and result['comparison'] in names
+
+    # the customer who ordered the lighter version gets its files, and renders of that file
+    lightest = PARAMS | {'weight_version': 'lightest'}
+    refused(job, lightest, root / 'unrendered_light', 'catalogue renders')
+    H.render(job, 'lightest')
+    _, report = deliver(job, lightest, root / 'work_light')
+    assert report['status'] == 'done', report
+    assert report['result']['deliverables'] == report['result']['versions']['lightest']
+    print('ok test_a_handed_over_folder_is_a_delivery_the_app_sells')
+
+
+def copy_of(job: Path, to: Path) -> Path:
+    shutil.copytree(job, to)
+    return to
+
+
+def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Path):
+    us9 = {'size': {'kind': 'ring', 'system': 'US', 'value': '9', 'inner_diameter_mm': 18.95}}
+    for wrong in ({'gold_colour': 'white'}, {'karat': '14k'}, us9):
+        refused(job, PARAMS | wrong, root / 'refused', 'not this order')
+
+    heavier = copy_of(job, root / 'heavier')
+    stl = next((heavier / 'handover/try_1/standard').glob('*.stl'))
+    mesh = trimesh.load(stl, force='mesh')
+    mesh.apply_scale(1.1)
+    mesh.export(stl)
+    refused(heavier, PARAMS, root / 'refused', 'weighs')
+
+    lone = copy_of(job, root / 'lone')
+    told = lone / 'handover/try_1/handover.json'
+    rep = json.loads(told.read_text()) | {'lightweight': None, 'lightweight_reason': 'nothing comes out of it'}
+    told.write_text(json.dumps(rep))
+    refused(lone, PARAMS, root / 'refused', 'lightweight', 'nothing comes out of it')
+    print('ok test_a_folder_that_is_not_what_was_signed_off_is_refused')
+
+
+def test_the_order_goes_in_as_the_customer_left_it(root: Path):
+    """A picked variation's picture is the photo; a change that is an order field is applied, any other goes as written."""
+    server = LoopbackApp()
+    picture = photo(root / 'variation.png').read_bytes()
+    server.public['variation'] = picture
+    params = {'piece_type': 'bangle', 'karat': '21k', 'gold_colour': None, 'stone_type': None,
+              'weight_version': 'lightest', 'size': {'kind': 'length', 'value': '18', 'unit': 'cm'},
+              'variation': {'id': 'v1', 'image_url': f'{server.url}/variation', 'spec': None},
+              'changes': [{'id': 'c1', 'text': 'white gold', 'latest': True},
+                          {'id': 'c2', 'text': 'add a second row of leaves', 'latest': True}]}
+    run = server.offer('build', b'the first photo', params)
+    server.public['variation'] = picture
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret)
+    job = root / 'ordered'
+    C.main(['prepare', '--run-id', run, '--job-dir', str(job), '--work', str(root / 'work_ordered')])
+    order = json.loads((job / 'order.json').read_text())
+    assert abs(order.pop('inner_diameter_mm') - 180 / math.pi) < 0.01
+    assert order == {'kind': 'bracelet', 'bangle': True, 'karat': '21k', 'colour': 'white', 'stone': 'cz',
+                     'wishes': [{'id': 'c2', 'text': 'add a second row of leaves'}]}, order
+    assert (job / 'bench/photo.png').is_file()
+    assert Image.open(job / 'photo.png').tobytes() == Image.open(io.BytesIO(picture)).tobytes()
+    os.environ['ENGINE_CALLBACK_SECRET'] = server.secret                    # main() takes it out of the environment
+    try:
+        C.main(['prepare', '--run-id', run, '--job-dir', str(job), '--work', str(root / 'work_ordered')])
+    except SystemExit as e:
+        assert 'already' in str(e), e
+    else:
+        raise AssertionError('a worked folder was silently kept for another order')
+    print('ok test_the_order_goes_in_as_the_customer_left_it')
+
+
+def test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root: Path):
+    ends = (({'status': 'needs_better_photo', 'needed': 'the sides of the ring do not show'}, 'needs_attention'),
+            ({'status': 'cannot_be_made', 'needed': 'x' * 400}, 'cannot_be_made'),
+            ({'status': 'not_finished', 'why': 'the allowance is used up'}, 'cannot_be_made'),
+            ({'status': 'standard_only', 'folder': 'handover/try_1'}, 'finalizing'))
+    for n, (made, said) in enumerate(ends):
+        job = root / f'ended_{n}'
+        job.mkdir()
+        photo(job / 'photo.png')
+        (job / 'result.json').write_text(json.dumps(made))
+        _, report = deliver(job, PARAMS, root / f'work_ended_{n}')
+        assert report['status'] == said and not report.get('files'), (made['status'], report)
+        if said == 'needs_attention':
+            assert report['message'] == made['needed'] and report['result']['needs_attention']['photo'] is True
+        else:
+            assert report['result']['finalizing']['eta_minutes'] > 0 and 0 < len(report['message']) <= 300
+    assert 'lightweight' in report['message'], 'what is still owed is said'
+    print('ok test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer')
+
+
+if __name__ == '__main__':
+    R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        test_the_order_goes_in_as_the_customer_left_it(root)
+        test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
+        job = handed_over(root)
+        test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
+        test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)

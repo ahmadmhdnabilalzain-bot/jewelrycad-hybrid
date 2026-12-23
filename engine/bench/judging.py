@@ -20,7 +20,8 @@ CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
 CARD_NAME = 'agent/JUDGE.md'        # how a verdict in a sign_off.json says which card was read
 GRADES = ('SAME', 'WEAK', 'WRONG', 'MISSING', 'EXTRA', 'UNSEEN')
 FAULTS = ('WRONG', 'MISSING', 'EXTRA')
-MINOR_FAULTS = 1            # minor elements that may be wrong or missing; the designer's own file had one minor EXTRA too
+MINOR_FAULTS = 1            # minor elements that may be wrong, missing or extra; the designer's own file had one minor EXTRA
+MIN_ELEMENTS = 6            # the card asks for 6 to 14; a reading that names fewer has not looked at the whole piece
 NEEDED, READERS = 2, 3
 SIDE = 1200                 # px of one picture on a sheet
 MARGIN = .06                # of the piece, round it
@@ -37,11 +38,11 @@ def card() -> str:
 
 
 def verdict(elements: list[dict]) -> bool:
-    """The rule for one reading. elements: {'grade', 'main': bool, ..}. A reading that names nothing is no yes."""
-    main = [e for e in elements if e['main'] and e['grade'] in FAULTS]
-    minor = [e for e in elements if not e['main'] and e['grade'] in ('WRONG', 'MISSING')]
-    seen = [e for e in elements if e['grade'] in ('SAME', 'WEAK')]
-    return bool(seen) and not main and len(minor) <= MINOR_FAULTS
+    """The rule for one reading of the whole piece. elements: {'grade', 'main': bool, ..}. A main element that is faulty or
+    that the reader could not see is no yes, and so is a reading of fewer elements than the card asks for."""
+    main = [e for e in elements if e['main'] and e['grade'] in (*FAULTS, 'UNSEEN')]
+    minor = [e for e in elements if not e['main'] and e['grade'] in FAULTS]
+    return len(elements) >= MIN_ELEMENTS and not main and len(minor) <= MINOR_FAULTS
 
 
 def read(answer: str) -> dict:
@@ -64,9 +65,14 @@ def read(answer: str) -> dict:
     return {'elements': elements, 'worst': worst, 'same_piece': verdict(elements)}
 
 
+def _same(reading: dict) -> str:
+    """What two copies of one answer share, whatever their spacing."""
+    return ' '.join(json.dumps([reading['worst'], reading['elements']], sort_keys=True).replace('\\n', ' ').split())
+
+
 def tally(answers: list) -> dict:
-    """The readings together. answers: the readers' texts, or what `read` made of them."""
-    readings = [read(a) if isinstance(a, str) else a for a in answers]
+    """The readings together. answers: the readers' texts, or what `read` made of them. The same answer twice is one reader."""
+    readings = list({_same(r): r for r in (read(a) if isinstance(a, str) else a for a in answers)}.values())
     yes = sum(r['same_piece'] for r in readings)
 
     def named(grades) -> list[list[str]]:
@@ -100,11 +106,14 @@ def check(judged: dict, where: str) -> None:
 
 
 def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None) -> dict:
-    """Writes the verdict into a piece's sign_off.json and returns the block. build: the digest of the scripts that were
-    read (tools/bench_exam.py --digest)."""
+    """Writes the verdict into a piece's sign_off.json and returns the block. build: the shape the readers saw, "shape" in that
+    sign_off.json (bench.piece.shape_of, written by tools/sign_record.py); a verdict about no known shape is refused."""
     path = Path(sign_off)
+    if not build:
+        raise ValueError(f'{path}: judged.build is missing: give the "shape" of the signed build the readers saw '
+                         '(tools/sign_record.py sign writes it)')
     text = path.read_text(encoding='utf-8')
-    judged = block(counted, date=date, round=round) | ({'build': build} if build else {})
+    judged = block(counted, date=date, round=round) | {'build': build}
     check(judged, str(path))
     data = json.loads(text) | {'judged': judged}
     path.write_text(json.dumps(data, indent=1) + ('\n' if text.endswith('\n') else ''), encoding='utf-8')

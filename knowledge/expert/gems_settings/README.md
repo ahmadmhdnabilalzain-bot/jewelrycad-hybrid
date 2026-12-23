@@ -161,7 +161,7 @@ number, the designer number is used and marked ⟵ designer (§6).
 
 | Item | Engine default | Rows |
 |---|---|---|
-| Prong Ø | ≤ 1.6 mm stones: 0.55–0.62 (waist ≥ 0.5) ⟵ designer · 3–6 mm: **0.2 × D** (bands 0.60 / 0.70 / 0.84 / 1.07) ⟵ designer · ≥ 10 mm centre: 0.13–0.15 × W | SPB-033…043, VS-05…07 |
+| Prong Ø | ≤ 1.6 mm stones: 0.55–0.62 (waist ≥ 0.5) ⟵ designer · 3–8 mm: **0.60 → 0.70 → 0.17 × D** (the table the engine builds: `bench_setting` `prong_diameter`) ⟵ designer · ≥ 10 mm centre: 0.13–0.15 × W | SPB-033…043, VS-05…07 |
 | Absolute floor | 0.5 mm at the waist (Formlabs, Orchid, 3DPrintMap); Stuller CAD standard 0.45 (H) | SPB-040…042, SPB-158 |
 | Position | round: prong centre **on the girdle outline**; princess: centre 0.6 out on the diagonal, tangent to the corner ⟵ designer | VS-08, VS-09 |
 | Bearing (seat) into the prong | 40–50 % of the prong thickness (GIA, H). Others cap it at ⅓ (Rio Grande, Ganoksin) or 25 % with a 0.15 girdle overlap (Stuller CAD standard); 60 % for soft stones (forum). Designers centre round prongs on the girdle (≈ 50 %). **Cut by the setter**, unless the head is pre-notched (Tru-Seat 40 %) | SPB-001…014 |
@@ -273,6 +273,9 @@ number, the designer number is used and marked ⟵ designer (§6).
 - Factory defaults of the MatrixGold, RhinoGold and RhinoArtisan cutter and pavé tools. Their docs list
   parameter names only; the RhinoArtisan numbers in the CSV are tutorial values.
 - Bar-setting dimensions (only product-listing sizes and a 0.1–0.2 stone gap were found); invisible-setting groove depth; a published bead-size-by-stone-size table.
+- Searched again 2026-12-23, patents included (e.g. US5123265A, US5437167A: full text not readable here): still no
+  invisible-setting groove depth or width, so no invisible seat. No gemstone briolette proportions or hole size either
+  (only glass-component listings, artbeads.com Swarovski 6010). Kite: retailer ranges only (`kt_*` rows).
 - GIA % limits per girdle grade (the AGS bands are used); baguette and step-cut proportions; step counts.
 - Any source for "model the seat 0.05–0.1 under the stone". The only numeric source says **over**
   (+0.05–0.12, L). The designer files (0 / −0.05) decide it.
