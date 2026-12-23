@@ -342,7 +342,7 @@ def finish(form: clay.Clay, wanted=()) -> tuple:
     mended, refused if saw teeth are left. wanted: [(place, radius mm)] round creases that are meant (a rosette's cuts).
     Returns (metal, report)."""
     metal, report = clay.finish(form)
-    metal = facets.mend(metal, form.step, wanted)
+    metal = facets.mend(metal, 1.5 * form.step, wanted)         # one step leaves a whole head's last teeth
     facets.refuse_teeth(metal, wanted)
     facets._owed.clear()
     return metal, report | {'teeth': facets.teeth(metal, wanted=wanted)['count'], 'volume_mm3': round(float(metal.volume), 2)}

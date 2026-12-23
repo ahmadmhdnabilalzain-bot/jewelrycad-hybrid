@@ -28,7 +28,8 @@ import detail_metrics as D  # noqa: E402
 
 CELL_MM = 2.0
 TOOTH_DEG = 60             # edges turned further than this: saw teeth where no sharp edge was meant
-# Our judgement, not a standard: a mended head of 23 locks keeps none. The designer's own files cannot set it, their
+MEND_DEG = 35              # `mend` settles to here: on a render, zigzags between the two still show as dark triangles
+# Our judgement, not a standard: the sculptor's head at .08 mm, mended, keeps none. The designer's own files cannot set it, their
 # creases are meant: 40 000 to 74 000 such edges each.
 TEETH_PER_CM2 = .5
 
@@ -60,16 +61,16 @@ def teeth(mesh: trimesh.Trimesh, over: float = TOOTH_DEG, places: int = 5, wante
     return {'count': int(sharp.sum()), 'places': found}
 
 
-def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 30) -> trimesh.Trimesh:
+def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 60) -> trimesh.Trimesh:
     """Settles the points on the saw teeth on to the line of their valley: each moves half way to the middle of its
-    neighbours until no edge is turned more than TOOTH_DEG, but never further than `reach` mm from where it was, so that a
+    neighbours until no edge is turned more than MEND_DEG, but never further than `reach` mm from where it was, so that a
     real edge stays an edge (and is refused unless wanted). No other point moves, and the faces stay as they are."""
     out = mesh.copy()
     e, n = mesh.edges_unique, len(mesh.vertices)
     near = coo_matrix((np.ones(2 * len(e)), (e.ravel('F'), e[:, ::-1].ravel('F'))), (n, n)).tocsr()
     count = np.asarray(near.sum(1)).ravel()
     for _ in range(rounds):
-        sharp = _sharp(out, TOOTH_DEG, wanted)
+        sharp = _sharp(out, MEND_DEG, wanted)
         if not sharp.any():
             break
         on = np.unique(out.faces[out.face_adjacency[sharp]])

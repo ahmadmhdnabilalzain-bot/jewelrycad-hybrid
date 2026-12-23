@@ -155,6 +155,8 @@ def toothed():
 
 
 RIM = [(8 * np.array([np.cos(a), np.sin(a), 0]), 1.0) for a in np.linspace(0, 2 * np.pi, 64)]   # where the dome is cut off
+RIM += [(np.array([60 ** .5 * np.cos(a), -2, 60 ** .5 * np.sin(a)]), 1.0) for a in np.linspace(0, np.pi, 48)]
+RIM += [(np.array([x, -2, 0]), 1.0) for x in np.linspace(-7, 7, 29)]        # the two cut faces meet in a straight edge
 
 
 def test_the_hand_over_mends_the_valleys_and_moves_nothing_else():
@@ -167,6 +169,8 @@ def test_the_hand_over_mends_the_valleys_and_moves_nothing_else():
     assert np.linalg.norm(kept.vertices - cube.vertices, axis=1).max() <= form.step + 1e-9
     raises('saw teeth', facets.refuse_teeth, kept)                            # a real edge stays one
     moved = np.linalg.norm(metal.vertices - rough.vertices, axis=1)
+    kinks = [facets.teeth(m, over=35, wanted=RIM)['count'] for m in (rough, metal)]
+    assert kinks[1] < kinks[0] / 5, ('the zigzags that the eye sees under 60 degrees go too', kinks)
     assert metal.is_watertight and moved.max() < 2 * form.step and (moved > 1e-6).mean() < .05, (moved.max(), moved.mean())
 
 
