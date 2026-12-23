@@ -14,9 +14,9 @@ from types import SimpleNamespace
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent)]
+sys.path.insert(0, str(HERE.parent))    # never HERE: engine/cad/coverage.py would hide the package numba looks for
 import shank as S  # noqa: E402
-import shanks as C  # noqa: E402
+from cad import shanks as C  # noqa: E402
 
 warnings.filterwarnings('ignore', message='.*outside designer range.*')
 # pass bar C7: built against the real contract (engine/cad/types.py), never shanks.py's stand-in
