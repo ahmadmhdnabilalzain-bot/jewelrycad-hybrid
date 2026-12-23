@@ -634,10 +634,11 @@ def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
 
 GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in place 0.10 (CIP-029/030)
 PITCH_SURE_MM = 0.075      # what the pitch cannot say: 0.025 of the gap, and 0.05 of the two marked middles
+COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands over the girdle it holds
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
-def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places) -> tuple[np.ndarray, str]:
+def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, setting) -> tuple[np.ndarray, str]:
     """Each hand-marked edge held against a second measure: the pitch to the neighbours in a row, the table facet, the
     claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. A careful
     mark is never overruled: where a measure disagrees by more than its own uncertainty the size is left as marked and
@@ -662,8 +663,9 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places) -> t
             if least > min(values):                       # claw tips stand inside the girdle: only a bound from below
                 values.append(least)
                 off.append(least > AGREE * marked_mm)
-        if not off or any(off):
+        if setting or not off or any(off):
             unsure.append((min(values), max(values), not off))
+        if not off or any(off):
             continue
         near = [m for m in seats.MELEE_MM if abs(m - marked_mm) <= PITCH_SURE_MM]
         if near:
@@ -672,16 +674,19 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places) -> t
         return sizes, ''
     lo, hi = min(u[0] for u in unsure), max(u[1] for u in unsure)
     said = f'one measure only, {hi:.1f} mm' if all(u[2] for u in unsure) else f'{lo:.1f} to {hi:.1f} mm'
+    said = f'{setting} setting covers the girdle, {said}' if setting else said
     return sizes, f'size uncertain: {said} ({len(unsure)} of {len(edge)} stones)'
 
 
-def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None, places=None) -> Found:
+def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None, places=None,
+           setting: str | None = None) -> Found:
     """Stones a person marked, the same `Found` as `find_stones` gives: look at them with `over_photo`. ends: (n, 2, 2),
     per stone the two ends of its long axis in photo pixels, read off `enlarged`. A mark that cannot be right raises.
     px_per_mm: the camera's; with it each edge is held against a second measure (`_checked_size`) and `doubt` says what
     is uncertain. table, claws: per stone, the two ends of the table facet, of the inner tips of two facing claws; or None.
     places: (n, 2 or 3) mm, where the stones' middles sit (clay.pick, or the camera's rays onto their plane), for the
-    pitch: a slanted picture shortens it. None: the picture's own, face-on."""
+    pitch: a slanted picture shortens it. None: the picture's own, face-on. setting: one of COVERING; the metal of each
+    hides part of the girdle, so every size is uncertain however well the measures agree."""
     _, poly = _checked(rgba, outline_px)
     pairs = np.asarray(ends, float)
     if pairs.ndim != 3 or pairs.shape[1:] != (2, 2) or not len(pairs):
@@ -704,7 +709,9 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
     places = at / px_per_mm if places is None else np.asarray(places, float)
     if len(places) != len(at):
         raise ValueError(f'stones_on_photo.marked: {len(places)} places for {len(at)} stones')
-    sizes, doubt = _checked_size(across, px_per_mm, table, claws, places)
+    if setting is not None and setting not in COVERING:
+        raise ValueError(f'stones_on_photo.marked: setting {setting!r} is not one of {COVERING}')
+    sizes, doubt = _checked_size(across, px_per_mm, table, claws, places, setting)
     return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt)
 
 

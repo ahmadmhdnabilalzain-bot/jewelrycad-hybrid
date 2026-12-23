@@ -579,6 +579,19 @@ def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one
         assert np.allclose(got.seen_px, want) and bool(got.doubt) == doubted, (edge, got.seen_px, got.doubt)
 
 
+def test_a_stone_under_its_setting_is_always_uncertain_even_where_the_measures_agree():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    ends = [_across(x, 200, 41) for x in (150, 191.5, 233)]
+    got = S.marked(photo, OUTLINE, ends, px_per_mm=20, setting='prong')
+    assert np.allclose(got.seen_px, 40) and got.doubt == 'size uncertain: prong setting covers the girdle, 2.0 to 2.0 mm (3 of 3 stones)', got.doubt
+    try:
+        S.marked(photo, OUTLINE, ends, px_per_mm=20, setting='claw')
+    except ValueError as e:
+        assert 'claw' in str(e)
+    else:
+        raise AssertionError('an unknown setting was taken')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
