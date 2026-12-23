@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'engine')]
 
 import head_to_head as H
+import preprocess
 from bench import look
 from bench.camera import Camera
 from head_to_head import outside
@@ -105,7 +106,7 @@ def picture(stl, out, keys, size: int = 3000, samples: int = 48) -> dict:
     cam = camera_at(mesh, towards, size)
     with tempfile.TemporaryDirectory() as tmp:
         made = look.render(mesh, [], cam, Path(tmp), 'yellow', views=('photo',), size=size, samples=samples)
-        Image.open(made['photo']).save(out / 'picture.png')
+        preprocess.open_photo(made['photo']).save(out / 'picture.png')
     record = {'name': stl.stem, 'original': str(stl), 'picture': str(out / 'picture.png'), 'unit_scale': unit,
               'camera': cam.to_dict(), 'towards': towards.tolist(), 'size_mm': np.ptp(mesh.bounds, 0).round(2).tolist(),
               'loose_rods_mm': rods(mesh)}
@@ -249,7 +250,7 @@ def compare(ours_stl, keys, out, name: str | None = None, size: int = 900, sampl
     meshes = {'ours': H.load_mm(ours_stl, 1.0).apply_transform(np.array(record['align'])),
               'original': H.load_mm(shot['original'], shot['unit_scale'])}
     box = trimesh.util.concatenate([trimesh.primitives.Box(bounds=m.bounds) for m in meshes.values()]).bounds
-    pictures = {who: H.draw(mesh, Image.open(photo), cam, keys / f'{name}.work' / who, box, size, samples)
+    pictures = {who: H.draw(mesh, preprocess.open_photo(photo), cam, keys / f'{name}.work' / who, box, size, samples)
                 for who, mesh in meshes.items()}                        # one after another: memory
     key = H.sides(seed, tuple(meshes))
     H.sheet(photo, pictures, key, cam).save(out / 'sheet.jpg', quality=92)

@@ -25,9 +25,10 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, finish, gem_fit, machines, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, machines, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
+from bench import detail
 from bench import words as lettered
 from bench.bail import Bail, check_bail
 from bench.pin_catch import PinBack, brooch_failures
@@ -354,6 +355,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif stones:
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
+    remarks = (*remarks, *(line for line in detail.unchecked() if line not in remarks))   # not left to the builder
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
@@ -403,6 +405,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if holes.get('unchecked'):      # a photo was given and could not be compared
         failing.append(f"holes: not measured: {holes['unchecked']}")
     failing += machines.no_route(made_by)
+    failing += facets.unfinished()
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']

@@ -533,15 +533,65 @@ def set_format(sc, fmt: str):
         st.color_depth = "8"
 
 
-def dump_linear(exr: str, npy: str):
-    """EXR (linear Rec.709, premultiplied RGBA) → .npy, rows top to bottom."""
+def load_linear(exr: str) -> np.ndarray:
+    """EXR (linear Rec.709, premultiplied RGBA) → pixels, rows top to bottom; the file is removed."""
     img = bpy.data.images.load(exr)
     w, h = img.size
     px = np.empty(w * h * 4, np.float32)
     img.pixels.foreach_get(px)
-    np.save(npy, px.reshape(h, w, 4)[::-1])
     bpy.data.images.remove(img)
     Path(exr).unlink()
+    return px.reshape(h, w, 4)[::-1]
+
+
+# The sweep behind the piece is soft paper with a soft shadow, yet sampling it at the picture's size was two thirds of a
+# view's time (RJ-01: a 1536 px hero 117 s, 42 s with the sweep on its own). It is rendered this many pixels on the
+# long side, without the piece in front of the camera, and the piece is laid over it.
+SWEEP_PX = 384
+
+
+def over_sweep(fg: np.ndarray, sweep: np.ndarray) -> np.ndarray:
+    """The piece (premultiplied RGBA) over the sweep, enlarged bilinearly to the piece's size."""
+    h, w = fg.shape[:2]
+    sh, sw = sweep.shape[:2]
+    y = np.clip((np.arange(h) + 0.5) * sh / h - 0.5, 0, sh - 1)
+    x = np.clip((np.arange(w) + 0.5) * sw / w - 0.5, 0, sw - 1)
+    y0, x0 = y.astype(int), x.astype(int)
+    y1, x1 = np.minimum(y0 + 1, sh - 1), np.minimum(x0 + 1, sw - 1)
+    fy, fx = (y - y0)[:, None, None].astype(np.float32), (x - x0)[None, :, None].astype(np.float32)
+    up = ((sweep[y0][:, x0] * (1 - fx) + sweep[y0][:, x1] * fx) * (1 - fy)
+          + (sweep[y1][:, x0] * (1 - fx) + sweep[y1][:, x1] * fx) * fy)
+    out = fg + (1.0 - fg[..., 3:]) * up
+    out[..., 3] = 1.0
+    return out
+
+
+def render_linear(path: str) -> np.ndarray:
+    """One render of the scene as it stands, scene-referred."""
+    sc = bpy.context.scene
+    set_format(sc, "OPEN_EXR")
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    return load_linear(path)
+
+
+def render_on_sweep(base: str, pieces, cyc, pct: int, sweep_px: int) -> tuple[np.ndarray, int]:
+    """(the view, the sweep's long side in px): sweep and piece rendered apart, each at the size it needs."""
+    sc = bpy.context.scene
+    long_side = max(sc.render.resolution_x, sc.render.resolution_y)
+    sc.render.resolution_percentage = max(1, min(pct, round(100 * sweep_px / long_side)))
+    for ob in pieces:
+        ob.visible_camera = False  # it still casts its shadow and shows in the paper's faint reflection
+    sweep = render_linear(base + ".sweep.exr")
+    for ob in pieces:
+        ob.visible_camera = True
+    sc.render.resolution_percentage = pct
+    cyc.visible_camera = False
+    sc.render.film_transparent = True
+    fg = render_linear(base + ".exr")
+    cyc.visible_camera = True
+    sc.render.film_transparent = False
+    return over_sweep(fg, sweep), max(sweep.shape[:2])
 
 
 def add_card(name: str, level: float, soft=(0.0, 0.0), gem_only: bool = False):
@@ -758,7 +808,7 @@ def main():
     cam_data.clip_end = cfg["render"]["clip_end"]
     cam_data.sensor_fit = "HORIZONTAL"
     lights = {}
-    timings = {"build_s": round(time.time() - t0, 2), "views": {}, "device": device}
+    timings = {"build_s": round(time.time() - t0, 2), "views": {}, "sweep_px": {}, "device": device}
     for c in cfg["cameras"]:
         t = time.time()
         cam_data.lens = c["lens_mm"]
@@ -808,11 +858,13 @@ def main():
             shadow_mode(floor, pieces, False)
         if c.get("linear_out"):
             # scene-referred pixels: render.py meters the exposure and applies the view transform itself
-            exr = str(Path(c["linear_out"]).with_suffix(".exr"))
-            set_format(sc, "OPEN_EXR")
-            sc.render.filepath = exr
-            bpy.ops.render.render(write_still=True)
-            dump_linear(exr, c["linear_out"])
+            base = str(Path(c["linear_out"]).with_suffix(""))
+            if cyc is not None and c["sweep"]:
+                view, timings["sweep_px"][c["name"]] = render_on_sweep(base, pieces, cyc, pct,
+                                                                        r.get("sweep_px", SWEEP_PX))
+            else:
+                view = render_linear(base + ".exr")
+            np.save(c["linear_out"], view)
         else:
             set_format(sc, "PNG")
             sc.render.filepath = c["out"]
