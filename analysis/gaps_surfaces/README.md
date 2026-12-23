@@ -40,3 +40,33 @@ Given a rough form (`through(..., form=)`) it also refuses a miss that does not 
 
 **Dropped pyinstantmeshes:** cleaner quads and the same result each run, but 2 to 6 times further from the form, and one
 head cage did not close. Its `remesh()` also hands quads back as triangles. Edge 0.6 mm showed the same.
+
+## Proof on real pieces (2026-12-23)
+
+The founder approved opening the designer files of `training_originals.zip` for this. One face each of three designs
+(the archive's own pairs; no file or photo is in this repository). `surface.through`, wall 0.5; distances in mm,
+median / 95 % / worst.
+
+**Curves read off the designer's file** (5 to 9 across, 6 along, 11 points across): the tool alone.
+
+| face | ours to theirs | theirs to ours | the piece with our face in place of theirs |
+|---|---|---|---|
+| signet shoulder to head, 48 deg of the ring | .005 / .032 / .048 | .005 / .032 / .050 | one failing line, the same as the designer's own file (turn p95 27.8 deg) |
+| wave band, outer face | .000 / .004 / .006 | .000 / .003 / .006 | fails only lines the designer's own file fails (16 bodies, overlap, size) |
+| curled ribbon, top face (nearest to a leaf) | .001 / .002 / .007 | .001 / .002 / .006 | not run: the designer's file is not a closed solid |
+
+**Curves read off the design photo** (pixels traced by eye, camera from `bench.camera.fit_ring`, depth chosen without
+the file). "Placed" uses the file only to pick which of two ways the finger axis points; "best fit" moves our face
+rigidly onto theirs, which is lenient on so small a face (it can slide).
+
+| face | camera overlap | placed | best fit |
+|---|---|---|---|
+| shoulder | 0.93 | .43 / 1.65 / 2.53 | .20 / .50 / .84 |
+| wave | 0.83 (clicks 0.7 mm off: the band is not plain) | .28 / .82 / 1.21 | .03 / .18 / .52 |
+| curled ribbon | 0.90 | .33 / .69 / .82 | .03 / .13 / .26 |
+
+So the surface is not what limits us: reading one photo is. The shoulder's widths came out wrong (narrowing where the
+designer's widen), and `through` refused its wall (a fold at 0.5 mm); it was measured as a face only.
+
+**Limit found:** the wall is offset along the normals, so a face that includes an edge rounding tighter than the wall
+(the designers round about 0.2 mm) is refused. Build the top face up to the rounding, or each side as its own surface.
