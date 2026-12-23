@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -24,7 +25,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import claws, finish, machines, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, finish, machines, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import words as lettered
@@ -209,6 +210,54 @@ def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
     return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
 
 
+def _sheet_text(pdf) -> str:
+    """The sheet's words as printed: PDF string escapes undone, runs of space joined."""
+    text = re.sub(r'\\([0-7]{3}|.)', lambda m: chr(int(m[1], 8)) if len(m[1]) == 3 else m[1], final_check.pdf_text(pdf))
+    return ' '.join(text.split())
+
+
+def sheet_problems(pdf, sent: trimesh.Trimesh, stones, order: Order) -> list[str]:
+    """What the finished spec sheet says that the written file and the order do not: the factory buys gold and stones
+    by these figures. Weights and volume come from `sent`; carats are the sheet's own formula on the order's stones."""
+    text, out = _sheet_text(pdf), []
+
+    def numbers(pattern: str) -> list[float]:
+        found = re.search(pattern, text)
+        return [float(v) for v in found[1].split()] if found else []
+
+    volume = abs(float(sent.volume))
+    alloys = export.shown_metals(order.metal)
+    grams = [volume * export.DENSITY[k] / 1000 for k in alloys]
+    said = numbers(r'Est\. weight g((?: [\d.]+)+)')
+    # 0.5 % and the sheet's own rounding: the STL's volume differs from the built mesh's by less
+    if len(said) != len(grams) or any(abs(a - b) > .005 * b + .011 for a, b in zip(said, grams, strict=True)):
+        out.append(f'sheet: weight says {said} g, the file weighs {[round(g, 2) for g in grams]} g')
+    said = numbers(r'Metal volume ([\d.]+) mm')
+    if not said or abs(said[0] - volume) > .005 * volume + .06:
+        out.append(f'sheet: metal volume says {said} mm3, the file holds {volume:.1f} mm3')
+    want = f"Metal {export.METALS[order.metal]['label']} · fineness {export.METALS[order.metal]['fineness']} "
+    if want not in text:
+        out.append(f'sheet: metal does not say "{want.strip()}", which was ordered')
+    said = re.search(r'Overall size \(X x Y x Z\) ([\d.]+) x ([\d.]+) x ([\d.]+) mm', text)
+    if not said or any(abs(float(a) - b) > .05 for a, b in zip(said.groups(), sent.extents, strict=True)):
+        out.append(f'sheet: overall size says {said.groups() if said else None}, the file is '
+                   f'{[round(float(e), 2) for e in sent.extents]} mm')
+    if order.inner_diameter_mm:
+        said = numbers(r'inner diameter ([\d.]+) mm')
+        if not said or abs(said[0] - order.inner_diameter_mm) > .006:
+            out.append(f'sheet: ring size says inner diameter {said} mm, the order {order.inner_diameter_mm:g} mm')
+    rows = export.stone_table(stones)
+    for r in rows:
+        want = (f"{r['shape']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
+                f"{r['ct_each']:.3f} {r['ct_total']:.3f}")
+        if want not in text:
+            out.append(f'sheet: stone row "{want}" (shape, size, count, setting, material, carats) is not on the sheet')
+    want = f"Total {sum(r['count'] for r in rows)} {sum(r['ct_total'] for r in rows):.3f}" if rows else '(no stones)'
+    if want not in text:
+        out.append(f'sheet: stone total does not say "{want}"')
+    return out
+
+
 def rules_version() -> str:
     """Of the code and knowledge that decide a sign-off: a sign_off.json written under another one is outdated."""
     engine = Path(__file__).resolve().parents[1]
@@ -276,7 +325,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
-             camera: Camera | None = None, words: tuple = ()) -> dict:
+             camera: Camera | None = None, words: tuple = (), elements=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -286,7 +335,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
     holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
     says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
-    words: Piece.words, each read back from the written file (bench.words)."""
+    words: Piece.words, each read back from the written file (bench.words).
+
+    Each finished stage is kept in <out_dir>.checks (bench.check_cache): a run that was stopped goes on where it was.
+    elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -308,18 +360,22 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
-    early = analyse() if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
+    kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
     if told:
         meta['warnings'] = told
-    files, grams, gate = _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set,
-                                    assembly)
+    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
+    files, grams, gate = kept('files', given, lambda: _delivered(*given),
+                              wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
-    cast, field = castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
-    qual = _quality(sent, as_set, stones, order.kind, karat, cast)
-    made_by = machines.table(sent, order, field)
+    cast, field = kept('analysis', (sent, order.kind, karat),
+                       lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
+    qual = kept('quality', (sent, as_set, stones, order.kind, karat),
+                lambda: _quality(sent, as_set, stones, order.kind, karat, cast))
+    made_by = kept('machines', (sent, order), lambda: machines.table(sent, order, field))
     differs = built_differs(metal, sent, order, made_by, early or analyse)
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
@@ -330,6 +386,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
     if order.swivel:
@@ -348,6 +405,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
+    if elements:
+        notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

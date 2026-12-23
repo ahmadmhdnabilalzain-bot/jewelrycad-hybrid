@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageOps
+import preprocess
 
 CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
 CARD_NAME = 'agent/JUDGE.md'        # how a verdict in a sign_off.json says which card was read
@@ -45,6 +46,13 @@ def verdict(elements: list[dict]) -> bool:
     return len(elements) >= MIN_ELEMENTS and not main and len(minor) <= MINOR_FAULTS
 
 
+def unsupported(elements: list[dict], worst: str) -> str | None:
+    """Why a reading contradicts itself: it names a thing to correct that no element is graded for (RJ-04)."""
+    if worst.strip(' "\'.').lower() in ('', 'nothing') or any(e['grade'] in (*FAULTS, 'WEAK') for e in elements):
+        return None
+    return f'WORST names {worst!r}, and no element is graded {", ".join(FAULTS)} or WEAK'
+
+
 def read(answer: str) -> dict:
     """A reader's lines as {'elements', 'worst', 'same_piece'}. Raises when a line is not in the card's form."""
     elements, worst = [], ''
@@ -62,6 +70,8 @@ def read(answer: str) -> dict:
                          'photo': cells[3], 'build': ' '.join(cells[4:])})
     if not elements:
         raise ValueError('no graded element in this answer')
+    if why := unsupported(elements, worst):
+        raise ValueError(why)
     return {'elements': elements, 'worst': worst, 'same_piece': verdict(elements)}
 
 
@@ -103,6 +113,17 @@ def check(judged: dict, where: str) -> None:
         refuse('yes', f'{NEEDED} readers agreeing: {yes} of {of} decides nothing')
     if judged.get('same_piece') is not (yes >= NEEDED):
         refuse('same_piece', f'{yes >= NEEDED}, as {yes} of {of} say yes')
+
+
+def recount(judged: dict) -> bool | None:
+    """The rule of today over the faults a checked block keeps for each reader; None when it keeps no readings. It cannot
+    see what a block never held (an unseen main element, how many elements were read)."""
+    readings = judged.get('wrong')
+    if not (isinstance(readings, list) and len(readings) == judged['of'] and all(isinstance(r, list) for r in readings)):
+        return None
+    yes = sum(not any(str(x).endswith(', main)') for x in r)
+              and sum(str(x).endswith(', minor)') for x in r) <= MINOR_FAULTS for r in readings)
+    return yes >= NEEDED
 
 
 def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None) -> dict:
@@ -159,7 +180,7 @@ def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_o
     (out / 'lens.json').unlink(missing_ok=True)
     lens = _photo_lens(photo, lens_on or piece, out) if fit_lens else None
     made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
-    shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    shot = preprocess.open_photo(photo)
     box = _crop(shot)
 
     def seen(name: str) -> Image.Image:

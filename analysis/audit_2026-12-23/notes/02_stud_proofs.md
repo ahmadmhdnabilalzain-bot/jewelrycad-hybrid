@@ -32,3 +32,35 @@ says `basket depth not seen` and asks for it.
 ## Blind proof
 
 `blind_stud.py` (header has the steps): the marker chooses a secret seed, marks, and only then is the truth opened.
+
+## Blind result (code frozen at 0971357d, marks by another session, scorer 2fa3200a)
+
+Bar: side view 0.90, median 0.25 mm. Not met.
+
+| stud | run | stone mm, draft / true | side overlap | median mm | p99 mm | max mm |
+|---|---|---|---|---|---|---|
+| 1 | as marked | refused (claw tips uneven) | - | - | - | - |
+| 1 | marks moved into the tool's form | 4.74 / 4.7 | 0.50 | 0.247 | 1.19 | 1.38 |
+| 2 | as marked | 16.0 / 5.5 | 0.00 | 3.61 | 7.20 | 7.94 |
+| 2 | marks moved into the tool's form | 5.51 / 5.5 | 0.40 | 0.33 | 1.50 | 1.69 |
+
+- "As marked" failed because the earring draft ignored `camera: {length: ...}` without a word.
+- The moved form (`scale:` + `camera: {left: {round, nearer}}`, same numbers) was drafted and committed before the true
+  shapes were built.
+- The draft's casting carries the post seat; the true shape is the bare head (and a post), so side view is lowered by it
+  by an amount not measured. Basket depth was not seen: the bench rule's was used.
+
+## Causes (after the score; `blind_split.py` added then, the frozen scorer unchanged)
+
+| | stud 1 draft / true | stud 2 draft / true |
+|---|---|---|
+| lean, degrees | 33.4 / 34.2 | 19.2 / 20.3 |
+| basket floor under girdle, mm | 2.44 / 1.60 | 2.84 / 2.08 |
+| lowest metal (post seat in), mm | 3.41 / 1.95 | 3.74 / 2.43 |
+| claw top over girdle, mm | 0.70 / 1.28 | 0.68 / 1.38 |
+| seen surface, median / worst mm | 0.30 / 1.35 | 0.34 / 1.59 |
+| unseen surface, median / worst mm | 0.24 / 1.32 | 0.32 / 1.69 |
+
+- Tilt is not the cause. The basket is 0.8 mm too deep (the bench rule, not a reading), and the post's bridge bar stands
+  under and beyond it. The claws are 0.6-0.7 mm lower than the true ones, which stand 0.5 mm over their own table.
+- Seen surface is over the 0.25 mm bar on both: the depth has to be read, or asked.

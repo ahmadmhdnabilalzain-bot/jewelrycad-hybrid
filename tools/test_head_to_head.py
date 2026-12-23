@@ -164,16 +164,44 @@ assert H._cell(Image.new('RGBA', (50, 50), 'red'), 'x', 200).getpixel((30, 118))
 # one uniform scale per file, found from the photo: a file drawn 1.2 times too big and elsewhere lies on it again,
 # and every mm is still read from the file as it is
 big = designer.copy().apply_scale(1.2).apply_translation((3, 0, -2))
-fitted, scale = H.place(big, cam, alpha)
+fitted, scale, _ = H.place(big, cam, alpha, photo)
 B = H.measure_side(save(big, 'big'), photo, cam, views=None, shown=fitted)
 assert abs(scale - 1 / 1.2) < .03 and B['outline'] > .9, (scale, B['outline'])
 assert abs(B['area_mm2'] / D['area_mm2'] - 1.44) < .02, (B['area_mm2'], D['area_mm2'])
 # the fit forgives where and how big a file is, never a part moved against the rest
 moved = trimesh.boolean.union([ring(0), trimesh.creation.icosphere(subdivisions=2, radius=2.5)
                                .apply_translation((0, 0, 12.0))], engine='manifold')
-assert H.measure_side(save(moved, 'moved'), photo, cam, views=None, shown=H.place(moved, cam, alpha)[0])['outline'] \
-    < H.measure_side(save(designer, 'designer'), photo, cam, views=None, shown=H.place(designer, cam, alpha)[0])['outline'] - H.OUTLINE
+assert H.measure_side(save(moved, 'moved'), photo, cam, views=None, shown=H.place(moved, cam, alpha, photo)[0])['outline'] \
+    < H.measure_side(save(designer, 'designer'), photo, cam, views=None, shown=H.place(designer, cam, alpha, photo)[0])['outline'] - H.OUTLINE
 assert H.scale_warnings({'ours': 1.05, 'designer': 0.85}) == ['designer: scaled by 0.85 to lie on the photo (over 10%)']
+
+# a ring's turns share one outline: the fit must also match what is seen inside it
+def disc(turn=0.0, mirror=False, blocks=((4, 0, 3), (0, 4, 1.5))):
+    """A plate facing the camera with one block right of its middle; turned about the view axis: same outline."""
+    plate = trimesh.creation.cylinder(radius=8, height=2, sections=96)
+    parts = [trimesh.creation.box((w, w, 2)).apply_translation((x, y, 1.5)) for x, y, w in blocks]
+    local = trimesh.boolean.union([plate, *parts], engine='manifold') if parts else plate
+    if mirror:
+        local.apply_transform(np.diag((-1.0, 1, 1, 1)))
+    local.apply_transform(trimesh.transformations.rotation_matrix(turn, (0, 0, 1)))
+    return trimesh.Trimesh(local.vertices @ cam.rot, local.faces)
+
+
+grey, alpha_disc = H.shade(cam, disc(), 600), look.silhouette(cam, disc(), 600)
+seen = tmp / 'disc.png'
+Image.fromarray(np.dstack([grey, grey, grey, alpha_disc.astype(np.uint8) * 255])).save(seen)
+for turn in (0.0, np.pi / 2, np.pi):
+    got = H.place(disc(turn), cam, alpha_disc, seen)[0].vertices @ cam.rot.T
+    top = got[got[:, 2] > got[:, 2].max() - 0.3]
+    big_block = top[top[:, 0] > 2]
+    assert len(big_block) and abs(big_block[:, 0].mean() - 4) < 0.6 and abs(big_block[:, 1].mean()) < 0.6, (turn, top)
+    assert H.place(disc(turn), cam, alpha_disc, seen)[2] == [], turn
+# nothing inside to tell the turns apart: said, not guessed; a mirror image is named, never mirrored back
+bare = disc(blocks=())
+g, a = H.shade(cam, bare, 600), look.silhouette(cam, bare, 600)
+Image.fromarray(np.dstack([g, g, g, a.astype(np.uint8) * 255])).save(tmp / 'bare.png')
+assert H.place(bare, cam, a, tmp / 'bare.png')[2] == ['turn not certain']
+assert 'fits the photo better mirrored' in H.place(disc(mirror=True), cam, alpha_disc, seen)[2]
 
 # the key: the same letters mean the same thing whichever side each file got
 answer = 'CLOSER: A\nBETTER_MADE: CANNOT TELL\nWHY: crisper'

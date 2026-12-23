@@ -179,9 +179,16 @@ def other_weight_sheet(real, meta, mesh_, stones, path, previews, report, *a):
     return real(meta, mesh_, stones, path, previews, wrong, *a)
 
 
+def hair(length: float) -> m3d.Manifold:
+    """A 0.08 mm wire standing off the pendant's right edge."""
+    return m3d.Manifold.cylinder(length + .2, .04, .04, 48).rotate((0, 90, 0)).translate((4.8, 3, 0))
+
+
 # name: (piece, the fault planted into it, a Written fault or None)
 FAULTS = {
     'wall under the floor': ('pendant', lambda p: add(p, box([8, 6, .10], (8.9, 0, 0))), None),
+    'hair wire 0.08 x 3 mm': ('pendant', lambda p: add(p, hair(3.0)), None),
+    'hair wire 0.08 x 0.5 mm': ('pendant', lambda p: add(p, hair(.5)), None),
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
     'self-overlap (two shells)': ('pendant', lambda p: replace(p, metal=trimesh.util.concatenate(
         [p.metal, mesh(box([3, 3, 3], (4.5, 3, 0)))])), None),
@@ -279,6 +286,8 @@ def table(results: dict[str, tuple[list[str], float]]) -> str:
     out.append(f"| stale sign-off | any | {'yes' if found else 'NO'} | bench_exam: outdated | 0 |")
     dirty = [f'{k[6:]}: {"; ".join(v[0])[:200]}' for k, v in results.items() if k.startswith('clean ') and v[0]]
     out += ['', f"Clean pieces that fail on their own (their rows count only new lines): {dirty or 'none'}"]
+    crashed = [f'{n}: {x}' for n, (f, _) in results.items() for x in f if x.startswith('sign-off stopped')]
+    out += ['', f'Crashes (the order stops, but not by a check; "stopped" above): {crashed or "none"}']
     return '\n'.join(out) + '\n'
 
 
@@ -305,8 +314,6 @@ def main() -> int:
             print(f'{name}: {len(failing)} failing, {seconds:.0f} s', flush=True)
     text = table(results)
     print(text)
-    if stopped := [n for n, (f, _) in results.items() if any(x.startswith('sign-off stopped') for x in f)]:
-        print(f'stopped with an error, so read those rows with care: {stopped}')
     if a.out:
         a.out.write_text(text, encoding='utf-8')
     return 1 if '| NO |' in text else 0

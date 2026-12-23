@@ -365,7 +365,9 @@ def test_off_a_flat_face_nothing_is_cut_until_the_traces_are_checked():
     for metal in ('relief', 'pierced', 'unclear'):
         crop = detail.crop(photo, (S[0] + .3, S[1] - .3), (V[0] + .2, V[1] - .2), cam=cam, chart=chart, metal=metal)
         lines, shapes = detail.read_lines(crop), detail.read_shapes(crop)
-        assert not lines.lines_to_build and not lines.lines_by_hand and not shapes.shapes_to_build and not lines.remarks()
+        assert not lines.lines_to_build and not lines.lines_by_hand and not shapes.shapes_to_build
+        said = ' '.join(lines.remarks())
+        assert 'NOT CHECKED' in said and 'not in the file' in said and metal in said, said
         assert 'to check' in lines.good_for and lines.good_for in lines.report()
         for cut in (lambda: lines.strokes(0.25), lines.photo_paths, lambda: shapes.levels(0.3)):
             try:
@@ -377,6 +379,7 @@ def test_off_a_flat_face_nothing_is_cut_until_the_traces_are_checked():
     true = LineString(LINES['bar'][0])
     bar = [t.name for t in lines.lines if t.state == 'check' and np.median([true.distance(Point(p)) for p in t.points]) < .4]
     assert bar and [s.name for s in lines.checked(*bar).strokes(0.25)] == bar
+    assert 'NOT CHECKED' not in ' '.join(lines.checked(*bar).remarks())
 
 
 def test_a_reading_is_saved_and_loaded_for_build_py():

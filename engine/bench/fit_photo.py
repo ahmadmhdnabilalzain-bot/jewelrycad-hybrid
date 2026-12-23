@@ -145,6 +145,26 @@ def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
     return regions(want, have, cam.width / width / cam.px_per_mm)
 
 
+# What the checker refuses a build by (jeweller.likeness), and the live bench shows: the whole outline, not mm. The floors
+# were set on the 13 finished public pieces whose sheet.jpg shows a photo that can be cut out (photo panel against build
+# panel, TOLERANCE as below): the least covered 0.864 (N5's two chain strands hang apart) and the least inside 0.920.
+# rg230 itself covers 1.000; a bare band on rg230's camera covers 0.771.
+TOLERANCE = .015                    # of the photo piece's longer side: camera and tracing slack
+MIN_COVERED, MIN_INSIDE = .82, .87
+
+
+def beyond(a: np.ndarray, b: np.ndarray, px: float) -> float:
+    """The share of `a` that lies more than `px` from `b`."""
+    return float((a & (ndi.distance_transform_edt(~b) > px)).sum() / max(a.sum(), 1))
+
+
+def covered_inside(want: np.ndarray, have: np.ndarray) -> tuple[float, float]:
+    """(share of the photo's outline `want` that the build's `have` covers, share of the build that lies on the photo's)."""
+    ys, xs = np.nonzero(want)
+    px = TOLERANCE * max(np.ptp(ys), np.ptp(xs))
+    return 1 - beyond(want, have, px), 1 - beyond(have, want, px)
+
+
 def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:
     """`miss` on two masks of one size: the photo's outline `want`, the form's `have`, `mm_px` mm to a pixel."""
     if want.shape != have.shape:
@@ -173,8 +193,9 @@ def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:
                 got[key] = round(worst, 3)
             out[NAMES[row][col]] = got
     worst = max(out, key=lambda n: max(out[n].values()))
+    covered, inside = covered_inside(want, have)
     return dict(worst=worst, worst_mm=max(out[worst].values()), overlap=round(1 - _apart(want, have), 4),
-                regions=out)
+                covered=round(covered, 4), inside=round(inside, 4), regions=out)
 
 
 def refuse(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray, limit_mm: float) -> dict:

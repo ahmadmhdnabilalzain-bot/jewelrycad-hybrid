@@ -9,8 +9,10 @@ from __future__ import annotations
 import json
 
 from bench import coarse_look, judging
+import preprocess
 
-from .workshop import picture
+from .model import NoAnswer
+from .workshop import ToolError, picture
 
 SCHEMA = {
     'type': 'object', 'additionalProperties': False, 'required': ['elements', 'worst', 'workmanship'],
@@ -21,36 +23,58 @@ SCHEMA = {
                                                          'crossing where it should not, sharp on the skin), or "nothing"'}}}
 
 
+def _finished(who: str, model, content: list[dict], system: str, **how) -> tuple[list[str], str | None]:
+    """(the texts, the model that answered) of one finished answer. An answer that cannot be used is a tool's error, so the job goes on; only the
+    end of the job's time goes through."""
+    try:
+        got = model.say([{'role': 'user', 'content': content}], system, **how)
+        if got['stop_reason'] != 'end_turn':
+            raise NoAnswer(got['stop_reason'], got['stop_reason'])
+    except NoAnswer as e:
+        if e.reason == 'time':
+            raise
+        raise ToolError(f'the {who} gave no usable answer ({e}); nothing is wrong with your files') from e
+    return [b['text'] for b in got['content'] if b['type'] == 'text'], got.get('model')
+
+
 def _reading(model, content: list[dict]) -> dict:
-    got = model.say([{'role': 'user', 'content': content}], judging.card(), schema=SCHEMA, max_tokens=32_000)
-    said = json.loads(next(b['text'] for b in reversed(got['content']) if b['type'] == 'text'))
-    return said | {'same_piece': judging.verdict(said['elements'])}
+    texts, answered = _finished('judge', model, content, judging.card(), schema=SCHEMA, max_tokens=32_000)
+    try:
+        said = json.loads(texts[-1])
+        if why := judging.unsupported(said['elements'], said['worst']):
+            raise ValueError(why)
+    except (IndexError, KeyError, ValueError) as e:
+        raise ToolError(f'the judge gave no usable answer ({e!r:.200}); nothing is wrong with your files') from e
+    return said | {'same_piece': judging.verdict(said['elements']), 'model': answered}
 
 
 def coarse(model, sheet: dict) -> str:
     """One reader's words on a rough build. sheet: the picture block of bench.coarse_look's sheet. Nothing is tallied."""
-    got = model.say([{'role': 'user', 'content': [sheet]}], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
-    return '\n'.join(b['text'] for b in got['content'] if b['type'] == 'text').strip() or 'The reader said nothing.'
+    texts, _ = _finished('coarse reader', model, [sheet], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)
+    return '\n'.join(texts).strip() or 'The reader said nothing.'
 
 
 def judge(model, photo, pictures: dict, facts: dict) -> dict:
-    """{'same_piece', 'yes', 'of', 'worst_difference', 'differences', 'workmanship', 'readings'}. The differences are those of
+    """{'same_piece', 'yes', 'of', 'worst_difference', 'differences', 'workmanship', 'readings', 'models'}. The differences are those of
     the readings that said no (of all, when it passed), the faults of the main elements first."""
     from PIL import Image
-    content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(Image.open(photo).convert('RGB'))]
+    content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(preprocess.open_photo(photo).convert('RGB'))]
     for name, path in pictures.items():
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
-                    picture(Image.open(path).convert('RGB'))]
+                    picture(preprocess.open_photo(path).convert('RGB'))]
     content.append({'type': 'text', 'text': 'Measured on the files: ' + json.dumps(facts, sort_keys=True)})
-    readings: list[dict] = []
-    while len(readings) < judging.READERS:
-        readings.append(_reading(model, content))
+    answered: dict[str, dict] = {}                                    # the same answer twice is one reader
+    for _ in range(judging.READERS):
+        reading = _reading(model, content)
+        answered.setdefault(judging._same(reading), reading)
+        readings = list(answered.values())
         yes = sum(r['same_piece'] for r in readings)
-        if judging.NEEDED in (yes, len(readings) - yes):              # the third reading could not change it
+        if judging.NEEDED in (yes, len(readings) - yes):              # a further reading could not change it
             break
     same = yes >= judging.NEEDED
-    told = [r for r in readings if r['same_piece'] == same]
+    told = [r for r in readings if r['same_piece'] == same] or readings
     found = [e for r in told for e in r['elements'] if e['grade'] in (*judging.FAULTS, 'WEAK')]
     found.sort(key=lambda e: (e['grade'] == 'WEAK', not e['main']))
     return {'same_piece': same, 'yes': yes, 'of': len(readings), 'worst_difference': told[0]['worst'], 'differences': found,
-            'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings}
+            'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings,
+            'models': list(dict.fromkeys(r['model'] for r in readings if r['model']))}

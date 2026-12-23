@@ -1405,7 +1405,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     # 1 µm: removes the boolean slivers that castability's vertex weld (5 decimals) turns into non-manifold edges
     # (CB16: the paved head read as a 4227 mm² open surface with 436 non-manifold edges, #68 run 15)
     paved = paved.simplify(SLIVER_MM)
-    paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
+    paved = S.one_casting(paved, 'pave_sculpted', refuse=False)
     dec = {}
     if paved.num_tri() > PAVED_FACES:  # repair.decimate_clean keeps every bead attached (same shells) or skips
         import repair as R
@@ -1552,8 +1552,7 @@ def apply_face(man: m3d.Manifold, face: dict) -> m3d.Manifold:
     if face["cutters"]:
         man = m3d.Manifold.batch_boolean([man, *face["cutters"]], m3d.OpType.Subtract)
     man = man.simplify(SLIVER_MM)
-    bodies = man.decompose()
-    return max(bodies, key=lambda b: b.volume()) if len(bodies) > 1 else man
+    return S.one_casting(man, 'apply_face', refuse=False)
 
 
 # --- 10. Open back (cast heads are shells, not blocks) ---------------------------------------------------
@@ -1576,7 +1575,7 @@ def open_back(man: m3d.Manifold, wall: float = 1.0, pitch: float = SEG_PITCH) ->
     carve = core | (foot[:, :, None] & (k <= zmin_core[:, :, None]))
     cutter = _boxes(carve, lo, pitch)  # the grid has 2 empty voxels behind the part: the tunnel opens through
     out = (man - cutter).simplify(SLIVER_MM)
-    out = max(out.decompose(), key=lambda b: b.volume())
+    out = S.one_casting(out, 'open_back', refuse=False)
     return out, {"hollowed": True, "wall": wall, "volume_before": round(man.volume(), 1),
                  "volume_after": round(out.volume(), 1)}
 
@@ -1592,5 +1591,5 @@ def mirror_complete(man: m3d.Manifold, half_height: float | None = None) -> tupl
     band = man.trim_by_plane([0, -1, 0], -(y0 + h))  # keep y ≤ y0 + h
     mirrored = band.mirror([0, 1, 0]).translate([0, 2 * y0, 0])
     out = man + mirrored.translate([0, 0.02, 0])  # 0.02 overlap at the seam so the union is one body
-    out = max(out.decompose(), key=lambda b: b.volume())
+    out = S.one_casting(out, 'mirror_complete', refuse=False)
     return out, {"mirrored_band_mm": round(h, 2), "seam_y": round(float(y0), 2)}

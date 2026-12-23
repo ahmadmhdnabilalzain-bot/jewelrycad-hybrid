@@ -14,12 +14,15 @@ import manifold3d as m3d
 import numpy as np
 import repair
 import trimesh
+from scipy.spatial import cKDTree
 
 from .. import wires
+from . import chart
 
 BEAD = (0.4, 1.2)        # mm: under 0.4 a bead does not form in casting
 ROPE = (0.5, 1.8)        # mm over all: each strand is 0.55 of it
 SINK = 0.3               # of the diameter
+ROUND = 1.5              # x the rope: its tightest bend
 OVERLAP = 0.05           # mm between two beads
 
 
@@ -61,7 +64,9 @@ def rope(metal: trimesh.Trimesh, line, diameter: float = 0.8, *, closed: bool = 
     """A two-strand twisted wire of `diameter` along a traced line, fused to the metal."""
     if not ROPE[0] <= diameter <= ROPE[1]:
         raise ValueError(f'a rope of {diameter:g} mm: {ROPE[0]:g} to {ROPE[1]:g} mm are built')
-    p, n, length = _line(line, normal, closed)
+    p, n, _ = _line(line, normal, closed)
+    q = chart.rounded(p, ROUND * diameter, closed=closed)   # strands bunch and kink round a sharper bend
+    p, n, length = _line(q, n[cKDTree(p).query(q)[1]], closed)
     turns = max(1, round(length / (3 * diameter)))          # whole turns: a closed rope meets itself
     middle = p + (0.5 - SINK) * diameter * n
     return _fuse(metal, lattice.rope(middle, n, diameter, twist=length / turns))

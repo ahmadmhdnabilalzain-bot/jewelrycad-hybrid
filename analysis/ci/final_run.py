@@ -3,10 +3,11 @@
     uv sync --locked && bash render/setup.sh                     # once per machine
     uv run python analysis/ci/final_run.py check                 # every test file of this tip is in exactly one shard
     uv run python analysis/ci/final_run.py list                  # what each shard runs, and about how long
-    uv run python analysis/ci/final_run.py run 3                 # shard 3 (1-10); writes final_run_3.json
+    uv run python analysis/ci/final_run.py run 3                 # shard 3 (1-11); writes final_run_3.json
     uv run python analysis/ci/final_run.py sum final_run_*.json  # one table; exit 1 unless all ran green at this tip
 
-The last two shards hold one heavy file each: together they need more than 15 GB. Exit 1 when any file failed.
+The last three run one file at a time: two hold one heavy file each (together they need more than 15 GB), the last
+holds the non-ring job files, which run for an hour and more. Exit 1 when any file failed.
 The shards are planned from the files of the checkout, so a new test is in one of them without an entry here.
 """
 from __future__ import annotations
@@ -26,7 +27,8 @@ import ci_shards as c  # noqa: E402
 
 HEAVY = ('engine/test_fine_detail.py', 'engine/test_texture_geometry.py')
 LIGHT_SHARDS, JOBS = 8, 2
-LIMIT_SECONDS = 60 * 60                 # only to name a hung file; CI's own 25 minutes cut off files that pass
+NONRING = 'engine/test_nonring'          # never beside a heavy file
+LIMIT_SECONDS = 3 * 60 * 60                # only to name a hung file; CI's own 25 minutes cut off files that pass
 ENV = c.ENV | {'CI': 'true', 'REQUIRE_BLENDER': '1'}
 # a test's own words for a part it did not run; a name that says what the code skips is not one
 SKIP = re.compile(r'^\s*(SKIP\b|skipped:|\(no .*skipped\))|\b(not available|not installed|missing|not in this checkout|'
@@ -54,8 +56,13 @@ def seconds(files: list[str]) -> dict[str, float]:
 
 
 def shards() -> list[list[str]]:
-    light = [f for f in c.all_tests() if f not in HEAVY]
-    return [*c.plan(light, seconds(light), LIGHT_SHARDS), *([f] for f in HEAVY)]
+    nonring = sorted(f for f in c.all_tests() if f.startswith(NONRING))
+    light = [f for f in c.all_tests() if f not in HEAVY and f not in nonring]
+    return [*c.plan(light, seconds(light), LIGHT_SHARDS), *([f] for f in HEAVY), nonring]
+
+
+def jobs(tests: list[str]) -> int:
+    return 1 if any(f in HEAVY or f.startswith(NONRING) for f in tests) else JOBS
 
 
 def plan_problems(files: list[str], plan: list[list[str]]) -> list[str]:
@@ -79,12 +86,12 @@ def one(test: str, logs: Path) -> dict:
     return {'file': test, 'exit': code, 'seconds': took, 'skips': skipped}
 
 
-def run(number: int, of: int, tests: list[str], jobs: int) -> int:
+def run(number: int, of: int, tests: list[str], beside: int) -> int:
     logs = Path(tempfile.mkdtemp(prefix='final_run_'))
     record = {'shard': number, 'of': of, 'tip': git('rev-parse', 'HEAD')[0],
               'dirty': bool(git('status', '--porcelain', '--untracked-files=no')), 'start': now()}
     print(f"tip {record['tip']} dirty={record['dirty']} start {record['start']} logs: {logs}", flush=True)
-    with ThreadPoolExecutor(jobs) as pool:
+    with ThreadPoolExecutor(beside) as pool:
         record['files'] = list(pool.map(lambda t: one(t, logs), tests))
     record['end'] = now()
     out = Path(f'final_run_{number}.json').resolve()
@@ -132,14 +139,13 @@ def main(argv: list[str]) -> int:
         return 1 if problems else 0
     if argv == ['list']:
         for i, tests in enumerate(plan, 1):
-            jobs = 1 if set(tests) & set(HEAVY) else JOBS
-            print(f'{i:2d}  about {sum(seconds(tests).values()) / jobs / 60:.0f} min  {len(tests)} files: {" ".join(tests)}')
+            print(f'{i:2d}  about {sum(seconds(tests).values()) / jobs(tests) / 60:.0f} min  {len(tests)} files: {" ".join(tests)}')
         return 0
     if len(argv) == 2 and argv[0] == 'run' and argv[1].isdigit() and 1 <= int(argv[1]) <= len(plan):
         tests = plan[int(argv[1]) - 1]
         if problems := plan_problems(tracked_tests(), plan):
             raise SystemExit('\n'.join(problems))
-        return run(int(argv[1]), len(plan), tests, 1 if set(tests) & set(HEAVY) else JOBS)
+        return run(int(argv[1]), len(plan), tests, jobs(tests))
     raise SystemExit(__doc__)
 
 

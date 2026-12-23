@@ -16,20 +16,21 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
-from bench import camera, checklist, look, solids, trace, wires
+from bench import camera, checklist, look, solids, strands, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
 SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
 FOOT, TOP = (1160, 519), (1151, 350)            # the tube: where it meets the finger, and its rim
+TIPS, BALL = 'ABCDE', 0.9                        # the curls whose last point is a ball, and its mm (a wire is 0.7)
 STONE = 1.5                                     # mm, a brilliant: 126 px across at 102 px/mm, less the bezel's lip
 TRACE = {  # middle lines read on the photo, px
-    'A': [(1008, 395), (964, 400), (878, 416), (810, 450), (755, 498), (717, 560), (712, 630), (737, 685), (790, 718),
+    'A': [(1008, 395), (964, 400), (878, 416), (815, 455), (755, 498), (717, 560), (712, 630), (737, 685), (790, 718),
           (853, 722), (915, 690), (948, 636), (940, 581), (903, 551), (852, 547), (831, 586)],
-    'C': [(968, 397), (907, 393), (868, 375), (854, 344), (879, 306), (934, 287), (995, 291), (1030, 312), (1029, 343)],
+    'C': [(968, 397), (907, 393), (868, 375), (846, 336), (879, 306), (934, 287), (995, 291), (1030, 312), (1029, 343)],
     'B': [(1236, 248), (1142, 256), (1058, 258), (961, 244), (873, 229), (780, 235), (681, 264), (608, 318), (591, 375),
-          (619, 416), (683, 422), (749, 390), (779, 343), (765, 309), (724, 303), (716, 328)],
+          (619, 416), (683, 422), (745, 383), (794, 336), (765, 309), (724, 303), (716, 328)],
     'E': [(896, 226), (886, 197), (910, 175), (962, 171), (1021, 179), (1057, 199), (1051, 224), (1012, 231)],
     'D': [(1236, 248), (1268, 246), (1310, 254), (1352, 268), (1396, 287), (1436, 306), (1474, 327), (1482, 338),
           (1452, 330), (1418, 308), (1385, 292)],
@@ -62,25 +63,31 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
 
 
 def solid(cam, step: float = 0.04):
+    """(metal, stones, each element's own metal: the shank as built, and what the tube setting adds to it)."""
     band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
-    metal = wires.solid(SCROLL, curves(cam), band, fillet=0.12, step=step)
+    scrolls = curves(cam)
+    tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL)
+    metal = wires.solid(SCROLL, [*scrolls, tips], band, fillet=0.12, step=step)
     (s, v), rim, _ = tube(cam)
     foot = trace.Finger(BORE / 2 - 0.12)
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
     setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.4)
-    man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), [setting], max_faces=None)
+    bare = seats.trimesh_to_manifold(metal).simplify(0.0004)
+    man = seats.apply_settings(bare, [setting], max_faces=None)
     man = solids.only_body(man - wires.finger_hole(BORE), 'rg230')
     seat = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
-    return seats.manifold_to_trimesh(man), [gem]
+    own = (('shank.plain', seats.manifold_to_trimesh(man ^ bare)), ('head.bezel', seats.manifold_to_trimesh(man - bare)))
+    return seats.manifold_to_trimesh(man), [gem], own
 
 
 def build(photo) -> Piece:
     cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
-    metal, gems = solid(cam)
+    metal, gems, own = solid(cam)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
-    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)])   # one diamond on the photo
+    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one diamond on the photo
+                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=own)
 
 
 def main(photo: str, out: str) -> int:

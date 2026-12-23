@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
+import preprocess
 
 from .camera import Camera
 from .clay import JUMP_MM, Clay, Line, _hits, _unit
@@ -28,7 +29,7 @@ NORMAL_SMOOTH_MM = .15
 
 
 def _rgba(photo) -> np.ndarray:
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     return np.asarray(im.convert('RGBA'), float) / 255
 
 
@@ -121,7 +122,7 @@ def on_clay(clay: Clay, cam: Camera, paths, min_mm: float = .4) -> list[Line]:
 
 
 def overlay(photo, paths) -> Image.Image:
-    im = (photo if isinstance(photo, Image.Image) else Image.open(photo)).convert('RGB')
+    im = preprocess.open_photo(photo).convert('RGB')
     d = ImageDraw.Draw(im)
     for p in paths:
         d.line([tuple(q) for q in np.asarray(p)], fill=(0, 0, 255), width=max(2, im.width // 420))

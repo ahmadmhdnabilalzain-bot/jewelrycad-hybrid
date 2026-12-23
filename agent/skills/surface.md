@@ -36,6 +36,11 @@ row = detail.read_beads(crop, [(-3, 2), (3, 2)])       # then cad.ornaments.milg
 - **Say what metal it is**: `metal='flat'` (lines cut in a plain face), `'relief'`, `'pierced'` or `'unclear'` (the
   default). Only `'flat'` gives strokes ready to cut. On the rest most traces are false: they come back as `check`,
   `strokes()` and `levels()` refuse, and you name the real cuts off the overlay with `reading.checked('l2', 'l5')`.
+- **Who checks: you**, the one building, with `read.png` beside the photo. Nobody else does it for you. Always pass
+  `reading.remarks()` to `Piece`: marks left unchecked then stand on the spec sheet as NOT CHECKED, not in the file.
+- **A word on a curved table or a rim** is never cut from traces. Read it yourself off the enlarged crop and declare it
+  (`bench.words`); the sign-off reads it back off the metal, and fails when the order's `ordered_text` is not declared.
+  With no ordered text **nothing catches a word you leave out**: if you cannot read it, say so in `Piece.remarks`.
 - **A reading is a proposal.** The tracer sees dark, not engraving. Hold `read.png` beside the photo and keep only what
   is a cut. On flat cuts it is exact; beside relief, scales and pierced work most of what it offers is form or shadow.
 - Give `detail.crop(.., field=area)`: (s, v) mm ring or shapely area just inside the form's rim, openings as holes.

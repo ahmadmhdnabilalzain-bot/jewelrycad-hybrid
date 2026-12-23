@@ -12,7 +12,7 @@ from pathlib import Path
 import ci_shards as S
 import yaml
 
-SHARDS = 24
+SHARDS = 30
 SECONDS = json.loads(S.TIMINGS.read_text())['seconds']
 
 
@@ -24,6 +24,13 @@ def test_every_test_file_is_planned_once():
     assert sorted(planned) == tests, f'not planned or planned twice: {set(planned) ^ set(tests)}'
     assert set(S.BLENDER_TESTS) <= set(tests)
     assert not set(SECONDS) - set(tests), f'times of files that are gone: {set(SECONDS) - set(tests)}'
+
+
+def test_every_test_that_looks_for_blender_gets_it():
+    """A file that skips its renders without Blender must be in BLENDER_TESTS, or CI never runs them (RJ-10)."""
+    asks = [f for f in S.all_tests() if re.search(r'\bfind_blender\(\)', (S.ROOT / f).read_text())]
+    assert 'engine/test_render.py' in asks
+    assert not set(asks) - set(S.BLENDER_TESTS), f'never run with Blender in CI: {set(asks) - set(S.BLENDER_TESTS)}'
 
 
 def test_the_shards_are_balanced():
