@@ -41,7 +41,8 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 1. The kind of piece, and how it is worn.
 2. Every element, each with a count: stones (cut, setting, how many), wires, leaves, links, texture, findings.
 3. How the elements meet: what lies over what, what grows out of what, where light comes through.
-4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
+4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision. For each
+   element: seen, inferred or guessed; a highlight is not an edge (`design_craft.yaml#reading_a_photo_honestly`).
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
 
 ## 1b. Ask for the brief

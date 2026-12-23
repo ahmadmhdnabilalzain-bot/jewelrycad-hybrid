@@ -189,6 +189,10 @@ depth_and_thickness_from_one_photo:
   text: "Read depth from highlights, shadows, what overlaps what, and the usual gauges of that kind of piece; where unsure take the thicker value that casts, and say so."
   basis: trade opinion, no source
   sources: [gk]
+reading_a_photo_honestly:
+  text: "A bright or dark line is a reflection until something else confirms it: a shadow, an overlap, a break in the outline, or the same line on the other side. A polished face shows the room, not its own shape. Do not assume the two sides or the two earrings are alike: compare what both show, mirror only what cannot be seen, and keep a real difference. Give each element one of three: seen, inferred (from what) or guessed; say the guesses to the customer and ask for a second view when one would change the construction."
+  basis: trade opinion, no source
+  sources: [gk]
 stones_hidden_by_perspective:
   text: "Stones that turn away are foreshortened, not smaller: hold the pitch in mm from the clearest run and carry it round the curve, then count; check the count against how far the field must reach."
   basis: trade opinion, no source
