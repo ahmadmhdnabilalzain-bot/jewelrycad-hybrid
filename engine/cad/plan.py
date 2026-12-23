@@ -1717,7 +1717,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                  "cast_bodies": int(d.get("cast_bodies") or 1), "seconds": round(time.time() - t0, 1)}
     from cad.shank_loop import ROW_BEAD_NOTE
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
-                 "notes": [ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [],
+                 "notes": ([ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [])
+                 + [f"{p.name}: claw stock, {p.meta['stock_mm']:.2f} mm over the table, cut after setting."
+                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0],
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
                  **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),

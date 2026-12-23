@@ -34,7 +34,7 @@ CLAW_WEB = 0.8              # the web behind a claw, x its leg: inside the claw'
 STEM_OVER = 0.02            # an inner bead's stem at the girdles: this over the circle the three stones leave
 WEB_MM = 0.24               # a claw's inner end stops where the metal between its two seats is this thick
 CLAW_ROUND = 80.0           # deg: a claw's lobe, round its petal from the petal's outward line
-CLAW_BEND = 1.0             # ... and only its tip bends, from this many leg radii under its crown
+CLAW_BEND = 1.8             # ... and only its tip bends, from this many leg radii under its crown
 PITCH_GAP = 0.05            # metal between two girdles (CONV §3: pitch >= stone + 0.05)
 CUP_FUSE = 0.04             # neighbouring cups overlap by this much, so the head is one body
 RIM = CUP_HEIGHT - CUP_SINK  # the cup's rim over the band top: the girdles rest on it
@@ -73,7 +73,7 @@ def design_flower(ctx: HeadContext) -> HeadDesign | None:
     outer = OUTER_PRONG_R * d
     prong_d = H.prong_d(d)
     zt = H.girdle_z("round", d) + H.proportions("round", d)["girdle"]
-    top = seat_z - r0 + min(H.retainer_top(d, zt, prong_d), zt + H.proportions("round", d)["crown"])
+    top = seat_z - r0 + H.retainer_top(d, zt, prong_d)
     why = "one centre and six petals of one size in seat cups with shared ball prongs (pairs/rg180)"
     el = Element("flower_head", "head", FLOWER, "heads",
                  {"stone": round(d, 3), "pitch": round(pitch, 3), "prong_d": round(prong_d, 3), "rim": RIM,
@@ -188,8 +188,8 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     base = float(st[0]["position"][2]) - _girdle_over_seat(dia) - seat_z  # the band top at the head
     centres = np.array([s["position"][:2] for s in st], float)
     under = seat_z + H.girdle_z("round", dia) + H.proportions("round", dia)["girdle"]  # the girdle's top
-    table = under + H.proportions("round", dia)["crown"]  # no claw or bead stands over it
-    top = min(seat_z + H.retainer_top(dia, under - seat_z, pd), table)
+    top = seat_z + H.retainer_top(dia, under - seat_z, pd)
+    stock = top - under - H.proportions("round", dia)["crown"]  # over the table: the setter pushes it over and cuts it
     up = [0.0, 0.0, base]
     metal = _cups(centres, dia, rim).translate(up)
     places = _prong_places(pitch, dia)
@@ -208,7 +208,8 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     prongs[:PETALS] = [b - (slit.translate([float(u), float(v), 0.0]) - core.translate([float(u), float(v), 0.0])).translate(up)
                        for b, (u, v) in zip(prongs[:PETALS], places)]
     head = Part(e["name"], "head", K.union([metal, *prongs, *(w.translate(up) for w in _webs(pitch, dia, pd))]), stones, cutters=cuts,
-                meta={"kind": "flower_cluster", "stones": len(stones), "prongs": len(prongs), "prong_d": pd})
+                meta={"kind": "flower_cluster", "stones": len(stones), "prongs": len(prongs), "prong_d": pd,
+                      "stock_mm": round(stock, 2)})
     parts = [head]
     if p.get("pockets"):
         shank = next(x for x in d["elements"] if x["name"] == "shank")
