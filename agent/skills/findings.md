@@ -24,7 +24,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 
 ## Brooch pin (pin back, joint and catch, trombone catch)
 - **Photo:** the pin is never seen from the front: decide where the top is from how the motif stands, then plan the back.
-- **Where:** joint and catch across the **top third** of the brooch, seen from behind; lower, and it tips forward
+- **Where:** joint and catch across the **top third** of the brooch, seen from behind; lower, and it tips forward (a long narrow brooch carries its pin along its length, judgement)
   ([pinback placement](https://nancylthamilton.com/techniques/pin-or-brooch-backs/),
   [Ganoksin](https://www.ganoksin.com/article/pinback-placement-hints/)).
 - **Which way the catch opens:** downward, so gravity keeps the stem in; catch on the left seen from behind for a
@@ -52,7 +52,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
   than a hook, adds little support.
 - **Omega back** (post plus sprung clip): the one for wide or heavy earrings; `joints.omega_back(size=...)` with a post
   (`joints/earwire.py`). Clip and post are bought; the seat is cast on the flat of the back.
-- **Stud:** `findings.ear_post`, friction or screw back; post above the centre of weight (`bench.hanging`). Weight an ear
+- **Stud:** `findings.ear_post`, friction or screw back; post above the centre of weight (`bench.hanging`); an ear climber instead near its lower end (`cad/earring_hoop.climber`). Weight an ear
   carries: [wearing](wearing.md). **Wrong:** a heavy earring on a hook, post low so it tips, a clip hitting stones.
 
 ## Bracelet and necklace clasp with safety; links that move

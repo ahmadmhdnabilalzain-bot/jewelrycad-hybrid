@@ -25,7 +25,9 @@ class Search:
 
 def _label(name: str) -> str:
     part = vocabulary.parts().get(name)
-    return part.name.lower() if part else name.rsplit('.', 1)[-1].replace('_', ' ')
+    label = part.name.lower() if part else name.rsplit('.', 1)[-1].replace('_', ' ')
+    family = name.split('.')[0]
+    return label if '.' not in name or family in label else f'{family} {label}'   # `plain` alone finds no shank
 
 
 def questions(reading: Reading) -> list[Search]:
@@ -40,7 +42,7 @@ def questions(reading: Reading) -> list[Search]:
         if element.stones:
             out.append(Search(f'{key}.stones', f'{part} stone seat setting'))
     kind = reading.kind.replace('.', ' ').replace('_', ' ')
-    out += [Search('piece.metal', f'{reading.metal} casting finishing'),
+    out += [Search('piece.metal', f'{reading.metal} {kind} casting finishing'),
             Search('piece.weight', f'{kind} weight grams'),
             Search('piece.wear', f'{kind} worn comfort catches'),
             Search('piece.size', f'{kind} size diameter length')]
