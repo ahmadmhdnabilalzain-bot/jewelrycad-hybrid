@@ -278,6 +278,9 @@ techniques:
     sources: [repo.group_figurative]
 
 motifs:
+  motif.clasped_hands: {name: Clasped hands, definition: "Two hands clasping as a ring's bezel: fede, claddagh, gimmel.", sources: [vam.fede_ring]}
+  motif.buckle: {name: Buckle and strap, definition: "A belt or garter with buckle, tongue and strap end.", sources: [vam.buckle_ring]}
+  motif.coil: {name: Coiled wire, definition: "Flat spirals and tubes of tightly coiled wire.", sources: [vam.coiled_wire]}
   motif.leaf: {name: Leaf, definition: "A single leaf or a spray of leaves, with a midrib; sculpted, pierced or paved.", sources: [repo.pieces]}
   motif.flower: {name: Flower, definition: "A blossom of petals round a centre.", sources: [repo.pieces, repo.group_rosegold]}
   motif.butterfly: {name: Butterfly, definition: "Two pairs of wings round a body.", sources: [repo.pieces]}
@@ -381,6 +384,10 @@ styles:
     name: Arabian amulet case (hirz)
     markers: ["tube or box case worn crosswise", "danglers or bells hung below", "filigree and grains"]
     sources: [bm.omani_hirz]
+  style.najdi:
+    name: Central Arabian (Najd)
+    markers: ["small geometric units in rows and tiers", "gold with turquoise, garnets and pearls", "granulation, hollow beads, danglers"]
+    sources: [met.najd_ornament]
   style.maghreb:
     name: Maghreb (Moroccan)
     markers: ["gold with red and green stones and pearls", "deep ear and head ornaments", "silver fibula pairs on a chain"]

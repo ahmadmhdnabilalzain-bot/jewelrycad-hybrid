@@ -16,6 +16,10 @@ sources:
   met.ottoman_pendant: {title: "The Met: Pendant, late 18th century, probably Turkey or Iraq", url: "https://www.metmuseum.org/art/collection/search/881757", tier: A, access: snippet}
   bm.omani_hirz: {title: "British Museum: Omani amulet-case necklace 2009,6023.242", url: "https://islamicworld.britishmuseum.org/collection/RRM41253", tier: A, access: snippet}
   met.morocco_ear: {title: "The Met 65.265.1: Ear Ornament, Morocco", url: "https://www.metmuseum.org/art/collection/search/451812", tier: A, access: snippet}
+  vam.fede_ring: {title: "V&A M.136-1962: fede ring, cast gold", url: "https://collections.vam.ac.uk/item/O122197/ring-unknown/", tier: A, access: snippet}
+  vam.buckle_ring: {title: "V&A M.228-1962: ring as a buckled belt", url: "https://collections.vam.ac.uk/item/O118780/ring-unknown/", tier: A, access: snippet}
+  vam.coiled_wire: {title: "V&A M.106-1909: necklace with coiled-wire tubes", url: "https://collections.vam.ac.uk/item/O79193/necklace-saudi-arabia/", tier: A, access: snippet}
+  met.najd_ornament: {title: "The Met 1985.38: head ornament, Saudi Arabia", url: "https://www.metmuseum.org/art/collection/search/453252", tier: A, access: snippet}
   vam.kundan: {title: "V&A: Traditional Indian jewellery making", url: "https://www.vam.ac.uk/articles/traditional-indian-jewellery-making", tier: A, access: snippet}
   wiki.nagercoil: {title: "Wikipedia: Temple jewellery of Nagercoil", url: "https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil", tier: B, access: snippet}
   wiki.tamil_jewellery: {title: "Wikipedia: Jewellery of Tamil Nadu", url: "https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu", tier: B, access: snippet}
