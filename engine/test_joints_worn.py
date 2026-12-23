@@ -64,6 +64,7 @@ def test_a_cast_hook_that_a_tug_would_open_is_refused():
         refused(lambda: make(1.6, made='cast'), 'cast', 'opens', 'wire')
         hard = make(1.6)
         assert hard.dims['opens_at_N'] > catches.TUG_N and any('drawn wire' in n for n in hard.notes), hard.notes
+        assert any('20 N' in n and 'our assumption' in n for n in hard.notes), hard.notes
         stout = make(2.2, made='cast')
         assert stout.dims['opens_at_N'] > catches.TUG_N and stout.dims['opens_at_N'] < make(2.2).dims['opens_at_N']
     refused(lambda: catches.hook_clasp(1.2, weight_g=2000.0), 'opens', 'wire')

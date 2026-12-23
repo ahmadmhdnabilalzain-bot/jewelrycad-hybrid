@@ -28,6 +28,7 @@ HOOK_WIRE = (1.2, 2.2)
 YIELD = {'cast': 90.0, 'hard': 300.0}
 STRONGER = {22: 1 / 1.86, 21: 1 / 1.54, 18: 1.0, 14: 1 / 0.67}   # ratio.strength.*.derived, against 18k
 TUG_N = 20.0            # a snag on clothing, about 2 kg: our judgement, no source: ask the caster
+TUG_NOTE = f'checked against a {TUG_N:.0f} N tug: our assumption, no source'
 HARDEN = {'hard': 'make the hook from hard drawn wire soldered on, or harden it by hammering or tumbling: as cast it is soft',
           'cast': 'the hook is left as cast: no hardening is counted on'}
 MAGNETS = {'D41-N52': (6.35, 1.59, 0.67), 'D32': (4.76, 3.18, 0.62)}   # diameter, thickness, pull kg
@@ -181,7 +182,7 @@ def hook_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g:
     return Joint('hook clasp', (Body('hook', hook(h.mouth), 'a'), Body('eye', h.eye(0.0), 'b')), anchors, CLEARANCE,
                  release=h.release(),
                  dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'opens_at_N': opens},
-                 notes=('holds only while pulled', HARDEN[made], *wrist))
+                 notes=('holds only while pulled', HARDEN[made], TUG_NOTE, *wrist))
 
 
 def s_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: float = 20.0,
@@ -207,7 +208,7 @@ def s_clasp(wire: float = 1.6, karat: int = 18, made: str = 'hard', weight_g: fl
     return Joint('S clasp', (Body('eye_a', eye_a, 'a'), Body('s', s(h.mouth), 'a'), Body('eye_b', eye_b, 'b')), anchors,
                  CLEARANCE, release=h.release(),
                  dims={'wire': wire, 'mouth': h.mouth, 'eye_id': h.eye_id, 'length': round(2 * (half + h.r), 2), 'opens_at_N': opens},
-                 notes=(HARDEN[made], *wrist))
+                 notes=(HARDEN[made], TUG_NOTE, *wrist))
 
 
 def magnetic_clasp(magnet: str = 'D41-N52', karat: int = 18) -> Joint:
