@@ -152,7 +152,7 @@ def _floats(man, seat, axis, stone) -> str:
 
 def _sits_high(man, stone) -> float:
     """mm the stone, drawn where it is, stands above its first touch of the metal (a bearing stone: under contact_mm)."""
-    x, y, axis = export._frame(stone)
+    axis = export._frame(stone)[2]
     half = 0.5 * quality.GIRDLE * min(stone.dims)
     seat = _body(stone).trim_by_plane(tuple(-axis), -float(np.asarray(stone.position, float) @ axis + half))
     lo, hi = 0.0, quality.STONE['contact_mm']

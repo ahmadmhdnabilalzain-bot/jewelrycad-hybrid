@@ -9,10 +9,9 @@ An element that nothing here can show is refused by name.
 """
 from __future__ import annotations
 
-import numpy as np
+import seats
 import trimesh
 
-import seats
 from bench import reading as R
 
 PRESENT = 0.8           # a claimed body's share inside the metal: seats, windows and the finger hole may take the rest

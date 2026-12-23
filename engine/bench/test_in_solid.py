@@ -12,8 +12,9 @@ import manifold3d as m3d
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 
-import seats  # noqa: E402
-from bench import in_solid, reading  # noqa: E402
+import seats
+
+from bench import in_solid, reading
 
 BAND = m3d.Manifold.cylinder(3, 10, 10, 128, True) - m3d.Manifold.cylinder(4, 8.7, 8.7, 128, True)
 TABLE = m3d.Manifold.cube((8, 2.5, 6), True).translate((0, 10.6, 0)) - m3d.Manifold.cylinder(8, 8.7, 8.7, 128, True)
