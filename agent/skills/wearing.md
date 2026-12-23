@@ -39,7 +39,9 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
 ## Children, small letters, small safe sizes
 - **A child's necklace** must come apart under a pull (ASTM F2923, ages 12 and under, about 15 lb; UNCONFIRMED: search
   preview, the standard not opened): order a breakaway chain or clasp. No small loose part and no necklace at all for a
-  child under three (same preview). No sourced thickness for a child's piece: keep the adult floors, round every edge.
+  child under three (same preview). A small part is one that fits in the test cylinder, 31.7 mm inside
+  ([Canada's schedule](https://laws-lois.justice.gc.ca/eng/regulations/SOR-2011-17/section-sched773093-20160622.html), search
+  result): try each part that can come off. No sourced thickness for a child's piece: keep the adult floors, round every edge.
 - **Name or letter pendant:** shops list plates 0.7 to 1.1 mm thick (UNCONFIRMED: search preview). Where two letters meet,
   overlap them by at least the stroke's width; a dot or accent gets its own bridge (judgement).
 - **Engraving:** 0.5 mm deep at most (`casting_design` CD-040) and the wall floor left under it (judgement).

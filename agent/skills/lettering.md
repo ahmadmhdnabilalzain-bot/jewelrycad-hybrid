@@ -89,3 +89,16 @@ places the eyes, `bench.hanging` checks.
 by someone who is not told it. Wrong: letters separated or left to right (Arabic typed as isolated letters), a dot touching
 its letter (raised or engraved), on the wrong tooth or missing, a joint that reads as an extra letter, even-width strokes where the pen swelled, a filled eye,
 a mirrored word that should read, a word sitting low.
+
+## 8. Another script or a foreign sign (Chinese, Japanese, Hebrew, Cyrillic, runes, symbols)
+Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very
+font and size to be cast, and have the customer confirm it character by character before anything is made (jewellers ask
+for this before engraving: search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
+the customer's to vouch for, not yours. The tool refuses a character its font lacks: **no tool**, say so; never swap in a
+look-alike or draw the sign freehand.
+
+## 9. Smallest safe sizes
+Start from the floors of section 3; no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
+0.2 lines: <https://help.printify.com/hc/en-us/articles/39536650178193-What-are-the-design-guidelines-for-fiber-laser-engraved-jewelry>,
+search result; not a casting rule). Under the floors, enlarge the word or the piece, or drop to hand engraving after
+casting and say so. A child's piece: [wearing](wearing.md).
