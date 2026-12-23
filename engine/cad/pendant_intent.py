@@ -173,6 +173,9 @@ def design(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: i
     _claim(it.elements, spec)
     it.counts = coverage.counts(spec, it.stones)
     it.missing = coverage.gaps(spec, it.elements, it.counts)
+    if any(e.template == "pendant.form" and e.params.get("kind") == "locket" for e in it.elements):
+        it.missing.append({"key": "pendant.locket", "what": "a locket that opens",
+                           "why": "no builder makes its cavity, hinge and catch (pendant_forms makes a solid case)"})
     if stone_type:
         it.notes.append(f"stone_type {stone_type}: pendant heads are not adapted to it (not built yet)")
     return it
