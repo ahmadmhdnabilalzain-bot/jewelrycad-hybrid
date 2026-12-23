@@ -49,7 +49,7 @@ place, what the photo has and what the build has.
 
 ## How the pictures are made
 
-`judging.pack` draws A in the photo's kind of light (`look.photo_room`), B from free sides, C as matt metal under two low lights.
+Once the piece is handed over, pass the delivered file (`written='standard/<piece>.stl'`), so the readers see it and not the mesh in memory. `judging.pack` draws A in the photo's kind of light (`look.photo_room`), B from free sides, C as matt metal under two low lights.
 All of them are sharp, unless the photo is not:
 
     print(judging.pack(photo, piece, 'judge', fit_lens=True))       # a photo that gets softer with depth

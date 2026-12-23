@@ -17,6 +17,7 @@ from PIL import Image
 import test_jeweller as at
 from bench import look
 from jeweller import play
+from jeweller.loop import Limits
 
 SIX = [{'grade': 'SAME', 'main': i == 0, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i in range(6)]
 
@@ -132,7 +133,7 @@ def test_the_session_is_held_to_the_agents_limits():
         code, said = run('answer', job / 'readers' / 'ask_001', '-', stdin='x')
         assert code != 0, 'an answer to nothing'
         info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
-        (job / 'play.json').write_text(json.dumps(info | {'started': info['started'] - 3601}), encoding='utf-8')
+        (job / 'play.json').write_text(json.dumps(info | {'started': info['started'] - Limits.minutes * 60 - 1}), encoding='utf-8')
         code, said = run(job, 'read', json.dumps({'path': 'photo.png'}))
         assert code == 3 and 'time' in said, said
         assert json.loads((job / 'result.json').read_text(encoding='utf-8'))['status'] == 'not_finished'
