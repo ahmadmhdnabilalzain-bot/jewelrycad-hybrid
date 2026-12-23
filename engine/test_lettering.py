@@ -199,8 +199,7 @@ NOT_IT = {"محمد": "محمر", "زينب": "زينت", "خديجة": "حدي�
 SCRIPTS = ("naskh", "kufic", "ruqah", "nastaliq")
 PLATE = {"naskh": 4.0, "kufic": 4.0, "ruqah": 4.0, "nastaliq": 4.5}      # raised and engraved letter height
 CUT_OUT = ("naskh", "kufic")                                             # the scripts offered as a cut-out plate
-# in kufic these would hang a dot on a pin long enough to read as an alif
-LONG_PIN = ("زينب", "زكرياء")
+KUFIC_PLATE = ("محمد",)                                                   # no dots: the others are refused in kufic
 
 
 def alif(script):
@@ -216,14 +215,23 @@ def test_scripts(tmp):
         for name in NAMES:
             for mode in ("raised", "engraved"):
                 check(L.lettered_plate(name, mode, font=script, height=PLATE[script]), (NOT_IT[name],), tmp)
-            if script in CUT_OUT and not (script == "kufic" and name in LONG_PIN):
+            if script in CUT_OUT and (script != "kufic" or name in KUFIC_PLATE):
                 p = L.name_plate(name, font=script)
                 mesh, _ = check(p, (NOT_IT[name],), tmp)
                 assert not added_strokes(mesh, p), (script, name, added_strokes(mesh, p))
+                assert_seated(p)
             else:
                 refused(f"{script} {name} cut out", lambda name=name, script=script: L.name_plate(name, font=script),
-                        "read as a stroke" if script in CUT_OUT else script)
+                        "dots" if script in CUT_OUT else script)
             print(f"{script} {name}: ok")
+
+
+def assert_seated(p):
+    """Every dot and accent melts into its own letter: each joined piece is one patch of the font's strokes, and the
+    only added bars run level between letters."""
+    for text, mask in p.strokes.pieces:
+        assert ndi.label(mask, np.ones((3, 3)))[1] == 1, (p.text, text, "a dot stands apart")
+    assert all(angle <= L.SLANT for length, angle in p.strokes.bars if length > L.TOUCH), (p.text, p.strokes.bars)
 
 
 def added_strokes(mesh, p):
@@ -244,7 +252,7 @@ def test_added_strokes(tmp):
     for name in ("Sara", "José", "Zoë", "Fatima", "1989", f"Sara {SARA}"):
         p = L.name_plate(name)
         assert not added_strokes(from_stl(p.solid, tmp), p), name
-    assert len(L.name_plate("فاطمة").strokes.bars) == 2, "the two dots of ة hang on one pin, the dot of ف on another"
+        assert_seated(p)
     p = L.name_plate("Sara")
     u0, (u1, v1) = p.strokes.grid.lo[0], p.strokes.grid.lo + np.array(p.strokes.grid.shape[::-1]) * L.PITCH
     bridge = m3d.Manifold.cube((8, p.top, 0.8), True).rotate((0, 45, 0)).translate(((u0 + u1) / 2, -p.top / 2, v1 - 1))

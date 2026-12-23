@@ -11,7 +11,7 @@ How a word becomes metal:
 2. **Gauge.** Every stroke is widened about its centre line to the floor of its technique (GAUGES); an eye of a letter
    that would close, or a dot that would run into its letter, raises LetteringError with the letter height that works.
 3. **Space.** Raised and engraved letters keep a web between them. On a cut-out plate the letters are pushed together
-   until they touch; what still stands apart (dots, accents, words) gets a short joint.
+   until they touch and dots and accents are moved into their letter; what still stands apart gets a level bar.
 4. **Solid.** The 2-D distance field becomes a slab in a cad/relief.py chart (plane or band), so letters bend round a
    ring without stretching, and is joined to or cut from the plain plate or band.
 5. **Read back.** Rays along the chart's normal measure the finished mesh; its strokes must be the target word's, whole
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 import manifold3d as m3d
 import numpy as np
@@ -60,11 +61,11 @@ GAUGES = {
     "engraved": Gauge(SD.RULES["intaglio_min_width"], SD.RULES["stroke_min"], SD.RULES["web_min"],
                       SD.RULES["intaglio_depth"]),
 }
-DOT_JOINT = _PIERCED["bridge"]                          # the width of the joint that holds a dot or an accent, and
-JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # of one between letters: it carries the chain
-TOUCH, SLANT = 0.3, 10  # a bridge longer than TOUCH mm must run within SLANT degrees of level or upright
+DOT_JOINT = _PIERCED["bridge"]                          # the narrowest patch counted as a dot or an accent
+JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # the bar between letters: it carries the chain
+TOUCH, SLANT = 0.3, 10  # a bridge longer than TOUCH mm must run within SLANT degrees of level
 DOT_PAIR = 1.0          # dots this close (mm) are one mark
-PIN = 0.3               # and an upright one is at most this × the letter height: longer, it reads as an alif (judgement)
+SEAT = 0.35              # how deep a dot of a cut-out plate runs into its letter: 0.3 to 0.4 (judgement)
 OVERLAP = 0.2           # how far neighbouring letters of a cut-out plate run into each other
 WORD_SPACE = 0.3        # the space left between two words of a cut-out plate, × the letter height
 EYE_HOLE_R = 0.9        # a 1.8 hole passes a jump ring of 1.0 wire
@@ -313,56 +314,57 @@ def _firm_parts(mask: np.ndarray, width: float) -> list[np.ndarray]:
     return [cores == i for i in range(1, n + 1)] + [lost == i for i in range(1, m + 1)]
 
 
-def _pin(metal: np.ndarray, mark: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The cells a dot is held between: straight up or down, as near its middle as is shortest; the closest cells where
-    no metal stands above or below it."""
-    middle = float(np.argwhere(mark)[:, 1].mean())
-    best = None
-    for col in np.flatnonzero(mark.any(0) & metal.any(0)):
-        i, j = np.flatnonzero(mark[:, col]), np.flatnonzero(metal[:, col])
-        gaps = np.abs(i[:, None] - j[None, :])
-        m, n = np.unravel_index(np.argmin(gaps), gaps.shape)
-        cost = gaps[m, n] + 0.5 * abs(col - middle)
-        if best is None or cost < best[0]:
-            best = (cost, np.array([j[n], col], float), np.array([i[m], col], float))
-    return best[1:] if best else _nearest(metal, mark)[:2]
-
-
 def _bridged(p: np.ndarray, q: np.ndarray) -> tuple[float, float]:
     rows, cols = np.abs(q - p) * PITCH
     return float(np.hypot(rows, cols)), math.degrees(math.atan2(rows, cols))
 
 
-def _groups(marks: np.ndarray) -> tuple[list[np.ndarray], np.ndarray]:
-    """The dots and accents of a letter, those that stand within DOT_PAIR of each other tied into one: a pair of dots
-    hangs on one pin, not on two that read as strokes. → (groups, the ties)"""
-    groups, ties = [], np.zeros_like(marks)
-    for part in _firm_parts(marks, DOT_JOINT) if marks.any() else []:
+def _seated(body: np.ndarray, marks: np.ndarray, others: np.ndarray, what: str) -> np.ndarray:
+    """The dots and accents of a cut-out plate moved into their letter, as the trade makes name necklaces: no pins. A
+    pair first closes up until its two dots run into each other; then each mark goes straight up or down, so that it
+    stays over its own tooth, until it is SEAT deep in the letter. Raises when it would have to move sideways, or
+    would come near another letter or another mark."""
+    if not marks.any():
+        return marks
+    deep, web = round(SEAT / PITCH), SD._disk(math.ceil(SD.RULES["web_min"] / PITCH))
+    groups = []
+    for part in _firm_parts(marks, DOT_JOINT):
         for k in reversed(range(len(groups))):
             if _nearest(groups[k], part)[2] * PITCH <= DOT_PAIR:
-                tie = _join(groups[k], part, DOT_JOINT)
-                ties |= tie
-                part = part | tie | groups.pop(k)
+                side = 1 if np.argwhere(part)[:, 1].mean() < np.argwhere(groups[k])[:, 1].mean() else -1
+                for step in range(int((DOT_PAIR + SEAT) / PITCH) + 1):
+                    near = np.roll(part, side * step, 1)
+                    if (near & groups[k]).any(0).sum() >= deep:
+                        break
+                else:
+                    raise LetteringError(f"lettering, dots of {what}: a pair cannot touch side by side")
+                part = near | groups.pop(k)
         groups.append(part)
-    return groups, ties
+    out = np.zeros_like(marks)
+    for k, group in enumerate(groups):
+        rows = np.flatnonzero(group.any(1))
+        moves = []
+        for way, room in ((-1, rows[0]), (1, len(group) - 1 - rows[-1])):
+            for step in range(room + 1):
+                at = np.roll(group, way * step, 0)
+                if (at & body).sum(0).max() >= deep:
+                    moves.append((step, at))
+                    break
+        if not moves:
+            raise LetteringError(f"lettering, dots of {what}: a dot has no letter above or below it to touch")
+        at = min(moves, key=lambda m: m[0])[1]
+        rest = others | out | np.logical_or.reduce([np.zeros_like(marks), *groups[k + 1:]])
+        if (ndi.binary_dilation(at, web) & rest).any():
+            raise LetteringError(f"lettering, dots of {what}: a dot cannot touch its letter without touching a wrong "
+                                 f"one; raise or engrave it on a plate")
+        out |= at
+    return out
 
 
-def _joints(pieces: list[tuple[np.ndarray, np.ndarray]], rows: tuple[int, int]) -> tuple[np.ndarray, list]:
-    """The metal that makes one body of (body, marks) pieces, and what each bar bridges: each dot or accent upright to
-    its own letter (by way of a nearer dot if there is one), then each piece level to the next, in the baseline rows."""
-    out, bars = np.zeros_like(pieces[0][0]), []
-    for body, marks in pieces:
-        done, (left, ties) = body.copy(), _groups(marks)
-        out |= ties
-        while left:
-            k = int(np.argmin([_nearest(done, m)[2] for m in left]))
-            mark = left.pop(k)
-            ends = _pin(done, mark)
-            out |= _joint(done, mark, *ends, DOT_JOINT)
-            bars.append(_bridged(*ends))
-            done |= mark
-    for k in range(1, len(pieces)):
-        a, b = pieces[k - 1][0], pieces[k][0]
+def _joints(pieces: list[np.ndarray], rows: tuple[int, int]) -> tuple[np.ndarray, list]:
+    """A bar from each piece level to the next where they stand apart, in the baseline rows, and what each bridges."""
+    out, bars = np.zeros_like(pieces[0]), []
+    for a, b in pairwise(pieces):
         if not (a & b).any():
             ends = _level(a, b, rows)
             out |= _joint(a, b, *ends, JOINT)
@@ -393,6 +395,13 @@ def set_strokes(text: str, style: Style) -> Strokes:
         full[:, col - first:col - first + mask.shape[1]] = mask
         return np.pad(full, pad)
     split = [(spread(r.body, c), spread(r.marks, c)) for r, c in zip(rasters, cols)]
+    if style.mode == "cut_out":
+        if TS.FONTS[style.font].kufic and any(m.any() for _, m in split):
+            raise LetteringError(f"lettering, cut out of {word.text!r}: kufic with dots is not offered as a cut-out "
+                                 f"plate; raise or engrave it on a plate, or cut out in naskh")
+        for k, (body, marks) in enumerate(split):
+            others = np.logical_or.reduce([np.zeros_like(body), *(b | m for n, (b, m) in enumerate(split) if n != k)])
+            split[k] = body, _seated(body, marks, others, repr(word.text))
     masks = [b | m for b, m in split]
     letters = np.logical_or.reduce(masks)
     joints, bars = np.zeros_like(letters), []
@@ -400,7 +409,7 @@ def set_strokes(text: str, style: Style) -> Strokes:
         eyes = np.logical_or.reduce([ndi.binary_fill_holes(b) & ~b for b, _ in split])
         base = pad + int(round(-rasters[0].v0 / PITCH))     # the row of the baseline
         rows = (base + int(0.5 * JOINT / PITCH), base + int(0.2 * style.height / PITCH))
-        joints, bars = _joints(split, rows)
+        joints, bars = _joints(masks, rows)
         joints &= ~letters & ~eyes
         joints |= _filled_slits(letters | joints, GAUGES["cut_out"].eye) & ~eyes
     i, j = np.nonzero(letters)
@@ -538,7 +547,7 @@ def name_plate(text: str, height: float = 8.0, thickness: float = 1.2, font: str
     style = _style("cut_out", font, height, stroke)
     strokes = _with_bails(set_strokes(text, style))
     for length, angle in strokes.bars:
-        if (length > TOUCH and SLANT < angle < 90 - SLANT) or (length > PIN * style.height and angle >= 90 - SLANT):
+        if length > TOUCH and angle > SLANT:
             raise LetteringError(f"lettering, name plate of {text!r}: it needs a bridge {length:.1f} long at {angle:.0f} "
                                  f"degrees that would read as a stroke; raise or engrave it on a plate")
     metal = strokes.letters | strokes.joints
