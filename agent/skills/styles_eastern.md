@@ -55,7 +55,6 @@ Two different things: the old court and bridal work, and today's Turkish 22 k wo
   22 k, an average bracelet 80 to 120 g). Tell the customer a cast copy does not flex.
 - **Build, burma:** two strands twisted together (the Erzurum registration: 22 to 28 twists,
   [TÜRKPATENT no. 1681](https://ci.turkpatent.gov.tr/cografi-isaretler/8323));
-;
   count the twists on the photo.
 - **Back** (judgement): filigree shows its own back, so every wire is finished; a solid dome is hollowed.
 - **Wrong when:** filigree read as flat lace of one gauge; wires that only touch; the weave as a smooth band.
