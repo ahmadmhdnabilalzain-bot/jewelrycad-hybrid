@@ -1,4 +1,4 @@
-# Depth of whole animal jewels: recorded depth / shorter side of the outline, from museum records (brooches, pendants).
+# Depth of whole animal jewels: recorded depth / shorter side of the outline, from museum records (brooches, pendants, earring heads).
 # Depth includes a brooch's pin, so a relief alone is less. Grade A: computed by us from the recorded sizes.
 pieces:
   - {family: bird, object: "O143736", url: "https://collections.vam.ac.uk/item/O143736/", short_side_mm: 33, depth_mm: 14, share: 0.42}
@@ -34,3 +34,22 @@ pieces:
   - {family: fish, object: "Met 313247", url: "https://www.metmuseum.org/art/collection/search/313247", short_side_mm: 54, depth_mm: 28.6, share: 0.53}
   - {family: fish, object: "Met 881760", url: "https://www.metmuseum.org/art/collection/search/881760", short_side_mm: 14, depth_mm: 8, share: 0.57}
   - {family: insect, object: "Met 491266", url: "https://www.metmuseum.org/art/collection/search/491266", short_side_mm: 82.6, depth_mm: 12.7, share: 0.15}
+  - {family: bird, object: "Met 312719", url: "https://www.metmuseum.org/art/collection/search/312719", short_side_mm: 101.6, depth_mm: 19.1, share: 0.19}
+  - {family: bird, object: "Met 309948", url: "https://www.metmuseum.org/art/collection/search/309948", short_side_mm: 108, depth_mm: 47.6, share: 0.44}
+  - {family: bird, object: "Met 316728", url: "https://www.metmuseum.org/art/collection/search/316728", short_side_mm: 34.9, depth_mm: 12.7, share: 0.36}
+  - {family: frog, object: "Met 316661", url: "https://www.metmuseum.org/art/collection/search/316661", short_side_mm: 101.6, depth_mm: 25.4, share: 0.25}
+  - {family: frog, object: "Met 309534", url: "https://www.metmuseum.org/art/collection/search/309534", short_side_mm: 92.1, depth_mm: 31.8, share: 0.35}
+  - {family: frog, object: "Met 309964", url: "https://www.metmuseum.org/art/collection/search/309964", short_side_mm: 23.8, depth_mm: 12.7, share: 0.53}
+  - {family: frog, object: "Met 312705", url: "https://www.metmuseum.org/art/collection/search/312705", short_side_mm: 12.7, depth_mm: 6.4, share: 0.50}
+  - {family: frog, object: "Met 313511", url: "https://www.metmuseum.org/art/collection/search/313511", short_side_mm: 44.5, depth_mm: 95.3, share: 2.14}
+  - {family: big cat, object: "Met 312428", url: "https://www.metmuseum.org/art/collection/search/312428", short_side_mm: 38.1, depth_mm: 57.1, share: 1.50}
+  - {family: big cat, object: "Met 245966", url: "https://www.metmuseum.org/art/collection/search/245966", short_side_mm: 15, depth_mm: 9.5, share: 0.63}
+  - {family: crocodile, object: "Met 312366", url: "https://www.metmuseum.org/art/collection/search/312366", short_side_mm: 95.3, depth_mm: 19.1, share: 0.20}
+  - {family: crocodile, object: "Met 312921", url: "https://www.metmuseum.org/art/collection/search/312921", short_side_mm: 72.9, depth_mm: 28.4, share: 0.39}
+  - {family: crocodile, object: "Met 312920", url: "https://www.metmuseum.org/art/collection/search/312920", short_side_mm: 38.1, depth_mm: 28.4, share: 0.75}
+  - {family: crocodile, object: "Met 310266", url: "https://www.metmuseum.org/art/collection/search/310266", short_side_mm: 22.1, depth_mm: 15.9, share: 0.72}
+  - {family: crocodile, object: "Met 316677", url: "https://www.metmuseum.org/art/collection/search/316677", short_side_mm: 76.2, depth_mm: 38.1, share: 0.50}
+  - {family: big cat, object: "Met 312427", url: "https://www.metmuseum.org/art/collection/search/312427", short_side_mm: 38.1, depth_mm: 57.1, share: 1.50}
+  - {family: big cat, object: "Met 248631", url: "https://www.metmuseum.org/art/collection/search/248631", short_side_mm: 11.2, depth_mm: 4.8, share: 0.43}
+  - {family: big cat, object: "Met 245965", url: "https://www.metmuseum.org/art/collection/search/245965", short_side_mm: 11.9, depth_mm: 7, share: 0.59}
+  - {family: shell, object: "Met 544114", url: "https://www.metmuseum.org/art/collection/search/544114", short_side_mm: 9, depth_mm: 5, share: 0.56}

@@ -91,7 +91,7 @@ letter is C. Copy the photo's counts; numbers here check them.
 |---|---|
 | Side | head low and forward, thorax the highest, abdomen curving down (judgement) |
 | Front | head about as wide as the thorax (same studies) |
-| Top | abdomen 1.6 to 1.8 times the thorax's length and 1.1 to 1.2 times its width; head width 1.0 to 1.2 of thorax width; forewing about 1.3 to 1.4 abdomen lengths ([Italian workers](https://www.mdpi.com/2077-0472/14/5/730), [comb study](https://www.mdpi.com/2076-3417/14/11/4566), [wing](https://www.mdpi.com/2075-4450/16/1/104), excerpts) |
+| Top | abdomen about 1.6 times the thorax's length (**A** on one jewel, 1.56; live bees 1.7); head width 1.0 to 1.2 of thorax width; forewing about 1.3 to 1.4 abdomen lengths ([Italian workers](https://www.mdpi.com/2077-0472/14/5/730), [comb study](https://www.mdpi.com/2076-3417/14/11/4566), [wing](https://www.mdpi.com/2075-4450/16/1/104), excerpts) |
 | Three masses | thorax ball, abdomen pointed oval, head |
 | Line that reads | the narrow waist and the bands round the abdomen |
 | Mistake and mend | a fly: lengthen the abdomen, band it, lay the wings back over it |
