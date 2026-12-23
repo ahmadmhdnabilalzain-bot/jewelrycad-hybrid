@@ -343,11 +343,11 @@ def _spiral(p):
     wb, tb, wt, tt, edge = p.gauges()
     r = p.id_mm / 2
     gap = max(p.row_gap, COIL_GAP_MM)
-    pitch = wb + gap
+    pitch = max(wb, wt) + gap  # the widest turn still keeps the gap
     deg = np.linspace(0, 360 * p.turns, int(120 * p.turns) + 1)
     z = (deg / 360 - p.turns / 2) * pitch
     P = _ring_path(r, deg, z)
-    return _sweep(P, np.full(len(P), wb), np.full(len(P), tb), p.profile, edge, n_sections=int(16 * p.turns))
+    return _sweep(P, _taper(deg, wb, wt), _taper(deg, tb, tt), p.profile, edge, n_sections=int(16 * p.turns))
 
 
 def _multirow(p):
@@ -363,7 +363,8 @@ def _multirow(p):
         out.append(band.translate(cq.Vector(0, 0, z)))
     span = (p.rows - 1) * pitch + wb
     r = p.id_mm / 2
-    for y in (1, -1):  # bars across the rows at the head (+Y) and the bottom (-Y), on the bore
+    ends = (-1,) if p.head_gap_deg > 0 else (1, -1)  # an open head has no bar across its opening
+    for y in ends:  # bars across the rows at the head (+Y) and the bottom (-Y), on the bore
         bar = cq.Solid.makeBox(1.2, tb * 0.9, span, cq.Vector(-0.6, 0, -span / 2))
         bar = bar.translate(cq.Vector(0, y * (r + 0.05) - (tb * 0.9 if y < 0 else 0), 0))
         out.append(bar)
@@ -375,9 +376,9 @@ def _cuff(p):
     wb, tb, wt, tt, edge = p.gauges()
     b = p.id_mm / 2
     a = b * p.aspect
-    gap_half = math.degrees(math.asin(min(0.99, p.cuff_gap_mm / 2 / b)))
-    deg = np.linspace(-180 + gap_half, 180 - gap_half, 241) + 180  # 0 at the bottom .. the gap at the head
-    th = np.radians(deg) - math.pi / 2
+    gap_half = math.degrees(math.asin(min(0.99, p.cuff_gap_mm / 2 / a)))  # the opening runs along the long axis
+    deg = np.linspace(gap_half, 360 - gap_half, 241)  # from the head, as _ring_path and _taper measure it
+    th = np.radians(deg) + math.pi / 2
     P = np.c_[a * np.cos(th), b * np.sin(th), np.zeros(len(th))]
     w = _taper(deg, wb, wt)
     t = _taper(deg, tb, tt)
