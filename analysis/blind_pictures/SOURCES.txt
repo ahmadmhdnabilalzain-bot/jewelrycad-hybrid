@@ -1,0 +1,5 @@
+p1.png: our own render of a shape of our own, not taken from any file or photo of others.
+p2.png: our own render of a shape of our own, not taken from any file or photo of others.
+p3.png: our own render of a shape of our own, not taken from any file or photo of others.
+p4.png: our own render of a shape of our own, not taken from any file or photo of others.
+p5.png: our own render of a shape of our own, not taken from any file or photo of others.
