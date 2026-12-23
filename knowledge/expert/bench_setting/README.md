@@ -80,7 +80,7 @@ tip over and trims it. The CAD must leave metal for every one of those steps.
 | Head OD across the prongs | — | stone + 1 prong diameter (JCK example: 6.1 stone + 1.2 → 7.3; designer prong circle = stone) | PR-042 |
 | Gallery | the stone sits level just above the gallery wire, with no gaps | upper rail in the middle third of the girdle-to-culet height; 0.2–0.3 clear of a diamond pavilion, 0.3–0.5 of a coloured one; lower rail below the culet | PR-003, PR-050–052, PR-030 |
 | Culet clearance | the culet touches nothing | ≥ 0.5 to the finger (Stuller); designer default 0.8 | PR-023, PR-060 |
-| Prong diameter | — | floor 0.45 (Stuller) or 0.5 (Formlabs/Cooksongold); designers ship 0.55–0.62 (≤ 1.6 mm stones) → 0.60 → 0.70 → 0.2 × stone → about 0.15 × stone (≥ 1.2 for 2 ct) | CD-033, CD-034, PR-069–072 |
+| Prong diameter | — | floor 0.45 (Stuller) or 0.5 (Formlabs/Cooksongold); designers ship 0.55–0.62 (≤ 1.6 mm stones) → 0.60 → 0.70 → 0.17 × stone to 8 mm → 0.13 × stone above (never under 1.2) | CD-033, CD-034, PR-069–072 |
 
 **Platinum:**
 - Platinum prongs should be slightly larger than nickel white-gold prongs (GIA, no factor given). The

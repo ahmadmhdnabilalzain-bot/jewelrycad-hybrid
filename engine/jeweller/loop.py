@@ -9,6 +9,7 @@ new one at the same bench: its files are its memory, not the talk.
     <job>/forms/          rough forms bought for sculpted parts, and what was paid
     <job>/handover/try_N  files, pictures and report of each time it handed over
     <job>/log/talk_N.jsonl   every message, with tokens and dollars so far
+    <job>/log/errors.txt     tracebacks of the workshop's own faults
     <job>/result.json     how it ended
 """
 from __future__ import annotations
@@ -16,10 +17,14 @@ from __future__ import annotations
 import json
 import shutil
 import time
+import traceback
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from PIL import Image, ImageOps
+
+import preprocess
+from bench import cutout
 
 from . import handbook
 from .form import Forms
@@ -140,6 +145,13 @@ class Job:
                     result['content'] = self.shop.use(call['name'], call['input'])
                 except ToolError as e:
                     result |= {'content': [{'type': 'text', 'text': str(e)}], 'is_error': True}
+                except NoAnswer:
+                    raise
+                except Exception as e:  # noqa: BLE001 - a fault of the workshop must not end the job; it is logged whole
+                    with (self.log / 'errors.txt').open('a', encoding='utf-8') as f:
+                        f.write(f'{call["name"]} {call["id"]}\n{traceback.format_exc()}\n')
+                    said = f'the workshop itself failed in {call["name"]}, not your files: {type(e).__name__}: {e}'
+                    result |= {'content': [{'type': 'text', 'text': said}], 'is_error': True}
             out.append(result)
         out[-1]['content'] = [*out[-1]['content'], {'type': 'text', 'text': self.used()[1]}]
         return out
@@ -156,6 +168,8 @@ class Job:
             outcome = self._work()
         except NoAnswer as e:
             outcome = {'status': 'not_finished', 'why': str(e)}
+        finally:
+            self.shop.close()
         if outcome['status'] == 'not_finished' and (kept := self.shop.handover.kept()):
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
@@ -210,7 +224,8 @@ ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'ba
 
 
 def new_job(folder, photo, order: dict) -> Path:
-    """Lay the photo on the bench. Upright, as a plain PNG: nothing of the customer's camera or place stays in it."""
+    """Lay the photo on the bench. Upright, as a plain PNG: nothing of the customer's camera or place stays in it. A photo
+    with a background is cut out here, once, so agent and checker work on one file; raises cutout.NotPlain when it cannot."""
     folder = Path(folder)
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
     target = folder / 'photo.png'
@@ -219,7 +234,12 @@ def new_job(folder, photo, order: dict) -> Path:
             im = ImageOps.exif_transpose(im)
             clean = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
             clean.info = {}
-            clean.save(target)
+        if preprocess.load(clean)[1] is None:
+            res = cutout.cut(clean.convert('RGB'))
+            clean.save(folder / 'photo_sent.png')
+            cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
+            clean = res.image
+        clean.save(target)
         shutil.copy(target, folder / 'bench' / 'photo.png')
         (folder / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
     return folder

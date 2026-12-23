@@ -28,7 +28,12 @@ def test_stone_is_a_closed_body_with_a_weight():
 def test_seat_takes_the_stone():
     frame = seats.frame_at((0, 0, -seats.girdle_level('wedge', 3.8)), (0, 0, 1), (1, 0, 0))
     setting = seats.fancy_seat('wedge', 4.0, 3.8, frame, 3.0, hole_ratio=0.6)
-    assert setting.cutters[0].volume() > 0 and not setting.cutters[0].is_empty()
+    # the delivered gem, its girdle where the seat carries it, is clear of the metal and fills the seat's width
+    gem = seats.trimesh_to_manifold(export.gem_mesh(export.Stone('wedge', (4.0, 3.8), (0, 0, 0))))
+    cutter = setting.cutters[0]
+    assert (gem - cutter).volume() < 0.005 * gem.volume(), (gem - cutter).volume()
+    x0, y0, x1, y1 = cutter.slice(0.0).bounds()
+    assert abs((x1 - x0) - 4.0) < 0.02 and abs((y1 - y0) - 3.8) < 0.02, (x1 - x0, y1 - y0)
 
 
 if __name__ == '__main__':

@@ -233,16 +233,16 @@ def test_drop_stones_sit_in_their_seats():
     import final_check as FC
     for shape, length, karat in (("round", 1.5, 18), ("round", 2.4, 22), ("pear", 3.0, 18), ("pear", 6.0, 14),
                                  ("marquise", 4.0, 18), ("oval", 5.0, 18), ("cushion", 4.0, 18),
-                                 ("emerald", 5.0, 18), ("cabochon", 4.0, 18)):
+                                 ("emerald", 5.0, 18), ("cabochon", 4.0, 18), ("trillion", 4.0, 18), ("trillion", 8.0, 18)):
         part = PT.drop(shape, length, karat=karat)
         bad = [x for x in FC._seated(S.manifold_to_trimesh(part.man), part.stones) if x.status != FC.PASS]
         assert not bad and len(PT.solid_bodies(part.man)) == 1, (shape, length, karat, [x.line() for x in bad])
     try:
-        PT.drop("trillion", 4.0)
+        PT.drop("kite", 4.0)
     except ValueError as e:
-        assert "trillion" in str(e) and "4" in str(e), e
+        assert "kite" in str(e) and "4" in str(e), e
     else:
-        raise AssertionError("a trillion drop was built with no seat")
+        raise AssertionError("a kite drop was built with no seat")
 
 
 def test_recorded_pair():

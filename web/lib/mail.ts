@@ -1,4 +1,5 @@
-// The three emails of an order, for customers who left an address: the link, "ready" and the files. Sent through
+// The emails of an order, for customers who left an address: the link, "ready" and the files, a request for a clearer
+// photo, and "still finishing". None ever says that a design failed (founder rule 50). Sent through
 // Resend when RESEND_API_KEY and MAIL_FROM are set; without them the app never asks for an address.
 import "server-only";
 import { baseUrl } from "./config";
@@ -10,6 +11,8 @@ export const canEmail = () => Boolean(process.env.RESEND_API_KEY && process.env.
 const MAILS = {
   started: { subject: "Your design is on its way", text: "We're working on your design. You can follow it here, and we'll write again when it's ready:" },
   ready: { subject: "Your design is ready to look at", text: "Your design is ready. Look at it from every angle, and tell us if you'd like anything changed:" },
+  needs_attention: { subject: "We need a clearer photo", text: "To go on, we need a clearer photo. See what would help here:" },
+  finalizing: { subject: "We're still finishing your design", text: "We're still finishing your design by hand, and we'll write when it's ready. You can follow it here:" },
   paid: { subject: "Your factory files", text: "Thank you for your order. Your files are here whenever you need them; anyone with this link can open them:" },
 } as const;
 
