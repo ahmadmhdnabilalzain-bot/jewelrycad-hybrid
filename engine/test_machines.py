@@ -140,6 +140,21 @@ def test_castable_names_a_printer_and_a_casting_machine():
     assert told and told[0].startswith('machines: only resin patterns print it and only wax patterns fill'), told
 
 
+def test_a_printer_counts_only_when_its_pattern_casts():
+    from jeweller import factory
+    rep = machines.table(box(4, 4, 4), PENDANT)
+    kinds = {n: p['pattern'] for n, p in machines.pattern_machines().items()}
+    assert set(machines.usable_printers(rep)) == {n for n, a in rep['printers'].items() if a['answer'] == 'yes'}
+    rep['casting_process']['wax'] = rep['casting_process']['wax'] | {'answer': 'no'}
+    usable = machines.usable_printers(rep)
+    old = rep | {'printers': {'dws_xfab' if n == 'dws_029mkiii_hr' else n: a for n, a in rep['printers'].items()}}
+    assert machines.usable_printers(old) == usable      # a record signed under the machine's former name
+    assert usable and all(kinds[n] == 'resin' for n in usable)
+    can, wasted = (next(x for x in factory.machines_said(rep) if x.startswith(said)) for said in ('Can make it', 'Prints it, but'))
+    wax = [machines.pattern_machines()[n]['label'] for n in kinds if kinds[n] == 'wax' and rep['printers'][n]['answer'] == 'yes']
+    assert wax and all(w not in can and w in wasted for w in wax), (can, wasted)
+
+
 def test_a_crevice_does_not_depend_on_where_the_samples_fall():
     """A round pin 0.04 mm off a wall, about the smallest crevice that counts: every shift of the piece finds it."""
     pin = trimesh.creation.cylinder(radius=.25, height=1.0, sections=64)

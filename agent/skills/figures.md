@@ -32,6 +32,7 @@ Its page is [sculpting](sculpting.md).
    metal round them. A hollow that opens to the finger goes through the finger hole's own wall, or a skin stays across it.
 8. **Paws:** one limb per toe with a raised knuckle, a ball at the last joint, a claw that hooks down into the band. The
    claw is at least 0.35 mm at its root and ends inside metal, never as a free needle.
+   **Hands** never end in a blunt tube (readers flag the stump): narrow the wrist, widen into the hand, part the fingers.
 9. **Hand over under 600,000 faces:** build at 0.045 mm, then let the facets leave the clay by 0.0015 mm (`FACET`).
 10. **Finger hole, seats, beads** are cut afterwards by exact CAD (`seats`, `wires.finger_hole`), never in clay.
 11. **Two colours:** keep the figure's strokes in a list of their own; that list grown by 0.05 mm is the plated area
@@ -55,6 +56,8 @@ Its page is [sculpting](sculpting.md).
    all marks in one call and `hold` what must stay. `warp.flatten(clay, cam, outline)` for a face that should be one plane.
    Then `clay.carve` or `clay.sharpen` along the same traced lines, so that the check and the cut cannot disagree.
 
+5. **A face in flat relief** (a height map, no clay): the same check, but `warp` does not apply; see [CB15](pendants.md).
+
 Mistakes already made:
 - The outline overlapped 0.94 while the face was still wrong. Outline and likeness are two questions.
 - The brow made as a tube reads as a headband. It is the lower edge of the forehead: one form, wide blend above it.
@@ -62,6 +65,10 @@ Mistakes already made:
   under a brow; more needs a finer local grid.
 - Two round nostrils in front read as a pig. They sit at the sides, under the edge of the nose.
 - A limb that ends in the open leaves a ball on the shoulder. Start it inside the trunk.
+- A bent arm or leg built in pieces read as a pointed stump with no joint. It is one continuous form, shoulder to hand,
+  with a full elbow at the bend.
+- Hair read as missing when it had no strands and a hollow ran round the face. It is a solid combed mass that touches the
+  face, no trench between, with the strands grooved into it.
 - Widths joined by straight lines leave facet bands on a polished flank: `Limb` uses smooth ones.
 - Toes traced where the paw hangs over the band's far edge miss the clay: `on_surface(beside=True)`, only there.
 - `export.Stone.position` is the middle of the girdle, not its lower edge: 0.026 mm too low buried 1.3 % of each stone.
@@ -84,4 +91,28 @@ Mistakes already made:
 - A hollow whose round end grazes the finger hole leaves a 0.11 mm feather. Put its middle near that wall, so that it
   meets it squarely; and end it well before the next opening.
 
+- The photo's far half gives the depth: on a mirrored head, slide each point of the near lip along its ray until its mirror
+  image falls on the far lip's line. It moved a chin's front by 3.5 degrees, and the thin end it had left was gone.
+- A lip, brow or jaw edited out of a torn sketch stays torn. Build it as a form in the field (a wall ruled between two
+  traced edges, a fine wire along the lip) and finish the metal again; patches cut into the finished metal leave seams.
+
+- An eye plate reads as a plate only with an edge: `clay.press(clay, patch(clay, cam, outline, soft=.07), -0.12)`, then mirror
+  that half (`clay.mirror` centres its ball on the plane: make it reach the far plate). Without the step it melted into the brow.
+- Readers count stones badly in shine. Trace both halves of a mirrored field and lay one on the other: agreement proves the rows.
+
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
+
+## When the generated body is wrong, not only the face
+
+Lessons from an animal ring built from one photo that passed the card and the sign-off (2026-12-22).
+
+- A part that ends more than about 3 mm short of the photo, or a thin, broken band, is **built from the photo's outline**
+  (a round bar along its line, or a section swept from the finger hole out to the outline), not pulled out of the clay.
+- Read the finger hole in the photo: if the head itself is the hole's upper edge, fill the gap under it. A lining left to
+  arch there reads as a second ring.
+- A scalloped collar is **one** solid with a waved outline and lower edge. Separate discs or beads read as beads.
+- A working box for a new part must reach all of it: one that stopped at a fixed height cut the part without any error.
+  Look at the clay after each step from the photo's camera.
+- A bought sizing strip is a `findings` entry: shown in the pictures, never in the STL, and it does not count against the
+  ordered finger size.
+- After changing claws or collars, run `cad.quality.gate(.., checks=('stones',))` alone before the long sign-off.

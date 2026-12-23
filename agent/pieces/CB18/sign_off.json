@@ -232,12 +232,13 @@
  "seconds": 3794,
  "peak_memory_gb": 8.28,
  "judged": {
+  "card": "agent/JUDGE.md",
+  "date": null,
   "round": 4,
-  "same_piece": true,
   "yes": 3,
   "of": 3,
-  "rule": "agent/JUDGE.md, bench.judging.tally; three fresh readers",
-  "main_elements_wrong": [],
+  "same_piece": true,
+  "wrong": [],
   "weak": [
    "rope lines coarser and softer than the photo's",
    "top ring lining reads thin",
@@ -247,9 +248,18 @@
   "by": "by hand, not the product's judge"
  },
  "rechecked": {
-  "on": "fca4d8e",
-  "version": "standard",
+  "on": "7a50d88",
+  "versions": [
+   "standard",
+   "lightweight"
+  ],
   "castable": true,
+  "grams_each": {
+   "standard left": 14.91,
+   "standard right": 14.91,
+   "lightweight left": 13.4,
+   "lightweight right": 13.4
+  },
   "printers_yes": [
    "solidscape_s300",
    "mjp_2500w",

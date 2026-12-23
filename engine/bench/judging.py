@@ -2,10 +2,14 @@
 pieces can be compared. Readers grade elements; the rule says yes or no.
 
     pack(photo, piece, folder)      # the pictures A, B, C and the text for a fresh reader
+    pack(.., fit_lens=True)         # the same, A drawn through the photo's own lens
     tally([answers])                # the rule over the readings
+    record(sign_off_json, tally([..]), date=.., round=..)     # the verdict of a finished piece, its only home
 """
 from __future__ import annotations
 
+import json
+import sys
 from functools import cache
 from pathlib import Path
 
@@ -13,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
+CARD_NAME = 'agent/JUDGE.md'        # how a verdict in a sign_off.json says which card was read
 GRADES = ('SAME', 'WEAK', 'WRONG', 'MISSING', 'EXTRA', 'UNSEEN')
 FAULTS = ('WRONG', 'MISSING', 'EXTRA')
 MINOR_FAULTS = 1            # minor elements that may be wrong or missing; the designer's own file had one minor EXTRA too
@@ -71,6 +76,41 @@ def tally(answers: list) -> dict:
             'worst': [r['worst'] for r in readings]}
 
 
+def block(counted: dict, *, date: str | None = None, round: int | None = None) -> dict:
+    """The "judged" block of a sign_off.json, from what `tally` counted. None: not recorded."""
+    kept = {k: counted.get(k) for k in ('yes', 'of', 'same_piece', 'wrong', 'weak', 'worst')}
+    return {'card': CARD_NAME, 'date': date, 'round': round} | kept
+
+
+def check(judged: dict, where: str) -> None:
+    """Raises when a card block does not agree with its own count and the rule."""
+    def refuse(key: str, expected: str):
+        raise ValueError(f'{where}: judged.{key} is {judged.get(key)!r}, expected {expected}')
+    if judged.get('card') != CARD_NAME:
+        refuse('card', repr(CARD_NAME))
+    yes, of = judged.get('yes'), judged.get('of')
+    if type(of) is not int or not NEEDED <= of <= READERS:
+        refuse('of', f'{NEEDED} to {READERS} readers')
+    if type(yes) is not int or not 0 <= yes <= of:
+        refuse('yes', f'0 to {of}')
+    if max(yes, of - yes) < NEEDED:
+        refuse('yes', f'{NEEDED} readers agreeing: {yes} of {of} decides nothing')
+    if judged.get('same_piece') is not (yes >= NEEDED):
+        refuse('same_piece', f'{yes >= NEEDED}, as {yes} of {of} say yes')
+
+
+def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None) -> dict:
+    """Writes the verdict into a piece's sign_off.json and returns the block. build: the digest of the scripts that were
+    read (tools/bench_exam.py --digest)."""
+    path = Path(sign_off)
+    text = path.read_text(encoding='utf-8')
+    judged = block(counted, date=date, round=round) | ({'build': build} if build else {})
+    check(judged, str(path))
+    data = json.loads(text) | {'judged': judged}
+    path.write_text(json.dumps(data, indent=1) + ('\n' if text.endswith('\n') else ''), encoding='utf-8')
+    return judged
+
+
 def _crop(photo: Image.Image) -> tuple[int, int, int, int]:
     """The piece's box in a cut-out photo; the whole picture when it is not cut out."""
     if 'A' not in photo.getbands():
@@ -90,12 +130,26 @@ def _row(pictures: list[Image.Image], side: int) -> Image.Image:
     return out
 
 
-def pack(photo, piece, out_dir, size: int = 1000) -> str:
-    """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader."""
+def _photo_lens(photo, piece, out: Path):
+    """The photo's lens, for the maker: said on stderr and kept in lens.json, never in the reader's text."""
+    from . import look
+    found = look.fit_lens(photo, piece, out / 'views' / 'sharp')
+    print(found, file=sys.stderr)
+    (out / 'lens.json').write_text(json.dumps(found.to_dict(), indent=1), encoding='utf-8')
+    return found.lens
+
+
+def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None) -> str:
+    """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader.
+    fit_lens: the photo is soft with depth; draw the build in A through the photo's own lens (bench.lens). There is no lens to
+    hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief.
+    lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card)."""
     from . import look
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    made = look.beside_photo(photo, piece, out / 'views', size=size)[1] | look.matt(piece, out / 'views', size=size)
+    (out / 'lens.json').unlink(missing_ok=True)
+    lens = _photo_lens(photo, lens_on or piece, out) if fit_lens else None
+    made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
     shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
     box = _crop(shot)
 
@@ -118,6 +172,4 @@ def elements_schema() -> dict:
 
 
 if __name__ == '__main__':          # python -m bench.judging answer_1.txt answer_2.txt ..
-    import json
-    import sys
     print(json.dumps(tally([Path(p).read_text(encoding='utf-8') for p in sys.argv[1:]]), indent=1))

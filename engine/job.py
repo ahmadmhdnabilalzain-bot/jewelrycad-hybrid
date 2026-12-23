@@ -73,6 +73,7 @@ ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
+import tripo_settings  # noqa: E402
 
 KARATS = (18, 21, 22, 14)
 WEIGHT_VERSIONS = ('recommended', 'lightest')
@@ -89,7 +90,7 @@ FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (1
 # The photo's bore: the largest enclosed background hole, round (a view within ~45 deg of the finger axis), filled
 # like an ellipse and at least PHOTO_BORE_MIN of the piece's extent (smaller holes are openwork, CB02's gap 0.22 round)
 PHOTO_BORE_ROUND, PHOTO_BORE_FILL, PHOTO_BORE_MIN = 0.7, 0.8, 0.3
-TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
+TRIPO_CREDITS = tripo_settings.credits()      # one detailed-geometry generation
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
 
@@ -382,7 +383,7 @@ def tripo_generate(image_path, out_dir, budget=TRIPO_CREDITS):
     if before < need or need > budget:
         raise RuntimeError(f'Tripo budget: balance {before}, one generation needs {need}, job budget {budget}')
     out_dir.mkdir(parents=True, exist_ok=True)
-    T.generate(base, 'tripo', Path(image_path), 'v3.1-20260211', hdr, out_dir)
+    T.generate(base, 'tripo', Path(image_path), tripo_settings.MODEL, hdr, out_dir)
     after = T.balance(base, hdr)
     return out_dir / 'tripo.glb', {'region': base, 'balance_before': before, 'balance_after': after,
                                    'credits': round(before - after, 1)}
@@ -1916,6 +1917,14 @@ def step_cad_reference(mesh, spec, target_id, floor, photo=None):
                'notes': f.notes, 'canonicalise': {k: v for k, v in rep_c.items() if not isinstance(v, (list, dict))}}
 
 
+def refuse_without_fittings(spec):
+    """Stops a kind whose fittings this engine cannot make, before any paid generation: as a pendant a brooch would get a
+    bail, which it must not have."""
+    if spec.piece.type.startswith('brooch'):
+        raise RuntimeError('a brooch closes with a pin and a catch, and the automatic engine makes only bails: '
+                           'design it at the bench (sizing_findings/findings.csv FCW-110 to FCW-112)')
+
+
 def designs_without_sketch(spec, target_id, karat, stone_type) -> bool:
     """Whether the exact CAD has a builder for everything the reading names, so the piece can be designed from the
     reading's own proportions when there is no 3D sketch. Asked before the sketch is made: a no costs nothing."""
@@ -2299,6 +2308,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                 pre, mask = one
         non_ring = spec is not None and spec.piece.category != 'ring'
         if non_ring:  # Phase 4 categories (#208): no finger size; the order keeps only a bracelet length / wrist
+            refuse_without_fittings(spec)
             report['order']['category'] = spec.piece.category
             report['order']['target_id_mm'] = target_id = None
         elif target_id is None:

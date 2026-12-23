@@ -40,6 +40,9 @@ REFINE_LENSES = (.4, 1.0, 2.2)       # times the lens distance that `refine` was
 START_BAND = (2.0, 1.3)      # mm, width and thickness that the search starts from
 
 
+FAR_OFF = 10             # picture sizes: a camera on a crop can have its middle outside the crop, never this far
+
+
 @dataclass(frozen=True)
 class Camera:
     """rot: rows are the camera's right, up and towards-viewer directions in piece coordinates."""
@@ -73,6 +76,17 @@ class Camera:
     @property
     def towards_viewer(self) -> np.ndarray:
         return self.rot[2]
+
+    def faults(self) -> list[str]:
+        """What makes this no camera: a build may hand over any numbers, and a false scale blinds every check that uses it."""
+        out = [f'camera {name} is {v}, not a finite number above 0'
+               for name in ('focal', 'dist', 'width', 'height') if not (np.isfinite(v := getattr(self, name)) and v > 0)]
+        out += [f'camera {name} is {v}, further than {FAR_OFF} pictures from the picture' for name, size in
+                (('cx', self.width), ('cy', self.height)) if not abs(v := getattr(self, name)) <= FAR_OFF * size]
+        rot = np.asarray(self.rot, float)
+        if rot.shape != (3, 3) or not np.allclose(rot @ rot.T, np.eye(3), atol=1e-3) or np.linalg.det(rot) < 0:
+            out.append('camera rot is not a rotation (three unit axes at right angles, right-handed)')
+        return out
 
     def to_dict(self) -> dict:
         return {'rot': np.asarray(self.rot).tolist(), 'dist': self.dist, 'focal': self.focal, 'cx': self.cx,

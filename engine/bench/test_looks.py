@@ -95,6 +95,30 @@ def test_enamel_needs_a_cell():
     assert 'touches no metal' in finish.fill_problems(p.metal, [('onyx', box((1, 1, 1), (0, 0, 5)))])[0]
 
 
+def test_a_pearl_on_a_bought_pin_is_held():
+    p = plaque()
+    pearl = seats.manifold_to_trimesh(seats.trimesh_to_manifold(trimesh.creation.icosphere(3, 2.0))
+                                      - seats.trimesh_to_manifold(box((1.0, 1.0, 6), (0, 0, 0)))).apply_translation((0, 0, 8))
+    pin = box((0.8, 0.8, 9), (0, 0, 5))                       # from the plaque up through the drill hole
+    assert 'touches no metal' in finish.fill_problems(p.metal, [('pearl', pearl)])[0]
+    assert finish.fill_problems(p.metal, [('pearl', pearl)], findings=[('pin', pin)]) == []
+    far = pin.copy().apply_translation((5, 0, 0))
+    assert 'touches no' in finish.fill_problems(p.metal, [('pearl', pearl)], findings=[('pin', far)])[0]
+    sunk = [('enamel_red', box((2, 2, 1), (0, 0, .5)))]
+    assert 'cut its cell' in finish.fill_problems(p.metal, sunk, findings=[('pin', pin)])[0]
+
+
+def test_only_a_held_bought_part_holds_a_pearl():
+    p = plaque()
+    pearl = seats.manifold_to_trimesh(seats.trimesh_to_manifold(trimesh.creation.icosphere(3, 2.0))).apply_translation((0, 0, 14))
+    wire = box((0.8, 0.8, 5), (0, 0, 3))                      # from the plaque up
+    hook = box((0.8, 0.8, 7), (0, 0, 9))                      # on the wire, up into the pearl: a chain of two
+    fills = [('pearl', pearl)]
+    assert finish.fill_problems(p.metal, fills, findings=[('hook', hook), ('wire', wire)]) == []
+    said = finish.fill_problems(p.metal, fills, findings=[('hook', hook)])[0]      # the hook alone floats
+    assert 'touches no' in said and 'float themselves: hook' in said, said
+
+
 def test_the_picture_shows_the_colours():
     p = plaque()
     with tempfile.TemporaryDirectory() as d:
@@ -106,6 +130,19 @@ def test_the_picture_shows_the_colours():
     assert enamel[0] > 1.5 * enamel[2], enamel
     assert gold[0] > 1.3 * gold[2] and abs(rhodium[0] - rhodium[2]) < .1 * rhodium[0], (gold, rhodium)
     assert stone[1] > 1.15 * stone[0], stone
+
+
+def test_a_painted_mesh_keeps_its_own_colours():
+    """Red left, blue right, running into each other: the picture shows it, with a plain metal beside it."""
+    p, plate = plaque(), box((12, 8, 1), (0, 0, 2)).subdivide_to_size(.5)
+    k = np.clip(plate.vertices[:, 0] / 12 + .5, 0, 1)[:, None]
+    plate.visual.vertex_colors = np.c_[(1 - k) * (200, 30, 30) + k * (30, 30, 200), np.full(len(k), 255)].astype(np.uint8)
+    with tempfile.TemporaryDirectory() as d:
+        views = look.render(p.metal, [], p.camera, d, views=('photo',), size=240, extras=[('enamel_painted', plate)])
+        im = np.asarray(Image.open(views['photo']).convert('RGB').resize((240, 160)), float)
+    left, middle, right = (im[76:84, x - 4:x + 4].mean((0, 1)) for x in (20, 120, 220))
+    assert left[0] > 2 * left[2] and right[2] > 2 * right[0], (left, right)
+    assert left[0] > middle[0] > right[0] and left[2] < middle[2] < right[2], (left, middle, right)
 
 
 def test_the_photo_tells_its_room():

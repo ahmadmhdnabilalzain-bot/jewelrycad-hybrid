@@ -1,0 +1,60 @@
+"""What shows THROUGH a piece: the build's openings against the photo's, from the photo's camera.
+
+    cut = cutout.cut(photo).image               # bench.cutout: RGBA, the piece opaque, openings clear
+    report = compare(cut, camera, mesh)         # mesh: as it lies in the photo (piece.as_photographed(..).metal)
+    report['problems']                          # ['opening at (312, 375) px: the build shows 0.31 of the photo's', ..]
+
+An outline can lie exactly on the photo while the hole through a hoop is a third as wide: how deep the section is along
+the sight line decides it, and a camera fitted on ornament does not see that (rehearsal_r3: three readers of three).
+"""
+from __future__ import annotations
+
+import numpy as np
+import trimesh
+from scipy import ndimage
+
+from . import look
+from .camera import photo_mask
+
+MIN_SHARE = 0.003         # an opening under this share of all the piece's pixels (a pair: of both) is a glint or a chink
+ALIKE = (0.75, 1.33)      # build / photo area: outside this a reader sees another shape
+
+
+def enclosed(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    """(labels, count) of all that a mask closes round, down to a single pixel."""
+    return ndimage.label(ndimage.binary_fill_holes(mask) & ~mask)
+
+
+def openings(mask: np.ndarray) -> list[dict]:
+    """The closed openings of a mask, largest first: {'px': area, 'centre': (x, y), 'box': (w, h), 'where': bool array}."""
+    parts, n = enclosed(mask)
+    out = []
+    for i in range(1, n + 1):
+        where = parts == i
+        ys, xs = np.nonzero(where)
+        if len(xs) >= MIN_SHARE * mask.sum():
+            out.append({'px': len(xs), 'centre': (float(xs.mean()), float(ys.mean())),
+                        'box': (int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1), 'where': where})
+    return sorted(out, key=lambda o: -o['px'])
+
+
+def compare(photo, cam, mesh: trimesh.Trimesh) -> dict:
+    """Each opening of the photo with the build's in the same place. {'photo', 'build', 'problems'}; no problem = alike."""
+    seen = photo_mask(photo)
+    built = look.silhouette(cam, mesh, width=seen.shape[1])
+    want, got = openings(seen), openings(built)
+    problems, left = [], list(got)
+    for w in want:
+        same = [g for g in left if (g['where'] & w['where']).any()]
+        at = f"opening at ({w['centre'][0]:.0f}, {w['centre'][1]:.0f}) px"
+        if not same:
+            problems.append(f"{at}: the photo sees through here, the build does not")
+            continue
+        for g in same:
+            left.remove(g)
+        ratio = sum(g['px'] for g in same) / w['px']
+        if not ALIKE[0] <= ratio <= ALIKE[1]:
+            problems.append(f"{at}: the build shows {ratio:.2f} of the photo's ({same[0]['box']} against {w['box']} px)")
+    problems += [f"opening at ({g['centre'][0]:.0f}, {g['centre'][1]:.0f}) px: the build sees through, the photo does not"
+                 for g in left]
+    return {'photo': [o['px'] for o in want], 'build': [o['px'] for o in got], 'problems': problems}

@@ -18,10 +18,13 @@ What is measured, and the verify check each result counts under (Result.group):
     ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
                                     a two-finger ring (Expected.second_diameter_mm) has each of its two holes measured,
                                     and its band checks too (`.finger2` names the second, the +X one)
+    ring_id       ring.swivel       a declared swivel ring (Expected.swivel) is a band and a bezel, one casting each; its
+                                    size is the largest circle past both, and band and bezel close the opening together
     ring_id       earring.length    a drop's height, a hoop's outer diameter, against the order or the wearable range
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
                   band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
                   band.width        the band's width there, at half its thickness
+                  bezel.*           the same two for the bezel of a swivel ring, `.seam` where it meets the band's ends
     weight        weight.claim      the grams quoted, against the STL's volume x the ordered alloy AND colour
                   weight.volume     the delivered volume against the builder's intended one, when it declares one
     stone_seats   stones.count      stones in the files against the photo READING (not the plan)
@@ -118,6 +121,7 @@ class Expected:
     volume_mm3: float | None = None              # the builder's intended volume, when it has one
     declared_voids_mm3: list[float] = field(default_factory=list)
     open_shank: bool = False
+    swivel: bool = False                         # a bezel cast on its own closes the opening between the band's two ends
     second_diameter_mm: float | None = None      # a two-finger ring: the +X finger's ID (inner_diameter_mm: the -X one)
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
@@ -345,6 +349,7 @@ class Band:
     theta: np.ndarray
     thickness: np.ndarray
     y: np.ndarray
+    start: np.ndarray | None = None     # where the metal begins at each angle, when that is not the hole's own wall
 
     @property
     def per_angle(self) -> np.ndarray:
@@ -368,7 +373,7 @@ class Band:
         return bool(used.any()) and bottom[:, np.flatnonzero(used)[0]:np.flatnonzero(used)[-1] + 1].mean() >= SOLID_COVER
 
     def at(self, i) -> str:
-        r = self.id_mm / 2 + 0.5 * self.per_angle[i]
+        r = (self.id_mm / 2 if self.start is None else self.start[i]) + 0.5 * self.per_angle[i]
         c, s = math.cos(self.theta[i]), math.sin(self.theta[i])
         row = self.thickness[i]
         y = float(self.y[row.argmax()]) if row.any() else 0.0
@@ -450,11 +455,104 @@ def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Ring size, and the band's thinnest and narrowest place over the full 360 degrees."""
     if expected.second_diameter_mm is not None:
         return check_two_fingers(metal, expected)
+    if expected.swivel:
+        return check_swivel(metal, expected)
     band = measure_band(metal)
     if band is None:
         why = 'no finger hole on the +Y axis'
         return [not_measured('ring.size', 'ring_id', why), not_measured('band.thickness', 'castability', why)]
     return [_ring_size(band, expected), *_band_section(band, expected)]
+
+
+SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees
+
+
+def swivel_castings(metal: trimesh.Trimesh) -> list:
+    """The castings of a swivel ring as solids, the one that reaches lowest (the band, round the foot) first."""
+    man = E._manifold(metal)
+    if man.status() != E.manifold3d.Error.NoError:
+        return []
+    return sorted((m for m in man.decompose() if m.volume() > 0), key=lambda m: m.bounding_box()[2])
+
+
+def _all_round(man, centre, id_mm: float) -> Band:
+    """The thickest metal at every angle round the finger, however far out it lies: an oval opening's wall is not at the
+    distance of the circle that fits in it."""
+    mesh = man.to_mesh()
+    tri = np.asarray(mesh.vert_properties, float)[:, :3][np.asarray(mesh.tri_verts)]
+    grid = MR.radial(tri - [centre[0], 0.0, centre[1]], math.radians(RAY_DEG), RAY_STEP_MM)
+    ray, begin, end = grid.crossings.runs()
+    t, start = np.zeros(grid.shape), np.zeros(len(grid.theta))
+    angle, depth = ray // len(grid.y), end - begin
+    np.maximum.at(t, (angle, ray % len(grid.y)), depth)
+    order = np.argsort(depth, kind='stable')
+    start[angle[order]] = begin[order]                  # the deepest run is written last
+    return Band(id_mm, np.asarray(centre, float), grid.theta, t, grid.y, start)
+
+
+def _ending(there: np.ndarray) -> np.ndarray:
+    """The angles with metal that lie within SEAM_DEG of one without."""
+    n = round(SEAM_DEG / RAY_DEG)
+    return there & np.any([np.roll(~there, k) for k in range(-n, n + 1)], axis=0)
+
+
+def check_swivel(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """A ring whose opening is closed by a bezel of its own casting. Size: the largest circle that passes band and bezel,
+    to the same tolerance as a round ring's. Closed: metal of one or the other at every degree. The band is held to the
+    shank's limits wherever there is band, also beside the head; the bezel to those of the metal under a head; where one
+    of them runs out behind the other (the seam), the stronger of the two counts."""
+    parts = swivel_castings(metal)
+    count = Result('ring.swivel', 'ring_id', PASS if len(parts) == 2 else FAIL, len(parts), 2, 'castings',
+                   'the order: a swivel ring is a band and a bezel', '',
+                   '' if len(parts) == 2 else 'its bezel is a casting of its own; a round ring is not declared swivel')
+    clash = 'declared swivel and open shank at once' if expected.open_shank else ''
+    if len(parts) != 2 or clash:
+        return [count, not_measured('ring.size', 'ring_id', clash or 'no band and bezel to measure between'),
+                not_measured('band.closed', 'castability', clash or 'no band and bezel to measure')]
+    from bench import ring_opening
+    centre, id_mm = (0.0, 0.0), 0.0
+    try:
+        hole = ring_opening.measure(parts)
+        if math.hypot(hole.centre[0], hole.centre[2]) >= hole.diameter_mm / 2:
+            raise ValueError('no finger hole on the +Y axis')
+    except ValueError as e:
+        size = not_measured('ring.size', 'ring_id', str(e))
+    else:
+        centre, id_mm = (hole.centre[0], hole.centre[2]), hole.diameter_mm
+        size = _ring_size(Band(id_mm, np.asarray(centre), None, None, None), expected)
+    return [count, size, *_swivel_section(*(_all_round(m, centre, id_mm) for m in parts))]
+
+
+def _swivel_section(band: Band, bezel: Band) -> list[Result]:
+    on_band, on_bezel = band.per_angle > 0, bezel.per_angle > 0
+    gap = ~on_band & ~on_bezel
+    where = ''
+    if gap.any():
+        where = f'{math.degrees(_off(band.theta[gap][0], math.pi / 2)):.0f} deg from the head'
+    out = [Result('band.closed', 'castability', FAIL if gap.any() else PASS, float(gap.mean() * 360), 0.0, 'deg',
+                  'the order: band and bezel close the opening', where,
+                  'neither band nor bezel there' if gap.any() else '')]
+    shank, source = _shank_limits(band.solid)
+    under_head = 'CONVENTIONS §2, under the head'
+    band_ends, bezel_ends = _ending(on_band) & on_bezel, _ending(on_bezel) & on_band
+    for what in ('thickness', 'width'):
+        of_band, of_bezel = ((b.per_angle if what == 'thickness' else b.width) for b in (band, bezel))
+        for name, body, val, zone, limits, src in (
+                (f'band.{what}', band, of_band, on_band & ~band_ends, shank, source),
+                (f'bezel.{what}', bezel, of_bezel, on_bezel & ~bezel_ends, HEAD_BAND, under_head),
+                (f'bezel.{what}.seam', bezel, np.maximum(of_band, of_bezel), band_ends | bezel_ends, HEAD_BAND, under_head)):
+            if zone.any():
+                out.append(_thinnest(name, body, val, zone, limits, src))
+            elif not name.endswith('.seam'):
+                out.append(not_measured(name, 'castability', 'it is nowhere more than a tapering end'))
+    return out
+
+
+def _shank_limits(solid: bool) -> tuple[dict, str]:
+    if solid:
+        floor, _ = CA.proven_min('thickness.shank_solid', CA.THRESHOLDS['shank']['fail'])
+        return {'warn': CA.THRESHOLDS['shank']['warn'], 'fail': floor}, "castability.THRESHOLDS['shank']"
+    return RAIL_BAND, 'CONVENTIONS §2, openwork rails'
 
 
 def _ring_size(band: Band, expected: Expected) -> Result:
@@ -556,10 +654,8 @@ def _band_section(band: Band, expected: Expected) -> list[Result]:
                   float(gap.mean() * 360), 0.0, 'deg', 'the reading: closed shank' if not expected.open_shank
                   else 'the reading: open shank', band.at(int(np.flatnonzero(gap).mean())) if gap.any() else '',
                   'no metal round the finger there' if gap.any() else '')]
-    floor, _ = CA.proven_min('thickness.shank_solid', CA.THRESHOLDS['shank']['fail'])
     solid = band.solid
-    shank = {'warn': CA.THRESHOLDS['shank']['warn'], 'fail': floor} if solid else RAIL_BAND
-    source = "castability.THRESHOLDS['shank']" if solid else 'CONVENTIONS §2, openwork rails'
+    shank, source = _shank_limits(solid)
     head = _off(band.theta, math.pi / 2) <= math.radians(HEAD_HALF_DEG)
     zones = [(~head & ~gap, shank, source, ''),
              (head & ~gap, HEAD_BAND if solid else RAIL_BAND, 'CONVENTIONS §2, under the head', '.head')]
@@ -648,6 +744,12 @@ def _main_stone(stones, reading) -> list[Result]:
     return [Result('stones.main', 'stone_seats', PASS if big >= want else FAIL, big, want, 'stones',
                    f'the photo reading: the centre is {ratio:.1f}x the others', '',
                    '' if big >= want else 'the centre stone is missing or far too small')]
+
+
+def judge_held_as_set(report: Report, as_set, stones) -> None:
+    """For claws cast open (bench.claws): whether the stones are held is read on `as_set`, the metal with the claws
+    pushed over, in place of the delivered file's. Every other result stays the file's."""
+    report.results = [r for r in report.results if r.name != 'stones.seated'] + _seated(as_set, stones)
 
 
 def _seated(metal, stones) -> list[Result]:

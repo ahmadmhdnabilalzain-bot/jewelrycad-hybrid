@@ -22,7 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 
 import export
 import seats
-from bench import checklist, claws, look
+import stone_policy
+from bench import checklist, look
 from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import model, seat
@@ -39,6 +40,18 @@ CAMERA = dict(turn=(0.2818, -0.0320, -0.0045), dist=174.74, px_per_mm=45.3049, c
 PHOTO_PX = 3367
 
 STONE = 5.5                      # princess, 312 px of the 340 px front pitch: the calibrated 5.5 mm
+KIND, KARAT, COLOUR = 'cz', 18, 'rose'
+# The zirconias are cast in place (agent/skills/stones.md): fit of the seat and hole under the culet are the policy's
+SEAT = stone_policy.construction_rules(KIND, 'princess', STONE, KARAT, 'prong', True, gold_colour=COLOUR)['seat_params']
+HOLE_D = SEAT['hole_ratio'] * STONE          # 2.48 mm (ST-E08)
+DIAMOND_MAX = stone_policy.STONE_TYPES['diamond_natural']['cip_max_mm']
+REMARKS = (
+    f'Stones: 31 cubic zirconias, princess {STONE} mm, pressed into the print and cast in place. The claws are drawn '
+    'closed over the stones; after casting inspect every stone and tighten the claws.',
+    f'Diamonds of {STONE} mm need another claw: they may be cast in place only up to {DIAMOND_MAX:g} mm, and these '
+    'claws leave a setter less than 0.45 mm of metal beside the girdle. Do not set diamonds in this model.',
+    'Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first.',
+)
 GIRDLE = 30.6                    # radius of the girdle plane
 BACK, FRONT, HALF = 26.37, 31.15, 3.2      # back face, claw faces, half the width
 WALL = 0.8                       # frame seen from the back
@@ -210,10 +223,11 @@ def button(s: float) -> m3d.Manifold:
 
 
 def clasp_short() -> m3d.Manifold:
-    """The short half: one stone over a closed floor, the tongue's root, the strap to the first link."""
+    """The short half: one stone over a floor with a hole for the investment, the tongue's root, the first strap."""
     s0, s1 = MOUTH + GAP / 2, CLASP / 2 - GAP / 2
+    hole = m3d.Manifold.cylinder(2.0, HOLE_D / 2, HOLE_D / 2, 128).translate([clasp_stones()[2], 0, BACK - 0.4])
     parts = [*claws(s0, s1, BOX_HALF), eye(s1), tongue(),
-             rbox((s0, s1), (-BOX_HALF, BOX_HALF), (BACK + 0.45, BACK + 0.83))]
+             rbox((s0, s1), (-BOX_HALF, BOX_HALF), (BACK + 0.45, BACK + 0.83)) - hole]
     parts += [rbox((s, s + WALL), (-BOX_HALF, BOX_HALF), (BACK, RAIL[1])) for s in (s0, s1 - WALL)]
     parts += [rbox((s0, s1), y, (BACK, RAIL[1])) for y in both(BOX_HALF - BOX_WALL, BOX_HALF)]
     return union(parts)
@@ -256,7 +270,7 @@ def safety() -> tuple:
 
 def seated(solid: m3d.Manifold, stones: list, name: str) -> m3d.Manifold:
     for s in stones:
-        solid = solid - seat.gem_solid(s, seat.FIT)
+        solid = solid - seat.gem_solid(s, SEAT['fit_mm'])
     solid = solid.as_original().simplify(5e-4)
     bodies = [b for b in solid.decompose() if b.volume() > 0.01]
     if len(bodies) != 1:
@@ -291,27 +305,22 @@ def photo_camera() -> Camera:
                   PHOTO_PX, PHOTO_PX)
 
 
-def closed(photo) -> Piece:
+def build(photo) -> Piece:
     made = bracelet()
-    order = checklist.Order('bracelet', '18k', 'rose', bodies=len(made.parts), design='glbr0031', length_mm=LENGTH,
-                            built_length_mm=made.size_mm)
+    order = checklist.Order('bracelet', f'{KARAT}k', COLOUR, bodies=len(made.parts), design='glbr0031',
+                            length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=True)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
     return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made)
-
-
-def build(photo) -> Piece:
-    """As drawn (`closed`, what the pictures show), with the claws cast open for the setter."""
-    return claws.open_piece(closed(photo))
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, remarks=REMARKS)
 
 
 def pictures(photo, piece: Piece, out: Path) -> None:
     import trimesh
     gems = look.gems(piece.stones)
-    over = look.outline(photo, piece.camera, trimesh.util.concatenate([piece.shown().metal, *gems]))
+    over = look.outline(photo, piece.camera, trimesh.util.concatenate([piece.metal, *gems]))
     over['image'].save(out / 'outline.png')
     print('outline', over['overlap'])
-    shown = trimesh.util.concatenate([piece.shown().metal, *[m for _, m in piece.findings]])
+    shown = trimesh.util.concatenate([piece.metal, *[m for _, m in piece.findings]])
     views = look.render(shown, gems, piece.camera, out / 'views', 'rose', size=1000, samples=16)
     look.sheet(photo, views).save(out / 'sheet.jpg', quality=52, optimize=True)
 
@@ -326,7 +335,7 @@ def main(photo: str, out: str, what: str = 'all') -> int:
     if what == 'look':
         return 0
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=piece.assembly)
+                             findings=piece.findings, assembly=piece.assembly, remarks=piece.remarks)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
     return 0 if rep['castable'] else 1
 

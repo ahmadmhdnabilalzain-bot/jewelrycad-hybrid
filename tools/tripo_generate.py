@@ -32,6 +32,7 @@ import requests
 from urllib3.exceptions import NewConnectionError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
+import tripo_settings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = ROOT / 'data' / 'holdout' / 'photos'  # from release blind-holdout-v1/holdout_photos.zip
@@ -46,7 +47,7 @@ HOLDOUT = {  # from analysis/BLIND_HOLDOUT.md
 }
 
 
-CREDITS_PER_RUN = 40  # v3.1, detailed geometry, no texture (Phase 0: 40 per design)
+CREDITS_PER_RUN = tripo_settings.credits()  # detailed geometry, no texture
 # variant → (output folder, release tag, preprocess the photo, enable_image_autofix). Phase 0b (PLAN Phase 0
 # next experiment 1): the same model and settings as Phase 0, only the input changes.
 VARIANTS = {
@@ -253,7 +254,7 @@ def request_body(file_token, model, autofix, extra=None):
     if autofix:
         body['enable_image_autofix'] = True
     body.update(extra or {})  # e.g. {'model_seed': 7} from engine/retry.py's Tripo strategies
-    return body
+    return tripo_settings.check(body)
 
 
 def cache_key_for(photo, model, autofix, extra=None):

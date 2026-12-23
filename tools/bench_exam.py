@@ -40,6 +40,12 @@ import proof_run as P  # noqa: E402
 PIECES = ROOT / 'agent' / 'pieces'
 KNOWN = ROOT / 'analysis' / 'proof_plan' / 'sets' / 'known.yaml'
 MEM_CAP_GB, KILL_GB = 13.0, 14.0
+
+
+def child_env() -> dict:
+    """A piece's process. Sign-off stays in one process here (bench.side_by_side): the watchdog adds up the memory of
+    the whole tree, shared pages once per process, and would kill a heavy piece that in truth fits."""
+    return P.child_env(False) | {'SIGN_OFF_GB': '0'}
 # order.kind of each kind of the set: a bangle is a bracelet with order.bangle
 ORDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'necklace',
               'pendant': 'pendant', 'earrings': 'earrings'}
@@ -138,11 +144,11 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    std = versions.standard(piece, out / 'rerun')
+    std = versions.standard(piece, out / 'rerun', photo)
     save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
         'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
-    light, reason = versions.lightweight(piece, std, out / 'rerun')
+    light, reason = versions.lightweight(piece, std, out / 'rerun', photo=photo)
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
     save(draw_sheet(piece, photo, out / 'sheet'))
 
@@ -287,7 +293,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         return res
     spec = out / 'child.json'
     GR.write_json(spec, {'folder': str(folder.resolve()), 'photo': str(Path(photo).resolve()), 'out': str(out.resolve())})
-    m = GL.watch(child_command(spec), P.child_env(False), out / 'log.txt', MEM_CAP_GB, KILL_GB, limit)
+    m = GL.watch(child_command(spec), child_env(), out / 'log.txt', MEM_CAP_GB, KILL_GB, limit)
     res['minutes'], res['peak_rss_gb'] = round(m['seconds'] / 60, 1), m['peak_rss_gb']
     got = P._read_json(out / 'result.json')
     res['problems'] += got.get('reads', [])
@@ -371,6 +377,9 @@ def machine_answers(machines: dict | None) -> str:
         cannot = [name for name, a in answers.items() if a.get('answer') != 'yes']
         said.append(f"{group.replace('_', ' ')} {len(answers) - len(cannot)}/{len(answers)}"
                     + (f" (not: {', '.join(cannot)})" if cannot else ''))
+    if machines.get('printers') and machines.get('casting_process'):
+        from bench.machines import usable_printers
+        said.insert(0, f"printers whose pattern also casts: {', '.join(usable_printers(machines)) or 'none'}")
     return '; '.join(said)
 
 

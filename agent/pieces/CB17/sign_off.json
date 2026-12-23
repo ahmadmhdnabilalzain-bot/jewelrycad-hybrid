@@ -1,18 +1,12 @@
 {
- "castable": false,
- "failing": [
-  "stones: stone 8 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-  "stones: stone 9 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-  "stones: stone 177 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-  "stones: stone 178 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in"
- ],
+ "castable": true,
+ "failing": [],
  "notes": [
-  "casting: thickness: 7 small thin tips/rims (cosmetic); 7 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-  "casting: flow: 13 masses need their own feeder (0 severe); 219 abrupt thick-to-thin steps",
-  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 4388 debris triangles/fragments dropped",
-  "stones.count: 338 stones (limit 304 stones; the photo reading, +-60): +34 stones"
+  "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: flow: 8 masses need their own feeder (0 severe); 32 abrupt thick-to-thin steps",
+  "stones.count: 314 stones (limit 318 stones; the photo reading, +-63): -4 stones"
  ],
- "grams": 20.609,
+ "grams": 19.718,
  "findings": [
   "post 1",
   "plate 1",
@@ -24,48 +18,25 @@
   "arm 2"
  ],
  "remarks": [],
- "faces": 1881948,
+ "faces": 1521684,
  "size_mm": [
-  32.27,
-  43.35,
-  11.18
+  33.16,
+  42.84,
+  12.42
  ],
  "stone_plan": {
   "stone_type": "cz",
   "cast_in_place": false,
-  "problems": [
-   "stone 8 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-   "stone 9 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-   "stone 177 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-   "stone 178 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in"
-  ],
+  "problems": [],
   "rows": [
    {
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.35,
-     1.35
+     1.2,
+     1.2
     ],
-    "count": 6,
-    "setting": "pave",
-    "set": "after casting",
-    "why": [
-     "setter-set by choice"
-    ],
-    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-    "seat_allowance_mm": 0.0,
-    "heat": "the stone never sees the flask: it is set after casting",
-    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-   },
-   {
-    "kind": "Cubic zirconia",
-    "shape": "round",
-    "size_mm": [
-     1.0,
-     1.0
-    ],
-    "count": 2,
+    "count": 8,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -82,6 +53,24 @@
     "size_mm": [
      0.8,
      0.8
+    ],
+    "count": 58,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     0.7,
+     0.7
     ],
     "count": 14,
     "setting": "pave",
@@ -114,28 +103,10 @@
    },
    {
     "kind": "Cubic zirconia",
-    "shape": "round",
-    "size_mm": [
-     0.7,
-     0.7
-    ],
-    "count": 4,
-    "setting": "pave",
-    "set": "after casting",
-    "why": [
-     "setter-set by choice"
-    ],
-    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-    "seat_allowance_mm": 0.0,
-    "heat": "the stone never sees the flask: it is set after casting",
-    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-   },
-   {
-    "kind": "Cubic zirconia",
     "shape": "pear",
     "size_mm": [
-     2.75,
-     1.5
+     2.5,
+     1.3
     ],
     "count": 4,
     "setting": "bezel",
@@ -155,7 +126,7 @@
      0.9,
      0.9
     ],
-    "count": 248,
+    "count": 196,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -170,8 +141,8 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.2,
-     1.2
+     1.55,
+     1.55
     ],
     "count": 16,
     "setting": "pave",
@@ -188,10 +159,10 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.3,
-     1.3
+     2.3,
+     2.3
     ],
-    "count": 24,
+    "count": 8,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -206,8 +177,8 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     2.4,
-     2.4
+     1.4,
+     1.4
     ],
     "count": 8,
     "setting": "pave",
@@ -231,31 +202,128 @@
    "final polish"
   ],
   "notes": [
-   "setter-set by choice",
-   "onyx: no rule in the knowledge; the setter decides how it is held"
+   "setter-set by choice"
   ]
  },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.2
+    "mm": 0.332
    },
    "wire": {
-    "mm": 0.11
+    "mm": 0.315
    },
    "gap": {
-    "mm": 0.223
+    "mm": 0.25
    },
    "detail": {
-    "mm": 0.045
+    "mm": 0.21
    },
    "spot": {
-    "mm": 0.071
+    "mm": 0.294
    },
    "size_mm": [
-    32.27,
-    43.35,
-    11.17
+    33.16,
+    42.84,
+    12.42
+   ],
+   "cut": {
+    "mm": 0.067,
+    "open_deg": 90,
+    "surface_mm": 0.141,
+    "depth_mm": 0.056
+   },
+   "unmeasured_cuts": [
+    {
+     "mm": 0.133,
+     "open_deg": 147,
+     "surface_mm": 0.187,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.133,
+     "open_deg": 147,
+     "surface_mm": 0.187,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.146,
+     "open_deg": 161,
+     "surface_mm": 0.187,
+     "depth_mm": 0.021
+    },
+    {
+     "mm": 0.146,
+     "open_deg": 161,
+     "surface_mm": 0.187,
+     "depth_mm": 0.021
+    },
+    {
+     "mm": 0.148,
+     "open_deg": 141,
+     "surface_mm": 0.235,
+     "depth_mm": 0.05
+    },
+    {
+     "mm": 0.148,
+     "open_deg": 134,
+     "surface_mm": 0.239,
+     "depth_mm": 0.062
+    },
+    {
+     "mm": 0.151,
+     "open_deg": 141,
+     "surface_mm": 0.245,
+     "depth_mm": 0.053
+    },
+    {
+     "mm": 0.152,
+     "open_deg": 143,
+     "surface_mm": 0.248,
+     "depth_mm": 0.05
+    },
+    {
+     "mm": 0.156,
+     "open_deg": 148,
+     "surface_mm": 0.243,
+     "depth_mm": 0.039
+    },
+    {
+     "mm": 0.158,
+     "open_deg": 157,
+     "surface_mm": 0.233,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.158,
+     "open_deg": 157,
+     "surface_mm": 0.233,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.158,
+     "open_deg": 157,
+     "surface_mm": 0.233,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.163,
+     "open_deg": 143,
+     "surface_mm": 0.274,
+     "depth_mm": 0.054
+    },
+    {
+     "mm": 0.164,
+     "open_deg": 115,
+     "surface_mm": 0.255,
+     "depth_mm": 0.096
+    },
+    {
+     "mm": 0.167,
+     "open_deg": 139,
+     "surface_mm": 0.262,
+     "depth_mm": 0.057
+    }
    ]
   },
   "printers": {
@@ -263,185 +331,155 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "wire 0.11 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.14 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.07 mm is under 0.13 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
     "answer": "no",
     "why": [
-     "detail 0.04 mm is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.14 mm at the surface, 90 degrees open) is under 0.1 mm (2 x the 50 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.07 mm is under 0.1 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "wire 0.11 mm is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
-     "detail 0.04 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.14 mm at the surface, 90 degrees open) is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "12 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.13 mm wide at half its depth (0.19 mm at the surface, 147 degrees open)"
     ]
    },
    "dws_xfab": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "casting: wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "casting: wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "wire 0.11 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.14 mm at the surface, 90 degrees open) is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.07 mm is under 0.124 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "wire 0.11 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.14 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.07 mm is under 0.13 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "casting: wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "casting: wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
   "casting_process": {
    "resin": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [
-     "wall 0.20 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ]
    },
    "wax": {
     "answer": "no",
     "why": [
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "wall 0.33 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
     "risks": [
-     "a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ]
    }
   },
   "casters": {
    "indutherm_vc500": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -449,13 +487,12 @@
     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
    },
    "schultheiss_vpc100": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -463,13 +500,12 @@
     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
    },
    "topcast_tvc5d": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -477,13 +513,12 @@
     "stone_in_place": "no source"
    },
    "galloni_g5": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "flask size not fully published",
      "no maker figure for the thinnest section it fills"
@@ -492,13 +527,12 @@
     "stone_in_place": "no source"
    },
    "yasui_k2": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -506,13 +540,12 @@
     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
    },
    "italimpianti_fim10": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "flask size not fully published",
      "no maker figure for the thinnest section it fills"
@@ -521,13 +554,12 @@
     "stone_in_place": "no source"
    },
    "neutec_j2r": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -535,13 +567,12 @@
     "stone_in_place": "no source"
    },
    "alexmakina_vacuum": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -549,13 +580,12 @@
     "stone_in_place": "no source"
    },
    "hasung_vpc": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -563,13 +593,12 @@
     "stone_in_place": "no source"
    },
    "superbmelt_dm2": {
-    "answer": "no",
-    "why": [
-     "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-     "wall 0.20 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns",
+     "resin pattern: wall 0.33 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
-    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -579,173 +608,249 @@
   }
  },
  "weight": {
-  "cast_g": 20.609,
-  "stones_g": 0.568,
-  "total_g": 21.177,
-  "polished_g": 20.145,
+  "cast_g": 19.718,
+  "stones_g": 0.482,
+  "total_g": 20.2,
+  "polished_g": 19.274,
   "polished_g_range": [
-   19.991,
-   20.3
+   19.126,
+   19.422
   ],
   "melt_g": [
-   41.218,
-   45.34
+   39.436,
+   43.38
   ]
  },
  "design": "CB17",
  "version": "standard",
  "cast_bodies_pair": 28,
- "grams_one_earring": 10.3,
+ "grams_one_earring": 9.86,
  "stones_one_earring": {
-  "head: cubic zirconia round 1.35": 3,
-  "head: cubic zirconia round 1.00": 1,
-  "head: cubic zirconia round 0.80": 7,
+  "head: cubic zirconia round 1.20": 4,
+  "head: cubic zirconia round 0.80": 21,
+  "head: cubic zirconia round 0.70": 3,
   "head: cubic zirconia round 1.50": 1,
-  "head: cubic zirconia round 0.70": 2,
-  "head: emerald_cz pear 2.75x1.50": 2,
-  "head: onyx cabochon 2.50x2.00": 3,
-  "head: onyx cabochon 2.00x1.60": 2,
-  "head: cubic zirconia round 0.90": 124,
-  "head: cubic zirconia round 1.20": 8,
-  "pave bar: cubic zirconia round 1.30": 8,
-  "pave drop: cubic zirconia round 2.40": 4,
-  "pave drop: cubic zirconia round 1.30": 4
+  "head: emerald-green cubic zirconia pear 2.50x1.30": 2,
+  "head: cubic zirconia round 0.90": 98,
+  "pave bar: cubic zirconia round 1.55": 8,
+  "pave drop: cubic zirconia round 2.30": 4,
+  "pave drop: cubic zirconia round 1.40": 4,
+  "pave drop: cubic zirconia round 0.80": 8,
+  "pave drop: cubic zirconia round 0.70": 4
  },
  "onyx_inlays_one_earring": 3,
  "proof": {
   "joints": [
    {
     "joint": "panther head > T1.1 polished bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.323,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T1.1 polished bar > T1.2 pave bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -15,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T1.2 pave bar > T1.3 pave drop",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "panther head > T2.1 polished bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.323,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T2.1 polished bar > T2.2 onyx bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.319,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -15,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T2.2 onyx bar > T2.3 pave bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -15,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T2.3 pave bar > T2.4 pave drop",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "panther head > T3.1 long polished bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T3.1 long polished bar > T3.2 pave bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.325,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -15,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T3.2 pave bar > T3.3 pave drop",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "panther head > T4.1 onyx bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.318,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T4.1 onyx bar > T4.2 pave bar",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -15,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    },
    {
     "joint": "T4.2 pave bar > T4.3 pave drop",
-    "gap_mm": 0.33,
+    "gap_mm": 0.324,
     "linking_number": 1.0,
     "comes_out": null,
-    "swings_free_deg": [
-     -45,
-     45
-    ]
+    "swings_free_deg": {
+     "fore and aft": [
+      -20,
+      60
+     ],
+     "sideways": [
+      -20,
+      20
+     ]
+    }
    }
   ],
-  "smallest_gap_mm": 0.325,
+  "smallest_gap_mm": 0.306,
   "touching": [],
   "single_bodies": [
    1,
@@ -766,23 +871,18 @@
   "clip_to_tassels_mm": 3.0,
   "post_and_clip": "holds, opens, moves"
  },
- "peak_memory_gb": 10.0,
+ "seconds": 972,
+ "peak_memory_gb": 6.43,
+ "signed_on_base": "ad246eb",
  "lightweight": {
-  "castable": false,
-  "failing": [
-   "stones: stone 8 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-   "stones: stone 9 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-   "stones: stone 176 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-   "stones: stone 177 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in"
-  ],
+  "castable": true,
+  "failing": [],
   "notes": [
-   "casting: thickness: 13 small thin tips/rims (cosmetic); 9 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-   "casting: flow: 20 masses need their own feeder (0 severe); 182 abrupt thick-to-thin steps",
-   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 4373 debris triangles/fragments dropped",
-   "casting: clearance: 1 thin prongs",
-   "stones.count: 336 stones (limit 304 stones; the photo reading, +-60): +32 stones"
+   "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 9 masses need their own feeder (0 severe); 48 abrupt thick-to-thin steps",
+   "stones.count: 336 stones (limit 318 stones; the photo reading, +-63): +18 stones"
   ],
-  "grams": 19.452,
+  "grams": 18.771,
   "findings": [
    "post 1",
    "plate 1",
@@ -794,48 +894,25 @@
    "arm 2"
   ],
   "remarks": [],
-  "faces": 1812152,
+  "faces": 1531896,
   "size_mm": [
-   32.35,
-   43.35,
-   11.3
+   33.16,
+   42.81,
+   12.42
   ],
   "stone_plan": {
    "stone_type": "cz",
    "cast_in_place": false,
-   "problems": [
-    "stone 8 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-    "stone 9 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-    "stone 176 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in",
-    "stone 177 (pear 1.5 mm): the seat is cut for casting in place (snug body, tips closed over); a setter cannot put the stone in"
-   ],
+   "problems": [],
    "rows": [
     {
      "kind": "Cubic zirconia",
      "shape": "round",
      "size_mm": [
-      1.35,
-      1.35
+      1.2,
+      1.2
      ],
-     "count": 6,
-     "setting": "pave",
-     "set": "after casting",
-     "why": [
-      "setter-set by choice"
-     ],
-     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-     "seat_allowance_mm": 0.0,
-     "heat": "the stone never sees the flask: it is set after casting",
-     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-    },
-    {
-     "kind": "Cubic zirconia",
-     "shape": "round",
-     "size_mm": [
-      1.0,
-      1.0
-     ],
-     "count": 2,
+     "count": 8,
      "setting": "pave",
      "set": "after casting",
      "why": [
@@ -852,6 +929,24 @@
      "size_mm": [
       0.8,
       0.8
+     ],
+     "count": 64,
+     "setting": "pave",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.7,
+      0.7
      ],
      "count": 14,
      "setting": "pave",
@@ -884,28 +979,10 @@
     },
     {
      "kind": "Cubic zirconia",
-     "shape": "round",
-     "size_mm": [
-      0.7,
-      0.7
-     ],
-     "count": 4,
-     "setting": "pave",
-     "set": "after casting",
-     "why": [
-      "setter-set by choice"
-     ],
-     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-     "seat_allowance_mm": 0.0,
-     "heat": "the stone never sees the flask: it is set after casting",
-     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-    },
-    {
-     "kind": "Cubic zirconia",
      "shape": "pear",
      "size_mm": [
-      2.75,
-      1.5
+      2.5,
+      1.3
      ],
      "count": 4,
      "setting": "bezel",
@@ -925,7 +1002,7 @@
       0.9,
       0.9
      ],
-     "count": 250,
+     "count": 212,
      "setting": "pave",
      "set": "after casting",
      "why": [
@@ -940,10 +1017,10 @@
      "kind": "Cubic zirconia",
      "shape": "round",
      "size_mm": [
-      1.2,
-      1.2
+      1.55,
+      1.55
      ],
-     "count": 12,
+     "count": 16,
      "setting": "pave",
      "set": "after casting",
      "why": [
@@ -958,10 +1035,10 @@
      "kind": "Cubic zirconia",
      "shape": "round",
      "size_mm": [
-      1.3,
-      1.3
+      2.3,
+      2.3
      ],
-     "count": 24,
+     "count": 8,
      "setting": "pave",
      "set": "after casting",
      "why": [
@@ -976,8 +1053,8 @@
      "kind": "Cubic zirconia",
      "shape": "round",
      "size_mm": [
-      2.4,
-      2.4
+      1.4,
+      1.4
      ],
      "count": 8,
      "setting": "pave",
@@ -1001,224 +1078,313 @@
     "final polish"
    ],
    "notes": [
-    "setter-set by choice",
-    "onyx: no rule in the knowledge; the setter decides how it is held"
+    "setter-set by choice"
    ]
   },
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.189
+     "mm": 0.324
     },
     "wire": {
-     "mm": 0.113
+     "mm": 0.315
     },
     "gap": {
-     "mm": 0.105
+     "mm": 0.219
     },
     "detail": {
-     "mm": 0.031
+     "mm": 0.196
     },
     "spot": {
-     "mm": 0.07
+     "mm": 0.243
     },
     "size_mm": [
-     32.34,
-     43.35,
-     11.29
+     33.16,
+     42.81,
+     12.42
+    ],
+    "cut": {
+     "mm": 0.06,
+     "open_deg": 90,
+     "surface_mm": 0.132,
+     "depth_mm": 0.053
+    },
+    "unmeasured_cuts": [
+     {
+      "mm": 0.133,
+      "open_deg": 147,
+      "surface_mm": 0.187,
+      "depth_mm": 0.038
+     },
+     {
+      "mm": 0.133,
+      "open_deg": 147,
+      "surface_mm": 0.187,
+      "depth_mm": 0.038
+     },
+     {
+      "mm": 0.142,
+      "open_deg": 138,
+      "surface_mm": 0.267,
+      "depth_mm": 0.05
+     },
+     {
+      "mm": 0.145,
+      "open_deg": 140,
+      "surface_mm": 0.288,
+      "depth_mm": 0.053
+     },
+     {
+      "mm": 0.145,
+      "open_deg": 151,
+      "surface_mm": 0.275,
+      "depth_mm": 0.036
+     },
+     {
+      "mm": 0.146,
+      "open_deg": 161,
+      "surface_mm": 0.187,
+      "depth_mm": 0.021
+     },
+     {
+      "mm": 0.146,
+      "open_deg": 161,
+      "surface_mm": 0.187,
+      "depth_mm": 0.021
+     },
+     {
+      "mm": 0.148,
+      "open_deg": 141,
+      "surface_mm": 0.235,
+      "depth_mm": 0.05
+     },
+     {
+      "mm": 0.151,
+      "open_deg": 141,
+      "surface_mm": 0.245,
+      "depth_mm": 0.053
+     },
+     {
+      "mm": 0.152,
+      "open_deg": 143,
+      "surface_mm": 0.248,
+      "depth_mm": 0.05
+     },
+     {
+      "mm": 0.156,
+      "open_deg": 148,
+      "surface_mm": 0.243,
+      "depth_mm": 0.039
+     },
+     {
+      "mm": 0.157,
+      "open_deg": 149,
+      "surface_mm": 0.292,
+      "depth_mm": 0.041
+     },
+     {
+      "mm": 0.157,
+      "open_deg": 149,
+      "surface_mm": 0.292,
+      "depth_mm": 0.041
+     },
+     {
+      "mm": 0.158,
+      "open_deg": 157,
+      "surface_mm": 0.233,
+      "depth_mm": 0.032
+     },
+     {
+      "mm": 0.158,
+      "open_deg": 157,
+      "surface_mm": 0.233,
+      "depth_mm": 0.032
+     },
+     {
+      "mm": 0.158,
+      "open_deg": 157,
+      "surface_mm": 0.233,
+      "depth_mm": 0.032
+     },
+     {
+      "mm": 0.163,
+      "open_deg": 143,
+      "surface_mm": 0.274,
+      "depth_mm": 0.054
+     },
+     {
+      "mm": 0.167,
+      "open_deg": 139,
+      "surface_mm": 0.262,
+      "depth_mm": 0.057
+     },
+     {
+      "mm": 0.168,
+      "open_deg": 143,
+      "surface_mm": 0.25,
+      "depth_mm": 0.047
+     }
     ]
    },
    "printers": {
     "asiga_max_x27": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm is under 0.054 mm (2 x the 27 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_pro4k": {
      "answer": "no",
      "why": [
-      "wire 0.11 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-      "gap 0.10 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-      "detail 0.03 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+      "V cut 0.06 mm wide at half its depth (0.13 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
      ],
      "risks": [
-      "a small spot 0.07 mm is under 0.13 mm: a short pin, a tip or a sharp edge",
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form4": {
      "answer": "no",
      "why": [
-      "detail 0.03 mm is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+      "V cut 0.06 mm wide at half its depth (0.13 mm at the surface, 90 degrees open) is under 0.1 mm (2 x the 50 \u00b5m pixel)"
      ],
      "risks": [
-      "a small spot 0.07 mm is under 0.1 mm: a short pin, a tip or a sharp edge",
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form3": {
      "answer": "no",
      "why": [
-      "wire 0.11 mm is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
-      "gap 0.10 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-      "detail 0.03 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+      "V cut 0.06 mm wide at half its depth (0.13 mm at the surface, 90 degrees open) is under 0.17 mm (2 x the 85 \u00b5m pixel)"
      ],
      "risks": [
-      "a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge",
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "a small spot 0.24 mm is under 0.3 mm: a short pin, a tip or a sharp edge",
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "16 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.13 mm wide at half its depth (0.19 mm at the surface, 147 degrees open)"
      ]
     },
     "dws_xfab": {
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "solidscape_s300": {
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "casting: wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "casting: a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+      "casting: wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.24 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
       "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail"
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "mjp_2500w": {
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "casting: wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "casting: a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+      "casting: wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.24 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
       "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail"
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_max2_62": {
      "answer": "no",
      "why": [
-      "wire 0.11 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)",
-      "gap 0.10 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)",
-      "detail 0.03 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+      "V cut 0.06 mm wide at half its depth (0.13 mm at the surface, 90 degrees open) is under 0.124 mm (2 x the 62 \u00b5m pixel)"
      ],
      "risks": [
-      "a small spot 0.07 mm is under 0.124 mm: a short pin, a tip or a sharp edge",
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "b9_core_xl": {
      "answer": "no",
      "why": [
-      "wire 0.11 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-      "gap 0.10 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-      "detail 0.03 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+      "V cut 0.06 mm wide at half its depth (0.13 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
      ],
      "risks": [
-      "a small spot 0.07 mm is under 0.13 mm: a short pin, a tip or a sharp edge",
-      "casting: wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "casting: a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "flashforge_wj530": {
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "casting: wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "casting: a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.32 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+      "casting: wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.24 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
      ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
       "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail"
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     }
    },
    "casting_process": {
     "resin": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [
-      "a small spot 0.07 mm is under 0.2 mm: a short pin, a tip or a sharp edge"
+      "wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ]
     },
     "wax": {
      "answer": "no",
      "why": [
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+      "wall 0.32 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
      ],
      "risks": [
-      "a small spot 0.07 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wire 0.32 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "a small spot 0.24 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
      ]
     }
    },
    "casters": {
     "indutherm_vc500": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1226,14 +1392,12 @@
      "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
     },
     "schultheiss_vpc100": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1241,14 +1405,12 @@
      "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
     },
     "topcast_tvc5d": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1256,14 +1418,12 @@
      "stone_in_place": "no source"
     },
     "galloni_g5": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "flask size not fully published",
       "no maker figure for the thinnest section it fills"
@@ -1272,14 +1432,12 @@
      "stone_in_place": "no source"
     },
     "yasui_k2": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1287,14 +1445,12 @@
      "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
     },
     "italimpianti_fim10": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "flask size not fully published",
       "no maker figure for the thinnest section it fills"
@@ -1303,14 +1459,12 @@
      "stone_in_place": "no source"
     },
     "neutec_j2r": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1318,14 +1472,12 @@
      "stone_in_place": "no source"
     },
     "alexmakina_vacuum": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1333,14 +1485,12 @@
      "stone_in_place": "no source"
     },
     "hasung_vpc": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1348,14 +1498,12 @@
      "stone_in_place": "no source"
     },
     "superbmelt_dm2": {
-     "answer": "no",
-     "why": [
-      "wall 0.19 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wire 0.11 mm is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
-      "wall 0.19 mm is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-      "wire 0.11 mm is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wall 0.32 mm: inside the 0.2-0.4 mm range where the fill depends on the thin area"
      ],
-     "risks": [],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -1365,173 +1513,249 @@
    }
   },
   "weight": {
-   "cast_g": 19.452,
-   "stones_g": 0.561,
-   "total_g": 20.013,
-   "polished_g": 19.014,
+   "cast_g": 18.771,
+   "stones_g": 0.5,
+   "total_g": 19.271,
+   "polished_g": 18.349,
    "polished_g_range": [
-    18.868,
-    19.16
+    18.208,
+    18.489
    ],
    "melt_g": [
-    38.904,
-    42.794
+    37.542,
+    41.296
    ]
   },
   "design": "CB17",
   "version": "lightweight",
   "cast_bodies_pair": 28,
-  "grams_one_earring": 9.73,
+  "grams_one_earring": 9.39,
   "stones_one_earring": {
-   "head: cubic zirconia round 1.35": 3,
-   "head: cubic zirconia round 1.00": 1,
-   "head: cubic zirconia round 0.80": 7,
+   "head: cubic zirconia round 1.20": 4,
+   "head: cubic zirconia round 0.80": 24,
+   "head: cubic zirconia round 0.70": 3,
    "head: cubic zirconia round 1.50": 1,
-   "head: cubic zirconia round 0.70": 2,
-   "head: emerald_cz pear 2.75x1.50": 2,
-   "head: onyx cabochon 2.50x2.00": 3,
-   "head: onyx cabochon 2.00x1.60": 2,
-   "head: cubic zirconia round 0.90": 125,
-   "head: cubic zirconia round 1.20": 6,
-   "pave bar: cubic zirconia round 1.30": 8,
-   "pave drop: cubic zirconia round 2.40": 4,
-   "pave drop: cubic zirconia round 1.30": 4
+   "head: emerald-green cubic zirconia pear 2.50x1.30": 2,
+   "head: cubic zirconia round 0.90": 106,
+   "pave bar: cubic zirconia round 1.55": 8,
+   "pave drop: cubic zirconia round 2.30": 4,
+   "pave drop: cubic zirconia round 1.40": 4,
+   "pave drop: cubic zirconia round 0.80": 8,
+   "pave drop: cubic zirconia round 0.70": 4
   },
   "onyx_inlays_one_earring": 3,
   "proof": {
    "joints": [
     {
      "joint": "panther head > T1.1 polished bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.322,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T1.1 polished bar > T1.2 pave bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -15,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T1.2 pave bar > T1.3 pave drop",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "panther head > T2.1 polished bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.322,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T2.1 polished bar > T2.2 onyx bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.319,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -15,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T2.2 onyx bar > T2.3 pave bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -15,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T2.3 pave bar > T2.4 pave drop",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "panther head > T3.1 long polished bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.323,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T3.1 long polished bar > T3.2 pave bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.325,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -15,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T3.2 pave bar > T3.3 pave drop",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "panther head > T4.1 onyx bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.318,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T4.1 onyx bar > T4.2 pave bar",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -15,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     },
     {
      "joint": "T4.2 pave bar > T4.3 pave drop",
-     "gap_mm": 0.33,
+     "gap_mm": 0.324,
      "linking_number": 1.0,
      "comes_out": null,
-     "swings_free_deg": [
-      -45,
-      45
-     ]
+     "swings_free_deg": {
+      "fore and aft": [
+       -20,
+       60
+      ],
+      "sideways": [
+       -20,
+       20
+      ]
+     }
     }
    ],
-   "smallest_gap_mm": 0.325,
+   "smallest_gap_mm": 0.306,
    "touching": [],
    "single_bodies": [
     1,
@@ -1551,13 +1775,71 @@
    ],
    "clip_to_tassels_mm": 3.0,
    "post_and_clip": "holds, opens, moves"
-  }
+  },
+  "seconds": 917,
+  "peak_memory_gb": 6.46
  },
- "seconds_full_run": 2148,
- "seconds_lightweight_rerun": 1100,
  "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 3,
+  "yes": 0,
+  "of": 3,
   "same_piece": false,
-  "worst_difference": "the head is not the panther: long pointed snout, nose sticking out, no lip line, ragged chin, soft melted ear",
-  "by": "by hand, not the product's judge"
- }
+  "wrong": [
+   [
+    "Muzzle, mouth and chin (WRONG, main)",
+    "Plain polished links at the top of the strands (WRONG, main)"
+   ],
+   [
+    "Panther head modelling (muzzle, mouth, jaw) (WRONG, main)",
+    "Polished metal links of the fringe (WRONG, main)",
+    "Joints between links (WRONG, minor)"
+   ],
+   [
+    "panther muzzle, mouth and jaw (WRONG, main)",
+    "plain polished links at the top of the strands (WRONG, main)"
+   ]
+  ],
+  "weak": [
+   [
+    "Panther head form (skull, brow, cheek) (WEAK, main)",
+    "Diamond pav\u00e9 on the head (WEAK, main)",
+    "Black spots on the head (WEAK, main)",
+    "Ears (WEAK, minor)",
+    "Polished brow and nose line (WEAK, minor)",
+    "Pav\u00e9 collar with angled end link (WEAK, main)",
+    "Black inlay links (WEAK, main)",
+    "Pav\u00e9 links above the drops (WEAK, main)",
+    "Pear-shaped pav\u00e9 drops (WEAK, main)",
+    "Joints between links (WEAK, minor)"
+   ],
+   [
+    "Pav\u00e9 on the head (WEAK, main)",
+    "Green eyes (WEAK, main)",
+    "Polished brow and nose line (WEAK, minor)",
+    "Ear (WEAK, minor)",
+    "Black nose tip (WEAK, minor)",
+    "Pav\u00e9 collar with angled end piece (WEAK, main)",
+    "Black inlaid links (WEAK, main)",
+    "Small pav\u00e9 links above the drops (WEAK, minor)",
+    "Pear-shaped pav\u00e9 drops (WEAK, main)"
+   ],
+   [
+    "pav\u00e9 on the head (WEAK, main)",
+    "polished brow and nose-bridge line (WEAK, minor)",
+    "ear (WEAK, minor)",
+    "pav\u00e9 collar with angled end piece (WEAK, main)",
+    "black inlay links (WEAK, main)",
+    "pav\u00e9 links above the drops (WEAK, main)",
+    "joints between the links (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "Rebuild the plain polished links at the top of every strand: replace the flat straight-cut plates and thin engraved arcs with sculpted, bevelled links with deeply scooped, twisted S-curved ends that flow into the joints. Next, close the gaping, ragged mouth into a short blunt muzzle with a rounded chin.",
+   "Remodel the panther's muzzle and jaw: close the gaping mouth, make the muzzle short, full and blunt with a rounded chin, and smooth the lumpy surface under the pav\u00e9; straight after that, give the flat polished fringe links their curved, twisted ends and bevelled volume.",
+   "re-sculpt the panther's muzzle: close the gaping mouth, remove the ragged protruding lower jaw, and give it a full rounded muzzle and chin under smooth, even pav\u00e9. Next, reshape the flat plain links with bevelled faces and deep S-shaped scooped ends."
+  ]
+ },
+ "seconds_note": "the finished head was read from a file; building it takes 28 to 37 minutes more"
 }

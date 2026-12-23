@@ -32,6 +32,7 @@ from PIL import Image, ImageDraw
 import detail_metrics
 import factory_notes
 import gem_weight
+import needles
 import printers
 import rays
 
@@ -677,6 +678,7 @@ def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
     for _ in range(rounds):
         rep['rounds'] += 1
         out, fl = flip_needles(snap_weld(mesh))
+        out = needles.collapse(out, DEGENERATE_MM2)[0]  # what a flip has to leave
         rep['flips'] += fl
         if not stl_ok(stl_topology(out), STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
                 manifold3d.Error.NoError:

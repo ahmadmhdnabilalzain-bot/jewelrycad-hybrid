@@ -18,7 +18,8 @@ USER_AGENT = 'photo-bank-research/1.0'
 #   Met: at most 80 requests a second (metmuseum.github.io). Cleveland: no limit stated (openaccess-api.clevelandart.org).
 #   Wikimedia: a client without contact details gets about 10 requests a minute, concurrency 1
 #   (mediawiki.org/wiki/Wikimedia_APIs/Rate_limits).
-INTERVAL_SECONDS = {'commons.wikimedia.org': 10.0, 'upload.wikimedia.org': 10.0}
+INTERVAL_SECONDS = {'commons.wikimedia.org': 10.0, 'upload.wikimedia.org': 10.0,
+                    'thumb.wikimedia.org': 10.0}
 DEFAULT_INTERVAL_SECONDS = 1.0
 RETRIES = 3
 LONGEST_WAIT_SECONDS = 120.0
@@ -98,7 +99,8 @@ def licence_allowed(licence: str) -> bool:
     name = ' '.join(licence.lower().replace('-', ' ').split())
     if name in ('cc0', 'cc0 1.0', 'public domain', 'pd', 'pdm 1.0'):
         return True
-    return re.fullmatch(r'cc by(?: \d\.\d)?(?: [a-z]{2})?', name) is not None
+    # A country code is allowed only after a version: without one, 'sa', 'nc' and 'nd' would read as countries.
+    return re.fullmatch(r'cc by(?: \d\.\d(?: (?!sa|nc|nd)[a-z]{2})?)?', name) is not None
 
 
 def _plain(text: str) -> str:

@@ -39,6 +39,23 @@ def test_stones_are_zirconia_unless_they_say_otherwise():
     assert versions.stones_grams([named], 'cz') == versions.stones_grams([named], 'diamond')
 
 
+def test_a_lighter_version_keeps_the_stones_of_the_standard():
+    row = [export.Stone('round', (1.2,), (i * 1.5, 0, 0)) for i in range(4)]
+    assert versions.stones_changed(row, row[::-1]) is None and versions.stones_changed([], []) is None
+    nudged = [replace(row[0], position=(0.02, 0, 0)), *row[1:]]
+    assert versions.stones_changed(row, nudged) is None
+    assert '3 stones, the standard 4' in versions.stones_changed(row, row[:3])
+    assert 'has no twin' in versions.stones_changed(row, [replace(row[0], position=(0, 0.3, 0)), *row[1:]])
+    assert 'has no twin' in versions.stones_changed(row, [replace(row[0], size_mm=(1.1,)), *row[1:]])
+    piece = replace(band(10.5, 4.0), stones=row)
+    try:
+        versions.lightweight(piece, {'castable': True}, 'unused', lighter=replace(piece, stones=row[:3]))
+    except ValueError as e:
+        assert 'reuse the layout' in str(e)
+    else:
+        raise AssertionError('another set of stones was taken as the lighter version')
+
+
 def test_a_thin_band_is_one_version_with_the_reason(tmp):
     rep = versions.two_versions(band(9.9, 2.5), tmp)
     assert rep['standard']['castable'], rep['standard']['failing']
@@ -74,6 +91,32 @@ def test_a_heavy_band_gives_a_lighter_signed_version(tmp):
         assert list((tmp / name).glob('*.stl')) and list((tmp / name).glob('*.3dm')), name
     out = trimesh.load(rep['lightweight']['files']['stl'])
     assert out.is_watertight and np.allclose(np.ptp(out.bounds, 0), np.ptp(piece.metal.bounds, 0), atol=0.05)
+
+
+def test_the_lighter_version_is_judged_with_its_own_set_claws(tmp):
+    """The gold taken out of the metal is taken out of the form with the claws pushed over too; what they add stays."""
+    piece = band(10.5, 6.0)
+    claw = trimesh.creation.box((1, 1, 1), trimesh.transformations.translation_matrix((0, 0, 10.9)))
+    piece = replace(piece, as_set=trimesh.boolean.union([piece.metal, claw], engine='manifold'))
+    lighter = band(10.0, 6.0).metal
+    kept = (versions.lighter_metal, versions.checklist.sign_off)
+    seen = []
+
+    def sign_off(metal, *_, as_set, **__):
+        seen.append((metal, as_set))
+        return {'castable': False, 'failing': ['stop here'], 'grams': 1.0}
+
+    try:
+        versions.lighter_metal = lambda p: (lighter, {'strategy': 'test', 'saved_pct': 10.0})
+        versions.checklist.sign_off = sign_off
+        (tmp / 'lightweight').mkdir()
+        versions.lightweight(piece, {'castable': True}, tmp)
+    finally:
+        versions.lighter_metal, versions.checklist.sign_off = kept
+    (metal, as_set), = seen
+    assert metal is lighter
+    extra = piece.as_set.volume - piece.metal.volume
+    assert abs(as_set.volume - lighter.volume - extra) < 0.02 * lighter.volume, (as_set.volume, lighter.volume, extra)
 
 
 if __name__ == '__main__':

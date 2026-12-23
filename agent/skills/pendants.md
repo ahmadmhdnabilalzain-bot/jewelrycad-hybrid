@@ -56,6 +56,10 @@ Mistakes already made:
   be held gets 0.1 mm smaller and is tried again. It is never left out in silence.
 - A grain holds only when it stands over the crown: 0.12 mm over the edge, top 0.2 mm or more above the girdle. With 0.08 mm
   the sign-off found one stone in ten not retained.
+- **No plain metal between the stones.** After the holding grains, `fillers(...)` raises smaller ones shoulder to shoulder in
+  what is still bare, 0.9 of a diameter apart so that they fuse. Hundreds of them add fine crevices: ask
+  `machines.too_fine` and the full machine table again, because a printer can drop out.
+- **Stones level:** seat plane at `girdle_level('round', d) + 0.02` under the skin, beads of `pave_bead_height(d)`.
 - **Keep-out distances are not the shapes.** Give the stones their own distance for "stay out of this cup or groove"; when it
   shares a name with the shape's field, the cup is filled with metal.
 - **Hollow** by the same smooth skin moved in by the wall, thicker behind a deep groove or a set stone, open downwards
@@ -63,10 +67,26 @@ Mistakes already made:
 - **Drops move.** Closed eye through closed staple, 0.6 mm wire, 1.24 mm inside, so 0.32 mm free all round. On a ring of drops
   check the inner corners of the neighbours' bezels too: they meet long before the fronts do. Give `sign_off` an
   `assembly` (parts, bought pin, links): it proves that nothing touches and nothing comes away.
+- **Look at the links again in the lightweight version.** A wider bore behind the collar cut the inner leg of every staple
+  open. The front looked the same and only `holds:` in the sign-off said it. Give the whole staples back after the hollow is
+  cut. `cad.bracelets.check.link_failures(piece.assembly)` tells it in minutes, before the long sign-off.
+- **Show the drops' faces.** Readers call a deep bezel a drum: a cup of 1.05 mm was enough for a 3 mm stone. Turn the side
+  drops towards the eye as they hang in the photo; their staples stay square to the collar.
 - **Hanging:** the loop goes over the centre of mass in depth, or the face nods. Check it with `pendant_hang`.
 - **Clip bail:** body and gate with three knuckles, 0.3 mm free everywhere, a bought pin. Its spring or snap is not cast.
-- **Spikes** are round stones set upside down: table on the metal, point out, held by tall grains.
-- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
+  Seen from the front it shows only a thin seam and two pin heads: put the pivot behind the front face, the tongue on the
+  gate, the cheeks on the body. A gate that folds inwards ends UNDER the body, on a slant its own swing clears. A lap the
+  other way round looks the same closed and does not open: sweep the gate over its angles after every change.
+- **Spikes:** long ones are cones of their own, laid in as `Piece.fills`. A round stone set upside down is too stubby.
+- **A height field with a hard edge tears the skin** into saw teeth. Smooth the drawn field by about one marching step first.
+- **Behind a deep bed (an eye, a nose) the wall gets thin** where the hollow does not know the bed: thicken it there.
+- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material='ruby_cz')` ([page](colour_and_finish.md)).
+- **Mixed pavé that readers accept:** click the large stones one by one, carry the same large sizes round the turned side,
+  and let `bench.pave` fill only what stays open, with two or three small sizes. Even small stones were named wrong by two
+  readers of three; the mixed coat passed all three with fewer stones (190 against 225). `pave.SQUEEZE_MM` at half its 0.30
+  keeps the fillers from pushing the large ones apart; at 0 the rows get holes. A field's least size decides how many come.
+- **Girdles too close are only a line in `report['problems']`** ("two girdles are 0.031 mm apart"); the sign-off does not
+  refuse them. Take the smaller stone of every pair under 0.05 mm out before the beads are set; grains fill its place.
 - **Hundreds of coarse grains fail the whole piece.** The detail check looks at the 95th percentile, and grains are most of the
   curved skin. Turn each pin as one profile: 24 sides, 9 degrees a step over the dome, no seam between pin and dome.
 - Merge facets at 0.0005 mm: at 0.002 mm the skin's facets grew past the printer's 0.1 mm.
@@ -81,19 +101,74 @@ Mistakes already made:
   inside the gold look the same as cloth.
 - **`belly` gives each lock its own roundness.** Heights at the seams decide which lock lies over which; one photo does not
   tell them, so write them down as decisions.
-- **`scales` reads a hundred petals or leaves**: place, size and direction from the photo, a clean dome as form. Clicked
-  flower hearts turn the petals round them into flowers. Never carve the photo's brightness itself: that is noise in gold.
+- **Petals and flowers: `bench.petal_field`, each one placed as a form.** Reading them off the photo's light and dark
+  (`scales`) gave loose round pebbles, and three of three readers refused the piece for that alone. What reads as a flower:
+  pointed ovals (half width .30 of the length) round a small sunk heart, clicked on the photo with the way each petal
+  points. A few whole flowers lie a layer higher than the rest. Curls: `rows` along the traced middle, half width .235.
+- **Judge relief on the matt view, not on the coloured one.** A painted flower can look right while its form is a pebble.
+- **A face in a height map:** few height points for the broad form, a formula for a plane (the cheek), then only the
+  features with an edge. A hundred points set on the photo's highlights gave a rippled cheek and a crumpled eye, and readers
+  failed the piece for the eye alone: a highlight is a slope, not a height. Trace on a pixel grid over the enlarged photo.
+- **A face in profile has a profile eye.** From the side it is a small wedge: the lid hangs from the brow, slants down to one low
+  point and ends there, close by the bridge of the nose. An almond with a line all round it is an eye seen from the front;
+  two readers failed the piece for it. Build masses that meet (forehead over the lid, nose, hollow beside it, cheek), and only
+  then the few edges: lid, wing, lips. Brow, wing and lips laid on as strokes look like bars stuck on a mask.
+- **Shadow:** the matt view's lamp stands 15 degrees high, so a step hides 3.7 times its height; a brow 0.2 mm proud darkens
+  the first 0.7 mm under it. The photo's black socket is mostly patina: paint it. Preview the height map with cast shadows from
+  both sides, enlarged beside the same crop of the photo, before meshing.
+- **Check the face with `bench.face`** (mesh the face's part of the map, `figure.see`, traced creases and the cheek's
+  plane; landmarks say nothing when the build stands on the photo's own pixels). A brow found 93 % beside a chance of 85 %
+  proves little: folds lie close together there, so look at the overlay. `bench.warp` is for clay, not for height maps.
+- **Straps that meet:** take the highest of all their fillets first, then lay the straps. One after another, each fillet
+  lifts the strap before it into a lump at the joint. A strap has a flat top and a changing width; a tube reads as wire.
+- **A pool of clear enamel** lies level and sunk, with a scalloped edge where petals reach in; its bank carries the petals'
+  colour. Rippled, or following the slope of the lock, or swelling, it mirrors a lamp and turns grey in the picture.
+- **Enamel that runs:** one body with a colour at every vertex, named `enamel_painted`. Nine tones in nine bodies show steps.
 - **Even wall:** `under` measures it square to the skin. A back that is only "front minus 0.6" is too thin on slopes.
-- **Ring beside the centre of mass:** the wall may grow towards the ring's side. `pendant.tilt` turns the whole casting about
-  the ring's crest; a ring that is loose in a hook lets the body turn about the hook instead, which hangs further off. Work
-  that angle out yourself and report it.
+- **Ring beside the centre of mass:** let the wall grow towards the ring's side, late and steep (thin for most of the way,
+  thick at the far end): that moves the centre further per gram than an even slope. `pendant.tilt` turns the whole casting
+  about the ring's crest; a ring that is loose in a hook lets the body turn about the hook instead, which hangs further off.
+  Work that angle out yourself (the wire rests at the highest place its centre can reach in the opening) and report it.
 - **Bail of a leaning ring:** give the point under the ring's crest, not its middle, or the chain is tested against its flank.
 - **A loose ring cast in place:** scan its clearance to every body (0.3 mm or more) before the long run. A squarer oval clears
   more than an ellipse of the same size.
 - **Enamel over relief:** lower the gold by the cell depth, divided by the slope, and let `tiles` fill between the two maps,
-  one body per tone. Cells of 0.25 mm are encrusted enamel, not champleve: say that a test firing comes first.
+  one body. Cells of 0.25 mm are encrusted enamel, not champleve: say that a test firing comes first.
 - **Lightweight version** is the same build with a thinner wall: `versions.two_versions(piece, out, lighter=...)`.
 - **No switch in a height map.** A rim that was turned off inside a circle round an opening left a 0.14 mm fin on the circle;
   the machines table refused the light version. Measure the distance with that opening filled instead.
 - Round the edge between side and back (0.16 mm): the sharp one failed the detail gate.
 - Run one heavy job at a time: a render beside other builds of this size ran the machine out of memory.
+
+## A hanging figure on baroque pearls (rehearsal_r2)
+
+- **Split by part.** One frame file (origin, scale from the ordered height, `Parts`: metal, cuts, fills, findings), one module
+  per part, one `build.py`. The parts can then be built side by side.
+- **A baroque pearl** is a domed slab over its traced outline (`Pillow` in `pieces/rehearsal_r2/body.py`): the pearl is a
+  fill, its seat a cut 0.06 mm larger, a cast peg holds it. A drop pearl on a bought pin is a fill held by the finding.
+- **Lay the plumage with `bench.feathering` from the start.** Cells cut by colour read as blobs: three of three readers named it.
+- **A head made of one pearl still needs its beak and brow** as forms of their own; a smooth ball with a knob reads as a button.
+- **Plumage that reads as feathers** (rehearsal_r2; short upright leaves read as polka dots to every reader): leaves at least
+  twice the row pitch long and a little wider than the column pitch (24 x 56 px on 22 x 27), `rows(flow=flow_along(strokes))` with
+  strokes drawn root to tip down the photo, `lift` about 0.35 mm, `rim_mm` 0.18, colours read at each leaf's open part,
+  `None` for the gold fringe, `back=` for the far side. The bird's step takes about 150 s and 5 GB: run no other heavy job beside it.
+- A spare block over the perch also swallowed the tail behind it: spare the parts themselves, then look at the front.
+
+## A flat plate with openings (`bench.flat_plate`)
+`flat_plate(outline, thickness, holes=(...), round=.2)`: traced (x, y) loops in mm, both faces' edges rounded. It refuses
+a sheet or web under 0.5 mm (filigree sheet: `floor=.25`) and an opening under 0.4 mm. Domed or blended into other metal:
+use `bench.prism.Prism` with `bench.forms`. Test: `engine/bench/test_flat_plate.py`.
+
+## The pin of a brooch (`bench.pin_catch`)
+
+Its first page shows the run and names the source of every number. Test: `engine/bench/test_pin_catch.py`.
+
+1. **Finish the back first**, then `closure(host)`, `fit(host)`, and `failures(metal)` on the finished casting. It swings the
+   stem to 90 degrees and names the part and the angle where something is in the way.
+2. **Only the two pads are cast.** Joint, rivet, stem and catch are bought: `findings=c.findings()` puts them in the 3DM,
+   `c.bought` is the order. Say in the remarks: solder joint and catch in line, rivet the stem in last, away from the heat.
+3. **Place.** Without `at` the pin lies 1 mm over the centre of weight, so the brooch does not tip forward. The back must be
+   26.4 mm long along the pin (shortest pin back 25.4, 0.5 at each end); a shorter one is refused with the missing number.
+4. **Measure the bought joint and catch** before casting: no source gives their sizes, the drawn ones are stand-ins.
+5. **On a hollow back the pads become posts** (`dims['pad_tallest']`): 5 mm posts in a 0.6 mm dome gave two masses that need
+   their own feeder. Move the pin nearer the rim or a rib, or give the feeders' places in the remarks.

@@ -2,24 +2,390 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 3 masses need their own feeder (0 severe); 19 abrupt thick-to-thin steps"
+  "casting: flow: 3 masses need their own feeder (0 severe); 23 abrupt thick-to-thin steps"
  ],
- "grams": 0.812,
- "faces": 61988,
+ "grams": 0.909,
+ "findings": [
+  "chain_left",
+  "chain_right"
+ ],
+ "remarks": [],
+ "faces": 214908,
  "size_mm": [
   8.81,
   6.62,
-  4.35
+  5.38
  ],
+ "stone_plan": {
+  "stone_type": "cz",
+  "cast_in_place": false,
+  "problems": [],
+  "rows": [
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     6.5,
+     6.5
+    ],
+    "count": 1,
+    "setting": "prong",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "90 degree bearing bur, about 0.4 x stone (SPB-015, SPB-017), a third into each prong (SPB-002)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   }
+  ],
+  "steps": [
+   "print resin",
+   "invest",
+   "burnout",
+   "cast",
+   "clean and pre-polish",
+   "set stones (setter)",
+   "final polish"
+  ],
+  "notes": [
+   "setter-set by choice",
+   "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+  ]
+ },
  "files": {
   "stl": "N5_piece_18R_v1_mm.stl",
   "3dm": "N5.3dm",
   "pdf": "N5_spec.pdf",
   "manifest": "N5_manifest.json"
  },
- "judged": {
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 0.803,
+    "at": [
+     0.98,
+     -2.84,
+     -2.21
+    ]
+   },
+   "wire": {
+    "mm": 0.549,
+    "at": [
+     4.03,
+     2.31,
+     -0.0
+    ]
+   },
+   "gap": {
+    "mm": 1.166,
+    "at": [
+     -0.54,
+     2.32,
+     -0.67
+    ]
+   },
+   "detail": {
+    "mm": 0.604,
+    "at": [
+     -3.87,
+     2.53,
+     0.0
+    ]
+   },
+   "spot": {
+    "mm": 0.549,
+    "at": [
+     4.03,
+     2.31,
+     -0.0
+    ]
+   },
+   "size_mm": [
+    8.8,
+    6.62,
+    5.38
+   ],
+   "cut": null,
+   "unmeasured_cuts": []
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "dws_xfab": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   },
+   "wax": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   }
+  }
+ },
+ "weight": {
+  "cast_g": 0.909,
+  "stones_g": 0.337,
+  "total_g": 1.246,
+  "polished_g": 0.889,
+  "polished_g_range": [
+   0.882,
+   0.895
+  ],
+  "melt_g": [
+   1.818,
+   2.0
+  ]
+ },
+ "lightweight_reason": "no lighter safe option than recommended",
+ "hand_verdict": {
   "same_piece": false,
   "worst_difference": "claws read as faceted pyramids where the photo's are smooth and rounded; the two chain eyes stand proud of the head",
   "by": "a fresh agent session by hand, not the product's judge"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": null,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "Shape of the four claw tips (WRONG, main)",
+    "Chain attachment at the upper corners (WRONG, minor)"
+   ],
+   [
+    "Four corner claws, shape of the tops (WRONG, main)",
+    "Chain attachments at the upper left and right corners (WRONG, minor)",
+    "Chain links (WRONG, minor)"
+   ],
+   [
+    "Shape of the four claw tips (WRONG, main)",
+    "Chain attachment at the upper corners (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "Lower corner posts, front to underside (WEAK, main)",
+    "Inward feet at the bottom (the C-shaped sides) (WEAK, main)",
+    "Chain links (WEAK, main)"
+   ],
+   [
+    "Lower front legs of the head (below the two bottom claws) (WEAK, main)",
+    "Inward feet and the gap at the bottom centre (C-shaped sides) (WEAK, main)",
+    "Edges and surface finish of the head (WEAK, minor)"
+   ],
+   [
+    "Lower corner legs, front and underside (WEAK, main)",
+    "Inward feet of the C-shaped sides (WEAK, main)",
+    "Chain links (WEAK, main)",
+    "Edge finish of the head (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "Reshape the four claw tips: remove the faceted pyramids and their ridges and make smooth, domed claws that narrow in a rounded beak curving down onto the stone.",
+   "the four claw tops: remove the pyramid points and ridges and make each a smooth, softly domed claw sweeping down to a rounded tongue on the stone, with the lower two rolling over a curved shoulder into the front legs.",
+   "Reshape the four claw tips: remove the pyramid points and ridges and make each a smooth, softly domed, rounded tongue curving down onto the stone."
+  ],
+  "build": "231bca9f758d"
  }
 }

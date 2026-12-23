@@ -1,10 +1,22 @@
-CB06 ring, US 7 (decided), 18k white, 28.6 g as cast, a heavy piece. Castable; judged not the same piece (3 of 3). Outline against the photo 0.965.
-1. Read from the photo: a paved skull with two sockets, nose and two rows of teeth; a snake in three passes, its head on the brow; a carved coral skull; a plain shank.
-2. Stones: 216 read one by one on the enlarged photo before any count was seen; 244 built, inside the allowed 43. Two layouts with more small fillers (285 and 261 stones) were over; the smallest filler (1.0 mm) and the bare band at the outline were chosen after that, the reading was not changed.
-3. Pave: bench.pave from the clicked stones, white 1.25, pink 1.2, down to 1.0 mm, 0.10 mm between girdles. The chin's row and the narrow wall beside the left socket take 1.1: no room for more with 0.35 mm of metal behind.
-4. Coral: cut flats, sockets and lines drawn off the photo, filled with cold black lacquer; cemented on its peg last.
-5. Colour: ruthenium plate over all but the finger hole, black in the sockets, the nose and between the teeth. The orange and the gunmetal are measured on the photo and are two names added for this build only (render/library.py, bench/finish.py), not committed.
-6. Casting: one shell round a hollow open to the finger; 3 masses want their own feeder, one patch of thin metal passes with a note. All ten casters say yes, six of ten printers; the others name a 0.10 mm gap.
-7. Worst differences: the skull's stones do not lie in the photo's close, even rows, and smooth bare metal shows between them; the fine black cuts between the photo's stones are missing.
-8. Also: the chin is a straight bar where the photo's is curved; the cheeks' lower edge is bare; the snake's head is small and its snout plain; the coral is flatter and duller than the photo's.
-9. Decided: stone size sets the scale; the hidden back is polished. No lightweight version was made.
+# CB06: figurative ring, pave skull, snake, carved coral skull
+Run: `build.py <photo> <out folder>`, photo to STL; the main steps say why they are so and what failed before.
+Castable, 30.6 g, nothing failing, outline overlap 0.964; 254 stones with the 2 eyes (216 read off the photo, within the tolerance of 43).
+Snake down the skull's right side: a field of its own, seven 1.25 mm stones on its middle, six of 0.9 on its outer edge.
+Upper left coil: two rows down its face. Eye rings: dark, 0.40 mm, the thinnest wall the collet allows.
+Teeth: one barrel, sunk along the traced lines. Face lines: all pass but the gum line, 0.17 / 0.45 mm (half / nine tenths within).
+Chin: seven stones on a flat-fronted band. Beads get small feet before the crevices are closed; none is left.
+Still differs: skull rows less even, small filler stones; thin bare strip inside the snake's right run; simpler coral; no septum in the nose.
+Also: shank too shiny, teeth too bright.
+Advice left by the check: 7 masses want their own feeder, 281 abrupt thick-to-thin steps, 1 thin patch above the fail floor.
+
+## Next
+State: DONE. Passed the card 3 of 3 (agent/JUDGE.md). Standard 30.6 g and lightweight 29.0 g, both castable; sign_off.json holds both.
+Named WEAK by all three readers, for a later round: coral skull planes soft, skull pave without clear rows, teeth flat, bare rim round the jaw, shank too parallel, snake head blunt.
+Right-side body fix that worked: fuller body against the cranium, seven 1.25 mm stones down its middle, six 0.9 mm on the outer edge.
+Camera: 798 px photo, lens 30 deg above the finger's plane, centre (406, 545) px, focal 38000 px at 2000 mm; `judging.pack` refines it.
+Sizes: US 7 (bore 17.35 mm); white stones 1.3 mm (read 1.25), pink 1.25 (read 1.2), rows down to 1.0, 0.9 and 0.8 only beside a rim.
+Counts: 216 read off the photo (+-43), 252 pave built + 2 eyes, of them 211 laid as read and the rest fillers.
+Tried, did not work: `clay.carve` for the teeth (cuts crossed as scratches, ridge sank); two layouts of 285 and 261 stones (over the count); pave.py alone on the slits under beads (needs feet under the beads first); `grains='round'` (crevices do not converge).
+Lightweight: `open_back` (channel inside the shank, scoops on the finger side, wall 0.6, rail 1.0), saves 5.2 %. Plain `bench.versions.two_versions` showed the channel through the skull's nose as bars, so that patch of the shank is left alone; the tool does not compare pictures. Have the caster look at the scoop rims.
+Next: only if wanted, the WEAK points above. build.py waits outside git for the owner's decision.
+Running: nothing.

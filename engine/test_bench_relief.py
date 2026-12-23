@@ -183,8 +183,80 @@ def test_a_wrong_order_is_refused():
     raises('off the chart', relief.laid, trimesh.creation.box((12, 12, 4)), Flat(2.2), Motif((field,)))
 
 
+def refusals(f, *a, **k) -> list[str]:
+    """The faults of one refusal, a line each."""
+    try:
+        f(*a, **k)
+    except ValueError as e:
+        head, *rest = str(e).split('\n- ')
+        assert not rest or head == f'{len(rest)} refusals:', e
+        return rest or [head]
+    raise AssertionError('a refusal was expected')
+
+
+def named(found, *words) -> None:
+    """Exactly these faults, one for each word, and no other."""
+    assert len(found) == len(words) and all(any(w in f for f in found) for w in words), '\n'.join(found)
+
+
+def test_every_fault_is_named_in_one_refusal():
+    motif = Motif(
+        (Level('field', disc(5), 0), Level('pit', disc(2), -.2, edge=.3),
+         Level('p', disc(1, at=(3.2, 0)), -.4), Level('q', disc(.7, at=(3.9, 0)), -.4)),
+        (Stroke('a', [(-1, 0), (1, 0)], [.3, .5, .3], .4),
+         Stroke('b', [(-3, .5), (-1, .5)], .4, .4),
+         Stroke('c', [(0, -3), (0, -7)], .4, .4, on='field'),
+         Stroke('d', [(-1, -1), (1, -1)], .4, .4, 'star'),
+         Stroke('e', [(-1, 3), (1, 3)], .4, -.3, over=('a',)),
+         Stroke('f', [(-1, 3.8), (1, 3.8)], .4, .4, over=('a', 'gone')),
+         Stroke('g', [(-1, -3.5), (1, -3.5)], .4, .4, on='moat')))
+    named(refusals(relief.plaque, Finger(3), motif, step=.05),
+          'level pit: edge 0.3', 'levels p and q overlap', 'stroke a: 3 values of width for 2 points',
+          "stroke b crosses the edge of ['pit']", 'stroke c runs out of the field field', "stroke d: section 'star'",
+          'stroke e: a groove climbs over nothing', "0 things named 'gone'", "0 things named 'moat'",
+          'at most half the way round the finger')
+
+
+def test_the_metal_the_depth_and_the_dishes_are_refused_together():
+    motif = Motif((Level('field', disc(3), 0), Level('pit', disc(2), -.6)), (Stroke('a', [(0, 0), (5, 0)], .4, .4, on='pit'),))
+    block = trimesh.creation.box((12, 12, 4))
+    named(refusals(relief.laid, block, Flat(2.2), motif, below=.5),
+          'stroke a runs out', 'leaves no floor under it', 'off the chart')
+    named(refusals(relief.plaque, Flat(), Motif((), (Stroke('a', [(0, 0), (1, 0)], .4, .4, 'star'),))),
+          'strokes alone', "section 'star'")
+    named(refusals(relief.dished, block, Flat(2), (relief.Dish(n, (0, 0), (.2, .2), .5) for n in ('one', 'two'))),
+          'dish one', 'dish two')
+
+
+def test_an_earlier_fault_is_not_reported_twice():
+    line = (Stroke('a', [(-1, 0), (1, 0)], .4, .4),)
+    bowtie = [(-4, -4), (4, 4), (4, -4), (-4, 4)]
+    named(refusals(relief.plaque, Flat(), Motif((Level('field', bowtie, 0), Level('pit', disc(2), -.4)), line)),
+          'level field: its outline crosses itself')
+    field = Level('field', disc(4), 0)
+    named(refusals(relief.plaque, Flat(), Motif((field, Level('trench', disc(2), -.6),
+                                                 Level('top', disc(1, at=(1.8, 0)), 0)))), 'trench and top overlap')
+    crossing = (Stroke('a', [(0, -2), (0, 2)], -1, .4), Stroke('b', [(-2, 0), (2, 0)], .4, .4, over=('a',)))
+    named(refusals(relief.plaque, Flat(), Motif((field,), crossing)), 'stroke a: widths over 0')
+    out = Stroke('a', [(0, 0), (6, 0)], .4, .4)
+    named(refusals(relief.plaque, Flat(), Motif((field,), (out,))), 'runs out of the field')
+
+
 def test_a_shadow_gives_the_depth():
     assert np.isclose(relief.depth_from_shadow(1.0, 45), 1.0) and np.isclose(relief.depth_from_shadow(2.24, 15), .6, atol=.01)
+
+
+def test_a_dish_is_deepest_in_the_middle_and_has_its_size():
+    plate = trimesh.creation.box((10, 10, 4))
+    cut = written(relief.dished(plate, Flat(2), [relief.Dish('sun', (1.0, -0.5), (1.6, 1.1), 0.7)]))
+    at = [(1.0, -0.5), (1.8, -0.5), (2.5, -0.5), (2.7, -0.5), (1.0, 0.5), (1.0, 0.7)]
+    h = relief.skin_height(cut, Flat(2), at)
+    assert cut.is_watertight and len(cut.split()) == 1
+    assert np.isclose(h[0], -0.7, atol=0.01), h                  # the asked depth, in the middle
+    assert h[0] < h[1] < h[2] < 0, h                             # dished, not a flat floor
+    assert np.isclose(h[3], 0, atol=0.005) and np.isclose(h[5], 0, atol=0.005), h     # outside the oval: the face
+    assert h[4] < -0.05, h
+    raises('deeper than it is wide', relief.dished, plate, Flat(2), [relief.Dish('pit', (0, 0), (0.2, 0.2), 0.5)])
 
 
 if __name__ == '__main__':

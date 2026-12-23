@@ -1,0 +1,170 @@
+"""The reading: what the agent saw on the photo, in the names of the vocabulary. The design brief is made from it.
+
+    kind: ring.halo                 # an id of taxonomy.yaml piece_types, or only the family (`brooch`) when no id fits
+    worn: on the ring finger
+    metal: 18k yellow
+    size: US 7                      # or `not given`
+    elements:
+      - {name: head.halo, count: 1, technique: pave.bead_set, role: main, stones: 16}
+      - {name: not in the vocabulary, words: knotted silk cord, count: 1, technique: plain, role: minor}
+    questions: ['is the back of the head open?']
+
+`name` is an id of the vocabulary (a part, or a motif, technique or style), `technique` a vocabulary id or one of the
+`constructions` of agent/brief_map.yaml, `stones` how many stones that element holds (left out: none).
+"""
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from . import safe_yaml, vocabulary
+from .know import ROOT
+
+BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
+OUTSIDE = 'not in the vocabulary'
+ROLES = ('main', 'minor')
+LONGEST_FIELD = 200
+MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
+REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
+OPTIONAL = ('questions',)
+ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
+ELEMENT_OPTIONAL = ('words', 'stones')
+
+
+class ReadingError(ValueError):
+    """Says what is wrong with the reading file, where, and what would be right."""
+
+
+@dataclass(frozen=True)
+class Element:
+    name: str                       # vocabulary id, or OUTSIDE
+    words: str                      # the reader's own words, for an element outside the vocabulary
+    count: int
+    technique: str
+    role: str
+    stones: int = 0
+
+    @property
+    def said(self) -> str:
+        return f'{self.words} ({OUTSIDE})' if self.name == OUTSIDE else self.name
+
+
+@dataclass(frozen=True)
+class Reading:
+    kind: str
+    worn: str
+    metal: str
+    size: str
+    elements: tuple[Element, ...]
+    questions: tuple[str, ...] = ()
+
+    @property
+    def family(self) -> str:
+        return self.kind.split('.')[0]
+
+    @property
+    def stones(self) -> int:
+        return sum(e.stones for e in self.elements)
+
+
+def constructions() -> dict:
+    return yaml.safe_load(BRIEF_MAP.read_text(encoding='utf-8'))['constructions']
+
+
+def _fields(given, required, optional, where: str) -> dict:
+    if not isinstance(given, dict):
+        raise ReadingError(f'{where}: must be a mapping of {", ".join(required)}')
+    missing = [k for k in required if given.get(k) in (None, '')]
+    unknown = [k for k in given if k not in (*required, *optional)]
+    if missing or unknown:
+        raise ReadingError(f'{where}: missing {missing}, unknown {unknown}; the fields are {[*required, *optional]}')
+    return given
+
+
+def _scalar(value, where: str, field: str) -> str:
+    """One plain line of text: a job's file may not smuggle structure or a long text into a brief or a message."""
+    if not isinstance(value, (str, int, float)) or len(str(value)) > LONGEST_FIELD:
+        raise ReadingError(f'{where}: {field} must be one text of at most {LONGEST_FIELD} characters')
+    return str(value)
+
+
+def _known(name: str, among: dict, extra: tuple, where: str, what: str) -> str:
+    if name in among or name in extra:
+        return name
+    near = ', '.join(vocabulary.nearest(name, among)) or 'none close'
+    raise ReadingError(f'{where}: {name!r} is no {what} of the vocabulary; nearest: {near}. If the vocabulary really has '
+                       f'no name for it, write `{OUTSIDE}` and say it in `words`.')
+
+
+def _whole(value, least: int, where: str, what: str) -> int:
+    if type(value) is not int or value < least:
+        raise ReadingError(f'{where}: {what} must be a whole number of {least} or more, not {value!r}')
+    return value
+
+
+def _element(given, where: str) -> Element:
+    f = _fields(given, ELEMENT_REQUIRED, ELEMENT_OPTIONAL, where)
+    name = _known(_scalar(f['name'], where, 'name'), vocabulary.parts(), (OUTSIDE,), where, 'part')
+    if name == OUTSIDE and not f.get('words'):
+        raise ReadingError(f'{where}: an element outside the vocabulary needs `words` saying what it is')
+    technique = _known(_scalar(f['technique'], where, 'technique'), vocabulary.parts(), (OUTSIDE, *constructions()), where, 'technique')
+    if f['role'] not in ROLES:
+        raise ReadingError(f'{where}: role must be one of {list(ROLES)}, not {f["role"]!r}')
+    return Element(name, _scalar(f.get('words', ''), where, 'words'), _whole(f['count'], 1, where, 'count'), technique, f['role'],
+                   _whole(f.get('stones', 0), 0, where, 'stones'))
+
+
+def _not_too_many(items: list, what: str, source: str) -> None:
+    if len(items) > MOST[what]:
+        raise ReadingError(f'{source}: {len(items)} {what}, at most {MOST[what]}')
+
+
+def parse(data, source: str) -> Reading:
+    f = _fields(data, REQUIRED, OPTIONAL, source)
+    kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
+    if not isinstance(f['elements'], list) or not f['elements']:
+        raise ReadingError(f'{source}: elements must be a list with at least one element')
+    _not_too_many(f['elements'], 'elements', source)
+    elements = tuple(_element(e, f'{source}: element {n} ({e.get("name", "?") if isinstance(e, dict) else "?"})')
+                     for n, e in enumerate(f['elements'], 1))
+    questions = f.get('questions') or []
+    if not isinstance(questions, list):
+        raise ReadingError(f'{source}: questions must be a list')
+    _not_too_many(questions, 'questions', source)
+    worn, metal, size = (_scalar(f[k], source, k) for k in ('worn', 'metal', 'size'))
+    return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions))
+
+
+# the order's kind is one of checklist.Order.kind; it has no brooch, which is ordered and built as a pendant
+ORDER_FAMILIES = {'ring': ('ring',), 'bracelet': ('bracelet',), 'necklace': ('necklace',), 'earrings': ('earring',),
+                  'pendant': ('pendant', 'brooch')}
+
+
+def differences(reading: Reading, order_kind: str, built: tuple, photo_stones: int) -> list[str]:
+    """Where the piece is not what its own reading says. `built`: (name or words, count) per element the script made."""
+    wrong = []
+    if reading.family not in ORDER_FAMILIES.get(order_kind, ()):
+        wrong.append(f'reading.yaml says {reading.kind}, the order is for a {order_kind}')
+    read, made = Counter(), Counter()
+    for e in reading.elements:
+        read[e.words if e.name == OUTSIDE else e.name] += e.count
+    for name, count in built:
+        made[name] += count
+    for name in sorted(read.keys() | made.keys()):
+        if read[name] != made[name]:
+            wrong.append(f'element {name!r}: reading.yaml has {read[name]}, Piece.built has {made[name]}')
+    if reading.stones != photo_stones:
+        wrong.append(f'stones: reading.yaml gives its elements {reading.stones}, photo_stones counts {photo_stones}')
+    return wrong
+
+
+def load(path: Path) -> Reading:
+    path = Path(path)
+    try:
+        data = safe_yaml.load(path)
+    except safe_yaml.Unsafe as e:
+        raise ReadingError(f'{path.name}: cannot be read: {e}') from e
+    return parse(data, path.name)

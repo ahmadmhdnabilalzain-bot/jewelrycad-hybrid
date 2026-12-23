@@ -22,9 +22,10 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from PIL import Image
 
 import seats
-from bench import checklist, look, versions
+from bench import checklist, look, reading, versions
 from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import model
@@ -55,7 +56,7 @@ def pack(script: Path, photo: Path, out: Path) -> None:
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
     facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
-             'photo_stones': [asdict(s) for s in piece.photo_stones], **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
+             'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
@@ -72,7 +73,7 @@ def _plain(x):
 
 
 # ---- in the workshop's own process -------------------------------------------------------------------------------
-def unpack(folder: Path) -> Piece:
+def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     import export
     import final_check
     facts = json.loads((folder / 'piece.json').read_text(encoding='utf-8'))
@@ -82,7 +83,9 @@ def unpack(folder: Path) -> Piece:
             if not (v.ndim == 2 and v.shape[1] == 3 and np.isfinite(v).all() and f.ndim == 2 and f.shape[1] == 3
                     and 0 < len(f) <= MAX_FACES and f.min() >= 0 and f.max() < len(v)):
                 raise ValueError(f'{name} is not a mesh of finite points')
-            return trimesh.Trimesh(v, f, process=False)
+            mesh = trimesh.Trimesh(v, f, process=False)
+            mesh.remove_unreferenced_vertices()          # no metal, yet they would count in every size and middle
+            return mesh
         metal = solid('metal')
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']
@@ -94,11 +97,23 @@ def unpack(folder: Path) -> Piece:
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})
               for s in facts['stones']]
-    cam, order = facts['camera'], _order(facts['order'])
+    cam, order = _camera(facts['camera'], photo_size), _order(facts['order'])
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
-    return Piece(metal, stones, order, Camera(**{**cam, 'rot': np.array(cam['rot'], float)}),
+    return Piece(metal, stones, order, cam,
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
-                 poses=tuple(np.array(p, float) for p in facts['poses']), **named)
+                 poses=tuple(np.array(p, float) for p in facts['poses']),
+                 built=tuple((str(n), int(c)) for n, c in facts['built']), **named)
+
+
+def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
+    """The script's camera, held to the customer's photo: every comparison with it trusts these numbers."""
+    cam = Camera(**{**facts, 'rot': np.array(facts['rot'], float)})
+    wrong = cam.faults()
+    if (cam.width, cam.height) != tuple(photo_size):
+        wrong.append(f'the camera is for a picture of {cam.width} x {cam.height} px, the photo has {photo_size[0]} x {photo_size[1]}')
+    if wrong:
+        raise ValueError('; '.join(wrong))
+    return cam
 
 
 def _order(facts: dict) -> checklist.Order:
@@ -135,10 +150,18 @@ class Handover:
         def no(*reasons, **more):
             return {'accepted': False, 'reasons': list(reasons), **more}
         script, photo = self.workshop.folder / 'build.py', self.workshop.folder / 'photo.png'
+        said = self.workshop.folder / 'reading.yaml'
         # the agent's folder can hold links its scripts planted; this process follows none of them
         if script.is_symlink() or not script.is_file():
             return no('build.py must be a file of its own, not a link')
         shutil.copy(script, out / 'build.py')                                  # what runs is what is kept
+        if said.is_symlink() or not said.is_file():
+            return no('reading.yaml is missing: write what you saw on the photo and ask for the brief')
+        shutil.copy(said, out / 'reading.yaml')
+        try:
+            seen = reading.load(out / 'reading.yaml')
+        except reading.ReadingError as e:
+            return no(str(e))
         if photo.is_dir() and not photo.is_symlink():
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
@@ -153,15 +176,16 @@ class Handover:
             shutil.rmtree(packed)
             return no('the script left links in place of the piece')
         try:
-            piece = unpack(packed)
+            piece = unpack(packed, Image.open(self.photo).size)
         except (OSError, ValueError, TypeError, KeyError) as e:
             return no(f'the piece could not be read: {type(e).__name__}: {e}')
         shutil.rmtree(packed)
         wrong = order_differences(self.order, piece.order)
+        wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         if wrong:
             return no(*wrong)
         try:
-            rep = versions.standard(piece, out)
+            rep = versions.standard(piece, out, self.photo)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             return no(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
@@ -182,7 +206,7 @@ class Handover:
                         for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
                       verdict=verdict, **more)
         # the second version last, it takes minutes: the look is the same, so the judgement holds for it
-        light, why_not = versions.lightweight(piece, rep, out)
+        light, why_not = versions.lightweight(piece, rep, out, photo=self.photo)
         more['lightweight'] = {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], 'verdict': verdict, 'lightweight_reason': why_not, **more}

@@ -87,13 +87,15 @@ def test_a_step_is_found():
 def test_a_landmark_is_measured_and_a_hidden_one_is_refused():
     marks = dict(near=face.Mark(tuple(pixel(1.0, 1.0)), tuple(world((1.0, 1.0, 0.0)))),
                  far=face.Mark(tuple(pixel(2.0, 1.0)), tuple(world((1.0, 1.0, 0.0)))),
-                 under=face.Mark(tuple(pixel(1.0, -1.0)), tuple(world((1.0, -1.0, -1.0)))))
+                 under=face.Mark(tuple(pixel(1.0, -1.0)), tuple(world((1.0, -1.0, -1.0)))),
+                 over=face.Mark(tuple(pixel(-1.0, -1.0)), tuple(world((-1.0, -1.0, 1.0)))))
     r = face.check(CAM, GROOVED, marks=marks)
     m = r['marks']
     assert m['near']['ok'] and m['near']['miss_mm'] < 0.01, m
     assert not m['far']['ok'] and abs(m['far']['miss_mm'] - 1.0) < 0.05, m
     assert not m['under']['ok'] and not m['under']['visible'], m
-    assert r['failing'] == ['mark far', 'mark under'], r['failing']
+    assert not m['over']['ok'] and not m['over']['visible'], m
+    assert r['failing'] == ['mark far', 'mark under', 'mark over'], r['failing']
 
 
 def test_a_plane_is_flat_and_a_dome_is_not():

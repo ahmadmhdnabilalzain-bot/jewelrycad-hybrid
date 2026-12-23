@@ -12,7 +12,8 @@ the file that owns them, and that file wins.
 
 ## Metal
 - [ ] M Every wall, wire and edge at or over its casting floor (`castability` thickness): shank 1.0, scrollwork 0.5 x 0.6,
-      filigree 0.25, prong 0.45
+      filigree 0.25, prong 0.50 at its waist in 18k and 14k, more in 21k and 22k (`gold_production/engine_defaults.yaml`
+      `prong_waist`, and `prong_diameter_small_stones` for the diameter to model; `castability` itself fails only under 0.33)
 - [ ] M Metal can reach every part: thick feeds thin, no heavy lump behind a thin neck (`castability` flow). A warning is
       answered with the feeder's place
 - [ ] M Openings 0.4 mm or more, or closed on purpose; no hole deeper than it can be invested (`castability` clearance)
@@ -22,6 +23,7 @@ the file that owns them, and that file wins.
 
 ## Stones
 - [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building)
+- [ ] E Every element of small stones: `stones_compare.compare` says PASS, or each FAIL was looked at and explained; what its line calls NOT READ (bare metal, bead size), and light, were judged by eye on its picture
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
 - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
 - [ ] E Soft or treated stones: the setting and the casting schedule suit them (`stone_policy`)
@@ -31,8 +33,9 @@ the file that owns them, and that file wins.
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart
-- [ ] M Pendant hangs straight: the bail is over the weight; the chain passes through (`checklist.check_bail`)
-- [ ] E Earrings: posts at the right height so that they do not tip; the pair is mirrored; weight an ear can carry
+- [ ] M Pendant hangs straight: the bail is over the weight; the chain passes through (`checklist.check_bail`). Faces forward and does not nod: `bench.hanging`
+- [ ] E Earrings: posts at the right height so that they do not tip (`bench.hanging`); the pair is mirrored; weight an ear can carry
+- [ ] M Necklace, pendant, drop earring: every free part rests facing forward, nothing crosses there, every drop can swing (`bench.hanging`)
 - [ ] E Clasp opens by hand, closes safely, and has its safety where the weight asks for one
 
 ## The design

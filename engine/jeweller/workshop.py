@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from bench import know
+from bench import brief, brief_page, know, lessons, reading, refs
 
 ROOT = know.ROOT
 READABLE = ('agent', 'knowledge', 'analysis', 'engine', 'render')
@@ -44,6 +44,9 @@ TOOLS = [
     _spec('ask', 'Ask the trade knowledge one question in plain words: gauges, stone sizes, settings, casting, findings, '
           'recipes, and which function builds what. Answers come with file and line, our own rules first.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
+    _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
+          'and tool, the finished pieces most like it, what goes wrong, what is missing. From your `reading.yaml` (format: '
+          'engine/bench/reading.py), which you write after looking at the photo.', [], path=TEXT),
     _spec('read', 'Read a text file: a page or code of the workshop (path from the repository, as `ask` names it), or a '
           'file of your job folder. Lines count from 1.', ['path'], path=TEXT, first_line=WHOLE, lines=WHOLE),
     _spec('write', 'Write a text file in your job folder, replacing it if it is there.', ['path', 'text'],
@@ -130,6 +133,7 @@ class Workshop:
         shop = (ROOT / path).resolve()
         rel = shop.relative_to(ROOT).as_posix() if shop.is_relative_to(ROOT) else ''
         hidden = any(h.lower() in rel.lower() for h in (*CLOSED, *self.hide))
+        hidden = hidden or bool(self.hide) and rel.startswith(LESSONS)     # an exam piece may have taught one
         if rel.split('/')[0] not in READABLE or hidden:
             raise ToolError(f'{path} is not a file of the workshop or of your job folder')
         if not shop.is_file():
@@ -145,6 +149,26 @@ class Workshop:
             raise ToolError(str(e)) from None
         return _text('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
                      'decision, on the safe side, and it goes into your notes.')
+
+    def _brief(self, path='reading.yaml'):
+        p = self._mine(path)
+        if not p.is_file():
+            raise ToolError(f'no file {path} in your job folder: write your reading first')
+        try:
+            return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
+        except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
+            raise ToolError(str(e)) from None
+
+    def _lessons_written(self) -> None:
+        """Every job ends with its lessons, passed or not (analysis/proof_plan/23, B1); an empty list is an answer."""
+        p = self._mine('lessons.yaml')
+        if not p.is_file():
+            raise ToolError('write lessons.yaml before you end the job: what went wrong, how it was seen, the cause, the '
+                            'cure and the measurement that proves it, per element (`[]` if nothing did)')
+        try:
+            lessons.read(p)
+        except lessons.LessonError as e:
+            raise ToolError(str(e)) from None
 
     def _read(self, path, first_line=1, lines=400):
         try:
@@ -215,6 +239,7 @@ class Workshop:
     def _hand_over(self, notes):
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
+        self._lessons_written()
         rep = self.handover(notes)
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
@@ -225,6 +250,7 @@ class Workshop:
         return blocks
 
     def _stop(self, reason, needed):
+        self._lessons_written()
         self.outcome = {'status': {'photo': 'needs_better_photo', 'unsafe': 'cannot_be_made'}[reason], 'needed': needed}
         return _text('The job is closed.')
 
@@ -263,7 +289,7 @@ class Workshop:
                  '--tmpfs', '/tmp']
         for p in _programs():
             walls += ['--ro-bind-try', p, p]
-        walls += [x for d in UNSEEN if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
+        walls += [x for d in (*UNSEEN, *([LESSONS] if self.hide else [])) if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
         for p in (self.folder, *([writable] if writable else [])):
             walls += ['--bind', str(p), str(p)]
         return [*walls, '--chdir', str(self.folder), '--', *limited]
@@ -276,6 +302,7 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 # parts of the workshop a script has no business in: finished pieces and their measurements (the `read` tool shows what may
 # be seen of them), other customers' jobs, history
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
+LESSONS = 'agent/lessons'
 
 
 def _programs() -> list[str]:
