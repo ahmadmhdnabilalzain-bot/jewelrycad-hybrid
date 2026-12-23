@@ -105,7 +105,13 @@ def test_recorded_rings():
 
 
 def test_too_large_for_the_count():
-    lay = RH.fitted(RH.SHARED, "emerald", 6, 7.0, 5.0, ID)
+    with warnings.catch_warnings(record=True) as told:
+        warnings.simplefilter("always")
+        lay = RH.fitted(RH.SHARED, "emerald", 6, 7.0, 5.0, ID)
+    assert any("7 x 5 mm asked" in str(w.message) for w in told), [str(w.message) for w in told]
+    meta = RH.build("row", lay, band(lay), 18).meta
+    assert meta["asked_mm"] == (7.0, 5.0) and meta["built_mm"] == (lay.row_mm, lay.across_mm) and lay.note == meta["note"]
+    assert RH.fitted(RH.SHARED, "round", 3, 3.0, 3.0, ID).note == ""
     assert len(lay.seats) == 6 and lay.half_deg <= RH.ROW_FIT_DEG and abs(lay.row_mm / lay.across_mm - 1.4) < 0.01, lay
     try:
         RH.fitted(RH.SHARED, "round", 60, 3.0, 3.0, ID)

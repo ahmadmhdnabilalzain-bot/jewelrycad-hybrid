@@ -14,7 +14,8 @@ finger, unless the row turns its stones (east-west is along the row, the way a r
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import warnings
+from dataclasses import dataclass, replace
 
 import manifold3d as m3d
 import numpy as np
@@ -68,6 +69,16 @@ class Layout:
     girdle: float        # girdle centre over the finger, at the top of the ring
     pitch: float         # girdle centre to girdle centre
     seats: tuple
+    asked: tuple = ()    # (row_mm, across_mm) the caller asked for, when `fitted` had to build smaller stones
+
+    @property
+    def note(self) -> str:
+        """The line the maker must read when the row is not the one asked for; "" when it is."""
+        if not self.asked:
+            return ""
+        return (f"row of {len(self.seats)} x {self.shape}: {self.asked[0]:g} x {self.asked[1]:g} mm asked (along x across "
+                f"the row), {self.row_mm:g} x {self.across_mm:g} mm built: the asked size runs past "
+                f"{ROW_END_DEG:.0f} deg from the top")
 
     @property
     def width(self) -> float:
@@ -133,7 +144,8 @@ def layout(template: str, shape: str, count: int, row_mm: float, across_mm: floa
 def fitted(template: str, shape: str, count: int, row_mm: float, across_mm: float, id_mm: float) -> Layout:
     """The layout of a counted row. The count is what the photo shows and the size its weak number (the larger side of a
     fancy stone read as its width, adcad323): stones that would run past ROW_END_DEG step down by 0.1 mm of width,
-    their proportions kept, until the row ends at ROW_FIT_DEG."""
+    their proportions kept, until the row ends at ROW_FIT_DEG. A step down is warned, and stands in the layout's and
+    the built part's `note`."""
     try:
         return layout(template, shape, count, row_mm, across_mm, id_mm)
     except PlanGap:
@@ -144,6 +156,8 @@ def fitted(template: str, shape: str, count: int, row_mm: float, across_mm: floa
             except PlanGap:
                 continue
             if lay.half_deg <= ROW_FIT_DEG:
+                lay = replace(lay, asked=(row_mm, across_mm))
+                warnings.warn(lay.note, stacklevel=2)
                 return lay
         raise
 
@@ -261,4 +275,5 @@ def build(name: str, lay: Layout, path: dict, karat: int, material: str = "diamo
                                      tuple(s.normal), setting, None if lay.shape in H.SQUARE else tuple(x), material, name))
     return Part(name, "head", metal, stones, cutters, meta={
         "kind": "row", "template": lay.template, "holders": 2 * (len(stones) + 1),
-        "holder_d": round(2 * holder_radius(lay, karat), 3)})
+        "holder_d": round(2 * holder_radius(lay, karat), 3), "built_mm": (lay.row_mm, lay.across_mm),
+        "asked_mm": lay.asked or (lay.row_mm, lay.across_mm), "note": lay.note})
