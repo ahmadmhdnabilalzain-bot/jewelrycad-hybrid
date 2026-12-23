@@ -25,16 +25,11 @@ def test_a_round_finger_hole_a_flat_table_and_one_body():
     assert abs(r.min() - ID / 2) < 0.02, r.min()
     assert abs(metal.bounds[1][2] - table.z) < 0.01
     top = metal.area_faces[(metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > table.z - .01)].sum()
-    oval = np.pi / 4 * (TABLE[0] - 2 * signet.EDGE) * (TABLE[1] - 2 * signet.EDGE)
-    assert 0.95 * oval < top < 1.02 * oval, (top, oval)               # the oval and nothing of the shoulders
+    oval = _drawn('oval', *TABLE).area
+    assert 0.99 * oval < top < 1.01 * oval, (top, oval)               # the oval and nothing of the shoulders
     low = metal.vertices[np.abs(metal.vertices[:, 0]) < 0.3]
     low = low[low[:, 2] < 0]
     assert np.ptp(low[:, 1]) < TABLE[1] / 2, np.ptp(low[:, 1])        # narrow at the palm
-
-
-def _area(shape, wide, long):
-    return {'oval': np.pi / 4, 'round': np.pi / 4, 'cushion': 1 - (4 - np.pi) * 0.09 * min(wide, long) ** 2 / (wide * long),
-            'hexagon': 0.75}[shape] * wide * long
 
 
 def test_every_top_at_the_corners_of_its_range():
@@ -47,12 +42,9 @@ def test_every_top_at_the_corners_of_its_range():
                 r = np.hypot(metal.vertices[:, 0], metal.vertices[:, 2])
                 assert abs(r.min() - inner_d / 2) < 0.02, what
                 top = metal.area_faces[(metal.face_normals[:, 2] > 0.999) & (metal.triangles_center[:, 2] > chart.z - .01)].sum()
-                if shape in signet.DRAWN:                              # the drawn outline itself, facets under the bar
-                    assert abs(top / _drawn(shape, *table).area - 1) < 0.01, (what, top / _drawn(shape, *table).area)
-                    said = facets.report(metal)
-                    assert said['turn_p95_deg'] <= said['bar_deg'], (what, said['turn_p95_deg'])
-                else:
-                    assert 0.95 < top / _area(shape, table[0] - 2 * signet.EDGE, table[1] - 2 * signet.EDGE) < 1.02, (what, top)
+                assert abs(top / _drawn(shape, *table).area - 1) < 0.01, (what, top / _drawn(shape, *table).area)
+                said = facets.report(metal)
+                assert said['turn_p95_deg'] <= said['bar_deg'], (what, said['turn_p95_deg'])
 
 
 def _corners(shape):
@@ -64,7 +56,15 @@ def _drawn(shape, wide, long):
     """The table a buyer sees in the photo, written out here: its outline with 0.2 mm corners."""
     a, b = wide / 2, long / 2
     t = np.linspace(-1, 1, 400)
-    if shape == 'rectangle':
+    if shape in ('oval', 'round'):
+        turn = np.linspace(0, 2 * np.pi, 800, endpoint=False)
+        return shapely.Polygon(np.c_[a * np.cos(turn), b * np.sin(turn)])
+    if shape == 'cushion':                                  # a rectangle rounded by 0.3 of its short side
+        r = 0.3 * min(wide, long)
+        return shapely.box(r - a, r - b, a - r, b - r).buffer(r, quad_segs=64)
+    if shape == 'hexagon':
+        points = [(a, 0), (a / 2, b), (-a / 2, b), (-a, 0), (-a / 2, -b), (a / 2, -b)]
+    elif shape == 'rectangle':
         points = [(a, -b), (a, b), (-a, b), (-a, -b)]
     elif shape == 'marquise':
         side = np.c_[a * t, -b * (1 - t ** 2)]
@@ -87,7 +87,8 @@ def _table_edge(metal, chart):
 
 def test_the_table_is_the_drawn_one_and_the_ring_passes_the_sign_off():
     for shape, table in (('rectangle', (14.0, 10.0)), ('marquise', (8.0, 4.0)), ('shield', (10.0, 12.0)),
-                         ('octagon', (12.0, 10.0))):
+                         ('octagon', (12.0, 10.0)), ('oval', (18.0, 16.0)), ('round', (12.0, 12.0)),
+                         ('cushion', (14.0, 10.0)), ('hexagon', (18.0, 16.0))):
         metal, chart = signet.ring(ID, table, shape=shape)
         said, drawn = _table_edge(metal, chart), _drawn(shape, *table)
         off = said.exterior.hausdorff_distance(drawn.exterior)
