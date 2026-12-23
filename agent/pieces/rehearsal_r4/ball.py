@@ -53,7 +53,7 @@ def crown() -> list:
 
 
 CELL_MM = .085                     # under the sign-off's 0.1 mm facet bar
-SMOOTH_MM = .58                    # at 0.4 the rosette and the ringed cells fail the turn bar
+SMOOTH_MM = .66                    # at 0.4 the rosette and the ringed cells fail the turn bar
 
 
 def ball(grow: float = 0.0, widen_mm: float = 0.0) -> m3d.Manifold:

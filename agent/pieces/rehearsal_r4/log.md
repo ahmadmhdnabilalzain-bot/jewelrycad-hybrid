@@ -20,3 +20,6 @@
 | 60 | 60 minutes: what exists | standard built 221 g, one casting reads turn 5.06 against 5.0 (first sign-off running); no light result yet |
 | 58-70 | first sign-off killed by memory | 5.1 M faces needed over 15 GB; nothing in the method says how many faces a bangle may have (tool gap) |
 | 70-156 | round-two shapes built; quick_check clean | 86 minutes of surface gate, overlap and thin-patch fixes: bench.even_skin on ring and ball, size-based curl facets, coarser cavity; MC degenerate facets + Taubin threw blades of void (guard added) |
+| 160 | judges round 2 (first standard build of the new shapes): 0 of 3 | outline, stones, empty collet SAME; WRONG from all three: hoop scrollwork reads melted, heads, ball crown, rosette boss; the surface gate's smoothing (0.5-0.84 mm) is what softened them |
+| 165 | worker restarted, running sign-off lost | a sign-off takes over 15 minutes and nothing checkpoints it |
+| 173 | quick_check clean again | cavity smoothing bounded per point after a second blade of void |

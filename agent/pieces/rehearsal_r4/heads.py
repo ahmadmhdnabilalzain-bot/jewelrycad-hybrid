@@ -33,7 +33,7 @@ def beak() -> m3d.Manifold:
     deep = np.interp(s, (0, .35, .7, 1), (3.2, 3.0, 2.1, .9))
     a = np.linspace(0, 2 * np.pi, 370, endpoint=False)
     bump = lambda deg, wide: np.exp(-(((np.degrees(a) - deg + 180) % 360 - 180) / wide) ** 2)
-    shape = 1 + .2 * bump(62, 14) - .06 * bump(-18, 12) + .05 * bump(-36, 11) + .03 * bump(32, 9) + .03 * bump(10, 9)
+    shape = 1 + .2 * bump(62, 14) - .045 * bump(-18, 13) + .05 * bump(-36, 11) + .03 * bump(32, 9) + .03 * bump(10, 9)
     _, out, up = L.frame(np.interp(s, (0, 1), (27, 12.4)))
     fade = np.sin(np.pi * np.clip(s, .02, .98))[:, None] ** .3
     rr = 1 + (shape - 1)[None, :] * fade
@@ -56,7 +56,7 @@ def eye_dome() -> m3d.Manifold:
                     (.6, .85), (.55, .75)) for t in np.linspace(0, 2 * np.pi, 30, endpoint=False)]
     rim = [R.line(R.spiral((0, 0), r * 1.2, r * 1.2, 1, 0), .55, .65)]
     tan, _, _ = L.frame(phi)
-    return orb(point, normal, tan, (r, r, r * .82), base + rim + frill, 'eye dome', cell_mm=.06, smooth_mm=.4)
+    return orb(point, normal, tan, (r, r, r * .82), base + rim + frill, 'eye dome', cell_mm=.06, smooth_mm=.44)
 
 
 def curls() -> list:

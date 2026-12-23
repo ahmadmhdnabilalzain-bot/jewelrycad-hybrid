@@ -16,7 +16,7 @@ from mesh import union
 
 STEP = .35                   # mm, voxel: a finer cavity skin is millions of hidden faces the sign-off cannot hold
 LEAST_MM3 = 25.0             # smaller pockets stay solid
-SMOOTH_PASSES, MOVE_MM = 60, .5      # of the cavity skin; a point moved further is a thrown spike
+SMOOTH_PASSES, MOVE_MM = 10, .25     # of the cavity skin, and the furthest it may move a point on each axis
 BLUR_MM = .45                # of the depth field, so the cavity has no voxel steps
 
 
@@ -52,11 +52,9 @@ def cavity(solid: m3d.Manifold, wall: float, keep: list, drains: list) -> m3d.Ma
     field[(field > 0) & ~np.isin(labels, good)] = -.3
     verts, faces, _, _ = measure.marching_cubes(field, 0.0, allow_degenerate=False)
     mesh = trimesh.Trimesh(verts * STEP + lo, faces, process=True)
-    before = mesh.vertices.copy()
+    before = mesh.vertices.copy()                # bounded: unbounded Taubin threw blades of void across the piece
     trimesh.smoothing.filter_taubin(mesh, lamb=.5, nu=.53, iterations=SMOOTH_PASSES)
-    moved = float(np.linalg.norm(mesh.vertices - before, axis=1).max())
-    if moved > MOVE_MM:
-        raise ValueError(f'cavity smoothing moved a point {moved:.2f} mm')
+    mesh.vertices = before + np.clip(mesh.vertices - before, -MOVE_MM, MOVE_MM)
     if mesh.volume < 0:
         mesh.invert()
     void = m3d.Manifold(m3d.Mesh(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.uint32)))
