@@ -114,6 +114,11 @@ def middle(piece: Piece):
     return piece.stones[int(np.linalg.norm(p - p.mean(0), axis=1).argmin())]
 
 
+def rod(d: float, length: float, at: tuple) -> m3d.Manifold:
+    """A round rod of diameter `d` from `at` along +x."""
+    return m3d.Manifold.cylinder(length, d / 2, d / 2, 48).rotate((0, 90, 0)).translate(at)
+
+
 def bored(piece: Piece, wall: float) -> Piece:
     """A boss on each side of the pendant, the right one with a blind bore 4 mm into it, leaving `wall` under its top face."""
     bore = m3d.Manifold.cylinder(6, 1, 1, 96).rotate((0, 90, 0)).translate((6, 0, .5 - wall))
@@ -197,6 +202,11 @@ FAULTS = {
     'wall under the floor': ('pendant', lambda p: add(p, box([8, 6, .10], (8.9, 0, 0))), None),
     **{f'hair wire {d:g} x {n:g} mm': ('pendant', lambda p, d=d, n=n: add(p, hair(n, d)), None)
        for d in (.08, .12) for n in (.5, 1.0, 3.0)},
+    'wire 0.12 between two bodies': ('pendant', lambda p: add(
+        p, box([1, 1, 2], (7, 0, 0)), box([1, 1, 2], (10, 0, 0)), rod(.12, 2.4, (7.3, 0, .5)),
+        box([2.6, 1, 1], (5.6, 0, -.4))), None),
+    'free claw tip 0.10': ('pendant', lambda p: add(p, rod(.1, 1.2, (4.8, 0, 0)),
+                                                  m3d.Manifold.sphere(.05, 48).translate((6, 0, 0))), None),
     **{f'bore leaves a {w:g} mm wall': ('pendant', lambda p, w=w: bored(p, w), None) for w in (.38, .15)},
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
     'self-overlap (two shells)': ('pendant', lambda p: replace(p, metal=trimesh.util.concatenate(

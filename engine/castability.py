@@ -968,6 +968,103 @@ def narrow_gaps(F) -> list[str]:
             f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
 
 
+def _section(F, c, limit):
+    """(axis, diameter) of the metal round centre c, cut across: its connected samples in a slab; None when they reach
+    further than `limit` across (a blade, a strand against its neighbour, a hair on a surface) or do not go round."""
+    P, N, S, tree = F['P'], F['N'], F['S'], F['tree']
+    near = np.asarray(tree.query_ball_point(c, limit), int)
+    if len(near) < 4:
+        return None
+    turn, ways = np.linalg.eigh(N[near].T @ N[near])
+    if turn[1] < .2 * turn.sum():       # faces back to back and no more: a sheet or an edge, with no axis to cut across
+        return None
+    axis = ways[:, 0]                   # the way the surface does not turn
+    u = np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    flat = np.stack([u, v])
+    d = P[near] - c
+    ring = near[np.abs(d @ axis) <= S[near]]
+    if not len(ring):
+        return None
+    seen = {int(ring[np.argmin(np.linalg.norm((P[ring] - c) @ flat.T, axis=1))])}
+    todo = list(seen)
+    while todo:
+        i = todo.pop()
+        # generous reach: a chain broken by sparse samples would cut a blade's tip off and call it a wire
+        for j in tree.query_ball_point(P[i], 2.5 * S[i]):
+            if j in seen or abs((P[j] - c) @ axis) > 1.5 * max(S[i], S[j]):
+                continue
+            if np.linalg.norm((P[j] - c) @ flat.T) > limit:
+                return None
+            seen.add(j)
+            todo.append(j)
+    q = (P[list(seen)] - c) @ flat.T
+    a = np.linspace(0, np.pi, 8, endpoint=False)
+    width = np.ptp(q @ np.stack([np.cos(a), np.sin(a)]), axis=0).max()
+    round_ = np.arctan2(q[:, 1] - q[:, 1].mean(), q[:, 0] - q[:, 0].mean())
+    if width >= limit or len(np.unique(np.floor(round_ / (np.pi / 2)))) < 4:
+        return None
+    return axis, float(width)
+
+
+def _surrounded(F, at, limit, chunk=20_000):
+    """Which of the samples `at` could be a free piece's: the surface by its medial centre turns two ways and lies on
+    all four sides of it. `_section` asks the same of one centre at a time and then walks it; this is the quick no."""
+    keep = np.zeros(len(at), bool)
+    for a in range(0, len(at), chunk):
+        c = F['C'][at[a:a + chunk]]
+        near = F['tree'].query_ball_point(c, limit, workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(c)), lens)
+        N = F['N'][j]
+        M = np.stack([np.bincount(k, N[:, x] * N[:, y], len(c)) for x in range(3) for y in range(3)], 1)
+        turn, ways = np.linalg.eigh(M.reshape(-1, 3, 3))
+        axis, u, v = ways[:, :, 0], ways[:, :, 1], ways[:, :, 2]
+        d = F['P'][j] - c[k]
+        slab = np.abs((d * axis[k]).sum(1)) <= 1.5 * F['S'][j]
+        side = ((d * u[k]).sum(1) > 0) + 2 * ((d * v[k]).sum(1) > 0)
+        sides = np.zeros(len(c), int)
+        np.bitwise_or.at(sides, k[slab], 1 << side[slab])
+        keep[a:a + chunk] = (turn[:, 1] >= .2 * turn.sum(1)) & (sides == 15)
+    return keep
+
+
+def free_hair(F, limit):
+    """[(samples, mm)]: metal standing free that is under `limit` both ways across, over at least three times that
+    thickness; one or both ends may be held."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    thin = np.flatnonzero(F['R'] < limit / 2)
+    if not len(thin):
+        return []
+    _, first = np.unique(np.floor(F['C'][thin] / (limit / 3)).astype(np.int64), axis=0, return_index=True)
+    at, wide = [], []
+    stations = thin[np.sort(first)]
+    for i in stations[_surrounded(F, stations, limit)]:
+        got = _section(F, F['C'][i], limit)
+        if got:
+            at.append(int(i))
+            wide.append(got[1])
+    if not at:
+        return []
+    at, wide = np.asarray(at), np.asarray(wide)
+    C = F['C'][at]
+    pairs = cKDTree(C).query_pairs(limit, output_type='ndarray')
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(at), len(at)))
+    _, label = connected_components(joined, directed=False)
+    out = []
+    for k in range(label.max() + 1):
+        m = label == k
+        mm = float(np.median(wide[m]))
+        along = np.linalg.svd(C[m] - C[m].mean(0), full_matrices=False)[2][0] if m.sum() > 1 else np.zeros(3)
+        if np.ptp(C[m] @ along) + mm >= 3 * mm:      # the metal reaches half its thickness past the end stations
+            out.append((at[m], mm))
+    return out
+
+
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -1011,6 +1108,17 @@ def check_thickness(F, g, cls, prongs, shank):
         c = CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()]
         locs.append(_loc(F, sel, {'level': 'warn', 'class': c, 'thickness_mm': round(v_, 3),
                                   'floor_mm': THRESHOLDS[c]['warn'], 'below': 'engine floor'}))
+    floor = THRESHOLDS['print_min_feature']['fail']
+    hair = free_hair(F, floor)
+    for sel, mm in hair:
+        in_fail[sel] = True
+        locs.append(_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
+                                  'kind': 'hair', 'thickness_mm': round(mm, 3), 'floor_mm': floor,
+                                  'below': 'printer floor'}))
+    if hair:
+        n_fail += len(hair)
+        reasons.append(f'{len(hair)} places of metal standing free under {floor} mm both ways across, thinnest '
+                       f'{min(mm for _, mm in hair):.3f} mm: it will not print or cast')
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
     reasons += _patch_reasons(locs)
