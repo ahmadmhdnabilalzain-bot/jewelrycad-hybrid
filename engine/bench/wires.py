@@ -54,13 +54,16 @@ class Path:
 
     def __post_init__(self):
         object.__setattr__(self, 'tree', cKDTree(self.xyz))
+        object.__setattr__(self, 'radius', float(np.hypot(self.half_width, self.half_height).max()))
+        if len(self.xyz) == 1:                           # a ball: one place, and no way to turn
+            object.__setattr__(self, 'arms', ((0, self.tree),))
+            return
         along = np.diff(self.xyz, axis=0)
         along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-12)
         turned = np.r_[0, 0, np.cumsum(np.degrees(np.arccos(np.clip((along[1:] * along[:-1]).sum(1), -1, 1))))]
         cuts = np.searchsorted(turned, np.arange(ARM_DEG, turned[-1], ARM_DEG))
         ends = np.unique(np.r_[0, cuts, len(self.xyz) - 1])
         object.__setattr__(self, 'arms', tuple((a, cKDTree(self.xyz[a:b + 1])) for a, b in zip(ends[:-1], ends[1:])))
-        object.__setattr__(self, 'radius', float(np.hypot(self.half_width, self.half_height).max()))
 
 
 @dataclass(frozen=True)
@@ -313,6 +316,8 @@ def _mend(m: trimesh.Trimesh, distance, step: float, rounds: int = 2) -> trimesh
         bent = np.zeros(len(V), bool)
         bent[shape.face_adjacency_edges[shape.face_adjacency_angles > np.radians(BENT_DEG)]] = True
         del shape                                                    # its cached tables are large
+        if not bent.any():                                           # smooth all over
+            return trimesh.Trimesh(V, F, process=False)
         faces = F[bent[F].any(1)]
         at = V[faces].mean(1)
         g = np.stack([distance(at + e) - distance(at - e) for e in np.eye(3) * h], 1)

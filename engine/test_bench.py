@@ -14,7 +14,7 @@ from PIL import Image
 
 import export
 import seats
-from bench import camera, checklist, look, plates, rods, straps, trace, wires
+from bench import camera, checklist, look, plates, rods, strands, straps, trace, wires
 from cad import pendant_hang
 
 BORE = 17.35
@@ -169,6 +169,16 @@ def test_a_tapering_wire_that_curls_back_has_no_step_in_it():
     by = np.abs(d[:-1, :-1]) < .05
     slope = max(np.abs(np.diff(d, axis=0))[:, :-1][by].max(), np.abs(np.diff(d, axis=1))[:-1][by].max()) / .01
     assert slope < 2, slope
+
+
+def test_a_grain_is_built():
+    """A ball is a wire of one point: it stands in the metal like any other, alone and beside a wire."""
+    grain = strands.granules('grain', [(0, 0)], 1.0, 1.0)
+    ball = wires.solid(trace.Flat(), [grain], step=.05)
+    assert np.abs(ball.extents - 1.0).max() < .03 and abs(ball.volume - np.pi / 6) < .02, (ball.extents, ball.volume)
+    wire = wires.Wire('wire', [(0, 0), (4, 0)], width=.5, height=.5)
+    both = wires.solid(trace.Flat(), [wire, strands.granules('grain', [(0, 0)], .5, 1.0)], step=.05)
+    assert abs(both.extents[2] - (.5 + 1.0 - strands.SINK)) < .03, both.extents
 
 
 def test_a_ridge_askew_to_the_grid_has_no_saw_teeth():
