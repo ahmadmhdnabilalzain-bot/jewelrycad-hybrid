@@ -112,7 +112,48 @@ Each step has its proof. Do not start a step before the one above it is proven, 
 
 ## 6. Sessions of the first account
 
-@@SESSIONS@@
+None of these sessions can be reached from the new account. Each left a page (what it finished, its hashes, tests, what is wrong, next steps) and a branch; start a
+new session from page + branch. "Merged" = inside this branch. State of the merges: section 3.
+
+| Session | Page | Branch `claude/…` | Finished hash | In one line |
+|---|---|---|---|---|
+| fix-01 agent pages and tools | [fix-01](handover/sessions/fix-01.md) | `audit-01-agent` | bcebefd6 | "Decided" rows and reading gate; plain ring demands 13 pages; stone warnings not begun |
+| fix-02 camera and form | [fix-02](handover/sessions/fix-02.md) | `bench-start-kinds` | @02@ | Camera flip (`fit_ring`); blind readings of 24's five pictures are in d23ddce2 |
+| fix-03 photo and stones | [fix-03](handover/sessions/fix-03.md) | `audit-03-photo-stones` | e79103c8 | Setting record, words, joints no longer lost at packing. **First to merge** |
+| fix-04 casting checks | [fix-04](handover/sessions/fix-04.md) | `audit-04-castable` | b6a68be8 (code) | Hair wire, short thin wires, declared walls; thin patch and undeclared wall rule open; test_nonring not finished |
+| fix-05 bead layout | [fix-05](handover/sessions/fix-05.md) | `audit-05-cad-core` | none to merge | Seven real pavé fields. Bead reach changed from .18 to .11 without a source: that is why it stays out |
+| fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | @06@ | Ripples, open areas of rg154, stone counts |
+| fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
+| fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | @10@ | Which parts of a piece a photo can show |
+| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | @12@ | Combined checks: 11, D, 26, 27, 04, 08 |
+| integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | @28@ | Combined agent half: 01, 30, pool |
+| fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | @24@ | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
+| fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
+| fix-30 examples, gates, estimate | [fix-30](handover/sessions/fix-30.md) | `fix-30-examples-and-gates` | @30@ | No limit of hours; estimate per minute; the job clock removed |
+| bench B sculpting | [bench-b](handover/sessions/bench-b.md) | `master-b-sculpting-surface` | fcc00893 | Edge-keeping smoothing, even skin. Red: camera test, through its wire change d6ab7668; mend `fit_ring` first |
+| bench C part library | [bench-c](handover/sessions/bench-c.md) | `master-c-library` | @C@ | Openwork rg193, scroll ring rg230 |
+| gaps A surfaces | [gaps-a](handover/sessions/gaps-a.md) | `gaps-a-surfaces` | b7be3b39 | Network surface, free shank, signet. Signet red; 8f4d0397 needs the reading list of `test_handed_over` extended |
+| gaps B settings | [gaps-b](handover/sessions/gaps-b.md) | `gaps-b-settings` | @GB@ | Stone settings that MatrixGold has and we lacked |
+| gaps C worn and linked | [gaps-c](handover/sessions/gaps-c.md) | `gaps-c-follow-and-worn` | @GC@ | One size changes, all follows; clasps, chains, bangles |
+| craft: lettering, settings | [craft](handover/sessions/craft.md) | `knowledge-craft` | @craft@ | Arabic names cut from plate; decision open: wider hidden bar |
+| masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | @masters@ | Decision rows, openwork, unseen sides |
+| pool | [pool](handover/sessions/pool.md) | `knowledge-pool` | b385875d | Holds design, world, workshop, masters. Gap 13.8 %, 52 open questions |
+| examiner | [examiner](handover/sessions/examiner.md) | `knowledge-examiner` | page only | Sealed round 4 ready. **Session left open: it holds the only copy** |
+| ram's head | [ram](handover/sessions/ram.md) | `opus-sculptor-2` | 4b872cf (clay a316c77) | Judges: MEND FIRST; points 3 to 6 not begun |
+| griffin's head | [griffin](handover/sessions/griffin.md) | `opus-sculptor-3` | eba9245 | Regions 1 to 3 mended, 4 to 7 not begun, not judged again |
+| Blender skills, foliage | [blender](handover/sessions/blender.md) | `blender-skills` | page only | Merged. **Session left open: the founder's 13 photos are in its chat** |
+
+**Merged completely, nothing left on the branch:** audit 02 (bench form), 07, 09, 13, 14, master A, fix 22, 23, 29, guards, shape map, findings table and shards, all `proof-*` and `rehearsal-*` branches except
+`proof-07-filigree` and `proof-17-ring-heads` (section 7).
+
+**Small branches with something of their own that is not merged** (looked at on the last evening):
+
+| Branch | What is in it | What to do |
+|---|---|---|
+| `master-e-designer-standard` (ac4d37bb) | channel along a curved line, scroll galleries, flush settings, measured designer standards; conflicts with ours in `gallery.py`, `LIBRARY.md`, `brief_map.yaml` | Merge by hand with bench C's library, then `test_channel`, `test_flush`, `test_gallery`, `test_bench_brief` |
+| `fix-21-pave-field` (ef8e155c) | border stone of a pavé plate gets a bead on its open side; conflict in `engine/surface_pave.py` | Compare with 08's newer beads; take only if a border stone is still held worse than 150° |
+| `reader-1` to `-4`, `reader-fine-1`, `-2` | raw judge readings for the judge card; their results are already in the card | Keep as record, no merge needed |
+| `findings-shard-3` (8d775a9b) | one results file; its rows are in the findings table | No merge needed |
 
 ## 7. Pull requests
 
@@ -203,7 +244,7 @@ new session from the last kept state, alert to us.
 - **Network the environment needs besides the defaults:** collectionapi.metmuseum.org, images2.metmuseum.org (`images.` redirects to it; one request a minute, 429 = too fast), api.vam.ac.uk, gemvision.com, docs.mcneel.com, www.gia.edu, 4cs.gia.edu, www.ganoksin.com, orchid.ganoksin.com, www.santafesymposium.org. www.riogrande.com refuses by itself: leave it.
 - **Designer practice files:** release `training-data-v1`: `training_originals.zip` (29 designs, may be opened and measured, the founder typed that yes on 2026-12-23); `training_designer_stl.zip` (11, reserved for the round trip: never for builders or knowledge). `holdout_targets.zip`: never.
 - **Merges:** a test that turns red because the product answers differently is reported with the reason, never rewritten to go round it. Never loosen a limit or skip a test to get green.
-- **Hashes never to merge:** b33ed80b, 0104a2a6, 725004d1, fbcf3a1, 3f4ed4f0, 88dc91c4, eada93d0, 176e980f (not wired), 54222bec and 11c2ef94 alone (they lose the setting record; only together with 9537cc2b and later), craft's 0f070802, gaps B 3616a09, 1faf924, 64569a4, f8f696a and 9193d00 before a new look.
+- **Hashes never to merge:** b33ed80b, 0104a2a6, 725004d1, fbcf3a1, 5af53f95 (stones held at two places), 9396b91d, b540fd69 and 95763498 (signet red), 53c59320, 6723faea, 9b0526e7 and 3a52fb50 (audit 12's first line), 8f4d0397 until the reading list of `test_handed_over` is extended, 3f4ed4f0, 88dc91c4, eada93d0, 176e980f (not wired), 54222bec and 11c2ef94 alone (they lose the setting record; only together with 9537cc2b and later), craft's 0f070802, gaps B 3616a09, 1faf924, 64569a4, f8f696a and 9193d00 before a new look.
 
 ## 10. Mistakes already made; do not make them again
 
@@ -225,6 +266,7 @@ new session from the last kept state, alert to us.
 | Sealed exam round 4 (60 cases) | only with the old account's examiner session, left open. If unreachable: two new writers and an examiner make a new round by [examiner.md](handover/sessions/examiner.md) |
 | Keys of blind sets (Arabic names, judge pictures, render A/B) | not needed: make new sets, always with names and pieces nobody has seen |
 | Memory notes | section 2 holds all ten; save them again |
+| The investor PDF "Jewelry CAD" (6 pages, 2026-12-23) | the founder has the file. Not in this public repository, on purpose. It says openly: nothing cast yet, app not yet running without us |
 | API keys (Google, Tripo, Runpod) | saved on the old account's environment; the founder saves them again in secure settings when a paid step comes, never in chat |
 | Sub sessions | gone; their pages and branches are the record |
 
