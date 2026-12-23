@@ -1,10 +1,11 @@
-# Skill: one smooth surface through traced curves, or between two edges
+# Skill: one smooth surface through traced curves, inside an outline, or between two edges
 
-Tool: `bench.surface` (NetworkSrf, Loft, Sweep2 and BlendSrf of a CAD seat). Both calls give a closed wall in mm.
+Tool: `bench.surface` (NetworkSrf, Loft, Sweep2, Patch and BlendSrf of a CAD seat). Every call give a closed wall in mm.
 
 | The photo shows | Call |
 |---|---|
 | A petal, leaf, wing, shield or shoulder with its edges and ridge lines to trace | `surface.through(along, across, wall)` |
+| A face with any other outline: a shield, a five-sided plate, a wing with one edge and no sides | `surface.patch(outline, wall)` |
 | Two rails and a section or two (a shank flowing into a shape) | the same: rails are `along`, sections `across` |
 | Metal that flows from one built part into another (shoulder into head, stem into leaf) | `surface.between(a, b, wall)` |
 
@@ -45,6 +46,25 @@ petal.mesh().export('petal.stl')                            # petal.solid is the
   curves each way. Add a curve through that place, or sculpt it. A head from curves alone misses its eyes by 0.5 mm.
 - Curves 2 to 60 mm long, walls 0.5 to 5. Refused, with the place: a bend tighter than the wall, a crease (build a
   crisp ridge as two surfaces that share the ridge curve), a curve running past the edge.
+
+## Inside an outline
+
+```python
+import numpy as np
+from bench import surface
+
+x = np.linspace(-6, 6, 9)                                   # a leaf in mm: two sharp tips, two curved edges
+half = 2.5 * (1 - (x / 6) ** 2)
+outline = np.r_[np.c_[x, -half, 0 * x], np.c_[x, half, 0 * x][::-1][1:-1]]
+leaf = surface.patch(outline, corners=(0, 8), inner=[(-3, 0, .5), (0, 0, .7), (3, 0, .5)], wall=0.6)
+print(leaf.report)
+```
+
+- **outline**: points round the edge, in order; the loop closes itself. **corners**: which of them are sharp; elsewhere
+  the edge runs smooth. **inner**: points the face passes through (a midrib, the top of a dome).
+- Between its outline and its inner points the face bends as little as it can. It is a height above the outline's own
+  plane: an outline that wraps round (a half tube) is refused. 2 to 60 mm across; 60 mm takes about 15 s.
+- Refused, with the place: an outline that crosses itself, an inner point outside it, a wall that would fold.
 
 ## Between two edges
 

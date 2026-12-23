@@ -2,6 +2,7 @@
 
     nose = surface.on_photo(cam, pixels, z)                      # a traced line, at the depth you decide (mm, towards the viewer)
     petal = surface.through(along=[left, midrib, right], across=[base, mid, tip[None]], wall=0.8)
+    leaf = surface.patch(outline, inner=midrib_points, corners=(0, 6), wall=0.6)       # any closed edge
     a = surface.edge_on(band, points_on_band, towards=head_centre)
     b = surface.edge_on(head, points_on_head, towards=band_centre)
     shoulder = surface.between(a, b, wall=0.9)                   # leaves each part along its own surface
@@ -17,12 +18,17 @@ between() is position, tangent and curvature continuous, measured at both edges 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 import manifold3d as m3d
 import numpy as np
+import shapely
 import trimesh
 from scipy.interpolate import CubicSpline, PchipInterpolator
-from scipy.spatial import cKDTree
+from scipy.sparse import coo_matrix, diags
+from scipy.sparse.linalg import spsolve
+from scipy.spatial import Delaunay, cKDTree
+from shapely.geometry import Polygon
 
 LONGEST_MM = (2.0, 60.0)       # the longest curve: proven range (test_surface.py)
 GAP_MM = (1.0, 30.0)           # between(): the gap bridged
@@ -299,6 +305,120 @@ def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, st
     if form is not None:
         _between_curves(face, form, form_tol, along, across)
     return Surface(_wall(face, wall), face, drift, wall)
+
+
+# ================================================================================================= a closed outline
+
+def _rim(outline: np.ndarray, corners: list, step: float) -> np.ndarray:
+    """The closed outline, sampled: one smooth loop, or natural splines from corner to corner (sharp there)."""
+    if not corners:
+        chord = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(np.r_[outline, outline[:1]], axis=0), axis=1))]
+        f = CubicSpline(chord, np.r_[outline, outline[:1]], bc_type='periodic')
+        return f(np.concatenate([np.linspace(a, b, int(np.ceil((b - a) / step)) + 1)[:-1]
+                                 for a, b in pairwise(chord)]))
+    sides = []
+    for a, b in zip(corners, [*corners[1:], corners[0] + len(outline)]):
+        side = _Curve(outline[np.arange(a, b + 1) % len(outline)], f'outline from point {a}')
+        chord = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(side.given, axis=0), axis=1))] / side.length
+        sides += [side(np.linspace(t0, t1, int(np.ceil((t1 - t0) * side.length / step)) + 1)[:-1])
+                  for t0, t1 in pairwise(chord) if t1 > t0]
+    return np.concatenate(sides)
+
+
+def _plate(uv: np.ndarray, F: np.ndarray, held: np.ndarray) -> np.ndarray:
+    """Heights over a flat mesh that bend the least, the first len(held) vertices held: squared Laplacian (cotangent
+    weights) over the free places, least at the solution. A shape that needs no bending inside comes out exactly."""
+    n = len(uv)
+    P = uv[F]
+    a, b = P[:, [1, 2, 0]] - P, P[:, [2, 0, 1]] - P
+    twice = np.abs(a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0])
+    cot = (a * b).sum(2) / twice / 2
+    i, j = F[:, [1, 2, 0]].ravel(), F[:, [2, 0, 1]].ravel()
+    L = coo_matrix((np.r_[cot.ravel(), cot.ravel()], (np.r_[i, j], np.r_[j, i])), (n, n)).tocsr()
+    L = L - diags(np.asarray(L.sum(1)).ravel())
+    size = np.bincount(F.ravel(), np.repeat(twice[:, 0] / 6, 3), n)
+    edges, count = np.unique(np.sort(np.c_[i, j], axis=1), axis=0, return_counts=True)
+    inside = np.setdiff1d(F.ravel(), edges[count == 1])                  # every vertex off the rim bends the sheet
+    A = (diags(1 / np.sqrt(size[inside])) @ L[inside]).tocsc()
+    free = np.intersect1d(np.arange(len(held), n), F.ravel())
+    w = np.zeros(n)
+    w[:len(held)] = held
+    Af = A[:, free]
+    w[free] = spsolve((Af.T @ Af).tocsc(), -(Af.T @ (A @ w)))
+    return w
+
+
+def patch(outline, wall: float, inner=(), corners=(), behind=(0, 0, -1), tol: float = 0.05,
+          step: float = STEP_MM) -> Surface:
+    """One smooth surface filling a closed outline of any shape, as a wall (Patch of a CAD seat).
+
+    outline: three or more points round the edge (mm), in order; the loop closes itself. corners: indices of the points
+    where the edge is sharp (a leaf's two tips); elsewhere it runs smooth. inner: points the surface passes through
+    inside the outline (a midrib, a dome's top). The surface is the one that bends least (a thin plate), as a height
+    above the outline's own plane, so an outline that wraps round (a half tube) is refused and built in parts."""
+    _check_wall(wall)
+    outline, inner = np.asarray(outline, float), np.asarray(inner, float).reshape(-1, 3)
+    if outline.ndim != 2 or outline.shape[1:] != (3,) or not np.isfinite(outline).all() or not np.isfinite(inner).all():
+        raise SurfaceError(f'outline and inner: points of 3 finite numbers (mm), got shape {outline.shape}')
+    if len(outline) > 1 and np.linalg.norm(outline[0] - outline[-1]) < 1e-6:
+        outline = outline[:-1]
+    if len(outline) < 3:
+        raise SurfaceError('an outline is three or more points round the edge')
+    corners = sorted(set(corners))
+    if corners and not (0 <= corners[0] and corners[-1] < len(outline)):
+        raise SurfaceError(f'corner indices {corners}: points of the outline, 0 to {len(outline) - 1}')
+    rim = _rim(outline, corners, step)
+    longest = float(np.linalg.norm(rim[:, None] - rim[::max(len(rim) // 200, 1)][None], axis=2).max())
+    if not LONGEST_MM[0] <= longest <= LONGEST_MM[1]:
+        raise SurfaceError(f'the outline is {longest:.1f} mm across: proven from {LONGEST_MM[0]:.0f} to '
+                           f'{LONGEST_MM[1]:.0f} mm; check the scale, or build it in parts')
+    centre = rim.mean(0)
+    e1, e2, normal = np.linalg.svd(rim - centre, full_matrices=False)[2]
+    lean = -float(normal @ (np.asarray(behind, float) / np.linalg.norm(behind)))
+    if abs(lean) < 0.05:
+        raise SurfaceError('which side of the surface the metal is on cannot be told: give behind=(x, y, z), '
+                           'the direction from the face into the metal')
+    normal = normal * np.sign(lean)
+    e2 = np.cross(normal, e1)
+    flat = (rim - centre) @ np.c_[e1, e2]
+    area = Polygon(flat)
+    if not area.is_valid:
+        raise SurfaceError('the outline crosses itself, seen square onto its own plane: list its points in order round '
+                           'the edge; an outline that wraps round is built in parts')
+    place = (inner - centre) @ np.c_[e1, e2, normal]
+    outside = ~shapely.contains_xy(area, place[:, 0], place[:, 1])
+    if outside.any():
+        k = int(np.flatnonzero(outside)[0])
+        raise SurfaceError(f'inner point {k} {_where(inner[k])} is outside the outline: move it inside, or widen it')
+    for i, j in cKDTree(place[:, :2]).query_pairs(MEET_MM):
+        if abs(place[i, 2] - place[j, 2]) > tol:
+            raise SurfaceError(f'inner points {i} and {j} lie over one place, {abs(place[i, 2] - place[j, 2]):.2f} mm '
+                               'apart in height: the surface would drift from one; keep one')
+    xs, ys = np.arange(flat[:, 0].min(), flat[:, 0].max(), step), np.arange(flat[:, 1].min(), flat[:, 1].max(), step * .866)
+    grid = np.stack(np.meshgrid(xs, ys), axis=2)
+    grid[1::2, :, 0] += step / 2
+    grid = grid.reshape(-1, 2)
+    room = area.buffer(-step / 2)
+    shapely.prepare(room)
+    grid = grid[shapely.contains_xy(room, grid[:, 0], grid[:, 1])]
+    heights = (rim - centre) @ normal
+    if len(place):
+        grid = grid[cKDTree(place[:, :2]).query(grid)[0] > step / 2]
+    uv = np.r_[flat, place[:, :2], grid]
+    F = Delaunay(uv).simplices
+    mid = uv[F].mean(1)
+    u, v = uv[F[:, 1]] - uv[F[:, 0]], uv[F[:, 2]] - uv[F[:, 0]]
+    F = F[shapely.contains_xy(area, mid[:, 0], mid[:, 1]) & (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0] > 1e-9)]
+    w = _plate(uv, F, np.r_[heights, place[:, 2]])
+    face = trimesh.Trimesh(centre + uv @ np.c_[e1, e2].T + w[:, None] * normal, F, process=False)
+    face.remove_unreferenced_vertices()
+    given = np.r_[outline, inner]
+    d = trimesh.proximity.closest_point(face, given)[1]
+    if d.max() > tol:
+        k = int(d.argmax())
+        raise SurfaceError(f'the surface drifts {d.max():.3f} mm from point {_where(given[k])}, more than tol {tol}: '
+                           'ease the outline there, or give a larger tol')
+    return Surface(_wall(face, wall), face, float(d.max()), wall)
 
 
 # ================================================================================================= between two edges

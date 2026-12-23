@@ -57,6 +57,64 @@ def closed_body(made):
     assert back.is_watertight and back.is_winding_consistent
 
 
+# --- a surface filling a closed outline ------------------------------------------------------------------------
+
+def saddle(x, y):
+    return 0.08 * (x * x - y * y)
+
+
+def saddle_rim(r=5.0, n=24):
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    x, y = r * np.cos(a), r * np.sin(a)
+    return np.c_[x, y, saddle(x, y)]
+
+
+def test_a_patch_fills_a_saddle_outline():
+    made = surface.patch(saddle_rim(), inner=[(0, 0, 0)], wall=0.8)
+    closed_body(made)
+    assert off(made, saddle_rim()).max() < 0.01 and made.drift < 0.01, (off(made, saddle_rim()).max(), made.drift)
+    r, a = np.meshgrid(np.linspace(0, 4.8, 30), np.linspace(0, 2 * np.pi, 60))
+    x, y = r * np.cos(a), r * np.sin(a)
+    inside = np.c_[x.ravel(), y.ravel(), saddle(x, y).ravel()]
+    assert off(made, inside).max() < 0.05, off(made, inside).max()
+    assert np.percentile(np.degrees(made.face.face_adjacency_angles), 95) < 4
+
+
+def test_a_patch_keeps_the_corners_it_is_given():
+    """A leaf: two sharp tips, five sides of nothing to do with four."""
+    x = np.linspace(-6, 6, 9)
+    half = 2.5 * (1 - (x / 6) ** 2)
+    outline = np.r_[np.c_[x, -half, 0 * x], np.c_[x, half, 0 * x][::-1][1:-1]]
+    made = surface.patch(outline, corners=(0, 8), inner=[(-3, 0, .5), (0, 0, .7), (3, 0, .5)], wall=0.6)
+    closed_body(made)
+    assert off(made, [(-6, 0, 0), (6, 0, 0), (0, 0, .7)]).max() < 0.01
+    ys = made.face.vertices[:, 1]
+    assert abs(ys.max() - 2.5) < 0.05 and abs(ys.min() + 2.5) < 0.05, (ys.min(), ys.max())
+    flat = surface.patch([(0, 0, 0), (4, 0, 0), (6, 3, 0), (2, 6, 0), (-2, 3, 0)], corners=range(5), wall=0.8)
+    assert abs(flat.face.area - 30.0) < 0.2, flat.face.area
+
+
+def test_a_patch_is_proven_from_2_to_60_mm():
+    for across in (2.0, 60.0):
+        rim = saddle_rim(across / 2) * [1, 1, 0]
+        made = surface.patch(rim, wall=0.5)
+        closed_body(made)
+        assert abs(made.face.area / (np.pi * across ** 2 / 4) - 1) < 0.02, (across, made.face.area)
+    raises(lambda: surface.patch(saddle_rim(0.8), wall=0.5), 'proven from')
+    raises(lambda: surface.patch(saddle_rim(31.0), wall=0.8), 'proven from')
+
+
+def test_a_patch_that_cannot_be_built_says_what_to_change():
+    bow = [(0, 0, 0), (6, 6, 0), (6, 0, 0), (0, 6, 0)]
+    raises(lambda: surface.patch(bow, corners=range(4), wall=0.8), 'crosses itself')
+    square = [(0, 0, 0), (6, 0, 0), (6, 6, 0), (0, 6, 0)]
+    raises(lambda: surface.patch(square, corners=range(4), inner=[(9, 3, 0)], wall=0.8), 'outside the outline')
+    raises(lambda: surface.patch(square, corners=range(4), inner=[(3, 3, 4)], wall=0.8), 'folds', )
+    raises(lambda: surface.patch(square[:2], wall=0.8), 'three or more')
+    raises(lambda: surface.patch(square, corners=(7,), wall=0.8), 'corner')
+    raises(lambda: surface.patch(square, corners=range(4), inner=[(3, 3, 0), (3, 3, 1)], wall=0.8), 'drift')
+
+
 # --- a surface through curves ------------------------------------------------------------------------------------
 
 def test_every_given_curve_is_on_the_surface():
@@ -298,7 +356,7 @@ def test_the_page_examples_run():
     import tempfile
     page = (Path(__file__).resolve().parents[2] / 'agent/skills/network_surface.md').read_text()
     blocks = re.findall(r'```python\n(.*?)```', page, re.DOTALL)
-    assert len(blocks) == 2
+    assert len(blocks) == 3
     here = os.getcwd()
     with tempfile.TemporaryDirectory() as folder:
         os.chdir(folder)
