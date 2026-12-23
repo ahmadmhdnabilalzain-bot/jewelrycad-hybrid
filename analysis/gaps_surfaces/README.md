@@ -80,5 +80,18 @@ stretch, both ways, built to the edge rounding (middle 60 % across):
 The second row is the fitted band's thickness varying round the ring, which one view does not hold. The two rows of the
 first table are not the same width of face, so compare them for placing, not for coverage.
 
+**`patch` and `flow` on the same three faces** (mm median / 95 % / worst, ours to designer). `patch`: the face's edge with
+its four corners, plus points of the inner curves. `flow`: a coarse face from the two edge curves and two end sections,
+the designer's relief over it laid flat (0.3 mm thick) and flowed back on; it tests the placing, not a design.
+
+| face | `patch` | coarse face alone | `flow` of the relief |
+|---|---|---|---|
+| signet shoulder | .024 / .135 / .200 | .051 / .172 / .220 | .000 / .001 / .003 |
+| wave | .001 / .005 / .007 | .001 / .003 / .006 | .000 / .000 / .000 |
+| curled ribbon | .003 / .010 / .018 | .016 / .031 / .035 | .000 / .000 / .002 |
+
+On the shoulder `patch` is far behind `through` (.005 / .032 / .048): where the curves run in two directions, use `through`.
+With a design 1 mm tall `flow` refused the shoulder and the ribbon: their edges bend tighter than that.
+
 **Limit found:** the wall is offset along the normals, so a face that includes an edge rounding tighter than the wall
 (the designers round about 0.2 mm) is refused. Build the top face up to the rounding, or each side as its own surface.

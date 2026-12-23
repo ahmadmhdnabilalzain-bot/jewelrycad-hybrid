@@ -76,6 +76,9 @@ print(leaf.report)
   plane: an outline that wraps round (a half tube) is refused. 2 to 60 mm across; 60 mm takes about 15 s.
 - Refused, with the place: an outline that crosses itself, an inner point outside it, a wall that would fold.
 
+On a designer's faces: within 0.02 mm on a wave and a curled ribbon, 0.2 mm on a signet shoulder, where curves in two
+directions (through) reach 0.05.
+
 ## A flat design flowed onto a face
 
 ```python
@@ -96,6 +99,8 @@ print(metal.volume())
 - `fit='true'`: true size, centred. `fit='stretch'`: the design's box covers the face from edge to edge.
 - On a face from `through` or `between`; a `patch` has no two directions. Refused: a design longer or wider than the
   face, or taller than the face's hollow bends.
+
+On a designer's faces a relief flowed back lands within 0.003 mm. The design must stay lower than the tightest bend.
 
 ## Between two edges
 
