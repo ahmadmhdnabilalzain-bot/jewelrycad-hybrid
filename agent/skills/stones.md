@@ -250,8 +250,7 @@ it; where claws hide it, take the widest arc that shows. Marks on one stone, or 
 **A size is shown only where its error has been measured; otherwise ask, never guess.** Give `marked` the camera's
 `px_per_mm` and `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml). `range_px`
 holds a range only for **prong-set stones 100 px across or more** (true size 0.96 to 1.02 of the mark, 95 in 100 of 40
-blind marks on 6 rendered pieces). Every other stone says "size not readable from this photo": ask for the stone size or
-carat, or for a closer photo when the stone is under 100 px. In a bezel the girdle is under the lip, so a mark on the
+blind marks on 6 rendered pieces). Every other stone says "size not readable from this photo". In a bezel the girdle is under the lip, so a mark on the
 opening reads small (0.23 to 0.37 mm on one row).
 
 Second measures guard the mark: `places=` (where the stones' middles sit, from `clay.pick` or the camera's rays onto
@@ -259,6 +258,14 @@ their plane), and per stone `table=` (two ends of the table facet) and `claws=` 
 one disagrees there is no range; where all agree a melee size within 0.075 mm replaces the mark. The mark is never
 overruled. `bench.start` passes `marked`, `table`, `claws` and `setting`, and puts the doubt into `start.md` as a question
 for the customer and into the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
+
+**A photo is never turned away.** For a stone with no range:
+1. Ask for one close photo of the stones, or their size or carat. `stones_on_photo.closer(across_px, px_per_mm,
+   width_px)` says how close: the widest the frame may be for 100 px a stone (`doubt` already carries it).
+2. If the customer has neither: the count and places stay as marked on the photo, stones alike take the nearest sold size,
+   and `doubt` says "stone size estimated from the photo, X mm, range Y to Z". The range is 0.79 to 1.19 of the marks (95
+   in 100 of 161 blind marks on renders; the worst was 1.7 times short; on 68 later stones it held 62, so 91 in 100). Lay `over_photo` beside the photo: the same stones
+   at the same places. The sheet keeps the word "estimated": never write the size as measured.
 
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
 stone. All of the above comes from renders; no real photo with known stone sizes has been tried.

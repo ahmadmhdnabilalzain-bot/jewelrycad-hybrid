@@ -647,14 +647,30 @@ COVERING = ('prong', 'shared_prong', 'bead', 'pave', 'bezel')      # each stands
 # TODO: renders only; measure again when photos with known stone sizes are marked
 CALIBRATED = {'prong': (.957, 1.017)}
 MIN_PX = 100            # under it errors reached 41 % on phone-like renders
+# True over marked for any setting and size, the narrowest span with 95 of 100 of 161 blind marks on renders. The worst
+# mark was 1.7 times short. It goes with an estimated size, which is never a measured one
+ESTIMATE = (.785, 1.191)
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
-def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, setting) -> tuple[np.ndarray, str, np.ndarray, np.ndarray]:
+def closer(across_px: float, px_per_mm: float, width_px: int) -> str:
+    """What to ask of a customer whose stone is `across_px` wide in a photo `width_px` wide: MIN_PX are needed."""
+    if across_px >= MIN_PX:
+        raise ValueError(f'stones_on_photo.closer: the stone is {across_px:.0f} px across, {MIN_PX} px are enough')
+    frame = np.floor(width_px * (across_px / px_per_mm) / MIN_PX)
+    times = np.ceil(10 * MIN_PX / across_px) / 10
+    return f'send a closer photo ({times:.1f} times closer: the whole frame at most {frame:.0f} mm wide)'
+
+
+def _mm(x: float) -> str:
+    return f'{x:.2f}'.removesuffix('0')
+
+
+def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, setting, width_px: int) -> tuple[np.ndarray, str, np.ndarray, np.ndarray]:
     """Each hand-marked size, and a range only where the error has been measured (CALIBRATED). The pitch to the neighbours
     in a row, the table facet and the claw tips are second measures: where all agree a melee size that close replaces the
     mark, and where one disagrees the photo is not one the error was measured on, so no range. A careful mark is never
-    overruled. Returns the sizes in px, what to say, which are uncertain and the ranges in px (nan: not readable)."""
+    overruled where a range is shown; a stone with none takes a sold size, called estimated. Returns the sizes in px, what to say, which are uncertain and the ranges in px (nan: not readable)."""
     sizes, flags, span = edge.copy(), np.zeros(len(edge), bool), np.full((len(edge), 2), np.nan)
     for i in range(len(edge)):
         far = np.linalg.norm(places - places[i], axis=1) * px_per_mm
@@ -687,12 +703,25 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, sett
     flags |= unread
     said = []
     if unread.any():
-        closer = 'send a closer photo, or ' if (edge[unread] < MIN_PX).any() else ''
-        said.append(f'size not readable from this photo: {closer}give the stone size or carat ({unread.sum()} of {len(edge)} stones)')
+        small = edge[unread].min()
+        near = f'{closer(small, px_per_mm, width_px)}, or ' if small < MIN_PX else ''
+        # the count and places stay as marked; stones alike in the photo take one sold size, the nearest to their middle
+        mm, one = sizes / px_per_mm, {}
+        for i in np.flatnonzero(unread):
+            alike = unread & (np.maximum(mm, mm[i]) < 1.15 * np.minimum(mm, mm[i]))
+            middle = float(np.median(mm[alike]))
+            sold = min(seats.MELEE_MM, key=lambda m: abs(m - middle))
+            one[i] = sold if middle <= seats.MELEE_MM[-1] else middle              # past the melee list: as seen
+        low, high = mm[unread].min() * ESTIMATE[0], mm[unread].max() * ESTIMATE[1]
+        for i, size in one.items():
+            sizes[i] = size * px_per_mm
+        each = sorted(set(one.values()))
+        stated = ' and '.join(_mm(m) for m in each)
+        said.append(f'size not readable from this photo: {near}give the stone size or carat ({unread.sum()} of {len(edge)} stones); '
+                    f'without that: stone size estimated from the photo, {stated} mm, range {_mm(low)} to {_mm(high)} mm')
     ranged = ~unread & flags
     if ranged.any():
-        mm = [f'{x / px_per_mm:.2f}' for x in (span[ranged, 0].min(), span[ranged, 1].max())]
-        lo, hi = (x.removesuffix('0') for x in mm)
+        lo, hi = (_mm(x / px_per_mm) for x in (span[ranged, 0].min(), span[ranged, 1].max()))
         said.append(f'size uncertain: {lo} to {hi} mm ({ranged.sum()} of {len(edge)} stones)')
     return sizes, '; '.join(said), flags, span
 
@@ -729,7 +758,7 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
         raise ValueError(f'stones_on_photo.marked: {len(places)} places for {len(at)} stones')
     if setting is not None and setting not in COVERING:
         raise ValueError(f'stones_on_photo.marked: setting {setting!r} is not one of {COVERING}')
-    sizes, doubt, flags, span = _checked_size(across, px_per_mm, table, claws, places, setting)
+    sizes, doubt, flags, span = _checked_size(across, px_per_mm, table, claws, places, setting, rgba.shape[1])
     return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt, unsure=flags, range_px=span)
 
 

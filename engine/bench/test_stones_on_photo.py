@@ -550,7 +550,8 @@ def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
     for setting in (None, 'pave', 'bezel', 'shared_prong', 'bead'):               # too few pieces measured, or too wide
         other = _row(41, setting=setting)
         assert _unreadable(other) and np.allclose(other.seen_px, 40), (setting, other.doubt)
-        assert other.doubt == 'size not readable from this photo: give the stone size or carat (3 of 3 stones)', other.doubt
+        assert other.doubt == ('size not readable from this photo: give the stone size or carat (3 of 3 stones); without that: '
+                               'stone size estimated from the photo, 2.0 mm, range 1.57 to 2.38 mm'), other.doubt
     try:
         _row(41, setting='claw')
     except ValueError as e:
@@ -589,7 +590,7 @@ def test_the_pitch_is_measured_where_the_stones_sit_not_in_a_tilted_picture():
 
 
 def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one_does_not():
-    for edge, want, shown in ((41, 40, True), (43, 43, False)):            # 2.05 and 2.15 mm, the pitch says 2.0
+    for edge, want, shown in ((41, 40, True), (43.6, 44, False)):           # 2.05 and 2.18 mm, the pitch says 2.0
         got = _row(edge, setting='prong')
         assert np.allclose(got.seen_px, want) and bool(np.isfinite(got.range_px).all()) == shown, (edge, got.seen_px, got.doubt)
 
@@ -598,8 +599,20 @@ def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
     got = S.marked(photo, OUTLINE, [_across(100, 200, 99), _across(260, 200, 120)], px_per_mm=40, setting='prong')
     assert _unreadable(got, 0) and np.allclose(got.range_px[1], [120 * .957, 120 * 1.017]), got.range_px
-    assert got.doubt == ('size not readable from this photo: send a closer photo, or give the stone size or carat '
-                         '(1 of 2 stones); size uncertain: 2.87 to 3.05 mm (1 of 2 stones)'), got.doubt
+    assert np.isclose(got.seen_px[0], 100), got.seen_px          # 2.475 mm: estimated as the sold 2.5
+    assert got.doubt == ('size not readable from this photo: send a closer photo (1.1 times closer: the whole frame at most '
+                         '9 mm wide), or give the stone size or carat (1 of 2 stones); without that: stone size estimated '
+                         'from the photo, 2.5 mm, range 1.94 to 2.95 mm; size uncertain: 2.87 to 3.05 mm (1 of 2 stones)'), got.doubt
+
+
+def test_how_close_the_camera_must_come_is_said_in_frame_width():
+    assert S.closer(50, 20, 1400) == 'send a closer photo (2.0 times closer: the whole frame at most 35 mm wide)'
+    try:
+        S.closer(120, 20, 1400)
+    except ValueError as e:
+        assert '100 px' in str(e)
+    else:
+        raise AssertionError('a stone large enough needs no closer photo')
 
 
 if __name__ == '__main__':
