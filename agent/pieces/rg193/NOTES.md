@@ -14,4 +14,8 @@ Openings under 0.4 mm clear, mended 2026-12-23: the rim stood over the outer sid
 the slot moved 0.24 mm inward and those windows grew 0.14 mm inward (slot 0.26 to 0.41, window 0.34 to 0.48 in plan).
 Four strips still read 0.28 to 0.36 from straight above: one 1.09 mm window each side, passing 0.43 mm or more under the wall.
 
-**Scoreboard:** castable yes (1.67 g standard, - g lightweight, printers 9/10, casters 10/10); same piece not judged since the openings changed (0/3 before); worst: openwork plate and its windows.
+**Clearance through the four windows that read 0.28 to 0.36 mm from straight above (strips at -58, 122, -7 and 173 deg),
+measured on the finished mesh as the widest ball that passes from under the sheet to above the head: 0.73, 0.73, 0.73,
+0.73 mm. Two strips to a side are one window; all clear the 0.40 floor, so nothing was changed.
+
+Scoreboard:** castable yes (1.67 g standard, - g lightweight, printers 9/10, casters 10/10); same piece not judged since the openings changed (0/3 before); worst: openwork plate and its windows.
