@@ -12,7 +12,7 @@ Right and left are the head's own. Frame in mm: X to the beak, Y up, Z to the he
 - **Left**: seen: bowl of the left ear, brow, cheek bag and grooves, ruff locks, neck crease, tear in the rim. Not seen: right side; crest and far ear are out of focus.
 - **Back**: seen: rim and its thickness (about .2 to .35 mm), tear, bar, ear backs, rear ends of the ruff, daylight through the mouth. Not seen: the inside of the front, but for faint hollows.
 
-**Never seen, so guessed:** underside of chin and throat (only its outline and lock tips are known); depth of the ear bowls (.4 and .55 mm);
+**Never seen, so guessed:** underside of chin and throat (only its outline and lock tips are known); depth of the ear bowls (.42 mm);
 how the ears join behind their rims; thickness of the inner lips (.8 mm); wall away from the rim (.55 mm at the front); how far behind the rim the bar sits;
 the swell of the beak's left flank (taken from the right one at low weight). The height of each roll and groove over the mass is set by eye.
 
@@ -24,12 +24,13 @@ Outline miss of the finished clay, mm (both ways, from `outlines.json`). The cla
 
 | view | median | 95 % | worst |
 |---|---|---|---|
-| front | .10 | .24 | .33 |
-| right | .05 | .21 | .54 (notch of the crest) |
-| left | .08 | .32 | 1.62 (the gap between the lips runs less deep than in the photo) |
-| back | .15 | .42 | .57 |
+| front | .12 | .35 | .49 |
+| right | .07 | .24 | .55 (notch of the crest) |
+| left | .08 | .37 | 1.40 (the gap between the lips runs less deep than in the photo) |
+| back | .12 | .41 | .55 |
 
 Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
+The back camera was then turned 1.8 degrees more, using the beak tip seen through the neck: the clay behind the brows moved with it (38 % of that skin by more than .1 mm, mostly under .3).
 **Earlier fault worth knowing:** the side cameras were once 9 (right) and 15 (left) degrees wrong against the front one, while the left-out marks missed by only .092 mm; the right fit
 has .088. The marks seen in both side photos all lay near the middle plane, which leaves the turn free. The ear tips, far out and seen from both sides, cured it; the brow marks, never in either fit,
 went from .85 and .42 mm to .04 and .01. A small left-out miss alone does not prove a camera. Both fits with their marks: `camera_test_case.json`.
@@ -42,14 +43,14 @@ Size: length 26.6, width 20.4, height 18.7 mm; the museum gives 25.4, 20.6, 19.1
 - The inches look rounded to sixteenths (3/4, 13/16, 1). If so, the clay as it is agrees with all three at a scale of .980 to .984: about 26.1 x 20.0 x 18.3 mm. That the museum rounded so is our reading, not stated.
 So the depth stays, and a scale of .982 for the whole is proposed; not applied yet.
 
-Head and bar are two bodies, each closed: 952 and 28 mm3, together about 18.9 g (17.9 at that scale) in fine gold if the walls are as guessed
+Head and bar are two bodies, each closed: 873 and 29 mm3, together about 17.4 g (16.5 at that scale) in fine gold if the walls are as guessed
 (the museum page's weight, if it gives one, would test this).
 
 ## Known weak places, for the judges
 1. Mouth: corners fall away too steeply and too dark; the lower lip is thinner than the photo's rounded band; the upper lip ends in a small knob at the beak's tip.
-2. Ears: bowls read too smooth and full; the right ear ends behind in a blunt bulb where the photo runs into the neck; the far ear seen from the right has a flat ledge.
+2. Ears (rebuilt as faces with firm edges): the right ear's lower rim should be a broad sloping face and is only a soft one; its rear end is a corner where the photo is round; small nicks at the left ear's tip; bowl depth (.42 mm) is a guess.
 3. Ruff: locks are too even, like fingers; the photo's are flatter, longer and overlap. The top two on the left are weak.
-4. Left cheek: the lower bag is flatter than the photo. Crest: its front face lacks the step across it.
+4. Left cheek: the lower bag is flatter than the photo. Crest (rebuilt as planes): front and web still too machine-straight; a strip of bare forehead is left above the brows.
 5. Beak: a shallow pit remains beside the ridge, on the right, over the lip.
 
 ## Run
@@ -59,4 +60,4 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder; each step ta
     $P cams.py          # only when marks.py changes: fits the cameras anew into cams.json
     $P side.py $W photos out.jpg F:1450,1750,2800,2250:1      # one place enlarged, photo over clay
 
-Traced lines and the heights of the rolls are in `lines.py`, bodies of ears and crest in `hulls.py`.
+Traced lines and the heights of the rolls are in `lines.py`, ears in `ears.py`, crest in `crest.py`, lips in `mouth.py` (all as planes between met corners, `planes.py`).

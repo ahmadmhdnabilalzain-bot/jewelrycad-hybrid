@@ -41,6 +41,7 @@ def sky(F, p, n, turns=10, reach=25.):
     return s/d[:, 2].sum()
 def picture(F, cam, box, scale=1., tone=(205, 200, 192), occl=True):
     T, X, D = cast(F, cam, box, scale); hit = np.isfinite(T); im = np.full(T.shape+(3,), 246, np.uint8)
+    im[nd.binary_fill_holes(hit) & ~hit] = 60      # looked right through the piece: dark, as the photos show it, not background white
     p = X[hit]; q = nd.spline_filter(nd.gaussian_filter(F.f, 1.), output=np.float32); at = (p-F.lo)/F.step      # slopes from an evened copy: read straight off thin walls they show the grid as rings (under .01 mm in the clay itself)
     n = np.stack([nd.map_coordinates(q, (at+d).T, order=3, prefilter=False)-nd.map_coordinates(q, (at-d).T, order=3, prefilter=False) for d in np.eye(3)], 1); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     key = cam.R.T@np.array([-.30, .74, .60]); fill = cam.R.T@np.array([.75, .15, .65])

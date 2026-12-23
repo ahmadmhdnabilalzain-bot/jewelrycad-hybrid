@@ -19,10 +19,8 @@ if __name__ == '__main__':
     v, f = split(v, f); k = thin(P, .3); v = even(pull(v, f, P[k], np.where(w[k] > 1, w[k], .5), e, C, 15, 3, over=over_px()), f, 2); print('mass', len(v), misses(v, f, P, e, C), round(time.time()-t), flush=True); store(D, 'core', v, f)
     F = field(v, f, .15); T = {}
     for n, p in L.items():
-        if H.get(n): T[n] = foot(F, p[np.isfinite(p[:, 0])], 0), H[n]
+        if H.get(n) and not n.startswith(('lip', 'jaw')): T[n] = foot(F, p[np.isfinite(p[:, 0])], 0), H[n]
     for n, (k, view, px, h) in ONE.items(): T[n] = laid(F, {view: px}, 0), h
-    def smooth(p): return nd.gaussian_filter1d(dense3(p), 6, axis=0, mode='nearest')
-    np.savez(f'{D}/lips.npz', **{n: smooth(foot(F, L[n][np.isfinite(L[n][:, 0])], -r)) for n, r in (('jaw R edge', .3), ('jaw L edge', .3), ('lip R lower edge', .28), ('lip L lower edge', .28))})
     out = {}
     for n, (q, h) in T.items():
         q = nd.gaussian_filter1d(dense3(q), 5, axis=0, mode='nearest')
