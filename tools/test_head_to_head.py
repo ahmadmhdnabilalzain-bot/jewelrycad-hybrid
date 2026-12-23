@@ -124,7 +124,7 @@ assert tie['closer']['ours_share'] == 0.5 and tie['verdict'] == 'BETTER', tie   
 # practice (dishonest) designs are read per axis, and never move the verdict
 p = H.tally([design(0, honest=False, closer='designer', axes={'area': 'worse'})])
 assert p['verdict'] == 'NOT SHOWN' and p['honest'] == 0, p
-assert p['practice'] == [{'id': 'd0', 'axes': {'area': 'worse'}, 'closer': {'ours': 0, 'designer': 3, 'cannot_tell': 0},
+assert p['practice'] == [{'id': 'd0', 'axes': {'area': 'worse'}, 'scale': None, 'closer': {'ours': 0, 'designer': 3, 'cannot_tell': 0},
                           'better': {'ours': 3, 'designer': 0, 'cannot_tell': 0}}], p['practice']
 assert H.tally([design(i) for i in range(10)])['practice'] == []
 
@@ -137,6 +137,20 @@ assert np.allclose(near.project(point)[0], (cam.project(point)[0] - window[:2]) 
 
 # a small crop of the photo fills its cell as large as the renders beside it
 assert H._cell(Image.new('RGBA', (50, 50), 'red'), 'x', 200).getpixel((30, 118))[:2] == (255, 0)
+
+# one uniform scale per file, found from the photo: a file drawn 1.2 times too big and elsewhere lies on it again,
+# and every mm is still read from the file as it is
+big = designer.copy().apply_scale(1.2).apply_translation((3, 0, -2))
+fitted, scale = H.place(big, cam, alpha)
+B = H.measure_side(save(big, 'big'), photo, cam, views=None, shown=fitted)
+assert abs(scale - 1 / 1.2) < .03 and B['outline'] > .9, (scale, B['outline'])
+assert abs(B['area_mm2'] / D['area_mm2'] - 1.44) < .02, (B['area_mm2'], D['area_mm2'])
+# the fit forgives where and how big a file is, never a part moved against the rest
+moved = trimesh.boolean.union([ring(0), trimesh.creation.icosphere(subdivisions=2, radius=2.5)
+                               .apply_translation((0, 0, 12.0))], engine='manifold')
+assert H.measure_side(save(moved, 'moved'), photo, cam, views=None, shown=H.place(moved, cam, alpha)[0])['outline'] \
+    < H.measure_side(save(designer, 'designer'), photo, cam, views=None, shown=H.place(designer, cam, alpha)[0])['outline'] - H.OUTLINE
+assert H.scale_warnings({'ours': 1.05, 'designer': 0.85}) == ['designer: scaled by 0.85 to lie on the photo (over 10%)']
 
 # the key: the same letters mean the same thing whichever side each file got
 answer = 'CLOSER: A\nBETTER_MADE: CANNOT TELL\nWHY: crisper'
@@ -166,7 +180,7 @@ assert H.load_build(tmp).P().x == 1
 if find_blender():
     case = {'id': 'synthetic', 'kind': 'sculpted', 'honest': True, 'photo': str(photo), 'camera': cam.to_dict(),
             'photo_stones': 0, 'ours': {'stl': str(save(ring(0), 'o')), 'minutes': 20},
-            'designer': {'stl': str(save(designer, 'd')), 'place': True}}
+            'designer': {'stl': str(save(big, 'd'))}}
     (tmp / 'case.json').write_text(json.dumps(case))
     H.run(tmp / 'case.json', tmp / 'out0', tmp / 'keys', seed=0, size=300, samples=4)
     out = tmp / 'out0'
@@ -175,7 +189,8 @@ if find_blender():
     assert not [p for p in out.iterdir() if 'ours' in p.name or 'designer' in p.name or p.suffix == '.stl']
     measured = json.loads((tmp / 'keys' / 'synthetic.measure.json').read_text())
     assert Image.open(out / 'sheet.jpg').size == (4 * 700, 5 * 700)     # with a close-up row
-    assert measured['placed'] == ['designer'], measured['placed']     # only the file from another frame is moved
+    assert sorted(measured['scale']) == ['designer', 'ours'], measured['scale']     # both, by the same rule
+    assert abs(measured['scale']['designer'] - 1 / 1.2) < .03 and measured['warnings'], measured
     assert measured['axes']['area'] == 'worse' and measured['axes']['detail'] != 'unmeasured', measured['axes']
     assert {H.sides(seed)['A'] for seed in range(20)} == {'ours', 'designer'}
 else:
