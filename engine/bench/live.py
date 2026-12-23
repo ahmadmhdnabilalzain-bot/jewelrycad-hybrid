@@ -65,70 +65,82 @@ class Part:
 
 # ---- what a part depends on ----
 
-def _digest(value, root: Path, h, seen: set) -> None:
+def _feed(h, tag: str, data: bytes = b'') -> None:
+    """One value into the hash, with its kind and length, so that no two different inputs spell the same bytes."""
+    h.update(f'{tag}:{len(data)}:'.encode() + data)
+
+
+def _digest(value, root: Path, h, seen: dict) -> None:
     """Feed h with everything of `value` that can change what a part comes out as. Code outside the job folder (the engine,
     libraries) does not change during a job and counts by name. What cannot be read counts as new every time."""
     value = inspect.unwrap(value) if callable(value) else value
     if isinstance(value, (str, bytes, int, float, bool, type(None))):
-        h.update(repr(value).encode())
+        _feed(h, type(value).__name__, repr(value).encode())
         return
-    if id(value) in seen:
+    if id(value) in seen:                                   # met before: which one it was still counts
+        _feed(h, 'again', str(seen[id(value)][0]).encode())
         return
-    seen.add(id(value))
+    seen[id(value)] = len(seen), value                      # held, so that no later object gets the same id
     mine = lambda file: file is not None and Path(file).resolve().is_relative_to(root)
     if isinstance(value, types.FunctionType):
-        h.update(value.__qualname__.encode())
+        _feed(h, 'function', value.__qualname__.encode())
         if not mine(value.__code__.co_filename):
             return
-        h.update(inspect.getsource(value).encode())
+        _feed(h, 'source', inspect.getsource(value).encode())
         codes, names = [value.__code__], set()
         while codes:
             code = codes.pop()
             names |= set(code.co_names)
             codes += [c for c in code.co_consts if isinstance(c, types.CodeType)]
-        used = [value.__globals__[n] for n in sorted(names) if n in value.__globals__]
-        used += [c.cell_contents for c in value.__closure__ or ()]
-        for v in (*used, value.__defaults__, value.__kwdefaults__):
-            _digest(v, root, h, seen)
+        used = {n: value.__globals__[n] for n in sorted(names) if n in value.__globals__}
+        cells = tuple(c.cell_contents for c in value.__closure__ or ())
+        _digest((used, cells, value.__defaults__, value.__kwdefaults__), root, h, seen)
     elif isinstance(value, types.ModuleType):
-        h.update(value.__name__.encode())
+        _feed(h, 'module', value.__name__.encode())
         if mine(getattr(value, '__file__', None)):
-            h.update(Path(value.__file__).read_bytes())
+            _feed(h, 'source', Path(value.__file__).read_bytes())
     elif isinstance(value, type):
-        h.update(value.__qualname__.encode())
+        _feed(h, 'class', value.__qualname__.encode())
         module = sys.modules.get(value.__module__)
         if mine(getattr(module, '__file__', None)):
-            h.update(inspect.getsource(value).encode())
+            _feed(h, 'source', inspect.getsource(value).encode())
     elif isinstance(value, np.ndarray):
-        h.update(f'{value.shape}{value.dtype}'.encode() + value.tobytes())
+        _feed(h, 'array', f'{value.shape}{value.dtype}'.encode())
+        _feed(h, 'data', value.tobytes())
     elif isinstance(value, trimesh.Trimesh):
-        h.update(np.asarray(value.vertices).tobytes() + np.asarray(value.faces).tobytes())
+        _feed(h, 'mesh')
+        _digest((np.asarray(value.vertices), np.asarray(value.faces)), root, h, seen)
     elif isinstance(value, dict):
+        _feed(h, f'dict-{len(value)}')
         for k, v in value.items():
+            _feed(h, 'entry')
             _digest(k, root, h, seen)
             _digest(v, root, h, seen)
     elif isinstance(value, (list, tuple, set, frozenset)):
-        h.update(f'{type(value).__name__}{len(value)}'.encode())
+        _feed(h, f'{type(value).__name__}-{len(value)}')
         for v in sorted(value, key=repr) if isinstance(value, (set, frozenset)) else value:
             _digest(v, root, h, seen)
     elif isinstance(value, Path):
-        h.update(value.read_bytes() if value.is_file() else str(value).encode())
+        if value.is_file():
+            _feed(h, 'file', value.read_bytes())
+        else:
+            _feed(h, 'path', str(value).encode())
     elif is_dataclass(value):
-        _digest(type(value), root, h, seen)
-        _digest([getattr(value, f.name) for f in fields(value)], root, h, seen)
+        _feed(h, 'dataclass')
+        _digest((type(value), {f.name: getattr(value, f.name) for f in fields(value)}), root, h, seen)
     elif isinstance(value, functools.partial):
+        _feed(h, 'partial')
         _digest((value.func, value.args, value.keywords), root, h, seen)
     else:
         try:
-            h.update(pickle.dumps(value))
+            _feed(h, 'pickled', pickle.dumps(value))
         except (pickle.PicklingError, TypeError, AttributeError):
-            h.update(os.urandom(16))
+            _feed(h, 'unreadable', os.urandom(16))
 
 
 def digest(*values, root: Path) -> str:
-    h, seen = hashlib.sha256(), set()
-    for v in values:
-        _digest(v, root.resolve(), h, seen)
+    h, seen = hashlib.sha256(), {}
+    _digest(values, root.resolve(), h, seen)
     return h.hexdigest()[:20]
 
 

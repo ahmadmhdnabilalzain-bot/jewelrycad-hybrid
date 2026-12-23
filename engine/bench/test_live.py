@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.path[0] = str(Path(__file__).resolve().parents[1])      # not bench/ itself: bench/library would hide render/library
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import live  # noqa: E402
 from jeweller import workshop  # noqa: E402
 
@@ -68,6 +68,20 @@ def test_only_a_part_whose_code_or_inputs_changed_is_computed_again():
         assert live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed'] == ['left'] and made(d) == ['-3']
         job(d, BUILD.replace('(wide, 2, 1)', '(wide, 2, 1.2)'))               # the code both boxes run
         assert sorted(live.build(d / 'build.py', d / 'photo.png', d / 'live')['changed']) == ['left', 'right']
+
+
+def test_different_inputs_never_share_a_digest():
+    root = Path(__file__).parent
+    d = lambda *v: live.digest(*v, root=root)
+    a, b = [1], [2]
+    assert d((0.1, 12)) != d((0.11, 2)), 'two numbers run together'
+    assert d((a, a, b)) != d((a, b, a)), 'an object seen before must still count'
+    assert d('ab', 'c') != d('a', 'bc') and d(b'1') != d('1') and d(1) != d('1') and d(1) != d(True)
+    assert d({'a': 1, 'b': 2}) != d({'a': 'b', 1: 2}) and d([1, 2]) != d((1, 2))
+    assert d([[1], [2]]) != d([[1, 2]]) and d({1: [2]}) != d({1: 2})
+    loop = [1]
+    loop.append(loop)
+    assert d(loop) == d(loop)
 
 
 def test_the_picture_stands_beside_the_photo_and_says_what_changed():
