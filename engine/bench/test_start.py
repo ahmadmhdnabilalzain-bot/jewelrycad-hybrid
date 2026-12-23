@@ -118,6 +118,16 @@ def test_a_field_of_stones_is_counted_and_placed():
         assert run_build(folder).metal.is_watertight
 
 
+def test_stones_marked_by_hand_are_taken_as_marked():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        field = [[252, 157], [348, 157], [348, 223], [252, 223]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'field', 'shape': 'stones', 'points': field, 'marked': [[[260, 190], [290, 190]]]}]}))
+        part = start.start(folder)['parts'][0]
+        assert part['args']['stones'] == [[275.0, 190.0, 30.0]] and 'by hand' in part['read'], part
+
+
 def shot(folder: Path, order: dict, cam, solids) -> Path:
     """A cut-out photo of `solids` through `cam`."""
     have = np.logical_or.reduce([fit_photo.shadow(cam, m, cam.width) for m in solids])
@@ -263,6 +273,32 @@ def test_a_camera_under_the_gate_is_not_built_on():
         assert got['question'] and '0.95' in got['question'] and [p['name'] for p in got['parts']] == ['body'], got
         assert got['regions']['overlap'] > .93 and (folder / 'camera.png').is_file()
         assert run_build(folder).metal.is_watertight
+
+
+def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_its_strokes():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        im = Image.new('RGBA', (600, 600))
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 100, 499, 499), fill=(210, 170, 80, 255))
+        for x, y in ((120, 120), (310, 120), (120, 310), (310, 310)):
+            d.rectangle((x, y, x + 169, y + 169), fill=(0, 0, 0, 0))             # four windows, bars of 20 px
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'brooch'}))
+        outline = [[100, 100], [500, 100], [500, 500], [100, 500]]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 100], 'to': [500, 100], 'mm': 16},
+                                                              'elements': [{'name': 'grid', 'shape': 'plate', 'points': outline}]}))
+        got = start.start(folder)                                                 # 20 px = 0.8 mm
+        assert got['parts'][0]['read'].startswith('4 openings'), got['parts'][0]
+        assert got['regions']['overlap'] > .9, got['regions']
+        deep = np.ptp(run_build(folder).metal.bounds, axis=0)[2]
+        assert .6 < deep < 1.0, deep                                              # the bars' width, not THICK_MM
+        # openings the reader already traced are not cut twice, which would fill them
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [{
+            'name': 'grid', 'shape': 'plate', 'points': outline, 'thick_mm': 1.2,
+            'holes': [[[x, y], [x + 170, y], [x + 170, y + 170], [x, y + 170]] for x in (120, 310) for y in (120, 310)]}]}))
+        again = start.start(folder)
+        assert again['regions']['overlap'] > .9 and not again['parts'][0].get('read'), again
 
 
 if __name__ == '__main__':

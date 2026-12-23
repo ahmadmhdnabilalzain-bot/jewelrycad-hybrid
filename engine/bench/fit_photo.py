@@ -4,7 +4,7 @@
     miss(cam, mesh, mask)                                        # {'worst_mm', 'worst', 'overlap', 'regions': ..}
     mesh, (wide, tall) = stretch(cam, mesh, mask)                # proportions across and up the picture, put right
     refuse(cam, mesh, mask, 0.5)                                 # raises with the region and the mm
-    head_miss(rig, outline(cam, head_px), strict=True)            # a bench.heads head against its traced outline
+    head_miss(rig, outline(cam, head_px))                         # a bench.heads head's miss (heads.fit refuses by it)
 
 A part is measured alone by giving its own mesh and its own outline (`outline`). One outline says nothing about depth, and
 a form may look alike from two sides: give `auto_camera` inner marks, or render the camera and look. mm are read through the camera, so a camera from

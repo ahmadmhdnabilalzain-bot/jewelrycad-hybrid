@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bench import figure, forms, heads
+from bench import figure, fit_photo, forms, heads
 from bench.camera import Camera
 
 PANTHER = Path(__file__).resolve().parents[2] / 'agent/pieces/panther/build.py'
@@ -48,6 +48,19 @@ def test_the_panther_is_the_panther_pieces_head():
     assert near.sum() > 3000 and np.abs(a - b)[near].max() < 0.005, np.abs(a - b)[near].max()
 
 
+def _seen(rig):
+    """The head's outline as the camera sees it: what `fit` holds the fitted head against."""
+    return fit_photo.shadow(CAM, forms.mesh(heads.head(rig), .09))
+
+
+def _lifted(mask, at, up: int, reach: int = 60):
+    """`mask` with what lies within `reach` px of `at` drawn `up` px higher too: the photo of a head with that ear up."""
+    x, y = (int(round(float(v))) for v in at)
+    out = mask.copy()
+    out[y - reach - up:y + reach - up, x - reach:x + reach] |= mask[y - reach:y + reach, x - reach:x + reach]
+    return out
+
+
 def _clicks(rig, move=None):
     names = ['brow', 'browL', 'browR', 'nose', 'earL', 'earR', 'jawL', 'cheekL']
     pixels = {n: tuple(CAM.project(rig.at(rig.species.landmarks[n]))[0]) for n in names}
@@ -59,11 +72,12 @@ def _clicks(rig, move=None):
 def test_fit_finds_the_head_and_bends_to_a_moved_click():
     panther = heads.species('panther')
     truth = heads.stand(panther, (1, 0, 0), (1, 0, 0), (0, 0, 1), 3 * panther.length)
-    rig = heads.fit(panther, CAM, _clicks(truth), near=(1.0, 0, 0))
+    rig = heads.fit(panther, CAM, _clicks(truth), near=(1.0, 0, 0), outline=_seen(truth))
     ear = panther.landmarks['earL']
     assert np.linalg.norm(rig.at(ear) - truth.at(ear)) < 0.6
     pixels = _clicks(truth, {'earL': (0, -30)})                                  # the left ear stands higher
-    bent = heads.fit(panther, CAM, pixels, near=(1.0, 0, 0))
+    seen = _lifted(_seen(truth), CAM.project(truth.at(ear))[0], 30)
+    bent = heads.fit(panther, CAM, pixels, near=(1.0, 0, 0), outline=seen)
     assert np.linalg.norm(CAM.project(bent.at(ear))[0] - pixels['earL']) < 1.5
     assert bent.at(ear)[2] > rig.at(ear)[2] + 1.0
 
@@ -72,7 +86,7 @@ def test_a_bent_head_still_builds():
     panther = heads.species('panther')
     truth = heads.stand(panther, (1, 0, 0), (1, 0, 0), (0, 0, 1), 3 * panther.length)
     pixels = _clicks(truth, {'earL': (6, -14), 'nose': (0, 9), 'jawL': (-5, 7), 'browR': (4, 3), 'cheekL': (8, 0)})
-    bent = heads.fit(panther, CAM, pixels, near=(1.0, 0, 0))
+    bent = heads.fit(panther, CAM, pixels, near=(1.0, 0, 0), outline=_seen(truth))
     assert forms.solid(heads.head(bent), 0.09).is_watertight
 
 
@@ -81,7 +95,10 @@ def test_a_hidden_twin_takes_the_mirrored_move():
     truth = heads.stand(panther, (1, 0, 0), (1, 0, 0), (0, 0, 1), 3 * panther.length)
     pixels = _clicks(truth, {'earL': (0, -30)})
     del pixels['earR']
-    rig = heads.fit(panther, CAM, pixels, near=(1.0, 0, 0))
+    seen = _seen(truth)
+    between = np.mean([CAM.project(truth.at(panther.landmarks[e]))[0] for e in ('earL', 'earR')], axis=0)
+    seen = _lifted(seen, between, 30, reach=150)                               # the whole top, ear to ear
+    rig = heads.fit(panther, CAM, pixels, near=(1.0, 0, 0), outline=seen)
     assert np.allclose(np.array(rig.moved['earR']), np.array(rig.moved['earL']) * [1, -1, 1])
 
 
@@ -89,8 +106,8 @@ def test_wrong_input_names_what_is_wrong():
     panther = heads.species('panther')
     truth = heads.stand(panther, (1, 0, 0), (1, 0, 0), (0, 0, 1), 3 * panther.length)
     for call, word in ((lambda: heads.species('horse'), 'horse'),
-                       (lambda: heads.fit(panther, CAM, {'horn': (1, 1)}, (0, 0, 0)), 'horn'),
-                       (lambda: heads.fit(panther, CAM, _clicks(truth, {'jawL': (300, -300)}), (1, 0, 0)), 'landmark'),
+                       (lambda: heads.fit(panther, CAM, {'horn': (1, 1)}, (0, 0, 0), outline=_seen(truth)), 'horn'),
+                       (lambda: heads.fit(panther, CAM, _clicks(truth, {'jawL': (300, -300)}), (1, 0, 0), outline=_seen(truth)), 'landmark'),
                        (lambda: heads.stand(panther, (0, 0, 0), (1, 0, 0), (2, 0, 0), 5), 'up')):
         try:
             call()
@@ -117,7 +134,7 @@ def test_a_traced_line_that_no_species_reads_is_refused():
         truth = heads.stand(sp, (0, 0, 0), (1, 0, 0), (0, 0, 1), 3 * sp.length)
         try:
             pixels = {n: tuple(CAM.project(truth.place(np.asarray(v, float)))[0]) for n, v in sp.landmarks.items()}
-            heads.fit(sp, CAM, pixels, (0, 0, 0), lines={'no_such_line': [(1, 1), (2, 2)]})
+            heads.fit(sp, CAM, pixels, (0, 0, 0), lines={'no_such_line': [(1, 1), (2, 2)]}, outline=np.ones((800, 800), bool))
         except ValueError as e:
             assert 'no_such_line' in str(e), e
         else:

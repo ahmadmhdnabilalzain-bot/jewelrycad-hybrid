@@ -19,6 +19,9 @@ everything:                    # said for every piece
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/link_cameras.py
+    - engine/bench/twin_depth.py
+    - engine/bench/twin_form.py
+    - engine/bench/twin_match.py
     - engine/bench/views.py
     - engine/bench/trace.py
   compare:                     # after each layer, and before the sign-off
@@ -232,6 +235,11 @@ parts:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Tube'
     skills: [agent/skills/stones.md, agent/skills/heads.md]
     tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py']
+  - match: [head.shared_prong, shank.shared_prong, head.bar]
+    stage: 3
+    stones: true
+    skills: [agent/skills/stones.md]
+    tools: ['engine/cad/row_head.py']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true
@@ -244,13 +252,13 @@ parts:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Pavé beads'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.border'
     skills: [agent/skills/stones.md]
-    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py']
+    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/cad/row_head.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py']
   - match: [shank.channel]
     stage: 3
     stones: true
     rules: ['knowledge/expert/bench_setting/engine_defaults.yaml#channel']
     skills: [agent/skills/stones.md]
-    tools: ['engine/cad/rows.py']
+    tools: ['engine/channel_band.py#build', 'engine/cad/rows.py']
   - match: [head.halo, gallery.hidden_halo]
     stage: 3
     stones: true

@@ -3,6 +3,8 @@
 - Every data CSV has the shared header, unique ids, a real source_url, H/M/L confidence and a source_access tag
   (opened / search-excerpt / derived). Search-excerpt rows backed by a single URL cannot claim H.
 - vs_existing.csv: verdict is AGREES / CONFLICTS / NEW and every cited row id exists.
+- printer_profiles.yaml: a cited printer row is this machine's (or a software-format row, or named in the note as
+  borrowed), and a pixel row's range holds the profile's xy_um.
 - engine_defaults.yaml: every row id it cites exists, and each karat's density matches its cited alloy row.
 Run: python knowledge/expert/gold_production/validate.py  (exit 1 on any problem)
 """
@@ -131,6 +133,27 @@ def check_defaults(data, ids, rows):
     return errors, len(cited)
 
 
+SAME_MACHINE = {"mjp_2500w": ("3ds2500w",)}     # the maker's rows are filed under its own prefix
+
+
+def check_printers(profiles, rows):
+    errors = []
+    for key, p in profiles.items():
+        own = key.replace("_", "")
+        for rid in p["rows"]:
+            _, machine, *rest = rid.split(".")
+            if key.startswith("generic") or machine == "table" or rest[-1].endswith("_formats") or rid not in rows:
+                continue
+            m = machine.replace("_", "")
+            if not (own.startswith(m) or m.startswith(own) or m in own or m in SAME_MACHINE.get(key, ())) \
+                    and rid not in p.get("note", ""):
+                errors.append(f"printer_profiles.yaml: {key} cites {rid}, another machine, and its note does not say so")
+            low, high = rows[rid]["value_min"], rows[rid]["value_max"]
+            if rest == ["xy"] and low and high and not float(low) <= p["xy_um"] <= float(high):
+                errors.append(f"printer_profiles.yaml: {key} xy_um {p['xy_um']} is outside {rid} ({low}-{high})")
+    return errors
+
+
 def main():
     errors, ids, rows, total = [], set(), {}, 0
     for name in DATA:
@@ -146,6 +169,9 @@ def main():
     e, n = check_defaults(DATA, ids, rows)
     errors += e
     print(f"engine_defaults.yaml: {n} row ids cited")
+    profiles = yaml.safe_load((HERE / "printer_profiles.yaml").read_text(encoding="utf-8"))["profiles"]
+    errors += [f"printer_profiles.yaml: unknown row id {r}" for r in cited_ids(profiles) if r not in ids]
+    errors += check_printers(profiles, rows)
     for e in errors:
         print("ERROR", e)
     print(f"{total} data rows, {len(errors)} errors")
