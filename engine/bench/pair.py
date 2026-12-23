@@ -59,17 +59,31 @@ def _tilt(marks: dict, size) -> tuple:
     return flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
 
 
+def _claw_turn(head: m3d.Manifold, seen: np.ndarray) -> float:
+    """Degrees to turn a round head about its axis so that its evenly spaced claws point where the tips are seen."""
+    mesh, top = head.to_mesh(), head.bounding_box()[5]
+    v = mesh.vert_properties[:, :3]
+    built = v[v[:, 2] > top - .05]
+    n = len(seen)
+    phase = lambda xy: np.angle(np.exp(1j * n * np.arctan2(xy[:, 1], xy[:, 0])).sum()) / n     # modulo one claw pitch
+    return float(np.degrees(phase(seen) - phase(built[:, :2])))
+
+
 def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones) of the library's claw head for a round stone whose girdle is traced on the photo, facing +Z."""
     from cad import heads as H
     from cad.earring_item import solidify
     girdle = np.asarray(element['points'], float)
     width = round(float(np.ptp(girdle, axis=0).max()) * mm_px, 2)     # a turned girdle keeps its long axis
-    item = solidify([H.claw_head('round', width, width, n_claws=element.get('claws'), name=element['name'])],
-                    element['name'])
+    tips = element.get('claw_tips')
+    if tips is not None and len(tips) < 2:
+        raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
+    item = solidify([H.claw_head('round', width, width, n_claws=len(tips) if tips else element.get('claws'),
+                                 name=element['name'])], element['name'])
     at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
-    metal = start._mesh(item.solid.translate([float(at[0]), float(at[1]), 0.0]), 'claw head')
-    stones = [placed.to_export() for placed, _ in item.stones]
+    turn = _claw_turn(item.solid, start._cast(cam, tips, False, item.solid.bounding_box()[5]) - at) if tips else 0.0
+    metal = start._mesh(item.solid.rotate((0.0, 0.0, turn)).translate([float(at[0]), float(at[1]), 0.0]), 'claw head')
+    stones = [placed.to_export() for placed, _ in item.stones]                       # round, on the axis: no turn
     return metal, [replace(st, position=tuple(np.add(st.position, (at[0], at[1], 0.0)).tolist())) for st in stones]
 
 

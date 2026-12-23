@@ -155,6 +155,22 @@ def test_a_stud_with_a_head_is_the_librarys_claw_setting_not_a_slab():
         assert not got['flat'] and '2 stones set in library claw heads' in (folder / 'start.md').read_text()
 
 
+def test_claw_count_and_angle_are_read_from_the_tips_marked():
+    with tempfile.TemporaryDirectory() as tmp:
+        tips = lambda x: [[round(x + 75 * np.cos(a)), round(250 + 75 * np.sin(a))] for a in np.radians([-90, 30, 150])]
+        folder = job(Path(tmp), [('ellipse', (170, 170, 330, 330)), ('ellipse', (570, 170, 730, 330))], {
+            'scale': SCALE, 'elements': [{'name': 'gem', 'shape': 'head', 'claw_tips': tips(250), 'points': ring(250, 250, 70, 70)},
+                                         {'name': 'gem2', 'shape': 'head', 'claw_tips': tips(650), 'points': ring(650, 250, 70, 70)}]})
+        start.start(folder)
+        piece = built(folder)
+        for body, stone in zip(sorted(piece.metal.split(only_watertight=False), key=lambda b: b.bounds[0][0]),
+                               sorted(piece.stones, key=lambda s: s.position[0])):
+            v = body.vertices - np.array(stone.position)
+            top = v[v[:, 2] > v[:, 2].max() - .05]
+            got = np.degrees(np.arctan2(top[:, 1], top[:, 0]))
+            assert np.all(np.abs((got - 90 + 60) % 120 - 60) < 8), sorted(got.round())      # one claw up, 120 apart
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
