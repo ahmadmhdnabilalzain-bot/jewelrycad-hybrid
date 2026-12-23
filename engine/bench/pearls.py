@@ -33,6 +33,8 @@ ROOT_MM = 1.2         # how far the peg runs back past the pearl's lowest point,
 PLAY_MM = 0.03        # radial, between peg and hole: room for the adhesive
 TIP_MM = 0.1          # between the peg's end and the bottom of the hole
 WALL_MM = 0.8         # pearl left round the hole and beyond it
+CUP_OF = 0.5          # the cup's diameter as a share of the pearl's (grade C, retail cups 3 to 8 mm: ask the caster)
+CUP_WALL = 0.6
 MAX_BAROQUE = 0.25
 
 
@@ -136,3 +138,19 @@ def drilled_pearl(size, at, axis=(0, 1, 0), *, peg: float = PEG_MM, depth: float
     moved.vertices = whole.vertices @ turn.T + at
     return Drilled(seats.manifold_to_trimesh(post.transform(place)), seats.manifold_to_trimesh(drilled.transform(place)),
                    moved, tuple(size), at, axis, at + low * axis, depth, 2 * radius)
+
+
+def cup(pearl: Drilled, diameter: float | None = None, wall: float = CUP_WALL) -> m3d.Manifold:
+    """The dished cup under a half-drilled pearl, its inside the pearl's own skin: add it to the casting with the peg.
+    diameter: half the pearl's if not given."""
+    across = min(pearl.size[0], pearl.size[1])
+    least, most = pearl.hole + 2 * wall, 0.75 * across
+    d = max(CUP_OF * across, least) if diameter is None else float(diameter)
+    if not least <= d <= most:
+        raise ValueError(f'a cup of diameter {d:.2f} mm under this pearl: from {least:.2f} (the hole and two walls) to '
+                         f'{most:.2f} mm, change the diameter')
+    turn = _turn(pearl.axis)
+    low = float((pearl.entry - pearl.centre) @ pearl.axis)                  # the skin where the drill goes in
+    rise = low + pearl.size[2] / 2 * (1 - np.sqrt(1 - (d / across) ** 2))   # the skin at the cup's rim
+    slab = m3d.Manifold.cylinder(float(rise - low + wall), d / 2, d / 2, 128).translate([0, 0, low - wall])
+    return slab.transform(np.c_[turn, pearl.centre].tolist()) - pearl.seat()

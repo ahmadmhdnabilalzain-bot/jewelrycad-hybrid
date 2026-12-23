@@ -357,6 +357,51 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
     return sorted(out, key=lambda f: list(KINDS).index(f.kind))
 
 
+# a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject
+SIZE_ASKED = re.compile(r'\bhow (?:thick|thin|wide|long|deep|high|tall|big|heavy|far|much|many|small)\b|\b(?:diameter|size|gauge|gap|'
+                        r'thickness|width|length|weight|temperature|density|thinnest|smallest)\b')
+PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
+NOT_A_SUBJECT = frozenset(words('thinnest smallest widest largest minimum maximum usual'))
+NUMBER = re.compile(r'\d')
+SHARE = .5                                   # of the question's words, by rarity, that one line must carry
+
+
+def answers(question: str, found: list[Fact]) -> list[Fact]:
+    """The facts of `ask` that carry what is asked. None: the pool has no answer, and the rest are only related.
+
+    One line must hold half the question (rare words weigh more) and its rarest word, the two-word subject if there is
+    one ("nose stud"), and a number when a size is asked. A word test, not understanding: it can still pass a near line.
+    """
+    facts, _, seen, _ = index()
+    asked = set(words(question))
+    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.3 if w[0].isdigit() else 1) for w in asked}
+    subject = max((w for w in asked - NOT_A_SUBJECT if not w[0].isdigit()), key=idf.get, default=None)
+    phrases = [m.group(0) for m in PART_OF.finditer(question.lower().replace('-', ' '))]
+    sized = SIZE_ASKED.search(question.lower())
+    out = []
+    for fact in found:
+        said = f'{fact.title} {fact.text} {fact.about} {fact.where}'
+        here = asked & set(words(said))
+        plain = said.lower().replace('_', ' ').replace('-', ' ')
+        if ((subject is None or subject in here) and sum(idf[w] for w in here) >= SHARE * sum(idf.values())
+                and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
+            out.append(fact)
+    return out
+
+
+CHECK = 'Does this answer your question: yes / beside / weak? Give it in your next call; unanswered counts as a miss.'
+
+
+def covers(fact: Fact) -> str:
+    """What a fact is about, in one line: the pieces a decided row is for (else its file), its subject, a number or not."""
+    where = fact.where
+    if where.startswith(DECISIONS):
+        where = ', '.join(next(row['for'] for _, row in decisions().values() if row['question'] == fact.title))
+    else:
+        where = where.rsplit(':', 1)[0]
+    return f'covers: {where} | {fact.title} | number: {"yes" if NUMBER.search(fact.text) else "no"}'
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('question', nargs='+')
@@ -365,8 +410,15 @@ def main(argv=None) -> int:
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
     found = ask(' '.join(a.question), a.limit, tuple(a.kind), tuple(a.hide))
-    print('\n'.join(f.show() for f in found) or 'nothing found: use other words, or fewer')
-    return 0 if found else 1
+    question = ' '.join(a.question)
+    answered = answers(question, found)
+    if not answered:
+        print('NOT IN THE POOL: no line carries what is asked. Do not take a number from the related lines below; '
+              'write this question down as a miss.' + ('\n\nrelated only:' if found else ''))
+    print('\n'.join(f'{covers(f)}\n{f.show()}' for f in found))
+    if answered:
+        print(CHECK)
+    return 0 if answered else 1
 
 
 if __name__ == '__main__':

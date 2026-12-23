@@ -31,14 +31,14 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, in_solid, look, reading, sizes, trace, versions, words
+from bench import checklist, follow, in_solid, look, reading, sizes, trace, versions, words
 from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 import preprocess
 
-from . import factory, likeness
+from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
@@ -227,6 +227,12 @@ class Handover:
         record = self.workshop.folder.parent / 'knowledge.json'
         if rep['accepted'] and record.is_file():          # what the agent looked up goes with the piece
             shutil.copy(record, out / record.name)
+        job = self.workshop.folder.parent
+        if (job / misses.FILE).is_file():                # for us, never the customer: what the pool could not answer
+            misses.settled(job, self.workshop.all_said())
+            shutil.copy(job / misses.FILE, out / misses.FILE)
+            if line := misses.to_us(job):
+                rep = {'to_us': line} | rep
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
@@ -250,7 +256,7 @@ class Handover:
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
-        if self.photo.with_name('photo_sent.png').is_file() and Image.open(self.photo).mode != 'RGBA':
+        if self.photo.with_name('photo_sent.png').is_file() and preprocess.open_photo(self.photo).mode != 'RGBA':
             return no('photo.png is not cut out yet: trace the piece with the `cut` tool, then hand over')
         listed = self.workshop.folder / sizes.FILE
         if not listed.is_symlink() and listed.is_file():
@@ -260,6 +266,7 @@ class Handover:
                 piece, digest, taken = self._rebuilt(out)
         except Refused as e:
             return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *follow.said(self.workshop.folder)))
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
@@ -272,6 +279,7 @@ class Handover:
         if wrong:
             return no(*wrong)
         digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
+        digest += ''.join(follow.said(self.workshop.folder))                           # a new line, a new sheet
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
@@ -310,9 +318,10 @@ class Handover:
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
         measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')}
+        drawn = replace(piece, metal=trimesh.load(rep['files']['stl'], force='mesh'))  # what the customer gets, not memory
         try:
             with self._timed('sheet'):
-                sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
+                sheet, pictures = look.beside_photo(self.photo, drawn, out / 'pictures')
         except ValueError as e:                              # poses that do not fit the castings
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
@@ -323,7 +332,7 @@ class Handover:
         with ThreadPoolExecutor(1) as beside:                   # a program of its own, so it costs no time of its own
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
-                pictures |= look.matt(piece, out / 'pictures')      # a mirror polish hides how deep the relief is
+                pictures |= look.matt(drawn, out / 'pictures')      # a mirror polish hides how deep the relief is
         flagged, answers = self._flagged(), {}
         if still := [k for k, said in flagged.items() if self.workshop.said(k) == said]:
             raise Refused(*(_open(k) for k in still), **more)
@@ -334,6 +343,10 @@ class Handover:
                                  measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()}
                                  | ({'answers': answers} if answers else {}))
         doubted = {k: self.workshop.said(k) for k in verdict.get('unrelated', ())}
+        piece_kind = self.workshop._kind()
+        for named in (self.workshop.named() if doubted else ()):      # the second jeweller: beside the point
+            if named['search'] in doubted:
+                misses.note(self.workshop.folder.parent, named['question'], 'strong', piece_kind, named['search'], why='beside')
         (self.out / FLAGGED).write_text(json.dumps(doubted), encoding='utf-8')     # outside the agent's folder
         if not verdict['same_piece']:
             raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',

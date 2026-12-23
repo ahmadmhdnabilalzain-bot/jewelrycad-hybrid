@@ -53,13 +53,14 @@ def test_closing_is_judged_by_what_ask_finds():
 
 
 def test_equal_questions_are_joined_and_counted():
-    job = {'asked': 10, 'misses': [{'question': 'How deep is a seat?', 'kind': 'ring', 'why': 'none'},
-                                   {'question': 'how deep is a  seat', 'kind': 'ring', 'why': 'c_only', 'breaks': True}]}
+    job = {'kind': 'ring', 'asked': 10, 'counts': {}, 'misses': [
+        {'question': 'How deep is a seat?', 'why': 'none', 'key': 'x'},
+        {'question': 'how deep is a  seat', 'why': 'weak', 'improvised': '0.3'}]}
     merged, counts = pool_gaps.merge([], [job])
-    assert len(merged) == 1 and merged[0]['times'] == 2 and merged[0]['matters'] == 'breaks'
+    assert len(merged) == 1 and merged[0]['times'] == 2 and merged[0]['improvised'] == '0.3'
     assert counts == {'ring': [10, 1, 1]}
-    for bad in ({'asked': 1, 'misses': [{'question': 'x', 'kind': 'ring', 'why': 'meh'}]},
-                {'asked': 0, 'misses': [{'question': 'x', 'kind': 'ring', 'why': 'none'}]}):
+    for bad in ({'kind': 'ring', 'asked': 1, 'misses': [{'question': 'x', 'why': 'meh'}]},
+                {'kind': 'ring', 'asked': 0, 'misses': [{'question': 'x', 'why': 'none'}]}):
         try:
             pool_gaps.merge([], [bad])
         except ValueError:

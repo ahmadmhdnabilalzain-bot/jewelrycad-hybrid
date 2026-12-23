@@ -50,6 +50,7 @@ OVERLAP = 1e-3  # of wire^3: boolean noise of touching facets
 AXIS_HALF = 6.0  # mm, half length at which a wire axis is drawn before it is brought to size
 AXIS_POINTS = 96  # points of a ring axis kept for the linking number
 
+LENGTH_AIM = 0.3  # mm, a cast chain pulled taut against the order
 # (half length, half width) of the wire axis, in units of wire + gap
 CABLE, PAPERCLIP = (1.6, 1.15), (3.9, 1.2)
 CURB = (C.curb_link(C.CURB_WIRE).half_length / (C.CURB_WIRE + C.GAP),) * 2
@@ -568,6 +569,35 @@ def _count(pattern: Pattern, run: float, plays: tuple[float, ...]) -> tuple[int,
     return best
 
 
+def _cut_to(style: str, run: float, wire: float, width: float | None, length: float | None) -> tuple:
+    """(pattern, plays, links, taut) for a cast run: the nearest whole number of links, then the link's own length takes
+    what is left, so the pitch follows from the order and is never typed. A link size the caller asked for is kept:
+    then only the count changes (a box or belcher link is as long as wide, so its asked width holds it too)."""
+    pattern = _checked_pattern(style, wire, width, length, True)
+    plays = _plays(pattern)
+    count, taut = _count(pattern, run, plays)
+    square = style in ("box", "belcher")                        # as long as wide: the two move together
+    held = None if square else pattern.width
+    size, last = pattern.length, None
+    asked = length is not None or (square and width is not None)
+    for _ in range(6):
+        if asked or abs(taut - run) <= LENGTH_AIM:
+            return pattern, plays, count, taut
+        slope = count - 1 if last is None else (taut - last[1]) / (size - last[0])
+        last, size = (size, taut), size + (run - taut) / slope
+        pattern = _checked_pattern(style, wire, held, size, True)
+        plays = _plays(pattern)
+        taut = _taut(pattern, count, plays)
+    raise ChainError(f"{style}: length: {count} links come to {taut:.2f} mm, {run:.2f} wanted within {LENGTH_AIM}: "
+                     "ask for another length or wire")
+
+
+def _taut(pattern: Pattern, count: int, plays: tuple[float, ...]) -> float:
+    """Outer tip to outer tip of `count` links pulled taut, as `_count` adds them up."""
+    steps = sum(pattern.unit(i).half + pattern.unit(i + 1).half + plays[i % len(plays)] for i in range(count - 1))
+    return pattern.unit(0).reach + steps + pattern.unit(count - 1).reach
+
+
 def _run_length(style: str, length_mm: float, clasp_mm: float) -> float:
     run = length_mm - clasp_mm
     if not (np.isfinite(run) and clasp_mm >= 0 and run > 0):
@@ -591,9 +621,7 @@ def build(style: str, length_mm: float, wire: float | None = None, width: float 
     if wire < floor:
         raise ChainError(f"{style}: cast: {wire} mm wire is under the {floor} mm a cast {karat}k link needs")
     run = _run_length(style, length_mm, clasp_mm)
-    pattern = _checked_pattern(style, wire, width, length, True)
-    plays = _plays(pattern)
-    count, taut = _count(pattern, run, plays)
+    pattern, plays, count, taut = _cut_to(style, run, wire, width, length)
     poses = [_pose(pattern, i, x) for i, x in enumerate(_centres(pattern, count))]
     chain = _placed(pattern, poses, True, karat, length_mm, taut + clasp_mm, clasp_mm)
     chain.joint_play = [plays[i % len(plays)] for i in range(count - 1)]

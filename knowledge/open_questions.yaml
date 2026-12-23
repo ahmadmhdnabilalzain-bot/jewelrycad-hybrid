@@ -15,7 +15,7 @@ questions:
 - row: claw_diameter_soft_gold
   matters: stone lost
   kind: ring
-  to_close: a setter's or caster's word on claws in 21k and 22k
+  to_close: a setter's or caster's word on claws in 21k and 22k. So far, A calculation from maker strength sheets gives x1.28 to x1.46 on the 0.53 mm claw (0.68 to 0.77 mm), not a tested piece
   times: 0
   improvised: ''
   status: open
@@ -23,13 +23,6 @@ questions:
   matters: stone lost
   kind: any stone setting
   to_close: a setter's word, or designer files with bezels measured
-  times: 0
-  improvised: ''
-  status: open
-- row: channel_wall
-  matters: stone lost
-  kind: ring, bracelet
-  to_close: a caster's word for a grooved channel
   times: 0
   improvised: ''
   status: open
@@ -141,14 +134,14 @@ questions:
 - row: clasp_tongue_and_end_ring
   matters: breaks
   kind: necklace, bracelet
-  to_close: a bench jeweller's word, or a bought clasp measured
+  to_close: "a bench jeweller's word, or a bought clasp measured. So far, Bending sums only: an 18k tongue stays bent unless age hardened; a closed 0.8 end ring yields near 10 N (soft) to 35 N (hard). The 20 N load is our assumption"
   times: 0
   improvised: ''
   status: open
 - row: ear_post
   matters: breaks
   kind: earring
-  to_close: the post supplier's size for 21k and 22k
+  to_close: "the post supplier's size for 21k and 22k. So far, Bending sums only: a 22k 1.0 post bends at about the same side load as an 18k 0.8 one (3 N hard, 0.9 N soft). The load a post really sees is unknown"
   times: 0
   improvised: ''
   status: open

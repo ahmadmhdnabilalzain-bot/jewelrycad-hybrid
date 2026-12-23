@@ -75,6 +75,31 @@ def test_the_question_bank():
     assert not missed, f'{len(missed)} of {len(BANK)} not found:\n' + '\n'.join(missed)
 
 
+ABSENT = [                              # nothing in the pool answers these; a near line must not pass as an answer
+    'how long is the bar of a belly button piercing', 'what is the import duty on a gold ring in Japan',
+    'how thick is the post of a nose stud', 'how wide is a watch strap lug', 'how tall is a tiara comb tooth',
+    'how big is the hole of a charm bead for a Pandora bracelet', 'what torque closes a titanium dental bridge screw',
+    'how deep is a kintsugi lacquer line on a pendant', 'how many grams is a platinum grill for six teeth',
+]
+
+
+def test_a_question_the_pool_cannot_answer_is_said_so():
+    passed = [q for q in ABSENT if know.answers(q, know.ask(q))]
+    assert not passed, f'a near line was taken for the answer: {passed}'
+    refused = [q for q, _ in BANK if not know.answers(q, know.ask(q))]
+    assert not refused, f'refused though the pool has it: {refused}'
+
+
+def test_each_answer_says_what_it_covers():
+    """The lead's second layer: the word test leaks, the agent that reads does not, so it is told what it reads."""
+    row = next(f for f in know.ask('how thick must a ring shank be') if f.where.startswith(know.DECISIONS))
+    said = know.covers(row)
+    assert said.startswith('covers: ') and row.title in said and said.endswith('number: yes') and 'ring' in said, said
+    assert know.covers(know.Fact('rule', 'T', 'no figure here', 'agent/skills/back.md:3')) \
+        == 'covers: agent/skills/back.md | T | number: no'
+    assert 'yes / beside / weak' in know.CHECK and 'miss' in know.CHECK
+
+
 def test_every_answer_can_be_opened():
     for question, _ in BANK[::4]:
         for f in know.ask(question):

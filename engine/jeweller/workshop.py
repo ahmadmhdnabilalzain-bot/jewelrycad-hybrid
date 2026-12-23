@@ -6,7 +6,9 @@ nothing runs, unless a test asks for `sandbox=False`.
 """
 from __future__ import annotations
 
+import atexit
 import base64
+import functools
 import hashlib
 import io
 import json
@@ -17,7 +19,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+import tokenize
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -26,6 +30,7 @@ import yaml
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+from jeweller import misses
 from bench import brief, brief_page, coarse_look, know, lessons, live, reading, refs, searches, shape_map
 
 ROOT = know.ROOT
@@ -56,7 +61,8 @@ CUT_FINAL = 'cut_final'                     # beside the job's folders: the cut 
 TEXT, WHOLE = {'type': 'string'}, {'type': 'integer'}
 TOOLS = [
     _spec('ask', 'Ask the trade knowledge one question in plain words: gauges, stone sizes, settings, casting, findings, '
-          'recipes, and which function builds what. Answers come with file and line, our own rules first.',
+          'recipes, and which function builds what. Answers come with file and line, our own rules first. A question about the '
+          'craft only: nothing of the customer or their words.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
     _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
           'and tool, the finished pieces most like it, what goes wrong, what is missing. From your `reading.yaml` (format: '
@@ -177,6 +183,9 @@ class Workshop:
         rel = shop.relative_to(ROOT).as_posix() if shop.is_relative_to(ROOT) else ''
         hidden = any(h.lower() in rel.lower() for h in (*CLOSED, *self.hide))
         hidden = hidden or bool(self.hide) and rel.startswith(LESSONS)     # an exam piece may have taught one
+        if self.hide:    # the reserved designer files are the blind test: their pages and measured curves stay shut
+            hidden = hidden or rel == MEASURED_RINGS or rel.startswith(('analysis/', 'agent/pieces/')) and (
+                rel != 'analysis/CONVENTIONS.md')
         if rel.split('/')[0] not in READABLE or hidden:
             raise ToolError(f'{path} is not a file of the workshop or of your job folder')
         if not shop.is_file():
@@ -190,9 +199,36 @@ class Workshop:
             found = know.ask(question, kinds=(kind,) if kind else (), hide=self.hide)
         except ValueError as e:
             raise ToolError(str(e)) from None
+        if self.hide:
+            found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
         self._record('ask', question=question, places=[f.where for f in found])
-        return _text('\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then it is your '
-                     'decision, on the safe side, and it goes into your notes.')
+        have = know.answers(question, found)                 # what carries the question; the rest is only related
+        key = misses.note(self.folder.parent, question, misses.strength(have), self._kind())
+        told = '\n'.join(f.show() for f in have)
+        if not have:
+            told = ('NOT IN THE POOL: no line carries what is asked. Ask once more in other words; take no number from a '
+                    'related line.' + ''.join(f'\n{"related only:" if not i else ""}\n{f.show()}' for i, f in enumerate(found)))
+        if key:
+            told += (f'\n\nThe pool has no sure answer here ({key}). Choose: a look from the photo; for what breaks, holds a stone, '
+                     f'fits or moves, the safer end, measured. Write in applied.yaml `{key}: did: what; measured: with what, or '
+                     'no check exists`.')
+        return self._unnamed(told)
+
+    def _kind(self) -> str:
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return 'not read yet'
+        try:
+            return reading.load(said).kind
+        except reading.ReadingError:
+            return 'not read yet'
+
+    def _unnamed(self, text: str, code: bool = False) -> list[dict]:
+        """In an exam run, the text without the names of the reserved designer files, and with a range where one of their
+        own sizes stood (not in code, which would then be wrong): every rule stays readable."""
+        if not self.hide:
+            return _text(text)
+        return _text(_reserved_names().sub('a designer file', text) if code else _exam_text(text))
 
     def _brief(self, path='reading.yaml'):
         p = self._mine(path)
@@ -212,7 +248,7 @@ class Workshop:
                 continue                                     # what the agent cannot open cannot be asked of it
             pages = [*pages, path] if path not in pages else pages
         self._record('brief', reading_sha256=_sha256(p), pages=pages)
-        return _text(said)
+        return self._unnamed(said)
 
     def _knows(self, path='reading.yaml'):
         p = self._mine(path)
@@ -226,6 +262,7 @@ class Workshop:
         for search in asked:
             found = [f for f in know.ask(search.question, limit=searches.ANSWERS, hide=self.hide) if self._opens(f.where)]
             rows.append({'key': search.key, 'question': search.question, 'places': [f.where for f in found]})
+            misses.note(self.folder.parent, search.question, misses.strength(found), self._kind(), search.key)
             said.append(f'{search.key}: {search.question}' if found
                         else f'{search.key}: the pool knows nothing on {search.question}')
             said += [f'  {f.where}  {f.title[:80]}' for f in found]
@@ -276,6 +313,12 @@ class Workshop:
                     break
         return out
 
+    def _none_fits(self, key: str) -> bool:
+        return bool(re.match(r'none fits:(\s*\S+){3}', self.said(key)))
+
+    def all_said(self) -> dict:
+        return self._applied()
+
     def said(self, key: str) -> str:
         """What applied.yaml says for one search, as written."""
         return str(self._applied().get(key, ''))
@@ -297,7 +340,12 @@ class Workshop:
             path, line = where.rsplit(':', 1)
             return any(r['path'] == path and r['first_line'] <= int(line) < r['first_line'] + r['lines'] for r in read)
 
-        answered = [s for s in asked if s['places']]
+        answered = []
+        for s in (s for s in asked if s['places']):
+            if self._none_fits(s['key']) and any(opened(where) for where in s['places']):    # read, and it did not fit
+                misses.note(self.folder.parent, s['question'], 'strong', self._kind(), s['key'], why='beside')
+            else:
+                answered.append(s)
         if lack := [s['key'] for s in answered if s['key'] not in named or not opened(named[s['key']])]:
             return ('these searches have no answer read and named in applied.yaml (`key: path:line, the rule you apply` '
                     'in a few words, the line one `knows` answered for that search and you opened with `read`): '
@@ -379,7 +427,7 @@ class Workshop:
         body = '\n'.join(f'{n}\t{r}' for n, r in enumerate(part, first))
         if self.hide and any(h.lower() in body.lower() for h in self.hide):
             body = '\n'.join(r for r in body.splitlines() if not any(h.lower() in r.lower() for h in self.hide))
-        return _text(_cut(body) + f'\n({len(rows)} lines in all)')
+        return self._unnamed(_cut(body) + f'\n({len(rows)} lines in all)', code=path.endswith('.py'))
 
     def _write(self, path, text):
         p = self._mine(path)
@@ -581,6 +629,9 @@ class Workshop:
         for p in _programs():
             walls += ['--ro-bind-try', p, p]
         walls += [x for d in (*UNSEEN, *([LESSONS] if self.hide else [])) if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
+        walls += _no_business()
+        if self.hide:
+            walls += _exam_copies()
         for p in (self.folder, *([writable] if writable else [])):
             walls += ['--bind', str(p), str(p)]
         return [*walls, '--chdir', str(self.folder), '--', *limited]
@@ -594,6 +645,87 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 # be seen of them), other customers' jobs, history
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
 LESSONS = 'agent/lessons'
+ALSO_RUN = ('tools', 'uv.lock', 'pyproject.toml')          # not the agent's to read; the checks hash and import them
+RESERVED_NAMES, RESERVED_SIZES = 'analysis/reserved_names.txt', 'analysis/reserved_sizes.txt'
+MEASURED_RINGS = 'knowledge/design_grammar/rings.json'     # curves and heads of single designer rings, two reserved
+
+
+def _patterns(rel: str) -> re.Pattern:
+    lines = (ROOT / rel).read_text(encoding='utf-8').splitlines()
+    return re.compile('|'.join(x for x in lines if x and not x.startswith('#')), re.IGNORECASE)
+
+
+def _reserved_names() -> re.Pattern:
+    return _patterns(RESERVED_NAMES)
+
+
+def _sizes() -> list[tuple[re.Pattern, str]]:
+    rows = (ROOT / RESERVED_SIZES).read_text(encoding='utf-8').splitlines()
+    return [(re.compile(a), b) for a, b in (x.split(' => ') for x in rows if x and not x.startswith('#'))]
+
+
+def _exam_text(text: str) -> str:
+    for pattern, told in _sizes():                    # before the names: a pattern may stand on words beside a name
+        text = pattern.sub(told, text)
+    return _reserved_names().sub('a designer file', text)
+
+
+def _no_business() -> list[str]:
+    """Walls over everything else in the repository: tools, unpacked training releases (data/), the founder's notes."""
+    programs = [Path(p) for p in _programs() if Path(p) != ROOT]
+    out = []
+    for p in ROOT.iterdir():
+        if p.name in (*READABLE, *ALSO_RUN, *UNSEEN) or p.is_symlink() or any(x.is_relative_to(p) for x in programs):
+            continue
+        out += ['--tmpfs', str(p)] if p.is_dir() else ['--ro-bind', '/dev/null', str(p)]
+    return out
+
+
+def _unnamed_source(path: Path, text: str) -> str:
+    """`text` without the reserved names. Python: in its comments and strings only, so that it still runs."""
+    names = _reserved_names()
+    if path.suffix == '.json' and path == ROOT / MEASURED_RINGS:          # their curves and heads go, not only the name
+        return json.dumps({k: v for k, v in json.loads(text).items() if not names.search(k)})
+    if path.suffix != '.py':
+        return _exam_text(text)
+    starts = [0]
+    for line in io.StringIO(text):
+        starts.append(starts[-1] + len(line))
+    out, done = [], 0
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type in (tokenize.COMMENT, tokenize.STRING, getattr(tokenize, 'FSTRING_MIDDLE', -1)):
+            a, b = (starts[row - 1] + col for row, col in (tok.start, tok.end))
+            out += [text[done:a], names.sub('a designer file', text[a:b])]
+            done = b
+    return ''.join(out) + text[done:]
+
+
+@functools.cache
+def _exam_copies() -> list[str]:
+    """Binds for an exam's scripts: over every file of the workshop that names a reserved piece lies a copy without the
+    name, and over compiled Python (it keeps the docstrings) nothing."""
+    names, folder, out = _reserved_names(), Path(tempfile.mkdtemp(prefix='exam-shop-')), []
+    atexit.register(shutil.rmtree, folder, True)
+    for top in (*READABLE, 'tools'):
+        for here, dirs, files in os.walk(ROOT / top):
+            rel = Path(here).relative_to(ROOT).as_posix()
+            if any(rel == u or rel.startswith(u + '/') for u in UNSEEN) or '.venv' in dirs and dirs.remove('.venv'):
+                continue
+            if '__pycache__' in dirs:
+                dirs.remove('__pycache__')
+                out += ['--tmpfs', str(Path(here) / '__pycache__')]
+            for f in files:
+                path = Path(here) / f
+                try:
+                    text = path.read_text(encoding='utf-8')
+                except (UnicodeDecodeError, OSError):
+                    continue
+                if not names.search(text) and not (path.suffix != '.py' and _exam_text(text) != text):
+                    continue
+                copy = folder / str(len(out))
+                copy.write_text(_unnamed_source(path, text), encoding='utf-8')
+                out += ['--ro-bind', str(copy), str(path)]
+    return out
 
 
 def _programs() -> list[str]:
