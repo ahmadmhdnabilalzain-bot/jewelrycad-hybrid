@@ -54,3 +54,6 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **Pendant**: a library loop (cad.pendants.loop_bail) is added over the body's middle of weight and `Order.bail` is set, so it
   can be signed off; `chain_width_mm` in order.json sizes it. Drawn a bail yourself, or want a tube or hidden one
   (cad.pendants.tube_bail): `bail: none` in elements.yaml, then set `Order.bail`. The back is flat: hollow it yourself.
+- **Oval bangle**: one element `{shape: oval, points: [the tube's middle line, all round, 5 or more], width_px: tube}` and no
+  `camera:`. `inner_mm: [major, minor]` if the order says; without it 0.85 is assumed and the lean rests on that. The hinge,
+  clasp and boxes are yours (cad/bracelets).

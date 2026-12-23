@@ -314,6 +314,31 @@ def test_a_pendant_hangs_from_a_library_loop_at_its_top_and_says_where():
         assert [p['name'] for p in start.start(folder)['parts']] == ['body']
 
 
+def test_an_oval_bangle_is_swept_at_the_lean_its_middle_line_shows():
+    with tempfile.TemporaryDirectory() as tmp:
+        cam = camera.facing((900, 500), .1, (450, 250), (14.0, 0.0))
+        ring = start.oval([58.0, 58.0 * .85], 6.0)
+        have = fit_photo.shadow(cam, ring, 900)
+        folder = Path(tmp)
+        im = Image.new('RGBA', (900, 500))
+        im.paste((210, 170, 80, 255), (0, 0), Image.fromarray((have * 255).astype(np.uint8)))
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'bangle': True, 'inner_diameter_mm': 58.0}))
+        t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        middle = np.stack([32 * np.cos(t), np.zeros_like(t), (58 * .85 / 2 + 3) * np.sin(t)], 1)
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'band', 'shape': 'oval', 'points': np.round(cam.project(middle)[0], 1).tolist(), 'width_px': 60}]}))
+        got = start.start(folder)
+        assert not got['flat'] and got['regions']['overlap'] > .93, got['regions']
+        piece = run_build(folder)
+        size = np.ptp(piece.metal.bounds, axis=0)
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        assert abs(size[0] - 70) < 1.5 and abs(size[1] - 6) < .5 and abs(size[2] - (58 * .85 + 12)) < 1.5, size
+        lean = np.degrees(np.arcsin(piece.camera.towards_viewer[1]))
+        assert abs(lean - 14) < 3, lean
+        assert 'ASSUMED' in (folder / 'start.md').read_text()           # the inner oval's ratio was not given
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

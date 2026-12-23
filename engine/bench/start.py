@@ -26,12 +26,15 @@ from scipy.spatial import cKDTree
 from skimage.measure import approximate_polygon, find_contours
 
 from cad import pendants
+from cad.bracelets import bangle_curves
 
 from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace
 from .checklist import Order
 from .flat_plate import FLOOR_MM
 
-SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop')
+SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval')
+OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
+BANGLE_MM = 58.0               # inner major axis, likewise
 ROUND_THE_FINGER = ('ring', 'bracelet')
 ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
 STAGGER_MM = 2e-3            # parts are moved apart by this much each before they are joined
@@ -258,6 +261,34 @@ def _hung(solids, chain_mm: float | None) -> dict:
     return dict(loop=loop, centre=tuple(centre), chain=chain_mm or round(inner_d - pendants.CHAIN_PASS_MM, 2))
 
 
+def oval(inner, tube_mm: float) -> trimesh.Trimesh:
+    """A round tube on an oval (cad.bracelets.bangle_curves): inner axes along X and Z, the arm through +Y."""
+    curve = bangle_curves.oval_curve(tuple(inner), tube_mm / 2)
+    us = bangle_curves.stations(0.0, curve.length, 1.0, closed=True)
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    section = np.stack([tube_mm / 2 * np.cos(a), tube_mm / 2 * (1 + np.sin(a))], 1)
+    return _mesh(bangle_curves.sweep(curve, us, np.tile(section, (len(us), 1, 1)), closed=True), 'oval band')
+
+
+def _oval_camera(order: dict, element: dict, size) -> tuple[camera.Camera, dict, str, str | None]:
+    """(camera, the band's inner axes and tube, what was assumed, the question). The tube's middle line, marked on the
+    photo, is an ellipse: its long axis gives the scale, how open it is gives the lean over the band."""
+    seen = flat_camera.fit_outline(element['points'])[0]
+    if abs((seen.angle_deg + 90) % 180 - 90) > 8:
+        raise ValueError(f'oval: the band lies {seen.angle_deg:.0f} degrees off level: straighten the photo first')
+    given = element.get('inner_mm')
+    major = float(given[0] if given else order.get('inner_diameter_mm') or BANGLE_MM)
+    ratio = float(given[1] / given[0]) if given else OVAL_RATIO
+    mm_px = major / (seen.major_px - element['width_px'])
+    tube = element['width_px'] * mm_px
+    inner = [major, major * ratio]
+    lean = np.degrees(np.arcsin(min(1.0, seen.minor_px / seen.major_px * (major + tube) / (major * ratio + tube))))
+    assumed = ('' if given else f'; ASSUMED: inner oval {major} x {round(major * ratio, 1)} mm (give `inner_mm:`)')
+    question = None if given else 'the bangle\'s two inner axes: its lean is read from them'
+    cam = camera.facing(size, mm_px, seen.centre_px, (float(lean), 0.0))
+    return cam, dict(inner=[round(v, 3) for v in inner], tube_mm=round(float(tube), 3)), f'the band\'s middle line, lean {lean:.0f} degrees{assumed}', question
+
+
 def _mesh(made: m3d.Manifold, what: str) -> trimesh.Trimesh:
     if made.status() != m3d.Error.NoError or made.is_empty():
         raise ValueError(f'no solid came of this {what} ({made.status()}): its outline crosses itself or encloses nothing')
@@ -355,6 +386,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
         args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
         made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
                 f"start.bail(**{p['args']!r})" if p['shape'] == 'bail' else
+                f"start.oval(**{p['args']!r})" if p['shape'] == 'oval' else
                 f"start.solid({p['shape']!r}, {p['points']}, camera_of(photo), {p['plane']!r}{args})")
         body += [f"def part_{p['name']}(photo):", f'    return {made}', '', '']
     listed = ', '.join(f"Part('{p['name']}', part_{p['name']}, photo" + (", material='white')" if p['shape'] == 'stones' else ')')
@@ -426,6 +458,9 @@ def start(folder) -> dict:
             spec_path.write_text(TEMPLATE + '  - ' + json.dumps(body) + '\n', encoding='utf-8')
         spec = dict(spec, elements=[body])
     marks, refused = spec.get('camera'), None
+    band = next((e for e in spec['elements'] if e.get('shape') == 'oval'), None)
+    if band and marks:
+        raise ValueError('an oval band sets the camera itself: take `camera:` out of elements.yaml')
     if marks:
         cam, camera_note = camera_of_marks(order, marks, mask)
         question, scale_from = None, 'the camera marks'
@@ -435,7 +470,10 @@ def start(folder) -> dict:
                 marks, refused, flat = None, camera_note, True
                 outer, openings = traced(mask)
                 spec = dict(spec, elements=[dict(name='body', shape='plate', points=outer, holes=openings)])
-    if not marks:
+    if band:
+        cam, made_oval, camera_note, question = _oval_camera(order, band, cut.size)
+        scale_from = 'the band\'s middle line'
+    elif not marks:
         mm_px, scale_from, question = scale_of(order, spec, mask)
         ys, xs = np.nonzero(mask)
         cam = camera.facing(cut.size, float(mm_px), ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
@@ -450,6 +488,8 @@ def start(folder) -> dict:
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks
     parts = _parts_of(spec, cut)
+    for p in (q for q in parts if q['shape'] == 'oval'):
+        p['args'] = dict(made_oval)
     if any(p['shape'] == 'hoop' for p in parts) and not ringed:
         raise ValueError('a hoop is the band that `camera: ring:` finds: mark the camera first')
     r_in = order['inner_diameter_mm'] / 2 if ringed else None
@@ -476,6 +516,7 @@ def start(folder) -> dict:
     if not drawn:
         raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
     solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
+              else oval(**p['args']) if p['shape'] == 'oval'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
     hung = None
     if order['kind'] == 'pendant' and not flat and spec.get('bail') != 'none':
