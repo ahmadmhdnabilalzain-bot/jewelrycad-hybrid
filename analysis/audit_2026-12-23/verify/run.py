@@ -9,17 +9,16 @@ fetched, the engine environment (`uv sync --locked`) and Blender (`bash render/s
     uv run python analysis/audit_2026-12-23/verify/run.py --merge            # done.jsonl + results-*.jsonl -> results.jsonl
 
 Shards split what done.jsonl does not already hold, in all.json's order (P0 and P1 first). A shard run again skips what
-its own file holds. Result lines carry exception names only; the full messages stay in the machine's errors-*.log (not in git).
+any result file holds. Result lines carry exception names only; the full messages stay in the machine's errors-*.log (not in git).
 """
 import ast, concurrent.futures as cf, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-DRIVER = '''import importlib,os,sys
+DRIVER = '''import importlib.util,sys
 f,*fns=sys.argv[1:]
-sys.path.insert(0,os.path.dirname(os.path.abspath(f)))
-m=importlib.import_module(os.path.basename(f)[:-3])
+s=importlib.util.spec_from_file_location(f[:-3],f); m=importlib.util.module_from_spec(s); sys.modules[s.name]=m; s.loader.exec_module(m)
 for n in fns: getattr(m,n)(); print("ok",n)
 '''
 
@@ -43,9 +42,12 @@ def run(wt, tests, seconds, say):
     env.setdefault('JEWELRY_BPY_PYTHON', str(REPO / 'render/.venv/bin/python'))
     out = []
     for f, fns in tests.items():
-        cmd = ['unshare', '-rn', 'python3', str(HERE / 'lo.py'), sys.executable, '-P'] + (['-c', DRIVER, f, *fns] if fns else [f])
+        path = wt / f                       # as tools/ci_shards.py: from the file's folder, -P for engine/cad only
+        flags = ['-P'] if path.parent == wt / 'engine/cad' else []
+        cmd = ['unshare', '-rn', 'python3', str(HERE / 'lo.py'), sys.executable, *flags,
+               *(['-c', DRIVER, path.name, *fns] if fns else [path.name])]
         try:
-            p = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True, errors='replace', timeout=seconds)
+            p = subprocess.run(cmd, cwd=path.parent, env=env, capture_output=True, text=True, errors='replace', timeout=seconds)
         except subprocess.TimeoutExpired:
             out.append((f, 'timeout', ''))
             continue
@@ -133,7 +135,8 @@ def main(argv):
     done = {r['id'] for r in read(HERE / 'done.jsonl')}
     mine = [k for k in frozen if k not in done][i - 1::n]
     out, errors = HERE / f'results-{i}-of-{n}.jsonl', HERE / f'errors-{i}-of-{n}.log'
-    todo = [k for k in mine if k not in {r['id'] for r in read(out)}]
+    held = {r['id'] for path in HERE.glob('results-*-of-*.jsonl') for r in read(path)}
+    todo = [k for k in mine if k not in held]           # a row taken out of any file is run again by --shard 1/1
     print(f'shard {i}/{n}: {len(mine)} findings, {len(todo)} to run', flush=True)
 
     def say(text):
