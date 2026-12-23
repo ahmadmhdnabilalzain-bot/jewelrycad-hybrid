@@ -494,6 +494,16 @@ def test_rays_are_short_round_cuts_round_a_place():
     assert abs(float(proud(c, [0.0], .45)[0])) < .003
 
 
+def test_a_sleeve_thickens_the_form_round_a_bore_and_nothing_else():
+    base = dome()
+    a, b = 8 * around(0.0, .45) * .9, 8 * around(0.0, .45) * 1.2              # a stub out of the skin, outwards
+    c = C.sleeve(base, a, b, radius=1.2)
+    way = around(0.0, .45)
+    assert abs(float(c.distance((a + .5 * (b - a) + 1.2 * C._unit(np.cross(way, [0, 1, 0])))[None])[0])) < .03
+    assert proud(c, [0.0], .45)[0] > 1.5, 'the flat end stands where asked'
+    assert np.abs(proud(c, np.linspace(.4, .6, 20), .45)).max() < .003, 'nothing away from it'
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()

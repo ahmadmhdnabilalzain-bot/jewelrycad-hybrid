@@ -1009,6 +1009,23 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
     return _moved(clay, at, (was + taken * (old - was) - rise).astype(np.float32))
 
 
+def sleeve(clay: Clay, a, b, radius: float, blend: float = .4) -> Clay:
+    """A round sleeve with flat ends from a to b (mm) joined to the clay, soft over `blend`: where a bore enters a form
+    (a hoop, a clasp, a pin) and the wall beside it would be thin, `radius` = the bore's radius and the wall wanted."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    long = np.linalg.norm(b - a)
+    w = (b - a) / long
+    win = _window(clay, np.stack([np.minimum(a, b) - radius - 2 * blend, np.maximum(a, b) + radius + 2 * blend]))
+    g = np.stack(np.meshgrid(*(clay.lo[k] + clay.step * np.arange(clay.field.shape[k])[win[k]] for k in range(3)),
+                             indexing='ij'), -1)
+    t = (g - a) @ w
+    tube = np.maximum(np.linalg.norm(g - a - t[..., None] * w, axis=-1) - radius, np.maximum(-t, t - long))
+    field = clay.field.copy()
+    was = field[win]
+    field[win] = np.minimum(was, tube) - np.maximum(blend - np.abs(was - tube), 0) ** 2 / (4 * blend)
+    return replace(clay, field=field)
+
+
 def _nicked(clay: Clay, a: np.ndarray, b: np.ndarray, radius: float) -> Clay:
     """Round cuts from a[i] to b[i] with a tool of this radius; a = b: a punched dimple."""
     field = clay.field.copy()

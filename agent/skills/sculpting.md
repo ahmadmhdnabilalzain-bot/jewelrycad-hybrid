@@ -97,6 +97,50 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   as a hose laid on the body.
 - Widths are read across the line of sight: a face turned far from the camera comes out wider.
 
+## A head of locks: draw the crests, not the outlines
+
+Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as sausages; bars mended with `masses`,
+`raise_` and `carve` read as scars; **locks drawn by their crest won**, and made the whole head. Tool: `bench.locks`
+(`bench.clay` for tool marks). Proven on one head, the Met's 15.95.33.
+
+1. **Ground.** Take the plain form (the head with no detail) twice: `seen`, at the height of the crests, on which pixels
+   are read; and `base`, sunk under it and evened by 0.4 mm, on which locks stand. One form for both: outer pixels miss.
+2. **Order, lowest first:** collar, fan, crown and nose, lips, leaves, folds from the muzzle back to the eye, eyeball,
+   lower lid, upper lid, rim, claws, lobe. What lies over in the photo comes later.
+3. **Each lock is its crest line**, 5 to 10 pixels from root to tip, where the highlight runs. The last two or three points turn
+   the tip. Give at every point: `back` (mm to the edge that dives under), `lead` (to the edge that lies over), `high`.
+4. **Widths swell and taper**: largest at 1/4 to 1/2 of the length, a quarter of that at the tip. Neighbours' `back` + `lead`
+   exceed the distance of their crests by 10 to 20 %; by 50 % the valley is gone. Less than the distance: a deep dark
+   valley. Vary it from fold to fold as the photo does; `ridge=.55` gives a fold a narrow crest, 0 a round one (lobes).
+5. **What the photo loses round the edge** (`run_on=True`) runs on over the skin to the mirror plane.
+6. **Eye** (`locks.eye`): a ball (half 1.5, high 1.0), a lower lid (high 1.0), then the upper lid higher (1.4) with a long outer slope
+   (`back` 1.15) and its `lead` (0.65) over the ball; both lids sink to 0.5 at the corners, and the upper passes both. Even lids are rings.
+7. **A split end** (claws): two or three short locks whose roots lie inside the big one, lower than it, tips past its end.
+8. **Broad low forms** (crown, nose) are locks too: `back` = `lead`, `hollow=0`, low (0.7), edges under the rims.
+9. **Look from every photo at once.** A head right from one side was a row of sausages from the other. Step 0.1 mm to
+   place, 0.06 to judge. Compare places in pixels, not by feeling: the fan was 2.5 mm off.
+
+| Number | Value |
+|---|---|
+| Crest over the base | folds 1.0 to 1.6 mm, lobe 2.1, collar 0.9 |
+| Folds' `back` / `lead` | 1.2 to 1.7 / 0.7 to 1.1 mm |
+| Blend at the root, then `crisp` | 0.5 mm, then 0.18; at 0.07 a 0.06 grid gives saw teeth that look like dirt in the polish, at 0.25 folds go dull |
+| Tip narrows and sinks over | 0.8 to 2.4 mm |
+| Last evening of the field | 1 cell (`locks.on(even=1.0)`), then `locks.finish` |
+
+10. **Tool marks last, on the joined and evened field**: matting is even punching (`clay.punch`: 0.33 mm apart, 0.30 wide,
+    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`clay.rays`, not yet proven on a piece: 0.36 wide, 0.13 deep).
+
+11. **Fetch the original photo before the first crest.** A 527 px copy gave the folds rightly and the nose, lobe end and matting wrongly.
+12. **Size last, with one number**: bring the head to the source's depth by scaling across it (by hand: no tool yet), blended out before the collar, and
+    smooth that blend: read in steps it left ribs in the polish.
+13. **Section the metal yourself where another part runs into the head** (hoop bore, clasp, pin). `clay.sleeve` thickens the form round the bore. Behind the collar the lighter head was 0.38 mm and
+    both the head's own wall table and the first look missed it. And ask what a thin reading is before mending it: 0.58 "wall" was the metal beside a pierced opening.
+    A slimmer head also moves its hollow against the clasp: look for new wedges there.
+
+Did not work: random noise to matt the crown (reads as corrosion), dimples right up to the rim (they bite it), a bead that stands as high
+as it is wide (reads as a pin), cutting the bars of an old build.
+
 ## When the judges say "not the same piece": rebuild what reads first
 
 A figural ring with paved forehead plates and gem eyes (CB04) failed three blind judgements while the chasing was being
