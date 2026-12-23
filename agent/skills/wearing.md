@@ -41,3 +41,11 @@ Ask of every finished piece. Measured weight comes from the file (`CHECKLIST.md`
   (judgement). Wider pieces need a larger size (sizes: `sizing_findings/other_sizes.csv` bangle rows). A heavy head on a
   bangle rolls under the wrist unless it is balanced (`design_craft.yaml#animal_head_bangle_balance`,
   `#bracelet_comfort_under_wrist`).
+
+## How it sits and moves on the body: what a master checks
+
+- **The wearer's view:** name the side seen when worn (ring from the knuckle, earring from front and side, bangle from above the wrist, collar against a curved chest). The leader faces it; check renders from that side, not only the photo's (judgement).
+- **Curved body, rigid piece:** anything longer than the body's flat patch is jointed or curved to it: collars in units, great cats and long sprays jointed or bowed to the lapel or wrist, as Toussaint's animals were (judgement). A radial row (collar drops) points at the neck's centre, not straight down.
+- **Movement is design:** what the original lets swing, swings: each drop, leaf or figure on its own ring, clear of its neighbour (Met 253134, 44764, 487067). A fused fringe is a different piece.
+- **Hollow originals, cast copies:** ancient and fine sheet work weighs far less than it looks: 6.4 g for an earring 53 x 34 x 22 mm (Met 250672), 5.7 g for a filigree ring 27 x 25 x 14 mm (Met 453187). Before modelling solid, estimate `mesh.volume` x alloy density; hollow domes and figures to the wall floor, leave a drain hole, and say the grams.
+- **Balance over the pivot:** the hanging point or pin lies above the centre of mass in the worn pose; a brooch's pin sits above the middle, hidden behind the stem or frame (Met 702563) (judgement).
