@@ -270,7 +270,8 @@ ends of the table facet, long axis) and `claws=` (inner tips of two facing claws
 part of the girdle, so the size is then always flagged. The mark is never overruled. In a row the pitch less the
 gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
 table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
-`doubt` says "size uncertain: A to B mm" and the size stays as marked. Only where all agree does a melee size within
+`doubt` says "size uncertain: A to B mm" (`range_px`: the measures, 27 % either way, what held the truth 95 times
+in 100 on renders) and the size stays as marked. Only where all agree does a melee size within
 0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
 `start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
 
