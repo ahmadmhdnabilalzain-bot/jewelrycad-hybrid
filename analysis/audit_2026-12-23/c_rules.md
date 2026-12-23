@@ -1,7 +1,7 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
 Rows in mm: A 86, B 198, C 995. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 296.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 259.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
 ## fails or breaks: bench_setting (2)
@@ -13,19 +13,9 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 
 - AL001 min_component_gap: 0.2 (knowledge/expert/gems_settings/settings_pave_channel.csv:119)
 
-## fails or breaks: gold_production (1)
+## fails or breaks: sizing_findings (1)
 
-- printer.table.dws_029mkiii_hr.wall Smallest wall: 0.1 (knowledge/expert/gold_production/printers.csv:196)
-
-## fails or breaks: sizing_findings (7)
-
-- lobe_thickness earlobe_thickness: 2.5..3.6 (knowledge/expert/sizing_findings/earring_findings.csv:69)
-- gauge_conv_20 awg_20_diameter: 0.81 (knowledge/expert/sizing_findings/earring_findings.csv:73)
-- FCW-027 end_link_jump_ring_max_wire_1.5mm_cable: 0.81 (knowledge/expert/sizing_findings/findings.csv:28)
 - FCW-110 pin_stem_gauge: 0.6..1.5 (knowledge/expert/sizing_findings/findings.csv:111)
-- bangle_gauge_range Bangle gauge inner diameter range: 54.0..76.2 (knowledge/expert/sizing_findings/other_sizes.csv:23)
-- bangle_oval_missoma_xss_minor Hinged oval bangle inner dims XS/S: 42 (knowledge/expert/sizing_findings/other_sizes.csv:24)
-- bangle_oval_missoma_sm_minor Hinged oval bangle inner dims S/M: 47 (knowledge/expert/sizing_findings/other_sizes.csv:26)
 
 ## does not fit or move: bench_setting (2)
 
@@ -194,39 +184,3 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 ## does not fit or move: metals_casting (1)
 
 - resin.cupping.drain Drain hole for enclosed cavities: 2.5 (knowledge/expert/metals_casting/resin_printing.csv:49)
-
-## does not fit or move: sizing_findings (29)
-
-- thread_pitch_unknown jeweler_tap_die_size_range: 0.7..2.0 (knowledge/expert/sizing_findings/earring_findings.csv:32)
-- lever_halstead_size height: 16 (knowledge/expert/sizing_findings/earring_findings.csv:50)
-- hoop_endless_tube endless_hoop_tube_width: 1.3..2 (knowledge/expert/sizing_findings/earring_findings.csv:60)
-- huggie_id_range huggie_inner_diameter: 8..12 (knowledge/expert/sizing_findings/earring_findings.csv:64)
-- lobe_size earlobe_height_width: 17.6..20.1 (knowledge/expert/sizing_findings/earring_findings.csv:70)
-- FCW-001 awg_formula_base_diameter_36ga: 0.127 (knowledge/expert/sizing_findings/findings.csv:2)
-- FCW-004 awg_20_diameter: 0.813 (knowledge/expert/sizing_findings/findings.csv:5)
-- FCW-005 swg_20_diameter: 0.914 (knowledge/expert/sizing_findings/findings.csv:6)
-- FCW-006 awg_18_diameter: 1.024 (knowledge/expert/sizing_findings/findings.csv:7)
-- FCW-042 bail_clearance_over_widest_passing_part: 0.5..1.5 (knowledge/expert/sizing_findings/findings.csv:43)
-- FCW-077 pin_overlength_for_riveting: 1.25..1.5 (knowledge/expert/sizing_findings/findings.csv:78)
-- FCW-111 pin_back_length: 25.4..50.8 (knowledge/expert/sizing_findings/findings.csv:112)
-- bangle_indian_2_6_id Indian size 2-6 inner diameter: 60.3 (knowledge/expert/sizing_findings/other_sizes.csv:5)
-- bangle_cartier_love_tight LOVE size = wrist + allowance (tight): 10 (knowledge/expert/sizing_findings/other_sizes.csv:35)
-- bracelet_std_lengths Common retail lengths: 165.1..190.5 (knowledge/expert/sizing_findings/other_sizes.csv:58)
-- anklet_rio_len Anklet length: 241.3..254 (knowledge/expert/sizing_findings/other_sizes.csv:87)
-- anklet_allow Length = ankle + allowance: 12.7..25.4 (knowledge/expert/sizing_findings/other_sizes.csv:91)
-- earring_drop_small Small drop length: 20..40 (knowledge/expert/sizing_findings/other_sizes.csv:96)
-- earring_drop_comfort Comfortable dangle length: 40..60 (knowledge/expert/sizing_findings/other_sizes.csv:97)
-- RS001 us_size0_inner_diameter: 11.63 (knowledge/expert/sizing_findings/ring_sizes.csv:2)
-- RS005 us_size_step_quarter_diameter: 0.2032 (knowledge/expert/sizing_findings/ring_sizes.csv:6)
-- RS006 us_size_step_half_diameter: 0.4064 (knowledge/expert/sizing_findings/ring_sizes.csv:7)
-- RS007 us_size_check_size1_diameter: 12.44 (knowledge/expert/sizing_findings/ring_sizes.csv:8)
-- RS008 us_size_check_size3_diameter: 14.1 (knowledge/expert/sizing_findings/ring_sizes.csv:9)
-- RS009 us_size_check_size5_diameter: 15.7 (knowledge/expert/sizing_findings/ring_sizes.csv:10)
-- RS026 japan_size1_inner_diameter: 13.0 (knowledge/expert/sizing_findings/ring_sizes.csv:27)
-- RS032 india_size1_inner_diameter: 13.1 (knowledge/expert/sizing_findings/ring_sizes.csv:33)
-- RS033 india_size13_inner_diameter: 16.9 (knowledge/expert/sizing_findings/ring_sizes.csv:34)
-- RS034 india_size13_circumference: 52.8..53.1 (knowledge/expert/sizing_findings/ring_sizes.csv:35)
-
-## stone lost: sizing_findings (1)
-
-- FCW-091 link_pitch_over_stone: 0.4..0.45 (knowledge/expert/sizing_findings/findings.csv:92)

@@ -256,8 +256,8 @@ decisions:
     supersedes: [min.earpost.general.ore, min.earpost.14k.derived]
 
   melee_sizes:
-    question: How big is a melee stone of a given carat weight or sieve number?
-    when: a pave or melee stone is named by carat or sieve instead of measured
+    question: How big is a melee or calibrated stone of a given carat weight, sieve number or nominal size?
+    when: a pave, melee or calibrated stone is named by carat, sieve or nominal size instead of measured
     for: [stones]
     page: 'knowledge/expert/gems_settings/calibrated_sizes.csv'
     answer: "Not verified against a maker's chart: measure the stone and cut the seat to it; never size a seat from a carat or sieve figure alone"

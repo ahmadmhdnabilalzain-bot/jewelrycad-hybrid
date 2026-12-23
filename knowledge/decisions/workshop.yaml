@@ -113,7 +113,7 @@ decisions:
     grade: C
     basis: bureau and resin guides read as excerpts; they disagree, so a range
     agrees: []
-    supersedes: [CD-029, CD-030, CD-031, CD-033, CD-034, CD-035, PV-064, file.wall.imaterialise.gold, file.wall.imaterialise.silver, file.wall.shapeways.gold, file.wall.shapeways.silver, file.wall.sculpteo, file.wall.cooksongold, file.wall.formlabs_test, resin.design.min_wall, resin.design.min_prong, resin.design.filigree_wire, resin.form2.wall_generic, resin.facfox.cw_walls, resin.form4.hole]
+    supersedes: [CD-029, CD-030, CD-031, CD-033, CD-034, CD-035, PV-064, file.wall.imaterialise.gold, file.wall.imaterialise.silver, file.wall.shapeways.gold, file.wall.shapeways.silver, file.wall.sculpteo, file.wall.cooksongold, file.wall.formlabs_test, resin.design.min_wall, resin.design.min_prong, resin.design.filigree_wire, resin.form2.wall_generic, resin.facfox.cw_walls, resin.form4.hole, printer.table.dws_029mkiii_hr.wall]
 
   sprues_and_supports:
     question: Do I draw sprues and print supports in the file?
@@ -173,7 +173,7 @@ decisions:
   channel_stone_placing:
     question: Where do stones sit in a channel and how close?
     when: a channel set row
-    for: [shank.channel, ring.eternity, bracelet.line]
+    for: [shank.channel, ring.eternity, bracelet.line, bracelet.tennis]
     page: 'agent/skills/stones.md'
     answer: "Table level with the wall top or up to 0.2 mm under it; girdles 0.05 to 0.15 mm apart; stones from 1.3 to 1.5 mm up, smaller is rare work; ask the caster and the setter"
     grade: C
@@ -195,7 +195,7 @@ decisions:
   baguette_bar_and_invisible:
     question: How close are baguettes in bars, and how is an invisible setting drawn?
     when: baguette bar or channel work, or invisible set princess stones
-    for: [head.bar, shank.channel]
+    for: [head.bar, shank.channel, stones]
     page: 'agent/skills/settings_rare.md'
     answer: "Baguettes: 0.05 to 0.2 mm between stones, bar width about the stone width plus 0.25. Invisible setting only with grooved stones in hand: the opening 0.01 to 0.05 under the groove spacing; ask the setter or ask the caster, and keep an open line on the piece"
     grade: C
@@ -213,3 +213,102 @@ decisions:
     basis: trade encyclopedia and bench pages read as search excerpts
     agrees: []
     supersedes: [PV-054, PV-003]
+
+  earlobe_and_drop:
+    question: How long may an earring hang, and how thick is the lobe it goes through?
+    when: any earring
+    for: [earring]
+    page: 'agent/skills/wearing.md'
+    answer: "Lobe 2.5 to 3.6 mm thick at the middle: the post or hoop must pass it with the back on. Small drop 20 to 40 mm, comfortable dangle 40 to 60; ask the wearer and measure on the model from hook top to lowest point"
+    grade: C
+    basis: one anatomy study and a retail guide
+    agrees: []
+    supersedes: [lobe_thickness, earring_drop_small, earring_drop_comfort]
+
+  hoop_tube_and_huggie:
+    question: What tube and inside size has a plain hoop or huggie?
+    when: endless hoop or huggie
+    for: [earring.hoop, earring.huggie]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Endless hoop tube 1.3 to 2.0 mm, growing with the hoop; huggie inside 8 to 12 mm; ask the wearer lobe size and ask the caster for a tube this thin"
+    grade: C
+    basis: findings supplier and retail guides
+    agrees: []
+    supersedes: [hoop_endless_tube, huggie_id_range]
+
+  brooch_pin_parts:
+    question: How long and thick is a brooch pin?
+    when: a brooch or pin
+    for: [brooch]
+    page: 'agent/skills/findings.md'
+    answer: "Bought safety-catch pin back 25.4 to 50.8 mm; pin stem 0.6 to 1.5 mm, the thick end for a heavy brooch; ask the caster which finding will be soldered on"
+    grade: C
+    basis: findings supplier and trade encyclopedia
+    agrees: []
+    supersedes: [FCW-111]
+
+  passing_clearances:
+    question: What must pass through a bail or end ring?
+    when: a bail, or an end jump ring on a fine chain
+    for: [bail, pendant, necklace]
+    page: 'agent/skills/findings.md'
+    answer: "Bail inside at least 0.5 to 1.5 mm over the widest part that must pass it (clasp, end cap); on a 1.5 mm cable chain the end ring wire at most 0.81 mm; measure the chain and clasp in hand"
+    grade: C
+    basis: a chain maker sheet and a shop article
+    agrees: []
+    supersedes: [FCW-027, FCW-042]
+
+  hinge_pin_rivet:
+    question: How long is a hinge pin cut before riveting?
+    when: a riveted hinge
+    for: [bracelet.bangle.hinged, earring.huggie, pendant.locket]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Cut the pin 1.25 to 1.5 mm longer each side than the knuckles, then rivet and dress; it is bench work, not in the STL; measure the knuckle stack and ask the bench"
+    grade: C
+    basis: a bench writer page read as an excerpt
+    agrees: []
+    supersedes: [FCW-077]
+
+  bangle_inside:
+    question: What inside size is a bangle?
+    when: a bangle of any form
+    for: [bracelet.bangle]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Never build from a letter: measure the hand or wrist. Round: 54 to 76 mm inside (Indian 2-6 is 60.3). Hinged oval short axis 42 to 52 mm, small to medium-large. A tight cuff style adds about 10 mm to the wrist girth"
+    grade: C
+    basis: maker size charts and tool listings; they differ by maker
+    agrees: []
+    supersedes: [bangle_gauge_range, bangle_oval_missoma_xss_minor, bangle_oval_missoma_sm_minor, bangle_indian_2_6_id, bangle_cartier_love_tight]
+
+  bracelet_anklet_length:
+    question: How long is a bracelet or anklet?
+    when: a bracelet or anklet with no size given
+    for: [bracelet, anklet]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Bracelet 165.1 to 190.5 mm as sold (6.5 to 7.5 in); anklet 241.3 to 254 mm, or ankle plus 12.7 to 25.4; ask the wearer to measure and say the assumption"
+    grade: C
+    basis: retail guides read as excerpts
+    agrees: []
+    supersedes: [bracelet_std_lengths, anklet_rio_len, anklet_allow]
+
+  line_link_pitch:
+    question: What pitch has a stone line bracelet link?
+    when: a tennis or line bracelet
+    for: [bracelet.tennis, bracelet.line]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Pitch is about the stone diameter plus 0.4 to 0.45 mm for 3 to 3.5 mm stones, inferred and not measured; check it against the joint row and measure on the model"
+    grade: C
+    basis: derived from a shop listing
+    agrees: []
+    supersedes: [FCW-091]
+
+  us_size_to_bore:
+    question: What inside diameter is a US ring size?
+    when: a US or Canadian ring size
+    for: [ring]
+    page: 'agent/skills/start.md'
+    answer: "Inside diameter is 11.63 plus 0.8128 mm per whole size (0.2032 per quarter): so sizes 0 to 13 run about 11.63 to 22.2; measure the bore on the STL"
+    grade: C
+    basis: encyclopedia and GIA size charts read through excerpts
+    agrees: []
+    supersedes: [RS001, RS005, RS006, RS007, RS008, RS009]

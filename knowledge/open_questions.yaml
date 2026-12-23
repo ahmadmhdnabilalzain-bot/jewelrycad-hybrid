@@ -1,0 +1,333 @@
+# Questions the pool answers only weakly, or not at all. One place: go through it with the founder or a caster.
+# `row` is a decision key or a csv id; question and proposal come from the row unless written here.
+# Closing one: put the answer in the pool with its source, set status to `answered by <row>`, add the question as the
+# agent asked it under `asked`; the test then checks that `ask` finds that row. `tools/pool_gaps.py --list` prints them.
+questions:
+- row: claw_diameter_soft_gold
+  matters: stone lost
+  kind: ring
+  to_close: a setter's or caster's word on claws in 21k and 22k
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_height
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word, or designer files with bezels measured
+  times: 0
+  improvised: ''
+  status: open
+- row: channel_wall
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a caster's word for a grooved channel
+  times: 0
+  improvised: ''
+  status: open
+- row: flush_setting_metal
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gallery_and_culet
+  matters: stone lost
+  kind: ring
+  to_close: measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: channel_stone_placing
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: seat_size_against_the_stone
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word on how much metal to leave
+  times: 0
+  improvised: ''
+  status: open
+- row: baguette_bar_and_invisible
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_corners_and_brittle
+  matters: stone lost
+  kind: ring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: micro_pave_and_matching
+  matters: stone lost
+  kind: pave
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: melee_sizes
+  matters: stone lost
+  kind: pave
+  to_close: two makers' size charts that agree, or the founder's supplier's chart
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_takes_no_heat_or_bath
+  matters: stone lost
+  kind: any stone setting
+  to_close: a gem laboratory or setter source, stone by stone
+  times: 0
+  improvised: ''
+  status: open
+- row: hollow_or_solid
+  matters: breaks
+  kind: bangle, sculpted
+  to_close: a caster's word on the thinnest hollow wall
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_nodes
+  matters: breaks
+  kind: openwork
+  to_close: measured on our own openwork meshes and one cast
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_inner_walls
+  matters: looks
+  kind: openwork
+  to_close: measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: name_cut_out_floors
+  matters: breaks
+  kind: name necklace
+  to_close: one test cast, or a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: raised_and_engraved_letters
+  matters: looks
+  kind: ring, pendant
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: printed_pattern_minimums
+  matters: breaks
+  kind: any
+  to_close: 'the founder''s caster and printer: their smallest wall, claw and hole'
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_tongue_and_end_ring
+  matters: breaks
+  kind: necklace, bracelet
+  to_close: a bench jeweller's word, or a bought clasp measured
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_post
+  matters: breaks
+  kind: earring
+  to_close: the post supplier's size for 21k and 22k
+  times: 0
+  improvised: ''
+  status: open
+- row: link_must_not_turn
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: built and balanced on our own mesh, then worn once
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_safety
+  matters: breaks
+  kind: necklace, bracelet, brooch
+  to_close: the founder's choice of clasps
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_apart_and_locate
+  matters: does not fit
+  kind: any
+  to_close: a caster's word on clearances between parts
+  times: 0
+  improvised: ''
+  status: open
+- row: engraving_and_text
+  matters: looks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sprues_and_supports
+  matters: looks
+  kind: any
+  to_close: 'the founder''s caster: do they want sprues in the file'
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_weight
+  matters: does not fit
+  kind: earring
+  to_close: the founder's word from customers who wear them
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_pin_place
+  matters: does not fit
+  kind: brooch
+  to_close: worn test of a built brooch
+  times: 0
+  improvised: ''
+  status: open
+- row: hook_and_lever_back
+  matters: does not fit
+  kind: earring
+  to_close: the founder's supplier's findings catalogue
+  times: 0
+  improvised: ''
+  status: open
+- row: child_small_parts
+  matters: does not fit
+  kind: child's piece
+  to_close: the safety standard of the country of sale, opened and read
+  times: 0
+  improvised: ''
+  status: open
+- row: unseen_side_choice
+  matters: looks
+  kind: any
+  to_close: 'the founder''s word: what to assume when only the front is seen'
+  times: 0
+  improvised: ''
+  status: open
+- row: unseen_side_told
+  matters: looks
+  kind: any
+  to_close: the founder's word on the wording to the customer
+  times: 0
+  improvised: ''
+  status: open
+- row: earlobe_and_drop
+  matters: does not fit
+  kind: earring
+  to_close: the founder's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_tube_and_huggie
+  matters: does not fit
+  kind: earring
+  to_close: a maker's catalogue
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_pin_parts
+  matters: breaks
+  kind: brooch
+  to_close: a findings maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: passing_clearances
+  matters: does not fit
+  kind: pendant, necklace
+  to_close: measured on bought chains and clasps
+  times: 0
+  improvised: ''
+  status: open
+- row: hinge_pin_rivet
+  matters: breaks
+  kind: bangle, locket
+  to_close: a bench jeweller's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_inside
+  matters: does not fit
+  kind: bangle
+  to_close: the founder's size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_anklet_length
+  matters: does not fit
+  kind: bracelet, anklet
+  to_close: the founder's size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: line_link_pitch
+  matters: does not fit
+  kind: bracelet
+  to_close: measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: us_size_to_bore
+  matters: does not fit
+  kind: ring
+  to_close: ISO 8653 or a maker chart, opened
+  times: 0
+  improvised: ''
+  status: open
+- row: sign_must_not_change
+  matters: looks
+  kind: any
+  to_close: the founder's word
+  times: 0
+  improvised: ''
+  status: open
+- row: style_of_a_living_people
+  matters: looks
+  kind: any
+  to_close: the founder's word on wording; a lawyer for the US rule
+  times: 0
+  improvised: ''
+  status: open
+- row: old_work_casting_cannot_copy
+  matters: looks
+  kind: any
+  to_close: the founder's word on what to offer the customer
+  times: 0
+  improvised: ''
+  status: open
+- row: CD-044
+  question: How far must two joined parts overlap so they cast as one piece?
+  proposal: at least 0.15 mm
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: AL001
+  question: How small a gap between two cast parts stays open?
+  proposal: 0.2 mm at least, else it fills and is drilled later
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: FCW-110
+  question: How thick is a brooch pin stem?
+  proposal: 0.6 mm on a light brooch up to 1.5 mm on a heavy one
+  matters: breaks
+  kind: brooch
+  to_close: a findings maker's drawing
+  times: 0
+  improvised: ''
+  status: open
