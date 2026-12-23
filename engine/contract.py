@@ -947,7 +947,7 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
     applied, wishes, _ = plan_changes(params)
     asked = H.order_of(applied, size_of(applied))
     if wishes:
-        asked['wishes'] = [{'id': w['id'], 'text': w['text']} for w in wishes]
+        asked['wishes'] = [w['text'] for w in wishes]
     L.new_job(job_dir, photo, asked)
     accepted = saved / saved_work.ACCEPTED
     if accepted.is_dir():

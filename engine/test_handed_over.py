@@ -194,7 +194,7 @@ def a_change_round_starts_from_it(job: Path, delivered: LoopbackApp, root: Path)
     attempt = job / 'handover/try_1'
     for name in ('build.py', 'reading.yaml'):
         assert (again / 'bench' / name).read_bytes() == (attempt / name).read_bytes(), name
-    assert json.loads((again / 'order.json').read_text())['wishes'] == [{'id': 'c1', 'text': 'thinner scrolls'}]
+    assert json.loads((again / 'order.json').read_text())['wishes'] == ['thinner scrolls']
 
     work = root / 'older'
     (work / 'build/accepted').mkdir(parents=True)
@@ -225,12 +225,18 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
     for wrong in ({'gold_colour': 'white'}, {'karat': '14k'}, us9):
         refused(job, PARAMS | wrong, root / 'refused', 'not this order')
 
-    heavier = copy_of(job, root / 'heavier')
-    stl = next((heavier / 'handover/try_1/standard').glob('*.stl'))
-    mesh = trimesh.load(stl, force='mesh')
-    mesh.apply_scale(1.1)
-    mesh.export(stl)
-    refused(heavier, PARAMS, root / 'refused', 'weighs')
+    edited = copy_of(job, root / 'edited')                    # order.json rewritten after the hand-over to fit
+    order = json.loads((edited / 'order.json').read_text()) | {'inner_diameter_mm': 18.95}
+    (edited / 'order.json').write_text(json.dumps(order))
+    refused(edited, PARAMS | us9, root / 'refused', 'changed after')
+
+    heavier, moved = copy_of(job, root / 'heavier'), copy_of(job, root / 'moved')
+    for folder, change in ((heavier, lambda m: m.apply_scale(1.1)), (moved, lambda m: m.apply_translation((1, 0, 0)))):
+        stl = next((folder / 'handover/try_1/standard').glob('*.stl'))
+        mesh = trimesh.load(stl, force='mesh')
+        change(mesh)
+        mesh.export(stl)
+        refused(folder, PARAMS, root / 'refused', 'changed after')
 
     lone = copy_of(job, root / 'lone')
     told = lone / 'handover/try_1/handover.json'
@@ -258,7 +264,7 @@ def test_the_order_goes_in_as_the_customer_left_it(root: Path):
     order = json.loads((job / 'order.json').read_text())
     assert abs(order.pop('inner_diameter_mm') - 180 / math.pi) < 0.01
     assert order == {'kind': 'bracelet', 'bangle': True, 'karat': '21k', 'colour': 'white', 'stone': 'cz',
-                     'wishes': [{'id': 'c2', 'text': 'add a second row of leaves'}]}, order
+                     'wishes': ['add a second row of leaves']}, order
     assert (job / 'bench/photo.png').is_file()
     assert Image.open(job / 'photo.png').tobytes() == Image.open(io.BytesIO(picture)).tobytes()
     os.environ['ENGINE_CALLBACK_SECRET'] = server.secret                    # main() takes it out of the environment
