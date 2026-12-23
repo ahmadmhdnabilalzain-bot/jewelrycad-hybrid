@@ -31,18 +31,37 @@ the first step the size cannot hold.
 - **Mistake:** every part of nature copied at one depth, a grey texture. **Mend:** delete the finest level, deepen the first.
 
 ## Depth per creature
-Depth of a whole jewel as a share of the shorter side of its outline (**A**, computed from recorded sizes of 33 museum
-brooches and pendants: `knowledge/expert/design_vocabulary/animal_depth.yaml`; a brooch's depth includes its pin).
+Depth of a whole jewel as a share of the shorter side of its outline (**A**, computed from the recorded sizes of 43 museum
+pieces: `knowledge/expert/design_vocabulary/animal_depth.yaml`; a brooch's depth includes its pin).
 
 | Family | Pieces | Usual (median) | Range |
 |---|---|---|---|
-| Bird | 11 | 0.42 | 0.19 to 0.54; one round owl 1.31 |
+| Bird | 14 | 0.41 | 0.19 to 0.54; one round owl 1.31 |
 | Fish | 9 | 0.53 | 0.30 to 0.83 |
 | Insect | 9 | 0.36 | 0.14 to 1.07; flat butterflies low, a solid bee high |
-| Snake, big cat, lizard, crocodile, crab, shell | under 3 | measure the photo | |
+| Frog | 5 | 0.50 | 0.25 to 0.54; one crouching in the round 2.14 |
+| Big cat | 3 | 0.63 | 0.21 flat pendant, 1.5 head in the round |
+| Snake, lizard, crocodile, crab, shell, flower, leaf | under 3 | measure the photo | |
 
 Use it to check a model: depth (mesh extent along the view) / shorter outline side. Far under the range is a flat plate.
+Groove depth and undercut cannot be read from one museum picture: take them from the photo, within [relief](relief.md).
 Relief heights and steps measured on our figurative practice pairs: `analysis/pairs/GROUP_figurative.md`, section 4.
+
+## Measured proportions
+**A**, measured on the picture; pixels, errors and object numbers in `knowledge/expert/design_vocabulary/animal_measures.yaml`.
+Few pieces each, several stylised: a check on a model, the photo wins.
+
+| Family | Pieces | Reading |
+|---|---|---|
+| Fish, side | 2 (3 fish) | head 0.35 to 0.40 of length to the tail root, depth 0.45 to 0.50, tail 0.28 to 0.38 |
+| Bee, top | 1 | abdomen 1.56 thorax lengths, head as wide as thorax, abdomen 0.89 of thorax width, wingspan 1.16 body lengths |
+| Lion head, front | 1 | eye 0.21 of face width, eye centres 0.53 apart, muzzle pads 0.65, eyes 0.27 down from the brow top |
+| Human-like face, front | 1 (a gorgon) | eye 0.18 of face width, the gap between eyes 1.1 eyes |
+| Rosette flower | 2 | 10 petals each, petal 0.36 of the radius and 1.7 to 1.8 times as long as wide, centre 0.16 to 0.23 of the disc |
+| Sheet leaf | 1 (4 leaves) | 3.3 to 4.1 times as long as wide, widest near the middle |
+| Frog, top | 2 | nose to rump 2.9 to 3.2 body widths |
+
+Horse, snake, hand, scroll: no usable front view among the pieces found; measure the photo.
 
 ## Measure on the model
 - **Ratios:** render from the photo's camera and from the side (`bench.look`), measure the same two points on photo and
