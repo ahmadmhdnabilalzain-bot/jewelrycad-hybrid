@@ -21,7 +21,7 @@ VERSIONS = {'recommended': ('standard', ''), 'lightest': ('lightweight', 'lighte
 DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
-               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant'}
+               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
 PRESET = 'final'          # every view at the hero's size: FOUNDER_INSTRUCTIONS row 53 wants 3000 px or more
 SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01

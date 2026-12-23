@@ -72,7 +72,8 @@ class Job:
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
-                                      lambda *a: judge(self.judging, *a), tries=self.state['tries'])
+                                      lambda *a: judge(self.judging, *a), tries=self.state['tries'],
+                                      wishes=handbook.wishes(order))
 
     # ---- disk ----
     def _read(self, name: str, default):
@@ -125,8 +126,9 @@ class Job:
 
     # ---- the work ----
     def _opening(self) -> list[dict]:
-        content = [picture(Image.open(self.folder / 'photo.png').convert('RGB')),
-                   {'type': 'text', 'text': handbook.order_text(self.order)}]
+        photo = Image.open(self.folder / 'photo.png')
+        content = [picture(photo.convert('RGB')),
+                   {'type': 'text', 'text': handbook.order_text(self.order, uncut=photo.mode != 'RGBA')}]
         if self.state['talk'] > 1:
             notes = self.bench / 'notes.md'
             files = sorted(self.shop._stamps())[:200]
@@ -171,6 +173,10 @@ class Job:
             outcome = {'status': 'not_finished', 'why': str(e)}
         finally:
             self.shop.close()
+        return self.close(outcome)
+
+    def close(self, outcome: dict) -> dict:
+        """result.json: what the job ends with, whoever played it."""
         if outcome['status'] == 'not_finished' and (kept := self.shop.handover.kept()):
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
@@ -226,7 +232,8 @@ ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'ba
 
 def new_job(folder, photo, order: dict) -> Path:
     """Lay the photo on the bench. Upright, as a plain PNG: nothing of the customer's camera or place stays in it. A photo
-    with a background is cut out here, once, so agent and checker work on one file; raises cutout.NotPlain when it cannot."""
+    with a background is cut out here, once, so agent and checker work on one file. Where the background is too busy for
+    that, the job starts with the whole photo and the agent traces the piece (the `cut` tool): a background declines nothing."""
     folder = Path(folder)
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
     target = folder / 'photo.png'
@@ -236,11 +243,15 @@ def new_job(folder, photo, order: dict) -> Path:
             clean = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
             clean.info = {}
         if preprocess.load(clean)[1] is None:
-            res = cutout.cut(clean.convert('RGB'))
             clean.save(folder / 'photo_sent.png')
-            cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
-            clean = res.image
+            try:
+                res = cutout.cut(clean.convert('RGB'))
+                cutout.overlay(clean, res).save(folder / 'bench' / 'photo_cut.png')
+                clean = res.image
+            except cutout.NotPlain:
+                pass
         clean.save(target)
         shutil.copy(target, folder / 'bench' / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
+        for where in (folder, folder / 'bench'):          # the agent's copy is what bench.start reads
+            (where / 'order.json').write_text(json.dumps(order, indent=1), encoding='utf-8')
     return folder

@@ -172,13 +172,17 @@ a pass is not a sign-off, and it lists what it left out.
 **The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
 reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
 piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
-**Plan it from the start: every piece above 5 g is delivered in two weights.** `versions` alone only hollows thick backs, and
+**Plan it from the start: every piece is delivered in two weights, small ones too.** `versions` alone only hollows thick backs, and
 "no lighter safe option" means that it found no thick back, not that nothing can come out. Let the script take the wall and
 section as arguments: `build(photo)` with the standard's, `build(photo, light=True)` with the casting floor's (`ask` "minimum
 wall 18k"); the checker calls both, a script of your own `two_versions(piece, out, lighter=build(photo, light=True))`. Thin what nobody sees: the inside of a hollow body, the back of a
-plate, the underside of a band. Below 5 g the tool's reason stands.
+plate, the underside of a band.
 
 ## 7. Hand over
+
+The workshop's `hand_over` is refused, and says what is missing, until: `brief` was called for this `reading.yaml` and the
+skill pages it names were opened; `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
+(`bench.sizes`); and there are both weights.
 
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.

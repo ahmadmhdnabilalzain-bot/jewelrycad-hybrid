@@ -31,6 +31,7 @@ everything:                    # said for every piece
     - engine/bench/edges.py
     - engine/bench/break_through.py
     - engine/bench/checklist.py
+    - engine/bench/sizes.py
     - engine/bench/quick_check.py
   clean:                       # what makes a built skin castable and printable
     - engine/bench/crevices.py

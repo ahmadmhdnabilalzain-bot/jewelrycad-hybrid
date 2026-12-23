@@ -37,9 +37,9 @@ CHECK_VIEWS = {
     "bracelet": ((WITH_STONES, "hero"), (WITH_STONES, "front"), (WITH_STONES, "top"), (METAL_ONLY, "underside")),
     "pendant": ((WITH_STONES, "front"), (WITH_STONES, "hero"), (WITH_STONES, "side"), (METAL_ONLY, "underside")),
 }
-CHECK_VIEWS["earring"] = CHECK_VIEWS["pendant"]
+CHECK_VIEWS["earring"] = CHECK_VIEWS["brooch"] = CHECK_VIEWS["pendant"]
 METAL_VIEWS = {"ring": ("hero", "front", "top"), "bracelet": ("hero", "front", "top"), "pendant": ("front", "hero", "back")}
-METAL_VIEWS["earring"] = METAL_VIEWS["pendant"]
+METAL_VIEWS["earring"] = METAL_VIEWS["brooch"] = METAL_VIEWS["pendant"]
 METAL_MIN_VIEWS = 2  # catalogue pictures the metal-only set needs, its hero among them
 CHECK_PRESET, HERO_PRESET, VIEW_PRESET = "check", "final", "catalogue"
 ATTEMPTS = 2  # times a shot is tried before it is reported as failed

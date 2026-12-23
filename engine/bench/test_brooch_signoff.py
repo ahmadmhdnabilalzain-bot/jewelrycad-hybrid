@@ -41,6 +41,13 @@ def test_a_brooch_too_heavy_for_cloth_fails():
     assert said(rep, 'brooch weight'), (rep['grams'], rep['failing'])
 
 
+def test_a_brooch_has_its_own_pictures():
+    import handed_over
+    import render
+
+    assert handed_over.RENDER_KIND['brooch'] == 'brooch' and 'brooch' in render.VIEWS
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

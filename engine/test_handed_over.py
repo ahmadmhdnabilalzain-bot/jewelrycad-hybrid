@@ -53,16 +53,27 @@ elements:
 BUILD = """import importlib.util
 from dataclasses import replace
 
+from bench import sizes
+
 _spec = importlib.util.spec_from_file_location('rg230', {example!r})
 m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
 
 def build(photo, light=False):
+    for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
+        sizes.size(name)
     if light:
         band = m.wires.RingBand
         m.wires.RingBand = lambda bore, **k: band(bore, **k | {{'thickness': 0.9, 'back_thickness': 0.95}})
     return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
+"""
+SIZES = """
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.0, source: photo}
+- {name: target weight, g: 5.0, source: photo}
+- {name: stone, mm: 1.5, source: photo}
+- {name: bezel wall, mm: 0.4, source: photo}
 """
 VERDICT = {'same_piece': True, 'differences': [], 'workmanship': 'good', 'worst_difference': ''}
 
@@ -85,6 +96,7 @@ def handed_over(root: Path) -> Path:
     order = {k: v for k, v in order.items() if k in ORDER_FIELDS}
     (job / 'bench/build.py').write_text(BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
     (job / 'bench/reading.yaml').write_text(READING, encoding='utf-8')
+    (job / 'bench/sizes.yaml').write_text(SIZES, encoding='utf-8')
     shop = Workshop(job / 'bench', sandbox=False)
     hand_over = Handover(shop, job / 'photo.png', order, job / 'handover', lambda *a: VERDICT)
     rep = hand_over('the worked example, for the adapter test')

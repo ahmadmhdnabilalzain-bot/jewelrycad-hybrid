@@ -52,6 +52,8 @@ class Piece:
     element_metal: tuple = ()
     # the words set into the metal (bench.words.Words): the checker reads each back from the finished file
     words: tuple = ()
+    # a locket is cast with its lid laid this far in +Z clear of the case, so that the two do not fuse (cad.locket.shut)
+    shut_mm: float = 0.0
 
     def shown(self) -> Piece:
         """The piece as the pictures show it."""

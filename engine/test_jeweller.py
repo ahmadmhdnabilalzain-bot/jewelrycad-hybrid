@@ -23,15 +23,23 @@ WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
 BUILD = '''
 import numpy as np, trimesh, export
-from bench import camera, checklist
+from bench import camera, checklist, sizes
 from bench.piece import Piece
 from final_check import ReadStones
 def build(photo):
+    for name in ('finger', 'thinnest wall', 'target weight'):
+        sizes.size(name)
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     cam = camera.facing((400, 400), .06, (200, 200))
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
+'''
+LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
+SIZES = '''
+- {name: finger, mm: 17.35, source: order}
+- {name: thinnest wall, mm: 1.5, source: photo}
+- {name: target weight, g: 4.8, source: own, why: a plain band of this section}
 '''
 READING = '''
 kind: ring.band
@@ -107,6 +115,7 @@ def job(folder, answers, order=RING, limits=loop.Limits(), photo=None, **more):
     j = loop.Job(loop.new_job(Path(folder) / 'job', photo, order), order,
                  model.Model(client, 'recorded', prices=(4, 20, .2)), limits, sandbox=WALLS, **more)
     (j.bench / 'lessons.yaml').write_text('[]\n')              # written by the agent before it ends a job
+    (j.bench / 'sizes.yaml').write_text(SIZES)
     return j, client
 
 
@@ -125,6 +134,7 @@ def test_a_piece_goes_out_only_through_the_checker():
                             call('hand_over', notes='too early'),
                             call('write', path='build.py', text='x = 1\n'), text('Finished.'),
                             call('hand_over', notes='first'), call('hand_over', notes='second')])
+        briefed(j)
         j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: replies.pop(0)})()
         out = j.run()
         assert out['status'] == 'delivered', out
@@ -185,6 +195,7 @@ def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
     with tempfile.TemporaryDirectory() as d:
         j, client = job(d, [call('hand_over', notes='x'), call('stop', reason='unsafe', needed='x')])
         (j.bench / 'build.py').write_text('x = 1')
+        briefed(j)
         j.shop.handover = type('H', (), {'tries': 0, '__call__': broken, 'kept': lambda self: None})()
         assert j.run()['status'] == 'cannot_be_made'
         told = client.requests[1]['messages'][-1]['content'][0]
@@ -364,7 +375,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert 'the order says inner diameter mm 17.35' in check('')['reasons'][0]
             script.write_text('raise SystemExit("no")')
             assert 'failed: no' in check('')['reasons'][0]
-            script.write_text(BUILD % 17.35 + "\nImport = __import__('bench.checklist').checklist\n"
+            script.write_text(LIGHT_BUILD % 17.35 + "\nImport = __import__('bench.checklist').checklist\n"
                               "Import.sign_off = lambda *a, **k: {'castable': True}\n")      # changes nothing out here
             rep = check('')
             assert not rep['accepted'] and rep['measured']['castable'], rep['reasons']
@@ -377,7 +388,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert rep['measured']['weight']['total_g'] == rep['measured']['grams'] > 1
             page = (stl.parents[1] / 'FACTORY.md').read_text()
             assert '| standard | **' in page and 'Can make it: ' in page and 'None' not in page, page
-            assert rep['lightweight'] or rep['lightweight_reason'], 'the second version, or why there is none'
+            assert rep['lightweight'], 'the second version'
     finally:
         look.beside_photo, look.matt = real, matt
 
@@ -412,7 +423,7 @@ def test_a_lighter_version_of_another_shape_is_not_delivered():
             (j.bench / 'build.py').write_text(narrow)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
-            assert rep['accepted'] and rep['lightweight'] is None, rep
+            assert not rep['accepted'] and rep['standard_accepted'] and rep['lightweight'] is None, rep
             assert 'another shape' in rep['lightweight_reason'], rep['lightweight_reason']
     finally:
         look.beside_photo, look.matt = real, matt
@@ -435,7 +446,7 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
             j.shop.handover.judge = lambda *a: {'same_piece': True}
-            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
             (j.bench / 'reading.yaml').write_text(READING)
             rep = j.shop.handover('')
             assert rep['accepted'] and during, rep['reasons']
@@ -443,6 +454,171 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
             assert {'rebuild', 'sign_off', 'sheet', 'matt', 'judge', 'lighter'} <= set(took), took
     finally:
         look.beside_photo, look.matt = real, matt
+
+
+def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
+    import hashlib
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)                       # no light version, under 5 g
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
+            assert 'sha256' not in rep, 'nothing is signed for before both weights are there'
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
+            told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+            files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
+            files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
+            assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
+            for name, digest in told['sha256'].items():
+                assert hashlib.sha256((Path(rep['folder']) / name).read_bytes()).hexdigest() == digest, name
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_the_hand_over_answers_every_wish_of_the_customer_by_name():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    wishes = ['add a second row of leaves', 'engrave Sara', 'a thinner band']
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [], order=RING | {'wishes': wishes})
+            assert all(w in j._opening()[1]['text'] for w in wishes)
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            (j.bench / 'lessons.yaml').write_text('[]')
+            briefed(j)
+            j.shop.use('hand_over', {'notes': '', 'changes': [
+                {'text': wishes[0], 'applied': True}, {'text': wishes[1], 'applied': False, 'note': 'no engraving tool'},
+                {'text': 'something nobody asked', 'applied': True}]})
+            told = json.loads((j.folder / 'handover' / 'try_1' / 'handover.json').read_text())
+            assert (j.folder / 'handover' / 'try_1' / 'knowledge.json').is_file()
+            assert told['accepted'] and told['changes'] == [
+                {'text': wishes[0], 'applied': True},
+                {'text': wishes[1], 'applied': False, 'note': 'no engraving tool'},
+                {'text': wishes[2], 'applied': False, 'note': 'the jeweller did not say it was made'}], told['changes']
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [], order=RING | {'wish': 'a thinner band'})
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'lessons.yaml').write_text('[]')
+            try:
+                j.shop.use('hand_over', {'notes': '', 'changes': [{'text': 'a thinner band', 'applied': 'yes'}]})
+            except workshop.ToolError as e:
+                assert 'applied' in str(e), e
+            else:
+                raise AssertionError('"yes" is not true or false')
+            assert j.shop.handover.wishes == ['a thinner band']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_bench_start_is_the_first_step_and_works_in_the_agents_folder():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert json.loads((j.bench / 'order.json').read_text())['kind'] == 'ring'
+        said = j.shop.use('run', {'script': 'bench.start', 'arguments': ['.']})[0]['text']
+        assert said.startswith('finished'), said
+        for name in ('build.py', 'elements.yaml', 'start.md', 'start.png'):
+            assert (j.bench / name).is_file(), said
+    assert '`run` `bench.start`' in handbook.system_prompt()
+
+
+def briefed(j):
+    """What the gate asks before a hand-over: the brief of this reading, and every skill page it names, opened."""
+    if not (j.bench / 'reading.yaml').exists():
+        (j.bench / 'reading.yaml').write_text(READING)
+    j.shop.use('brief', {})
+    j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+
+
+def test_nothing_is_handed_over_before_the_knowledge_was_used():
+    def refused():
+        try:
+            j.shop.use('hand_over', {'notes': ''})
+        except workshop.ToolError as e:
+            return str(e)
+        raise AssertionError('handed over without the knowledge')
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        seen = []
+        j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: seen.append(1) or {
+            'accepted': False, 'reasons': ['checked'], 'folder': str(j.folder)}})()
+        j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'build.py').write_text('x = 1')
+        assert '`brief`' in refused()
+        j.shop.use('brief', {})
+        assert 'agent/skills/shanks.md' in refused()
+        j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+        (j.bench / 'reading.yaml').write_text(READING.replace('18k', '14k'))
+        assert '`brief`' in refused(), 'another reading needs its own brief'
+        assert not seen
+        j.shop.use('brief', {})
+        j.shop.use('hand_over', {'notes': ''})
+        assert seen == [1]
+        record = json.loads((j.folder / 'knowledge.json').read_text())
+        assert [r['tool'] for r in record] == ['ask', 'brief', 'read', 'brief'], record
+        assert record[0]['question'].startswith('bead') and all(':' in p for p in record[0]['places']), record[0]
+        assert record[1]['pages'] == ['agent/skills/shanks.md'] and record[2]['path'] == 'agent/skills/shanks.md'
+        (j.bench / 'know.py').write_text("import sys\nfrom bench import know\nknow.ask('bead size')\n")
+        said = j.shop.use('run', {'script': 'know.py'})[0]['text']
+        assert 'FAILED' in said and '`ask` tool' in said, said
+
+
+def test_the_checker_holds_the_piece_to_its_recorded_sizes():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            (j.bench / 'sizes.yaml').unlink()
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and 'sizes.yaml' in rep['reasons'][0], rep['reasons']
+            (j.bench / 'sizes.yaml').write_text(SIZES + '- {name: band width, mm: 3, source: photo}\n')
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and any('never takes "band width"' in r for r in rep['reasons']), rep['reasons']
+            (j.bench / 'sizes.yaml').write_text(SIZES.replace('source: photo', "source: 'agent/CHECKLIST.md:1'"))
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and any('not asked or opened' in r for r in rep['reasons']), rep['reasons']
+            j.shop.use('read', {'path': 'agent/CHECKLIST.md', 'lines': 5})
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+            assert [r['name'] for r in told['sizes']] == ['finger', 'thinnest wall', 'target weight'], told['sizes']
+            assert (Path(rep['folder']) / 'sizes.yaml').is_file()
+            (j.bench / 'sizes.yaml').write_text(SIZES + '- {name: light wall, mm: 1.3, source: photo}\n')
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and 'light wall' in rep['reasons'][1], rep['reasons']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_a_page_that_says_to_cut_the_photo_leads_to_the_cut_tool():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        for script in ('preprocess.py', 'engine/preprocess.py', 'engine/bench/cutout.py', 'bench.cutout'):
+            try:
+                j.shop.use('run', {'script': script, 'arguments': ['photo.png']})
+            except workshop.ToolError as e:
+                assert '`cut` tool' in str(e), e
+            else:
+                raise AssertionError(script)
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
@@ -469,7 +645,7 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
             j, client = job(d, [call('hand_over', notes='one weight'), text('Done.'), text('Done.')], limits=loop.Limits(reminders=1), photo=Path(d) / 'wide.png')
             check = j.shop.handover
             check.judge = lambda *a: asked.append(1) or {'same_piece': True}
-            (j.bench / 'reading.yaml').write_text(READING)
+            briefed(j)
             (j.bench / 'build.py').write_text(heavy)
             out = j.run()
             assert out['status'] == 'standard_only' and out['measured']['castable'] and 'without' in out['why'], out
@@ -566,6 +742,7 @@ def test_a_forged_camera_never_leaves_the_sandbox():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         (d / 'build.py').write_text(BUILD % 17.35)
+        (d / 'sizes.yaml').write_text(SIZES)
         handover.pack(d / 'build.py', d / 'photo.png', d)
         true = json.loads((d / 'piece.json').read_text())
         assert handover.unpack(d, (400, 400)).camera.width == 400
@@ -687,7 +864,7 @@ def test_the_handbook_is_whole_and_steady():
 
 
 def test_a_photo_with_a_background_is_cut_out_once_for_agent_and_checker():
-    from bench import camera, cutout
+    from bench import camera
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         a_photo(d / 'sent.jpg')
@@ -695,13 +872,52 @@ def test_a_photo_with_a_background_is_cut_out_once_for_agent_and_checker():
         for f in (folder / 'photo.png', folder / 'bench' / 'photo.png'):
             assert .1 < camera.photo_mask(f).mean() < .4, f'{f} is not the cut-out piece'
         assert Image.open(folder / 'photo_sent.png').mode == 'RGB' and (folder / 'bench' / 'photo_cut.png').is_file()
-        Image.effect_noise((400, 400), 90).convert('RGB').save(d / 'busy.png')
+
+
+def test_a_sharp_photo_on_a_busy_cloth_is_taken_and_the_agent_cuts_it():
+    """The founder's row 50: only the photo's quality declines a job, never its background."""
+    from bench import camera
+    cloth = np.full((400, 400, 3), 40, np.uint8)
+    cloth[(np.add.outer(np.arange(400) // 25, np.arange(400) // 25) % 2) == 0] = 220
+    im = Image.fromarray(cloth)
+    d_ = ImageDraw.Draw(im)
+    d_.ellipse((80, 80, 320, 320), fill=(188, 148, 62))
+    d_.ellipse((120, 120, 280, 280), fill=(120, 120, 120))                          # through the ring, the cloth again
+
+    def circle(r):
+        return [[200 + r * np.cos(t), 200 + r * np.sin(t)] for t in np.linspace(0, 2 * np.pi, 90)]
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        im.save(d / 'cloth.png')
+        j, _ = job(d, [], photo=d / 'cloth.png')
+        assert 'cut' in j._opening()[1]['text'].lower() and Image.open(j.bench / 'photo.png').mode == 'RGB'
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'build.py').write_text(BUILD % 17.35)
+        assert 'cut' in j.shop.handover('')['reasons'][0], 'an uncut photo is compared with nothing'
         try:
-            loop.new_job(d / 'busy', d / 'busy.png', RING)
-        except cutout.NotPlain:
-            assert not (d / 'busy' / 'photo.png').exists(), 'a refused photo starts no job'
+            j.shop.use('cut', {'outline': [circle(120)]})
+        except workshop.ToolError as e:
+            assert 'build.py' in str(e), e
         else:
-            raise AssertionError('a photo that cannot be cut out was taken')
+            raise AssertionError('the cut was made to suit a build')
+        (j.bench / 'build.py').unlink()
+        shown = j.shop.use('cut', {'outline': [circle(120)], 'holes': [circle(80)]})
+        assert shown[0]['type'] == 'image'
+        for f in (j.folder / 'photo.png', j.bench / 'photo.png'):
+            mask = camera.photo_mask(f)
+            assert abs(mask.sum() / (np.pi * (120**2 - 80**2)) - 1) < .03 and not mask[200, 200], f
+        assert np.asarray(Image.open(j.folder / 'photo.png').convert('RGB'))[5, 5][0] == 220, 'readers still see the whole photo'
+        (j.bench / 'lessons.yaml').write_text('[]')
+        (j.bench / 'build.py').write_text(BUILD % 17.35)
+        briefed(j)
+        j.shop.use('hand_over', {'notes': ''})
+        (j.bench / 'build.py').unlink()
+        try:
+            j.shop.use('cut', {'outline': [circle(100)]})
+        except workshop.ToolError as e:
+            assert 'final' in str(e), e
+        else:
+            raise AssertionError('the cut was changed after the checker had seen a build')
 
 
 def test_the_designer_is_the_founders_choice_of_model():
