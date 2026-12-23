@@ -275,6 +275,18 @@ def test_the_photos_lines_are_compared_with_the_builds_own_in_mm():
     assert drawn.size == (800, 900)
 
 
+def test_without_locks_the_compare_reads_crests_and_valleys_off_the_form():
+    from PIL import Image
+    base, a = dome(), lock()
+    form = laid(base, a)
+    crest = DOWN.project(np.array(a.line) * (8 + a.high) / 8)[0][4:-8]
+    traced = {'fold': crest, 'fold, 1 mm off': crest - [0, 50], 'valley on the crest': crest}
+    said, _ = locks.compare(Image.new('RGB', (800, 900)), DOWN, traced, None, None, [], None, form=form)
+    off = {k: v['median_mm'] for k, v in said['traced'].items()}
+    assert off['fold'] < .15 and abs(off['fold, 1 mm off'] - 1) < .2, off
+    assert off['valley on the crest'] > .4, 'a crest is no valley'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

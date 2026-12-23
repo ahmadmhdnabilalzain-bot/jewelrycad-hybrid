@@ -74,7 +74,10 @@ A passed `locks.finish` and sign-off say nothing about the form: a head passed b
 2. Masses in matt clay.
 3. Compare with the photo's lines, in mm: `said, picture = locks.compare(photo, cam, traced, base, seen, ls, cam, form=form)`.
    `traced`: {name: [pixels]}, a name beginning `outline` is held against the form's edge. Look at `picture`; mend every
-   line that is off, and every lock in `untraced_locks` (a strand the photo does not have).
+   line that is off, and every lock in `untraced_locks` (a strand the photo does not have). A build without locks:
+   `locks.compare(photo, cam, traced, None, None, [], None, form=form)`, any grid form and any camera with `rays`,
+   `project` and `px_per_mm`; name grooves `valley ...`. A line at 1.5 mm means no edge there bends on a radius under
+   1 mm: a soft swell where the photo has a firm step.
    Line distances do not see volume. A head with 53 traced lines at 0.10 mm (median) was still refused for its nose,
    both horns, palmette, eye, rear beads and mouth hollow; the lines showed only the nose. A good figure is no pass.
 4. A fresh judge who has not seen the work.

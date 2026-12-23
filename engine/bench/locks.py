@@ -227,7 +227,9 @@ def compare(photo, cam, traced: dict, base: clay.Clay, seen: clay.Clay, locks, r
             mirrored: bool = False) -> tuple:
     """The lines traced on a photo against the build's own, from that photo's camera, in mm. traced: {name: [pixels]};
     a name beginning 'outline' is held against the edge of `form` as the camera sees it, every other against the crests
-    of `locks` (drawn on the photo of `read_on`). Returns (report, picture): the report has for each traced line its
+    of `locks` (drawn on the photo of `read_on`). With no locks (a build that has none: [], base and seen None) the
+    crests are read off `form` itself: across each traced line the nearest place, within 1.5 mm, where the skin bends
+    hardest, outwards for a crest, inwards for a name beginning 'valley'; none there counts as 1.5. Returns (report, picture): the report has for each traced line its
     median_mm and p95_mm and the nearest lock, and `untraced_locks`, those no traced line runs along (strands the photo
     does not have); the picture is the photo with the traced lines red and the build's cyan, each lock numbered."""
     def dense(line):
@@ -254,12 +256,17 @@ def compare(photo, cam, traced: dict, base: clay.Clay, seen: clay.Clay, locks, r
     for name, line in traced.items():
         pts = dense(line)
         draw.line([tuple(q) for q in pts], fill=(255, 0, 0), width=2)
+        if form is None and (name.startswith('outline') or not len(locks)):
+            raise ValueError(f'{name!r}: an outline, or a compare without locks, needs `form`')
         if name.startswith('outline'):
-            if form is None:
-                raise ValueError(f'{name!r}: an outline needs `form`')
             if rim is None:
                 rim = cKDTree(_rim(form, cam))
             d, lock = rim.query(pts)[0], None
+        elif not len(locks):
+            d, found = _bends(form, cam, pts, name.startswith('valley'))
+            lock = None
+            for q in found:
+                draw.ellipse([*(q - 2), *(q + 2)], fill=(0, 255, 255))
         else:
             each = np.array([tree.query(pts)[0] for tree in trees])
             best = int(np.median(each, axis=1).argmin())
@@ -270,6 +277,30 @@ def compare(photo, cam, traced: dict, base: clay.Clay, seen: clay.Clay, locks, r
         d = d / cam.px_per_mm
         report[name] = {'median_mm': round(float(np.median(d)), 2), 'p95_mm': round(float(np.percentile(d, 95)), 2), 'lock': lock}
     return {'traced': report, 'untraced_locks': sorted(set(range(len(locks))) - along)}, out
+
+
+BEND = 1.0                              # per mm: a skin turning on more than a 1 mm radius is no traced crest or valley
+
+
+def _bends(form: clay.Clay, cam, pts: np.ndarray, valley: bool, far: float = 1.5) -> np.ndarray:
+    """For each pixel of a traced line, the pixels to the nearest crest (or valley) of the form across it; and where the
+    ones found lie."""
+    along = np.gradient(pts, axis=0)
+    across = np.stack([-along[:, 1], along[:, 0]], 1) / np.linalg.norm(along, axis=1, keepdims=True)
+    r = np.arange(-far, far + 1e-9, .05)                                                                        # mm
+    p = clay._hits(form, cam, (pts[:, None] + across[:, None] * r[None, :, None] * cam.px_per_mm).reshape(-1, 2))
+    seen = np.isfinite(p).all(1)
+    n = np.zeros_like(p)
+    n[seen] = form.normal(p[seen])
+    p, n = p.reshape(len(pts), len(r), 3), n.reshape(len(pts), len(r), 3)
+    step = p[:, 2:] - p[:, :-2]
+    bend = ((n[:, 2:] - n[:, :-2]) * step).sum(-1) / np.maximum((step ** 2).sum(-1), 1e-12)                  # 1 / mm
+    bend = gaussian_filter1d(np.nan_to_num(bend), 2, axis=1) * (-1 if valley else 1)
+    peak = (bend[:, 1:-1] > BEND) & (bend[:, 1:-1] >= bend[:, :-2]) & (bend[:, 1:-1] >= bend[:, 2:])
+    away = np.where(peak, np.abs(r[2:-2]), far)                                  # none: as far as was looked
+    best = away.argmin(1)
+    at = pts + across * (r[2:-2][best] * cam.px_per_mm)[:, None]
+    return away.min(1) * cam.px_per_mm, at[peak.any(1)]
 
 
 def _rim(form: clay.Clay, cam, px: float = 4.0) -> np.ndarray:
