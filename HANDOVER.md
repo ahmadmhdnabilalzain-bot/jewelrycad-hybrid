@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 13:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 14:17 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #112),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #113),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -390,3 +390,14 @@ elsewhere; if the agent could repeat it, write it into the page it must read. No
 - Vercel: `BLOB_READ_WRITE_TOKEN`, `ENGINE_CALLBACK_SECRET`, `GITHUB_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
   `PUBLIC_APP_URL`; advised: `ALERT_WEBHOOK_URL`, `SUPPORT_EMAIL`, `RESEND_API_KEY`, `MAIL_FROM`.
 - Test photos and their 3D sketches: releases `bench-complex-v1` and `gate-meshes`.
+
+**14:17 UTC:** merge of groups 6, 7 and 8 as one tip planned for about 14:45 (session 12); a trial merge stands, its reds are the four pave seats (waiting for 08's layout), a shard that is too slow, missing source lines
+of our own pictures, one finding without a named test, and `round_trip`. Cut-off for everything but 08: 14:30; the rest goes into the next tip (there already: 06 bd8ffebf, no sign-off without the photo's stone count).
+**Knowledge exam round 3, all 60 cases: NO.** Search and pages 44 %, brief alone 14 %, use 38 %, bar 95 % (`claude/knowledge-examiner`, `knowledge_exam.md`). All those cases are spent. Round 4: method sealed, a new writer
+(Opus, sends to the examiner only) writes 60 cases; a fresh designer answers with and without the pool; it starts when the pool is upgraded and frozen. #113: three new knowledge sessions, branches `claude/knowledge-masters`,
+`-workshop`, `-world`; the last two wait for a free machine (sessions at once are limited: after every start, look whether it really runs).
+**Judges:** two independent readers found 18 of 20 fine faults together; both missed a stone 8 % too small, so a measured compare with the photo stands beside the readers (03). The animal-head bracelet was refused (9 of 14 parts wrong):
+sculptor 2 works in the new order: traced lines, masses in clay, judge, detail, judge, then metal. The round-trip mark missed four planted faults and is being sharpened (D).
+**Stone size from a photo:** a narrow range holds for only 13 of 232 stones; the sheet says "not proven" and the size is asked.
+**Checks:** a wall on large flat triangles read up to 0.08 mm too thick (04, mended, push follows); a ripple of 0.2 mm on a plain band is seen by no check (06 takes it). Fault bank still open: three thin wires, beads on one side,
+a stone on two beads, one stone missing. Findings: 146 of 165 rechecked, none with a test that also passes on the old code.
