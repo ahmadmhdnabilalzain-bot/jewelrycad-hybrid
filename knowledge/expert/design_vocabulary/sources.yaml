@@ -203,3 +203,9 @@ sources:
   ganoksin.polishing_reach: {title: "Ganoksin: Polishing hard to reach areas", url: "https://www.ganoksin.com/article/polishing-hard-reach-areas/", tier: A, access: snippet}
   romanoff.metal_weight: {title: "Romanoff: how to determine the correct metal weight", url: "https://romanoff.com/help-info/how-to/casting/wax-weight-metal-weight.html", tier: B, access: snippet}
   gemsociety.wax_ratio: {title: "International Gem Society: metal and wax formulas", url: "https://www.gemsociety.org/article/metal-wax-formulas/", tier: B, access: snippet}
+  debebians.tapered: {title: "Debebians: tapered solitaire engagement ring", url: "https://debebians.com/a/s/products/tapered-solitaire-engagement-ring", tier: C, access: snippet}
+  ganoksin.v_prong: {title: "Ganoksin: V-prong setting, to V or not to V", url: "https://www.ganoksin.com/article/v-prong-setting-to-v-or-not-to-v/", tier: B, access: snippet}
+  jck.oval_prongs: {title: "JCK: Practical Stone Setting Part 25, setting an oval in prongs", url: "https://www.jckonline.com/magazine-article/practical-stone-setting-part-25-setting-an-oval-in-prongs/", tier: B, access: snippet}
+  halstead.leverback: {title: "Halstead: sterling silver plain leverback", url: "https://www.halsteadbead.com/s750", tier: B, access: snippet}
+  ganoksin.hoops: {title: "Ganoksin: how to make hoop earrings", url: "https://www.ganoksin.com/article/make-hoop-earrings/", tier: B, access: snippet}
+  quillandpad.bracelets: {title: "Quill & Pad: great and not so great watch bracelets", url: "https://quillandpad.com/2020/06/20/heavy-metal-great-and-not-so-great-watch-bracelets/", tier: C, access: snippet}

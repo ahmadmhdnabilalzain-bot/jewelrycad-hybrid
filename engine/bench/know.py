@@ -283,10 +283,13 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
     per_file: Counter = Counter()
     ranked = sorted(scored)
     floor = ranked[0][0] * NEAR if ranked else 0       # scores are negative: a rule far behind the best does not lead
+    lead = list(KINDS).index(facts[ranked[0][1]].kind) if ranked else 0
     for score, i in ranked:
         if score > floor and len(out) >= MIN_ANSWERS:
             break
         fact = facts[i]
+        if score > floor and list(KINDS).index(fact.kind) < lead:     # it would be sorted ahead of a far better answer
+            continue
         source = fact.where.rsplit(':', 1)[0]
         if closed and source.startswith('agent/lessons/'):
             continue

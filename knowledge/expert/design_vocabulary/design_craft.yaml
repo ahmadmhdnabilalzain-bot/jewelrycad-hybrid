@@ -232,3 +232,46 @@ stones_hidden_by_perspective:
   text: "Stones that turn away are foreshortened, not smaller: hold the pitch in mm from the clearest run and carry it round the curve, then count; check the count against how far the field must reach."
   basis: trade opinion, no source
   sources: [gk]
+
+# ---- round 2: shanks, stone shapes, findings, comfort, gold by market -------------------------------------
+ring_shank_taper:
+  text: "Shank taper, shoulders to back: a plain engagement band stays about 1.7 to 2.5 mm wide; a tapered one narrows from about 2.5 mm at the back to 1.6 to 1.8 mm at the head (one maker, not a standard), and the reverse taper (wide shoulders, narrow back) keeps the back at least 1.6 mm. Follow the photo."
+  sources: [debebians.tapered, gk]
+twisted_rope_shank:
+  text: "A twisted or rope shank stays castable only if the strands fuse: neighbouring strands overlap by about 0.15 to 0.3 mm along the whole twist (never only touching), each strand is at least 0.8 mm, and the back is left plain and solid for sizing."
+  basis: trade opinion, no source
+  sources: [gk]
+heart_stone_setting:
+  text: "Heart shaped stone setting: a V-prong (or bezel) protects the point; two claws hold the lobes (three claws in all on small stones), or two per lobe (five) on larger ones; nothing is set in the cleft. The point usually faces down towards the wearer."
+  sources: [ganoksin.v_prong, gk]
+oval_stone_claw_placement:
+  text: "Oval stone claws: four claws sit at about 2, 4, 8 and 10 o clock on the shoulders of the oval (not at the ends); six claws add one at each end or one at the middle of each long side. Seen from above the stone is centred with the same amount of every claw showing."
+  sources: [jck.oval_prongs, gk]
+leverback_construction:
+  text: "A leverback is an ear wire closed by a sprung lever hinged at the back, which snaps onto the wire behind the lobe; drops hang from the ring at its foot. It is a bought finding (sizes in sizing_findings/earring_findings.csv), not cast."
+  sources: [halstead.leverback]
+hollow_hoop_construction:
+  text: "Light hoops are made hollow: drawn tube bent round, two half shells soldered, electroforming, or a cast C section open on the inner side. Keep a cast wall about 0.5 mm or more with the inside open so it can be cleaned and cast; thin hollow gold dents."
+  sources: [ganoksin.hoops, gk]
+pendant_back:
+  text: "The back of a fine pendant is finished too: polished or plain flat surfaces, azures or openings under every stone, no rough core, a hallmark flat, edges rounded so they do not catch cloth."
+  basis: trade opinion, no source
+  sources: [gk]
+bracelet_comfort_under_wrist:
+  text: "Bracelet comfort under the wrist: a low flat clasp and smooth links with rounded edges, small links that bend closely so the line drapes, the clasp sitting under the flat of the wrist, and the heavy part balanced so it does not roll underneath."
+  sources: [quillandpad.bracelets, gk]
+animal_head_bangle_balance:
+  text: "Open bangle with two animal heads: equal visual weight either side of the gap (mirrored heads, or head against tail), heads no heavier than the back of the hoop can carry, muzzles kept clear of the gap, hollowed from behind, the inside against the wrist smooth."
+  basis: trade opinion, no source
+  sources: [gk]
+karat_by_market:
+  text: "Which karat is usual by market: Gulf 21k and 22k (18k for stone set work), India 22k (18k for diamond work), Europe 18k (also 14k), US 14k and 18k. The order decides."
+  sources: [alromaizan.gulf_gold, gk]
+claws_and_thin_wire_in_22k:
+  text: "22k gold is soft: poor for claw settings, thin wire and springs. Use 18k (or 14k) for claws, or thicker 22k with bezel settings."
+  basis: trade opinion, no source
+  sources: [gk]
+white_and_rose_gold_alloying:
+  text: "White gold is gold alloyed with palladium or nickel and usually rhodium plated; rose gold is gold alloyed with more copper; yellow uses silver and copper."
+  basis: trade opinion, no source
+  sources: [gk]
