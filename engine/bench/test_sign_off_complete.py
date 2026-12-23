@@ -22,7 +22,7 @@ import weight  # noqa: E402
 import final_check  # noqa: E402
 from bench import break_through, checklist, stone_plan  # noqa: E402
 from jeweller import __main__ as jeweller  # noqa: E402
-from test_break_through import drill, piece as drilled  # noqa: E402
+from bench.test_break_through import drill, piece as drilled  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
 
