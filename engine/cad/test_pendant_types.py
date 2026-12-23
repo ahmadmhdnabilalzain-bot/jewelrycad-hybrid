@@ -85,7 +85,8 @@ WRITTEN = {
 
 # Readings that ask for work this route has no builder for: it must say what, not build the piece without it.
 REFUSED = {"CB10": ("engraving.hand", "texture.florentine", "motif.acanthus", "7 x round"),
-           "quatrefoil": ("milgrain", "motif.quatrefoil")}
+           "quatrefoil": ("milgrain", "motif.quatrefoil"),
+           "locket": ("pendant.locket", "opens")}  # WN-05: a solid closed case is not a locket
 
 
 def stones_wanted(spec) -> int:

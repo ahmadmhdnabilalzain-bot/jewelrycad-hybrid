@@ -50,7 +50,8 @@ function publicFiles(job: Job, names: BuildResult["deliverables"]): PublicFiles 
 }
 
 function publicBuild(job: Job, b: BuildResult): PublicJob["build"] {
-  const { deliverables, versions, factory_page, lightest_reason: _ours, ...shown } = b;
+  const { deliverables, versions, factory_page, lightest_reason: _ours, checks, ...rest } = b;
+  const shown = { ...rest, checks: checks && without(checks, "notes") }; // notes are engine words
   void _ours;
   const offered = versions && WEIGHT_VERSIONS.filter((v) => versions[v]);
   if (job.status !== "paid") return { ...shown, weights_offered: offered };

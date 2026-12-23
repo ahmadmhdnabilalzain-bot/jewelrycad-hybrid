@@ -9,7 +9,7 @@ import { log, logError } from "./log";
 const KINDS = {
   design_needs_a_person: "A design could not be finished automatically. The customer sees “being finalized”.",
   design_cannot_be_made: "URGENT: the engine says it cannot make a design. The customer sees “being finalized”: a person takes it over.",
-  stage_stopped: "An engine stage stopped before it was finished. The customer can start it again.",
+  stage_stopped: "An engine stage stopped before it was finished. The app starts it again; the customer sees no failure.",
   paid_twice: "An order was paid more than once. Refund the extra payment in Stripe.",
   paid_while_changing: "A payment arrived while the design was being changed. Check the order.",
   payment_without_order: "Stripe reported a payment for an order we don't have. Look it up in Stripe.",

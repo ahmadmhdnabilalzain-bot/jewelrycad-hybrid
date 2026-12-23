@@ -353,7 +353,7 @@ def record_sign(path, name: str, answer: str, *, date: str, round: int | None = 
         raise ValueError(f'sign {name}: one graded line is expected, this answer has {len(read["elements"])}')
     seen = read['elements'][0]
     row = {'sign': name, 'date': date, 'round': round, 'grade': seen['grade'], 'reads_as': seen['element'],
-           'photo': seen['photo'], 'build': seen['build'], 'worst': read['worst'], 'same_sign': read['same_piece']}
+           'photo': seen['photo'], 'build': seen['build'], 'worst': read['worst'], 'same_sign': seen['grade'] in ('SAME', 'WEAK')}
     path = Path(path)
     rows = json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
     path.write_text(json.dumps([*rows, row], indent=1, ensure_ascii=False) + '\n', encoding='utf-8')

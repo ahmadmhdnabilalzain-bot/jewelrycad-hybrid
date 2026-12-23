@@ -23,14 +23,15 @@ test("a design being finalized shows an ETA, no failure, and the renders once th
   await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible({ timeout: 30_000 }); // polls slowly
 });
 
-test("a stage that stopped is offered again in plain words", async ({ page, request }) => {
+test("WB-12: a reading that stops goes on by itself: progress, never a failure or a button", async ({ page, request }) => {
   const job = await (await createJob(request, "ring", undefined, newVisitor())).json();
-  await report(request, await lastRun(), { status: "failed", message: "Traceback (most recent call last)" });
+  const first = await lastRun();
+  await report(request, first, { status: "failed", message: "Traceback (most recent call last)" });
   await page.goto(`/design/${job.id}`);
-  await expect(page.getByRole("heading", { name: "Let's give that another go" })).toBeVisible();
-  await expect(page.locator("main")).not.toContainText(/failed|error|Traceback|wrong|engine/i);
-  await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Reading your photo" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/failed|error|Traceback|wrong|engine|another go/i);
+  await expect(page.getByRole("button", { name: /again/i })).toHaveCount(0);
+  expect(await lastRun()).not.toBe(first);
 });
 
 test("WEB-02: back from paying, the page waits for the confirmation and never offers to pay again", async ({ page, request }) => {
