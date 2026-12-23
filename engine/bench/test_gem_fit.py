@@ -1,0 +1,87 @@
+"""Run from engine/: PYTHONPATH=. uv run --no-sync python bench/test_gem_fit.py"""
+import tempfile
+
+import manifold3d as m3d
+import numpy as np
+
+import export
+import seats
+from bench import checklist, gem_fit
+from cad import heads
+
+SIZES = (0.9, 1.5, 3.0)
+
+
+def _head(fn, d):
+    part = fn('round', d, d)
+    solid = lambda s: s if isinstance(s, m3d.Manifold) else seats.cq_to_manifold(s)
+    metal = solid(part.shape)
+    for cut in part.cutters:
+        metal -= solid(getattr(cut, 'solid', cut))
+    return metal, part.stones[0]
+
+
+def _pave(d, at=(0.0, 0.0)):
+    """One library pave seat in a plate, the stone as bench.pave places it."""
+    plate = m3d.Manifold.cube((d * 3, d * 3, d), True).translate((*at, -d / 2 + .02))
+    cutter = seats._cached('seat_cutter', float(d), round(float(d), 2), seats.RULES['hole_ratio'], 1.0,
+                           seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS)
+    stone = export.Stone('round', (d,), (*at, 0.0), (0, 0, 1), 'pave')
+    return plate - seats.place(cutter, seats.frame_at((*at, .02), (0, 0, 1))), stone
+
+
+def _built(d):
+    return {'bezel': _head(heads.bezel_head, d), 'claw': _head(heads.claw_head, d), 'pave': _pave(d)}
+
+
+def _shrunk(stone, by):
+    from cad import quality
+    s = quality._export_stone(stone)
+    return export.Stone('round', (s.size_mm[0] * by,), tuple(s.position), tuple(s.direction), s.setting)
+
+
+def test_the_librarys_own_seats_pass():
+    for d in SIZES:
+        for kind, (metal, stone) in _built(d).items():
+            assert gem_fit.problems(metal, [stone]) == [], (d, kind, gem_fit.problems(metal, [stone]))
+
+
+def test_a_gem_3_percent_small_in_its_seat_is_refused_for_every_setting():
+    for d in SIZES:
+        for kind, (metal, stone) in _built(d).items():
+            got = gem_fit.problems(metal, [_shrunk(stone, .97)])
+            assert len(got) == 1 and 'too small for its seat' in got[0], (d, kind, got)
+
+
+def test_neighbouring_seats_are_each_read_and_only_the_small_gem_is_named():
+    (a, one), (b, two) = _pave(1.5), _pave(1.5, at=(6.0, 0.0))
+    got = gem_fit.problems(a + b, [one, _shrunk(two, .92)])
+    assert len(got) == 1 and got[0].startswith('stone 1 '), got
+
+
+def test_claw_tips_biting_the_girdle_are_not_read_as_a_seat_and_the_stone_is_said_to_be_unchecked():
+    d = 1.6                                     # rg193 and ring008: the girdle well over the seat, only claws beside it
+    bite = [m3d.Manifold.cylinder(1, .25, .25, 48, True).translate((.72 * np.cos(a), .72 * np.sin(a), 0))
+            for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    metal = m3d.Manifold.batch_boolean(bite, m3d.OpType.Add)
+    stone = export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'seat')
+    assert gem_fit.problems(metal, [stone]) == [] and gem_fit.unchecked(metal, [stone]) == 1
+
+
+def test_a_stone_with_no_metal_round_it_is_left_to_the_seating_check():
+    far, stone = m3d.Manifold.cube((1, 1, 1)).translate((10, 10, 10)), export.Stone('round', (1.5,), (0, 0, 0))
+    assert gem_fit.problems(far, [stone]) == [] and gem_fit.unchecked(far, [stone]) == 1
+
+
+def test_the_sign_off_refuses_a_gem_too_small_for_its_seat():
+    metal, stone = _pave(1.5)
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, .97)], checklist.Order('brooch'), out)
+    assert not rep['castable'] and any('too small for its seat' in f for f in rep['failing']), rep['failing']
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)

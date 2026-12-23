@@ -21,7 +21,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, side_by_side, stone_gap, stone_plan, swivel
+from bench import claws, finish, gem_fit, machines, side_by_side, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench.bail import Bail, check_bail
@@ -165,6 +165,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'stones: {problem}' for problem in plan['problems']]
     crowded, near = stone_gap.problems(stones)
     failing += crowded
+    failing += [f'stones: {problem}' for problem in gem_fit.problems(metal, stones)]
+    loose_fit = gem_fit.unchecked(metal, stones)
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     if order.swivel:
@@ -178,6 +180,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + ([seen_by] if unsure else [])
+    if loose_fit:
+        notes.append(f'stones: {loose_fit} of {len(stones)} gems not checked against their own seat (no seat wall at the girdle)')
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
