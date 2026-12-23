@@ -8,10 +8,9 @@ Joined from verify/done.jsonl and results-1/2/3-of-3.jsonl; fix commits and test
 | status | P0 | P1 | P2 | P3 | all |
 |---|---|---|---|---|---|
 | open: not repaired | 0 | 1 | 5 | 1 | 7 |
-| open: not yet run | 0 | 0 | 1 | 0 | 1 |
 | repaired, not proven: no python test | 0 | 3 | 7 | 3 | 13 |
 | repaired, not proven: no code change to take back | 0 | 0 | 3 | 3 | 6 |
-| repaired, fails on old code | 11 | 59 | 58 | 10 | 138 |
+| repaired, fails on old code | 11 | 59 | 59 | 10 | 139 |
 | all | 11 | 63 | 74 | 17 | 165 |
 
 ## Findings
@@ -25,7 +24,6 @@ Joined from verify/done.jsonl and results-1/2/3-of-3.jsonl; fix commits and test
 | SP-10 | P2 | open: not repaired | cd9c6fa9, f4ccaa07, 6b1e9a94 | `engine/test_petals.py` | no (fix reverted in 23c6b0e7) | petals.py (549 lines, set for CB09) has no caller but its own test. |
 | TD-09 | P2 | open: not repaired | - | - | - | HANDOVER.md and RULES.md send a new session to a branch that is 67 commits behind. |
 | TD-16 | P3 | open: not repaired | - | - | - | A large share of tools/ is scripts and gates of the retired pipeline that nothing on the way to a customer uses, and CI runs their tests. |
-| BF-07 | P2 | open: not yet run | bd058ae8, ca5754b6, 5c64ad32, 42bbd37a | `engine/bench/test_sign_off_complete.py`<br>`engine/bench/test_break_through.py`: test_a_photo_that_cannot_be_used_fails_the_piece_and_names_the_tool<br>`engine/bench/test_fit_photo.py`: test_a_head_of_other_proportions_than_its_photo_is_refused<br>`engine/bench/test_heads.py`: test_a_bent_head_still_builds, test_a_hidden_twin_takes_the_mirrored_move, test_a_traced_line_that_no_species_reads_is_refused, test_fit_finds_the_head_and_bends_to_a_moved_click, test_wrong_input_names_what_is_wrong<br>`tools/test_proof_score.py` | ? | sign_off passes a piece whose holes could not be checked because the given photo is not on a plain ground. |
 | WB-02 | P1 | repaired, not proven: no python test | 6b886b9b, 41ba737a | - | - | A job that cannot be delivered has no end for the customer; every such case reads as "finalizing, ready in about 4 hours". |
 | WB-03 | P1 | repaired, not proven: no python test | ac013884, 81a4d715 | - | - | The pages and downloads carry one weight and three files, so the second version, the machines and the stone plan never reach the customer. |
 | WB-04 | P1 | repaired, not proven: no python test | 703d6a6e, 4cd2dc0d, 1d3f578a, 52267643 | - | - | A brooch, anklet, cufflink or other kind cannot be ordered; the customer has to call it one of six kinds. |
@@ -124,6 +122,7 @@ Joined from verify/done.jsonl and results-1/2/3-of-3.jsonl; fix commits and test
 | BF-02 | P2 | repaired, fails on old code | 301793f2 | `engine/bench/test_heads.py`: test_a_traced_line_that_no_species_reads_is_refused | yes | Only the panther reads traced lines; lion, ram, snake and dragon accept them and ignore them, and unknown names pass everywhere. |
 | BF-05 | P2 | repaired, fails on old code | 0b2b8941 | `engine/test_bench_form.py`: test_a_one_sided_cloud_is_refused_in_mm | yes | bench.form.Form forces left/right symmetry and a star shape, and returns no error for what it could not follow. |
 | BF-06 | P2 | repaired, fails on old code | 52980bee | `engine/test_bench_heightmap.py`: test_every_pale_scale_of_a_photo_is_one_form_and_dark_ground_is_none, test_the_same_scales_on_a_photo_of_any_size | yes (by a missing name) | heightmap.scales works in fixed pixels, so its result changes with the photo's resolution, and the repo's own page rejects it. |
+| BF-07 | P2 | repaired, fails on old code | bd058ae8, ca5754b6, 5c64ad32, 42bbd37a | `engine/bench/test_sign_off_complete.py`<br>`engine/bench/test_break_through.py`: test_a_photo_that_cannot_be_used_fails_the_piece_and_names_the_tool<br>`engine/bench/test_fit_photo.py`: test_a_head_of_other_proportions_than_its_photo_is_refused<br>`engine/bench/test_heads.py`: test_a_bent_head_still_builds, test_a_hidden_twin_takes_the_mirrored_move, test_a_traced_line_that_no_species_reads_is_refused, test_fit_finds_the_head_and_bends_to_a_moved_click, test_wrong_input_names_what_is_wrong<br>`tools/test_proof_score.py` | yes (some test files did not pass at the fix commit) | sign_off passes a piece whose holes could not be checked because the given photo is not on a plain ground. |
 | BF-08 | P2 | repaired, fails on old code | 701877d4, 606c164b | `engine/test_bench_cluster.py`: test_a_flat_flower_of_eight_off_any_finger_is_fitted | yes (by a missing name) | The readers that find stones and camera from a photo carry the layout and priors of one ring. |
 | CC-07 | P2 | repaired, fails on old code | 519c9421, 580b0d19 | `engine/cad/test_row_head.py`: test_stepped_down_stones_are_said, test_too_large_for_the_count<br>`engine/cad/test_heads.py`: test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count, test_sizes_that_cannot_be_made_are_refused | yes | Builders change the asked stone size or count without saying so. |
 | CC-08 | P2 | repaired, fails on old code | c85a7427, 0c831ba1, 820a9b35, 2830d1e3, 6ecc2dfc | `engine/cad/test_heads.py`<br>`engine/cad/test_pave_field.py`: test_face_budget, test_printer_detail_at_every_size, test_rim_rails | yes | Large pave takes minutes and up to 9 GB, with no face budget. |
