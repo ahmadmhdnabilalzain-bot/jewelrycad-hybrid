@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 from matplotlib.path import Path
 import mouth
 from planes import along
-from beak import beak_on, corners
+from beak import beak_on, corners, hit, LID
 from ears import solid_ear
 from crest import crest as crest_of
 WALL_BACK, WALL_FRONT = .3, .55
@@ -39,8 +39,8 @@ def relief(F, D):
         if n in OVER:      # one skin lies over the other: high at its edge, running out over about a millimetre, and a narrow crease in front of it
             x = X.reshape(-1, 3)[ok]; j = i[ok]; T = unit(np.gradient(q, axis=0)); N = F.normal(q, .5); A = unit(np.cross(T, N)); A *= np.sign((A@np.array(OVER[n])).sum()); u = ((x-q[j])*A[j]).sum(1); g[ok] = np.where(u > 0, -.8*np.exp(-u/.7)*(1-np.exp(-u/.12)), 1.)*np.where(u > 0, 1, np.exp(-(d[ok]/(.7*w))**2))*full[j]*np.clip((r-d[ok])/.3, 0, 1)+np.where(u > 0, np.exp(-(d[ok]/(.7*w))**2), 0)*full[j]
         f[s] -= (hi*g.reshape(X.shape[:3])).astype(np.float32)
-    return Field(nd.gaussian_filter(f, .11/F.step), F.step, F.lo)
-HIGH = dict(L=(.95, .72), R=(.6, .8, .98, .62, .98, .72, .95, .66, .9, .6))      # mm, each strand's own height (by eye)
+    return Field(nd.gaussian_filter(smooth_bags(f, F), .11/F.step), F.step, F.lo)
+HIGH = dict(L=(1.05, .74, .98, .6, 1.02, .62, 1.05, .64, 1.02, .8, .7), R=(.6, .8, .98, .62, .98, .72, .95, .66, .9, .6))      # mm, each strand's own height (by eye)
 def locks(F, Z):
     """Full rolls that touch: round all the way down into the crease between two."""
     f = F.f.copy()
@@ -49,7 +49,7 @@ def locks(F, Z):
         a = np.maximum(((R.min(0)-1.5-F.lo)/F.step).astype(int), 0); b = np.minimum(((R.max(0)+1.5-F.lo)/F.step).astype(int)+2, f.shape); c = tuple(slice(i, j) for i, j in zip(a, b)); X = F.lo+np.stack(np.meshgrid(*[np.arange(i, j) for i, j in zip(a, b)], indexing='ij'), -1)*F.step; x = X.reshape(-1, 3)
         r, i = cKDTree(R).query(x, workers=-1); v = cKDTree(V).query(x, workers=-1)[0]; run = np.concatenate([np.linspace(*((1, 0) if s == 'L' else (0, 1)), len(Z[n])-1) for n in Z.files if n.startswith(f'ruff {s} roll')]); end = np.clip((1-run)/.35, 0, 1)      # toward the cheek each roll runs out
         if s == 'L': end = np.clip((1-run)/.2, 0, 1)
-        dome = np.sin(np.pi/2*np.clip(v/(v+r+1e-6), 0, 1))**.6; zone = np.clip((.85-np.minimum(r, v))/.6, 0, 1); zone = zone*zone*(3-2*zone); f[c] -= (zone*end[i]*(top[i]*dome-.42)).reshape(X.shape[:3]).astype(np.float32)
+        dome = np.sin(np.pi/2*np.clip(v/(v+r+1e-6), 0, 1))**(.42 if s == 'L' else .6); zone = np.clip((.85-np.minimum(r, v))/.6, 0, 1); zone = zone*zone*(3-2*zone); f[c] -= (zone*end[i]*(top[i]*dome-.42)).reshape(X.shape[:3]).astype(np.float32)
     return f
 SURE = dict(F=3., R=2., L=2., B=1.)      # where two photos disagree about one place: the front's camera is the surest, the back's the least
 GAP = dict(R=[(3190,1928),(3000,1935),(2800,1965),(2600,2020),(2620,2090),(2900,2065),(3050,2050),(3085,2035),(3040,1960)], L=[(705,1692),(1000,1750),(1400,1860),(1320,1960),(1000,1870),(850,1858),(775,1822)])      # side photos: the gap between the lips; both lips are traced already, the easing must not shave them
@@ -58,12 +58,13 @@ def true_to_outlines(F, D, turns=3, part='core', wide=1.1):
     """The rolls stand over the mass and carry its outline past the photo's: ease the skin back (or out), broadly, where a sight line along an outline cuts in or misses."""
     M = np.load(f'{D}/masks.npz'); O, d, sure = [], [], []
     lips = np.concatenate([along(p, 300, k < 2) for k, p in enumerate(mouth.courses()[:3])])
+    if part is None: lids = np.concatenate([hit(F, C['F'], along(np.array(p, float), 200))[0] for p in LID.values()]); lips = np.concatenate([lips, lids[np.isfinite(lids).all(1)]])
     for v, (px, _) in edge_px({v: M[v] for v in 'FRLB'}, part).items():
         if v in GAP: px = px[~Path(GAP[v]).contains_points(px)]
         o, e = C[v].rays(px); O.append(np.broadcast_to(o, e.shape)); d.append(e); sure.append(np.full(len(e), SURE[v]))
     if part: o, e = C['F'].rays(over_px()['F'][0]); O.append(np.broadcast_to(o, e.shape)); d.append(e); sure.append(np.full(len(e), SURE['F']))
     O, d, sure = (np.concatenate(k) for k in (O, d, sure))
-    mid = -(O*d).sum(1); T = mid[:, None]+np.arange(-22, 22, .12); q = .5; n = np.ceil((HI-LO)/q).astype(int)+1; X = LO+np.stack(np.meshgrid(*[np.arange(k) for k in n], indexing='ij'), -1)*q; f = F.f; tot = 0; lip = cKDTree(lips).query(X.reshape(-1, 3), workers=-1)[0].reshape(X.shape[:3])      # the lips are traced, so the last easing leaves them alone
+    mid = -(O*d).sum(1); T = mid[:, None]+np.arange(-22, 22, .12); q = .5; n = np.ceil((HI-LO)/q).astype(int)+1; X = LO+np.stack(np.meshgrid(*[np.arange(k) for k in n], indexing='ij'), -1)*q; f = F.f; tot = 0; lip = cKDTree(lips).query(X.reshape(-1, 3), workers=-1)[0].reshape(X.shape[:3])      # lips and lids are traced and thin, so the last easing leaves them alone
     for i in range(turns):
         G = Field(f, F.step, F.lo); P = O[:, None]+d[:, None]*T[..., None]; val = G(P.reshape(-1, 3)).reshape(T.shape); val[~((P > LO) & (P < HI)).all(-1)] = 9; k = val.argmin(1); a = np.arange(len(k)); m = val[a, k]; p = P[a, k]; ok = np.abs(m) < 1.2
         print('outlines before turn', i, 'median, 95 %:', np.percentile(np.abs(m[ok]), [50, 95]).round(3))
@@ -71,6 +72,15 @@ def true_to_outlines(F, D, turns=3, part='core', wide=1.1):
         w, c = (nd.gaussian_filter(a, wide/q) for a in (w, c)); free = np.clip((lip-.5)/1.3, 0, 1); tot = np.clip(tot+c/(w+.02)*(free if part is None else 1), -MOST, MOST)      # spread evenly over about 1 mm: a sharper spread leaves pits and steps
         at = np.stack(np.meshgrid(*[np.arange(k)*F.step/q for k in F.f.shape], indexing='ij')); f = F.f-nd.map_coordinates(tot, at, order=1, mode='nearest').astype(np.float32)
     return Field(f, F.step, F.lo)
+RING, OUT = .14, dict(R=-.11, L=-.06)      # mm: half the ring's thickness, and how far its middle course lies outside the traced one, so that its outer size is the front photo's
+BAGS = [[(1650,1690),(1800,1655),(1960,1665),(2070,1740),(2150,1860),(2190,1990),(2050,1960),(1900,1895),(1790,1870),(1690,1795)], [(1815,1960),(1900,1970),(2030,2040),(2170,2080),(2230,2180),(2200,2270),(2040,2290),(1930,2240),(1880,2110)]]      # left photo: the two broad smooth swellings
+def smooth_bags(f, F):
+    """Inside each bag, up to its firm edge, the skin is one even swelling."""
+    a = ((np.array([-14., -9., -12.])-F.lo)/F.step).astype(int).clip(0); b = ((np.array([3., 2., -1.])-F.lo)/F.step).astype(int); c = tuple(slice(i, j) for i, j in zip(a, b)); X = F.lo+np.stack(np.meshgrid(*[np.arange(i, j) for i, j in zip(a, b)], indexing='ij'), -1)*F.step
+    px = np.asarray(C['L'].project(X.reshape(-1, 3))[0]); w = np.zeros(len(px))
+    for loop in BAGS:
+        edge = cKDTree(along(loop, 400)); d = edge.query(px, workers=-1)[0]; w = np.maximum(w, np.clip(d/45, 0, 1)*Path(loop).contains_points(px))
+    w = w.reshape(X.shape[:3]); f[c] = f[c]*(1-w)+nd.gaussian_filter(f[c], .6/F.step)*w; return f
 def eye(s, h, L, X):
     p = round_loop(L[f'ring {s}'][:-1:3], 80, .02); c = p.mean(0); vt = np.linalg.svd(p-c)[2]; n = vt[2]*np.sign(vt[2]@(C[s].eye-c)); return c, n, p
 def put(f, lo, g, at, op):
@@ -100,7 +110,7 @@ def join(D, h):
     # eyes
     for s in 'RL':
         c, n, p = eye(s, h, L, None); l = LO+np.round((c-2.2-LO)/h)*h; X = grid(h, l, l+4.4); r = np.sqrt(np.maximum(((X-c)**2).sum(-1)-((X-c)@n)**2, 0)); u = (X-c)@n
-        p = p-unit(p-c)*.1; ring = cKDTree(p+n*.06).query(X)[0]-.12; R0 = np.linalg.norm(p-c, axis=1); T = cKDTree(p-((p-c)@n)[:, None]*n); foot = smax(r-R0[T.query(X-u[..., None]*n)[1]]-.1, np.maximum(u-.02, -u-1.2), .08); R0 = R0.mean()
+        p = p+unit(p-c)*OUT[s]; ring = cKDTree(np.concatenate([p+n*k for k in np.linspace(-.15, .2, 8)])).query(X)[0]-RING; R0 = np.linalg.norm(p-c, axis=1); T = cKDTree(p-((p-c)@n)[:, None]*n); foot = smax(r-R0[T.query(X-u[..., None]*n)[1]]-.1, np.maximum(u-.02, -u-1.2), .08); R0 = R0.mean()
         g = smin(ring, foot, .12); ball = np.linalg.norm(X-(c-n*.62), axis=-1)-.86; dish = np.linalg.norm(X-(c+n*.50), axis=-1)-.72
         g = smin(g, ball, .04) if s == 'R' else smax(g, -dish, .08); put(f, at, g, l, lambda a, b: smin(a, b, .15)); print('eye', s, 'middle', c.round(2), 'ring', R0.round(2))
     # the inner lip and the mouth's corners are metal: the hollow stops behind them (how thick they are is a guess, about .8 mm)

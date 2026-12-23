@@ -13,7 +13,7 @@ TOP = dict(L=[(1440,803,-6.05), (1560,778,-5.5), (1720,793,-5.1), (1880,862,-5.2
            R=[(2640,1018,5.35), (2530,988,5.35), (2390,990,5.4), (2240,1010,5.6), (2090,1055,6.1), (1950,1120,6.9), (1830,1185,7.8)])
 SIDE = dict(L=[(2560,825,1.5), (2460,832,1.), (2370,868,-.1), (2275,868,-1.9), (2240,895,-4.), (2240,940,-6.3), (2250,990,-7.8)],
             R=[(1598,835,1.35), (1660,868,.9), (1705,895,-.2), (1735,925,-2.), (1745,960,-4.), (1735,1000,-6.3), (1705,1050,-7.8)])
-DOME, FLOOR = dict(L=(.3, .28), R=(.45, .4)), .5        # mm: how proud the back stands, how deep the bowl lies under the rim (a guess: no photo shows its depth)
+DOME, FLOOR = dict(L=(.3, .28), R=(.45, .4)), .25        # mm: how proud the back stands, how deep the bowl lies under the rim (a guess: no photo shows its depth)
 RIM_O, RIM_I = dict(L=[.4,.65,.7,.7,.7,.65,.55], R=[.4,.6,.65,.7,.75,.8,.9]), dict(L=[.3,.35,.35,.4,.45,.5,.5], R=[.4,.6,.65,.8,1.,1.1,1.])      # mm, rim widths on the front photo, tip to neck: outer (notched) and inner
 ROUND = .17        # mm: how far the edges are rolled over
 def rings(s, L):

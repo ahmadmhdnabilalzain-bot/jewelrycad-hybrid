@@ -15,7 +15,7 @@ Right and left are the head's own. Frame in mm: X to the beak, Y up, Z to the he
 **Never seen, so guessed:** underside of chin and throat (only its outline and lock tips are known); depth of the ear bowls (.5 mm under the rim's edge);
 how the ears join behind their rims; thickness of the inner lips (.8 mm); wall away from the rim (.55 mm at the front); how far behind the rim the bar sits;
 the swell of the beak's left flank (taken from the right one at low weight); how far the lips run back just beside the beak's tip (the sight lines run almost along them);
-how deep the valley between the brows lies (its foot about 1.5 mm behind the brows' edges), how far the plate on the beak stands proud (.1 mm) and how deep its grooves go (.2 mm). The height of each roll and groove over the mass is set by eye.
+how deep the hollow between the brows lies (.55 mm at its head, 2.2 where it runs out into the beak), how far the plate on the beak stands proud (.1 mm) and how deep its grooves go (.2 mm). The height of each roll and groove over the mass is set by eye.
 
 **Taken for damage:** torn rim with a slit and an inward fold on the left, bent lower rim corner, cracks (left cheekbone, right rim), hole behind the left ear, chip on the upper lip.
 The left eye is hollow where the right is domed: probably pushed in. Built: slit, bent corner, hollow eye. The inward fold is built softer than it is. Not built: cracks, hole, chip, the torn inner edge of the lower lip (built clean).
@@ -26,9 +26,9 @@ Outline miss of the finished clay, mm (both ways, from `outlines.json`). The cla
 | view | median | 95 % | worst |
 |---|---|---|---|
 | front | .07 | .18 | .29 (tip of the beard, left) |
-| right | .05 | .23 | .50 (foot of the rim) |
+| right | .05 | .22 | .50 (foot of the rim) |
 | left | .05 | .27 | 1.18 (far end of the gap between the lips) |
-| back | .16 | .44 | .65 (chin) |
+| back | .16 | .44 | .62 (chin) |
 
 Where front and back photo disagree about one place (chin, tops of the ears: up to .5 mm), the front is followed: weights 3 front, 2 sides, 1 back. In one same measure that took the front's 95 % from .29 to .21 and the back's from .34 to .44.
 
@@ -46,22 +46,26 @@ Size: length 26.0, width 19.9, height 18.5 mm after the scale of .982 (26.6 x 20
 - The inches look rounded to sixteenths (3/4, 13/16, 1). If so, the clay as it is agrees with all three at a scale of .980 to .984: about 26.1 x 20.0 x 18.3 mm. That the museum rounded so is our reading, not stated.
 So the depth stays, and the whole is scaled by .982, last of all (`size.py`). All other numbers here are in the photos' frame, before that scale.
 
-Head and bar are two bodies, each closed: 764 and 36 mm3 at the final scale, together about 15.4 g in fine gold if the walls are as guessed
+Head and bar are two bodies, each closed: 763 and 36 mm3 at the final scale, together about 15.4 g in fine gold if the walls are as guessed
 (the museum page's weight, if it gives one, would test this).
 
-Eye rings in the front photo, outer width x height, mm: photo 1.41 x 1.83 (right), 1.55 x 2.10 (left); clay before 1.74 x 2.15 and 1.85 x 2.34, now 1.42 x 1.80 and 1.48 x 1.94. Ring width: photo .13 to .21, clay before .40 and .44, now .24.
+Eye rings in the front photo, outer width x height, mm: photo 1.41 x 1.83 (right), 1.55 x 2.10 (left); clay before 1.74 x 2.15 and 1.85 x 2.34, now 1.45 x 1.82 and 1.59 x 2.06. Ring width: photo .13 to .21, clay before .40 and .44, now .28: thicker than measured, on purpose, because the thinner ring did not read as a pressed-on one. How far it stands up is by eye.
 
-Against the clay the first judges saw, 37 % of the skin outside mouth, crest and ears moved by more than .1 mm (median .07, 95 % .26). The second fit to the outlines alone moves 20 % by that much (95 % .31);
-the rest is locks, bags, beak and brows, changed on purpose. That fit leaves the lips alone: it used to take the gap between them for an outline and shaved them.
+Against the clay the first judges saw, 39 % of the skin outside mouth, crest and ears moved by more than .1 mm (median .07, 95 % .27). The second fit to the outlines alone moved 20 % by that much (95 % .31; measured one round earlier);
+the rest is locks, bags, beak and brows, changed on purpose. That fit leaves lips and lids alone: it used to take the gap between the lips for an outline and shaved them, and it broke through a thin lid.
+
+Ear bowls: brightness of the floor over that of the rim (medians, same places in photo and clay) does not tell their depth. With floors .5, .25 and .1 mm deep the clay gives nearly the same ratio:
+left ear from the front .88, .89, .89 (photo .96); left ear from the left .74, .73, .75 (photo .75); right ear from the front .30, .28, .28 (photo .67). Built: .25 mm, half of before, chosen by eye because the rim still reads as an edge.
+The right ear's bowl is therefore dark for another reason: our light differs from the museum's there (light thrown up from the table?), or the floor is turned wrongly. Open.
 
 Light in the pictures, the same in every view and fixed to the camera (`see.py`): a key light from above left, a broad soft one from the camera's side, a weak one from the right, a little sky; crevices darkened.
 
 ## Known weak places, for the judges
-1. Brows: two ridges with flat faces and a V between them, but the edges are softer than the gold's, and the valley's foot is a straight line where the gold's wanders. From the left the upper socket shows a slightly ragged edge.
-2. Lids: the upper double step is there but softer than the photo's; the lower lid is only hinted at.
-3. Ears: bowls and the gap between crest and left ear still render darker than the photo, also with light from the front. No photo shows the bowls' depth. A small pit under the rear end of the right ear.
-4. Cheeks: the right lower fold is still flatter than the photo; the left bags have firm edges now but a slightly wavy skin.
-5. Locks: on the right long strands traced anew; on the left still too even. How high each stands is set by eye. The rim's fold is too soft.
+1. Brows: thick ridges that turn into the beak's root, with one wandering hollow between; their edges are softer than the gold's, and their upper rim, where they meet the crest's foot, is slightly lumpy.
+2. Lids: the band runs down the outer side to a point under the eye. Under the eye itself, toward the beak, the lower lid is only a soft edge.
+3. Ears: the right ear's bowl and the gap between crest and left ear render darker than the photo; see above. No photo shows the bowls' depth.
+4. Cheeks: the right lower fold is still flatter than the photo.
+5. Locks: on the left thick and thin rolls overlap now, but the upper ones are thinner than the gold's. How high each stands is set by eye. The rim's fold is too soft.
 6. Fine work is not begun: hatching on ears and crest, tool marks.
 
 ## Run
