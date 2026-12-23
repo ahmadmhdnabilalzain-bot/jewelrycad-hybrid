@@ -8,7 +8,7 @@ they make; nothing of their code or part libraries was opened.
 | NetworkSrf | one surface through crossing curves | none (lofts through one family: `bench.coil.loft`, `cad.contour.loft`) | `bench.surface.through`, tested |
 | Loft | a surface through sections | those lofts, straight between rings; `bench.cage.loft` (a cage, tested) | `through`: smooth, passes through every section |
 | Sweep2 | sections carried along two rails | `bench.trays` (two rims, one section family, tested), `bench.foliage` (tested) | `through`: rails are `along` |
-| BlendSrf | a smooth bridge between two edges | `cad.blend.fillet` (only where two solids already cross) | `bench.surface.between`, tangent at both edges, tested. Not curvature-matched |
+| BlendSrf | a smooth bridge between two edges | `cad.blend.fillet` (only where two solids already cross) | `bench.surface.between`: position, tangent and curvature at both edges, measured and refused past 0.01 mm, 1 deg, 5 %; tested |
 | Patch | a surface filling any closed outline | none | **still missing**: `through` needs four sides or a tip |
 | FlowAlongSrf | a flat design wrapped on a curved surface | `bench.blender.along_curve` (round a curve), `drape` (onto a surface, heights kept), both tested; pavé on surfaces | **still missing** as a general wrap with its own u, v |
 | SubD with creases | a cage with crisp loops | `cad.sculpt.subdivide`, `bench.cage`, tested | unchanged |
@@ -29,6 +29,7 @@ Parts: a cupped petal, a cathedral shoulder, the mass of the panther head (`benc
 
 **Dropped ocp-gordon:** nothing it does measurably better than the formula itself, which is 10 to 30 times faster. On the
 head both miss by half a millimetre between the curves (the eyes), and a 0.8 wall folds there: the tool refuses that.
+Given a rough form (`through(..., form=)`) it also refuses a miss that does not fold, naming the place and the curves.
 
 **Quad cage**, edge 0.3 mm, both fitted by `cad.sculpt.fit_cage`: distance to the form; 95 % turn; share of quads.
 

@@ -188,9 +188,9 @@ def test_between_two_edges_is_smooth_at_both():
     a, b = two_cylinders()
     one = surface.edge_on(a, edge_of(0, np.radians(60)), towards=(10, 0, 3))
     two = surface.edge_on(b, edge_of(10, np.radians(120)), towards=(0, 0, 3))
-    made = surface.between(one, two, wall=0.9)
+    made = surface.between(one, two, wall=0.9, continuity='tangent')
     closed_body(made)
-    assert max(made.kink) < 3.0, made.kink
+    assert max(made.kink) < 1.0, made.kink
     assert off(made, np.vstack([one.points, two.points])).max() < 0.02
     middle = made.face.vertices[np.abs(made.face.vertices[:, 0] - 5) < 0.1]
     # both leave downwards at 60 deg over a 7 mm gap: z = 2.598 - 7 / 4 * sin 30 at the middle
@@ -200,6 +200,61 @@ def test_between_two_edges_is_smooth_at_both():
     for part in (a, b):
         whole += m3d.Manifold(m3d.Mesh64(np.array(part.vertices), np.array(part.faces, np.uint64)))
     assert len(whole.decompose()) == 1, 'the blend does not fuse with its parts'
+
+
+def radius_at_joint(made, edge_x, edge_z, along_x):
+    """Radius of the delivered face's section (the plane y = 0) AT a joint: the circles through its first vertices
+    inside the blend, their curvature carried back to the edge."""
+    v = made.face.vertices[np.abs(made.face.vertices[:, 1]) < 1e-6][:, [0, 2]]
+    v = v[(v[:, 0] - edge_x) * along_x > -0.01]                 # the lap is 0.1 mm back
+    p = v[np.argsort((v[:, 0] - edge_x) * along_x)][:4]
+    bend = []
+    for a, b, c in (p[0:3], p[1:4]):
+        sides = np.linalg.norm([b - a, c - b, c - a], axis=1)
+        bend.append(2 * abs((b - a)[0] * (c - a)[1] - (b - a)[1] * (c - a)[0]) / sides.prod())
+    return float(1 / max(2 * bend[0] - bend[1], 1e-6))
+
+
+def test_between_matches_the_curvature_of_both_parts():
+    a, b = two_cylinders()                                     # radius 3: the blend must leave each with radius 3
+    one = surface.edge_on(a, edge_of(0, np.radians(60)), towards=(10, 0, 3))
+    two = surface.edge_on(b, edge_of(10, np.radians(120)), towards=(0, 0, 3))
+    made = surface.between(one, two, wall=0.9)
+    closed_body(made)
+    for x, way in ((1.5, 1), (8.5, -1)):
+        radius = radius_at_joint(made, x, 2.598, way)
+        assert abs(radius - 3.0) < 0.3, radius
+    for joint in made.joints:
+        assert joint['mm'] < 0.01 and joint['deg'] < 1.0 and joint['curve_pct'] < 5.0, joint
+    plain = surface.between(one, two, wall=0.9, continuity='tangent')
+    assert radius_at_joint(plain, 1.5, 2.598, 1) > 4.0          # tangent only: it leaves flat
+
+
+def test_curvature_needs_a_smooth_face_behind_the_edge():
+    c = trimesh.creation.box(extents=(4, 8, 2))                # its face ends 0.3 mm behind the edge asked for
+    ys = np.linspace(-3, 3, 7)
+    edge = np.c_[np.full(7, -1.7), ys, np.full(7, 1.0)]
+    one = surface.edge_on(c, edge, towards=(8, 0, 1))
+    two = surface.Edge(np.c_[np.full(7, 6.0), ys, np.full(7, 1.0)], (-1, 0, 0))
+    raises(lambda: surface.between(one, two, wall=0.9, behind=(0, 0, -1), continuity='curvature'), 'curvature', 'tangent')
+
+
+def test_what_lies_between_the_curves_is_refused_when_a_form_shows_it():
+    def eye(u, v):                                             # a smooth patch with a boss no curve crosses
+        u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+        return np.stack([10 * u, 4 * v, .6 * np.sin(np.pi * u) + .8 * np.exp(-((u - .5) ** 2 / .02 + (v - .5) ** 2 / .12))], -1)
+    a, b = np.meshgrid(np.linspace(0, 1, 201), np.linspace(-1, 1, 161), indexing='ij')
+    grid = eye(a, b)
+    i = np.arange(201 * 161).reshape(201, 161)
+    faces = np.r_[np.c_[i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel()],
+                  np.c_[i[:-1, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()]]
+    form = trimesh.Trimesh(grid.reshape(-1, 3), faces, process=False)
+    along, across = net(eye, us=(0, .25, .75, 1), vs=(-1, 0, 1))
+    said = raises(lambda: surface.through(along, across, wall=0.8, form=form), 'add a curve', 'sculpt', 'near (5.0, 2.0')
+    assert 'along 1 and along 2' in said and 'across 1 and across 2' in said, said
+    closed_body(surface.through(along, across, wall=0.8))      # without a form nothing can know
+    along, across = net(eye, us=(0, .25, .4, .5, .6, .75, 1), vs=(-1, 0, .3, .5, .7, 1), k=21)
+    closed_body(surface.through(along, across, wall=0.8, form=form))
 
 
 def test_between_takes_directions_given_by_hand():

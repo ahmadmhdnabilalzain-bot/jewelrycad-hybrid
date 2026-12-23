@@ -8,9 +8,11 @@
     metal = petal.solid + shoulder.solid;  print(petal.report)
 
 The traced curves are the face of the metal; the wall goes behind it. `through` is a Gordon surface (Loft + Loft -
-tensor product of natural cubic splines): every curve lies on it. It is measured against the points you gave and refused
+tensor product of natural cubic splines; W. Gordon 1969, as in Piegl and Tiller, The NURBS Book, 10.5): every curve lies
+on it. It is measured against the points you gave and refused
 when it is further than `tol` from one of them. What lies between two curves is a smooth guess: a feature that no curve
-crosses (an eye, a groove) is not there. Page: agent/skills/network_surface.md.
+crosses (an eye, a groove) is not there. Only a rough form (`form=`) can show that, and then it is refused too.
+between() is position, tangent and curvature continuous, measured at both edges the way Rhino names them. Page: agent/skills/network_surface.md.
 """
 from __future__ import annotations
 
@@ -29,8 +31,10 @@ MEET_MM = 0.15                 # two curves that cross must pass this close
 END_MM = 0.2                   # and a curve may run this far past the edge curve it ends on
 STEP_MM = 0.1                  # grid of the delivered face (the detail bar: facet edges 0.1 mm)
 OFF_PART_MM = 0.05             # an edge point of edge_on() lies on its part this closely
-SINK_MM, LAP_MM = 0.02, 0.15   # between(): the blend runs on this far into each part, this far under its face
-KINK_DEG = 5.0                 # between(): largest angle allowed between the blend and a part at their joint
+SINK_MM, LAP_MM = 0.005, 0.15   # between(): the blend runs on this far into each part, this far under its face
+JOINT_MM, KINK_DEG = 0.01, 1.0 # between(): largest gap and angle between the blend and a part at their joint
+BEND_PCT = 5.0                 # and difference of curvature, percent of the part's (flatter than 20 mm radius: of 20 mm)
+BEND_STEP_MM = 0.5             # edge_on() reads the part's curvature from its face this far and twice this far back
 CREASE_DEG = 50.0              # neighbouring facets of a smooth face never turn more
 
 
@@ -44,8 +48,12 @@ class Surface:
     face: trimesh.Trimesh            # the traced side of it, normals out of the metal
     drift: float = 0.0               # mm: the furthest given point from the face
     wall: float = 0.0
-    kink: tuple = ()                 # between(): degrees at the two joints
+    joints: tuple = ()               # between(): {'mm', 'deg', 'curve_pct' (None: tangent only)} at edge a and edge b
     notes: tuple = field(default_factory=tuple)
+
+    @property
+    def kink(self) -> tuple:
+        return tuple(j['deg'] for j in self.joints)
 
     def mesh(self) -> trimesh.Trimesh:
         m = self.solid.to_mesh64()
@@ -56,8 +64,9 @@ class Surface:
         low, high = np.reshape(self.solid.bounding_box(), (2, 3))
         words = [(f'surface {" x ".join(f"{d:.1f}" for d in high - low)} mm, wall {self.wall:.2f}, '
                   f'{self.solid.volume():.1f} mm3, furthest given point {self.drift:.3f} mm off')]
-        if self.kink:
-            words.append(f'joints turn {self.kink[0]:.1f} and {self.kink[1]:.1f} deg')
+        for name, j in zip(('a', 'b'), self.joints):
+            bend = 'tangent only' if j['curve_pct'] is None else f'curvature {j["curve_pct"]:.1f} % off'
+            words.append(f'edge {name}: gap {j["mm"]:.3f} mm, turn {j["deg"]:.2f} deg, {bend}')
         return '; '.join(words + list(self.notes))
 
 
@@ -157,9 +166,11 @@ def _gordon(along: list, across: list, step: float) -> np.ndarray:
     Cx = np.stack([c(v) for c in C], axis=0)
     X = (Gx + Cx) / 2
     size = (max(c.length for c in along), max(c.length for c in across))
-    U, V = (np.union1d(np.linspace(0, 1, int(np.ceil(length / step)) + 1), k) for length, k in zip(size, (u, v)))
-    drop = lambda g, knots: g[np.r_[True, np.diff(g) > 1e-4] | np.isin(g, knots)]   # no slivers beside a knot
-    U, V = drop(U, u), drop(V, v)
+    def lines(length, knots):
+        even = np.linspace(0, 1, int(np.ceil(length / step)) + 1)
+        clear = np.abs(even[:, None] - knots[None]).min(1) > even[1] / 4        # no slivers beside a given curve
+        return np.union1d(even[clear], knots)
+    U, V = lines(size[0], u), lines(size[1], v)
     Gs = np.stack([G[j](U) + _spline(u, X[:, j] - Gx[:, j], U) for j in range(len(along))], axis=1)
     Cs = np.stack([C[i](V) + _spline(v, X[i] - Cx[i], V) for i in range(len(across))], axis=0)
     Lu = _spline(u, Cs, U)
@@ -236,12 +247,35 @@ def _check_wall(wall: float) -> None:
         raise SurfaceError(f'a wall of {wall} mm: give {WALL_MM[0]} to {WALL_MM[1]} mm')
 
 
-def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, step: float = STEP_MM) -> Surface:
+def _between_curves(face: trimesh.Trimesh, form: trimesh.Trimesh, form_tol: float, along: list, across: list) -> None:
+    """Refuse where the face is off the form, along the face's own normal."""
+    points, normals = face.vertices, face.vertex_normals
+    hits, ray, _ = form.ray.intersects_location(np.r_[points, points], np.r_[normals, -normals])
+    off = np.full(len(points), np.inf)
+    np.minimum.at(off, ray % len(points), np.linalg.norm(hits - np.r_[points, points][ray], axis=1))
+    missed = ~(off < 3.0)                                  # past the form's edge: the nearest place of it
+    if missed.any():
+        off[missed] = trimesh.proximity.closest_point(form, points[missed])[1]
+    if off.max() <= form_tol:
+        return
+    at = points[int(off.argmax())]
+
+    def nearest(curves):
+        far = [np.linalg.norm(c(np.linspace(0, 1, 200)) - at, axis=1).min() for c in curves]
+        return ' and '.join(c.name for c in (curves[k] for k in sorted(np.argsort(far)[:2])))
+    raise SurfaceError(f'between the curves the surface is {off.max():.2f} mm off the form (form_tol {form_tol}) near '
+                       f'{_where(at)}, between {nearest(along)} and between {nearest(across)}: add a curve through that '
+                       'place, or sculpt it (bench.clay, bench.cage): curves cannot hold what no curve crosses')
+
+
+def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, step: float = STEP_MM, form=None,
+            form_tol: float = 0.15) -> Surface:
     """One smooth surface through a network of curves, as a wall.
 
     along: two or more curves ((n, 3) points, mm) running the same way, listed from one side edge to the other.
     across: two or more curves crossing all of them, listed from one end to the other; the first and last may be a
-    single point, where the along curves meet in a tip. behind: the direction from the face into the metal."""
+    single point, where the along curves meet in a tip. behind: the direction from the face into the metal.
+    form: a rough form (trimesh) of the same place; refused where the surface is over form_tol mm from it."""
     _check_wall(wall)
     along = [_Curve(p, f'along {k}') for k, p in enumerate(along)]
     across = [_Curve(p, f'across {k}') for k, p in enumerate(across)]
@@ -262,6 +296,8 @@ def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, st
     if drift > tol:
         raise SurfaceError(f'the surface drifts {drift:.3f} mm from {worst}, more than tol {tol}: the curves miss each '
                            'other there (move that point onto the crossing curve), or give a larger tol')
+    if form is not None:
+        _between_curves(face, form, form_tol, along, across)
     return Surface(_wall(face, wall), face, drift, wall)
 
 
@@ -270,10 +306,12 @@ def through(along, across, wall: float, behind=(0, 0, -1), tol: float = 0.05, st
 @dataclass(frozen=True)
 class Edge:
     """An edge of the surface: points along it (mm) and, one for all or one each, the direction in which the surface
-    leaves them into the gap. normals: out of the part's metal (edge_on gives them)."""
+    leaves them into the gap. normals: out of the part's metal; bend: the part's curvature (1/mm) at each point in that
+    direction, below 0 on a convex face (edge_on gives both)."""
     points: np.ndarray
     leaves: np.ndarray
     normals: np.ndarray | None = None
+    bend: np.ndarray | None = None
 
     def __post_init__(self):
         p = np.asarray(self.points, float)
@@ -312,16 +350,55 @@ def edge_on(part, points, towards) -> Edge:
     sign = np.sign(np.einsum('ij,j->i', leaves, np.asarray(towards, float) - on.mean(0)).sum())
     if sign == 0:
         raise SurfaceError('`towards` lies along the edge itself: give a point across the gap')
-    return Edge(on, leaves * sign, normal)
+    return Edge(on, leaves * sign, normal, _bend(part, on, leaves * sign, normal))
 
 
-def between(a: Edge, b: Edge, wall: float, behind=None, bulge: float = 1.0, step: float = STEP_MM) -> Surface:
+def _three(a, b, c) -> np.ndarray:
+    """Signed curvature of the circle through three rows of (x, z) points, x rising: above 0 curving up."""
+    u, v = b - a, c - a
+    twice = u[..., 0] * v[..., 1] - u[..., 1] * v[..., 0]
+    sides = np.linalg.norm(u, axis=-1) * np.linalg.norm(c - b, axis=-1) * np.linalg.norm(v, axis=-1)
+    return 2 * twice / sides
+
+
+def _bend(part, on, leaves, normal) -> np.ndarray | None:
+    """The part's curvature at each edge point, read from its own face behind the edge; None where there is no smooth
+    face that far back."""
+    flat = [np.zeros((len(on), 2))]
+    for back in (BEND_STEP_MM, 2 * BEND_STEP_MM):
+        start = on - back * leaves + back * normal
+        hits, ray, tri = part.ray.intersects_location(start, -normal)
+        depth = np.full(len(on), np.inf)
+        found = np.full((len(on), 2), np.nan)
+        for hit, k, t in zip(hits, ray, tri):
+            d = np.linalg.norm(hit - start[k])
+            if d < depth[k] and part.face_normals[t] @ normal[k] > np.cos(np.radians(60)):
+                depth[k] = d
+                found[k] = (hit - on[k]) @ leaves[k], (hit - on[k]) @ normal[k]
+        if not np.all(depth < 2 * back):
+            return None
+        flat.insert(0, found)
+    return _three(*flat)
+
+
+def between(a: Edge, b: Edge, wall: float, behind=None, bulge: float = 1.0, step: float = STEP_MM,
+            continuity: str | None = None) -> Surface:
     """A surface from edge a to edge b, leaving each the way it says (tangent at both), as a wall. Give both edges'
     points in the same order. bulge: how far it holds those directions (0.3 nearly straight, 1.5 full).
-    behind: the direction into the metal; edges from edge_on() know it."""
+    behind: the direction into the metal; edges from edge_on() know it.
+    continuity: 'curvature' (the default for two edges from edge_on) or 'tangent' (the default otherwise)."""
     _check_wall(wall)
     if not 0.2 <= bulge <= 2.0:
         raise SurfaceError(f'bulge {bulge}: give 0.2 to 2')
+    if continuity is None:
+        continuity = 'curvature' if a.normals is not None and b.normals is not None else 'tangent'
+    if continuity not in ('tangent', 'curvature'):
+        raise SurfaceError(f"continuity {continuity!r}: 'tangent' or 'curvature'")
+    if continuity == 'curvature':
+        for edge, name in ((a, 'edge a'), (b, 'edge b')):
+            if edge.bend is None:
+                raise SurfaceError(f'{name}: no curvature to match (it needs a smooth face {2 * BEND_STEP_MM} mm behind '
+                                   "the edge, read by edge_on): move the edge onto the face, or give continuity='tangent'")
     curves = [_Curve(e.points, name) for e, name in ((a, 'edge a'), (b, 'edge b'))]
     n = max(int(np.ceil(max(c.length for c in curves) / step)) + 1, 8)
     U = np.linspace(0, 1, n)
@@ -334,15 +411,31 @@ def between(a: Edge, b: Edge, wall: float, behind=None, bulge: float = 1.0, step
         raise SurfaceError(f'the gap between the edges is {gap.min():.2f} to {gap.max():.2f} mm: proven from '
                            f'{GAP_MM[0]:.0f} to {GAP_MM[1]:.0f} mm')
 
-    def at_u(edge, curve, values):
+    def along_u(edge, curve, values):
         chord = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(edge.points, axis=0), axis=1))] / curve.length
-        return trimesh.unitize(np.stack([np.interp(U, chord, values[:, k]) for k in range(3)], 1))
+        return np.stack([np.interp(U, chord, column) for column in np.atleast_2d(values.T)], 1)
+
+    def at_u(edge, curve, values):
+        return trimesh.unitize(along_u(edge, curve, values))
     ta, tb = at_u(a, curves[0], a.leaves), -at_u(b, curves[1], b.leaves)
     reach = bulge * gap[:, None]
     nv = max(int(np.ceil(gap.max() * 1.3 / step)) + 1, 8)
     w = np.linspace(0, 1, nv)[None, :, None]
-    P = ((2 * w ** 3 - 3 * w ** 2 + 1) * pa[:, None] + (w ** 3 - 2 * w ** 2 + w) * (reach * ta)[:, None]
-         + (-2 * w ** 3 + 3 * w ** 2) * pb[:, None] + (w ** 3 - w ** 2) * (reach * tb)[:, None])
+    bends = [None, None]
+    a0 = a1 = np.zeros_like(pa)
+    if continuity == 'curvature':
+        bends = [along_u(e, c, e.bend)[:, 0] for e, c in ((a, curves[0]), (b, curves[1]))]
+        a0, a1 = (k[:, None] * reach ** 2 * at_u(e, c, e.normals) for k, e, c in zip(bends, (a, b), curves))
+    # Hermite: place, direction and (for curvature) second derivative at both ends; cubic, or quintic
+    w3, w4, w5 = w ** 3, w ** 4, w ** 5
+    if continuity == 'curvature':
+        terms = ((1 - 10 * w3 + 15 * w4 - 6 * w5, pa), (w - 6 * w3 + 8 * w4 - 3 * w5, reach * ta),
+                 ((w ** 2 - 3 * w3 + 3 * w4 - w5) / 2, a0), ((w3 - 2 * w4 + w5) / 2, a1),
+                 (-4 * w3 + 7 * w4 - 3 * w5, reach * tb), (10 * w3 - 15 * w4 + 6 * w5, pb))
+    else:
+        terms = ((2 * w3 - 3 * w ** 2 + 1, pa), (w3 - 2 * w ** 2 + w, reach * ta),
+                 (-2 * w3 + 3 * w ** 2, pb), (w3 - w ** 2, reach * tb))
+    P = sum(h * value[:, None] for h, value in terms)
 
     if behind is not None:
         outward = -np.asarray(behind, float)
@@ -352,31 +445,41 @@ def between(a: Edge, b: Edge, wall: float, behind=None, bulge: float = 1.0, step
         raise SurfaceError('edges given by hand do not say which side the metal is on: give behind=(x, y, z)')
     face = _faced(P, outward / np.linalg.norm(outward))
 
-    # how smooth the joint is: the blend's own normal at an edge against the part's there
-    kink = []
-    for edge, curve, row, t in ((a, curves[0], 0, ta), (b, curves[1], -1, tb)):
+    # the joints, measured on the delivered grid: the blend's own tangent plane and curvature against the part's
+    measured = []
+    for edge, curve, rows, t, bend in ((a, curves[0], P[:, :4], ta, bends[0]), (b, curves[1], P[:, ::-1][:, :4], -tb, bends[1])):
+        leave = trimesh.unitize(-3 * rows[:, 0] + 4 * rows[:, 1] - rows[:, 2])
+        pct = None
         if edge.normals is None:
-            want = t
-            leave = trimesh.unitize(P[:, 1] - P[:, 0] if row == 0 else P[:, -1] - P[:, -2])
-            angle = np.degrees(np.arccos(np.clip(np.einsum('ij,ij->i', leave, want), -1, 1)))
+            turn = np.degrees(np.arccos(np.clip(np.einsum('ij,ij->i', leave, t), -1, 1)))
         else:
-            points = P[:, row]
-            sides = np.gradient(points, axis=0), (P[:, 1] - P[:, 0] if row == 0 else P[:, -1] - P[:, -2])
-            own = trimesh.unitize(np.cross(*sides))
-            angle = np.degrees(np.arccos(np.clip(np.abs(np.einsum('ij,ij->i', own, at_u(edge, curve, edge.normals))), 0, 1)))
-        kink.append(float(np.percentile(angle[1:-1], 95)))
-    if max(kink) > KINK_DEG:
-        raise SurfaceError(f'the surface meets its edges at {kink[0]:.0f} and {kink[1]:.0f} deg, not smoothly: the edge '
-                           'points run across a crease of the part, or the edges are twisted against each other; keep '
-                           'each edge on one smooth face')
+            normal = at_u(edge, curve, edge.normals)
+            own = trimesh.unitize(np.cross(np.gradient(rows[:, 0], axis=0), leave))
+            turn = np.degrees(np.arccos(np.clip(np.abs(np.einsum('ij,ij->i', own, normal)), 0, 1)))
+            if bend is not None:
+                flat = np.stack([np.einsum('ik,ijk->ij', t, rows - rows[:, :1]),
+                                 np.einsum('ik,ijk->ij', normal, rows - rows[:, :1])], -1)
+                first, second = (_three(*np.moveaxis(flat[:, k:k + 3], 1, 0)) for k in (0, 1))
+                off = np.abs(2 * first - second - bend) / np.maximum(np.abs(bend), 0.05)
+                pct = float(100 * np.percentile(off[1:-1], 95))
+        mm = float(np.linalg.norm(rows[:, 0] - curve(U), axis=1).max())
+        measured.append({'mm': mm, 'deg': float(np.percentile(turn[1:-1], 95)), 'curve_pct': pct})
+    for name, j in zip(('a', 'b'), measured):
+        if j['mm'] > JOINT_MM or j['deg'] > KINK_DEG or (j['curve_pct'] or 0) > BEND_PCT:
+            bend = '' if j['curve_pct'] is None else f' and its curvature is {j["curve_pct"]:.0f} % off'
+            raise SurfaceError(f'at edge {name} the surface is {j["mm"]:.3f} mm off and turns {j["deg"]:.1f} deg against the part{bend}: not smooth; '
+                               'the edge points run across a crease of the part, or the edges are twisted against each '
+                               'other: keep each edge on one smooth face')
 
     # run on a little into each part, just under its face, so that the union fuses
     normals = _normals_on(P, face)
-    start = P[:, :1] - LAP_MM * ta[:, None] - SINK_MM * normals[:, :1]
-    end = P[:, -1:] + LAP_MM * tb[:, None] - SINK_MM * normals[:, -1:]
+    follow = [np.zeros_like(pa) if k is None else 0.5 * LAP_MM ** 2 * k[:, None] * at_u(e, c, e.normals)
+              for k, e, c in zip(bends, (a, b), curves)]                        # the lap bends as the part does
+    start = P[:, :1] - LAP_MM * ta[:, None] - SINK_MM * normals[:, :1] + follow[0][:, None]
+    end = P[:, -1:] + LAP_MM * tb[:, None] - SINK_MM * normals[:, -1:] + follow[1][:, None]
     whole = _faced(np.concatenate([start, P, end], axis=1), outward / np.linalg.norm(outward))
     drift = float(max(trimesh.proximity.closest_point(whole, e.points)[1].max() for e in (a, b)))
-    return Surface(_wall(whole, wall), whole, drift, wall, tuple(kink))
+    return Surface(_wall(whole, wall), whole, drift, wall, tuple(measured))
 
 
 def _normals_on(P: np.ndarray, face: trimesh.Trimesh) -> np.ndarray:

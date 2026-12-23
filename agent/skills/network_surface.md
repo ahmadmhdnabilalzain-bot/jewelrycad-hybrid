@@ -40,6 +40,9 @@ petal.mesh().export('petal.stl')                            # petal.solid is the
 - **The traced lines are the face.** The wall goes behind it: `behind=(0, 0, -1)` (away from you) by default; give
   another direction for a surface that stands edge-on to the camera.
 - **`tol`** (0.05 mm): the furthest any point you gave may be from the surface; else refused with the curve and point.
+- **What lies between the curves is a guess** that nothing checks unless you give `form=` (a rough trimesh of the same
+  place, in mm): then it is refused where the surface is over `form_tol` (0.15 mm) from it, naming the place and the two
+  curves each way. Add a curve through that place, or sculpt it. A head from curves alone misses its eyes by 0.5 mm.
 - Curves 2 to 60 mm long, walls 0.5 to 5. Refused, with the place: a bend tighter than the wall, a crease (build a
   crisp ridge as two surfaces that share the ridge curve), a curve running past the edge.
 
@@ -61,12 +64,14 @@ def edge(x, deg):                                           # points ON the part
 a = surface.edge_on(bar(0), edge(0, 60), towards=(10, 0, 3))      # towards: a point across the gap
 b = surface.edge_on(bar(10), edge(10, 120), towards=(0, 0, 3))
 shoulder = surface.between(a, b, wall=0.9)                        # bulge=1: 0.3 nearly straight, 1.5 full
-print(shoulder.report)                                            # the angle at each joint
+print(shoulder.report)                                            # gap, turn and curvature at each joint
 metal = shoulder.solid                                            # runs 0.15 mm into each part: unite them
 ```
 
-- It leaves each edge along that part's own surface (tangent; not curvature-matched). Over 5 degrees at a joint is
-  refused. Gap 1 to 30 mm.
+- **Smooth at both edges**, measured on what you get and in `report`: gap 0.01 mm, turn 1 degree, curvature 5 % on 95 % of each joint
+  (position, tangent, curvature, as BlendSrf and GCon name them). `continuity='curvature'` is the default with two edges
+  from `edge_on`; it needs a smooth face 1 mm behind each edge. `'tangent'` leaves the part flat and is what you get
+  with hand-given edges. Past those limits it is refused. Gap 1 to 30 mm.
 - Edges not on a part: `surface.Edge(points, direction_it_leaves_in)` for both, and `behind=`.
 - Unite, then look: the blend may pass through a third part, and nothing here knows casting beyond the wall:
   `quick_check`, then the sign-off, as for every part.
