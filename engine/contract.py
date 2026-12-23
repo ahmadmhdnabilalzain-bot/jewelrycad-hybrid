@@ -956,8 +956,9 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
         asked['earlier'] = EARLIER
     L.new_job(job_dir, photo, asked)
     if accepted.is_dir():
-        for name in ('build.py', 'reading.yaml'):
-            shutil.copyfile(accepted / name, job_dir / 'bench' / name)
+        for name in ('build.py', 'reading.yaml', 'sizes.yaml'):
+            if name != 'sizes.yaml' or (accepted / name).is_file():    # a piece accepted before sizes were listed
+                shutil.copyfile(accepted / name, job_dir / 'bench' / name)
         if (accepted / 'piece.stl').is_file():                         # outside the bench: to measure against
             shutil.copyfile(accepted / 'piece.stl', job_dir / 'accepted.stl')
     elif params.get('changes'):

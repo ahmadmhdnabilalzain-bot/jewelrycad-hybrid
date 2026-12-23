@@ -173,7 +173,8 @@ def keep_accepted(job_dir: Path, to: Path) -> None:
     attempt, _ = _signed_off(job_dir)
     shutil.rmtree(to, ignore_errors=True)
     to.mkdir(parents=True)
-    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json'):
+    sizes = [attempt / 'sizes.yaml'] if (attempt / 'sizes.yaml').is_file() else []   # build.py takes its sizes from it
+    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json', *sizes):
         shutil.copyfile(source, to / source.name)
     shutil.copyfile(_standard_stl(job_dir), to / 'piece.stl')
 

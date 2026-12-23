@@ -412,7 +412,10 @@ def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Pa
     low, high = added['new_or_moved']['box']
     assert low[1] > 8 and high[1] > 10 and -1.1 < low[0] < high[0] < 1.1, 'and it says where'
 
+    (job / 'handover/try_1/sizes.yaml').write_text('- {name: band.width, mm: 2.0}\n')
     H.keep_accepted(job, root / 'kept')                       # the next round needs the accepted file itself
+    assert (root / 'kept/sizes.yaml').is_file(), 'and the sizes its build.py takes its figures from'
+
     stl = next((job / 'handover/try_1/standard').glob('*.stl'))
     assert (root / 'kept/piece.stl').read_bytes() == stl.read_bytes()
     again = root / 'measured'
