@@ -296,6 +296,15 @@ def test_a_brief_that_was_cut_ends_by_saying_what_and_where_to_read_it():
     assert last.startswith('Left out for length: ') and 'read them' in last, last
 
 
+def test_a_row_about_holding_or_strength_is_never_cut_before_one_about_looks():
+    text = _decided(_piece('brooch.pin', 'motif.animal', 'head.prong_4', 'shank.pave', 'motif.lettering', stones=40))
+    shown = [l.rsplit('(', 1)[1].split('#')[0] for l in text.splitlines() if l.startswith('- ')]
+    cut = [c.split('#')[0] for l in text.splitlines() if l.startswith('Also decided') for c in l.split(': ', 1)[1].split(', ')]
+    looks = {'figures', 'masters', 'world'}
+    assert cut, 'the piece raises more than the limit'
+    assert not (set(shown) & looks and set(cut) - looks), (shown, cut)
+
+
 def test_a_row_for_another_kind_is_not_shown():
     real = know.decisions
     planted = dict(real()) | {'planted': (real()['claw_diameter'][0], {
