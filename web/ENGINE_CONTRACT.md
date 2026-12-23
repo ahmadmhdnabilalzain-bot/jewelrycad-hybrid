@@ -149,12 +149,21 @@ Only pictures the variation judge passed are sent; without a judge, only exact r
   "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "design_spec.pdf"},
   "checks": {"castable": true, "renders_deliverable": true, "notes": ["…"]},
   "changes": [{"text": "white gold", "applied": true}, {"text": "engrave Sara", "applied": false, "note": "…"}],
-  "order": {"gold_colour": "white"}                       // what a request changed in the order itself
+  "order": {"gold_colour": "white"},                      // what a request changed in the order itself
+  "versions": {                                           // optional: each weight's own files
+    "recommended": {"stl": "…", "3dm": "…", "pdf": "…"},
+    "lightest": {"stl": "…", "3dm": "…", "pdf": "…"}      // left out when there is none
+  },
+  "lightest_reason": "…",                                 // why there is none; for us only, never shown
+  "factory_page": "FACTORY.md",                           // optional, sold with the files
+  "comparison": "sheet.png"                               // optional, the photo beside the design, shown before payment
 }
 ```
 
 The app offers a build for sale only when `castable` is `true`, the renders are not drafts, at least 6 renders and all
-three deliverables are in storage and not empty. Anything else becomes `finalizing`.
+three deliverables are in storage and not empty. Each version, the factory page and the comparison must be there too when
+named, and no two versions may share a file. Anything else becomes `finalizing`. All production files, the factory page
+included, are served only after payment.
 
 ### Requested changes
 

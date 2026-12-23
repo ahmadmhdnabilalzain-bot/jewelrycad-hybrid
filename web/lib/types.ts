@@ -94,6 +94,10 @@ export type BuildResult = {
   previews?: Record<string, string>; // render name → its small version
   weights?: WeightTable; // exact grams from the mesh
   deliverables: { stl?: string; "3dm"?: string; pdf?: string };
+  versions?: Partial<Record<WeightVersion, BuildResult["deliverables"]>>; // each weight's own production files
+  factory_page?: string; // for the factory, sold with the files
+  comparison?: string; // the photo beside the design
+  lightest_reason?: string; // why there is no lighter version: engine words, for us only
   checks?: { castable?: boolean; renders_deliverable?: boolean; notes?: string[] };
 };
 
@@ -198,7 +202,12 @@ export type PublicJob = Pick<
   analysis?: Omit<Analysis, "spec">;
   variations?: Omit<Variation, "spec">[];
   field_reports?: Omit<FieldReport, "photos" | "result">[];
-  build?: Omit<BuildResult, "deliverables"> & { deliverables?: PublicFiles };
+  build?: Omit<BuildResult, "deliverables" | "versions" | "factory_page" | "lightest_reason"> & {
+    deliverables?: PublicFiles;
+    versions?: Partial<Record<WeightVersion, PublicFiles>>;
+    factory_page?: PublicFile;
+    weights_offered?: WeightVersion[]; // which weights come with their own files
+  };
   paid: boolean;
   /** What a customer quotes to support; opens nothing. */
   order_number: string;
@@ -210,4 +219,5 @@ export type PublicJob = Pick<
   stale: boolean;
 };
 
-export type PublicFiles = Partial<Record<"stl" | "3dm" | "pdf", { name: string; size: number; sha256?: string }>>;
+export type PublicFile = { name: string; size: number; sha256?: string };
+export type PublicFiles = Partial<Record<"stl" | "3dm" | "pdf", PublicFile>>;

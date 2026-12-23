@@ -29,7 +29,7 @@ export type EngineReport = {
 export const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
 const TYPES: Record<string, string> = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml",
-  stl: "model/stl", "3dm": "model/vnd.3dm", pdf: "application/pdf", json: "application/json", glb: "model/gltf-binary", zip: "application/zip",
+  md: "text/markdown; charset=utf-8", stl: "model/stl", "3dm": "model/vnd.3dm", pdf: "application/pdf", json: "application/json", glb: "model/gltf-binary", zip: "application/zip",
 };
 export const typeFor = (name: string) => TYPES[name.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream";
 
@@ -233,7 +233,26 @@ export function whyNotForSale(b: Partial<BuildResult>, files: StoredFile[]): str
   const renders = (b.renders ?? []).filter(has);
   if (renders.length < MIN_RENDERS) return `${renders.length} of ${MIN_RENDERS} pictures`;
   const missing = (["stl", "3dm", "pdf"] as const).filter((k) => !has(b.deliverables?.[k]));
-  return missing.length ? `missing: ${missing.join(", ")}` : null;
+  if (missing.length) return `missing: ${missing.join(", ")}`;
+  return whyNotBothWeights(b, has);
+}
+
+/** A second weight and the factory page are promised only when they are all there and are separate files. */
+function whyNotBothWeights(b: Partial<BuildResult>, has: (name?: string | null) => boolean): string | null {
+  const names: string[] = [];
+  for (const v of WEIGHT_VERSIONS) {
+    const files = b.versions?.[v];
+    if (!files) continue;
+    for (const kind of ["stl", "3dm", "pdf"] as const) {
+      if (!has(files[kind])) return `missing: ${v} ${kind}`;
+      names.push(files[kind]!);
+    }
+  }
+  if (new Set(names).size !== names.length) return "the two weights share a file";
+  if (b.factory_page && !has(b.factory_page)) return "missing: the factory page";
+  if (b.comparison && !has(b.comparison)) return "missing: the comparison";
+  const sold = [...names, ...Object.values(b.deliverables ?? {}), b.factory_page];
+  return b.comparison && sold.includes(b.comparison) ? "the comparison is a production file" : null;
 }
 
 function finishBuild(job: Job, b: Partial<BuildResult>, files: StoredFile[]): Outcome {
@@ -249,6 +268,10 @@ function finishBuild(job: Job, b: Partial<BuildResult>, files: StoredFile[]): Ou
     previews: Object.fromEntries(Object.entries(b.previews ?? {}).filter(([, preview]) => has(preview))),
     weights: b.weights,
     deliverables: b.deliverables!,
+    versions: b.versions,
+    factory_page: b.factory_page,
+    comparison: b.comparison,
+    lightest_reason: typeof b.lightest_reason === "string" ? b.lightest_reason.slice(0, 300) : undefined,
     checks: b.checks,
   };
   job.previous_build = job.finalizing = undefined;
