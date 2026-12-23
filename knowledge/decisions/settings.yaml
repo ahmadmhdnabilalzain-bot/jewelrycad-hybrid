@@ -77,7 +77,7 @@ decisions:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.0.base', value: 0.45}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.0.lip', value: 0.25}
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.bezel_wall_base.by_karat.22', value: 0.65}
-    supersedes: [BZ-009, BZ-010, BZ-011, BZ-012, BZ-013, BZ-017, BZ-018, BZ-019, SPB-073, SPB-074, SPB-076, SPB-077, SPB-085, SPB-086, SPB-087, SPB-091, SPB-093, SPB-094, SPB-095, SPB-097, SPB-098, SPB-099, SPB-100, SPB-111, SPB-180, SPB-181]
+    supersedes: [BZ-009, BZ-010, BZ-011, BZ-012, BZ-013, BZ-017, BZ-018, BZ-019, SPB-073, SPB-074, SPB-076, SPB-077, SPB-085, SPB-086, SPB-087, SPB-091, SPB-093, SPB-094, SPB-095, SPB-097, SPB-098, SPB-099, SPB-100, SPB-111, SPB-180, SPB-181, BZ-007]
 
   bezel_height:
     question: How high does a bezel wall stand over the girdle?
@@ -100,7 +100,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.bead_set_bar.rail.value', value: 0.55}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.grooved_channel.wall.min', value: 0.55}
-    supersedes: [BZ-042, CH014, CH015]
+    supersedes: [BZ-042, CH014, CH015, BZ-029, BZ-036]
 
   flush_setting_metal:
     question: How much metal under and round a flush-set stone?
@@ -135,7 +135,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.min_mm', value: 0.43}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.max_mm', value: 0.65}
-    supersedes: [PV033, PV034, vs.pave_beads]
+    supersedes: [PV033, PV034, vs.pave_beads, PV-019]
 
   metal_under_pave:
     question: How thick is the plate under pave?
@@ -176,9 +176,9 @@ decisions:
     question: What is the thinnest filigree wire, wall and opening that casts?
     when: filigree, openwork, hollow or thin work
     page: 'analysis/CONVENTIONS.md#4. Wire and wall gauges'
-    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening 0.4 (a stone's light hole 0.35)"
+    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening: aim 0.5, never under 0.4 (a stone's light hole 0.35)"
     grade: A
-    basis: designer files (CONVENTIONS §4); 0.4 opening is the caster Stuller's CAD sheet (its other sheet says 0.5, not followed; ask the caster for cut-outs under 0.5)
+    basis: designer files (CONVENTIONS §4); the caster Stuller's sheets give 0.4 (CAD) and 0.5 (cut-outs); 0.4 is the check, 0.5 the aim because polishing and plating close an opening further
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#casting_design.floors.decorative_infill.value', value: 0.25}
       - {at: 'castability:MIN_OPENING_MM', value: 0.4}

@@ -1,14 +1,11 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
 Rows in mm: A 86, B 198, C 995. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 356.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 352.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
-## fails or breaks: bench_setting (14)
+## fails or breaks: bench_setting (10)
 
-- BZ-007 bezel_wall_thickness_min: 0.45 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:8)
-- BZ-029 channel_wall_thickness_min: 1.0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:29)
-- BZ-036 pinpoint_channel_wall_min: 0.4 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:36)
 - BZ-038 channel_table_to_wall_top_offset: 0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:38)
 - BZ-041 channel_min_stone_size: 1.5 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:41)
 - CD-037 min_opening: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:37)
@@ -17,7 +14,6 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - CD-048 min_shank_thickness: 1.2 (knowledge/expert/bench_setting/rules_casting_design.csv:46)
 - PV-001 outer_border_width_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:2)
 - PV-002 bright_cut_side_allowance_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:3)
-- PV-019 bead_diameter_min_cad: 0.4 (knowledge/expert/bench_setting/rules_pave_bead.csv:15)
 - PR-023 culet_to_finger_rail_min: 0.5 (knowledge/expert/bench_setting/rules_prong_head.csv:23)
 - PR-042 head_od_minus_stone_dia: 1.2 (knowledge/expert/bench_setting/rules_prong_head.csv:38)
 
