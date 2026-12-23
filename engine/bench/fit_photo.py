@@ -1,0 +1,172 @@
+"""A form laid under its photo by its outline, and measured there in mm. No clicks.
+
+    cam = auto_camera(mesh, camera.photo_mask(cut_out))          # no camera yet: any turn, size and place
+    miss(cam, mesh, mask)                                        # {'worst_mm', 'worst', 'overlap', 'regions': ..}
+    mesh, (wide, tall) = stretch(cam, mesh, mask)                # proportions across and up the picture, put right
+    refuse(cam, mesh, mask, 0.5)                                 # raises with the region and the mm
+    head_miss(rig, outline(cam, head_px), strict=True)            # a bench.heads head against its traced outline
+
+A part is measured alone by giving its own mesh and its own outline (`outline`). One outline says nothing about depth, and
+a form may look alike from two sides: render the found camera and look. mm are read through the camera, so a camera from
+`auto_camera` takes its size from the form: fix it from a hard dimension before judging size.
+"""
+from __future__ import annotations
+
+import numpy as np
+import trimesh
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+from scipy.optimize import minimize
+from scipy.spatial.transform import Rotation
+
+from . import camera, forms
+
+LENS_MM = 2000.0          # lens distance of a camera found here
+OFF = .08                 # of a head's length: an outline further out than this means other proportions (or another animal)
+WIDTH = 800               # px: a larger photo is compared at this width
+NAMES = (('top left', 'top', 'top right'), ('left', 'middle', 'right'), ('bottom left', 'bottom', 'bottom right'))
+
+
+def shadow(cam: camera.Camera, mesh: trimesh.Trimesh, width: int | None = None) -> np.ndarray:
+    """The pixels of the photo (or of the photo shrunk to `width`) that the mesh covers."""
+    k = 1.0 if width is None else width / cam.width
+    return camera._shadow((cam.project(mesh.vertices)[0] * k)[mesh.faces], round(cam.height * k), round(cam.width * k))
+
+
+def outline(cam: camera.Camera, polygon_px) -> np.ndarray:
+    """The mask inside a traced outline, photo pixels."""
+    if len(polygon_px) < 3:
+        raise ValueError(f'an outline needs 3 points at least, got {len(polygon_px)}')
+    im = Image.new('1', (cam.width, cam.height))
+    ImageDraw.Draw(im).polygon([tuple(map(float, p)) for p in polygon_px], fill=1)
+    return np.asarray(im)
+
+
+def _shrunk(mask: np.ndarray, width: int) -> np.ndarray:
+    k = width / mask.shape[1]
+    return np.asarray(Image.fromarray(np.asarray(mask, bool)).resize((width, round(mask.shape[0] * k))))
+
+
+def _apart(a: np.ndarray, b: np.ndarray) -> float:
+    return 1.0 - (a & b).sum() / max((a | b).sum(), 1)
+
+
+def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, tries: int = 24) -> camera.Camera:
+    """The camera that lays the mesh's outline best on `mask`, searched from 60 turns. `.overlap` says how well it fits:
+    below .9 the form is not the photo's, or `stretch` is needed."""
+    mask = np.asarray(mask, bool)
+    if not mask.any():
+        raise ValueError('the photo mask is empty')
+    height, full = mask.shape
+
+    def placed(rot) -> camera.Camera:
+        """Turned by `rot`, its shadow's area and middle those of the mask."""
+        cam = camera.Camera(rot, LENS_MM, LENS_MM, full / 2, height / 2, full, height)
+        xy = cam.project(mesh.vertices)[0]
+        cam = camera.Camera(rot, LENS_MM, LENS_MM * full / 2 / max(np.ptp(xy, 0)), full / 2, height / 2, full, height)
+        have = shadow(cam, mesh, 120)
+        if not have.any():
+            raise ValueError('the form casts no shadow: it is flat towards this side')
+        small = _shrunk(mask, 120)
+        k = np.sqrt(small.sum() / have.sum())
+        have_at, want_at = (np.array(ndi.center_of_mass(m))[::-1] * full / 120 for m in (have, small))
+        middle = np.array([full / 2, height / 2])
+        cx, cy = want_at - (have_at - middle) * k
+        return camera.Camera(rot, LENS_MM, cam.focal * k, float(cx), float(cy), full, height)
+
+    def moved(cam, q) -> camera.Camera:
+        return camera.Camera(Rotation.from_rotvec(q[:3]).as_matrix() @ cam.rot, cam.dist, cam.focal * float(np.exp(q[3])),
+                             cam.cx + q[4] * full, cam.cy + q[5] * full, full, height)
+
+    def search(cam, width: int, step, rounds: int = 500) -> tuple[float, camera.Camera]:
+        want = _shrunk(mask, width)
+        got = minimize(lambda q: _apart(shadow(moved(cam, q), mesh, width), want), np.zeros(6), method='Nelder-Mead',
+                       options={'initial_simplex': np.vstack([np.zeros(6), np.diag(step)]), 'maxiter': rounds,
+                                'xatol': 1e-4, 'fatol': 1e-5})
+        return float(got.fun), moved(cam, got.x)
+
+    small = _shrunk(mask, 120)
+    starts = sorted((placed(r) for r in Rotation.create_group('I').as_matrix()),
+                    key=lambda c: _apart(shadow(c, mesh, 120), small))[:tries]
+    # a short look from many turns, the best few searched on: one outline has many near misses
+    rough = sorted((search(c, 120, (.4, .4, .4, .1, .05, .05), 150) for c in starts), key=lambda r: r[0])[:4]
+    best = min((search(c, 200, (.2, .2, .2, .05, .03, .03)) for _, c in rough), key=lambda r: r[0])[1]
+    apart, best = search(best, min(full, 500), (.05, .05, .05, .02, .01, .01))
+    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, round(1 - apart, 4))
+
+
+def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
+    """How far the mesh's outline is from the photo's, mm, in nine regions named as the picture shows them. wider_mm: the
+    form reaches beyond the photo there; narrower_mm: it falls short (98th percentile along the outline)."""
+    mask = np.asarray(mask, bool)
+    if mask.shape != (cam.height, cam.width):
+        raise ValueError(f'the mask is {mask.shape[1]}x{mask.shape[0]}, the camera {cam.width}x{cam.height}')
+    width = min(cam.width, WIDTH)
+    want, have = _shrunk(mask, width), shadow(cam, mesh, width)
+    if not want.any() or not have.any():
+        raise ValueError('nothing to compare: the photo outline or the form is outside the picture')
+    mm_px = cam.width / width / cam.px_per_mm
+    ys, xs = np.nonzero(want | have)
+    far = {}
+    for key, shape, other in (('wider_mm', have, want), ('narrower_mm', want, have)):
+        edge = shape & ~ndi.binary_erosion(shape)
+        y, x = np.nonzero(edge)
+        far[key] = (y, x, ndi.distance_transform_edt(~other)[y, x] * mm_px)
+    regions = {}
+    for row in range(3):
+        for col in range(3):
+            got = {}
+            for key, (y, x, d) in far.items():
+                here = ((np.minimum((y - ys.min()) * 3 // (np.ptp(ys) + 1), 2) == row)
+                        & (np.minimum((x - xs.min()) * 3 // (np.ptp(xs) + 1), 2) == col))
+                got[key] = round(float(np.percentile(d[here], 98)), 3) if here.any() else 0.0
+            regions[NAMES[row][col]] = got
+    worst = max(regions, key=lambda n: max(regions[n].values()))
+    return dict(worst=worst, worst_mm=max(regions[worst].values()), overlap=round(1 - _apart(want, have), 4),
+                regions=regions)
+
+
+def refuse(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray, limit_mm: float) -> dict:
+    """`miss`, raising when a region is further out than `limit_mm`."""
+    report = miss(cam, mesh, mask)
+    if report['worst_mm'] > limit_mm:
+        off = '; '.join(f'{name} {key[:-3]} by {mm:.2f} mm' for name, r in report['regions'].items()
+                        for key, mm in r.items() if mm > limit_mm)
+        raise ValueError(f"the form is {report['worst_mm']:.2f} mm off the photo's outline at the {report['worst']} "
+                         f'(limit {limit_mm:.2f} mm): {off}')
+    return report
+
+
+def stretch(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> tuple[trimesh.Trimesh, tuple[float, float]]:
+    """The mesh scaled across and up the picture (and shifted) until the outlines meet, and the two factors. Depth along
+    the lens stays. The camera must be right first: a turned camera is read as wrong proportions."""
+    mask = np.asarray(mask, bool)
+    centre = mesh.bounds.mean(0)
+    across, up = cam.rot[0], cam.rot[1]
+    d = mesh.vertices - centre
+
+    def made(q) -> trimesh.Trimesh:
+        v = (mesh.vertices + np.outer(d @ across * (np.exp(q[0]) - 1) + q[2], across)
+             + np.outer(d @ up * (np.exp(q[1]) - 1) + q[3], up))
+        return trimesh.Trimesh(v, mesh.faces, process=False)
+
+    q, size = np.zeros(4), float(np.ptp(d, axis=0).max())
+    for width, part in ((min(cam.width, 250), 1.0), (min(cam.width, WIDTH), .2)):
+        want = _shrunk(mask, width)
+        step = np.array([.15, .15, .05 * size, .05 * size]) * part
+        q = minimize(lambda q: _apart(shadow(cam, made(q), width), want), q, method='Nelder-Mead',
+                     options={'initial_simplex': np.vstack([q, q + np.diag(step)]), 'maxiter': 600, 'xatol': 1e-4,
+                              'fatol': 1e-6}).x
+    return made(q), (float(np.exp(q[0])), float(np.exp(q[1])))
+
+
+def head_miss(rig, mask: np.ndarray, strict: bool = False, step: float = .09) -> dict:
+    """A bench.heads head (`heads.fit`) against the outline of the head in its photo (`outline`), in piece mm. strict:
+    raise when it is further out than OFF of the head's length: the clicks were bent onto the photo but the proportions
+    between them are still the reference animal's."""
+    from . import heads
+    mesh = forms.mesh(heads.head(rig), step)
+    limit = OFF * rig.species.length * rig.place.scale
+    if strict:
+        return refuse(rig.cam, mesh, mask, limit)
+    return dict(miss(rig.cam, mesh, mask), limit_mm=round(limit, 3))

@@ -309,22 +309,22 @@ parts:
     rules:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
       - 'agent/CHECKLIST.md#Metal?fillet'
-    skills: [agent/skills/petals.md, agent/skills/sculpting.md]
-    tools: ['engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py']
+    skills: [agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md]
+    tools: ['engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py']
   - match: [head.figurative, relief.figurative, motif.animal, motif.human]
     stage: 2
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
-    skills: [agent/skills/sculpting.md, agent/skills/figures.md]
-    tools: ['engine/bench/clay.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py']
+    skills: [agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md]
+    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py']
   - match: [relief.repousse_style, relief.sigil, engraving.relief_cast, head.signet_table, head.dome_plate, motif.lettering]
     stage: 4
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md]
-    tools: ['engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/words.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
@@ -395,5 +395,5 @@ constructions:
   plain: {}                     # no technique of its own: the element's own entry says how
   sculpted:
     rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
-    skills: [agent/skills/sculpting.md]
-    tools: ['engine/bench/clay.py']
+    skills: [agent/skills/sculpting.md, agent/skills/blender.md]
+    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py']
