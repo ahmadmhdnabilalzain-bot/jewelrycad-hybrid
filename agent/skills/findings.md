@@ -40,7 +40,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 - It does not drape: it must be the **shape of the neck**, an oval wider than deep, the front dipping to the collarbone and
   the back rising (judgement: copy the photo's worn view). A flat circle stands off at the front and digs at the back.
 - Listed rigid collars run about 125 to 150 mm across inside (<https://www.rocklove.com/products/star-wars-x-rocklove-ahsoka-tano-collar>);
-  get the wearer's neck or a known length (14 in fits close) before building.
+  get the wearer's neck or a known length (14 in fits close, <https://www.joancee.com/size-guide.htm>) before building.
 - **Build:** the outline as a path, the section round or flat (`cad/necklaces.py`, `straps`), a hinge at one side and clasp at
   the back (`joints.hinge`, `joints.box_clasp`) or an open torque whose ends pass the neck. **Wrong:** ends that
   scratch, a gap too small to get on, a flat circle, no hinge and no flex.

@@ -37,6 +37,25 @@ def test_findings():
           'collar torque follows the neck', 'omega back lever back ear wire', 'bracelet safety clasp links move')
 
 
+def test_rare_settings():
+    for element in ('head.trellis', 'head.halo', 'head.bezel', 'head.tension', 'shank.channel'):
+        assert 'agent/skills/settings_rare.md' in brief_of('ring.solitaire', element, stones=1), element
+    found('settings_rare.md', 'fanned tapered baguettes', 'woven trellis head', 'scalloped halo',
+          'large cabochon bezel', 'invisible mystery setting', 'tension setting', 'kite trillion half moon briolette')
+
+
+def test_wearing():
+    assert 'agent/skills/wearing.md' in brief_of('earring', 'motif.flower')
+    found('wearing.md', 'how many grams can an earring weigh', 'top-heavy ring spins',
+          'room beside a wedding band', 'edges that catch cloth', 'bangle comfort on the wrist')
+
+
+def test_finish_plan():
+    assert 'agent/skills/finish_plan.md' in brief_of('ring.solitaire', 'head.prong_4', stones=1)
+    found('finish_plan.md', 'what is polished before soldering', 'order of setting stones plating and enamel',
+          'matte where no tool reaches')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
