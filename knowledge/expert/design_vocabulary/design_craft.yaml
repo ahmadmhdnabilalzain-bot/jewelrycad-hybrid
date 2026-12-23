@@ -23,28 +23,17 @@ light_on_metal:
   text: "Metal is read by its reflections. Curved polished surfaces give a moving highlight, crisp ridges and chamfers draw bright lines, deep parts stay dark and give contrast, matte or textured ground makes polished high points stand out. A flat wide polished face mirrors the room and reads blank or dirty: crown it slightly or texture it."
   basis: trade opinion, no source
   sources: [gk]
-what_makes_a_piece_look_cheap:
-  text: "Cheap-looking: thin stamped-looking sheet with no thickness at edges; mushy, soft detail and rounded-over ridges; motifs crowded with no focal point; stones uneven in size, gap or height, with much bare metal; heavy blobby claws or claws too thin to read; visible seams and steps where parts meet; unfinished or blank back; symmetry that is nearly but not quite right."
-  basis: trade opinion, no source
-  sources: [gk]
 
 # ---- sculpture: the order of carving and the anatomy -------------------------------------------------------------------
 order_of_carving_any_sculpted_form:
   text: "Order: 1 centre line, side and top profiles; 2 block the big masses (no features); 3 planes and proportions, check symmetry while the centre line is still there; 4 features as sockets and ridges; 5 eyes, nose, mouth; 6 undercuts and separation between parts; 7 texture (fur, feathers, scales) last; 8 polish and re-cut the lines polishing softened."
   sources: [ganoksin.wax_carving, gk]
-animal_head_anatomy_and_order:
-  text: "Head = skull ball + muzzle block + lower jaw; neck enters behind and below. Fix the axis and the eye line first, then eye sockets under a brow ridge, cheek bone and jaw, then eyes, nose, mouth, ears, fur last. Big cat: broad short muzzle, round skull, small round ears, eyes forward, whisker pads swell. Horse: long wedge skull, large round jaw, eyes high on the sides, flared nostrils, upright ears, mane in locks. Snake: flat triangular head, eyes on the sides, scales overlapping tailward and smaller toward nose and tail. Ram: horns as tapering spirals with cross ridges."
-  basis: trade opinion, no source
-  sources: [gk]
 human_face_proportions:
   text: "Head front view: eye line half way between crown of skull and chin; face in thirds (hairline to brow, brow to base of nose, nose to chin); space between the eyes = one eye width; mouth about one third of the way from nose to chin; ears from brow to base of nose. A starting canon; follow the photo where it differs."
   sources: [posemy.face, drawinglab.face]
 relief_depth_for_faces_and_figures:
   text: "In small relief the forms read by overlapping steps and shadow, not by true depth: separate planes by clear steps (for cast detail a foundry asks at least 0.3 mm, and recessed text no deeper than 0.5 mm), cut deeper under brow, lids, nostrils, lips and chin, and give the nearest form the greatest height. Low (bas) relief stays shallow with no undercut; high relief stands far out of the ground with undercuts; repousse is raised from behind in sheet and keeps an even wall."
   sources: [cooksongold.text_detail, gk]
-bird_wing_feather_groups:
-  text: "A wing from the leading edge back: marginal coverts, then lesser, median and greater coverts in rows like roof tiles, each row overlapping the bases of the next; then the flight feathers: tertials by the body, secondaries (rounded or square ends) on the forearm, primaries (usually pointed, longest, about 9 to 10) on the hand. Carve from the long bottom layer up; give each long feather a midrib."
-  sources: [wikipedia.covert_feather, fws.feather_glossary]
 flower_carving_order:
   text: "Centre first (stamens, stone or boss), then petal ranks from the inside out, outer ranks lower and larger, each petal cupped with a turned edge, neighbours overlapping the same way round, small differences of angle so it looks alive. Keep petal edges crisp but no thinner than the casting floor."
   basis: trade opinion, no source
@@ -57,9 +46,6 @@ drapery_fold_carving:
   text: "Folds start at tension points (shoulder, knee, clasp, gathering) and fan out from them; vary their width and depth; deep narrow valleys between soft broad ridges; the body under the cloth still shows where cloth lies on it. Block the large folds first, then the small ones."
   basis: trade opinion, no source
   sources: [gk]
-fur_mane_scale_texture:
-  text: "Fur and mane: locks that flow along the body, grouped, each lock cut with a few grooves that taper out, none finer than the 0.3 mm a foundry asks of raised or recessed detail; never even noise. Scales: overlapping forms with a middle ridge, graded in size."
-  sources: [cooksongold.text_detail, gk]
 thin_sculpted_parts:
   text: "Ears, tails, antennae, horns, tongues, leaf tips: make them as thick as the casting floors ask, round the tips, and tie a long one to the body at a second point. The casting checks decide."
   basis: trade opinion, no source

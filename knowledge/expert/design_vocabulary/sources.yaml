@@ -186,8 +186,6 @@ sources:
   ganoksin.wax_carving: {title: "Ganoksin: Carving a wax model", url: "https://www.ganoksin.com/article/carving-wax-model/", tier: A, access: snippet}
   posemy.face: {title: "Posemy.art: Face proportions guide", url: "https://posemy.art/blog/face-proportions-guide/", tier: C, access: snippet}
   drawinglab.face: {title: "University of Evansville drawing lab: The face", url: "https://drawinglab.evansville.edu/face.html", tier: B, access: snippet}
-  wikipedia.covert_feather: {title: "Wikipedia: Covert feather", url: "https://en.wikipedia.org/wiki/Covert_feather", tier: B, access: snippet}
-  fws.feather_glossary: {title: "US Fish and Wildlife Service: Feather Atlas glossary", url: "https://www.fws.gov/lab/featheratlas/glossary.html", tier: A, access: snippet}
   kalimah.non_connectors: {title: "Kalimah Center: Arabic non-connecting letters", url: "https://kalimah-center.com/non-connecting-letters/", tier: C, access: snippet}
   bentleyskinner.seal: {title: "Bentley and Skinner: seal and surface engraving on signet rings", url: "https://www.bentley-skinner.co.uk/?p=47444", tier: C, access: snippet}
   cartier.panthere: {title: "Cartier: Panthere product pages", url: "https://www.cartier.com/en-sa/jewellery/necklaces/panthere-de-cartier-necklace-paved-H7000525.html", tier: A, access: snippet}

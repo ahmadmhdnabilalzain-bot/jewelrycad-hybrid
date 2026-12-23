@@ -275,6 +275,14 @@ def test_a_brooch_is_its_own_kind_of_order():
     assert differences(reading, 'ring', (), 0), 'a brooch ordered as a ring'
 
 
+def test_an_animal_and_every_piece_bring_their_design_pages():
+    lion = {'name': 'motif.animal', 'words': 'lion head', 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+    text = brief.brief(parse(reading_of(kind='ring.figurative', elements=[lion]), 'r.yaml'))
+    assert 'agent/skills/animals.md' in text and 'agent/skills/composition.md' in text
+    plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
+    assert 'agent/skills/composition.md' in plain and 'agent/skills/animals.md' not in plain
+
+
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
 # write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
 LEFT_OUT = [
