@@ -82,6 +82,18 @@ def cut(piece: Piece, body: m3d.Manifold) -> Piece:
     return replace(piece, metal=mesh(man(piece.metal) - body))
 
 
+def ripple(piece: Piece, peak_to_trough: float) -> Piece:
+    """The outer face of the plain band waved radially, 33 waves of about 2 mm."""
+    band = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=1320)
+    v = np.array(band.vertices)
+    r = np.hypot(v[:, 0], v[:, 1])
+    out = r > 10
+    v[out, :2] *= (1 + peak_to_trough / 2 * np.sin(33 * np.arctan2(v[out, 1], v[out, 0])) / r[out])[:, None]
+    band = trimesh.Trimesh(v, band.faces)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    return replace(piece, metal=band)
+
+
 def order(piece: Piece, **change) -> Piece:
     return replace(piece, order=replace(piece.order, **change))
 
@@ -209,7 +221,11 @@ FAULTS = {
         box([2.6, 1, 1], (5.6, 0, -.4))), None),
     'free claw tip 0.10': ('pendant', lambda p: add(p, rod(.1, 1.2, (4.8, 0, 0)),
                                                   m3d.Manifold.sphere(.05, 48).translate((6, 0, 0))), None),
-    **{f'bore leaves a {w:g} mm wall': ('pendant', lambda p, w=w: bored(p, w), None) for w in (.38, .15)},
+    # 0.38 under a face nothing wears is over the plate floor (0.25), so it is no fault; a ring's worn wall is
+    # final_check.check_wall's (test_declared_wall)
+    'bore leaves a 0.15 mm wall': ('pendant', lambda p: bored(p, .15), None),
+    # OPEN, owner 06 (cad freeform): the sign-off passes these
+    **{f'open: ripple {a:g} mm on a plain band': ('ring', lambda p, a=a: ripple(p, a), None) for a in (.05, .1, .2)},
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
     'self-overlap (two shells)': ('pendant', lambda p: replace(p, metal=trimesh.util.concatenate(
         [p.metal, mesh(box([3, 3, 3], (4.5, 3, 0)))])), None),
