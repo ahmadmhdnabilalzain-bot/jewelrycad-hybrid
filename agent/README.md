@@ -42,7 +42,10 @@ finished and why. Nobody has to
 be there. The same command again goes on where a stopped machine was. To find out why something happened, read
 `log/talk_N.jsonl` from the top: every message, with the minute and the dollars.
 
-Settings are listed in `engine/jeweller/model.py`; `TRIPO_API_KEY` lets it buy rough forms for sculpted parts
+Settings are listed in `engine/jeweller/model.py`; `JEWELLER_SHAPE_MAP=1` (off by default) lets it read the shape of the
+visible side from the photo with Google's image model ([shape_map.md](skills/shape_map.md), `engine/bench/shape_map.py`;
+key `GEMINI_API_KEY` on the runner). It sends the customer's photo to Google: the privacy page must name Google first.
+ `TRIPO_API_KEY` lets it buy rough forms for sculpted parts
 (`engine/jeweller/form.py`), which stay in the job folder. Not yet known: whether a rented container allows the sandbox
 (`machine` tells); if it does not, the agent does not run there.
 
