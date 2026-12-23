@@ -8,7 +8,8 @@ Unicode bidirectional algorithm (python-bidi) orders runs of different direction
 forms, the ligatures and the places of the marks. Each run is drawn in a font that has its script (FONTS). A character
 the font does not have raises LetteringError with the character and the font: never an empty box.
 
-Lengths are in cap heights: the height of the font's own H is 1, the baseline is y = 0.
+Lengths are in cap heights: the height of the font's own H is 1, the baseline is y = 0. In the Arabic fonts the
+alif fixes the unit instead, so one letter height gives an alif of the same height in every script.
 """
 from __future__ import annotations
 
@@ -35,13 +36,21 @@ class Font:
     """One vendored font file (engine/fonts/README.md has the licences) and the weight a variable font is set to."""
     file: str
     weight: int | None = None
+    arabic: bool = False
+    pull: float = 0.5       # how far a cut-out plate may move its pieces together, × the letter height
+    least: tuple[float, float] = (0.0, 0.0)     # the smallest letter height: cut out, raised or engraved
 
 
 FONTS = {
     "script": Font("Pacifico-Regular.ttf"),
-    "naskh": Font("NotoNaskhArabic.ttf", 700),      # Arabic, with a bold Latin serif of the same project
+    "naskh": Font("NotoNaskhArabic.ttf", 700, True),     # Arabic, with a bold Latin serif of the same project
+    # their letters and dots stack and cascade: moved far, they slide into each other and the word stops being the script
+    "kufic": Font("ReemKufi.ttf", 700, True, 0.1),
+    "ruqah": Font("ArefRuqaa-Bold.ttf", arabic=True, pull=0.1),
+    # its tapered tails measure under the stroke floor in smaller letters
+    "nastaliq": Font("NotoNastaliqUrdu.ttf", 700, True, 0.1, (9.0, 4.5)),
 }
-ARABIC_FONT = "naskh"
+ARABIC_FONT = "naskh"       # for the Arabic of a text whose font is a Latin one
 
 
 @dataclass(frozen=True)
@@ -139,14 +148,17 @@ def runs(text: str) -> list[Run]:
 
 @lru_cache(maxsize=None)
 def _hb_font(name: str) -> tuple[hb.Font, float]:
-    """The font and its cap height in font units."""
+    """The font and its unit of length in font units: the cap height, or for Arabic fonts the alif scaled to naskh."""
     if name not in FONTS:
         raise LetteringError(f"lettering, font: {name!r} is not one of {sorted(FONTS)}")
     spec = FONTS[name]
     font = hb.Font(hb.Face(hb.Blob.from_file_path(str(FONT_DIR / spec.file))))
     if spec.weight:
         font.set_variations({"wght": spec.weight})
-    return font, float(_glyph_outline(font, font.get_nominal_glyph(ord("H"))).bounds()[3])
+    if not spec.arabic or name == ARABIC_FONT:
+        return font, float(_glyph_outline(font, font.get_nominal_glyph(ord("H"))).bounds()[3])
+    naskh, cap = _hb_font(ARABIC_FONT)
+    return font, _alif(font) * cap / _alif(naskh)
 
 
 class _Pen:
@@ -194,6 +206,18 @@ def _glyph_outline(font: hb.Font, gid: int) -> m3d.CrossSection:
     font.draw_glyph(gid, _DRAW, pen)
     rings = [np.asarray(c, float) for c in pen.contours if len(c) >= 3]
     return m3d.CrossSection(rings, m3d.FillRule.NonZero) if rings else m3d.CrossSection()
+
+
+def _alif(font: hb.Font) -> float:
+    """The height of an isolated alif as shaped: some fonts keep nothing at its nominal glyph."""
+    buf = hb.Buffer()
+    buf.add_str("\u0627")
+    buf.guess_segment_properties()
+    hb.shape(font, buf)
+    boxes = np.array([_glyph_outline(font, i.codepoint).translate((0, p.y_offset)).bounds()
+                      for i, p in zip(buf.glyph_infos, buf.glyph_positions)])
+    boxes = boxes[np.isfinite(boxes).all(1)]
+    return float(boxes[:, 3].max() - boxes[:, 1].min())
 
 
 def _shape_run(text: str, run: Run, name: str, x: float) -> tuple[list[Glyph], float]:
@@ -244,14 +268,15 @@ def _pieces(text: str, glyphs: list[Glyph], breaks: set[int]) -> list[Piece]:
 
 
 @lru_cache(maxsize=256)
-def shape(text: str, latin: str = "naskh") -> Word:
-    """The text set on one line: Arabic in ARABIC_FONT, everything else in the font `latin`."""
+def shape(text: str, font: str = "naskh") -> Word:
+    """The text set on one line in `font`; a Latin font leaves the Arabic to ARABIC_FONT."""
     text = normal(text).strip()
     if not text:
         raise LetteringError("lettering, text: it is empty")
+    arabic = font if font in FONTS and FONTS[font].arabic else ARABIC_FONT
     glyphs, x, order = [], 0.0, runs(text)
     for run in order:
-        more, x = _shape_run(text, run, ARABIC_FONT if run.arabic else latin, x)
+        more, x = _shape_run(text, run, arabic if run.arabic else font, x)
         glyphs += more
     if not glyphs:
         raise LetteringError(f"lettering, glyphs of {text!r}: nothing to draw")

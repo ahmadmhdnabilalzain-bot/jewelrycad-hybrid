@@ -17,7 +17,8 @@ How a word becomes metal:
 5. **Read back.** Rays along the chart's normal measure the finished mesh; its strokes must be the target word's, whole
    and piece by piece (surface_detail.ink_match). The target is set again from the text, so another word never passes.
 
-Lengths are mm. Letter height is the height of a capital H. Plates lie in the XZ plane and face -Y (the pendant frame);
+Lengths are mm. Letter height is the height of a capital H (in an Arabic font it fixes the alif, the same in every
+script). Plates lie in the XZ plane and face -Y (the pendant frame);
 rings have the finger axis Y and the word at the top, +Z (the ring frame).
 """
 from __future__ import annotations
@@ -62,7 +63,6 @@ GAUGES = {
 DOT_JOINT = _PIERCED["bridge"]                          # the width of the joint that holds a dot or an accent, and
 JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # of one between letters: it carries the chain
 OVERLAP = 0.2           # how far neighbouring letters of a cut-out plate run into each other
-PULL = 0.5              # letters are pushed together by at most this × the letter height
 WORD_SPACE = 0.3        # the space left between two words of a cut-out plate, × the letter height
 EYE_HOLE_R = 0.9        # a 1.8 hole passes a jump ring of 1.0 wire
 EYE_WALL = 0.7          # metal round it, above the pierced bridge's 0.6
@@ -79,9 +79,10 @@ READ_WHOLE, READ_PIECE = 0.8, 0.6   # overlap (IoU) with the target, of the word
 class Style:
     """What the letters are set with; the same style and text always give the same strokes."""
     mode: str           # a key of GAUGES
-    font: str           # a key of text_shape.FONTS: the Latin letters
+    font: str           # a key of text_shape.FONTS: the script; a Latin one leaves Arabic in naskh
     height: float
     stroke: float
+    mirror: bool = False    # a seal: cut back to front, so that its impression reads
 
 
 @dataclass
@@ -234,7 +235,10 @@ def _columns(pieces: list[_Raster], style: Style, text: str) -> list[int]:
             touch = _clear(body, p.body, 0.0) - OVERLAP / PITCH
             if k and _words_meet(text, pieces[k - 1], p):
                 touch += WORD_SPACE * style.height / PITCH
-            at = max(free, touch, natural - PULL * style.height / PITCH)
+            pull = TS.FONTS[style.font].pull
+            if pull < 0.5:      # a stacked script: what the font lays over its neighbour is not pushed off it
+                touch = min(touch, natural)
+            at = max(free, touch, natural - pull * style.height / PITCH)
         else:
             at = max(natural, _clear(np.maximum(body, marks), p.mask, web))
         at = int(round(at)) if k else p.col
@@ -355,6 +359,9 @@ def set_strokes(text: str, style: Style) -> Strokes:
         joints = _joints(split, links) & ~letters & ~eyes
         joints |= _filled_slits(letters | joints, GAUGES["cut_out"].eye) & ~eyes
     i, j = np.nonzero(letters)
+    if style.mirror:
+        masks, joints = [m[:, ::-1] for m in masks], joints[:, ::-1]
+        split, j = [(b[:, ::-1], m[:, ::-1]) for b, m in split], letters.shape[1] - 1 - j
     middle = np.array([j.min() + j.max() + 1, i.min() + i.max() + 1]) / 2 * PITCH
     size = np.array(letters.shape[::-1]) - 0.5      # half a cell less: Grid rounds the count up
     return Strokes(word.text, SD.Grid(-middle, -middle + size * PITCH, PITCH),
@@ -380,9 +387,24 @@ def _with_bails(s: Strokes) -> Strokes:
     U, V = s.grid.centres()
     u0, u1 = U[metal].min(), U[metal].max()
     ends = [s.bodies & (U < U[s.bodies].min() + 2.0), s.bodies & (U > U[s.bodies].max() - 2.0)]
-    level = max(min(V[e].max() for e in ends) - EYE_WALL, float(V[metal].mean()) + 0.5)
+    lowest = float(V[metal].mean()) + 0.5       # the eyes stand above the centre of mass
+    level = max(min(V[e].max() for e in ends) - EYE_WALL, lowest)
     holes, rings, centres = np.zeros_like(metal), np.zeros_like(metal), []
     outer = EYE_HOLE_R + EYE_WALL
+
+    def inward(side, edge, v):
+        """How far an eye at height v comes in from outside the word until it touches metal."""
+        rows = np.abs(V[:, 0] - v) < outer - OVERLAP
+        reach = np.sqrt((outer - OVERLAP) ** 2 - (V[rows, 0] - v) ** 2)
+        line, inked = U[0], metal[rows]
+        ink = np.where(inked.any(1), (np.where(inked, side * line, -np.inf).max(1)) + reach, -np.inf)
+        return side * edge + outer - float(ink.max())
+
+    def worst(v):
+        return max(inward(-1, u0, v), inward(1, u1, v))
+
+    if worst(level) > outer:    # a cascading word: at that height an eye would end up inside it
+        level = min(np.arange(lowest, V[metal].max(), 0.25), key=worst, default=level)
     for side, edge in ((-1, u0), (1, u1)):
         u = edge + side * outer
         while not (metal & (np.hypot(U - u, V - level) < outer - OVERLAP)).any():    # inwards until it touches
@@ -454,11 +476,15 @@ def _held(metal: np.ndarray, width: float, what: str) -> None:
         raise LetteringError(f"lettering, joints of {what}: {n} parts hang together by necks under {width:.2f} mm")
 
 
-def _style(mode: str, font: str, height: float, stroke: float | None) -> Style:
+def _style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
     floor = GAUGES[mode].stroke
     if stroke is not None and stroke < floor:
         raise LetteringError(f"lettering, stroke width: {stroke:.2f} is under the {mode} floor of {floor:.2f}")
-    return Style(mode, font, float(height), float(stroke or floor))
+    least = TS.FONTS[font].least[mode != "cut_out"] if font in TS.FONTS else 0.0
+    if height < least:
+        raise LetteringError(f"lettering, letter height: {height:.2f} is under the {least:.1f} that {font} needs for "
+                             f"its tapered strokes")
+    return Style(mode, font, float(height), float(stroke or floor), mirror)
 
 
 def _report(p: LetteredPiece) -> LetteredPiece:
@@ -514,10 +540,10 @@ def _apply(plain: m3d.Manifold, chart, top: float, thickness: float, strokes: St
     return _one_body(plain - _slab(chart, strokes.grid, d2, top - depth, top + 0.5, 0.1), what), depth
 
 
-def _surface_style(mode: str, font: str, height: float, stroke: float | None) -> Style:
+def _surface_style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
     if mode not in ("raised", "engraved"):
         raise LetteringError(f"lettering, mode: {mode!r} is not raised or engraved")
-    return _style(mode, font, height, stroke)
+    return _style(mode, font, height, stroke, mirror)
 
 
 def _ink_size(strokes: Strokes) -> np.ndarray:
@@ -527,9 +553,9 @@ def _ink_size(strokes: Strokes) -> np.ndarray:
 
 
 def lettered_plate(text: str, mode: str, height: float = 4.0, thickness: float = 1.5, font: str = "naskh",
-                   stroke: float | None = None) -> LetteredPiece:
-    """A bar pendant with the word raised or engraved on it and a bail eye at each end."""
-    style = _surface_style(mode, font, height, stroke)
+                   stroke: float | None = None, mirror: bool = False) -> LetteredPiece:
+    """A bar pendant with the word raised or engraved on it and a bail eye at each end. mirror: a seal."""
+    style = _surface_style(mode, font, height, stroke, mirror)
     strokes = set_strokes(text, style)
     a, b = (float(x) for x in _ink_size(strokes) / 2 + 2 * MARGIN)
     x = a + EYE_HOLE_R
