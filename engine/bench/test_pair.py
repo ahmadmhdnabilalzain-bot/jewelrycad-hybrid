@@ -94,6 +94,17 @@ def test_each_earring_has_its_own_tilt():
         assert min(wide) > 9.1, wide                     # both are 9.6 mm discs: the narrow one is only seen turned
 
 
+def test_a_lean_and_a_turn_can_be_given_and_nothing_else_is_guessed():
+    from bench import pair
+    assert pair._tilt({'tilt_deg': [20, -44]}, (900, 500)) == (20.0, -44.0)
+    try:
+        pair._tilt({'ring': []}, (900, 500))
+    except ValueError as e:
+        assert 'round' in str(e) and 'tilt_deg' in str(e), e
+    else:
+        raise AssertionError('an unknown camera mark passed')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

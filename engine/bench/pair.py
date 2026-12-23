@@ -50,8 +50,11 @@ def _centre(m: np.ndarray) -> tuple[float, float]:
 def _tilt(marks: dict, size) -> tuple:
     if not marks:
         return (0.0, 0.0)
+    if 'tilt_deg' in marks:                                        # [leaning to the photo's foot, then turned], as camera.facing
+        return tuple(float(v) for v in marks['tilt_deg'])
     if 'round' not in marks:
-        raise ValueError(f'camera: an earring\'s side takes `round:` (the outline of something round in its face), got {sorted(marks)}')
+        raise ValueError('camera: an earring\'s side takes `round:` (the outline of something round in its face) or '
+                         f'`tilt_deg: [lean, turn]`, got {sorted(marks)}')
     return flat_camera.tilts_from_round(size, marks['round'], nearer_px=marks.get('nearer'))[0]
 
 
