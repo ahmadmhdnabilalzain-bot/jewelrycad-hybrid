@@ -298,7 +298,7 @@ ops:
       repeat_not_scale: {value: true, src: [CONV, G_NONRING], basis: measured, note: "line bracelets repeat identical links, never scale"}
       polar_fold_doubling: {value: "2:1 (12 -> 24)", src: [G_FIG], basis: measured}
     impl: "numpy frames along the curve -> m3d.Manifold.transform(affine 3x4) per copy -> batch union (or keep as separate bodies for multi-part pieces)"
-    module: engine/layout.py
+    module: null  # no engine function does this
 
   flow_along_surface:
     what: Wrap a flat-designed pattern (engraving, pave field, lattice, text) around a shank.
@@ -311,7 +311,7 @@ ops:
       rigid_for_settings: {value: true, src: [MCNEEL_FLOW_RIGID], basis: standard, note: "stones / prongs / seats must be placed rigidly (orient), never flowed (they would distort)"}
       push_into_base: {value: 0.05, unit: mm, src: [MCNEEL_FLOW_GAPS], basis: engine, note: "embed flowed parts slightly so the union does not fail on tangent gaps"}
     impl: "m3d: build pattern flat in (u along arc, v along finger axis, w = height) -> Manifold.refine_to_length(0.2) -> Manifold.warp(f) with f(u,v,w) = ((R+w)*sin(u/R), v, (R+w)*cos(u/R)) for a cylinder of radius R = ID/2 + t; for a lofted shank use the shank's section law R(u), t(u). Rigid parts: place by frame only"
-    module: engine/layout.py
+    module: null  # no engine function does this
 
   # ===================================================================== SIGNET / SPECIAL
   signet_builder:
