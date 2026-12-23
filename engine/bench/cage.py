@@ -862,6 +862,26 @@ def fit(cage: Cage, views, reference: trimesh.Trimesh | None = None, within: flo
     return fitted, report
 
 
+def measure(cage: Cage, reference: trimesh.Trimesh, towards=None) -> dict[str, tuple[float, float]]:
+    """(rms, worst) mm from each part of the cage's surface to a reference file, and as 'file' from the reference back
+    to the cage: what it has and the cage does not reach. For practice and judging only, never to build from. Cut the
+    reference to the form first; `towards` keeps the side of both that faces that way (a relief has no back)."""
+    poly, matrix = cage.surface(FIT_LEVEL)
+    P = np.asarray(matrix @ cage.V)
+    mesh, names = poly.to_trimesh(), cage.labels(matrix)
+    theirs, face = trimesh.sample.sample_surface_even(reference, len(P), seed=0)
+    mine, keep = theirs, np.ones(len(P), bool)
+    if towards is not None:
+        t = np.asarray(towards, float) / np.linalg.norm(towards)
+        keep = S.poly_normals(P, poly.F)[0] @ t > 0
+        mine = theirs[reference.face_normals[face] @ t > 0]
+    said = lambda d: (float(np.sqrt(np.mean(d * d))), float(d.max()))
+    d = trimesh.proximity.closest_point(reference, P)[1]
+    out = {str(n): said(d[keep & (names == n)]) for n in np.unique(names[keep])}
+    out['file'] = said(trimesh.proximity.closest_point(mesh, mine)[1])
+    return out
+
+
 def _surface_faces(cage: Cage, it: int) -> np.ndarray:
     """The fitted level's faces (they do not change while points move)."""
     if it == 0 or not hasattr(cage, '_faces'):

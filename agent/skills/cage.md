@@ -82,3 +82,21 @@ Cut features before moving anything into them; two features do not share faces. 
   (`bench.chase`, `bench.blender`).
 - **The delivered solid is full.** Hollow it before casting if it is heavy.
 - Proof on a museum piece, with its numbers and limits: `analysis/cage_proof/README.md`.
+
+## Before you cut features (learned on a real head)
+
+- **Find the faces first.** `cols` counts round the ring from `up`; which columns a photo sees depends on its camera.
+  Lay the loops over the photo and read them off: `cam.project(c.V[c.loop('brow')])[0]` gives each column's pixel.
+- After a feature, check its loop against its trace: `c.curve(name, towards=cam)[0]` projected. Over about 1 mm off, or
+  shorter than the trace, means wrong columns or wrong rings, and the fit will not repair it.
+- Give neighbouring features a column between them. Crowded ones are refused as thin at the wall check.
+- A line that runs across the columns cannot be followed at `around=16`: place it, do not trace it.
+- The features are a base form: locks, scales, teeth and punching are chased on top (`sculpting.md`), not caged.
+- Sides that differ: `mirror=None`, each side gets its own features.
+
+## Against a file (practice and judging only)
+
+`cage.measure(fitted, reference, towards=(0, 1, 0))` gives (rms, worst) mm per part, from the cage to the file, and as
+`file` from the file back to the cage. Cut the file to the form first and put it in mm and in the cage's frame; `towards`
+keeps the visible side of a relief. **Read `file` too:** a flat cage on the plate under a relief scores well on every
+part. Nothing of the file goes into a delivered part.

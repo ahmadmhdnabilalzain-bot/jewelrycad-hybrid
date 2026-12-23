@@ -339,6 +339,27 @@ def test_the_pages_example_runs():
     assert isinstance(seen['camera_of'](None), Camera)
 
 
+def test_measured_against_a_file_in_mm_per_part():
+    truth = skull()
+    reference = truth.mesh(step=.3)
+    same = G.measure(truth, reference)
+    assert set(same) == set(truth.part) | {'file'} and max(worst for _, worst in same.values()) < .05, same
+    wrong = skull()
+    wrong.move('brow', (0, 1.0, 0))
+    said = G.measure(wrong, reference)
+    assert said['brow'][1] > .6 and said['neck'][1] < .1, said
+    assert said['file'][1] > .6, said                     # and the file has skin the cage does not reach
+
+
+def test_measure_looks_only_at_the_side_that_is_given():
+    reference = skull().mesh(step=.3)
+    top = reference.submesh([reference.face_normals[:, 1] > .2], append=True)
+    assert G.measure(skull(), top)['neck'][1] > 1.0       # the underside has no file under it
+    assert G.measure(skull(), reference, towards=(0, 1, 0))['neck'][1] < .05
+    cut = reference.submesh([reference.face_normals[:, 1] > -.3], append=True)     # holds all of the upper side
+    assert G.measure(skull(), cut, towards=(0, 1, 0))['neck'][1] < .05
+
+
 def main():
     import time
     tests = [v for k, v in globals().items() if k.startswith('test_')]
