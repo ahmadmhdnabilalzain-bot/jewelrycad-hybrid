@@ -34,6 +34,7 @@ BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
 OUTSIDE = 'not in the vocabulary'
 ROLES = ('main', 'minor')
 LONGEST_FIELD = 200
+MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
 OPTIONAL = ('questions',)
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
@@ -148,16 +149,23 @@ def _element(given, where: str) -> Element:
                    _whole(f.get('stones', 0), 0, where, 'stones'), **_answers(f, where))
 
 
+def _not_too_many(items: list, what: str, source: str) -> None:
+    if len(items) > MOST[what]:
+        raise ReadingError(f'{source}: {len(items)} {what}, at most {MOST[what]}')
+
+
 def parse(data, source: str) -> Reading:
     f = _fields(data, REQUIRED, OPTIONAL, source)
     kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
     if not isinstance(f['elements'], list) or not f['elements']:
         raise ReadingError(f'{source}: elements must be a list with at least one element')
+    _not_too_many(f['elements'], 'elements', source)
     elements = tuple(_element(e, f'{source}: element {n} ({e.get("name", "?") if isinstance(e, dict) else "?"})')
                      for n, e in enumerate(f['elements'], 1))
     questions = f.get('questions') or []
     if not isinstance(questions, list):
         raise ReadingError(f'{source}: questions must be a list')
+    _not_too_many(questions, 'questions', source)
     worn, metal, size = (_scalar(f[k], source, k) for k in ('worn', 'metal', 'size'))
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions))
 

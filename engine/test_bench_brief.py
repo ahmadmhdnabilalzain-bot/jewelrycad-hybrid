@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
-from bench import brief, finished, refs, vocabulary
+from bench import brief, brief_page, finished, refs, vocabulary
 from bench.know import ROOT
 from bench.reading import (
     Element,
@@ -132,7 +132,7 @@ def test_the_ten_readings_give_briefs():
             assert part in text, f'{path.name}: no {part}'
         for element in reading.elements:
             assert element.said in text, f'{path.name}: {element.said}'
-        assert len(text) < 30_000, f'{path.name}: {len(text)} characters is more than a brief'
+        assert len(text) < brief_page.LIMIT, f'{path.name}: {len(text)} characters is more than a brief'
 
 
 def test_an_element_with_nothing_behind_it_is_a_gap():
