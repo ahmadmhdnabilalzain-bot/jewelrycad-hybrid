@@ -496,6 +496,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert big["sweep_px"] == 384, big.get("sweep_px")
         # the hero's paper is drawn finer: its faint mirror of the piece is seen full size
         assert R.PRESETS["final"]["sweep_px"] == 768 and "sweep_px" not in R.PRESETS["catalogue"]
+        # every customer picture at the sample count that fits the time (RJ-01): 3000 px or more, 16 samples
+        assert [R.PRESETS[n]["samples"] for n in ("final", "catalogue")] == [16, 16]
         R.PRESETS["smoke_hero"] = {**R.PRESETS["smoke"], "size": 512, "sweep_px": 256}
         fine = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_hero", views=["hero"],
                                     name="smoke_hero", studio="matrix"), tmp / "smoke_hero")["views"][0]

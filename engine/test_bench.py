@@ -159,6 +159,18 @@ def test_a_carved_crest_stays_crisp_where_a_round_wire_blurs():
     assert turns[0] < 30 and turns[1] > 45, turns
 
 
+def test_a_tapering_wire_that_curls_back_has_no_step_in_it():
+    """Two arms of one wire, of different width: the surface between them may not jump from one arm to the other."""
+    curl = wires.Wire('curl', [(0, 0), (1.2, 0), (2, .35), (2, .9), (1.2, 1.0), (.4, .8)],
+                      width=list(np.linspace(.8, .4, 6)), height=.6)
+    paths = curl.paths(trace.Flat())
+    at = np.stack(np.meshgrid(np.arange(0, 2.5, .01), np.arange(-.4, 1.4, .01), [0.0, .15], indexing='ij'), -1)
+    d = wires._field(at.reshape(-1, 3), paths, None, .04, .04).reshape(at.shape[:3])
+    by = np.abs(d[:-1, :-1]) < .05
+    slope = max(np.abs(np.diff(d, axis=0))[:, :-1][by].max(), np.abs(np.diff(d, axis=1))[:-1][by].max()) / .01
+    assert slope < 2, slope
+
+
 def test_a_ridge_askew_to_the_grid_has_no_saw_teeth():
     """A straight crest at 27 degrees to the grid: its top is one line, so it stands as high in every cut across it."""
     way = np.array([np.cos(np.radians(27)), np.sin(np.radians(27))])

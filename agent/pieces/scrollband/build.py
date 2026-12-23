@@ -26,9 +26,12 @@ from bench.live import Part
 from bench.piece import Piece
 from final_check import ReadStones
 
-BORE = camera_fit.BORE
+BORE = camera_fit.BORE         # the size the photo was traced at
+ORDERED = 18.9                  # mm, the ordered finger size; no size in the photo, so the order gives it
+K = ORDERED / BORE              # everything traced is scaled by this: the photo fixes proportions, the order the size
 WIDTH = 9.5                     # mm, read by the camera fit
-FIELD_T, RAIL_T, GROOVE_T = 1.15, 1.35, 1.0   # mm over the bore; floor 1.0 (castability: shank)
+FIELD_T, RAIL_T, GROOVE_T = 1.0 / K, 1.35 / K, 0.9 / K   # mm over the bore, as delivered: a 0.8 to 1.1 mm band
+COMFORT = 0.5 / K               # mm the finger face is domed: none at the middle, this much at the edges
 RAIL_FROM, FIELD_TO = 3.15, 2.85              # mm from the middle: the rail's inner edge, the field's edge
 CHAMFER = 0.18                  # mm on the rails' outer and inner corners
 FIELD = trace.Finger(BORE / 2 + FIELD_T)
@@ -106,6 +109,13 @@ def rail_band():
     return manifold3d.CrossSection([outline]).revolve(BAND_SEGMENTS).rotate((90, 0, 0))
 
 
+def finger_face():
+    """The hole, cut last, with a comfort fit: a finger face domed across the width."""
+    v = np.linspace(-WIDTH / 2 - 0.5, WIDTH / 2 + 0.5, 81)
+    outline = [(0.0, v[0])] + [(BORE / 2 + COMFORT * (2 * x / WIDTH) ** 2, x) for x in v] + [(0.0, v[-1])]
+    return manifold3d.CrossSection([outline]).revolve(BAND_SEGMENTS).rotate((90, 0, 0))
+
+
 def _wire(name: str, traced, offset: float, flip_s: bool = False, flip_v: bool = False) -> list[wires.Wire]:
     """A traced blade and, when it is wide enough to show one, its midrib."""
     points, width = traced
@@ -157,8 +167,8 @@ def stones(settings) -> list[export.Stone]:
     out = []
     for st in settings:
         seat = turn() @ st.stones[0][1]
-        centre = seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE)
-        out.append(export.Stone('round', (STONE,), tuple(centre), tuple(seat[:3, 2]), 'prong', tuple(seat[:3, 0]),
+        centre = (seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE)) * K
+        out.append(export.Stone('round', (STONE * K,), tuple(centre), tuple(seat[:3, 2]), 'prong', tuple(seat[:3, 0]),
                                 material='sapphire'))
     return out
 
@@ -168,9 +178,10 @@ def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     settings = stations()
     metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
     man = seats.apply_settings(metal, settings, max_faces=None)
-    man = solids.only_body(man - wires.finger_hole(BORE), 'scrollband')
+    man = solids.only_body(man - finger_face(), 'scrollband')
     mesh = seats.manifold_to_trimesh(man)
     mesh.apply_transform(turn())
+    mesh.apply_scale(K)
     return mesh, stones(settings)
 
 
@@ -181,7 +192,7 @@ LOOK_STEP = 0.10                # mm, the carving while its shapes are being cha
 
 def _placed(solid):
     """Turned to the photo's place, the finger hole cut."""
-    return (solid - wires.finger_hole(BORE)).rotate((0, np.degrees(PHOTO_S0 / FIELD.r), 0))
+    return (solid - finger_face()).rotate((0, np.degrees(PHOTO_S0 / FIELD.r), 0)).scale((K, K, K))
 
 
 def _rail_slabs():
@@ -245,16 +256,20 @@ def parts(photo) -> list[Part]:
             Part('fleur', fleur_part, LOOK_STEP), Part('stations', stations_part), Part('stones', stones_part)]
 
 
+def sized(cam: camera.Camera) -> camera.Camera:
+    """The traced camera for the piece at the ordered size: the same picture from K times the distance."""
+    return replace(cam, dist=cam.dist * K)
+
+
 def camera_of(photo) -> camera.Camera:
-    return camera.Camera.load(Path(__file__).with_name('camera.json'))
+    return sized(camera.Camera.load(Path(__file__).with_name('camera.json')))
 
 
 def build(photo) -> Piece:
     """The exam's contract: the camera fitted to this photo is kept beside this file (camera_fit.py)."""
     metal, gems = castings()
-    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='scrollband')
-    return Piece(metal, gems, order, camera.Camera.load(Path(__file__).with_name('camera.json')),
-                 [ReadStones('accent', 'round', REPEATS, STONE)])
+    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=ORDERED, design='scrollband')
+    return Piece(metal, gems, order, camera_of(photo), [ReadStones('accent', 'round', REPEATS, STONE * K)])
 
 def main(photo: str, out: str, step: str = str(STEP)) -> int:
     out = Path(out)
@@ -263,11 +278,12 @@ def main(photo: str, out: str, step: str = str(STEP)) -> int:
     if cam is None:
         camera_fit.main(photo, str(out))
         cam = camera.Camera.load(out / 'camera.json')
+    cam = sized(cam)
     metal, gems = castings(float(step))
     over = look.outline(photo, cam, metal)
     over['image'].save(out / 'outline.png')
-    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='scrollband')
-    rep = checklist.sign_off(metal, gems, order, out, photo_stones=[ReadStones('accent', 'round', REPEATS, STONE)])
+    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=ORDERED, design='scrollband')
+    rep = checklist.sign_off(metal, gems, order, out, photo_stones=[ReadStones('accent', 'round', REPEATS, STONE * K)])
     rep['outline_overlap'] = over['overlap']
     print('outline', over['overlap'], '| grams', rep['grams'], '| faces', rep['faces'], '| castable', rep['castable'],
           '| failing', rep['failing'], '| notes', rep['notes'])

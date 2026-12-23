@@ -164,6 +164,19 @@ findings:
       a guard on groove depth before and after the finish. Test: the 0.05 mm plate keeps 90%.
     minutes_saved: 0
     effort: M
+  - id: FIX27-FINISH-TIME
+    severity: P3
+    state: closed
+    title: Old path, finish.apply took 694 s on E1; finish.wall_thickness is 69 % of it (466 s).
+    where: engine/finish.py
+    evidence: >
+      Profile of one run; the same face count at 72903595 and no commit found that made it slower. Inside the old
+      path's limit, and the old finish path retires after the switch.
+    effect: None on the agent path, which does not call finish.apply.
+    fix: "old path: not changed."
+    minutes_saved: 0
+    effort: S
+
 earlier:
   SURFACE-12: [partly, "called for customer jobs at engine/job.py:2381-2383; no reader implements read_detail (SF-02)"]
   SURFACE-13: [fixed, "engine/fine_detail.py:309-312 measures per mode; engine/test_fine_detail.py:53-60"]
@@ -186,11 +199,13 @@ status:
   SF-09: [fixed, 6be5001, test_fine_detail.py test_what_the_reading_does_not_list_stays]
   SF-10: [not_worth, "a limit of the retired mesh path, not reached by the agent: lines under the 0.3 mm casting floor lose up to a third of their depth in that polish; 949a983 pins that a floor-width groove keeps its depth"]
 open_items:
-  - what: round leaf blades, flat cuts wanted on the scrollband (edge crispness 0.879, the designers' files 1.00)
-    needs: "carved blades with flat cuts and cupping in place of round tops (radius about 0.2 mm cannot read crisp); rails and stations already read 0.99 to 1.00"
+  - what: round leaf blades, flat cuts wanted (scrollband edge crispness 0.878, the designers' files 1.00)
+    needs: "the scrollband's blades are round-section wires. bench.foliage.Blade already cuts a face with midrib, flutes and rolled edge but lies flat: rebuild the leaves with it (or B's crest-led locks) and wrap them on the band. Not tried, so not known to reach 1.00"
     owner: B, after the locks
-  - what: nicks where creases meet on a wires solid with a crest (scrollband wing, step 0.04, blend 0.04)
-    size: "12 places of 605,720 faces stand over 0.02 mm off the true surface; deepest 0.055 mm; largest 0.017 mm2, 0.062 mm2 in all (663 places and 1.54 mm2 before the mend). Deepest at (-7.67, -2.23, 8.17) mm"
-    seen_by: "not the 0.40 mm2 blemish check: it grades only rebuilds from a sketch, and each place is far under 0.40 mm2"
-    needs: "not mended: turning edges and re-projecting points left 7 to 11 places, up to 0.047 mm at best; likely needs a finer grid where creases join"
-    owner: B, after the locks
+  - what: nick finding by measurement is partial
+    size: "planted pits 0.2 to 0.45 mm wide caught 5 to 12 in 12, 0.6 mm wide 0 to 7; none wider; none touching a designed edge. On the scrollband nearly every side lies by sharp detail"
+    needs: "the sheet's line 'nicks not judged by measuring on: ..' stays open until a judge has looked at those sides on the metal at 1000 px or more. Damage by later cuts could be found by comparing with the mesh before them; not built"
+    owner: the judge
+  - what: writing on the photo is found only by the agent's eyes (reading.yaml writing)
+    needs: "nothing recognises letters; 'no' from a careless look passes a word over"
+    owner: B

@@ -1523,6 +1523,30 @@ def _render_saved(job_dir, step) -> dict:
     return rec
 
 
+def written_gate(stl, gems, scale=1.0) -> dict:
+    """The last reading, of the file itself: the STL as written, loaded again, every stone against that metal (held,
+    seated, pavé beads, stones apart). -> {'sha256': of the bytes judged, 'problems'}. Nothing may write it again."""
+    sha = hashlib.sha256(Path(stl).read_bytes()).hexdigest()
+    if not gems:
+        return {'sha256': sha, 'problems': []}
+    Q, P, seats = _need('cad.quality', '#357'), _need('bench.pave', 'main'), _need('seats', 'main')
+    stones = list(gems)
+    mesh = trimesh.load(stl, force='mesh')
+    mesh.apply_scale(1 / scale)  # a shrink-compensated file is judged at the true size the stones are
+    man = seats.trimesh_to_manifold(mesh)
+    problems = list(Q.stone_checks(man, stones)['problems'])
+    beads = P.held_beads(man, stones)
+    problems += [f'stone {i}: {beads[i]} beads hold it, {P.BEADS} are needed'
+                 for i, g in enumerate(stones) if g.setting == 'pave' and beads[i] < P.BEADS]
+    return {'sha256': sha, 'problems': problems + P.stone_gap.problems(stones)[0]}
+
+
+def same_file(stl, gate):
+    """Refuses to hand over any file but the one the gate read."""
+    if hashlib.sha256(Path(stl).read_bytes()).hexdigest() != gate['sha256']:
+        raise RuntimeError(f'{Path(stl).name} changed after the gate read it')
+
+
 def step_export(job_dir, mesh, gems, meta, inlays=()):
     """The factory package. Its STL is read back after writing (export.stl_topology): a file that is not one clean
     closed solid (non-manifold or open edges, degenerate faces past the tolerance, a second body) fails the step,
@@ -1533,7 +1557,11 @@ def step_export(job_dir, mesh, gems, meta, inlays=()):
     rep = {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
     integ = json.loads(Path(out['manifest']).read_text()).get('stl_integrity') or {}
     rep['stl_integrity'] = integ
-    rep['verdict'] = 'pass' if integ.get('clean') else 'fail'
+    gate = written_gate(out['stl'], gems, E.shrink_factor(meta))
+    manifest = json.loads(Path(out['manifest']).read_text())
+    Path(out['manifest']).write_text(json.dumps(manifest | {'gate': gate}, indent=1))
+    rep['gate'] = gate
+    rep['verdict'] = 'pass' if integ.get('clean') and not gate['problems'] else 'fail'
     return out, rep
 
 
@@ -2469,6 +2497,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         integ = next((r['report'].get('stl_integrity') for r in reversed(steps.records)
                       if r['step'] == 'export' and isinstance(r.get('report'), dict)), None)
         solid = bool(integ.get('clean')) if isinstance(integ, dict) and integ else False
+        gate = next((r['report'].get('gate') for r in reversed(steps.records)
+                     if r['step'] == 'export' and isinstance(r.get('report'), dict)), None)
+        if gate:
+            same_file(files['stl'], gate)
         report['output'] = {'solid': solid, 'stl_integrity': integ, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
                             'extents_mm': np.round(mesh.extents, 3).tolist(), 'faces': len(mesh.faces),
                             'grams': grams, 'castability': cast.get('verdict') if cast else None,

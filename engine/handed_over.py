@@ -23,7 +23,6 @@ DOWNLOADS = ('stl', '3dm', 'pdf')
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
                'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
 PRESET = 'final'          # what the delivery's report names: the hero's preset; the other views are 3000 px (RJ-01)
-SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01
 
 
@@ -160,7 +159,7 @@ def _renders(drawn: Path, stl: Path, into: Path, version: str) -> list[str]:
         raise NotDeliverable(f'there are no catalogue renders of the {version} file yet: '
                              f'run engine/handed_over.py on the folder with --version {version}')
     pictures = []
-    for which in SETS:
+    for which in _read(drawn / 'render_report.json')['options']:    # no metal-only set for a piece with no stones
         found = sorted((drawn / which).glob('render_*.png'))
         if not found:
             raise NotDeliverable(f'no catalogue render of the {which} set passed the gate')

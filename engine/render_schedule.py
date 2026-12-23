@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import pickle
 import shutil
@@ -38,8 +39,6 @@ CHECK_VIEWS = {
     "pendant": ((WITH_STONES, "front"), (WITH_STONES, "hero"), (WITH_STONES, "side"), (METAL_ONLY, "underside")),
 }
 CHECK_VIEWS["earring"] = CHECK_VIEWS["brooch"] = CHECK_VIEWS["pendant"]
-METAL_VIEWS = {"ring": ("hero", "front", "top"), "bracelet": ("hero", "front", "top"), "pendant": ("front", "hero", "back")}
-METAL_VIEWS["earring"] = METAL_VIEWS["brooch"] = METAL_VIEWS["pendant"]
 METAL_MIN_VIEWS = 2  # catalogue pictures the metal-only set needs, its hero among them
 CHECK_PRESET, HERO_PRESET, VIEW_PRESET = "check", "final", "catalogue"
 ATTEMPTS = 2  # times a shot is tried before it is reported as failed
@@ -57,11 +56,13 @@ def check_shots(kind: str) -> list[Shot]:
 
 
 def catalogue_shots(kind: str, preset: str | None = None, options=R.OPTIONS, views=None) -> list[Shot]:
-    """The catalogue set, hero first. `preset`: one preset for every shot (drafts) instead of the schedule's own."""
+    """The catalogue set, every view with the stones and without (ledger #53): the hero both ways first, then the rest
+    with the stones, then the rest without. `preset`: one preset for every shot (drafts) instead of the schedule's own."""
     opening = R.HERO_VIEWS[kind][0]
     size = lambda view: preset or (HERO_PRESET if view == opening else VIEW_PRESET)  # noqa: E731
-    sets = {WITH_STONES: views or sorted(R.VIEWS[kind], key=lambda v: v != opening), METAL_ONLY: views or METAL_VIEWS[kind]}
-    return [Shot(o, v, size(v) if o == WITH_STONES else preset or VIEW_PRESET) for o in options for v in sets[o]]
+    ordered = views or sorted(R.VIEWS[kind], key=lambda v: v != opening)
+    return [Shot(o, v, size(v) if o == WITH_STONES else preset or VIEW_PRESET)
+            for part in (ordered[:1], ordered[1:]) for o in options for v in part]
 
 
 def share(shots: list[Shot], index: int, count: int) -> list[Shot]:
@@ -100,6 +101,11 @@ class Piece:
     def seat_check(self, option: str) -> RJ.PreCheck:
         return RJ.seat_check(self.seats["seats_found"], self.seats["stones_placed"], self.seats["empty_seats"],
                              with_stones=option == WITH_STONES)
+
+    def options(self, asked=R.OPTIONS) -> list[str]:
+        """A piece with no stone, seat or fill has nothing to leave out: its metal-only pictures would be the same."""
+        has = self.stones or self.inlays or self.seats["seats_found"]
+        return [o for o in asked if o != METAL_ONLY or has or WITH_STONES not in asked]
 
     def job(self, option: str, preset: str, views: list[str]) -> R.RenderJob:
         return R.RenderJob(self.mesh, self.stones, self.metal, kind=self.kind, preset=preset, views=views,
@@ -156,11 +162,10 @@ def run_shots(piece: Piece, shots: list[Shot], out_dir, vision=None, attempts: i
     todo = [s for s in shots if stored(digest, out_dir, s) is None]
     errors: dict[Shot, str] = {}
     for attempt in range(attempts):
-        groups: dict = {}
-        for s in todo:
-            groups.setdefault((s.option, s.preset, s.view if attempt else None), []).append(s)
+        # one Blender run per stretch of the list that shares its settings: the pictures appear in the list's order
+        groups = [list(g) for _, g in itertools.groupby(todo, lambda s: (s.option, s.preset, s.view if attempt else None))]
         errors = {}
-        for group in groups.values():
+        for group in groups:
             try:
                 _render_group(piece, digest, group, out_dir, vision)
             except R.BlenderError as e:
@@ -254,7 +259,7 @@ def render_catalogue(piece: Piece, out_dir, vision=None, preset: str | None = No
                      ) -> tuple[list[Path], dict]:
     """Stage 2 on one machine: every catalogue shot, and the alternate angles when a hero passed but too few views did.
     A set whose seats fail their check is not rendered, only reported (RENDER-13)."""
-    shots = catalogue_shots(piece.kind, preset, options, views)
+    shots = catalogue_shots(piece.kind, preset, piece.options(options), views)
     run_shots(piece, [s for s in shots if piece.seat_check(s.option).passed], out_dir, vision)
     files, summary = collect(piece, shots, out_dir)
     first = summary["options"].get(WITH_STONES)
@@ -286,7 +291,7 @@ def main(argv=None) -> int:
     ap.add_argument("--collect", action="store_true", help="only write the reports and the customer's files")
     a = ap.parse_args(argv)
     piece, out = piece_of_job(a.job_dir), Path(a.job_dir) / "renders"
-    shots = catalogue_shots(piece.kind)
+    shots = catalogue_shots(piece.kind, options=piece.options())
     if a.collect:
         _, summary = collect(piece, shots, out)
         print(json.dumps({k: summary[k] for k in ("verdict", "complete", "missing", "render_s")}, indent=1))
