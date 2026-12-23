@@ -761,12 +761,12 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 # Outline in the local XY plane: length L along x, width W along y; pear and heart point to +x
 # (engine/export.py's gem solids use the same frame).
 
-FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
+FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "wedge", "princess", "emerald", "radiant", "asscher",
                 "heart", "baguette", "lozenge")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
 # 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43, lozenge 0.36). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
-                "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
+                "cushion": 1.16, "wedge": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
                 "baguette": 1.044, "lozenge": 0.835}
 CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # corner chamfer / W
 GALLERY = {
@@ -783,6 +783,14 @@ GALLERY = {
 def _ccw(p: np.ndarray) -> np.ndarray:
     area = 0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
     return p if area > 0 else p[::-1]
+
+
+WEDGE_TAPER = 0.3  # share of its width that a wedge cut loses from its +x end to its -x end
+
+
+def wedge_taper(u):
+    """The wedge cut's width at u = x / half-length, as a share of its full width W."""
+    return 1.0 - WEDGE_TAPER * (1.0 - np.asarray(u, float)) / 2
 
 
 def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
@@ -825,9 +833,11 @@ def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
         p = (q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W]
     elif shape == "lozenge":  # a rhombus: its points on the axes, four straight sides between them
         p = np.array([(a, 0.0), (0.0, b), (-a, 0.0), (0.0, -b)])
-    elif shape == "cushion":
+    elif shape in ("cushion", "wedge"):
         e = 0.5
         p = np.c_[a * np.sign(c) * np.abs(c) ** e, b * np.sign(s) * np.abs(s) ** e]
+        if shape == "wedge":  # a cushion narrowed towards -x: the stones of a ring round a centre stone
+            p[:, 1] *= wedge_taper(p[:, 0] / a)
     else:
         k = CORNER_CUT[shape] * W
         poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),

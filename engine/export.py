@@ -75,6 +75,7 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'marquise': (0.55, 0.14, 0.03, 0.43), 'cushion': (0.60, 0.15, 0.03, 0.50),
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
+        'wedge': (0.60, 0.15, 0.03, 0.50),
         'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
         'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
         # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
@@ -371,7 +372,7 @@ def _outline(shape, L, W, n=64):
     c, s = np.cos(t), np.sin(t)
     if shape in ('round', 'oval', 'cabochon'):
         return np.c_[L / 2 * c, W / 2 * s]
-    if shape in ('marquise', 'pear', 'heart'):  # the curve their seats are cut to (a second formula here left a 2:1
+    if shape in ('marquise', 'pear', 'heart', 'wedge'):  # the curve their seats are cut to (a second formula here left a 2:1
         # pear 8 % in its own bezel); point at +x
         import seats
         return seats.stone_outline(shape, L, W, n)

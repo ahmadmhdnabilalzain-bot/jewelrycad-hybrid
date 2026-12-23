@@ -1,0 +1,10 @@
+kind: earring.drop
+worn: in pierced ears, a pair
+metal: 18k white
+size: 40 mm long each
+elements:
+  - {name: head.cluster, count: 2, technique: setting.bezel_tube, role: main, stones: 18, made_of: stone, relief: 0.35, lies: 'on top; the drop hangs under it'}
+  - {name: head.cluster, count: 2, technique: setting.bezel_tube, role: main, stones: 22, made_of: stone, relief: 0.3, lies: 'pear drop hanging from the round cluster'}
+  - {name: not in the vocabulary, words: hinge link between top cluster and drop, count: 2, technique: plain, role: minor, made_of: solid, relief: 0.5, lies: 'behind, joining the two'}
+  - {name: not in the vocabulary, words: ear wire loop standing up behind the top cluster, count: 2, technique: plain, role: minor, made_of: wire, relief: 1, lies: 'behind the round cluster, shows above it'}
+questions: ['are the stone backs closed?']
