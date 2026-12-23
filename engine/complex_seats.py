@@ -1423,7 +1423,8 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             thin_shut = [f[:3, 3] for f, t, c in zip(st.meta["seat_frames"], pu, shut)
                          if np.isfinite(t) and t < CHECK["plate_min"] and c]
             # a stone the gate would refuse on the cut metal (open on one side, sunk, under three beads) is not set
-            man, stones = seats.trimesh_to_manifold(metal), [_gem(slot, st, stone_type) for slot in st.stones]
+            # read on the finished mesh, which is what ships
+            man, stones = seats.trimesh_to_manifold(finish(metal)[0]), [_gem(slot, st, stone_type) for slot in st.stones]
             loose = [(f[:3, 3], float(slot[0])) for f, slot, r, n in
                      zip(st.meta["seat_frames"], st.stones, quality.stone_checks(man, stones)["rows"],
                          gate.held_beads(man, stones)) if r["problems"] or n < gate.BEADS]
@@ -1482,8 +1483,10 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             problems = [p for m in ms for p in m["problems"]] + _bare_fields(row["skipped_fields"], sts)
             from bench import pave  # the agent's sign-off: three beads, the gap, one body (one gate for both paths)
             stones = [_gem(slot, st, stone_type) for st in sts for slot in st.stones]
-            problems += pave.check(seats.trimesh_to_manifold(measured_on), stones)
-            row["measured"] = {"fields": ms, "ok": not problems, "problems": problems}
+            # the holding gate reads the finished mesh, which is what ships; the reading before it only warns early
+            problems += pave.check(seats.trimesh_to_manifold(metal), stones)
+            row["measured"] = {"fields": ms, "ok": not problems, "problems": problems,
+                               "before_finish": pave.check(seats.trimesh_to_manifold(measured_on), stones)}
         if row["role"] and sts and sts[0].kind == "surface_pave":
             row["left_out_unheld"] = [one for s in sts
                                       for one in s.meta["report"]["left_out_at"] + s.meta.get("loose_at", [])]

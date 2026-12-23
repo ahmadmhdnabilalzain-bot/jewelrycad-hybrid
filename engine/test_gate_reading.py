@@ -31,14 +31,14 @@ for past in (0.0, 0.02):
     print(f"hole past {past}: {sum(read[-1])} of {len(stones)} retained, metal {metal.volume():.4f} mm3", flush=True)
 assert read[0] == read[1], [k for k, (x, y) in enumerate(zip(*read)) if x != y]
 
-# one bead by one 0.8 stone, turned in 1° steps and moved 0.005: 0.012 short of the 0.06 reach is always refused,
-# 0.012 past it always credited
+# one bead by one 0.8 stone, turned to 60 positions: 0.055 over the girdle is always refused (the
+# reach is 0.06), 0.065 always credited
 D, BD = 0.8, 0.35
 pin = seats._cached("bead", BD, seats.pave_bead_height(D), seats.RULES["bead_embed"], tess=seats.bead_tess(BD))
 stone = export.Stone("round", (D,), (0, 0, seats.girdle_level("round", D, kind="seat")), (0, 0, 1), "pave")
-for over, credited in ((0.048, False), (0.072, True)):
+for over, credited in ((0.055, False), (0.065, True)):
     pin_at = seats.place(pin, seats.frame_at(np.array([D / 2 + BD / 2 - over, 0, 0.0]), np.array([0, 0, 1.0])))
-    seen = {Q.stone_checks(pin_at.rotate([0, 0, k + 0.37]).translate([0.005 * (k % 2), 0, 0]),
+    seen = {Q.stone_checks(pin_at.rotate([0, 0, k + 0.37]),
                            [stone])["rows"][0]["hold_gap_deg"] < 360 for k in range(0, 60)}
     assert seen == {credited}, f"a bead {over} over the girdle: credited {seen}"
 print("test_gate_reading: OK")

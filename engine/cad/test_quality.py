@@ -111,6 +111,18 @@ def test_retention_is_counted_round_the_stone():
     assert ends["pass"], ends["problems"]
 
 
+def test_an_open_side_near_half_a_turn_is_refused():
+    """Contacts all within a half turn let the stone tip out of the open side, so the bare arc stays under 180 with
+    margin: 150 (quality.STONE). Claws 1, 2 and 4 of six leave about 165."""
+    six = H.claw_head("round", 6.0, 6.0, 6)
+    xy = [c.xy for c in H.claw_layout("round", *six.meta["size"], six.meta["claws"])]
+    xy.sort(key=lambda p: np.arctan2(p[1], p[0]))
+    kept = [tuple(xy[i]) for i in (0, 1, 3)]
+    rep = without_claws(six, lambda x, y: (x, y) in kept)
+    assert 150 < rep["rows"][0]["hold_gap_deg"] < 180, rep["rows"][0]["hold_gap_deg"]
+    assert any("not retained" in p for p in rep["problems"]), rep["problems"]
+
+
 def test_beads_on_one_side_hold_nothing():
     """CC-01 in pave: a stone whose beads all stand to one side of it is not held."""
     pv = H.pave_field(3.0, 4.0, 1.0)
@@ -341,6 +353,7 @@ def main():
     test_culet_buried()
     test_metal_inside_many_stones()
     test_retention_is_counted_round_the_stone()
+    test_an_open_side_near_half_a_turn_is_refused()
     test_beads_on_one_side_hold_nothing()
     g = good()
     d = defects()
