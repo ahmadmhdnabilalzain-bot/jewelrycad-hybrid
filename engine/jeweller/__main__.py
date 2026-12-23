@@ -7,7 +7,6 @@ import json
 import sys
 
 import stone_policy
-from bench import cutout
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -24,14 +23,14 @@ def order_arguments(ap: argparse.ArgumentParser) -> None:
     ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
     ap.add_argument('--hide', action='append', default=[],
                     help='a finished design (its folder or id) whose pages this job may not read')
-    ap.add_argument('--wish', default='', help="the customer's own words")
+    ap.add_argument('--wish', action='append', default=[], help="one wish about the design, in the customer's words")
 
 
 def order_of(a: argparse.Namespace) -> dict:
     if a.kind == 'ring' and not a.diameter:
         raise SystemExit('a ring needs --diameter')
     return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
-            'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
+            'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish}
 
 
 def main(argv=None) -> int:
@@ -43,11 +42,7 @@ def main(argv=None) -> int:
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
     order = order_of(a)
-    try:
-        new_job(a.out, a.photo, order)
-    except cutout.NotPlain as e:
-        print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
-        return 3
+    new_job(a.out, a.photo, order)
     result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
                  hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))

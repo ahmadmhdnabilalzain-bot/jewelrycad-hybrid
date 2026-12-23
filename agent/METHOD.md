@@ -20,6 +20,9 @@ parts of `build.py` from the first element on, so that only the changed one is b
 | 35 | first sign-off running, and the three readers packed from the same build | 70 | no new detail; finish what is in the build |
 | 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | 100: after each fix, in its `box` | hand over that build with its differences and failures named |
 
+**The first step** (seconds a run): `python -m bench.start <job>` (from `engine/`) writes a first `build.py` on the photo's
+outline and a page of what was read ([how](skills/start.md)).
+
 **The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
 draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
 only. It is **not** the verdict: the rule of `agent/JUDGE.md` with its three readers is unchanged. Do no casting work
@@ -68,7 +71,7 @@ it asks for more, build what the photo shows.
 
 A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
 `over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)).
+`pave.Field` ([page](skills/stones.md)); with every stone given, `pave.pave(.., fill=False)`.
 
 ## 4. Choose the construction for each element
 
@@ -143,11 +146,11 @@ a pass is not a sign-off, and it lists what it left out.
 **The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
 reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
 piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
-**Plan it from the start: every piece above 5 g is delivered in two weights.** `versions` alone only hollows thick backs, and
+**Plan it from the start: every piece is delivered in two weights, small ones too.** `versions` alone only hollows thick backs, and
 "no lighter safe option" means that it found no thick back, not that nothing can come out. Let the script take the wall and
 section as arguments: `build(photo)` with the standard's, `build(photo, light=True)` with the casting floor's (`ask` "minimum
 wall 18k"); the checker calls both, a script of your own `two_versions(piece, out, lighter=build(photo, light=True))`. Thin what nobody sees: the inside of a hollow body, the back of a
-plate, the underside of a band. Below 5 g the tool's reason stands.
+plate, the underside of a band.
 
 ## 7. Hand over
 
