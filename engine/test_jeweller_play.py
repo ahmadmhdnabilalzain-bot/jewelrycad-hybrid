@@ -68,7 +68,12 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
                 assert code == 0, said
             code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
             assert code == 1 and '`brief`' in said, said
-            assert run(job, 'brief')[0] == 0 and run(job, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
+            assert run(job, 'brief')[0] == 0
+            record = json.loads((job / 'knowledge.json').read_text(encoding='utf-8'))
+            named = next(r for r in record if r['tool'] == 'brief')['pages']
+            assert 'agent/skills/shanks.md' in named
+            for page in named:                                        # the gate: every page the brief names is opened
+                assert run(job, 'read', json.dumps({'path': page}))[0] == 0, page
             code, said = run(job, 'hand_over', json.dumps({'notes': 'pool not searched'}))
             assert code == 1 and '`knows`' in said, said
             assert run(job, 'knows')[0] == 0
@@ -132,10 +137,10 @@ def test_the_session_is_held_to_the_agents_limits():
         assert code == 1, said
         code, said = run('answer', job / 'readers' / 'ask_001', '-', stdin='x')
         assert code != 0, 'an answer to nothing'
-        (job / 'state.json').write_text(json.dumps({'dollars': 0.0, 'turns': Limits.turns, 'reminders': 0, 'talk': 1,
-                                                     'talk_tokens': 0, 'tries': 0, 'looks': 0}), encoding='utf-8')
+        info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
+        (job / 'play.json').write_text(json.dumps(info | {'started': info['started'] - Limits.minutes * 60 - 1}), encoding='utf-8')
         code, said = run(job, 'read', json.dumps({'path': 'photo.png'}))
-        assert code == 3 and 'allowance' in said, said      # turns (and dollars) end a job; time does not (#114)
+        assert code == 3 and 'time' in said, said
         assert json.loads((job / 'result.json').read_text(encoding='utf-8'))['status'] == 'not_finished'
 
 
@@ -165,7 +170,7 @@ def test_a_readers_question_can_travel_to_another_machine():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         readers = play.Readers(d / 'readers')
-        readers.wait_s = 0                                      # nobody answers here
+        readers.until = time.monotonic()                        # nobody answers here
         picture = {'type': 'image', 'source': {'media_type': 'image/png', 'data': 'iVBORw0KGgo='}}
         try:
             readers.say([{'content': [picture, {'type': 'text', 'text': 'which is it?'}]}], 'You are a jeweller.')

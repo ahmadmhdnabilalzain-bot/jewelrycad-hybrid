@@ -27,7 +27,7 @@ from bench import judging, live
 from . import handbook
 from .__main__ import order_arguments, order_of
 from .loop import Job, Limits, new_job
-from .model import ANSWER_S, Meter, NoAnswer
+from .model import Meter, NoAnswer
 from .workshop import TOOLS, ToolError
 
 POLL_S = 2
@@ -41,11 +41,11 @@ def _picture(block: dict, stem: Path) -> Path:
 
 class Readers:
     """Stands where the model stands for the workshop's readers. `say` lays the card and the pictures in a folder and
-    waits for the answer a separate session writes there."""
+    waits, until the job's time is over, for the answer a separate session writes there."""
     name = 'session'
 
     def __init__(self, folder: Path):
-        self.folder, self.meter, self.wait_s = folder, Meter((0, 0, 0)), ANSWER_S
+        self.folder, self.until, self.meter = folder, None, Meter((0, 0, 0))
 
     def say(self, messages: list, system: str, tools=(), schema: dict | None = None, max_tokens: int = 0,
             keep: dict | None = None, began=None) -> dict:
@@ -61,11 +61,11 @@ class Readers:
         if began:
             began()                                                       # asked: the next reader may be asked too
         print(f'READER NEEDED: give a new session {ask / "prompt.md"} and nothing else', file=sys.stderr, flush=True)
-        answer, until = ask / 'answer.json', time.monotonic() + self.wait_s
+        answer = ask / 'answer.json'
         while not answer.is_file():
-            if time.monotonic() >= until:
-                raise NoAnswer(f'{ask.name} had no answer from a reader in {ANSWER_S / 60:g} minutes')
-            time.sleep(min(POLL_S, max(until - time.monotonic(), 0)))
+            if self.until is not None and time.monotonic() >= self.until:
+                raise NoAnswer(f"the job's time ran out while {ask.name} waited for a reader")
+            time.sleep(POLL_S / 20 if self.until is None else min(POLL_S, max(self.until - time.monotonic(), 0)))
         text = json.loads(answer.read_text(encoding='utf-8'))['text']
         return {'content': [{'type': 'text', 'text': text}], 'stop_reason': 'end_turn', 'usage': {}}
 
@@ -105,6 +105,7 @@ def start(argv) -> int:
     ap.add_argument('job')
     ap.add_argument('--photo', required=True)
     order_arguments(ap)
+    ap.add_argument('--minutes', type=float, default=Limits.minutes)
     a = ap.parse_args(argv)
     folder, order = Path(a.job).resolve(), order_of(a)
     if (folder / 'play.json').exists():
@@ -112,7 +113,7 @@ def start(argv) -> int:
         return 1
     photo = hashlib.sha256(Path(a.photo).read_bytes()).hexdigest()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / 'play.json').write_text(json.dumps({'order': order, 'started': time.time(),
+    (folder / 'play.json').write_text(json.dumps({'order': order, 'started': time.time(), 'minutes': a.minutes,
                                                   'hide': a.hide, 'photo_sha256': photo}), encoding='utf-8')
     new_job(folder, a.photo, order)                        # a start that dies here is still a job the score counts
     tools = '\n'.join(f'- `{t["name"]}`: {t["description"]}\n  `{json.dumps(t["input_schema"])}`' for t in TOOLS)
@@ -141,11 +142,11 @@ def use(folder: Path, name: str, given: str) -> int:
     saved['seconds'] = time.time() - info['started']
     state.write_text(json.dumps(saved), encoding='utf-8')
     readers = Readers(folder / 'readers')
-    job = Job(folder, info['order'], readers, Limits(forms=0), hide=tuple(info['hide']))
+    job = Job(folder, info['order'], readers, Limits(minutes=info['minutes'], forms=0), hide=tuple(info['hide']))
     share, _ = job.used()
     if share >= 1:
-        print("the job's allowance is used up")
-        _closed(job, {'status': 'not_finished', 'why': "the job's allowance is used up"})
+        print("the job's time is over")
+        _closed(job, {'status': 'not_finished', 'why': "the job's time is over"})
         return 3
     code, blocks = 0, []
     try:

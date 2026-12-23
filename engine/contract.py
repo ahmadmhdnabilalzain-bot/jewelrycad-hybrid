@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import sys
 import tempfile
 import threading
@@ -44,7 +45,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import pieces  # noqa: E402
 import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
-from deadline import Deadline  # noqa: E402
+from deadline import Deadline, OutOfTime  # noqa: E402
 from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
 
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
@@ -1006,6 +1007,36 @@ def stamp(job_dir: Path, what: str):
     record.write_text(json.dumps(times, indent=1))
 
 
+CLOSE_SECONDS = 30                      # a job whose time is up still gets this long to end by itself
+
+
+@contextlib.contextmanager
+def cut_at(by: float):
+    """OutOfTime in this thread at `by` (time.time()), whatever it waits for: a tool, a check, the judge. A single call into
+    native code ends first. Not deadline.watched: the agent's job, its model meter and its app stay in this process."""
+    def cut(*_):
+        raise OutOfTime("the job's time is over")
+    before = signal.signal(signal.SIGALRM, cut)
+    signal.setitimer(signal.ITIMER_REAL, max(by - time.time(), 0.01))
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
+
+
+def step_cut(job) -> str:
+    """The tool the agent's job was in, for us to read: its last call, and for a hand-over the checker's steps."""
+    lines = job.talk.read_text(encoding='utf-8').splitlines() if job.talk.exists() else []
+    calls = [block for line in lines
+             for block in json.loads(line)['message']['content'] if block.get('type') == 'tool_use']
+    if not calls:
+        return 'designing'
+    if calls[-1]['name'] != 'hand_over':
+        return calls[-1]['name']
+    return f'hand_over ({", ".join(job.shop.handover.seconds) or "started"})'
+
+
 def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadline: Deadline, model=None) -> dict:
     """The build stage by the jeweller agent, in the design's saved work, so that a run that was lost goes on from its
     last turn: nothing is bought twice, and time and money already spent count to the same limits."""
@@ -1037,6 +1068,9 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     if not (job_dir / 'forms').exists():
         (job_dir / 'forms').symlink_to(Path('..') / saved_work.PAID['build'] / 'forms')
     took(job_dir, 'photo_check', since, progress.app.run_id)
+    state = job_dir / 'state.json'
+    used = json.loads(state.read_text())['seconds'] if state.exists() else 0
+    minutes = min(L.Limits.minutes, (used + max(deadline.stl_by - time.time(), 0)) / 60)
     progress.step('Designing your piece', 0.1, 'building')
     progress.watch(job_dir, work)
     order = json.loads((job_dir / 'order.json').read_text())
@@ -1049,8 +1083,14 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         return ask(*a, **k)
     model.say = _module('job_cost').metered(model, ask_while_wanted, job_dir)
     since = time.time()
-    job = L.Job(job_dir, order, model)
-    made = job.run()                              # no total time (#114): every call inside has its own limit
+    job = L.Job(job_dir, order, model, L.Limits(minutes=minutes))
+    try:
+        with cut_at(max(deadline.stl_by, time.time() + CLOSE_SECONDS)):
+            made = job.run()
+    except OutOfTime:                                                  # what is on disk stays; we are told where it stood
+        step = step_cut(job)
+        say('CUT_AT_THE_HOUR', run=progress.app.run_id, step=step)
+        made = job.close({'status': 'not_finished', 'why': f'the time limit ended during {step}'})
     took(job_dir, 'design', since, progress.app.run_id)                # its own checks and hand-overs included
     if 'earlier' in order:                                             # a change round: was the accepted piece used?
         say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))

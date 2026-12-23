@@ -143,11 +143,6 @@ def job(folder, answers, order=RING, limits=loop.Limits(), photo=None, **more):
     return j, client
 
 
-def said_back(j) -> str:
-    """What the job's tools told the model, as its talk keeps it."""
-    return j.talk.read_text(encoding='utf-8')
-
-
 def said(request) -> str:
     """The text of the last message sent."""
     out = []
@@ -253,19 +248,7 @@ def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
         assert 'in broken' in (j.log / 'errors.txt').read_text()
 
 
-def test_no_total_time_ends_a_job():
-    """#114, the founder: no limit of hours, the minutes are quoted. Only the dollars and the turns end a job."""
-    with tempfile.TemporaryDirectory() as d:
-        j, _ = job(d, [])
-        (j.folder / 'state.json').write_text(json.dumps(j.state | {'seconds': 100 * 3600.0}))
-        j, client = job(d, [call('stop', reason='unsafe', needed='x')])
-        out = j.run()
-        assert out['status'] == 'cannot_be_made' and out['minutes'] >= 6000, out
-        assert '6000 minutes so far' in said_back(j), said_back(j)
-
-
-def test_one_answer_that_never_ends_is_stopped_and_asked_for_once_more():
-    """Each call keeps a limit of its own: it catches a call that hangs, not a design that takes long."""
+def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
     class Endless(Stream):
         def __iter__(self):
             for _ in range(200):                          # twenty seconds of one answer
@@ -276,18 +259,14 @@ def test_one_answer_that_never_ends_is_stopped_and_asked_for_once_more():
         def stream(self, **request):
             self.requests.append(request)
             return Endless(None)
-    real, model.ANSWER_S = model.ANSWER_S, 1.0
-    try:
-        with tempfile.TemporaryDirectory() as d:
-            j, client = job(d, [])
-            j.model._client = Slow([])
-            start = time.monotonic()
-            out = j.run()
-            assert time.monotonic() - start < 8, out
-            assert out['status'] == 'not_finished' and 'did not finish an answer' in out['why'], out
-            assert [r['timeout'] for r in j.model._client.requests] == [1.0, 1.0], 'asked for once more, then given up'
-    finally:
-        model.ANSWER_S = real
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [], limits=loop.Limits(minutes=2 / 60))
+        j.model._client = Slow([])
+        start = time.monotonic()
+        out = j.run()
+        assert time.monotonic() - start < 6, out
+        assert out['status'] == 'not_finished' and "job's time" in out['why'], out
+        assert 0 < j.model._client.requests[0]['timeout'] <= 2
 
 
 def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
@@ -1072,6 +1051,7 @@ def test_every_question_the_pool_cannot_answer_leaves_a_row():
         assert kept['asked'] == 1 and kept['counts'] == {'strong': 0, 'weak': 0, 'none': 1, 'beside': 0}, kept
         assert not (j.bench / 'misses.yaml').exists(), 'the list is outside the folder the agent writes'
         j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j.shop.use('fits', {'answer': 'yes'})
         kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
         assert kept['asked'] == 2 and kept['counts']['strong'] == 1 and len(kept['misses']) == 1, kept
         (j.bench / 'applied.yaml').write_text("miss1: 'did: a plain 1.0 mm wall; measured: thickness on the last mesh'\n")
@@ -1138,19 +1118,59 @@ def test_lines_that_do_not_carry_the_question_are_said_to_be_no_answer():
         workshop.know.answers = real
 
 
-def test_a_rebuild_that_hangs_is_stopped_by_its_own_limit():
-    from jeweller import handover
-    real, handover.REBUILD_MINUTES = handover.REBUILD_MINUTES, 1 / 60
-    try:
-        with tempfile.TemporaryDirectory() as d:
-            j, _ = job(d, [])
-            (j.bench / 'reading.yaml').write_text(READING)
-            (j.bench / 'build.py').write_text('import time\ntime.sleep(60)')
-            began = time.monotonic()
-            said = j.shop.handover('')['reasons'][0]
-            assert 'build.py ran out of time' in said and time.monotonic() - began < 20, said
-    finally:
-        handover.REBUILD_MINUTES = real
+def test_an_answer_counts_only_once_the_agent_says_it_fits():
+    question = {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'}
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        kept = lambda: yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        said = j.shop.use('ask', question)[0]['text']
+        assert 'covers: ' in said and workshop.know.CHECK in said and '`fits`' in said, said[:600]
+        assert [r['why'] for r in kept()['misses']] == ['beside'] and kept()['counts']['strong'] == 0, 'no reply: a miss'
+        assert misses.to_us(j.folder), 'unjudged is not answered'
+        j.shop.use('fits', {'answer': 'yes'})
+        assert kept()['misses'] == [] and kept()['counts']['strong'] == 1 and misses.to_us(j.folder) is None, kept()
+        for verdict in ('beside', 'weak'):
+            j.shop.use('ask', question)
+            j.shop.use('fits', {'answer': verdict})
+            assert [r['why'] for r in kept()['misses']] == [verdict] and kept()['counts'][verdict] == 1, kept()
+            assert kept()['asked'] == 1 and kept()['counts']['strong'] == 0, kept()
+        try:
+            j.shop.use('fits', {'answer': 'yes'})
+        except workshop.ToolError as e:
+            assert 'ask' in str(e)
+        else:
+            raise AssertionError('judged twice')
+
+
+def test_a_verdict_given_after_a_crash_reaches_the_row():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j, _ = job(d, [])                                                   # the process died; the job is continued
+        j.shop.use('fits', {'answer': 'beside'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert [r['why'] for r in kept['misses']] == ['beside'] and kept['asked'] == 1, kept
+
+
+def test_a_row_keeps_its_own_key_when_an_earlier_one_goes():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})
+        misses.judge(j.folder, 'yes', 'How big is a cufflink face, and how long is the cufflink from front to back?')
+        j.shop.use('ask', {'question': 'qqrt wwxz'})
+        keys = [r['key'] for r in yaml.safe_load((j.folder / 'misses.yaml').read_text())['misses']]
+        assert keys == ['miss2', 'miss3'], keys
+
+
+def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'build.py').write_text('import time\ntime.sleep(60)')
+        j.shop.deadline = time.monotonic() + 1
+        said = j.shop.handover('')['reasons'][0]
+        assert "the job's time ran out" in said and 'not at fault' in said and 'build.py ran out' not in said, said
 
 
 def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():

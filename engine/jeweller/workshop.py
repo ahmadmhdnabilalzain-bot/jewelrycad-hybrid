@@ -50,6 +50,13 @@ class ToolError(Exception):
     """What went wrong, in words the agent can act on."""
 
 
+def _unsure(key: str) -> str:
+    """What the builder does where the pool has no sure answer."""
+    return (f'\n\nThe pool has no sure answer here ({key}). Choose: a look from the photo; for what breaks, holds a stone, '
+            f'fits or moves, the safer end, measured. Write in applied.yaml `{key}: did: what; measured: with what, or no check '
+            'exists`.')
+
+
 def _spec(name, description, required, **properties):
     return {'name': name, 'description': description, 'eager_input_streaming': True,
             'input_schema': {'type': 'object', 'properties': properties, 'required': required,
@@ -64,6 +71,8 @@ TOOLS = [
           'recipes, and which function builds what. Answers come with file and line, our own rules first. A question about the '
           'craft only: nothing of the customer or their words.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
+    _spec('fits', 'Say whether the last `ask` answer answers your question: yes, beside (about something else) or weak.',
+          ['answer'], answer={'type': 'string', 'enum': ['yes', 'beside', 'weak']}),
     _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
           'and tool, the finished pieces most like it, what goes wrong, what is missing. From your `reading.yaml` (format: '
           'engine/bench/reading.py), which you write after looking at the photo.', [], path=TEXT),
@@ -145,6 +154,7 @@ class Workshop:
     folder: Path                                    # this job's own folder
     hide: tuple[str, ...] = ()                      # in an exam: the design whose own pages stay closed
     sandbox: bool = True
+    deadline: float | None = None                   # time.monotonic() when the job must end
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
@@ -202,16 +212,26 @@ class Workshop:
             found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
         self._record('ask', question=question, places=[f.where for f in found])
         have = know.answers(question, found)                 # what carries the question; the rest is only related
-        key = misses.note(self.folder.parent, question, misses.strength(have), self._kind())
-        told = '\n'.join(f.show() for f in have)
+        how = misses.strength(have)
+        if have:
+            key = misses.asked(self.folder.parent, question, how, self._kind())
+        else:
+            key = misses.note(self.folder.parent, question, how, self._kind())
+        told = '\n'.join(f'{know.covers(f)}\n{f.show()}' for f in have)
         if not have:
             told = ('NOT IN THE POOL: no line carries what is asked. Ask once more in other words; take no number from a '
                     'related line.' + ''.join(f'\n{"related only:" if not i else ""}\n{f.show()}' for i, f in enumerate(found)))
-        if key:
-            told += (f'\n\nThe pool has no sure answer here ({key}). Choose: a look from the photo; for what breaks, holds a stone, '
-                     f'fits or moves, the safer end, measured. Write in applied.yaml `{key}: did: what; measured: with what, or '
-                     'no check exists`.')
+        if have:
+            told += f'\n\n{know.CHECK} Say it with `fits`.'
+        if not have or how != 'strong':
+            told += _unsure(key)
         return self._unnamed(told)
+
+    def _fits(self, answer: str) -> list[dict]:
+        key = misses.judge(self.folder.parent, answer)
+        if key is None:
+            raise ToolError('no answer waits for a verdict: `ask` first')
+        return _text('noted' + (_unsure(key) if key else ''))
 
     def _kind(self) -> str:
         said = self.folder / 'reading.yaml'
@@ -600,6 +620,7 @@ class Workshop:
     def program(self, command, minutes: float, writable: Path | None = None) -> tuple[int | None, str, float]:
         """(code or None when stopped, what it printed, seconds). The whole family of processes ends with it. `writable`:
         one more folder the program may write to, the checker's, which the agent cannot name."""
+        left = minutes * 60 if self.deadline is None else min(minutes * 60, self.deadline - time.monotonic())
         env = {k: os.environ[k] for k in (*TOOL_VARS, 'PATH', 'LANG', 'LD_LIBRARY_PATH') if k in os.environ}
         env |= {'PYTHONPATH': str(ROOT / 'engine'), 'PYTHONDONTWRITEBYTECODE': '1', 'HOME': str(self.folder),
                 'TMPDIR': '/tmp', 'MPLBACKEND': 'Agg'}                                        # and none of our keys
@@ -608,7 +629,7 @@ class Workshop:
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
                               start_new_session=True) as proc:
             try:
-                said, _ = proc.communicate(timeout=max(minutes * 60, 1))
+                said, _ = proc.communicate(timeout=max(left, 1))
                 code = proc.returncode
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)

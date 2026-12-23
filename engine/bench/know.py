@@ -389,6 +389,19 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
     return out
 
 
+CHECK = 'Does this answer your question: yes / beside / weak? Give it in your next call; unanswered counts as a miss.'
+
+
+def covers(fact: Fact) -> str:
+    """What a fact is about, in one line: the pieces a decided row is for (else its file), its subject, a number or not."""
+    where = fact.where
+    if where.startswith(DECISIONS):
+        where = ', '.join(next(row['for'] for _, row in decisions().values() if row['question'] == fact.title))
+    else:
+        where = where.rsplit(':', 1)[0]
+    return f'covers: {where} | {fact.title} | number: {"yes" if NUMBER.search(fact.text) else "no"}'
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('question', nargs='+')
@@ -402,7 +415,9 @@ def main(argv=None) -> int:
     if not answered:
         print('NOT IN THE POOL: no line carries what is asked. Do not take a number from the related lines below; '
               'write this question down as a miss.' + ('\n\nrelated only:' if found else ''))
-    print('\n'.join(f.show() for f in found))
+    print('\n'.join(f'{covers(f)}\n{f.show()}' for f in found))
+    if answered:
+        print(CHECK)
     return 0 if answered else 1
 
 

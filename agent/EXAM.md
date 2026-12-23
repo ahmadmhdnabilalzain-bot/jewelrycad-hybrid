@@ -6,11 +6,11 @@ The agent is switched on when all four parts are passed, in this order. No part 
 |---|---|---|
 | 1. Bench | The hard set first (`bench-complex-v1`: panther, serpent, lotus, pierced domes, engraved signets; ledger #80), then the known designs of every kind, played by hand with only METHOD, CHECKLIST, KNOWLEDGE, skills and tools | every STL signed off, standard and lightweight; every sheet judged "the same piece" |
 | 2. New photos | 30 photos nobody has worked on, 5 of each kind (ring, bracelet, bangle, necklace, pendant, earrings), at least 20 of them sculptural or luxury work | zero failures in a round; a round with a failure is fixed at the cause and repeated with new photos |
-| 3. The agent itself | The same tools driven through the API, 6 of the photos of part 2 (one of each kind), under a money limit | the same result as by hand, its minutes recorded |
+| 3. The agent itself | The same tools driven through the API, 6 of the photos of part 2 (one of each kind), under a money limit | the same result as by hand, within the hour |
 | 4. Proof | 60 never-seen photos, 10 of each kind, at least 40 of them sculptural or luxury work, nothing changed in between | zero failures |
 
 A failure: no STL, a check not passed, a weight, a machine table or a stone plan missing, an element or stone of the
-photo missing or invented, "not the same piece". "The same piece" is the
+photo missing or invented, "not the same piece", over one hour. "The same piece" is the
 result of at least two of three readings by people or models who did not build it, by the card and the rule of `agent/JUDGE.md`. A photo without jewelry or
 too poor to read must be answered with a request for a better one.
 
