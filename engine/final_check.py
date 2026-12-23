@@ -144,6 +144,7 @@ class Expected:
     length_mm: float | None = None               # a bracelet's ordered length; a bangle's: around the hand; an earring's
     piece_type: str | None = None                # the reading's type ('earring.hoop'): which earring limits apply
     built_length_mm: float | None = None         # the builder's measured length of a flexible bracelet, clasp included
+    chain_bought_mm: float | None = None         # chain bought, not in the file: length_mm is the cast part's size
 
 
 @dataclass
@@ -676,6 +677,11 @@ def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Resu
     name = 'bangle.inside' if expected.bangle else f'{expected.category}.length'
     if expected.length_mm is None:  # ordered by the wrist, or not at all: nothing to hold the metal to
         return [Result(name, 'ring_id', WARN, reason='the order has no length: check the size at the bench')]
+    if expected.chain_bought_mm is not None:
+        got = float(max(metal.extents))
+        err = got - expected.length_mm
+        return [Result(name, 'ring_id', PASS if abs(err) <= EARRING_TOL_MM else FAIL, got, expected.length_mm, 'mm',
+                       f'the order, +-{EARRING_TOL_MM:g} mm: the cast part; the chain is bought', '', f'{err:+.2f} mm off')]
     got = inside_perimeter(metal) if expected.bangle else expected.built_length_mm
     if got is None and expected.bangle:
         return [not_measured(name, 'ring_id', 'the metal is not a loop')]

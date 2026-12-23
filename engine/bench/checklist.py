@@ -57,6 +57,10 @@ class Order:
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
     pin: PinBack | None = None                # a brooch's: without it the piece is not signed off
+    # element -> (stones seen, stones inferred on the hidden side), from the reading of the photo made before the build
+    stone_counts: dict[str, tuple[int, int]] | None = None
+    # a chain the bench buys (not in the file): length_mm is then the cast part's own largest size
+    chain_bought_mm: float | None = None
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
 
@@ -151,7 +155,7 @@ def expected(order: Order, reading, grams: float | None = None,
     return final_check.Expected(
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
-        length_mm=order.length_mm,
+        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
@@ -308,6 +312,17 @@ def casting_failures(cast: dict) -> list[str]:
             for k, v in cast['checks'].items() if v['verdict'] == 'fail']
 
 
+def count_failures(order: Order, stones) -> list[str]:
+    """The piece holds as many stones as the reading of the photo counted, the hidden side's included."""
+    if order.stone_counts is None:
+        return []
+    counted = sum(seen + inferred for seen, inferred in order.stone_counts.values())
+    if len(stones) == counted:
+        return []
+    said = '; '.join(f'{name} {seen} seen + {inferred} inferred' for name, (seen, inferred) in order.stone_counts.items())
+    return [f'stones: {len(stones)} in the piece, the reading of the photo counts {counted} ({said})']
+
+
 def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set,
                assembly):
     """(files, grams, the gate's report on the written files)."""
@@ -369,6 +384,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
+    if order.chain_bought_mm:
+        told.append(f'bought chain {order.chain_bought_mm:g} mm (not in the file) + cast part {order.length_mm:g} mm = '
+                    f'{order.chain_bought_mm + order.length_mm:g} mm')
     if told:
         meta['warnings'] = told
     given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
@@ -386,6 +404,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += size_failures(order, gate)
+    failing += count_failures(order, stones)
     # read again on the file: the built mesh's reading only shaped the spec sheet
     on_file = stone_plan.plan(sent, stones, order.stone, karat, order.colour, order.before_casting)['problems']
     failing += [f'stones: {problem}' for problem in dict.fromkeys([*plan['problems'], *on_file])]
