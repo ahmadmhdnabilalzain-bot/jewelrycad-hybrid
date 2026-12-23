@@ -1,0 +1,54 @@
+# Griffin head, gold: the masses in clay (step 5, before any detail)
+
+Photos: The Metropolitan Museum of Art, object 324171, accession 51.125.7, "Ornament in the shape of a griffin head", gold,
+Gift of Alastair Bradley Martin, 1951. Open Access, public domain. https://www.metmuseum.org/art/collection/search/324171
+
+`clay_{front,right,left,back}.jpg` (3200 px): photo and clay from the same camera. `outlines.jpg`: gold line = photo, black = clay.
+Right and left are the head's own. Frame in mm: X to the beak, Y up, Z to the head's right.
+
+## What each photo shows
+- **Front**: seen: eyes and lids, brows, cere, beak ridge, both lips, open mouth, cheek folds, ear bowls, crest front, ruff tips. Not seen: ear backs, neck, underside of the chin, depth of the mouth.
+- **Right**: seen: brow to ruff, lower lid with a second groove, cheek bag, ruff locks, crest in two pieces with its notch, neck dents. Not seen: bowl of the right ear (a sliver only), the left side but for the far ear.
+- **Left**: seen: bowl of the left ear, brow, cheek bag and grooves, ruff locks, neck crease, tear in the rim. Not seen: right side; crest and far ear are out of focus.
+- **Back**: seen: rim and its thickness (about .2 to .35 mm), tear, bar, ear backs, rear ends of the ruff, daylight through the mouth. Not seen: the inside of the front, but for faint hollows.
+
+**Never seen, so guessed:** underside of chin and throat (only its outline and lock tips are known); depth of the ear bowls (.4 and .55 mm);
+how the ears join behind their rims; thickness of the inner lips (.8 mm); wall away from the rim (.55 mm at the front); how far behind the rim the bar sits;
+the swell of the beak's left flank (taken from the right one at low weight). The height of each roll and groove over the mass is set by eye.
+
+**Taken for damage:** torn rim with a slit and an inward fold on the left, bent lower rim corner, cracks (left cheekbone, right rim), hole behind the left ear, chip on the upper lip.
+The left eye is hollow where the right is domed: probably pushed in. Built: slit, bent corner, hollow eye. Not built yet: cracks, hole, chip, most of the inward fold.
+
+## Measured
+Outline miss of the finished clay, mm (both ways, from `outlines.json`). The clay was fitted to these outlines, so this is a fit, not an independent test.
+
+| view | median | 95 % | worst |
+|---|---|---|---|
+| front | .10 | .24 | .33 |
+| right | .05 | .21 | .54 (notch of the crest) |
+| left | .08 | .32 | 1.62 (the gap between the lips runs less deep than in the photo) |
+| back | .15 | .42 | .57 |
+
+Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
+**Earlier fault worth knowing:** the side cameras were once turned about 11 degrees wrong while the left-out marks missed by only .1 mm, because nearly all marks lay on
+the near side of each photo. Marks seen from both sides (ear tips) cured it. A small miss alone does not prove a camera.
+
+Size: length 26.6, width 20.4, height 18.7 mm; the museum gives 25.4, 20.6, 19.1. The photos do not allow all three: the clay is 5 % too long by the record,
+1 % too narrow, 2 % too low. Not forced; which is wrong, the record or the depth, is open. One closed body, 980 mm3, about 18.9 g in fine gold if the walls are as guessed
+(the museum page's weight, if it gives one, would test this).
+
+## Known weak places, for the judges
+1. Mouth: corners fall away too steeply and too dark; the lower lip is thinner than the photo's rounded band; the upper lip ends in a small knob at the beak's tip.
+2. Ears: bowls read too smooth and full; the right ear ends behind in a blunt bulb where the photo runs into the neck; the far ear seen from the right has a flat ledge.
+3. Ruff: locks are too even, like fingers; the photo's are flatter, longer and overlap. The top two on the left are weak.
+4. Left cheek: the lower bag is flatter than the photo. Crest: its front face lacks the step across it.
+5. Beak: a shallow pit remains beside the ridge, on the right, over the lip.
+
+## Run
+From this folder, `P=../../.venv/bin/python`, `W` any empty folder; each step takes under a minute:
+
+    $P masks.py photos $W; $P head.py $W; $P compose.py $W .1; $P size.py $W; $P sheets.py $W photos
+    $P cams.py          # only when marks.py changes: fits the cameras anew into cams.json
+    $P side.py $W photos out.jpg F:1450,1750,2800,2250:1      # one place enlarged, photo over clay
+
+Traced lines and the heights of the rolls are in `lines.py`, bodies of ears and crest in `hulls.py`.

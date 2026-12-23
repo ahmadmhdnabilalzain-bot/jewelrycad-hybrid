@@ -4,7 +4,6 @@ from scipy.optimize import least_squares
 def dense(px, n):
     px = np.array(px, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(px, axis=0), axis=1))]; s /= s[-1]
     t = np.linspace(0, 1, n); return np.stack([np.interp(t, s, px[:, k]) for k in (0, 1)], 1)
-def knots(px): return np.array(px, float)
 def at(px, u):
     k = np.arange(len(px)); return np.stack([np.interp(u, k, px[:, i]) for i in (0, 1)], 1)
 def line3(cams, seen, every=8, stiff=.35, body=None):

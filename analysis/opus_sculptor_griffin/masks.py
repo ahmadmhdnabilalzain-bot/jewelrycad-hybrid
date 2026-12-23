@@ -3,7 +3,7 @@ import sys, numpy as np
 from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
-FILES = dict(F='DP-31087-001.jpg', R='DP-31087-002.jpg', L='DP-31087-003.jpg', B='DP-31087-004.jpg')
+FILES = dict(F='front.jpg', R='right.jpg', L='left.jpg', B='back.jpg')
 def photo(folder, v): return Image.open(Path(folder)/FILES[v]).convert('RGB')
 # where the photo's shadow has the gold's colour the foot of the outline is drawn by hand (px); below it is ground
 FOOT = dict(

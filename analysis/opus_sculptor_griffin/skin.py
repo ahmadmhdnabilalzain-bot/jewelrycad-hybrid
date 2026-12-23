@@ -22,12 +22,6 @@ def even(v, f, turns=10, plump=True):
     L = lap(len(v), f)
     for _ in range(turns): d = L@v; n = vnormals(v, f); v = v+.6*(d-n*(d*n).sum(1, keepdims=True))
     return v
-def skin_of(F, step):
-    """Skin of a field, triangles of about `step`."""
-    k = max(1, int(round(step/F.step))); g = nd.gaussian_filter(F.f, .35*k)[::k, ::k, ::k]
-    v, f, _, _ = marching_cubes(np.pad(g, 1, constant_values=5.), 0); v = (v-1)*F.step*k+F.lo
-    m = trimesh.Trimesh(v, f, process=True); m = max(m.split(only_watertight=False), key=lambda a: len(a.faces)); trimesh.repair.fix_normals(m)
-    return even(np.array(m.vertices), np.array(m.faces))
 def mesh_of(F, step):
     k = max(1, int(round(step/F.step))); g = nd.gaussian_filter(F.f, .35*k)[::k, ::k, ::k]
     v, f, _, _ = marching_cubes(np.pad(g, 1, constant_values=5.), 0); v = (v-1)*F.step*k+F.lo
