@@ -332,5 +332,6 @@ if __name__ == "__main__":
     test_pendant_openwork_back()
     test_link_hollow_vented()
     test_engine_vents_are_2mm_or_the_back_is_open()
+    test_the_back_is_opened_first_and_vents_only_where_it_cannot_be()
     test_versions_castability()
     print("test_lighten: all passed")
