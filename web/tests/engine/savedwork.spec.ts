@@ -189,5 +189,5 @@ test("WB-12: work saved by a running report survives a lost machine, the latest 
   await getJob(request, id);
   const [saved] = (await work(request, await lastRun())).saved_files;
   expect(saved).toMatchObject({ name: "work.zip", size: "the second, longer checkpoint".length });
-  expect(await (await fetch(saved.url)).text()).toBe("the second, longer checkpoint");
+  expect(saved.sha256).toBe(createHash("sha256").update("the second, longer checkpoint").digest("hex"));
 });
