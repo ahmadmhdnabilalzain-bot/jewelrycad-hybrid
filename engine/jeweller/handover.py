@@ -2,16 +2,18 @@
 
     1. rebuild   build.py runs once more, alone, in the sandbox, from the photo; it leaves plain geometry and numbers
     2. order     metal, size and kind are the customer's, whatever the script says
-    3. standard  bench.versions on files written here, outside the agent's reach: the piece as built, and once it is
-                 accepted its lightweight version, each with its own files, checks and weight
+    3. standard  bench.versions on files written here, outside the agent's reach, with their checks and weight
     4. pictures  drawn here from those files' geometry
     5. judge     a jeweller who did not build it and sees only the photo, the pictures and the measurements
+    6. lighter   build(photo, light=True), the same way: the same order, stones and camera, signed off with its own files.
+                 An accepted standard is kept: a next try that changes only the lighter version is not judged again
 
 The agent's code never runs in this process: it could otherwise change the checks that grade it. What comes back from the
 sandbox is read as data (no pickles) and refused when it does not fit.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -27,7 +29,8 @@ from PIL import Image
 import seats
 from bench import checklist, look, reading, versions
 from bench.camera import Camera
-from bench.piece import Piece
+from bench.finished import REASON_UP_TO_G
+from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 
 from . import factory
@@ -37,13 +40,15 @@ NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
-def pack(script: Path, photo: Path, out: Path) -> None:
-    """Run build(photo) and leave its Piece as geometry and numbers."""
+def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
+    """Run build(photo) and leave its Piece as geometry and numbers; nothing when it has no `light` switch."""
     import importlib.util
     spec = importlib.util.spec_from_file_location('piece_build', script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    piece = module.build(photo)
+    piece = own_lighter(module.build, photo) if light else module.build(photo)
+    if light and piece is None:
+        return
     if not isinstance(piece, Piece):
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
@@ -127,6 +132,17 @@ def order_differences(asked: dict, built: checklist.Order) -> list[str]:
             for k, v in asked.items() if v is not None and hasattr(built, k) and getattr(built, k) != v]
 
 
+class Refused(Exception):
+    """What the agent is told instead of an acceptance: the reasons, and what else goes into the report."""
+
+    def __init__(self, *reasons: str, **more):
+        super().__init__(*reasons)
+        self.reasons, self.more = list(reasons), more
+
+
+KEPT = 'standard.json'                 # in the folder of a try: the accepted standard version, before the lighter one
+
+
 @dataclass
 class Handover:
     """Called by the agent's `hand_over` tool; a try that fails costs the agent nothing but its time."""
@@ -166,50 +182,125 @@ class Handover:
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
-        packed = out / 'packed'
-        packed.mkdir()
-        code, said, _ = self.workshop.program(
-            [sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed)], 30, writable=packed)
-        if code != 0:
-            return no(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
-        if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):
-            shutil.rmtree(packed)
-            return no('the script left links in place of the piece')
         try:
-            piece = unpack(packed, Image.open(self.photo).size)
-        except (OSError, ValueError, TypeError, KeyError) as e:
-            return no(f'the piece could not be read: {type(e).__name__}: {e}')
-        shutil.rmtree(packed)
+            piece, digest = self._rebuilt(out)
+        except Refused as e:
+            return no(str(e))
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         if wrong:
             return no(*wrong)
+        if before := self._kept_as(digest, out):
+            rep, more = before['report'], before['more']
+        else:
+            try:
+                rep, more = self._standard(piece, out)
+            except Refused as e:
+                return no(*e.reasons, **e.more)
+            (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
+        return self._both(piece, rep, more, out, notes)
+
+    def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
+        """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             rep = versions.standard(piece, out, self.photo)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
-            return no(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
+            raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
         measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')}
         try:
             sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
         except ValueError as e:                              # poses that do not fit the castings
-            return no(str(e), measured=measured)
+            raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
         if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
-            return no(*rep['failing'], **more)
+            raise Refused(*rep['failing'], **more)
         pictures |= look.matt(piece, out / 'pictures')          # a mirror polish hides how deep the relief is
         verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
         if not verdict['same_piece']:
-            return no(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
-                      *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
-                        for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
-                      verdict=verdict, **more)
-        # the second version last, it takes minutes: the look is the same, so the judgement holds for it
-        light, why_not = versions.lightweight(piece, rep, out, photo=self.photo)
-        more['lightweight'] = {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None
+            raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
+                          *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
+                            for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
+                          verdict=verdict, **more)
+        return rep, more | {'verdict': verdict}
+
+    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
+        """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
+        light, why_not = self._lighter(piece, rep, out)
+        more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
+                 'lightweight_reason': why_not}
+        if light is None and rep['grams'] > REASON_UP_TO_G:
+            return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [
+                'the standard version is accepted and kept: change nothing that build(photo) makes',
+                f'the lighter version, build(photo, light=True), is still owed: {why_not}']}
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
-        return {'accepted': True, 'reasons': [], 'verdict': verdict, 'lightweight_reason': why_not, **more}
+        return {'accepted': True, 'reasons': [], **more}
+
+    def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
+        """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
+        try:
+            own = self._rebuilt(out, light=True)
+            lighter = own and own[0]
+            if lighter and (other := _differs(piece, lighter)):
+                return None, f'it has {other} than the standard'
+            return versions.lightweight(piece, rep, out, lighter, self.photo)
+        except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
+            return None, str(e)
+
+    def _rebuilt(self, out: Path, light: bool = False) -> tuple[Piece, str] | None:
+        """(the Piece that build.py makes in the sandbox, a digest of all of it); None when it knows no `light`."""
+        packed = out / 'packed'
+        packed.mkdir()
+        code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
+                                               *(['light'] if light else [])], 30, writable=packed)
+        try:
+            if code != 0:
+                raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
+            if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):
+                raise Refused('the script left links in place of the piece')
+            if light and not any(packed.iterdir()):
+                return None
+            return unpack(packed, Image.open(self.photo).size), _digest(packed)
+        except (OSError, ValueError, TypeError, KeyError) as e:
+            raise Refused(f'the piece could not be read: {type(e).__name__}: {e}') from e
+        finally:
+            shutil.rmtree(packed)
+
+    def kept(self) -> dict | None:
+        """The last accepted standard version: {'folder', 'digest', 'report', 'more'}."""
+        tries = sorted(self.out.glob(f'try_*/{KEPT}'), key=lambda f: int(f.parent.name.removeprefix('try_')))
+        return json.loads(tries[-1].read_text(encoding='utf-8')) | {'folder': str(tries[-1].parent)} if tries else None
+
+    def _kept_as(self, digest: str, out: Path) -> dict | None:
+        """The accepted standard, moved into this try, when this one is the same to the last number."""
+        last = self.kept()
+        if last is None or last['digest'] != digest:
+            return None
+        before = Path(last.pop('folder'))
+        for name in ('standard', 'pictures'):
+            shutil.copytree(before / name, out / name)
+        shutil.copy(before / 'sheet.png', out / 'sheet.png')
+        text = (before / KEPT).read_text(encoding='utf-8').replace(json.dumps(str(before))[1:-1] + '/', json.dumps(str(out))[1:-1] + '/')
+        (out / KEPT).write_text(text, encoding='utf-8')
+        return json.loads(text)
+
+
+def _digest(packed: Path) -> str:
+    """Of the geometry and the numbers a build left. numpy writes its archive without the time of day."""
+    h = hashlib.sha256()
+    for f in sorted(packed.iterdir()):
+        h.update(f.name.encode() + b'\0' + f.read_bytes())
+    return h.hexdigest()
+
+
+def _differs(piece: Piece, lighter: Piece) -> str | None:
+    """What makes the lighter build another piece; its stones are compared by versions.lightweight."""
+    if lighter.order != piece.order:
+        return 'another order'
+    if json.dumps(lighter.camera.to_dict(), default=_plain) != json.dumps(piece.camera.to_dict(), default=_plain):
+        return 'another camera'
+    return 'other elements' if sorted(lighter.built) != sorted(piece.built) else None
 
 
 def _count(stones) -> dict:
@@ -220,4 +311,4 @@ def _count(stones) -> dict:
 
 
 if __name__ == '__main__':
-    pack(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve())
+    pack(*(Path(a).resolve() for a in sys.argv[1:4]), light=sys.argv[4:] == ['light'])

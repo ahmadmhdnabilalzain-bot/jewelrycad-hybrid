@@ -283,6 +283,40 @@ def test_the_checker_rebuilds_and_measures_for_itself():
         look.beside_photo, look.matt = real, matt
 
 
+def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
+    """Above 5 g the standard alone is kept, not delivered; what builds the lighter one does not start the judge again."""
+    from bench import look
+    real, matt, asked = look.beside_photo, look.matt, []
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    heavy = (BUILD % 17.35).replace('10.4, 3.0', '9.75, 9.0')                # too thin for the checker to hollow
+    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace('9.75', '(9.7 if light else 9.75)')
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, client = job(d, [call('hand_over', notes='one weight'), text('Done.'), text('Done.')], limits=loop.Limits(reminders=1))
+            check = j.shop.handover
+            check.judge = lambda *a: asked.append(1) or {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(heavy)
+            out = j.run()
+            assert out['status'] == 'standard_only' and out['measured']['castable'] and 'without' in out['why'], out
+            assert 'is accepted and kept' in said(client.requests[1]) and 'still owed' in said(client.requests[1])
+            (j.bench / 'build.py').write_text(light.replace("'../x'), cam", "'../x' if not light else 'y'), cam"))
+            rep = check('')
+            assert not rep['accepted'] and 'another order than the standard' in rep['reasons'][1], rep['reasons']
+            (j.bench / 'build.py').write_text(light)
+            rep = check('two weights')
+            assert rep['accepted'], rep['reasons']
+            assert len(asked) == 1, 'the same standard was judged again'
+            assert '/try_3/standard/' in rep['files']['stl'] and Path(rep['files']['stl']).is_file(), rep['files']
+            assert rep['lightweight']['weight']['cast_g'] < rep['measured']['weight']['cast_g'] - .2
+            assert '| lightweight | **' in (Path(rep['folder']) / 'FACTORY.md').read_text()
+            (j.bench / 'build.py').write_text(light.replace('9.75', '9.76'))
+            assert check('')['accepted'] and len(asked) == 2, 'a changed standard is judged again'
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_form_is_paid_once_and_stays_with_the_job():
     sent = []
 
@@ -469,7 +503,7 @@ def test_the_workshops_own_tools_and_the_coarse_look():
 
 def test_the_handbook_is_whole_and_steady():
     prompt = handbook.system_prompt()
-    for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path) -> Piece'):
+    for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path, light: bool = False) -> Piece'):
         assert part in prompt, part
     tools = {t['name'] for t in workshop.TOOLS}
     assert all(f'`{t}`' in prompt for t in tools), tools

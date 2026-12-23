@@ -1,6 +1,6 @@
 """python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
 
-Exit 0 when a piece was handed over, 3 when a customer must send something else, 1 when it was not finished.
+Exit 0 when a piece was handed over, 3 when a customer must send something else, 1 when it was not finished (standard_only: one of the two weights is).
 """
 import argparse
 import json
@@ -34,7 +34,7 @@ def main(argv=None) -> int:
     new_job(a.out, a.photo, order)
     result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars)).run()
     print(json.dumps(result, indent=1))
-    return {'delivered': 0, 'not_finished': 1}.get(result['status'], 3)
+    return {'delivered': 0, 'not_finished': 1, 'standard_only': 1}.get(result['status'], 3)
 
 
 if __name__ == '__main__':

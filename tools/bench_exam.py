@@ -134,10 +134,11 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
     measured so far: a lightening that runs out of time does not lose the standard version's row."""
     from bench import versions
-    from bench.piece import Piece
+    from bench.piece import Piece, own_lighter
     guard.active = True
     try:
-        piece = load_build(folder)(photo)
+        build = load_build(folder)
+        piece, lighter = build(photo), own_lighter(build, photo)
     finally:
         guard.active = False
     if not isinstance(piece, Piece):
@@ -148,7 +149,7 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
         'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
-    light, reason = versions.lightweight(piece, std, out / 'rerun', photo=photo)
+    light, reason = versions.lightweight(piece, std, out / 'rerun', lighter, photo)
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
     save(draw_sheet(piece, photo, out / 'sheet'))
 

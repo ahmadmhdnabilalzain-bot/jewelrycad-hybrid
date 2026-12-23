@@ -156,6 +156,8 @@ class Job:
             outcome = self._work()
         except NoAnswer as e:
             outcome = {'status': 'not_finished', 'why': str(e)}
+        if outcome['status'] == 'not_finished' and (kept := self.shop.handover.kept()):
+            outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
                   'dollars': round(self.spent(), 2), 'turns': self.state['turns'],
                   'hand_overs': self.shop.handover.tries, 'model': self.model.name, 'limits': asdict(self.limits)}

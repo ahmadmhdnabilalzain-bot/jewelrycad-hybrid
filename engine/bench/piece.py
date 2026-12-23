@@ -2,12 +2,15 @@
 
 agent/pieces/<id>/build.py defines
 
-    def build(photo: Path) -> Piece
+    def build(photo: Path, light: bool = False) -> Piece
 
 from the photo alone: it writes nothing, renders nothing and reads no file of its own apart from the photo and code.
+`light=True` is the second weight: the same design, stones and camera with thinner walls where nobody sees them. Only a piece
+under 5 g may do without the switch; then the checker looks for a thick back to hollow, and says so when there is none.
 """
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -52,6 +55,11 @@ class Piece:
         from .claws import check_as_set                  # claws imports stone_plan, which imports this package
         check_as_set(self.as_set, self.metal, self.stones)
         return replace(self, metal=self.as_set, as_set=None)
+
+
+def own_lighter(build, photo) -> Piece | None:
+    """The builder's own lighter version, or None when its build() has no `light` switch."""
+    return build(photo, light=True) if 'light' in inspect.signature(build).parameters else None
 
 
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:

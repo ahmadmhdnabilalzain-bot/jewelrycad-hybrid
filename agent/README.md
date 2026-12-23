@@ -35,7 +35,8 @@ Score of the hard set, from the sign-offs (never typed by hand): `python -m benc
     python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
 
 Photo and order in; `jobs/a1/handover/try_N/` holds the STL, 3DM, spec sheet, pictures and report of each hand-over, and
-`result.json` says how it ended: delivered, needs a better photo, cannot be made, or not finished and why. Nobody has to
+`result.json` says how it ended: delivered (both weights), standard only, needs a better photo, cannot be made, or not
+finished and why. Nobody has to
 be there. The same command again goes on where a stopped machine was. To find out why something happened, read
 `log/talk_N.jsonl` from the top: every message, with the minute and the dollars.
 

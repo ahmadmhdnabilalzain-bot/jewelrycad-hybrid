@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import inspect
 import json
 import subprocess
 import sys
@@ -28,6 +27,7 @@ import yaml  # noqa: E402
 import bench_exam  # noqa: E402
 import proof_run  # noqa: E402
 from bench import judging, versions  # noqa: E402
+from bench.piece import own_lighter  # noqa: E402
 
 PIECES = ROOT / 'agent/pieces'
 KNOWN = ROOT / 'analysis/proof_plan/sets/known.yaml'
@@ -47,11 +47,6 @@ def _photo(piece_id: str, given: Path | None) -> Path:
     if piece_id not in rows:
         raise KeyError(f'{piece_id}: no photo row in {KNOWN}; give it as {piece_id}=PHOTO')
     return Path(proof_run.fetch_file(rows[piece_id]['photo'], proof_run.DATA / 'in' / piece_id)).resolve()
-
-
-def own_lighter(build, photo: Path):
-    """The builder's own lightweight piece, or None when its build() has no `light` switch."""
-    return build(photo, light=True) if 'light' in inspect.signature(build).parameters else None
 
 
 def step(piece_id: str, name: str, given: Path | None = None) -> None:

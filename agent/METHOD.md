@@ -137,8 +137,8 @@ reuse that layout: a pave laid again on the thinner wall came out with 199 stone
 piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
 **Plan it from the start: every piece above 5 g is delivered in two weights.** `versions` alone only hollows thick backs, and
 "no lighter safe option" means that it found no thick back, not that nothing can come out. Let the script take the wall and
-section as arguments: `build(photo)` with the standard's, a second call with the casting floor's (`ask` "minimum wall 18k"),
-handed over as `two_versions(piece, out, lighter=...)`. Thin what nobody sees: the inside of a hollow body, the back of a
+section as arguments: `build(photo)` with the standard's, `build(photo, light=True)` with the casting floor's (`ask` "minimum
+wall 18k"); the checker calls both, a script of your own `two_versions(piece, out, lighter=build(photo, light=True))`. Thin what nobody sees: the inside of a hollow body, the back of a
 plate, the underside of a band. Below 5 g the tool's reason stands.
 
 ## 7. Hand over
