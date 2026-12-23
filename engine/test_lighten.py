@@ -10,6 +10,7 @@ import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import final_check
 import lighten as L
 
 R_IN = 8.65  # US 7
@@ -162,6 +163,15 @@ def test_link_hollow_vented():
     print(f"link: {lk.volume():.0f} → hollow vented {r.volume_mm3:.0f} mm³ ({r.params['vents']} vents)")
 
 
+def test_engine_vents_are_2mm_or_the_back_is_open():
+    """CS-14: two vents of 2 mm or more (cast.hollow.escape), and where they do not fit an open back, never smaller."""
+    for man, kind, pitch in ((pendant(), "pendant", PITCH), (link(), "bracelet", 0.08)):
+        f = L.prepare(man, kind, pitch=pitch)
+        r = L.lighten(f, "hollow_vented", "14k", "lightest")
+        assert r.params["vent_d"] is None or r.params["vent_d"] >= 2.0, r.params
+        assert final_check.check_drain(L.to_trimesh(r.manifold)).status != "fail", r.params
+
+
 def test_pendant_openwork_back():
     p = pendant()
     f = L.prepare(p, "pendant", pitch=PITCH)
@@ -311,5 +321,6 @@ if __name__ == "__main__":
     test_deep_slab_mouth_square()
     test_pendant_openwork_back()
     test_link_hollow_vented()
+    test_engine_vents_are_2mm_or_the_back_is_open()
     test_versions_castability()
     print("test_lighten: all passed")

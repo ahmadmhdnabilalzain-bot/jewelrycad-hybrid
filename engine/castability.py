@@ -194,6 +194,22 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
+def _open_edges(F, n_vertices: int) -> int:
+    """Edges on one face only. One int64 key an edge, sorted in place, and nothing kept: m.edges would stay cached."""
+    k = np.empty(3 * len(F), np.int64)
+    for i in range(3):
+        a, b = F[:, i], F[:, (i + 1) % 3]
+        part = k[i * len(F):(i + 1) * len(F)]
+        np.minimum(a, b, out=part)
+        part *= n_vertices
+        part += np.maximum(a, b)
+    k.sort()
+    new = np.ones(len(k) + 1, bool)             # where a run of equal keys starts, and the end
+    new[1:-1] = k[1:] != k[:-1]
+    once = new[:-1] & new[1:]
+    return int((once & (k // n_vertices != k % n_vertices)).sum()) if once.any() else 0     # not a collapsed face's own
+
+
 def _split(V, F):
     """The shells of a surface, without the arrays trimesh keeps from finding them: a trimesh is part
     of a reference cycle, so those stay in memory until Python's collector happens to run, 0.7 GB for each split of
@@ -252,6 +268,8 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     m.merge_vertices(digits_vertex=weld_digits)
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
+    # counted before the split: trimesh's split fills a small hole unasked, so nothing later sees it
+    n_open_edges = _open_edges(np.asarray(m.faces), len(m.vertices))
     comps = _split(m.vertices, m.faces)
     del m
     solids, inverted, opened, debris = [], [], [], []
@@ -307,10 +325,12 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     # tiny closed debris (CONVENTIONS §7.3) is kept: if it overlaps the body the union absorbs it; else it is an island
     if not solids:
         return {'ok': False, 'units': units, 'scale': scale or 1.0, 'reason': 'no closed solid shell',
-                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
+                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris,
+                'n_open_edges': n_open_edges}
     return _assemble(solids, inverted, {'units': units, 'scale': scale or 1.0, 'n_input_faces': len(tris),
                                         'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': debris,
-                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0]}, t0,
+                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0],
+                                        'n_open_edges': n_open_edges}, t0,
                      designer_file=designer_file)
 
 
@@ -906,6 +926,45 @@ def _shank_grade(t):
     return ('fail' if t < floor else ('warn' if t < THRESHOLDS['shank']['warn'] else 'pass')), floor, ref
 
 
+# casting_rules.csv cast.wall.abs_min (cook_claw the same): the thinnest a casting service takes. The designer files go
+# down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
+SERVICE_WALL_MM = 0.5
+
+
+def risky_walls(F, g) -> list[str]:
+    patches = thin_patches(F, g, np.full(len(F['T']), SERVICE_WALL_MM))
+    if not patches:
+        return []
+    return [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
+            f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
+            'the factory may refuse it']
+
+
+MIN_OPENING_MM = 0.4          # casting_rules.csv cast.hole.min_stuller: a narrower opening fills in the casting
+GAP_SAMPLES = 300_000         # surface samples looked outward from, spread evenly over a large piece
+
+
+def narrow_gaps(F) -> list[str]:
+    """Where two faces of one casting stand closer than MIN_OPENING_MM: the empty ball on the outside of a sample is
+    that small and touches a face turned the other way. Told, not failed: an engraved line may be meant."""
+    every = max(1, len(F['P']) // GAP_SAMPLES)
+    at = np.arange(0, len(F['P']), every)
+    P, N = F['P'], F['N']
+    R, C = shrinking_ball(P, -N, F['tree'], MIN_OPENING_MM)
+    at = at[2 * R[at] < MIN_OPENING_MM]
+    if not len(at):
+        return []
+    d, near = F['tree'].query(C[at], k=16, workers=-1)
+    facing = (np.einsum('ijk,ik->ij', N[near], N[at]) < -0.9) & (F['L'][near] == F['L'][at, None]) \
+        & (d < 1.1 * R[at, None] + 0.02)
+    at = at[facing.any(1)]
+    area = float(F['A'][at].sum()) * every
+    if area < MIN_PATCH_AREA:
+        return []
+    return [f'narrow gap: {area:.1f} mm2 of faces stand under {MIN_OPENING_MM} mm apart (cast.hole.min_stuller), '
+            f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
+
+
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -1320,8 +1379,11 @@ def check_print(F, g, prep, bodies_info, inner):
     if prep['nested_shells']:
         v, _ = _verdict(v, 'warn'), reasons.append(f"{len(prep['nested_shells'])} closed shells nested inside the solid "
                                                    "(even-odd slicers print them as sealed cavities)")
+    if prep.get('n_open_edges'):
+        v, _ = _verdict(v, 'warn'), reasons.append(f"{prep['n_open_edges']} open edges in the file as read: "
+                                                   "a hole or an unjoined seam")
     if prep['debris']:
-        reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped")
+        reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped (under 4 faces each: 0 mm3 of metal)")
     if n_fail:
         v = 'fail'
     reasons += _print_patch_reasons(locs)
@@ -1605,7 +1667,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
     if not prep['ok']:
-        rep.update({'verdict': 'fail', 'reason': prep['reason'],
+        rep.update({'verdict': 'fail', 'reason': prep['reason'], 'risky': [],
                     'open_surfaces': [{k: v for k, v in o.items() if k != '_mesh'} for o in prep['open_shells']][:10],
                     'debris_dropped': len(prep['debris']),
                     'checks': {'print': {'verdict': 'fail', 'reasons': ['no closed solid: zero-thickness surfaces only'],
@@ -1613,6 +1675,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         return rep, None
     U = prep['solid']
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
+                     'open_edges_as_read': prep.get('n_open_edges', 0),     # 0 for a solid handed in by the caller
                      'holes_capped': prep['n_capped_holes'], 'open_shells': len(prep['open_shells']),
                      'debris_dropped': len(prep['debris']), 'inverted_placeholders': len(prep['inverted_placeholders']),
                      'enclosed_inverted_shells': len(prep['inverted_enclosed']), 'bodies': len(bodies),
@@ -1649,6 +1712,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
+    rep['risky'] = risky_walls(F, g) + narrow_gaps(F)
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()
