@@ -348,7 +348,7 @@ def _cover(p, r_in: float, size: int) -> np.ndarray:
     return np.asarray(im.resize((size, size), Image.BOX), np.float32) / 255
 
 
-def _polish(p, r_in: float, target: np.ndarray, use: np.ndarray, free: np.ndarray, clicks: _Clicks) -> np.ndarray:
+def _polish(p, r_in: float, target: np.ndarray, use: np.ndarray, free: np.ndarray) -> np.ndarray:
     """Least squares on the pixels along the outline. `_search` follows one number over all the unknowns and stops short:
     on a drawn ring it ended at an overlap of .973 where the true ring gives .992, its thickness 40 % off."""
     from scipy import ndimage as ndi
@@ -356,15 +356,12 @@ def _polish(p, r_in: float, target: np.ndarray, use: np.ndarray, free: np.ndarra
     want = ndi.gaussian_filter(target.astype(np.float32), 1.0)
     edge = ndi.binary_dilation(target, iterations=EDGE_PX) & ~ndi.binary_erosion(target, iterations=EDGE_PX) & use
     step = np.array([.004, .004, .05, .002 * p[3], .3, .3, .02, .02, .02, .015, .015, .015, .06, .02])[free]
-    # one click's miss against one pixel's: the ratio `_loss` weighs them at
-    pull = np.sqrt(CLICK_COST * (target & use).sum() / max(len(clicks.inner) + len(clicks.outer), 1)) / CLICK_MM
 
     def res(x):
         q = p.copy()
         q[free] = x
         q[12:] = np.maximum(q[12:], 0)
-        off = (ndi.gaussian_filter(_cover(q, r_in, target.shape[0]), 1.0) - want)[edge]
-        return np.append(off, pull * clicks.miss(q, r_in)) if len(clicks) else off
+        return (ndi.gaussian_filter(_cover(q, r_in, target.shape[0]), 1.0) - want)[edge]
 
     def jac(x):
         return np.stack([(res(x + h) - res(x - h)) / (2 * h.sum()) for h in np.diag(step)], 1)
@@ -432,7 +429,7 @@ def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore
     if not (mask & ~skip).any():
         raise ValueError('the ignore boxes cover the whole piece: leave the plain band outside them')
     r_in = bore_mm / 2
-    # clicks say nothing of a comfort fit: a clicked band is fitted flat inside
+    # clicks say nothing of a comfort fit, and `_polish` does not weigh them: a clicked band is fitted flat inside, unpolished
     free = np.array([(k != 9 or thickness_mm is None) and (k != 13 or not len(clicks)) for k in range(14)])
     target, use, k = _square(mask, skip, FIT_PX)
     fine, fine_use, fine_k = _square(mask, skip, FINE_PX)
@@ -460,9 +457,10 @@ def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore
         p = best[0].copy()
         p[3:6] *= FINE_PX / FIT_PX
         p, f = _search(p, r_in, fine, fine_use, fine_near, free, 2)
-        q = _polish(p, r_in, fine, fine_use, free, fine_near)
-        if (got := _loss(q, r_in, fine, fine_use, fine_near)) < f + .001:        # the pixel count itself is this coarse
-            p, f = q, got
+        if not len(clicks):                                                     # `_polish` does not weigh clicks
+            q = _polish(p, r_in, fine, fine_use, free)
+            if (got := _loss(q, r_in, fine, fine_use, fine_near)) < f + .001:    # the pixel count itself is this coarse
+                p, f = q, got
         out.append((f, _reading(p, r_in, fine, fine_use, fine_near, fine_k, mask.shape[::-1], head_foot_px, head_top_px)))
     cams = [cam for _, cam in sorted(out, key=lambda q: (not q[1].band['head_on_outer_face'],
                                                          q[1].band['head_lean_deg'] > MAX_LEAN_DEG, q[0]))]
