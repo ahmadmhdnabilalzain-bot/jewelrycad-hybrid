@@ -26,6 +26,7 @@ from skimage.measure import approximate_polygon, find_contours
 
 from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace
 from .checklist import Order
+from .flat_plate import FLOOR_MM
 
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop')
 ROUND_THE_FINGER = ('ring', 'bracelet')
@@ -195,8 +196,10 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
     return _mesh(made, shape)
 
 
-def hoop(shape, r_in: float) -> trimesh.Trimesh:
-    """The band that `camera.fit_ring` found on the photo (`cam.band['shape']`), round the finger hole of radius r_in."""
+def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trimesh.Trimesh:
+    """The band that `camera.fit_ring` found on the photo (`cam.band['shape']`), round the finger hole of radius r_in.
+    heads: (outline on the photo, mm towards the lens, mm along the finger) of each head across the finger: the band is
+    cut away from its underside up, kept FLOOR_MM inside it so that the two weld."""
     loops = camera._band_loops([0] * 6 + list(shape), r_in)
     n = camera.SEGMENTS
     v = np.concatenate([loop[:n] for loop in loops])
@@ -206,7 +209,22 @@ def hoop(shape, r_in: float) -> trimesh.Trimesh:
     m = trimesh.Trimesh(v, np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]))
     if m.volume < 0:
         m.invert()
-    return m
+    if not heads:
+        return m
+    band = m3d.Manifold(m3d.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
+    far = 4 * float(np.abs(v).max())
+    for outline, towards, thick in heads:
+        at = (1.0 if cam.towards_viewer[1] >= 0 else -1.0) * towards
+        p = _cast(cam, outline, True, at)
+        head = m3d.CrossSection([p], m3d.FillRule.EvenOdd)
+        above = [m3d.CrossSection.batch_hull([m3d.CrossSection([np.array([a, b, b + [0, far], a + [0, far]])], m3d.FillRule.Positive)])
+                 for a, b in zip(p, np.roll(p, -1, axis=0))]
+        taken = m3d.CrossSection.batch_boolean([head, *above], m3d.OpType.Add).offset(-FLOOR_MM, m3d.JoinType.Round)
+        if taken.area() <= 0:
+            continue
+        cutter = taken.extrude(thick).translate((0.0, 0.0, -thick / 2))
+        band -= cutter.transform([[1, 0, 0, 0], [0, 0, -1, at], [0, 1, 0, 0]])
+    return _mesh(band, 'band under a head')
 
 
 def _mesh(made: m3d.Manifold, what: str) -> trimesh.Trimesh:
@@ -248,7 +266,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
     return out
 
 
-def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None) -> str:
+def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, heads: list) -> str:
     kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
     kept.setdefault('design', 'design')
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
@@ -259,7 +277,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None) ->
             'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '']
     for p in drawn:
         args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
-        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r})" if p['shape'] == 'hoop' else
+        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
                 f"start.solid({p['shape']!r}, {p['points']}, camera_of(photo), {p['plane']!r}{args})")
         body += [f"def part_{p['name']}(photo):", f'    return {made}', '', '']
     listed = ', '.join(f"Part('{p['name']}', part_{p['name']}, photo" + (", material='white')" if p['shape'] == 'stones' else ')')
@@ -330,14 +348,26 @@ def start(folder) -> dict:
         view = np.abs(cam.towards_viewer)
         p['plane'] = ('side', 0.0) if ringed and view[1] > view[2] else ('top', round(float(top), 3))
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
+    heads = []
+    for p in drawn if ringed else ():                    # a head stands over the finger's middle line: it takes the band there
+        if p['shape'] not in ('plate', 'dome'):
+            continue
+        if p['plane'][0] == 'top':
+            p['plane'] = ('top', round(float(top) - FLOOR_MM, 3))           # sunk into the band, to weld
+            continue
+        p['args'].setdefault('thick_mm', round(float(cam.band['shape'][0]), 2))        # as thick as the band, not a leaf
+        xz = _cast(cam, p['points'], True, 0.0)
+        if xz[:, 0].min() < 0 < xz[:, 0].max() and xz[:, 1].max() > r_in:
+            thick = p['args']['thick_mm'] if p['shape'] == 'plate' else 2 * p['args'].get('height_mm', 2.0)
+            heads.append((p['points'], p['args'].get('z_mm', 0.0), thick))
     if not drawn:
         raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
-    solids = {p['name']: hoop(cam.band['shape'], r_in) if p['shape'] == 'hoop'
+    solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
     width = min(cut.width, fit_photo.WIDTH)
     have = np.logical_or.reduce([fit_photo.shadow(cam, s, width) for s in solids.values()])
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
-    build = _write_build(folder, _script(order, parts, cam, None if r_in is None else 2 * r_in))
+    build = _write_build(folder, _script(order, parts, cam, None if r_in is None else 2 * r_in, heads))
 
     picture = Image.alpha_composite(Image.new('RGBA', cut.size, 'white'), cut).convert('RGB')
     red = np.asarray(Image.fromarray(have).resize(cut.size))

@@ -149,6 +149,30 @@ def test_a_turned_ring_gets_its_camera_and_stands_round_the_finger():
         assert abs(np.ptp(loaded(folder)['part_head'](None).bounds, axis=0)[0] - 8) < 1.0
 
 
+def test_a_head_inside_the_round_takes_the_band_out_and_holds_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        see = Rotation.from_euler('x', 25, degrees=True).as_matrix() @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])
+        cam = camera.Camera(see, 200.0, 200.0 * 30, 450, 500, 900, 1000)
+        band = start.hoop([3, 0, 0, 1.5, 0, 0, .3], 8.5)
+        head = trimesh.creation.box((9, 3, 2), trimesh.transformations.translation_matrix((0, 0, 8.3)))   # top at 9.3, band's at 10
+        cut = band.difference(trimesh.creation.box((8, 20, 10), trimesh.transformations.translation_matrix((0, 0, 12.5))))
+        shot(folder, {'kind': 'ring', 'inner_diameter_mm': 17.0}, cam, [cut, head])
+        px = lambda pts: np.round(cam.project(np.array(pts, float))[0], 1).tolist()
+        foot, top = px([[0, 0, 8.3], [0, 0, 9.3]])
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'ring': {'head_foot': foot, 'head_top': top, 'ignore': [[*np.min(px(head.vertices), 0).tolist(),
+                                                                                *np.max(px(head.vertices), 0).tolist()]]}},
+            'elements': [{'name': 'band', 'shape': 'hoop'},
+                         {'name': 'head', 'shape': 'plate', 'thick_mm': 3.0,
+                          'points': px([[-4.5, 0, 7.3], [4.5, 0, 7.3], [4.5, 0, 9.3], [-4.5, 0, 9.3]])}]}))
+        got = start.start(folder)
+        piece = run_build(folder)
+        v = piece.metal.vertices
+        assert v[np.abs(v[:, 0]) < 3, 2].max() < 9.7, v[np.abs(v[:, 0]) < 3, 2].max()      # no band over the head
+        assert len(piece.metal.split(only_watertight=False)) == 1 and piece.metal.is_watertight, got
+
+
 def test_a_turned_brooch_is_measured_through_a_marked_stone():
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
