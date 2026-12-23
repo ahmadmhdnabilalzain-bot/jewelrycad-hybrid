@@ -88,6 +88,20 @@ def test_large_stones_held():
         assert bodies(metal) == 1, (shape, row, across, bodies(metal))
 
 
+def test_the_agent_page():
+    """The stones page's row example runs as written and passes its own check, and the brief names the builder."""
+    import yaml
+    root = Path(__file__).resolve().parents[2]
+    section = (root / "agent/skills/stones.md").read_text().split("## A row of large stones across a ring")[1]
+    seen = {}
+    exec(section.split("```python\n")[1].split("```")[0], seen)
+    assert seen["report"]["pass"] and bodies(seen["metal"]) == 1, seen["report"]["problems"][:3]
+    assert seen["mesh"].is_watertight and len(seen["stones"]) == 3 and not seen["lay"].note
+    parts = yaml.safe_load((root / "agent/brief_map.yaml").read_text())["parts"]
+    for element in ("head.shared_prong", "shank.shared_prong", "head.bar", "shank.channel"):
+        assert any(element in p["match"] and "engine/cad/row_head.py" in p.get("tools", []) for p in parts), element
+
+
 def test_recorded_rings():
     import castability as CA
     import design_spec as D
@@ -127,5 +141,6 @@ if __name__ == "__main__":
     test_no_stone_stands_on_its_culet()
     test_claws_hold()
     test_large_stones_held()
+    test_the_agent_page()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")

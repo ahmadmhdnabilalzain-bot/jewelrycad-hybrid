@@ -24,7 +24,7 @@ from scipy.ndimage import gaussian_filter1d
 import seat_rules
 from cad import contour as K
 from cad import heads as H
-from cad.types import Part, PlanGap, StonePlacement
+from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 SHARED, BAR = "head.shared_prong", "head.bar"
 TEMPLATES = (SHARED, BAR)
@@ -172,6 +172,20 @@ def carry(lay: Layout, path: dict, floor_t: float) -> dict:
     head_t = lay.under if lay.template == SHARED else max(floor_t, min(lay.under, float(t.max())))
     wide, thick = np.maximum(w, w + k * (lay.head_w - w)), t + k * (head_t - t)
     return {**path, "w": np.round(wide, 3).tolist(), "t": np.round(np.maximum(thick, floor_t), 3).tolist()}
+
+
+def ring(lay: Layout, band_w: float, band_t: float, karat: int, material: str = "diamond") -> Assembly:
+    """A plain half-round band of `band_w` x `band_t` carrying the row: the band widened and thickened by `carry`, then
+    the row `build` makes over it. Union, mesh and stones: cad.plan.union / to_mesh, Assembly.stones()."""
+    from cad.plan import _closed_loop, _tube
+    deg = list(range(0, 181, 5))
+    flat = {"theta": deg, "w": [band_w] * len(deg), "t": [band_t] * len(deg), "y": [0.0] * len(deg),
+            "r_in": [lay.r_in] * len(deg), "mirror": True}
+    path = carry(lay, flat, band_t)
+    asm = Assembly(meta={"intent": {"id_mm": 2 * lay.r_in}})
+    asm.add(Part("shank", "shank", _tube(_closed_loop(path), "d", 0.15, closed=True)[0]),
+            build("row", lay, path, karat, material))
+    return asm
 
 
 def _holder_offset(lay: Layout, radius: float, reach: float) -> float:

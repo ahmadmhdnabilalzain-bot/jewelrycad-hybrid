@@ -31,6 +31,29 @@ cuts the seat only; the claws or bezel come from `cad/heads.py`. Calibrated tril
 (`calibrated_sizes.csv` COL-088 to 098); its depth is `cut_proportions.csv` tr_depth_kd. No seat yet for kite or
 briolette: no proportions for them in `knowledge/`.
 
+## A row of large stones across a ring (`cad.row_head`)
+Three-stone, five-stone and the like, on a finger. Two constructions: `RH.SHARED` (claws shared between neighbours,
+the stones follow the finger) and `RH.BAR` (stones level on a straight block with a rim each side and a bead pair in
+every gap). Give the photo's count and each stone's size along the row, then across it. From `engine/`:
+
+```python
+from cad import plan as P, quality as Q, row_head as RH
+
+lay = RH.fitted(RH.SHARED, 'round', 3, 5.5, 5.5, id_mm=17.32)     # cut, count, mm along, mm across
+asm = RH.ring(lay, band_w=2.1, band_t=1.7, karat=18)              # plain half-round band + the row
+metal = P.union(asm)
+report = Q.stone_checks(metal, asm.stones(), expected=3)          # report['pass'], report['problems']
+mesh = P.to_mesh(asm)                                             # Piece.metal
+stones = [s.to_export() for s in asm.stones()]                    # Piece.stones
+if lay.note:
+    print(lay.note)                                               # smaller than asked: say so in the notes
+```
+
+`fitted` keeps the count. Stones that would run too far round the finger step down, and `lay.note` says from what to
+what. A row nothing can fit raises `PlanGap`. On a band of your own, make its path with `RH.carry` and pass it to
+`RH.build`. **Not built here:** a true channel setting (two walls, no beads); `RH.BAR` is the closest, and say so.
+Small stones round a band are pave (`seats.pave_field`), not this.
+
 ## Cubic zirconia cast in place, worked through
 | What | Value | Row |
 |---|---|---|
