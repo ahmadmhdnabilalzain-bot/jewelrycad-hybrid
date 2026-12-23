@@ -52,9 +52,11 @@ def _apart(a: np.ndarray, b: np.ndarray) -> float:
     return 1.0 - (a & b).sum() / max((a | b).sum(), 1)
 
 
-def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 24) -> camera.Camera:
+def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 24,
+                accept_low: bool = False) -> camera.Camera:
     """The camera that lays the mesh's outline best on `mask`, searched from 60 turns. `.overlap` says how well it fits:
-    below .9 the form is not the photo's, or `stretch` is needed. One outline can look the same from two sides: give marks,
+    under camera.MIN_OVERLAP it is refused (the form is not the photo's shape, or `stretch` is needed); accept_low: take
+    it all the same, to look at it or to give it to `stretch`. One outline can look the same from two sides: give marks,
     two or three (place on the mesh in mm, photo pixel) well inside the outline (an eye, a nostril), to settle it.
     Without marks it raises when it finds a second view that fits as well."""
     mask = np.asarray(mask, bool)
@@ -115,7 +117,12 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 
                 raise ValueError(f'the outline cannot tell two views of this form apart: {turned:.0f} degrees from each '
                                  f'other, overlap {1 - apart:.3f} and {1 - off:.3f}. Give marks: two or three places well '
                                  'inside the outline (eye, nostril) with their photo pixels')
-    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, round(1 - apart, 4))
+    overlap = round(1 - apart, 4)
+    if overlap < camera.MIN_OVERLAP and not accept_low:
+        raise ValueError(f'no camera found: the best one overlaps the outline {overlap} of {camera.MIN_OVERLAP}. Mark points '
+                         'by hand: 7 or more places on the form and the photo pixels that show them, then '
+                         'bench.clay.find_camera and tune_camera')
+    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, overlap)
 
 
 def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:
