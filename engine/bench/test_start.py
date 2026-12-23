@@ -262,10 +262,13 @@ def test_a_camera_under_the_gate_is_not_built_on():
         (folder / 'elements.yaml').write_text(yaml.safe_dump({
             'camera': {'ring': {'head_foot': [300, 200], 'head_top': [300, 160]}},
             'elements': [{'name': 'band', 'shape': 'hoop'}]}))
-        got = start.start(folder)
-        assert got['question'] and '0.95' in got['question'] and [p['name'] for p in got['parts']] == ['body'], got
-        assert got['regions']['overlap'] > .93 and (folder / 'camera.png').is_file()
-        assert run_build(folder).metal.is_watertight
+        try:
+            start.start(folder)
+        except ValueError as e:                             # refused with the reason: no flat stand-in is handed over
+            assert 'BELOW 0.95' in str(e) and 'camera.png' in str(e), e
+        else:
+            raise AssertionError('built on a camera under its limit')
+        assert (folder / 'camera.png').is_file() and not (folder / 'build.py').is_file()
 
 
 def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_its_strokes():

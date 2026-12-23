@@ -149,6 +149,12 @@ def camera_of_marks(order: dict, marks: dict, mask: np.ndarray) -> tuple[camera.
     return cam, f"flat_camera: tilted {cam.band['tilt_deg']} deg, lengths to {cam.band['scale_error_pct']} %"
 
 
+def _under_its_limit(cam: camera.Camera, note: str) -> None:
+    """A pixel read through a camera under its limit lands in the wrong place: nothing is built on it."""
+    if cam.overlap < camera.MIN_OVERLAP:
+        raise ValueError(f'nothing is built: the camera marks do not fit ({note}). Mend them and run again; see camera.png')
+
+
 def traced(mask: np.ndarray) -> tuple[list, list]:
     """The mask's largest outline and the openings inside it, as polygons."""
     def lines(m):
@@ -737,7 +743,7 @@ def start(folder) -> dict:
     if 'top' in (spec.get('camera') or {}) or any(e.get('shape') == 'curve' for e in spec['elements']):
         from . import ring_curves                                              # it builds on this module
         return ring_curves.run(folder, order, cut, spec)
-    marks, refused = spec.get('camera'), None
+    marks = spec.get('camera')
     band = next((e for e in spec['elements'] if e.get('shape') == 'oval'), None)
     if band and marks:
         raise ValueError('an oval band sets the camera itself: take `camera:` out of elements.yaml')
@@ -746,10 +752,7 @@ def start(folder) -> dict:
         question, scale_from = None, 'the camera marks'
         if 'ring' in marks:
             camera.band_over(folder / 'cutout.png', cam, order['inner_diameter_mm']).save(folder / 'camera.png')
-            if cam.overlap < camera.MIN_OVERLAP:            # a pixel would land in the wrong place: build nothing on it
-                marks, refused, flat = None, camera_note, True
-                outer, openings = traced(mask)
-                spec = dict(spec, elements=[dict(name='body', shape='plate', points=outer, holes=openings)])
+            _under_its_limit(cam, camera_note)
     if band:
         cam, made_oval, camera_note, question = _oval_camera(order, band, cut.size)
         scale_from = 'the band\'s middle line'
@@ -758,12 +761,7 @@ def start(folder) -> dict:
         ys, xs = np.nonzero(mask)
         cam = camera.facing(cut.size, float(mm_px), ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
         camera_note = 'NOT READ: taken as face-on'
-        if refused:
-            camera_note = f'NOT USED, taken as face-on. {refused}'
-            wrong = (f'the camera marks reach {camera.MIN_OVERLAP} nowhere (see camera.png). Until they do, your elements are '
-                     'not built: this is the outline as a flat plate in the photo\'s plane')
-            question = f'{question}; and {wrong}' if question else wrong
-        elif order['kind'] in ROUND_THE_FINGER:
+        if order['kind'] in ROUND_THE_FINGER:
             turned = 'mark the camera (`camera: ring:` in elements.yaml). Until then this is a flat draft in the photo\'s plane'
             question = f'{question}; and {turned}' if question else turned
     ringed = bool(marks) and 'ring' in marks

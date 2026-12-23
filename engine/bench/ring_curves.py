@@ -116,6 +116,9 @@ def run(folder: Path, order: dict, cut, spec: dict) -> dict:
         cam, note = camera.facing(cut.size, float(mm_px), tuple(top['centre'])), 'taken as straight above the top, as marked'
     elif marks:
         cam, note = start.camera_of_marks(order, marks, mask)
+        if 'ring' in marks:
+            camera.band_over(folder / 'cutout.png', cam, order['inner_diameter_mm']).save(folder / 'camera.png')
+            start._under_its_limit(cam, note)
     else:
         raise ValueError('curves need a camera: `camera: {top: {centre: [x, y]}}` or `camera: ring:`')
     r_in = order['inner_diameter_mm'] / 2
