@@ -1,8 +1,10 @@
 // Shared types for a design job. The engine contract (what engine.yml receives and sends back) is
 // documented in web/ENGINE_CONTRACT.md; keep the two in sync.
 
-export const PIECE_TYPES = ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings", "auto"] as const;
+export const PIECE_TYPES = ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings", "anklet", "auto"] as const;
 export type PieceType = (typeof PIECE_TYPES)[number];
+/** Kinds only the jeweller agent makes: offered when ENGINE_AGENT_BUILD=on, the engine's own switch. */
+export const AGENT_KINDS: PieceType[] = ["anklet"];
 
 export const KARATS = ["18k", "21k", "22k", "14k"] as const;
 export type Karat = (typeof KARATS)[number];
@@ -220,6 +222,8 @@ export type PublicJob = Pick<
     weights_offered?: WeightVersion[]; // which weights come with their own files
   };
   paid: boolean;
+  /** The kinds this shop takes orders for. */
+  kinds: PieceType[];
   /** What a customer quotes to support; opens nothing. */
   order_number: string;
   support_email?: string;

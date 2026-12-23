@@ -3,7 +3,8 @@ import { toPublic } from "@/lib/jobs";
 import { clientKey, takeClientTurn } from "@/lib/limits";
 import { photoIn, startDesign } from "@/lib/orders";
 import { parseSize } from "@/lib/sizes";
-import { PIECE_TYPES, type PieceType } from "@/lib/types";
+import { type PieceType } from "@/lib/types";
+import { offeredKinds } from "@/lib/kinds";
 
 export const runtime = "nodejs";
 
@@ -12,7 +13,7 @@ export const POST = route("jobs.create", async (req) => {
   const photo = await photoIn(form, "photo");
 
   const piece = String(form.get("piece_type")) as PieceType;
-  if (!PIECE_TYPES.includes(piece)) throw new Refusal("Please choose what kind of piece it is.", 400);
+  if (!offeredKinds().includes(piece)) throw new Refusal("Please choose what kind of piece it is.", 400);
   let sizeInput: unknown;
   try {
     sizeInput = JSON.parse(String(form.get("size") || "null"));
