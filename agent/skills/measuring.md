@@ -1,6 +1,6 @@
 # Skill: measuring a photo
 
-Tools: `bench.camera`, `bench.flat_camera`, `bench.link_cameras`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
+Tools: `bench.camera`, `bench.flat_camera`, `bench.link_cameras`, `bench.twin_depth`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
 cut-out photo (with alpha), save it, and measure everything through it. A number from a photo has no depth of its own:
 1 % error in the distance of the chart is 1 % error in the size.
 
@@ -53,6 +53,21 @@ per link, neighbours meeting at their pins. It returns `camera` and `poses` for 
 4. A joint open, or a link's clicks missed, by over 0.5 mm raises: fix the order, the shape or the clicks. Look over the
    photo at every link named in `unsure`.
 5. Poses are per casting, in the order `Piece.poses` says (by the casting's middle), not the chain's.
+
+## Depth from one photo of a piece that repeats itself
+
+A mirror-symmetric piece photographed from the side of its middle, or equal parts round an axis, shows itself from
+several directions: `bench.twin_depth.solve` gives each marked place in mm with its own error. Do not write "one photo
+does not show depth" before trying it.
+
+1. The lens must be known (`lens_from_photo`, a camera from `camera_from_stone` or `camera_from_length`).
+2. Mark 10 places or more and their twins, spread wide: `solve(cam, marks, mirror=True)` (marks n x 2 x 2), or
+   `turns=6` for six repeats (n x 6 x 2, NaN where hidden).
+3. A round stone in the face gives its tilt: pass that camera and `face=True`. On small pieces this is what makes it work.
+4. Measured: 6 repeats 20 deg or more off their axis, 0.1 mm. Mirror twins 20 deg or more off the mirror plane, 0.2 to
+   0.6 mm on designer files. Straight on, it refuses. Read `error_mm`, per place.
+5. It cannot see an asymmetry that moves a twin along the line it is already seen on (mostly sideways): it reads as
+   depth. Check two places whose depth you know to be equal.
 
 ## 3. Wire widths
 
