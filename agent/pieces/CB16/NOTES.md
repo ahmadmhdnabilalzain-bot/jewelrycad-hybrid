@@ -15,11 +15,11 @@
 
 ## Next
 
-State 2026-12-22 23:55 UTC: passes the workshop card; waiting for the lightweight sign-off.
+State 2026-12-23 00:22 UTC: passes the workshop card; waiting for the lightweight sign-off.
 
 - Last tally (agent/JUDGE.md): round 3, 3 of 3 readers pass (standard version). Round 2: 1 of 3.
 - Signed: standard castable, 21.38 g, 211 stones (limit 206 +/- 41). The signed numbers for round 3 are not yet in this folder's sign_off.json.
 - Still named, weak only: muzzle pads, chin and mouth too soft; cheek stones small and even; lids thin; nose flat with a metal rim; a seam across the clasp.
 - Fixed since round 2: stone sizes mixed, ring foot low, thin drop bezels.
 - Next step: sign the lightweight version and commit both sign-offs. The piece is done only with a castable lightweight version, or the tool's reason why none is safe.
-- Running: the lightweight build and sign-off.
+- Running (2026-12-23 00:22 UTC): the lightweight build and sign-off of the round 3 head (one run since 00:07, about 6.5 GB of memory).
