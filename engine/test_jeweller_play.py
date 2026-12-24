@@ -53,6 +53,31 @@ def readers(job: Path, stop: threading.Event, answered: list):
         time.sleep(.1)
 
 
+def _known(job: Path) -> list[dict]:
+    return json.loads((job / 'knowledge.json').read_text(encoding='utf-8'))
+
+
+def open_pages(job: Path) -> list[str]:
+    """The gate: every page the last brief names is opened. The pages."""
+    named = next(r['pages'] for r in reversed(_known(job)) if r['tool'] == 'brief')
+    for page in named:
+        assert run(job, 'read', json.dumps({'path': page}))[0] == 0, page
+    return named
+
+
+def looked_up(job: Path) -> None:
+    """The gate: the pool searched for every part, one answer of each search read and written down as applied."""
+    assert run(job, 'knows')[0] == 0
+    applied = {}
+    for search in next(r for r in _known(job) if r['tool'] == 'knows')['searches']:
+        if search['places']:
+            path, line = search['places'][0].rsplit(':', 1)
+            assert run(job, 'read', json.dumps({'path': path, 'first_line': int(line), 'lines': 1}))[0] == 0
+            applied[search['key']] = f"{search['places'][0]} the gauge this line gives"
+    code, said = run(job, 'write', '-', stdin=json.dumps({'path': 'applied.yaml', 'text': json.dumps(applied)}))
+    assert code == 0, said
+
+
 def test_a_session_builds_hands_over_and_gets_the_same_folder():
     real, matt = look.beside_photo, look.matt
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
@@ -69,23 +94,10 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
             code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
             assert code == 1 and '`brief`' in said, said
             assert run(job, 'brief')[0] == 0
-            record = json.loads((job / 'knowledge.json').read_text(encoding='utf-8'))
-            named = next(r for r in record if r['tool'] == 'brief')['pages']
-            assert 'agent/skills/shanks.md' in named
-            for page in named:                                        # the gate: every page the brief names is opened
-                assert run(job, 'read', json.dumps({'path': page}))[0] == 0, page
+            assert 'agent/skills/shanks.md' in open_pages(job)
             code, said = run(job, 'hand_over', json.dumps({'notes': 'pool not searched'}))
             assert code == 1 and '`knows`' in said, said
-            assert run(job, 'knows')[0] == 0
-            known = json.loads((job / 'knowledge.json').read_text(encoding='utf-8'))
-            applied = {}
-            for search in next(r for r in known if r['tool'] == 'knows')['searches']:
-                if search['places']:
-                    path, line = search['places'][0].rsplit(':', 1)
-                    assert run(job, 'read', json.dumps({'path': path, 'first_line': int(line), 'lines': 1}))[0] == 0
-                    applied[search['key']] = f"{search['places'][0]} the gauge this line gives"
-            code, said = run(job, 'write', '-', stdin=json.dumps({'path': 'applied.yaml', 'text': json.dumps(applied)}))
-            assert code == 0, said
+            looked_up(job)
             thread = threading.Thread(target=readers, args=(job, stop, answered))
             thread.start()
             code, said = run(job, 'hand_over', json.dumps({'notes': 'one weight'}))

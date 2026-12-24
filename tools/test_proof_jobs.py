@@ -196,7 +196,8 @@ def test_a_real_session_job_is_scored(tmp):
         for name, text in (('build.py', tp.at.LIGHT_BUILD % 17.35), ('reading.yaml', tp.at.READING), ('sizes.yaml', tp.at.SIZES), ('lessons.yaml', '[]\n')):
             assert tp.run(folder, 'write', '-', stdin=json.dumps({'path': name, 'text': text}))[0] == 0
         assert tp.run(folder, 'brief')[0] == 0                             # no hand-over without the knowledge
-        assert tp.run(folder, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
+        tp.open_pages(folder)
+        tp.looked_up(folder)
         thread = threading.Thread(target=tp.readers, args=(folder, stop, []))
         thread.start()
         code, said = tp.run(folder, 'hand_over', json.dumps({'notes': 'both weights'}))
