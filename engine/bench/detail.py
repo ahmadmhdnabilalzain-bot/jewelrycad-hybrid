@@ -29,6 +29,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
+import preprocess
 import shapely
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -107,7 +108,7 @@ def crop(photo, s, v, cam=None, chart=None, face=None, field=None, metal: str = 
         raise ValueError('give either cam and chart, or face')
     if s[1] <= s[0] or v[1] <= v[0]:
         raise ValueError(f's {tuple(s)} and v {tuple(v)}: give (low, high) in mm')
-    image = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    image = preprocess.open_photo(photo)
 
     def to_photo(ss, vv):
         if face is not None:
