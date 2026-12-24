@@ -332,8 +332,8 @@ new session from the last kept state, alert to us.
 
 | What | What to do |
 |---|---|
-| The founder's 13 test photos (5 rings, 3 pendants, 3 earrings, 2 bracelets) | only in the old account's chats. Ask the founder to attach them again **when their turn comes**, not before |
-| Sealed exam round 4 (60 cases) | only with the old account's examiner session, left open. If unreachable: two new writers and an examiner make a new round by [examiner.md](handover/sessions/examiner.md) |
+| The founder's 13 test photos (5 rings, 3 pendants, 3 earrings, 2 bracelets) | 11 were sent in the Blender session's chat, 2 rings in the lead's. On 24 December the founder said to keep them in the public repository, but no session holds them as files any more. Ask the founder to attach them **when their turn comes**, then put them, metadata removed, in `testdata/founder_test_photos/` |
+| Sealed exam round 4 (60 cases) | with the examiner session, left open. The founder said on 24 December to keep it public: it goes in **encrypted** (`knowledge/exam/sealed_round4/`, branch `claude/knowledge-examiner`) once they say yes in that session; they alone hold the password, and only an examiner session that writes nothing gets it. Not there or password lost: two new writers and an examiner make a new round by [examiner.md](handover/sessions/examiner.md) |
 | Keys of blind sets (Arabic names, judge pictures, render A/B) | not needed: make new sets, always with names and pieces nobody has seen |
 | Memory notes | section 2 holds all ten; save them again |
 | The investor PDF "Jewelry CAD" (6 pages, 2026-12-23) | the founder has the file. Not in this public repository, on purpose. It says openly: nothing cast yet, app not yet running without us |

@@ -560,3 +560,14 @@ result, failures too, goes into the handover.
 > update
 
 (about 23:49 UTC) Told: the whole run is under way, what it had found so far, and that a last message comes when it is complete.
+
+> update
+
+> it will stay open
+
+> what about the 2 sub sessions
+
+> keep them in public whats the problem
+
+(24 December, about 01:17 to 01:19 UTC) Told: both sessions are idle and hold only the sealed exam and the test photos. On "public": photos fine, but no
+session has them as files any more; the exam only encrypted, because the agent it examines reads this repository.
