@@ -572,3 +572,8 @@ result, failures too, goes into the handover.
 (24 December, about 01:17 to 01:19 UTC) Told: both sessions are idle and hold only the sealed exam and the test photos. On "public": first told
 photos are fine, then corrected: the two looked at are a brand's catalogue pictures without a licence, so not published; a private repository was offered.
 The exam only encrypted, because the agent it examines reads this repository.
+
+> Make a private repo
+
+(24 December, about 01:21 UTC) The founder created `jewelrycad-private` themselves. The two rings are in it; the exam follows from the examiner session, the
+other 11 photos when the founder attaches them again.
