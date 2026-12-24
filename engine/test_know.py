@@ -40,7 +40,7 @@ BANK = [
     ('bail opening for a chain', 'findings|vs_designer|recipes|bail'),
     ('hinge pin of a bangle', 'findings|hinge|cast_vs_bought'),
     ('bangle inner size for a 17 cm wrist', 'sizing_findings|bangle|CONVENTIONS'),
-    ('which parts are bought and not cast', 'cast_vs_bought|sizing_findings/README|earring_findings|CONVENTIONS|recipes'),
+    ('which parts are bought and not cast', 'cast_vs_bought|skills/findings|sizing_findings/README|earring_findings|CONVENTIONS|recipes'),
     # delivery
     ('density of 18k yellow gold', 'metal_densities|alloys|engine_defaults|weight'),
     ('resolution of the Asiga printer', 'printers|printer_profiles'),

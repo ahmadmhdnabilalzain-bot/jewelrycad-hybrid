@@ -2,7 +2,10 @@
 
 Words asked with: back fitting, fastening, closure, pin stem and catch, hinge, French hook, leverback, omega clip,
 figure-eight safety, safety chain, articulation. Joint calls and clasps: [clasps](clasps.md). "judgement" has no source:
-never build a number from it. Bought parts are never in the STL (`sizing_findings/cast_vs_bought.csv`): cast their seats.
+never build a number from it.
+
+**Which parts are bought and not cast:** chain and the clasps on it, jump and split rings, ear posts, backs, ear wires,
+lever backs, hinge tube and pin, wire, sheet, solder. Never in the STL (`sizing_findings/cast_vs_bought.csv`): cast their seats.
 
 ## Cufflinks (cuff links, sleeve buttons)
 - **Photo:** face, stem, and the back that goes through the two buttonholes: swivel bar (T-bar), whale tail, or a chain
