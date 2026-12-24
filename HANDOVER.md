@@ -208,10 +208,10 @@ new session from page + branch. "Merged" = inside this branch. State of the merg
 | craft: lettering, settings | [craft](handover/sessions/craft.md) | `knowledge-craft` | 3f2428f3 (4f3e3d06 is WIP) | Arabic names cut from plate; decision open: wider hidden bar |
 | masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | 87b4895 | Decision rows, openwork, unseen sides |
 | pool | [pool](handover/sessions/pool.md) | `knowledge-pool` | b385875d | Holds design, world, workshop, masters. Gap 13.8 %, 52 open questions |
-| examiner | [examiner](handover/sessions/examiner.md) | `knowledge-examiner` | page only | Sealed round 4 ready. **Session left open: it holds the only copy** |
+| examiner | [examiner](handover/sessions/examiner.md) | `knowledge-examiner` | page only | Sealed round 4 is in `jewelrycad-private` (section 11); the session is not needed any more |
 | ram's head | [ram](handover/sessions/ram.md) | `opus-sculptor-2` | 4b872cf (clay a316c77) | Judges: MEND FIRST; points 3 to 6 not begun |
 | griffin's head | [griffin](handover/sessions/griffin.md) | `opus-sculptor-3` | eba9245 | Regions 1 to 3 mended, 4 to 7 not begun, not judged again |
-| Blender skills, foliage | [blender](handover/sessions/blender.md) | `blender-skills` | page only | Merged. **Session left open: the founder's 13 photos are in its chat** |
+| Blender skills, foliage | [blender](handover/sessions/blender.md) | `blender-skills` | page only | Merged. **Session left open: 11 of the founder's test photos are in its chat**; the other 2 are in `jewelrycad-private` |
 
 **Merged completely, nothing left on the branch:** audit 02 (bench form), 07, 09, 13, 14, master A, fix 22, 23, 29, guards, shape map, findings table and shards, all `proof-*` and `rehearsal-*` branches except
 `proof-07-filigree` and `proof-17-ring-heads` (section 7).
