@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 24 December 2026, 01:10 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 24 December 2026, 01:30 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -68,7 +68,7 @@ Tests on `35cbe4ad`, the same code (only this page, README, one session page, th
 them test_jeweller (all), test_handed_over, test_job, test_bench, test_flow_steady, test_seat_detect, test_verify, cad/test_quality. On the tip itself:
 ci_shards, image_sources, findings_fixed, knowledge_agrees, workflows. The parts alone: 128 files on f58dbb43, 65 of 68 plus 46 of 47 on 03's merge.
 All five `engine/test_nonring*` files are green on 35cbe4ad too (cuff 3114 s, earring 2508 s, pendant 2295 s, tennis 1157 s, unit file).
-**The whole suite was run once, 23 December 23:00 to 24 December UTC, on three machines: 377 test files, 372 green, 5 red with 3 causes** (LAST: 8 of the 377 are being run a second time) (table
+**The whole suite was run once, 23 December 23:00 to 24 December UTC, on three machines: 377 test files, 372 green, 5 red with 3 causes** (table
 "Known reds"). The website's 118 browser tests are green too (mock engine and mock payment). Honest limits: not one frozen commit. Most files ran on
 `eec66eb1`, 15 that never load `bench.wires` and the first of the Blender list on 7b1b7e8b, the last 58 on `1e92e787`, the five `test_nonring*` only on 35cbe4ad;
 each later mend was followed by the tests of what it touches, not by a new whole run.
@@ -80,7 +80,7 @@ What the run found and what was mended, all on this branch:
   between those two must be read again**;
 - "which parts are bought and not cast" no longer reached its answer among newer pool lines (`15302cb2`, one line on the findings page);
 - two tests were out of date, the code was right: `bench/test_wire_closing.py` (import), `tools/test_proof_jobs.py` (its session now opens every page the brief names).
-No GitHub check has run on it.
+`test_jeweller` takes over an hour beside other tests: 45 of its 60 checks ran on `1e92e787`, the other 15 in three parts on the final code. No GitHub check has run on it.
 
 ### Not merged, in the order to merge
 
