@@ -577,3 +577,8 @@ The exam only encrypted, because the agent it examines reads this repository.
 
 (24 December, about 01:21 UTC) The founder created `jewelrycad-private` themselves. The two rings are in it; the exam follows from the examiner session, the
 other 11 photos when the founder attaches them again.
+
+> update
+
+(24 December, about 01:38 UTC) Told: finished; left were the exam and 11 photos. The founder then said yes in the examiner session, and the exam is in the
+private repository since 09:32 UTC.

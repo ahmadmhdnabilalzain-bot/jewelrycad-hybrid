@@ -333,12 +333,12 @@ new session from the last kept state, alert to us.
 | What | What to do |
 |---|---|
 | The founder's 13 test photos (5 rings, 3 pendants, 3 earrings, 2 bracelets) | 11 were sent in the Blender session's chat, 2 rings in the lead's. On 24 December the founder asked why not keep them public. Not done: the two seen look like a brand's catalogue pictures, and `tools/test_image_sources.py` lets no new photo without a licence into this public repository. The founder made the private repository `jewelrycad-private` for them (attach it with `add_repo`): `test_photos/` holds 2 rings; ask for the other 11 again when their turn comes, if they are not there |
-| Sealed exam round 4 (60 cases) | with the examiner session, left open; it goes into `jewelrycad-private`, folder `sealed_exam_round4/`, once the founder says yes in that session. **The lead, builders and the agent under exam never open that folder**, only an examiner session that writes nothing. Not there: two new writers and an examiner make a new round by [examiner.md](handover/sessions/examiner.md) |
+| Sealed exam round 4 (60 cases) | in the private repository `jewelrycad-private`, folder `sealed_exam_round4/` (commit `17f88d52`, 134 files, 24 December). **Only an examiner session that builds nothing and writes no knowledge opens it.** Do not attach that repository to a builder, designer or knowledge session; the lead fetches only `test_photos/` (`git clone --no-checkout`, then `git sparse-checkout set test_photos`). How to run it: [examiner.md](handover/sessions/examiner.md) |
 | Keys of blind sets (Arabic names, judge pictures, render A/B) | not needed: make new sets, always with names and pieces nobody has seen |
 | Memory notes | section 2 holds all ten; save them again |
 | The investor PDF "Jewelry CAD" (6 pages, 2026-12-23) | the founder has the file. Not in this public repository, on purpose. It says openly: nothing cast yet, app not yet running without us |
 | API keys (Google, Tripo, Runpod) | saved on the old account's environment; the founder saves them again in secure settings when a paid step comes, never in chat |
-| Sub sessions | gone; their pages and branches are the record |
+| Sub sessions | not needed any more, the examiner's exam included; their pages and branches are the record |
 
 ## 12. Open with the founder
 
