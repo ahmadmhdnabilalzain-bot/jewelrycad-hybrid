@@ -556,3 +556,7 @@ that the founder gets an all-clear for the change of account when the last merge
 
 (about 22:26 UTC) Told: it is safe to change accounts already; meanwhile the whole test suite runs once on the last version and its exact
 result, failures too, goes into the handover.
+
+> update
+
+(about 23:49 UTC) Told: the whole run is under way, what it had found so far, and that a last message comes when it is complete.

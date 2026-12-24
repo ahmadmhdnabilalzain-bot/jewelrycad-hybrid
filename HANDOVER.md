@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 23 December 2026, 23:20 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 24 December 2026, 01:10 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -60,7 +60,7 @@ anything is needed from them. They check often whether sessions stall and how th
 **The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
 one GitHub check and the founder said no runs yet (#71).
 
-**Code tip: `eec66eb1`** (two mends on top of the merge `e101715b`; see the tests below). `e101715b` is `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a
+**Code tip: `15302cb2`** (the mends of the whole-suite run on top of the merge `e101715b`; see the tests below). `e101715b` is `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a
 lock, results shard 3, the checks half `fb01e295` (sessions 11, D, 26, 27, 04, 08), the agent half `4f853b06` (01, 30 without its last commit, the
 knowledge pool), 03's hand-over of the setting record `e79103c8`, and CI in 32 shards.
 
@@ -68,11 +68,19 @@ Tests on `35cbe4ad`, the same code (only this page, README, one session page, th
 them test_jeweller (all), test_handed_over, test_job, test_bench, test_flow_steady, test_seat_detect, test_verify, cad/test_quality. On the tip itself:
 ci_shards, image_sources, findings_fixed, knowledge_agrees, workflows. The parts alone: 128 files on f58dbb43, 65 of 68 plus 46 of 47 on 03's merge.
 All five `engine/test_nonring*` files are green on 35cbe4ad too (cuff 3114 s, earring 2508 s, pendant 2295 s, tennis 1157 s, unit file).
-The rest of the suite was started on 7b1b7e8b at 23:00 UTC on three machines; its result stands here once it is in. It has found two true
-faults that came with the merges, both mended on `eec66eb1`, the code tip since then: every granule and end ball had vanished without a word
-(`engine/bench/wires.py`, a path of one point, since abb929bc; new test `test_a_grain_is_built`), and a shallow `lace_dome` ended in a knife
-edge at its foot (0.056 mm; now an upright foot of 0.3 mm). **A stored or practice piece with granules built between abb929bc (16:03 UTC) and
-`eec66eb1` must be built again** (step 6). **Not run on this tip:** the web tests, and the whole suite in one go (step 8 of section 5). No GitHub check has run on it.
+**The whole suite was run once, 23 December 23:00 to 24 December UTC, on three machines: 377 test files, 372 green, 5 red with 3 causes** (LAST: 8 of the 377 are being run a second time) (table
+"Known reds"). The website's 118 browser tests are green too (mock engine and mock payment). Honest limits: not one frozen commit. Most files ran on
+`eec66eb1`, 15 that never load `bench.wires` and the first of the Blender list on 7b1b7e8b, the last 58 on `1e92e787`, the five `test_nonring*` only on 35cbe4ad;
+each later mend was followed by the tests of what it touches, not by a new whole run.
+What the run found and what was mended, all on this branch:
+- every granule and end ball had vanished without a word (`engine/bench/wires.py`, a path of one point, since abb929bc; new test
+  `test_a_grain_is_built`). **A stored or practice piece with granules built between abb929bc (23 December, 16:03 UTC) and `eec66eb1` must be built again** (step 6);
+- a shallow `lace_dome` ended in a knife edge at its foot (0.056 mm; now an upright foot of 0.3 mm);
+- `bench/detail.py` opened a photo without turning it upright (`c251fb96`; since f0609aa4, 23 December 08:38). **An engraving or motif read by path from a sideways phone photo
+  between those two must be read again**;
+- "which parts are bought and not cast" no longer reached its answer among newer pool lines (`15302cb2`, one line on the findings page);
+- two tests were out of date, the code was right: `bench/test_wire_closing.py` (import), `tools/test_proof_jobs.py` (its session now opens every page the brief names).
+No GitHub check has run on it.
 
 ### Not merged, in the order to merge
 
@@ -99,15 +107,15 @@ edge at its foot (0.056 mm; now an upright foot of 0.3 mm). **A stored or practi
 the hour-cut case of `test_handed_over` red. Merging it again brings nothing. Re-apply it by hand from `git diff 0b0913af b6ee6c88`, with the test's
 expectation settled first ([fix-30](handover/sessions/fix-30.md)). Until then a design may still be cut off by the old total time.
 
-### Known reds on eec66eb1
+### Known reds
 
 | Test | What it says | Cause known? |
 |---|---|---|
 | `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg", still red on `eec66eb1` | **Cause found 23 Dec 23:50 (looked at in links 02 and 04, the others are copies): the check misreads, the piece is right.** The creases lie where a claw is notched for a stone's pointed corner (24.4, 0, -0.15 and the same place in each like link): wall, ledge, ledge, wall, all flat planes 0.15 mm wide, turning 51, 55 and 51 deg, which `coarse_faceting` (`engine/detail_metrics.py`) takes for a curve cut in few sides. Mend: tell the two apart, never raise a limit. A coarse curve changes when the part is built with twice the segments, a designed edge stays; so the builder can hand over its designed planes, or the grade compares the two builds. The planted coarse curves of `test_detail_metrics.py` must still be refused |
 | `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | The same cause, looked at: the notch at (48.4, -6.5, 1.9), planes 0.12 mm wide, turning 51, 57 and 51 deg. One mend for both |
-| `engine/test_design_spec.py`, `test_a_brooch_is_read_as_a_pendant_that_keeps_its_type`; `engine/test_pieces.py` reads the same table | the categories of the vocabulary are not those of the engine: `anklet`, `cufflinks`, `tie_bar` are extra | **New with the merges, cause known.** The knowledge pool added `anklet.chain`, `cufflinks.swivel` and `tie_bar.clip` to `taxonomy.yaml`; `design_spec.piece_category` knows none of them, so the older reading path refuses such a photo with an error (loud, nothing wrong is built). The bench path does know cufflinks and tie bars (`bench/reading.py`, `cad/dress.py`). Mend: `anklet.chain` goes to `bracelet` and to the piece `anklet` in `pieces.of_spec`, or falls to its older twin `bracelet.anklet`; cufflinks and tie bar need a category of their own in `design_spec`, `pieces.py`, `complex_seats` and the web's list, or go to the bench path only. **Never map cufflinks to earring here just for the test: they would be built with ear posts** |
+| `engine/test_design_spec.py`, `test_a_brooch_is_read_as_a_pendant_that_keeps_its_type`; and `engine/test_pieces.py` ("no piece type for the category 'tie_bar'") | the categories of the vocabulary are not those of the engine: `anklet`, `cufflinks`, `tie_bar` are extra | **New with the merges, cause known.** The knowledge pool added `anklet.chain`, `cufflinks.swivel` and `tie_bar.clip` to `taxonomy.yaml`; `design_spec.piece_category` knows none of them, so the older reading path refuses such a photo with an error (loud, nothing wrong is built). The bench path does know cufflinks and tie bars (`bench/reading.py`, `cad/dress.py`). Mend: `anklet.chain` goes to `bracelet` and to the piece `anklet` in `pieces.of_spec`, or falls to its older twin `bracelet.anklet`; cufflinks and tie bar need a category of their own in `design_spec`, `pieces.py`, `complex_seats` and the web's list, or go to the bench path only. **Never map cufflinks to earring here just for the test: they would be built with ear posts** |
 | `engine/bench/test_crevices.py`, `test_a_crevice_between_two_posts_is_filled_and_nothing_else_moves` | "only between the posts": the filler is 0.26 mm wide, 0.2 allowed | **New with the merges, cause known, not judged.** `crevices.py` is unchanged; `castability`'s finer samples (SAMPLE_FACE_MM, #108) now read 0.122 and 0.128 mm at the two ends left by the first filling, under the 0.13 limit, so a second round fills with a wider ball (0.17). The metal still ends at the posts' sides (y 0.34, where they stand 0.26 apart). Open: by geometry the slit is 0.148 there, so either the ends' cusps are read about 0.02 too narrow (then mend the reading) or the second filling is right (then the test must ask for "inside the posts' sides", not for a width). Look at a real pave crevice before choosing |
-| `engine/cad/test_bracelet_chain.py` | not finished here; passed once and failed once without a message at gaps C | Run it alone, three times |
+| `engine/cad/test_bracelet_chain.py` | green in the whole run (1507 s); on 23 December it had failed once without a message at gaps C | Not red now; watch it |
 | `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
 
 No fault, but it looks like one: `engine/bench/part_library/test_shank.py` was killed at 9.8 GB of memory with two tests beside it (15 GB
@@ -154,13 +162,13 @@ Each step has its proof. Do not start a step before the one above it is proven, 
 | # | Step | How | Done when |
 |---|---|---|---|
 | 1 | **Finish the open branches** (table in section 3, "Not merged") | In the order of that table, one at a time into this branch, in a separate worktree. After each: the test files its page names, plus every test a changed file can reach. Red also on the old tip = an old red, listed; new red = mend or leave out | Every branch is merged or closed with a reason |
-| 2 | **Mend the known reds** (section 3, "Known reds") | Cause first, the same pattern elsewhere, never the bar | All green |
+| 2 | **Mend the known reds** (section 3, "Known reds": 5 files, 3 causes) | Cause first, the same pattern elsewhere, never the bar | All green |
 | 3 | **Close the holes in the checks** | 04's small thin patch, 0.12 mm wire and 0.38 mm bore wall; 24's outline that takes the glow of transparent pictures; 26's dark flat faces; 03's lost setting record must stop the build | A planted fault is refused by each; no true designer file is refused |
 | 4 | **Set the findings table right** | `analysis/audit_2026-12-23/findings_table.md`: PC-05, PC-06, JB-07 get an owner; the 13 "partly" are finished or put to the founder | Nothing open but the three that wait for the switch |
 | 5 | **Pool to 3 %**: beside all other steps, together with the founder | [pool.md](handover/sessions/pool.md) lists the open questions by what they can cost (break, lose a stone, not fit, looks) and who can answer: caster, setter, founder, web. Worst first. Short lists of 5 for the founder, in plain words | A NEW random count (new seed, a reader who did not write the rows) shows at most 3 %, overall and per kind |
 | 6 | **Rebuild all pieces once** on the final tip | the 29 held passes and the open pieces; Sonnet sessions build and run the checks, Opus designs and judges; fresh readers | Each piece: sign-off, camera, likeness, casting, both weights, fresh judge "same piece" |
 | 7 | **Sculpted heads, openwork, scroll ring** (can run beside 1 to 5) | ram point 2 rests then muzzle; griffin regions 4 to 7; rg193 openwork; rg230. One form at a time, before/after beside the photo | two fresh judges: READY; then detail and metal |
-| 8 | **Whole suite once** | `analysis/ci/final_run.py run N`, 15 shards on several sessions | all green or an old red named |
+| 8 | **Whole suite once, on one frozen commit** (done in parts on 24 December, section 3; again after steps 1 to 7) | `analysis/ci/final_run.py run N`, 15 shards on several sessions | all green or an old red named |
 | 9 | **To `main`** | ask the founder for one run of the GitHub check `self-checks` (free on a public repository); base of #548 to `main`, squash, merge `main` back at once | `main` equals the working branch |
 | 10 | **Knowledge exam round 4** (sealed, 60 cases) | [examiner.md](handover/sessions/examiner.md) | 95 % |
 | 11 | **Round trip on the designer's own files** (#105) | render a file as a photo, let the agent build it blind, compare the solids. 011, 91, 5 (7), 50, 51, 20 | limits of section 8 on every one |
