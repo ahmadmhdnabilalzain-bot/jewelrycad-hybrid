@@ -332,7 +332,7 @@ new session from the last kept state, alert to us.
 
 | What | What to do |
 |---|---|
-| The founder's 13 test photos (5 rings, 3 pendants, 3 earrings, 2 bracelets) | 11 were sent in the Blender session's chat, 2 rings in the lead's. On 24 December the founder said to keep them in the public repository, but no session holds them as files any more. Ask the founder to attach them **when their turn comes**, then put them, metadata removed, in `testdata/founder_test_photos/` |
+| The founder's 13 test photos (5 rings, 3 pendants, 3 earrings, 2 bracelets) | 11 were sent in the Blender session's chat, 2 rings in the lead's. On 24 December the founder asked why not keep them public. Not done: the two seen look like a brand's catalogue pictures, and `tools/test_image_sources.py` lets no new photo without a licence into this public repository. A private repository is offered to them; otherwise ask for the photos again **when their turn comes** |
 | Sealed exam round 4 (60 cases) | with the examiner session, left open. The founder said on 24 December to keep it public: it goes in **encrypted** (`knowledge/exam/sealed_round4/`, branch `claude/knowledge-examiner`) once they say yes in that session; they alone hold the password, and only an examiner session that writes nothing gets it. Not there or password lost: two new writers and an examiner make a new round by [examiner.md](handover/sessions/examiner.md) |
 | Keys of blind sets (Arabic names, judge pictures, render A/B) | not needed: make new sets, always with names and pieces nobody has seen |
 | Memory notes | section 2 holds all ten; save them again |
