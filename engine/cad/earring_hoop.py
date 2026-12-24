@@ -11,22 +11,26 @@ Angles are measured from +X, counter-clockwise; the gap is centred on +Y."""
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import manifold3d as m3d
 import numpy as np
 
 import findings as F
+import joints.base as J
 import seats
+from cad import earring_bodies as EB
 from cad.earring_item import Item, Made, one_body, seated
 from cad import earring_fit as FIT
 from cad.types import PlanGap
+from joints import rings as JR
 
 PIN_D = 0.6          # own choice: hinge pin of a huggie; findings.hinge_knuckles keeps its hole and wall rules
 PIN_WALL = 0.45      # own choice: knuckle wall
 KNUCKLES = 3         # FCW-073: at least three
 WIRE_D = 0.8         # the hinged post: drawn wire (findings ear_post 0.80), never cast (CVB-09)
-SNAP_MM = 0.1        # the catch neck is this much narrower than the wire
+EYE_EMBED = 0.5      # a drop eye overlaps the band this much, as parts.bottom_eyes
+SNAP_MM = J.MIN_ENGAGE  # the catch neck is this much narrower than the wire: finishing widens it by J.FINISH_LOSS
 CATCH_WALL = 0.5     # metal round the catch pocket
 GAP_DEG = 70.0       # own choice: opening of a hoop
 CUFF_GAP_DEG = 100.0 # own choice: opening of an ear cuff, to slide over the rim
@@ -119,12 +123,12 @@ def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m
     block = m3d.Manifold.cylinder(float(width), r, r, 48, True).translate([float(v) for v in at])
     reach = 2 * r
     pocket = _rod(at - u * reach, at + u * reach, WIRE_D + 0.02)
-    inward = -at / np.linalg.norm(at)
-    side = np.cross(u, inward)
+    side = np.cross(u, -at)
     side /= np.linalg.norm(side)
+    inward = np.cross(side, u)  # square to u: a skewed frame narrows the neck
     neck = m3d.Manifold.cube([2 * reach, r + 0.2, WIRE_D - SNAP_MM], False).translate(
         [-reach, 0.0, -(WIRE_D - SNAP_MM) / 2])
-    neck = neck.transform(np.column_stack([u, inward, np.cross(u, inward), at]).tolist())
+    neck = neck.transform(np.column_stack([u, inward, side, at]).tolist())
     return block, pocket + neck
 
 
@@ -158,7 +162,14 @@ def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, lis
     root = m3d.Manifold.cube([min(h.width, width), 0.3, leaf_t]).translate(
         [-min(h.width, width) / 2, -(start + LEAF_MM), -leaf_t / 2]).transform(frame)
     joint = m3d.Manifold.batch_hull([root, end])
-    stones = band_stones(r_in + thick, hinge_at + stand_off + 8.0, catch_at + 360.0 - 12.0, {**p, "width": width})
+    first, last = hinge_at + stand_off + 8.0, catch_at + 360.0 - 12.0
+    arcs = [(first, last, int(p.get("field_count") or 0))]
+    if p.get("drops"):  # the pavé stops either side of the eye the drop hangs from, at the bottom
+        clear = math.degrees((JR.joint_sizes(karat)["eye_od"] + float(p.get("melee_mm") or 0.0)) / 2 / (r_in + thick)) + 3
+        count, before, after = arcs[0][2], 270.0 - clear - first, last - 270.0 - clear
+        n = round(count * before / (before + after))
+        arcs = [(first, 270.0 - clear, n), (270.0 + clear, last, count - n)]
+    stones = [s for a, b, n in arcs for s in band_stones(r_in + thick, a, b, {**p, "width": width, "field_count": n})]
     block, cut = _catch(catch, u, width)
     body = m3d.Manifold.batch_boolean([band, joint, leaf_a, block], m3d.OpType.Add) - cut
     hoop = seated(body, stones, name, karat, p.get("field_group"))
@@ -174,9 +185,37 @@ def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, lis
     return [hoop, arm], Closure(pivot, (0.0, 0.0, 1.0), wire), bought, report
 
 
+def drop_eyes(band: m3d.Manifold, r_out: float, n: int, karat: int, spacing: float = 0.0) -> tuple[m3d.Manifold, list]:
+    """(band with `n` cast eyes under it, their centres): `spacing` apart, each straight under the hoop's outline."""
+    r_eye = JR.joint_sizes(karat)["eye_od"] / 2
+    centres = []
+    for k in range(n):
+        x = (k - (n - 1) / 2) * spacing
+        if abs(x) > 0.7 * r_out:
+            raise PlanGap(f"{n} drops {spacing:.1f} mm apart do not fit under a hoop {2 * r_out:.0f} mm across")
+        centres.append((x, -math.sqrt(r_out ** 2 - x ** 2) - r_eye + EYE_EMBED, 0.0))
+    return m3d.Manifold.batch_boolean([band, *(JR.eye(c, karat) for c in centres)], m3d.OpType.Add), centres
+
+
 def hoop(name: str, p: dict, karat: int, ref=None) -> Made:
     items, _closure, bought, report = hoop_parts(name, p, karat)
-    return Made(items, bought, report)
+    n = int(p.get("drops") or 0)
+    if not n:
+        return Made(items, bought, report)
+    ring, arm = items
+    width = EB._drop_part(p, karat).man.bounding_box()
+    r_out = float(p["inner_d"]) / 2 + max(float(p["thick"]), hinge_size(karat).od + 0.1)  # the band, not its beads
+    solid, eyes = drop_eyes(ring.solid, r_out, n, karat, max(width[3] - width[0], JR.joint_sizes(karat)["eye_od"]) + 0.6)
+    for g, _ in ring.stones:
+        if any(math.dist(g.position[:2], e[:2]) < JR.joint_sizes(karat)["eye_od"] for e in eyes):
+            raise PlanGap(f"{name}: a stone of the hoop sits where a drop hangs: fewer stones, or no pavé there")
+    ring = replace(ring, solid=one_body(solid, f"{name} with drop eyes"))
+    hung, rings = [], []
+    for k, eye in enumerate(eyes):
+        more, used = EB._strand(f"{name}_d{k + 1}", eye, p, 0, karat, ring)
+        hung += more
+        rings += used
+    return Made([ring, arm, *hung], [*bought, *rings], [*report, f"{n} drop{'s' * (n > 1)} on bought jump rings"])
 
 
 def cuff(name: str, p: dict, karat: int, ref=None) -> Made:

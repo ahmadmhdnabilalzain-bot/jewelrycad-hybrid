@@ -1,0 +1,211 @@
+# Slice 11_surface: surface finish, engraving, lettering, texture. All 45 files read in full.
+#
+# Where each module is used today:
+#   workbench, indirectly : finish_surface, finish_metrics (through cad.quality.gate)
+#   usable, not wrapped   : surface_detail (METHOD.md:81, brief_map milgrain/texture rows; no skill page),
+#                           texture (through cad.ornaments.textured_mesh), lettering + text_shape (named nowhere in agent/)
+#   old mesh path only    : finish (job.py:1665,1888), fine_detail (job.py:2386, fed by detail_reading)
+# Against engine/bench: relief.py is the agent's letter tool (no font, no read-back; surface_detail has both);
+#   chase.py traces grooves in yellow metal only; bench/finish.py is plating and fills, not a polish pass.
+#
+# Cost, measured in this container (4 cores): finish.apply on a 1,209,600-face ring 230 s, peak RSS 2.92 GB.
+# Tests run and passing: engrave_floor 48 s, texture_geometry 257 s, texture 101 s, fine_detail 1008 s (CI timing
+# 383 s), lettering 392 s (110 s), surface_detail 24 s, finish_metrics 23 s. The slice's other tests were read, not run.
+slice: 11_surface
+files_read: 45
+not_read: []
+missing: |
+  1. A lettering tool in the workbench: the agent draws every letter stroke by hand, in any script.
+  2. A spelling check on the finished STL: surface_detail.read_text exists and no workbench check calls it.
+  3. A live reader for fine detail (read_detail) on the web path: only the recorded CB13 reading exists.
+  4. A check that each detail seen in the photo is still on the finished surface, with its depth.
+  5. A skill page for engraving a face or signet with surface_detail, and for hammered or bark textures.
+findings:
+  - id: SF-01
+    severity: P1
+    state: CONFIRMED
+    title: The agent has no lettering tool and nothing checks that its letters spell the order's word.
+    where: agent/METHOD.md:78
+    evidence: >
+      grep of engine/bench and engine/jeweller for read_text, read_back, a font or harfbuzz finds nothing; the
+      motif.lettering row of agent/brief_map.yaml:321-327 lists relief, heights, heightmap, rectify. engine/lettering.py
+      (shaping, Arabic, strokes at the floor, read_back) is imported only by cad/necklaces.py:650.
+    effect: >
+      For a lettered photo the agent hand-writes each stroke as points (skills/relief.md). This costs time, fails for
+      joined Arabic, and a wrong or missing letter is caught only if the judge sees it.
+    fix: >
+      bench wrapper that returns text_shape strokes on a relief chart, and a read_back line in the checker when
+      build.py declares lettering. Test: a piece that declares "SARA" and builds "SRA" is refused.
+    minutes_saved: 10   # estimated, for a piece with a name or word
+    effort: M
+  - id: SF-02
+    severity: P1
+    state: CONFIRMED
+    title: No reader in the product can read fine detail, so customer lettering is never rebuilt from the photo.
+    where: engine/detail_reading.py:43
+    evidence: >
+      _ask returns None unless the reader has read_detail; grep finds that method only in
+      engine/test_detail_reading.py:42 (a stub). recorded() serves only readings marked "job": true (CB13).
+    effect: A never-seen photo with lettering gets a warn, and the delivered surface keeps the model's melted letters.
+    fix: >
+      read_detail on the product's reader (contract.OrderReader .live), returning the readings.json layer format.
+      Test: the real reader class has read_detail and detail_reading.step returns source "reader".
+    minutes_saved: 0
+    effort: M
+  - id: SF-03
+    severity: P1
+    state: CONFIRMED
+    title: A requested word with no strokes in its band is dropped and the rebuild still reports applied.
+    where: engine/fine_detail.py:201
+    evidence: >
+      FD.rebuild on test_fine_detail's piece with two segments, 'SECRET DOORS' and 'FOREVER' (empty band), printed
+      "lettering 'FOREVER': no strokes in its band", then "applied True | read_back [{'text': 'SECRET DOORS',
+      'read': 'SECRET DOORS'}]".
+    effect: A piece missing one of its words is delivered as a success; the read-back guard never sees the lost word.
+    fix: raise Unchanged when any asked segment has no strokes. Test is the probe above, expecting Unchanged.
+    minutes_saved: 0
+    effort: S
+  - id: SF-04
+    severity: P2
+    state: CONFIRMED
+    title: A layer that build_detail refuses as too thin still ships with verdict pass.
+    where: engine/texture.py:1319
+    evidence: >
+      apply_signet on a 0.8 mm plate with an enamel groove: layers [('fail', None)], no "verdict" key in the report;
+      texture.step_texture on the same mesh: verdict pass (_signet:1393 defaults it to pass). TRACED, same cause:
+      fine_detail.rebuild (286-335) never reads build_detail's rep['verdict'].
+    effect: An engraving or enamel channel the photo shows is absent and the job calls the step a pass.
+    fix: >
+      carry rep['verdict'] out of apply_signet and fine_detail.rebuild (Unchanged on fail). Test: thin signet table
+      gives step_texture verdict != pass (test_texture_geometry's signet case never has a thin table).
+    minutes_saved: 0
+    effort: S
+  - id: SF-05
+    severity: P2
+    state: CONFIRMED
+    title: Fur, scales or hammering on a figurative ring become a note and the step passes with no geometry.
+    where: engine/texture.py:1240
+    evidence: >
+      figurative fur spec: plan [{'kind': 'hand_fur', 'region': 'head'}]; step_texture: "verdict pass | geometry
+      changed: False | notes: ['fur: chased by hand on the cast figure (0.15–0.3 mm strokes)']".
+    effect: >
+      The STL is smooth where the photo shows texture. The same rule fires for any non-ring whose notes hold "stone",
+      "jade", "diamond" or "plaque" (line 1236).
+    fix: verdict warn with "texture in the photo, not built" for hand_ kinds. Test on the spec above.
+    minutes_saved: 0
+    effort: S
+  - id: SF-06
+    severity: P2
+    state: CONFIRMED
+    title: A sunk level deeper than the metal allows makes relief.laid grow the back of the piece without a word.
+    where: engine/bench/relief.py:616
+    evidence: >
+      plate 0.6 mm, 0.5 mm sunk panel, relief.laid with below=None: "back face z was -0.6, now -1.10; watertight
+      True; bodies 1"; relief.floors(motif) returns []. The 2.0 mm plate keeps its back at -2.0. laid's docstring
+      mentions finger holes and hollow backs only.
+    effect: A thin pendant or charm gets a raised patch on its back that the photo never showed, and more gold.
+    fix: >
+      laid refuses (or floors reports) when metal under the chart is thinner than `below` and below was not given.
+      Test: the 0.6 mm plate.
+    minutes_saved: 0
+    effort: S
+  - id: SF-07
+    severity: P2
+    state: TRACED
+    title: Relief and lettering casting floors are advice the agent may never ask for.
+    where: engine/bench/relief.py:912
+    evidence: >
+      floors() (stroke under 0.3, gap under 0.3, aspect, depth) is called only from tests; the sole instruction is
+      skills/relief.md:48 step 8. bench/checklist.py does not import relief.
+    effect: Strokes or gaps that fill or break in casting can be handed over with no line saying so.
+    fix: >
+      laid and plaque print floors() lines, or the checker reads them from the piece. Test: a 0.15 mm stroke shows in
+      the hand-over report.
+    minutes_saved: 0
+    effort: S
+  - id: SF-08
+    severity: P2
+    state: CONFIRMED
+    title: The photo groove tracer sees yellow and rose metal only and refuses white gold and silver.
+    where: engine/bench/chase.py:34
+    evidence: >
+      same drawn disc and groove: yellow "mask px 99225 lines 4"; rose "lines 7"; white "mask px 0 ERROR the mask
+      holds no metal".
+    effect: On a white-metal photo the agent must build its own mask before it can trace any engraving.
+    fix: >
+      metal mask from the cut-out alpha minus stones when saturation is low. Test: the white disc gives the groove.
+    minutes_saved: 5   # estimated
+    effort: S
+  - id: SF-09
+    severity: P2
+    state: CONFIRMED
+    title: The fine-detail rebuild flattens the whole face by default, erasing motifs the reading did not list.
+    where: engine/fine_detail.py:107
+    evidence: >
+      flatten_rings takes rd.get("flatten", True) = the whole footprint. FD.rebuild on a signet with a 0.4 mm boss
+      beside the lettering, not in the reading and no "flatten" key: "applied True | boss top y 1.900 -> 1.619 mm
+      (table is 1.500)". The guards (closed, read-back, bore, castability) look at no other detail.
+    effect: An emblem or border beside the lettering that the reading misses is planed off the delivered piece.
+    fix: >
+      default to a halo round the re-cut strokes; flatten the face only when the reading says so. Test: a bump on
+      the table outside every layer keeps its height.
+    minutes_saved: 0
+    effort: S
+  - id: SF-10
+    severity: P3
+    state: CONFIRMED
+    title: Finishing softens shallow engraving and no guard measures it.
+    where: engine/finish.py:950
+    evidence: >
+      finish.apply on V-grooved plates: 0.05 mm deep -> 0.034 (68%), 0.10 -> 0.089 (89%), 0.20 -> 0.209; applied
+      True in all three. Guards are watertight, volume, castability and printer grade.
+    effect: On the mesh path, hatching under 0.1 mm loses up to a third of its depth.
+    fix: >
+      a guard on groove depth before and after the finish. Test: the 0.05 mm plate keeps 90%.
+    minutes_saved: 0
+    effort: M
+  - id: FIX27-FINISH-TIME
+    severity: P3
+    state: closed
+    title: Old path, finish.apply took 694 s on E1; finish.wall_thickness is 69 % of it (466 s).
+    where: engine/finish.py
+    evidence: >
+      Profile of one run; the same face count at 72903595 and no commit found that made it slower. Inside the old
+      path's limit, and the old finish path retires after the switch.
+    effect: None on the agent path, which does not call finish.apply.
+    fix: "old path: not changed."
+    minutes_saved: 0
+    effort: S
+
+earlier:
+  SURFACE-12: [partly, "called for customer jobs at engine/job.py:2381-2383; no reader implements read_detail (SF-02)"]
+  SURFACE-13: [fixed, "engine/fine_detail.py:309-312 measures per mode; engine/test_fine_detail.py:53-60"]
+  SURFACE-14: [fixed, "engine/surface_detail.py:731-755 shapes Arabic, 1419-1427 lower case; engine/test_lettering.py:171-188"]
+  SURFACE-16: [fixed, "engine/texture.py:1434-1437 front chart, 1453-1456 fails under FRONT_MIN; test_texture_geometry passes"]
+  SURFACE-17: [fixed, "engine/texture.py says() is whole-word and reads negation; test_texture_geometry.py:157-163"]
+  SURFACE-18: [fixed, "engine/texture.py:1383-1402 textures the shank and passes protect zones"]
+  SURFACE-19: [partly, "cap fixed in engine/surface_detail.py:1868-1937, test_engrave_floor passes; verdict dropped (SF-04)"]
+  SURFACE-25: [fixed, "texture part: engine/texture.py:1332-1333 solid=, 1358-1359 baseline; inlays.run_copies not checked"]
+  SURFACE-27: [partly, "only the fine-detail relief case is this slice: engine/test_fine_detail.py:53, 241"]
+status:
+  SF-01: [fixed, "4383e73 + b97508a4 (slice 04)", "test_bench_words.py; test_bench_signet.py (order and sign-off refuse a wrong letter)"]
+  SF-02: [open, "reads fine marks, cannot yet tell a cut from a form edge or read letters by itself; the agent looks, and what it cannot settle is asked of the customer (text) or printed as not checked", 960]
+  SF-03: [fixed, 82a10b9, test_fine_detail.py test_a_word_with_no_strokes_keeps_the_input]
+  SF-04: [fixed, 8882769, "test_fine_detail.py test_a_refused_layer_keeps_the_input; test_texture_geometry.py"]
+  SF-05: [fixed, c8a1266, test_texture.py]
+  SF-06: [fixed, ad198fe, test_bench_relief.py test_a_sunk_level_deeper_than_the_metal_is_not_grown_out_of_the_back]
+  SF-07: [fixed, 0e405cf, test_bench_relief.py test_building_a_relief_says_what_may_not_cast]
+  SF-08: [fixed, dd669b1, test_bench_chase.py test_a_groove_is_found_in_every_metal_colour]
+  SF-09: [fixed, 6be5001, test_fine_detail.py test_what_the_reading_does_not_list_stays]
+  SF-10: [not_worth, "a limit of the retired mesh path, not reached by the agent: lines under the 0.3 mm casting floor lose up to a third of their depth in that polish; 949a983 pins that a floor-width groove keeps its depth"]
+open_items:
+  - what: round leaf blades, flat cuts wanted (scrollband edge crispness 0.878, the designers' files 1.00)
+    needs: "the scrollband's blades are round-section wires. bench.foliage.Blade already cuts a face with midrib, flutes and rolled edge but lies flat: rebuild the leaves with it (or B's crest-led locks) and wrap them on the band. Not tried, so not known to reach 1.00"
+    owner: B, after the locks
+  - what: nick finding by measurement is partial
+    size: "planted pits 0.2 to 0.45 mm wide caught 5 to 12 in 12, 0.6 mm wide 0 to 7; none wider; none touching a designed edge. On the scrollband nearly every side lies by sharp detail"
+    needs: "the sheet's line 'nicks not judged by measuring on: ..' stays open until a judge has looked at those sides on the metal at 1000 px or more. Damage by later cuts could be found by comparing with the mesh before them; not built"
+    owner: the judge
+  - what: writing on the photo is found only by the agent's eyes (reading.yaml writing)
+    needs: "nothing recognises letters; 'no' from a careless look passes a word over"
+    owner: B

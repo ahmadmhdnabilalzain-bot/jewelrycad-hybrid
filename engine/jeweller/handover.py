@@ -13,30 +13,42 @@ sandbox is read as data (no pickles) and refused when it does not fit.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import re
 import shutil
 import sys
+import time
 import traceback
-from dataclasses import asdict, dataclass, fields, replace
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 
 import numpy as np
 import trimesh
+import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, versions
+import text_shape
+from bench import checklist, follow, in_solid, look, reading, side_by_side, sizes, trace, versions, words
 from bench.camera import Camera
-from bench.finished import REASON_UP_TO_G
+from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
+import preprocess
 
-from . import factory
+from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
-NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
+TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
+NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
+LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
+LIGHT_WAIT_S = 1800.0                              # a whole sign-off: 7 minutes on that bangle
+# Every field of a Piece and of its assembly crosses to the grader, or is named here (test_handover_fields)
+STAYS_BEHIND = {'assembly.stones': "the Piece's own stones are what is checked"}
+CHARTS = {'Flat': trace.Flat, 'Finger': trace.Finger}
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -54,19 +66,30 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: count the stones on the photo ([] for none)')
     solids = {'metal': piece.metal} | {f'{group}_{i}': m for group in NAMED for i, (_, m) in enumerate(getattr(piece, group))}
+    if piece.as_set is not None:
+        solids['as_set'] = piece.as_set
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
             solids |= {f'{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
+    cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
+    if linked is not None:
+        cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
-    facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
+    written = [{**{k: getattr(w, k) for k in ('text', 'mode', 'height', 'at', 'font', 'mirror')},
+                'chart': [type(w.chart).__name__, *asdict(w.chart).values()]} for w in piece.words]
+    facts = {'words': written, 'remarks': piece.remarks, 'shut_mm': piece.shut_mm, 'as_set': piece.as_set is not None,
+             'seats': [[*spec[:4], spec[4], pose.tolist()] for spec, pose in cuts],   # where to look, never a verdict
+             'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
-                 'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware]}}
+                 'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
+                 'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
+    (out / TAKEN).write_text(json.dumps(sorted(sizes.TAKEN)), encoding='utf-8')
 
 
 def _plain(x):
@@ -78,6 +101,23 @@ def _plain(x):
 
 
 # ---- in the workshop's own process -------------------------------------------------------------------------------
+def _words(rows: list) -> tuple:
+    out = []
+    for row in rows:
+        try:
+            name, *chart = row['chart']
+            w = words.Words(str(row['text']), str(row['mode']), float(row['height']), CHARTS[name](*map(float, chart)),
+                            tuple(map(float, row['at'])), str(row['font']), bool(row['mirror']))
+            sound = (0 < len(w.text) <= 200 and w.mode in ('raised', 'engraved') and w.font in text_shape.FONTS
+                     and len(w.at) == 2 and np.isfinite([w.height, *w.at, *map(float, chart)]).all())
+        except (KeyError, TypeError, ValueError):
+            sound = False
+        if not sound:
+            raise ValueError(f'the words of the piece are not a text, a mode, a height and a chart: {str(row)[:120]}')
+        out.append(w)
+    return tuple(out)
+
+
 def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     import export
     import final_check
@@ -92,22 +132,31 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             mesh.remove_unreferenced_vertices()          # no metal, yet they would count in every size and middle
             return mesh
         metal = solid('metal')
+        as_set = solid('as_set') if facts['as_set'] else None
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']
         if linked:
             bodies = {g: [(n, solid(f'{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
+            linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
+                                  for row in linked['bought']],
+                       'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']]},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
+    metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})
               for s in facts['stones']]
     cam, order = _camera(facts['camera'], photo_size), _order(facts['order'])
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
+    shut = float(facts['shut_mm'])
+    if not 0 <= shut <= 100:
+        raise ValueError(f'shut_mm {shut} is not a lid\'s lift in mm')
     return Piece(metal, stones, order, cam,
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
-                 built=tuple((str(n), int(c)) for n, c in facts['built']), **named)
+                 built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
+                 words=_words(facts['words']), remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
@@ -122,8 +171,9 @@ def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
 
 
 def _order(facts: dict) -> checklist.Order:
-    hung = facts.get('bail')
-    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])})})
+    hung, pin = facts.get('bail'), facts.get('pin')
+    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])}),
+                                      'pin': pin and PinBack(**pin)})          # PinBack checks its own numbers
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:
@@ -132,12 +182,28 @@ def order_differences(asked: dict, built: checklist.Order) -> list[str]:
             for k, v in asked.items() if v is not None and hasattr(built, k) and getattr(built, k) != v]
 
 
+def locket_failures(said: str, piece: Piece) -> list[str]:
+    """A locket (the reading says so, or the piece gives shut_mm) must shut; [] for every other piece."""
+    if 'locket' not in said.lower() and not piece.shut_mm:
+        return []
+    from cad import locket
+    return locket.closing_failures(piece.metal, piece.shut_mm)
+
+
 class Refused(Exception):
     """What the agent is told instead of an acceptance: the reasons, and what else goes into the report."""
 
     def __init__(self, *reasons: str, **more):
         super().__init__(*reasons)
         self.reasons, self.more = list(reasons), more
+
+
+FLAGGED = 'flagged.json'
+
+
+def _open(key: str) -> str:
+    return (f'open remark of the second jeweller: the line applied.yaml names for {key} does not bear on this piece. Name '
+            'another line that does, change the decision, or add to it why this one bears')
 
 
 KEPT = 'standard.json'                 # in the folder of a try: the accepted standard version, before the lighter one
@@ -152,13 +218,48 @@ class Handover:
     out: Path                              # outside the agent's folder
     judge: object                          # callable(photo, pictures, facts) -> verdict
     tries: int = 0
+    seconds: dict = field(default_factory=dict)   # what each stage of the last try took
+    _own: object = None                           # the lighter build, started beside the pictures
+    _light: tuple | None = None                   # the lighter version's (report, why not), signed beside the judge
+    wishes: list = field(default_factory=list)    # what the customer asked to be changed, in their words
+    records: object = dict                        # callable() -> what the job knows and the try's record keeps
 
-    def __call__(self, notes: str) -> dict:
+    @contextlib.contextmanager
+    def _timed(self, stage: str):
+        start = time.monotonic()
+        try:
+            yield
+        finally:
+            self.seconds[stage] = round(time.monotonic() - start, 1)
+            print(f'hand_over {self.tries}: {stage} {self.seconds[stage]} s', file=sys.stderr, flush=True)
+
+    def __call__(self, notes: str, changes: list = ()) -> dict:
         self.tries += 1
+        self.seconds, self._own, self._light = {}, None, None
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
         rep = self.check(out, notes)
-        rep |= {'folder': str(out), 'notes_for_the_factory': notes}
+        if rep['accepted']:                              # what is delivered is what was signed off, for this order
+            rep['sizes'] = sizes.read(out / sizes.FILE)
+            files = [(v, Path(f)) for v, told in (('standard', rep), ('lightweight', rep['lightweight']))
+                     for f in told['files'].values()]
+            rep |= {'order': self.order, 'applied': self.workshop.named(), 'pool_gaps': self.workshop.gaps(),
+                    'sha256': {f'{v}/{f.name}': hashlib.sha256(f.read_bytes()).hexdigest() for v, f in files}}
+        rep |= {'folder': str(out), 'notes_for_the_factory': notes, 'seconds': self.seconds, **self.records()}
+        if self.wishes:                                  # a wish the jeweller does not name is not made
+            said = {c['text'].strip(): c for c in changes}
+            rep['changes'] = [{'text': w} | {k: v for k, v in said.get(w.strip(), {
+                'applied': False, 'note': 'the jeweller did not say it was made'}).items() if k in ('applied', 'note')}
+                for w in self.wishes]
+        record = self.workshop.folder.parent / 'knowledge.json'
+        if rep['accepted'] and record.is_file():          # what the agent looked up goes with the piece
+            shutil.copy(record, out / record.name)
+        job = self.workshop.folder.parent
+        if (job / misses.FILE).is_file():                # for us, never the customer: what the pool could not answer
+            misses.settled(job, self.workshop.all_said())
+            shutil.copy(job / misses.FILE, out / misses.FILE)
+            if line := misses.to_us(job):
+                rep = {'to_us': line} | rep
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
@@ -182,86 +283,179 @@ class Handover:
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
+        if self.photo.with_name('photo_sent.png').is_file() and preprocess.open_photo(self.photo).mode != 'RGBA':
+            return no('photo.png is not cut out yet: trace the piece with the `cut` tool, then hand over')
+        listed = self.workshop.folder / sizes.FILE
+        if not listed.is_symlink() and listed.is_file():
+            shutil.copy(listed, out / sizes.FILE)
         try:
-            piece, digest = self._rebuilt(out)
+            with self._timed('rebuild'):
+                piece, digest, taken = self._rebuilt(out)
         except Refused as e:
             return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *follow.said(self.workshop.folder)))
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
+        wrong += self._unsized(out, piece, taken)
+        lettered = piece.words or any('motif.lettering' in (e.name, e.technique) for e in seen.elements)
+        if lettered and not self.order.get('ordered_text'):
+            wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '
+                         'ask the customer with `stop`, reason "photo", needed "Type the words exactly as they should '
+                         'read on the piece, and say if it is a seal."')
+        wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
+        digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
+        digest += ''.join(follow.said(self.workshop.folder))                           # a new line, a new sheet
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
             try:
-                rep, more = self._standard(piece, out)
+                rep, more = self._standard(piece, seen, out)
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
-        return self._both(piece, rep, more, out, notes)
+        return self._both(piece, seen, rep, more, out, notes)
 
-    def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
+    def _unsized(self, out: Path, piece: Piece, taken: set) -> list[str]:
+        """Why the sizes that decide this piece are not on record."""
+        if not (out / sizes.FILE).is_file():
+            return [f'{sizes.FILE} is missing: write the sizes that decide the piece, each with its source, and take them '
+                    'in build.py with bench.sizes.size("name")']
+        record = self.workshop.folder.parent / 'knowledge.json'
+        try:
+            return sizes.faults(sizes.read(out / sizes.FILE), taken, piece.order.kind, bool(piece.stones),
+                                json.loads(record.read_text(encoding='utf-8')) if record.is_file() else [])
+        except (ValueError, yaml.YAMLError) as e:
+            return [str(e)]
+
+    def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
-            rep = versions.standard(piece, out, self.photo)
+            wrong, overlay = likeness.against_photo(self.photo, piece)
+        except ValueError as e:
+            raise Refused(str(e)) from e
+        if wrong:
+            overlay.save(out / 'likeness.png')
+            raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        if asked := reading.open_lines(seen, piece.order.ordered_text):
+            piece = replace(piece, remarks=(*piece.remarks, *asked))
+        try:
+            with self._timed('sign_off'):
+                rep = versions.standard(piece, out, self.photo, seen.elements)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
         measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')}
+        drawn = replace(piece, metal=trimesh.load(rep['files']['stl'], force='mesh'))  # what the customer gets, not memory
         try:
-            sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
+            with self._timed('sheet'):
+                sheet, pictures = look.beside_photo(self.photo, drawn, out / 'pictures')
         except ValueError as e:                              # poses that do not fit the castings
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
-        if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
-            raise Refused(*rep['failing'], **more)
-        pictures |= look.matt(piece, out / 'pictures')          # a mirror polish hides how deep the relief is
-        verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
-        if not verdict['same_piece']:
-            raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
-                          *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
-                            for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
-                          verdict=verdict, **more)
+        absent = _absent(seen, piece, rep)
+        if not rep['castable'] or absent:          # nobody judges the looks of a piece that cannot be cast or lacks a part
+            raise Refused(*rep['failing'], *absent, **more)
+        with ThreadPoolExecutor(1) as beside:                   # a program of its own, so it costs no time of its own
+            self._own = beside.submit(self._rebuilt, out, True)
+            with self._timed('matt'):
+                pictures |= look.matt(drawn, out / 'pictures')      # a mirror polish hides how deep the relief is
+        flagged, answers = self._flagged(), {}
+        if still := [k for k, said in flagged.items() if self.workshop.said(k) == said]:
+            raise Refused(*(_open(k) for k in still), **more)
+        for key, before in flagged.items():                  # settled by another line, or by why this one bears
+            answers[key] = self.workshop.said(key)
+        # the judge only waits for its answer: the lighter version is signed off meanwhile, where there is memory for
+        # it (else afterwards), and dropped with the block when the judge refuses
+        with side_by_side.start(lambda: self._lighter(piece, seen, rep, out), 'the lighter version',
+                                LIGHT_GB_PER_MFACE * len(piece.metal.faces) / 1e6, LIGHT_WAIT_S) as light:
+            with self._timed('judge'):
+                verdict = self.judge(self.photo, pictures,
+                                     measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()}
+                                     | ({'answers': answers} if answers else {}))
+            doubted = {k: self.workshop.said(k) for k in verdict.get('unrelated', ())}
+            piece_kind = self.workshop._kind()
+            for named in (self.workshop.named() if doubted else ()):      # the second jeweller: beside the point
+                if named['search'] in doubted:
+                    misses.note(self.workshop.folder.parent, named['question'], 'strong', piece_kind, named['search'], why='beside')
+            (self.out / FLAGGED).write_text(json.dumps(doubted), encoding='utf-8')     # outside the agent's folder
+            if not verdict['same_piece']:
+                raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
+                              *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
+                                for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
+                              verdict=verdict, **more)
+            if doubted:
+                raise Refused(*(_open(k) for k in doubted), verdict=verdict, **more)
+            with self._timed('lighter'):
+                self._light = light.result()
         return rep, more | {'verdict': verdict}
 
-    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
+    def _flagged(self) -> dict:
+        """The lines the second jeweller doubted at the last reading, with what applied.yaml said of each then."""
+        kept = self.out / FLAGGED
+        return json.loads(kept.read_text(encoding='utf-8')) if kept.is_file() else {}
+
+    def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
-        light, why_not = self._lighter(piece, rep, out)
-        more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
+        if self._light is None:                              # a standard kept from an earlier try
+            with self._timed('lighter'):
+                self._light = self._lighter(piece, seen, rep, out)
+        light, why_not = self._light
+        more |= {'shut_mm': piece.shut_mm,
+                 'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
-        if light is None and rep['grams'] > REASON_UP_TO_G:
+        if light is None:                                  # both weights are owed on every order
             return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [
                 'the standard version is accepted and kept: change nothing that build(photo) makes',
                 f'the lighter version, build(photo, light=True), is still owed: {why_not}']}
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
-    def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
+    def _lighter(self, piece: Piece, seen: reading.Reading, rep: dict, out: Path) -> tuple[dict | None, str | None]:
         """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
         try:
-            own = self._rebuilt(out, light=True)
+            own = self._own.result() if self._own else self._rebuilt(out, light=True)
             lighter = own and own[0]
+            listed = sizes.read(out / sizes.FILE)
+            if unused := [r['name'] for r in listed if r['name'].startswith('light') and r['name'] not in (own[2] if own else ())]:
+                return None, f'{sizes.FILE} lists {", ".join(unused)}, never taken by build(photo, light=True)'
             if lighter and (other := _differs(piece, lighter)):
                 return None, f'it has {other} than the standard'
-            return versions.lightweight(piece, rep, out, lighter, self.photo)
+            if lighter and (other := likeness.other_shape(piece, lighter)):
+                return None, other
+            if lighter and (piece.shut_mm or lighter.shut_mm):     # one shut_mm pictures and checks both weights
+                if lighter.shut_mm != piece.shut_mm:
+                    return None, f'the lighter locket lays its lid {lighter.shut_mm} mm clear, the standard {piece.shut_mm}'
+                if bad := locket_failures('locket', lighter):
+                    return None, '; '.join(bad)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
+            # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
+            if light and lighter and (absent := _absent(seen, lighter, light)):
+                return None, '; '.join(absent)
+            return light, why_not
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
 
-    def _rebuilt(self, out: Path, light: bool = False) -> tuple[Piece, str] | None:
-        """(the Piece that build.py makes in the sandbox, a digest of all of it); None when it knows no `light`."""
+    def _rebuilt(self, out: Path, light: bool = False) -> tuple[Piece, str, set] | None:
+        """(the Piece that build.py makes in the sandbox, a digest of all of it, the sizes it took); None when it knows
+        no `light`."""
         packed = out / 'packed'
         packed.mkdir()
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
                                                *(['light'] if light else [])], 30, writable=packed)
         try:
+            if code is None and self.workshop.deadline is not None and time.monotonic() >= self.workshop.deadline:
+                raise Refused("the job's time ran out while the checker was rebuilding the piece; build.py is not at fault")
             if code != 0:
                 raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
             if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):
                 raise Refused('the script left links in place of the piece')
             if light and not any(packed.iterdir()):
                 return None
-            return unpack(packed, Image.open(self.photo).size), _digest(packed)
+            taken = set(json.loads((packed / TAKEN).read_text(encoding='utf-8')))
+            return unpack(packed, preprocess.open_photo(self.photo).size), _digest(packed), taken
         except (OSError, ValueError, TypeError, KeyError) as e:
             raise Refused(f'the piece could not be read: {type(e).__name__}: {e}') from e
         finally:
@@ -286,10 +480,21 @@ class Handover:
         return json.loads(text)
 
 
+def _absent(seen: reading.Reading, piece: Piece, rep: dict) -> list[str]:
+    """The elements of the reading that the written STL does not hold."""
+    try:
+        return in_solid.problems(seen, trimesh.load(rep['files']['stl']), piece.element_metal, piece.fills,
+                                 piece.plated, piece.findings)
+    except ValueError as e:
+        return [str(e)]
+
+
 def _digest(packed: Path) -> str:
     """Of the geometry and the numbers a build left. numpy writes its archive without the time of day."""
     h = hashlib.sha256()
     for f in sorted(packed.iterdir()):
+        if f.name == TAKEN:                              # which rows were read is not the piece
+            continue
         h.update(f.name.encode() + b'\0' + f.read_bytes())
     return h.hexdigest()
 

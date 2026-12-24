@@ -1,0 +1,296 @@
+slice: 09_job
+files_read: 37   # every source and test file of the slice, read in full
+not_read: []
+missing: |
+  The joint between contract.stage_build and engine/jeweller: no code takes an app order to the agent or an
+  agent hand-over back to the app. In order of size: catalogue pictures, weights and checks in the contract's
+  shape; a change round that starts from the accepted build.py; the hour as one clock for stage and agent;
+  an answer per customer wish; progress from the agent's files; the runner setup (bwrap, model name); an
+  end-to-end test of stage_build -> delivered with no fake guard.
+  Design (JB-01..JB-09): photo_gate -> order mapping -> Job(remaining time) under deadline.watched in its own
+  folder under work/build -> result adapter -> finished_build / needs_attention / finalizing.
+  Payment points of the joint are not in this file; they went to the lead session.
+
+findings:
+  - id: JB-01
+    severity: P1
+    state: CONFIRMED
+    title: A customer's build is still made by job.run_job; nothing on the way from the app calls the agent.
+    where: engine/contract.py:796-850
+    evidence: >-
+      grep "jeweller" in engine/contract.py, job.py, retry.py, .github/workflows, web/lib, web/app: 0 matches.
+      stage_build calls retry.guarded_job (run_job -> verify -> ladder), with cad=True, cad_only=True.
+    effect: The product the owner chose cannot reach a customer.
+    fix: >-
+      In stage_build replace only the guarded_job call by one function (agent_build) with this order:
+      (1) keep plan_changes (not the unread filter, JB-04); (2) photo_gate.check_many on the photo, decline ->
+      needs_attention as at contract.py:846-848; (3) map the order (JB-03); (4) loop.new_job + Job.run in
+      saved_work.folder('build', work)/'agent' with the remaining time (JB-05); (5) adapt the result (JB-02).
+      Switch it on only as agent/EXAM.md allows, app and engine.yml together (HANDOVER section 6 step 7).
+      Test: test_contract with a jeweller Job driven by recorded answers (no fake guard) ends in status done.
+    minutes_saved: 0
+    effort: L
+
+  - id: JB-02
+    severity: P1
+    state: CONFIRMED
+    title: An agent delivery has nothing the contract can read - no job_report.json, no catalogue renders, one weight, other file paths.
+    where: engine/contract.py:686-727
+    evidence: >-
+      Probe: contract.build_result on a hand-over folder (standard/design.stl, .3dm, spec_sheet.pdf) ->
+      "FileNotFoundError ... job_report.json". build_result reads job_report.json output.{files,renders,grams}
+      and attempts[].verify.checks.castability; finished_build (contract.py:764) needs >= 6 renders.
+      jeweller/handover.py:203-237 returns measured{castable,failing,notes,grams,weight} for the ordered karat,
+      files of standard/ and lightweight/, and comparison pictures; bench/versions.py:92-163 writes no
+      catalogue renders.
+    effect: A perfect agent piece ends as "being finalized" or a crash.
+    fix: >-
+      An adapter, engine-side, from the accepted try folder: render the >= 6 catalogue pictures from the
+      delivered solids (engine/render.py, with_stones and metal_only), weigh recommended/lightest for
+      21k/22k/14k besides the ordered karat from the delivered volumes (engine/weight.py), take castable from
+      measured, and write job_report.json {order.target_id_mm, output.{files,renders,grams}} so build_result,
+      the deliver command and field_report stay as they are. Test: the probe above returns >= 6 renders, 3
+      deliverables and weights. The renders cost minutes of the hour (not measured here).
+    minutes_saved: 0
+    effort: M
+
+  - id: JB-03
+    severity: P1
+    state: TRACED
+    title: No code maps the app's order to the agent's order, and the chosen variation and material options have no place in it.
+    where: engine/jeweller/__main__.py:19-33
+    evidence: >-
+      The agent takes {kind(ring|bracelet|pendant|necklace|earrings), karat, colour, inner_diameter_mm,
+      length_mm, bangle, stone, wish}. The app sends piece type, ring_size (several units), gold_colour that may
+      be None ("as in the photo"), stone_type, length, weight_version, variation{image_url,spec}
+      (contract.py:796-832). The CLI's colour default is yellow; jeweller/loop.py:209 ORDER_FIELDS decides what
+      the hand-over checks.
+    effect: A bangle, a necklace length or "white as in the photo" can be lost, and nothing checks what was not mapped.
+    fix: >-
+      One mapping function next to contract.order: kind (incl. cuff/bangle -> bracelet+bangle) from
+      engine/pieces.py, diameter from job.target_id_mm, colour read from the photo when None, the variation's
+      picture as the agent's photo (its spec is not used). Refuse an unmapped field with an error. Test: one
+      row per piece type, assert the order.json the agent gets.
+    minutes_saved: 0
+    effort: M
+
+  - id: JB-04
+    severity: P1
+    state: CONFIRMED
+    title: A change round cannot go on from the accepted piece - the same folder returns the old result, and a new one starts from nothing.
+    where: engine/jeweller/loop.py:151-154
+    evidence: >-
+      Probe: folder with result.json (delivered), order changed to white gold, new_job + Job.run ->
+      {'status': 'delivered', 'folder': 'old'}; order.json still says yellow (new_job writes photo and order
+      only when photo.png is absent, loop.py:217). saved_work.same_order (saved_work.py:91-101) empties
+      work/build when the order changes, so the accepted build.py is gone. contract.py:799-802 also drops every
+      wish changes.read cannot parse, although the agent could make it.
+    effect: A wish such as "make the band thinner" becomes a second design from the photo, not the same piece.
+    fix: >-
+      A change round is a new agent job seeded with the last accepted build.py and order, plus the wishes in
+      the customer's words (all of them); saved_work keeps the accepted try across an order change. Test: two
+      stage_build runs with recorded answers; the second starts with build.py of the first and delivers the
+      new colour.
+    minutes_saved: 0
+    effort: M
+
+  - id: JB-05
+    severity: P1
+    state: CONFIRMED
+    title: The agent's time limit does not stop it - it is looked at between turns only, and it starts at zero whatever the stage already used.
+    where: engine/jeweller/loop.py:62-64
+    evidence: >-
+      Probe: Limits(minutes=1/60) with one model call of 4 s -> took 4.0 s. The deadline given to Workshop
+      stops the agent's programs, not a model call; model.py retries up to 8 times.
+      Job measures from its own start; deadline.Deadline (the app's hour) is not passed to it.
+    effect: A run can pass the hour, or be killed by the workflow (90 min) with no report.
+    fix: >-
+      Limits(minutes = deadline.build_by - now - time for pictures) and run Job.run under
+      deadline.watched(fn, stl_by, folder), reading result.json/the kept try afterwards, so a hang ends as
+      standard_only or finalizing. Test: a fake model that sleeps past the limit; the stage returns by stl_by.
+    minutes_saved: 0
+    effort: S
+
+  - id: JB-06
+    severity: P1
+    state: TRACED
+    title: The agent's outcomes and a customer's wishes have no translation into the contract's statuses and answers.
+    where: engine/contract.py:729-771
+    evidence: >-
+      loop.py:155-160 gives delivered | standard_only | not_finished, workshop.py:280 needs_better_photo |
+      cannot_be_made; the app knows done | needs_attention (photo only, ledger #50) | finalizing | unchanged.
+      change_outcomes reads job_report.json `changes`; the agent writes no per-wish answer and `wish` is not
+      among the checked ORDER_FIELDS (probe: wish checked: False).
+    effect: Every wish would be reported "not applied", or a wish silently ignored would be sold as done.
+    fix: >-
+      delivered -> finished_build; needs_better_photo -> needs_attention; standard_only, not_finished,
+      cannot_be_made -> finalizing with the reason saved. Give the hand-over a required answer per wish
+      {text, applied, note} that the judge also sees. Test: table test over the five statuses; a delivery
+      without an answer to a wish is refused.
+    minutes_saved: 0
+    effort: M
+
+  - id: JB-07
+    severity: P1
+    state: CONFIRMED
+    title: The build runner cannot run the agent - no bubblewrap and no model name.
+    where: .github/workflows/engine.yml:43-70
+    evidence: >-
+      engine.yml installs no bwrap and sets no JEWELLER_MODEL. Probe with bwrap absent: "bubblewrap (bwrap) is
+      not installed: code of the agent does not run outside a sandbox"; model.py:54 raises without
+      JEWELLER_MODEL. The workflow also caps memory at 13 GB (line 64), the workshop asks 14.
+    effect: The first switched-on order breaks before its first turn.
+    fix: >-
+      With the switch: install bubblewrap in engine.yml (Blender is set up already), set JEWELLER_MODEL, align the two memory
+      figures. Check: one dry run of the workshop sandbox on the runner before the app is switched.
+    minutes_saved: 0
+    effort: S
+
+  - id: JB-08
+    severity: P2
+    state: TRACED
+    title: The app's progress page would show one line for the whole hour, because Progress reads only the old job's attempt reports.
+    where: engine/contract.py:297
+    evidence: >-
+      _pipeline_step globs attempts/*/job_report.json. The agent writes state.json and a talk log. The 240 s
+      heartbeat (contract.py:293) does still go out after the first progress.step.
+    effect: No sign of life in words for up to an hour.
+    fix: Let _pipeline_step also read the agent's state.json (minutes, turns, hand_overs). Test with a folder of that shape.
+    minutes_saved: 0
+    effort: S
+
+  - id: JB-09
+    severity: P2
+    state: CONFIRMED
+    title: The deliver command and the factory's casting-report check cannot use an agent's folder.
+    where: engine/field_report.py:357-364
+    evidence: >-
+      Probe: verify.JobView on a try folder with standard/design_metal.stl -> "no delivered metal STL in the
+      job folder"; contract.deliver (contract.py:984) expects a guarded job; field_report needs
+      order.target_id_mm from job_report.json (without it the size is not measured).
+    effect: A hand-fixed piece cannot be delivered, and factory feedback on an agent piece is not measured.
+    fix: Covered by the adapter of JB-02 (flat file names and job_report.json); test field_report.recheck on its output.
+    minutes_saved: 0
+    effort: S
+
+  - id: JB-10
+    severity: P2
+    state: CONFIRMED
+    title: The join from the order to a delivery is tested against stand-ins only, and test_job runs the mesh path that no customer gets.
+    where: engine/test_contract.py:123
+    evidence: >-
+      test_contract builds with fake_guard (never retry/verify), so the delivery folder's shape is the test's own.
+      test_job.py:206-313 calls run_job without cad=True (default False, job.py:2209); stage_build always sets
+      cad=True, cad_only=True (contract.py:820-821). test_retry mocks run_job.
+    effect: A change of the delivery layout or of the CAD job's report passes every test and fails the first order.
+    fix: "One offline test: stage_build -> real builder (CAD fixture now, the agent after JB-01) -> finished_build == done."
+    minutes_saved: 0
+    effort: M
+
+  - id: JB-11
+    severity: P2
+    state: TRACED
+    title: With the agent in place most of the old path has no caller, and it is not marked which part stays.
+    where: engine/retry.py:726
+    evidence: >-
+      Callers traced from contract.py. Unused after the switch: retry.guarded_job and LADDER (Budget stays
+      useful), escalate.py, job.run_job's mesh and CAD build steps, verify as the build's delivery gate,
+      changes.settle. Already unused today: pipeline.build_ring (only tools/symmetry_calibration.py and
+      tools/phase1_exit.py), variations.to_image_to_3d/choose/variation_spec (tests only), retry.callback_body
+      (test only). regression.py:101 needs guarded_job. Stays: contract, deadline, saved_work, photo_gate,
+      changes' reading of wishes, variations.run_job, field_report, understand with job.step_recommend /
+      policy_input / target_id_mm (analyze stage, contract.py:636-646), tripo_cache, tripo_settings; synth is
+      a test-picture maker.
+    effect: Two builders stay alive and are fixed twice.
+    fix: >-
+      After the switch (not before): move the three job.py helpers the analyze stage needs into recommend.py,
+      point regression.py at the agent, then delete the rest in one change with its tests.
+    minutes_saved: 0
+    effort: M
+
+earlier:
+  CAD334-03: [fixed, "engine/job.py:2232 refuses cad_only=False"]
+  ORCH-02: [fixed, "engine/retry.py:450-454 no cut_seats=False; the rung is unavailable without a holder parameter"]
+  TOOLS-01: [unknown, "details withheld in the package, so it cannot be graded from it; test_contract's public-log section passes"]
+  TOOLS-08: [fixed, "tools/tripo_generate.py:111-137 a paid POST is not repeated"]
+  CAD334-12: [fixed, "engine/job.py:2053-2055 the reference is passed"]
+  JUDGE-05: [fixed, "engine/contract.py:797-813 wishes reach run_job"]
+  JUDGE-07: [fixed, "engine/contract.py:813-815 variation.spec is read"]
+  JUDGE-08: [fixed, "engine/contract.py:662-675 judge passed; unjudged pictures withheld; variations.py:1164-1180"]
+  NOTESA-02: [fixed, "engine/escalate.py:622 pave_dome in MAIN_PATH"]
+  NOTESB-02: [fixed, "engine/job.py:1365-1369 sheet_warnings"]
+  NOTESB-03: [open, "engine/job.py:2208,2283 takes multiview_views; contract.py and retry.py pass none"]
+  NOTESB-04: [moot, "engine/job.py:551-585 still scales on the mesh path; contract.py:820-821 sends customers to CAD"]
+  ORCH-07: [fixed, "engine/retry.py:714-718"]
+  ORCH-08: [fixed, "engine/retry.py:678-690,704-712"]
+  ORCH-09: [fixed, "engine/retry.py:975-978"]
+  ORCH-11: [fixed, "tools/tripo_generate.py:227 raises TripoError; contract.py:946 catches SystemExit"]
+  ORCH-17: [fixed, "engine/retry.py:667-671 re-renders the same geometry"]
+  ORCH-18: [fixed, "engine/contract.py:820-824"]
+  ORCH-19: [fixed, "engine/tripo_cache.py:244-257 lookup and keep never lose the mesh"]
+  ORCH-34: [fixed, "engine/retry.py:842; engine/contract.py:837-838"]
+  WEB-03: [fixed, "engine/contract.py:164-175 retries 429 and 5xx"]
+  WEB-04: [fixed, "engine/contract.py:293-294 heartbeat"]
+  CAD334-16: [fixed, "engine/job.py:2181,2196 the corrected intent is counted"]
+  GEOM-08: [fixed, "engine/job.py:1319,1330,1347 colour passed to the weight"]
+  GEOM-10: [fixed, "engine/job.py:2445-2451; engine/export.py wall_line"]
+  KNOWDATA-08: [open, "engine/job.py:2390 the CAD path only weighs"]
+  NOTESA-03: [fixed, "engine/job.py:1647-1663 inlays after a whole-ring rebuild"]
+  NOTESA-04: [fixed, "engine/job.py:2397 castfix for non-rings"]
+  ORCH-20: [fixed, "engine/retry.py:105-137"]
+  ORCH-21: [fixed, "engine/job.py:1319"]
+  ORCH-22: [fixed, "engine/retry.py:322 builds on the best mesh"]
+  ORCH-23: [fixed, "engine/escalate.py:592 and engine/job.py:1659-1661 drop old gems for any whole ring"]
+  ORCH-24: [fixed, "engine/escalate.py:759-766 raises"]
+  ORCH-26: [fixed, "engine/job.py:1569-1598 returns the measured recommendation"]
+  ORCH-29: [fixed, "engine/escalate.py:311-324"]
+  RENDER-14: [fixed, "engine/retry.py:459,471-497"]
+  STONES-10: [fixed, "engine/job.py:1137 row by group"]
+  SURFACE-22: [fixed, "engine/job.py:1378-1382; engine/export.py:1007-1009"]
+  SURFACE-23: [fixed, "engine/finish.py:1075-1076 graded: false when not measured"]
+  WEB-13: [fixed, "engine/contract.py:808-809 deadline and max_seconds"]
+  STONES-23: [fixed, "engine/job.py:1300-1304"]
+
+status:          # closing round; "agent" path is behind ENGINE_AGENT_BUILD, off by default
+  JB-01: [fixed, 969e8e7, "test_handed_over::test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice"]
+  JB-02: [fixed, ea125ad, "test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells"]
+  JB-03: [fixed, 8124df0, "test_handed_over::test_the_order_goes_in_as_the_customer_left_it"]
+  JB-04: [fixed, "165abd2 d026f5eb 2a32cfc3", "test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL. No real model run yet"]
+  JB-05: [open, "the run now stops late pictures and keeps the checked files; test_handed_over slow-step test; times.json per order. Open: no timed real run yet, the split of the hour waits for heavy-piece times, a late hand-over is cut at the hour with the step named", 20]
+  JB-06: [fixed, f1d06ba, "test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer"]
+  JB-07: [prepared, 969e8e7, "unproven until the first run: engine.yml installs bwrap, gives the sandbox its 14 GB; test_contract section 13 reads it. No JEWELLER_MODEL needed: model.py defaults to the founder's model"]
+  JB-08: [fixed, 055c625, "engine/test_contract.py, 'Checking the piece' once the agent has handed over"]
+  JB-09: [fixed, 6cd6e67, "engine/test_handed_over.py, field_report on what the app keeps of a delivery"]
+  JB-10: [fixed, 969e8e7, "engine/test_handed_over.py, run_stage to done with a scripted model and the real delivery"]
+  JB-11: [waits_for_the_switch, "no switch and no deletion without the founder's yes after the designs are proven; what goes and what stays is under after_switch", 90]
+  NOTESB-03: [not_worth, "only the old mesh path, which goes with JB-11"]
+  NOTESB-04: [not_worth, "moot: customers do not take the mesh path"]
+  KNOWDATA-08: [not_worth, "only the old CAD path, which goes with JB-11"]
+  TOOLS-01: [fixed, "6d1ab188 f0052b1a e15208e9", "test_contract sections 7 and 13 hold on this tip; web/tests/engine/contract.spec.ts 25 passed"]
+
+founder_order_3h:    # 2026-12-23, after the one hour of #72: at most three hours, an estimate, the real cost per job
+  limit: "eea109a5: LIMIT_SECONDS 3 h; the agent's Limits, engine.yml timeouts and tests follow"
+  cost: "90d1ed23: <job>/cost.json {model: {designer|judge|coarse_look: {calls, dollars, tokens}}, sketch_3d, picture_model, machine_minutes, total_dollars, dollar_limit: {dollars, reached}, outcome, design_minutes, piece: {kind, stones, sculpted, castings, size_mm}}"
+  estimate: "d981f2e8: engine/estimate.py; reads cost.json rows; no number with fewer than 5 delivered runs of the same kind, sculpted or not"
+  later:
+    - "web (parked): show the estimate before the work starts; Waiting.tsx still says up to an hour; nothing calls estimate() yet"
+    - "no timed real run exists, so no row can fill the estimate"
+
+after_switch:    # JB-11. Nothing here is deleted before the switch.
+  goes:
+    - engine/retry.py guarded_job, LADDER, callback_body (Budget stays)
+    - engine/escalate.py (called by retry's ladder and by job.py's build steps)
+    - engine/job.py run_job's mesh and CAD build steps
+    - engine/verify.py as the build's delivery gate
+    - engine/changes.py settle
+    - engine/variations.py to_image_to_3d, choose, variation_spec (tests only today)
+    - engine/pipeline.py build_ring (tools/ only today)
+    - engine/regression.py (needs retry.guarded_job; goes or moves to the agent with tools/regression_release.py)
+  stays:
+    - engine/contract.py, deadline.py, saved_work.py, photo_gate.py, variations.run_job, field_report.py
+    - engine/understand.py with job.step_recommend, policy_input, target_id_mm (the analyze stage)
+    - engine/changes.py's reading of wishes, tripo_cache.py, tripo_settings.py
+    - engine/synth.py (makes test pictures)
+  also_uses_the_old_modules:    # move or retire with them
+    - engine/handed_over.py, render_schedule.py and bench/crevices.py import job
+    - tools/launch_gate*.py, proof_run.py, cad_*.py and the calibration tools

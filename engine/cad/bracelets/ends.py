@@ -1,6 +1,6 @@
 """The closing of a flexible bracelet: a closed cast eye on each end of the run, a bought jump ring through each and
-a bought lobster clasp. The ONE place that knows the clasp: switch here when brief 15's cast clasps land
-(findings.box_clasp on the base does not latch, audit SURFACE-02).
+a bought lobster clasp. Tennis and line bracelets read with a box clasp do not use these ends: line.py casts the clasp
+(joints.box_clasp) on the end links.
 
 Frame: the run lies along +X from x = 0 to x = run_length; the closed length is run + CLOSING."""
 from __future__ import annotations
@@ -15,6 +15,8 @@ import findings as F
 LOBSTER_MM = 10.25  # Stuller lobster clasp, the designer default (bracelet.station_chain)
 EYE_ID, EYE_WIRE = 1.6, 1.0
 RING_ID, RING_WIRE = 1.6, 0.8
+# the clasp findings a bracelet reading can name; all but a tennis or line box clasp are bought (cast_vs_bought CVB-07)
+CLASPS = {"clasp.box": "box clasp", "clasp.spring_ring": "spring ring clasp", "clasp.lobster": "lobster clasp"}
 
 
 def eye_reach(karat: int = 18) -> float:
@@ -63,6 +65,9 @@ def end(x: float, z: float, direction: int, karat: int = 18) -> End:
     return End(eye, ring, "ring_a" if direction < 0 else "ring_b")
 
 
-def bought(karat: int = 18) -> list:
+def bought(karat: int = 18, findings=frozenset()) -> list:
+    """The two rings and the clasp, named as the reading has it; the run is sized for a LOBSTER_MM clasp."""
     ring = F.jump_ring(RING_ID, RING_WIRE, karat).bought
-    return [dict(ring, qty=2), {"item": "lobster clasp", "spec": f"{LOBSTER_MM} mm", "karat": karat, "qty": 1}]
+    name = next((CLASPS[f] for f in sorted(findings) if f in CLASPS), "lobster clasp")
+    spec = f"{LOBSTER_MM} mm" if name == "lobster clasp" else f"about {LOBSTER_MM} mm long, on the end rings"
+    return [dict(ring, qty=2), {"item": name, "spec": spec, "karat": karat, "qty": 1}]

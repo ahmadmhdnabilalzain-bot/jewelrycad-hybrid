@@ -17,8 +17,9 @@ Frame (package docstring): links along +X. z = 0 is the chain's plane and the mi
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import manifold3d as m3d
 import numpy as np
@@ -288,7 +289,7 @@ def _leaf(gem: Gem, up: bool, karat: int) -> Unit:
     return _solitaire(gem, karat).moved(turn=turn)
 
 
-def _cluster_link(stones: list[Gem], karat: int) -> Unit:
+def _cluster_link(stones: tuple[Gem, ...], karat: int) -> Unit:
     """Two staggered columns: the roundest stones in the middle, the longest at the edges pointing outwards."""
     rows = (len(stones) + 1) // 2
     slots = sorted(((c, r) for c in range(2) for r in range(rows)),
@@ -309,15 +310,15 @@ def _cluster_link(stones: list[Gem], karat: int) -> Unit:
     return _joined(units, pairs + [(i, n + i) for i in range(min(n, len(units) - n))])
 
 
-def _cluster_segments(stones: list[Gem], rows: int, karat: int, run: float) -> list[Unit] | None:
+def _cluster_segments(stones: list[Gem], rows: int, run: float, link: Callable) -> list[Unit] | None:
     """The stones shared out over links `rows` wide, or None when the first two links show that the run is too short."""
     count = math.ceil(len(stones) / (2 * rows))
     cuts = [round(i * len(stones) / count) for i in range(count + 1)]
-    shares = [stones[a:b] for a, b in zip(cuts, cuts[1:])]
-    links = [_cluster_link(share, karat) for share in shares[:2]]
+    shares = [tuple(stones[a:b]) for a, b in zip(cuts, cuts[1:])]
+    links = [link(share) for share in shares[:2]]
     if count > 2 and count * _spread(links, 0.0)[1].span()[0] > PITCH_SPREAD * run:
         return None
-    return links + [_cluster_link(share, karat) for share in shares[2:]]
+    return links + [link(share) for share in shares[2:]]
 
 
 # --- joints --------------------------------------------------------------------------------------------------------
@@ -337,10 +338,10 @@ def _spread(segments, extra: float) -> list[Unit]:
     return out
 
 
-def _hinged(segments, extra: float, karat: int) -> Core:
-    """The segments with a pin hinge under each gap: the row of stones above stays unbroken."""
-    core = Core(_spread(segments, extra))
-    for i in range(len(segments) - 1):
+def _hinged(spread: list[Unit], karat: int) -> Core:
+    """The spread segments (_spread) with a pin hinge under each gap: the row of stones above stays unbroken."""
+    core = Core(list(spread))
+    for i in range(len(spread) - 1):
         a, b = core.units[i], core.units[i + 1]
         xa, xb = _edge_stone(a, 1)[0], _edge_stone(b, -1)[0]
         lo, hi = a.span(1)
@@ -512,7 +513,7 @@ def _closed(design: Design, core: Core, tags: list, run: float, target: float, n
     return Piece(design.kind, parts, size, target, [s for u in core.units for s in u.stones],
                  [*core.hardware, *((e.ring_name, e.ring) for e in fits)],
                  [*core.links, (parts[0][0], fits[0].ring_name), (parts[-1][0], fits[1].ring_name)],
-                 [*core.bought, *ends.bought(karat)], notes=notes)
+                 [*core.bought, *ends.bought(karat, design.findings)], notes=notes)
 
 
 # --- layouts -------------------------------------------------------------------------------------------------------
@@ -533,16 +534,19 @@ def _settings(design: Design) -> list[Unit]:
 def _cluster_core(design: Design, run: float) -> tuple[Core, bool]:
     """The narrowest cluster links that fit the run, and whether they fill it (else a chain takes the rest)."""
     stones = _dealt(design.gems)
+    # a bracelet repeats a few links many times (CB23: 50 links, 3 different): each is built once per bracelet
+    link = lru_cache(maxsize=None)(partial(_cluster_link, karat=design.karat))
     for rows in ROWS:
-        segments = _cluster_segments(stones, rows, design.karat, run)
+        segments = _cluster_segments(stones, rows, run, link)
         if segments is None:
             continue
-        x0, x1 = Core(_spread(segments, 0.0)).ends()
+        tight = _spread(segments, 0.0)
+        x0, x1 = Core(tight).ends()
         left = run - (x1 - x0)
         if left >= 2 * _least_side(design.karat):
-            return _hinged(segments, 0.0, design.karat), False
+            return _hinged(tight, design.karat), False
         if left >= 0 and len(segments) > 1:
-            return _hinged(segments, left / (len(segments) - 1), design.karat), True
+            return _hinged(_spread(segments, left / (len(segments) - 1)), design.karat), True
     raise BraceletError(f"cluster: {len(stones)} stones do not fit {run:.1f} mm in {ROWS[-1]} rows")
 
 
@@ -560,7 +564,7 @@ def _station(design: Design, run: float) -> tuple[Core, list]:
     elif "halo" in arranged:
         core = _strung(_settings(design), design.karat)
     else:
-        core = _hinged(_row_segments(_dealt(design.gems), design.karat), 0.0, design.karat)
+        core = _hinged(_spread(_row_segments(_dealt(design.gems), design.karat), 0.0), design.karat)
     return _with_chains(core, run, design.karat)
 
 
@@ -611,12 +615,9 @@ def _charms(design: Design, run: float) -> tuple[Core, list]:
 
 
 def _notes(design: Design, core: Core, how: str) -> list[str]:
-    """What was assumed, and a clasp other than the one read (reading.py lists the rest in Design.unbuilt)."""
+    """What was assumed (reading.py lists what is not built in Design.unbuilt)."""
     lo, hi = (f([u.span(1)[i] for u in core.units]) for i, f in enumerate((min, max)))
     out = [f"closed length: {how}", f"{len(core.units)} cast stations, {hi - lo:.1f} mm wide"]
-    other = sorted(f for f in design.findings if f.startswith("clasp.") and f != "clasp.lobster")
-    if other:
-        out.append(f"read {', '.join(other)}: closed with a lobster clasp instead")
     return out
 
 

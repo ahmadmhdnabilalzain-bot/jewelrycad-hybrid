@@ -1,0 +1,186 @@
+slice: 07_cad_worn
+files_read: 77
+not_read: []
+missing: |
+  1. Sign-off never checks that anything outside a multi-body bracelet holds, latches or opens (WN-01).
+  2. A necklace's length is never measured; a bracelet's is whatever the script declares (WN-02).
+  3. The job path's tennis bracelet has a lobster: no box clasp, no safety catch (WN-03).
+  4. A brooch photo cannot be ordered or signed off through the jeweller (WN-04).
+  5. No locket that opens; no working lever-back, omega or fold clasp offered to the agent (WN-05, WN-08).
+  Module sorting. Offered to the agent by brief_map: cad/bracelets/{planner,line,bangle,bangle_hinge}, cad/{chains,necklaces,
+  pendant_hang,earring_post,earring_build,earring_hoop}, joints/{bangle,box_clasp,hinge,tennis}, findings.
+  Usable, not offered by name (some imported by the offered ones): other cad/bracelets/*, cad/pendant_*, cad/earring_*,
+  joints/{base,check,earwire,fold_clasp,rings}. Old mesh path only: bracelet, nonring, parts, pendant, earring, pieces,
+  bar_ring, bypass, channel_band (WN-09).
+findings:
+  - id: WN-01
+    severity: P0
+    state: CONFIRMED
+    title: A necklace made of two unjoined solids is signed off castable, because holding is only checked for bracelets.
+    where: engine/bench/checklist.py:72
+    evidence: |
+      Probe: two discs 30 mm apart (nothing joins them), Order('necklace', bodies=2, length_mm=450,
+      built_length_mm=450), sign_off printed "necklace castable= True failing= []".
+      checklist.py:72: needed = order.kind == 'bracelet' and (not order.bangle or order.bodies > 1).
+    effect: A necklace whose links or drops fall off passes. By the same line an earring's loose drop or hoop arm is never checked.
+    fix: |
+      In assembly_failures require an assembly whenever bodies exceeds the number of separate pieces the order has
+      (1, or 2 for a pair), for every kind. Test: the two-disc necklace above must fail.
+    minutes_saved: 0
+    effort: M
+  - id: WN-02
+    severity: P1
+    state: CONFIRMED
+    title: The ordered length of a necklace is never checked, and a flexible bracelet is held only to the length its script claims.
+    where: engine/final_check.py:829
+    evidence: |
+      Same probe: metal 42 mm across, ordered 450 mm, castable=True. final_check.py:829 runs the length check for
+      category 'bracelet' only; line 597 takes got = expected.built_length_mm (the builder's own number) unless a bangle.
+    effect: A necklace or bracelet of the wrong size can be delivered as checked.
+    fix: |
+      Measure the closed length from the assembly (cast parts plus the declared bought chain and clasp) for necklace
+      and bracelet. Test: built_length_mm=450 on a 40 mm assembly must fail.
+    minutes_saved: 0
+    effort: M
+  - id: WN-03
+    severity: P1
+    state: CONFIRMED
+    title: A tennis bracelet read with a box clasp and safety catch is built with a lobster clasp on jump rings, and nothing is listed as missing.
+    where: engine/cad/bracelets/ends.py:2
+    evidence: |
+      Probe on readings.json glbr0031 (findings ['clasp.box','safety_catch']), design_intent at 179 mm:
+      missing [] ; notes include only "not built: safety catch (brief 15)"; piece.bought = hinge pin wire, jump ring,
+      lobster clasp. ends.py:2-3 says findings.box_clasp does not latch; probe: J.escape_offset(box, tongue) = None.
+    effect: |
+      Not the same piece, and a tennis bracelet without its safety (brief_map closes: FCW-092, box clasp with safety).
+      cad/necklaces.py:58 likewise has only the lobster or spring ring.
+    fix: |
+      Close cad/bracelets/line.py with joints.box_clasp(safety=True) when the reading says so, else put the swap in
+      missing. Test: the glbr0031 intent has a box clasp body or a missing entry 'clasp.box'.
+    minutes_saved: 0
+    effort: M
+  - id: WN-04
+    severity: P1
+    state: CONFIRMED
+    title: A brooch cannot be ordered through the jeweller, and ordered as a pendant (as the reading code says) it can never be signed off.
+    where: engine/bench/reading.py:173
+    evidence: |
+      reading.py:173 "it has no brooch, which is ordered and built as a pendant"; jeweller/__main__.py:19 offers no
+      brooch; checklist.py sign_off runs check_bail for every pendant. Probe: a pendant order with no bail printed
+      "castable= False ['pendant.bail: not measured: the order does not say where the piece hangs (Order.bail)']".
+      pieces/met238030/build.py calls Order('brooch') directly, which ORDER_FAMILIES rejects in the jeweller (traced).
+    effect: The one-photo, agent-alone target fails for any brooch unless the agent adds a bail the piece does not have.
+    fix: |
+      Add kind 'brooch' to the CLI and ORDER_FAMILIES, and have sign_off run pin_catch.failures for it instead of
+      check_bail. Test: a brooch order with a pin catch and no bail signs off.
+    minutes_saved: 0
+    effort: M
+  - id: WN-05
+    severity: P1
+    state: CONFIRMED
+    title: A locket is built as a solid closed slab that does not open, and the intent reports nothing missing.
+    where: engine/cad/pendant_forms.py:266
+    evidence: |
+      Probe: build_form('locket', size=30) = 2986 mm3 = 46.3 g in 18k, one body. design_intent of pendant.locket:
+      missing [] ; notes name only the typical size. The only trace is the form's info note "outside shape only: a
+      solid closed case, it does not open", in the plan report.
+    effect: A customer's locket is delivered as a heavy lump of gold and passes as built.
+    fix: Raise PlanGap (or add to missing) for pendant.locket until two halves, a hinge and a catch are built. Test that.
+    minutes_saved: 0
+    effort: S
+  - id: WN-06
+    severity: P1
+    state: TRACED
+    title: The hinged hoop's post is held by a 0.1 mm neck, less than the finishing loss the joint rules allow for.
+    where: engine/cad/earring_hoop.py:29
+    evidence: |
+      SNAP_MM = 0.1 (the neck is that much narrower than the wire, its own choice; bench/hoop_closure.py imports it).
+      joints/base.py:21-23: finishing "eats a catch, so every lip, head or detent overlaps by at least MIN_ENGAGE"
+      FINISH_LOSS = 0.2, MIN_ENGAGE = 0.3. test_earrings.py checks the catch on the unfinished solids only.
+    effect: After polishing the pocket the neck can be wider than the post, so a hoop falls open and is lost.
+    fix: |
+      Size the neck so the catch is at least MIN_ENGAGE after FINISH_LOSS, or leave the neck to be closed at the bench
+      and say so. Test: hoop with the neck opened by FINISH_LOSS still catches.
+    minutes_saved: 0
+    effort: M
+  - id: WN-07
+    severity: P2
+    state: CONFIRMED
+    title: The agent's brief names the automatic path's planner as its bracelet tool, and no agent page says how to make its input.
+    where: agent/brief_map.yaml:90
+    evidence: |
+      kind 'bracelet' tools: ['engine/cad/bracelets/planner.py']; signature planner.read(spec, order, karat) takes a
+      DesignSpec. grep for DesignSpec, design_spec, planner.read over agent/**/*.md printed nothing. Minutes are an estimate.
+    effect: An agent with a cuff photo must reverse-engineer a second reading format inside its hour, or skip the tool.
+    fix: Name the builders it can call directly (bangle, line, chain) with a six-line example in a skill page.
+    minutes_saved: 10
+    effort: S
+  - id: WN-08
+    severity: P2
+    state: CONFIRMED
+    title: The working lever-back, omega, fold clasp and jump-ring mechanisms in joints are never offered to the agent.
+    where: agent/brief_map.yaml:391
+    evidence: |
+      grep for earwire, fold_clasp, joints.rings over agent/, engine/bench, engine/jeweller finds nothing.
+      finding.lever_back points at engine/findings.py#lever_back (a bought placeholder shape).
+    effect: A fold-over clasp on a photographed bracelet gets rebuilt by hand or replaced by another clasp.
+    fix: Add joints/fold_clasp.py, rings.py and earwire.py to the matching finding rows of brief_map.yaml.
+    minutes_saved: 0
+    effort: S
+  - id: WN-09
+    severity: P3
+    state: TRACED
+    title: About 4100 lines of the old mesh path for worn pieces are reached by no customer job.
+    where: engine/contract.py:819
+    evidence: |
+      contract.py:819-820 sets cad=True, cad_only=True for every job; job.py:2355 runs non_ring_geometry only when
+      not cad. bracelet, nonring, parts, pendant, earring, pieces, bar_ring, bypass, channel_band total 4131 lines
+      (pieces and some helpers are still imported elsewhere, so not all of it can go).
+      Rechecked 2026-12-23: not all of it is dead. pieces.py is the customer contract's; bracelet.py is imported by
+      cad/bracelets; parts.py by cad/earring_bodies and earring_fit; nonring.CLASS_SIZE_MM sizes the general body
+      (cad/freeform_piece.py). Customer jobs do not reach job.non_ring_geometry, pendant.py or earring.py.
+      bar_ring, bypass and channel_band are imported only by escalate.py's mesh regions.
+    effect: Known faults stay alive in it (nonring.py:558 uses the sliding line_link) and its tests cost time.
+    fix: Move the helpers still imported out, then delete the mesh path and its tests in one reviewed change.
+    minutes_saved: 0
+    effort: L
+earlier:
+  SURFACE-01: [partly, "job path uses pinned links, engine/cad/bracelets/line.py:4; old engine/bracelet.py line_link still slides (probe: free at (2.55,-0.3,-0.3)), used by engine/nonring.py:558"]
+  SURFACE-02: [fixed, "engine/findings.py:460; probe escape_offset None; test_findings.py latch assert"]
+  SURFACE-03: [partly, "job path bangles are hinged, engine/cad/bracelets/bangle.py; engine/nonring.py:538-547 still returns one fused loop"]
+  SURFACE-04: [fixed, "engine/cad/pendant_hang.py:214; engine/pendant.py:86"]
+  SURFACE-05: [partly, "engine/earring.py:228 uses post_seat; engine/parts.py:792 post_on_back checks no bearing"]
+  SURFACE-06: [partly, "job path keeps read sizes, engine/cad/test_bracelet_line.py; engine/nonring.py:554-557 still swaps pear for princess"]
+  SURFACE-07: [fixed, "engine/cad/pendant_size.py:14; engine/nonring.py:413-415"]
+  SURFACE-08: [open, "engine/inlays.py:1453-1456 sets the floor by cell depth; no metal-under check found (traced)"]
+  SURFACE-09: [open, "engine/inlays.py:692-699 lists only regions found and not placed (traced)"]
+  SURFACE-10: [open, "engine/inlays.py:364-366 knows black blue green red pink purple only"]
+  SURFACE-12: [fixed, "engine/job.py:2381-2383 reads detail_reading itself"]
+  SURFACE-13: [fixed, "engine/fine_detail.py:309-312 measures each layer in its own mode"]
+  SURFACE-14: [partly, "engine/surface_detail.py:742 shapes Arabic; lower-case read-back not probed"]
+  SURFACE-16: [fixed, "engine/texture.py:1433-1437 bangle_chart only for bracelets"]
+  SURFACE-17: [fixed, "probe: plan_from_spec gives nothing for 'not hammered', 'further detail', 'embarked'"]
+  SURFACE-18: [fixed, "engine/texture.py:1381-1389 passes protect (traced)"]
+  SURFACE-19: [fixed, "engine/surface_detail.py:1928-1932 does not cut when the plate is too thin"]
+  SURFACE-20: [fixed, "engine/earring.py:70; engine/cad/earring_build.py:35; test_earring_solids.py"]
+  SURFACE-21: [fixed, "engine/nonring.py:477-517; test_earring_solids.py"]
+  SURFACE-24: [open, "engine/hidden_sides.py:392; only tools/evaluate_inlays_hidden.py and its test import it"]
+  SURFACE-25: [partly, "engine/texture.py:1333 now passes solid=; castability still runs on input and output (traced)"]
+  SURFACE-26: [fixed, "engine/parts.py:226-252; test_parts.py test_plain_bar_is_closed"]
+  SURFACE-27: [fixed, "mechanism tests: engine/cad/test_bracelet_line.py needs_its_joint, test_chains.py, test_earrings.py hoop"]
+  NOTESA-01: [partly, "engine/job.py:1864 runs parts on the mesh path only; customer jobs are cad=True, engine/contract.py:819"]
+  NOTESA-05: [open, "engine/inlays.py:723 bounds the lump from above only"]
+  NOTESB-01: [fixed, "probe: snap_size princess 4x4 -> (4.0,4.0), 5x5 -> (5.0,5.0), tapered 7x2.2 -> (7.0,2.25)"]
+  ORCH-31: [open, "engine/test_nonring.py:239 still orders the default wrist 165 and asserts no pave stone set"]
+  TESTS-02: [open, "engine/test_nonring.py:87 one-sided 'or' assertion"]
+status:
+  WN-01: [fixed, 28087dc9, "bench/test_sign_off_complete.py test_separate_castings_that_nothing_joins_are_refused_for_every_kind"]
+  WN-02: [fixed, "f793b8fc 303cacfd", "cad/test_bracelet_chain.py a_chain_bracelet_is_signed_off"]
+  WN-03: [fixed, 9de7322, "cad/test_bracelet_line.py"]
+  WN-04: [fixed, "8408bcc6 a1193aa 5da35348 and the jeweller kind", "bench/test_brooch_signoff.py; later: the app has no brooch category, pieces.py row or width field (web/, parked)"]
+  WN-05: [fixed, "94e0d79 4594185", "cad/test_locket.py"]
+  WN-06: [fixed, a9d9117, "cad/test_earrings.py"]
+  WN-07: [fixed, 1ce5d27, "test_bench_brief.py"]
+  WN-08: [fixed, 1ce5d27, "test_bench_brief.py"]
+  WN-09: [not_worth, "lead agreed: leave the old path, delete nothing"]
+  WN-10: [fixed, 1b7b581, "cad/test_bracelet_chain.py"]

@@ -1,0 +1,39 @@
+F from [ -0.  -1. 541.] focal px 20382 px/mm 37.7 median miss mm 0.07
+L from [489.  68.  10.] focal px 20382 px/mm 41.3 median miss mm 0.07
+R from [-529.   74.   69.] focal px 20382 px/mm 37.9 median miss mm 0.08
+Q from [281. 177. 384.] focal px 28881 px/mm 56.9 median miss mm 0.11
+disc           [ -0.8  17.6 -10.8] F 0.12 L 0.11 R 0.32 Q 0.16    left out: 0.37 mm, cameras turn L 0.3 R 0.4 Q 0.4
+cobra eye +    [ 1.2 15.8 -8.3] F 0.05 L 0.14 Q 0.14    left out: 0.16 mm, cameras turn L 0.2 R 0.4 Q 0.3
+cobra eye -    [-2.6 15.8 -8.1] F 0.02 R 0.02    left out: 0.03 mm, cameras turn L 0.0 R 0.0 Q 0.0
+cobra foot +   [1.7 5.4 0.2] F 0.06 L 0.11 Q 0.13    left out: 0.14 mm, cameras turn L 0.3 R 0.4 Q 0.5
+cobra foot -   [-1.5  5.3  0.5] F 0.13 R 0.09 Q 0.12    left out: 0.15 mm, cameras turn L 0.3 R 0.6 Q 0.5
+ear tip +      [18.  -2.1 -5.2] F 0.12 L 0.07 Q 0.15    left out: 0.32 mm, cameras turn L 1.5 R 1.1 Q 0.7
+ear tip -      [-17.9  -1.2  -2.1] F 0.02 R 0.05 Q 0.06    left out: 0.24 mm, cameras turn L 0.5 R 3.4 Q 1.0
+horn tip +     [  9.4 -13.3   9.9] F 0.25 L 0.17 Q 0.30    left out: 0.39 mm, cameras turn L 0.2 R 1.4 Q 1.2
+horn tip -     [ -7.9 -15.8  10.3] F 0.10 R 0.09 Q 0.13    left out: 0.26 mm, cameras turn L 0.6 R 0.9 Q 0.5
+nostril +      [  3.3 -11.2  11.7] F 0.10 L 0.12 Q 0.07    left out: 0.15 mm, cameras turn L 0.4 R 0.4 Q 0.5
+nostril -      [ -2.8 -11.8  11.4] F 0.20 R 0.21    left out: 0.27 mm, cameras turn L 0.2 R 0.4 Q 0.2
+eye +          [ 6.7 -1.7  2.8] L 0.01 Q 0.01    left out: 0.01 mm, cameras turn L 0.0 R 0.0 Q 0.0
+eye -          [-5.7 -1.7  3.9] F 0.24 R 0.24    left out: 0.26 mm, cameras turn L 0.3 R 0.3 Q 0.2
+lid +          [ 5.6 -2.9  2.9] L 0.09 Q 0.09    left out: 0.09 mm, cameras turn L 0.0 R 0.0 Q 0.1
+lid -          [-6.2 -2.5  3.6] F 0.17 R 0.17    left out: 0.19 mm, cameras turn L 0.2 R 0.2 Q 0.1
+tear -         [-4.3 -4.1  5.4] F 0.03 R 0.03    left out: 0.03 mm, cameras turn L 0.0 R 0.1 Q 0.0
+slit +         [  1.1 -14.8  12.8] F 0.11 L 0.10    left out: 0.14 mm, cameras turn L 0.1 R 0.1 Q 0.1
+stub           [  0.7 -17.4   7.2] F 0.01 L 0.00    left out: 0.01 mm, cameras turn L 0.0 R 0.0 Q 0.0
+neck front     [-0.8 12.1 -7.8] L 0.07 R 0.07    left out: 0.04 mm, cameras turn L 0.0 R 0.1 Q 0.0
+neck back      [ -0.6  11.8 -10.5] L 0.06 R 0.06    left out: 0.03 mm, cameras turn L 0.0 R 0.1 Q 0.1
+disc on neck   [ -0.8  14.4 -10.7] L 0.04 R 0.04    left out: 0.04 mm, cameras turn L 0.0 R 0.1 Q 0.0
+disc on head   [-0.7 17.3 -8. ] L 0.06 R 0.06    left out: 0.06 mm, cameras turn L 0.0 R 0.1 Q 0.1
+hood end       [-0.1  5.9  0.5] L 0.11 R 0.12    left out: 0.09 mm, cameras turn L 0.0 R 0.0 Q 0.0
+hairline       [0.  4.7 1.1] F 0.17 L 0.21 R 0.09 Q 0.10    left out: 0.02 mm, cameras turn L 0.4 R 0.7 Q 0.5
+muzzle         [  0.6 -16.2  11.8] L 0.12 R 0.13    left out: 0.08 mm, cameras turn L 0.3 R 0.4 Q 0.3
+groove 1       [-0.8 11.1 -7.1] F 0.04 L 0.02 R 0.03 Q 0.02    left out: 0.04 mm, cameras turn L 0.0 R 0.0 Q 0.0
+groove 3       [-0.6 10.4 -6.1] F 0.05 L 0.10 R 0.08 Q 0.17    left out: 0.18 mm, cameras turn L 0.2 R 0.6 Q 0.3
+groove 5       [-0.5  9.8 -4.9] F 0.02 L 0.02 R 0.09 Q 0.10    left out: 0.10 mm, cameras turn L 0.1 R 0.2 Q 0.0
+groove 7       [-0.4  9.3 -3.9] F 0.07 L 0.04 R 0.12 Q 0.16    left out: 0.17 mm, cameras turn L 0.2 R 0.2 Q 0.1
+solder -       [-13.1  -6.   -2.8] F 0.02 R 0.01 Q 0.02    left out: 0.04 mm, cameras turn L 0.1 R 0.2 Q 0.3
+break +        [13.6 -5.8 -4.3] F 0.03 L 0.05 Q 0.07    left out: 0.11 mm, cameras turn L 0.2 R 1.0 Q 0.5
+hole           [ -1.    5.3 -10.2] L 0.04 R 0.05    left out: 0.03 mm, cameras turn L 0.1 R 0.3 Q 0.1
+groove 2       never in the fit: sight lines meet within 0.04 mm
+groove 4       never in the fit: sight lines meet within 0.09 mm
+groove 6       never in the fit: sight lines meet within 0.14 mm

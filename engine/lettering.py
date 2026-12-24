@@ -11,19 +11,21 @@ How a word becomes metal:
 2. **Gauge.** Every stroke is widened about its centre line to the floor of its technique (GAUGES); an eye of a letter
    that would close, or a dot that would run into its letter, raises LetteringError with the letter height that works.
 3. **Space.** Raised and engraved letters keep a web between them. On a cut-out plate the letters are pushed together
-   until they touch; what still stands apart (dots, accents, words) gets a short joint.
+   until they touch and dots and accents are moved into their letter; what still stands apart gets a level bar.
 4. **Solid.** The 2-D distance field becomes a slab in a cad/relief.py chart (plane or band), so letters bend round a
    ring without stretching, and is joined to or cut from the plain plate or band.
 5. **Read back.** Rays along the chart's normal measure the finished mesh; its strokes must be the target word's, whole
    and piece by piece (surface_detail.ink_match). The target is set again from the text, so another word never passes.
 
-Lengths are mm. Letter height is the height of a capital H. Plates lie in the XZ plane and face -Y (the pendant frame);
+Lengths are mm. Letter height is the height of a capital H (in an Arabic font it fixes the alif, the same in every
+script). Plates lie in the XZ plane and face -Y (the pendant frame);
 rings have the finger axis Y and the word at the top, +Z (the ring frame).
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 import manifold3d as m3d
 import numpy as np
@@ -59,10 +61,14 @@ GAUGES = {
     "engraved": Gauge(SD.RULES["intaglio_min_width"], SD.RULES["stroke_min"], SD.RULES["web_min"],
                       SD.RULES["intaglio_depth"]),
 }
-DOT_JOINT = _PIERCED["bridge"]                          # the width of the joint that holds a dot or an accent, and
-JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # of one between letters: it carries the chain
+DOT_JOINT = _PIERCED["bridge"]                          # the narrowest patch counted as a dot or an accent
+JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # the bar between letters: it carries the chain
+TOUCH, SLANT = 0.3, 10  # a bridge longer than TOUCH mm must run within SLANT degrees of level
+DOT_PAIR = 1.0          # dots this close (mm) are one mark
+SEAT = 0.35              # how deep a dot or a bail eye of a cut-out plate runs into a letter: 0.3 to 0.4 (judgement)
+NOTCH = 0.25             # no inside corner of a cut-out plate is sharper: a saw and a file cannot work it (judgement)
+FILLET = 0.6             # the radius with which a letter's stroke flows into a bail eye (judgement)
 OVERLAP = 0.2           # how far neighbouring letters of a cut-out plate run into each other
-PULL = 0.5              # letters are pushed together by at most this × the letter height
 WORD_SPACE = 0.3        # the space left between two words of a cut-out plate, × the letter height
 EYE_HOLE_R = 0.9        # a 1.8 hole passes a jump ring of 1.0 wire
 EYE_WALL = 0.7          # metal round it, above the pierced bridge's 0.6
@@ -79,9 +85,10 @@ READ_WHOLE, READ_PIECE = 0.8, 0.6   # overlap (IoU) with the target, of the word
 class Style:
     """What the letters are set with; the same style and text always give the same strokes."""
     mode: str           # a key of GAUGES
-    font: str           # a key of text_shape.FONTS: the Latin letters
+    font: str           # a key of text_shape.FONTS: the script; a Latin one leaves Arabic in naskh
     height: float
     stroke: float
+    mirror: bool = False    # a seal: cut back to front, so that its impression reads
 
 
 @dataclass
@@ -91,9 +98,11 @@ class Strokes:
     grid: SD.Grid
     pieces: list[tuple[str, np.ndarray]]
     bodies: np.ndarray                  # the letters without their dots and accents
+    marks: np.ndarray                   # the dots and accents, whole
     joints: np.ndarray
     eye_mm: float                       # the narrowest opening inside a letter
     bails: list[tuple[float, float]] = field(default_factory=list)      # centres of the two bail eyes
+    bars: list[tuple[float, float]] = field(default_factory=list)       # added metal: (gap bridged, degrees off level)
 
     @property
     def letters(self) -> np.ndarray:
@@ -155,6 +164,28 @@ def _widened(thin: np.ndarray, stroke: float) -> np.ndarray:
     return thin | (ndi.distance_transform_edt(~keep) * PITCH <= stroke / 2) if keep.any() else thin
 
 
+def _blunted(mask: np.ndarray, stroke: float, what: str) -> np.ndarray:
+    """A cut-out stroke's point ends where it falls under the floor, in a round end of the floor's width: a spike neither
+    casts nor survives wear. A point longer than a stroke is wide keeps a short stub on its slant, so the letter keeps its shape."""
+    radius = int(0.5 * stroke / PITCH)
+    full = ndi.binary_opening(mask, SD._disk(radius))
+    if not full.any():
+        raise LetteringError(f"lettering, points of {what}: no part of it is {stroke:.2f} wide")
+    far, (row, col) = ndi.distance_transform_edt(~full, return_indices=True)
+    spikes, n = ndi.label(mask & ~full & (far > 1.5), np.ones((3, 3)))
+    out = full.copy()
+    for k in range(1, n + 1):
+        cells = np.argwhere(spikes == k)
+        tip = cells[np.argmax(far[spikes == k])]
+        reach = float(far[tuple(tip)])
+        if reach * PITCH <= stroke:     # a terminal's corner: rounding it is enough, a stub there is a pimple
+            continue
+        base = np.array([row[tuple(tip)], col[tuple(tip)]], float)
+        along = min(reach - radius, stroke / PITCH) / reach
+        out |= _bar(mask.shape, base, base + along * (tip - base), stroke)
+    return out
+
+
 def _rasters(word: TS.Word, style: Style) -> tuple[list[_Raster], float]:
     """Every piece at its size with its strokes at the floor, and the narrowest eye of a letter. Raises when the
     widening closes an eye or runs a dot into its letter."""
@@ -168,7 +199,10 @@ def _rasters(word: TS.Word, style: Style) -> tuple[list[_Raster], float]:
         lo = np.array([col * PITCH, v0])
         grid = SD.Grid(lo, lo + [x1 - x0 + 2 * pad, (rows - 0.5) * PITCH], PITCH)
         thin = SD._raster([np.asarray(r) for r in piece.outline.scale((h, h)).to_polygons()], grid)
-        wide = _widened(thin, style.stroke)
+        # a kufic cut-out is not thickened: the tip of its dal, widened along its whole length, reads as a kaf
+        wide = thin if style.mode == "cut_out" and TS.FONTS[style.font].kufic else _widened(thin, style.stroke)
+        if style.mode == "cut_out":
+            wide = _blunted(wide, style.stroke, repr(piece.text))
         body, _ = _split(wide)
         if style.mode != "cut_out":     # on a cut-out plate _joints joins them
             if (body & _split(thin)[1]).any():
@@ -227,14 +261,18 @@ def _columns(pieces: list[_Raster], style: Style, text: str) -> list[int]:
     rows = len(pieces[0].mask)
     body, marks = np.full(rows, -np.inf), np.full(rows, -np.inf)
     joined, web, out, shift = style.mode == "cut_out", GAUGES[style.mode].web, [], 0
+    apart = max(SD.RULES["web_min"], 2 * NOTCH + 3 * PITCH)     # a dot from another letter: no corner closing joins them
     for k, p in enumerate(pieces):
         natural = p.col + shift
         if joined:
-            free = max(_clear(marks, p.mask, SD.RULES["web_min"]), _clear(body, p.marks, SD.RULES["web_min"]))
+            free = max(_clear(marks, p.mask, apart), _clear(body, p.marks, apart))
             touch = _clear(body, p.body, 0.0) - OVERLAP / PITCH
             if k and _words_meet(text, pieces[k - 1], p):
                 touch += WORD_SPACE * style.height / PITCH
-            at = max(free, touch, natural - PULL * style.height / PITCH)
+            pull = TS.FONTS[style.font].pull
+            if pull < 0.5:      # a stacked script: what the font lays over its neighbour is not pushed off it
+                touch = min(touch, natural)
+            at = max(free, touch, natural - pull * style.height / PITCH)
         else:
             at = max(natural, _clear(np.maximum(body, marks), p.mask, web))
         at = int(round(at)) if k else p.col
@@ -283,16 +321,17 @@ def _joint(a: np.ndarray, b: np.ndarray, p: np.ndarray, q: np.ndarray, width: fl
     return bar | (fillet & near)
 
 
-def _link(a: np.ndarray, b: np.ndarray, rows: tuple[int, int], width: float) -> np.ndarray:
-    """A level bar between two words (a left of b), in the row of `rows` where they are closest."""
+def _level(a: np.ndarray, b: np.ndarray, rows: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
+    """The ends of a level bar between two pieces (a left of b), in the row of `rows` where they are closest; their
+    closest cells where no row holds both."""
     band = np.arange(*rows)
     both = band[a[band].any(1) & b[band].any(1)]
     if not len(both):
-        return _join(a, b, width)
+        return _nearest(a, b)[:2]
     right = a.shape[1] - 1 - a[both][:, ::-1].argmax(1)
     left = b[both].argmax(1)
     k = int(np.argmin(left - right))
-    return _joint(a, b, np.array([both[k], right[k]], float), np.array([both[k], left[k]], float), width)
+    return np.array([both[k], right[k]], float), np.array([both[k], left[k]], float)
 
 
 def _firm_parts(mask: np.ndarray, width: float) -> list[np.ndarray]:
@@ -304,21 +343,87 @@ def _firm_parts(mask: np.ndarray, width: float) -> list[np.ndarray]:
     return [cores == i for i in range(1, n + 1)] + [lost == i for i in range(1, m + 1)]
 
 
-def _joints(pieces: list[tuple[np.ndarray, np.ndarray]], links: dict[int, tuple[int, int]]) -> np.ndarray:
-    """The metal that makes one body of (body, marks) pieces: each dot or accent to its own letter, by way of a nearer
-    dot if there is one, then each piece to the next. links: {k: rows} where piece k starts a new word."""
-    out = np.zeros_like(pieces[0][0])
-    for body, marks in pieces:
-        done, left = body.copy(), _firm_parts(marks, DOT_JOINT) if marks.any() else []
-        while left:
-            k = int(np.argmin([_nearest(done, m)[2] for m in left]))
-            mark = left.pop(k)
-            out |= _join(done, mark, DOT_JOINT)
-            done |= mark
-    for k in range(1, len(pieces)):
-        a, b = pieces[k - 1][0], pieces[k][0]
-        out |= _link(a, b, links[k], JOINT) if k in links else _join(a, b, JOINT)
+def _bridged(p: np.ndarray, q: np.ndarray) -> tuple[float, float]:
+    rows, cols = np.abs(q - p) * PITCH
+    return float(np.hypot(rows, cols)), math.degrees(math.atan2(rows, cols))
+
+
+def _seated(body: np.ndarray, marks: np.ndarray, what: str) -> np.ndarray:
+    """The dots and accents of a cut-out plate moved into their letter, as the trade makes name necklaces: no pins. A
+    pair first closes up until its two dots run into each other; then each mark goes straight up or down, so that it
+    stays over its own tooth, until it is SEAT deep in the letter. Raises when it would have to move sideways, or
+    would come near another mark. Other letters are kept off it by _columns."""
+    deep, web = round(SEAT / PITCH), SD._disk(math.ceil(SD.RULES["web_min"] / PITCH))
+    groups = []
+    for part in _firm_parts(marks, DOT_JOINT) if marks.any() else []:
+        for k in reversed(range(len(groups))):
+            if _nearest(groups[k], part)[2] * PITCH <= DOT_PAIR:
+                side = 1 if np.argwhere(part)[:, 1].mean() < np.argwhere(groups[k])[:, 1].mean() else -1
+                for step in range(int((DOT_PAIR + SEAT) / PITCH) + 1):
+                    near = np.roll(part, side * step, 1)
+                    if (near & groups[k]).any(0).sum() >= deep // 2:      # they touch and stay two lozenges
+                        break
+                else:
+                    raise LetteringError(f"lettering, dots of {what}: a pair cannot touch side by side")
+                part = near | groups.pop(k)
+        groups.append(part)
+    out = np.zeros_like(marks)
+    for k, group in enumerate(groups):
+        rows = np.flatnonzero(group.any(1))
+        moves = []
+        for way, room in ((-1, rows[0]), (1, len(group) - 1 - rows[-1])):
+            for step in range(room + 1):
+                at = np.roll(group, way * step, 0)
+                if (at & body).sum(0).max() >= deep:
+                    moves.append((step, at))
+                    break
+        if not moves:
+            raise LetteringError(f"lettering, dots of {what}: a dot has no letter above or below it to touch")
+        at = min(moves, key=lambda m: m[0])[1]
+        rest = out | np.logical_or.reduce([np.zeros_like(marks), *groups[k + 1:]])
+        if (ndi.binary_dilation(at, web) & rest).any():
+            raise LetteringError(f"lettering, dots of {what}: a dot cannot touch its letter without touching a wrong "
+                                 f"one; raise or engrave it on a plate")
+        out |= at
     return out
+
+
+def _closed(mask: np.ndarray, radius: float) -> np.ndarray:
+    """Every inside corner and gap that a round of `radius` does not fit filled, also inside an eye: a hole the round
+    fits into stays open."""
+    n = round(radius / PITCH)
+    closed = ndi.binary_closing(np.pad(mask, n + 1), SD._disk(n))[n + 1:-n - 1, n + 1:-n - 1]
+    return mask | closed
+
+
+def _mouths_opened(metal: np.ndarray) -> np.ndarray:
+    """A mouth too narrow to saw, which closing the corners would shut into a new loop (the hamza's), widened: 4 cells,
+    0.1 mm, off each lip."""
+    closed = _closed(metal, NOTCH)
+    born = ndi.binary_fill_holes(closed) & ~closed & ~(ndi.binary_fill_holes(metal) & ~metal)
+    if not born.any():
+        return metal
+    plugs, _ = ndi.label(closed & ~metal)
+    shut = np.unique(plugs[ndi.binary_dilation(born, np.ones((3, 3)))])
+    return metal & ~ndi.binary_dilation(np.isin(plugs, shut[shut > 0]), SD._disk(4))
+
+
+def _cleaned(metal: np.ndarray, body: np.ndarray, eye: float) -> np.ndarray:
+    """What reads as a cutting fault filled: sharp notches, where dots meet and in a font's own stem, and the pinholes
+    a seated dot closes off. No eye of a letter is."""
+    metal = _closed(metal, NOTCH)
+    return metal | (_filled_slits(metal, 2 * eye) & ~ndi.binary_fill_holes(body))
+
+
+def _joints(pieces: list[np.ndarray], rows: tuple[int, int]) -> tuple[np.ndarray, list]:
+    """A bar from each piece level to the next where they stand apart, in the baseline rows, and what each bridges."""
+    out, bars = np.zeros_like(pieces[0]), []
+    for a, b in pairwise(pieces):
+        if not (a & b).any():
+            ends = _level(a, b, rows)
+            out |= _joint(a, b, *ends, JOINT)
+            bars.append(_bridged(*ends))
+    return out, bars
 
 
 def _filled_slits(metal: np.ndarray, width: float) -> np.ndarray:
@@ -334,6 +439,14 @@ def set_strokes(text: str, style: Style) -> Strokes:
     """The word's strokes at castable gauges."""
     word = TS.shape(text, style.font)
     rasters, eye = _legible(word, style)
+    if style.mode == "cut_out":     # before the spacing: a dot takes its place by its letter first
+        if TS.FONTS[style.font].kufic and any(r.marks.any() for r in rasters):
+            raise LetteringError(f"lettering, cut out of {word.text!r}: kufic with dots is not offered as a cut-out "
+                                 f"plate; raise or engrave it on a plate, or cut out in naskh")
+        for r in rasters:
+            r.marks = _seated(r.body, r.marks, repr(word.text))
+            r.mask = _cleaned(r.body | r.marks, r.body, GAUGES["cut_out"].eye)
+            r.body = r.mask & ~(r.marks & ~r.body)
     cols = _columns(rasters, style, word.text)
     pad = int(math.ceil(1.0 / PITCH))
     first = min(cols)
@@ -346,20 +459,24 @@ def set_strokes(text: str, style: Style) -> Strokes:
     split = [(spread(r.body, c), spread(r.marks, c)) for r, c in zip(rasters, cols)]
     masks = [b | m for b, m in split]
     letters = np.logical_or.reduce(masks)
-    joints = np.zeros_like(letters)
+    joints, bars = np.zeros_like(letters), []
     if style.mode == "cut_out":
         eyes = np.logical_or.reduce([ndi.binary_fill_holes(b) & ~b for b, _ in split])
         base = pad + int(round(-rasters[0].v0 / PITCH))     # the row of the baseline
         rows = (base + int(0.5 * JOINT / PITCH), base + int(0.2 * style.height / PITCH))
-        links = {k: rows for k in range(1, len(rasters)) if _words_meet(word.text, rasters[k - 1], rasters[k])}
-        joints = _joints(split, links) & ~letters & ~eyes
+        joints, bars = _joints(masks, rows)
+        joints &= ~letters & ~eyes
         joints |= _filled_slits(letters | joints, GAUGES["cut_out"].eye) & ~eyes
     i, j = np.nonzero(letters)
+    if style.mirror:
+        masks, joints = [m[:, ::-1] for m in masks], joints[:, ::-1]
+        split, j = [(b[:, ::-1], m[:, ::-1]) for b, m in split], letters.shape[1] - 1 - j
     middle = np.array([j.min() + j.max() + 1, i.min() + i.max() + 1]) / 2 * PITCH
     size = np.array(letters.shape[::-1]) - 0.5      # half a cell less: Grid rounds the count up
     return Strokes(word.text, SD.Grid(-middle, -middle + size * PITCH, PITCH),
                    [(r.text, m) for r, m in zip(rasters, masks)],
-                   np.logical_or.reduce([b for b, _ in split]), joints, eye)
+                   np.logical_or.reduce([b for b, _ in split]), np.logical_or.reduce([m for _, m in split]), joints,
+                   eye, bars=bars)
 
 
 # --- Bail eyes ------------------------------------------------------------------------------------------------
@@ -369,33 +486,62 @@ def _grown(s: Strokes, n: int) -> Strokes:
     g = s.grid
     grid = SD.Grid(g.lo - n * PITCH, g.lo + (np.array(g.shape[::-1]) + n - 0.5) * PITCH, PITCH)
     return replace(s, grid=grid, pieces=[(t, np.pad(m, n)) for t, m in s.pieces],
-                   bodies=np.pad(s.bodies, n), joints=np.pad(s.joints, n))
+                   bodies=np.pad(s.bodies, n), marks=np.pad(s.marks, n), joints=np.pad(s.joints, n))
+
+
+def _holes(mask: np.ndarray) -> int:
+    """The openings wide enough to stay open: a narrower crevice is filled."""
+    return ndi.label(ndi.binary_fill_holes(mask) & ~mask & ~_filled_slits(mask, GAUGES["cut_out"].eye))[1]
 
 
 def _with_bails(s: Strokes) -> Strokes:
-    """Two eyes at one height, outside the first and the last letter, so the plate hangs level. They are joined to the
-    letters themselves: the thin joint of a dot or an accent never carries the chain."""
+    """Two eyes at one height, outside the first and the last letter, so the plate hangs level. Each bites SEAT deep
+    into a letter's own stroke and no deeper, never on a dot or an open eye, at the height nearest the top where both
+    sides can without shutting a letter's mouth (a new loop reads as another letter): the thin joint of a dot or an accent never carries the chain."""
     s = _grown(s, int(math.ceil(2.5 * (EYE_HOLE_R + EYE_WALL) / PITCH)))
+    cut = (s.letters | s.joints) & ~_mouths_opened(s.letters | s.joints)    # also between two pieces
+    s = replace(s, bodies=s.bodies & ~cut, marks=s.marks & ~cut, joints=s.joints & ~cut,
+                pieces=[(t, m & ~cut) for t, m in s.pieces])
     metal = s.letters | s.joints
+    eyes = ndi.binary_fill_holes(s.letters) & ~s.letters
     U, V = s.grid.centres()
-    u0, u1 = U[metal].min(), U[metal].max()
-    ends = [s.bodies & (U < U[s.bodies].min() + 2.0), s.bodies & (U > U[s.bodies].max() - 2.0)]
-    level = max(min(V[e].max() for e in ends) - EYE_WALL, float(V[metal].mean()) + 0.5)
-    holes, rings, centres = np.zeros_like(metal), np.zeros_like(metal), []
     outer = EYE_HOLE_R + EYE_WALL
-    for side, edge in ((-1, u0), (1, u1)):
-        u = edge + side * outer
-        while not (metal & (np.hypot(U - u, V - level) < outer - OVERLAP)).any():    # inwards until it touches
-            u -= side * PITCH
-        r = np.hypot(U - u, V - level)
-        ring = r <= outer
-        holes |= r < EYE_HOLE_R
-        rings |= ring | _join(s.bodies, ring, EYE_WALL)
-        centres.append((u, level))
-    joints = (s.joints | rings) & ~s.letters & ~holes
-    kept_open = holes | (ndi.binary_fill_holes(s.letters) & ~s.letters)
-    slits = _filled_slits(s.letters | joints, GAUGES["cut_out"].eye) & ~kept_open
-    return replace(s, joints=joints | slits, bails=centres)
+    ends = [s.bodies & (U < U[s.bodies].min() + 2.0), s.bodies & (U > U[s.bodies].max() - 2.0)]
+    low = float(V[metal].mean()) + 0.1
+    wanted = max(min(V[e].max() for e in ends) - EYE_WALL, low + 0.4)
+    u_body, v_body = U[s.bodies], V[s.bodies]
+    whole = _holes(_closed(metal, NOTCH))       # an eye that shuts a letter's mouth makes a new loop, another letter
+    shutting = None     # the nearest height at which an eye would shut a mouth: only for a letter with no other
+    for level in sorted(np.arange(low, v_body.max(), 0.1), key=lambda v: abs(v - wanted)):
+        dv = v_body - level
+        near = np.abs(dv) < outer - SEAT
+        if not near.any():
+            continue
+        half = np.sqrt((outer - SEAT) ** 2 - dv[near] ** 2)
+        centres = [(float((u_body[near] - half).min()), float(level)),
+                   (float((u_body[near] + half).max()), float(level))]
+        discs = [np.hypot(U - u, V - v) for u, v in centres]
+        clear = not any((s.marks & (r <= outer + SD.RULES["web_min"])).any() or (eyes & (r <= outer)).any()
+                        for r in discs)
+        if not clear:
+            continue
+        if _holes(_closed(metal | (discs[0] <= outer) | (discs[1] <= outer), NOTCH)) == whole:
+            break
+        shutting = shutting or (centres, discs)
+    else:
+        if shutting is None:
+            raise LetteringError(f"lettering, bail eyes of {s.text!r}: no height at which both miss every dot and eye; "
+                                 f"raise or engrave it on a plate")
+        centres, discs = shutting       # the é's aperture: every height of its ring closes it
+    holes = (discs[0] < EYE_HOLE_R) | (discs[1] < EYE_HOLE_R)
+    joints = (s.joints | (discs[0] <= outer) | (discs[1] <= outer)) & ~s.letters & ~holes
+    metal = s.letters | joints      # the whole plate, joined: its corners are opened to what a file can work
+    ringed = metal | ((np.minimum(*discs) <= outer) & ~holes)
+    fillet = _closed(ringed, FILLET) & ~_closed(metal, FILLET) & ~eyes      # only what the eye itself adds
+    metal = _closed(ringed | fillet, NOTCH) & ~holes
+    metal |= _filled_slits(metal, GAUGES["cut_out"].eye) & ~holes
+    joints = metal & ~s.letters
+    return replace(s, joints=joints, bails=centres)
 
 
 # --- Solids ---------------------------------------------------------------------------------------------------
@@ -410,6 +556,8 @@ class LetteredPiece:
     top: float                  # ... and the plain surface at w = top
     depth: float                # letters stand up or go in by this (0: cut out)
     report: dict
+    at: tuple = (0.0, 0.0)      # (u, v) of the word's centre on the chart; `strokes` are already moved there
+    mirror: bool = False       # cut right to left, for a seal; `strokes` are already mirrored
 
     def mesh(self) -> trimesh.Trimesh:
         return SD.seats.manifold_to_trimesh(self.solid)
@@ -453,11 +601,18 @@ def _held(metal: np.ndarray, width: float, what: str) -> None:
         raise LetteringError(f"lettering, joints of {what}: {n} parts hang together by necks under {width:.2f} mm")
 
 
-def _style(mode: str, font: str, height: float, stroke: float | None) -> Style:
+def _style(mode: str, font: str, height: float, stroke: float | None, mirror: bool = False) -> Style:
     floor = GAUGES[mode].stroke
     if stroke is not None and stroke < floor:
         raise LetteringError(f"lettering, stroke width: {stroke:.2f} is under the {mode} floor of {floor:.2f}")
-    return Style(mode, font, float(height), float(stroke or floor))
+    if mode == "cut_out" and font in TS.FONTS and not TS.FONTS[font].cut_out:
+        raise LetteringError(f"lettering, cut out: {font} is not offered as a cut-out plate, its bridges would read as "
+                             f"strokes; raise or engrave it on a plate, or cut out in naskh")
+    least = TS.FONTS[font].least if font in TS.FONTS else 0.0
+    if height < least:
+        raise LetteringError(f"lettering, letter height: {height:.2f} is under the {least:.1f} that {font} needs for "
+                             f"its tapered strokes")
+    return Style(mode, font, float(height), float(stroke or floor), mirror)
 
 
 def _report(p: LetteredPiece) -> LetteredPiece:
@@ -477,6 +632,10 @@ def name_plate(text: str, height: float = 8.0, thickness: float = 1.2, font: str
         raise LetteringError(f"lettering, name plate: {thickness:.2f} thick, under {_PIERCED['bridge']:.2f}")
     style = _style("cut_out", font, height, stroke)
     strokes = _with_bails(set_strokes(text, style))
+    for length, angle in strokes.bars:
+        if length > TOUCH and angle > SLANT:
+            raise LetteringError(f"lettering, name plate of {text!r}: it needs a bridge {length:.1f} long at {angle:.0f} "
+                                 f"degrees that would read as a stroke; raise or engrave it on a plate")
     metal = strokes.letters | strokes.joints
     _held(metal, _PIERCED["bridge"], repr(text))
     chart = relief.PlaneChart(ex=(1, 0, 0), ey=(0, 0, 1))
@@ -488,14 +647,29 @@ def name_plate(text: str, height: float = 8.0, thickness: float = 1.2, font: str
          "bails_above_centre_mm": round(float(strokes.bails[0][1] - V[metal].mean()), 2)}))
 
 
+def cut_depth(strokes: Strokes, style: Style) -> float:
+    """How far raised letters stand up, or engraved ones go in."""
+    gauge = GAUGES[style.mode]
+    wide = SD.RULES["aspect_max"] * style.stroke
+    return min(gauge.depth, wide) if style.mode == "raised" else min(gauge.depth, wide, strokes.eye_mm)
+
+
+def moved(s: Strokes, at) -> Strokes:
+    """The same strokes centred at `at` instead of (0, 0)."""
+    g = s.grid
+    return replace(s, grid=SD.Grid(g.lo + at, g.lo + at + (np.array(g.shape[::-1]) - 0.5) * g.pitch, g.pitch))
+
+
+def mirrored(s: Strokes) -> Strokes:
+    """The same strokes right to left, as a seal is cut."""
+    return replace(s, pieces=[(t, m[:, ::-1]) for t, m in s.pieces], bodies=s.bodies[:, ::-1], joints=s.joints[:, ::-1])
+
+
 def _apply(plain: m3d.Manifold, chart, top: float, thickness: float, strokes: Strokes, style: Style):
     """The word raised from or cut into a plain solid with its surface at w = top. → (solid, depth of the letters)"""
-    gauge = GAUGES[style.mode]
-    d2, what = _distance(strokes.letters), repr(strokes.text)
+    d2, what, depth = _distance(strokes.letters), repr(strokes.text), cut_depth(strokes, style)
     if style.mode == "raised":
-        depth = min(gauge.depth, SD.RULES["aspect_max"] * style.stroke)
         return _one_body(plain + _slab(chart, strokes.grid, d2, top - EMBED, top + depth, 0.1), what), depth
-    depth = min(gauge.depth, SD.RULES["aspect_max"] * style.stroke, strokes.eye_mm)
     under = SD.RULES["metal_under_min"]
     if thickness - depth < under:
         raise LetteringError(f"lettering, engraving of {what}: {thickness - depth:.2f} left under a {depth:.2f} deep cut, "
@@ -516,9 +690,9 @@ def _ink_size(strokes: Strokes) -> np.ndarray:
 
 
 def lettered_plate(text: str, mode: str, height: float = 4.0, thickness: float = 1.5, font: str = "naskh",
-                   stroke: float | None = None) -> LetteredPiece:
-    """A bar pendant with the word raised or engraved on it and a bail eye at each end."""
-    style = _surface_style(mode, font, height, stroke)
+                   stroke: float | None = None, mirror: bool = False) -> LetteredPiece:
+    """A bar pendant with the word raised or engraved on it and a bail eye at each end. mirror: a seal."""
+    style = replace(_surface_style(mode, font, height, stroke), mirror=mirror)
     strokes = set_strokes(text, style)
     a, b = (float(x) for x in _ink_size(strokes) / 2 + 2 * MARGIN)
     x = a + EYE_HOLE_R
@@ -615,8 +789,14 @@ def read_back(mesh: trimesh.Trimesh, p: LetteredPiece, text: str | None = None, 
     """Is `text` (default: the piece's own) what stands on the mesh? The strokes are measured with rays and compared
     with the word set again from the text. Every piece must be there, with nothing that makes it another letter."""
     want = set_strokes(p.text if text is None else text, p.style)
+    want = moved(mirrored(want) if p.mirror else want, p.at)
     grid, w = _surface(mesh, p.chart, step)
-    seen = _measured(w, p, step)
+    # only the word's own patch of the chart: a rim or a claw elsewhere on the piece is no letter
+    patch = _on(grid, p.strokes.grid, np.ones(p.strokes.grid.shape, bool))
+    seen = _measured(w, p, step) & patch
+    if p.style.mode == 'engraved':      # a cut letter has the face round it; low metal that runs out of the patch is
+        lab, _ = ndi.label(seen)        # the face's own edge (a signet's table), not a letter
+        seen &= ~np.isin(lab, np.unique(lab[patch & ~ndi.binary_erosion(patch)]))
     allowed = _on(grid, p.strokes.grid, ndi.binary_dilation(p.strokes.joints, _disc(SD.INK_TOL)))
     targets = [(t, _on(grid, want.grid, m)) for t, m in want.pieces]
     letters = np.logical_or.reduce([m for _, m in targets])

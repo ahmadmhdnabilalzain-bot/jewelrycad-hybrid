@@ -1558,7 +1558,7 @@ def _castability_worse(solid: trimesh.Trimesh, opened: trimesh.Trimesh, ring: bo
 
     def verdict(mesh: trimesh.Trimesh) -> dict:
         tris = np.asarray(mesh.vertices, np.float32)[np.asarray(mesh.faces)].astype(np.float64)
-        rep, _ = castability.analyse(tris, kind="ring" if ring else None)
+        rep, _ = castability.analyse(tris, kind="ring" if ring else None, scale=1.0)
         return {"verdict": rep["verdict"], "checks": {n: c.get("verdict") for n, c in rep["checks"].items()}}
 
     before, after = verdict(solid), verdict(opened)

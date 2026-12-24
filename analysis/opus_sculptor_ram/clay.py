@@ -1,0 +1,274 @@
+"""Closed bodies in space as one distance field (mm, negative inside), joined and cut softly. Undercuts and openings are natural here."""
+import numpy as np
+from scipy.interpolate import CubicSpline, PchipInterpolator, RegularGridInterpolator
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.spatial import cKDTree
+from skimage.measure import marching_cubes
+
+F32 = np.float32
+BAND = 1.5
+
+
+class Clay:
+    def __init__(s, lo, hi, step=.1):
+        s.lo, s.step = np.asarray(lo, float), step
+        s.shape = np.ceil((np.asarray(hi) - s.lo) / step).astype(int)
+        s.f = np.full(s.shape, BAND, F32)
+
+    def region(s, lo, hi):
+        a = np.clip(((np.asarray(lo) - s.lo) / s.step).astype(int), 0, s.shape - 1)
+        b = np.clip(((np.asarray(hi) - s.lo) / s.step).astype(int) + 2, 1, s.shape)
+        g = [s.lo[k] + np.arange(a[k], b[k]) * s.step for k in range(3)]
+        return tuple(slice(i, j) for i, j in zip(a, b)), np.stack(np.meshgrid(*g, indexing='ij'), -1)
+
+    # ---- forms: each gives (cut, distance)
+    def egg(s, middle, half, long=(1, 0, 0), up=(0, 1, 0)):
+        """Ellipsoid: half axes along `long`, across, along `up`."""
+        z = np.asarray(up, float) / np.linalg.norm(up)
+        x = np.asarray(long, float) - z * (np.asarray(long, float) @ z)
+        x /= np.linalg.norm(x)
+        half = np.asarray(half, float)
+        cut, g = s.region(np.asarray(middle) - half.max() - 1, np.asarray(middle) + half.max() + 1)
+        q = (g - middle) @ np.stack([x, np.cross(z, x), z]).T
+        a, b = np.linalg.norm(q / half, axis=-1), np.linalg.norm(q / half ** 2, axis=-1)
+        return cut, a * (a - 1) / np.maximum(b, 1e-6)
+
+    def tube(s, line, n1, n2, a, b, sharp=2.):
+        """Swept section |x/a|^sharp + |y/b|^sharp = 1 along a dense line; a along n1, b along n2."""
+        r = max(np.max(a), np.max(b)) + 1
+        cut, g = s.region(line.min(0) - r, line.max(0) + r)
+        q = g.reshape(-1, 3)
+        out = np.full(len(q), BAND)
+        far, i = cKDTree(line).query(q, distance_upper_bound=r + .5, workers=-1)
+        k = np.isfinite(far)
+        i, v = i[k], q[k] - line[i[k]]
+        x, y = np.abs((v * n1[i]).sum(1)), np.abs((v * n2[i]).sum(1))
+        rest = np.sqrt(np.maximum((v ** 2).sum(1) - x ** 2 - y ** 2, 0))         # beyond the ends
+        A, B = np.broadcast_to(a, len(line))[i], np.broadcast_to(b, len(line))[i]
+        m = ((x / A) ** sharp + (y / B) ** sharp) ** (1 / sharp)
+        d = np.where(m > 1, np.hypot(x, y) * (1 - 1 / np.maximum(m, 1e-6)), (m - 1) * np.minimum(A, B))
+        q = rest - .15                                       # past the end it closes without a jump in the field
+        out[k] = np.where(q > 0, np.hypot(np.maximum(d, 0), np.maximum(q, 0)) + np.minimum(d, 0) * np.clip(1 - q / .2, 0, 1), d)
+        return cut, out.reshape(g.shape[:3])
+
+    def strip(s, pts, up, wide, high, sharp=2.):
+        """A swept form through a few points: `wide` across, `high` along `up` (one, or one per point)."""
+        pts = np.asarray(pts, float)
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        e = np.linspace(0, t[-1], max(int(t[-1] / .08), 30))
+        line = CubicSpline(t, pts)(e) if len(pts) > 2 else np.stack([np.interp(e, t, pts[:, k]) for k in range(3)], 1)
+        up = np.broadcast_to(np.asarray(up, float), pts.shape)
+        u = np.stack([np.interp(e, t, up[:, k]) for k in range(3)], 1)
+        d = np.gradient(line, axis=0)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        u = u - d * (u * d).sum(1, keepdims=True)
+        u = gaussian_filter1d(u, 4, axis=0, mode='nearest')
+        u /= np.linalg.norm(u, axis=1, keepdims=True)
+        w, h = (PchipInterpolator(t, np.broadcast_to(np.asarray(x, float), len(t)))(e) for x in (wide, high))
+        return s.tube(line, np.cross(u, d), u, w, h, sharp)
+
+    def loft(s, rings):
+        """A closed body through rings of points (n rings, m points each, first and last closing to a point)."""
+        rings = np.asarray(rings, float)
+        n, m, _ = rings.shape
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rings, axis=0), axis=2).mean(1))]
+        fine = PchipInterpolator(t, rings, axis=0)(np.linspace(0, t[-1], 320))
+        loop = np.concatenate([fine, fine[:, :1]], 1)
+        fine = CubicSpline(np.arange(m + 1), loop, axis=1, bc_type='periodic')(np.linspace(0, m, 360, endpoint=False))
+        fine = gaussian_filter1d(fine, 5, axis=0, mode='nearest')
+        a = np.gradient(fine, axis=0)
+        b = np.roll(fine, -1, 1) - np.roll(fine, 1, 1)
+        nrm = np.cross(a, b)
+        mid = fine.mean(1, keepdims=True)
+        nrm *= np.sign(np.nansum(nrm * (fine - mid)))
+        size = np.linalg.norm(nrm, axis=2)
+        ok = size > 1e-7
+        p, nrm = fine[ok], nrm[ok] / size[ok][:, None]
+        cut, g = s.region(p.min(0) - 1.6, p.max(0) + 1.6)
+        tree = cKDTree(p)
+
+        def reach(q):
+            far, i = tree.query(q, k=5, workers=-1)
+            side = ((q[:, None] - p[i]) * nrm[i]).sum(-1)
+            w = 1 / (far + .02) ** 2
+            flat = (side * w).sum(1) / w.sum(1)
+            return np.where(far[:, 0] < .25, flat, np.sign(flat) * far[:, 0])
+        k = max(int(.5 / s.step), 1)                         # coarse first, fine only near the skin
+        axes = [np.unique(np.r_[np.arange(0, m, k), m - 1]) for m in g.shape[:3]]
+        c = g[np.ix_(*axes)]
+        rough = RegularGridInterpolator(axes, reach(c.reshape(-1, 3)).reshape(c.shape[:3]))
+        d = rough(np.stack(np.meshgrid(*[np.arange(m) for m in g.shape[:3]], indexing='ij'), -1).reshape(-1, 3)).reshape(g.shape[:3])
+        near = np.abs(d) < BAND + .4
+        d[near] = reach(g[near])
+        return cut, d
+
+    def plate(s, outline, faces, round_=.5):
+        """An outline in the y z plane made thick along x: faces(y, z, mm inside the outline) gives its two x faces."""
+        from matplotlib.path import Path as Shape
+        o = np.asarray(outline, float)
+        o = np.vstack([o, o[:1]])
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]
+        o = CubicSpline(t, o, bc_type='periodic')(np.linspace(0, t[-1], 1200, endpoint=False))
+        cut, g = s.region(np.r_[-6, o.min(0) - 1.6], np.r_[6, o.max(0) + 1.6])
+        yz = g[0, :, :, 1:].reshape(-1, 2)
+        d = cKDTree(o).query(yz)[0] * np.where(Shape(o).contains_points(yz), -1, 1)
+        d = d.reshape(g.shape[1:3])[None]
+        lo, hi = (gaussian_filter(np.broadcast_to(q, d.shape), (0, .12 / s.step, .12 / s.step)) for q in faces(g[:1, :, :, 1], g[:1, :, :, 2], -d))
+        # a sloping face is nearer than it looks along x
+        true = lambda q: gaussian_filter(1 / np.sqrt(1 + sum(k ** 2 for k in np.gradient(np.broadcast_to(q, d.shape)[0], s.step))), .3 / s.step)[None]
+        e = np.maximum((lo - g[..., 0]) * true(lo), (g[..., 0] - hi) * true(hi))
+        a, b = d + round_, e + round_
+        return cut, np.minimum(np.maximum(a, b), 0) + np.hypot(np.maximum(a, 0), np.maximum(b, 0)) - round_
+
+    # ---- how
+    def add(s, form, soft=.3):
+        cut, d = form
+        a = s.f[cut]
+        h = np.clip(.5 + .5 * (a - d) / soft, 0, 1)
+        s.f[cut] = np.clip(a * (1 - h) + d * h - soft * h * (1 - h), -BAND, BAND)
+
+    def cut(s, form, soft=.15):
+        cut, d = form
+        a = s.f[cut]
+        h = np.clip(.5 - .5 * (a + d) / soft, 0, 1)
+        s.f[cut] = np.clip(a * (1 - h) - d * h + soft * h * (1 - h), -BAND, BAND)
+
+    def pocket(s, cam, outline, deep, side, soft=.08, slope=.5):
+        """Cut straight in along the sight lines of a photo: inside `outline` (its pixels) down to `deep` mm under the skin; walls steep, floor
+        reached over `slope` mm. `side`: +-1 along x or z, e.g. ('x', 1): only the clay on that side."""
+        from matplotlib.path import Path as Shape
+        o = np.asarray(outline, float)
+        n = len(o)
+        o = PchipInterpolator(np.arange(n + 1), np.vstack([o, o[:1]]))(np.linspace(0, n, 600, endpoint=False))
+        k = 'xyz'.index(side[0])
+        g = np.argwhere(np.abs(s.f) < BAND)
+        p = g * s.step + s.lo
+        ok = p[:, k] * side[1] > 0
+        g, p = g[ok], p[ok]
+        px, z = cam.project(p)
+        mm = -np.asarray(z).ravel() / cam.f                 # mm per pixel at that distance
+        near = np.all((px > o.min(0) - 40) & (px < o.max(0) + 40), 1)
+        g, px, mm, z = g[near], px[near], mm[near], np.asarray(z).ravel()[near]
+        cell = tuple(((px - px.min(0)) // (2.5 * s.step / mm.mean())).astype(int).T)        # only the first skin the camera meets
+        first = np.full([k.max() + 1 for k in cell], -np.inf)
+        full = s.f[tuple(g.T)] < 0
+        np.maximum.at(first, tuple(k[full] for k in cell), z[full])
+        near = z > first[cell] - deep - .5
+        g, px, mm = g[near], px[near], mm[near]
+        d = cKDTree(o).query(px, workers=-1)[0] * mm * np.where(Shape(o).contains_points(px), -1, 1)
+        i = tuple(g.T)
+        a = s.f[i]
+        floor = deep * np.sqrt(np.clip(-d / slope, 0, 1))
+        b = np.maximum(d, -a - floor)
+        h = np.clip(.5 - .5 * (a + b) / soft, 0, 1)
+        s.f[i] = np.clip(a * (1 - h) - b * h + soft * h * (1 - h), -BAND, BAND)
+
+    def hollow(s, cam, outline, inner, middle):
+        """What to take out of a shell: inside a photo's `outline`, as deep as the `inner` body goes; open to the front of its `middle` (x -> z)."""
+        from matplotlib.path import Path as Shape
+        cut, d = inner
+        g = np.stack(np.meshgrid(*[s.lo[k] + np.arange(cut[k].start, cut[k].start + d.shape[k]) * s.step for k in range(3)], indexing='ij'), -1)
+        o = np.asarray(outline, float)
+        n = len(o)
+        o = PchipInterpolator(np.arange(n + 1), np.vstack([o, o[:1]]))(np.linspace(0, n, 600, endpoint=False))
+        px, z = cam.project(g.reshape(-1, 3))
+        e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
+        return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
+
+    def meet(s, line, wide):
+        """Bring the skin to a line lying near it, fading out over `wide` mm and towards the line's ends."""
+        cut, g = s.region(line.min(0) - 2.5 * wide, line.max(0) + 2.5 * wide)
+        far, i = cKDTree(line).query(g.reshape(-1, 3), workers=-1)
+        t = np.linspace(0, 1, len(line))
+        off = gaussian_filter1d(map_coordinates(s.f, ((line - s.lo) / s.step).T, order=1), len(line) / 12, mode='nearest')
+        off = (np.clip(off, -.6, .3) * np.clip(4 * np.minimum(t, 1 - t), 0, 1))[i] * np.exp(-(far / wide) ** 2)
+        f = s.f[cut]
+        s.f[cut] = np.where(np.abs(f) < BAND, np.clip(f - off.reshape(f.shape), -BAND, BAND), f)
+
+    def score(s, line, deep, wide):
+        """A fine even line pressed into the skin."""
+        t = np.linspace(0, 1, len(line))
+        line = CubicSpline(t, line)(np.linspace(0, 1, 600))
+        cut, g = s.region(line.min(0) - 1, line.max(0) + 1)
+        far = cKDTree(line).query(g.reshape(-1, 3), workers=-1)[0].reshape(g.shape[:3])
+        s.f[cut] += (deep * np.exp(-(far / wide) ** 2)).astype(F32)
+
+    def fall(s, line, out, n, deep, wide, edge=.25):
+        """Let the skin fall away on one side (`out`) of a line on it: steepest at the line, `deep` mm (one per point) at `wide` mm, then running out."""
+        g = np.argwhere(np.abs(s.f) < BAND)
+        q = g * s.step + s.lo
+        far = cKDTree(line).query(q, workers=-1)[0]
+        k = far < 5 * wide
+        g, q, far = g[k], q[k], far[k]
+        w = np.exp(-(((q[:, None] - line) ** 2).sum(-1) - far[:, None] ** 2) / .8 ** 2)      # neighbours along the line share: no jump inside its bend
+        w /= w.sum(1, keepdims=True)
+        side = np.einsum('ij,ijk,jk->i', w, q[:, None] - line, out)
+        away = np.einsum('ij,ijk,jk->i', w, q[:, None] - line, n)
+        u = np.sqrt(np.clip(far ** 2 - away ** 2, 0, None)) * np.tanh(side / np.maximum(far, .05) * 4)
+        u = edge * np.logaddexp(0, u / edge) / wide          # the edge itself stays a little round
+        i = tuple(g.T)
+        fade = (1 - (far / (5 * wide)) ** 2) ** 2
+        for end, d in ((line[0], line[0] - line[2]), (line[-1], line[-1] - line[-3])):      # past its ends
+            fade *= np.exp(-(np.clip((q - end) @ d / np.linalg.norm(d), 0, None) / 1.6) ** 2)
+        s.f[i] = np.clip(s.f[i] + w @ deep * u * np.exp(1 - u) * fade, -BAND, BAND)
+
+    def behind(s, form, line, ahead, wide):
+        """The part of a form on the `ahead` side of a line drawn on the skin, cut straight in; the form's own skin comes to the line over `wide` mm."""
+        cut, d = form
+        g = np.stack(np.meshgrid(*[s.lo[k] + np.arange(cut[k].start, cut[k].start + d.shape[k]) * s.step for k in range(3)], indexing='ij'), -1).reshape(-1, 3)
+        n = s.onto(line)[1].mean(0)
+        n /= np.linalg.norm(n)
+        a, b = np.array([0, .4, -.9]), line[-1] - line[-2]      # past its start it goes back over the top
+        t = np.linspace(8, .1, 40)[:, None]
+        long = np.vstack([line[0] + a / np.linalg.norm(a) * t, line, line[-1] + b / np.linalg.norm(b) * t[::-1]])
+        long[:60] = gaussian_filter1d(long, 6, axis=0, mode='nearest')[:60]        # no kink where the line starts
+        flat = lambda q: q - (q @ n)[:, None] * n
+        along = np.gradient(flat(long), axis=0)
+        side = np.cross(along, n)
+        side *= np.sign((side @ ahead).sum())
+        side /= np.linalg.norm(side, axis=1, keepdims=True)
+        i0 = i = cKDTree(flat(long)).query(flat(g), workers=-1)[1]
+        past = ((flat(g) - flat(long)[i]) * side[i]).sum(1)
+        far, i = cKDTree(line).query(g, workers=-1)
+        past += 2 * np.clip((g - line.mean(0)) @ ahead - 2, 0, None) + 20 * np.clip(far - 7, 0, None)       # cut only beside the line itself
+        at = ((line - s.lo) / s.step - [k.start for k in cut]).T
+        off = gaussian_filter1d(np.clip(map_coordinates(d, at, order=1, mode='nearest'), -.6, .6), len(line) / 12, mode='nearest')
+        off *= np.clip(np.linspace(0, 5, len(line)), 0, 1)
+        d = d - (off[i] * np.exp(-(far / wide) ** 2)).reshape(d.shape)
+        past = past.reshape(d.shape)                        # past the line's start no cut face: the form rounds down into the skull
+        soft = np.maximum(np.interp(i0, [15, 42], [3., .02]) * np.clip((6 - far) / 3, 0, 1), .02).reshape(d.shape)
+        h = np.clip(.5 + .5 * (-past - d) / soft, 0, 1)
+        return cut, d * (1 - h) - past * h + soft * h * (1 - h)
+
+    def onto(s, p):
+        """Places near the skin, moved onto it, with the outward direction."""
+        f, p = gaussian_filter(s.f, .15 / s.step), np.array(p, float)
+        slope = np.gradient(f, s.step)
+        at = lambda a: map_coordinates(a, ((p - s.lo) / s.step).T, order=1, mode='nearest')
+        for _ in range(20):
+            n = np.stack([at(g) for g in slope], 1)
+            n /= np.linalg.norm(n, axis=1, keepdims=True)
+            p -= n * np.clip(at(s.f), -.3, .3)[:, None]
+        if np.abs(at(s.f)).max() > .05:
+            raise ValueError(f'not on the skin: {at(s.f).round(2)}')
+        return p, n
+
+    def hit(s, eye, rays):
+        """Where sight lines meet the clay, and the outward direction there."""
+        at = lambda p, f: map_coordinates(f, ((p - s.lo) / s.step).T, order=1, mode='nearest')
+        t = np.full(len(rays), np.linalg.norm(eye - (s.lo + s.shape * s.step / 2)) - 32.)
+        for _ in range(160):
+            t = t + np.clip(at(eye + rays * t[:, None], s.f), -.3, BAND) * .8
+        p = eye + rays * t[:, None]
+        if np.abs(at(p, s.f)).max() > .1:
+            raise ValueError(f'sight lines miss the clay: {np.abs(at(p, s.f)).round(1)}')
+        f = gaussian_filter(s.f, .4 / s.step)
+        e = np.eye(3) * .2
+        n = np.stack([at(p + k, f) - at(p - k, f) for k in e], 1)
+        return p, n / np.linalg.norm(n, axis=1, keepdims=True)
+
+    def mesh(s, blur=.07):
+        f = gaussian_filter(s.f, blur / s.step)              # mm: the same skin on any grid
+        v, F, _, _ = marching_cubes(f, 0)
+        n = np.stack([map_coordinates(np.gradient(f, axis=a), v.T, order=1) for a in range(3)], 1)
+        return v * s.step + s.lo, F, n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)

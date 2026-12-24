@@ -1,0 +1,188 @@
+slice: 06_cad_freeform
+files_read: 45
+not_read: []
+missing: |
+  1. One tool the agent can call: rough form in, castable body in the photo's pose and size out. Today only engine/job.py reaches cad.freeform.
+  2. A rough form for a photo nobody has seen: the general body needs a 3D sketch and the agent's free path has none (bench.clay only fits a given one).
+  3. Pose from the photo: place_sketch knows only the finger hole or the largest extent; bench.clay.fit (clicked points + camera) is not joined to it.
+  4. Keeping thin work: walls, band fill and the 0.60 floor change split shanks, links, filigree and prongs; there is no per-region gauge or keep-mask.
+  5. A shape check against the source for every general body (rings have one, others have none).
+  6. A time and memory budget: a ring takes up to 6 min and 5.9 GB, plus up to 3 min for the blemish gate.
+  Offer as a tool (effort L): bench.clay load+fit for pose/size, then cad.freeform.build(framed=True), gate on blemish and dropped holes, after FF-01, FF-02, FF-04, FF-05.
+findings:
+  - id: FF-01
+    severity: P0
+    state: CONFIRMED
+    title: "The general body reports every ask of the reading as built (enamel, texture, motif, openwork) when its shape checks pass, so the content gate passes work that is not there."
+    where: engine/cad/freeform_piece.py:169
+    evidence: |
+      _claims (169-176) claims all coverage.asks except finding:/part:. Probe: plain band with a ball, reading custom:owl, openwork,
+      enamel.champleve, texture.hammered -> "claimed as built: [head.style, motif:custom:owl, openwork, shank.style,
+      technique:enamel.champleve, technique:texture.hammered]" and "content gate pass: True []".
+      These techniques are exactly what sends a job here: design_intent says "no builder claims it" (PlanGap).
+    effect: "A piece without its enamel, texture or motif is delivered as complete."
+    fix: "Claim only what something measured (stones, and fine/motif when content.check graded it); leave technique:* and motif:custom:* unclaimed. Test is the probe above; content must fail \"not built\"."
+    minutes_saved: 0
+    effort: S
+  - id: FF-02
+    severity: P0
+    state: TRACED
+    title: "A non-ring general body (and pendant.figure) is never compared with its sketch, so a destroyed shape passes."
+    where: engine/job.py:2200
+    evidence: |
+      target_id is None for non-rings (job.py:2313), so cad_reference is skipped and framed is None (2137); rebuilt_from=framed (2200)
+      is None and the blemish check is "not graded" (quality.py:685). pendant_build._figure (111-123) goes the exact path, rebuilt_from None.
+      Bench: N5 and neck10010 chains come out as solid rods, filigree medallion as blobs, both "solid"; and blemish run by hand on N5
+      would only just fail it (bad 0.54 mm2, bar 0.40).
+    effect: "Necklaces, pendants, brooches and earrings get no shape gate on this path."
+    fix: "Pass the placed sketch (FF.place_sketch result) as rebuilt_from whenever general or pendant.figure built the body; test a non-ring general build with a filled hole and expect escalate."
+    minutes_saved: 0
+    effort: S
+  - id: FF-03
+    severity: P1
+    state: CONFIRMED
+    title: "No workbench tool, method page or brief map reaches the general body; an agent with only the repo never finds it."
+    where: engine/job.py:2150
+    evidence: |
+      grep for "freeform" in agent/ and engine/bench: only engine/bench/clay.py:37 imports freeform_walls kernels. Callers of
+      cad.freeform: job.py:2150 (only after a named PlanGap, with a sketch and a spec) and pendant_build.py:116.
+    effect: "The one general path from any 3D form to a solid is off the agent's route."
+    fix: "A bench.general(form, pose, request) wrapper around cad.freeform.build plus one METHOD.md table row, after FF-04/05; test builds a synthetic form posed by bench.clay.fit."
+    minutes_saved: 0
+    effort: L
+  - id: FF-04
+    severity: P1
+    state: CONFIRMED
+    title: "Filling the finger band adds wide slabs of gold under overhanging heads and between split shanks."
+    where: engine/cad/freeform_function.py:426
+    evidence: |
+      Bench CB03: band stage added 993.8 mm3 of 1945.2 (about 15 g at 18k), the hedgehog's animal head sits on a flat block
+      (p99 from sketch 3.2 mm). rg154: +108.5 of 258 mm3, the gap between the two shank arms is filled. rg193 clean copy: flanges under the head.
+      The sleeve takes the axial extent of all metal within min_band of the bore (_band_extent 281-303, _sleeves 446-453).
+      The bench calls all of these "solid"; the blemish gate escalates them (CB03 32.8, rg154 28.0 mm2).
+    effect: "Rings with a head, figure or split shank cannot be made by this path; 2-4 min of work ends refused."
+    fix: "Take the sleeve's extent from the hoop's own section (lower half, interpolated to the head) and keep sketch holes open; test a split band and an overhanging head, added_mm3 small and the gap still open."
+    minutes_saved: 0
+    effort: M
+  - id: FF-05
+    severity: P1
+    state: CONFIRMED
+    title: "The 0.60 mm wall floor over the whole form melts chains, filigree, prongs and pave."
+    where: engine/cad/freeform_types.py:15
+    evidence: |
+      neck10010: 72 % of surface thinner than 0.6 mm, +91.6 mm3 on 235; N5: 41 %, chain becomes a rod. Degraded test: agent/pieces/rg193
+      built (10 s, 110 mm3), then only decimated to 60k faces (watertight, no noise): general body 151.6 mm3 (+38 %), seats and prongs
+      gone, pierced sheet lumpy, 29 % "thin". With 0.04 mm noise and 0.5 % holes: 187 mm3 (+70 %), unreadable. Both blemish escalate (18-20 mm2).
+      CB16, CB18, CB21 (chunky solids) stay crisp: p99 0.07-0.17 mm.
+    effect: "Fine designer work cannot pass; prongs (0.5) and wires are legal under the trade rules but below the floor."
+    fix: "Gauge by element (designer rules for prongs, wires, links) or a keep-mask from the reading; fail loudly when thickened volume exceeds a few percent instead of building. Test with a 0.5 mm wire lattice: openings survive."
+    minutes_saved: 0
+    effort: L
+  - id: FF-06
+    severity: P1
+    state: CONFIRMED
+    title: "A general-body ring costs up to 6 min and 5.9 GB before its 2-3 min blemish check."
+    where: engine/cad/freeform.py:140
+    evidence: |
+      4 cores: CB03 362 s / 5.86 GB (2.1 M faces from the surface step), rg154 360 s / 5.42 GB, CB18 203 s / 5.53 GB, glbr0031 197 s / 5.52 GB,
+      N5 60 s / 1.9 GB (bench json). Blemish gate on CB03 115 s, rg154 194 s. Stages: place 96 s, walls 71 s on CB03.
+    effect: "One failed or repeated build takes a tenth to a fifth of the hour."
+    fix: "A draft mode (FINAL_EDGE 0.1, fewer faces) for checking, full for delivery; bench records the gate time. Measured target under 2 min."
+    minutes_saved: 5 (estimated)
+    effort: M
+  - id: FF-07
+    severity: P1
+    state: TRACED
+    title: "The general body cannot take the photo's pose or size; a non-ring keeps the sketch's own axes and a class size."
+    where: engine/cad/freeform.py:71
+    evidence: |
+      place_sketch: centre, scale to size_mm or finger hole, no rotation from a camera; non-ring returns after scaling (84-85).
+      piece_size_mm (freeform_piece.py:52-59) gives a class size for everything but bracelets.
+    effect: "The piece does not hang or sit as in the photo and its mm are a guess."
+    fix: "Accept a 4x4 pose and size from bench.clay.fit and use framed=True; test that a rotated sketch comes back in the photo frame."
+    minutes_saved: 0
+    effort: M
+  - id: FF-08
+    severity: P2
+    state: TRACED
+    title: "The job drops the order when it calls the general body, so a bracelet's ordered length is ignored."
+    where: engine/job.py:2154
+    evidence: "F.step_general_body(..., karat, {}, ...) passes {} as `order`; piece_size_mm then returns 65.0 for any bracelet (freeform_piece.py:58)."
+    effect: "Wrong bracelet diameter on an order with a length or wrist size."
+    fix: "Pass `order or {}`; test a 200 mm order gives 63.7 mm."
+    minutes_saved: 0
+    effort: S
+  - id: FF-09
+    severity: P2
+    state: CONFIRMED
+    title: "The designed-ring modules (star, open swirl, wire) are built for one or two training photos each and claim nothing else."
+    where: engine/cad/shank_designs.py:20
+    evidence: |
+      Over 36 recorded readings: rg154->shank_star, rg158->shank_loop, rg190/rg230->shank_wire. Change one field (rg154 motif.star,
+      rg158 motif.wave, rg190 two stones) and each -> None. Tests assert claimed == ["rg154"] / ["rg190","rg230"].
+      shank_star and shank_wire control points are traced on those photos.
+    effect: "On a photo nobody has seen these are not found; the green tests prove nothing about new rings."
+    fix: "Either parametrise (arm count, curve from the sketch silhouette) or stop counting them as ring styles; test with a held-out variant."
+    minutes_saved: 0
+    effort: L
+  - id: FF-10
+    severity: P2
+    state: CONFIRMED
+    title: "The bench reports \"solid\" for builds that the job's own gate refuses, and it cannot fetch its sketches in a cloud session."
+    where: tools/freeform_bench.py:124
+    evidence: |
+      status = "solid" if the STL is closed and castability is not fail. CB03, rg154 and N5 are "solid" and the blemish gate escalates all three.
+      fetch() runs `gh release download` (line 44), which uses GraphQL and was refused here (403); the sketches were fetched by the REST assets API.
+    effect: "Progress on the general body is read as far better than it is."
+    fix: "Run cad.quality blemish (and a lost-openings count) in `one`; fetch with `gh api` asset downloads."
+    minutes_saved: 0
+    effort: S
+  - id: FF-11
+    severity: P3
+    state: CONFIRMED
+    title: "The cad/shanks.py catalogue builder, on no product path, builds cuffs, multirows and spirals wrong."
+    where: engine/cad/shanks.py:373
+    evidence: |
+      plan/intent use only its path and profile helpers, never build/fit. Cuff 28 mm asked: 33.2 mm opening, at -Y (bottom), not at the head;
+      multirow rows=3 head_gap_deg=40: RuntimeError "did not fuse into one solid"; spiral width_top 1.6 and 3.0: 163.674 mm3 both.
+    effect: "Dead today; wrong if wired into an agent tool."
+    fix: "asin over the major half-axis and gap at +Y; split the multirow head bar; taper the spiral. Test measures each."
+    minutes_saved: 0
+    effort: S
+  - id: FF-12
+    severity: P3
+    state: CONFIRMED
+    title: "Ornament builders clamp or break silently, and several have no caller."
+    where: engine/cad/ornaments.py:432
+    evidence: |
+      milgrain open runs 1.0/1.5/2.0 mm: 3/4/5 loose solids with no error. engrave(width=0.05, depth=0.9) cuts 0.25x0.25 with no note.
+      engrave, textured_mesh, lattice_panel and milgrain are not called by cad.plan (plan.py:1761 "not yet placed").
+    effect: "Wrong or missing surface detail with no warning."
+    fix: "n = ceil(L/pitch)+1 for open runs; engrave raises or reports the clamp; test one solid for L 0.5..5."
+    minutes_saved: 0
+    effort: S
+earlier:
+  CADLIB-10: [partly, "crossover and cathedral now built (cad/plan.py:16; test_shank_types passes); galleries still `continue` (plan.py:1758); shanks.build unused"]
+  CADLIB-15: [open, "cad/shanks.py:378, probe: 28 asked -> 33.2 at -Y"]
+  CADLIB-16: [open, "cad/shanks.py:353, probe: multirow gap 40 RuntimeError; spiral ignores width_top"]
+  CADLIB-19: [open, "cad/ornaments.py:432, probe: L=1.0/1.5/2.0 give 3/4/5 solids"]
+  CADLIB-22: [partly, "cad/sculpt.py:1545 now requires the body count; volume_vs_ref None still passes (1547)"]
+  CADLIB-23: [partly, "rope collars exist; cad/ornaments.py:870 engrave still clamps with no note (probe)"]
+  CADLIB-26: [open, "no engine/cad/test_vocabulary.py; cuff/milgrain tests still check closed runs and ID only"]
+  CADLIB-27: [open, "cad/ornaments.py:493 scroll has one wire_d end to end"]
+  KNOWDATA-10: [open, "cad/plan.py:1761 skips milgrain; intent.py:1766 asks bead_d 0.3"]
+  SURFACE-11: [partly, "intent now lists textures/enamel as missing (probe), but the general body then claims them built (FF-01)"]
+  NOTESB-08: [open, "cad/intent.py passes no relief zones to the sculpt step; cad/sculpt.py has no inward thickness floor"]
+status:
+  FF-01: [fixed, "233e5254, 63dff5b7", "cad/test_freeform_piece.py::test_only_what_was_measured_is_claimed_as_built; cad/test_pendant_build.py::test_a_figure_that_is_not_the_sketchs_shape_is_refused"]
+  FF-02: [fixed, e7fe2060, "cad/test_freeform_piece.py::test_a_non_ring_general_body_is_compared_with_its_placed_sketch"]
+  FF-03: [fixed, ba7e0c14, "bench/test_general.py::test_the_body_comes_out_posed_and_sized"]
+  FF-04: [fixed, "0a2753bf, 085dca02", "cad/test_freeform_function.py::test_the_fill_keeps_a_split_shank_open and 3 more. CB03 shoulder fill down from 55.8 to 36.1 mm2, still refused: open, about 120 min"]
+  FF-05: [fixed, "db779200, e090b538, 168eb827, 7119640b", "cad/test_freeform.py::test_a_wire_lattice_keeps_its_openings; cad/test_freeform_function.py::test_a_round_wire_shank_that_meets_the_floor_is_not_squared. rg193 (1.46 mm2) and rg154 (5.8) are still refused"]
+  FF-06: [open, "draft mode (8e157781) is on this branch; fix 24's speed-up (46f54ef, CB03 201 s, 4.8 GB) is not; a delivered build still takes minutes", 90]
+  FF-07: [fixed, "ba7e0c14, 0c86ec80", "bench/test_general.py::test_the_body_comes_out_posed_and_sized, ::test_a_pendant_gets_its_bail, ::test_a_closed_opening_is_named_and_a_kept_one_is_not"]
+  FF-08: [fixed, e28423d9, "cad/test_freeform_piece.py::test_the_order_reaches_the_general_body"]
+  FF-09: [not_worth, "star, open swirl and wire are one-photo builders: stop counting them as ring styles. A curve read from the outline is bench.start's shank work"]
+  FF-10: [fixed, 1ddb47d9, "tools/test_freeform_bench.py::test_a_file_the_blemish_gate_refuses_is_not_ok, ::test_fetch_uses_the_rest_api"]
+  FF-11: [fixed, "fc1dca1f (b4fd7b3e, session A's version kept)", "cad/test_no_silent.py::test_a_cuff_opens_at_the_head_by_what_was_asked"]
+  FF-12: [fixed, "fc1dca1f (b4fd7b3e, session A's version kept)", "cad/test_no_silent.py::test_an_open_milgrain_run_is_one_piece"]

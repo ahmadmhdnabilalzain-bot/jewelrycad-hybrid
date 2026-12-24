@@ -1088,7 +1088,9 @@ class Result:
 
 
 def _stone_type(region: Region) -> str:
-    return region.material if region.material in stone_policy.STONE_TYPES else "onyx"
+    if region.material not in (*stone_policy.STONE_TYPES, "onyx"):
+        raise ValueError(f"unknown stone material {region.material!r} for a {region.colour} stone")
+    return region.material
 
 
 def _policy(st: StonePlan, karat: int) -> dict:
@@ -1114,7 +1116,11 @@ def _gem_dims(st: StonePlan) -> tuple[str, float, float, float, float]:
     L, W = st.size
     if st.region.shape.startswith("cabochon") or st.region.shape == "cabochon":
         return "cabochon", L, W, CAB_DEPTH * W, 0.0
-    shape = st.region.shape if st.region.shape in export.CUTS else "round"
+    shape = st.region.shape
+    if shape == "mixed":  # one cut was not read for the group: its own proportions say round or oval
+        shape = "round" if L / max(W, 1e-6) < 1.15 else "oval"
+    if shape not in export.CUTS:
+        raise ValueError(f"no {st.region.colour} stone of cut {shape!r} can be drawn; known: {sorted(export.CUTS)}")
     table, crown, girdle, pav = export.CUTS[shape]
     return shape, L, W, (crown + girdle / 2) * W, (pav + girdle / 2) * W
 
@@ -1132,7 +1138,9 @@ def stone_setting(st: StonePlan, karat: int = 18) -> tuple[seats.Setting, export
     outline = _outline(shape, L, W)
     clear = st.lump + LUMP_CLEAR + 0.5
     meta = {"shape": shape, "size": (L, W), "setting": setting, "cast_in_place": cip,
-            "stone_type": rules["stone_type"], "source": st.region.source, "notes": rules.get("notes", [])}
+            "stone_type": rules["stone_type"], "source": st.region.source, "notes": list(rules.get("notes", []))}
+    if st.region.shape == "mixed":
+        meta["notes"].append(f"cut read as mixed: set as {shape} {L:g} x {W:g} mm, check it on the photo")
     if setting == "prong" and shape == "round" and st.region.shape != "cabochon":
         # round faceted stone in prongs: seats.prong_head itself, standing on the cut-back surface
         kw = dict(rules["seats_kwargs"]["prong_head"]) if "seats_kwargs" in rules else {}
@@ -1183,9 +1191,25 @@ def _pavilion_cutter(outline, fit, z_seat, h_down, hole_ratio) -> m3d.Manifold:
         (0, 0, z_seat - h_down))
 
 
+def _claw_places(shape: str, L: float, W: float, pd: float) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(girdle point, outward normal) of each claw: the bench's head for the cut (cad.heads.claw_layout: every point
+    and corner held). A cabochon takes the head of its round or oval outline. A single round claw has no V arms to
+    reach round a point, so a trillion's three stand on its own tips (heads bears them 0.7 mm off the back two), and
+    a wedge, with no head of its own, takes its four corners."""
+    from cad import heads
+    cut = ("round" if abs(L - W) < 1e-6 else "oval") if shape == "cabochon" else shape
+    aim = {"trillion": [(math.cos(a), math.sin(a)) for a in (0.0, 2 * math.pi / 3, 4 * math.pi / 3)],
+           "wedge": [(1, 1), (1, -1), (-1, 1), (-1, -1)]}.get(cut)
+    if aim is None:
+        return [(np.array(c.xy), np.array(c.normal)) for c in heads.claw_layout(cut, L, W, d=pd)]
+    o = _outline(shape, L, W, 720)
+    q = o / (np.ptp(o, axis=0) if cut == "wedge" else 1.0)
+    return [(o[i], o[i] / np.linalg.norm(o[i])) for i in (int(np.argmax(q @ u)) for u in aim)]
+
+
 def _fancy_prongs(st, rules, outline, shape, L, W, h_up, h_down, clear, x, y, n, meta):
-    """Pear / marquise / oval stone in prongs on a sculpted surface: a shaped seat, a cup under it and prongs
-    at the points (V-guarded tips) and the shoulders. Cast in place cuts the stone body + fit after the prongs
+    """A stone of any cut in prongs on a sculpted surface: a shaped seat, a cup under it and prongs on its
+    points, corners and shoulders (_claw_places). Cast in place cuts the stone body + fit after the prongs
     (ST-E04, ST-E06), as seats.prong_head does for round stones."""
     hold, seat = rules["holder_params"], rules["seat_params"]
     pd = float(hold.get("prong_d", 0.6))
@@ -1194,18 +1218,7 @@ def _fancy_prongs(st, rules, outline, shape, L, W, h_up, h_down, clear, x, y, n,
     hole_ratio = float(seat.get("hole_ratio", 0.45))
     z_seat = max(0.3, h_down * 0.6)  # girdle above the cut-back surface; the pavilion sits in the cup
     cup = _prism(_cs(outline, 0.15), z_seat - h_down - BEZEL_EMBED, z_seat)
-    t = np.linspace(0, 2 * np.pi, len(outline), endpoint=False)
-    if shape == "pear":
-        angs = [0.0, 2.3, -2.3]          # the point (+x) and two shoulders of the round end
-    elif shape == "marquise":
-        angs = [0.0, math.pi, 1.2, -1.2]  # both points and two sides
-    else:
-        angs = [0.8, 2.35, -0.8, -2.35]
-    pts = []
-    for a in angs:
-        i = int(np.argmin(np.abs(np.angle(np.exp(1j * (t - a))))))
-        p = outline[i]
-        pts.append(p + p / (np.linalg.norm(p) or 1) * pd / 6)  # centre overlaps the girdle by 1/3 Ø
+    pts = [xy + out * pd / 6 for xy, out in _claw_places(shape, L, W, pd)]  # the claw overlaps the girdle by 1/3 Ø
     tip = h_up + 0.3 if not cip else max(h_up * 0.5, export.CUTS.get(shape, export.CUTS["round"])[2] * W
                                          + float(seat.get("prong_overhang_mm", 0.12)))
     height = max(seats.RULES["prong_height_range"][0], min(seats.RULES["prong_height_range"][1], tip))
@@ -1461,7 +1474,7 @@ def groove_cell(mesh: trimesh.Trimesh, ip: InlayPlan, rule: dict, px_per_mm: flo
     cutter = _place(_prism(cs, floor, hi), c, x, y, n)
     fill = _place(_prism(cs, floor, level), c, x, y, n)
     probe_uv = ictr + (iax[0] + width / 2) * idir[:, 0]
-    info = {"material": ip.region.material or "enamel", "depth": depth, "wall": rule["wall"],
+    info = {"material": ip.region.material or "enamel", "colour": ip.region.colour, "depth": depth, "wall": rule["wall"],
             "area_mm2": float(ring.area), "origin": c + floor * n, "normal": n,
             "probe": c + probe_uv[0] * x + probe_uv[1] * y + level * n, "keys": 0, "groove": True,
             "width_mm": round(width, 3), "edge_share": round(float(keep.sum()) / GROOVE_RAYS, 3),
@@ -1614,15 +1627,16 @@ def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
     inlays, by_mat = [], {}
     cells: dict[int, list] = {}
     for k, cid, mat, fill, area, depth, wall in fills:  # the flat pieces of one cell → one fill solid
-        cells.setdefault(cid, []).append((mat, fill, area, depth, wall))
+        cells.setdefault(cid, []).append((mat, fill, area, depth, wall, plan.inlays[k].region.colour))
     for cid, parts in sorted(cells.items()):
-        mat, _, _, depth, wall = parts[0]
+        mat, _, _, depth, wall, colour = parts[0]
         area = sum(p[2] for p in parts)
         fill = m3d.Manifold.batch_boolean([p[1] for p in parts], m3d.OpType.Add)
         solid = seats.manifold_to_trimesh(fill ^ metal)
         if solid.volume <= 1e-4:
             continue
-        inlays.append((f"{mat} cell {len(inlays) + 1}", solid, {"material": mat, "area_mm2": round(area, 3),
+        inlays.append((f"{mat} cell {len(inlays) + 1}", solid, {"material": mat, "colour": colour,
+                                                      "area_mm2": round(area, 3),
                                                       "volume_mm3": round(float(solid.volume), 4),
                                                       "depth": depth, "wall": wall}))
         b = by_mat.setdefault(mat, {"cells": 0, "area_mm2": 0.0, "volume_mm3": 0.0, "depth": depth, "wall": wall})

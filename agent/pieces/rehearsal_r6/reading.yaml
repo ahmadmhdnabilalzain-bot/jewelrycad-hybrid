@@ -1,0 +1,19 @@
+kind: pendant
+worn: on a chain
+metal: 18k white
+size: 64 x 38 mm
+elements:
+  - {name: not in the vocabulary, words: pear centre stone, count: 1, technique: prong, role: main, stones: 1,
+     made_of: stone, relief: 0.4, lies: 'on the halo plate, over the feathers'}
+  - {name: not in the vocabulary, words: halo ring round the pear, count: 1, technique: pave.bead_set, role: main, stones: 18,
+     made_of: stone, relief: 0.4, lies: 'round the pear, over the feathers'}
+  - {name: not in the vocabulary, words: fan of paved feathers with raised edges, count: 11, technique: pave.bead_set,
+     role: main, stones: 60, made_of: sheet, relief: 0.2, lies: 'under the halo, later plates over earlier'}
+  - {name: not in the vocabulary, words: crest of two curled ribbons with a stone in each curl, count: 2,
+     technique: pave.bead_set, role: main, stones: 30, made_of: sheet, relief: 0.8, lies: 'over the top of the fan'}
+  - {name: not in the vocabulary, words: bezel stone between crest and bail, count: 1, technique: plain, role: minor,
+     stones: 1, made_of: stone, relief: 0.6, lies: 'over the crest'}
+  - {name: not in the vocabulary, words: tapering paved bail with curled arms, count: 1, technique: pave.bead_set,
+     role: main, stones: 10, made_of: sheet, relief: 0.3, lies: 'above everything'}
+  - {name: not in the vocabulary, words: hanging pear drops in bezels, count: 6, technique: prong, role: main, stones: 9,
+     made_of: stone, relief: 0.4, lies: 'free under the feather tips'}

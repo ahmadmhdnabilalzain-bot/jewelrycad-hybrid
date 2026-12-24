@@ -10,17 +10,21 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 
 import numpy as np
+import trimesh
 from PIL import Image, ImageOps
+import preprocess
 
 CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
 CARD_NAME = 'agent/JUDGE.md'        # how a verdict in a sign_off.json says which card was read
 GRADES = ('SAME', 'WEAK', 'WRONG', 'MISSING', 'EXTRA', 'UNSEEN')
 FAULTS = ('WRONG', 'MISSING', 'EXTRA')
-MINOR_FAULTS = 1            # minor elements that may be wrong or missing; the designer's own file had one minor EXTRA too
+MINOR_FAULTS = 1            # minor elements that may be wrong, missing or extra; the designer's own file had one minor EXTRA
+MIN_ELEMENTS = 6            # the card asks for 6 to 14; a reading that names fewer has not looked at the whole piece
 NEEDED, READERS = 2, 3
 SIDE = 1200                 # px of one picture on a sheet
 MARGIN = .06                # of the piece, round it
@@ -37,11 +41,18 @@ def card() -> str:
 
 
 def verdict(elements: list[dict]) -> bool:
-    """The rule for one reading. elements: {'grade', 'main': bool, ..}. A reading that names nothing is no yes."""
-    main = [e for e in elements if e['main'] and e['grade'] in FAULTS]
-    minor = [e for e in elements if not e['main'] and e['grade'] in ('WRONG', 'MISSING')]
-    seen = [e for e in elements if e['grade'] in ('SAME', 'WEAK')]
-    return bool(seen) and not main and len(minor) <= MINOR_FAULTS
+    """The rule for one reading of the whole piece. elements: {'grade', 'main': bool, ..}. A main element that is faulty or
+    that the reader could not see is no yes, and so is a reading of fewer elements than the card asks for."""
+    main = [e for e in elements if e['main'] and e['grade'] in (*FAULTS, 'UNSEEN')]
+    minor = [e for e in elements if not e['main'] and e['grade'] in FAULTS]
+    return len(elements) >= MIN_ELEMENTS and not main and len(minor) <= MINOR_FAULTS
+
+
+def unsupported(elements: list[dict], worst: str) -> str | None:
+    """Why a reading contradicts itself: it names a thing to correct that no element is graded for (RJ-04)."""
+    if worst.strip(' "\'.').lower() in ('', 'nothing') or any(e['grade'] in (*FAULTS, 'WEAK') for e in elements):
+        return None
+    return f'WORST names {worst!r}, and no element is graded {", ".join(FAULTS)} or WEAK'
 
 
 def read(answer: str) -> dict:
@@ -61,12 +72,19 @@ def read(answer: str) -> dict:
                          'photo': cells[3], 'build': ' '.join(cells[4:])})
     if not elements:
         raise ValueError('no graded element in this answer')
+    if why := unsupported(elements, worst):
+        raise ValueError(why)
     return {'elements': elements, 'worst': worst, 'same_piece': verdict(elements)}
 
 
+def _same(reading: dict) -> str:
+    """What two copies of one answer share, whatever their spacing."""
+    return ' '.join(json.dumps([reading['worst'], reading['elements']], sort_keys=True).replace('\\n', ' ').split())
+
+
 def tally(answers: list) -> dict:
-    """The readings together. answers: the readers' texts, or what `read` made of them."""
-    readings = [read(a) if isinstance(a, str) else a for a in answers]
+    """The readings together. answers: the readers' texts, or what `read` made of them. The same answer twice is one reader."""
+    readings = list({_same(r): r for r in (read(a) if isinstance(a, str) else a for a in answers)}.values())
     yes = sum(r['same_piece'] for r in readings)
 
     def named(grades) -> list[list[str]]:
@@ -99,12 +117,26 @@ def check(judged: dict, where: str) -> None:
         refuse('same_piece', f'{yes >= NEEDED}, as {yes} of {of} say yes')
 
 
+def recount(judged: dict) -> bool | None:
+    """The rule of today over the faults a checked block keeps for each reader; None when it keeps no readings. It cannot
+    see what a block never held (an unseen main element, how many elements were read)."""
+    readings = judged.get('wrong')
+    if not (isinstance(readings, list) and len(readings) == judged['of'] and all(isinstance(r, list) for r in readings)):
+        return None
+    yes = sum(not any(str(x).endswith(', main)') for x in r)
+              and sum(str(x).endswith(', minor)') for x in r) <= MINOR_FAULTS for r in readings)
+    return yes >= NEEDED
+
+
 def record(sign_off, counted: dict, *, date: str | None = None, round: int | None = None, build: str | None = None) -> dict:
-    """Writes the verdict into a piece's sign_off.json and returns the block. build: the digest of the scripts that were
-    read (tools/bench_exam.py --digest)."""
+    """Writes the verdict into a piece's sign_off.json and returns the block. build: the shape the readers saw, "shape" in that
+    sign_off.json (bench.piece.shape_of, written by tools/sign_record.py); a verdict about no known shape is refused."""
     path = Path(sign_off)
+    if not build:
+        raise ValueError(f'{path}: judged.build is missing: give the "shape" of the signed build the readers saw '
+                         '(tools/sign_record.py sign writes it)')
     text = path.read_text(encoding='utf-8')
-    judged = block(counted, date=date, round=round) | ({'build': build} if build else {})
+    judged = block(counted, date=date, round=round) | {'build': build}
     check(judged, str(path))
     data = json.loads(text) | {'judged': judged}
     path.write_text(json.dumps(data, indent=1) + ('\n' if text.endswith('\n') else ''), encoding='utf-8')
@@ -139,18 +171,21 @@ def _photo_lens(photo, piece, out: Path):
     return found.lens
 
 
-def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None) -> str:
+def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None, written=None) -> str:
     """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader.
     fit_lens: the photo is soft with depth; draw the build in A through the photo's own lens (bench.lens). There is no lens to
     hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief.
-    lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card)."""
+    lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card).
+    written: the delivered STL; its metal is drawn instead of the piece's mesh in memory, so a reader judges what is sold."""
     from . import look
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'lens.json').unlink(missing_ok=True)
+    if written:
+        piece = replace(piece, metal=trimesh.load(written, force='mesh'))
     lens = _photo_lens(photo, lens_on or piece, out) if fit_lens else None
     made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
-    shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    shot = preprocess.open_photo(photo)
     box = _crop(shot)
 
     def seen(name: str) -> Image.Image:

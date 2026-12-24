@@ -9,7 +9,7 @@
 
 A field is a region (parts of `bench.clay`: Patch, Ball, Box), its stone sizes and its lay. Stones of all fields are laid,
 then settled together on the skin until every girdle has GAP_MM to the next, then the open places are filled with the
-smaller sizes. Seats, beads and gems are `seats`'; packing and seat normals are `surface_pave`'s. A step that cannot be
+smaller sizes. Last the finished stones are measured as the sign-off does and nudged until none is under its least gap. Seats, beads and gems are `seats`'; packing and seat normals are `surface_pave`'s. A step that cannot be
 done right raises and names the field and the place in mm. Page: agent/skills/stones.md, "Pave on sculpted skin".
 """
 from __future__ import annotations
@@ -32,16 +32,19 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from . import clay as C
-from . import crevices
+from . import crevices, stone_gap
 from .checklist import Order
 
 LAYS = ('honeycomb', 'rows', 'centres')
 GAP_MM = 0.10                # girdle to girdle: tools.yaml "gem on curve", engine uses max(0.05, 0.10)
-GAP_RANGE_MM = (0.05, 0.15)  # what designers leave on figurative skins (rule VS-20)
-GAP_LOST_MM = 0.03           # of the gap, what settling on a tight curve may take
+GAP_RANGE_MM = (stone_gap.FLOOR_MM, 0.15)  # the sign-off's own least gap, and the most designers leave (rule VS-20)
+GAP_LOST_MM = 0.03           # of the gap, what settling on a tight curve may take, down to the least
+SETTLED_MM = 0.01            # settling reads the girdles on the skin: this far under the least gap `_open_gaps` still opens
+OPEN_ROUNDS = 60             # of `_open_gaps`, before a stone without room is made smaller
+OPEN_OVER_MM = 0.003         # it opens a pair this much past the least gap, so that the next round does not find it again
 EDGE_MM = 0.20               # girdle to the region's outline
 IRON_MM = 0.38               # takes melted stones of 0.8 to 1.5 mm off (agent/skills/sculpting.md, 7)
-SEAT_UNDER_MM = 0.02         # the girdle's middle lies this far under the skin
+SEAT_UNDER_MM = seats.PAVE_UNDER_MM  # the girdle's middle lies this far under the skin
 RIM = 12                     # places looked at round a seat's rim
 BEHIND_MM = 0.35             # least metal behind and beside a seat
 HOLE_WALL_MM = 0.35          # least metal between two holes, or a hole and any other skin
@@ -109,6 +112,13 @@ class Field:
             raise ValueError(f'field {self.name}: rows need `lines`, one clay.trace_line per row of stones')
         if self.lay == 'centres' and (self.at is None or self.seen_mm is None or len(self.at) != len(self.seen_mm)):
             raise ValueError(f'field {self.name}: centres need `at` (clay.pick) and `seen_mm`, one diameter per place')
+        if self.lay == 'centres':
+            table, seen = seats.MELEE_MM, np.asarray(self.seen_mm, float)
+            low, high = table[max(table.index(min(self.sizes)) - 1, 0)], table[min(table.index(max(self.sizes)) + 1, len(table) - 1)]
+            far = sorted(set(seen[(seen < low - .005) | (seen > high + .005)].round(2).tolist()))
+            if far:
+                raise ValueError(f'field {self.name}: stones seen {far} mm are more than a size outside the sizes '
+                                 f'{sorted(self.sizes)}: list their sizes too, they would be set as the nearest one')
         if len(self.click_materials) and (self.lay != 'centres' or len(self.click_materials) != len(self.at)):
             raise ValueError(f'field {self.name}: {len(self.click_materials)} click_materials: give one for each stone of `at` '
                              "(None: the field's own), with lay='centres'")
@@ -220,7 +230,7 @@ class _Skin:
 
     def __init__(self, clay: C.Clay, fields, free, mirror, gap_mm: float = GAP_MM):
         self.clay, self.mirror, self.gap = clay, mirror, gap_mm
-        self.least_gap = max(gap_mm - GAP_LOST_MM, GAP_RANGE_MM[0] - .01)
+        self.least_gap = max(gap_mm - GAP_LOST_MM, stone_gap.FLOOR_MM - SETTLED_MM)      # while settling only
         mesh = clay.mesh()
         mid, facing = np.asarray(mesh.triangles_center), np.asarray(mesh.face_normals)
         kept_free = np.zeros(len(mid), bool)
@@ -442,6 +452,12 @@ def _neighbours(skin: _Skin, bed: _Bed, within: float):
     return i[near], own[j[near]], gap[near], u[near]
 
 
+def _share(bed: _Bed, p, i, j) -> np.ndarray:
+    """Of the way two stones move apart, what i takes: a stone read off the photo yields little to one that was not."""
+    yields = np.where(np.linalg.norm(p - bed.home, axis=1) < bed.gives, SEEN_YIELDS, 0.0)
+    return np.where(bed.seen[i] == bed.seen[j], .5, np.where(bed.seen[i], yields[i], 1 - yields[j]))
+
+
 def _settle(skin: _Skin, bed: _Bed, moves=None) -> _Bed:
     """Every stone pushed off its neighbours and off the outline until all have room, and else left where it was seen.
     moves: which stones may move (None: all)."""
@@ -450,9 +466,7 @@ def _settle(skin: _Skin, bed: _Bed, moves=None) -> _Bed:
     for _ in range(SETTLE_ROUNDS if moves is None else SETTLE_ROUNDS // 3):
         i, j, gap, u = _neighbours(skin, replace(bed, p=p), skin.gap + .02)
         push = np.zeros_like(p)
-        near_home = np.linalg.norm(p - bed.home, axis=1) < bed.gives
-        yields = np.where(near_home, SEEN_YIELDS, 0.0)      # of a stone read off the photo to one that was not
-        share = np.where(bed.seen[i] == bed.seen[j], .5, np.where(bed.seen[i], yields[i], 1 - yields[j]))
+        share = _share(bed, p, i, j)
         np.add.at(push, i, -.9 * share[:, None] * np.maximum(skin.gap + .003 - gap, 0)[:, None] * u)
         room, away = skin.edge(p)
         push += np.maximum(bed.d / 2 + EDGE_MM - room, 0)[:, None] * .6 * away
@@ -526,6 +540,74 @@ def _thin_out(skin: _Skin, bed: _Bed, fields) -> _Bed:
                 bed.d[k] = max(smaller)
         bed = bed.keep(keep)
     raise RuntimeError('stones did not settle')
+
+
+def _lay_as_clicked(skin: _Skin, first: _Bed, fields) -> _Bed:
+    """`_thin_out`, but clicked stones read wider than their places allow take the next size down before any of them is
+    pushed further than it gives, or dropped. Of two that crowd each other the one that gives less keeps its size."""
+    clicked = np.array([fields[k].lay == 'centres' for k in first.field], bool)
+    d = first.d.copy()
+    while True:
+        bed = _thin_out(skin, replace(first, d=d.copy()), fields)
+        kept = cKDTree(bed.home).query(first.home)[0] < 1e-6 if len(bed) else np.zeros(len(first), bool)
+        drift = np.linalg.norm(bed.p - bed.home, axis=1) > bed.gives
+        bad = set(first.field[clicked & ~kept]) | {bed.field[k] for k in np.flatnonzero(drift) if fields[bed.field[k]].lay == 'centres'}
+        if not bad:
+            return bed
+        seen = replace(first, d=d)
+        i, j, _, _ = _neighbours(skin, seen, skin.least_gap)
+        tight = set(i[seen.gives[i] >= seen.gives[j]]) | set(np.flatnonzero(seen.d / 2 + EDGE_MM - skin.edge(seen.p)[0] > .05))
+        smaller = d.copy()
+        for k in tight:
+            if clicked[k] and first.field[k] in bad:
+                smaller[k] = max((s for s in fields[first.field[k]].sizes if s < d[k]), default=d[k])
+        if (smaller == d).all():
+            return bed
+        d = smaller
+
+
+def _against_clicks(fields, first: _Bed, bed: _Bed, laid: _Seats) -> tuple[list[str], list[dict]]:
+    """Each clicked stone against what was set: (problems: not set, or further from its click than its field gives;
+    stones set smaller than seen: [{at, field, size, now}])."""
+    still = cKDTree(laid.p).query(bed.p)[0] < 1e-6
+    problems, resized = [], []
+    for home, size, k in zip(first.home, first.d, first.field):
+        field = fields[k]
+        if field.lay != 'centres':
+            continue
+        here = f'field {field.name}: the clicked {size} mm stone at {home.round(2).tolist()}'
+        match = np.flatnonzero(still & (bed.field == k) & (np.linalg.norm(bed.home - home, axis=1) < 1e-6))
+        if not len(match):
+            problems.append(f'{here} is not set (see left_out_* in the report): trace the outline round the stones\' girdles, '
+                            'thicken the metal or give smaller sizes')
+            continue
+        m = match[0]
+        moved = float(np.linalg.norm(bed.p[m] - home))
+        if moved > field.gives_mm + .005:
+            problems.append(f'{here} is {moved:.2f} mm from its click, {field.gives_mm} allowed: give smaller sizes')
+        if bed.d[m] < size:
+            resized.append({'at': home.round(2).tolist(), 'field': field.name, 'size': float(size), 'now': float(bed.d[m])})
+    return problems, resized
+
+
+def _added(skin: _Skin, fields, first: _Bed, bed: _Bed, laid: _Seats) -> list[dict]:
+    """Every stone set that was not clicked on the photo: [{at, size, field, why}]."""
+    whole, _, own = _whole(skin, bed.p, bed.d, bed.mid)
+    lay = {'rows': 'placed along a traced row', 'honeycomb': 'laid by the honeycomb'}
+    out = []
+    for p, d, i in zip(laid.p, laid.d, cKDTree(whole).query(laid.p)[1]):
+        k = own[i]
+        field = fields[bed.field[k]]
+        if cKDTree(first.home).query(bed.home[k])[0] > 1e-6:
+            why = 'filler in an open place'
+        elif i >= len(bed):
+            why = 'mirror of a stone on the seen half'
+        elif field.lay in lay:
+            why = lay[field.lay]
+        else:
+            continue
+        out.append({'at': p.round(2).tolist(), 'size': float(d), 'field': field.name, 'why': why})
+    return out
 
 
 def _open_places(skin: _Skin, field: Field, region, size: float) -> tuple[np.ndarray, np.ndarray]:
@@ -608,6 +690,54 @@ def _seats(skin: _Skin, bed: _Bed, normal_mm: float | None = None) -> _Seats:
     return _Seats(p, n, d, bed.field[own], bed.material[own])
 
 
+def _set_stones(laid: _Seats) -> list[export.Stone]:
+    """The stones as they are delivered."""
+    return [export.Stone('round', (float(d),), tuple(p - SEAT_UNDER_MM * n), tuple(n), 'pave', material=str(m))
+            for p, n, d, m in zip(laid.p, laid.n, laid.d, laid.material)]
+
+
+def _opened(skin: _Skin, bed: _Bed, normal_mm: float | None) -> tuple[_Bed, list[tuple[int, int]]]:
+    """Stones nudged apart until the finished ones, sunk and square to their seats, all keep stone_gap.FLOOR_MM: (bed, pairs
+    of the half that still do not)."""
+    m = None if skin.mirror is None else np.asarray(skin.mirror.normal)
+    for turn in range(OPEN_ROUNDS + 1):
+        laid = _seats(skin, bed, normal_mm)
+        own = _whole(skin, bed.p, bed.d, bed.mid)[2]
+        close = stone_gap.close_pairs(_set_stones(laid), stone_gap.FLOOR_MM + stone_gap.SLACK_MM)
+        close = [c for c in close if min(c.i, c.j) < len(bed)]              # both on the far half: the image of another pair
+        if not close or turn == OPEN_ROUNDS:
+            return bed, [(int(own[c.i]), int(own[c.j])) for c in close]
+        i, j = np.array([(a, b) for c in close for a, b in ((c.i, c.j), (c.j, c.i)) if a < len(bed)]).T
+        lack = np.array([stone_gap.FLOOR_MM + OPEN_OVER_MM - c.gap for c in close for a in (c.i, c.j) if a < len(bed)])
+        push = np.zeros_like(bed.p)
+        np.add.at(push, i, (_share(bed, bed.p, i, own[j]) * lack)[:, None] * C._unit(laid.p[i] - laid.p[j]))
+        room, away = skin.edge(bed.p)
+        push += np.maximum(bed.d / 2 + EDGE_MM - .05 - room, 0)[:, None] * .6 * away
+        if m is not None:
+            push[bed.mid] -= (push[bed.mid] @ m)[:, None] * m
+        p = skin.drop(bed.p + push, 1)
+        if m is not None:
+            p[bed.mid] -= skin.side(p[bed.mid])[:, None] * m
+        bed = replace(bed, p=p)
+
+
+def _open_gaps(skin: _Skin, bed: _Bed, fields, normal_mm: float | None = None) -> tuple[_Bed, list[dict]]:
+    """`_settle` reads flat girdles on the skin; seats are squared to a wider piece of it and sunk, which takes up to 0.02 mm
+    of a gap on a tight curve. Here the finished stones are measured as the sign-off does. Where nudging does not
+    open a pair, the one not read off the photo, else the larger, takes the next size of its field, or goes: (bed, [{at, field,
+    size, now}]; now 0: left out)."""
+    changed = {}
+    while True:
+        bed, close = _opened(skin, bed, normal_mm)
+        if not close:
+            return bed, list(changed.values())
+        k = max(close[0], key=lambda s: (bed.gives[s], bed.d[s]))
+        name, sizes = fields[bed.field[k]].name, fields[bed.field[k]].sizes
+        note = changed.setdefault(tuple(bed.home[k]), {'at': bed.p[k].round(2).tolist(), 'field': name, 'size': float(bed.d[k])})
+        bed.d[k] = note['now'] = float(max((s for s in sizes if s < bed.d[k]), default=0))
+        bed = bed.keep(bed.d > 0)
+
+
 def _ring(frame, radius: float, count: int) -> np.ndarray:
     a = np.linspace(0, 2 * np.pi, count, endpoint=False)
     return frame[:3, 3] + radius * (np.cos(a)[:, None] * frame[:3, 0] + np.sin(a)[:, None] * frame[:3, 1])
@@ -688,9 +818,11 @@ def _hole_depths(skin: _Skin, laid: _Seats) -> tuple[np.ndarray, np.ndarray]:
 
 def _cutters(laid: _Seats, depth, clearance: float = 1.0) -> list:
     """clearance: mm cut free over the seat's floor; 0 cuts only the cone and the hole."""
-    return [seats.place(seats._cached('seat_cutter', float(d), round(float(h), 2), seats.RULES['hole_ratio'], clearance,
-                                      seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS), f)
-            for d, h, f in zip(laid.d, depth, laid.frames)]
+    cuts = [seats._cached('seat_cutter', float(d), round(float(h), 2), seats.RULES['hole_ratio'], clearance,
+                          seats.RULES['cone_half_angle_deg'], tess=seats.MELEE_TESS) for d, h in zip(laid.d, depth)]
+    # these stones sit under the plane, unlike a seat_only seat's: the record says so (bench.gem_fit)
+    return [seats.place(seats.tag_seat(c, 'pave', 'round', float(d), float(d)), f)
+            for c, d, f in zip(cuts, laid.d, laid.frames)]
 
 
 # ---------------------------------------------------------------- beads
@@ -801,10 +933,16 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
             held[s].append(turn[best][at[best] == s][0])
             mine = at == s
             past = np.abs(np.angle(np.exp(1j * (turn[mine][:, None] - np.array(held[s])[None])))).min(1)
-            enough = _apart(held[s]) >= BEADS
+            enough = _apart(held[s]) >= BEADS and not _one_sided(held[s])
             use[mine] = np.where(holds[mine] & (past > BEAD_TURN) & (not enough), first[s] * np.minimum(past / (2 * np.pi / 3), 1), 0)
     c = np.array(chosen, int)
-    return _Beads(p[c], n[c], size[c], big[c]), np.array([_apart(h) for h in held])
+    # a stone open over more than the gate's share of its round is short, however many beads stand on the other side
+    count = [min(_apart(h), BEADS - 1) if _one_sided(h) else _apart(h) for h in held]
+    return _Beads(p[c], n[c], size[c], big[c]), np.array(count)
+
+
+def _one_sided(turns) -> bool:
+    return not turns or quality.max_angular_gap(np.array(turns)) > quality.STONE['hold_gap_deg']
 
 
 def _apart(turns) -> int:
@@ -969,7 +1107,8 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     exact faces inside raised frames give 0.45, so that the frame's step does not tilt the stones.
     leave_out: a stone that fewer than BEADS hold on the finished metal (a wall of the form took a bead's place) is not
     set, and the report counts it in `left_out_unheld`; False reports it as a problem.
-    fill: False sets only the stones given, none in the places left open: rows that stay even, one size."""
+    fill: False sets only the stones given, none in the places left open: rows that stay even, one size.
+    report['added'] names every stone set that was not clicked (place, size, field, why); `added_count` counts them."""
     if not GAP_RANGE_MM[0] <= gap_mm <= GAP_RANGE_MM[1]:
         raise ValueError(f'gap_mm={gap_mm}: stones on a sculpted skin stand {GAP_RANGE_MM[0]} to {GAP_RANGE_MM[1]} mm apart')
     if grains not in (False, True, 'round'):
@@ -978,11 +1117,12 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     skin = _Skin(clay, fields, free, mirror, gap_mm)
     first = _bed(skin, fields)
     hanging = _over_outline(skin, first)
-    bed = _thin_out(skin, first, fields)
+    bed = _lay_as_clicked(skin, first, fields)
     no_room = first.home[cKDTree(bed.home).query(first.home)[0] > 1e-6] if len(bed) else first.home
     bed, thin = _keep_off_thin(skin, bed, fields, normal_mm)
     laid_first = len(_whole(skin, bed.p, bed.d, bed.mid)[0])
-    bed, thin_fillers = _keep_off_thin(skin, _fill(skin, bed, fields) if fill else bed, fields, normal_mm)
+    bed, crowded = _open_gaps(skin, _fill(skin, bed, fields) if fill else bed, fields, normal_mm)
+    bed, thin_fillers = _keep_off_thin(skin, bed, fields, normal_mm)      # takes stones off or makes them smaller: gaps only grow
     laid = _seats(skin, bed, normal_mm)
     laid, beads, left_out = _hold_all(skin, laid, grains == 'round', bead_over_mm)
     if metal is None:
@@ -998,8 +1138,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
         man = m3d.Manifold.batch_boolean([solid] + cutters, m3d.OpType.Subtract)
         if not leave_out:
             break
-        tried = [export.Stone('round', (float(d),), tuple(p - SEAT_UNDER_MM * n), tuple(n), 'pave')
-                 for p, n, d in zip(laid.p, laid.n, laid.d)]
+        tried = _set_stones(laid)
         pins = _bead_solids(beads, bead_over_mm) - m3d.Manifold.batch_boolean(_cutters(laid, depth, 0.0), m3d.OpType.Add)
         held = held_beads(_largest(man + pins), tried) >= BEADS
         if held.all():
@@ -1016,20 +1155,25 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
     parts = [pins, man]
     del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
-    man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
-    stones = [export.Stone('round', (float(d),), tuple(p - SEAT_UNDER_MM * n), tuple(n), 'pave',
-                           material=str(m)) for p, n, d, m in zip(laid.p, laid.n, laid.d, laid.material)]
+    man, ours, elsewhere = _mend(seats.one_casting(parts.pop() + parts.pop(), 'pave: the two halves'), cutters, skin, order)
+    stones = _set_stones(laid)
+    lost, resized = _against_clicks(fields, first, bed, laid)
+    if lost:                                            # on the stones themselves, so that the sign-off fails the piece
+        stones = [replace(s, extra={**s.extra, 'photo_problems': tuple(lost)}) for s in stones]
     gaps = _girdle_gaps(laid)
+    added = _added(skin, fields, first, bed, laid)
     report = {'stones': len(stones), 'laid_as_seen': laid_first, 'left_out_no_room': no_room.round(2).tolist(),
               'clicked_over_the_outline': hanging,
+              'added': added, 'added_count': len(added),
               'left_out_unheld': left_out, 'left_out_thin': [c for c in thin if not c['now']],
+              'changed_for_gap': crowded, 'resized': resized,
               'smaller_for_metal': [c for c in thin + thin_fillers if c['now']],
               'sizes': {float(k): int(v) for k, v in zip(*np.unique(laid.d, return_counts=True))},
               'beads': len(beads.p), 'grains': len(at), 'open_holes': int(through.sum()), 'blind_holes': int((~through).sum()),
               'cover': round(float((np.pi / 4 * laid.d ** 2).sum()) / skin.area, 3), 'region_mm2': round(skin.area, 1),
               'girdle_gap_mm': dict(zip(('least', 'median', 'p90'), np.percentile(gaps, (0, 50, 90)).round(3).tolist())),
               'crevices_elsewhere': elsewhere}
-    report['problems'] = check(man, stones, gaps, skin.least_gap) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
+    report['problems'] = lost + check(man, stones) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
     report['problems'] += [f'crevice {g["mm"]} mm at {g["at"]}, outside the fields: widen it, or crevices.close fills it'
                            for g in elsewhere]
     report['problems'] += [f'grain lost at {q}' for q in _lost(man, at, way, over)]
@@ -1065,13 +1209,11 @@ def held_beads(man: m3d.Manifold, stones) -> np.ndarray:
     return count
 
 
-def check(man: m3d.Manifold, stones, gaps=None, least_gap_mm: float = GAP_MM - GAP_LOST_MM) -> list[str]:
+def check(man: m3d.Manifold, stones) -> list[str]:
     """The rules once more, on the finished metal. Crevices are `machines.too_fine`'s."""
     out = [] if len(man.decompose()) == 1 else ['the metal is in more than one body']
     out += quality.stone_checks(man, stones)['problems']
     count = held_beads(man, stones)
     out += [f'stone {i} ({stones[i].dims[0]} mm) at {np.round(stones[i].position, 2).tolist()}: {count[i]} beads hold it, '
             f'{BEADS} are needed' for i in np.flatnonzero(count < BEADS)]
-    if gaps is not None and gaps.min() < least_gap_mm - .02:
-        out.append(f'two girdles are {gaps.min():.3f} mm apart')
-    return out
+    return out + stone_gap.problems(stones)[0]

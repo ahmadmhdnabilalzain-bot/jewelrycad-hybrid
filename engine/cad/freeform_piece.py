@@ -2,7 +2,7 @@
 `missing`, a PlanGap, a kind with no builder), the piece is built from the 3D sketch with exact CAD on top, so the job
 never stops and nothing is left out without a word.
 
-    asm, rep, mesh = build_piece(spec, sketch, id_mm=17.3, karat=18, intent=design_intent_dict_or_None)
+    asm, rep, mesh, placed = build_piece(spec, sketch, id_mm=17.3, karat=18, intent=design_intent_dict_or_None)
 
 On top of the body: the finger hole at the ordered size, a real seat for every stone of the reading (claws, bezel or
 beads, engine/seats.py through cad/freeform_function.py), a bail or post pad on a pendant or an earring. The result is
@@ -153,13 +153,18 @@ def is_gap(records: list) -> bool:
     return last is not None and "PlanGap" in str(last.get("report"))
 
 
+def pads_for(category: str) -> list[Pad]:
+    """The exact attachment a piece of this kind is worn by."""
+    if category in PENDANT_KINDS:
+        return [Pad("bail")]
+    if category == "earring":
+        return [Pad("post", direction=(0.0, 0.0, -1.0), diameter_mm=1.6)]
+    return []
+
+
 def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int, framed: bool = False) -> Request:
     category = spec.piece.category
-    pads = []
-    if category in PENDANT_KINDS:
-        pads = [Pad("bail")]
-    elif category == "earring":
-        pads = [Pad("post", direction=(0.0, 0.0, -1.0), diameter_mm=1.6)]
+    pads = pads_for(category)
     pair = 2 if category == "earring" and spec.view.copies >= 2 else 1
     return Request(part=category, kind=category, size_mm=size_mm, pads=pads, bodies=pair,
                    finger_hole=FingerHole(id_mm) if id_mm else None,  # an open shank is still worn: a real gap is refused
@@ -167,18 +172,42 @@ def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int, fr
 
 
 def _claims(spec, mesh: trimesh.Trimesh, stones: list, sketch: trimesh.Trimesh) -> tuple[list[str], dict]:
-    """The reading's shape fields the built solid carries: every field but the findings, when the content check's own
-    measurements of the metal pass (fine work, motif, as much head as the sketch)."""
+    """The reading's fields something measured on the built solid: the shank and head (their shape is the sketch's,
+    when the built head carries as much surface as the sketch's), fine work and a library motif (content's density
+    bars), pavé (the stone count), openwork (holes through the metal). Enamel, texture, a custom motif and every
+    other technique have no measure here, so nothing claims them and the content gate reports them not built."""
     from cad import content
     rep = content.check(mesh, stones, spec, sketch=sketch)
-    shape_ok = not [f for f in rep.get("failing", []) if f != "stones"]
-    keys = [a.key for a in coverage.asks(spec) if not a.key.startswith(("finding:", "part:"))] if shape_ok else []
-    return sorted(keys), {"content_pass": rep.get("pass"), "failing": rep.get("failing", [])}
+    failed = rep.get("failing", [])
+
+    def passed(grade: str, failure: str) -> bool:
+        return grade in rep["grades"] and not any(f.startswith(failure) for f in failed)
+
+    bodies = mesh.split(only_watertight=False)
+    holes = sum((2 - b.euler_number) // 2 for b in bodies)
+    measured = set()
+    for ask in coverage.asks(spec):
+        key = ask.key
+        if key.startswith(("shank.", "head.")):
+            ok = not any(f.startswith("head surface") for f in failed)
+        elif key == "openwork":
+            ok = holes > (1 if spec.piece.category == "ring" else 0)  # a ring's finger hole is not openwork
+        elif key in ("technique:pave", "technique:micro_pave"):
+            ok = bool(rep["needs"]["stones"]["pave"]) and passed("stones", "pavé")
+        elif key.startswith("technique:") and ask.what in rep["needs"]["fine"]:
+            ok = passed("fine", "fine metal")
+        elif key.startswith("motif:") and not ask.what.startswith("custom:"):
+            ok = passed("motif", "motif (")
+        else:
+            ok = False
+        if ok:
+            measured.add(key)
+    return sorted(measured), {"content_pass": rep.get("pass"), "failing": failed}
 
 
 def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, size_mm: float | None = None,
                 karat: int = 18, intent: dict | None = None, fit_stones: list = (), order: dict | None = None,
-                framed: bool = False) -> tuple[Assembly, dict, trimesh.Trimesh]:
+                framed: bool = False) -> tuple[Assembly, dict, trimesh.Trimesh, trimesh.Trimesh]:
     """The whole piece as one general body with its exact CAD (module docstring)."""
     if sketch is None:
         raise FreeformError("piece", spec.piece.category, "no 3D sketch to build from (no paid call is made here)")
@@ -206,26 +235,26 @@ def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, si
            "general": general, "category": spec.piece.category, "cast_bodies": result.report["bodies"],
            "stone_places": {f"stones[{i}]": v for i, v in places.items()}, "content": content_rep,
            "freeform": result.report, "seconds": result.report["seconds"]}
-    return asm, rep, result.mesh
+    return asm, rep, result.mesh, result.placed
 
 
 def step_general_body(spec, sketch, intent: dict | None, fit, id_mm: float | None, karat: str, order: dict,
                       material) -> tuple:
-    """The job's step (engine/job.py cad_geometry): (mesh, gems, claims), report. material(colour) -> the render
+    """The job's step (engine/job.py cad_geometry): (mesh, gems, claims, placed sketch), report. material(colour) -> the render
     material of a stone of that colour, as for an exact build (job.gem_material)."""
     if spec is None or sketch is None:
         missing = "the reading" if spec is None else "a 3D sketch"
         raise FreeformError("piece", "job", f"the general body needs {missing}")
-    mesh, placed, rep = isolated(spec, sketch, id_mm=id_mm, karat=int(str(karat).rstrip("k")), intent=intent,
+    mesh, sketch_placed, stones, rep = isolated(spec, sketch, id_mm=id_mm, karat=int(str(karat).rstrip("k")), intent=intent,
                                  fit_stones=list(getattr(fit, "stones", None) or []), order=order,
                                  framed=fit is not None)  # cad.fit hands the job its sketch framed and sized
     groups = [spec.stones[int(k[7:-1])] for k in rep["stone_places"]]
     colours = [g.colour for g in groups for _ in range(g.count)]
     gems = []
-    for s, colour in zip(placed, colours):
+    for s, colour in zip(stones, colours):
         s.material = material(colour)
         gems.append(s.to_export())
-    return (mesh, gems, rep["claims"]), {**rep, "faces": len(mesh.faces), "watertight": bool(mesh.is_watertight),
+    return (mesh, gems, rep["claims"], sketch_placed), {**rep, "faces": len(mesh.faces), "watertight": bool(mesh.is_watertight),
                                          "volume_mm3": round(float(mesh.volume), 2),
                                          "verdict": "warn"}  # named in the report: built by the general path
 
@@ -233,8 +262,8 @@ def step_general_body(spec, sketch, intent: dict | None, fit, id_mm: float | Non
 # --- in a process of its own -------------------------------------------------------------------------------------
 
 def isolated(spec, sketch: trimesh.Trimesh, limit_s: float = BUILD_LIMIT_S, **options
-             ) -> tuple[trimesh.Trimesh, list, dict]:
-    """(metal mesh, StonePlacements, report) of `build_piece`, built in a child process."""
+             ) -> tuple[trimesh.Trimesh, trimesh.Trimesh, list, dict]:
+    """(metal mesh, placed sketch, StonePlacements, report) of `build_piece`, built in a child process."""
     with tempfile.TemporaryDirectory(prefix="general_body_") as tmp:
         out = Path(tmp)
         # pickle only between this process and its own child, in a private temporary folder (as cad/isolate.py)
@@ -255,7 +284,8 @@ def isolated(spec, sketch: trimesh.Trimesh, limit_s: float = BUILD_LIMIT_S, **op
             raise FreeformError("piece", spec.piece.category, f"the build crashed ({how})")
         z = np.load(out / "mesh.npz")
         mesh = trimesh.Trimesh(z["vertices"], z["faces"], process=False)
-        return mesh, *pickle.loads((out / "piece.pkl").read_bytes())
+        placed = trimesh.Trimesh(z["placed_vertices"], z["placed_faces"], process=False)
+        return mesh, placed, *pickle.loads((out / "piece.pkl").read_bytes())
 
 
 def _child(folder: str) -> None:
@@ -264,12 +294,13 @@ def _child(folder: str) -> None:
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="cad step: %(message)s")
     try:
         spec, vertices, faces, options = pickle.loads((out / "input.pkl").read_bytes())
-        asm, rep, mesh = build_piece(from_dict(spec), trimesh.Trimesh(vertices, faces, process=False), **options)
+        asm, rep, mesh, placed = build_piece(from_dict(spec), trimesh.Trimesh(vertices, faces, process=False), **options)
     except Exception as e:  # noqa: BLE001 - every failure crosses the process border by name
         logging.exception("failed")
         (out / "failed.json").write_text(json.dumps({"type": type(e).__name__, "message": str(e)}))
         sys.exit(1)
-    np.savez(out / "mesh.npz", vertices=mesh.vertices, faces=mesh.faces)
+    np.savez(out / "mesh.npz", vertices=mesh.vertices, faces=mesh.faces, placed_vertices=placed.vertices,
+             placed_faces=placed.faces)
     (out / "piece.pkl").write_bytes(pickle.dumps((asm.stones(), rep)))
 
 

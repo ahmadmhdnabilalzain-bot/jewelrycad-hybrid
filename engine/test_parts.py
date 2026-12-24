@@ -233,16 +233,16 @@ def test_drop_stones_sit_in_their_seats():
     import final_check as FC
     for shape, length, karat in (("round", 1.5, 18), ("round", 2.4, 22), ("pear", 3.0, 18), ("pear", 6.0, 14),
                                  ("marquise", 4.0, 18), ("oval", 5.0, 18), ("cushion", 4.0, 18),
-                                 ("emerald", 5.0, 18), ("cabochon", 4.0, 18)):
+                                 ("emerald", 5.0, 18), ("cabochon", 4.0, 18), ("trillion", 4.0, 18), ("trillion", 8.0, 18)):
         part = PT.drop(shape, length, karat=karat)
         bad = [x for x in FC._seated(S.manifold_to_trimesh(part.man), part.stones) if x.status != FC.PASS]
         assert not bad and len(PT.solid_bodies(part.man)) == 1, (shape, length, karat, [x.line() for x in bad])
     try:
-        PT.drop("trillion", 4.0)
+        PT.drop("kite", 4.0)
     except ValueError as e:
-        assert "trillion" in str(e) and "4" in str(e), e
+        assert "kite" in str(e) and "4" in str(e), e
     else:
-        raise AssertionError("a trillion drop was built with no seat")
+        raise AssertionError("a kite drop was built with no seat")
 
 
 def test_recorded_pair():
@@ -456,7 +456,17 @@ def test_drop_stones_leave_the_head_reading():
     assert [g.role for g in PT.head_reading(spec, None, None, graph, 2)[0].stones] == ['melee', 'eye', 'accent']
 
 
+def test_pave_drop_holds_every_stone():
+    """A narrow outline keeps the beads of one side only: a border stone still takes metal on its open side."""
+    from cad import quality as Q
+    for shape in ('pear', 'marquise', 'oval'):
+        part = PT.pave_drop(shape)
+        g = Q.stone_checks(part.man, part.stones, expected=len(part.stones))
+        assert g['pass'], (shape, g['problems'])
+
+
 def main():
+    test_pave_drop_holds_every_stone()
     test_plain_bar_is_closed()
     test_top_eye_on_notched_tops()
     test_refusals_name_step_and_part()

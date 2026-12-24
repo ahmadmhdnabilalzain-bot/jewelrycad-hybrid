@@ -1,0 +1,184 @@
+slice: 08_seats_pave
+files_read: 40   # the slice's 40 engine/ files; probes ran from the session scratchpad, not committed
+not_read: []
+missing: |
+  Biggest first. No invisible or mystery setting, and no flush/gypsy or illusion builder.
+  No briolette, kite, half-moon, trapezoid or hexagon cut anywhere in export.CUTS or seats.
+  A trillion has a stone (export) and claw/bezel heads (cad/heads.py) but no seats.fancy_seat, so no job-path or plate seat.
+  Prong, cluster, halo, channel, bar and tension heads in seats.py take round stones only.
+  No cast-in-place pave on the job path (SP-02). No one gap/held check shared by both pave paths (SP-03, SP-09).
+  A drilled pearl on a peg exists (bench/pearls.py); HANDOVER's "no seat for pearl" is out of date.
+findings:
+  - id: SP-01
+    severity: P0
+    state: CONFIRMED
+    title: Inlay prong settings put the claws in the wrong places on fancy cuts, leaving princess corners and heart and trillion points bare.
+    where: engine/inlays.py:1197
+    evidence: |
+      stone_setting() on a prong stone, prong-centre distance to each corner/point (claw diameter 0.85-1.07):
+      princess 5x5 [2.41, 2.41, 2.41, 2.41]; heart 6x6 [3.04]; trillion 6x6 [2.33] (its apex); pear 8x5 [0.5].
+      The princess claws sit mid-side at (2.7,0.1), (-0.1,2.7), (0.1,-2.7), (-2.7,-0.1).
+      The code indexes the outline as if point i lay at polar angle 2*pi*i/n, which export._outline does not do.
+    effect: A file with unguarded points and corners; the stone's weakest places are unprotected and it can turn or chip.
+    fix: Pick outline points by their real polar angle (np.arctan2) and name corner/point angles per cut; test that every point of pear, marquise, heart, trillion and every princess corner has a claw over it.
+    minutes_saved: 0
+    effort: S
+  - id: SP-02
+    severity: P0
+    state: CONFIRMED
+    title: The job path's pave is reported as cast in place while its geometry is the setter-set one.
+    where: engine/complex_seats.py:376
+    evidence: |
+      construction_rules('cz','round',1.2,18,'pave') -> cast_in_place True, seat_fit 0.03.
+      surface_pave() has no cast_in_place or seat_fit parameter; pave_settings passes neither; rows report r["cast_in_place"] (complex_seats.py:1357).
+      Probe with the policy's other kwargs on a dome: 122 stones, all 122 have over 1 % of the stone body inside metal (median 1.8 %, max 3.6 %).
+      test_seats_policy.py demands under 1e-4 mm3 for cast-in-place pave from seats.pave_field.
+    effect: The factory is told to set stones in the wax or resin in seats that do not take them, with girdle gaps of 0.02 where the rule says 0.10.
+    fix: Either give surface_pave the cast-in-place mode, or force cast_in_place False for surface_pave rows and the sheet; test the row against the geometry.
+    minutes_saved: 0
+    effort: M
+  - id: SP-03
+    severity: P1
+    state: CONFIRMED
+    title: surface_pave lays girdles closer than the sign-off floor on a convex form, and its own overlap check reports none.
+    where: engine/surface_pave.py:942
+    evidence: |
+      test_surface_pave.dome() (R 7), skin 0.8, pitch seats.pave_pitch(d):
+      d 1.0: 199 stones; bench.stone_gap min 0.017 mm, 347 pairs under the 0.05 floor.
+      d 1.5: 80 stones; min 0.000 (touching, solid overlap under 0.0001 mm3), 119 pairs under 0.05.
+      girdle_clashes(gap=0) on both: 0. It samples the ring at girdle top, the widest radius; SURFACE_RULES girdle_gap_min is 0.02.
+      stone_gap is imported by bench/pave.py, checklist.py, quick_check.py, and not by complex_seats.py or job.py.
+    effect: Job-path pave ships stones that touch (they chip in setting and wear); the bench sign-off would refuse the same lay.
+    fix: Test girdle clashes over the whole girdle band with stone_gap.FLOOR_MM, or call stone_gap.problems in complex_seats.measure; test on the dome above.
+    minutes_saved: 0
+    effort: M
+  - id: SP-04
+    severity: P1
+    state: CONFIRMED
+    title: The count refit cuts any pave stone over 2.7 mm down to 2.0 mm, whichever way the count is off.
+    where: engine/complex_seats.py:987
+    evidence: |
+      fit_count({'count':20,'width_mm':3.0}, placed, photo_mm=3.0): placed 14 -> 2.0, placed 30 -> 2.0.
+      lo = max(0.8, 0.75*photo) = 2.25 is above hi = min(2.0, 1.35*photo) = 2.0. With 30 placed, stones should grow.
+    effect: A field of 3 mm stones is rebuilt at 2 mm (another piece), kept when its count lands nearer (complex_seats.py:1339-1346).
+    fix: Return None when lo > hi, or cap hi at the melee table's top and never cross the photo size against the count's direction; test the two calls above.
+    minutes_saved: 0
+    effort: S
+  - id: SP-05
+    severity: P1
+    state: CONFIRMED
+    title: There is no seats seat for a trillion, so the job path and seats.fancy_seat cannot set one that the 3DM and cad heads can draw.
+    where: engine/seats.py:764
+    evidence: |
+      Seat-fit probe over export.CUTS: 'trillion NO SEAT: not in seats.FANCY_SHAPES'; the other 13 cuts take their stone at the ordered L x W (diff <= 0.001 mm).
+      cad/heads.py:186 lists trillion claw counts; job.py:1066 seats only shapes in SEATED_SHAPES, and job.py:1008 counts others as round.
+    effect: A trillion on an AI form or a plate gets a stone and no seat.
+    fix: Add trillion to FANCY_SHAPES, stone_outline and PAVILION_REL from export (as heads does); the fit probe becomes its test.
+    minutes_saved: 0
+    effort: M
+  - id: SP-06
+    severity: P2
+    state: CONFIRMED
+    title: The inlay path turns an unknown cut into a round stone and an unknown material into onyx, without saying so.
+    where: engine/inlays.py:1117
+    evidence: |
+      _gem_dims: shape = region.shape if it is in export.CUTS else "round". _stone_type (inlays.py:1091) returns "onyx" for any unknown material.
+      snap_size('hexagon',5,5) -> (5.0, 4.0), the oval table.
+    effect: A hexagon or half-moon comes out as another stone in another size, and nothing in the report asks for a look.
+    fix: Raise or list the stone as not set; test with shape 'hexagon'.
+    minutes_saved: 0
+    effort: S
+  - id: SP-07
+    severity: P2
+    state: CONFIRMED
+    title: Three seat/lattice tests cannot fail on what their names or docstrings claim.
+    where: engine/test_wedge_cut.py:28
+    evidence: |
+      test_seat_takes_the_stone only asserts cutter volume > 0: with the seat made 40 % too narrow it printed PASSED.
+      test_lattice.py:92 allows 0.03 + 0.7 mm for "outer face flush with S (within 0.03)"; infill 0.273 and frame 1.424 are computed and printed, never asserted.
+      test_seat_fit.py takes each outline from seats._section itself (no outline-width error can show) and its FANCY table has no wedge or baguette.
+    effect: The 0.45 mm narrow wedge seat kind of fault can come back with CI green.
+    fix: Compare seat section and export.gem_mesh extents for every cut in export.CUTS; assert the two gauges; tighten the flush bound.
+    minutes_saved: 0
+    effort: S
+  - id: SP-08
+    severity: P2
+    state: CONFIRMED
+    title: surface_pave beads default to the flat-pave height, standing about 0.23 mm too proud on 1.0 mm stones.
+    where: engine/surface_pave.py:1087
+    evidence: |
+      bead_height default RULES['bead_height'] = 0.75; complex_seats passes none. At d 1.0 seats.pave_bead_height gives 0.522, the built report 0.75.
+    effect: Bristly beads over small stones on curved skin; first_round_misses records the same fault (CB01) on the pave tool.
+    fix: Default bead_height to seats.pave_bead_height(stone_d); assert it in test_surface_pave.
+    minutes_saved: 0
+    effort: S
+  - id: SP-09
+    severity: P2
+    state: TRACED
+    title: Pave on curved metal is done twice (surface_pave on the job path, bench/pave on the agent path) with different rules, plus a third layout in pave_dome.
+    where: engine/bench/pave.py:35
+    evidence: |
+      bench/pave imports surface_pave's packing but adds its own checks: stone_gap, crevices, 3 beads, metal behind the seat.
+      surface_pave accepts 2 beads (HELD_BY), gap 0.02; complex_seats never calls stone_gap. pave_dome.py lays its own grid with seats._hex_layout.
+      agent/skills/stones.md sends the agent to bench.pave. No head-to-head build was run.
+    effect: Verdict - the agent should have bench.pave (checked on the finished metal); the job path keeps the weaker rules (SP-02, SP-03, SP-08). bench.pave itself is round only, 0.8-3.0 mm, setter-set.
+    fix: Make bench.pave's checks the one gate both paths call; then retire surface_pave's own seat and bead rules.
+    minutes_saved: 0
+    effort: L
+  - id: SP-10
+    severity: P2
+    state: CONFIRMED
+    title: petals.py (549 lines, set for CB09) has no caller but its own test.
+    where: engine/petals.py:1
+    evidence: |
+      grep for 'import petals|from petals|petals.py' over *.py, *.md, *.yaml, *.yml outside analysis/, petals.py and its test: no hit.
+    effect: A pave builder an agent will not find and that nothing keeps right; its constants are one piece's.
+    fix: Delete it with its test, or name it from agent/skills/petals.md after checking it on a second piece.
+    minutes_saved: 0
+    effort: S
+  - id: SP-11
+    severity: P2
+    state: TRACED
+    title: A failed bore search is swallowed, so pave detection silently stops excluding the finger side.
+    where: engine/seat_detect.py:692
+    evidence: |
+      try: import judge; bore = judge.find_bore(...) / except Exception: bore = None -> return None, the same answer as "no bore".
+    effect: A bug in find_bore can put stones inside a shank with no line in any report.
+    fix: Remove the try (find_bore already returns None for no bore); test that an exception propagates.
+    minutes_saved: 0
+    effort: S
+earlier:
+  DOCS-01: [fixed, "engine/export.py:997 prints the boxed casting block; export.py:1110 puts it in the manifest"]
+  STONES-01: [fixed, "engine/seats.py:178-182 open_depth, used at 302, 325, 747, 915"]
+  DOCS-02: [fixed, "probe: snap_stone('princess',1.5) stays 1.5, calibrated False; engine/recommend.py:161-165"]
+  DOCS-03: [fixed, "probe: seats.prong_diameter(8.5) = seat_rules.prong_diameter(8.5) = 1.2; engine/seats.py:130-132"]
+  JUDGE-03: [fixed, "engine/recommend.py:675-684 scales the family's own 18k value"]
+  JUDGE-04: [fixed, "probe: green garnet cast_in_place False with stone_colour; complex_seats.py:66 passes the colour"]
+  STONES-04: [fixed, "engine/seats.py:476-491 _prong_height"]
+  STONES-05: [partly, "Regions cache engine/complex_seats.py:317; surface_fit.project_all still engine/surface_pave.py:289; not timed"]
+  STONES-06: [partly, "guard rounds still re-pave the field, engine/complex_seats.py:1372-1417; not timed"]
+  STONES-08: [fixed, "engine/complex_seats.py:537-583; engine/seats.py:1001-1007"]
+  STONES-09: [fixed, "engine/job.py:1019 takes 'domes' groups"]
+  KNOWDATA-11: [fixed, "probe: white gold flask (580,650) for 21k sapphire, (510,538) for 14k ruby; stone_policy.py:520"]
+  NOTESB-05: [fixed, "probe: radiant 5.0 -> 7x5; baguette 5.0 -> 10x5 (keeps the width)"]
+  STONES-11: [fixed, "engine/complex_seats.py:382, 1233, 1416"]
+  STONES-14: [fixed, "engine/complex_seats.py:313, 356-368, 1277-1284; test_pave_groups.py"]
+  STONES-15: [fixed, "engine/complex_seats.py:875"]
+  STONES-16: [fixed, "seeded sampling: engine/complex_seats.py:203,229; job.py:629; envelope.py:127,250"]
+  STONES-17: [partly, "halo/channel/bar use MELEE_TESS (seats.py:591-603,666); prong_head seats.py:519,524 and seat_only 716 default"]
+  STONES-20: [fixed, "engine/seat_stones.py:1021-1023 holds the array and compares identity"]
+  STONES-21: [fixed, "engine/seat_detect.py:738 no longer resets view"]
+  STONES-22: [fixed, "engine/seats.py:768-770 PAVILION_REL; fit probe matches export.CUTS"]
+status:  # SP ids of this session; fix 21 and 22 hold none of them
+  SP-01: [fixed, a70a7a8, "engine/test_inlays_claws.py"]
+  SP-02: [fixed, 9fa35d9, "engine/test_pave_groups.py::test_field_says_it_is_set_after_casting"]
+  SP-03: [fixed, 523f5ba, "engine/test_surface_pave.py::girdles_clear_on_a_dome"]
+  SP-04: [fixed, 743a2e3, "engine/test_pave_groups.py::test_count_refit_never_moves_a_stone_against_the_count"]
+  SP-05: [fixed, "5bd0ac0 81e6599 072b2b3", "engine/test_seat_fit.py, engine/test_single_seats.py, engine/test_job.py"]
+  SP-06: [fixed, 12c539e, "engine/test_inlays_claws.py::cuts_are_never_swapped_silently"]
+  SP-07: [fixed, 08460fe, "engine/test_wedge_cut.py, engine/test_lattice.py (wedge checked by narrowing its seat 40 %)"]
+  SP-08: [fixed, 139b9d9, "engine/test_surface_pave.py::girdles_clear_on_a_dome"]
+  SP-09: [fixed, 1f10145f, "engine/test_seat_detect.py, test_pave_groups.py, test_pave_held.py, test_petals.py, test_escalate.py"]
+  SP-10: [fixed, cd9c6fa, "no test: the module and its test are removed"]
+  SP-11: [fixed, 000b054, "engine/test_pave_args.py::test_a_failed_bore_search_is_not_swallowed"]
+  missing: [open, "kite, briolette, invisible setting: no sourced dimensions (knowledge/expert/gems_settings/README.md); refused by name", 0]

@@ -10,7 +10,7 @@ import trimesh
 
 from cad import freeform_piece as P
 from cad.freeform_types import FreeformError
-from design_spec import DesignSpec, Piece, Shank, StoneGroup
+from design_spec import DesignSpec, Head, Piece, Shank, StoneGroup
 
 
 def _ring() -> trimesh.Trimesh:
@@ -46,6 +46,62 @@ def test_takeover_only_on_a_named_gap():
     gap = [{"step": "cad_intent", "report": {}}, {"step": "cad_build", "report": "PlanGap: no builder"}]
     crash = [{"step": "cad_build", "report": "BuildCrash: the CAD kernel crashed"}]
     assert P.is_gap(gap) and not P.is_gap(crash) and not P.is_gap([])
+
+
+def test_only_what_was_measured_is_claimed_as_built():
+    """A plain band with a ball was reported as carrying an owl, openwork, enamel and a hammered texture (FF-01)."""
+    from cad import content
+    ball = trimesh.creation.icosphere(subdivisions=3, radius=2.0)
+    ball.apply_translation((0, 0, 11.0))
+    mesh = trimesh.boolean.union([_ring(), ball], engine="manifold")
+    spec = _spec()
+    spec.shank, spec.head = Shank(style="shank.plain", profile="profile.d_shape"), Head(style="head.figurative")
+    spec.motifs, spec.techniques, spec.openwork = ["custom:owl"], ["enamel.champleve", "texture.hammered"], True
+    claims, _ = P._claims(spec, mesh, [], mesh)
+    assert {"shank.style", "head.style"} <= set(claims), claims  # carried by the sketch
+    unbuilt = {"motif:custom:owl", "openwork", "technique:enamel.champleve", "technique:texture.hammered"}
+    assert not unbuilt & set(claims), claims
+    failing = content.check(mesh, [], spec, claims=claims)["failing"]
+    assert all(any(f.startswith(f"not built: {k}") for f in failing) for k in unbuilt), failing
+
+
+def _through_the_job(spec, order):
+    """job.cad_geometry on a non-ring whose exact CAD stops by name: (what the general body got, cad_info)."""
+    import job
+    placed, got = trimesh.creation.box((4, 4, 4)), {}
+
+    class PlanGap(Exception):
+        pass
+
+    def gap(*a):
+        raise PlanGap("no builder")
+
+    def body(*a):
+        got["order"] = a[6]
+        return (trimesh.creation.box((5, 5, 5)), [], [], placed), {"stone_places": {}}
+
+    keep = job.step_cad_intent, P.step_general_body
+    job.step_cad_intent, P.step_general_body = gap, body
+    try:
+        out = job.cad_geometry(job.Steps(), lambda n, m: m, trimesh.creation.box((1, 1, 1)), spec, {}, "18k", True,
+                               None, None, Path("."), order=order)
+    finally:
+        job.step_cad_intent, P.step_general_body = keep
+    return got, out[5], placed
+
+
+def test_a_non_ring_general_body_is_compared_with_its_placed_sketch():
+    """It was compared with nothing, so a chain built as a solid rod passed (FF-02)."""
+    spec = DesignSpec(piece=Piece(category="pendant", type="pendant.figure"))
+    _, info, placed = _through_the_job(spec, None)
+    assert info["rebuilt_from"] is placed, info["rebuilt_from"]
+
+
+def test_the_order_reaches_the_general_body():
+    """An ordered bracelet length was dropped and every bracelet was built at 65 mm (FF-08)."""
+    spec = DesignSpec(piece=Piece(category="bracelet", type="bracelet.bangle"))
+    got, _, _ = _through_the_job(spec, {"length_mm": 200.0})
+    assert got["order"] == {"length_mm": 200.0}, got
 
 
 def test_no_sketch_stops_by_name():
@@ -111,7 +167,7 @@ def test_a_measured_stone_facing_the_finger_is_laid_on_the_head():
 def test_whole_ring_with_a_stone():
     """The finished solid: closed, one body, the hole at the size, the stone seated, the report naming the path."""
     stone = StoneGroup(role="centre", shape="round", count=1, arrangement="solitaire", setting="bezel", size_rel=0.15)
-    mesh, stones, rep = P.isolated(_spec([stone]), _ring(), id_mm=17.3, karat=18)
+    mesh, _, stones, rep = P.isolated(_spec([stone]), _ring(), id_mm=17.3, karat=18)
     assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1
     assert len(stones) == 1 and rep["stone_places"] == {"stones[0]": "laid on the face"}
     hits, _, _ = mesh.ray.intersects_location([[0, 0, 0]] * 4, [[1, 0, 0], [-1, 0, 0], [0, 0, -1], [0, 0, 1]],

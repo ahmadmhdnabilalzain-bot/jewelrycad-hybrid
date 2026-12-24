@@ -175,6 +175,9 @@ def girdle_top(stone_d: float, pavilion_deg: float = GEM["pavilion_deg"]) -> flo
     return girdle_height(stone_d, "seat", pavilion_deg) + GEM["girdle"] * stone_d
 
 
+HOLE_PAST = 0.02  # a through-hole runs this far past its depth: stopping on the metal's underside leaves a skin
+
+
 def open_depth(depth: float, culet: float) -> float:
     """Depth a seat's hole is cut to: `depth` as asked, but never less than the culet's own depth below the seat
     plane plus the culet clearance. A shorter hole leaves the lower pavilion in solid metal, and the stone rides
@@ -251,7 +254,8 @@ def cq_to_manifold(obj, tol: float = TESS_TOL, ang: float = TESS_ANG) -> m3d.Man
     v, t = shape.tessellate(tol, ang)
     tm = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(t), process=True)
     tm.merge_vertices()
-    return trimesh_to_manifold(tm)
+    man = trimesh_to_manifold(tm)
+    return tag_seat(man, *obj.seat) if hasattr(obj, "seat") else man
 
 
 def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
@@ -260,13 +264,98 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
     man = m3d.Manifold(mesh)
     if man.status() != m3d.Error.NoError:
         raise ValueError(f"mesh is not manifold: {man.status()}")
+    if record := tm.metadata.get("seats"):
+        # a weld through a trimesh keeps the record: it rides beside the new solid, whose geometry is untouched
+        man = man.as_original()
+        CARRIED[man.original_id()] = record
     return man
 
 
+# The seat record: every library seat cutter is tagged where it is made, the mesh kernel carries the tag and the pose
+# through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
+CUTS: dict[int, tuple] = {}
+CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
+SEAT_KINDS = ("round", "pave", "collet", "fancy", "head")
+PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
+def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
+    """extra: a fancy seat's pavilion angle, or a head seat's bur."""
+    cutter = cutter.as_original()
+    CUTS[cutter.original_id()] = (kind, shape, float(L), float(W), tuple(float(v) for v in extra))
+    return cutter
+
+
+def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[tuple, np.ndarray]]:
+    """((kind, shape, L, W, extra), 3x4 pose) of every tagged seat that left a face on this solid."""
+    mesh = man.to_mesh() if mesh is None else mesh
+    ids = np.asarray(mesh.run_original_id)
+    if not len(ids):
+        return []
+    moved = np.asarray(mesh.run_transform, float)
+    # the kernel leaves the transforms out when nothing was moved
+    poses = moved.reshape(len(ids), 4, 3) if moved.size else np.tile(np.eye(4, 3), (len(ids), 1, 1))
+    out = []
+    for tag, moved_by in zip(ids.tolist(), poses):
+        pose = moved_by.T
+        if tag in CUTS:
+            out.append((CUTS[tag], pose))
+        for spec, at in CARRIED.get(tag, ()):
+            out.append((spec, np.column_stack([pose[:, :3] @ at[:, :3], pose[:, :3] @ at[:, 3] + pose[:, 3]])))
+    return out
+
+
+def seat_level(spec: tuple) -> float:
+    """The gem's middle above the seat plane, decided by the kind of seat and never by the record's sender."""
+    kind, shape, L, W, extra = spec
+    if kind == "pave":
+        return -PAVE_UNDER_MM
+    if kind == "head":
+        from cad import heads                                   # heads is built on this module
+        return heads.girdle_z(shape, W) + heads.proportions(shape, W)["girdle"] / 2
+    if kind == "fancy":
+        return girdle_level(shape, W, *extra)
+    return girdle_level("round", W, kind="collet" if kind == "collet" else "seat")
+
+
+@cache
+def seat_body(spec: tuple) -> m3d.Manifold:
+    """The cutter of a record, rebuilt from kind and size alone, without the light hole (not every seat has one)."""
+    kind, shape, L, W, extra = spec
+    if kind == "head":
+        from cad import heads
+        return heads.seat_cutter(shape, L, W, W, **({"bur": extra} if extra else {"hole_ratio": None}))
+    if kind == "fancy":
+        return fancy_seat_cutter(shape, L, W, W, None, pavilion_deg=extra[0])
+    return cq_to_manifold((collet_cutter if kind == "collet" else round_seat_cutter)(
+        W, W, **({} if kind == "collet" else {"hole_ratio": None})))
+
+
+def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
+    """Seat records written as plain data by the sandbox, checked at the edge. They only say where to look."""
+    out = []
+    for row in rows:
+        try:
+            kind, shape, L, W, extra, pose = row
+            L, W, extra = float(L), float(W), tuple(float(v) for v in extra)
+            pose = np.asarray(pose, float)
+            turn = pose[:, :3]
+            sound = (kind in SEAT_KINDS and shape in (*FANCY_SHAPES, "cabochon") and 0 < W <= L <= 40
+                     and len(extra) == {"fancy": 1, "head": len(extra) and 3}.get(kind, 0)
+                     and all(math.isfinite(v) and 0 <= v <= 90 for v in extra)
+                     and pose.shape == (3, 4) and np.isfinite(pose).all()
+                     and np.allclose(turn.T @ turn, np.eye(3), atol=1e-3))            # turned and moved, never scaled
+        except (TypeError, ValueError, IndexError):
+            sound = False
+        if not sound:
+            raise ValueError(f"seat record refused, not a kind, size and pose: {str(row)[:120]}")
+        out.append(((kind, shape, L, W, extra), pose))
+    return out
+
+
 def manifold_to_trimesh(man: m3d.Manifold) -> trimesh.Trimesh:
+    """metadata['seats'] carries the seat record with its own mesh; a later rebuild of the mesh drops it."""
     mesh = man.to_mesh()
     return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts),
-                           process=False)
+                           metadata={"seats": read_seats(man, mesh)}, process=False)
 
 
 def place(man: m3d.Manifold, frame: np.ndarray) -> m3d.Manifold:
@@ -299,9 +388,11 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
     else:
         r_h = hole_ratio * d / 2
         pavilion = max(GEM["pavilion_deg"], 90 - cone_half_angle_deg)
-        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion)))
+        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion))) - HOLE_PAST
         pts += [(r_h, -cd), (r_h, bottom), (0, bottom)]
-    return _revolve(pts)
+    cutter = _revolve(pts)
+    cutter.seat = ("round", "round", d, d)      # read by cq_to_manifold
+    return cutter
 
 
 def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = RULES["cip_fit"],
@@ -322,7 +413,7 @@ def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = R
     crown = crown_height(d, crown_deg)
     r_h = hole_ratio * d / 2
     z_h = zg - (r - r_h) * math.tan(math.radians(pavilion_deg))
-    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg)
+    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg) - HOLE_PAST
     return _revolve([(0, bottom), (r_h, bottom), (r_h, z_h), (r, zg), (r, zc), (rt, zc + crown),
                      (rt, zc + crown + clearance), (0, zc + crown + clearance)])
 
@@ -416,8 +507,10 @@ def collet_cutter(stone_d: float, bore_depth: float, clearance: float = 1.0) -> 
     r_bore = _collet_bore_r(d)
     cd = (d / 2 - r_bore) / math.tan(math.radians(RULES["cone_half_angle_deg"]))
     bottom = -bore_depth
-    return _revolve([(0, clearance), (d / 2, clearance), (d / 2, 0), (r_bore, -cd),
-                     (r_bore, bottom), (0, bottom)])
+    cutter = _revolve([(0, clearance), (d / 2, clearance), (d / 2, 0), (r_bore, -cd),
+                       (r_bore, bottom), (0, bottom)])
+    cutter.seat = ("collet", "round", d, d)      # read by cq_to_manifold
+    return cutter
 
 
 def bead_pin(diameter: float, height: float = RULES["bead_height"],
@@ -761,13 +854,13 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 # Outline in the local XY plane: length L along x, width W along y; pear and heart point to +x
 # (engine/export.py's gem solids use the same frame).
 
-FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
-                "heart", "baguette", "lozenge")
+FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "wedge", "princess", "emerald", "radiant", "asscher",
+                "heart", "baguette", "lozenge", "trillion")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
 # 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43, lozenge 0.36). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
-                "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
-                "baguette": 1.044, "lozenge": 0.835}
+                "cushion": 1.16, "wedge": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
+                "baguette": 1.044, "lozenge": 0.835, "trillion": 0.627}  # trillion: cut_proportions.csv tr_depth_kd
 CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # corner chamfer / W
 GALLERY = {
     # Openings in the basket wall, as a fraction of the stone width; the corner posts between them
@@ -785,12 +878,31 @@ def _ccw(p: np.ndarray) -> np.ndarray:
     return p if area > 0 else p[::-1]
 
 
+WEDGE_TAPER = 0.3  # share of its width that a wedge cut loses from its +x end to its -x end
+
+
+def _taper(u):
+    return 1.0 - WEDGE_TAPER * (1.0 - np.asarray(u, float)) / 2
+
+
+_U = np.linspace(-1.0, 1.0, 4001)
+_WEDGE_WIDEST = float(((1.0 - _U ** 4) ** 0.25 * _taper(_U)).max())  # the cushion's rounded square, once narrowed
+
+
+def wedge_taper(u):
+    """What narrows a cushion outline to the wedge cut at u = x / half-length, so that its widest place is W."""
+    return _taper(u) / _WEDGE_WIDEST
+
+
 def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
     """Girdle outline of a cut, (n, 2) counter-clockwise, centred on its bounding box."""
     if shape not in FANCY_SHAPES:
         raise ValueError(f"unknown cut {shape!r}; known: {FANCY_SHAPES}")
     if shape in ("round", "asscher"):
         L = W
+    if shape == "trillion":  # three bowed sides, a point at +x: the 3DM gem's own outline
+        import export
+        return export._outline(shape, L, W, n)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
     a, b = L / 2, W / 2
@@ -825,9 +937,11 @@ def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
         p = (q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W]
     elif shape == "lozenge":  # a rhombus: its points on the axes, four straight sides between them
         p = np.array([(a, 0.0), (0.0, b), (-a, 0.0), (0.0, -b)])
-    elif shape == "cushion":
+    elif shape in ("cushion", "wedge"):
         e = 0.5
         p = np.c_[a * np.sign(c) * np.abs(c) ** e, b * np.sign(s) * np.abs(s) ** e]
+        if shape == "wedge":  # a cushion narrowed towards -x: the stones of a ring round a centre stone
+            p[:, 1] *= wedge_taper(p[:, 0] / a)
     else:
         k = CORNER_CUT[shape] * W
         poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),
@@ -853,7 +967,7 @@ def fancy_girdle_height(shape: str, W: float, pavilion_deg: float = GEM["pavilio
 
 def seat_levels(shape: str, w: float) -> tuple[float, float]:
     """(girdle top above the seat plane, crown height) of a stone `w` wide; a cut without a pavilion of its own
-    (a cabochon, a trillion) counts as round."""
+    (a cabochon) counts as round."""
     zg = fancy_girdle_height(shape, w) if shape in PAVILION_REL else girdle_height(w)
     return zg + GEM["girdle"] * w, crown_height(w)
 
@@ -894,9 +1008,10 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
         parts.append(m3d.Manifold.extrude(cs, top).translate((0, 0, zg)))
     if hole_ratio is not None:
         h = cs.scale((hole_ratio, hole_ratio))
-        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg)
+        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg) - HOLE_PAST
         parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
-    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    cutter = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    return tag_seat(cutter, "fancy", shape, L, W, (pavilion_deg,))
 
 
 def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: float,
@@ -1557,6 +1672,26 @@ def apply_settings(metal_mesh, settings: list[Setting], max_faces: int | None = 
         import repair  # lazy: repair is heavy and seats is imported by every builder
         man, _ = repair.decimate_clean(man, max_faces)
     return manifold_to_trimesh(man) if is_tm else man
+
+
+# --- one casting ------------------------------------------------------------------------------------
+
+CRUMB_MM3 = 1.0  # a loose piece under this is a cut-off end, not a part of the design (cad.plan.DEBRIS_MM3)
+
+
+def one_casting(man: m3d.Manifold, step: str, refuse: bool = True) -> m3d.Manifold:
+    """The largest body of `man`, for a step that means to leave one casting. Another body of CRUMB_MM3 or more is a
+    part that did not join (rg230 lost its collet so): refused with its volume. refuse=False, for the meshes of an
+    image-to-3D model, drops it and says so."""
+    kept, *rest = sorted(man.decompose(), key=lambda b: -b.volume())
+    lost = [round(b.volume(), 2) for b in rest if b.volume() >= CRUMB_MM3]
+    if lost:
+        said = (f'{step}: keeping the largest body ({kept.volume():.2f} mm3) would drop {len(lost)} more of '
+                f'{", ".join(f"{v:.2f}" for v in lost[:5])} mm3')
+        if refuse:
+            raise ValueError(f'{said}; join them to it')
+        print(said, flush=True)
+    return kept
 
 
 # --- Gem bodies (3DM only) ------------------------------------------------------------------------

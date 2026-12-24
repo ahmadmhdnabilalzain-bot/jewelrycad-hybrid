@@ -1,4 +1,7 @@
 import { StartForm } from "@/components/StartForm";
+import { offeredKinds } from "@/lib/kinds";
+
+export const dynamic = "force-dynamic"; // the kinds on offer are a setting of the running server
 
 export default function Home() {
   return (
@@ -6,8 +9,8 @@ export default function Home() {
       <section className="hero">
         <h1>Turn one jewelry photo into a piece any gold factory can make</h1>
         <p>
-          Upload a photo of a ring, bracelet, necklace or earrings you love. We design it in 3D at your size, show
-          you lifelike pictures, and give you the files a factory needs.
+          Upload a photo of a ring, bracelet, bangle, necklace, pendant or earrings you love. We design it in 3D at your
+          size, show you lifelike pictures, and give you the files a factory needs.
         </p>
         <ul className="steps-strip">
           <li>One photo</li>
@@ -16,7 +19,7 @@ export default function Home() {
           <li>Pay $20 only if you like it</li>
         </ul>
       </section>
-      <StartForm />
+      <StartForm kinds={offeredKinds()} />
     </div>
   );
 }

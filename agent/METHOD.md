@@ -5,16 +5,23 @@ description of the photo, and never from another ring that looks like it.
 
 ## The hour
 
-One finished piece in 60 minutes. Look at the clock at each mark and write the minute in `log.md`
+One finished piece in 60 minutes: the pace to keep. The job is only cut at 3 hours; that is room for a hard piece, not time to fill. Look at the clock at each mark and write the minute in `log.md`
 ([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
 
-| By minute | Must be true | If it is not |
-|---|---|---|
-| 10 | photo read, the per-element questions answered, brief read, camera saved, every element with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
-| 18 | a coarse build (step 0.07) of every element, and the coarse look at it by one fresh reader (below) | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
-| 30 | what the coarse look named is changed in the construction; only then fine detail and casting fixes | keep the worst two changes, name the rest |
-| 35 | first sign-off running, and the three readers packed from the same build | no new detail; finish what is in the build |
-| 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
+**Look after every change**, many small looks and not a few big ones: the live bench ([page](skills/live_bench.md), as the
+agent `bench_look`) puts the piece beside the photo in seconds. Change one thing, look, keep it or take it back. Name the
+parts of `build.py` from the first element on, so that only the changed one is built again.
+
+| By minute | Must be true | Looks by then | If it is not |
+|---|---|---|---|
+| 10 | photo read, the per-element questions answered, brief read, camera saved, every element with its tool | 5: the first parts, `over` | decide hidden sides and open questions yourself, write the decisions, start building |
+| 18 | a coarse build (step 0.07) of every element, each a named part, and the coarse look at it by one fresh reader (below) | 30: each element after each change, its `box`, one free view | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
+| 30 | what the coarse look named is changed in the construction and shown to a new fresh reader (the same look, once more); only then fine detail and casting fixes | 60: `matt` for every depth, `side` and `under` | keep the worst two changes, name the rest |
+| 35 | first sign-off running, and the three readers packed from the same build | 70 | no new detail; finish what is in the build |
+| 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | 100: after each fix, in its `box` | hand over that build with its differences and failures named |
+
+**The first step** (seconds a run): `python -m bench.start <job>` (from `engine/`) writes a first `build.py` on the photo's
+outline and a page of what was read ([how](skills/start.md)).
 
 **The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
 draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
@@ -34,17 +41,20 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 1. The kind of piece, and how it is worn.
 2. Every element, each with a count: stones (cut, setting, how many), wires, leaves, links, texture, findings.
 3. How the elements meet: what lies over what, what grows out of what, where light comes through.
-4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
+4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision. For each
+   element: seen, inferred or guessed; a highlight is not an edge (`design_craft.yaml#reading_a_photo_honestly`).
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
 
 ## 1b. Ask for the brief
 
-Write what you saw as `reading.yaml` (kind, how worn, metal, size, every element with its count, technique and role, and
+Write what you saw as `reading.yaml` (kind, how worn, metal, size, `writing: yes | no | cannot tell` — any letters, name or mark on the piece — every element with its count, technique and role, and
 for each what it is made of, its relief against its width, and what it lies over; format: [`engine/bench/reading.py`](../engine/bench/reading.py)) and get the brief: `python -m bench.brief reading.yaml`
 (as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
 and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
 not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
-repeats the elements you made: the checker refuses a piece that is not what its reading says.
+repeats the elements you made: the checker refuses a piece that is not what its reading says. `Piece.element_metal` carries
+(name, closed mesh) for each copy of each element, its own metal or what an engraving or a hammered skin cut away; an
+element whose solid is not in the finished file is refused by name ([`engine/bench/in_solid.py`](../engine/bench/in_solid.py)).
 
 ## 2. Find the camera
 
@@ -52,6 +62,11 @@ repeats the elements you made: the checker refuses a piece that is not what its 
   `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
 - A flat piece (pendant, earring, brooch): `camera.facing`, or `bench.flat_camera` when it was taken at a slant; scale from a known stone, chain or ordered size.
 - A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
+- No camera yet and a generated form (`bench.fit_photo.auto_camera`): **you** mark 6 or more places, the customer is
+  never asked. Look at two views of the form (`clay.picture`), take places you can name on both (rim corners and tips,
+  where the head meets the band, the band's far left, bottom and far right), over the whole piece and its depth, `clay.pick`
+  them and pass `marks=[(place, photo pixel), ..]`. About 1 to 2 minutes (7 marks on one ring took 1). With the marks it
+  refuses on their miss, not on the outline, which an unfinished form cannot fill; without them it needs 0.95 overlap.
 - Save the camera. Every later comparison uses the same one.
 
 ## 3. Read the sizes
@@ -62,33 +77,61 @@ sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIO
 (`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
 it asks for more, build what the photo shows.
 
-A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
-`over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)).
+A field of small stones (pave): mark every stone by eye with `stones_on_photo.marked` (do not use its automatic finder),
+and look at `over_photo` before you use them. They are the `at` and `seen_mm` of `pave.Field` ([page](skills/stones.md));
+with every stone given, `pave.pave(.., fill=False)`. Never turn a photo away for its stone size: build the sold size
+nearest the marks, ask only "Do you already have the stones?", and list the stones to buy on the sheet ([page](skills/stones.md)).
 
 ## 4. Choose the construction for each element
 
 | It looks like | Build it with |
 |---|---|
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
-| Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
+| Prongs, bezels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`: exact CAD, never traced |
+| A row of large stones on a ring (shared claws, bar) | `engine/cad/row_head.py` ([page](skills/stones.md)) |
+| A channel eternity, full or half (two walls) | `engine/channel_band.py` ([page](skills/stones.md)) |
+| Two heads on the ends of a bypass band (toi et moi) | `engine/cad/end_heads.py` ([page](skills/heads.md)) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
-| Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)) |
+| Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
+| A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
+| A chunky sculpted solid you already hold as a rough 3D form | `bench.general`: the form posed by `clay.fit`, one castable body out ([page](skills/general_body.md)) |
+| Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
+| Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
-| Raised or sunk letters, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
+| A name or a word, any script, raised or engraved, read back from the solid | `bench.words` ([page](skills/relief.md)) |
+| Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
-| Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
+| Engraved lines, hatching, small motifs, milgrain to be read off the photo | `bench.detail` ([page](skills/surface.md)) |
+| Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
+| Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
 | Raised leaves or petals wrapped round a turned form: a collar, a bangle's side, a bail | `bench.wrapped_leaf.leaf(place, Leaf(...))`: midrib, grooves and rim, facets already under the detail bar |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
+| Seeing the piece beside the photo after every change, part by part | `bench.live` ([page](skills/live_bench.md)) |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
 Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.
 
 Rules of construction: the finger hole, stone seats and moving parts are always exact CAD, cut or added last. Settings
 are placed whole, never scaled or bent. All metal is added before anything is cut. Stones are never in the cast STL.
+
+**Old path, not for the workbench.** These `engine/cad` modules serve the old automatic reading-to-ring path. Some heads
+in them are one training piece at its own size: do not take them for your piece.
+
+| Module | What it is fixed to |
+|---|---|
+| `motif_heads` | star, loop, scroll and ginkgo heads at the sizes of rg154, rg190, rg230, rg193 |
+| `eye_head`, `eye_halo` | ring008's eye head, rg168's eye halo |
+| `dome`, `rosette` | TAKIM 6R's oval dome and rosette |
+| `reading_heads`, `clusters`, `side_stones`, `band_field`, `blend` | parts `plan.build` calls from a reading |
+| `intent`, `plan`, `fit`, `coverage`, `content`, `compare`, `categories`, `isolate` | the path itself; of `plan` take only `union` and `to_mesh` |
+| `rows` | where stones of a row sit; it builds no metal |
+
+**Backs and shanks** are a design step like any other: [`skills/back.md`](skills/back.md) (no honeycomb on the finger
+side; what is hollowed, what stays solid, wall gauges). A back left solid under a tall head needs its reason written at
+the hand-over.
 
 ## 5. Build in layers and look after each one
 
@@ -135,13 +178,24 @@ a pass is not a sign-off, and it lists what it left out.
 **The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
 reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
 piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
-**Plan it from the start: every piece above 5 g is delivered in two weights.** `versions` alone only hollows thick backs, and
+**Plan it from the start: every piece is delivered in two weights, small ones too.** `versions` alone only hollows thick backs, and
 "no lighter safe option" means that it found no thick back, not that nothing can come out. Let the script take the wall and
 section as arguments: `build(photo)` with the standard's, `build(photo, light=True)` with the casting floor's (`ask` "minimum
 wall 18k"); the checker calls both, a script of your own `two_versions(piece, out, lighter=build(photo, light=True))`. Thin what nobody sees: the inside of a hollow body, the back of a
-plate, the underside of a band. Below 5 g the tool's reason stands.
+plate, the underside of a band.
 
 ## 7. Hand over
+
+The workshop's `hand_over` is refused, and says what is missing, until: `brief` was called for this `reading.yaml` and the
+skill pages it names were opened; `knows` was called for it and `applied.yaml` names, for every search with answers, one
+answer you opened and what you apply from it (`python -m bench.searches reading.yaml` outside the workshop); `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
+(`bench.sizes`); and there are both weights.
+
+**One size changes, all follows** ([page](skills/resize.md)): the ordered `finger`, `length` and `stone` rows are apart from
+the rows the photo was read at (`photo finger`, `photo stone`), and every other length is worked out from them, never
+typed. A chain's or bracelet's pitch is worked out from the ordered length, never typed. Before you hand over, once:
+`python -m bench.follow build.py photo.png out/`. A size it says does not follow is built anew for that order, never
+scaled; the spec sheet says which.
 
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.
@@ -155,4 +209,4 @@ Claws and beads of stones set after casting are handed over open (`bench.claws`,
 picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
 
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be
-told apart, a stone has no safe seat, or the hour is nearly used. Say which, with the picture.
+told apart, a stone has no safe seat, or the time is nearly used. Say which, with the picture.

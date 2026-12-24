@@ -79,6 +79,25 @@ def test_the_builders_own_lighter_piece_is_signed_like_the_standard(tmp):
     assert none[0] is None and '0.0 %' in none[1]
 
 
+def test_the_reading_brings_the_designers_notes_and_changes_nothing_else(tmp):
+    """bench.standard only tells: with the reading's elements its lines are added to the notes, and that is all."""
+    lattice = [{'name': 'openwork.lattice', 'technique': 'openwork.lattice'}]
+    bare = versions.standard(band(9.9, 2.5), tmp / 'bare')
+    told = versions.standard(band(9.9, 2.5), tmp / 'told', elements=lattice)
+    said = [n for n in told['notes'] if n.startswith('standard:')]
+    assert any('openings_per_cm2' in n for n in said), told['notes']
+    assert not any(n.startswith('standard:') for n in bare['notes']), bare['notes']
+    assert [n for n in told['notes'] if n not in said] == bare['notes']
+    assert (told['castable'], told['failing']) == (bare['castable'], bare['failing'])
+
+
+def test_the_lighter_version_is_told_the_designers_notes_too(tmp):
+    lattice = [{'name': 'openwork.lattice', 'technique': 'openwork.lattice'}]
+    heavy, light = band(10.5, 4.0), band(10.3, 4.0)
+    light_rep, reason = versions.lightweight(heavy, {'castable': True, 'grams': 99.0}, tmp, lighter=light, elements=lattice)
+    assert light_rep and any(n.startswith('standard: ') for n in light_rep['notes']), (light_rep, reason)
+
+
 def test_a_heavy_band_gives_a_lighter_signed_version(tmp):
     piece = band(12.0, 7.0)
     rep = versions.two_versions(piece, tmp)

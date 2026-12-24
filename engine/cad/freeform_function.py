@@ -38,6 +38,9 @@ BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
 BAND_SECTORS = 180
 BAND_MARGIN_MM = 0.2     # the fill under the surface fit stands this much over min_band: the fit moves it less
 BAND_SMOOTH = 7          # sectors the band's width is taken over (median), so the fill's flanks do not step
+SLOT_MM = 0.3            # a break across the band this wide, open to the outside, is a gap of the sketch: left open
+SLOT_DEPTH_MM = 1.5      # ... no metal begins within this beyond min_band there
+ARM_MIN_MM = 0.6         # ... and at least this much band on each side of it (a split shank's arm)
 TUCK_MM = 0.01           # how far inside the body's outline the fill of the band runs
 BAND_GAP_MAX_DEG = 30.0  # a longer arc without metal is not a band that can be completed
 SCOOP_PITCH_MM = 0.1
@@ -291,6 +294,7 @@ def _band_extent(local: m3d.Manifold, radius: float, min_band: float) -> tuple[n
     start = np.maximum(inner, radius)[sector]
     window = (r >= start - 0.5) & (r <= start + min_band)
     extent, outlines = np.full((BAND_SECTORS, 2), np.nan), [None] * BAND_SECTORS
+    breaks = [[] for _ in range(BAND_SECTORS)]
     rz, sector = np.c_[r[window], pts[window, 2]], sector[window]
     order = np.argsort(sector, kind="stable")
     cuts = np.searchsorted(sector[order], np.arange(BAND_SECTORS + 1))
@@ -300,7 +304,68 @@ def _band_extent(local: m3d.Manifold, radius: float, min_band: float) -> tuple[n
             continue
         extent[i] = own[:, 1].min(), own[:, 1].max()
         outlines[i] = own[ConvexHull(own, qhull_options="QJ").vertices]
-    return extent, outlines
+        if inner[i] > radius + min_band:
+            continue  # nothing near the bore here: a break in what the window saw is not one in a band
+        z = np.sort(own[:, 1])
+        breaks[i] = [(z[k], z[k + 1]) for k in np.flatnonzero(np.diff(z) > SLOT_MM)]
+    return extent, outlines, breaks
+
+
+def _under_head(frame: np.ndarray) -> np.ndarray:
+    """Which sectors lie in the upper half of the hoop, towards the head (+Z). None of them for a bore along Z."""
+    down = frame[:3, :3].T @ np.array([0.0, 0.0, -1.0])
+    if np.linalg.norm(down[:2]) < 0.5:
+        return np.zeros(BAND_SECTORS, bool)
+    theta = (np.arange(BAND_SECTORS) + 0.5) * 2 * math.pi / BAND_SECTORS
+    return np.cos(theta - math.atan2(down[1], down[0])) < 0
+
+
+def _hoop_extent(extent: np.ndarray, frame: np.ndarray) -> np.ndarray:
+    """The band's width per sector: the lower half of the hoop (away from the head, +Z) says how wide it is, and a
+    sector of the upper half is never wider than that: under a head, what stands near the bore is the head, not the
+    band. A bore along Z has no lower half and keeps what it measured."""
+    lower = ~_under_head(frame)
+    known = lower & ~np.isnan(extent[:, 0])
+    if not known.any():
+        return extent
+    idx = np.arange(BAND_SECTORS)
+    hoop = np.stack([np.interp(idx, idx[known], extent[known, k], period=BAND_SECTORS) for k in (0, 1)], 1)
+    narrow = np.c_[np.fmax(extent[:, 0], hoop[:, 0]), np.fmin(extent[:, 1], hoop[:, 1])]
+    apart = narrow[:, 1] - narrow[:, 0] < 0.1  # the head stands beside the hoop's plane: the hoop's width
+    narrow[apart] = hoop[apart]
+    return np.where(lower[:, None], extent, narrow)
+
+
+def _open_slots(local, breaks: list, extent: np.ndarray, radius: float, band: float, far: float) -> list[list]:
+    """Per sector, the breaks across the band that are openings of the sketch: inside the band's width, and no metal
+    begins near the bore there (a groove in the inside of a band is not one)."""
+    slots = []
+    for i, found in enumerate(breaks):
+        mid = (i + 0.5) * 2 * math.pi / BAND_SECTORS
+        lo, hi = extent[i]
+        open_ = [(a, b) for a, b in found if a > lo and b < hi and not any(
+            r < radius + band + SLOT_DEPTH_MM for r, _ in _radial_spans(local, mid, float(a + b) / 2, far))]
+        edges = [lo, *[v for slot in open_ for v in slot], hi]
+        slots.append(open_ if all(b - a >= ARM_MIN_MM for a, b in zip(edges[::2], edges[1::2])) else [])
+    return slots
+
+
+def _slot_wedges(slots: list[list], radius: float, top: float) -> list[m3d.Manifold]:
+    """The openings as solids, to be taken out of the fill (never out of the body)."""
+    step = 2 * math.pi / BAND_SECTORS
+    out = []
+    for i, found in enumerate(slots):
+        angles = (i * step - 0.02 * step, (i + 1) * step + 0.02 * step)
+        for lo, hi in found:
+            out.append(m3d.Manifold.hull_points([(r * math.cos(a), r * math.sin(a), z)
+                                                 for r in (radius - 0.5, top) for a in angles for z in (lo, hi)]))
+    return out
+
+
+def _arms(extent: np.ndarray, slots: list) -> list[tuple[float, float]]:
+    """The parts of a band's width that are metal: the width less its openings."""
+    edges = [extent[0], *[v for slot in sorted(slots) for v in slot], extent[1]]
+    return [(float(a), float(b)) for a, b in zip(edges[::2], edges[1::2]) if b - a >= 0.1]
 
 
 def _sleeve_section(outline, extent: np.ndarray, radius: float, r_out: float) -> np.ndarray:
@@ -308,7 +373,7 @@ def _sleeve_section(outline, extent: np.ndarray, radius: float, r_out: float) ->
     (never wider than the band is further out) and the middle half of its width out to r_out."""
     lo, hi = extent
     own = np.empty((0, 2)) if outline is None else outline
-    z = np.r_[own[:, 1], lo, hi] if outline is None else own[:, 1]
+    z = np.r_[own[:, 1], lo, hi]
     down = np.c_[np.full(len(z), radius - 0.1), z]
     mid, quarter = (lo + hi) / 2, (hi - lo) / 4
     return np.r_[own, down, [[r_out, mid - quarter], [r_out, mid + quarter]]]
@@ -423,15 +488,19 @@ def _sleeves(sections: dict[int, tuple], extent, outlines, radius: float) -> lis
     return out
 
 
-def _band_filled(body, hole, band: float) -> tuple[m3d.Manifold, m3d.Manifold, np.ndarray, int]:
-    """(body, the same with its band filled to `band` mm around the hole, the band's axial extent per sector, the
-    sectors filled), both in the bore's frame (axis z). No bore is cut."""
+def _band_filled(body, hole, band: float,
+                 floor: float | None = None) -> tuple[m3d.Manifold, m3d.Manifold, np.ndarray, list, int]:
+    """(body, the same with its band filled to `band` mm around the hole, the band's axial extent per sector, its
+    openings per sector, the sectors filled), both in the bore's frame (axis z). No bore is cut.
+    `floor`: sectors are filled only within BAND_SMOOTH of one that holds less than this (default: every one under
+    `band`), so a band that is nowhere under its floor stays as the sketch has it."""
     radius = hole.id_mm / 2
     frame = S.frame_at(hole.centre, hole.axis)
     local = body.transform(np.linalg.inv(frame)[:3])
     bb = np.asarray(local.bounding_box(), float)
     far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
-    extent, outlines = _band_extent(local, radius, band)
+    extent, outlines, breaks = _band_extent(local, radius, band)
+    extent = _hoop_extent(extent, frame)
     empty = np.isnan(extent[:, 0])
     gap = _longest_run(empty) * 360 / BAND_SECTORS
     if gap > BAND_GAP_MAX_DEG:
@@ -439,26 +508,46 @@ def _band_filled(body, hole, band: float) -> tuple[m3d.Manifold, m3d.Manifold, n
     idx = np.arange(BAND_SECTORS)
     extent = np.stack([np.interp(idx, idx[~empty], extent[~empty, k], period=BAND_SECTORS) for k in (0, 1)], 1)
     extent = ndimage.median_filter(extent, size=(BAND_SMOOTH, 1), mode="wrap")
+    # what stands beside the band (a head's wings) is not in its section: moved into it, it pulls the fill out to it
+    outlines = [None if o is None else o[(o[:, 1] >= extent[i][0] - 0.05) & (o[:, 1] <= extent[i][1] + 0.05)]
+                for i, o in enumerate(outlines)]
+    outlines = [None if o is None or not len(o) else o for o in outlines]
     step = 2 * math.pi / BAND_SECTORS
+    slots = _open_slots(local, breaks, extent, radius, band, far)
     reaches: dict[int, float] = {}
-    for i in range(BAND_SECTORS):
+    head = _under_head(frame)
+    def short(of: float) -> np.ndarray:
+        return np.array([not all(_band_holds(local, (i + 0.5) * step, arm, radius, of, far)
+                                 for arm in _arms(extent[i], slots[i])) for i in range(BAND_SECTORS)])
+
+    wanted = short(band)
+    if floor is not None:  # only near a place under the floor, and running into it, so the fill makes no steps
+        near = short(floor)
+        wanted &= np.any([np.roll(near, k) for k in range(-BAND_SMOOTH, BAND_SMOOTH + 1)], axis=0)
+    for i in np.flatnonzero(wanted):
         mid = (i + 0.5) * step
-        if _band_holds(local, mid, extent[i], radius, band, far):
-            continue
-        spans = _radial_spans(local, mid, float(extent[i].mean()), far)
+        spans = [s for arm in _arms(extent[i], slots[i]) for s in _radial_spans(local, mid, sum(arm) / 2, far)]
         reach = min((a for a, b in spans if b > radius + band), default=0.0)  # a hole wider than the finger
-        reaches[i] = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
+        if any(a <= radius + band for a, _ in spans):
+            reach = 0.0  # the band is here already, only thinner than asked: nothing above it to join
+        if head[i] and reach > radius + band + SLOT_DEPTH_MM:
+            reach = 0.0  # a hollow under the head: the band alone, not a block up to the head's far wall
+        reaches[int(i)] = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
     filled = local
     if reaches:
-        filled = m3d.Manifold.batch_boolean([local, *_sleeves(reaches, extent, outlines, radius)], m3d.OpType.Add)
-    return local, filled, extent, len(reaches)
+        fill = m3d.Manifold.batch_boolean(_sleeves(reaches, extent, outlines, radius), m3d.OpType.Add)
+        wedges = _slot_wedges(slots, radius, radius + band + SLOT_DEPTH_MM)
+        if wedges:
+            fill -= m3d.Manifold.batch_boolean(wedges, m3d.OpType.Add)
+        filled = local + fill
+    return local, filled, extent, slots, len(reaches)
 
 
 def fill_band(body: m3d.Manifold, hole) -> tuple[m3d.Manifold, dict]:
     """The body with the metal its finger band needs, BAND_MARGIN_MM to spare, and no bore yet: what the surface
     step is fitted to, so that the fill's outside and its joint with the body are smoothed with the rest. `apply`
     then cuts the exact bore."""
-    local, filled, _, sectors = _band_filled(body, hole, hole.min_band_mm + BAND_MARGIN_MM)
+    local, filled, _, _, sectors = _band_filled(body, hole, hole.min_band_mm + BAND_MARGIN_MM, floor=hole.min_band_mm)
     info = {"sectors_filled": sectors, "added_mm3": round(filled.volume() - local.volume(), 3)}
     return filled.transform(S.frame_at(hole.centre, hole.axis)[:3]), info
 
@@ -466,13 +555,14 @@ def fill_band(body: m3d.Manifold, hole) -> tuple[m3d.Manifold, dict]:
 def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
     radius, band = hole.id_mm / 2, hole.min_band_mm
     frame = S.frame_at(hole.centre, hole.axis)
-    local, filled, extent, sectors = _band_filled(body, hole, band)
+    local, filled, extent, slots, sectors = _band_filled(body, hole, band)
     bb = np.asarray(local.bounding_box(), float)
     far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
     step = 2 * math.pi / BAND_SECTORS
     out = filled - _bore(filled, np.eye(4), radius)
     bad = [i for i in range(BAND_SECTORS)
-           if not _band_holds(out, (i + 0.5) * step, extent[i], radius, band, far, heights=((0.5, 0.05),))]
+           if not all(_band_holds(out, (i + 0.5) * step, arm, radius, band, far, heights=((0.5, 0.05),))
+                      for arm in _arms(extent[i], slots[i]))]
     if bad:
         raise _fail("finger_hole", f"less than {band} mm of metal stays around the hole in {len(bad)} of "
                                    f"{BAND_SECTORS} sectors (first at {bad[0] * 360 / BAND_SECTORS:.0f} degrees)")

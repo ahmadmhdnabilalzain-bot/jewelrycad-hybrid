@@ -1,0 +1,213 @@
+slice: 01_agent
+files_read: 106
+not_read: []
+dry_run:  # rg230, photo cut back out of its committed sheet.jpg (the museum hosts are blocked); scripted model; real sandbox and checker; 4 cores, idle
+  total_minutes: 5.7  # machinery alone, shortest path, no model time; factory._stones patched in the driver only (AG-02)
+  stages_seconds: {brief: 4.7, ask: 6.6, quick_check: 62, coarse_look: 70, hand_over: 196}
+  hand_over_seconds: {rebuild_standard: 43, sign_off_standard: 26, render_sheet: 48, render_matt: 15, rebuild_light: 38, sign_off_light: 24}
+  not_measured: model and judge time
+  estimate: about 18 of 60 minutes with 4 coarse looks, 5 quick checks and 2 hand-overs on a ring this small
+missing: |
+  1. A measured likeness to the photo. Nothing in the checker compares the build with the photo; two model readings decide alone.
+  2. One end-to-end test of the real checker on a normal order: a piece with stones, a JPG with a background, two weights.
+  3. A cheap fresh reader for one detail. The Method counts on readers the agent cannot call; it has 4 whole-sheet looks.
+  4. A fast preview: every look, check and hand-over builds the piece again from nothing.
+  5. Brooches (and any kind outside the five of the command line).
+findings:
+  - id: AG-01
+    severity: P0
+    state: CONFIRMED
+    title: The lightweight version may be a different piece, and it is delivered without any judge seeing it.
+    where: engine/jeweller/handover.py:240
+    evidence: |
+      build(photo, light=True) returned the bare band (whole scroll removed) with the same order, camera, stones and built names.
+      Result: status delivered, standard 1.282 g, lightweight 0.81 g "built lighter, saved 36.8 %".
+      STL extents standard [19.45 6.53 19.92], lightweight [19.2 1.1 19.2]. _differs (line 297) compares only those declarations.
+    effect: A customer can receive and cast a file that is not the piece in the photo, with a factory page that says it passed.
+    fix: |
+      In _lighter, refuse a builder's version whose silhouettes (photo camera, front, top, side) differ from the accepted standard's,
+      or judge it like the standard. Test: the band-only light build above must be refused.
+    minutes_saved: 0
+    effort: M
+  - id: AG-02
+    severity: P1
+    state: CONFIRMED
+    title: Every piece with a stone crashes the job after it has passed all gates.
+    where: engine/jeweller/factory.py:52
+    evidence: |
+      Real hand_over of rg230 (one stone), both weights signed: factory.py line 84 -> _stones line 52 -> KeyError: 'casting'.
+      engine/bench/checklist.py:180 drops the 'casting' key from the report's stone_plan; factory.py reads plan['casting'].
+      test_jeweller.py passes 17/17 because its pieces have stones=[].
+    effect: No jewelry with stones can be delivered. A restart repeats the same call and the same crash.
+    fix: Keep 'casting' in the report's stone_plan. Test factory.page on a real sign_off of a piece with one stone.
+    minutes_saved: 0
+    effort: S
+  - id: AG-03
+    severity: P1
+    state: CONFIRMED
+    title: With a photo that has a background, a build that passes the agent's own checks fails at hand_over.
+    where: engine/jeweller/handover.py:184
+    evidence: |
+      JPG order: bench/photo.png is RGB; `run bench.cutout photo.png photo.png` makes it RGBA (12 s). hand_over then copies the
+      customer's uncut original back over it, and build(photo) raised "cut the piece out first (engine/preprocess.py)";
+      bench/photo.png was RGB again. The message names a script the agent cannot use; no page says build() gets the uncut photo.
+    effect: The normal customer photo costs at least one failed hand_over (minutes) and can stop the job.
+    fix: |
+      Cut the photo out once in loop.new_job (keep the original beside it) and give agent and checker that same file; refuse the
+      order there if the cut fails. Test: a JPG order through a build that calls camera.photo_mask.
+    minutes_saved: 5
+    effort: M
+  - id: AG-04
+    severity: P1
+    state: CONFIRMED
+    title: A brooch cannot be ordered at all.
+    where: engine/jeweller/__main__.py:19
+    evidence: |
+      `python -m jeweller --kind brooch` -> invalid choice: 'brooch' (choose from 'ring', 'bracelet', 'pendant', 'necklace', 'earrings').
+      bench.vocabulary.families() lists brooch and agent/examples/readings/brooch_owl.yaml exists.
+    effect: The target is any jewelry.
+    fix: Add the kind to the command line and give it what the checker needs for it (a pin finding). Test one brooch order.
+    minutes_saved: 0
+    effort: M
+  - id: AG-05
+    severity: P1
+    state: TRACED
+    title: No measurement ever compares the build with the photo; the counts that are checked are both the agent's own.
+    where: engine/jeweller/handover.py:165
+    evidence: |
+      grep for outline/overlap in engine/jeweller, bench/versions.py, coarse_look.py, checklist.py: no silhouette comparison.
+      check() compares order fields, reading.yaml (agent) against Piece.built and photo_stones (agent). The camera is the
+      agent's. The only identity gate is judge() (judge.py), which stops after two agreeing readings.
+    effect: The result's likeness rests on two model opinions; a lenient pair passes a wrong shape, with no number to stop it.
+    fix: |
+      Run bench.look.outline on the accepted camera in the checker; refuse under a floor set on the finished pieces and give the
+      overlay back. Test: a plain band against rg230's photo is refused without a judge call.
+    minutes_saved: 0
+    effort: M
+  - id: AG-06
+    severity: P2
+    state: TRACED
+    title: Any unexpected error in a tool ends the whole job with a traceback and no result.json, and resuming repeats it.
+    where: engine/jeweller/loop.py:157
+    evidence: |
+      run() catches only NoAnswer; Workshop.use catches OSError and UnicodeError. AG-02 showed it: traceback, no result.json,
+      although try_1/standard.json held an accepted standard. The unanswered tool call is replayed from talk.jsonl on restart.
+    effect: One bug anywhere in the checker loses the hour, even with a signed standard version on disk.
+    fix: Catch in run(), log the traceback, write result.json (standard_only when handover.kept()). Test with a raising handover.
+    minutes_saved: 0
+    effort: S
+  - id: AG-07
+    severity: P2
+    state: CONFIRMED
+    title: Workshop tools that the pages say to run crash inside the sandbox.
+    where: engine/jeweller/workshop.py:330
+    evidence: |
+      `run bench.know` -> FileNotFoundError analysis/CONVENTIONS.md; `run bench.brief reading.yaml` -> BrokenRef
+      analysis/CONVENTIONS.md; `run bench.finished` -> FileNotFoundError analysis/bench_complex/selection.json.
+      The sandbox hides analysis/ and agent/pieces; `read` opens both. METHOD.md:43 says run `python -m bench.brief`.
+    effect: An agent that follows the page gets a traceback and may conclude that the knowledge is broken.
+    fix: In _run, answer these three with "use the `ask` / `brief` tool". Test each name.
+    minutes_saved: 1
+    effort: S
+  - id: AG-08
+    severity: P2
+    state: CONFIRMED
+    title: The machinery builds the same piece again for every step and runs the checker's stages one after another.
+    where: engine/jeweller/handover.py:251
+    evidence: |
+      See dry_run. One ring, 1.3 g: the build alone is about 40 s and runs in quick_check, coarse_look, rebuild and light rebuild;
+      hand_over is 196-244 s in two runs. Heavier pieces were not measured.
+    effect: About 18 of 60 minutes (estimate) go to waiting on a small ring, so fewer rounds of correction.
+    fix: Build standard and light in one sandbox process and draw sheet and matt in parallel; print stage times in the tool result.
+    minutes_saved: 3   # estimated, per hand_over
+    effort: M
+  - id: AG-09
+    severity: P2
+    state: TRACED
+    title: A hand_over near the end of the hour is cut off and reported as the script's fault.
+    where: engine/jeweller/workshop.py:291
+    evidence: |
+      program() gives min(asked, deadline - now), at least 1 s, also to the checker's own rebuild; handover.py:259 then says
+      "build.py ran out of time". The hand_over measured here needs 3-4 minutes; no page or tool result says so.
+    effect: A late hand_over is lost and the agent is told to make its build faster.
+    fix: Do not let the job deadline shorten the checker's rebuild, or refuse with the time needed. Test with a near deadline.
+    minutes_saved: 0
+    effort: S
+  - id: AG-10
+    severity: P2
+    state: TRACED
+    title: The Method and skill pages plan around readers and judge packs that the agent has no tool to use.
+    where: agent/METHOD.md:16
+    evidence: |
+      METHOD.md:14-16 and :153 (three readers packed with bench.judging.pack at minute 35), skills/relief.md:94 (a fresh reader
+      per sign), skills/sculpting.md:75. The agent's tools offer only coarse_look (4 per job) and the reader inside hand_over.
+    effect: Time goes into packs that nobody reads, or a step the page calls required is skipped silently.
+    fix: Say in ROLE and METHOD what stands for each reader when the agent works; or give a detail-look tool.
+    minutes_saved: 2   # estimated
+    effort: S
+  - id: AG-11
+    severity: P3
+    state: TRACED
+    title: A job started from the command line can read the finished build script of the very design it is given.
+    where: engine/jeweller/workshop.py:141
+    evidence: |
+      `read agent/pieces/rg230/build.py` returned the file. Job(hide=...) closes it, but __main__.py has no option for hide.
+    effect: A trial run on a known design through the CLI measures copying, not the agent.
+    fix: Add --hide to __main__ and pass it to Job. Test that the read is then refused.
+    minutes_saved: 0
+    effort: S
+  - id: AG-12
+    severity: P2
+    state: CONFIRMED
+    title: A test of this slice fails on the base branch, so the CI shard that holds it cannot be green.
+    where: engine/bench/test_looks.py:171
+    evidence: |
+      PYTHONPATH=engine: test_colours_survive_the_sandbox -> TypeError: unpack() missing 1 required positional argument:
+      'photo_size' (handover.py:81, changed in 19ab577). ci_shards.py runs every engine/bench/test_*.py. The other 30 slice test files passed.
+    effect: A red run that is expected hides the next real failure.
+    fix: Pass the photo's size to unpack in the test.
+    minutes_saved: 0
+    effort: S
+  - id: AG-13
+    severity: P2
+    state: CONFIRMED
+    title: A job or a judgement that a refusal moved to the fallback model reports the primary model.
+    where: engine/jeweller/loop.py:163
+    evidence: |
+      Scripted answer with a fallback block and model claude-opus-5-5: result.json says model claude-opus-5-6 and names no other.
+      model.py:90 drops got['model']. A sticky later turn has no fallback block, so talk.jsonl cannot tell either.
+      Traced: Meter.add reads top-level usage only, so the declined attempts in usage.iterations are not counted in dollars.
+    effect: The exam gates one model; a piece designed or passed by another is indistinguishable from it.
+    fix: |
+      say() returns got['model']; result.json and handover.json list every model that designed and that judged. Test with a
+      fallback answer for each.
+    minutes_saved: 0
+    effort: S
+  - id: AG-14
+    severity: P2
+    state: CONFIRMED
+    title: One unusable answer of the judge or the coarse reader ends the whole job, without asking again.
+    where: engine/jeweller/model.py:88
+    evidence: |
+      Scripted reader: schema_enforcement_failed -> NoAnswer after 1 request; refusal -> the same; max_tokens with only
+      thinking -> StopIteration (judge.py:26); max_tokens in the JSON -> JSONDecodeError. Traced: _answers catches ToolError
+      only, so NoAnswer ends the job (loop.py:157) even from the advisory coarse look, and the other two are a traceback.
+    effect: A passing piece can be lost at the last step; the API says a schema failure can succeed when sent again.
+    fix: |
+      Send the request once more on schema_enforcement_failed or max_tokens, then turn it into a ToolError so the job goes on.
+      Test each stop reason through coarse_look and hand_over.
+    minutes_saved: 0
+    effort: S
+  - id: AG-15
+    severity: P3
+    state: TRACED
+    title: A resumed job builds the system prompt anew from the repository, which edits the history if a page changed.
+    where: engine/jeweller/loop.py:169
+    evidence: |
+      system_prompt() reads METHOD, CHECKLIST, KNOWLEDGE, the skill list and piece.py at each start; talk.jsonl keeps only
+      messages. claude-opus-5-6 rejects replayed thinking after a changed system prompt or tool list (400), not caught.
+    effect: A job resumed after an update of the repository fails on every retry. Within one process the history is append-only.
+    fix: Store the system prompt and tools with the talk and reuse them. Test a resume after a changed page.
+    minutes_saved: 0
+    effort: S
+earlier: {}

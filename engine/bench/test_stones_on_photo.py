@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import dataclasses
 import sys
 from functools import cache
 from pathlib import Path
@@ -25,6 +26,7 @@ from bench.stones_seen import laid_over
 from export import Stone
 
 GOLD, WHITE = np.array([205., 150, 75]), np.array([95., 95, 97])
+ROSE = np.array([222., 178, 162])                             # pale rose gold: Lab chroma 19, GOLD's is 49
 SIDE, PITCH, EDGE = 400, 50, 35
 BEAD = 13                                                     # px, 0.325 mm
 OUTLINE = [(EDGE, EDGE), (SIDE - EDGE, EDGE), (SIDE - EDGE, SIDE - EDGE), (EDGE, SIDE - EDGE)]
@@ -101,12 +103,156 @@ def test_every_stone_and_no_bead():
         assert found.confidence.min() > .6 and found.confidence.max() <= 1, f'{name}: {found.confidence.min():.2f}'
 
 
+def test_a_loose_cluster_on_pale_gold_is_found():
+    """Seven stones with metal round them, as a flower head has. A clear stone stands out from gold by the gold's own
+    colour, so on pale gold the same stones must not count as less of a field."""
+    x, y = _grid()
+    rng = np.random.default_rng(3)
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    places = np.array([(200, 200)] + [(200 + 62 * np.cos(a), 200 + 62 * np.sin(a)) for a in np.arange(6) * np.pi / 3])
+    for at in places:
+        _stone(img, x, y, at, 54, rng)
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == len(places), f'{len(found.pixels)} of {len(places)}, {found.why}'
+    assert _matched(found, places)[0].max() < 3 and abs(np.median(found.seen_px) / 54 - 1) < .12, found.why
+
+
+def test_glints_on_pale_gold_are_no_stones():
+    """Reflections are as white as stones, so reading pale gold more strongly must not make stones of a few of them."""
+    x, y = _grid()
+    rng = np.random.default_rng(2)
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    for _ in range(6):                                  # blown patches with broken light in them
+        cx, cy, a, b = rng.uniform(70, 330), rng.uniform(70, 330), rng.uniform(18, 34), rng.uniform(12, 24)
+        here = np.hypot((x - cx) / a, (y - cy) / b) < 1
+        grain = ndimage.gaussian_filter(rng.uniform(150, 255, x.shape), 2)
+        img[here] = np.clip((grain - grain.mean()) * 8 + 215, 140, 255)[here][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert not len(found.pixels), found.why
+
+
+def _brilliant(img, x, y, at, across, rng, tilt=1.0):
+    """A large stone as a sharp photo shows it: many small facets, each its own grey."""
+    far = np.hypot(x - at[0], (y - at[1]) / tilt) < across / 2
+    seeds = np.array(at) + (rng.uniform(-.5, .5, (int(across ** 2 / 40), 2)) * across)          # as fine as real ones: 0.4 of pixels on an edge
+    _, i = cKDTree(seeds).query(np.stack([x[far], y[far]], 1))
+    img[far] = rng.uniform(150, 255, len(seeds))[i][:, None] * [.97, .99, 1.0]
+
+
+def _lone(places, across, metal=ROSE):
+    x, y = _grid()
+    rng = np.random.default_rng(4)
+    img = np.empty((*x.shape, 3))
+    img[:] = metal * .85
+    for at in places:
+        _brilliant(img, x, y, at, across, rng)
+    return img, x, y
+
+
+def test_one_or_two_lone_stones_are_found_and_sized():
+    for places, across in (([(200, 200)], 90), ([(130, 200), (280, 200)], 80), ([(200, 200)], 220)):
+        found = S.find_stones(_photo(_lone(places, across)[0]), OUTLINE)
+        assert len(found.pixels) == len(places), f'{len(found.pixels)} of {len(places)} at {across} px: {found.why}'
+        assert _matched(found, np.array(places))[0].max() < 4, found.why
+        assert np.abs(found.seen_px / across - 1).max() < .05, f'{found.seen_px.round()} for {across}'
+
+
+def test_a_lone_stone_in_a_white_rim_gets_no_single_size():
+    """A white bezel reads as more of the stone, so a size read by colour is a ceiling and is never handed over alone."""
+    img, x, y = _lone([(200, 200)], 90)
+    out = np.hypot(x - 200, y - 200)
+    img[(out >= 45) & (out < 56)] = (225 - 3 * (out - 45))[(out >= 45) & (out < 56)][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == 1 and 'rim not certain' in found.why, found.why
+    _refuses('rim not certain', lambda: found.seen_mm(CAM, np.zeros((1, 3))))
+
+
+def test_stones_on_white_metal_say_the_rim_is_not_certain():
+    found = S.find_stones(field(WHITE)[0], OUTLINE)
+    assert len(found.pixels) and 'rim not certain' in found.why, found.why
+
+
+def test_a_smooth_bright_oval_on_gold_is_no_stone():
+    x, y = _grid()
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    here = np.hypot((x - 200) / 60, (y - 200) / 42) < 1
+    img[here] = (235 - .3 * np.abs(x - 190))[here][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert not len(found.pixels), found.why
+
+
+def test_a_stone_under_claws_keeps_its_size():
+    """Seven tilted stones with claws over their rims: a disc sits inside them, so the reader gives a range, the disc's
+    size to the one read from the arc that shows, and says so."""
+    places = [(200, 200)] + [(200 + 92 * np.cos(a), 200 + 92 * np.sin(a)) for a in np.arange(6) * np.pi / 3]
+    x, y = _grid()
+    rng = np.random.default_rng(4)
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    for at in places:
+        _brilliant(img, x, y, at, 76, rng, tilt=.7)
+    for px, py in places:
+        for a in np.radians([30, 150, 210, 330]):
+            img[np.hypot(x - px - 38 * np.cos(a), y - py - 38 * .7 * np.sin(a)) < 9] = ROSE       # a prong a quarter of the stone across
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == 7, f'{len(found.pixels)} of 7: {found.why}'
+    low, high = np.median(found.seen_px), np.median(found.upto_px)
+    assert low < 1.05 * 76 and abs(high / 76 - 1) < .05 and 'up to' in found.why, f'{low:.0f} to {high:.0f} px for 76'
+
+
+def test_the_facets_of_one_large_stone_are_not_given_as_stones():
+    """One large brilliant on white metal reads as a scatter of small discs, each a poor match: none is reported."""
+    x, y = _grid()
+    out = np.hypot(x - 200, y - 200)
+    turn = (np.arctan2(y - 200, x - 200) + np.pi) / (2 * np.pi)
+    grey = np.random.default_rng(2).uniform(40, 255, (5, 24))
+    img = np.empty((*x.shape, 3))
+    img[:] = WHITE * .9
+    far = out < 130
+    img[far] = grey[np.minimum((out / 130 * 4).astype(int), 4), (turn * 24).astype(int) % 24][far][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert not len(found.pixels) and 'look yourself' in found.why, f'{len(found.pixels)}: {found.why}'
+
+
+def test_finding_none_never_says_there_are_none():
+    x, y = _grid()
+    plain = np.empty((*x.shape, 3))
+    plain[:] = GOLD
+    plain *= (.8 + .3 * np.sin(x / 60 + y / 90))[..., None]
+    found = S.find_stones(_photo(plain), OUTLINE)
+    assert found.why.startswith('none found, look yourself') and 'no stones' not in found.why, found.why
+
+
 def test_a_tilted_stone_keeps_its_diameter():
     photo, places, size, _ = field(GOLD, tilt=.7)
     found = S.find_stones(photo, OUTLINE)
     far, i = _matched(found, places)
     assert len(found.pixels) == len(places) and far.max() < 4, found.why
     assert abs(np.median(found.seen_px[i] / size) - 1) < .08, 'the long axis is the diameter'
+
+
+def test_rows_with_bare_gold_round_them():
+    """A loose outline takes in bare metal: discs twice as wide as the stones lie over a row and must not win."""
+    across, rng = 36, np.random.default_rng(3)
+    for rows in (1, 3):
+        x, y = _grid()
+        img = np.empty((*x.shape, 3))
+        img[:] = GOLD * .8
+        xs = np.arange(68, 337, across + 3.0)
+        ys = 200 + 80 * (np.arange(rows) - (rows - 1) / 2)
+        places = np.array([(a, b) for b in ys for a in xs])
+        for b in ys:                                   # two shared claws at each junction, above and below the line
+            for a in np.r_[xs[0] - 19.5, xs + 19.5]:
+                for side in (-1, 1):
+                    _bead(img, x, y, (a, b + side * across * .45), across * .3, GOLD)
+        for at in places:
+            _stone(img, x, y, at, across, rng)
+        found = S.find_stones(_photo(img), OUTLINE)
+        assert len(found.pixels) == len(places), f'{rows} rows: {len(found.pixels)} of {len(places)}, {found.why}'
+        assert _matched(found, places)[0].max() < 5 and abs(np.median(found.seen_px) / across - 1) < .15, found.why
 
 
 def test_polished_balls_are_no_stones():
@@ -118,6 +264,7 @@ def test_polished_balls_are_no_stones():
             _bead(img, x, y, (a, b), 40, WHITE * 1.6)
     found = S.find_stones(_photo(img), OUTLINE)
     assert not len(found.pixels) and 'polished' in found.why, found.why
+    assert found.ask == 'polished beads or stones?', found.why
 
 
 def test_too_few_pixels_says_the_number():
@@ -154,6 +301,21 @@ def test_it_feeds_a_pave_field():
     assert np.abs(CAM.project(coat.at)[0] - found.pixels).max() < .1
     assert np.abs(coat.seen_mm[i] / (size / CAM.px_per_mm) - 1).max() < .13
     assert S.over_photo(photo, found, OUTLINE).size == (2 * (SIDE - 2 * EDGE),) * 2
+
+
+def test_stones_marked_by_hand_are_stones_like_any_other():
+    """Where the reader finds none, each stone is marked by the two ends of its long axis on the enlarged photo."""
+    photo = _photo(_lone([(150, 200), (260, 200)], 90, metal=WHITE)[0])
+    big = S.enlarged(photo, OUTLINE)
+    assert max(big.size) >= 1000
+    found = S.marked(photo, OUTLINE, [[(105, 200), (195, 200)], [(260, 155), (260, 245)]])
+    assert np.allclose(found.pixels, [(150, 200), (260, 200)]) and np.allclose(found.seen_px, 90), found.pixels
+    assert found.seen_mm(CAM, np.zeros((2, 3))).shape == (2,) and 'by hand' in found.why
+    assert S.over_photo(photo, found, OUTLINE).getpixel((2 * (150 - EDGE) + 90, 2 * (200 - EDGE))) == (230, 20, 20)
+    _refuses('same stone', lambda: S.marked(photo, OUTLINE, [[(105, 200), (195, 200)], [(110, 205), (190, 205)]]))
+    _refuses('outside the outline', lambda: S.marked(photo, OUTLINE, [[(5, 5), (25, 5)]]))
+    _refuses('two ends', lambda: S.marked(photo, OUTLINE, [(105, 200), (195, 200)]))
+    _refuses('under 3 px', lambda: S.marked(photo, OUTLINE, [[(150, 200), (151, 200)]]))
 
 
 def _refuses(text, call):
@@ -353,6 +515,136 @@ def test_the_comparison_names_what_it_lacks():
     _refuses(f'metal hides all {len(stones)}', lambda: K.built(OUTLINE, lid, stones, CAM))
     _refuses('2 stones in one outline', lambda: _against(places[:2], size[:2]))
     _refuses('not round', lambda: K.built(OUTLINE, PLATE, [Stone('oval', (2., 1.), (0, 0, 0))], CAM))
+
+
+def _across(x, y, d):
+    return [(x - d / 2, y), (x + d / 2, y)]
+
+
+def _marked(ends, px_per_mm=20, table=None, claws='tips', places=None, setting=None):
+    """S.marked on a picture 3x finer than the numbers in the test, so that every stone is large enough to read."""
+    if claws == 'tips':                        # two facing inner claw tips, well inside each girdle: a bound that says nothing
+        claws = [[np.mean(e, 0) + .35 * np.subtract(e[0], e[1]), np.mean(e, 0) - .35 * np.subtract(e[0], e[1])] for e in ends]
+    k = 3
+    photo = np.full((SIDE * k, SIDE * k, 4), 235, np.uint8)
+    big = lambda marks: None if marks is None else [None if m is None else np.multiply(m, k) for m in marks]
+    got = S.marked(photo, np.multiply(OUTLINE, k), big(ends), px_per_mm * k, big(table), big(claws), places, setting)
+    return dataclasses.replace(got, seen_px=got.seen_px / k, range_px=got.range_px / k)
+
+
+def _row(edge, **kw):
+    return _marked([_across(x, 200, edge) for x in (150, 191.5, 233)], **kw)      # 2.0 mm stones, 0.075 mm apart
+
+
+OWN = 'Do you already have the stones? If so, which sizes?'                     # the one question a customer gets
+
+
+def _unreadable(got, i=slice(None)) -> bool:
+    return bool(np.isnan(got.range_px[i]).all() and np.all(got.unsure[i]) and got.doubt == OWN)
+
+
+def _buy(*lines) -> str:
+    return 'stones to buy: ' + '; '.join(f'{n} x {size} mm, chosen by us, read from the photo, range {lo} to {hi} mm'
+                                         for n, size, lo, hi in lines)
+
+
+def test_without_two_facing_claw_tips_no_narrow_range_is_shown():
+    assert _unreadable(_row(41, setting='prong', claws=None))
+    some = _marked([_across(100, 200, 45), _across(300, 200, 45)], setting='prong',
+                   claws=[[(100, 185), (100, 215)], None])
+    assert not np.isnan(some.range_px[0]).any() and np.isnan(some.range_px[1]).all(), some.range_px
+
+
+def test_claws_that_are_not_two_points_are_refused():
+    try:
+        _row(41, setting='prong', claws=[[(0, 0), (1, 1), (2, 2)]] * 3)
+    except ValueError as e:
+        assert 'two facing' in str(e), e
+    else:
+        raise AssertionError('three claw tips were taken')
+
+
+def test_a_bezel_stone_is_listed_as_not_proven_and_the_customer_is_always_asked():
+    got = _row(41, setting='bezel')
+    assert got.doubt == OWN and got.buy == ('stones to buy: 3 stones, size read from the photo, about 2.0 mm, not proven; '
+                                            'measure or confirm before buying'), (got.doubt, got.buy)
+
+
+def test_a_white_seat_read_as_stone_disagrees_with_the_pitch_so_no_size_is_shown_and_the_mark_stands():
+    got = _row(50, setting='prong')                                             # each edge read 25 % wide
+    assert np.allclose(got.seen_px, 50) and _unreadable(got), (got.seen_px, got.doubt)
+
+
+def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
+    got = _row(41, setting='prong')
+    assert np.allclose(got.seen_px, 40) and np.allclose(got.range_px, [41 * .91, 41 * 1.06]), (got.seen_px, got.range_px)
+    assert got.doubt == OWN and got.buy == _buy((3, '2.0', '1.87', '2.17')), (got.doubt, got.buy)
+    assert np.allclose(_row(41, setting='shared_prong').range_px, [41 * .93, 41 * 1.05])
+    for setting in (None, 'pave', 'bead'):                               # not steady from piece to piece, or unmeasured
+        other = _row(41, setting=setting)
+        assert _unreadable(other) and np.allclose(other.seen_px, 40), (setting, other.doubt)
+        assert other.buy == _buy((3, '2.0', '1.57', '2.44')), other.buy
+    try:
+        _row(41, setting='claw')
+    except ValueError as e:
+        assert 'claw' in str(e)
+    else:
+        raise AssertionError('an unknown setting was taken')
+
+
+def test_a_lone_stone_is_held_against_its_table_and_claw_tips():
+    edge = [_across(200, 200, 123)]                                               # 6.15 mm
+    alone = _marked(edge, setting='prong')
+    assert alone.buy == _buy((1, '6.15', '5.6', '6.52')), alone.buy
+    table = _marked(edge, setting='prong', table=[_across(200, 200, 57)])          # says 5.0 mm
+    assert np.allclose(table.seen_px, 123) and _unreadable(table), table.doubt
+    claws = _marked([_across(200, 200, 90)], setting='prong', claws=[_across(200, 200, 96)])
+    assert np.allclose(claws.seen_px, 90) and np.isfinite(claws.range_px).all(), claws.doubt
+
+
+def test_stones_far_apart_or_spaced_are_not_sized_by_their_pitch():
+    for xs in ((100, 250), (150, 206, 262)):                                      # no row; a row 0.8 mm apart
+        got = _marked([_across(x, 200, 40) for x in xs], setting='prong')
+        assert np.allclose(got.seen_px, 40) and np.isfinite(got.range_px).all(), (xs, got.doubt)
+
+
+def test_the_longer_pitch_counts_because_a_tilted_view_only_shortens_it():
+    got = _marked([_across(x, 200, 40) for x in (170, 206, 247.5)])
+    assert np.allclose(got.seen_px[1], 40), got.seen_px
+
+
+def test_the_pitch_is_measured_where_the_stones_sit_not_in_a_tilted_picture():
+    ends = [_across(200, y, 40) for y in (170, 200, 230)]                    # 30 px apart in the picture, seen at a slant
+    flat = _marked(ends, setting='prong')
+    assert np.allclose(flat.seen_px, 40) and _unreadable(flat), (flat.seen_px, flat.doubt)     # the picture's pitch only flags
+    there = _marked(ends, places=[(10, y) for y in (0, 2.075, 4.15)], setting='prong')
+    assert np.allclose(there.seen_px, 40) and np.isfinite(there.range_px).all(), (there.seen_px, there.doubt)
+
+
+def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one_does_not():
+    for edge, want, shown in ((41, 40, True), (43.6, 44, False)):           # 2.05 and 2.18 mm, the pitch says 2.0
+        got = _row(edge, setting='prong')
+        assert np.allclose(got.seen_px, want) and bool(np.isfinite(got.range_px).all()) == shown, (edge, got.seen_px, got.doubt)
+
+
+def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(100, 200, 99), _across(260, 200, 120)], px_per_mm=40, setting='prong',
+                   claws=[_across(100, 200, 70), _across(260, 200, 80)])
+    assert _unreadable(got, 0) and np.allclose(got.range_px[1], [120 * .91, 120 * 1.06]), got.range_px
+    assert np.isclose(got.seen_px[0], 100), got.seen_px          # 2.475 mm: estimated as the sold 2.5
+    assert got.doubt == OWN, got.doubt
+    assert got.buy == _buy((1, '2.5', '1.94', '3.02'), (1, '3.0', '2.73', '3.18')), got.buy
+
+
+def test_how_close_the_camera_must_come_is_said_in_frame_width():
+    assert S.closer(50, 20, 1400) == 'send a closer photo (2.0 times closer: the whole frame at most 35 mm wide)'
+    try:
+        S.closer(120, 20, 1400)
+    except ValueError as e:
+        assert '100 px' in str(e)
+    else:
+        raise AssertionError('a stone large enough needs no closer photo')
 
 
 if __name__ == '__main__':

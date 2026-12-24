@@ -179,7 +179,7 @@ def strip(design: Design) -> Piece:
     closed = box[3] - box[0] + 2 * ends.ring_reach(design.karat) + ends.LOBSTER_MM
     return Piece(design.kind, [("strip", metal)], closed, length, body.stones,
                  hardware=[(f.ring_name, f.ring) for f in fittings],
-                 links=[("strip", f.ring_name) for f in fittings], bought=ends.bought(design.karat), heads=body.heads,
+                 links=[("strip", f.ring_name) for f in fittings], bought=ends.bought(design.karat, design.findings), heads=body.heads,
                  notes=[*_notes(design, body, how), "cast flat: bend to the wrist oval at the bench"])
 
 

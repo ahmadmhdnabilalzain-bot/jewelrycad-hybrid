@@ -1,5 +1,14 @@
 # The knowledge, and how to ask it
 
+**Grades of a figure** (one definition; `knowledge/source_grades.yaml` grades the sites):
+**A** measured by us, a standard, a patent, a textbook, a trade school or a laboratory, the page opened (museum records
+with sizes count as measured). **B** the maker's or caster's own data sheet, opened. **C** everything else, any search
+result not opened included: a range, never a bare figure, and **ask the caster** or **measure** before it decides the build.
+
+**One answer per question.** `knowledge/decisions/` holds the decided figure for what breaks a piece or loses a
+stone; `ask` and `brief` do not show the rows it replaces. A new source that disagrees changes the decision or is listed
+under it, never stands beside it.
+
 **Never answer a trade question from memory.** Ask:
 
     python -m bench.know "bead size for 1.3 mm pavé stones"          (from engine/; as the agent: the `ask` tool)
@@ -39,6 +48,7 @@ a jeweller on the safe side, and write the decision in the notes. An invented so
 | Casting: feeders, flask, resin, shrinkage, defects | `knowledge/expert/metals_casting/` |
 | Sizes and bought parts: rings, wrists, chains, posts, clasps | `knowledge/expert/sizing_findings/` |
 | Names, styles, techniques, proportions | `knowledge/expert/design_vocabulary/` |
+| Composition, carving order and anatomy, lettering, hidden sides, weight, finish | `knowledge/expert/design_vocabulary/design_craft.yaml` |
 | Build recipes per kind of piece, step by step | `knowledge/expert/cad_workflow/` |
 | What designers really do, measured on their files | `analysis/CONVENTIONS.md`, `analysis/pairs/GROUP_*.md` |
 | How the agent works, techniques, mistakes made | `agent/METHOD.md`, `agent/skills/`, `agent/pieces/*/NOTES.md` |

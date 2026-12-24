@@ -1,0 +1,151 @@
+slice: 02_bench_form
+files_read: 74
+not_read: []
+missing: |
+  1. Volume from the photo: nothing fits a form to the silhouette and reports where it still differs; every fit starts from hand clicks.
+  2. No edit of depth or thickness beyond about 0.5 mm, so a rough 3D form with a wrong volume stays wrong.
+  3. A Tripo start (never delivered raw, ledger #59) could replace most volume work of heads/forms/figure: clay.load takes it. Missing: auto
+     pose+camera fit, region scale/depth edit, per-region miss against the photo, cutting stones/heads/shank out for exact CAD.
+  4. Heads cover 5 species, each one piece: no bird, horse, elephant, bull, dog, fish, shell, human face, mask or hand.
+  5. General: clay, warp, wires, rods, straps, plates, prism, pierced, relief, trays, coil, links, closures. One piece or one layout:
+     heads, cluster (1+6 ring), ring_from_rims, heightmap.scales, ENAMEL_HUES. The agent guesses depth, proportions and every near=.
+findings:
+  - id: BF-01
+    severity: P1
+    state: CONFIRMED
+    title: >-
+      An animal head of other proportions than its one reference piece is accepted without a refusal or an outline check.
+    where: engine/bench/heads/rig.py:173
+    evidence: |
+      Probe: all five species, every landmark's pixel stretched 1.5x along one image axis, heads.fit(...). All five "accepted",
+      worst rigid miss panther 21 px (1.1 of 4.8 mm), lion 18 px, ram 59 px (3.0 of 21.8 mm), snake 43 px, dragon 28 px.
+      Only a single bend over FAR_CLICK = 0.35 of the head's length is refused (rig.py:19,192). Bending moves clicked landmarks
+      only; the tables are millimetres of one piece each (ram.py, panther.py docstrings); fit never compares the skin's outline.
+    effect: >-
+      The head comes out as the reference animal pulled at a few points; the volume is wrong and nothing on the way says so.
+    fix: >-
+      In heads.fit report (or refuse above a stated limit) the rigid miss over head length, and give a silhouette overlap of the
+      posed head against the photo mask. Test in bench/test_heads.py with the stretched pixels above.
+    minutes_saved: 0
+    effort: M
+  - id: BF-02
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      Only the panther reads traced lines; lion, ram, snake and dragon accept them and ignore them, and unknown names pass everywhere.
+    where: engine/bench/heads/rig.py:132
+    evidence: |
+      heads.fit(sp, cam, pixels, near, bend=False, lines={'no_such_line': [...], 'slit': [...]}) then heads.head(rig): all five
+      species "accepted bogus+slit lines". grep -c rig.trace: panther 2, ram/snake/dragon/lion 0.
+    effect: >-
+      An agent traces a mouth or brow on a ram, sees no error, and ships the reference piece's line.
+    fix: >-
+      Species declares its line names; fit raises on any other name. Test in bench/test_heads.py.
+    minutes_saved: 5   # estimated
+    effort: S
+  - id: BF-03
+    severity: P1
+    state: TRACED
+    title: >-
+      No tool scales or moves a region of a form in depth by more than about half a millimetre.
+    where: engine/bench/warp.py:82
+    evidence: |
+      warp.move: "Each moves across the line of sight, its depth stays"; clay.bend (clay.py:504) the same; rig.fit moves only
+      across the ray (rig.py:189-190). patch/press/flatten work within PATCH_DEEP = 1.0 mm, and warp.py:206 states
+      lean * PATCH_DEEP / 2 is the most. join/morph add or blend another form, they do not resize one.
+    effect: >-
+      A head, leaf or collar too deep or too flat in a rough form cannot be corrected; wrong volume is the common failure.
+    fix: >-
+      One region move/scale along a given direction with falloff, reusing warp's pull and fold refusal. Test in bench/test_warp.py,
+      a dome made 1.5x deeper reads 1.5x in a side view.
+    minutes_saved: 0
+    effort: M
+  - id: BF-04
+    severity: P1
+    state: TRACED
+    title: >-
+      Bringing a form under the photo takes hand-picked point pairs; there is no automatic pose or silhouette fit of a sketch.
+    where: engine/bench/clay.py:375
+    evidence: |
+      clay.fit needs 4 or more pairs, find_camera 7 or more (clay.py:439), heads 5 or more (figure.py:136), each made by rendering,
+      reading a picture and calling pick. tune_camera (clay.py:464) only refines a camera already found (agent/skills/sculpting.md step 2).
+    effect: >-
+      Each rough form costs several look-and-click rounds, and a bad pair sets the scale of the whole piece.
+    fix: >-
+      An auto fit: a set of start rotations, maximise silhouette overlap with camera.photo_mask, report the overlap and refuse
+      below a floor. Test in bench/test_clay.py with a known pose and no clicks.
+    minutes_saved: 5   # estimated
+    effort: M
+  - id: BF-05
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      bench.form.Form forces left/right symmetry and a star shape, and returns no error for what it could not follow.
+    where: engine/bench/form.py:49
+    evidence: |
+      Sphere r=5 with the +x half stretched to 1.4x, Form.fit(points, (0,0,0)) returns silently; distance at the true skin
+      x=+7 is +0.71 mm, at x=-5 is -1.29 mm. brief_map offers form.py; its only caller is engine/test_bench_form.py.
+    effect: >-
+      A turned or one-sided head fitted this way is millimetres wrong on both sides.
+    fix: >-
+      Form.fit computes the radial residual and raises above a limit (or returns it). Test in engine/test_bench_form.py with the cloud above.
+    minutes_saved: 0
+    effort: S
+  - id: BF-06
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      heightmap.scales works in fixed pixels, so its result changes with the photo's resolution, and the repo's own page rejects it.
+    where: engine/bench/heightmap.py:64
+    evidence: |
+      The same synthetic picture of 5 scales, resampled: x0.5 -> 5 forms, x1 -> 5, x2 -> 7, x3 -> 13. Thresholds least_px=110,
+      small=2.8, large=17, reach=46, 34, 20, 26 are pixels; palest < 62 is absolute brightness. agent/skills/pendants.md:104 says
+      it "gave loose round pebbles, and three of three readers refused". Only engine/test_bench_heightmap.py calls it.
+    effect: >-
+      An agent sent to heightmap.py by brief_map can spend its hour on a method already refused.
+    fix: >-
+      Delete scales and its test case (a team decision), or take px_per_mm and test the same picture at x1 and x2.
+    minutes_saved: 10   # estimated, when tried
+    effort: S
+  - id: BF-07
+    severity: P2
+    state: TRACED
+    title: >-
+      sign_off passes a piece whose holes could not be checked because the given photo is not on a plain ground.
+    where: engine/bench/checklist.py:168
+    evidence: |
+      break_through.check catches cutout.NotPlain and returns {'problems': [], 'notes': [... not checked ...]} (break_through.py:86-88,157-158);
+      checklist adds only holes['problems'] to failing. bench/test_break_through.py:88-91 asserts problems == [] for such a photo.
+    effect: >-
+      With an ordinary (busy) customer photo, an opening closed or opened wrongly is signed off with one note line.
+    fix: >-
+      When a photo is given and not checked, sign_off reports it as failing until a cut-out is supplied; test in bench/test_break_through.py.
+    minutes_saved: 0
+    effort: S
+  - id: BF-08
+    severity: P2
+    state: TRACED
+    title: >-
+      The readers that find stones and camera from a photo carry the layout and priors of one ring.
+    where: engine/bench/cluster.py:57
+    evidence: |
+      fit_flower takes exactly six petals (shape (6, 2), else ValueError), with pulls to +Z and to the finger's middle plane
+      (cluster.py:19-20). figure.ring_from_rims (figure.py:56) assumes a finger hole, a band row and priors (start 8, (p[11]-8)/6);
+      its one user is agent/pieces/panther/build.py:436.
+    effect: >-
+      A pendant or earring cluster, or 1+8, has no fit; the agent places the stones by eye.
+    fix: >-
+      fit_flower takes n >= 4 petals and the two ring pulls as arguments, off unless given. Test with a flat 1+8 in no ring frame.
+    minutes_saved: 0
+    effort: M
+earlier: {}
+# Closing round. "fixed": the named test fails on the source from just before the hash.
+status:
+  BF-01: [fixed, 0f7e38b, "engine/bench/test_fit_photo.py; heads.fit now runs it itself (outline= required), ca5754b6"]
+  BF-02: [fixed, 301793f, engine/bench/test_heads.py]
+  BF-03: [fixed, c825e12, engine/bench/test_warp.py]
+  BF-04: [fixed, 712de8f, "engine/bench/test_fit_photo.py; later 31da49d, b49be93, e422383"]
+  BF-05: [fixed, 0b2b894, engine/test_bench_form.py]
+  BF-06: [fixed, 52980be, engine/test_bench_heightmap.py]
+  BF-07: [fixed, ca5754b6, engine/bench/test_break_through.py]
+  BF-08: [fixed, 701877d, engine/test_bench_cluster.py]

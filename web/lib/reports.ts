@@ -9,6 +9,7 @@ import { REPORT_CATEGORIES, REPORT_PARTS } from "./copy";
 import { Refusal } from "./http";
 import { IMAGE_TYPES } from "./images";
 import { log } from "./log";
+import { productionNames } from "./jobs";
 import { createRecord, loadByRef, saveFile, updateJob } from "./store";
 import { KARATS, type FieldReport, type Job, type Karat } from "./types";
 
@@ -97,7 +98,7 @@ export async function saveReportResult(id: string, result: Record<string, unknow
 export async function reportForEngine(id: string) {
   const { job, report } = await findReport(id);
   const signed = (name: string) => storage().signGet(job.files[name].path, LINK_SECONDS);
-  const delivered = [...Object.values(job.build?.deliverables ?? {}), "job_report.json"].filter((n) => n && job.files[n]);
+  const delivered = [...productionNames(job.build), "job_report.json"].filter((n) => job.files[n]);
   return {
     report_id: id,
     category: report.category,

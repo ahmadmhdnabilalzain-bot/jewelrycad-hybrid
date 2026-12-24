@@ -3,8 +3,9 @@ import "server-only";
 import { raiseAlert } from "./alerts";
 import { storage } from "./blobstore";
 import { FINALIZING_MESSAGE } from "./copy";
-import { findRun, isCurrent, type EngineRun } from "./engine";
+import { findRun, isCurrent, MAX_RETRIES, startStage, type EngineRun } from "./engine";
 import { Refusal } from "./http";
+import { isStale } from "./jobs";
 import { log } from "./log";
 import { sendMail } from "./mail";
 import { setAside } from "./savedWork";
@@ -12,15 +13,15 @@ import { filePath, loadByRef, updateJob } from "./store";
 import { parseSize } from "./sizes";
 import {
   GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS,
-  type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion,
-} from "./types";
+  type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion, WORK_STAGES, type WorkStage } from "./types";
 
-const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged"] as const;
+const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged", "cannot_be_made"] as const;
 export type ReportedFile = { name: string; size: number; sha256?: string };
 export type EngineReport = {
   status: (typeof STATUSES)[number];
   progress?: number;
   step?: string;
+  stage?: string;
   message?: string;
   result?: Record<string, unknown>;
   files?: ReportedFile[];
@@ -29,7 +30,7 @@ export type EngineReport = {
 export const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
 const TYPES: Record<string, string> = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml",
-  stl: "model/stl", "3dm": "model/vnd.3dm", pdf: "application/pdf", json: "application/json", glb: "model/gltf-binary", zip: "application/zip",
+  md: "text/markdown; charset=utf-8", stl: "model/stl", "3dm": "model/vnd.3dm", pdf: "application/pdf", json: "application/json", glb: "model/gltf-binary", zip: "application/zip",
 };
 export const typeFor = (name: string) => TYPES[name.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream";
 
@@ -77,10 +78,51 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   if (!job || !o) return { ignored: "not the current run, or already received" };
   if (report.status !== "running")
     log("stage_reported", { job: run.ref, run: runId, stage: run.stage, attempt: run.attempt, reported: report.status, status: job.status, problem: o.problem });
-  if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  if (report.status === "cannot_be_made") await raiseAlert("design_cannot_be_made", runId, job.escalation!.reason);
+  else if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId, o.problem);
+  // one calm mail when it goes to a person, so that nobody waits in silence
+  if (job.status === "finalizing" && seen.status !== "finalizing") await sendMail("finalizing", job);
   if (job.status === "review") await sendMail("ready", job);
-  if (job.status === "failed") await raiseAlert("stage_stopped", runId);
-  return { status: job.status };
+  if (job.status === "needs_attention") await sendMail("needs_attention", job);
+  if (job.status !== "failed") return { status: job.status };
+  await raiseAlert("stage_stopped", runId);
+  return { status: (await recover(job, o.problem)).status };
+}
+
+/**
+ * A stopped reading or variations run, and any run gone silent, is started again without asking: the customer only
+ * sees it going on (founder rule 50). When no further run may start, a person takes the design. A replaced run that is
+ * still alive is refused from here on, its paid bookings included.
+ */
+export async function recover(job: Job, reason = "the run stopped or went silent"): Promise<Job> {
+  const silent = job.status !== "finalizing" && isStale(job);
+  if (job.status !== "failed" && !silent) return job;
+  const runId = job.run!.id;
+  const unmoved = (j: Job) => j.run?.id === runId && j.status === job.status;
+  if (job.retries < MAX_RETRIES) {
+    try {
+      return await startStage(job.ref, (j) => {
+        if (!unmoved(j)) throw new Refusal("moved on");
+        j.retries += 1;
+        return j.stage;
+      });
+    } catch (e) {
+      if (!(e instanceof Refusal)) throw e; // a Refusal: someone else moved it, or no run can start now
+      reason = `${reason}; not started again: ${e.message}`;
+    }
+  }
+  let given = false;
+  await updateJob(job.ref, (j) => {
+    given = unmoved(j);
+    if (!given) return false;
+    finalize(j, {}, [], reason);
+  });
+  const now = (await loadByRef(job.ref))!;
+  if (given) {
+    await raiseAlert("design_needs_a_person", runId, reason);
+    await sendMail("finalizing", now);
+  }
+  return now;
 }
 
 type Outcome = { problem?: string };
@@ -94,16 +136,19 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
     case "running":
       // a build waiting for a person keeps its own message; steps of the work behind it are not the customer's
       if (report.step && job.status !== "finalizing") job.step = report.step.slice(0, 140);
+      if (job.stage === "build") reach(job, report.stage);
       return {};
     case "failed":
-      // a build is never shown as failed: it goes to a person instead (ledger #50)
-      if (job.stage === "build") return finalize(job, {}, files, `engine: ${report.message ?? "stopped"}`);
+      // nothing is shown as failed (ledger #50): a build goes to a person, the other stages are started again
+      if (job.stage === "build" || job.status === "finalizing") return finalize(job, {}, files, `engine: ${report.message ?? "stopped"}`);
       job.status = "failed";
       return { problem: `engine: ${report.message ?? "stopped"}` };
     case "finalizing":
       return finalize(job, (result.finalizing ?? {}) as FinalizingInfo, files, "engine: finalizing");
     case "needs_attention":
       return askForPhoto(job, (result.needs_attention ?? {}) as AttentionInfo, files, report.message);
+    case "cannot_be_made":
+      return escalate(job, files, (result.finalizing ?? {}) as FinalizingInfo, report.message);
     case "unchanged":
       return keepDesign(job, result);
     case "done":
@@ -150,6 +195,13 @@ function outcomes(result: Record<string, unknown>): ChangeOutcome[] {
   return list.slice(0, 20).map((c) => ({ text: String(c.text ?? "").slice(0, 300), applied: c.applied === true, note: c.note ? String(c.note).slice(0, 300) : undefined }));
 }
 
+/** Only forward: a piece the second jeweller sends back must not read as a failure (founder rule 50). */
+function reach(job: Job, stage?: string): void {
+  const order = Object.keys(WORK_STAGES);
+  if (stage && order.indexOf(stage) > order.indexOf(job.work?.stage ?? ""))
+    job.work = { stage: stage as WorkStage, since: job.work?.since ?? job.run!.started_at };
+}
+
 /** Every requested change gets an answer. One the engine did not mention counts as not made. */
 function recordChanges(job: Job, result: Record<string, unknown>): void {
   const latest = job.change_requests.at(-1);
@@ -183,12 +235,19 @@ function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   return { problem: "no requested change could be made" };
 }
 
+/** The customer is never told a design cannot be made (founder rule 50): it is finalizing, and a person takes it over. */
+function escalate(job: Job, files: StoredFile[], info: FinalizingInfo, message?: string): Outcome {
+  job.escalation = { reason: message?.slice(0, 300) || "no reason given" };
+  return finalize(job, info, files, `engine: cannot be made: ${job.escalation.reason}`);
+}
+
 const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);
 
 function finish(job: Job, result: Record<string, unknown>, files: StoredFile[]): Outcome {
   if (job.stage === "build") return finishBuild(job, result as Partial<BuildResult>, files);
   keep(job, files);
   job.progress = 1;
+  job.finalizing = job.escalation = undefined; // a person may have delivered it
   if (job.stage === "analyze") {
     const a = result as Partial<Analysis>;
     const piece = [a.piece_type, job.piece_type].find(isPiece);
@@ -221,7 +280,25 @@ export function whyNotForSale(b: Partial<BuildResult>, files: StoredFile[]): str
   const renders = (b.renders ?? []).filter(has);
   if (renders.length < MIN_RENDERS) return `${renders.length} of ${MIN_RENDERS} pictures`;
   const missing = (["stl", "3dm", "pdf"] as const).filter((k) => !has(b.deliverables?.[k]));
-  return missing.length ? `missing: ${missing.join(", ")}` : null;
+  if (missing.length) return `missing: ${missing.join(", ")}`;
+  return whyNotBothWeights(b, has);
+}
+
+/** A second weight and the factory page are promised only when they are all there and are separate files. */
+function whyNotBothWeights(b: Partial<BuildResult>, has: (name?: string | null) => boolean): string | null {
+  const names: string[] = [];
+  for (const v of b.versions ? WEIGHT_VERSIONS : []) {
+    const files = b.versions![v]; // a delivery in versions always has both
+    for (const kind of ["stl", "3dm", "pdf"] as const) {
+      if (!has(files?.[kind])) return `missing: ${v} ${kind}`;
+      names.push(files![kind]!);
+    }
+  }
+  if (new Set(names).size !== names.length) return "the two weights share a file";
+  if (b.factory_page && !has(b.factory_page)) return "missing: the factory page";
+  if (b.comparison && !has(b.comparison)) return "missing: the comparison";
+  const sold = [...names, ...Object.values(b.deliverables ?? {}), b.factory_page];
+  return b.comparison && sold.includes(b.comparison) ? "the comparison is a production file" : null;
 }
 
 function finishBuild(job: Job, b: Partial<BuildResult>, files: StoredFile[]): Outcome {
@@ -237,6 +314,10 @@ function finishBuild(job: Job, b: Partial<BuildResult>, files: StoredFile[]): Ou
     previews: Object.fromEntries(Object.entries(b.previews ?? {}).filter(([, preview]) => has(preview))),
     weights: b.weights,
     deliverables: b.deliverables!,
+    versions: b.versions,
+    factory_page: b.factory_page,
+    comparison: b.comparison,
+    lightest_reason: typeof b.lightest_reason === "string" ? b.lightest_reason.slice(0, 300) : undefined,
     checks: b.checks,
   };
   job.previous_build = job.finalizing = undefined;

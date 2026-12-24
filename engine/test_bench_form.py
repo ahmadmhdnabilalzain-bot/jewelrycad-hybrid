@@ -104,6 +104,18 @@ def test_bare_skin_is_filled_with_grains_that_neither_cover_a_stone_nor_leave_a_
     assert apart.min() > .89                                          # two grains never swallow each other
 
 
+def test_a_one_sided_cloud_is_refused_in_mm():
+    g = np.random.default_rng(0).normal(size=(8000, 3))
+    p = 5 * g / np.linalg.norm(g, axis=1)[:, None]
+    p[:, 0] = np.where(p[:, 0] > 0, 1.4 * p[:, 0], p[:, 0])      # one side 2 mm longer
+    try:
+        F.Form.fit(p, (0, 0, 0))
+    except ValueError as e:
+        assert 'mm' in str(e) and 'mirror' in str(e), e
+    else:
+        raise AssertionError('a one-sided cloud was taken for a mirrored form')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

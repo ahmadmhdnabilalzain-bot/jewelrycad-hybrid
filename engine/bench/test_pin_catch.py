@@ -3,9 +3,10 @@ passes, each way of being wrong fails with the element and the number."""
 from __future__ import annotations
 
 import csv
+import json
 import sys
 import tempfile
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -15,6 +16,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export
+import seats
 from bench import pin_catch
 from bench.know import ROOT
 from bench.pin_catch import closure
@@ -58,6 +60,38 @@ def moved(c, name: str, by):
     bodies = tuple(replace(b, solid=b.solid.translate(by)) if b.name.startswith(name) and not b.cast else b
                    for b in c.joint.bodies)
     return replace(c, joint=replace(c.joint, bodies=bodies))
+
+
+def test_a_plain_record_is_enough_to_check_the_finished_casting():
+    """WN-04: sign-off gets the casting and numbers that survived JSON, never the solids of the closure."""
+    for name, host, more in (('flat', plate(), {}), ('hollow', shell(), {}), ('22k, heavy', plate(70, 40),
+                                                                            {'stem': 1.5, 'karat': 22})):
+        c = closure(host, **more)
+        record = pin_catch.PinBack(**json.loads(json.dumps(asdict(c.record))))
+        assert record == c.record
+        cast = seats.manifold_to_trimesh(c.fit(host))
+        assert record.failures(cast, more.get('karat', 18)) == [], (name, record.failures(cast, more.get('karat', 18)))
+
+
+def test_the_record_check_fails_each_way_of_being_wrong():
+    host = plate()
+    c = closure(host)
+    good, metal = c.record, c.fit(host)
+
+    def check(record=good, cast=metal):
+        return record.failures(seats.manifold_to_trimesh(cast))
+
+    def shifted(x=0.0, y=0.0, z=0.0):
+        return replace(good, at=(good.at[0] + x, good.at[1] + y, good.at[2] + z))
+
+    only(check(cast=host), 'no metal under')            # the pads were never cast
+    only(check(shifted(z=-1.0)), 'no metal under')      # the pin said to stand off the back, away from its pads
+    only(check(shifted(z=0.4)), 'inside the metal')     # fittings sunk into the piece
+    wall = m3d.Manifold.cube([1, 3, abs(good.at[2]) + 1], True).translate([good.at[0] + 10, good.at[1], good.at[2] / 2])
+    only(check(cast=metal + wall), 'inside the metal')  # something on the back in the pin's way
+    low = closure(host, at=(0.0, -6.0, 0.0), length=26.0)
+    only(check(low.record, low.fit(host)), 'tips forward')
+    assert 'FCW-111' in refused(lambda: replace(good, length=90.0))
 
 
 def test_a_sound_brooch_passes():
@@ -169,6 +203,12 @@ def test_it_lies_well():
     c = closure(host)
     cropped = c.fit(host) - m3d.Manifold.cube([9, 99, 9], True).translate([21, 0, 0])
     only(c.failures(cropped), 'pin stem stands past the outline')
+
+
+def test_without_a_place_the_pin_is_in_the_top_third():
+    host = plate()
+    low, high = host.bounding_box()[1], host.bounding_box()[4]
+    assert closure(host).record.at[1] >= low + 2 / 3 * (high - low) - 0.01
 
 
 def test_anywhere_on_the_piece():

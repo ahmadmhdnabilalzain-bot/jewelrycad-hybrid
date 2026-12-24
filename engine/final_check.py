@@ -13,6 +13,7 @@ What is measured, and the verify check each result counts under (Result.group):
     watertight    stl.closed        the STL as a reader welds it: no open, non-manifold or degenerate geometry
                   bodies            loose solids against the number the order asks for (ring 1, earring pair 2, ...)
                   voids             sealed hollows (trapped resin, weight that is not there)
+                  hollow.drain      hollows open only by holes too small for resin and investment to leave
                   overlap           metal covered twice by overlapping shells, or a shell turned inside out
                   3dm.*             the 3DM's metal is the STL's: volume, bounding box, bodies
     ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
@@ -20,7 +21,9 @@ What is measured, and the verify check each result counts under (Result.group):
                                     and its band checks too (`.finger2` names the second, the +X one)
     ring_id       ring.swivel       a declared swivel ring (Expected.swivel) is a band and a bezel, one casting each; its
                                     size is the largest circle past both, and band and bezel close the opening together
+    ring_id       bracelet.length   a bracelet's or necklace's length (necklace.length), a bangle's inside
     ring_id       earring.length    a drop's height, a hoop's outer diameter, against the order or the wearable range
+    ring_id       pendant.size      the larger of width and height against the ordered size, plus a cast bail
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
                   band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
                   band.width        the band's width there, at half its thickness
@@ -39,6 +42,7 @@ Frame: mm, finger axis +Y, head +Z (the delivery convention; pipeline.canonicali
 from __future__ import annotations
 
 import base64
+import functools
 import json
 import math
 import re
@@ -50,6 +54,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.ndimage import binary_dilation, distance_transform_edt, find_objects, label
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -71,9 +76,11 @@ LENGTH_TOL_MM = math.pi * 0.5  # a bracelet's length or a bangle's inside: cad.b
 EARRING_TOL_MM = 0.5  # an ordered drop or hoop: the same tolerance on a diameter as a bangle's (LENGTH_TOL_MM / pi)
 EARRING_MAX_MM = 90.0  # other_sizes.csv earring_drop_jaw 70-90 mm; no source for anything longer
 EARRING_EYE_MM = F.RULES['drop_eye'][0] + 2 * F.RULES['drop_eye'][1]  # a drop's cast top eye, outside
+PENDANT_BAIL_MM = F.RULES['rabbit_void'][1] + F.RULES['rabbit_wire_eq']  # a cast bail above the body (gpd0006 §3)
 # piece type -> (comfortable from, to, smallest that can be worn) in mm; first prefix that matches wins
 EARRING_MM = {
-    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4; the smallest sold is 6 inside = 8 outside (huggie_id_range)
+    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4. The floor of 8 outside (6 inside) is our judgement: the page
+    # huggie_id_range cites quotes 8-12 mm and does not say inside; 6 inside is one other shop's clicker, not checked
     'earring.huggie': (8.0, 23.0, 8.0),
     'earring.hoop': (12.0, 60.0, 8.0),    # taxonomy earring.hoop: outer diameter, small 12 to large 60
     'earring.drop': (15.0, 60.0, 0.0),    # other_sizes.csv earring_drop_small 15-45, earring_drop_comfort 40-60
@@ -95,6 +102,14 @@ RAY_STEP_MM = 0.10
 RAY_DEG = 0.5
 COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
+DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
+DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
+DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
+# Both read off the training designer STLs on the grid above; no published row. A pocket of room up to 10.7 mm3 (20.stl)
+# is no hollow; the widest probe that gets out of 20's other pockets reads 1.68 mm. The grid reads a way out 0.1-0.25 mm
+# under its width: 1.75 is the rule's 2 mm hole, 1.5 a 1.6 mm mouth
+DRAIN_POCKET_MM3 = 11.0
+DRAIN_PASS_MM, DRAIN_DESIGNER_MM = 1.75, 1.5
 
 
 # ---------------------------------------------------------------- what is asked, what is found
@@ -129,6 +144,7 @@ class Expected:
     length_mm: float | None = None               # a bracelet's ordered length; a bangle's: around the hand; an earring's
     piece_type: str | None = None                # the reading's type ('earring.hoop'): which earring limits apply
     built_length_mm: float | None = None         # the builder's measured length of a flexible bracelet, clasp included
+    chain_bought_mm: float | None = None         # chain bought, not in the file: length_mm is the cast part's size
 
 
 @dataclass
@@ -291,7 +307,7 @@ class Shells:
 def check_bodies(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Loose solids, sealed voids and metal counted twice."""
     sh = Shells.of(metal)
-    out = [_bodies(sh, expected), _voids(sh, expected)]
+    out = [_bodies(sh, expected), _voids(sh, expected), check_drain(metal)]
     cross, xy = MR.lattice(np.asarray(metal.triangles), RAY_STEP_MM)
     ray, lo, hi, wind = cross.spans()
     odd = (wind > 1) | (wind < 0)
@@ -333,6 +349,73 @@ def _voids(sh: Shells, expected: Expected) -> Result:
                   'castability_proven.json print.cavity_mm3',
                   '; '.join(f'{-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad[:4]),
                   'sealed hollow: resin stays trapped in it' if bad else '')
+
+
+def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
+    """(the room in pocket c, mm3; the width of each way from it to the outer air, mm): `necks` is the air neither side's
+    probe sweeps, labelled, with each neck's box and the necks that reach the outer air (over the whole grid: a way
+    out may run through any thickness of metal)."""
+    lab, boxes, outer = necks
+    pad = int(np.ceil(probe / p)) + 4
+    box = tuple(slice(max(0, b.start - pad), b.stop + pad) for b in find_objects((fits == c).astype(np.int8))[0])
+    room = distance_transform_edt(fits[box] != c, sampling=p) < probe
+    near = binary_dilation(room, iterations=2)
+    ways = np.intersect1d(np.unique(lab[box][near]), outer)
+    wide = [float(2 * edt[boxes[i - 1]][lab[boxes[i - 1]] == i].max()) for i in ways[ways > 0]]
+    return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
+
+
+def check_drain(metal: trimesh.Trimesh) -> Result:
+    """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for resin and investment to get
+    out. Read on a grid, the metal by rays. A fully sealed hollow is `voids`' too."""
+    p, probe = DRAIN_PITCH_MM, DRAIN_HOLE_MM / 2
+    cross, xy = MR.lattice(np.asarray(metal.triangles), p)
+    ray, lo, hi = cross.runs()
+    nx = len(np.unique(xy[:, 0]))
+    z0 = float(metal.bounds[0, 2]) - p / 2
+    nz = int(np.ceil(metal.extents[2] / p)) + 2
+    ends = np.zeros((len(xy), nz + 1), np.int16)
+    np.add.at(ends, (ray, np.clip(np.ceil((lo - z0) / p).astype(int), 0, nz)), 1)
+    np.add.at(ends, (ray, np.clip(np.floor((hi - z0) / p).astype(int) + 1, 0, nz)), -1)
+    solid = np.cumsum(ends[:, :nz], axis=1, dtype=np.int16) > 0
+    margin = int(np.ceil(probe / p)) + 1
+    air = np.pad(~solid.reshape(nx, -1, nz), margin, constant_values=True)
+    edt = distance_transform_edt(air, sampling=p)
+    fits, n = label(edt >= probe)                                       # where the probe's centre can be
+    count = np.bincount(fits.ravel(), minlength=n + 1)
+    count[[0, fits[0, 0, 0]]] = 0                                       # metal, and the air outside
+    source = 'casting_rules.csv cast.hollow.escape'
+    held, noted, necks = [], [], None
+
+    @functools.cache
+    def reach(d):               # where a probe of diameter d can travel, labelled; the corner is the outer air
+        return label(edt >= d / 2)[0]
+
+    def gets_out(c, d):
+        return bool((reach(d)[fits == c] == reach(d)[0, 0, 0]).any())
+
+    for c in np.flatnonzero(count):
+        if gets_out(c, DRAIN_PASS_MM):
+            continue
+        if necks is None:
+            lab = label(air & ~(distance_transform_edt(fits == 0, sampling=p) < probe), np.ones((3, 3, 3)))[0]
+            out = binary_dilation(distance_transform_edt(fits != fits[0, 0, 0], sampling=p) < probe, iterations=2)
+            necks = lab, find_objects(lab), np.unique(lab[out])
+        room, wide = _openings(fits, edt, c, p, probe, necks)
+        if room <= DRAIN_POCKET_MM3:                                    # no bigger than the probe: no hollow
+            continue
+        area = sum(np.pi * w * w / 4 for w in wide)
+        many = len(wide) >= 3 and area >= 2 * np.pi * probe ** 2        # as open as the two holes the rule asks for
+        washes = many or gets_out(c, DRAIN_DESIGNER_MM)
+        (noted if washes else held).append((float(count[c]) * p ** 3, c, len(wide), area))
+    if not held and not noted:
+        return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', source)
+    value, worst, ways, area = max(held or noted)
+    at = np.argwhere(fits == worst).mean(0) - margin
+    where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
+    said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it' if held else
+            f'no {DRAIN_HOLE_MM:g} mm way out ({ways} openings, {area:.0f} mm2 together): caster, check that it washes out')
+    return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said)
 
 
 def check_closed(topo: dict) -> Result:
@@ -591,18 +674,23 @@ def inside_perimeter(metal: trimesh.Trimesh) -> float | None:
 
 def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """A bangle goes round the ordered hand; a flexible bracelet is the ordered length."""
-    name = 'bangle.inside' if expected.bangle else 'bracelet.length'
+    name = 'bangle.inside' if expected.bangle else f'{expected.category}.length'
     if expected.length_mm is None:  # ordered by the wrist, or not at all: nothing to hold the metal to
         return [Result(name, 'ring_id', WARN, reason='the order has no length: check the size at the bench')]
+    if expected.chain_bought_mm is not None:
+        got = float(max(metal.extents))
+        err = got - expected.length_mm
+        return [Result(name, 'ring_id', PASS if abs(err) <= EARRING_TOL_MM else FAIL, got, expected.length_mm, 'mm',
+                       f'the order, +-{EARRING_TOL_MM:g} mm: the cast part; the chain is bought', '', f'{err:+.2f} mm off')]
     got = inside_perimeter(metal) if expected.bangle else expected.built_length_mm
     if got is None and expected.bangle:
         return [not_measured(name, 'ring_id', 'the metal is not a loop')]
     if got is None:  # the mesh path's station piece: its length is the bought chain the bench cuts
         return [Result(name, 'ring_id', WARN, None, expected.length_mm, 'mm', 'the order', '',
-                       'no builder measured the length: check it at the bench')]
+                       'no closed loop to measure the length on')]
     err = got - expected.length_mm
-    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured by the builder (bought '
-                                                    'clasp and chain are not in the files)')
+    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured round the assembly '
+                                                    '(bought clasp and chain are not in the files)')
     return [Result(name, 'ring_id', PASS if abs(err) <= LENGTH_TOL_MM else FAIL, got, expected.length_mm, 'mm', source,
                    '', f'{err:+.2f} mm off')]
 
@@ -648,6 +736,18 @@ def _ordered_earring(name: str, each: np.ndarray, ordered: float, eye: float) ->
     return Result(name, 'ring_id', PASS if abs(over[i]) <= EARRING_TOL_MM else FAIL, float(each[i]), ordered, 'mm',
                   f'the order, +-{EARRING_TOL_MM} mm' + (f' and up to {eye:.1f} mm of top eye' if eye else ''), '',
                   f'{each[i] - ordered:+.2f} mm off')
+
+
+def check_pendant_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """The largest of the pendant's width and height as worn against the order. An ordered size is the body's
+    (cad.pendant_size), so the height may be longer by a cast bail."""
+    if expected.length_mm is None:  # the job path has no ordered size; bench.checklist.sign_off refuses that
+        return []
+    got = float(max(np.ptp(metal.bounds, 0)[:2]))
+    over = max(got - expected.length_mm - PENDANT_BAIL_MM, 0.0) - max(expected.length_mm - got, 0.0)
+    return [Result('pendant.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
+                   'mm', f'the order, +-{EARRING_TOL_MM} mm and up to {PENDANT_BAIL_MM:.1f} mm of cast bail', '',
+                   f'{got - expected.length_mm:+.2f} mm off')]
 
 
 def _band_section(band: Band, expected: Expected) -> list[Result]:
@@ -826,10 +926,12 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out.append(not_measured('ring.size', 'ring_id', 'the kind of piece is unknown'))
     elif expected.category == 'ring':
         out += check_band(metal, expected)
-    elif expected.category == 'bracelet':
+    elif expected.category in ('bracelet', 'necklace'):
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
         out += check_earring_length(metal, expected)
+    elif expected.category == 'pendant':
+        out += check_pendant_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     return out + check_stones(metal, stones, expected.stones)
 

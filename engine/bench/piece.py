@@ -47,6 +47,13 @@ class Piece:
     # what was made of the reading, (element name, or its words when outside the vocabulary, count): the checker holds it
     # against reading.yaml
     built: tuple = ()
+    # (name or words as in `built`, closed mesh): each element's own metal, or what a cut removed; bench.in_solid holds
+    # the finished file to the reading with it
+    element_metal: tuple = ()
+    # the words set into the metal (bench.words.Words): the checker reads each back from the finished file
+    words: tuple = ()
+    # a locket is cast with its lid laid this far in +Z clear of the case, so that the two do not fuse (cad.locket.shut)
+    shut_mm: float = 0.0
 
     def shown(self) -> Piece:
         """The piece as the pictures show it."""
@@ -57,9 +64,27 @@ class Piece:
         return replace(self, metal=self.as_set, as_set=None)
 
 
+def check_build(build) -> bool:
+    """The one contract of a build.py: build(photo) or build(photo, light=False), light=True its own lighter version.
+    → whether it has one. Any other parameter is refused, or the lighter version would be lost without a word."""
+    extra = list(inspect.signature(build).parameters.values())[1:]
+    if not extra:
+        return False
+    if len(extra) == 1 and extra[0].name == 'light' and extra[0].default is False:
+        return True
+    raise TypeError(f'build({", ".join(["photo", *map(str, extra)])}): a build.py takes build(photo) or '
+                    'build(photo, light=False); light=True returns its own lighter version (engine/bench/piece.py)')
+
+
 def own_lighter(build, photo) -> Piece | None:
-    """The builder's own lighter version, or None when its build() has no `light` switch."""
-    return build(photo, light=True) if 'light' in inspect.signature(build).parameters else None
+    """The builder's own lighter version, or None when it has none."""
+    return build(photo, light=True) if check_build(build) else None
+
+
+def shape_of(piece: Piece) -> str:
+    """Of the signed metal and its stones: what a card verdict holds for, whatever the scripts or the engine say."""
+    from cad.compare import build_digest
+    return build_digest(piece.metal, piece.stones)
 
 
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
@@ -97,4 +122,5 @@ def as_photographed(piece: Piece) -> Piece:
         return tuple((n, m.copy().apply_transform(owner(m.vertices))) for n, m in named)
     return replace(piece, poses=(), stones=[stone(s) for s in piece.stones],
                    metal=trimesh.util.concatenate([c.copy().apply_transform(p) for c, p in zip(castings, poses)]),
-                   findings=moved(piece.findings), fills=moved(piece.fills), plated=moved(piece.plated))
+                   findings=moved(piece.findings), fills=moved(piece.fills), plated=moved(piece.plated),
+                   element_metal=moved(piece.element_metal))

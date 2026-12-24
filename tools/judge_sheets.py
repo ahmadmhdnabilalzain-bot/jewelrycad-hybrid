@@ -33,10 +33,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "engine")]
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 EFFORT = "high"
 HARD_CAP = 60                          # calls per run, whatever --max-calls says
-PRICE_PER_MTOK = {"claude-opus-5-5": (4.00, 20.00)}  # (input, output) USD, Anthropic first-party rates (2026-10)
+PRICE_PER_MTOK = {"claude-opus-5-6": (4.00, 20.00)}  # (input, output) USD, Anthropic first-party rates (2026-10)
 OUT_TOKENS_EST = 6000                  # thinking at effort high + the JSON answer, per call (estimate)
 TILE, LABEL = 640, 28                  # compare.sheet's tile size and label band
 

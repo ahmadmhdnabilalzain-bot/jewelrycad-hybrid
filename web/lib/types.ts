@@ -1,8 +1,10 @@
 // Shared types for a design job. The engine contract (what engine.yml receives and sends back) is
 // documented in web/ENGINE_CONTRACT.md; keep the two in sync.
 
-export const PIECE_TYPES = ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings", "auto"] as const;
+export const PIECE_TYPES = ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings", "anklet", "auto"] as const;
 export type PieceType = (typeof PIECE_TYPES)[number];
+/** Kinds only the jeweller agent makes: offered when ENGINE_AGENT_BUILD=on, the engine's own switch. */
+export const AGENT_KINDS: PieceType[] = ["anklet"];
 
 export const KARATS = ["18k", "21k", "22k", "14k"] as const;
 export type Karat = (typeof KARATS)[number];
@@ -94,6 +96,10 @@ export type BuildResult = {
   previews?: Record<string, string>; // render name → its small version
   weights?: WeightTable; // exact grams from the mesh
   deliverables: { stl?: string; "3dm"?: string; pdf?: string };
+  versions?: Partial<Record<WeightVersion, BuildResult["deliverables"]>>; // each weight's own production files
+  factory_page?: string; // for the factory, sold with the files
+  comparison?: string; // the photo beside the design
+  lightest_reason?: string; // why there is no lighter version: engine words, for us only
   checks?: { castable?: boolean; renders_deliverable?: boolean; notes?: string[] };
 };
 
@@ -140,6 +146,15 @@ export type Payment = {
   duplicates?: string[];
 };
 
+/** The stages of the agent's work, in order (ENGINE_CONTRACT.md §4). The names are the engine's, the words ours. */
+export const WORK_STAGES = {
+  reading: "Checking your photo",
+  building: "Designing your piece",
+  checks: "Checking the piece",
+  pictures: "Drawing your pictures",
+} as const;
+export type WorkStage = keyof typeof WORK_STAGES;
+
 export type Job = {
   /** The customer's link key (/design/<id>): whoever has it can open the order. Never logged or sent out. */
   id: string;
@@ -162,9 +177,13 @@ export type Job = {
   stage: Stage;
   progress: number; // 0..1 for the current stage
   step: string; // plain-language current step
+  /** The furthest stage the agent has named for this build (WORK_STAGES) and when the work began. */
+  work?: { stage: WorkStage; since: number };
   error?: string;
   /** needs_attention (photo request) only: the plain-language requests from the engine's photo check. */
   attention?: { reasons: string[]; attempts?: number };
+  /** The engine could not make it: for the person who takes it over, never for the customer (founder rule 50). */
+  escalation?: { reason: string };
   /** finalizing only: when the engine expects verified files (eta_at, ms) and since when it has been finalizing. */
   finalizing?: { eta_minutes?: number; eta_at?: number; attempts?: number; since: number };
   analysis?: Analysis;
@@ -190,14 +209,21 @@ export type Job = {
 /** What the browser sees: no internal names or paths, deliverables only after payment. */
 export type PublicJob = Pick<
   Job,
-  "id" | "createdAt" | "updatedAt" | "status" | "piece_type" | "size" | "photo" | "attempt" | "stage" | "progress" | "step" |
+  "id" | "createdAt" | "updatedAt" | "status" | "piece_type" | "size" | "photo" | "attempt" | "stage" | "progress" | "step" | "work" |
   "error" | "attention" | "finalizing" | "choices" | "change_requests"
 > & {
   analysis?: Omit<Analysis, "spec">;
   variations?: Omit<Variation, "spec">[];
   field_reports?: Omit<FieldReport, "photos" | "result">[];
-  build?: Omit<BuildResult, "deliverables"> & { deliverables?: PublicFiles };
+  build?: Omit<BuildResult, "deliverables" | "versions" | "factory_page" | "lightest_reason"> & {
+    deliverables?: PublicFiles;
+    versions?: Partial<Record<WeightVersion, PublicFiles>>;
+    factory_page?: PublicFile;
+    weights_offered?: WeightVersion[]; // which weights come with their own files
+  };
   paid: boolean;
+  /** The kinds this shop takes orders for. */
+  kinds: PieceType[];
   /** What a customer quotes to support; opens nothing. */
   order_number: string;
   support_email?: string;
@@ -208,4 +234,5 @@ export type PublicJob = Pick<
   stale: boolean;
 };
 
-export type PublicFiles = Partial<Record<"stl" | "3dm" | "pdf", { name: string; size: number; sha256?: string }>>;
+export type PublicFile = { name: string; size: number; sha256?: string };
+export type PublicFiles = Partial<Record<"stl" | "3dm" | "pdf", PublicFile>>;

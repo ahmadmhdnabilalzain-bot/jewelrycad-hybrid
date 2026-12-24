@@ -9,11 +9,12 @@ import tempfile
 
 import manifold3d
 import numpy as np
+import trimesh
 from PIL import Image
 
 import export
 import seats
-from bench import camera, checklist, look, plates, rods, straps, trace, wires
+from bench import camera, checklist, look, plates, rods, strands, straps, trace, wires
 from cad import pendant_hang
 
 BORE = 17.35
@@ -145,6 +146,65 @@ def test_wires_keep_their_gauge_and_the_joint_is_filleted():
     assert soft.body_count == 1 and soft.volume > sharp.volume + .01, 'no metal was added in the corner'
 
 
+def test_a_carved_crest_stays_crisp_where_a_round_wire_blurs():
+    """Degrees the surface turns from 0.05 mm on one side of the top line to 0.05 mm on the other: an edge is over 45."""
+    line, turns = [(-4, 0), (4, 0)], []
+    for wire in (wires.Wire('soft', line, width=.6, height=.8, lift=.4), wires.crest('crest', line, .6, .8, lift=.4)):
+        metal = wires.solid(trace.Flat(), [wires.Wire('bed', line, width=1.6, height=.8), wire], fillet=.1, step=.03)
+        top = (np.abs(metal.triangles_center[:, 0]) < 1) & (metal.face_normals[:, 2] > 0)
+        at, normal = metal.triangles_center[top], metal.face_normals[top]
+        side = [normal[(np.abs(at[:, 1] - y) < .012) & (at[:, 2] > .6)].mean(0) for y in (-.05, .05)]
+        side = [v / np.linalg.norm(v) for v in side]
+        turns.append(float(np.degrees(np.arccos(side[0] @ side[1]))))
+    assert turns[0] < 30 and turns[1] > 45, turns
+
+
+def test_a_tapering_wire_that_curls_back_has_no_step_in_it():
+    """Two arms of one wire, of different width: the surface between them may not jump from one arm to the other."""
+    curl = wires.Wire('curl', [(0, 0), (1.2, 0), (2, .35), (2, .9), (1.2, 1.0), (.4, .8)],
+                      width=list(np.linspace(.8, .4, 6)), height=.6)
+    paths = curl.paths(trace.Flat())
+    at = np.stack(np.meshgrid(np.arange(0, 2.5, .01), np.arange(-.4, 1.4, .01), [0.0, .15], indexing='ij'), -1)
+    d = wires._field(at.reshape(-1, 3), paths, None, .04, .04).reshape(at.shape[:3])
+    by = np.abs(d[:-1, :-1]) < .05
+    slope = max(np.abs(np.diff(d, axis=0))[:, :-1][by].max(), np.abs(np.diff(d, axis=1))[:-1][by].max()) / .01
+    assert slope < 2, slope
+
+
+def test_a_grain_is_built():
+    """A ball is a wire of one point: it stands in the metal like any other, alone and beside a wire."""
+    grain = strands.granules('grain', [(0, 0)], 1.0, 1.0)
+    ball = wires.solid(trace.Flat(), [grain], step=.05)
+    assert np.abs(ball.extents - 1.0).max() < .03 and abs(ball.volume - np.pi / 6) < .02, (ball.extents, ball.volume)
+    wire = wires.Wire('wire', [(0, 0), (4, 0)], width=.5, height=.5)
+    both = wires.solid(trace.Flat(), [wire, strands.granules('grain', [(0, 0)], .5, 1.0)], step=.05)
+    assert abs(both.extents[2] - (.5 + 1.0 - strands.SINK)) < .03, both.extents
+
+
+def test_a_ridge_askew_to_the_grid_has_no_saw_teeth():
+    """A straight crest at 27 degrees to the grid: its top is one line, so it stands as high in every cut across it."""
+    way = np.array([np.cos(np.radians(27)), np.sin(np.radians(27))])
+    line = [tuple(-3 * way), tuple(3 * way)]
+    metal = wires.solid(trace.Flat(), [wires.Wire('bed', line, width=1.6, height=.8),
+                                       wires.crest('crest', line, .6, .8, lift=.4)], fillet=.04, step=.04)
+    tops = [trimesh.intersections.mesh_plane(metal, (*way, 0), (*(t * way), 0))[:, :, 2].max()
+            for t in np.linspace(-2, 2, 81)]
+    assert np.ptp(tops) < .008, np.ptp(tops)             # .020 as the grid leaves it
+
+
+def test_a_speck_the_grid_leaves_is_dropped_and_a_real_piece_is_not():
+    ball, speck, stud = (trimesh.creation.icosphere(2, r) for r in (2.0, .05, .3))
+    speck.apply_translation((3, 0, 0))
+    stud.apply_translation((0, 3, 0))
+    assert len(wires.one_body(wires._without_pinholes(trimesh.util.concatenate([ball, speck]))).faces) == len(ball.faces)
+    try:
+        wires.one_body(wires._without_pinholes(trimesh.util.concatenate([ball, stud])))
+    except ValueError as e:
+        assert '2 separate bodies' in str(e), e
+    else:
+        raise AssertionError('a loose stud passed')
+
+
 def test_a_wire_that_touches_nothing_is_refused_by_place():
     far = wires.Wire('loose', [(4, 6), (5, 7)])
     try:
@@ -221,21 +281,23 @@ def _finished(width=1.6):
 def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='bench')
     metal, gems = _finished()
+    seen = checklist.read_stones(gems)      # the synthetic ring is its own photo
     with tempfile.TemporaryDirectory() as d:
-        good = checklist.sign_off(metal, gems, order, f'{d}/good')
+        good = checklist.sign_off(metal, gems, order, f'{d}/good', photo_stones=seen)
         assert good['castable'], good['failing']
         assert good['stone_plan']['stone_type'] == 'cz' and not good['stone_plan']['problems'], good['stone_plan']
         assert '18R' in good['files']['stl'], good['files']['stl']
         assert good['machines']['measures']['size_mm'], good['machines']
         assert good['machines']['printers']['asiga_max_x27']['answer'] in ('yes', 'no')
         assert set(good['machines']['casting_process']) == {'resin', 'wax'} and good['machines']['casters']
-        small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
+        small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size',
+                                   photo_stones=seen)
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
         from final_check import ReadStones
         two = checklist.sign_off(metal, gems, order, f'{d}/two', photo_stones=[ReadStones('centre', 'round', 2, 1.5)])
         assert not two['castable'] and any('stones.count' in f for f in two['failing']), two['failing']
         thin, stones = _finished(width=.55)
-        weak = checklist.sign_off(thin, stones, order, f'{d}/thin')
+        weak = checklist.sign_off(thin, stones, order, f'{d}/thin', photo_stones=checklist.read_stones(stones))
         assert not weak['castable'] and any('band.width' in f for f in weak['failing']), weak['failing']
 
 
@@ -269,13 +331,13 @@ def test_a_pendant_that_hangs_askew_or_takes_no_chain_is_stopped():
     metal, at = pendant()
     mesh = seats.manifold_to_trimesh
     with tempfile.TemporaryDirectory() as d:
-        order = {'kind': 'pendant', 'design': 'plate'}
-        good = checklist.sign_off(mesh(metal), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/good')
+        order = {'kind': 'pendant', 'design': 'plate', 'length_mm': 12.0}
+        good = checklist.sign_off(mesh(metal), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/good', photo_stones=[])
         assert good['castable'], good['failing']
-        unknown = checklist.sign_off(mesh(metal), [], checklist.Order(**order), f'{d}/unknown')
+        unknown = checklist.sign_off(mesh(metal), [], checklist.Order(**order), f'{d}/unknown', photo_stones=[])
         assert not unknown['castable'] and any('not measured' in f for f in unknown['failing']), unknown['failing']
         askew, at = pendant(4.0)
-        tilted = checklist.sign_off(mesh(askew), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/askew')
+        tilted = checklist.sign_off(mesh(askew), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/askew', photo_stones=[])
         assert not tilted['castable'] and any('pendant.tilt' in f for f in tilted['failing']), tilted['failing']
     thick = checklist.check_bail(mesh(metal), checklist.Bail(at, 'Z', 2.6))
     assert any('pendant.chain' in f for f in thick), thick

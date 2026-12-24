@@ -1,268 +1,362 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 02:50 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
-Written so that a new Claude, on any account, goes on without asking the founder anything again.
+**Last refreshed: 24 December 2026, 01:30 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
+needed is in this repository; what could not be put here is listed in section 11.
 
-Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #89),
-[analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
-[CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
+Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what came of it);
+[FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
+hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-**All current work is on the branch `claude/sharp-shannon-jeh74i`**
-([#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391), draft into `main`). `main` is far behind.
+## 0. The first hour on the new account
+
+1. Check out branch `claude/eloquent-mccarthy-i5h0l3` (tip and test state: section 3). If the new session was given a branch of its own, start
+   it from this tip, not from `main`.
+2. Tell the founder in short plain words: where it stands, and **how many questions the agent could not answer from the knowledge pool are
+   open** (`knowledge/open_questions.yaml`, `python tools/pool_gaps.py --list`), and start closing them **together, worst first** (#119). They asked for this.
+3. Set up Python: `uv sync --locked`; Blender: `bash render/setup.sh` (own environment `render/.venv`, bpy 5.1.2).
+4. Check that the environment's network allows the sites of section 9; the founder approves additions on a card.
+5. Save the founder's standing rules (section 2) as memory notes of the new account.
+6. Finish the open branches (section 5) before anything new. Do not re-audit.
 
 ## 1. The goal
 
-One photo of **any** jewelry becomes a **castable, checked gold STL**, plus 3DM and spec sheet, within **one hour**, at the
-level of the best luxury houses. Prove it, do not claim it: 60 sealed never-seen photos with zero failures.
+One photo of **any** jewelry becomes a **castable, checked gold STL** plus 3DM and spec sheet: the same piece as on the photo, at the level of
+the best luxury houses, in two weights (standard and light), with the design time estimated beforehand and **quoted per minute** (no limit of
+hours, #114). In the end an autonomous agent does it alone through the API on Opus 5.6. **Proof, not claims: 60 sealed photos it has never
+seen, zero failures.** "The agent cant have a single mistake" (#108). Blender plus our agent must beat the most senior designer on MatrixGold
+(#96; `analysis/audit_2026-12-23/MASTER_BENCH.md`).
 
-In the end an **agent through the API** ("an agent with api using opus 5.6") does the whole conversion alone, on a permanent rented machine with
-Blender and every tool, using only what is in this repo. The work sessions build its tools, knowledge and proof.
+**Only castable, same-piece STLs count as progress.** Finished pieces proven by today's rules: **0**.
 
-**Only castable STLs count as progress.** Tests, tools and nice pictures do not.
-
-## 2. The founder's standing rules
+## 2. The founder's rules (the ledger has all; these steer every day)
 
 | Rule | Ledger |
 |---|---|
-| Any jewelry, not only rings; the bar is luxury and sculptural work, simple pieces do not count | #74, #80 |
-| At most one hour per design | #72 |
-| Exact weight as cast; always two options, standard and lightweight | #81 |
-| "Castable" always names the machines: which of ten printers and ten casting machines | #82 |
-| A plan for setting stones before or after casting; zirconia is the default | #83 |
-| The API agent is not run until it is proven strong enough | #79 |
-| Everything the agent needs is in the repo, organised, each fact with its source, so it never has to invent | #84 |
-| The app later has nobody beside it: the setup must work alone | #85 |
-| The agent works like a senior designer with a knowledge pool: recognises the item, gets its rules, keeps the design | #86 |
-| Plan for the target, do not just keep moving | #77 |
-| No runs (GitHub workflows, launch gate, rented machines, paid calls) until the audit's fixes are fully applied; then each paid step only after a price and a yes. Offline tests in the sessions are fine | #71 |
-| Workflows start by hand only, on GitHub's own runners | #63, #68 |
-| The repo stays public, no private repo for the brand pieces; so no customer data, photo, order or key ever goes in here | #73, #87 |
-| Work in parallel cloud sessions, up to 20 ("use sonnet 5.6 for the sub sessions"), not subagents | #76 |
-| Never pause, stop or touch the founder's other projects, sessions or rented machines | chat 02:02 |
-| Runpod may be used: say the price per hour first, wait for a yes | #78 |
-| This handover every 30 minutes, detailed, with the chat | #89 |
+| Perfect designs first. Web chat, payment, accounts, profile page wait; nobody touches `web/` (exception: session 30's `web/lib/engine.ts`) | #107 |
+| Lead session steers; the work runs in many parallel **cloud sessions** (not subagents) on **Sonnet 5.6**; **designing and judging on Opus 5.6**, judge never the builder | #76, #92, #94, #101 |
+| No Claude API until the app fully works; Claude sessions do that work | #95 |
+| No runs (GitHub workflows, launch gate, rented machines, paid calls) until the audit's fixes are fully applied; then each paid step only after a price and a yes | #71 |
+| Order flow: ask weight (light/standard), size, karat, stones, more angles; before paying show weight range, cost, completion time; then they pay. **No refunds; an order taken must be done.** The only "no" is before payment and only for a poor photo | #118, #50 |
+| An unclear photo is never judged on, by us either. Same exact angle only for image models, never an invented one | #115, #103 |
+| Buy neither MatrixGold nor Rhino: build the gaps, use free public knowledge; never open, copy or decompile their code or parts library | #117 |
+| The knowledge pool must match the best designers of the world. A hole never stops a piece: the agent improvises, the checks decide, the hole is collected. At most **2 to 3 %** of questions without a fitting answer, overall and per kind of piece | #113, #119 |
+| Every fault: mend the cause in the shared tool, a test that fails on the old code, look for the same pattern elsewhere, write it into the page the agent reads | #108 |
+| Order of proof: all merged, then the round trip on designer files (#105), then five designs for cost (#111), then the founder's own 13 photos (#97, #116). Until then nobody opens, measures or describes those 13 | |
+| Real cost is measured only when designs are 100 % accurate: five designs (simple ring, pavé ring, sculpted piece, pendant, bracelet), rate = total cost / total minutes; one real API run before the final price | #111 |
+| The repository stays public. The 232 photos without a recorded licence (and release `bench-complex-v1`) stay until the work with them is fully done, then go in one step. Do not ask again. No new picture without a line in `tools/image_sources.tsv` | #112 |
+| Never in git: customer data, keys, the founder's test photos, designer STLs or anything measured on a single one, `build.py`/traces/pictures of CB (brand) pieces, exam cases, judge keys, security holes | #73, #87 |
+| Never without the founder's own yes: money, publishing brand build files, deleting or moving releases, closing their old pull requests. Merging: #120 | |
+| Never touch their other projects, sessions or machines (Runpod `mubinflow-gpu-studio`, endpoint `gpu-studio`). The agent's own disk is `jewelry-agent`, 30 GB, $2.10 a month. Price per hour first, then wait for a yes | #78 |
+| No Higgsfield; Nano Banana 3 only through their own Google key ($1.02 of $5 spent, no more calls planned); no Firecrawl. Never ask for a key in chat, never ask for more designer files | #100, #102 |
+| Pictures for customers: 3000 px or more, 16 samples, with and without stones from the same views | #53, #58 |
 
-Never without the founder's own yes: merging into `main`, spending money, publishing the brand build files, deleting or moving
-releases, closing their old pull requests.
+**How to talk to them:** short, plain words, result first, honest about what is unproven, own mistakes corrected openly, and at the end whether
+anything is needed from them. They check often whether sessions stall and how the knowledge pool stands: look freshly before answering.
 
-How to answer them: short, plain words, the result first, honest about what is not proven. When they are away, keep going.
+## 3. Where the code stands
 
-## 3. Where it stands
+<!-- code:start -->
+**The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
+one GitHub check and the founder said no runs yet (#71).
 
-**The hard set** (luxury and museum pieces, one photo each; the list is in
-[21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
-three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too. Since 02:20 UTC
-on 2026-12-23 a reason instead of the lighter version counts only below 5 g: the tool's "no lighter safe option" only means that
-it found no thick back to hollow, while a wall can be built thinner by hand. That moved six pieces out of "done". Print the score from the records:
-`cd engine && PYTHONPATH=. uv run python -m bench.finished`.
+**Code tip: `15302cb2`** (the mends of the whole-suite run on top of the merge `e101715b`; see the tests below). `e101715b` is `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a
+lock, results shard 3, the checks half `fb01e295` (sessions 11, D, 26, 27, 04, 08), the agent half `4f853b06` (01, 30 without its last commit, the
+knowledge pool), 03's hand-over of the setting record `e79103c8`, and CI in 32 shards.
 
-| State | Pieces |
-|---|---|
-| **Done, both weights: 11** | CB03 hedgehog ring, CB08 mermaid signet, CB11 lattice bombé ring (4.7 g, nothing comes out), CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB18 chandelier earrings, CB21 panther cuff, CB22 double snake cuff, Met 238030 owl brooch, Met 446732 kada |
-| **Castable and the same piece, the lighter version is still to be built: 6** | CB05 tiger ring (session 10; wax-jet printers only), CB07 pierced leaf band (07), CB09 flower ring (02), CB23 floral bracelet (11; read through the photo's fitted lens blur, `bench/lens.py`), Met 451447 armlet (nobody yet; wax-jet printers only), CB16 panther pendant (04; the lighter one is signed with the same stones, being compared) |
-| **Same piece, not castable today: 2** | CB01 panther ring (3 of 3; 22 pairs of stones closer than 0.05 mm: `bench.pave` is mended, both weights are built again, then read again) and CB06 skull and snake ring (3 of 3; 26 pairs too close, the pave is spaced again, session 17) |
-| **Castable, not yet the same piece: 3** | CB04, CB10, Met 450957 |
-| **Stones too close** | since 01:20 UTC on 2026-12-23 the sign-off refuses stones closer than 0.05 mm (`bench.stone_gap`). Every piece of this table was checked: CB21 failed by 0.003 mm and is mended and signed again; CB06 (26 pairs) and CB17 (11 pairs an earring) fail and must be laid again; all others pass or carry no small stones |
-| **Warning on the lighter versions** | `proof-17-ring-heads` found that a lighter version may show its hollow (through an openwork head, for example) and still pass. First readings: Met 446732, the earrings of rehearsal_r3 and one spot of 0.22 mm2 on CB06 show it; Met 238030 does not; the others are not checked. Its check has gaps itself and is not merged yet. When it is, every lighter version is checked, and one that shows is made again: until then the count is firm for the standard versions only |
-| **Not castable, not yet alike: 2** | CB02 (round 5: not castable, 117 visible stones against 143 on the photo; a coarse reader named the shapes, round 6 corrects those first) and CB17 (stones too close; round 4 is being built) |
-| Dropped | CB19 |
-| Public pieces outside the 24, read from their records: 20 | 9 done: H5, N6, panther ring (12.48 / 11.13 g), neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r1 (92.4 / 44.6 g), rehearsal_r3 (14.63 / 10.04 g the pair); standard weight only 2: **rehearsal_r2, a never-seen parrot pendant, 18.02 g, 3 of 3 in its second round**, and glbr0031 (26.8 g); castable only 6, among them rehearsal_r5, a never-seen bracelet (71.6 g, 0 of 3); not signed 3. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
+Tests on `35cbe4ad`, the same code (only this page, README, one session page, three source lines and the shard count differ): **31 files green**, among
+them test_jeweller (all), test_handed_over, test_job, test_bench, test_flow_steady, test_seat_detect, test_verify, cad/test_quality. On the tip itself:
+ci_shards, image_sources, findings_fixed, knowledge_agrees, workflows. The parts alone: 128 files on f58dbb43, 65 of 68 plus 46 of 47 on 03's merge.
+All five `engine/test_nonring*` files are green on 35cbe4ad too (cuff 3114 s, earring 2508 s, pendant 2295 s, tennis 1157 s, unit file).
+**The whole suite was run once, 23 December 23:00 to 24 December UTC, on three machines: 377 test files, 372 green, 5 red with 3 causes** (table
+"Known reds"). The website's 118 browser tests are green too (mock engine and mock payment). Honest limits: not one frozen commit. Most files ran on
+`eec66eb1`, 15 that never load `bench.wires` and the first of the Blender list on 7b1b7e8b, the last 58 on `1e92e787`, the five `test_nonring*` only on 35cbe4ad;
+each later mend was followed by the tests of what it touches, not by a new whole run.
+What the run found and what was mended, all on this branch:
+- every granule and end ball had vanished without a word (`engine/bench/wires.py`, a path of one point, since abb929bc; new test
+  `test_a_grain_is_built`). **A stored or practice piece with granules built between abb929bc (23 December, 16:03 UTC) and `eec66eb1` must be built again** (step 6);
+- a shallow `lace_dome` ended in a knife edge at its foot (0.056 mm; now an upright foot of 0.3 mm);
+- `bench/detail.py` opened a photo without turning it upright (`c251fb96`; since f0609aa4, 23 December 08:38). **An engraving or motif read by path from a sideways phone photo
+  between those two must be read again**;
+- "which parts are bought and not cast" no longer reached its answer among newer pool lines (`15302cb2`, one line on the findings page);
+- two tests were out of date, the code was right: `bench/test_wire_closing.py` (import), `tools/test_proof_jobs.py` (its session now opens every page the brief names).
+`test_jeweller` takes over an hour beside other tests: 45 of its 60 checks ran on `1e92e787`, the other 15 in three parts on the final code. No GitHub check has run on it.
 
-The finished ones, as cast (18k, read from their records). A printer counts only when casting can also fill its kind of pattern: a
-wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). CB18 is one earring.
+### Not merged, in the order to merge
 
-| Piece | Standard g | Lightweight g | Printers whose pattern also casts (of 10) | Casting machines (of 10) |
+"Finished" is the last hash its own session calls finished. "WIP" never goes in as it is. Every branch name starts with `claude/`.
+
+| # | Branch | Take | Never take | What is proven, what stops it |
 |---|---|---|---|---|
-| CB03 | 12.42 | 12.04 | 10 | 10 |
-| CB05 | 37.93 | to be built | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 10 |
-| CB07 | 9.18 | to be built | 2: Asiga Max X27, DWS DW 029MKIII HR | 10 |
-| CB08 | 10.39 | 8.51 | 5 | 10 |
-| CB09 | 20.05 | to be built | 2: Asiga Max X27, DWS DW 029MKIII HR | 10 |
-| CB11 | 4.67 | none found | 9 | 10 |
-| CB13 | 13.04 | 12.35 | 9 | 10 |
-| CB14 | 26.67 | 21.46 | 9 | 10 |
-| CB15 | 36.30 | 31.90 | 10 | 10 |
-| CB18 (one earring) | 14.91 | 13.40 | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 10 |
-| CB21 | 28.62 | 26.81 | 4 | 10 |
-| CB22 | 37.67 | 32.08 | 1: DWS DW 029MKIII HR | 10 |
-| CB23 | 45.10 | to be built | 1: DWS DW 029MKIII HR | 10 |
-| Met 238030 | 26.68 | 21.98 | 5 | 10 |
-| Met 446732 | 53.40 | 42.53 | 5 | 10 |
-| Met 451447 | 304.54 | to be built | 3: Solidscape S325, MJP 2500W, WaxJet 530 | 7 |
+| 1 | `bench-start-kinds` [fix-02](handover/sessions/fix-02.md) | `09510f9f` | `a79c77be`, `3ee8c71b` | Pair, brief, ring curves, start green; test_camera, test_bench and live not rerun on it |
+| 2 | `fix-24-general-body` [fix-24](handover/sessions/fix-24.md) | `3d5ef064`, once its test_jeweller is through | `3d5ef064` before that | Merge of the tip done, 9 conflicts settled, test_jeweller 11 of 42 when cut |
+| 3 | `gaps-c-follow-and-worn` [gaps-c](handover/sessions/gaps-c.md) | `f67edc09` | `d7c44a9b` (test_findings red) | test_jeweller 42 of 42 on b9e620c5; e125299c merges the tip cleanly, jeweller test not run on it |
+| 4 | `gaps-b-settings` [gaps-b](handover/sessions/gaps-b.md) | `a1cba7a7` | | No known red; free prongs, under bezel, intent, plan, brief, know not rerun after the last change of heads.py; I have not looked at the pictures of the V claw and eternity |
+| 5 | `audit-10-read-judge-render` [fix-10](handover/sessions/fix-10.md) | `1bf67f73` | `b9cc6092` until retested | Verdict rule and remarks; its merge with 28 is green but for two tiny last edits |
+| 6 | `master-b-sculpting-surface` [bench-b](handover/sessions/bench-b.md) | with 02's camera mend only | `fcc00893` alone | test_camera line 136 red: head angle 2.8 degrees, limit 2.5 |
+| 7 | `master-c-library` [bench-c](handover/sessions/bench-c.md) | `043fba2a` | `b5ab02fb` | Library of 13 parts; rg230 and rg193 have to be signed again |
+| 8 | `gaps-a-surfaces` [gaps-a](handover/sessions/gaps-a.md) | `b7be3b39` | `8f4d0397` as it is | 8f4d0397 turns test_handed_over red until the reading list in that test is extended; the signet is red |
+| 9 | `knowledge-craft` [craft](handover/sessions/craft.md) | `3f2428f3` | `4f3e3d06` | Lettering green, test_bench_brief line 266 red on its tree; the newer design has no render and no strength number |
+| 10 | `knowledge-masters` [masters](handover/sessions/masters.md) | `87b4895` | | Knowledge tests green; test_jeweller 35 of 48 when stopped, no failure. Its `agent/skills/openwork.md` states widths of single designer files: keep this branch's page instead |
+| 11 | `audit-06-cad-freeform` [fix-06](handover/sessions/fix-06.md) | after its step 1 and 2 | `6aba2245` untested against the tip | General body; 24 of 41 pieces have no before-figure |
+| 12 | `master-e-designer-standard` `ac4d37bb` | by hand | | Conflicts in gallery.py, test_gallery.py, LIBRARY.md, brief_map.yaml |
+| 13 | `fix-21-pave-field` `ef8e155c` | by hand | | Conflicts in engine/surface_pave.py |
+| 14 | `audit-05-cad-core` [fix-05](handover/sessions/fix-05.md) | not yet | all | Bead reach of 0.11 has no source: find one or measure it first |
 
-Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
+**One commit is easy to lose:** 30's `b6ee6c88` (ledger #114, no limit of hours on a design) is in the history but NOT in the files, because it turned
+the hour-cut case of `test_handed_over` red. Merging it again brings nothing. Re-apply it by hand from `git diff 0b0913af b6ee6c88`, with the test's
+expectation settled first ([fix-30](handover/sessions/fix-30.md)). Until then a design may still be cut off by the old total time.
 
+### Known reds
 
-**Why the others are refused:** the way small stones are packed on curved metal, and animal faces that come out as another
-animal. Tools against both: `bench/stones_on_photo.py` (finds the photo's small stones), `bench/stones_compare.py` (lays our
-stones beside them and measures the bare metal between them; a FAIL means "look", readers passed some fields that fail),
-`bench/face.py`, `bench/figure.py`.
-
-Last readings by the card of the open pieces, and what is wrong (details and next step under "Next" in each NOTES.md):
-
-| Piece | Readers | The main fault |
+| Test | What it says | Cause known? |
 |---|---|---|
-| CB01 panther ring | **3 of 3** (round 4) | castable, 13.65 g, 165 stones; clean light version running |
-| CB02 coiled serpent ring | 0 of 3 (round 4) | round 4 (10.69 g, 365 stones) is NOT castable, on the stone count alone; the stones are too small and loose, the head too round. Round 5: stones of 1.1 to 1.2 mm, visible ones counted against the photo's 143 first |
-| CB04 double lion ring | 0 of 3 (round 4) | castable, 27.57 g, no safe lighter version; the manes are only weak now. Wrong: the upper diamond plate (too many small stones), the right band shoulder (flat slabs, not a rounded coil) |
-| CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
-| CB16 panther pendant | **3 of 3** (round 3) | castable, 21.38 g, 211 stones; light version being built again with the same 211 stones |
-| CB17 panther tassel earrings | 0 of 3 (round 3) | 9.86 / 9.39 g an earring, resin patterns only, but 11 pairs of stones are too close; muzzle and mouth, the plain top links. Round 4 building |
-| Met 450957 ring | 0 of 3 (round 6; rounds 3 and 4: 1 of 3) | castable in both weights, 31.7 / 28.6 g; the shoulder heads read as smooth lumps. Stopped until the animal-head tool of session 03 is there |
+| `engine/cad/test_bracelet_line.py` | "faceting not proven: 23 creases of 40 to 80 deg", still red on `eec66eb1` | **Cause found 23 Dec 23:50 (looked at in links 02 and 04, the others are copies): the check misreads, the piece is right.** The creases lie where a claw is notched for a stone's pointed corner (24.4, 0, -0.15 and the same place in each like link): wall, ledge, ledge, wall, all flat planes 0.15 mm wide, turning 51, 55 and 51 deg, which `coarse_faceting` (`engine/detail_metrics.py`) takes for a curve cut in few sides. Mend: tell the two apart, never raise a limit. A coarse curve changes when the part is built with twice the segments, a designed edge stays; so the builder can hand over its designed planes, or the grade compares the two builds. The planted coarse curves of `test_detail_metrics.py` must still be refused |
+| `engine/cad/test_bracelet_station.py` | the same, stone charms, 6 creases | The same cause, looked at: the notch at (48.4, -6.5, 1.9), planes 0.12 mm wide, turning 51, 57 and 51 deg. One mend for both |
+| `engine/test_design_spec.py`, `test_a_brooch_is_read_as_a_pendant_that_keeps_its_type`; and `engine/test_pieces.py` ("no piece type for the category 'tie_bar'") | the categories of the vocabulary are not those of the engine: `anklet`, `cufflinks`, `tie_bar` are extra | **New with the merges, cause known.** The knowledge pool added `anklet.chain`, `cufflinks.swivel` and `tie_bar.clip` to `taxonomy.yaml`; `design_spec.piece_category` knows none of them, so the older reading path refuses such a photo with an error (loud, nothing wrong is built). The bench path does know cufflinks and tie bars (`bench/reading.py`, `cad/dress.py`). Mend: `anklet.chain` goes to `bracelet` and to the piece `anklet` in `pieces.of_spec`, or falls to its older twin `bracelet.anklet`; cufflinks and tie bar need a category of their own in `design_spec`, `pieces.py`, `complex_seats` and the web's list, or go to the bench path only. **Never map cufflinks to earring here just for the test: they would be built with ear posts** |
+| `engine/bench/test_crevices.py`, `test_a_crevice_between_two_posts_is_filled_and_nothing_else_moves` | "only between the posts": the filler is 0.26 mm wide, 0.2 allowed | **New with the merges, cause known, not judged.** `crevices.py` is unchanged; `castability`'s finer samples (SAMPLE_FACE_MM, #108) now read 0.122 and 0.128 mm at the two ends left by the first filling, under the 0.13 limit, so a second round fills with a wider ball (0.17). The metal still ends at the posts' sides (y 0.34, where they stand 0.26 apart). Open: by geometry the slit is 0.148 there, so either the ends' cusps are read about 0.02 too narrow (then mend the reading) or the second filling is right (then the test must ask for "inside the posts' sides", not for a width). Look at a real pave crevice before choosing |
+| `engine/cad/test_bracelet_chain.py` | green in the whole run (1507 s); on 23 December it had failed once without a message at gaps C | Not red now; watch it |
+| `engine/test_jeweller_models.py` | failed once on a loaded machine, over 40 reruns fine | Probably load; watch it |
 
-**Not proven, say so when asked:**
-- No photo the builders had never seen has been finished within the hour: five tried on 2026-12-22 (brief 22), none passed in it. Given more
-  time, three of the five became castable and the same piece (r1, r2, r3); r5 stayed at 0 of 3, r4 is in its second round.
-  Swivel ring: castable in both weights (92.4 / 44.6 g, 4 of 10 printers, all 10 casters) and 3 of 3 readers, but at about minute
-  155. Figure pendant: not castable,
-  0 of 3 after 81 minutes. Earrings: castable in both weights after 23 minutes, but the
-  first delivered files were the same piece for only 1 of 3; the fourth round (14.63 / 10.04 g the pair, 4 of 10 printers, all 10
-  casters) has 2 of 3 on the delivered files, after about 225 minutes. The post behind the ear was never tried on an ear.
-  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`).
-  Round 1 of the next two (started 23:40 UTC, with all new tools). Bracelet with lion hinges: standard castable after 48 minutes (70.2 g),
-  the first inside the hour, but 0 of 3 readers: smooth collars where the photo has leaves, stones where it has a grain line. Bangle
-  with beast heads: 0 of 3 after 57 minutes, 221 g, not yet castable (one casting reads a facet turn of 5.06 degrees against 5.0): the
-  chased scrolls came out shallow and equal, the heads as cones. Both go on, for the tools they show to be missing. **The lesson:
-  castable inside the hour is near; the same piece is not.** The readers came after 40 and 57 minutes, too late to rebuild.
-- The API agent has only run on recorded answers, never live. Since 02:00 UTC it can call the workshop's own tools (`bench.quick_check` and
-  the others the Method names) and has a reader for its rough build (`coarse_look`); before, the Method asked for both and it had neither. Since 02:50 it hands over two
-  weights: `build(photo, light=True)` is the lighter one; an accepted standard is kept and not judged again while that is missing. `agent/machine/setup.sh` was never tried on a rented machine.
-- No physical piece was cast. "Castable" means our checks against published machine limits.
-- No GitHub workflow, real payment or real delivery has run on this code.
-- About 98 % likeness: the outline overlaps by 96 to 97 % where measured. That is the outline only.
+No fault, but it looks like one: `engine/bench/part_library/test_shank.py` was killed at 9.8 GB of memory with two tests beside it (15 GB
+machine); alone it is green in 1166 s. Run it alone.
 
-## 4. Decisions waiting for the founder
+A trap: a worktree whose `render/.venv` is a **link** makes `engine/test_jeweller_handover.py` fail with "bwrap: Can't bind
+mount". Copy it (`cp -al`), never link it.
+<!-- code:end -->
 
-1. **Tripo comparison:** 360 credits, $3.60. Our code uses H3.1; H3.5 came out this month.
-   Plan and settings: [analysis/TRIPO_SETTINGS.md](analysis/TRIPO_SETTINGS.md). Advice: yes.
-2. **Build scripts of the brand pieces (CB..) in this public repo, for good?** They hold the full traced designs of other
-   makers. Advice: keep them out. Until they answer in plain words: no `build.py`, traces or pictures of a CB piece in git.
-   Museum pieces in the public domain (`met...`) do go in, with their build script.
-3. **Before the learning rounds:** about 1,200 Tripo credits ($12) for a round of 30 photos, 2,400 ($24) for the proof of 60, plus
-   the agent's own API costs. Exact numbers first.
-4. **A rented machine** for the agent: ask with the price of that day.
-5. **Save `sealed_exam_lists.zip` somewhere private** (see section 5); nobody who builds may open it.
-6. **The session "Jewelry 08"** asks for a yes to commit and push its memory fix; only the owner can give it, in that session.
-   Good to know: the account's weekly usage showed a warning at 23:40 UTC; it starts again on 2026-12-28 00:00 UTC. If it runs out, the
-   work stops where the branches stand: every session pushes its notes with a section "Next".
-7. At the end: merge #391 into `main`; close the old [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334),
-   [#363](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/363), [#369](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/369),
-   [#385](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/385), [#386](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/386)
-   (already inside it); whether the designers' originals stay in public releases; a licence for `render/`.
+## 4. What is missing and what is wrong
 
-## 5. What is running now
+**In one sentence:** the agent builds most things roughly right and castable by the old checks, but the eye for exact shape, sculpted
+volume and fine openwork is not at the level of a senior designer, and the checks were still finding holes in themselves on the last evening.
 
-One coordinating session reviews, merges and tests; the others each own one topic and push to their own branch.
+| Area | What is wrong today | Where it is being mended |
+|---|---|---|
+| Finished pieces | 0 proven. 29 stored passes are **held**: the checks have become stricter since. All have to be rebuilt once on the final tip, checked and read again by fresh judges | after the third merge |
+| Sculpted heads (ram, griffin) | Form right in outline, soft in the planes; judges' last verdict MEND FIRST for both. Root cause found: smoothing after forms were laid, bell-shaped forms never steeper than 23 degrees, distances measured through space. Edge-keeping smoothing exists since bd93ac07 | [ram](handover/sessions/ram.md), [griffin](handover/sessions/griffin.md), [bench-b](handover/sessions/bench-b.md) |
+| General body from a sketch (`freeform`) | Of 41 sketched pieces only 9 come out solid and inside the limit; 32 are refused or stop. rg154 refused (3.60 mm2 against 0.40: its split shank) | [fix-06](handover/sessions/fix-06.md) |
+| Judges | Two fresh readers together named 18 of 20 planted fine faults, but refused the piece only 9 and 11 times; a stone 8 % too small was missed by both. How often a true piece is refused on real photos is not measured | [fix-10](handover/sessions/fix-10.md) |
+| Ripple check | Guards nothing yet: no finished piece states which part of its band is plain | [fix-06](handover/sessions/fix-06.md) |
+| Rich openwork (rg193) | 16 patches down to 0.21 mm, ragged window edges, solid plate between holes: not castable safely | [bench-c](handover/sessions/bench-c.md) |
+| Scroll ring (rg230) | Curl ends are balls stuck on with a pinhole, leaf is a ridged star, stem thick, band edge soft | [bench-c](handover/sessions/bench-c.md) |
+| Casting check | **A thin spot under 0.25 mm2 is not counted, and one under 2 mm2 only warns, at any depth** (`engine/castability.py`, MIN_PATCH_AREA, grade 'tip'). A real hole | [fix-04](handover/sessions/fix-04.md) |
+| Hand-over | Setting record, `as_set`, words, joints and more were lost when a piece was packed; mended by 03 and merged; not yet seen on a real finished job | [fix-03](handover/sessions/fix-03.md) |
+| Camera from one photo | Can flip on a shift under a pixel (`fit_ring`: 0.47 to 1.15 degrees over 20 tiny shifts); a single part 3 to 5 % too big can go unseen; five pictures read blind: angle right within 0.6 degrees, but only 1 of 3 stone sizes, 3 of 5 band widths and 4 of 5 thicknesses inside the stated range | [fix-02](handover/sessions/fix-02.md), [fix-24](handover/sessions/fix-24.md) |
+| Linked pieces | Ordered length has to mean pulled straight with clasp; tennis, line and station bracelets read "not measured"; box clasp tongue bends 0.49 % (stays bent); open 0.4 mm rings open at 5 N; glbr0031 is 173 on its axes, ordered 180 | [gaps-c](handover/sessions/gaps-c.md) |
+| Light version | None at 21.0 x 1.3 mm plain band: our scoop's surface fails, not the metal. The intake must know before payment | [integration-2](handover/sessions/integration-2.md), [fix-30](handover/sessions/fix-30.md) |
+| Stone settings | V claws held back by me (rough by eye), fancy pavé and scallop need another look; new settings not compared with real pieces | [gaps-b](handover/sessions/gaps-b.md) |
+| Arabic name pendants | Read well; bars between letters bend at 1.3 N (want 5), stalks and slanted bars visible. Being rebuilt with letters in direct contact | [craft](handover/sessions/craft.md) |
+| Customer pictures | Flat polished faces seen straight on come out dark olive-brown; needs a light card in the preset and a check in the picture gate | [fix-26](handover/sessions/fix-26.md) |
+| Knowledge pool | Gap 13.8 % (± 8) on a fresh random 132, counted by the session that wrote the rows; weak sources 40 %. Mark is 3 %. Weakest: tie bar, bracelet, necklace, anklet. Last sealed exam: 44 % with the pool, 14 % without, bar 95 % | [masters](handover/sessions/masters.md), [pool](handover/sessions/pool.md), [examiner](handover/sessions/examiner.md) |
+| Reading burden | A plain ring's hand-over demanded 13 pages since the "Decided" block; cut it to 6 rows, never loosen the gate | [fix-01](handover/sessions/fix-01.md) |
+| Not proven at all | no physical piece cast; no live API run; no GitHub run on this code; no real payment; ring width and thickness from one photo are chosen, not read; bending and wear are sums, not tests | |
 
-| Branch `claude/…` | Work now |
+**Audit findings:** `analysis/audit_2026-12-23/findings_table.md`: 165 = 140 fixed, 13 partly, 8 open, 2 for the founder, 2 at the switch;
+all 11 of the worst kind fixed. Without an owner: PC-05, PC-06, JB-07. JB-11, SP-10 and TD-16 wait for the switch from the old pipeline
+(`engine/handed_over.py`, off behind `ENGINE_AGENT_BUILD`); nothing of the old path is deleted before designs are proven and the founder says yes.
+
+## 5. The plan, in order
+
+Each step has its proof. Do not start a step before the one above it is proven, except where it says so.
+
+| # | Step | How | Done when |
+|---|---|---|---|
+| 1 | **Finish the open branches** (table in section 3, "Not merged") | In the order of that table, one at a time into this branch, in a separate worktree. After each: the test files its page names, plus every test a changed file can reach. Red also on the old tip = an old red, listed; new red = mend or leave out | Every branch is merged or closed with a reason |
+| 2 | **Mend the known reds** (section 3, "Known reds": 5 files, 3 causes) | Cause first, the same pattern elsewhere, never the bar | All green |
+| 3 | **Close the holes in the checks** | 04's small thin patch, 0.12 mm wire and 0.38 mm bore wall; 24's outline that takes the glow of transparent pictures; 26's dark flat faces; 03's lost setting record must stop the build | A planted fault is refused by each; no true designer file is refused |
+| 4 | **Set the findings table right** | `analysis/audit_2026-12-23/findings_table.md`: PC-05, PC-06, JB-07 get an owner; the 13 "partly" are finished or put to the founder | Nothing open but the three that wait for the switch |
+| 5 | **Pool to 3 %**: beside all other steps, together with the founder | [pool.md](handover/sessions/pool.md) lists the open questions by what they can cost (break, lose a stone, not fit, looks) and who can answer: caster, setter, founder, web. Worst first. Short lists of 5 for the founder, in plain words | A NEW random count (new seed, a reader who did not write the rows) shows at most 3 %, overall and per kind |
+| 6 | **Rebuild all pieces once** on the final tip | the 29 held passes and the open pieces; Sonnet sessions build and run the checks, Opus designs and judges; fresh readers | Each piece: sign-off, camera, likeness, casting, both weights, fresh judge "same piece" |
+| 7 | **Sculpted heads, openwork, scroll ring** (can run beside 1 to 5) | ram point 2 rests then muzzle; griffin regions 4 to 7; rg193 openwork; rg230. One form at a time, before/after beside the photo | two fresh judges: READY; then detail and metal |
+| 8 | **Whole suite once, on one frozen commit** (done in parts on 24 December, section 3; again after steps 1 to 7) | `analysis/ci/final_run.py run N`, 15 shards on several sessions | all green or an old red named |
+| 9 | **To `main`** | ask the founder for one run of the GitHub check `self-checks` (free on a public repository); base of #548 to `main`, squash, merge `main` back at once | `main` equals the working branch |
+| 10 | **Knowledge exam round 4** (sealed, 60 cases) | [examiner.md](handover/sessions/examiner.md) | 95 % |
+| 11 | **Round trip on the designer's own files** (#105) | render a file as a photo, let the agent build it blind, compare the solids. 011, 91, 5 (7), 50, 51, 20 | limits of section 8 on every one |
+| 12 | **Five designs for the real cost** (#111) | simple ring, pavé ring, sculpted piece, pendant, bracelet; one of them through the API; price and yes first | cost per minute = total cost / total minutes |
+| 13 | **The founder's 13 photos** (#97, #116), then the 60 sealed photos | ask for the photos again only now | 60 of 60 |
+| 14 | One physical casting by a real caster | ask the founder which caster; price and yes first | the caster accepts the file, the piece fits and holds its stones |
+| 15 | Remove the 232 photos without licence and `bench-complex-v1` in one step (#112) | list in `tools/image_sources.tsv` | none left |
+| 16 | The web flow (#118): chat, prepayment, job, email, profile page | only now | an order runs from photo to files |
+
+**Not yet knowable:** how many weeks this takes, and the cost per design. Do not name a figure before steps 6 and 12.
+
+## 6. Sessions of the first account
+
+None of these sessions can be reached from the new account. Each left a page (what it finished, its hashes, tests, what is wrong, next steps) and a branch; start a
+new session from page + branch. "Merged" = inside this branch. State of the merges: section 3.
+
+| Session | Page | Branch `claude/…` | Finished hash | In one line |
+|---|---|---|---|---|
+| fix-01 agent pages and tools | [fix-01](handover/sessions/fix-01.md) | `audit-01-agent` | bcebefd6 | "Decided" rows and reading gate; plain ring demands 13 pages; stone warnings not begun |
+| fix-02 camera and form | [fix-02](handover/sessions/fix-02.md) | `bench-start-kinds` | 09510f9f (never a79c77be) | Camera flip (`fit_ring`); blind readings of 24's five pictures are in d23ddce2 |
+| fix-03 photo and stones | [fix-03](handover/sessions/fix-03.md) | `audit-03-photo-stones` | e79103c8 | Setting record, words, joints no longer lost at packing. **Merged** |
+| fix-04 casting checks | [fix-04](handover/sessions/fix-04.md) | `audit-04-castable` | b6a68be8 (code) | Hair wire, short thin wires, declared walls; thin patch and undeclared wall rule open; test_nonring not finished |
+| fix-05 bead layout | [fix-05](handover/sessions/fix-05.md) | `audit-05-cad-core` | none to merge | Seven real pavé fields. Bead reach changed from .18 to .11 without a source: that is why it stays out |
+| fix-06 free form | [fix-06](handover/sessions/fix-06.md) | `audit-06-cad-freeform` | 6aba2245, not tested against this branch | Ripples, open areas of rg154, stone counts |
+| fix-08 seats and pavé | [fix-08](handover/sessions/fix-08.md) | `audit-08-seats-pave` | 4c240554 | Never 5af53f95: two pavé stones held at only two places |
+| fix-10 likeness, judge, render | [fix-10](handover/sessions/fix-10.md) | `audit-10-read-judge-render` | 1bf67f73 (b9cc6092 is WIP) | Which parts of a piece a photo can show |
+| integration 3 (audit 12) | [integration-3](handover/sessions/integration-3.md) | `audit-12-tools-docs` | fb01e295 (never the branch tip: it holds 5af53f95) | **Merged.** Combined checks: 11, D, 26, 27, 04, 08 |
+| integration 2 (fix 28) | [integration-2](handover/sessions/integration-2.md) | `fix-28-proof-run` | 9c5f229e | **Merged.** Agent half: 01, 30 (not b6ee6c88), pool, joined with 12 and 03 |
+| fix-24 one general body | [fix-24](handover/sessions/fix-24.md) | `fix-24-general-body` | see page; merge 3d5ef064 is WIP | Wrong sizes from one photo; transparent pictures: the outline takes the glow |
+| fix-26 customer pictures | [fix-26](handover/sessions/fix-26.md) | `fix-26-pictures` | 6c08abd3 | Picture gate; dark flat faces open |
+| fix-30 examples, gates, estimate | [fix-30](handover/sessions/fix-30.md) | `fix-30-examples-and-gates` | b6ee6c88 (14fb8ece is WIP) | No limit of hours; estimate per minute; the job clock removed |
+| bench B sculpting | [bench-b](handover/sessions/bench-b.md) | `master-b-sculpting-surface` | fcc00893 | Edge-keeping smoothing, even skin. Red: camera test, through its wire change d6ab7668; mend `fit_ring` first |
+| bench C part library | [bench-c](handover/sessions/bench-c.md) | `master-c-library` | 043fba2a (never b5ab02fb) | Openwork rg193, scroll ring rg230 |
+| gaps A surfaces | [gaps-a](handover/sessions/gaps-a.md) | `gaps-a-surfaces` | b7be3b39 | Network surface, free shank, signet. Signet red; 8f4d0397 needs the reading list of `test_handed_over` extended |
+| gaps B settings | [gaps-b](handover/sessions/gaps-b.md) | `gaps-b-settings` | a1cba7a7 | Stone settings that MatrixGold has and we lacked |
+| gaps C worn and linked | [gaps-c](handover/sessions/gaps-c.md) | `gaps-c-follow-and-worn` | f67edc09 (d7c44a9b is WIP, red) | One size changes, all follows; clasps, chains, bangles |
+| craft: lettering, settings | [craft](handover/sessions/craft.md) | `knowledge-craft` | 3f2428f3 (4f3e3d06 is WIP) | Arabic names cut from plate; decision open: wider hidden bar |
+| masters: how designers decide | [masters](handover/sessions/masters.md) | `knowledge-masters` | 87b4895 | Decision rows, openwork, unseen sides |
+| pool | [pool](handover/sessions/pool.md) | `knowledge-pool` | b385875d | Holds design, world, workshop, masters. Gap 13.8 %, 52 open questions |
+| examiner | [examiner](handover/sessions/examiner.md) | `knowledge-examiner` | page only | Sealed round 4 is in `jewelrycad-private` (section 11); the session is not needed any more |
+| ram's head | [ram](handover/sessions/ram.md) | `opus-sculptor-2` | 4b872cf (clay a316c77) | Judges: MEND FIRST; points 3 to 6 not begun |
+| griffin's head | [griffin](handover/sessions/griffin.md) | `opus-sculptor-3` | eba9245 | Regions 1 to 3 mended, 4 to 7 not begun, not judged again |
+| Blender skills, foliage | [blender](handover/sessions/blender.md) | `blender-skills` | page only | Merged. **Session left open: 11 of the founder's test photos are in its chat**; the other 2 are in `jewelrycad-private` |
+
+**Merged completely, nothing left on the branch:** audit 02 (bench form), 07, 09, 13, 14, master A, fix 22, 23, 29, guards, shape map, findings table and shards, all `proof-*` and `rehearsal-*` branches except
+`proof-07-filigree` and `proof-17-ring-heads` (section 7).
+
+**Small branches with something of their own that is not merged** (looked at on the last evening):
+
+| Branch | What is in it | What to do |
+|---|---|---|
+| `master-e-designer-standard` (ac4d37bb) | channel along a curved line, scroll galleries, flush settings, measured designer standards; conflicts with ours in `gallery.py`, `LIBRARY.md`, `brief_map.yaml` | Merge by hand with bench C's library, then `test_channel`, `test_flush`, `test_gallery`, `test_bench_brief` |
+| `fix-21-pave-field` (ef8e155c) | border stone of a pavé plate gets a bead on its open side; conflict in `engine/surface_pave.py` | Compare with 08's newer beads; take only if a border stone is still held worse than 150° |
+| `reader-1` to `-4`, `reader-fine-1`, `-2` | raw judge readings for the judge card; their results are already in the card | Keep as record, no merge needed |
+| `findings-shard-3` (8d775a9b) | one results file; its rows are in the findings table | No merge needed |
+
+## 7. Pull requests
+
+28 were open at the close, all drafts. The founder's rule (#120): only what is done **and tested** is merged; the rest is listed with its status.
+**None has the check `self-checks` that `main` demands**, because the GitHub runs are held back until all fixes are in (#71). So nothing went to `main`.
+The merging of the evening happened inside the working branch: finished and tested session branches were merged there (section 3).
+
+| Pull request | Branch into | Status | What it needs |
+|---|---|---|---|
+| [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548) | `claude/eloquent-mccarthy-i5h0l3` into `claude/sharp-shannon-jeh74i` | **The working branch: everything done is here**, all of `main` too. Tests: section 3 | Whole suite, then `self-checks` by hand, then change its base to `main` and squash. Not merged into its present base: that would delete the working branch and help nothing |
+| [#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391) | `claude/sharp-shannon-jeh74i` into `main` | Fully inside #548 (0 commits of its own) | Close when #548 is in `main` |
+| [#547](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/547), [#546](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/546), [#545](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/545), [#544](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/544), [#543](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/543), [#537](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/537), [#534](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/534), [#529](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/529), [#524](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/524), [#518](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/518) | piece and rehearsal branches into `claude/sharp-shannon-jeh74i` | Fully inside #548 (0 commits of their own): the work is merged, only the pages are open | Close, with the founder's yes |
+| [#386](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/386), [#385](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/385) | October tracks into `claude/elegant-tesla-0rm92x` | Fully inside #548 | Close, with the founder's yes |
+| [#369](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/369), [#363](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/363) | October tracks into `main` | Fully inside #548 | Close, with the founder's yes |
+| [#554](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/554) | `claude/audit-08-seats-pave` | Session fix-08. Finished part 4c240554, tests of its slice green; three red files wait for session 05's work; its head has a commit marked do not merge | [fix-08](handover/sessions/fix-08.md) |
+| [#553](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/553) | `claude/audit-06-cad-freeform` | Session fix-06, open work | [fix-06](handover/sessions/fix-06.md) |
+| [#550](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/550) | `claude/audit-03-photo-stones` | Session fix-03, records lost at packing: **its finished work is in #548** | Close it once the founder says so; page [fix-03](handover/sessions/fix-03.md) |
+| [#541](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/541) | `claude/proof-07-filigree` | Work in progress by its own words, 35 commits not in #548: ornament on curved skin (wire, chasing). Conflicts in `agent/brief_map.yaml` and `analysis/ci/timings.json` only | Decide: much of it was built again since (bench B and C). Compare `bench/skin.py`, `soldered`, `chase` with ours, take what is better, with tests, else close |
+| [#520](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/520) | `claude/proof-17-ring-heads` | 5 commits not in #548: refuses a light version whose removed metal shows from outside. Its author said not yet: stones do not hide metal, spots far apart are not added up. Conflicts in `HANDOVER.md`, `engine/bench/versions.py` | **Wanted**: the light version is sold. Merge by hand, mend the two limits, run test_shown_loss, test_bench_versions, test_lighten |
+| [#390](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/390) | track M filigree, October | 24 commits for the OLD pipeline (`cad/intent.py`, `cad/plan.py`); its own bar was met except an independent judgement. 3 conflicts | Not merged. Waits for the switch (section 4): if the old path goes, close; its two lattice rings are good examples for bench C |
+| [#389](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/389) | track L pendants, October | 3 commits, old pipeline, 6 conflicts, replaced in the main by later pendant work | Close after a look, with the founder's yes |
+| [#388](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/388) | track J relief, October | 7 commits, "WIP (on hold)", 5 conflicts | As #390 |
+| [#387](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/387) | track K bracelets, October | 34 commits, old pipeline, 3 conflicts. Its measured hinge, box clasp and links are of use to gaps C | As #390 |
+| [#384](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/384) | track I lattice, October | 8 commits, "WIP, on hold", 3 conflicts; organic wire web generator | As #390 |
+| [#381](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/381) | render on a rented Replicate GPU, October | 14 commits, 3 conflicts. Its one green check is a render benchmark, not a test | Only if the founder wants paid GPU renders; price first |
+| [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334) | `claude/elegant-tesla-0rm92x` into `main`, October | 18 commits not in #548, "WIP", base of the October tracks, 2 conflicts | Close together with them |
+
+Sessions without a pull request of their own have only branches: section 6.
+
+## 8. Technical rulings (mine as lead; standing until measured otherwise)
+
+**Stones and settings.** Open angle between holding points at most 150° (aim 145), measured metal edge to edge (`bare_arc_deg`,
+`engine/cad/quality.py`). Long stones and outlines: holding points joined by lines, stone centre inside and at least 0.26 of the half width from
+every line. At least three holding points for bead-set stones; two only beside a wall or channel. A heart held only at point and cleft is refused.
+Smallest bead-set stone 0.6 mm; under 0.8 mm doubted. Claw floor for stones up to 1.6 mm: 0.53 mm (pool: settings#claw_diameter, grade A). Claws under
+0.35 mm over the girdle refused. Stones are modelled in SET position, seat = girdle + 0.03 (to be measured on the training originals; if designers
+draw it under the girdle, tell the lead first). Stone count from the photo is a must. An unmarked stone is not seated automatically. An unchecked
+stone is an open line, never a pass. Stones under about 20 px: "size not proven by the photo". One bead chooser (`milp`), no second. `HOLE_PAST`
+0.02 and the gate's 0.06 bead reach stay. V claws: slim folded wall, thin lips .3 to .5 mm, rounded corner .2 to .3; old point claws unchanged
+until the new ones are shown better.
+
+**Metal.** Lost body of 1 mm3 or more refused. Free thin wire refused only under 0.15 mm both ways, free all round and at least three times as long. Thin walls:
+under a stone's seat they must be declared by the builder and are refused only below the designers' thinnest there (0.24 to 0.27 read on two rings);
+elsewhere refused now. My starting point for small real webs: under 0.18 mm refused from 0.05 mm2 on; **no number before 04's table over our pieces
+and the designers' files; no true designer file may be refused**. Openings aim 0.5, floor 0.4. Lettering's rounded tip 0.6. Blemish area 0.40 mm2. Hollow declared; non-ring hollow
+not read = open line. Flow count: median of nine grid offsets a pose; from 8 up three more poses, the worst decides, limit 16. An open multirow shank (FF-11) stays refused.
+Every deciding check reads the LAST mesh (the exported STL). Never change the form to please a check; casting rounding only 0.15 to 0.3 mm; the 5° facet bar stays.
+
+**Photo and likeness.** Photo wins over a designer's file. Measured comparison (not eyes alone) is a must; the camera score is computed at hand-over on the final mesh
+and the original photo. Floor: warn .25, fail .18; `dark_share` .40. A check that cannot separate true from false parts only warns: a true piece may never
+be falsely accused. An open camera line starts work, it is not an end; whether a camera can be proven is known at intake, before payment. Ring width and thickness are the
+builder's decision inside the measured range, workshop floor and weight class, never a question to the customer; the sheet says "chosen, not read".
+
+**Judging.** Every remark of any judge is settled, never outvoted. Closing step: for each remark the change and a before/after measure; the closing judge sees only that
+spot: GONE, STILL THERE, NEW FAULT. Fresh readers when all are closed. Twice STILL THERE = build it another way; four times = held, alert to us, never shown to the customer as failure.
+
+**Sculpting.** Trace, masses in clay, fresh judges, detail, judge, metal. One form at a time, nothing else moves more than 0.1 mm. Smooth only the bare mass, before forms are laid;
+folds with an edge radius; distance along the skin; planes where the light breaks in a line, domes where it rolls; compare in museum-fitted light beside the
+old state. A sculpted head that skips `locks.finish` is refused.
+
+**Links and wear.** Pitch on the joint line; `Piece.joints` stated by the builder, checked against a second, metal-only way within 1 mm; disagree = no pass. Limit ±1.5 mm bracelet,
+±3 chain (ours holds 1.57). Ordered length = pulled straight with clasp. Open hook refused on bracelets unless the photo shows it. A cast hook opening under 20 N refused (20 N is our assumption, on the
+open list). Springs at most 0.25 % strain. Jump rings that carry: soldered shut.
+
+**Arabic lettering.** Dots, hamza and letters in direct contact (neck at least 0.8 wide, 0.3 deep), no stalks; hamza on its own foot; rear bar only without natural contact, at most 1.5 to 2 mm free,
+0.9 wide, matt and set back; calm underside; edge deviation under 0.03 mm; rings directly on letter ends; name hangs level; 5 N sideways, 20 N along the chain. Readers get seven names they do not know and must read all.
+
+**Round trip (#105).** Line 8: no patch over 0.15 mm2 more than 0.12 mm off. Line 9 frozen: no seen patch over 0.05 mm2 more than 0.07 mm off. Weight against a repaired COPY of the original (weld
+0.01, loops under 1 mm, two ways within 0.5 %). No limit is moved after seeing a result. Pieces in this order: 011, 91, 5 (7), 50, 51, 20. Out: TAKIM 6 R, KOCANLi, TAKIM 6, EE1, EE2. Builder: Opus 5.6 session, anonymous folder,
+`tools/round_trip.py --hide`, checkout without knowledge/exam, analysis/audit_2026-12-23 and git history.
+
+**Knowledge.** Sources: A = measured by us, standard, patent, textbook, trade school, gem lab; B = maker's or caster's data sheet, named bench jeweller; C = forum, shop, own judgement (a range plus "ask the caster").
+A sum is a calculation, say so. Count gaps only on NEW random questions, never the repaired ones. "Beside" splits into: the answer stands in the pool but is not brought (mend search and words) or is really missing (new sourced row). `ask` says NOT IN THE POOL first;
+the agent answers fits: yes, beside, weak; no reply is a miss. Misses go to `<job>/misses.yaml`; over 3 % in one job is a line at the top of our report. Exam round 4 only when the count is at 3 % and the pool frozen.
+
+**Time and cost.** No total limit (`LIMIT_SECONDS`, 'over_time' go). Limits per step and the hang guard stay, $25 and 400 turns a job stay. No estimate from fewer than five runs. A paid job never ends in a failure:
+new session from the last kept state, alert to us.
+
+## 9. How to work here
+
+- **Environment:** Python 3.13 with uv, `.venv/bin/python`; Blender in `render/.venv` as a separate process: never `import bpy` inside `engine/`. No pytest: each test file is a script.
+  Run it in its own folder with `PYTHONPATH=engine`; `python -P` for `engine/cad` and `engine/bench` (their module names shadow the standard library).
+- **Lists that must be kept:** a new `engine/bench` module needs a line in `agent/brief_map.yaml`; an image a line in `tools/image_sources.tsv`; a test function that is never called is found by `tools/test_ci_shards.py`.
+- **Whole suite:** `analysis/ci/final_run.py run N`, 15 shards, about 350 files, 90 minutes on several machines. Once, on the final tip. Before that only the files a change can reach; that list has missed one before (test_pair), so the full run is a must.
+- **GitHub:** `gh api` only. `main` is protected: it wants the check `self-checks` of `.github/workflows/ci.yml` (started by hand only), squash merges only, and the head branch is deleted after a merge. **After squashing, merge `main` back into the working branch at once** (same tree), else all open branches conflict.
+- **Cloud sessions:** `create_session` with Sonnet 5.6 (Opus 5.6 to design or judge); own branch each; short orders with the pass mark; they send hashes, the integration sessions merge. "Too many tasks at once" = archive finished ones. Before archiving: nothing unpushed. After creating: see that it really started. Newest order counts: say so, messages cross.
+- **Machine:** 4 cores, 16 GB; long tests in the background, three at a time.
+- **Network the environment needs besides the defaults:** collectionapi.metmuseum.org, images2.metmuseum.org (`images.` redirects to it; one request a minute, 429 = too fast), api.vam.ac.uk, gemvision.com, docs.mcneel.com, www.gia.edu, 4cs.gia.edu, www.ganoksin.com, orchid.ganoksin.com, www.santafesymposium.org. www.riogrande.com refuses by itself: leave it.
+- **Designer practice files:** release `training-data-v1`: `training_originals.zip` (29 designs, may be opened and measured, the founder typed that yes on 2026-12-23); `training_designer_stl.zip` (11, reserved for the round trip: never for builders or knowledge). `holdout_targets.zip`: never.
+- **Merges:** a test that turns red because the product answers differently is reported with the reason, never rewritten to go round it. Never loosen a limit or skip a test to get green.
+- **Hashes never to merge:** b33ed80b, 0104a2a6, 725004d1, fbcf3a1, 5af53f95 (stones held at two places), 9396b91d, b540fd69 and 95763498 (signet red), 53c59320, 6723faea, 9b0526e7 and 3a52fb50 (audit 12's first line), 8f4d0397 until the reading list of `test_handed_over` is extended, 3f4ed4f0, 88dc91c4, eada93d0, 176e980f (not wired), 54222bec and 11c2ef94 alone (they lose the setting record; only together with 9537cc2b and later), craft's 0f070802, gaps B 3616a09, 1faf924, 64569a4, f8f696a and 9193d00 before a new look.
+
+## 10. Mistakes already made; do not make them again
+
+1. Published a tip with a broken draft of an earring pair: affected-test lists are not complete.
+2. Let a test wait longer (30 to 90 s) because a session called it slow; it was a true fault. Look for the cause first.
+3. Pushed a stray branch `claude/eloquent-mccarthy-i5h0l3-tip2`; it cannot be deleted from a session (403). Harmless; the founder may delete it.
+4. Judged a blurry photo; the founder refused it (#115).
+5. Quoted a knowledge number wrongly: "23 of 132" was the fresh sample, not the repaired one.
+6. Orders such as "stand up more" made pipes, "planes and firm edges" made faces hard: say what to measure, not only how it should feel.
+7. Was too lenient on the ram's horn roots; fresh judges saw it at once.
+8. Saw sealed exam cases U01 to U10 of an earlier round: never hint at them.
+9. The older list is in section 8 of [HISTORY](handover/HISTORY_2026-12-23.md).
+
+## 11. What stays behind with the first account
+
+| What | What to do |
 |---|---|
-| `proof-01-general-body` | CB01: light version and record |
-| `proof-02-figures` | a sign-off in both weights on 2.2 million faces takes 521 s instead of 695 (panther ring), same files to the byte: in the base. Now CB09's lighter version by hand |
-| `proof-03-bracelets` | `bench.stone_gap` in the base, CB21 mended. Now: a tool that makes convincing animal heads from landmarks on the photo, because both rehearsals R4 and R5 failed there |
-| `proof-04-pendants` | CB15 is done; CB16: a light version with the standard's own stones |
-| `proof-05-earrings` | CB18 done; CB17 round 4 |
-| `proof-06-necklaces` | `bench.hanging` is in the base (it warns, it never decides "castable"). Now: the three bracelet tests of over 900 s; faster engine code found, same answers on 219 records, being timed |
-| `proof-07-filigree` | a wire lying on a curved skin and chased ornament with real depth, as tools: both were missing in the rehearsals |
-| `proof-10-reader-judges` | a dry run of the whole proof chain with spoiled deliveries. It found that every white or rose piece would have failed (weighed as yellow gold): fixed and in the base. The table is still to come |
-| `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
-| `proof-13-proof-runner` | glbr0031 and the panther ring are done; N7 is being redesigned |
-| `proof-16-ring-bands` | CB02 round 5 |
-| `proof-17-ring-heads` | a check that a lighter version shows no loss (`bench.shown_loss`, PR 520): its second review found a crash on earring pairs and losses that still pass; being fixed, do not merge before it says so. Then CB06: pave spaced again. Decided: metal seen only through a stone is no loss |
-| `proof-18-design-brief` | the design brief has a budget per section, nothing is dropped unsaid. Now a blind pilot: does a builder with the brief do better than one without, and which pointers does nobody open |
-| `rehearsal-r1` | ring done in 155 minutes. Its study of 96 reader faults led to `bench.coarse_look` (one reader at minute 18). It tested four measurements that could find a wrong volume without a reader: none is good enough. Now: compare the depth of the build with what the reading says |
-| `rehearsal-r2` | the never-seen parrot pendant: castable, 18.02 g, 3 of 3 in round two. Now its lighter version, built by hand |
-| `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it and are in the base; finished |
-| `rehearsal-r4` | never-seen bangle, round two |
-| `rehearsal-r7` | started 02:35 UTC on 2026-12-23: a never-seen pair of cluster earrings. r5 is closed: bracelet castable, 0 of 3 on its carved leaf collars; its tool `bench.wrapped_leaf` is in the base |
-| `rehearsal-r6` | started 02:04 UTC on 2026-12-23: a never-seen pendant full of stones, the first with the new order of work (rough build and one reader by minute 18). Four more photos wait (ring with heads, necklace, brooch, cuff); their links are only in the photo bank's and the coordinator's sessions |
+| The founder's 13 test photos (5 rings, 3 pendants, 3 earrings, 2 bracelets) | 11 were sent in the Blender session's chat, 2 rings in the lead's. On 24 December the founder asked why not keep them public. Not done: the two seen look like a brand's catalogue pictures, and `tools/test_image_sources.py` lets no new photo without a licence into this public repository. The founder made the private repository `jewelrycad-private` for them (attach it with `add_repo`): `test_photos/` holds 2 rings; ask for the other 11 again when their turn comes, if they are not there |
+| Sealed exam round 4 (60 cases) | in the private repository `jewelrycad-private`, folder `sealed_exam_round4/` (commit `17f88d52`, 134 files, 24 December). **Only an examiner session that builds nothing and writes no knowledge opens it.** Do not attach that repository to a builder, designer or knowledge session; the lead fetches only `test_photos/` (`git clone --no-checkout`, then `git sparse-checkout set test_photos`). How to run it: [examiner.md](handover/sessions/examiner.md) |
+| Keys of blind sets (Arabic names, judge pictures, render A/B) | not needed: make new sets, always with names and pieces nobody has seen |
+| Memory notes | section 2 holds all ten; save them again |
+| The investor PDF "Jewelry CAD" (6 pages, 2026-12-23) | the founder has the file. Not in this public repository, on purpose. It says openly: nothing cast yet, app not yet running without us |
+| API keys (Google, Tripo, Runpod) | saved on the old account's environment; the founder saves them again in secure settings when a paid step comes, never in chat |
+| Sub sessions | not needed any more, the examiner's exam included; their pages and branches are the record |
 
-A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
-pushed yet". `proof-08-relief` has a fix, not committed: its permission check refused, and it waits for the owner's
-yes in that session. It lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
-Finished: 09, 12 (photo bank: 159 unused
-never-seen photos, 60 of them sealed for the proof), 14, 15.
+## 12. Open with the founder
 
-**If this account is lost,** these are lost with it, because they live only in its cloud sessions:
-- the build scripts of the CB pieces (their notes, weights and lessons are in the repo);
-- the sealed list of proof photos, unless the founder saved the zip `sealed_exam_lists.zip` handed to them on 2026-12-22 20:23 UTC
-  in the photo bank's session. How to restore the bank from it: [photos/README.md](analysis/proof_plan/photos/README.md). It goes
-  only to the session that scores the proof, never to one that builds. Without it, make a new bank with `tools/photo_bank.py`;
-- anything not pushed in the last half hour.
+Nothing here stops the next session: steps 1 to 8 need no answer. Ask one thing at a time, when its step comes, with a price.
 
-A new account then opens its own sessions: one per open row above, on the model named in section 2, starting from this branch, with
-[RULES.md](analysis/proof_plan/RULES.md), the brief of its topic, and the "Next" part of the piece's NOTES.md.
-
-## 6. Next steps, in order
-
-1. The records of CB01 and CB16, then the 5 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
-   new readers.
-2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
-   guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
-3. The design brief and the lessons (brief 23) are in the code; prove blind that a build with the brief is better than one without.
-4. Tripo comparison, after the yes.
-5. One capped live run of the agent on a rented machine, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
-6. Learning rounds of 30 never-seen photos until a round has no failure, then the 60 sealed ones.
-7. The launch gate ([analysis/LAUNCH_GATE.md](analysis/LAUNCH_GATE.md)), then the web app: app and `engine.yml` go live together.
-
-Known engineering debts, none hidden:
-- Signing a large piece needs 6 to 12 GB and up to 20 minutes; on 16 GB run one at a time.
-- `bench.versions` does not yet see when hollowed metal shows through an opening; PR 520 brings that check.
-- `camera.fit_ring` takes the largest hole of a piece, which is not always the finger's.
-- `export.seal_pinches` can push metal into a stone seat.
-- `as_photographed` gave 8 stones of CB23 to the neighbouring link.
-- The engine's automatic path refuses a brooch before anything is paid. `bench.pin_catch` can now make the pin and catch, but was not tried on a real brooch, and no source gives the size of the bought joint and catch.
-- No seat yet for trillion, briolette and pearl. Hanging loops are not measured. No check for a hole breaking through.
-- Two places in the engine were tuned on designers' sizes that the exam also uses (0031, 0013): replace these exam pieces.
-- The one-hour clock is not proven on pieces with heavy pavé.
-- The polishing step of the automatic engine (`finish.apply`) took 857 s on a 1.2 million face ring, now 326 s with the same file
-  to the last bit (`surface_kernels.py`). The slowest parts left: `feature_faces`, `wall_thickness`, `sharpen`; then `seat_detect` (4 to 7 minutes).
-
-## 7. How to work here
-
-| Want | Do |
-|---|---|
-| Set up | `uv sync`, then `bash render/setup.sh` for Blender; a bare machine: `bash agent/machine/setup.sh` |
-| Ask the knowledge | [agent/KNOWLEDGE.md](agent/KNOWLEDGE.md), `engine/bench/know.py` |
-| Build a piece by hand | [agent/METHOD.md](agent/METHOD.md) step by step, a page of `agent/skills/` per technique, `agent/examples/` |
-| See a full example | `agent/pieces/met446732/build.py`, `agent/pieces/met238030/build.py` |
-| Sign it off | [agent/CHECKLIST.md](agent/CHECKLIST.md), `bench.checklist.sign_off`; two weights: `bench.versions.two_versions` |
-| Judge it | [agent/JUDGE.md](agent/JUDGE.md): three fresh readers who did not build it; nobody grades their own work. Before any casting work: `bench.coarse_look`, one reader |
-| Run the agent (not yet!) | `python -m jeweller --photo … --kind … --out …` from `engine/` |
-| Run tests | each test file is a script, from `engine/`: `python bench/test_pave.py`. Never put `engine/cad` on the path. Length of each: `analysis/ci/timings.json`; a new test needs a line there |
-| Tripo | `engine/tripo_settings.py` is the only place for model and price |
-
-Merging a session's work: fetch its branch, merge with a merge commit into the work branch, run the tests of what it touched and
-of what uses it, look at the pictures yourself, then push. Never push red.
-
-## 8. Mistakes already made; do not make them again
-
-- **Trusting a green check.** Judges had passed visible defects, tests could not fail, a file could pass a printer by luck. Open the
-  picture, read the written STL.
-- **Free wording for judges.** Asked "is it the same piece?", readers refused a designer's own file six times out of six. Use the
-  card, and calibrate it again after any change.
-- **Closed claws.** A piece whose claws are already bent over the stone cannot be set. Four "castable" pieces were withdrawn.
-- **Judging the lighter version against the standard's picture** hid its own claws; `versions.py` now signs each on its own form.
-- **Refining distance and lens together** makes the camera drift: fix one.
-- **`clay.smooth`** melts the valleys of a relief; use `clay.polish`.
-- **Simple pieces** made the score look good and convinced nobody.
-- **Taking a friendly sentence for permission** to publish. Publishing cannot be undone: ask in plain words, wait for a plain yes.
-- **Subagents in one session** were slow; separate cloud sessions are not.
-- **Two builders with 10 GB sign-offs on one machine** kill each other.
-
-## 9. What must never happen
-
-- Opening `holdout_targets.zip`, or using sizes measured from the sealed designer files H1 to H7.
-- Committing customer data, photos of others, the links or list of never-seen photos, keys, or anything private: this repo is public.
-- Loosening a limit, or skipping or weakening a test, to get green.
-- Delivering a raw 3D sketch surface as the piece (ledger #59).
-- Force-pushing or pushing to `main`.
-
-## 10. Accounts and settings the product needs (names only)
-
-- Agent's machine: `ANTHROPIC_API_KEY`, `JEWELLER_MODEL`, `TRIPO_API_KEY`.
-- GitHub: secrets `ANTHROPIC_API_KEY`, `TRIPO_API_KEY`, `ENGINE_CALLBACK_SECRET`; variable `ENGINE_APP_URL`. Branch protection asks for
-  the check `self-checks`. The release `launch-gate` is full (1,000 files).
-- Vercel: `BLOB_READ_WRITE_TOKEN`, `ENGINE_CALLBACK_SECRET`, `GITHUB_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-  `PUBLIC_APP_URL`; advised: `ALERT_WEBHOOK_URL`, `SUPPORT_EMAIL`, `RESEND_API_KEY`, `MAIL_FROM`.
-- Test photos and their 3D sketches: releases `bench-complex-v1` and `gate-meshes`.
+| Question | When | What I would say |
+|---|---|---|
+| The open pool questions (52 at the close) | at the start of the next session: they asked for it | worst first, five at a time |
+| Who can answer for casting and setting: does the founder know a caster and a setter who would give an hour? | with the pool | 24 of the 52 can only be closed by them |
+| One run of GitHub's `self-checks` | step 9 | yes; free of charge |
+| Closing the old pull requests (section 7) | after step 9 | yes; their work is inside or replaced |
+| A private place for the brand (CB) build files | before pieces are rebuilt | a second, private repository |
+| Rented graphics card for final pictures | after step 6 | price per hour first; without it a set of 16 pictures takes 8 to 20 minutes on an ordinary machine |
+| Sculpt reference through Tripo ($0.40 a piece; comparing their two versions $3.60) | only if a head stays below the judges' bar | not needed now |
+| Better cut-out model (SAM 3): needs a licence click and a graphics card | only if outlines from hard photos stay weak | not needed now |
+| A senior human jeweller to judge the finished pieces | step 6 or 13 | worth it: our judges are the same kind of model as our builders |
+| What if a design needs more minutes than quoted | before the web flow | the customer pays the quoted price, we carry the rest |
+| Which minutes are charged: machine time or only design time | with step 12 | the design's own minutes, as shown in the estimate |
+| Terms: no refunds, privacy, use of Google for photos; read by a lawyer | before the web flow | needed: a no-refund rule is not free everywhere |
+| Address for alarms (`ALERT_WEBHOOK_URL`) | before the first paid job | an email or phone channel |
+| The agent's disk at Runpod, $2.10 a month | any time | keep if GPU pictures come soon, else let it go |

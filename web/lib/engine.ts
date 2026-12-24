@@ -33,10 +33,13 @@ export async function findRun(id: string): Promise<EngineRun> {
   return run;
 }
 
-/** Statuses in which a run of this stage may still report. A build being finalized waits for its later `done`. */
+/** How often a stage is started again, by the customer or by the app, before a person takes the design. */
+export const MAX_RETRIES = 3;
+
+/** Statuses in which a run of this stage may still report. A stage being finalized waits for its later `done`. */
 const WAITING: Record<Stage, Job["status"][]> = {
-  analyze: ["analyzing"],
-  variations: ["varying"],
+  analyze: ["analyzing", "finalizing"],
+  variations: ["varying", "finalizing"],
   build: ["building", "finalizing"],
 };
 export const isCurrent = (job: Job, runId: string) => job.run?.id === runId && WAITING[job.stage].includes(job.status);
@@ -48,6 +51,7 @@ export async function workOrder(run: EngineRun, job: Job) {
   const chosen = c?.variation_id ? job.variations?.find((v) => v.id === c.variation_id) : undefined;
   return {
     run_id: run.id,
+    escalation: job.escalation,
     stage: run.stage,
     attempt: run.attempt,
     photo_url: await signed(job.photo),
@@ -108,9 +112,10 @@ export async function startStage(ref: string, prepare: (job: Job) => Stage): Pro
   const job = await updateJob(ref, (j) => {
     before = structuredClone(j);
     stage = prepare(j);
+    if (j.status !== "building") j.work = undefined; // a silent build started again goes on with the same list
     Object.assign(j, { stage, status: RUNNING[stage], progress: 0, step: "Queued", attempt: j.attempt + 1, mock: engineMode() === "mock" || undefined });
     j.run = { id, started_at: Date.now() };
-    j.error = j.attention = j.finalizing = undefined;
+    j.error = j.attention = j.finalizing = j.escalation = undefined;
   });
   if (!job) throw new Refusal("We couldn't find this design.", 404);
 

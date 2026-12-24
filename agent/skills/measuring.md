@@ -1,6 +1,6 @@
 # Skill: measuring a photo
 
-Tools: `bench.camera`, `bench.flat_camera`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
+Tools: `bench.camera`, `bench.flat_camera`, `bench.link_cameras`, `bench.twin_depth`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
 cut-out photo (with alpha), save it, and measure everything through it. A number from a photo has no depth of its own:
 1 % error in the distance of the chart is 1 % error in the size.
 
@@ -13,7 +13,7 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 3. Seen nearly side-on (over 86 degrees): give `thickness_mm` too, or ask for another photo. Without it the size can be
    7 % wrong at an overlap of 0.995.
 4. Accept only with `overlap` >= 0.95, a small `head_lean_deg` and `click_miss_mm` under about 0.3, then look at
-   `camera.band_over(photo, cam, bore)`. A low overlap is not raised as an error: check it.
+   `camera.band_over(photo, cam, bore)`. A first reading under 0.95 raises; `accept_low=True` returns it to look at.
 5. Flared shanks and signets usually fail. Do not trace through such a camera.
 6. **Then `camera.refine` on the first coarse build** (or the clay): it turns, shifts and also finds how far away the lens
    was, in seconds. It is needed for every piece with a tall head: from a lens taken too far away a head looks up to 14 % too
@@ -23,10 +23,71 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 ## 2. Camera of a flat piece
 
 1. Pick the largest, least covered round stone or rim whose diameter is ordered or known.
-2. `flat_camera.camera_from_stone(photo.size, clicks, stone_mm, nearer_px=...)`. The edge whose side wall you can see is
-   the nearer one. Both tilt readings come back: overlay and check a second known size.
-3. Phone close-up: pass `focal_px` from the EXIF, or sizes can be off by about 4 %.
-4. No round stone: `camera_from_length(photo.size, [a, b], mm, tilt_deg=...)`, which assumes square-on unless told.
+2. Lens first: `f = flat_camera.lens_from_photo(original)` reads the file's EXIF (before any cut-out or crop; None: the
+   file does not say). Pass `focal_px=f` always. Without it depth is read wrong by about 0.7 % per mm (phone at 150 mm).
+3. `flat_camera.camera_from_stone(photo.size, clicks, stone_mm, focal_px=f, nearer_px=...)`. The edge whose side wall you
+   can see is the nearer one. Both tilt readings come back: overlay them.
+4. No round stone of known size: `camera_from_length(photo.size, [a, b], mm, focal_px=f, tilt_deg=...)`. The tilt comes
+   from `tilts_from_round(photo.size, clicks, f)[0]`, clicks round anything round that lies in the face (a seat, a jump
+   ring), of any size. Left out, the piece is read square on: 30 degrees of tip then costs 13 % down the tip.
+5. Always pass `check=([c, d], mm2)`, a second known length in another direction, where there is one.
+6. **Read the error**: `cam.band['scale_error_pct']`, `flat_camera.mm_error(cam, length)`, `band['check_mm']`. Over 3 %,
+   find a larger reference or a second photo before building to those millimetres. A flexible piece (chain, bracelet)
+   that does not lie flat needs one camera per link (`bench.link_cameras`, below): the error says nothing of that. The sign-off prints the error
+   (`Piece.camera`) and warns over 3 % where no second length bore it out.
+
+## Camera of a chain or bracelet that does not lie flat
+
+(worn, piled or draped; one that lies flat is a flat piece, section 2.) `bench.link_cameras.fit_links`: one lens, a pose
+per link, neighbours meeting at their pins. It returns `camera` and `poses` for `Piece`.
+
+1. Per link, in order along the chain, none left out: 4 or more points of its shape (its casting's own coordinates), its
+   two pins (`closed=True` where the last link meets the first: a bangle's halves, a fastened bracelet), and the same points clicked on the photo. Not all points in one plane: take one off the link's face (a piece that lies flat as
+   a whole is read with `camera_from_length`, section 2).
+2. **No scale in the photo: use the order's length** (`length_mm=`, `count=` links in that length), **never a guess.**
+   One known stone does where there is no length (`stone=`). A wrong length scales the whole piece and nothing here sees it.
+3. `focal_px=flat_camera.lens_from_photo(original)`. Without it, synthetic chains came out up to 10 deg and 2.5 mm off;
+   with it and 6 clicks of 2 px error, under 6 deg and 1.3 mm.
+   Where the order's length and count disagree by over 5 % with the links as drawn (mm), a stated stone or the links
+   seen, `fit.questions` holds the question for the customer, and the sign-off prints it. Ask it.
+4. A joint open, or a link's clicks missed, by over 0.5 mm raises: fix the order, the shape or the clicks. Look over the
+   photo at every link named in `unsure`.
+5. Poses are per casting, in the order `Piece.poses` says (by the casting's middle), not the chain's.
+
+## Depth from one photo of a piece that repeats itself
+
+A mirror-symmetric piece photographed from the side of its middle, or equal parts round an axis, shows itself from
+several directions: `bench.twin_depth.solve` gives each marked place in mm with its own error. Do not write "one photo
+does not show depth" before trying it.
+
+1. The lens must be known (`lens_from_photo`, a camera from `camera_from_stone` or `camera_from_length`).
+2. Mark 10 places or more and their twins, spread wide: `solve(cam, marks, mirror=True)` (marks n x 2 x 2), or
+   `turns=6` for six repeats (n x 6 x 2, NaN where hidden).
+3. A round stone in the face gives its tilt: pass that camera and `face=True`. On small pieces this is what makes it work.
+4. **Use it for large forms only (100 mm and up, flat parts with sharp corners). It does not measure a 20 to 50 mm piece
+   from picks by eye.** Read `error_mm`, per place; straight on, it refuses.
+
+| measured on renders of designer files, two angles each | picks by eye | depth error | after `twin_match` |
+|---|---|---|---|
+| leaf set, 126 mm (twins across the set) | right, 0.4 to 0.8 mm apart | 1.4 and 2.8 mm | 0.37 and 0.45 mm (still refused at 0.5) |
+| lattice ring 27 mm, filigree bangle 62 mm, swirl flower 42 mm (repeats) | wrong partner, 2 to 9 mm apart | 6 to 11 mm, refused | nearly every pair dropped, no result |
+
+   With points computed from the 3D shape instead (no picking) it reads 0.1 to 0.6 mm: the geometry is sound, the picking
+   is not. No run on a real photo.
+5. `bench.twin_match.refine(photo, marks, mirror=True)` moves the second pick onto the place of the first and drops poor
+   pairs (`kept`). Trust its dropping more than its moving: given the right twin and a pick 4 px off, it lands within 2 px
+   on flat leaves and a swirl about half the time, and on a ring or bangle hardly ever. On a repeating lattice it can
+   keep a wrong neighbour (it kept one, 14 mm out, in each bangle view).
+6. It cannot see an asymmetry that moves a twin along the line it is already seen on (mostly sideways): it reads as
+   depth. Check two places whose depth you know to be equal.
+
+**Warning: a wrong twin can pass unnoticed.** A mismatch or a real asymmetry along the line a twin is seen on (mostly
+sideways) is read as depth: the clicks still fit (misses 0.16 mm in the run above, with picks 1 mm apart on the metal) and
+`error_mm` does not include it. To notice: mark two places you know stand equally high and compare them; give a known
+length (`known=`) between two places and see that a third agrees; drop one pair at a time and look for a height that
+jumps; best, a second photo from another angle. Pick corners and stone centres, not soft tips.
+
+Into a build: `depth:` in `elements.yaml` (`bench.twin_form`, [start](start.md)).
 
 ## 3. Wire widths
 
@@ -66,6 +127,7 @@ at a time, each in a process of its own.
 - **Only ratios are sure** (opening to outside, stone to band), and only across the picture. Say ±5 % at best, and nothing about depth or the back.
 - **Millimetres need one known size:** an ordered inner diameter, ring size, chain or stone. Without one, every size is a guess; say so in the plan.
 - **Never read the opening or the width by eye or off a grey-background picture.** Cut the piece out, fit it (§1, §2), draw the fitted circle back on the photo and look. Readers who skipped this differed by 13 % on one bangle (brief 23 trial, 2026-12-22).
+- **A given size is only as good as its rounding:** a museum's or customer's .75 x .81 x 1 inch is in sixteenths, so each may be off 0.8 mm either way. Match the proportions first; ask before forcing a piece to a rounded number.
 - **Check a second ratio** that did not set the scale (tube width to opening, stone to band). If the two disagree by over 5 %, measure again before building.
 - **Ask the customer:** the inner diameter or ring size, the outside width or height, one thickness, and the weight they expect; ask for a side photo when depth matters.
 

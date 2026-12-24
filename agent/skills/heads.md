@@ -3,7 +3,7 @@
 Read with `wires.md`. Exact CAD for prongs and seats comes from `engine/seats.py`; this page is about reading a head.
 
 ## A flower of rounds (1 + 6)
-Read the seven stone centres and call `bench/cluster.fit_flower(cam, centre_px, petal_px)`. It gives the place, pitch,
+Read the stone centres (middle first, four or more round it, equally spaced) and call `bench/cluster.fit_flower(cam, centre_px, petal_px)`; on a pendant or earring add `ring=False`. It gives the place, pitch,
 turn and how far the middle stone stands above the six. Do not assume one plane: on rg193 the flat fit was out by
 22 px, the flat fit with a free height by 8 px, and with the raised middle by 2 px.
 
@@ -11,6 +11,22 @@ turn and how far the middle stone stands above the six. Do not assume one plane:
 pavilion and the faceting does the rest), and the gate fails the culets. `cone_half_angle_deg=47` clears them.
 
 `export.Stone` places a stone by its girdle's middle: girdle bottom + 0.01 x D.
+
+## Exact builders (`engine/cad/heads.py`)
+`claw_head(shape, L, W)`, `bezel_head(shape, L, W)`, `halo_head(shape, L, W)`, `cluster_head([{shape, W, x, y}, ...])`,
+`pave_field(width, length, stone_d)`, `pave_band(id_mm, thickness, width, arc_deg, stone_d)`. Each returns a `Part`:
+metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_band`: the ring's own frame).
+
+    from cad import heads as H, quality as Q
+    from cad.types import Assembly
+    asm = Assembly()
+    asm.add(H.claw_head('round', 6.5, 6.5), H.halo_head('round', 6.5, 6.5, count=24))
+    metal = asm.union()
+    said = [p.meta['said'] for p in asm.parts if 'said' in p.meta]     # an asked count that did not fit
+    assert Q.stone_checks(metal, asm.stones())['pass']
+
+A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held: no claw head. A large pave is slow:
+30 x 30 mm took 9 GB of memory.
 
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
@@ -24,3 +40,22 @@ copied from what shows through give a plate that is far too solid.
 `final_check`'s under-head band width is read at half the metal's depth. A post's tapering edge, or a prong foot just
 outside the post, reads as a band thinner than 0.6 mm. Make the post a square-cornered block wide enough to carry
 whatever comes down to the band.
+
+## Two heads on a bypass band (toi et moi, `cad.end_heads`)
+Each end of the band finishes in its own head: `claw`, `bezel` (a tube) or `disc` (a cluster in a rim). The two share a
+wall, so the ring is one body. The band must be swept with `plan._tube` as here: with `shanks.sweep_path` the heads
+come out detached.
+
+```python
+from cad import end_heads as EH, plan as P, quality as Q
+from cad.types import Assembly, Part
+
+lay = EH.layout(EH.HeadSpec('claw', 'round', 5.0, 5.0), EH.HeadSpec('bezel', 'round', 4.0, 4.0), id_mm=17.32, karat=18)
+band = P._tube(EH.strand(lay, {'w': [1.8], 't': [1.5]}), 'd', 0.15)[0]      # band width and thickness at the bottom
+asm = Assembly(meta={'intent': {'id_mm': 17.32}})
+asm.add(Part('shank', 'shank', band), EH.build('end_a', lay, 0, 18), EH.build('end_b', lay, 1, 18))
+metal = P.union(asm)
+report = Q.stone_checks(metal, asm.stones(), expected=2)                    # report['pass'], report['problems']
+mesh = P.to_mesh(asm)                                                       # Piece.metal
+stones = [s.to_export() for s in asm.stones()]                              # Piece.stones
+```

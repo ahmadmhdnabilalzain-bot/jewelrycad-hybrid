@@ -31,6 +31,20 @@ def test_runs_here_when_it_does_not_fit():
             os.environ.pop(side_by_side.LIMIT_ENV, None)
 
 
+def test_nothing_runs_beside_that_takes_the_job_over_its_ceiling():
+    """A 16 GB machine with much free: a process already holding 8 GB still may not add 3 GB beside (a 1.4 M face
+    bangle peaked at 11.4 GB that way)."""
+    real = side_by_side.held_gb
+    side_by_side.held_gb = lambda: side_by_side.CEILING_GB - 2.0
+    try:
+        with side_by_side.start(os.getpid, 'a sampling', 3.0) as branch:
+            assert branch.result() == os.getpid(), 'it ran beside, over the ceiling'
+        with side_by_side.start(os.getpid, 'a small one', 0.1) as branch:
+            assert branch.result() != os.getpid(), 'what fits under the ceiling still runs beside'
+    finally:
+        side_by_side.held_gb = real
+
+
 def test_a_running_branch_keeps_its_claim():
     import time
     most = 0.6 * side_by_side.free_gb()                      # one fits, two do not, though the first takes nothing yet
@@ -92,6 +106,55 @@ def test_a_sign_off_measures_each_sampling_once():
         castability.skin_samples, castability.analyse = sample, analyse
         os.environ.pop(side_by_side.LIMIT_ENV)
     assert sorted(seeds) == [0, 1, 2] and len(reports) == 1, (seeds, len(reports))
+
+
+def test_a_stuck_branch_is_killed_said_and_done_here():
+    """A forked child can deadlock on a lock a library's thread held: the parent must not wait for it for ever."""
+    import contextlib
+    import io
+    import time
+    here, limit, said = os.getpid(), side_by_side.LIMIT_S, io.StringIO()
+    side_by_side.LIMIT_S = 2
+    try:
+        with contextlib.redirect_stderr(said), side_by_side.start(
+                lambda: os.getpid() if os.getpid() == here else time.sleep(600), 'stuck', gb=0.01) as branch:
+            process, started = branch._process, time.time()
+            assert branch.result() == here
+        assert time.time() - started < 30 and not process.is_alive() and not side_by_side._claimed
+        assert 'stuck' in said.getvalue() and 'killed' in said.getvalue(), said.getvalue()
+        assert f'{process.pid} stood at' in said.getvalue() and 'test_bench_side_by_side.py' in said.getvalue(), \
+            said.getvalue()                                     # which child, and where
+    finally:
+        side_by_side.LIMIT_S = limit
+
+
+def test_twenty_forks_under_load_none_hangs():
+    """The sign-off's own forked sampling, after the libraries' thread pools are awake, with every core busy."""
+    import multiprocessing
+    import time
+
+    import manifold3d as m3d
+    import numpy as np
+    from bench import machines
+    load = [multiprocessing.get_context('spawn').Process(target=_burn, daemon=True) for _ in range(os.cpu_count())]
+    ball = (m3d.Manifold.sphere(6, 80) - m3d.Manifold.cylinder(20, 4, 4, 80, True)).to_mesh()
+    metal = trimesh.Trimesh(np.array(ball.vert_properties)[:, :3], np.array(ball.tri_verts))
+    for p in load:
+        p.start()
+    try:
+        for _ in range(20):
+            np.ones((600, 600)) @ np.ones((600, 600))
+            started = time.time()
+            machines._all_grooves(metal, min_area=1.0)
+            assert time.time() - started < 120
+    finally:
+        for p in load:
+            p.kill()
+
+
+def _burn():
+    while True:
+        pass
 
 
 if __name__ == '__main__':

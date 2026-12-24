@@ -24,7 +24,7 @@ BENCH = EXPERT / "bench_setting" / "engine_defaults.yaml"
 CARATS = EXPERT / "gems_settings" / "cuts_mm_carat.csv"
 
 FRAGILE_SCALE = 1.15  # ST-E03 (stone_types/rules.csv): prongs and bezel walls round a fragile stone
-CORNERED = ("princess", "emerald", "asscher", "radiant", "cushion", "baguette", "tapered_baguette",
+CORNERED = ("princess", "emerald", "asscher", "radiant", "cushion", "wedge", "baguette", "tapered_baguette",
             "lozenge")
 
 

@@ -56,6 +56,13 @@ Its page is [sculpting](sculpting.md).
    all marks in one call and `hold` what must stay. `warp.flatten(clay, cam, outline)` for a face that should be one plane.
    Then `clay.carve` or `clay.sharpen` along the same traced lines, so that the check and the cut cannot disagree.
 
+   **Depth and thickness** (too flat, too deep, a thick leaf): `warp.deepen(clay, cam, {'nose': (place, 1.5)}, reach,
+   hold)` pushes each place that many mm towards the lens (minus: away). One mark moves at most 0.28 of `reach`; hold
+   places on the far face to thicken or thin. It refuses a fold and a wall under 0.5 mm; see it from the side after.
+**Which head tool.** `bench.heads` when the animal is one of its five: click every landmark you can see, not six (with a
+muzzle 30 % longer, six leave 0.8 to 2.6 mm on a 15 mm head, all of them 0.3 to 1.0), then `fit_photo.head_miss`.
+`bench.cage` for any other animal, or when the miss stays over 0.5 mm: back of head, mane, horns, crest.
+
 5. **A face in flat relief** (a height map, no clay): the same check, but `warp` does not apply; see [CB15](pendants.md).
 
 Mistakes already made:
@@ -107,8 +114,11 @@ Mistakes already made:
 - Count the stones in sight per place (`stones_seen.built` with an outline round the chin) before every pack, and compare
   with the build before: a fix at the hole's edge had taken a chin stone without anyone looking there.
 - `versions.two_versions` may take the lightweight's gold out of a recess that the photo sees, with stepped walls. Render both
-  versions side by side before calling the lighter one the same piece. And `Piece.photo_stones`: `None` means not counted;
+  versions side by side before calling the lighter one the same piece. A clean one: loft one cutter from smoothed sections
+  round the finger, wide enough to cover the whole old recess, and hand it over as `lighter=` (CB01: 14.6 % less gold). And `Piece.photo_stones`: `None` means not counted;
   `[]` means the photo shows no stone, and the sign-off then fails every stone set.
+- `pave` keeps the sign-off's least gap (`stone_gap.FLOOR_MM`) on the finished stones since 2026-12-23: it nudges them apart
+  and names in `report['changed_for_gap']` any it had to make smaller or leave out. A pave laid before that is laid again.
 
 - Animal heads on a shank built as swept bodies never passed the card (Met 450957, rounds 3 to 6): a smooth sweep read as
   another animal, and separate small parts (comb, eye on a strut) read as hardware. A matching silhouette did not help.

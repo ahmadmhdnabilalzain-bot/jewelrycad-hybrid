@@ -1,0 +1,88 @@
+# Findings, lettering, wear and fit. Format: the header of settings.yaml in this folder.
+decisions:
+
+  name_cut_out_floors:
+    question: How thin may a letter stroke and a letter's opening be on a name cut out of sheet?
+    when: a name necklace or cut-out word
+    for: [motif.lettering]
+    page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
+    answer: "Cut out: strokes 0.6-0.8 mm, openings 0.4-0.5 mm (the low end is the tool's floor); Arabic cut-outs from name_plate are refused by readers, so raise the name on a plate; ask the caster"
+    grade: C
+    basis: our pierced-sheet floors (techniques.yaml openwork.lattice); ask the caster
+    agrees:
+      - {at: 'lettering:GAUGES.cut_out.stroke', value: 0.6}
+      - {at: 'lettering:GAUGES.cut_out.eye', value: 0.4}
+    supersedes: []
+
+  raised_and_engraved_letters:
+    question: How wide, how high or deep, and how far apart are raised or engraved letters?
+    when: a word on a ring, plate, signet or back
+    for: [motif.lettering, ring.signet, relief.sigil, head.signet_table]
+    page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
+    answer: "Strokes 0.4-0.5 mm, openings inside a letter 0.25-0.3, between letters 0.35-0.4; raised up to 0.45, engraved up to 0.5 with 0.9 mm of metal left under; ask the caster"
+    grade: C
+    basis: our floors from the engraving technique and casting rows; ask the caster
+    agrees:
+      - {at: 'lettering:GAUGES.raised.stroke', value: 0.4}
+      - {at: 'lettering:GAUGES.raised.depth', value: 0.45}
+      - {at: 'lettering:GAUGES.engraved.depth', value: 0.5}
+      - {at: 'lettering:GAUGES.engraved.web', value: 0.35}
+    supersedes: []
+
+  cufflink_size:
+    question: How big is a cufflink face, and how long is the cufflink from front to back?
+    when: cufflinks (sleeve buttons)
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Faces 10-19 mm, front to back 16-26 mm over all; ask the shirt cuff's thickness and leave the stem that plus 2 mm clear"
+    grade: A
+    basis: museum pairs with sizes (V&A O378224 to O378228, O322130, O322132); no code holds it
+    agrees: []
+    supersedes: []
+
+  earring_weight:
+    question: How many grams may one earring weigh?
+    when: any earring, above all a large or solid one
+    for: [earring]
+    page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
+    answer: "One earring: 1-4 g all day, 5-7 g for a few hours, 8 g or more only briefly; over 7 g hollow or pierce it, and measure the model's volume times the alloy's density"
+    grade: C
+    basis: a jeweller's guide, search result not opened; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  brooch_pin_place:
+    question: Where on the back does a brooch pin go, and which way does the catch open?
+    when: any brooch or lapel pin
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Joint and catch 1/4-1/3 of the height below the top, catch opening downward; a long narrow brooch carries the pin along its length; measure both heights on the model"
+    grade: C
+    basis: two bench articles, search results not opened; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  hook_and_lever_back:
+    question: What size is a bought ear hook or lever back?
+    when: a drop earring on a hook or lever back
+    for: [earring.drop, earring.chandelier, finding.french_hook, finding.lever_back, finding.kidney_wire]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "French hook about 18-24 mm tall, wire 0.76 mm (20-22 ga), light drops only; lever back about 16-18 mm; bought, not cast: ask which part will be fitted and measure it"
+    grade: C
+    basis: bought-part sizes; measure the part
+    agrees:
+      - {at: 'findings:RULES.hook_wire', value: 0.76}
+      - {at: 'findings:RULES.hook_height', value: 20.0}
+      - {at: 'findings:RULES.lever_height', value: 16.0}
+    supersedes: []
+
+  child_small_parts:
+    question: Which loose part of a child's piece is a choking hazard?
+    when: the wearer is a child
+    for: [child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "Any part that fits in the 31-32 mm test cylinder (31.7); none may come off for a child under three, and a child's chain breaks away under a pull; measure each part and have the standard checked"
+    grade: C
+    basis: Canada's schedule and ASTM F2923, search results not opened; measure; no code holds it
+    agrees: []
+    supersedes: []

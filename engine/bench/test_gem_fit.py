@@ -1,0 +1,353 @@
+"""Run from engine/: PYTHONPATH=. uv run --no-sync python bench/test_gem_fit.py"""
+import pickle
+import tempfile
+from dataclasses import replace
+from types import SimpleNamespace
+
+import manifold3d as m3d
+import numpy as np
+
+import export
+import seats
+from bench import checklist, gem_fit, pave
+from cad import heads
+
+SIZES = (0.9, 1.5, 3.0)
+
+
+def _head(fn, d):
+    part = fn('round', d, d)
+    solid = lambda s: s if isinstance(s, m3d.Manifold) else seats.cq_to_manifold(s)
+    metal = solid(part.shape)
+    for cut in part.cutters:
+        metal -= solid(getattr(cut, 'solid', cut))
+    return metal, part.stones[0]
+
+
+def _pave(d, at=(0.0, 0.0)):
+    """One pave seat in a plate, cut by bench.pave's own cutter, the stone as bench.pave places it."""
+    plate = m3d.Manifold.cube((d * 3, d * 3, d), True).translate((*at, -d / 2 + .02))
+    laid = SimpleNamespace(d=[d], frames=[seats.frame_at((*at, .02), (0, 0, 1))])
+    stone = export.Stone('round', (d,), (*at, 0.0), (0, 0, 1), 'pave')
+    return plate - pave._cutters(laid, [d])[0], stone
+
+
+def _built(d):
+    return {'bezel': _head(heads.bezel_head, d), 'claw': _head(heads.claw_head, d), 'pave': _pave(d)}
+
+
+def _shrunk(stone, by):
+    from cad import quality
+    s = quality._export_stone(stone)
+    return export.Stone('round', (s.size_mm[0] * by,), tuple(s.position), tuple(s.direction), s.setting)
+
+
+def test_the_librarys_own_seats_pass():
+    for d in SIZES:
+        for kind, (metal, stone) in _built(d).items():
+            assert gem_fit.problems(metal, [stone]) == [], (d, kind, gem_fit.problems(metal, [stone]))
+
+
+def test_a_gem_3_percent_small_in_its_seat_is_refused_for_every_setting():
+    for d in SIZES:
+        for kind, (metal, stone) in _built(d).items():
+            got = gem_fit.problems(metal, [_shrunk(stone, .97)])
+            assert len(got) == 1 and 'too small for its seat' in got[0], (d, kind, got)
+
+
+def test_neighbouring_seats_are_each_read_and_only_the_small_gem_is_named():
+    (a, one), (b, two) = _pave(1.5), _pave(1.5, at=(6.0, 0.0))
+    got = gem_fit.problems(a + b, [one, _shrunk(two, .92)])
+    assert len(got) == 1 and got[0].startswith('stone 1 '), got
+
+
+def test_claw_tips_biting_the_girdle_are_not_read_as_a_seat_and_the_stone_is_said_to_be_unchecked():
+    d = 1.6                                     # rg193 and ring008: the girdle well over the seat, only claws beside it
+    bite = [m3d.Manifold.cylinder(1, .25, .25, 48, True).translate((.72 * np.cos(a), .72 * np.sin(a), 0))
+            for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    metal = m3d.Manifold.batch_boolean(bite, m3d.OpType.Add)
+    stone = export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'seat')
+    assert gem_fit.problems(metal, [stone]) == [] and gem_fit.unchecked(metal, [stone]) == 1
+
+
+def _cup(d, hole, deg):
+    """Open claws over a cup: the library's seat cone, the gem's girdle well above the cup's rim (rg193, ring008)."""
+    plane = -(seats.girdle_height(d, 'seat') + seats.GEM['girdle'] * d / 2)
+    cut = seats.cq_to_manifold(seats.round_seat_cutter(d, d, hole, cone_half_angle_deg=deg), *seats.MELEE_TESS)
+    cup = m3d.Manifold.cylinder(.6 * d, .65 * d, .65 * d, 96).translate((0, 0, -.6 * d))
+    claws = [m3d.Manifold.cylinder(d, .15 * d, .15 * d, 48, True).translate((.59 * d * np.cos(a), .59 * d * np.sin(a), 0))
+             for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    metal = cup.translate((0, 0, plane)) - cut.translate((0, 0, plane))
+    return metal + m3d.Manifold.batch_boolean(claws, m3d.OpType.Add), export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
+
+
+def test_a_gem_in_open_claws_is_held_against_the_cone_of_its_cup():
+    for d, hole, deg in ((1.6, .45, 47), (.9, .69, 47), (3.0, .45, 50)):
+        metal, stone = _cup(d, hole, deg)
+        assert gem_fit.problems(metal, [stone]) == [] and gem_fit.unchecked(metal, [stone]) == 0, (d, gem_fit.problems(metal, [stone]))
+        for by in (.97, .92):
+            got = gem_fit.problems(metal, [_shrunk(stone, by)])
+            assert len(got) == 1 and 'too small for its seat' in got[0], (d, by, got)
+
+
+def _notched(d):
+    """Four thin claws, each notched to the stone's girdle: too little metal at any one radius to make a wall."""
+    notch = m3d.Manifold.cylinder(2, d / 2 + .03, d / 2 + .03, 128, True)    # the library's clearance
+    claws = [m3d.Manifold.cylinder(1, .08 * d, .08 * d, 48, True).translate((.54 * d * np.cos(a), .54 * d * np.sin(a), 0))
+             for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    return m3d.Manifold.batch_boolean(claws, m3d.OpType.Add) - notch, export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
+
+
+def test_a_small_gem_pushed_against_one_claw_is_still_refused():
+    for d in SIZES[1:]:
+        for name, (metal, stone) in (('library', _built(d)['claw']), ('thin', _notched(d))):
+            assert gem_fit.problems(metal, [stone]) == [], (d, name, gem_fit.problems(metal, [stone]))
+            small = _shrunk(stone, .97)
+            for a in [None, *np.arange(8) * np.pi / 4]:
+                at = np.array(small.position, float)
+                if a is not None:
+                    x, y, _ = export._frame(small)
+                    at += .015 * d * (np.cos(a) * np.asarray(x) + np.sin(a) * np.asarray(y))
+                moved = export.Stone('round', small.size_mm, tuple(at), tuple(small.direction), small.setting)
+                assert gem_fit.problems(metal, [moved]), (d, name, a)
+
+
+def test_a_gem_no_seat_can_be_read_for_holds_the_sign_off():
+    d = 1.6                                     # claw tips biting the girdle, nothing under it
+    bite = [m3d.Manifold.cylinder(1, .25, .25, 48, True).translate((.72 * np.cos(a), .72 * np.sin(a), 0))
+            for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    metal = seats.manifold_to_trimesh(m3d.Manifold.batch_boolean(bite, m3d.OpType.Add))
+    stone = export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
+    with tempfile.TemporaryDirectory() as out:
+        report = checklist.sign_off(metal, [stone], checklist.Order('brooch'), out)
+    assert any('size, height and tilt not read' in line for line in report['failing']), report['failing']
+    assert not report['castable']
+
+
+def _moved(stone, up=0.0, tilt=0.0):
+    x, _, n = (np.asarray(v, float) for v in export._frame(stone))
+    t = np.radians(tilt)
+    return export.Stone(stone.shape, stone.size_mm, tuple(np.asarray(stone.position, float) + up * n),
+                        tuple(n * np.cos(t) + x * np.sin(t)), stone.setting, tuple(x))
+
+
+def test_a_gem_drawn_5_degrees_off_its_seats_axis_is_refused():
+    for d in SIZES[1:]:
+        built = {k: (m, _shrunk(s, 1.0)) for k, (m, s) in _built(d).items() if k != 'claw'}
+        built['cup'] = _cup(d, .45, 47)
+        for kind, (metal, stone) in built.items():
+            got = gem_fit.problems(metal, [_moved(stone, tilt=5)])
+            assert any('tilted' in line for line in got), (d, kind, got)
+
+
+def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
+    seats_at = [_pave(1.5, (x, 0.0)) for x in (0.0, 5.0, 10.0)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    assert gem_fit.problems(metal, stones) == []
+    for up in (.1, -.1):
+        got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
+        assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
+        assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
+
+
+def _by_hand(d, at=(0.0, 0.0)):
+    """A seat no library cutter made: a plain wall round the girdle, so no seat record."""
+    ring = m3d.Manifold.cylinder(1, d, d, 96, True) - m3d.Manifold.cylinder(2, d / 2 + .02, d / 2 + .02, 96, True)
+    return ring.translate((*at, 0)), export.Stone('round', (d,), (*at, 0.0), (0, 0, 1), 'bezel')
+
+
+def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
+    pair = [_by_hand(1.5, (x, 7.0)) for x in (0.0, 5.0)]
+    for metal, stones, named in ((pair[0][0], [pair[0][1]], 'stone 0'),
+                                 (m3d.Manifold.batch_boolean([m for m, _ in pair], m3d.OpType.Add), [s for _, s in pair], 'stones 0, 1')):
+        found, still_open = gem_fit.check(metal, stones)
+        assert found == [] and len(still_open) == 1, (found, still_open)
+        assert still_open[0].startswith(f'open: {named} (round 1.50 mm): height not read'), still_open
+        assert 'section picture' in still_open[0] and '1000 px' in still_open[0]
+
+
+def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
+    for shape, L, W in (('round', 1.5, 1.5), ('round', 6.5, 6.5), ('oval', 6.0, 4.0), ('pear', 6.0, 4.0)):
+        part = heads.bezel_head(shape, L, W)
+        metal, stone = _head(heads.bezel_head, W) if shape == 'round' else (None, None)
+        if metal is None:
+            metal = part.shape if isinstance(part.shape, m3d.Manifold) else seats.cq_to_manifold(part.shape)
+            for cut in part.cutters:
+                metal -= getattr(cut, 'solid', cut)
+            stone = part.stones[0]
+        stone = _as_export(stone)
+        metal = seats.manifold_to_trimesh(metal)                     # what a build hands to the sign-off
+        assert gem_fit.check(metal, [stone]) == ([], []), (shape, W, gem_fit.check(metal, [stone]))
+        for planted in (_moved(stone, up=.1), _moved(stone, up=-.1), _moved(stone, tilt=5),
+                        export.Stone(shape, tuple(v * .97 for v in stone.size_mm), stone.position, stone.direction,
+                                     stone.setting, stone.x_axis)):
+            found, still_open = gem_fit.check(metal, [planted])
+            assert found and still_open == [], (shape, W, planted, found, still_open)
+
+
+def test_a_group_moved_as_a_whole_is_caught_by_the_record():
+    seats_at = [_pave(1.5, (x, 3.0)) for x in (0.0, 5.0, 10.0)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    assert gem_fit.check(metal, stones) == ([], [])
+    found, _ = gem_fit.check(metal, [_moved(s, up=.1) for s in stones])
+    assert sum('seat was cut for' in line for line in found) == 3, found
+
+
+def test_a_seat_the_metal_no_longer_shows_is_an_open_line():
+    metal, stone = _head(heads.bezel_head, 2.0)
+    filled = metal + m3d.Manifold.cylinder(1.6, 1.2, 1.2, 96, True)     # a later tool poured metal into the seat
+    found, still_open = gem_fit.check(seats.manifold_to_trimesh(filled), [_as_export(stone)])
+    assert any('height' in line for line in still_open), (found, still_open)
+
+
+def test_claws_opened_for_casting_keep_the_record_of_the_closed_mesh():
+    metal, stone = _head(heads.bezel_head, 2.0)
+    closed = seats.manifold_to_trimesh(metal)
+    cast = closed.copy()
+    cast.metadata.clear()                                             # claws.open_claws rebuilds the mesh
+    assert gem_fit.check(cast, [_as_export(stone)])[1], 'without the record the height is open'
+    assert gem_fit.check(cast, [_as_export(stone)], closed) == ([], [])
+
+
+def test_a_pave_field_names_the_small_the_large_and_the_unrecorded_stone():
+    seats_at = [_pave(1.5, (x, 11.0)) for x in (0.0, 5.0, 10.0, 15.0, 20.0)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    assert gem_fit.check(metal, stones) == ([], [])
+    by_hand = m3d.Manifold.cylinder(1.6, .2, .75, 96, True).translate((25.0, 11.0, -.6))      # no library cutter
+    plate = m3d.Manifold.cube((4.5, 4.5, 1.5), True).translate((25.0, 11.0, -.73))
+    metal += plate - by_hand
+    drawn = [_shrunk(stones[0], .97), _shrunk(stones[1], 1.03), *stones[2:],
+             export.Stone('round', (1.5,), (25.0, 11.0, 0.0), (0, 0, 1), 'pave')]
+    found, still_open = gem_fit.check(metal, drawn)
+    assert any(line.startswith('stone 0 ') for line in found) and any(line.startswith('stone 1 ') for line in found), found
+    assert not any(line.startswith(('stone 2 ', 'stone 3 ', 'stone 4 ')) for line in found), found
+    assert len(still_open) == 1 and still_open[0].startswith('open: stone 5 ') and 'height' in still_open[0], still_open
+
+
+def test_a_mesh_nothing_has_moved_turns_into_a_trimesh_and_keeps_its_seat():
+    plain = seats.manifold_to_trimesh(m3d.Manifold.cube((1, 1, 1)))          # the kernel gives it no transforms
+    assert plain.metadata['seats'] == []
+    cutter = seats.tag_seat(m3d.Manifold.cube((1, 1, 1)), 'round', 'round', 1.0, 1.0)
+    (spec, pose), = seats.manifold_to_trimesh(cutter).metadata['seats']
+    assert spec == ('round', 'round', 1.0, 1.0, ()) and np.allclose(pose, np.eye(3, 4))
+
+
+def _seat_only(d):
+    """A pave stone on a seat of seats.seat_only: the gem stands over the plane, not under it as bench.pave sets it."""
+    frame = seats.frame_at((0, 0, 0), (0, 0, 1))
+    metal = seats.apply_settings(m3d.Manifold.cube((d * 3, d * 3, d), True).translate((0, 0, -d / 2)),
+                                 [seats.seat_only(d, frame, depth=d)], max_faces=None)
+    return metal, export.Stone('round', (d,), (0, 0, seats.girdle_level('round', d)), (0, 0, 1), 'pave')
+
+
+def _collet(d):
+    top = seats.frame_at((0, 0, 0), (0, 0, 1))
+    setting = seats.collet_setting(d, top, height=1.4, sink=0.0, host_depth=1.0)
+    metal = seats.apply_settings(m3d.Manifold.cube((d * 3, d * 3, 2), True).translate((0, 0, -1)), [setting], max_faces=None)
+    seat = setting.stones[0][1]
+    return metal, export.Stone('round', (d,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d, 'collet')),
+                               tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
+
+
+def test_every_library_cutter_of_a_round_seat_is_recorded():
+    for make in (_seat_only, _collet):
+        metal, stone = make(1.5)
+        assert gem_fit.check(metal, [stone]) == ([], []), (make.__name__, gem_fit.check(metal, [stone]))
+        up = replace(stone, position=tuple(np.add(stone.position, (0, 0, .1))))
+        assert any('above where its seat was cut for' in line for line in gem_fit.check(metal, [up])[0]), make.__name__
+
+
+def test_a_pickled_mesh_keeps_its_record():
+    metal, stone = _pave(1.5)
+    assert gem_fit.check(pickle.loads(pickle.dumps(seats.manifold_to_trimesh(metal))), [stone]) == ([], [])
+
+
+def _forged(metal, stone, shift):
+    """The record and the gem both moved by `shift` mm; the metal is as cut."""
+    mesh = seats.manifold_to_trimesh(metal)
+    mesh.metadata['seats'] = [(spec, pose + np.column_stack([np.zeros((3, 3)), shift])) for spec, pose in mesh.metadata['seats']]
+    return mesh, replace(stone, position=tuple(np.add(stone.position, shift)))
+
+
+def test_a_record_the_metal_does_not_bear_out_passes_nothing():
+    for make in (_seat_only, _collet, _pave):
+        metal, stone = make(1.5)
+        assert gem_fit.check(seats.manifold_to_trimesh(metal), [stone]) == ([], []), make.__name__
+        for shift in ((0, 0, .7), (0, 0, .1), (0, 0, -.1), (.3, 0, 0)):          # higher, lower, beside
+            faults, still_open = gem_fit.check(*[(m, [s]) for m, s in [_forged(metal, stone, shift)]][0])
+            assert faults or still_open, (make.__name__, shift)
+
+
+def test_a_seat_cut_with_no_stone_handed_over_is_refused_by_name():
+    (one, gem), (two, _) = _collet(1.5), _pave(1.5, (8.0, 0.0))
+    faults, _ = gem_fit.check(seats.manifold_to_trimesh(one + two), [gem])
+    assert any('1.5' in line and 'no stone' in line for line in faults), faults
+
+
+def test_a_record_from_outside_is_checked_at_the_edge():
+    metal, _ = _collet(1.5)
+    spec, pose = seats.manifold_to_trimesh(metal).metadata['seats'][0]
+    good = [*spec[:4], list(spec[4]), pose.tolist()]
+    (got, at), = seats.seats_from_data([good])
+    assert got == spec and np.allclose(at, pose)
+    for bad in (['mould', *good[1:]], [good[0], 'blob', *good[2:]], [*good[:2], float('nan'), *good[3:]],
+                [*good[:5], (np.asarray(pose) * 1.3).tolist()], good[:3], 'seat'):
+        try:
+            seats.seats_from_data([bad])
+        except ValueError as e:
+            assert 'seat record' in str(e), e
+        else:
+            raise AssertionError(bad)
+
+
+def test_a_weld_through_a_trimesh_keeps_the_record():
+    metal, stone = _pave(1.5)
+    welded = seats.trimesh_to_manifold(seats.manifold_to_trimesh(metal)).simplify(.0001)     # as rg154 welds
+    assert gem_fit.check(seats.manifold_to_trimesh(welded), [stone]) == ([], [])
+    moved = welded.translate((2.0, 0, 0))                                                   # and moved after it
+    there = replace(stone, position=tuple(np.add(stone.position, (2.0, 0, 0))))
+    assert gem_fit.check(seats.manifold_to_trimesh(moved), [there]) == ([], [])
+
+
+def _as_export(stone):
+    from cad import quality
+    return quality._export_stone(stone)
+
+
+def test_an_oval_and_a_pear_are_open_lines_raised_tilted_or_not():
+    plate = m3d.Manifold.cube((8, 8, 1), True).translate((0, 0, -1))
+    for shape in ('oval', 'pear'):
+        stone = export.Stone(shape, (4.0, 3.0), (0, 0, 0), (0, 0, 1), 'prong', (1, 0, 0))
+        for drawn in (stone, _moved(stone, up=.1), _moved(stone, tilt=5)):
+            found, still_open = gem_fit.check(plate, [drawn])
+            assert len(still_open) == 1 and f'({shape}' in still_open[0], (shape, found, still_open)
+            assert 'size, height and tilt not read' in still_open[0], still_open
+
+
+def test_the_sign_off_holds_a_lone_stone_with_a_named_open_line():
+    metal, stone = _by_hand(1.5)
+    with tempfile.TemporaryDirectory() as out:
+        report = checklist.sign_off(seats.manifold_to_trimesh(metal), [stone], checklist.Order('brooch'), out)
+    assert any(line.startswith('stones: open: stone 0 ') for line in report['failing']), report['failing']
+
+
+def test_a_stone_with_no_metal_round_it_is_left_to_the_seating_check():
+    far, stone = m3d.Manifold.cube((1, 1, 1)).translate((10, 10, 10)), export.Stone('round', (1.5,), (0, 0, 0))
+    assert gem_fit.problems(far, [stone]) == [] and gem_fit.unchecked(far, [stone]) == 1
+
+
+def test_the_sign_off_refuses_a_gem_too_small_for_its_seat():
+    metal, stone = _pave(1.5)
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, .97)], checklist.Order('brooch'), out)
+    assert not rep['castable'] and any('too small for its seat' in f for f in rep['failing']), rep['failing']
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)

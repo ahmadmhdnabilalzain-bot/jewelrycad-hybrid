@@ -4,10 +4,11 @@
     metal = c.fit(host)                      # the casting: host with the two soldering pads
     bad = c.failures(metal)                  # [] when the pin shuts, is held, opens freely, and the piece hangs well
     Piece(.., findings=c.findings())         # the bought parts: 3DM only, never in the STL; c.bought is the order
+    Order('brooch', .., pin=c.record)        # plain numbers: sign-off checks the finished casting with record.failures
 
 The pin runs level across the back, the joint on the left as seen from the front (as on the back photo of met238030); for
 the other side mirror the finished solids. `at` is a point the pin's middle passes, its depth is not used; without it the
-pin lies just over the centre of weight, in the middle of the back. Both pads end at one height, over the higher of
+pin lies in the top third of the piece (and always over the centre of weight), in the middle of the back. Both pads end at one height, over the higher of
 their two places, so joint and catch stay in line on a domed or hollow back. Each pad reaches down to the metal under
 it, whatever its shape, and never through to the front. `pad_mm` lifts the pin when something on the back is in its way.
 
@@ -36,6 +37,7 @@ from itertools import pairwise
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 import findings as F
 import seats
@@ -79,7 +81,8 @@ TIP_MM, POINT_MM = 2.0, 1.5     # the stem past the catch, and how much of that 
 LEDGE_MM = 0.4         # pad left free round a foot, for the solder
 EDGE_MM = 0.5          # from either end of the pin back to the edge of the piece
 CLOTH_MM = 1.0         # between the shut stem and the back, for the cloth
-OVER_WEIGHT_MM = 1.0   # the pin over the centre of weight when no place is asked
+OVER_WEIGHT_MM = 1.0   # the least the pin lies over the centre of weight when no place is asked
+TOP_THIRD = 2 / 3      # and never lower than this share of the height: ganoksin.com/article/pinback-placement-hints
 OPEN_DEG = 90.0        # as far as the stem has to open
 SWEEP_DEG = 2.5        # the swing is swept without gaps between these steps (0.01 mm off at the tip of the longest stem)
 HELD_DEG = 3.0         # a shut stem must meet the catch before it has turned this far either way
@@ -88,6 +91,10 @@ UNDER_MM = 0.1         # how far under the foot that is looked for
 SEEN_MM2 = 0.01        # numerical noise of the outline
 RUN_STEP_MM = 0.1
 PAD_GRID = 16          # each side of a pad follows the back in this many steps
+# The most a brooch weighs for the pin to carry it on cloth. No standard was found; our own limit, just over the heaviest
+# of the 18k retail listings seen (search snippets only, 2026-12-23, pages not opened: about 5 to 24.6 g).
+MAX_BROOCH_G = 25.0
+BOUGHT = ('joint', 'joint rivet', 'catch', 'catch ring', 'pin stem')
 
 
 @dataclass(frozen=True)
@@ -193,7 +200,7 @@ def _pin_back(s: Sizes, catch_y: float, pads: dict, bought: dict) -> Joint:
     """The whole fitting, shut, with the cast pads it is soldered to."""
     tip = catch_y + CATCH_MM / 2 + TIP_MM
     ring = _ring(s, catch_y)
-    bodies = (Body('joint pad', pads['joint pad'], 'a'), Body('catch pad', pads['catch pad'], 'a'),
+    bodies = (*(Body(name, pad, 'a') for name, pad in pads.items()),  # none when the casting already has them
               Body('joint', _joint(s), 'a', False, bought['joint']),
               Body('joint rivet', rivet(s.joint_half, s.hole, s.rivet), 'a', False, bought['joint rivet']),
               Body('catch', _catch(s, catch_y), 'a', False, bought['catch']),
@@ -203,7 +210,7 @@ def _pin_back(s: Sizes, catch_y: float, pads: dict, bought: dict) -> Joint:
     swing = Motion('rotate', (1, 0, 0), 0, OPEN_DEG)
     return Joint('pin back', bodies, {'a': foot, 'b': Anchor((0, tip, 0), (0, 1, 0), s.stem, s.stem)}, PLAY_MM,
                  release=Release('the ring of the catch turned open', {'catch ring': ring}, swing),
-                 soldered=(('joint', 'joint pad'), ('catch', 'catch pad')))
+                 soldered=(('joint', 'joint pad'), ('catch', 'catch pad')) if pads else ())
 
 
 # ---------------------------------------------------------------- the back, looked at from behind (its own frame: +Z out of
@@ -280,6 +287,12 @@ class PinCatch:
     bought: tuple
 
     @property
+    def record(self) -> PinBack:
+        """The pin back as plain numbers: where it really sits, for the order and the hand-over."""
+        at, up, back = (tuple(float(v) for v in self.frame[:, k]) for k in (3, 0, 2))
+        return PinBack(at, self.dims['exact_length'], self.dims['stem'], back, up)
+
+    @property
     def pads(self) -> m3d.Manifold:
         return self.joint.cast_half('a')
 
@@ -317,6 +330,22 @@ class PinCatch:
             share = overlap(under, casting) / under.volume()
             if share < FUSED:
                 out.append(f'{name}: only {100 * share:.0f} % of its foot is on metal, needs {100 * FUSED:.0f} %')
+        return out
+
+    def _seated(self, casting: m3d.Manifold) -> list[str]:
+        """Joint and catch stand on metal of the finished casting, and none of the bought parts is inside it."""
+        s = Sizes(self.dims['stem'], self.dims['karat'])
+        catch_y = self.dims['exact_length'] - s.eye_r - TIP_MM - CATCH_MM / 2
+        out = []
+        for name, half, y in (('joint', s.joint_half, (-s.eye_r, s.eye_r)),
+                              ('catch', s.catch_r, (catch_y - CATCH_MM / 2, catch_y + CATCH_MM / 2))):
+            under = box((-half, half), y, (-s.height - UNDER_MM, -s.height)).transform(self.frame)
+            share = overlap(under, casting) / under.volume()
+            if share < FUSED:
+                out.append(f'{name}: no metal under {100 * (1 - share):.0f} % of its foot, no pad was cast there')
+        for body in self.joint.bodies:
+            if not body.cast and (inside := overlap(body.solid, casting)) > OVERLAP_MM3:
+                out.append(f'{body.name}: {inside:.3f} mm3 of this bought part is inside the metal')
         return out
 
     def _held(self) -> list[str]:
@@ -373,6 +402,55 @@ class PinCatch:
         return tuple((b.name, seats.manifold_to_trimesh(b.solid)) for b in self.joint.bodies if not b.cast)
 
 
+@dataclass(frozen=True)
+class PinBack:
+    """A pin back as plain numbers (JSON and the hand-over keep them; lists come back as tuples). `at` is the joint's
+    rivet in the piece's frame, `length` the joint's end to the stem's tip; the pads under joint and catch are part
+    of the casting."""
+    at: tuple[float, float, float]
+    length: float
+    stem: float = STEM_MM
+    back: tuple[float, float, float] = (0.0, 0.0, -1.0)
+    up: tuple[float, float, float] = (0.0, 1.0, 0.0)
+
+    def __post_init__(self):
+        for name in ('at', 'back', 'up'):
+            value = tuple(float(v) for v in getattr(self, name))
+            if len(value) != 3 or not all(map(math.isfinite, value)):
+                raise JointError(f'pin back: {name} must be three numbers, not {getattr(self, name)!r}')
+            object.__setattr__(self, name, value)
+        _asked(self.stem, self.length)
+
+    def failures(self, casting: trimesh.Trimesh, karat: int = 18) -> list[str]:
+        """Everything wrong with this pin back on the finished casting: stands on it, shuts, swings open, stands
+        clear of the back along its whole length, sits above the centre of weight. [] when it works."""
+        s = Sizes(self.stem, karat)
+        if self.length < s.shortest:
+            return [f'pin back: {self.length:.1f} mm is too short for a Ø{self.stem} stem, needs {s.shortest:.1f}']
+        frame = np.column_stack([_back_frame(self.back, self.up), self.at])
+        catch_y = self.length - s.eye_r - TIP_MM - CATCH_MM / 2
+        order = _order(s, self.length)
+        made = PinCatch(_pin_back(s, catch_y, {}, order).placed(frame),
+                        _shaft(s, self.length - s.eye_r).transform(frame), frame,
+                        {'exact_length': self.length, 'stem': self.stem, 'karat': karat}, tuple(order.values()))
+        metal = seats.trimesh_to_manifold(casting)
+        return [f'pin back: {line}' for line in (
+            *sound_failures(made.joint), *closed_failures(made.joint), *made._seated(metal), *made._held(),
+            *made._travel(metal), *made._worn(metal))]
+
+
+def brooch_failures(casting: trimesh.Trimesh, pin: PinBack | None, findings, grams: float, karat: int) -> list[str]:
+    """What stops a brooch: no pin and catch, bought parts that are not there, a pin that does not work on the written
+    casting (it shuts, is held, swings open, stands clear, hangs straight), or more weight than cloth carries."""
+    heavy = [f'brooch weight: {grams:.1f} g cast, cloth carries up to {MAX_BROOCH_G:.0f} g'] if grams > MAX_BROOCH_G else []
+    if pin is None:
+        return ['pin back: not measured: the order does not say where the pin back sits (Order.pin)', *heavy]
+    there = {name for name, _ in findings}
+    missing = [f'pin back: the {name} is not among the bought parts: the brooch cannot be worn'
+               for name in BOUGHT if name not in there]
+    return [*missing, *pin.failures(casting, karat), *heavy]
+
+
 def _back_frame(back, up) -> np.ndarray:
     """The turn from the back's own frame to the piece's: X up, Y from joint to catch, Z out of the back."""
     z, x = (np.asarray(v, float) / np.linalg.norm(v) for v in (back, up))
@@ -424,7 +502,9 @@ def closure(host: m3d.Manifold, at=None, length: float | None = None, stem: floa
     turn, s = _back_frame(back, up), Sizes(stem, karat)
     seen = host.transform(np.column_stack([turn.T, np.zeros(3)]))
     middle = None if at is None else turn.T @ np.asarray(at, float)
-    x = float(_centre_of_weight(seen)[0]) + OVER_WEIGHT_MM if middle is None else float(middle[0])
+    low, high = seen.bounding_box()[0], seen.bounding_box()[3]
+    x = (max(float(_centre_of_weight(seen)[0]) + OVER_WEIGHT_MM, low + TOP_THIRD * (high - low)) if middle is None
+         else float(middle[0]))
     start, tip = _placed_length(_run(seen, x, s.pad_half), length, None if middle is None else float(middle[1]))
     if tip - start < s.shortest:
         raise JointError(f'pin back: {tip - start:.1f} mm is too short for a Ø{stem} stem, needs {s.shortest:.1f}')
@@ -440,7 +520,7 @@ def closure(host: m3d.Manifold, at=None, length: float | None = None, stem: floa
 
     order = _order(s, tip - start)
     frame = np.column_stack([turn, turn @ centre])
-    dims = {'length': round(tip - start, 2), 'stem': stem, 'rivet': s.rivet, 'pin_over_pads': round(s.height, 2),
+    dims = {'length': round(tip - start, 2), 'exact_length': float(tip - start), 'karat': karat, 'stem': stem, 'rivet': s.rivet, 'pin_over_pads': round(s.height, 2),
             'pad_width': round(2 * s.pad_half, 2),
             'pad_tallest': {n: round(top - min(h for h, _ in shape.values()), 2) for n, shape in shapes.items()}}
     return PinCatch(_pin_back(s, catch_y - pivot, pads, order).placed(frame), _shaft(s, tip - pivot).transform(frame), frame,

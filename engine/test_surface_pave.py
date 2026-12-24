@@ -47,6 +47,28 @@ def cap_mask(tm):
     return (np.linalg.norm(c, axis=1) > R_OUT - 0.2) & (c[:, 2] > Z_CUT)
 
 
+def girdles_clear_on_a_dome():
+    """Audit SP-03: on a convex form the girdles sit under the surface, closer than on it. The stones as delivered keep
+    the sign-off's floor (bench.stone_gap), and the field stays full."""
+    import export
+    from bench import stone_gap
+
+    tm = dome()
+    for d, least in ((1.0, 85), (1.5, 38)):
+        st = sp.surface_pave(sp.SurfaceRegion(tm, cap_mask(tm), max(1.0, 1.1 * d)), d, skin=0.8)
+        stones = [export.Stone("round", (float(w),),
+                               tuple(f[:3, 3] + f[:3, 2] * seats.girdle_level("round", w)), tuple(f[:3, 2]), "pave")
+                  for w, f, _ in st.stones]
+        # beads for curved skin (audit SP-08), not the flat plate's 0.75
+        assert st.meta["report"]["bead_height"] == seats.pave_bead_height(d), (d, st.meta["report"]["bead_height"])
+        failing, _ = stone_gap.problems(stones)
+        assert not failing, f"d {d}: {failing[:3]}"
+        assert len(stones) >= least, f"d {d}: only {len(stones)} stones left"
+        assert not sp.girdle_clashes(np.array([f[:3, 3] for _, f, _ in st.stones]),
+                                     np.array([f[:3, 2] for _, f, _ in st.stones]),
+                                     [w for w, _, _ in st.stones], gap=stone_gap.FLOOR_MM)
+
+
 def main():
     host = dome()
     st = sp.surface_pave(sp.SurfaceRegion(host, cap_mask(host), smooth=0.8), D, skin=0.8, seat_depth=0.0)
@@ -139,4 +161,5 @@ def main():
 
 
 if __name__ == "__main__":
+    girdles_clear_on_a_dome()
     main()

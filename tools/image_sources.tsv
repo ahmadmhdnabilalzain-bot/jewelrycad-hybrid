@@ -1,0 +1,977 @@
+# path<TAB>own render or plot | designer piece rendered | photo; <licence>; <file>:<line that records it> | no licence recorded; kept until done (#112) | not sure. See test_image_sources.py
+agent/pieces/H5/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/N5/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/N6/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/N7/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/glbr0031/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/met238030/sheet.jpg	photo; Public domain; agent/pieces/met238030/NOTES.md:5
+agent/pieces/met446732/sheet.jpg	photo; Public domain; agent/pieces/met446732/NOTES.md:3
+agent/pieces/met450957/sheet.jpg	photo; Open Access; agent/pieces/met450957/NOTES.md:1
+agent/pieces/met451447/sheet.jpg	photo; Public domain; agent/pieces/met451447/NOTES.md:3
+agent/pieces/neck10010/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rg154/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rg158/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rg173/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rg193/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rg230/own_render.png	own render or plot
+agent/pieces/rg230/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/ring008/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/scrollband/sheet.jpg	no licence recorded; kept until done (#112)
+analysis/A1_designer_large/011_sec.png	own render or plot
+analysis/A1_designer_large/011_splat.png	designer piece rendered
+analysis/A1_designer_large/011_views.png	designer piece rendered
+analysis/A1_designer_large/011_x5_shank.png	own render or plot
+analysis/A1_designer_large/20_sec_x.png	own render or plot
+analysis/A1_designer_large/20_splat.png	designer piece rendered
+analysis/A1_designer_large/20_views.png	designer piece rendered
+analysis/A1_designer_large/20_x-15_zoom.png	own render or plot
+analysis/A1_designer_large/20_z6.png	own render or plot
+analysis/A1_designer_large/5 (7)_splat.png	designer piece rendered
+analysis/A1_designer_large/5 (7)_views.png	designer piece rendered
+analysis/A1_designer_large/57_x0_apex.png	own render or plot
+analysis/A1_designer_large/57_x0_shank.png	own render or plot
+analysis/A1_designer_large/57_y0.png	own render or plot
+analysis/A1_designer_large/57_z15.8.png	own render or plot
+analysis/A1_designer_large/57_z16.3.png	own render or plot
+analysis/A1_designer_large/57_z5.png	own render or plot
+analysis/A1_designer_large/EE1_hinge.png	own render or plot
+analysis/A1_designer_large/EE1_sec.png	own render or plot
+analysis/A1_designer_large/EE1_splat.png	designer piece rendered
+analysis/A1_designer_large/EE1_views.png	designer piece rendered
+analysis/A1_designer_large/EE1_x0.png	own render or plot
+analysis/A1_designer_large/EE1_x4.png	own render or plot
+analysis/A1_designer_large/EE2_hinge.png	own render or plot
+analysis/A1_designer_large/EE2_splat.png	designer piece rendered
+analysis/A1_designer_large/EE2_views.png	designer piece rendered
+analysis/A2_designer_sets/50_comp0.png	designer piece rendered
+analysis/A2_designer_sets/50_comp0_under.png	designer piece rendered
+analysis/A2_designer_sets/50_comp1.png	designer piece rendered
+analysis/A2_designer_sets/50_comp2.png	designer piece rendered
+analysis/A2_designer_sets/50_comp3.png	designer piece rendered
+analysis/A2_designer_sets/50_crop_pave.png	designer piece rendered
+analysis/A2_designer_sets/51_comp0.png	designer piece rendered
+analysis/A2_designer_sets/51_comp1.png	designer piece rendered
+analysis/A2_designer_sets/51_comp2.png	designer piece rendered
+analysis/A2_designer_sets/51_comp3.png	designer piece rendered
+analysis/A2_designer_sets/91_comp0.png	designer piece rendered
+analysis/A2_designer_sets/91_crop_end.png	designer piece rendered
+analysis/A2_designer_sets/91_crop_mid.png	designer piece rendered
+analysis/A2_designer_sets/kocanli_bail.png	designer piece rendered
+analysis/A2_designer_sets/kocanli_comp0.png	designer piece rendered
+analysis/A2_designer_sets/measure/1 KOCANLı_views.png	designer piece rendered
+analysis/A2_designer_sets/measure/50_views.png	designer piece rendered
+analysis/A2_designer_sets/measure/51_views.png	designer piece rendered
+analysis/A2_designer_sets/measure/91_views.png	designer piece rendered
+analysis/A2_designer_sets/measure/TAKIM 6 R_views.png	designer piece rendered
+analysis/A2_designer_sets/measure/TAKIM 6_views.png	designer piece rendered
+analysis/A2_designer_sets/takim6R_comp0.png	designer piece rendered
+analysis/B_rosegold_rings/1 (154)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (158)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (168)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (173)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (180)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (188)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (190)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (193)_views.png	designer piece rendered
+analysis/B_rosegold_rings/1 (230)_views.png	designer piece rendered
+analysis/B_rosegold_rings/cups_rz.png	own render or plot
+analysis/B_rosegold_rings/montage_158.png	no licence recorded; kept until done (#112)
+analysis/B_rosegold_rings/montage_188.png	no licence recorded; kept until done (#112)
+analysis/B_rosegold_rings/sections_154.png	own render or plot
+analysis/B_rosegold_rings/sections_158.png	own render or plot
+analysis/B_rosegold_rings/sections_168.png	own render or plot
+analysis/B_rosegold_rings/sections_173.png	own render or plot
+analysis/B_rosegold_rings/sections_180.png	own render or plot
+analysis/B_rosegold_rings/sections_188.png	own render or plot
+analysis/B_rosegold_rings/sections_190.png	own render or plot
+analysis/B_rosegold_rings/sections_193.png	own render or plot
+analysis/B_rosegold_rings/sections_230.png	own render or plot
+analysis/C_bracelets_pendants/12#10010P_views.png	designer piece rendered
+analysis/C_bracelets_pendants/GLBR-0013_views.png	designer piece rendered
+analysis/C_bracelets_pendants/GLBR-0020_views.png	designer piece rendered
+analysis/C_bracelets_pendants/GLBR-0031_views.png	designer piece rendered
+analysis/C_bracelets_pendants/GPD-0006_views.png	designer piece rendered
+analysis/C_bracelets_pendants/z_0013_clasp.png	own render or plot
+analysis/C_bracelets_pendants/z_0013_link.png	own render or plot
+analysis/C_bracelets_pendants/z_0020_seg.png	own render or plot
+analysis/C_bracelets_pendants/z_0020_segments.png	own render or plot
+analysis/C_bracelets_pendants/z_0031_clasp.png	own render or plot
+analysis/C_bracelets_pendants/z_0031_link.png	own render or plot
+analysis/D_classic_rings_sizing/measure/01_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/02_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/ADCAD-323_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Five-Stone Bar Ring - Ready for printable - 3D Model_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Rg112Nf_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring008A1_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring021_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring_StarkHouse_175_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring_StarkHouse_185_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring_StarkHouse_195_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring_StarkHouse_205_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/measure/Ring_StarkHouse_215_views.png	designer piece rendered
+analysis/D_classic_rings_sizing/sections/01_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/ADCAD-323_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/Five-Stone Bar Ring - Ready for printable - 3D Model_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/R46_assembly_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/Rg112Nf_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/Ring008A1_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/Ring021_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/Ring_StarkHouse_175_sections.png	own render or plot
+analysis/D_classic_rings_sizing/sections/Ring_StarkHouse_215_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/alola_new.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/03_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/3alola_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/a1_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/dragon_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/drnGNf_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/mermaid_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/hollow/panther1_sections.png	own render or plot
+analysis/E_earrings_figurative_casting/measure/01_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/02_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/03_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/122 with casting supports, printing supports_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/122_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/1_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/3alola-earning1_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/STL..._views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/a1_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/dragon_views.png	designer piece rendered
+analysis/E_earrings_figurative_casting/measure/drnGNf_views.png	designer piece rendered
+analysis/audit/cuts_011.png	own render or plot
+analysis/audit/cuts_1.stl.png	own render or plot
+analysis/audit/cuts_5(7).png	own render or plot
+analysis/audit/cuts_TAKIM6R.png	own render or plot
+analysis/audit/unroll_011.png	own render or plot
+analysis/audit/unroll_1.stl.png	own render or plot
+analysis/audit/unroll_5(7).png	own render or plot
+analysis/audit/unroll_TAKIM6R.png	own render or plot
+analysis/audit_2026-12-23/nano_banana/depth_rg193.png	not sure
+analysis/audit_2026-12-23/nano_banana/depth_rg230.png	not sure
+analysis/audit_2026-12-23/nano_banana/normal_rg193.png	not sure
+analysis/audit_2026-12-23/nano_banana/normal_rg230.png	not sure
+analysis/audit_2026-12-23/render32/plate_metal_4x_A.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_metal_4x_B.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_metal_whole_A.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_metal_whole_B.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_stones_4x_A.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_stones_4x_B.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_stones_whole_A.jpg	own render or plot
+analysis/audit_2026-12-23/render32/plate_stones_whole_B.jpg	own render or plot
+analysis/audit_2026-12-23/render32/ring_stones_4x_A.jpg	own render or plot
+analysis/audit_2026-12-23/render32/ring_stones_4x_B.jpg	own render or plot
+analysis/audit_2026-12-23/render32/ring_stones_whole_A.jpg	own render or plot
+analysis/audit_2026-12-23/render32/ring_stones_whole_B.jpg	own render or plot
+analysis/blender_skills/proof.png	own render or plot
+analysis/cad_heads/catalogue.jpg	own render or plot
+analysis/cad_heads/catalogue_bar.jpg	own render or plot
+analysis/cad_heads/catalogue_bar_heads.jpg	own render or plot
+analysis/cad_heads/catalogue_bar_metal.jpg	own render or plot
+analysis/cad_heads/catalogue_bar_metal_heads.jpg	own render or plot
+analysis/cad_heads/catalogue_close.jpg	own render or plot
+analysis/cad_heads/fix22_row_heads.jpg	own render or plot
+analysis/cad_heads/fix22_row_heads_close.jpg	own render or plot
+analysis/cage_proof/features.jpg	own render or plot
+analysis/cage_proof/fit.jpg	photo; public domain; analysis/cage_proof/README.md:1
+analysis/cage_proof/heads.jpg	photo; public domain; analysis/cage_proof/README.md:1
+analysis/cage_proof/locks.jpg	photo; public domain; analysis/cage_proof/README.md:1
+analysis/cage_proof/mend_face.jpg	own render or plot
+analysis/cage_proof/sheet.jpg	photo; public domain; analysis/cage_proof/README.md:1
+analysis/castability/out/011_heat.png	own render or plot
+analysis/castability/out/03_heat.png	own render or plot
+analysis/castability/out/1 (158)_heat.png	own render or plot
+analysis/castability/out/12#10010P_heat.png	own render or plot
+analysis/castability/out/122_heat.png	own render or plot
+analysis/castability/out/91_heat.png	own render or plot
+analysis/castability/out/EE1_heat.png	own render or plot
+analysis/castability/out/dragon_heat.png	own render or plot
+analysis/castability/out_repaired/011_heat.png	own render or plot
+analysis/castability/out_repaired/03_heat.png	own render or plot
+analysis/castability/out_repaired/1 (158)_heat.png	own render or plot
+analysis/castability/out_repaired/12#10010P_heat.png	own render or plot
+analysis/castability/out_repaired/122_heat.png	own render or plot
+analysis/castability/out_repaired/91_heat.png	own render or plot
+analysis/castability/out_repaired/EE1_heat.png	own render or plot
+analysis/castability/out_repaired/dragon_heat.png	own render or plot
+analysis/complex/img/pavedome_designer_melted_ours.jpg	designer piece rendered
+analysis/complex/img/takim6r_designer_melted_ours.jpg	designer piece rendered
+analysis/complex/img/tripo_mermaid_ribbon_before_after.jpg	own render or plot
+analysis/design_intent/sheets/H1.jpg	no licence recorded; kept until done (#112)
+analysis/design_intent/sheets/H2.jpg	no licence recorded; kept until done (#112)
+analysis/design_intent/sheets/H3.jpg	no licence recorded; kept until done (#112)
+analysis/design_intent/sheets/H6.jpg	no licence recorded; kept until done (#112)
+analysis/design_intent/sheets/W1.jpg	no licence recorded; kept until done (#112)
+analysis/design_intent/sheets/W2.jpg	no licence recorded; kept until done (#112)
+analysis/design_intent/sheets/W3.jpg	no licence recorded; kept until done (#112)
+analysis/designer_vs_ours/img/011_crop100_designer_busiest.jpg	designer piece rendered
+analysis/designer_vs_ours/img/011_crop100_ours_busiest.jpg	designer piece rendered
+analysis/designer_vs_ours/img/011_front_sbs.jpg	designer piece rendered
+analysis/designer_vs_ours/img/011_hero_sbs.jpg	designer piece rendered
+analysis/designer_vs_ours/img/011_top_sbs.jpg	designer piece rendered
+analysis/designer_vs_ours/img/3alola_front.jpg	designer piece rendered
+analysis/designer_vs_ours/img/3alola_hero.jpg	designer piece rendered
+analysis/designer_vs_ours/img/sun_crop100_designer_busiest.jpg	designer piece rendered
+analysis/designer_vs_ours/img/sun_crop100_ours_busiest.jpg	designer piece rendered
+analysis/designer_vs_ours/img/sun_front_sbs.jpg	designer piece rendered
+analysis/designer_vs_ours/img/sun_hero_sbs.jpg	designer piece rendered
+analysis/designer_vs_ours/img/sun_top_sbs.jpg	designer piece rendered
+analysis/detail_crops/pave_dome_1.png	own render or plot
+analysis/detail_crops/pave_dome_2.png	own render or plot
+analysis/detail_crops/pave_dome_3.png	own render or plot
+analysis/fine_detail/out/CB08_calibrate.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB08_crisp_forced.jpg	own render or plot
+analysis/fine_detail/out/CB08_detail.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB08_heat_after.png	own render or plot
+analysis/fine_detail/out/CB08_inspect.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB08_sheet_after.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB08_sheet_before.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB13_calibrate.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB13_detail.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB13_heat_after.png	own render or plot
+analysis/fine_detail/out/CB13_inspect.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB13_letters.png	own render or plot
+analysis/fine_detail/out/CB13_sheet_after.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB13_sheet_before.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB14_detail.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB14_heat_after.png	own render or plot
+analysis/fine_detail/out/CB14_inspect.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB14_sheet_after.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/CB14_sheet_before.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/rg112_calibrate.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/rg112_inspect.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/stark_calibrate.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/stark_inspect.jpg	no licence recorded; kept until done (#112)
+analysis/fine_detail/out/stark_letters.png	own render or plot
+analysis/finish/img/CB05_front.jpg	own render or plot
+analysis/finish/img/CB05_front_zoom.jpg	own render or plot
+analysis/finish/img/CB05_hero.jpg	own render or plot
+analysis/finish/img/CB05_hero_zoom.jpg	own render or plot
+analysis/finish/img/CB05_low_hero.jpg	own render or plot
+analysis/finish/img/CB05_low_hero_zoom.jpg	own render or plot
+analysis/finish/img/CB05_three_quarter_left.jpg	own render or plot
+analysis/finish/img/CB05_three_quarter_left_zoom.jpg	own render or plot
+analysis/finish/img/dragon_front.jpg	own render or plot
+analysis/finish/img/dragon_front_zoom.jpg	own render or plot
+analysis/finish/img/dragon_hero.jpg	own render or plot
+analysis/finish/img/dragon_hero_zoom.jpg	own render or plot
+analysis/finish/img/dragon_low_hero.jpg	own render or plot
+analysis/finish/img/dragon_low_hero_zoom.jpg	own render or plot
+analysis/finish/img/dragon_three_quarter_left.jpg	own render or plot
+analysis/finish/img/dragon_three_quarter_left_zoom.jpg	own render or plot
+analysis/finish/img/mermaid_front.jpg	own render or plot
+analysis/finish/img/mermaid_front_zoom.jpg	own render or plot
+analysis/finish/img/mermaid_hero.jpg	own render or plot
+analysis/finish/img/mermaid_hero_zoom.jpg	own render or plot
+analysis/finish/img/mermaid_low_hero.jpg	own render or plot
+analysis/finish/img/mermaid_low_hero_zoom.jpg	own render or plot
+analysis/finish/img/mermaid_three_quarter_left.jpg	own render or plot
+analysis/finish/img/mermaid_three_quarter_left_zoom.jpg	own render or plot
+analysis/finish/img/panther_front.jpg	own render or plot
+analysis/finish/img/panther_front_zoom.jpg	own render or plot
+analysis/finish/img/panther_hero.jpg	own render or plot
+analysis/finish/img/panther_hero_zoom.jpg	own render or plot
+analysis/finish/img/panther_low_hero.jpg	own render or plot
+analysis/finish/img/panther_low_hero_zoom.jpg	own render or plot
+analysis/finish/img/panther_three_quarter_left.jpg	own render or plot
+analysis/finish/img/panther_three_quarter_left_zoom.jpg	own render or plot
+analysis/finish_job/img/CB13_hero_before_after.jpg	own render or plot
+analysis/finish_job/img/CB13_hero_before_after_2x.jpg	own render or plot
+analysis/judge_calibration/img/C02_matched_rg188.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C08_hardneg_panther_vs_pavedomephoto.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C09_tripo_H2.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C10_tripo_H5.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C42_tripo_H7.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C48_hardneg_fivestone_vs_adcad323photo.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C61_hardneg_rg180_vs_rg188photo.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C70_tripo_H1.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/C88_tripo_H6.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/blind_X08_matched_glbr0013.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/blind_X81_tripo_H2.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/blind_X87_hardneg_rg180_vs_rg188photo.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/blind_X91_matched_ring021.jpg	no licence recorded; kept until done (#112)
+analysis/judge_calibration/img/render_quality_examples.jpg	no licence recorded; kept until done (#112)
+analysis/judge_card/cases/2sgd6e/A.jpg	own render or plot
+analysis/judge_card/cases/2sgd6e/B.jpg	own render or plot
+analysis/judge_card/cases/2sgd6e/C.jpg	own render or plot
+analysis/judge_card/cases/2wqrye/A.jpg	own render or plot
+analysis/judge_card/cases/2wqrye/B.jpg	own render or plot
+analysis/judge_card/cases/2wqrye/C.jpg	own render or plot
+analysis/judge_card/cases/363mmq/A.jpg	own render or plot
+analysis/judge_card/cases/363mmq/B.jpg	own render or plot
+analysis/judge_card/cases/363mmq/C.jpg	own render or plot
+analysis/judge_card/cases/3udyep/A.jpg	own render or plot
+analysis/judge_card/cases/3udyep/B.jpg	own render or plot
+analysis/judge_card/cases/3udyep/C.jpg	own render or plot
+analysis/judge_card/cases/46y4qf/A.jpg	own render or plot
+analysis/judge_card/cases/46y4qf/B.jpg	own render or plot
+analysis/judge_card/cases/46y4qf/C.jpg	own render or plot
+analysis/judge_card/cases/5e7z3g/A.jpg	own render or plot
+analysis/judge_card/cases/5e7z3g/B.jpg	own render or plot
+analysis/judge_card/cases/5e7z3g/C.jpg	own render or plot
+analysis/judge_card/cases/6mq6mw/A.jpg	own render or plot
+analysis/judge_card/cases/6mq6mw/B.jpg	own render or plot
+analysis/judge_card/cases/6mq6mw/C.jpg	own render or plot
+analysis/judge_card/cases/7geu5b/A.jpg	own render or plot
+analysis/judge_card/cases/7geu5b/B.jpg	own render or plot
+analysis/judge_card/cases/7geu5b/C.jpg	own render or plot
+analysis/judge_card/cases/7h5eq5/A.jpg	own render or plot
+analysis/judge_card/cases/7h5eq5/B.jpg	own render or plot
+analysis/judge_card/cases/7h5eq5/C.jpg	own render or plot
+analysis/judge_card/cases/7n25u5/A.jpg	own render or plot
+analysis/judge_card/cases/7n25u5/B.jpg	own render or plot
+analysis/judge_card/cases/7n25u5/C.jpg	own render or plot
+analysis/judge_card/cases/7nvuq7/A.jpg	own render or plot
+analysis/judge_card/cases/7nvuq7/B.jpg	own render or plot
+analysis/judge_card/cases/7nvuq7/C.jpg	own render or plot
+analysis/judge_card/cases/83z57k/A.jpg	own render or plot
+analysis/judge_card/cases/83z57k/B.jpg	own render or plot
+analysis/judge_card/cases/83z57k/C.jpg	own render or plot
+analysis/judge_card/cases/9j7bm4/A.jpg	own render or plot
+analysis/judge_card/cases/9j7bm4/B.jpg	own render or plot
+analysis/judge_card/cases/9j7bm4/C.jpg	own render or plot
+analysis/judge_card/cases/abpgmw/A.jpg	own render or plot
+analysis/judge_card/cases/abpgmw/B.jpg	own render or plot
+analysis/judge_card/cases/abpgmw/C.jpg	own render or plot
+analysis/judge_card/cases/aqdh9x/A.jpg	own render or plot
+analysis/judge_card/cases/aqdh9x/B.jpg	own render or plot
+analysis/judge_card/cases/aqdh9x/C.jpg	own render or plot
+analysis/judge_card/cases/axt8fr/A.jpg	own render or plot
+analysis/judge_card/cases/axt8fr/B.jpg	own render or plot
+analysis/judge_card/cases/axt8fr/C.jpg	own render or plot
+analysis/judge_card/cases/btt5ue/A.jpg	own render or plot
+analysis/judge_card/cases/btt5ue/B.jpg	own render or plot
+analysis/judge_card/cases/btt5ue/C.jpg	own render or plot
+analysis/judge_card/cases/byymhd/A.jpg	own render or plot
+analysis/judge_card/cases/byymhd/B.jpg	own render or plot
+analysis/judge_card/cases/byymhd/C.jpg	own render or plot
+analysis/judge_card/cases/c4agsv/A.jpg	own render or plot
+analysis/judge_card/cases/c4agsv/B.jpg	own render or plot
+analysis/judge_card/cases/c4agsv/C.jpg	own render or plot
+analysis/judge_card/cases/chyrtk/A.jpg	own render or plot
+analysis/judge_card/cases/chyrtk/B.jpg	own render or plot
+analysis/judge_card/cases/chyrtk/C.jpg	own render or plot
+analysis/judge_card/cases/cr9hmx/A.jpg	own render or plot
+analysis/judge_card/cases/cr9hmx/B.jpg	own render or plot
+analysis/judge_card/cases/cr9hmx/C.jpg	own render or plot
+analysis/judge_card/cases/ctyzgd/A.jpg	own render or plot
+analysis/judge_card/cases/ctyzgd/B.jpg	own render or plot
+analysis/judge_card/cases/ctyzgd/C.jpg	own render or plot
+analysis/judge_card/cases/cwxezv/A.jpg	own render or plot
+analysis/judge_card/cases/cwxezv/B.jpg	own render or plot
+analysis/judge_card/cases/cwxezv/C.jpg	own render or plot
+analysis/judge_card/cases/d3m3r4/A.jpg	own render or plot
+analysis/judge_card/cases/d3m3r4/B.jpg	own render or plot
+analysis/judge_card/cases/d3m3r4/C.jpg	own render or plot
+analysis/judge_card/cases/d97s8t/A.jpg	own render or plot
+analysis/judge_card/cases/d97s8t/B.jpg	own render or plot
+analysis/judge_card/cases/d97s8t/C.jpg	own render or plot
+analysis/judge_card/cases/ddc3tn/A.jpg	own render or plot
+analysis/judge_card/cases/ddc3tn/B.jpg	own render or plot
+analysis/judge_card/cases/ddc3tn/C.jpg	own render or plot
+analysis/judge_card/cases/dp4kc7/A.jpg	own render or plot
+analysis/judge_card/cases/dp4kc7/B.jpg	own render or plot
+analysis/judge_card/cases/dp4kc7/C.jpg	own render or plot
+analysis/judge_card/cases/e8v9yu/A.jpg	own render or plot
+analysis/judge_card/cases/e8v9yu/B.jpg	own render or plot
+analysis/judge_card/cases/e8v9yu/C.jpg	own render or plot
+analysis/judge_card/cases/eqw89x/A.jpg	own render or plot
+analysis/judge_card/cases/eqw89x/B.jpg	own render or plot
+analysis/judge_card/cases/eqw89x/C.jpg	own render or plot
+analysis/judge_card/cases/g6et8t/A.jpg	own render or plot
+analysis/judge_card/cases/g6et8t/B.jpg	own render or plot
+analysis/judge_card/cases/g6et8t/C.jpg	own render or plot
+analysis/judge_card/cases/hg64sc/A.jpg	own render or plot
+analysis/judge_card/cases/hg64sc/B.jpg	own render or plot
+analysis/judge_card/cases/hg64sc/C.jpg	own render or plot
+analysis/judge_card/cases/hntwvb/A.jpg	own render or plot
+analysis/judge_card/cases/hntwvb/B.jpg	own render or plot
+analysis/judge_card/cases/hntwvb/C.jpg	own render or plot
+analysis/judge_card/cases/hyqw79/A.jpg	own render or plot
+analysis/judge_card/cases/hyqw79/B.jpg	own render or plot
+analysis/judge_card/cases/hyqw79/C.jpg	own render or plot
+analysis/judge_card/cases/juumjc/A.jpg	own render or plot
+analysis/judge_card/cases/juumjc/B.jpg	own render or plot
+analysis/judge_card/cases/juumjc/C.jpg	own render or plot
+analysis/judge_card/cases/mqc3xk/A.jpg	own render or plot
+analysis/judge_card/cases/mqc3xk/B.jpg	own render or plot
+analysis/judge_card/cases/mqc3xk/C.jpg	own render or plot
+analysis/judge_card/cases/mwmsw7/A.jpg	own render or plot
+analysis/judge_card/cases/mwmsw7/B.jpg	own render or plot
+analysis/judge_card/cases/mwmsw7/C.jpg	own render or plot
+analysis/judge_card/cases/nb8uk8/A.jpg	own render or plot
+analysis/judge_card/cases/nb8uk8/B.jpg	own render or plot
+analysis/judge_card/cases/nb8uk8/C.jpg	own render or plot
+analysis/judge_card/cases/npax3c/A.jpg	own render or plot
+analysis/judge_card/cases/npax3c/B.jpg	own render or plot
+analysis/judge_card/cases/npax3c/C.jpg	own render or plot
+analysis/judge_card/cases/pde7gt/A.jpg	own render or plot
+analysis/judge_card/cases/pde7gt/B.jpg	own render or plot
+analysis/judge_card/cases/pde7gt/C.jpg	own render or plot
+analysis/judge_card/cases/qnmvam/A.jpg	own render or plot
+analysis/judge_card/cases/qnmvam/B.jpg	own render or plot
+analysis/judge_card/cases/qnmvam/C.jpg	own render or plot
+analysis/judge_card/cases/r7kg56/A.jpg	own render or plot
+analysis/judge_card/cases/r7kg56/B.jpg	own render or plot
+analysis/judge_card/cases/r7kg56/C.jpg	own render or plot
+analysis/judge_card/cases/rk8rkx/A.jpg	own render or plot
+analysis/judge_card/cases/rk8rkx/B.jpg	own render or plot
+analysis/judge_card/cases/rk8rkx/C.jpg	own render or plot
+analysis/judge_card/cases/s66m78/A.jpg	own render or plot
+analysis/judge_card/cases/s66m78/B.jpg	own render or plot
+analysis/judge_card/cases/s66m78/C.jpg	own render or plot
+analysis/judge_card/cases/snr7cc/A.jpg	own render or plot
+analysis/judge_card/cases/snr7cc/B.jpg	own render or plot
+analysis/judge_card/cases/snr7cc/C.jpg	own render or plot
+analysis/judge_card/cases/tshbaw/A.jpg	own render or plot
+analysis/judge_card/cases/tshbaw/B.jpg	own render or plot
+analysis/judge_card/cases/tshbaw/C.jpg	own render or plot
+analysis/judge_card/cases/ucvqbv/A.jpg	own render or plot
+analysis/judge_card/cases/ucvqbv/B.jpg	own render or plot
+analysis/judge_card/cases/ucvqbv/C.jpg	own render or plot
+analysis/judge_card/cases/uqhv8k/A.jpg	own render or plot
+analysis/judge_card/cases/uqhv8k/B.jpg	own render or plot
+analysis/judge_card/cases/uqhv8k/C.jpg	own render or plot
+analysis/judge_card/cases/urqngr/A.jpg	own render or plot
+analysis/judge_card/cases/urqngr/B.jpg	own render or plot
+analysis/judge_card/cases/urqngr/C.jpg	own render or plot
+analysis/judge_card/cases/wtymyu/A.jpg	own render or plot
+analysis/judge_card/cases/wtymyu/B.jpg	own render or plot
+analysis/judge_card/cases/wtymyu/C.jpg	own render or plot
+analysis/judge_card/cases/wvcwrb/A.jpg	own render or plot
+analysis/judge_card/cases/wvcwrb/B.jpg	own render or plot
+analysis/judge_card/cases/wvcwrb/C.jpg	own render or plot
+analysis/judge_card/cases/wzr3py/A.jpg	own render or plot
+analysis/judge_card/cases/wzr3py/B.jpg	own render or plot
+analysis/judge_card/cases/wzr3py/C.jpg	own render or plot
+analysis/judge_card/cases/xv4mex/A.jpg	own render or plot
+analysis/judge_card/cases/xv4mex/B.jpg	own render or plot
+analysis/judge_card/cases/xv4mex/C.jpg	own render or plot
+analysis/judge_card/cases/yb9q4q/A.jpg	own render or plot
+analysis/judge_card/cases/yb9q4q/B.jpg	own render or plot
+analysis/judge_card/cases/yb9q4q/C.jpg	own render or plot
+analysis/judge_card/cases/ysr3qs/A.jpg	own render or plot
+analysis/judge_card/cases/ysr3qs/B.jpg	own render or plot
+analysis/judge_card/cases/ysr3qs/C.jpg	own render or plot
+analysis/judge_card/cases/yxcrw4/A.jpg	own render or plot
+analysis/judge_card/cases/yxcrw4/B.jpg	own render or plot
+analysis/judge_card/cases/yxcrw4/C.jpg	own render or plot
+analysis/judge_card/cases/z9rzqf/A.jpg	own render or plot
+analysis/judge_card/cases/z9rzqf/B.jpg	own render or plot
+analysis/judge_card/cases/z9rzqf/C.jpg	own render or plot
+analysis/lattice_castable/img/011_compare.jpg	designer piece rendered
+analysis/lattice_castable/img/5_7_compare.jpg	designer piece rendered
+analysis/lattice_castable/img/CB02_compare.jpg	own render or plot
+analysis/lattice_castable/img/CB02_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB03_compare.jpg	own render or plot
+analysis/lattice_castable/img/CB03_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB09_compare.jpg	own render or plot
+analysis/lattice_castable/img/CB09_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB11_compare.jpg	own render or plot
+analysis/lattice_castable/img/CB11_job_envelope.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB11_job_envelope_v2_lumpy.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB11_regen_compare.jpg	own render or plot
+analysis/lattice_castable/img/CB11_regen_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB11_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/CB18_compare.jpg	own render or plot
+analysis/lattice_castable/img/CB18_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/img/H7_compare.jpg	own render or plot
+analysis/lattice_castable/img/takim6_compare.jpg	designer piece rendered
+analysis/lattice_castable/img/takim6r_compare.jpg	designer piece rendered
+analysis/lattice_castable/regen_out/CB09_ai_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/regen_out/CB09_outline_gap.png	own render or plot
+analysis/lattice_castable/regen_out/CB09_regen_compare.jpg	own render or plot
+analysis/lattice_castable/regen_out/CB09_regen_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/regen_out/CB11_ai_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lattice_castable/regen_out/CB11_regen_compare.jpg	own render or plot
+analysis/lattice_castable/regen_out/CB11_regen_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/lettering_2026-12-23/cutouts_blind.png	own render or plot
+analysis/lettering_2026-12-23/cutouts_dots_variant.png	own render or plot
+analysis/lettering_2026-12-23/scripts_sheet.png	own render or plot
+analysis/multipart/CB10/segmentation.jpg	own render or plot
+analysis/multipart/CB10/sheet_assembled.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB10/sheet_parts.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB16/face_grid.jpg	own render or plot
+analysis/multipart/CB16/segmentation.jpg	own render or plot
+analysis/multipart/CB16/sheet_assembled.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB16/sheet_parts.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB17/face_grid.jpg	own render or plot
+analysis/multipart/CB17/segmentation.jpg	own render or plot
+analysis/multipart/CB17/sheet_assembled.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB17/sheet_parts.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB18/segmentation.jpg	own render or plot
+analysis/multipart/CB18/sheet_assembled.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB18/sheet_parts.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB23/sheet_assembled.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/CB23/sheet_parts.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB10_mask.png	not sure
+analysis/multipart/probe/CB10_photo.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB16_input.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB16_mask.png	not sure
+analysis/multipart/probe/CB16_photo.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB16_views.jpg	own render or plot
+analysis/multipart/probe/CB17_input.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB17_mask.png	not sure
+analysis/multipart/probe/CB17_photo.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB17_views.jpg	own render or plot
+analysis/multipart/probe/CB18_input.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB18_mask.png	not sure
+analysis/multipart/probe/CB18_photo.jpg	no licence recorded; kept until done (#112)
+analysis/multipart/probe/CB18_views.jpg	own render or plot
+analysis/multipart/probe/CB23_mask.png	not sure
+analysis/multipart/probe/CB23_photo.jpg	no licence recorded; kept until done (#112)
+analysis/multiview/img/mermaid_views.jpg	no licence recorded; kept until done (#112)
+analysis/multiview/img/overlays_panther_mermaid.jpg	own render or plot
+analysis/multiview/img/panther_views.jpg	no licence recorded; kept until done (#112)
+analysis/open_shanks/results/B190_overlay.png	own render or plot
+analysis/open_shanks/results/B193_overlay.png	own render or plot
+analysis/open_shanks/results/CB01_overlay.png	own render or plot
+analysis/open_shanks/results/CB02_overlay.png	own render or plot
+analysis/open_shanks/results/CB03_overlay.png	own render or plot
+analysis/open_shanks/results/CB09_overlay.png	own render or plot
+analysis/open_shanks/results/CB21_overlay.png	own render or plot
+analysis/open_shanks/results/R46_assembled_overlay.png	own render or plot
+analysis/open_shanks/results/R46_shank_overlay.png	own render or plot
+analysis/open_shanks/results/synth_between_overlay.png	own render or plot
+analysis/open_shanks/results/synth_bypass_overlay.png	own render or plot
+analysis/open_shanks/results/synth_coil_overlay.png	own render or plot
+analysis/open_shanks/results/synth_cuff_overlay.png	own render or plot
+analysis/open_shanks/results/synth_double_overlay.png	own render or plot
+analysis/open_shanks/results/synth_open_overlay.png	own render or plot
+analysis/open_shanks/results/synth_split_overlay.png	own render or plot
+analysis/ornaments/catalogue.jpg	own render or plot
+analysis/ornaments/e5/W1_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/e5/W2_final_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/e5/W2_round1_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/e5/W2_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_proof.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_proof_before_stone_fix.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_proof_before_stone_fix_crop1.png	own render or plot
+analysis/ornaments/h3/H3_proof_before_stone_fix_crop2.png	own render or plot
+analysis/ornaments/h3/H3_proof_crop1.png	own render or plot
+analysis/ornaments/h3/H3_proof_crop2.png	own render or plot
+analysis/ornaments/h3/H3_round3.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_round5.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_round6.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_round7_tilt_symmetric.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_round8_tilt.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/H3_round9_tilt25.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/h3/front.png	own render or plot
+analysis/ornaments/h3/hero.png	own render or plot
+analysis/ornaments/h3/top.png	own render or plot
+analysis/ornaments/w1/W1_lofted_petals_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/w1/W1_lofted_petals_top_crop.png	own render or plot
+analysis/ornaments/w1/W1_proof.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/w1/W1_proof_crop1.png	own render or plot
+analysis/ornaments/w1/W1_proof_crop2.png	own render or plot
+analysis/ornaments/w1_streaks/W1_sheet_after.jpg	no licence recorded; kept until done (#112)
+analysis/ornaments/w1_streaks/after_weighted_normals.png	own render or plot
+analysis/ornaments/w1_streaks/before.png	own render or plot
+analysis/pairs/scripts_classic/out/adcad323_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/adcad323_top.png	own render or plot
+analysis/pairs/scripts_classic/out/adcad323_under.png	own render or plot
+analysis/pairs/scripts_classic/out/fivestone_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/fivestone_top.png	own render or plot
+analysis/pairs/scripts_classic/out/fivestone_under.png	own render or plot
+analysis/pairs/scripts_classic/out/r46_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/r46_top.png	own render or plot
+analysis/pairs/scripts_classic/out/r46_under.png	own render or plot
+analysis/pairs/scripts_classic/out/rg112_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/rg112_top.png	own render or plot
+analysis/pairs/scripts_classic/out/rg112_under.png	own render or plot
+analysis/pairs/scripts_classic/out/ring008_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/ring008_top.png	own render or plot
+analysis/pairs/scripts_classic/out/ring008_under.png	own render or plot
+analysis/pairs/scripts_classic/out/ring021_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/ring021_top.png	own render or plot
+analysis/pairs/scripts_classic/out/ring021_under.png	own render or plot
+analysis/pairs/scripts_classic/out/stark_sections.png	own render or plot
+analysis/pairs/scripts_classic/out/stark_top.png	own render or plot
+analysis/pairs/scripts_classic/out/stark_under.png	own render or plot
+analysis/pairs/scripts_figurative/out/dragon_sections.png	own render or plot
+analysis/pairs/scripts_figurative/out/dragon_topmap.png	own render or plot
+analysis/pairs/scripts_figurative/out/dragon_unwrap.png	own render or plot
+analysis/pairs/scripts_figurative/out/dragon_views.png	designer piece rendered
+analysis/pairs/scripts_figurative/out/mermaid_pave_rays.png	own render or plot
+analysis/pairs/scripts_figurative/out/mermaid_sections.png	own render or plot
+analysis/pairs/scripts_figurative/out/mermaid_unwrap.png	own render or plot
+analysis/pairs/scripts_figurative/out/mermaid_views.png	designer piece rendered
+analysis/pairs/scripts_figurative/out/panther_sections.png	own render or plot
+analysis/pairs/scripts_figurative/out/panther_unwrap.png	own render or plot
+analysis/pairs/scripts_figurative/out/panther_views.png	designer piece rendered
+analysis/pairs/scripts_figurative/out/pavedome_pave.png	own render or plot
+analysis/pairs/scripts_figurative/out/pavedome_pave_rays.png	own render or plot
+analysis/pairs/scripts_figurative/out/pavedome_sections.png	own render or plot
+analysis/pairs/scripts_figurative/out/pavedome_unwrap.png	own render or plot
+analysis/pairs/scripts_figurative/out/pavedome_views.png	designer piece rendered
+analysis/pairs/scripts_figurative/out/scrollband_sections.png	own render or plot
+analysis/pairs/scripts_figurative/out/scrollband_unwrap.png	own render or plot
+analysis/pairs/scripts_figurative/out/scrollband_views.png	designer piece rendered
+analysis/pairs/scripts_figurative/out/sunflower_sections.png	own render or plot
+analysis/pairs/scripts_figurative/out/sunflower_topmap.png	own render or plot
+analysis/pairs/scripts_figurative/out/sunflower_unwrap.png	own render or plot
+analysis/pairs/scripts_figurative/out/sunflower_views.png	designer piece rendered
+analysis/pairs/scripts_nonring/earring122_views.png	own render or plot
+analysis/pairs/scripts_nonring/glbr0013_views.png	own render or plot
+analysis/pairs/scripts_nonring/glbr0020_seg1.png	own render or plot
+analysis/pairs/scripts_nonring/glbr0020_seg2.png	own render or plot
+analysis/pairs/scripts_nonring/glbr0020_views.png	own render or plot
+analysis/pairs/scripts_nonring/glbr0031_views.png	own render or plot
+analysis/pairs/scripts_nonring/gpd0006_views.png	own render or plot
+analysis/pairs/scripts_nonring/neck10010_views.png	own render or plot
+analysis/pave_dome_walls/a1_side+.png	designer piece rendered
+analysis/pave_dome_walls/a1_side-.png	designer piece rendered
+analysis/pave_dome_walls/a1_zoom.png	designer piece rendered
+analysis/pave_dome_walls/gate_sheet.jpg	own render or plot
+analysis/pave_dome_walls/lattice_side+.png	own render or plot
+analysis/pave_dome_walls/lattice_side-.png	own render or plot
+analysis/pave_dome_walls/lattice_zoom.png	own render or plot
+analysis/pave_dome_walls/rows_side+.png	own render or plot
+analysis/pave_dome_walls/rows_side-.png	own render or plot
+analysis/pave_dome_walls/rows_zoom.png	own render or plot
+analysis/phase0b/img/P02_pre_H2.jpg	no licence recorded; kept until done (#112)
+analysis/phase0b/img/P05_base_H2.jpg	no licence recorded; kept until done (#112)
+analysis/phase0b/img/P06_base_H3.jpg	no licence recorded; kept until done (#112)
+analysis/phase0b/img/P11_pre_H3.jpg	no licence recorded; kept until done (#112)
+analysis/phase0b/img/before_after_inputs.jpg	no licence recorded; kept until done (#112)
+analysis/phase0b/img/overlays_H2_H3.jpg	own render or plot
+analysis/phase3/sheets/Q01.jpg	no licence recorded; kept until done (#112)
+analysis/phase3/sheets/Q02.jpg	no licence recorded; kept until done (#112)
+analysis/phase3/sheets/Q03.jpg	no licence recorded; kept until done (#112)
+analysis/phase3/sheets/Q04.jpg	no licence recorded; kept until done (#112)
+analysis/phase3_v2/sheets/Q01.jpg	no licence recorded; kept until done (#112)
+analysis/phase3_v2/sheets/Q02.jpg	no licence recorded; kept until done (#112)
+analysis/phase3_v2/sheets/Q03.jpg	no licence recorded; kept until done (#112)
+analysis/phase3_v2/sheets/Q04.jpg	no licence recorded; kept until done (#112)
+analysis/render/img/ee_bangle_sheet.jpg	designer piece rendered
+analysis/render/img/fivestone_sheet.jpg	designer piece rendered
+analysis/render/img/gold_dragon_sheet.jpg	designer piece rendered
+analysis/render/img/gold_earring_3alola_sheet.jpg	designer piece rendered
+analysis/render/img/gold_mermaid_sheet.jpg	designer piece rendered
+analysis/render/img/gold_panther_ring_sheet.jpg	designer piece rendered
+analysis/render/img/pendant10010_sheet.jpg	designer piece rendered
+analysis/render/img/rg188_sheet.jpg	designer piece rendered
+analysis/render/img/rg230_sheet.jpg	designer piece rendered
+analysis/render/img/ring021_sheet.jpg	designer piece rendered
+analysis/render_judge/img/examples.jpg	no licence recorded; kept until done (#112)
+analysis/render_judge/img/exit.jpg	designer piece rendered
+analysis/render_library/img/H1_sheet.jpg	designer piece rendered
+analysis/render_library/img/dragon_sheet.jpg	designer piece rendered
+analysis/render_library/img/mermaid_sheet.jpg	designer piece rendered
+analysis/render_library/img/panther_ring_sheet.jpg	designer piece rendered
+analysis/render_library/img/rev6_melee.png	designer piece rendered
+analysis/render_library/img/rev6_mermaid_100.jpg	designer piece rendered
+analysis/render_library/img/rg154_sheet.jpg	designer piece rendered
+analysis/render_library/img/rg188_sheet.jpg	designer piece rendered
+analysis/render_step/seat_match_348/five7_bezel_crop.jpg	designer piece rendered
+analysis/render_step/seat_match_348/five7_metal_only.jpg	designer piece rendered
+analysis/render_step/seat_match_348/five7_with_stones.jpg	designer piece rendered
+analysis/render_step/seat_match_348/kocanli_metal_only.jpg	designer piece rendered
+analysis/render_step/seat_match_348/kocanli_with_stones.jpg	designer piece rendered
+analysis/render_step/seat_match_348/pavedome_final_hero_1600.jpg	designer piece rendered
+analysis/render_step/seat_match_348/pavedome_final_hero_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/CB05_hero.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/CB05_hero_crop100.jpg	own render or plot
+analysis/sculpt/out/img/CB05_side.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/CB05_side_crop100.jpg	own render or plot
+analysis/sculpt/out/img/CB05_three_quarter_left.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/CB05_three_quarter_left_crop100.jpg	own render or plot
+analysis/sculpt/out/img/dragon_hero.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/dragon_hero_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/dragon_side.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/dragon_side_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/dragon_three_quarter_left.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/dragon_three_quarter_left_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/mermaid_hero.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/mermaid_hero_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/mermaid_side.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/mermaid_side_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/mermaid_three_quarter_left.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/mermaid_three_quarter_left_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/panther_hero.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/panther_hero_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/panther_side.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/panther_side_crop100.jpg	designer piece rendered
+analysis/sculpt/out/img/panther_three_quarter_left.jpg	no licence recorded; kept until done (#112)
+analysis/sculpt/out/img/panther_three_quarter_left_crop100.jpg	designer piece rendered
+analysis/sculpt_lightening/img/CB05.png	own render or plot
+analysis/sculpt_lightening/img/CB13.png	own render or plot
+analysis/sculpt_lightening/img/CB16.png	own render or plot
+analysis/sculpt_lightening/img/dragon.png	own render or plot
+analysis/seat_fill/mermaid.jpg	designer piece rendered
+analysis/seat_fill/panther_bracelet.jpg	designer piece rendered
+analysis/seat_fill/rg154.jpg	designer piece rendered
+analysis/shank/ADCAD-323_overlay.png	own render or plot
+analysis/shank/ADCAD-323_render.png	designer piece rendered
+analysis/shank/Ring021_overlay.png	own render or plot
+analysis/shank/Ring021_render.png	designer piece rendered
+analysis/shank/rg154_overlay.png	own render or plot
+analysis/shank/rg154_render.png	designer piece rendered
+analysis/shanks/H1_beads_round0.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/H1_halo_rule.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/H1_round1_flare.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/H1_round1_socket.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/H2_eye_round0.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/H2_streaks_weighted_normal.jpg	own render or plot
+analysis/shanks/H6_round1.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/H6_round1_nohooks.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/W2_fork_round0.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/W2_round0.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/W3_halo_first_trial.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/W3_halo_rule.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/W3_skirt_round1.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/W3_skirt_to_band.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/before_after_round.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/bridge_pocket_round1.jpg	no licence recorded; kept until done (#112)
+analysis/shanks/shoulder_rise_round1.jpg	no licence recorded; kept until done (#112)
+analysis/synth/contact_sheet.jpg	own render or plot
+analysis/texture/img/CB02_front.jpg	own render or plot
+analysis/texture/img/CB02_front_zoom.jpg	own render or plot
+analysis/texture/img/CB02_hero.jpg	own render or plot
+analysis/texture/img/CB02_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB02_low_hero.jpg	own render or plot
+analysis/texture/img/CB02_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB02_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB02_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB03_front.jpg	own render or plot
+analysis/texture/img/CB03_front_zoom.jpg	own render or plot
+analysis/texture/img/CB03_hero.jpg	own render or plot
+analysis/texture/img/CB03_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB03_low_hero.jpg	own render or plot
+analysis/texture/img/CB03_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB03_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB03_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB04_front.jpg	own render or plot
+analysis/texture/img/CB04_front_zoom.jpg	own render or plot
+analysis/texture/img/CB04_hero.jpg	own render or plot
+analysis/texture/img/CB04_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB04_low_hero.jpg	own render or plot
+analysis/texture/img/CB04_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB04_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB04_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB05_front.jpg	own render or plot
+analysis/texture/img/CB05_front_zoom.jpg	own render or plot
+analysis/texture/img/CB05_hero.jpg	own render or plot
+analysis/texture/img/CB05_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB05_low_hero.jpg	own render or plot
+analysis/texture/img/CB05_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB05_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB05_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB07_front.jpg	own render or plot
+analysis/texture/img/CB07_front_zoom.jpg	own render or plot
+analysis/texture/img/CB07_hero.jpg	own render or plot
+analysis/texture/img/CB07_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB07_low_hero.jpg	own render or plot
+analysis/texture/img/CB07_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB07_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB07_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB13_front.jpg	own render or plot
+analysis/texture/img/CB13_front_zoom.jpg	own render or plot
+analysis/texture/img/CB13_hero.jpg	own render or plot
+analysis/texture/img/CB13_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB13_low_hero.jpg	own render or plot
+analysis/texture/img/CB13_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB13_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB13_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB14_front.jpg	own render or plot
+analysis/texture/img/CB14_front_zoom.jpg	own render or plot
+analysis/texture/img/CB14_hero.jpg	own render or plot
+analysis/texture/img/CB14_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB14_low_hero.jpg	own render or plot
+analysis/texture/img/CB14_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB14_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB14_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB18_front.jpg	own render or plot
+analysis/texture/img/CB18_front_zoom.jpg	own render or plot
+analysis/texture/img/CB18_hero.jpg	own render or plot
+analysis/texture/img/CB18_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB18_low_hero.jpg	own render or plot
+analysis/texture/img/CB18_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB18_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB18_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB20_front.jpg	own render or plot
+analysis/texture/img/CB20_front_zoom.jpg	own render or plot
+analysis/texture/img/CB20_hero.jpg	own render or plot
+analysis/texture/img/CB20_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB20_low_hero.jpg	own render or plot
+analysis/texture/img/CB20_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB20_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB20_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/CB22_front.jpg	own render or plot
+analysis/texture/img/CB22_front_zoom.jpg	own render or plot
+analysis/texture/img/CB22_hero.jpg	own render or plot
+analysis/texture/img/CB22_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB22_low_hero.jpg	own render or plot
+analysis/texture/img/CB22_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/CB22_three_quarter_left.jpg	own render or plot
+analysis/texture/img/CB22_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/N8_front.jpg	own render or plot
+analysis/texture/img/N8_front_zoom.jpg	own render or plot
+analysis/texture/img/N8_hero.jpg	own render or plot
+analysis/texture/img/N8_hero_zoom.jpg	own render or plot
+analysis/texture/img/N8_low_hero.jpg	own render or plot
+analysis/texture/img/N8_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/N8_three_quarter_left.jpg	own render or plot
+analysis/texture/img/N8_three_quarter_left_zoom.jpg	own render or plot
+analysis/texture/img/scrollband_front.jpg	own render or plot
+analysis/texture/img/scrollband_front_zoom.jpg	own render or plot
+analysis/texture/img/scrollband_hero.jpg	own render or plot
+analysis/texture/img/scrollband_hero_zoom.jpg	own render or plot
+analysis/texture/img/scrollband_low_hero.jpg	own render or plot
+analysis/texture/img/scrollband_low_hero_zoom.jpg	own render or plot
+analysis/texture/img/scrollband_three_quarter_left.jpg	own render or plot
+analysis/texture/img/scrollband_three_quarter_left_zoom.jpg	own render or plot
+analysis/track_f/H2_cluster_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/track_f/W2_cluster_sheet.jpg	no licence recorded; kept until done (#112)
+analysis/track_h/proof/H1_proof.jpg	no licence recorded; kept until done (#112)
+analysis/track_h/proof/H2_proof.jpg	no licence recorded; kept until done (#112)
+analysis/track_h/proof/H6_proof.jpg	no licence recorded; kept until done (#112)
+analysis/track_j/renders/J1_judge_sheet.jpg	designer piece rendered
+analysis/track_j/renders/J3_macro_crops.jpg	own render or plot
+analysis/track_j/renders/J6_proofs_sheet.jpg	own render or plot
+analysis/track_j/renders/side_by_side_front.jpg	designer piece rendered
+analysis/track_j/renders/side_by_side_hero.jpg	designer piece rendered
+analysis/track_j/renders/side_by_side_side.jpg	designer piece rendered
+analysis/track_j/renders/side_by_side_top.jpg	designer piece rendered
+analysis/variations/grids/adcad323.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/glbr0031.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/gpd0006.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/love_bangle.jpg	own render or plot
+analysis/variations/grids/overview.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/quatrefoil.jpg	own render or plot
+analysis/variations/grids/r46.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/rg112.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/rg168.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/ring021.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids/scrollband.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/adcad323.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/cb08.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/cb21.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/glbr0031.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/gpd0006.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/love_bangle.jpg	own render or plot
+analysis/variations/grids_r2/mermaid.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/quatrefoil.jpg	own render or plot
+analysis/variations/grids_r2/r46.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/rg112.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/rg168.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/ring021.jpg	no licence recorded; kept until done (#112)
+analysis/variations/grids_r2/scrollband.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/adcad323/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/adcad323/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/adcad323/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/adcad323/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb08/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb08/v1.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb08/v2.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb08/v3.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb21/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb21/v1.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb21/v2.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb21/v3.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/cb21/x_metal_colour_white.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/x_engraving.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/x_metal_colour_white.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/x_milgrain_edges.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/glbr0031/x_texture_finish.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/x_engraving.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/x_metal_colour_white.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/x_milgrain_edges.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/gpd0006/x_texture_finish.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/love_bangle/src.jpg	own render or plot
+analysis/variations/img/love_bangle/v1.jpg	own render or plot
+analysis/variations/img/love_bangle/v2.jpg	own render or plot
+analysis/variations/img/love_bangle/v3.jpg	own render or plot
+analysis/variations/img/mermaid/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/mermaid/v1.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/mermaid/v2.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/mermaid/v3.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/quatrefoil/src.jpg	own render or plot
+analysis/variations/img/quatrefoil/v1.jpg	own render or plot
+analysis/variations/img/quatrefoil/v2.jpg	own render or plot
+analysis/variations/img/quatrefoil/v3.jpg	own render or plot
+analysis/variations/img/r46/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/r46/v1.c2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/r46/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/r46/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/r46/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg112/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg112/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg112/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg112/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg168/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg168/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg168/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg168/v3.c2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg168/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/rg168/x_metal_colour_white.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_engraving.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_metal_colour_white.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_milgrain_edges.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_milgrain_edges.c2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_setting_style.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_shank_style.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_texture_finish.c1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/ring021/x_texture_finish.c2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/scrollband/src.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/scrollband/v1.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/scrollband/v2.jpg	no licence recorded; kept until done (#112)
+analysis/variations/img/scrollband/v3.jpg	no licence recorded; kept until done (#112)
+analysis/variations/sources/love_bangle.png	own render or plot
+analysis/variations/sources/quatrefoil.png	own render or plot
+analysis/w1_memory/W1_render_before_after.jpg	own render or plot
+analysis/w1_memory/W1_render_crop_before_after.png	own render or plot
+analysis/w1_memory/W1_sections_before_after.png	own render or plot
+analysis/weight_variants/img/crossrod.png	designer piece rendered
+analysis/weight_variants/img/dragon.png	designer piece rendered
+analysis/weight_variants/img/fivestone.png	designer piece rendered
+analysis/weight_variants/img/mermaid.png	designer piece rendered
+analysis/weight_variants/img/panther.png	designer piece rendered
+analysis/weight_variants/img/pavedome.png	designer piece rendered
+analysis/weight_variants/img/r46.png	designer piece rendered
+analysis/weight_variants/img/rg112.png	designer piece rendered
+analysis/weight_variants/img/ring021.png	designer piece rendered
+analysis/weight_variants/img/stark.png	designer piece rendered
+analysis/weight_variants/img/sunflower.png	designer piece rendered
+analysis/audit_2026-12-23/07_dress_pieces.png	own render or plot
+analysis/audit_2026-12-23/library_sheet.jpg	own render or plot
+analysis/cad_heads/fix22_rg180_finish.jpg	own render or plot
+analysis/cad_heads/fix22_rg180_hold.jpg	own render or plot
+analysis/cad_heads/fix22_row_beads.jpg	own render or plot
+analysis/audit_2026-12-23/gallery_compare.jpg	own render or plot
+analysis/opus_sculptor_griffin/clay_back.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/clay_front.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/clay_left.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/clay_right.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/outlines.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/photos/back.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/photos/front.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/photos/left.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/photos/right.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/region1_cheek.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/region2_locks.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_griffin/region3_beak.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
+analysis/opus_sculptor_2/masses.jpg	photo; CC0; analysis/opus_sculptor_2/README.md:3
+analysis/opus_sculptor_2/masses_lines.jpg	photo; CC0; analysis/opus_sculptor_2/README.md:3
+analysis/opus_sculptor_2/tracing.jpg	photo; CC0; analysis/opus_sculptor_2/README.md:3
+analysis/opus_sculptor/kada.jpg	photo; public domain; analysis/opus_sculptor/README.md:1
+analysis/opus_sculptor/region.jpg	photo; public domain; analysis/opus_sculptor/README.md:1
+analysis/opus_sculptor/sheet.jpg	photo; public domain; analysis/opus_sculptor/README.md:1
+analysis/opus_sculptor/whole.jpg	photo; public domain; analysis/opus_sculptor/README.md:1
+analysis/opus_sculptor_ram/before_after.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/opus_sculptor_ram/clay_front.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/opus_sculptor_ram/clay_left_profile.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/opus_sculptor_ram/clay_lines.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/opus_sculptor_ram/clay_right_profile.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/opus_sculptor_ram/clay_three_quarter.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/opus_sculptor_ram/tracing.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1

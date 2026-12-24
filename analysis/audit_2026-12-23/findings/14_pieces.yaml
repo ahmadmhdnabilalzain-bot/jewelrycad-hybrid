@@ -1,0 +1,237 @@
+slice: 14_pieces
+files_read: 122
+not_read:
+  - "agent/pieces/*/sheet.jpg (17 pictures): not in slices.json for this slice"
+  - "agent/pieces/*/sign_off.json (43, machine-written): not in slices.json; read by script (verdict, weights, build digest), 9 compared key by key with a fresh sign-off"
+missing: |
+  1. A path from a new photo to a build: every build.py is hand-written around pixel readings of one photo.
+  2. The build scripts of the hard set: no CB piece has any code in git, so what worked there cannot be reused or re-run.
+  3. A general part library: solid-from-sections, wires, capsules, body cleanup are rewritten piece by piece.
+  4. Records of time and rounds: only the rehearsals log minutes, so what makes a piece fast cannot be measured.
+  5. Sculpted or chased ornament on a tube, layered leaf relief: the three rehearsals that failed (r4, r5, r6) needed these.
+  6. Sign-offs that fit the hour: 455-542 s for one large piece here (two weights), over 15 min logged for r4, no checkpoint.
+rebuilt_and_signed_again: |
+  2026-12-23, today's code (HEAD 066d6e5), tools/sign_record.py sign in a scratch clone, 4 cores.
+  real photo (sha256 checked against known.yaml): rg173 89 s, N6 152 s, rg154 93 s, ring008 141 s, neck10010 171 s,
+  H5 84 s, glbr0031 194 s. Stand-in picture (these build() ignore the photo): met446732 542 s, rehearsal_r1 455 s.
+  All 9 castable; standard grams equal to the record on all 9 (1.367 1.41 1.658 1.976 4.027 2.693 26.792 53.399 92.395).
+  Lightweight equal on 8. met446732: recorded 42.534 g, today "no lighter safe option" (PC-01).
+  Verdict kept on 7, dropped on neck10010 and met446732 (PC-02). Card readers not re-run (paid/model calls).
+is_the_count_true: |
+  `python -m bench.finished` prints done 11 / standard only 6 / castable only 3 / not signed 4, as HANDOVER says.
+  By the project's own rule it is not proven: neck10010 and rehearsal_r3 (public) are counted done on a verdict that
+  sign_record.py itself would drop (PC-03); 9 of the 11 hard-set "done" cannot be rebuilt from the repository (PC-04);
+  met446732 cannot be re-recorded with its lighter version by the project's tool (PC-01).
+fast_and_slow: |
+  SUSPECTED (read from notes; minutes exist only for rehearsals). No rehearsal finished within 60 min.
+  Passed: r1 (155 min, mirrored geometry, 7 judge rounds), r2 (flat parrot, round 2), r3 (hoops, 225 min).
+  Did not pass: r4 (173+, sculpted scrollwork), r5 (157, layered relief, 0 of 3 after 4 rounds), r6 (49+), r7 (11+, stopped).
+  Passed pieces in few rounds are built from shapes the engine or the builder already had (bands, wires, seats, plates,
+  mirrored repeats). Slow ones needed a new kind of form, found by readers only, with 7-13 min sign-offs between tries.
+table: |
+  piece: standing | judged round | minutes (last stamp) | lines of own .py in git   ("-" = not recorded)
+  CB01 not signed|-|-|0      CB02 not signed|6 (notes)|-|0   CB03 done|-|-|0           CB04 castable|4|-|0
+  CB05 std only|9|-|0        CB06 not signed|4|-|0           CB07 std only|4|-|0       CB08 done|5|-|0
+  CB09 std only|4|-|0        CB10 castable|7|-|0             CB11 done|6|-|0           CB13 done|5|-|0
+  CB14 done|5|-|0            CB15 done|4|-|0                 CB16 std only|3|-|0       CB17 not signed|3|-|0
+  CB18 done|4|-|0            CB19 castable|-|-|0             CB21 done|3|-|0           CB22 done|3|-|0
+  CB23 std only|4|-|0        H5 done|-|-|273                 N5 castable|-|-|180       N6 done|3 (notes)|-|112
+  N7 not signed|-|-|203      glbr0031 std only|-|-|344       met238030 done|3|-|1040   met446732 done|-|-|989
+  met450957 castable|6|-|920 met451447 std only|3|-|1451     neck10010 done|-|-|322    panther done|-|-|459
+  r1 done|7|155|541          r2 std only|2|81+|1064          r3 done|5|225 to pass|370 r4 not signed|-|173+|999
+  r5 castable|4|157|874      r6 not signed|-|49+|828         r7 (no record)|-|11+|299  rg154 done|-|-|342
+  rg158 castable|-|-|221     rg173 done|-|-|279              rg193 castable|-|-|484    rg230 castable|-|-|103
+  ring008 done|-|-|239       scrollband not signed|-|-|295   sunflower not signed|-|-|770
+general_code: |
+  14,001 lines of Python in 26 folders with a build.py. Name-matched generic helpers and main() are 1,196 lines (8.5%),
+  a lower bound. Repeated: main() boilerplate (375 lines); solid from a grid of sections (9 pieces); Catmull-Rom or
+  spline (15); round bar as hull of balls (11); decompose-and-drop cleanup (22); hand-solved camera constants (11).
+findings:
+  - id: PC-01
+    severity: P1
+    state: CONFIRMED
+    title: sign_record.py sees a builder's own lighter version only if build() has a parameter named light, so re-signing loses the delivered lightweight of pieces that name it otherwise
+    where: engine/bench/piece.py:60 (own_lighter), tools/sign_record.py:61
+    evidence: >-
+      `sign_record.py sign met446732=...` on today's code: recorded lightweight 42.534 g castable, new record
+      lightweight none, lightweight_reason "no lighter safe option than recommended; open_back takes out 0.0 %".
+      Its signature is build(photo, walls=STANDARD). TRACED for the same shape: met238030 (version=),
+      rehearsal_r5 (version=), rehearsal_r7 (depth=).
+    effect: a re-record turns a done piece (53 g, over the 5 g limit) into standard only; an agent cannot re-sign it.
+    fix: >-
+      one contract, build(photo, light=False), checked by sign_record (raise on an unknown second parameter such as
+      walls/version/depth); test that a build with walls= is refused rather than lightened by the engine.
+    minutes_saved: 9 (measured, one wasted sign of met446732)
+    effort: S
+  - id: PC-02
+    severity: P1
+    state: CONFIRMED
+    title: The card verdict is bound to the text of every .py file in the piece folder, not to the judged shape, so an unrelated file drops it and an engine change never does
+    where: tools/bench_exam.py:219 (build_digest), tools/sign_record.py:80
+    evidence: >-
+      neck10010 re-signed today: same 4.027/3.84 g, same 626466 faces, castable, "judged" gone; finished then says
+      castable only. The only change since the reading is the added worn.py (0e792a8). Digest at 0c10c92
+      f552a38d4694 (= judged.build), at 0e792a8 72a8a1097b42. Records without judged.build (all CB, met238030,
+      met446732, met450957, r5) lose the verdict on any re-sign; met446732 did.
+    effect: re-signing after an engine fix either destroys good verdicts or keeps verdicts on a changed shape.
+    fix: >-
+      store engine/cad/compare.py:build_digest(metal, stones) of the signed mesh in judged.build and compare that.
+      Test: add worn.py, verdict stays; move a vertex by 0.1 mm, verdict goes.
+    minutes_saved: 0
+    effort: S
+  - id: PC-03
+    severity: P1
+    state: CONFIRMED
+    title: bench.finished counts a piece done without checking that the judged build is the one in the folder
+    where: engine/bench/finished.py:534 (_standing)
+    evidence: >-
+      script over sign_off.json: judged.build differs from today's build_digest for neck10010 and rehearsal_r3;
+      `python -m bench.finished --public` lists both done.
+    effect: the headline count includes verdicts the project's own writer treats as stale.
+    fix: after PC-02, _standing returns castable only when the digests differ; test with a record whose digest is wrong.
+    minutes_saved: 0
+    effort: S
+  - id: PC-04
+    severity: P1
+    state: CONFIRMED
+    title: The hand-built hard-set pieces have no build code in the repository, so 9 of the 11 done cannot be rebuilt, checked again or learned from
+    where: agent/pieces/CB01..CB23/
+    evidence: >-
+      0 lines of .py in all 21 CB folders (file count over git). Done among them: CB03 08 11 13 14 15 18 21 22.
+      CB18 and CB06 NOTES give rebuild commands for files that are not in git. CB sign_off.json carry no judged.build.
+    effect: >-
+      the strongest evidence that the target can be met cannot be reproduced by an agent that has only this repo, and
+      the sign-off rule added on 2026-12-23 (stone gap) cannot be re-run on them from here.
+    fix: >-
+      keep the CB build scripts in a private store named in NOTES.md with their digest, or publish those that carry no
+      designer data; finished prints "not reproducible here" for a record with no build.
+    minutes_saved: 0
+    effort: M
+  - id: PC-05
+    severity: P1
+    state: CONFIRMED
+    title: A build.py is a transcription of one photo, and 15 of 26 never read the photo they are given
+    where: agent/pieces/rg158/build.py:191 and 14 others
+    evidence: >-
+      AST probe, build() never uses its photo argument: H5 N6 N7 glbr0031 met446732 met450957 met451447 r1 r3 r4 r6
+      r7 rg158 scrollband sunflower. rg158 given the photo of rg230 built without complaint. The other 11 also hold pixel
+      constants clicked from one photo (rg154, rg173, rg193 refuse any other photo by size or fit).
+    effect: nothing built so far runs on an unseen photo; each new piece costs a new program (103 to 1451 lines).
+    fix: >-
+      no small fix. Move what every build does from readings to shape (traced outlines, stones, bands, wires) into a
+      data file plus one builder, starting with the ring pieces (rg*), and measure it on an unseen photo.
+    minutes_saved: 30 (estimate, the writing share of the hour)
+    effort: L
+  - id: PC-06
+    severity: P2
+    state: TRACED
+    title: The same low-level shapes are written again in piece after piece instead of living in the engine
+    where: e.g. agent/pieces/rg154/build.py:132, sunflower/build.py:36, rehearsal_r6/solids.py, rehearsal_r2/build.py
+    evidence: >-
+      read in all 61 files; file probe: own section-loft 9 pieces, spline 15, hull-of-balls bar 11, decompose cleanup
+      22. rg154 loft and sunflower skin are the same closed-grid triangulation. Cleanup thresholds differ: 0.0004
+      simplify, 0.01, 0.02, 0.5 and 3.0 mm3 (rehearsal_r4/build.py:31).
+    effect: minutes of each hour go to geometry plumbing and its closed-mesh errors, with a different rule each time.
+    fix: one engine module (loft, bar, ball, ring, only_body with one threshold and a message); new builds import it.
+    minutes_saved: 5 (estimate)
+    effort: M
+  - id: PC-07
+    severity: P2
+    state: TRACED
+    title: Builds throw loose metal away without a word before the one-body check can see it
+    where: rg230/build.py:72, rg158/build.py:177, rg173/build.py:238, scrollband/build.py:166, panther/build.py:442, N6/build.py:65
+    evidence: >-
+      each takes max(man.decompose()) and discards the rest; wires.one_body (engine/bench/wires.py:327) would raise.
+      Probe today: rg173 drops 6 bodies (0.0039 mm3), scrollband 3 (0.0009 mm3), rg230 and rg158 none, so harmless
+      now. rg230 is the worked example that new builds copy.
+    effect: a wire or prong that misses its joint disappears from the delivered file and the sign-off passes.
+    fix: a shared helper that drops only bodies under a crumb limit and raises above it; test with a detached 1 mm3 ball.
+    minutes_saved: 0
+    effort: S
+  - id: PC-08
+    severity: P2
+    state: CONFIRMED
+    title: The worked example that the wires skill tells builders to follow was refused by all three readers and signs only one weight
+    where: agent/skills/wires.md:3, agent/pieces/rg230/build.py:5,95
+    evidence: >-
+      rg230 sign_off.json judged 0 of 3, worst "rebuild the right-hand end of the spray ... fused lump"; its main() calls
+      checklist.sign_off only. 19 of 26 build.py main() do not call versions.two_versions.
+    effect: a new agent copies a failed likeness and a main that yields no lightweight.
+    fix: point the skill and docstring at a piece that is done with both weights and ends in versions.two_versions.
+    minutes_saved: 5 (estimate)
+    effort: S
+  - id: PC-09
+    severity: P2
+    state: TRACED
+    title: met238030 was judged on pictures with a painted patina and satin finish that the delivered files do not carry
+    where: agent/pieces/met238030/build.py:801-860, NOTES.md:17-18,45
+    evidence: >-
+      pictures() colours the casting bright/worn/deep brown; NOTES line 45: "the readers saw the banded agates as
+      inlaid bodies and the recesses as flat black ... the files name the eyes as two onyx cabochons".
+    effect: a done verdict may rest on colour and inlay the customer's STL does not have.
+    fix: card pictures from the delivered files and listed bought parts only; record in judged which finish was shown.
+    minutes_saved: 0
+    effort: M
+  - id: PC-10
+    severity: P2
+    state: SUSPECTED
+    title: A rehearsal log says the detail gate grades so few facets that a casting can pass it vacuously
+    where: agent/pieces/rehearsal_r2/log.md:55
+    evidence: >-
+      "detail gate grades only facets over 0.1 mm (650 of 2.4 M faces here): a few junctions decide it, and a casting
+      alone 'passes' vacuously." Gate code is outside this slice; not probed.
+    effect: a coarse or faceted surface may be signed off; builders tune mesh step to the gate instead of to the shape.
+    fix: the slice that owns the gate should probe a deliberately faceted dense mesh.
+    minutes_saved: 0
+    effort: M
+  - id: PC-11
+    severity: P2
+    state: CONFIRMED
+    title: A sign-off of a large piece costs 8 to 9 minutes here and nothing checkpoints it, too slow for a loop inside one hour
+    where: tools/sign_record.py:87 (sign), logs of r4 and r5
+    evidence: >-
+      measured today, both weights: met446732 542 s, rehearsal_r1 455 s (small rings 84-194 s). r4 log m165 "running
+      sign-off lost ... nothing checkpoints it"; r5 log: seven runs of 8.5-13 min, one lost, one killed by memory.
+    effect: two rounds of fix and re-sign use a third of the hour before readers.
+    fix: keep each finished stage's result beside the output and resume; reuse checks whose mesh digest is unchanged.
+    minutes_saved: 8 (estimate, per repeated large sign-off)
+    effort: M
+  - id: PC-12
+    severity: P3
+    state: CONFIRMED
+    title: Rounds and minutes are not recorded for finished pieces, so the project cannot say what makes a piece fast
+    where: agent/pieces/*/NOTES.md, sign_off.json judged.round
+    evidence: judged.round is null for every public non-rehearsal piece but met238030/451447/450957; minutes only in r1-r7 log.md.
+    effect: speed work has 7 data points, all over the hour.
+    fix: sign_record writes round and minutes into judged; test that card without a round is refused.
+    minutes_saved: 0
+    effort: S
+  - id: PC-13
+    severity: P3
+    state: CONFIRMED
+    title: HANDOVER's row for public pieces does not add up with the script it cites
+    where: HANDOVER.md:70
+    evidence: >-
+      HANDOVER: 20 pieces, 9 done, 2 standard only, 6 castable only, 3 not signed. `bench.finished --public` today: 22
+      pieces, 9 / 2 / 6 / 5.
+    effect: a reader trusts a stale count.
+    fix: replace the typed row with the command.
+    minutes_saved: 0
+    effort: S
+
+# Written by session 30 after session 14 closed (d209809). Hashes and tests of PC-01/02/03/05/06/07/09/12
+# are read from session 14's commits; session 30 did not revert them to see each test fail.
+status:
+  PC-01: [fixed, ae75644, tools/test_sign_record.py]
+  PC-02: [fixed, 514b3a8, "tools/test_sign_record.py, tools/test_bench_exam.py; pieces must be signed and read again"]
+  PC-03: [fixed, 2b1c3cf, engine/test_bench_finished.py]
+  PC-04: [open, "after the final merge: CB folders have no build.py", 480]
+  PC-05: [open, "after the final merge: no builder reads a data file per piece yet", 240]
+  PC-06: [open, "shared shapes in bench.solids, the plain union copies gone; lofts, splines, tubes and crumb thresholds differ by piece and merging them changes shapes", 120]
+  PC-07: [fixed, f069e7b, "engine/bench/test_solids.py; rehearsal_r2's cut pearl stays, named in its notes (cda2c27)"]
+  PC-08: [fixed, bb737fb, engine/test_wires_example.py]
+  PC-09: [fixed, "475e95c and the commit after it", "tools/test_bench_exam.py; the old verdict is marked and is no yes; a new reading taken on pictures() cannot be detected"]
+  PC-10: [fixed, "12e69c6, the two faceting commits after it, 2537fcd", "engine/test_detail_metrics.py; a coarse-curve crease reads faceting not proven; chamfers pass. NOT solved: a large smooth area can still hide a small coarse patch; two other measures tried (worst mm2, coarse mm2), both refuse sound pieces. Worst 1 mm2: passing rings have 38 and 201 cells over 5 deg. Coarse turn mm2: refused ring 0.85, passing rings 1.43 and 5.90 (7 engine meshes, no designer files). The close picture and the readers have to catch it"]
+  PC-11: [fixed, 32de412, "engine/bench/test_check_cache.py; the lighten step is not kept; a large piece keeps about 108 MB"]
+  PC-12: [fixed, d561200, tools/test_sign_record.py]
+  PC-13: [not_worth, "HANDOVER line 108 already matches bench.finished --public on the base (22 pieces); no change"]

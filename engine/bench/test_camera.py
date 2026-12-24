@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from scipy.spatial import ConvexHull
 
@@ -183,6 +184,16 @@ def test_bad_hints_are_refused_by_name():
     _refused('covers nothing', fit(ignore=[(300, 200, 100, 400)]))
     _refused('whole piece', fit(ignore=[(0, 0, SIZE, SIZE)]))
     _refused('0.4 to 8 mm', fit(thickness_mm=15))
+
+
+def test_a_camera_that_does_not_fit_the_outline_is_refused():
+    im = Image.new('L', (900, 900))                  # a ring face whose ornament hole is larger than the finger hole
+    d = ImageDraw.Draw(im)
+    for box, fill in (((200, 330, 700, 830), 255), ((330, 460, 570, 700), 0), ((200, 40, 700, 420), 255), ((290, 90, 610, 360), 0)):
+        d.ellipse(box, fill=fill)
+    mask = np.asarray(im) > 127
+    _refused('overlaps the outline', lambda: camera.fit_ring(mask, BORE, (450, 335), (450, 60)))
+    assert camera.fit_ring(mask, BORE, (450, 335), (450, 60), accept_low=True)[0].overlap < camera.MIN_OVERLAP
 
 
 @dataclass(frozen=True)

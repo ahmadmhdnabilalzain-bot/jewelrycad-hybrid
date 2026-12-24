@@ -75,6 +75,7 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'marquise': (0.55, 0.14, 0.03, 0.43), 'cushion': (0.60, 0.15, 0.03, 0.50),
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
+        'wedge': (0.60, 0.15, 0.03, 0.50),
         'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
         'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
         # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
@@ -250,10 +251,11 @@ def pinch_edges(mesh):
     # a face the weld collapses is not written (snap_weld): its folded edge is no place where two sheets meet
     f = _without_collapsed(inv.reshape(-1)[np.asarray(mesh.faces)])
     e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
-    u, c = np.unique(e, axis=0, return_counts=True)
-    rep = np.zeros(int(inv.max()) + 1, int)  # a vertex per welded index, for the edge's end points
+    n = int(inv.max()) + 1
+    key, c = np.unique(e[:, 0].astype(np.int64) * n + e[:, 1], return_counts=True)  # one number per edge: 5 x faster
+    rep = np.zeros(n, int)  # a vertex per welded index, for the edge's end points
     rep[inv.reshape(-1)] = np.arange(len(v))
-    return np.asarray(mesh.vertices)[rep[u[c > 2]]]
+    return np.asarray(mesh.vertices)[rep[np.c_[key // n, key % n][c > 2]]]
 
 
 def _pinch_clusters(bad, gap=0.5):
@@ -371,7 +373,7 @@ def _outline(shape, L, W, n=64):
     c, s = np.cos(t), np.sin(t)
     if shape in ('round', 'oval', 'cabochon'):
         return np.c_[L / 2 * c, W / 2 * s]
-    if shape in ('marquise', 'pear', 'heart'):  # the curve their seats are cut to (a second formula here left a 2:1
+    if shape in ('marquise', 'pear', 'heart', 'wedge'):  # the curve their seats are cut to (a second formula here left a 2:1
         # pear 8 % in its own bezel); point at +x
         import seats
         return seats.stone_outline(shape, L, W, n)
@@ -1050,7 +1052,6 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     stones = list(stones)
     job_dir = Path(job_dir)
     stem = stem or str(meta.get('design', 'design')).replace(' ', '_')
-    report = metal_report(metal_mesh, meta)
     extra = printers.extra_formats(meta)
     if meta.get('printer') is not None:
         printers.profile(meta['printer'])  # unknown names raise before anything is written

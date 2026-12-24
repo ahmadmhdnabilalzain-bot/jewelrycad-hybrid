@@ -178,6 +178,94 @@ def test_sleeve_adds_no_flange_on_a_tapering_band():
     assert widest <= 1.1, widest
 
 
+def width_at(man, x, z):
+    """Metal intervals along the finger axis at (x, z): [(y0, y1), ...]."""
+    ys = sorted(-6.0 + 12.0 * h.distance for h in man.ray_cast((x, -6.0, z), (x, 6.0, z)))
+    return list(zip(ys[::2], ys[1::2]))
+
+
+def test_a_round_wire_shank_that_meets_the_floor_is_not_squared():
+    """A 1.04 mm round wire holds the 1.0 mm band: the margin over it filled every sector and flattened the wire."""
+    hole = FingerHole(17.35)
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(0.52, 64).translate((hole.id_mm / 2 + 0.52, 0)), 360)
+    _, info = F.fill_band(ring.rotate((90, 0, 0)), hole)
+    assert info["sectors_filled"] == 0 and info["added_mm3"] == 0, info
+
+
+def test_what_stands_beside_the_band_does_not_pull_the_fill_out_to_it():
+    """A hollow head with wings wider than the band, hanging lower than the floor asks: the fill under the head is the
+    band alone, not stretched out to where the wings stand (they are not in its width)."""
+    hole = FingerHole(17.3)
+
+    def sector(r0, r1, a0, a1, z0, z1):
+        a = np.radians(np.linspace(a0, a1, 90))
+        ring = [(r1 * np.cos(t), r1 * np.sin(t)) for t in a] + [(r0 * np.cos(t), r0 * np.sin(t)) for t in a[::-1]]
+        return m3d.CrossSection([ring]).extrude(z1 - z0).translate((0, 0, z0))
+
+    shank = sector(8.7, 10.2, 0, 360, -2, 2) - sector(8.0, 11.0, 40, 140, -3, 3)
+    arch = sector(8.7, 14.5, 30, 45, -2, 2) + sector(8.7, 14.5, 135, 150, -2, 2) + sector(13, 14.5, 30, 150, -2, 2)
+    wings = sector(10.3, 14.5, 45, 135, 3, 5) + sector(13, 14.5, 45, 135, 1.9, 3.1)
+    body = (shank + arch + wings).rotate((90, 0, 0))                    # bore along Y, head +Z
+    filled, info = F.fill_band(body, hole)
+    assert info["sectors_filled"] > 0, info
+    local = filled.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
+    top = np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3, :3] @ np.array([0.0, 0.0, 1.0])
+    spans = F._radial_spans(local, float(np.arctan2(top[1], top[0])), 0.0, 40)
+    assert spans[0][1] <= hole.id_mm / 2 + hole.min_band_mm + F.BAND_MARGIN_MM + 0.05, spans
+
+
+def test_the_fill_runs_on_past_the_place_that_is_under_the_floor():
+    """rg154: filling only the sectors under 1.0 left steps beside them; their neighbours get the margin too."""
+    hole = FingerHole(17.35)
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(0.55, 64).translate((hole.id_mm / 2 + 0.55, 0)), 360)
+    ring = ring.rotate((90, 0, 0))
+    thinned = ring - m3d.Manifold.cube((2.0, 3.0, 2.0), True).translate((0, 0, -(hole.id_mm / 2 + 1.0 + 0.9)))
+    _, info = F.fill_band(thinned, hole)
+    assert 15 <= info["sectors_filled"] <= 60, info
+
+def test_the_fill_keeps_a_split_shank_open():
+    """rg154: the sleeve spanned both arms of a split shank and filled the slot between them (FF-04)."""
+    arms = [torus(9.6, 0.5).translate((0, y, 0)) for y in (-1.2, 1.2)]
+    bridge = m3d.Manifold.cube((2.0, 3.0, 1.0), True).translate((0, 0, 9.6))
+    man, _, _ = built("split_shank", m3d.Manifold.batch_boolean([*arms, bridge], m3d.OpType.Add),
+                      finger_hole=FingerHole(17.0))
+    one_body(man)
+    for x, z in ((0.0, -9.0), (9.0, 0.0), (-9.0, 0.0)):  # in the arms, away from the bridge
+        got = width_at(man, x, z)
+        assert len(got) == 2 and got[1][0] - got[0][1] > 1.0, (x, z, got)
+
+
+def test_the_fill_under_an_overhanging_head_is_as_wide_as_the_hoop():
+    """CB03: under a head with no band of its own the sleeve was as wide as the head: a flat slab (FF-04)."""
+    open_top = torus(9.6, 1.0) - m3d.Manifold.cube((7.0, 6.0, 6.0), True).translate((0, 0, 10.0))
+    head = m3d.Manifold.cube((9.0, 8.0, 2.0), True).translate((0, 0, 10.6))
+    man, _, _ = built("overhang", open_top + head, finger_hole=FingerHole(17.0))
+    one_body(man)
+    got = width_at(man, 0.0, 9.0)  # between the bore and the head
+    assert len(got) == 1 and got[0][1] - got[0][0] <= 2.5, got
+
+
+def test_a_hollow_under_the_head_stays_open():
+    """CB03: the fill ran from the finger to the far wall of a hollow head and made it a solid block (FF-04)."""
+    dome = m3d.Manifold.sphere(7.0, 96) - m3d.Manifold.sphere(5.5, 96)
+    dome = (dome ^ m3d.Manifold.cube((16.0, 16.0, 8.0), True).translate((0, 0, 4.0))).translate((0, 0, 8.6))
+    man, _, _ = built("hollow_head", torus(9.6, 1.0) - m3d.Manifold.sphere(5.6, 96).translate((0, 0, 8.6)) + dome,
+                      finger_hole=FingerHole(17.0))
+    one_body(man)
+    hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (0, 0, 30)))
+    assert abs(hits[0] - 8.5) < 2e-3 and hits[1] - hits[0] < 2.0 and hits[2] - hits[1] > 2.0, hits
+
+
+def test_the_fill_does_not_reach_for_a_head_above_a_band_that_is_there():
+    """rg193: beside the head's post the fill ran on from the wire band up to the head's rim: two new stubs (FF-04)."""
+    plate = m3d.Manifold.cube((9.0, 4.0, 1.0), True).translate((0, 0, 11.0))
+    post = m3d.Manifold.cube((1.0, 1.0, 1.6), True).translate((0, 0, 10.0))
+    man, _, _ = built("floating_head", torus(9.0, 0.45) + post + plate, finger_hole=FingerHole(17.0))
+    one_body(man)
+    hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (9.0, 0, 28.6)))  # 3.3 mm beside the post
+    assert len(hits) == 4 and hits[2] - hits[1] > 0.4, hits
+
+
 def test_finger_hole_in_a_plate():
     man, _, _ = built("plate_ring", disc(11.0, 2.0).rotate((90, 0, 0)), finger_hole=FingerHole(17.0))
     one_body(man)

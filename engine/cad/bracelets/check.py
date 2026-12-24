@@ -35,6 +35,12 @@ def body_failures(piece: Piece) -> list[str]:
     return out
 
 
+def gap_under(a, b, limit: float) -> float:
+    """The gap between two solids when it is under `limit`, else `limit`. The search goes no farther than the limit:
+    looking 1 mm for a 0.1 mm rule made manifold compare most of one link's triangles with the next one's."""
+    return a.min_gap(b, limit)
+
+
 def clearance_failures(piece: Piece) -> list[str]:
     out = []
     cast = {n for n, _ in piece.parts}
@@ -45,7 +51,7 @@ def clearance_failures(piece: Piece) -> list[str]:
         if v > OVERLAP_MM3:
             out.append(f"clearance: {na} and {nb} overlap by {v:.4f} mm3")
         elif na in cast and nb in cast:
-            gap = a.min_gap(b, 1.0)
+            gap = gap_under(a, b, MIN_GAP)
             if gap < MIN_GAP - 0.005:
                 out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {MIN_GAP} mm")
     return out

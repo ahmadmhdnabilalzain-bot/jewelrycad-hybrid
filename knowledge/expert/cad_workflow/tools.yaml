@@ -122,7 +122,7 @@ ops:
       GH: Peacock Gems by Curve
     params:
       gap: {value: 0.2, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default, note: "RG6 tutorial uses 0.50; Stuller min girdle-girdle 0.15; measured pave pitch = stone + 0.05 (gap 0.05!)"}
-      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "designer pave rows; tighter than every pro guideline -> engine uses max(0.05, 0.10) = 0.10 for new layouts; see README conflicts"}
+      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "USE: flat rows and layouts (engine/seats.py RULES pave_gap builds 0.05). Stones on a sculpted skin use bench.pave gap_mm, 0.10 default. See README conflicts"}
       diameter: {value: 1.5, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default}
       spacing_method: {value: minimum_scaled, src: [MG19], basis: engine, note: "MG Fixed 'will not line up with the end point'; for closed loops use count rounding (eternity_count)"}
       eternity_count: {value: "N = floor(pi * D_girdle / (stone + gap)); actual gap = pi*D_girdle/N - stone", src: [ETERNITY_CALC, ORCHID_ETERNITY], basis: standard, note: "D_girdle = diameter of the girdle circle, NOT the outer surface (overcounts)"}
@@ -139,7 +139,7 @@ ops:
       GH: Peacock Pave Random (Kangaroo)
     params:
       gem_diameter: {value: 1.3, unit: mm, src: [RA_PAVE_SURF], basis: doc_default, note: "RG6 tutorial 2.0; pave melee 1.5-2.0, micro 1.0-1.5 (PAVE_SIZES); measured designer melee 0.9-1.5"}
-      gap: {value: 0.10, unit: mm, src: [RG6], basis: tutorial_example, note: "RG6 Pave Automatic exercise: 0.10 gap and 0.10 border; RA blog wants >= 0.25 so prongs stay >= 0.45"}
+      gap: {value: 0.05, unit: mm, src: [CONV], basis: measured, note: "what the engine builds; RG6 Pave Automatic exercise: 0.10 gap and 0.10 border; RA blog wants >= 0.25 so prongs stay >= 0.45"}
       border_distance: {value: 0.1, unit: mm, src: [RA_PAVE_SURF, RG6], basis: doc_default}
       min_size_variable: {value: 0.9, unit: mm, src: [RA_PAVE_SURF], basis: doc_default, note: "RG6 tutorial range 1.20-2.0"}
       fill_mode: {value: from_border, src: [RA_PAVE_SURF], basis: doc_default, note: "RA blog: start from centre for mixed sizes, from edge for one size on curved surface"}
@@ -298,7 +298,7 @@ ops:
       repeat_not_scale: {value: true, src: [CONV, G_NONRING], basis: measured, note: "line bracelets repeat identical links, never scale"}
       polar_fold_doubling: {value: "2:1 (12 -> 24)", src: [G_FIG], basis: measured}
     impl: "numpy frames along the curve -> m3d.Manifold.transform(affine 3x4) per copy -> batch union (or keep as separate bodies for multi-part pieces)"
-    module: engine/layout.py
+    module: null  # no engine function does this
 
   flow_along_surface:
     what: Wrap a flat-designed pattern (engraving, pave field, lattice, text) around a shank.
@@ -311,7 +311,7 @@ ops:
       rigid_for_settings: {value: true, src: [MCNEEL_FLOW_RIGID], basis: standard, note: "stones / prongs / seats must be placed rigidly (orient), never flowed (they would distort)"}
       push_into_base: {value: 0.05, unit: mm, src: [MCNEEL_FLOW_GAPS], basis: engine, note: "embed flowed parts slightly so the union does not fail on tangent gaps"}
     impl: "m3d: build pattern flat in (u along arc, v along finger axis, w = height) -> Manifold.refine_to_length(0.2) -> Manifold.warp(f) with f(u,v,w) = ((R+w)*sin(u/R), v, (R+w)*cos(u/R)) for a cylinder of radius R = ID/2 + t; for a lofted shank use the shank's section law R(u), t(u). Rigid parts: place by frame only"
-    module: engine/layout.py
+    module: null  # no engine function does this
 
   # ===================================================================== SIGNET / SPECIAL
   signet_builder:

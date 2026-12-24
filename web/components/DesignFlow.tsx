@@ -12,7 +12,7 @@ import { Pay } from "./flow/Pay";
 import { PickVariation } from "./flow/PickVariation";
 import { Review } from "./flow/Review";
 import type { StepProps } from "./flow/useAction";
-import { Finalizing, PhotoRequest, Progress, Stopped } from "./flow/Waiting";
+import { Finalizing, PhotoRequest, Progress } from "./flow/Waiting";
 
 const STEPS = ["Photo", "Choices", "Renders", "Pay", "Files"];
 
@@ -29,7 +29,7 @@ const STEP: Record<PublicJob["status"], Step> = {
   approved: { index: 3, Show: Pay },
   paid: { index: 4, Show: Downloads },
   needs_attention: { index: 0, Show: PhotoRequest },
-  failed: { index: -1, Show: Stopped },
+  failed: { index: 0, Show: Progress, pollMs: POLL_MS }, // a moment, until the app starts it again
 };
 
 const RETRY_MS = [1000, 2000, 5000, 10_000, 20_000];

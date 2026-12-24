@@ -1,0 +1,226 @@
+slice: 10_read_judge_render
+files_read: 28   # the 23 engine files of the slice, render/{library.py,scene.py,setup.sh,bench_look.py,requirements.txt}
+not_read:
+  - "audit_2026-12-21 E.md JUDGE-20: its details are withheld from the public file, so its state is not given below"
+missing: |
+  1. A likeness verdict with a measured false-pass rate on the path a customer's job takes (negatives with a wrong count,
+     a missing stone, another motif or proportion; many designs; the live model; photos of poor quality).
+  2. Catalogue pictures that can be made in the time given: no runner has a GPU.
+  3. Pictures drawn from the delivered files (inlays, export cleaning), and a customer and judge view of back and underside.
+  4. One shared model-call helper: stop_reason, retry, typed errors.
+  5. A render gate that looks at the stones.
+findings:
+  - id: RJ-01
+    severity: P1
+    state: CONFIRMED
+    title: The customer's catalogue pictures take about 80 minutes on 4 cores and get 15, so a build on the GitHub runner cannot end as done.
+    where: engine/deadline.py:35
+    evidence: |
+      Timed with render.render on 4 cores, a plain ring with 3 stones: check 1024 px 78 s; catalogue 2048 px 366 s; final 4000 px 1303 s.
+      render_schedule.catalogue_shots('ring') is 11 pictures (1 final, 10 catalogue): 1303 + 10*366 = 4963 s = 83 min (extrapolated).
+      PICTURES_SECONDS = 15*60. TRACED: retry.py:1044 stops the pictures at pictures_by; job._render_saved only replaces the
+      render record when the step returns, so it keeps preset 'check'; contract.py:764 then answers `finalizing`.
+      engine.yml runs on ubuntu-latest (no GPU). The 4 check views cost about 5 min of the hour per verified attempt (estimated 4*78 s).
+    effect: No customer build finishes with pictures on that runner; each one goes to a person.
+    fix: Render the catalogue set on a GPU host (scene.py:448 already selects the device). Estimate from the one L40S run in F.md
+      (6 previews and a 4000 px hero in 171 s, so the hero is at least 7.6 times faster) puts the set near 11 min or less. Until a host is
+      approved, a smaller customer set. Test - the shot list times a stored per-preset cost fits PICTURES_SECONDS.
+    minutes_saved: 70   # of the pictures' time, estimated, not of the hour to the STL
+    effort: L
+  - id: RJ-02
+    severity: P1
+    state: CONFIRMED
+    title: Customer pictures and the design judge never show the photo's enamel or colour inlays, only the empty pockets cut for them.
+    where: engine/job.py:1412
+    evidence: |
+      job.step_inlays returns (mesh with pockets, stones, inlay solids) (job.py:1289). step_check_render and step_render take
+      mesh and gems only, and `grep -n inlay engine/render.py engine/render_schedule.py engine/render_gems.py engine/bench/look.py
+      engine/bench/piece.py` prints nothing. The inlay solids go only to export (job.py:2452, export.py 3DM layers).
+      Related, TRACED: export.py:1065 cleans the mesh and may add pinch rods after rendering's input was fixed, so the pictures
+      are of the in-memory mesh, not of the STL. Bench pictures likewise draw the built object after claws are pushed over
+      (bench/piece.py:51) and castings posed or scaled (piece.py:69), never a file read back.
+    effect: A piece with enamel is shown, and judged, without it; a fault introduced at export is in no picture.
+    fix: Pass the inlay solids to render.job_piece and draw them; draw the check views from the written STL. Test - a job with one
+      enamel inlay has the enamel's colour in its hero view.
+    minutes_saved: 0
+    effort: M
+  - id: RJ-03
+    severity: P1
+    state: TRACED
+    title: The likeness verdict a customer's job uses is another judge than the second jeweller's card, was never measured on the live model, and sees three small front views.
+    where: engine/verify.py:373
+    evidence: |
+      verify.check_design_match calls engine/judge.py's rubric (engine/judge.py:1388). bench/judging.py and jeweller/judge.py use
+      agent/JUDGE.md's card. analysis/JUDGE_CALIBRATION.md:123-129: the rubric's 87/87 was judged by a session that had read the pair
+      decodings; "Re-run once a key exists"; test_design_spec and test_judge only build the request.
+      The pictures are renders[:6] of the with-stones set (verify.py:179), which in a job is the check set: hero, front, top at 1024 px
+      (render_schedule.py:35-38). No back, no side, and the underside is metal-only so it is dropped.
+    effect: The false-pass rate of the customer path is unknown, and a fault on the back or underside cannot be seen.
+    fix: One judge (the card) for both paths, fed the underside and a back view. Test - verify and jeweller give the same verdict
+      for the same answers; a piece wrong only at the back is shown to the reader.
+    minutes_saved: 0
+    effort: M
+  - id: RJ-04
+    severity: P1
+    state: CONFIRMED
+    title: The card was calibrated on four designs with blur, lens and wrong-side negatives only, too few to bound its false-pass rate below about 40-50 percent.
+    where: agent/JUDGE.md:65
+    evidence: |
+      analysis/judge_card/answers: true cases wolf signet, sunflower (two packs), crown solitaire; false cases wolf blur 0.12 and
+      0.25, sunflower blur 0.08 (two packs), crown false lens, signet other side. All refused. With n independent refused negatives
+      and no false pass the 95% upper bound is 1 - 0.05^(1/n): n=6 case groups 39%, n=4 designs 53% (computed).
+      No negative has a wrong count, a missing or extra element, or a wrong proportion on an otherwise sharp build, which is how
+      agent builds fail (HANDOVER section on CB02/CB04). Readers are one model, not independent jewellers.
+      Picture quality: every negative is a degraded BUILD; no case degrades the PHOTO of a true build, so drift with a poor photo
+      is untested. JUDGE.md records that wording alone moved one build from 2 of 3 to 0 of 3.
+    effect: A "same piece" answer is weaker evidence than the table suggests; nobody can say how often a wrong piece passes.
+    fix: Add to analysis/judge_card/cases.py negatives that remove a stone row, change a count, swap a motif and stretch a
+      proportion, over ten or more designs, and true cases with a small soft photo. State the bound in JUDGE.md.
+    minutes_saved: 0
+    effort: L
+  - id: RJ-05
+    severity: P1
+    state: TRACED
+    title: The live photo reader sends 26 union-typed fields where the documented limit for its model is 16.
+    where: engine/design_spec.py:482
+    evidence: |
+      design_spec.json_schema() holds 26 "anyOf" (counted). E.md JUDGE-01 cites the structured-output limit of 16 per request for
+      Claude 5.5 and earlier; the API was not called here, so the 400 is inferred from that limit.
+    effect: If the limit applies, every photo without a recorded reading fails at the first step.
+    fix: Sentinel values for nullables, or two requests. Test - count the unions; one smoke call before launch.
+    minutes_saved: 0
+    effort: S
+  - id: RJ-06
+    severity: P1
+    state: TRACED
+    title: A cut-off, thinking-only or broken model answer ends the step with StopIteration or a JSON error, with no second ask.
+    where: engine/understand.py:271
+    evidence: |
+      understand.py:269-272, judge.py:1396-1399, render_judge.py:383-386 check only stop_reason "refusal", then
+      next(text block) and json.loads. jeweller/judge.py:26 the same after model.say, which passes max_tokens through.
+      ab_judge.py:152 asks with max_tokens=1024, no schema, one order per pair, where thinking counts against the budget.
+      engine/jeweller/model.py:88 and loop.py:187 already handle stop reasons; these five do not use it. E.md JUDGE-10/11
+      showed both crashes with fake clients.
+    effect: One long answer ends a paid job; the ship A/B can fail on length and carries any position bias.
+    fix: One call helper that accepts only end_turn, asks once more with more tokens and raises one typed error. Test - a fake
+      client answering max_tokens once, then end_turn.
+    minutes_saved: 0
+    effort: S
+  - id: RJ-07
+    severity: P2
+    state: CONFIRMED
+    title: A likeness reading passes when almost everything is unseen or when the build has several extra minor parts.
+    where: engine/bench/judging.py:39
+    evidence: |
+      judging.read(...)['same_piece'] printed True for: every main element UNSEEN with one minor SAME; five "EXTRA | minor" rows;
+      a one-element answer. tally() said True for one answer given twice. record() accepted a result with no build digest.
+      (The file belongs to another slice; listed because it decides the verdict.) No recorded reading has an UNSEEN main element,
+      so this has not happened yet; 9 recorded rows are minor EXTRA.
+    effect: A reader who cannot see the head, or a build with added blobs, can still count as "the same piece".
+    fix: An UNSEEN main element is no yes; minor EXTRA counts like minor WRONG; require the card's 6 elements. Test - the three
+      answers above are refused.
+    minutes_saved: 0
+    effort: S
+  - id: RJ-08
+    severity: P2
+    state: CONFIRMED
+    title: The render gate calls a view catalogue with every stone painted black, grey or pink, or with 65 percent of the metal black.
+    where: engine/render.py:1591
+    evidence: |
+      test_render_check's torus at 1024 px with 12 gem discs repainted black, flat grey and pink, masks patched in:
+      matrix_verdict -> 'catalogue', failures [] for all three. matrix_check on a torus with 0.65 of the metal at 0.02:
+      passed True for yellow, rose, white (limit dark_share 0.70, render_judge.py MATRIX_LIMITS).
+      Only the vision judge looks at these, and only where JOB_RENDER_VISION is set (engine.yml:61).
+    effect: Wrong-looking stones or a mostly black ring reach the customer if the vision judge is off or misses them.
+    fix: Judge the gem-mask pixels (not black, hue of the ordered stone) and lower the dark limit on the reference renders.
+      Test - the three corruptions above are rejected.
+    minutes_saved: 0
+    effort: M
+  - id: RJ-09
+    severity: P2
+    state: CONFIRMED
+    title: A phone photo tagged as rotated reaches the reader and the design judge sideways.
+    where: engine/understand.py:217
+    evidence: |
+      A 200x100 JPEG with EXIF orientation 6 through understand._png_b64 came out 200x100; upright is 100x200. judge.py:1352 has
+      the same helper; only preprocess.py:50 applies exif_transpose.
+    effect: View, layout and proportions are read from a rotated ring.
+    fix: ImageOps.exif_transpose once where the photo is opened. Test - the probe above.
+    minutes_saved: 0
+    effort: S
+  - id: RJ-10
+    severity: P2
+    state: CONFIRMED
+    title: Three Blender checks of the render library (underside view, turntable, missing GPU) never run in CI, and the recorded calibration test passes if its file is gone.
+    where: tools/ci_shards.py:27
+    evidence: |
+      `ci_shards.py plan` puts test_render_library.py in shard 6, `needs-blender --shard 6/20` prints no, and the file skips its
+      3 render checks without Blender (all pass here with Blender). test_render_judge.py:153 returns when REC does not exist.
+    effect: The regressions for RENDER-01 and RENDER-08 can return unnoticed.
+    fix: Add the file to BLENDER_TESTS and assert under REQUIRE_BLENDER as test_render.py:471 does; assert REC exists.
+    minutes_saved: 0
+    effort: S
+  - id: RJ-11
+    severity: P3
+    state: CONFIRMED
+    title: render/setup.sh fails when run a second time.
+    where: render/setup.sh:6
+    evidence: |
+      `bash render/setup.sh` with render/.venv present: "A virtual environment already exists at: render/.venv", non-zero exit.
+    effect: An agent following the setup line meets an error on a working machine.
+    fix: Skip uv venv when the venv imports bpy, or pass --allow-existing.
+    minutes_saved: 0
+    effort: S
+earlier:
+  JUDGE-01: [open, "engine/design_spec.py:482; 26 anyOf counted"]
+  JUDGE-06: [open, "engine/variations.py:547 parse_request returns attribute names only; 'white gold' -> ['metal_colour']"]
+  JUDGE-09: [partly, ".github/workflows/engine.yml:61 sets it for customer jobs; launch-gate.yml does not"]
+  JUDGE-10: [open, "engine/understand.py:271, judge.py:1398, render_judge.py:385"]
+  JUDGE-11: [open, "engine/ab_judge.py:152"]
+  JUDGE-12: [open, "engine/judge.py:1293 j.gates.get(g, 4)"]
+  JUDGE-17: [open, "engine/understand.py:217; probe returned 200x100"]
+  JUDGE-18: [fixed, "engine/variations.py:940-945 download raises TripoError"]
+  NOTESB-07: [open, "engine/variations.py:688 writes the flag; engine/contract.py has no brand field"]
+  ORCH-25: [open, "engine/photo_gate.py:277 reads a view reading no engine module produces"]
+  RENDER-01: [fixed, "engine/render.py:861 no sweep under the table; render.py:1579 seen share"]
+  RENDER-02: [partly, "engine/render_judge.py MATRIX_LIMITS blocks hue and dark share; 0.65 black still passes (RJ-08)"]
+  RENDER-03: [fixed, "engine/render_judge.py:91 openings only; test_a_stone_in_the_finger_hole_is_not_held passes"]
+  RENDER-04: [partly, "render/scene.py:448 setup_device; no runner has a GPU"]
+  RENDER-06: [partly, "engine/render_schedule.py:59-64 one 4000 px hero, 2048 px views; still over time (RJ-01)"]
+  RENDER-07: [partly, "engine/render.py:288 and render_schedule.py:35-38 check views only; not in the customer set or the design judge's"]
+  RENDER-08: [fixed, "test_render_library blender_turntable_runs passed with Blender"]
+  RENDER-09: [fixed, "render/library.py:279 raises"]
+  RENDER-10: [fixed, "engine/render_gems.py:283; test_render_gems passes"]
+  RENDER-11: [fixed, "engine/render_gems.py:27 BRILLIANTS"]
+  RENDER-12: [fixed, "render/library.py:113 edge_tint"]
+  RENDER-13: [fixed, "engine/render_schedule.py:242 raises before rendering"]
+  RENDER-16: [fixed, "engine/job.py:1412 passes the vision provider to render_schedule.render_checks"]
+  RENDER-19: [fixed, "engine/synth.py:1255 watches the child"]
+  RENDER-20: [fixed, "engine/synth.py:1034 DEFECT_CHECK"]
+  RENDER-21: [open, "engine/synth.py:1041-1047 J.render_mesh only"]
+  RENDER-22: [fixed, "render/scene.py:94 polish_normal"]
+  RENDER-23: [open, "engine/render.py:807 small stones have no dispersion"]
+status:   # 2026-12-23, after the fixes on claude/audit-10-read-judge-render
+  RJ-01: [open, "no GPU host and no customer set approved; needs the founder's choice. Code for a smaller set: 60 minutes", 60]
+  RJ-02: [fixed, eda616c, engine/test_render_inlays.py]   # inlays only; pictures are still drawn from the mesh before export cleaning
+  RJ-03: [fixed, a6d9169, engine/test_card_design_match.py]   # recorded answers only; never run on the live model. Recorded judgments still replay the old rubric
+  RJ-04: [open, "the set below shows coarse faults only; fine faults, real photos and a proportion check in code are not done", 180]
+  RJ-05: [fixed, bb00613, engine/test_reader_wire.py]
+  RJ-06: [fixed, 72f3b1f, engine/test_model_answer.py]   # the A/B judge still asks one order per pair: position bias not addressed
+  RJ-07: [fixed, ec73ce5, engine/bench/test_judging.py]   # then 5a34734 (finished count) and 4d4efd7 (the agent's judge)
+  RJ-08: [fixed, a383e6e, engine/test_render_check.py]   # one gate in merge 4e8ee0f; among many stones of one kind a grey or wrong-coloured one still passes
+  RJ-09: [fixed, 91fb4d8, engine/test_upright.py]   # and c7be953; the sheet scripts in tools/ still open photos raw
+  RJ-10: [fixed, fd5843e, engine/test_render_judge.py]
+  RJ-11: [fixed, 80646b5, tools/test_render_setup.py]
+  PC-09: [open, "from slice 14: record the finish in judged; not done", 20]
+rj04_measured:   # analysis/judge_card/cases.py set: 56 blind cases, four fresh readers, on the card before 1730e87
+  true_builds: "14 of 14 said same piece (stand-in photos rendered from the build itself, so no real-photo noise)"
+  planted_faults: "39 of 42 refused for the planted fault. Missed: back damage on a panther (refused for another reason), a stretched ring put down to framing, back damage named as worst but graded UNSEEN"
+  limit: |
+    The planted faults are coarse: big holes, turned blocks, 20 to 40 percent stretch, whole stones. This does not show that the
+    judge sees fine faults (a soft leaf, a wrong claw shape, a 5 to 10 percent proportion), nor how often a right build is refused
+    against a real photo. The card changed afterwards (damage on any side is a fault; a WORST no element carries refuses the
+    reading) and has not been read again: these cases are used up.
+  open: "A second set with fine faults, new pieces and new readers; the same faults against real public photos; a proportion check in code, whose limit needs real photos of accepted builds"
+later:
+  - "web/ (parked, ledger #107): web/lib/engineReports.ts apply() ignores files while a job is running, so verified files cannot reach the customer before the pictures."

@@ -1,0 +1,272 @@
+slice: 04_castable
+files_read: 58
+not_read:
+  - "source_name/source_url columns of the knowledge CSVs: dropped to read the tables; no URL was opened, so no row was re-checked against its web page"
+missing: |
+  What "castable" does not cover and a factory can send back, biggest first:
+  size of a pendant, necklace or earrings; drain holes big enough for hollows; gaps and holes inside one body;
+  a stone actually sitting in its seat (set-after orders) and the stone count against the photo;
+  walls and wires against the casting services' 0.5-0.8 mm (only < 0.18 fails; >= 0.25 is silent);
+  polishing loss (0 added, up to 0.2 mm removed, gauges never re-checked without it); sprue/feed design and porosity beyond a note;
+  hallmark patch; posts, clasps and other findings' karat and fit; shrinkage (left to the caster); 21k/22k white and rose alloys.
+findings:
+  - id: CS-01
+    severity: P0
+    state: CONFIRMED
+    title: No sign-off check measures the size of a pendant, necklace or earrings, so a piece at a tenth or ten times its size is castable.
+    where: engine/final_check.py:831
+    evidence: |
+      checklist.sign_off on written files. Order.kind is 'earrings' (bench/checklist.py, jeweller CLI); check_mesh tests == 'earring'.
+      Order('earrings', bodies=2) with 150 mm drops, with and without length_mm=40 -> castable True, no earring.length result.
+      The same files with category 'earring': "earring.length: 150 mm (limit 40 mm) +110 mm off".
+      necklace x0.1 (2 mm long, 0.004 g) -> True; earrings x0.1 -> True; necklace x10 (80x200x32 mm, 4155 g, fine mesh) -> True.
+    effect: A wrong-unit or wrong-scale file is passed and sent to the factory for every kind except ring and bracelet.
+    fix: One kind vocabulary (map 'earrings' to 'earring'); require an ordered length or size for pendant/necklace/earrings, "not measured" otherwise, as ring.size does. Test through sign_off with Order('earrings') 150 mm against length_mm=40, and a x10 pendant.
+    minutes_saved: 0
+    effort: S
+  - id: CS-02
+    severity: P0
+    state: CONFIRMED
+    title: A hollow with a pinhole drain passes, because only fully sealed voids are checked.
+    where: engine/final_check.py:321
+    evidence: |
+      Hollow ball (r 4.5 outside, r 3.2 cavity) with a 0.3 mm or a 0.05 mm hole -> castable True, no note.
+      knowledge/expert/metals_casting/casting_rules.csv cast.hollow.escape: one hole 4.0 mm, or two of 2.0 mm each.
+    effect: Resin, investment or core cannot leave; the cast has a filled or porous pocket, and the grams quoted are wrong.
+    fix: A drain check on the written STL (air that stays connected to outside after closing gaps under the cited hole size; otherwise a cavity). Test hollow ball with 0.3 mm hole fails, two 2 mm holes passes.
+    minutes_saved: 0
+    effort: M
+  - id: CS-03
+    severity: P0
+    state: CONFIRMED
+    title: A stone moved off its seat by up to 0.8 mm still passes a set-after order.
+    where: engine/bench/stone_plan.py:109
+    evidence: |
+      6.5 mm claw head, stone at the design position -> refused (cast-in-place seat, expected for closed claws).
+      Same metal, stone moved +0.4, +0.8 or -0.5 mm -> castable True. Solitaire 5 mm raised 0.15-0.6 mm: no stone failure (only CS-07's detail failure).
+      _after_problems reports only when the stone body barely overlaps the metal AND the claws close over it, so a displaced stone skips it.
+      The cast-in-place mode does catch the same offsets.
+    effect: A head whose seat does not fit the stone is passed; the setter cannot set it.
+    fix: For set-after stones require the seat at the stone (girdle within cad.quality.STONE float/sink tolerance on a bearing under it), not only "not snug". Test the four heads above; only the fitting one passes.
+    minutes_saved: 0
+    effort: M
+  - id: CS-04
+    severity: P1
+    state: CONFIRMED
+    title: Without a photo count, sign_off compares the built stones with themselves, and a ring with its stones missing from the list is castable.
+    where: engine/bench/checklist.py:114
+    evidence: |
+      photo_stones None -> read_stones(list(stones)). 6.5 mm claw head signed off with stones=[] -> castable True.
+      Only trace is the note "the stone count was not checked against the photo", and not even that when the list is empty.
+    effect: A left-out stone or an empty stone list passes unless the agent remembers to pass photo_stones.
+    fix: When photo_stones is None, add a failing line ("stones not counted on the photo"), with ReadStones(0) as the explicit way to say the photo shows none. Test stones=[] on a head refuses.
+    minutes_saved: 0
+    effort: S
+  - id: CS-05
+    severity: P1
+    state: CONFIRMED
+    title: Walls far under every cited casting minimum pass, and at 0.26-0.4 mm with no warning at all.
+    where: engine/castability.py:35
+    evidence: |
+      wire/plate/structural warn 0.25 fail 0.18. Pendant plate 12x12x0.26 and x0.4 -> castable True, no thickness note.
+      Ring with a 0.2 mm floor over 1.8 mm of its width, and a 0.2 mm window floor -> True with "2 patches under the engine floor, above the fail floor".
+      Cited: cast.wall.cook_struct 0.8, mat_au 0.8, stuller_scroll 0.5, abs_min 0.5. vs.pave_plate / README: designer gauge kept but "flag RISKY". No source row for 0.18.
+    effect: The agent hears "castable" for a plate every listed service refuses; misruns come back from the factory.
+    fix: Keep the designer fail floor (founder rule), but emit a RISKY note below the cited 0.5 (0.8 structural) and copy it to the spec sheet. Test the 0.26 plate carries it.
+    minutes_saved: 0
+    effort: S
+  - id: CS-06
+    severity: P1
+    state: CONFIRMED
+    title: Slits and holes narrower than metal or investment can keep open pass when both sides belong to one body.
+    where: engine/castability.py:1383
+    evidence: |
+      A band cut by a 0.05 mm and a 0.02 mm slit inside one body -> castable True; clearance is graded only between separate bodies.
+      Cited: cast.hole.min_stuller 0.4, cast.hole.min_cook 0.5; engine_defaults openings 0.4.
+    effect: The gap fills or bridges in casting, losing the design line or fusing a joint meant to move.
+    fix: Measure opposed-face gaps (the ray pass already used for thickness, outward) and warn under 0.4 mm, fail a joint declared by assembly. Test 0.05 slit is named.
+    minutes_saved: 0
+    effort: M
+  - id: CS-07
+    severity: P1
+    state: CONFIRMED
+    title: The repo's own CAD claw heads are refused for detail, so a correct solitaire cannot be signed off.
+    where: engine/detail_metrics.py:71
+    evidence: |
+      heads.claw_head on the test band: round 5 p95 detail edge 0.1037 mm > 0.1; round 8 0.1014; princess 5 turn p95 6.4 > 5.0.
+      round 3, round 6.5, oval 7x5, pear 8x5 pass. A correct cast-in-place 5 mm solitaire is refused by this line alone.
+    effect: The commonest ring stops at sign-off; the agent spends part of the hour remeshing a sound head or gives up.
+    fix: Make heads.claw_head meet the bar at every listed size (finer mesh at source), not loosen the bar. Test every cut at 3-10 mm through detail_metrics.
+    minutes_saved: 5   # estimated
+    effort: S
+  - id: CS-08
+    severity: P1
+    state: CONFIRMED
+    title: A 14k white order is named and filed as nickel gold while its grams are computed as palladium gold.
+    where: engine/bench/checklist.py:54
+    evidence: |
+      Order.metal takes the first METALS key with the prefix: gold_14k_white_ni (12.61). weight.density('14k','white') = 14.5 (white_pd).
+      sign_off grams 3.829 g, manifest/3DM weight 3.33 g, castable True. engine_defaults gold_18k_white_pd: "the default white (nickel rules)"; vs.white_gold_nickel says the same.
+    effect: The customer is quoted 15 % off and the factory is told a nickel alloy that EU/UK skin-contact rules restrict.
+    fix: One function from (karat, colour) to metal key used by export, weight and spec sheet, palladium first. Test 14k white gives one key and one gram figure.
+    minutes_saved: 0
+    effort: S
+  - id: CS-09
+    severity: P2
+    state: CONFIRMED
+    title: The weight.claim check cannot fail on the agent's path, since the claim is computed from the very file it is checked against.
+    where: engine/bench/checklist.py:113
+    evidence: |
+      _delivered computes grams = volume of files['stl'] x density and passes it as Expected.grams; final_check recomputes the same.
+      weight.volume needs a builder volume, which sign_off never gives. CS-08's 15 % disagreement passed.
+    effect: No check ties the delivered weight to the quote, the order or the build.
+    fix: Compare against an independent figure (manifest metal weight, quoted grams from the Order, or the build's volume). Test CS-08's case fails.
+    minutes_saved: 0
+    effort: S
+  - id: CS-10
+    severity: P2
+    state: CONFIRMED
+    title: A 21k or 22k white or rose order, which the command line offers, crashes sign_off.
+    where: engine/bench/checklist.py:56
+    evidence: "Order.metal raises ValueError 'no 21k rose gold' for 21k/22k white and rose; weight.density silently answers the yellow density for the same orders."
+    effect: A customer choice ends in a traceback after the build.
+    fix: Refuse the combination when the order is taken (jeweller CLI choices per karat), or add sourced rows. Test each offered pair signs off or is refused at intake.
+    minutes_saved: 0
+    effort: S
+  - id: CS-11
+    severity: P2
+    state: CONFIRMED
+    title: The soft-gold warnings for 21k/22k are computed and then dropped by the agent's sign-off.
+    where: engine/bench/checklist.py:174
+    evidence: |
+      castability.analyse(karat=22) on a 1.0 mm band returns karat_warnings ['SOFT_KARAT'] with every check 'pass';
+      sign_off builds notes only from checks with verdict 'warn'. karat.py:10 and gold_production/README say it is printed on the spec sheet; only job.py (web) does.
+    effect: 22k shanks and prongs that bend are shipped with no word to the factory or customer.
+    fix: Add cast['karat_warnings'] texts to notes and meta['warnings']. Test a 22k thin band carries the warning on sign_off.json.
+    minutes_saved: 0
+    effort: S
+  - id: CS-12
+    severity: P2
+    state: TRACED
+    title: Castability, the CAD quality gate and the machine table judge the mesh in memory, not the STL that was written.
+    where: engine/bench/checklist.py:153
+    evidence: "castability.analyse(metal.triangles), _quality(metal), machines.table(metal) run beside export; export.clean_for_stl may seal pinches and change up to 1 % of volume (export.py:239, :698). Only final_check reads the files."
+    effect: A change made by the export (rod or cut) is graded by part of the checks only.
+    fix: Read files['stl'] once and give that mesh to the three analyses (costs waiting for export, about 0.6-5 s on small meshes, 63 s at 848k faces). Test with an export that alters a thin spot.
+    minutes_saved: 0
+    effort: S
+  - id: CS-13
+    severity: P2
+    state: CONFIRMED
+    title: A perfectly flat 0.2 mm plate is refused as a lumpy surface.
+    where: engine/detail_metrics.py:363
+    evidence: "Box 12x12x0.2 pendant: failing = 'surface: lumpy surface: surface_noise_um 76.82 um vs bar 20'. The 0.26 and 0.4 boxes pass."
+    effect: A thin sheet is refused for a false reason, and the agent is sent to smooth a surface that is already flat.
+    fix: Keep surface-noise samples from reaching the opposite face (radius under the local thickness). Test the flat 0.2 box reads noise near 0.
+    minutes_saved: 0
+    effort: S
+  - id: CS-14
+    severity: P2
+    state: TRACED
+    title: Cavities the engine hollows itself still get 0.8 mm vents although the knowledge base decided two of at least 2.0 mm.
+    where: engine/lighten.py:100
+    evidence: "RULES vent_d 0.8, used at :726; metals_casting/README.md 'For cavities the engine creates, use vents >= 2.0 mm x 2. 0.8 was our number'. Open since audit 2026-12-21 NOTESB-06."
+    effect: Lightened links can hold resin or investment, and no check notices (CS-02).
+    fix: vent_d 2.0; leave the cavity solid or open-backed where it does not fit. Test every hollow_vented result has vent_d >= 2.0.
+    minutes_saved: 0
+    effort: S
+  - id: CS-15
+    severity: P3
+    state: CONFIRMED
+    title: Two printer limits cite rows for another machine or configuration.
+    where: knowledge/expert/gold_production/printer_profiles.yaml
+    evidence: "dws_029mkiii_hr xy 20 / layer 10 cite printer.dws_xfab3500.xy/.layer (XFAB; xy row says 10) although its note says it is not an XFAB; asiga_pro4k xy 65 also cites printer.asiga_pro4k.jewelry (62 um, another build volume). The other ids exist and all 10 densities equal their rows."
+    effect: A pixel warning rests on the wrong source; small.
+    fix: Cite printer.table.* rows only for these two; validate.py refuses a row whose printer id differs from the profile's.
+    minutes_saved: 0
+    effort: S
+  - id: CS-16
+    severity: P3
+    state: CONFIRMED
+    title: Sign-off takes about 20-35 s on ordinary rings and about 70 s at 848k faces, so it is not what threatens the hour.
+    where: engine/bench/checklist.py:150
+    evidence: |
+      Band 20 s (castability 9.1, quality 7.2, machines 4.0; export 0.6, final_check 0.2). Solitaire 53k faces 24 s (9.9/8.4/5.2; 5.1+1.8).
+      Pave 17k faces 34 s (17.0/10.1/6.3). 848k faces: export 62.7 beside castability 16.4 + quality 11.2 + machines 12.4; final_check 28.7.
+    effect: Three analyses run one after another; running them side by side saves 10-18 s a sign-off.
+    fix: Run quality and machines beside castability where memory allows. Time test on the band.
+    minutes_saved: 0.3   # estimated from the measured stages
+    effort: S
+  - id: FIX27-FLOW
+    severity: P1
+    state: fixed
+    title: The hot-spot feeder count moved with the piece's position, so a sound 3.6 mm disc was refused at some turns.
+    where: engine/castability.py medial_class
+    evidence: >
+      Disc pendant at 0, 7, 23, 90 degrees and grid shifts: 7, 18 (FAIL), 15, 6, 14, 13 feeders (limit 16). The lump/bar
+      factor switched hard at e1 = max(0.5, t) while the window stops at 2 mm. Now it blends over 0.75..1.25 of the
+      threshold: 3, 2, 2, 2, 2, 2. The limit is unchanged.
+      Do not test this by offsetting vertices along their normals: the step folds every face shorter than a few times
+      itself (13,877 flipped faces on the designer's 91.stl at 0.005 mm), so the count of a proven file read 26.
+    effect: A right piece could be refused.
+    fix: engine/test_flow_steady.py (turns and grid shifts).
+    minutes_saved: 0
+    effort: S
+
+earlier:
+  CAD334-01: [partly, "engine/export.py:239 SEAL_MAX_REL and :698 bound the change; grading is still in memory (CS-12)"]
+  GEOM-01: [partly, "castability shank still +/-30 deg; engine/final_check.py band.width measures every angle on the agent path (probe lip_side refused)"]
+  JUDGE-02: [fixed, "engine/verify.py:336"]
+  ORCH-01: [fixed, "engine/verify.py:603 unplaced row fails; engine/test_verify.py:333 a seatless solitaire fails; the agent path has CS-03"]
+  ORCH-03: [fixed, "engine/verify.py:66, engine/final_check.py:291 (probe: crossing/loose bodies refused)"]
+  CAD334-15: [fixed, "engine/verify.py:538 cad_stone_seats"]
+  GEOM-02: [fixed, "engine/repair.py:330 check_kept; test_repair case 10"]
+  GEOM-05: [fixed, "engine/repair.py:141-189 _carries; test_repair case 9"]
+  GEOM-18: [fixed, "engine/export.py:66 AS_CAST_TEXT states no allowance"]
+  GEOM-19: [partly, "engine/bench/checklist.py:117 gate on read-back files; no finger-free size for other kinds (CS-01), no drain (CS-02)"]
+  ORCH-04: [fixed, "engine/export.py:1093 bodies = cast_bodies"]
+  ORCH-05: [fixed, "engine/verify.py:573 inlay_problems"]
+  ORCH-06: [fixed, "engine/verify.py:168-182 missing renders are Unverifiable"]
+  RENDER-05: [fixed, "engine/retry.py:649 _verify_then_render"]
+  SURFACE-15: [fixed, "engine/finish.py:828 PROTECTED_MOVE_MM, :1037"]
+  CADLIB-25: [fixed, "engine/finish.py:1032-1040 rung retried without the mirror"]
+  DOCS-04: [fixed, "engine/gem_weight.py:56; probe princess 5.5 = 1.01 ct, marquise 10x5 0.87"]
+  GEOM-06: [fixed, "engine/castability.py:326-366 placeholders only for designer_file; CLI default still designer_file"]
+  GEOM-07: [fixed, "engine/castability.py:400 overlapping shells are unioned"]
+  GEOM-09: [fixed, "engine/gem_weight.py:56 by material; probe cz princess 1.66 vs diamond 1.01"]
+  GEOM-13: [partly, "engine/verify.py:432 graded_mesh_is_delivered (web path); agent path CS-12"]
+  JUDGE-19: [partly, "engine/verify.py:523-528 still predicted band x 1.10"]
+  NOTESA-06: [partly, "engine/verify.py:381 seat shape still only for multi-part; final_check stones.seated now measures seating"]
+  NOTESB-06: [open, "engine/lighten.py:100 (CS-14)"]
+  ORCH-27: [partly, "as GEOM-13"]
+  ORCH-28: [fixed, "engine/verify.py:336 judged_sha256"]
+  RENDER-15: [fixed, "engine/verify.py:702-708 picture_problem sha256"]
+  GEOM-14: [open, "engine/castability.py:714-735 no tolerance band at the floor; not re-probed"]
+  GEOM-15: [fixed, "engine/castfix.py:165 verdict fail; test_castfix case 5"]
+  GEOM-16: [fixed, "engine/castability.py:1641 warns 'the shank was not graded'"]
+  GEOM-17: [fixed, "no DENSITY table left in engine/castability.py"]
+  JUDGE-23: [fixed, "engine/weight.py volume_mm3 excludes sealed voids"]
+  NOTESA-07: [fixed, "engine/export.py:194 warns when no destination"]
+  NOTESA-10: [partly, "engine/complex_seats.py:1034 still says 21.85"]
+  NOTESA-11: [open, "engine/shank.py:1552 resize_two_bore has no caller but test_shank_figures.py:75"]
+  WEB-29: [fixed, "engine/shank.py:42 UK_C0 = 37.5"]
+status:
+  CS-01: [fixed, 28087dc9, "engine/bench/test_sign_off_complete.py test_a_hung_piece_with_no_ordered_size_is_not_signed_off"]
+  CS-02: [fixed, cddda431, "engine/test_final_check.py test_a_hollow_with_no_way_out_for_a_2mm_probe"]
+  CS-03: [fixed, 48327b8, "on fix-23, not on this branch: engine/test_bench_stone_plan.py (stone_plan refuses floating or too-deep set-after stones, in mm)"]
+  CS-04: [fixed, 4e81bfc7, "engine/bench/test_sign_off_complete.py test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed"]
+  CS-05: [fixed, 3a65d077, "engine/bench/test_sign_off_written.py test_a_wall_under_what_a_casting_service_takes_is_noted (a note; the 0.18 fail floor is kept)"]
+  CS-06: [fixed, 23fbe16a, "engine/bench/test_sign_off_written.py test_a_slit_inside_one_casting_that_metal_would_fill_is_noted (a note, not a refusal)"]
+  CS-07: [open, "moved to slice 05 by the lead (engine/cad/heads.py, quality.py)", 60]
+  CS-08: [fixed, 234a118d, "engine/bench/test_sign_off_complete.py test_the_alloy_filed_is_the_alloy_weighed"]
+  CS-09: [fixed, 73b5cc8d, "engine/bench/test_sign_off_written.py test_the_weight_the_files_state_is_checked_against_the_stl"]
+  CS-10: [fixed, 959ba1bf, "engine/bench/test_sign_off_written.py test_a_gold_nobody_makes_is_refused_when_the_order_is_taken"]
+  CS-11: [fixed, 3a65d077, "engine/bench/test_sign_off_complete.py test_soft_gold_is_told_to_the_factory"]
+  CS-12: [fixed, 4a158164, "engine/bench/test_sign_off_complete.py test_castability_is_judged_on_the_written_file_not_the_built_mesh"]
+  CS-13: [fixed, 99f515de, "engine/bench/test_sign_off_written.py test_a_flat_thin_sheet_is_not_called_lumpy"]
+  CS-14: [fixed, 647d0594, "engine/test_lighten.py test_engine_vents_are_2mm_or_the_back_is_open (sculpt.py changed too, its own tests green)"]
+  CS-15: [fixed, 46ce760b, "tools/test_knowledge_all.py check_printers (validate.py refuses another machine's row unless the note names it, and an xy_um outside its row); d3324b98 had removed the two citations"]
+  CS-16: [open, "handed to fix-23; sign-off now also runs the analyses after the export, so it is slower than audited", 40]
+# AFTER THE MERGE of group 7 (engine/bench/standard.py): checklist.sign_off takes the reading's elements and adds
+# bench.standard.sign_off_lines(metal, elements) to its notes, never to failing. Written on claude/master-e-designer-standard
+# (a1ac6a05); not added here because the import would break this branch.

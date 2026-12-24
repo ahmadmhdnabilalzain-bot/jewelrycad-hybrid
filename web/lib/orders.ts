@@ -1,22 +1,35 @@
 // What the customer can do with a design, step by step. Each action checks where the job is and changes it in one go.
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { startStage } from "./engine";
+import { MAX_RETRIES, startStage } from "./engine";
 import { Refusal } from "./http";
 import { closeCheckout } from "./payments";
 import { isStale } from "./jobs";
 import { canEmail, parseEmail, sendMail } from "./mail";
+import { offeredKinds } from "./kinds";
 import { parseSize, sizeKind, sizeWanted } from "./sizes";
+import { IMAGE_TYPES } from "./images";
 import { createJob, deleteJob, refOf, saveFile, updateJob } from "./store";
 import {
-  GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS,
+  GOLD_COLOURS, KARATS, WEIGHT_VERSIONS,
   type Analysis, type GoldColour, type Job, type Karat, type MainSize, type PieceType, type WeightVersion,
 } from "./types";
 
 export const MAX_CHANGE_ROUNDS = 5;
-export const MAX_RETRIES = 3;
 
 export type Photo = { name: string; type: string; data: Buffer };
+
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // the browser shrinks photos to ≤ 2048 px before upload
+
+/** The photo of an upload form, checked. `name` is without its extension. */
+export async function photoIn(form: FormData, name: string): Promise<Photo> {
+  const photo = form.get("photo");
+  if (!(photo instanceof File) || photo.size === 0) throw new Refusal("Please choose a photo.", 400);
+  const ext = IMAGE_TYPES[photo.type];
+  if (!ext) throw new Refusal("Please use a JPG, PNG or WebP photo.", 400);
+  if (photo.size > MAX_PHOTO_BYTES) throw new Refusal("That photo is too large. Please use one under 4 MB.", 413);
+  return { name: `${name}.${ext}`, type: photo.type, data: Buffer.from(await photo.arrayBuffer()) };
+}
 
 export async function startDesign(client: string, photo: Photo, piece: PieceType, size: MainSize): Promise<Job> {
   const id = randomUUID();
@@ -71,9 +84,10 @@ export function choose(job: Job, body: Record<string, unknown>): Promise<Job> {
       j.size = size;
     } else if (sizeKind(piece) === "none") j.size = { kind: "none" };
     j.piece_type = piece; // what they saw and ordered
+    // an address given before stays when the field is left empty on a second round of choices
     const email = canEmail() ? parseEmail(body.email) : undefined;
     if (email === null) throw new Refusal("That email address doesn't look right.", 400);
-    j.email = email;
+    j.email = email ?? j.email;
     j.choices = {
       karat, weight_version, gold_colour, stone_type: stones.length ? String(body.stone_type) : null,
       variations: Boolean(body.variations), variation_id: null,
@@ -84,7 +98,7 @@ export function choose(job: Job, body: Record<string, unknown>): Promise<Job> {
 
 /** "That's not what it is": read the photo again, this time told what the piece is. */
 export function correctPiece(job: Job, piece: unknown): Promise<Job> {
-  const known = PIECE_TYPES.filter((p): p is Analysis["piece_type"] => p !== "auto");
+  const known = offeredKinds().filter((p): p is Analysis["piece_type"] => p !== "auto");
   return startStage(job.ref, (j) => {
     if (j.status !== "choose") throw new Refusal("This can't be changed right now.");
     const right = oneOf(piece, known, "Please choose what kind of piece it is.");
@@ -149,5 +163,27 @@ export function retry(job: Job): Promise<Job> {
       throw new Refusal(j.status === "finalizing" ? "Your design is being finalized." : "This design is still being worked on.");
     countRetry(j);
     return j.stage;
+  });
+}
+
+/**
+ * A clearer photo for the same design. The reading came from the old one, so the photo is read again; size, piece
+ * and choices stay. It counts as one of the retries.
+ */
+export async function newPhoto(job: Job, form: FormData): Promise<Job> {
+  const check = (j: Job) => {
+    if (j.status !== "needs_attention") throw new Refusal("This design isn't waiting for a new photo.");
+    if (j.retries >= MAX_RETRIES) throw new Refusal("We've tried a few photos now. Please start again with another photo.", 429);
+  };
+  check(job); // before anything is stored
+  const photo = await photoIn(form, `photo_${randomUUID().slice(0, 8)}`);
+  const stored = await saveFile(job.ref, "upload", photo.name, photo.data, photo.type);
+  return startStage(job.ref, (j) => {
+    check(j);
+    j.retries += 1;
+    j.photo = photo.name;
+    j.files[photo.name] = stored;
+    j.analysis = j.variations = j.build = j.previous_build = undefined;
+    return "analyze";
   });
 }

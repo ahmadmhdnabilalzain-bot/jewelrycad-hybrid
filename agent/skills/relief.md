@@ -45,7 +45,8 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    **A refusal lists every fault it could see before building** (chart, field, levels, strokes; dish sizes in `dished`):
    fix all the lines, then rebuild. A further one may still follow, where a fault hid it or only the built solid shows it
    (bodies cut apart or standing clear).
-8. **Casting:** `floors(motif)` lists what may not cast. The photo decides; what stays goes into NOTES.
+8. **Casting:** `plaque` and `laid` print every `relief, may not cast:` line (`floors(motif)`). The photo decides; what stays
+   goes into NOTES.
 
    | | Raised stroke | Groove |
    |---|---|---|
@@ -67,6 +68,19 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    solution used for silver; the workshop chooses its own (practice, low confidence): write what must look black, not how.
    On a ground that carries ruling or lettering, blacken only the narrow grooves, never the whole floor: it then reads as a
    smooth black panel and the lines on it are lost.
+
+## A name or a word: `bench.words`
+
+Letters of a language are never traced by hand: the font sets them (joined Arabic, accents), at castable strokes.
+
+```python
+word = words.Words('Sara', 'engraved', height=3.0, chart=Flat(9.8), at=(0, 0))    # or 'raised'; font 'naskh' or 'script'
+metal = words.lay(metal, word)           # refuses a letter too small to cast, or metal too thin to hold it
+words.problems(metal, (word,), ordered='Sara')                                    # [] : read back from the solid
+```
+
+`height` is that of a capital H: read it off the enlarged photo. `chart` is the metal's own face (`Flat`, or `Finger` for a
+word round a band). Cut the finger hole after it. A monogram or a drawn emblem is not a word: build it as strokes, above.
 
 ## Engraved signs from a photo: `bench.rectify`
 

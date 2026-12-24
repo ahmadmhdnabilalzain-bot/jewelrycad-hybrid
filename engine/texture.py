@@ -1316,7 +1316,8 @@ def apply_signet(mesh: trimesh.Trimesh, spec, up=(0.0, 0.0, 1.0), protect=None):
     out = SD.apply(mesh, [st])
     rep = {"layers": [{k: v for k, v in ly.items() if k != "rings"} for ly in rep["layers"]],
            "notes": rep.get("notes", []), "plate_p5_mm": rep.get("plate_p5_mm"), "face": face.to_json(),
-           "flattened": flatten, "watertight": bool(out.is_watertight)}
+           "flattened": flatten, "watertight": bool(out.is_watertight),
+           **({"verdict": rep["verdict"]} if "verdict" in rep else {})}      # a refused layer: not a pass (SF-04)
     for ly, src in zip(rep["layers"], layers):
         if "scroll" in src:
             ly["scroll"] = src["scroll"]
@@ -1446,15 +1447,18 @@ def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, p
     out, rep = apply_layers(mesh, layers, ring=ring, chart=chart, protect=protect, bore_r=bore)
     rep.pop("finish_map", None)
     rep.pop("finish_map_input", None)
+    if hand := sorted({ly["kind"].removeprefix("hand_") for ly in layers if ly["kind"].startswith("hand_")}):
+        rep["why"] = f"texture in the photo, not built: {', '.join(hand)} is left to be chased by hand"
+    done = "warn" if hand else "pass"
     if out is mesh:   # finishes and hand-chasing only: notes for the spec sheet, the geometry untouched
-        return mesh, {"verdict": "pass", **rep}
+        return mesh, {"verdict": done, **rep}
     if not keeps_solid(mesh, out):
         return mesh, {"verdict": "warn", "kept": "input (the textured mesh is not a valid solid)", **rep}
     share = rep.get("front_share")
     if share is not None and share < FRONT_MIN:
-        return out, {"verdict": "fail", "why": f"texture covers {share:.0%} of the visible front "
-                                               f"(under {FRONT_MIN:.0%})", **rep}
-    return out, {"verdict": "pass", **rep}
+        return out, {**rep, "verdict": "fail", "why": f"texture covers {share:.0%} of the visible front "
+                                                      f"(under {FRONT_MIN:.0%})"}
+    return out, {"verdict": done, **rep}
 
 
 def bangle_chart(mesh: trimesh.Trimesh) -> BandChart:

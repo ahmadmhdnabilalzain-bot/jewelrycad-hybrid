@@ -38,11 +38,19 @@ def manifest() -> dict:
 
 def fetch(folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
+    assets: dict = {}  # release -> {asset name: id}; the REST API, because `gh release` asks GraphQL
     for pid, e in manifest().items():
         if (folder / f"{pid}.glb").exists():
             continue
-        subprocess.run(["gh", "release", "download", e["release"], "-R", REPO, "-p", e["asset"], "-O",
-                        str(folder / f"{pid}.glb")], check=True)
+        if e["release"] not in assets:
+            got = subprocess.run(["gh", "api", f"repos/{REPO}/releases/tags/{e['release']}"], check=True,
+                                 capture_output=True, text=True).stdout
+            assets[e["release"]] = {a["name"]: a["id"] for a in json.loads(got)["assets"]}
+        part = folder / f"{pid}.part"
+        with open(part, "wb") as sink:
+            subprocess.run(["gh", "api", "-H", "Accept: application/octet-stream",
+                            f"repos/{REPO}/releases/assets/{assets[e['release']][e['asset']]}"], check=True, stdout=sink)
+        part.rename(folder / f"{pid}.glb")
         print("fetched", pid, flush=True)
 
 
@@ -83,9 +91,10 @@ def picture(sketch, body, path: Path, title: str) -> None:
     img.save(path, quality=85)
 
 
-def check_stl(path: Path, bodies: int) -> dict:
+def check_stl(path: Path, bodies: int, placed, stones=()) -> dict:
     """The delivered file read back: closed, no pinch edge (engine/export.py), the named number of bodies,
-    castability."""
+    castability, and the job's blemish gate against the placed sketch (cad.freeform_blemish)."""
+    from cad import freeform_blemish
     import castability
     import export
     import trimesh
@@ -97,8 +106,9 @@ def check_stl(path: Path, bodies: int) -> dict:
     found = len(solid.decompose()) if solid is not None else 0
     rep, _ = castability.analyse(path, max_points=1_200_000)
     checks = {k: {"verdict": v["verdict"], "reasons": v.get("reasons", [])[:3]} for k, v in rep["checks"].items()}
+    blemish = freeform_blemish.check(mesh, placed, stones)
     return {"closed": closed, "pinch_edges": pinches, "bodies_read": found, "bodies_wanted": bodies, "castability": rep["verdict"],
-            "checks": checks, "ok": closed and not pinches and found == bodies}
+            "checks": checks, "blemish": blemish, "ok": closed and not pinches and found == bodies and blemish["pass"]}
 
 
 def run_one(pid: str, folder: Path, out: Path) -> None:
@@ -116,12 +126,14 @@ def run_one(pid: str, folder: Path, out: Path) -> None:
         rec["build_peak_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)
         stl = out / f"{pid}.stl"
         result.mesh.export(stl)
+        placed, stones = result.placed, [s.to_export() for s in result.stones]
         del result                             # the checks read the file: the build's meshes (GBs) are not needed
         gc.collect()
-        rec["stl"] = check_stl(stl, request.bodies)
-        placed, _ = FF.place_sketch(sketch, request)
+        t_gate = time.time()
+        rec["stl"] = check_stl(stl, request.bodies, placed, stones)
+        rec["gate_s"] = round(time.time() - t_gate, 1)
         picture(placed, trimesh.load(str(stl), force="mesh"), out / f"{pid}.jpg", pid)
-        rec["status"] = "solid" if rec["stl"]["ok"] else "bad_file"
+        rec["status"] = "solid" if rec["stl"]["ok"] else "refused"
     except Exception as e:  # noqa: BLE001 - the bench records every stop; nothing is hidden
         rec["status"] = "stop"
         rec["error"] = f"{type(e).__name__}: {e}"

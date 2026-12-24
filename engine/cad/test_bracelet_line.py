@@ -7,9 +7,11 @@ import json
 import sys
 import time
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
@@ -20,11 +22,13 @@ import design_spec as D  # noqa: E402
 import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
 from cad import plan  # noqa: E402
+from cad import quality  # noqa: E402
 from cad.bracelets import check, line, seat  # noqa: E402
 
 READINGS = ENGINE.parent / "analysis" / "understanding"
 CURL_DEG = 25.0  # a closed bracelet of 15 links turns 24 deg per joint; the longest pitch here needs less
 SHORT_MM = 62.0  # a few links: every rule but the count
+build = lru_cache(maxsize=None)(K.build)  # one build per design; no test changes a built piece
 
 
 def read(file: str, key: str, length: float | None = None, karat: int = 18) -> K.Design:
@@ -49,7 +53,7 @@ def checks_the_readings(full: bool):
             for length in (None, 165.0, 200.0):
                 t0 = time.monotonic()
                 design = read(file, key, length)
-                piece = K.build(design)
+                piece = build(design)
                 built = time.monotonic() - t0
                 assert abs(piece.size_mm - (length or 179.0)) < 1e-6, (key, length, piece.size_mm)
                 shapes = [s.shape for s in piece.stones]
@@ -72,11 +76,12 @@ def seats_every_stone():
                tennis("round", 4, 4, 22), tennis("emerald", 5, 3.75, 14),
                replace(read("readings.json", "glbr0013"), order=K.Order(length_mm=SHORT_MM + 10))]
     for design in designs:
-        piece = K.build(design)
+        piece = build(design)
         report = K.verify(piece, design)
         assert check.link_failures(piece) == [], check.link_failures(piece)
+        metal = piece.metal()
         for stone in piece.stones:
-            inside = (seat.gem_solid(stone) ^ piece.metal()).volume()
+            inside = (seat.gem_solid(stone) ^ metal).volume()
             assert inside < 1e-3, f"{stone.name} at x = {stone.position[0]:.1f}: {inside:.4f} mm3 inside metal"
         print(f"  {design.kind} {design.karat}k {design.gems[0].shape} {design.gems[0].length}: {report}", flush=True)
 
@@ -84,7 +89,7 @@ def seats_every_stone():
 def links_curl():
     """Each link turns CURL_DEG round its hinge, towards the wrist, without touching its neighbour."""
     for design in (tennis("princess", 5, 5), tennis("round", 2.5, 2.5), read("readings.json", "glbr0013", 80.0)):
-        piece = K.build(design)
+        piece = build(design)
         for i in range(len(piece.parts) - 1):
             a, b, pin = piece.parts[i][1], piece.parts[i + 1][1], piece.solid(f"pin_{i:02d}")
             bb = pin.bounding_box()
@@ -100,7 +105,7 @@ def prints_fine():
     detail edge 0.167 mm and turn 14.5 deg, GLBR-0013 0.14 and 18), and an STL with no face of no area and no pinch."""
     for name, design in (("tennis", read("readings.json", "glbr0031", SHORT_MM)),
                          ("line", read("readings_r2.json", "glbr0013", 200.0))):
-        piece = K.build(design)
+        piece = build(design)
         solid = m3d.Manifold.batch_boolean([m for _, m in piece.parts], m3d.OpType.Add)
         mesh = seats.manifold_to_trimesh(solid.refine_to_length(plan.MAX_EDGE_MM))
         grade = detail_metrics.printer_ready(detail_metrics.measure(mesh))
@@ -121,7 +126,7 @@ def loose_joints(piece: K.Piece, pins: dict) -> list:
 
 def needs_its_joint():
     """SURFACE-01: neighbours hold by their hinge alone; without the pin, or with one that has no heads, they fail."""
-    piece = K.build(tennis("princess", 5, 5))
+    piece = build(tennis("princess", 5, 5))
     joints = len(piece.parts) - 1
     pins = {n: m for n, m in piece.hardware if n.startswith("pin")}
     assert loose_joints(piece, pins) == [], loose_joints(piece, pins)
@@ -137,6 +142,34 @@ def needs_its_joint():
     assert sum(b.startswith("holds: pin_") for b in bad) == joints, f"pins with no heads were accepted: {bad}"
 
 
+def box_clasp_is_built_when_read():
+    """WN-03: a box clasp and safety catch read in the photo are cast and latch; no lobster stands in for them."""
+    design = read("readings.json", "glbr0031")
+    assert {"clasp.box", "safety_catch"} <= design.findings, design.findings
+    piece = build(design)
+    items = [b["item"] for b in piece.bought]
+    assert not {"lobster clasp", "jump ring"} & set(items), items
+    assert any(i.startswith("safety catch") for i in items) and [n for n, _ in piece.hardware].count("safety") == 1, items
+    assert not any("safety" in x for x in design.unbuilt), design.unbuilt
+    assert abs(piece.size_mm - 179.0) < 1e-6, piece.size_mm
+    first, last = piece.parts[0][1], piece.parts[-1][1].translate([-piece.size_mm, 0, 0])
+    assert J.escape_offset(last, first, tilts=False) is None, "the clasp lets go of the tongue"
+    assert J.check.overlap(last, first) < 1e-4, "box and tongue collide when closed"
+    assert metal_failures(piece) == [], metal_failures(piece)
+    K.verify(piece, design)
+    assert [b["item"] for b in build(replace(design, findings=frozenset())).bought].count("lobster clasp") == 1
+
+
+def finds_the_metal_within_reach():
+    """quality.within stops its search at the reach, and answers as a full search of every distance does."""
+    rng = np.random.default_rng(1)
+    surface, points = rng.random((2000, 3)), rng.random((3000, 3)) * 1.4 - 0.2
+    nearest = np.linalg.norm(points[:, None] - surface[None], axis=2).min(axis=1)
+    for reach in (0.02, 0.06, 0.3):
+        near = quality.within(surface, points, reach)
+        assert np.array_equal(near, nearest <= reach) and 0 < near.sum() < len(points), (reach, near.sum())
+
+
 def refuses_what_it_cannot_build():
     good = tennis("round", 4, 4)
     for design, word in ((replace(good, gems=()), "at least one stone"), (replace(good, kind="curb"), "curb"),
@@ -150,8 +183,10 @@ def refuses_what_it_cannot_build():
 
 
 def main():
+    finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
     needs_its_joint()
+    box_clasp_is_built_when_read()
     links_curl()
     prints_fine()
     checks_the_readings("--full" in sys.argv)

@@ -14,6 +14,7 @@ export function ReportProblem({ job }: { job: PublicJob }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState((job.field_reports?.length ?? 0) > 0);
+  const ring = (job.analysis?.piece_type ?? job.piece_type) === "ring";
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -61,7 +62,7 @@ export function ReportProblem({ job }: { job: PublicJob }) {
         <label className="label" htmlFor="report-part">Where on the piece? (optional)</label>
         <select id="report-part" value={part} onChange={(e) => setPart(e.target.value)}>
           <option value="">Not sure</option>
-          {REPORT_PARTS.map((p) => (
+          {REPORT_PARTS.filter((p) => ring || p !== "shank").map((p) => (
             <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>
           ))}
         </select>

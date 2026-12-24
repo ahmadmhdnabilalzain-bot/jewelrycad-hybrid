@@ -112,6 +112,22 @@ run("analyze", {"piece_type": "pendant", "size": {"kind": "none"}}, gate_method=
 C.live_reader = kept
 assert Reader.notes == ["the piece is a pendant"], Reader.notes
 
+# a paid reading is booked as soon as it is bought: the next run of the design reads it there and asks nobody
+Reader.notes = []
+kept, C.live_reader = C.live_reader, Reader
+ASK = {"piece_type": "pendant", "size": {"kind": "none"}}
+first, *_ = run("analyze", ASK, gate_method="classical")
+booked = APP.booked[-1]
+assert list(booked) == ["ledger.json"] and len(Reader.notes) == 1, booked
+APP.offer("analyze", PHOTO, ASK, records=booked)
+work = Path(tempfile.mkdtemp(dir=TMP))
+os.environ["ENGINE_DEV_PARAMS"] = json.dumps({"gate_method": "classical"})
+C.run_stage(C.App(APP.order["run_id"], APP.url, APP.secret, work, waits=NO_WAIT), work)
+assert len(Reader.notes) == 1, "the reading was bought twice"
+assert APP.reports[-1]["result"]["spec"] == first["result"]["spec"]
+C.live_reader = kept
+print("analyze: a reading is bought once")
+
 # 2. a blurred photo: the one allowed decline, before any reading
 t, got, r, _ = run("analyze", {"size": RING}, photo=BLURRY, dev=READ, gate_method="classical")
 assert t["status"] == "needs_attention" and t["message"] and t["result"]["needs_attention"]["photo"] is True, t
@@ -438,6 +454,34 @@ with C.Progress(app, every=0.02, heartbeat=0.1) as progress:
     time.sleep(0.2)
 assert APP.reports[-1]["step"] == C.OTHER_STEP and C.HEARTBEAT_S < 45 * 60 / 3
 
+# an agent's job has no step reports: its first hand-over is what says the piece is being checked
+app = C.App(APP.offer("build", PHOTO, BUILD), APP.url, APP.secret)
+with C.Progress(app, every=0.02, heartbeat=0.1) as progress:
+    progress.step("Designing your piece", 0.1, "building")
+    progress.watch(TMP / "agent")
+    (TMP / "agent" / "handover" / "try_1").mkdir(parents=True)
+    time.sleep(0.3)
+assert APP.reports[0]["stage"] == "building", APP.reports
+assert APP.reports[-1] == {"status": "running", "step": "Checking the piece", "progress": 0.5, "stage": "checks"}, APP.reports
+
+# a machine may be lost before it says goodbye: after a turn the agent paid for, its job folder goes to the app
+app = C.App(APP.offer("build", PHOTO, BUILD), APP.url, APP.secret)
+lost = Path(tempfile.mkdtemp(dir=TMP))
+job = lost / "build" / "agent"
+job.mkdir(parents=True)
+with C.Progress(app, every=0.02, heartbeat=60, save_every=0) as progress:
+    progress.step("Designing your piece", 0.1, "building")
+    progress.watch(job, lost)
+    for turns in (1, 2):
+        (job / "state.json").write_text(json.dumps({"turns": turns}))
+        time.sleep(0.4)
+saved = [b["files"][0]["name"] for b in APP.reports if b.get("files")]
+assert saved == ["work-1.zip", "work-2.zip"], APP.reports
+(lost / "next").mkdir()
+(lost / "work-2.zip").write_bytes(APP.files["work-2.zip"])
+C.saved_work.restore("build", lost / "next", lost / "work-2.zip", {})
+assert json.loads((lost / "next" / "build" / "agent" / "state.json").read_text()) == {"turns": 2}
+
 # 11. a large file goes up in parts
 APP.offer("build", PHOTO, BUILD)
 APP.multipart, big = True, os.urandom(2500)
@@ -483,12 +527,21 @@ for step in job["steps"]:
     assert "upload-artifact" not in text and "gh release" not in text, step
     assert "secrets." not in text or "engine/contract.py" in step["run"], step
 longest = next(s for s in job["steps"] if "contract.py run" in s.get("run", ""))
-# WEB-13: the engine ends itself (the hour, the last pictures, the upload) before the workflow cuts it off
+# the founder's ceiling is three hours, and the agent's own limit is that one, not a second figure
+from jeweller.loop import Limits  # noqa: E402
+assert D.LIMIT_SECONDS == 3 * 3600 == Limits.minutes * 60
+# WEB-13: the engine ends itself (the design time, the last pictures, the upload) before the workflow cuts it off
 assert 0 <= longest["timeout-minutes"] * 60 - (D.LIMIT_SECONDS + D.PICTURES_SECONDS + D.UPLOAD_SECONDS) <= 15 * 60
 assert longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits)
-assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the hour begins before the install
+assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the clock begins before the install
 assert longest["env"]["TRIPO_CACHE"] == "off"  # a customer's mesh never goes to the public cache
 assert longest["env"]["JOB_RENDER_VISION"] == "anthropic"  # JUDGE-09
+# JB-07: with the agent on, the runner has its sandbox before the stage runs, and lets it have the memory it asks for
+steps = job["steps"]
+walls = next(s for s in steps if "bubblewrap" in s.get("run", ""))
+assert steps.index(walls) < steps.index(longest) and "ENGINE_AGENT_BUILD == 'on'" in walls["if"], walls
+from jeweller import workshop  # noqa: E402
+assert f'= on ]; then ulimit -v {workshop.MEMORY_GB * 2**20};' in longest["run"], longest["run"]
 
 APP.server.shutdown()
 print("test_contract: all checks passed")

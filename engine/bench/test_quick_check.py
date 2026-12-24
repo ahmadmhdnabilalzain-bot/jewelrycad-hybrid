@@ -28,7 +28,7 @@ def _box(size, at=(0, 0, 0)) -> m3d.Manifold:
 
 
 def _piece(metal: trimesh.Trimesh, centre, fills=(), findings=()) -> Piece:
-    order = checklist.Order('pendant', design='quick', bail=checklist.Bail(centre, 'Z', 1.0))
+    order = checklist.Order('pendant', design='quick', bail=checklist.Bail(centre, 'Z', 1.0), length_mm=15.7)
     return Piece(metal=metal, stones=[], order=order, camera=None, photo_stones=[], fills=tuple(fills),
                  findings=tuple(findings))
 
@@ -145,6 +145,17 @@ def test_a_fill_on_a_chain_of_bought_parts_is_not_called_loose():
     piece = _piece(mesh(metal), (0, 0, 0), fills, chain)
     assert finish.fill_problems(piece.metal, piece.fills, piece.findings) == []
     assert quick_check.buried_or_loose(piece) == []
+
+
+def test_an_empty_bought_part_is_refused_by_name():
+    metal, at = _sound()
+    nothing = trimesh.Trimesh(np.zeros((0, 3)), np.zeros((0, 3), int))
+    try:
+        quick_check.Places(_piece(mesh(metal), at, findings=[('jump ring left', nothing)]))
+    except ValueError as said:
+        assert 'bought part jump ring left: empty mesh' in str(said), said
+    else:
+        raise AssertionError('an empty bought part passed')
 
 
 def test_the_command_runs_a_build_and_says_what_it_leaves_out():

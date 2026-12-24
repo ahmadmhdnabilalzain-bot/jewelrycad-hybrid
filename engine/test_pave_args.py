@@ -9,6 +9,8 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import complex_seats
+import judge  # noqa: E402
+import seat_detect  # noqa: E402
 import surface_pave as sp
 
 
@@ -19,6 +21,22 @@ def test_plate_under_reaches_through_thick_metal() -> None:
     st = SimpleNamespace(stone_d=1.2, meta={'seat_frames': [seat], 'hole_d': 0.5})
     assert np.isnan(complex_seats.plate_under(block, st)).all(), 'the 4 mm default finds no end of the metal'
     assert (complex_seats.plate_under(block, st, reach=20.0) > 4.0).all()
+
+
+def test_a_failed_bore_search_is_not_swallowed() -> None:
+    """Audit SP-11: "no bore" lets pavé anywhere, so a fault in the search must not read as it."""
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("bore search broke")
+
+    real, judge.find_bore = judge.find_bore, broken
+    try:
+        seat_detect.bore_facing(None, SimpleNamespace(P=np.zeros((10, 3)), N=np.zeros((10, 3))))
+    except RuntimeError as e:
+        assert "bore search" in str(e)
+    else:
+        raise AssertionError("a failed bore search was read as no bore")
+    finally:
+        judge.find_bore = real
 
 
 def test_surface_pave_passes_the_lean_bar_to_the_normals() -> None:

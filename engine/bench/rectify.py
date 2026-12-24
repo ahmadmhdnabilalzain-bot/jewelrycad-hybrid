@@ -25,6 +25,7 @@ import shapely
 from PIL import Image, ImageDraw
 from shapely.geometry import LineString, MultiLineString, Polygon
 from skimage import measure
+import preprocess
 
 from . import heights, judging, relief, trace
 
@@ -180,7 +181,7 @@ class FlatPicture:
 
 def flatten(photo, face: Face, px_per_mm: float = PX_PER_MM) -> FlatPicture:
     """The photo as seen square on to the face."""
-    image = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    image = preprocess.open_photo(photo)
     ends = face.photo_px([(a, b) for a in face.s for b in face.v])
     if (ends < 0).any() or (ends > np.array(image.size) - 1).any():
         raise ValueError(f'the face runs out of the photo {image.size}: its corners are at {ends.round(1).tolist()}')
@@ -353,7 +354,7 @@ def record_sign(path, name: str, answer: str, *, date: str, round: int | None = 
         raise ValueError(f'sign {name}: one graded line is expected, this answer has {len(read["elements"])}')
     seen = read['elements'][0]
     row = {'sign': name, 'date': date, 'round': round, 'grade': seen['grade'], 'reads_as': seen['element'],
-           'photo': seen['photo'], 'build': seen['build'], 'worst': read['worst'], 'same_sign': read['same_piece']}
+           'photo': seen['photo'], 'build': seen['build'], 'worst': read['worst'], 'same_sign': seen['grade'] in ('SAME', 'WEAK')}
     path = Path(path)
     rows = json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
     path.write_text(json.dumps([*rows, row], indent=1, ensure_ascii=False) + '\n', encoding='utf-8')

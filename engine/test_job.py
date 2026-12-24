@@ -50,6 +50,7 @@ _s.loader.exec_module(REAL_PRE)
 
 
 REAL_REC, REAL_CAST = (importlib.import_module(m) for m in ('recommend', 'castability'))
+importlib.import_module('bench.pave')  # the gate before export is real: loaded here, before castability is faked
 
 
 def install_fakes():
@@ -148,7 +149,7 @@ def install_fakes():
                                                                'thin_area_mm2': {'below_fail': 0.0}}}}, None
 
     sys.modules.update({
-        'preprocess': fake('preprocess', preprocess=preprocess, release_models=lambda: None),
+        'preprocess': fake('preprocess', preprocess=preprocess, open_photo=REAL_PRE.open_photo, release_models=lambda: None),
         'photo_gate': fake('photo_gate', check_many=check_many),
         'understand': fake('understand', understand=understand, AnthropicProvider=None),
         'recommend': fake('recommend', recommend=recommend, snap_stone=REAL_REC.snap_stone),
@@ -188,7 +189,7 @@ def check_report(d):
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'photo_detail', 'recommend', 'stone_options', 'image_to_3d', 'repair',
                      'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'finish', 'texture',
-                     'lighten', 'castfix', 'castability', 'render', 'export', 'judge'], names
+                     'lighten', 'castfix', 'castability', 'export', 'render', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -203,8 +204,13 @@ with tempfile.TemporaryDirectory() as tmp:
     tri.export(glb)
 
     # 1. a reused GLB, US 7, 18k, lightest, CZ: the full job, no credits
+    drawn, real_render = [], job.step_render
+    job.step_render = lambda mesh, *a, **k: drawn.append(mesh) or real_render(mesh, *a, **k)
     d = job.run_job(ph, 7, 18, 'lightest', 'cz', tmp / 'job1', glb=glb, spec_key='T1',
                     generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
+    job.step_render = real_render
+    written = trimesh.load(next(d.glob('*.stl')), force='mesh')  # what the customer gets, to the last float32
+    assert len(drawn) == 1 and np.array_equal(drawn[0].triangles, written.triangles), 'drawn from memory, not the STL'
     r, s = check_report(d)
     assert r['status'] == 'partial', r['status']  # the render step is a marked stub
     assert s['render']['status'] == 'stub' and 'STUB' in s['render']['report']['stub']
@@ -404,7 +410,9 @@ assert len(job._manifold(gal_mesh).decompose()) == 1
 assert seats.girdle_level('cabochon', 6.0) == 0.0
 assert seats.girdle_level('oval', 6.0) > seats.fancy_girdle_height('oval', 6.0) > 0
 assert seats.girdle_level('round', 6.0) > seats.girdle_height(6.0)
-assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('round', 6.0)
+assert job._level(seats.girdle_level, 'kite', 6.0) == seats.girdle_level('round', 6.0)  # no kite seat: round
+assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('trillion', 6.0)  # it has one (SP-05): 0.51, not a round's 0.76
+assert abs(seats.pavilion_depth('trillion', 6.0) / 6.0 - 0.27) < 0.001  # total 0.40 W, cut_proportions.csv tr_depth_kd
 
 print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')
