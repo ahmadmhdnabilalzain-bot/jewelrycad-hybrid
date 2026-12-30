@@ -993,7 +993,8 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 
 # --- Beads ----------------------------------------------------------------------------------------
 
-BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
+BEAD_HOLD = 0.064  # mm a bead must reach over a stone's girdle to hold it: past the 0.06 cad.quality.stone_checks asks, so that
+                   # no hold hangs on the sampling; at 0.066 a tight dome loses stones, at 0.07 beads sink one
 BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
 HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
 

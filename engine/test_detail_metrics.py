@@ -230,4 +230,29 @@ ico = _split(trimesh.creation.icosphere(subdivisions=0, radius=5), 4)
 [r] = [r for r in quality.detail_check(ico)['rejects'] if 'faceting not proven' in r['what']]
 found = D.measure(ico)['faceting']
 assert (r['value'], r['bar']) == (found['n'], 0) and np.allclose(r['where'], found['places'][0]['at'], atol=0.05), r
+# A seat's creases are the stone's own cut (the notch a pointed stone presses into its claw: flat planes 0.15 mm
+# wide turning 51, 55 and 51 deg), not a curve cut coarsely: told apart by the stone the builder declares
+import export                                                                            # noqa: E402
+import seats                                                                             # noqa: E402
+from cad.bracelets import seat                                                           # noqa: E402
+
+basket = seat.basket('pear', 6.4, 4.1)
+notched = seats.manifold_to_trimesh(basket.metal.refine_to_length(0.08))
+seen = D.measure(notched)['faceting']
+assert seen['n'] > 0, 'the notch is not there to judge'
+assert D.measure(notched, stones=[basket.stone])['faceting'] == {'n': 0, 'places': []}
+# ... and nothing else is excused. A stone elsewhere, the same stone 0.2 mm off its seat, or another stone: judged
+for wrong in (export.Stone('pear', (6.4, 4.1), (30, 0, 0), (0, 0, 1), 'prong', (1, 0, 0)),
+              export.Stone('pear', (6.4, 4.1), (0, 0, .2), (0, 0, 1), 'prong', (1, 0, 0)),
+              export.Stone('round', (4.0,), (0, 0, 0), (0, 0, 1), 'prong', (1, 0, 0))):
+    assert D.measure(notched, stones=[wrong])['faceting']['n'] == seen['n'], wrong
+# the planted coarse curves stand, with stones declared, inside them as well as beside them
+for name, mesh in (('icosahedron', _split(trimesh.creation.icosphere(subdivisions=0, radius=3), 4)),
+                   ('hex wire', trimesh.creation.cylinder(radius=1.0, height=10, sections=6))):
+    alone = D.measure(mesh)['faceting']
+    for stone in (basket.stone, export.Stone('princess', (4.0, 4.0), (0, 0, 0), (0, 0, 1), 'prong', (1, 0, 0))):
+        assert alone['n'] and D.measure(mesh, stones=[stone])['faceting'] == alone, (name, stone.shape)
+# ... and the gate passes its stones on: the seat's creases are not refused there either
+assert any(f.startswith('faceting') for f in quality.detail_check(notched)['failing'])
+assert not any(f.startswith('faceting') for f in quality.detail_check(notched, stones=[basket.stone])['failing'])
 print('detail_metrics ok')

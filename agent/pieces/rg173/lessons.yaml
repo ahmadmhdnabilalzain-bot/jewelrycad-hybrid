@@ -1,0 +1,21 @@
+- what: the swell of a wire into a round head left a flat stump beside it
+  seen: a square shoulder in the outline at both heads, in the first picture
+  cause: the wire's last sections are flat, while the head's wall curves away from them
+  cure: carry every point of the last sections on along the wire to the head's own round wall, and run 0.15 mm inside
+  proof: swell of 0.22 mm at three joints, the stumps gone and one closed body in the next build
+  element: shank.bypass
+  piece: rg173
+- what: the detail grade failed at the back of the band, where nothing was coarse
+  seen: turn p95 5.75 degrees over 5.0, placed in the middle of the wire
+  cause: the grade is read over the whole ring, and the facets of 12 small beads made it; the place it names is another
+  cure: beads in finer facets, 0.08 radians instead of 0.1; the band was left as it was
+  proof: the band alone reads 3.96 degrees and the heads 5.76
+  element: pave.bead_set
+  piece: rg173
+- what: small stones in a cluster showed black gaps between them
+  seen: the photo has a thin bright line of metal between neighbouring stones
+  cause: the seat is cut straight down to the seat plane, 0.13 mm under the girdles
+  cure: after the seats are cut, add a bed up to the girdles, with room for each stone's own shape taken out of it
+  proof: 0.058 mm between the stones now shows metal, and the stones still drop in with 0.02 mm of room
+  element: head.cluster
+  piece: rg173

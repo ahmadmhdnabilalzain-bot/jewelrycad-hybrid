@@ -108,7 +108,7 @@ def test_camera_and_bend():
     assert np.linalg.norm(pose.place(in_sketch(p)) - p, axis=1).max() < .15
     marks = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -3, 14], [0, -4.5, 12.5], [9.4, 1.2, 0], [-9.4, 1.2, 0], [0, 1.2, -9.4], [0, 0, -10.6]])
     cam, miss = C.find_camera(marks, CAM.project(marks)[0], (1000, 1400))
-    assert miss.max() < .02 and np.degrees(np.arccos(cam.towards_viewer @ CAM.towards_viewer)) < 1, miss
+    assert miss.max() < .02 and np.degrees(np.arccos(min(cam.towards_viewer @ CAM.towards_viewer, 1.0))) < 1, miss
     ears, still = marks[:2], np.vstack([marks[4:], [[0, 0, 9]]])
     aim = CAM.project(ears)[0] + [20, -8]
     bent = C.bend(s, pose, CAM, in_sketch(ears), aim, in_sketch(still))
