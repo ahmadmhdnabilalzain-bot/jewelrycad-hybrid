@@ -8,6 +8,24 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
+## Newest state: the night of 30 December (read this first)
+
+The founder stays on this account (#121): whatever below speaks of "the new account" no longer applies. They approved sub sessions, Runpod and
+reasonable spending for the work; spent that night so far: **$0**. Still only with their own yes: merging into `main`, publishing brand build files,
+deleting releases, closing their old pull requests.
+
+- **Merged tonight:** merge-a (surfaces, camera: a click moved by less than a pixel no longer turns the head, limit 0.5 deg; several photos of one
+  piece), merge-c 2 and 3 (surface and free shank tools), pool-1, pool-2 (108 collected questions, 86 open), findings (165 rows: 142 fixed, 12 partly,
+  7 open, 2 founder, 2 at the switch; 3 of 20 "fixed" rows tried again had broken, so all others are being tried again), `facets.thin` for `simplify(0.0004)`.
+- **Judged by three blind readers:** N6 earrings 3 of 3 yes, same piece and luxury level (open: one 0.37 mm edge, the stone's seat measured, rebuild on the
+  final tip). N5 2 of 3 (chain, claws). rg154 same piece, only the post feet left. rg193 same piece; web as one sheet, claws, points, band.
+  met446732 bangle same piece from above; muzzles and heads. Griffin's form: five points left before metal. Ram: small round.
+- **Known reds:** test_handed_over now and then (the lighter ring of rg230's example near the 5 deg surface limit; findings session);
+  test_jeweller, test_nonring_job_earring and test_nonring_job_cuff over the 25 minutes on GitHub, and with them test_ci_shards (reds session).
+- **Checks that did not exist and are being built** (session "checks", branch claude/night-checks): a setter's reach in mm, a hinge really opened,
+  pieces cast in parts and joined, stray ends and lumps, bead floors for 21k and 22k.
+- One page per session of the night: `handover/night/`; branches `claude/night-*`.
+
 ## 0. The first hour on the new account
 
 1. Check out branch `claude/eloquent-mccarthy-i5h0l3` (tip and test state: section 3). If the new session was given a branch of its own, start
