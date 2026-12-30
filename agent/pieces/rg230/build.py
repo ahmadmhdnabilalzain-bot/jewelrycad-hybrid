@@ -5,7 +5,6 @@
 `build(photo)` is the contract every agent/pieces/<id>/build.py follows (engine/bench/piece.py). How each number was read
 stands in NOTES.md: the camera from the band's own outline, each wire's middle from both of its edges on the photo.
 """
-from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
