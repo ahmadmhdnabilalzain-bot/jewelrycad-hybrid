@@ -34,6 +34,7 @@ everything:                    # said for every piece
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/link_cameras.py
+    - engine/bench/several_cameras.py  # several photos: how well each camera is held
     - engine/bench/twin_depth.py
     - engine/bench/twin_form.py
     - engine/bench/twin_match.py
