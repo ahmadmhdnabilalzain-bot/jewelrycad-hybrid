@@ -186,7 +186,7 @@ decisions:
     when: the file carries a seat or bore
     for: [stones]
     page: 'agent/skills/stones.md'
-    answer: "Setter cuts the seat: draw the cutter under the stone, 98 % of the girdle for flush seats and pilot holes, 95 % in a channel (about 0.05 to 0.15 mm under on 1.5 to 3 mm); claws overlap the girdle 0.15 and the model seat cuts no deeper than 25 % of the claw. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
+    answer: "Claw seat the setter cuts: model it at 100 % of the girdle; claws overlap 0.15 and the model notch cuts no deeper than 25 % of the claw. Cutter sizes for other cuts, not claw seats: pilot holes and divots 98 %, flush (gypsy) azure cutter 100 %, channel cutter 95 % (rounds) or 98 % (princess, baguette), shared-prong channel 110 %. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); engine/seats.py and its tests seat cast-in-place stones at +0.03; no code holds it"
     agrees: []
@@ -318,9 +318,20 @@ decisions:
     when: two parts, wires or walls of one casting stand near each other
     for: [every]
     page: 'analysis/CONVENTIONS.md'
-    answer: "Draw a gap 0.3 mm or wider, or close it (overlap the parts by 0.15 or more). Under 0.2 it surely fills; an opening through metal wants 0.4-0.5. Interlocked rings cast in place 0.3 or more. A wider gap is needed where a polishing thread must pass"
+    answer: "0.3 mm or wider, or overlap 0.15; under 0.2 it fills; openings 0.4-0.5; plait wires 0.4; more for a polishing thread"
     grade: A
     basis: designer files (CONVENTIONS §7, gaps under 0.3 closed or opened; one file at 0.038 would fuse); Morris & Watson 0.2 and Shapeways 0.3 agree on the range
     agrees:
       - {at: 'bench.break_through:FILLS_MM', value: 0.2}
     supersedes: [AL001]
+
+  sprue_on_a_ring:
+    question: How thick must the sprue be and where on a ring?
+    when: a ring is sent to casting
+    for: [ring]
+    page: 'knowledge/expert/design_vocabulary/designer_questions.csv'
+    answer: "Attach it at the thickest section, with a cross section of 70 to 150 percent of that joint; hollow a heavy top from the finger side so one sprue at the bottom feeds it. Ask the caster"
+    grade: C
+    basis: "Ganoksin – sprue system design (https://www.ganoksin.com/article/sprue-system-design/); opened 30 December; rules of thumb, ask the caster; no code holds it"
+    agrees: []
+    supersedes: [DQ-024]
