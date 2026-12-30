@@ -235,9 +235,9 @@ def _decided(page: Page, reading: Reading) -> None:
     """The answers already decided for the questions this piece raises (knowledge/decisions/). They never give way."""
     names, plain = _raised(reading)
     page.head('## Decided', 'decided')
-    page.add('A proven row (grade A or B) is not chosen again. A row "our choice (not proven)" is used unless the photo or '
-             'a measurement says otherwise; then write in applied.yaml `file#key: did: what; measured: with what`.')
-    page.add('(file#key: knowledge/decisions/<file>.yaml, where each row names the page with its reasons)')
+    page.add('Grade A or B is not chosen again; "our choice (not proven)" holds unless the photo or a measurement says '
+             'otherwise, then write in applied.yaml `file#key: did: what; measured: with what`.')
+    page.add('(file = knowledge/decisions/<file>.yaml)')
     raised = []                                              # (rank, key, file, row): the piece's own elements first
     said_of = ' '.join(f'{e.name} {e.technique} {e.words}' for e in reading.elements).lower()
     for key, (path, row) in know.decisions().items():
