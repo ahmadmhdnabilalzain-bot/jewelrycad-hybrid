@@ -2,6 +2,7 @@
 
     loft(rings)                       a closed solid through rings of corresponding points (bench.coil)
     sweep(points, d, closed=False)    a smooth round wire along a path (cad.pendants)
+    spline(points, step, closed)      a smooth line through points, to sweep along (below)
     ring_solid(inner_d, wire, axis)   a round-wire ring, a jump ring (joints.rings)
     bar / ball / ring                 round bars through points, balls and rings of bars (below)
     only_body(solid, name)            keep the one casting, raise on loose metal (below)
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+from scipy.interpolate import CubicSpline
 
 from bench.coil import loft
 # under the smallest thing anyone sets (a 0.3 mm bead holds 0.014 mm3): a boolean's sliver, not metal somebody drew
@@ -42,6 +44,20 @@ def ring(centre, radius: float, wire: float, normal: str, seg: int = SEG) -> lis
     c, s, o = radius * np.cos(t), radius * np.sin(t), np.zeros_like(t)
     local = np.c_[o, c, s] if normal == 'X' else np.c_[c, s, o]
     return bar(local + np.asarray(centre, float), wire / 2)
+
+
+def spline(points: np.ndarray, step: float, closed: bool = False) -> np.ndarray:
+    """A smooth line through the points, resampled every `step` mm."""
+    p = np.vstack([points, points[:1]]) if closed else np.asarray(points, float)
+    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1) ** .5)]
+    fine = CubicSpline(u, p, bc_type='periodic' if closed else 'natural')(np.linspace(0, u[-1], 40 * len(p)))
+    return resampled(fine, step)[:-1 if closed else None]
+
+
+def resampled(line: np.ndarray, step: float) -> np.ndarray:
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    at = np.linspace(0, s[-1], max(4, int(np.ceil(s[-1] / step)) + 1))
+    return np.stack([np.interp(at, s, line[:, k]) for k in range(line.shape[1])], 1)
 
 
 def joined(parts) -> m3d.Manifold:
