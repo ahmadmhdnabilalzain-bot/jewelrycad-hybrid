@@ -65,6 +65,7 @@ FLOOR = 10.88                                   # one even floor of metal betwee
 
 CENTRE_PX = (1092.5, 1118.5)                    # photo px: the middle stone's centre,
 PETAL_PX = [(1062.5, 995), (1189, 1029), (1221.5, 1145), (1127.5, 1232.5), (1001, 1197.5), (968.5, 1080)]   # and the six
+SLOPE_FOOT = 1.70                                  # where the metal behind the outer beads reaches that floor
 STONE = 1.15                                    # 121.5 px across at 107 px/mm = 1.13: the trade's 1.15
 FLOWER_Y = -0.07                                # the flower sits 0.10 left of the cup's middle; this far down it still clears
                                                 # the rim, and the stones come 0.18 lower into the cup for the same photo
@@ -73,7 +74,8 @@ BED = 0.0                                       # the bed comes up to the girdle
 BED_FIT = 0.02                                  # and stands this far off them (on the diameter)
 SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches the pavilion and leaves a metal sliver
 INNER_BEAD, INNER_R = 0.40, 0.70                # beads round the middle stone: 0.37 on the photo, 0.40 the least in 18k
-OUTER_BEAD, OUTER_R = 0.46, 1.48                # beads in the notches: 0.42 at 1.53 on the photo, where it hardly holds
+OUTER_BEAD, OUTER_R = 0.50, 1.46                # beads in the notches: 0.42 at 1.53 on the photo, where they do not hold: a stone may be
+                                                # bare of metal over its girdle on 150 degrees at most (cad.quality.STONE). Here 149; 0.46 at 1.48: 166
 BEAD_H = 0.42                                   # over the seat: low and tight on the stones; 0.55 stood 7 px too low on the photo's
                                                 # chart, which is too tall
 BEAD_FINE = 0.08                                # radians a facet: coarser domes fail the detail grade, or are taken for nicks
@@ -254,12 +256,10 @@ def pave(cam, hollow_top: float) -> tuple[seats.Setting, m3d.Manifold, m3d.Manif
     top = girdle_z - BED
     bed = sum((m3d.Manifold.cylinder(top - seat_z + 0.05, (STONE + SCALLOP) / 2, (STONE + SCALLOP) / 2, FACETS)
                .translate((float(px), float(py + CUP_Y), seat_z - 0.05)) for px, py in places), m3d.Manifold())
-    for bx, by in around(OUTER_R, between) + middle:                  # behind each outer bead its metal falls to the floor
-        far = np.array([bx, by]) * (RIM_IN_R - 0.02) / np.hypot(bx, by)
-        r = OUTER_BEAD / 2 - 0.01
-        tail = [m3d.Manifold.cylinder(top - FLOOR + 0.2, r, r, 64).translate((float(bx), float(by + CUP_Y), FLOOR - 0.2)),
-                m3d.Manifold.cylinder(0.2, r, r, 64).translate((float(far[0]), float(far[1] + CUP_Y), FLOOR - 0.2))]
-        bed += m3d.Manifold.batch_hull(tail)
+    # behind the outer beads the metal falls in one slope to the floor, so none stands as a free pin. The slope ends
+    # short of the rim: run up to it, it leaves a V of 0.10 mm there that four of ten printers cannot draw
+    slope = turned([(0, FLOOR - 0.2), (RIM_IN_R + 0.02, FLOOR - 0.2), (RIM_IN_R + 0.02, FLOOR), (SLOPE_FOOT, FLOOR), (OUTER_R + 0.02, top), (0, top)], 0.0, CUP_Y)
+    bed += slope
     room = seats.stone_cutter(STONE, 0.3, seats.RULES['hole_ratio'], BED_FIT)
     for f in frames:
         bed -= seats.place(seats.cq_to_manifold(room), f)

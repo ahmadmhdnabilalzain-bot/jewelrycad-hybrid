@@ -3,7 +3,7 @@
 ## State
 - **rg154**: the judges' points mended (NOTES 13, 14 says what is not); to be cast in TWO parts, or the row cannot be set (NOTES 9); signed in both weights, 1.638 g and 1.535 g, nothing failing, printers and casters 10/10. Outline 0.967 metal, 0.977 with stones; `stones_compare` 8 of 8. NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg`. `python tools/sign_record.py sign rg154` (3 min).
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
-- **rg173**: the judge's eight points mended (NOTES 4 to 7), but the cluster itself could not go lower at the photo's angle; signed in both weights, 1.279 g and 1.188 g, nothing failing, printers and casters 10/10. Outline 0.950 metal, 0.955 with stones. NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg`. `python tools/sign_record.py sign rg173` (4 min).
+- **rg173**: second round mended (NOTES 5 to 8): low beads with metal behind, broad saddle link, crisp left joint, slimmer arms; the right arm stays 7 to 14 % broader than the photo (casting floor). Signed in both weights, 1.267 g and 1.173 g, nothing failing, printers and casters 10/10. Outline 0.954 metal, 0.959 with stones. NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg`. `python tools/sign_record.py sign rg173` (4 min).
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -47,3 +47,4 @@
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
 | rg154 and rg173: the judge's 14 points (12 builds, 7 sign-offs) | 20:14 | 21:25 |
 | rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
+| rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:20 |
