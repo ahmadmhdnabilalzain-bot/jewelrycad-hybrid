@@ -289,7 +289,7 @@ decisions:
     grade: C
     basis: size guides of makers and retailers (sizing_findings), some read as excerpts; they differ; no sourced child length
     agrees: []
-    supersedes: [bracelet_std_lengths, anklet_rio_len, anklet_allow, bracelet_allow_snug, bracelet_allow_comfort, bracelet_allow_general, bracelet_tennis_allow, bracelet_charm_allow]
+    supersedes: [bracelet_std_lengths, anklet_rio_len, anklet_allow]
 
   line_link_pitch:
     question: What pitch has a stone line bracelet link?

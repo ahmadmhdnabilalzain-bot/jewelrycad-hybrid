@@ -246,7 +246,7 @@ decisions:
 
   clasp_stays_back:
     question: "Why does the clasp slide to the front of a necklace?"
-    when: "the clasp walks round to the front when worn"
+    when: "the clasp walks round to the front when worn; how to stop it sliding forward"
     for: [necklace]
     page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
     answer: "A heavy clasp on a light chain walks to the front. Fit a smaller clasp or make the back run heavier; keep the centre of the front heavier than the back"

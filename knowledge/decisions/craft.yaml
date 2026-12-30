@@ -42,7 +42,7 @@ decisions:
 
   earring_weight:
     question: How many grams may one earring weigh?
-    when: any earring, above all a large or solid one
+    when: any earring, above all a large or solid one; too heavy for the earlobe
     for: [earring]
     page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
     answer: "One earring: 1-4 g all day, 5-7 g for a few hours, 8 g or more only briefly; over 7 g hollow or pierce it, and measure the model's volume times the alloy's density"
