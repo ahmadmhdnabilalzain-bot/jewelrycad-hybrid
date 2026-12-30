@@ -1,4 +1,4 @@
-"""A plain band gets its light version: the scoop whose facets turn too far for the printer is meshed once more, finer."""
+"""A plain band gets its light version: the scoop whose facets turn too far for the printer is made once more, smooth."""
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -31,10 +31,17 @@ def test_plain_bands_are_lightened_and_keep_the_printer_bar():
 
 def test_the_scoop_of_a_wide_thin_band_has_a_surface_the_printer_takes():
     """21.0 inside x 1.3: the shallow channel was refused for needle facets the level set left on a field with a kink at
-    every voxel plane. Judged on the first scoop, with no finer second pass to help."""
-    with patch.object(versions, "FINE_MAX_AREA_MM2", 0):
-        metal, how = versions.lighter_metal(band(21.0, 1.3))
+    every voxel plane. The second pass reads the field without the kink."""
+    metal, how = versions.lighter_metal(band(21.0, 1.3))
     assert metal is not None and how["saved_pct"] > 6, how
+    assert D.measure(metal)["turn_surface_deg"] <= D.PRINTER["turn_deg"]
+
+
+def test_a_deep_scoop_refused_by_the_printer_is_not_silently_swapped_for_a_shallow_one():
+    """14 inside, 8 wide, 2.4 thick: the deep scoop read 5.13 deg, the guard put the shallower 'recommended' one in its
+    place (15.7 % of 39 %) and the smooth second pass never ran."""
+    metal, how = versions.lighter_metal(band(14.0, 2.4, 8.0))
+    assert metal is not None and how["saved_pct"] > 35, how
     assert D.measure(metal)["turn_surface_deg"] <= D.PRINTER["turn_deg"]
 
 
@@ -64,12 +71,12 @@ def test_a_scoop_cut_too_deep_gives_no_light_version():
     assert metal is None and "0.50 mm of wall over the scoop" in why, why
 
 
-def test_a_piece_too_large_to_mesh_finer_says_why_it_has_no_light_version():
-    """The printer's refusal is planted (no plain band earns one now): under the area cap the scoop is meshed once more."""
-    piece, passes = band(17.35, 1.7), []
+def test_a_scoop_the_printer_refuses_twice_gives_no_light_version():
+    """The refusal is planted: the scoop is made once more with the smooth field, and that too must pass, or says why."""
+    passes = []
 
     def refused(mesh, _found):
-        passes.append(versions.lighten.RULES["level_set_frac"])
+        passes.append(versions.lighten.RULES["spline_field"])
         man = versions.lighten.as_manifold(mesh)
         note = {"passed": True, "note": "the scoop failed the printer bar: metal as built",
                 "rejected_printer": {"regressions": ["printer turn p95 7.7 deg > 5.0 (passed before)"]}}
@@ -78,12 +85,8 @@ def test_a_piece_too_large_to_mesh_finer_says_why_it_has_no_light_version():
 
     with patch.object(versions.lighten, "versions", lambda *a, **k: {}), \
             patch.object(versions.lighten, "printer_guard", refused):
-        with patch.object(versions, "FINE_MAX_AREA_MM2", 0):
-            metal, why = versions.lighter_metal(piece)
-        assert metal is None and "printer bar" in why and len(passes) == 1, (why, passes)
-        passes.clear()
-        metal, why = versions.lighter_metal(piece)
-    assert metal is None and passes == [versions.lighten.RULES["level_set_frac"], versions.FINE_CAVITY["level_set_frac"]]
+        metal, why = versions.lighter_metal(band(17.35, 1.7))
+    assert metal is None and "printer bar" in why and passes == [False, True], (why, passes)
 
 
 if __name__ == "__main__":

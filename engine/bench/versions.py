@@ -38,12 +38,9 @@ from .piece import Piece
 CARAT_G = 0.2
 KEEP_ROUNDS = 4            # what one lightening shows is kept at once; the next can only show what that uncovered
 SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
-# the scoop's surface meshed finer, used only when the normal one fails the printer's turn grade: level-set edge 0.4 x
-# pitch and no merging before the cut read 0.3-1.1 deg on plain bands that failed at 5.0-5.4
-FINE_CAVITY = {'level_set_frac': 0.4, 'simplify_mm': 0}
-# its memory grows with the surface (measured peak: 2.9 GB at 1000 mm2, 4.1 at 1250, 7.2 at 2240), so a larger piece keeps
-# the normal scoop and its refusal; a plain ring is 450-760 mm2. TODO: a finer pass for large pieces needs less memory
-FINE_MAX_AREA_MM2 = 1500
+# the second pass, only when the first scoop fails the printer's turn grade: the same cavity, its field read without the
+# kinks that leave needle facets (lighten._spline_voxels). Same mesh size, so no piece is too large for it
+SMOOTH_CAVITY = {'spline_field': True}
 SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the scoop
 MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
@@ -128,9 +125,10 @@ def _lightest(piece: Piece, field: lighten.Field) -> tuple:
 
     best = scoop()
     turned = (best.checks.get('rejected_printer') or {}).get('regressions') or []
-    if any(w.startswith('printer turn') for w in turned) and piece.metal.area <= FINE_MAX_AREA_MM2:
-        with patch.dict(lighten.RULES, FINE_CAVITY):
-            best = scoop()                                   # it too must pass, or no light version, with why
+    # refused outright, or the guard put the shallower 'recommended' scoop in its place
+    if any(w.startswith('printer turn') for w in turned) or '(printer bar)' in best.checks.get('note', ''):
+        with patch.dict(lighten.RULES, SMOOTH_CAVITY):
+            best = max(scoop(), best, key=lambda r: r.saved_frac)    # it too must pass, or the first answer stands
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
         rejected = list(best.checks.get('refused') or [])
         rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
