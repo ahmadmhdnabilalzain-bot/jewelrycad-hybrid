@@ -268,7 +268,7 @@ def cloth(job, a):
     fallen = mesh_object(got / k, tris, 'fallen')
     s = fallen.modifiers.new('t', 'SOLIDIFY')
     s.thickness, s.offset = job['thickness'], 0.0
-    return voxel(fallen, job['voxel'])
+    return voxel(mesh_object(*evaluated(fallen), 'cloth_solid'), job['voxel'])      # voxel() clears the modifiers
 
 
 def crossings(v, f) -> list:

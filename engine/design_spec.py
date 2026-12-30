@@ -99,6 +99,7 @@ def vocabulary() -> dict[str, frozenset]:
     findings = frozenset(k for k in tax["findings"] if k.startswith("finding."))
     return {
         "piece_type": frozenset(tax["piece_types"]),
+        "bench_kind": frozenset(tax["bench_kinds"]),  # named by a reading so that it is refused, never built here
         "profile": frozenset(k for k in tax["profiles"] if k.startswith("profile.")),
         "shank": frozenset(tax["shanks"]),
         "head": frozenset(tax["heads"]),
@@ -110,10 +111,23 @@ def vocabulary() -> dict[str, frozenset]:
     }
 
 
+# a second word for a type that is here already: read as its twin, so every builder knows it by one name
+TWINS = {"anklet.chain": "bracelet.anklet"}
+
+
+class BenchKind(RuntimeError):
+    """A kind only the bench path makes (taxonomy bench_kinds). Not a ValueError: a model is not asked again, since a
+    second answer could name a kind that does get built here."""
+
+
+def bench_only(piece_type: str) -> str:
+    return f"piece.type {piece_type}: the older path builds nothing for it, it goes to the bench path (the jeweller agent)"
+
+
 def piece_category(piece_type: str) -> str:
     """The category a type is ordered and built in. A brooch has none of its own: it goes as a pendant, as at the bench
     (bench.reading.ORDER_FAMILIES); its type keeps saying that it takes a pin and a catch and no bail."""
-    family = piece_type.split(".", 1)[0]
+    family = TWINS.get(piece_type, piece_type).split(".", 1)[0]
     return {"brooch": "pendant"}.get(family, family)
 
 
@@ -288,6 +302,7 @@ def from_dict(d: dict) -> DesignSpec:
     d = dict(d)
     d.pop("schema_version", None)
     piece = Piece(**d.pop("piece"))
+    piece.type = TWINS.get(piece.type, piece.type)
     view = View(**d.pop("view", {}) or {})
     stones = [StoneGroup(**g) for g in d.pop("stones", []) or []]
     shank = Shank(**d["shank"]) if d.get("shank") else None
@@ -321,7 +336,10 @@ def validate(spec: DesignSpec) -> list[str]:
 
     p = spec.piece
     check(p.category, CATEGORIES, "piece.category")
-    check(p.type, v["piece_type"], "piece.type")
+    if p.type in v["bench_kind"]:
+        e.append(bench_only(p.type))
+    else:
+        check(p.type, v["piece_type"], "piece.type")
     if p.type in v["piece_type"]:
         cat = piece_category(p.type)
         if cat != p.category and not (p.category == "necklace" and cat == "pendant"):
@@ -540,7 +558,7 @@ def json_schema() -> dict:
         "confidence": known("number"),
         "orientation": enum(ORIENTATIONS, True)})
     return obj({
-        "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
+        "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"] | v["bench_kind"]),
                       "subtypes": {"type": "array", "items": {"type": "string"}}}),
         "view": obj({"angle": enum(ANGLES), "copies": {"type": "integer"}, "photo_kind": enum(PHOTO_KINDS)}),
         "styles": {"type": "array", "items": enum(v["style"])},

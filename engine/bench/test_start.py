@@ -583,9 +583,11 @@ def test_small_stones_marked_on_the_photo_are_never_taken_for_the_finders():
     assert len(parts[0]['args']['stones']) == 3 and 'doubtful' not in parts[0]['read'], parts[0]
 
 
-def test_start_seats_nothing_from_a_doubtful_reading():
-    found = stones_on_photo.find_stones
-    stones_on_photo.find_stones = lambda photo, points: SimpleNamespace(pixels=[(280, 190), (300, 190), (320, 190)], seen_px=[8, 8, 8], why='x', doubt='', ask='')
+def test_start_seats_nothing_the_finder_would_read():
+    """An unmarked field is asked about, never read by the automatic finder: a call to it fails the draft."""
+    def finder(photo, points):
+        raise AssertionError('the draft called the automatic finder')
+    found, stones_on_photo.find_stones = stones_on_photo.find_stones, finder
     try:
         with tempfile.TemporaryDirectory() as tmp:
             folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
@@ -595,7 +597,7 @@ def test_start_seats_nothing_from_a_doubtful_reading():
                 {'name': 'gems', 'shape': 'stones', 'points': [[260, 170], [340, 170], [340, 210], [260, 210]]}]}))
             start.start(folder)
             said = (folder / 'start.md').read_text()
-            assert 'doubtful, mark by hand' in said and 'start.seated(' not in (folder / 'build.py').read_text(), said
+            assert 'gems: seen in the photo, not placed: not marked yet: mark them by hand' in said and 'start.seated(' not in (folder / 'build.py').read_text(), said
     finally:
         stones_on_photo.find_stones = found
 

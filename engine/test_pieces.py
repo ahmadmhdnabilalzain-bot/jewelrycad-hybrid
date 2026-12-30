@@ -14,6 +14,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).parent))
 import contract as C  # noqa: E402
 import design_spec as DS  # noqa: E402
+import handed_over as H  # noqa: E402
 import job as J  # noqa: E402
 import pieces  # noqa: E402
 import retry as R  # noqa: E402
@@ -195,6 +196,62 @@ def test_every_piece_is_repaired_for_casting():
     finally:
         J.non_ring_geometry = kept
     assert asked == [None] * 5, asked
+
+
+def test_every_word_of_the_vocabulary_has_a_builder():
+    """The two lists side by side: what a reading may say, and what something takes. An entry nobody takes was how
+    anklet, cufflinks and tie_bar stood in the vocabulary with no category (30 December)."""
+    from bench import reading as BR, start, vocabulary as BV
+    builders, v = J.module('cad.categories').BUILDERS, DS.vocabulary()
+    for kind in v['piece_type']:
+        category = DS.piece_category(kind)
+        piece = pieces.of_spec(NS(piece=NS(category=category, type=kind)))
+        assert category in builders, f'{kind}: no CAD builder for {category}'
+        assert (piece.name == 'anklet') == ('anklet' in kind), (kind, piece.name)
+        worked = H.order_of({'piece_type': piece.name}, None)['kind']
+        family = kind.split('.')[0]                                   # what the jeweller agent reads it as
+        assert family in BR.ORDER_FAMILIES[worked], f'{kind}: the bench refuses a {family} reading for a {worked} order'
+    for name in pieces.PIECES:
+        worked = H.order_of({'piece_type': name}, None)['kind']
+        assert worked in H.RENDER_KIND and worked in start.ASSUMED_MM and worked in BR.ORDER_FAMILIES, (name, worked)
+    for family in BV.families():
+        assert any(family in taken for taken in BR.ORDER_FAMILIES.values()), f'{family}: no order takes it'
+    assert all(order in H.RENDER_KIND for order in BR.ORDER_FAMILIES)
+
+
+def test_an_anklet_is_one_thing_whichever_word_names_it():
+    spec = U.parse_spec(reading('glbr0020', type='anklet.chain'))
+    assert spec.piece.type == 'bracelet.anklet' and pieces.of_spec(spec).name == 'anklet'
+    assert H.order_of({'piece_type': 'anklet'}, {'length_mm': 250.0}) == {
+        'karat': '18k', 'stone': 'cz', 'kind': 'bracelet', 'length_mm': 250.0}
+
+
+def test_what_the_older_path_cannot_build_goes_to_the_bench():
+    """Cufflinks and tie bars: the reader can name them, so it is never forced to call them something with a builder
+    (cufflinks as earrings would get ear posts), and the reading stops there, naming the bench path."""
+    v = DS.vocabulary()
+    offered = DS.json_schema()['properties']['piece']['properties']['type']['enum']
+    for kind in ('cufflinks.swivel', 'cufflinks.toggle', 'cufflinks.chain', 'cufflinks.fixed', 'tie_bar.clip'):
+        assert kind in v['bench_kind'] and kind not in v['piece_type'] and kind in offered, kind
+        for category in DS.CATEGORIES:
+            try:
+                U.parse_spec(reading('earring122', category=category, type=kind))
+            except DS.BenchKind as e:
+                assert 'bench path' in str(e) and kind in str(e), e
+            else:
+                raise AssertionError(f'{kind} was accepted as a {category}')
+    asked = []
+
+    def answer(**request):
+        asked.append(request)
+        block = NS(type='text', text=json.dumps(reading('earring122', type='cufflinks.swivel')))
+        return NS(stop_reason='end_turn', content=[block])
+    try:
+        U.model_answer.ask(answer, {}, lambda text: U.parse_spec(json.loads(text)), 'vision reader')
+    except DS.BenchKind:
+        assert len(asked) == 1, 'asked again: a second answer could name a kind that gets built'
+    else:
+        raise AssertionError('accepted')
 
 
 if __name__ == '__main__':
