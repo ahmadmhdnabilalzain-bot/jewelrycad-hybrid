@@ -7,12 +7,13 @@ stands in NOTES.md: the camera from the band's own outline, each wire's middle f
 """
 
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from PIL import Image
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
@@ -210,12 +211,19 @@ def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     return out
 
 
+def seen_by(photo) -> camera.Camera:
+    """The camera for the photo at the size it is given; CAMERA was read at 2212 px across."""
+    width, height = Image.open(photo).size
+    k = width / CAMERA.width
+    return replace(CAMERA, focal=CAMERA.focal * k, cx=CAMERA.cx * k, cy=CAMERA.cy * k, width=width, height=height)
+
+
 def build(photo, light: bool = False) -> Piece:
     """`light`: the same head and the same band seen from outside; the band is thinner towards the finger's back."""
     shank = Shank(.88, 1.08, .90, .88) if light else Shank(.90, 1.28, .97, 1.03)
     metal, gems, own = solid(shank)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
-    return Piece(metal, gems, order, CAMERA, [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
+    return Piece(metal, gems, order, seen_by(photo), [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
                  built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own))
 
 
