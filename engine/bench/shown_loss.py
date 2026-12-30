@@ -7,7 +7,8 @@
 Every ray of a view stops at the first thing it cannot pass. Where the lighter piece stops it more than DEPTH_MM further
 off (or nearer), or meets something else than metal, over at least AREA_MM2, a reader sees the change; that the ray first went
 through an openwork head or a hole makes no difference. What changed behind a grille is one patch, not one per hole (JOIN_MM).
-An edge that moved sideways by one ray, or a gap one ray wide in a skin, is no change, however deep it falls off behind it.
+Spots too small to be a patch are added up over the view, however far apart, where each is at least two rays both ways
+(0.1 mm, over what an eye tells apart): together AREA_MM2 of them is a loss. An edge that moved sideways by one ray, or a gap one ray wide in a skin, is no change, however deep it falls off behind it.
 
 Views: the photo's own camera with all it sees, the inside of a band too, for that picture is what the buyer compares. Then
 from far away along the piece's axes (frames: bench/__init__, cad/pendants, cad/bracelets), as it is worn:
@@ -19,13 +20,15 @@ shank one looks straight onto the inside of a wide head. It is the bore that lig
 The two earrings of a pair are worn apart, so each is looked at alone; the links of one chain or bangle are not (_worn).
 
 What stops a ray besides the metal: enamel, opaque stones (onyx, pearl, coral ..) and bought parts, for nothing shows through
-them. A transparent stone does NOT: a pale, tilted or step cut stone and the hole under its culet show what lies behind, so
-metal seen that way is kept. That costs a little gold and can never pass a hollow that shows.
+them. A transparent stone stops a ray only where it is proven to: the ray is traced through the cut stone (_returned) and is
+stopped when total internal reflection brings it out again above the girdle, towards the viewer. Where it can leave through a
+facet on the far side (a window, a tilted or shallow stone, the sides) the metal behind counts as seen and is kept.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+import numba as nb
 import numpy as np
 import trimesh
 from scipy import ndimage
@@ -51,6 +54,7 @@ BESIDE = [(y, x) for y in (-1, 0, 1) for x in (-1, 0, 1) if (y, x) != (0, 0)]   
 TIE_MM = 0.001            # enamel or a bought part flush with the metal: the metal is what one sees, in both versions
 FINGER_SIDES = 256
 FAR_MM = 1e5                      # a lens so far off that its rays run parallel
+BOUNCES = 8               # reflections followed inside a stone; a ray still inside then is taken to see through
 AXES = {'+Z': (0, 0, 1), '-X': (-1, 0, 0), '+X': (1, 0, 0), '-Y': (0, -1, 0), '+Y': (0, 1, 0)}
 UNDER = {'-Z': (0, 0, -1)}
 CLEAR_ENAMEL = 'enamel_clear_flux'        # the gold is seen through it (bench.finish)
@@ -76,6 +80,7 @@ class _Scene:
     """What one view looks at: metal, and what else stops a ray."""
     castings: list
     covers: list
+    glass: list                 # (cut stone, refractive index, girdle point, table normal) of every transparent stone
 
 
 @dataclass(frozen=True)
@@ -127,6 +132,68 @@ def _covers(piece: Piece) -> list[trimesh.Trimesh]:
     from .look import gems
     stones = gems([s for s in piece.stones if _opaque(s.material)])
     return [*stones, *(m for name, m in piece.fills if _opaque(name)), *(m for _, m in piece.findings)]
+
+
+def _glass(piece: Piece) -> list[tuple]:
+    """The stones that are not covers: each as cut, with what `_returned` needs."""
+    from .look import gems
+    clear = [s for s in piece.stones if not _opaque(s.material)]
+    return [(m, float(finish.material(s.material)['IOR']), np.asarray(s.position, float),
+             np.asarray(s.direction, float) / np.linalg.norm(s.direction)) for m, s in zip(gems(clear), clear)]
+
+
+@nb.njit(cache=True)
+def _hit(o, d, tris, skip):
+    """(distance, face) of the nearest triangle ahead on the ray, face -1 where there is none."""
+    best, face = np.inf, -1
+    for k in range(len(tris)):
+        if k == skip:
+            continue
+        a = tris[k, 0]
+        e1, e2 = tris[k, 1] - a, tris[k, 2] - a
+        h = np.cross(d, e2)
+        det = e1.dot(h)
+        if abs(det) < 1e-12:
+            continue
+        s = o - a
+        u = s.dot(h) / det
+        q = np.cross(s, e1)
+        v = d.dot(q) / det
+        t = e2.dot(q) / det
+        if u >= -1e-9 and v >= -1e-9 and u + v <= 1 + 1e-9 and 1e-7 < t < best:
+            best, face = t, k
+    return best, face
+
+
+@nb.njit(cache=True)
+def _returned(origins, dirs, tris, normals, n, girdle, up):
+    """True for every ray that total internal reflection sends back out of the stone above its girdle. normals: outward."""
+    out = np.zeros(len(dirs), np.bool_)
+    for i in range(len(dirs)):
+        view = dirs[i] / np.linalg.norm(dirs[i])
+        t, face = _hit(origins[i], view, tris, -1)
+        if face < 0:
+            continue
+        o = origins[i] + t * view
+        m = normals[face]
+        cos = -view.dot(m)
+        if cos <= 0:
+            continue
+        d = view / n + (cos / n - np.sqrt(1 - (1 - cos * cos) / (n * n))) * m
+        for _ in range(BOUNCES):
+            t, face = _hit(o, d, tris, face)
+            if face < 0:
+                break
+            o = o + t * d
+            m = normals[face]
+            cos = d.dot(m)
+            if n * n * (1 - cos * cos) >= 1:           # past the critical angle: all of it stays inside
+                d = d - 2 * cos * m
+                continue
+            leaving = n * d + (np.sqrt(1 - n * n * (1 - cos * cos)) - n * cos) * m
+            out[i] = leaving.dot(view) < 0 and (o - girdle).dot(up) >= 0
+            break
+    return out
 
 
 def _room(metal: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray) -> float:
@@ -210,6 +277,25 @@ def _seen(cam: Camera, scene: _Scene, window, floor: float) -> _Seen:
         first = new > near[here] + (0 if metal else TIE_MM) * near[here] ** 2
         near[here][first], casting[here][first] = new[first], i if metal else -1
         right[here][first], down[here][first] = _slopes(uvn, faces)[face[first]].T
+    for mesh, n, girdle, up in scene.glass:
+        x, y, w, h = _overlap(window, _window(cam, [mesh]))
+        if w <= 0 or h <= 0:
+            continue
+        px, depth = cam.project(mesh.vertices)
+        uvn, faces = np.column_stack([px, 1 / (cam.dist - depth)]), np.asarray(mesh.faces)
+        here = np.s_[y - window[1]:y - window[1] + h, x - window[0]:x - window[0] + w]
+        new, face = nearest_face(uvn, faces, x, y, w, h)
+        rows, cols = np.nonzero(new > near[here] + TIE_MM * near[here] ** 2)
+        if not len(rows):
+            continue
+        lens, rays = cam.rays(np.column_stack([cols + x + .5, rows + y + .5]))
+        hidden = _returned(np.broadcast_to(lens, rays.shape).astype(float).copy(), np.ascontiguousarray(rays, float),
+                           np.ascontiguousarray(mesh.triangles, float), np.ascontiguousarray(mesh.face_normals, float),
+                           n, girdle, up)
+        rows, cols = rows[hidden], cols[hidden]
+        near[here][rows, cols], casting[here][rows, cols] = new[rows, cols], -1
+        slope = _slopes(uvn, faces)[face[rows, cols]]
+        right[here][rows, cols], down[here][rows, cols] = slope[:, 0], slope[:, 1]
     return _Seen(near, right, down, _square(cam, window, near, right, down), casting)
 
 
@@ -260,7 +346,16 @@ def _patches(changed: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     parts = np.where(changed, joined, 0)
     area = np.bincount(parts.ravel(), minlength=n + 1) * STEP_MM ** 2
     area[0] = 0
-    return np.where(area[parts] >= AREA_MM2, parts, 0), area[area >= AREA_MM2]
+    if (area >= AREA_MM2).any():
+        return np.where(area[parts] >= AREA_MM2, parts, 0), area[area >= AREA_MM2]
+    # no patch by itself: the spots an eye resolves (two rays both ways) are added up, wherever they lie
+    spots = ndimage.binary_opening(changed, structure=np.ones((2, 2)))
+    parts = np.where(spots, joined, 0)
+    area = np.bincount(parts.ravel(), minlength=n + 1) * STEP_MM ** 2
+    area[0] = 0
+    if area.sum() < AREA_MM2:
+        return np.zeros(changed.shape, int), np.zeros(0)
+    return parts, area[area > 0]
 
 
 def _laid(piece: Piece) -> _Scene:
@@ -268,7 +363,8 @@ def _laid(piece: Piece) -> _Scene:
     castings = [piece.metal]
     if piece.poses:
         castings = [c.copy().apply_transform(p) for c, p in zip(_castings(piece.metal), piece.poses, strict=True)]
-    return _Scene(castings, _covers(as_photographed(piece)))
+    moved = as_photographed(piece)
+    return _Scene(castings, _covers(moved), _glass(moved))
 
 
 def _worn_together(castings: list, piece: Piece) -> np.ndarray:
@@ -286,10 +382,12 @@ def _worn(standard: Piece, lighter: Piece) -> list[tuple[_Scene, _Scene]]:
     castings = _castings(standard.metal)
     together, finger = _worn_together(castings, standard), _finger(standard)
 
-    def mine(meshes, group) -> list:
-        return [m for m in meshes if together[nearest_casting(castings, m.vertices)] == group]
-    return [tuple(_Scene(mine(metal, g), [*mine(covers, g), *finger]) for metal, covers in
-                  ((castings, _covers(standard)), (_castings(lighter.metal), _covers(lighter)))) for g in np.unique(together)]
+    def mine(things, group, mesh=lambda x: x) -> list:
+        return [x for x in things if together[nearest_casting(castings, mesh(x).vertices)] == group]
+    return [tuple(_Scene(mine(metal, g), [*mine(covers, g), *finger], mine(glass, g, lambda x: x[0]))
+                  for metal, covers, glass in ((castings, _covers(standard), _glass(standard)),
+                                               (_castings(lighter.metal), _covers(lighter), _glass(lighter))))
+            for g in np.unique(together)]
 
 
 def _compare(name: str, cam: Camera, standard: _Scene, lighter: _Scene, poses=()) -> Loss | None:

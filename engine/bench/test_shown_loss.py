@@ -153,7 +153,7 @@ def test_a_pendants_open_back_is_hidden_until_a_window_shows_it():
     assert metal.volume < piece.metal.volume and not seen_by(piece, metal)
 
 
-def test_enamel_and_opaque_stones_hide_what_a_clear_stone_shows():
+def test_enamel_opaque_stones_and_a_face_up_brilliant_hide_what_clear_enamel_shows():
     piece = pendant()
     lighter = cut(piece.metal, rod((0, 5, -1), (0, 5, 2), 1.4))
     lid = rod((0, 5, 2), (0, 5, 2.5), 1.5)
@@ -162,7 +162,16 @@ def test_enamel_and_opaque_stones_hide_what_a_clear_stone_shows():
     assert seen_by(replace(piece, findings=(('plate', lid),)), lighter) == set()
     assert seen_by(replace(piece, stones=[replace(stone, material='onyx')]), lighter) == set()
     assert seen_by(replace(piece, fills=(('enamel_clear_flux', lid),)), lighter) == {'photo', '+Z'}
-    assert seen_by(replace(piece, stones=[stone]), lighter) == {'photo', '+Z'}
+    assert seen_by(replace(piece, stones=[stone]), lighter) == set(), 'total internal reflection sends every ray back'
+
+
+def test_a_clear_stone_that_windows_still_shows_the_metal_behind_it():
+    """Tipped over, the same brilliant lets rays out through its pavilion; a step cut crystal does so even face up."""
+    piece = pendant()
+    lighter = cut(piece.metal, rod((0, 5, -1), (0, 5, 2), 1.4))
+    for stone in (export.Stone('round', (3.1,), (0, 5, 3.0), direction=(np.sin(.7), 0, np.cos(.7))),
+                  export.Stone('emerald', (3.4, 2.6), (0, 5, 3.0), material='rock_crystal')):
+        assert '+Z' in seen_by(replace(piece, stones=[stone]), lighter), stone
 
 
 def test_a_spot_too_small_or_too_shallow_is_no_loss():
@@ -255,7 +264,13 @@ def test_what_goes_behind_a_fine_grille_adds_up():
     narrow = Piece(cut(solid, *[box((.08, 12, 2), (x, 0, 4)) for x in steps + .02]), [], PENDANT, None, [])
     assert measured(narrow, cut(narrow.metal, below))['+Z'] > 12, 'a floor lost behind slits one ray wide'
     alone = Piece(cut(solid, *[box((.3, .3, 2), (x, 0, 4)) for x in (-4, 0, 4)]), [], PENDANT, None, [])
-    assert measured(alone, cut(alone.metal, below)) == {}, 'three far holes are not one patch'
+    (seen,) = [x for x in shown_loss.find(alone, replace(alone, metal=cut(alone.metal, below))) if x.view == '+Z']
+    assert seen.patches == 3 and np.isclose(seen.area_mm2, 3 * .09, rtol=.05), 'far spots add up: ' + str(seen.report())
+    one = Piece(cut(solid, box((.3, .3, 2), (0, 0, 4))), [], PENDANT, None, [])
+    assert measured(one, cut(one.metal, below)) == {}, 'one such spot alone is under the limit'
+    specks = Piece(cut(solid, *[box((.04, .04, 2), (x + .011, y + .013, 4)) for x in steps[::2] for y in steps[::2]]),
+                   [], PENDANT, None, [])
+    assert measured(specks, cut(specks.metal, below)) == {}, 'what one ray alone meets is under what an eye tells apart'
 
 
 def test_each_earring_of_a_pair_is_looked_at_alone():

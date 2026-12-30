@@ -93,7 +93,7 @@ def test_the_reading_brings_the_designers_notes_and_changes_nothing_else(tmp):
 
 def test_the_lighter_version_is_told_the_designers_notes_too(tmp):
     lattice = [{'name': 'openwork.lattice', 'technique': 'openwork.lattice'}]
-    heavy, light = band(10.5, 4.0), band(10.3, 4.0)
+    heavy, light = band(10.5, 4.0), band(10.45, 4.0)     # 0.05: a thinner band that does not show
     light_rep, reason = versions.lightweight(heavy, {'castable': True, 'grams': 99.0}, tmp, lighter=light, elements=lattice)
     assert light_rep and any(n.startswith('standard: ') for n in light_rep['notes']), (light_rep, reason)
 

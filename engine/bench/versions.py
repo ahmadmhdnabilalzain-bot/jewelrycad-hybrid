@@ -120,9 +120,9 @@ def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
     return float(trimesh.proximity.closest_point(seen, new)[1].min())
 
 
-def _lightest(piece: Piece, field: lighten.Field, category: str | None) -> tuple:
+def _lightest(piece: Piece, field: lighten.Field) -> tuple:
     """(metal, how) or (None, why nothing comes out) of one lightening."""
-    o = piece.order
+    o, category = piece.order, shown_loss.category(piece.order)
     def scoop():
         return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, field_=field))['lightest']
 
@@ -147,10 +147,9 @@ def _lightest(piece: Piece, field: lighten.Field, category: str | None) -> tuple
 
 def lighter_metal(piece: Piece) -> tuple:
     """(metal, how) or (None, why no lighter version is safe). Metal that a view would see go is kept, round by round."""
-    category = shown_loss.category(piece.order)
-    field, kept = lighten.prepare(piece.metal, category), []
+    field, kept = lighten.prepare(piece.metal, shown_loss.category(piece.order)), []
     for _ in range(KEEP_ROUNDS):
-        metal, how = _lightest(piece, field, category)
+        metal, how = _lightest(piece, field)
         if metal is None:
             return None, how if not kept else f'{how}, once the metal that would be seen to go is kept ({kept[-1]["seen"]})'
         seen = shown_loss.find(piece, replace(piece, metal=metal))
