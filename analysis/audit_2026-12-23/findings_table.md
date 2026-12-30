@@ -19,7 +19,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | CS-02 | P0 | fixed | 8e89bc2e | test_final_check.py test_a_hollow_with_no_way_out_for_a_2mm_probe | yes | claude/audit-04-castable |  |
 | CS-03 | P0 | fixed | 69cdbdb3 | test_bench_stone_plan.py | yes | claude/audit-04-castable |  |
 | FF-01 | P0 | fixed | 63dff5b7 | cad/test_freeform_piece.py::test_only_what_was_measured_is_claimed_as_built; cad/test_pendant_build.py::test_a_figure_that_is_not_the_sketchs_shape_is_refused | yes | claude/audit-06-cad-freeform |  |
-| FF-02 | P0 | fixed | e7fe2060 | cad/test_freeform_piece.py::test_a_non_ring_general_body_is_compared_with_its_placed_sketch | yes | claude/audit-06-cad-freeform |  |
+| FF-02 | P0 | fixed | e7fe2060 | cad/test_freeform_piece.py::test_a_non_ring_general_body_is_compared_with_its_placed_sketch; cad/test_pendant_build.py::test_a_figure_that_lost_a_part_of_the_sketch_is_refused | yes | claude/audit-06-cad-freeform | Broke on re-test (pendant.figure with a part lost passed), mended for the figure; the general ring body is still graded one way. |
 | SP-01 | P0 | fixed | a70a7a88 | test_inlays_claws.py | yes | claude/audit-08-seats-pave |  |
 | SP-02 | P0 | fixed | 9fa35d94 | test_pave_groups.py::test_field_says_it_is_set_after_casting | yes | claude/audit-08-seats-pave |  |
 | TD-01 | P0 | fixed | d5a88bd8 | tools/test_bench_exam.py | yes | claude/audit-12-tools-docs |  |
