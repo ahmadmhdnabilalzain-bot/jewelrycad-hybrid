@@ -18,7 +18,7 @@ Format description: analysis/EXPORT_FORMAT.md.
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
@@ -1071,7 +1071,10 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     if f != 1.0:  # on request only, metal STL only: the 3DM, weights and spec sheet stay true size
         cast.apply_scale(f)
     stl = job_dir / stl_name(meta, stem)
-    detail = detail_metrics.measure(cast, spots=CROP_SPOTS)
+    detail = detail_metrics.measure(cast, spots=CROP_SPOTS,
+                                    stones=[replace(s, position=tuple(f * np.asarray(s.position, float)),
+                                                    size_mm=tuple(f * x for x in s.size_mm)) for s in stones] if f != 1.0
+                                    else stones)
     parts = (f'{stl.name} (cast metal, {len(cast.faces):,} faces, full production detail: no reduced copy); '
              f'{stem}.3dm (metal + gem solids + findings on layers); stones not in STL')
     if extra:
