@@ -180,6 +180,7 @@ def main():
     small_heads()
     test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
     test_beads_hold_melee_and_large_stones()
+    test_a_large_round_seat_is_round()
     test_claw_heads_meet_the_printer_detail_bar()
     test_a_pave_field_one_stone_wide_is_built()
     test_sizes_that_cannot_be_made_are_refused()
@@ -250,6 +251,22 @@ def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
     short = H.halo_head("round", 6.0, 6.0, count=60)
     assert "60" in short.meta["said"] and str(short.meta["stones"]) in short.meta["said"], short.meta
     assert "said" not in H.halo_head("round", 6.0, 6.0, count=12).meta
+
+
+def test_a_large_round_seat_is_round():
+    """A 6.5 mm seat was cut with 72 flat sides, 5 degrees each: broad bands in the picture without its stone (N5)."""
+    def cone_steps(d):
+        m = seats.manifold_to_trimesh(H.seat_cutter("round", d, d, depth=1.0, hole_ratio=None))
+        n = m.face_normals[m.triangles_center[:, 2] < H.girdle_z("round", d) - 0.1 * d]
+        n = n[np.abs(n[:, 2]) < 0.95]
+        return np.diff(np.unique(np.round(np.degrees(np.arctan2(n[:, 1], n[:, 0])), 2)))
+    for d in (3.0, 6.5, 10.0):
+        assert cone_steps(d).max() < 2.6, (d, cone_steps(d).max())
+    assert len(cone_steps(1.2)) < 80, "melee keeps its 72 sides: a pave field has thousands"
+    # the seat goes round the stone, never into it, and the record still knows it
+    cut, gem = H.seat_cutter("round", 6.5, 6.5, depth=1.0), H.gem_solid("round", 6.5, 6.5).translate([0, 0, H.girdle_z("round", 6.5)])
+    assert (gem - cut).volume() < 1e-3, (gem - cut).volume()
+    assert seats.read_seats(cut)[0][0][:4] == ("head", "round", 6.5, 6.5)
 
 
 def test_claw_heads_meet_the_printer_detail_bar():

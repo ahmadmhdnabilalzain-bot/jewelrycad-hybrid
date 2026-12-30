@@ -86,13 +86,14 @@ def outline_points(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
     return seats.stone_outline(shape, L, W, n) if shape in seats.FANCY_SHAPES else export._outline(shape, L, W, n)
 
 
-def outline(shape: str, L: float, W: float, fill: bool = False) -> K.Contour:
-    """The girdle outline as a Contour. fill: a heart's cleft bridged, for the walls and plates that run round it."""
+def outline(shape: str, L: float, W: float, fill: bool = False, sides: int = 72) -> K.Contour:
+    """The girdle outline as a Contour. fill: a heart's cleft bridged, for the walls and plates that run round it. sides: a
+    round one's."""
     L, W = dims(shape, L, W)
     if shape == "baguette":
         p = np.array([(L, W), (-L, W), (-L, -W), (L, -W)]) / 2
     else:
-        p = outline_points(shape, L, W, 72 if shape == "round" else 144)
+        p = outline_points(shape, L, W, sides if shape == "round" else 144)
     return K.contour(p, K.CLEFT_FILL_MM if fill and shape == "heart" else 0.0)
 
 
@@ -115,10 +116,20 @@ def girdle_z(shape: str, W: float) -> float:
 CULET = 0.02  # a pavilion ends in a facet this share of the outline
 
 
-def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float | None = None) -> m3d.Manifold:
+def seat_sides(W: float) -> int:
+    """How many sides a round seat is cut with: none longer than SEAT_SIDE_MM. 72 whatever the size left a 6.5 mm seat in flat
+    bands of 5 degrees, seen in every picture without its stone. Small melee keep 72: a pave field has thousands."""
+    return 72 * max(1, math.ceil(math.pi * W / SEAT_SIDE_MM / 72))
+
+
+SEAT_SIDE_MM = 0.1
+
+
+def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float | None = None,
+              sides: int = 72) -> m3d.Manifold:
     """The stone (girdle bottom at z = 0): pavilion to a culet, girdle band, crown to the table; a cabochon's flat base
     and dome. grow: every face offset outward (a seat's clearance); pav_grow: the pavilion's own (default grow)."""
-    c = outline(shape, L, W)
+    c = outline(shape, L, W, sides=sides)
     pr = proportions(shape, W)
     if shape == "cabochon":
         q = np.linspace(0.0, 1.0, 13)[1:-1]
@@ -162,7 +173,7 @@ def _turned_seat(W: float, depth: float, fit: float, hole_ratio: float, bur: tup
             ring = (z, at(outer, z))
             if not profile or abs(profile[-1][0] - z) > 1e-7 or abs(profile[-1][1] - ring[1]) > 1e-6:
                 profile.append(ring)
-    c = outline("round", W, W)
+    c = outline("round", W, W, sides=seat_sides(W))
     profile = _soften(profile)
     if W > PAVE_FINE_MM:  # a large seat's walls run 0.3-0.5 mm from edge to edge: over the gate's detail edge bar
         profile = _ringed(profile)
@@ -217,9 +228,10 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
         if shape != "round" or clear_above or not hole_ratio:
             raise ValueError(f"a bur cone is a round stone's seat with a light hole, not {shape!r}")
         return seats.tag_seat(_turned_seat(W, depth, fit, hole_ratio, bur), "head", shape, L, W, bur)
-    c = outline(shape, L, W)
+    sides = seat_sides(W)
+    c = outline(shape, L, W, sides=sides)
     zg = girdle_z(shape, W)
-    out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
+    out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0, sides=sides).translate([0, 0, zg])]
     if bur is not None:
         z_rim, rim_ratio, cdepth = bur
     if clear_above:
