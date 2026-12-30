@@ -170,6 +170,21 @@ print('rings', sorted(json.loads((root / 'knowledge/design_grammar/rings.json').
         bait.unlink()
 
 
+def test_the_walls_open_every_link_on_the_way_to_the_real_python():
+    with tempfile.TemporaryDirectory() as d:                         # as uv lays it: .venv -> 3.13 (a link) -> 3.13.18
+        top = Path(d).resolve()
+        for home in ('real', 'venv'):
+            (top / home / 'bin').mkdir(parents=True)
+            (top / home / 'lib/python3.13').mkdir(parents=True)
+        (top / 'real/bin/python3.13').touch()
+        (top / 'minor').symlink_to('real')
+        (top / 'loose/bin').mkdir(parents=True)
+        (top / 'loose/bin/python').symlink_to(top / 'minor/bin/python3.13')
+        (top / 'venv/bin/python').symlink_to(top / 'loose/bin/python')
+        homes = {Path(h).name for h in workshop._python_homes(top / 'venv/bin/python')}
+    assert homes == {'venv', 'minor', 'real'}, homes
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
