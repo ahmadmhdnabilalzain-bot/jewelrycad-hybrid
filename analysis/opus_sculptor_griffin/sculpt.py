@@ -8,6 +8,7 @@ from hulls import smin
 import mouth, compose
 from ground import true
 from drawn import lay_all
+from carve import carve
 import forms
 def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
 def keep(n, F): np.savez(n, f=F.f.astype(np.float32), step=F.step, lo=F.lo)
@@ -24,7 +25,7 @@ def whole(F, Q, h):
     f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(Q['crest'], h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
     soft = (.12+.7*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
     for s in 'RL':
-        l = Q[f'e{s}_lo']; g = Field(Q[f'e{s}'], h, l); g = lay_all(g, forms.EARS[s]) if forms.EARS[s] else g
+        l = Q[f'e{s}_lo']; g = Field(Q[f'e{s}'], h, l); g = carve(g, *forms.EARS[s])
         soft = (.15+2.2*np.clip((-4.5-(l[0]+np.arange(g.f.shape[0])*h))/3.5, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     return Field(f, h, LO)
