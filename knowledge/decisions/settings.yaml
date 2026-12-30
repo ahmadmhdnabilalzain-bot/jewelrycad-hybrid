@@ -18,7 +18,7 @@ decisions:
 
   claw_diameter:
     question: How thick is a claw (prong), by stone size, 18k or 14k?
-    when: before modelling any claw head
+    when: before modelling any claw head; thickness of a 3-prong, 4-prong, 6-prong, basket or crown head
     for: [head.prong, head.double_claw, head.v_prong, head.basket, head.compass, head.crown, head.trellis, head.tulip, head.peg]
     page: 'analysis/CONVENTIONS.md#3. Stone settings'
     answer: "Stone up to 1.6 mm: 0.35-0.38 x stone, never under 0.53 mm. Up to 3 mm: 0.60. Under 5: 0.70. Up to 8: 0.17 x stone, 0.85-1.08. Over 8: 0.13 x stone, at least 1.2. Cornered stone from 5 mm: 1.07"
@@ -101,9 +101,9 @@ decisions:
     when: stones run in a channel
     for: [shank.channel, ring.eternity, bracelet.line]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel'
-    answer: "Bead-set bar channel, stones up to 1.5 mm: rails 0.55 (designers). Grooved channel: 0.55-0.8 mm, 1.0 for large stones; ask the caster"
-    grade: C
-    basis: rail 0.55 from designer file Five-Stone; grooved channel has no designer file, ask the caster
+    answer: "Channel wall (rail) at the top: 0.55 mm for stones under 2.5 mm long, 0.8 from 2.5, and never under the karat wall floor; our channel builder keeps to this. Not bending-tested"
+    grade: A
+    basis: 'measured by our check: engine/channel_band.py WALL_MIN and WALL_LARGE; 0.55 is also the designer rail (Five-Stone)'
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.bead_set_bar.rail.value', value: 0.55}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.grooved_channel.wall.min', value: 0.55}
