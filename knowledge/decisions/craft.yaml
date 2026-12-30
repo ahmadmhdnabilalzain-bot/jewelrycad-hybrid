@@ -42,7 +42,7 @@ decisions:
 
   earring_weight:
     question: How many grams may one earring weigh?
-    when: any earring, above all a large or solid one
+    when: any earring, above all a large or solid one; too heavy for the earlobe
     for: [earring]
     page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
     answer: "One earring: 1-4 g all day, 5-7 g for a few hours, 8 g or more only briefly; over 7 g hollow or pierce it, and measure the model's volume times the alloy's density"
@@ -53,10 +53,10 @@ decisions:
 
   brooch_pin_place:
     question: Where on the back does a brooch pin go, and which way does the catch open?
-    when: any brooch or lapel pin
+    when: any brooch or lapel pin; where the joint and catch go so the pin points the right way
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
-    answer: "Joint and catch in the top third of the brooch's height (higher is steadier), catch opening downward; a long narrow brooch carries the pin along its length; a very heavy one takes two pins or a vertical one; measure both heights on the model"
+    answer: "Joint and catch in the top third of the brooch's height (higher is steadier), catch opening downward; for a right handed wearer the joint on the left seen from behind; a long narrow brooch carries the pin along its length; a very heavy one takes two pins or a vertical one; measure both heights on the model"
     grade: B
     basis: "C. Lewton-Brain, 'Pinback Placement Hints' (Ganoksin), opened; no code holds it"
     agrees: []
@@ -86,3 +86,25 @@ decisions:
     basis: Canada's schedule and ASTM F2923, search results not opened; measure; no code holds it
     agrees: []
     supersedes: []
+
+  signet_head_size:
+    question: How wide and thick is a man's signet ring head?
+    when: a signet ring is designed
+    for: [ring]
+    page: 'knowledge/expert/design_vocabulary/designer_questions.csv'
+    answer: "About 12 mm wide and about 3 mm thick in the middle where the seal is cut (range 2.5 to 3.5); a seal is cut mirrored and about 1 mm deep when lasered. Better, measure a ring the customer likes, or ask the engraver"
+    grade: C
+    basis: "Ganoksin Orchid signet ring threads (https://orchid.ganoksin.com/); search excerpt, page not opened; ask the engraver for the depth of a hand-cut seal; no code holds it"
+    agrees: []
+    supersedes: [DQ-004]
+
+  cut_down_setting:
+    question: What is a cut down setting?
+    when: stones in a row or field have the metal cut away round them
+    for: [stones]
+    page: 'agent/skills/stones.md'
+    answer: "The metal round the stones is bright cut away so that only small beads or hooks hold them and the sides of the stones stay open. Ask the setter whether they cut it by hand"
+    grade: C
+    basis: "trade glossaries (https://www.langantiques.com/university/); search excerpt, page not opened; no code holds it"
+    agrees: []
+    supersedes: [DQ-020]
