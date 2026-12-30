@@ -59,7 +59,7 @@ WIRE_SUNK = 0.25                # deeper by this at the clasp end, inside the wa
 WIRE_FROM = 0.6                 # mm from the clasp end
 # between mesh lines across the grooves; the last one inside, under a groove
 OUTER_STEP, INNER_STEP, BEND_STEP = 0.12, 0.12, 0.075
-WIRE_STEP, TUBE_STEP = 0.5, 0.21     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
+WIRE_STEP, TUBE_STEP = 0.5, 0.185     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
 
 # The rear joint, in its own axes: u along the hoop towards the left half, y up, z outwards; the pin is u = z = 0
 BALL_R, BALL_FROM = F.TUBE_R - 0.07, -0.5   # the right half's end, a ball round the hinge from this u on

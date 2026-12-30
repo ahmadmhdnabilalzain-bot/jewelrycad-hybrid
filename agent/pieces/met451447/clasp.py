@@ -23,7 +23,7 @@ from clasp_roundel import Roundel, gusset, knob, rim, roundel
 from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, END_WALL, FRONT_HINGE_Z, TUBE_R, WALL, hoop_point,
                    hoop_tangent, skin_wall)
 
-RIM_OFF, RIM_Y = 0.7, 8.7                          # the discs' rims stop this far from the hem, and at this height beside
+RIM_OFF, RIM_Y = 0.7, {1: 8.7, -1: 10.8}     # the discs' rims stop this far from the hem, and at this height beside
                                                    # the sleeve: cut along its round they would end in a blade
 STRAP_X, STRAP_HALF = -3.6, 1.5                     # the strap over the sleeve's back, on the panel, and half its width
 GROOVE_HALF = 0.9                                  # of the groove under it: a wider one leaves 0.33 mm at the strap's edges
@@ -263,6 +263,7 @@ def _finial(step: float, name: str) -> list[Solid]:
 
 
 ENDS = PITCH_Y * KNUCKLES / 2 - CLEAR / 2                       # the outer faces of the first and last knuckle
+FOOT_WALL = 1.5                                                 # of the lower finial: the worn pin shuts its room, which must stay small
 LEDGE = 0.2                                                     # metal between the last knuckle and the lugs' chamber
 CHAMBER = (-ENDS - LEDGE, -ENDS - LEDGE - LUG_H - 2 * CLEAR)    # where the lugs turn, under the last knuckle
 FOOT_Y, HEAD_Y = -ENDS - 2.4, ENDS + 1.6                        # flat sides of the lower and the upper finial
@@ -275,8 +276,7 @@ def _pin_seat(step: float) -> tuple[list[Solid], list[Solid]]:
     cap = [m.transform(over) for m in _finial(step, 'lower finial')]
     neck = cylinder(NECK_R, FOOT_Y - 0.5, -ENDS + 0.3, step, 'lower neck')
     room = cylinder(KEY_R, FOOT_Y - WALL - 0.1, CHAMBER[0], step, 'lug chamber')
-    dome = _finial_dome().inside(WALL, 'lower finial') ^ cylinder(FINIAL_R, WALL, FINIAL_H, step, 'finial room')
-    dome += knob(FINIAL_H, step, 'lower finial')[1]
+    dome = _finial_dome().inside(FOOT_WALL, 'lower finial') ^ cylinder(FINIAL_R, WALL, FINIAL_H, step, 'finial room')
     return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room), HINGE.place(dome.transform(over))]
 
 
@@ -320,7 +320,7 @@ def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid
     at = panel(side).turned(-up * SPLAY_DEG[up], (r.x, up * DISC_Y[up], 0))
     metal, air = roundel(r, step)
     under_strap = Solid.cube((2 * STRAP_HALF - 0.2, 60, 60), True).translate((STRAP_X * side, 0, 0))
-    beside_sleeve = Solid.cube((60, 2 * RIM_Y, 60), True)
+    beside_sleeve = Solid.cube((60, 2 * RIM_Y[up], 60), True)
     return ([*(at.place(m) - _up_to(HEM_X + WALL / 2, side) for m in metal),
              at.place(rim(r, step)) - _up_to(HEM_X + WALL + RIM_OFF, side)
              - panel(side).place(beside_sleeve),

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[2] / 'engine'), str(HERE)]
@@ -40,7 +41,8 @@ def report(short: m3d.Manifold, long: m3d.Manifold) -> dict:
         if met > TOUCH:
             break
         free = a
-    mouth = head_of(short).min_gap(turned(head_of(long), way * free), 200.0)        # the way in for the wrist
+    ends = [np.asarray(m.to_mesh().vert_properties)[:, :3] for m in (head_of(short), turned(head_of(long), way * free))]
+    mouth = float(cKDTree(ends[0]).query(ends[1][::5])[0].min())                    # the way in for the wrist, from point to point
     pin = kada.clasp_pin()
     stopped = {}
     for name, step in {'apart': (1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}.items():
