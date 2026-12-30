@@ -582,3 +582,7 @@ other 11 photos when the founder attaches them again.
 
 (24 December, about 01:38 UTC) Told: finished; left were the exam and 11 photos. The founder then said yes in the examiner session, and the exam is in the
 private repository since 09:32 UTC.
+
+> So you can carry on from the handover. Actually, I'm not gonna use my other account, I'm just continuing here. [...] You can open as many subsessions as you need, of course, after you read the handover [...] I won't be able to check your progress or give you approvals or whatever, so I'm depending on you. I just want to wake up and see like really a massive progress in this, and you can do whatever you need with REMPod or whatever you want to spend, as long as it's reasonable and logical. [...] I'm giving you approval on whatever. What matters for me is that we accomplish a major step in this project, because I'm planning to launch soon.
+
+(30 December) Ledger #121. The night's work follows section 5 of the handover.
