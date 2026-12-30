@@ -21,19 +21,22 @@ def solid(X, p, r=.08):
     return f
 def crest(X):
     c = {n: meet(C, s)[0] for n, s in V.items()}; at = np.array; up = lambda p, *d: p+at(d)
-    ridge = [c[f'r{i}'] for i in range(1, 8)]; ridge = [up(ridge[0], .3, .02, 0)]+ridge; ridge[-1] = up(ridge[-1], -1., -.75, 0); edge = [c[f'e{i}'] for i in range(1, 6)]
+    ridge = [c[f'r{i}'] for i in range(1, 8)]; ridge = [up(ridge[0], .1, -.03, 0)]+ridge; ridge[-1] = up(ridge[-1], -1., -.75, 0); edge = [c[f'e{i}'] for i in range(1, 6)]
     rear = solid(X, [up(p, 0, 0, .14) for p in ridge]+[up(p, 0, -.05, -.2) for p in ridge]+edge+[(-8.2,6.2,5.5), (-8.3,5.,5.6), (-7.3,6.5,-1.1), (-7.3,5.,-1.3), (-10.5,6.5,-.4), (-13.,5.,1.2), (-13.,5.,2.6), (-10.5,5.,4.6)])
     t = c['top']; front = solid(X, [up(t, 0, .02, -.05), up(t, 0, 0, -.8), (-5.,10.,.6), (-5.,9.96,-.15), c['nr'], c['nl'], c['under'], (-3.8,7.8,-.75), c['back'], (-7.,7.5,1.4), (-7.2,5.5,2.), (-3.8,5.5,1.3), (-3.8,5.5,-1.2), (-7.,5.5,-1.2), (-6.2,8.6,-.5)])
     side = solid(X, [(-4.,8.75,-.45), (-6.2,8.8,-.35), (-4.1,8.2,-1.1), (-6.3,8.,-1.), c['left'], (-3.9,7.6,-1.65), (-6.6,7.2,-1.6), (-3.8,5.5,-2.), (-7.,5.5,-2.3), (-7.,5.5,0.), (-3.8,5.5,0.)]); front = smin(front, side, .06)      # its left shoulder
     low = solid(X, [c['a'], c['b'], (-3.4,7.75,-1.6), c['l1'], (-2.2,6.55,1.15), c['l2'], (-2.2,5.95,-1.55), (-2.8,5.55,-2.6), (-2.5,5.,1.25), (-2.35,4.9,0), (-2.5,4.9,-1.5), (-5.,7.9,.9), (-5.,7.5,-1.7), (-5.,5.,1.6), (-5.,5.,-2.3)])
     foot = solid(X, [(-2.15,6.5,1.05), (-2.2,6.1,-.5), (-2.3,5.8,-1.6), (-1.9,5.4,1.), (-1.8,5.25,-.4), (-2.,5.15,-1.9), (-2.6,5.1,-2.9), (-1.7,4.2,1.), (-1.7,4.2,-2.), (-4.,6.4,1.3), (-4.,5.8,-2.6), (-4.,4.2,1.4), (-4.,4.2,-2.8)]); low = smin(low, foot, .06)      # under the ledge one more plane, down to the brows (its depth is read from the front photo alone)
     s = c['saddle']; web = solid(X, [up(s, 0, 0, .1), up(s, 0, -.1, -.6), up(s, -.9, -.1, -.1), up(s, 1.3, -.1, -.2), (-6.9,7.5,1.6), (-6.6,7.3,-1.45), (-7.4,7.3,-1.2), (-7.9,7.4,2.), (-6.,5.5,-2.), (-7.9,5.5,-1.8), (-7.9,5.5,2.6), (-6.,5.5,1.7)])
+    # the trough before the rear piece is one slanting plane, not a cliff: from its sharp edge forward to the front piece's flank
+    e = edge; slope = solid(X, [up(e[i], 0, -.04, -.12) for i in (1, 2, 3, 4)]+[(-8.2,5.,5.5), (-7.,9.3,1.1), (-6.2,8.2,1.25), (-5.2,7.,1.35), (-4.3,5.9,1.5), (-4.3,5.,1.5), (-8.,9.,.2), (-5.2,7.,0.), (-4.3,5.,0.), (-8.5,5.,0.)])
     # the rear piece's right flank is hollow between the ridge and the sharp edge (how deep is a guess)
     m = [(ridge[i+1]+edge[i+0])/2 for i in range(1, 5)]; k = np.array(m); t = np.interp(np.linspace(0, 3, 60), range(4), np.arange(4)); k = np.stack([np.interp(t, range(4), k[:, j]) for j in range(3)], 1)
     from scipy.spatial import cKDTree
     d = cKDTree(k).query(X.reshape(-1, 3), workers=-1)[0].reshape(rear.shape); rear = rear+.3*np.exp(-(d/.95)**2)
+    ed = np.array(edge); t = np.linspace(0, len(ed)-1, 80); ed = np.stack([np.interp(t, range(len(ed)), ed[:, j]) for j in range(3)], 1); w = np.exp(-(cKDTree(ed).query(X.reshape(-1, 3), workers=-1)[0].reshape(rear.shape)/.7)**2)      # only the front edge stays a line; its back rolls
     # only the rear piece's front edge is a line; the pieces before it roll: a leaning tongue, a saddle, a low lobe
     h = X[1, 0, 0, 0]-X[0, 0, 0, 0]; roll = lambda f, mm: nd.gaussian_filter(f, mm/h)-.35*mm
-    fore = smin(roll(smin(front, web, .5), .3), roll(low, .17), .12); return smin(rear, fore, .12)
+    rear = rear*w+roll(rear, .16)*(1-w); fore = smin(roll(smin(front, web, .5), .11), roll(low, .1), .12); return smin(rear, smin(fore, roll(slope, .1), .25), .12)
 if __name__ == '__main__':
     for n, s in V.items(): p, m = meet(C, s); print(f'{n:6}', p.round(2), 'sight lines pass by', round(2*max(m.values()), 2), 'mm')

@@ -85,7 +85,7 @@ def join(D, h):
     say('crest and ears')
     f = true_to_outlines(Field(f, h, LO), D, 5, None, 1.).f; f = corners(f, LO, h); say('outlines')      # once more with crest and ears on, against the photos' whole outlines
     return f, L
-def finish(f, L, h, t=None):
+def finish(f, L, h, t=None, eyes=True):
     """The closed skin f hollowed, eyes and mouth cut, neck torn open, bar set in."""
     t = t or time.time(); say = lambda w: print(w, round(time.time()-t, 1), flush=True); at = (LO, h); F = Field(f.copy(), h, LO)
     # hollow: the inside follows the outside, calmer (seen from behind)
@@ -96,8 +96,8 @@ def finish(f, L, h, t=None):
     F.f += (.45*fold).astype(np.float32); f = F.f.copy(); wall += .35*fold; inner = nd.gaussian_filter(F.f, .3/h)+wall
     l = LO+np.round((np.array([-4.4, -8., -7.5])-LO)/h)*h; X = grid(h, l, np.array([10.2, -1.5, 7.5])); mo, floor, hole, around, corner = mouth.opening(X, cone, smin, smax); ml = l; print('corners of the mouth', np.round(corner, 1).tolist())
     for c in corner: inner += 1.3*np.exp(-((G-c)**2).sum(-1)/1.9**2)          # the flesh of the mouth's corners is solid, as far as the front shows it
-    # eyes
-    for s in 'RL':
+    # eyes (already drawn on the skin in forms.py when eyes=False)
+    for s in 'RL' if eyes else '':
         c, n, p = eye(s, h, L, None); l = LO+np.round((c-2.2-LO)/h)*h; X = grid(h, l, l+4.4); r = np.sqrt(np.maximum(((X-c)**2).sum(-1)-((X-c)@n)**2, 0)); u = (X-c)@n
         p = p+unit(p-c)*OUT[s]; ring = cKDTree(np.concatenate([p+n*k for k in np.linspace(-.15, 0., 5)])).query(X)[0]-RING; R0 = np.linalg.norm(p-c, axis=1); T = cKDTree(p-((p-c)@n)[:, None]*n); foot = smax(r-R0[T.query(X-u[..., None]*n)[1]]-.1, np.maximum(u-.02, -u-1.2), .08); R0 = R0.mean()
         R1 = np.linalg.norm(p-c, axis=1)[T.query(X-u[..., None]*n)[1]]; well = smax(r-R1+.05, -u-DEEP_EYE+.16*np.clip(r/R1, 0, 1)**2, .08); well = np.maximum(well, u-1.)      # inside the ring the eye lies lower than the ring

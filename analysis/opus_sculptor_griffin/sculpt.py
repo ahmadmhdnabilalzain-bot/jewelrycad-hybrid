@@ -32,3 +32,6 @@ def whole(F, Q, h):
 if __name__ == '__main__':
     D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step
     F = whole(body(D, G), parts(D, h), h); keep(f'{D}/{name}.npz', F); print('sculpted', round(time.time()-t, 1))
+    if name != 'try':      # closed skin -> hollowed head and bar
+        L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}
+        head, bar = (compose.largest(b) for b in compose.finish(F.f, L, h, t, eyes=False)); keep(f'{D}/head.npz', head); keep(f'{D}/bar.npz', bar); keep(f'{D}/clay.npz', Field(np.minimum(head.f, bar.f), h, LO)); print('finished', round(time.time()-t, 1))

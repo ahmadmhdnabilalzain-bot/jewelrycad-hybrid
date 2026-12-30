@@ -26,7 +26,7 @@ def rings(s, L):
     D1, D2 = T*.6+O*.4+out*DOME[s][0]*run, T*.2+O*.8+out*DOME[s][1]*run; G1 = O+wide*(a+.13*w)-face*FLOOR*run; G2 = I-wide*(ai+.12*w)-face*FLOOR*run; B1, B2 = O+wide*a+face*.06, I-wide*ai+face*.06
     back = unit(np.cross(along, T-K)); back *= np.sign((back*((K+T)/2-(I+O)/2)).sum(1, keepdims=True)); b = back*np.array([.12, .4, .65, .7, .65, .5, .3])[:, None]; S1, S2 = K*.67+T*.33+b*.9, K*.33+T*.67+b*.9
     R = np.stack([I, K, S1, S2, T, D1, D2, O, B1, G1, G2, B2], 1); c = R[:, :8].mean(1); ahead, behind = unit(c[0]-c[1]), unit(c[-1]-c[-2])
-    cap = [c[0]+(R[0]-c[0])*k+ahead*d for k, d in ((.3, .42), (.7, .3), (.92, .14))]; sunk = c[-1]+(R[-1]-c[-1])*.6+behind*1.3+np.array([0, -.5, .9 if s == 'L' else -.9])
+    cap = [c[0]+(R[0]-c[0])*k+ahead*d for k, d in ((.45, .3), (.78, .22), (.94, .1))]; sunk = c[-1]+(R[-1]-c[-1])*.6+behind*1.3+np.array([0, -.5, .9 if s == 'L' else -.9])
     return np.concatenate([cap, R, [sunk]])      # a round tip; behind, running into the neck
 def solid_ear(s, L, h, lo, hi):
     R = rings(s, L); c = R.mean(1); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t /= t[-1]; u = np.linspace(0, 1, 90); q = PchipInterpolator(t, R, axis=0)(u);     # smooth along the ear, straight between corners round it
