@@ -108,7 +108,7 @@ def prints_fine():
         piece = build(design)
         solid = m3d.Manifold.batch_boolean([m for _, m in piece.parts], m3d.OpType.Add)
         mesh = seats.manifold_to_trimesh(solid.refine_to_length(plan.MAX_EDGE_MM))
-        grade = detail_metrics.printer_ready(detail_metrics.measure(mesh))
+        grade = detail_metrics.printer_ready(detail_metrics.measure(mesh, stones=piece.stones))
         assert grade["pass"], (name, grade["fails"])
         _, rep = export.clean_for_stl(mesh, bodies=len(piece.parts))
         bad = export.stl_ok(rep["topology"], export.STL_INTEGRITY | {"bodies": len(piece.parts)})
