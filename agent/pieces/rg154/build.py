@@ -106,7 +106,7 @@ SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches t
 # petal. They stand here so that a setter gets in: every small stone goes in from above, and a 0.5 mm beading tool reaches
 # every bead (NOTES.md 9). 0.6 thick is the least metal under a head.
 TIE_AT = (-0.90, 0.90)
-TIE = [(0.30, -0.44, 0.40), (0.62, -0.42, 0.33), (0.92, -0.26, 0.30), (1.13, 0.02, 0.30), (1.20, 0.40, 0.30), (1.20, 2.2, 0.30)]
+TIE = [(0.50, -0.44, 0.36), (0.68, -0.42, 0.33), (0.92, -0.26, 0.30), (1.13, 0.02, 0.30), (1.20, 0.40, 0.30), (1.20, 2.2, 0.30)]
 
 R_OUT = BORE / 2 + BAND_T
 PAVE_R = R_OUT - PAVE_SUNK                      # the seats' own radius
@@ -297,7 +297,7 @@ def crotch(width: float, s: np.ndarray, v: np.ndarray) -> m3d.Manifold:
         a, b = np.interp(x, s, top_edge), -width / 2                  # the slot's two walls
         half = max((b - a) / 2, 0.0)
         across = np.r_[-half - 0.05, half * np.sin(turn), half + 0.05] + (a + b) / 2
-        h = np.r_[high, np.maximum(high - deep * np.cos(turn), low), high]
+        h = np.r_[high, np.maximum(high - deep * (1 - np.sin(turn) ** 4) ** 0.25, low), high]                # a full round: the slot is as wide below as above
         rings.append([[x, across[0], low - 0.1], [x, across[-1], low - 0.1], *np.c_[np.full(51, x), across, h][::-1]])
     rings = np.array(rings)
     try:
@@ -400,7 +400,10 @@ def pave() -> seats.Setting:
     field = seats.pave_field(patch, PAVE_D, layout='rail', plate=None, bead_height=seats.pave_bead_height(PAVE_D),
                             clearance=0.5, cone_half_angle_deg=SEAT_CONE_DEG)
     # pave_field mills the whole row down to the seats: here only a round pocket for each stone goes under the band's face
-    pocket = m3d.Manifold.cylinder(0.5, seats.pave_pitch(PAVE_D) / 2 + 0.01, circular_segments=96)
+    wide = PAVE_D / 2 + 0.005                                          # it fits the stone: no nook is left beside the beads
+    low = PAVE_D / 2 - seats.girdle_height(PAVE_D) * np.tan(np.radians(SEAT_CONE_DEG))      # the seat's own cone, carried up
+    pocket = (m3d.Manifold.cylinder(PAVE_SUNK, low, wide, 96)
+              + m3d.Manifold.cylinder(0.5, wide, circular_segments=96).translate((0, 0, PAVE_SUNK)))
     field.cutters[0] = m3d.Manifold.batch_boolean([seats.place(pocket, f) for f in field.meta['seat_frames']], m3d.OpType.Add)
     # pave_field has one bead for every stone of a size, 0.45 here: the photo's own size goes on the same places
     pin = seats.cq_to_manifold(seats.bead_pin(BEAD_D, BEAD_HIGH, seats.RULES['bead_embed']),
@@ -415,12 +418,13 @@ def pave() -> seats.Setting:
     return field
 
 
-def ties() -> m3d.Manifold:
-    """Two hidden round posts from the band's side into the top petal's legs: the head cannot bend down on the stones."""
+def ties(clear: list) -> m3d.Manifold:
+    """Two hidden round posts from the band's side into the top petal's legs: the head cannot bend down on the stones.
+    `clear`: the small stones' seats, which the posts' feet may not fill."""
     from scipy.interpolate import PchipInterpolator
     line = np.array(TIE)
     way = np.r_[0, np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))]
-    line = np.vstack([PchipInterpolator(way, line)(np.linspace(0, way[-2], 33)), line[-1]])     # one smooth curve
+    line = np.vstack([PchipInterpolator(way, line)(np.linspace(0, way[-2], 49)), line[-1]])     # one smooth curve
     posts = []
     for arc in TIE_AT:
         a = arc / R_OUT
@@ -431,7 +435,7 @@ def ties() -> m3d.Manifold:
             at = foot + out * min(up, 0) + [0, y, max(up, 0)]
             balls.append(m3d.Manifold.sphere(r, 96).translate(tuple(at)))
         posts += [m3d.Manifold.batch_hull(balls[k:k + 2]) for k in range(len(balls) - 1)]
-    return m3d.Manifold.batch_boolean(posts, m3d.OpType.Add)
+    return m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - m3d.Manifold.batch_boolean(clear, m3d.OpType.Add)
 
 
 def gems(settings) -> list[export.Stone]:
@@ -451,7 +455,7 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     settings = [centre(head, petal_t), pave()]
     man = m3d.Manifold.batch_boolean([band(width), arm(s, v, arm_t, arm_planes(cam, s, v), petal_t), crotch(width, s, v), head_plate(head, petal_t)], m3d.OpType.Add)
     man = seats.apply_settings(man, settings, max_faces=None)
-    bodies = (man + ties() - wires.finger_hole(BORE)).simplify(0.0002).decompose()
+    bodies = (man + ties(settings[1].cutters) - wires.finger_hole(BORE)).simplify(0.0002).decompose()
     metal = seats.manifold_to_trimesh(sum(bodies[1:], bodies[0]))
     metal = seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(0.0001))   # welded again: no needle is left
     return wires.one_body(metal), gems(settings)
