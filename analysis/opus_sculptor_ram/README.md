@@ -1,7 +1,8 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
-State: masses in clay, seventh round (edges, horn roots, brow, eye, cheek). Judged in the sixth: mend first; muzzle, cobra and disc, lower horns, ears still to do. No ribs, no scratches, no metal.
-Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.2. Only W sets the scale; H and D depend on how the museum held the piece.
+State: masses in clay, eighth round: all six points of the judges and the loop are worked, not yet judged again. No ribs, no rungs, no scratches, no metal.
+Sheets, photo beside clay in all four views and before/after: `analysis/night/ram/`.
+Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 35.9. Only W sets the scale; H and D depend on how the museum held the piece.
 
 ## Pictures
 `clay_front.jpg`, `clay_left_profile.jpg`, `clay_right_profile.jpg`, `clay_three_quarter.jpg`: photo beside clay, same camera, 3012 px.
@@ -10,10 +11,12 @@ Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.2. Only W set
 ## Outline miss, mm (photo to clay and back, openings included, places touched by the stand and one named shadow left out)
 | view | median | 90 % under | worst |
 |---|---|---|---|
-| front | 0.08 | 0.40 | 2.69 |
-| left profile | 0.12 | 0.32 | 0.73 |
-| right profile | 0.17 | 0.45 | 0.87 |
-| three-quarter | 0.13 | 0.44 | 0.80 |
+| front | 0.08 | 0.30 | 2.70 |
+| left profile | 0.05 | 0.19 | 0.41 |
+| right profile | 0.11 | 0.35 | 0.58 |
+| three-quarter | 0.09 | 0.28 | 0.74 |
+
+Before this round: .08/.40/2.69, .12/.32/.73, .17/.45/.87, .13/.44/.80.
 
 The cameras now come from 32 marks alone; no outline took part. (Before, they were settled on the clay's own outline, which made the
 right profile look better, 0.08, than it was.) The clay itself was shaped to these photos, so the table shows fit, not proof.
@@ -30,8 +33,8 @@ the clay did not get better at that place, it is only no longer judged.
   but the right camera turns 1.9 degrees and the three-quarter 1.5 (`checks/kept_out.txt`). Ear and horn tips were not in that group.
 - Three cobra grooves kept out of the fit: sight lines meet within 0.04, 0.09, 0.14 mm.
 - Outlines, now unused, would turn the left camera 0.7 degrees and the right one 0.6 to 2.8 (`checks/held_out.txt`). The right camera is the weak one.
-- Size: turned 25 degrees about the ear axis the clay is 42.3 high, 21.2 deep; recorded 42 and 20 (good to about 0.8 mm if taken in inches). First round: 42.2 and 20.2. So depth is now 1.2 mm over.
-- Volume 4.29 cm3; with 65 g recorded that is 15.2 g/cm3, what gold with a good share of silver would weigh. The alloy is not recorded here,
+- Size: turned 25 degrees about the ear axis the clay is 42.1 high, 21.1 deep; recorded 42 and 20 (good to about 0.8 mm if taken in inches). First round: 42.2 and 20.2. So depth is now 1.1 mm over.
+- Volume 4.28 cm3; with 65 g recorded that is 15.2 g/cm3, what gold with a good share of silver would weigh. The alloy is not recorded here,
   so the weight neither proves nor disproves the form.
 - The cameras are fixed from here on; `cams.json` is not to be refitted.
 
@@ -42,7 +45,7 @@ was in the forms themselves (rings through few points, bell-shaped hollows), so 
 ## Not in any photo, so guessed plain
 Back of the head and neck, throat and underside of the jaw, backs of the ears, inner back faces of the horns,
 how deep the ears are hollowed; how the horns run on inside the skull and behind the ears (`roots.py`: one even curve
-through the traced border and edges); a small fill between the +x ear and the horn's lower arm, put there because the left photo shows no light through;
+through the traced border and edges); the solder between ears and horns (`Clay.weld`: a rolling ball), whose outline is seen in front and three-quarter only;
 the join of ear, horn and head behind the mount wire (both sides): the full temple on the +x side and the walls behind the ears were chosen
 so that only the openings seen in the photos stay.
 The museum's wire (round the head) and pin (under it) are left out. The wire hides both temples in three photos; the pin hides the throat.
@@ -51,5 +54,6 @@ The museum's wire (round the head) and pin (under it) are left out. The wire hid
     ../../.venv/bin/python cams.py            # cameras from marks, starting near the saved cams.json, which it OVERWRITES
     ../../.venv/bin/python horns.py PHOTOS    # horns from both their edges in three photos, about 100 s; run after cams.py
     ../../.venv/bin/python roots.py PHOTOS    # first part of each horn, after horns.py
+    ../../.venv/bin/python arms.py            # lower arms: section, ridge and inner edge fitted together in up to three photos, writes arms.json, 20 s
     ../../.venv/bin/python look.py PHOTOS out.jpg .15   # quick look about 40 s; .1 for the pictures, about 75 s
     ../../.venv/bin/python checks/judge_lines.py PHOTOS  # the judge's lines, photo against clay; also checks/size.py, checks/held_out.py PHOTOS

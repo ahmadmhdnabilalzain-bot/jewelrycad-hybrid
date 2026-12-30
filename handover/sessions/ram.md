@@ -1,5 +1,7 @@
 # ram: gold ram's-head amulet, Met 547771 (1989.281.98, public domain), form in matt clay from four museum photos
 
+**Overtaken on 30 December: points 2 to 6 and the loop are worked. State, numbers, next steps: `handover/night/ram.md`. Below is the history up to `4b872cf`; its rules, keeps and traps still hold.**
+
 All in `analysis/opus_sculptor_ram/`; its `README.md` has the numbers, camera checks, guesses and run lines. "Left/right" = the picture's side in the FRONT photo.
 In code: `+` = right (seen in the left profile, view L), `-` = left (right profile, view R). mm; x right, y up, z to the front viewer. Views F, L, R, Q (three-quarter).
 

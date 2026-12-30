@@ -31,6 +31,16 @@ nothing: take the nearest one and adjust its landmarks.
 `from bench.heads import lion`; `lion.lion(mouth=20, mane=(lion.Row(...), ...))` gives a species for `fit` or `stand`:
 `mouth` in degrees (0 closed, 25 roaring), one `Row` per row of locks, counted and sized from the photo.
 
+## Sculpting a head after several photos
+Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `form.py` the forms); proof, photo | before | after: `analysis/night/ram/before_after_1.jpg`, `before_after_2.jpg`.
+- An outline within .1 mm says nothing about planes. Look at the clay in the photo's own light (`checks/kit/stage.py`) with the photo's outline over it, close up, in every view.
+- Eye: a punched socket with a raised lip and a bead on its floor. Brow: a crease (the skin rolls under, meets a flat). Muzzle: a proud pad between two channels.
+- A horn: trace its ridge and inner edge too, not the outer outlines alone, and fit all lines in all photos at once (`arms.py`). On a foreshortened arm the outline is not the section's own width.
+- Where two photos ask for more than an oval gives, the section is squarer: pare it with a flat.
+- A hole seen from two sides: fit its axis as well as its place. The ram's opening went from .18 to .03 mm.
+- Where two parts were soldered do not pile up blocks: let a ball roll round the joint and fill what it cannot reach (`Clay.weld`), then cut the bowls. End the fill behind something, never on bare skin.
+- Smooth only the bare mass, before forms are laid on it.
+
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth
   on a coarser grid). A step above 0.098 mm is refused.

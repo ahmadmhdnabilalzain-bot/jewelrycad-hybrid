@@ -1,10 +1,10 @@
-size x y z [35.9 36.8 30.6] mm, volume 4.26 cm3, 72 to 81 g if solid gold (recorded 65 g)
-F outline miss: median 0.08  90 % under 0.29  worst 2.76 mm
-   over .6 mm at (crop px): 782,508 (0 mm long), 762,530 (1 mm long), 586,532 (1 mm long), 436,654 (0 mm long), 436,739 (1 mm long), 487,889 (4 mm long), 924,842 (0 mm long), 571,1042 (1 mm long), 547,1051 (1 mm long), 644,1353 (1 mm long)
+size x y z [35.9 36.8 30.6] mm, volume 4.28 cm3, 73 to 81 g if solid gold (recorded 65 g)
+F outline miss: median 0.08  90 % under 0.30  worst 2.70 mm
+   over .6 mm at (crop px): 782,508 (0 mm long), 762,530 (1 mm long), 436,654 (0 mm long), 433,742 (1 mm long), 487,889 (4 mm long), 924,842 (0 mm long), 571,1042 (1 mm long), 547,1051 (1 mm long), 644,1353 (1 mm long)
 L outline miss: median 0.05  90 % under 0.19  worst 0.41 mm
    over .6 mm at (crop px): nowhere
 R outline miss: median 0.11  90 % under 0.35  worst 0.58 mm
    over .6 mm at (crop px): nowhere
-Q outline miss: median 0.09  90 % under 0.30  worst 1.09 mm
-   over .6 mm at (crop px): 596,827 (1 mm long), 1072,1238 (0 mm long), 1300,1356 (2 mm long), 1256,1364 (1 mm long), 343,1951 (0 mm long)
-all 172.6 s
+Q outline miss: median 0.09  90 % under 0.28  worst 0.74 mm
+   over .6 mm at (crop px): 1072,1238 (0 mm long), 343,1951 (0 mm long)
+all 199.0 s
