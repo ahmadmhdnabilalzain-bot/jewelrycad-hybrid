@@ -2,24 +2,24 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 3 masses need their own feeder (0 severe)",
+  "casting: flow: 3 masses need their own feeder (1 severe); 5 abrupt thick-to-thin steps",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-  "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.50 mm: the designer gauges allow it, the factory may refuse it"
+  "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.40 mm: the designer gauges allow it, the factory may refuse it. The thinnest: 0.40 at (3.8, 2.8, -0.6), 0.40 at (-3.8, 2.8, -0.6) mm"
  ],
- "grams": 1.074,
+ "grams": 1.195,
  "findings": [
   "chain_left",
   "chain_right"
  ],
  "remarks": [
-  "bought, not cast: 18k rose cable chain, wire 0.23, link 1.72 x 0.86 mm, in two equal lengths, with a lobster clasp: 450 mm round, head and clasp included",
-  "a longer oval link 1.95 x 1.04 mm, wire 0.23, goes round each eye; solder it shut",
-  "nicks not judged by measuring on: left (40%), right (40%), front (32%), back (39%), bottom (36%), top (41%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  "bought, not cast: 18k rose diamond-cut cable chain, wire 0.28, link 1.89 x 1.05 mm, in two equal lengths, with a lobster clasp: 450 mm round, head and clasp included",
+  "an oval link 1.95 x 1.05 mm, wire 0.25, goes round each eye; solder it shut",
+  "nicks not judged by measuring on: left (41%), right (41%), front (34%), back (38%), bottom (31%), top (46%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 70426,
+ "faces": 76880,
  "size_mm": [
-  8.4,
-  6.5,
+  8.36,
+  6.56,
   6.2
  ],
  "stone_plan": {
@@ -62,7 +62,7 @@
   ]
  },
  "files": {
-  "stl": "N5_piece_L8.4_18R_v1_mm.stl",
+  "stl": "N5_piece_L8.36_18R_v1_mm.stl",
   "3dm": "N5.3dm",
   "pdf": "N5_spec.pdf",
   "manifest": "N5_manifest.json"
@@ -70,48 +70,48 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.098,
+    "mm": 0.632,
     "at": [
-     2.19,
-     2.41,
-     2.09
+     -3.28,
+     1.08,
+     -1.83
     ]
    },
    "wire": {
-    "mm": 0.499,
+    "mm": 0.4,
     "at": [
-     -4.05,
+     3.86,
      2.78,
-     -0.56
+     -0.59
     ]
    },
    "gap": {
-    "mm": 1.259,
+    "mm": 0.571,
     "at": [
-     0.64,
-     -2.36,
-     -3.28
+     -2.51,
+     0.0,
+     -0.65
     ]
    },
    "detail": {
-    "mm": 0.127,
+    "mm": 0.096,
     "at": [
-     -2.22,
-     -1.61,
-     -0.24
+     -1.68,
+     2.37,
+     -0.29
     ]
    },
    "spot": {
-    "mm": 0.499,
+    "mm": 0.4,
     "at": [
-     -4.05,
+     3.86,
      2.78,
-     -0.56
+     -0.59
     ]
    },
    "size_mm": [
-    8.4,
-    6.5,
+    8.36,
+    6.56,
     6.2
    ],
    "cut": null,
@@ -127,8 +127,10 @@
     ]
    },
    "asiga_pro4k": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [-1.68, 2.37, -0.29] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -145,7 +147,7 @@
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "detail 0.13 mm at [-2.22, -1.61, -0.24] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "detail 0.10 mm at [-1.68, 2.37, -0.29] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -185,16 +187,20 @@
     ]
    },
    "asiga_max2_62": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [-1.68, 2.37, -0.29] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [-1.68, 2.37, -0.29] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -331,44 +337,44 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "69b42a506240",
+ "rules": "44fefeca4e37",
  "weight": {
-  "cast_g": 1.074,
+  "cast_g": 1.195,
   "stones_g": 0.337,
-  "total_g": 1.411,
-  "polished_g": 1.05,
+  "total_g": 1.532,
+  "polished_g": 1.168,
   "polished_g_range": [
-   1.042,
-   1.058
+   1.159,
+   1.177
   ],
   "melt_g": [
-   2.148,
-   2.363
+   2.39,
+   2.629
   ]
  },
- "shape": "add91d11021a2259",
+ "shape": "f1fb101b2378c3fa",
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 3 masses need their own feeder (0 severe)",
+   "casting: flow: 3 masses need their own feeder (1 severe); 77 abrupt thick-to-thin steps",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-   "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.48 mm: the designer gauges allow it, the factory may refuse it"
+   "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.40 mm: the designer gauges allow it, the factory may refuse it. The thinnest: 0.40 at (3.8, 2.8, -0.6), 0.40 at (-3.8, 2.8, -0.6), 0.48 at (-0.7, 1.8, -0.4) mm"
   ],
-  "grams": 0.943,
+  "grams": 1.04,
   "findings": [
    "chain_left",
    "chain_right"
   ],
   "remarks": [
-   "bought, not cast: 18k rose cable chain, wire 0.23, link 1.72 x 0.86 mm, in two equal lengths, with a lobster clasp: 450 mm round, head and clasp included",
-   "a longer oval link 1.95 x 1.04 mm, wire 0.23, goes round each eye; solder it shut",
-   "nicks not judged by measuring on: left (33%), right (33%), front (25%), back (33%), bottom (63%), top (41%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+   "bought, not cast: 18k rose diamond-cut cable chain, wire 0.28, link 1.89 x 1.05 mm, in two equal lengths, with a lobster clasp: 450 mm round, head and clasp included",
+   "an oval link 1.95 x 1.05 mm, wire 0.25, goes round each eye; solder it shut",
+   "nicks not judged by measuring on: left (35%), right (37%), front (26%), back (31%), bottom (51%), top (52%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
-  "faces": 71750,
+  "faces": 79784,
   "size_mm": [
-   8.4,
-   6.5,
+   8.36,
+   6.56,
    6.2
   ],
   "stone_plan": {
@@ -411,7 +417,7 @@
    ]
   },
   "files": {
-   "stl": "N5_piece_L8.4_18R_v1_mm.stl",
+   "stl": "N5_piece_L8.36_18R_v1_mm.stl",
    "3dm": "N5.3dm",
    "pdf": "N5_spec.pdf",
    "manifest": "N5_manifest.json"
@@ -419,48 +425,48 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.094,
+     "mm": 1.122,
      "at": [
-      2.31,
-      -2.3,
-      2.08
+      2.47,
+      -2.11,
+      2.16
      ]
     },
     "wire": {
-     "mm": 0.48,
+     "mm": 0.399,
      "at": [
-      -2.49,
-      -0.34,
-      -0.49
+      3.74,
+      2.78,
+      -1.12
      ]
     },
     "gap": {
-     "mm": 1.261,
+     "mm": 0.769,
      "at": [
-      -0.63,
-      2.57,
-      -3.18
+      -2.47,
+      0.08,
+      -0.55
      ]
     },
     "detail": {
-     "mm": 0.096,
+     "mm": 0.064,
      "at": [
-      -1.69,
-      -2.15,
-      -0.23
+      -1.85,
+      -1.99,
+      -0.37
      ]
     },
     "spot": {
-     "mm": 0.479,
+     "mm": 0.399,
      "at": [
-      0.35,
-      -2.52,
-      -0.47
+      3.74,
+      2.78,
+      -1.12
      ]
     },
     "size_mm": [
-     8.4,
-     6.5,
+     8.36,
+     6.56,
      6.2
     ],
     "cut": null,
@@ -478,7 +484,7 @@
     "asiga_pro4k": {
      "answer": "no",
      "why": [
-      "detail 0.10 mm at [-1.69, -2.15, -0.23] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+      "detail 0.06 mm at [-1.85, -1.99, -0.37] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
      ],
      "risks": [],
      "unknown": [
@@ -486,8 +492,10 @@
      ]
     },
     "formlabs_form4": {
-     "answer": "yes",
-     "why": [],
+     "answer": "no",
+     "why": [
+      "detail 0.06 mm at [-1.85, -1.99, -0.37] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     ],
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -496,7 +504,7 @@
     "formlabs_form3": {
      "answer": "no",
      "why": [
-      "detail 0.10 mm at [-1.69, -2.15, -0.23] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+      "detail 0.06 mm at [-1.85, -1.99, -0.37] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
      ],
      "risks": [],
      "unknown": [
@@ -538,7 +546,7 @@
     "asiga_max2_62": {
      "answer": "no",
      "why": [
-      "detail 0.10 mm at [-1.69, -2.15, -0.23] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+      "detail 0.06 mm at [-1.85, -1.99, -0.37] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
      ],
      "risks": [],
      "unknown": [
@@ -548,7 +556,7 @@
     "b9_core_xl": {
      "answer": "no",
      "why": [
-      "detail 0.10 mm at [-1.69, -2.15, -0.23] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+      "detail 0.06 mm at [-1.85, -1.99, -0.37] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
      ],
      "risks": [],
      "unknown": [
@@ -686,24 +694,24 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "69b42a506240",
+  "rules": "44fefeca4e37",
   "weight": {
-   "cast_g": 0.943,
+   "cast_g": 1.04,
    "stones_g": 0.337,
-   "total_g": 1.28,
-   "polished_g": 0.922,
+   "total_g": 1.377,
+   "polished_g": 1.017,
    "polished_g_range": [
-    0.915,
-    0.929
+    1.009,
+    1.024
    ],
    "melt_g": [
-    1.886,
-    2.075
+    2.08,
+    2.288
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 12.2
+   "saved_pct": 13.0
   }
  },
  "hand_verdict": {
@@ -759,10 +767,10 @@
   "build": "231bca9f758d"
  },
  "stamp": {
-  "round": 5,
+  "round": 7,
   "first_signed": "2026-12-30T17:57:07+00:00",
-  "signed": "2026-12-30T19:16:33+00:00",
-  "minutes": 79.4,
-  "sign_minutes": 2.3
+  "signed": "2026-12-30T20:48:37+00:00",
+  "minutes": 171.5,
+  "sign_minutes": 3.1
  }
 }

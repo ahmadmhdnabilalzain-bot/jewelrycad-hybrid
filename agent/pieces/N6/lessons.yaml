@@ -19,3 +19,17 @@
   proof: 1.27 px mean miss, 0.03 mm
   element: finding.screw_back
   piece: N6
+- what: slits of daylight between the stone's edge and the upper rail
+  seen: two judges
+  cause: the rail's rounded inner corner ended short of the stone's pavilion
+  cure: a step on the rail that runs up under the girdle and is cut by the seat, so the stone rests on it all round
+  proof: no see-through pixel left inside the studs' outline; the stone is held in both weights
+  element: gallery.rail
+  piece: N6
+- what: the thread read as a weave, not as rings
+  seen: two judges, on the right post
+  cause: rods.threaded_post draws eight steps a turn, and the pitch was 0.19 against the photo's 0.206
+  cure: an own post with fourteen steps a turn and a rounded profile, its thread running in
+  proof: rings over the whole width of both posts in the close-up
+  element: finding.screw_back
+  piece: N6

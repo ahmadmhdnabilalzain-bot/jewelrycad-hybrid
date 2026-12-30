@@ -56,11 +56,11 @@ FOOT_GAP = 26 * MM              # the opening in the middle of each face's base
 FOOT_IN = 0.36                  # the feet lie back from the faces
 FOOT_H, FOOT_W = 1.9, 0.8       # their height (in z) and thickness
 FOOT_FILLET = 0.18              # where a foot runs into its post
-RAIL_AT, RAIL_W = (-1.35, -0.35), 0.62     # side rail: from, to (z under the girdle); thickness
+RAIL_AT, RAIL_W = (-2.2, -1.15), 0.62      # side rail, z from and to: it lies on the feet, clear of the seat ring (beside it a slit of 0.06 mm); thickness
 RING_R, RING_D = 2.3, 0.95      # seat ring under the stone that joins the four posts
 EYE_ID, EYE_WIRE, EYE_OUT = 0.6, size('eye wire'), 0.90     # a loop each side; it stands EYE_OUT out of the box
 EYE_AT = (53 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)), -0.6   # y, z: read at 53 px over the middle
-LIGHT = dict(ring=0.75, foot_h=1.3, foot_w=0.62, bore=2.62, rail=0.52)       # the light one: what is not seen from the front gets thinner
+LIGHT = dict(ring=0.75, foot_h=1.3, foot_w=0.62, bore=2.62, rail=0.52, rail_at=(-2.0, -1.2))       # the light one: what is not seen from the front gets thinner
 WIRE, LINK_W, LINK_L = 0.28, 1.05, 27.5 * MM + 2 * 0.28     # diamond-cut cable chain, straight-sided links
 CUT = 0.70                      # what the diamond cut leaves of its width, both ways: 14 px
 END_LINK = (0.25, 1.05, 1.95)   # the oval link that goes round each eye: wire, width, length
@@ -161,7 +161,7 @@ def build_head(light: bool = False, as_set: bool = False):
     if light:                                                            # the posts' inner corners, behind the stone
         posts -= m3d.Manifold.cylinder(ZG - BACK, LIGHT['bore'], LIGHT['bore'], 160).translate([0, 0, BACK - 0.5])
     loops, holes = eyes()
-    side = box((HALF - rail, HALF), (-HALF + 0.6, HALF - 0.6), (ZG + RAIL_AT[0], ZG + RAIL_AT[1]), 0.2)
+    side = box((HALF - rail, HALF), (-HALF + 0.6, HALF - 0.6), LIGHT['rail_at'] if light else RAIL_AT, 0.2)
     metal = K.union([posts, side, side.scale([-1, 1, 1]), *feet(foot_h, foot_w), seat_ring(ring), loops]) - holes
     metal = metal - heads.seat_cutter('round', STONE, STONE, depth=abs(BACK) + 0.5)
     if as_set:

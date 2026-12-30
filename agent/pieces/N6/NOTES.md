@@ -3,7 +3,10 @@
 - Read afresh: 2 studs; each 1 round stone, 4 claws with ball tips, 2 flat-faced rails with soft corners, 1 threaded post.
 - One lens and both studs solved together from 60 readings: 1.3 px (0.03 mm) off on average; the lens stands 102 mm away.
 - Decided: 6.5 mm (1 ct) stones; at that size the posts read 0.92 mm, the trade's 0.9 mm screw post.
-- Decided, not seen: the claws run on under the basket into a round button, 2.05 mm, its back filed flat round the post.
+- The front rail carries a lip under the girdle, the photo's thin bright line: the stone rests on it and no daylight shows.
+- The back rail is 0.82 mm wide: with 0.5 two spots showed daylight where the photo is mid-grey (86 and 128 of 255).
+- Thread: 0.207, 0.206, 0.205 mm a turn on three stretches of the left post; 0.05 deep, rounded, running in over 0.7 mm.
+- Decided, not seen: the claws run on under the basket into a round button, 2.05 mm, its back flat with an eased edge.
 - Against the old build: claws 1.46 mm (was 1.36), balls 1.36, rails flat-faced (were round wires), lens with its perspective.
 - Cast: two heads, 18k white. Bought: threaded posts and screw backs (3DM findings layer and pictures, never the STL).
 - Stones: cubic zirconia unless the order says otherwise; set after casting.
