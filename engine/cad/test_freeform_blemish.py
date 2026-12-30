@@ -184,6 +184,19 @@ def test_a_band_declared_where_the_sketch_has_none_is_refused():
         assert rep["pass"] is ok, (open_deg, rep)
 
 
+def test_a_band_laid_across_the_hollow_under_a_head_is_refused():
+    """CB13, CB03: a strip of finger hole across the open underside of a head, declared, so nothing read it: the lower
+    half was the only one looked at. It is surface the sketch does not have, held to the same BAD_MM2."""
+    mesh = seats.manifold_to_trimesh
+    band = _hoop(8.5, 9.7)
+    below = m3d.Manifold.cube((30.0, 6.0, 15.0)).translate((-15.0, -3.0, -15.0))
+    sketch = (_hoop(8.5, 13.2) ^ below) + (_hoop(11.5, 13.2) - below)   # upper half 3 mm off the finger: hollow
+    rep = B.check(mesh(sketch + band), mesh(sketch), band=mesh(band))
+    assert not rep["pass"] and rep["unbacked_mm2"] > B.BAD_MM2, rep
+    assert any("under the head" in w and "mm2 at" in w for w in rep["failing"]), rep
+    assert any(r["where"][2] > 0 for r in rep["rejects"]), rep
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

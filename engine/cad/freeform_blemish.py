@@ -171,38 +171,46 @@ def steps_mm2(mesh: trimesh.Trimesh, band: trimesh.Trimesh, near: float = 0.3) -
 
 
 def unbacked_band(mesh: trimesh.Trimesh, sketch: trimesh.Trimesh) -> dict:
-    """{'deg', 'mm2', 'at'}: the longest arc of the finger hole's lower half whose surface has mostly no sketch within
-    REACH_MM (outside it), and the area and middle of all such surface. A declared band vouches for itself above; a gap
-    in a sketch's band may be completed (BAND_GAP_MAX_DEG), a band the form never had may not. None under the head."""
+    """Finger-hole surface with no sketch within REACH_MM (and outside it): a declared band vouches for itself in
+    `check`, so it is read against the sketch alone here, the whole way round.
+
+    {'deg', 'mm2', 'at'}: in the lower half, the longest arc whose surface is mostly so, its area and middle. A gap in
+    a sketch's band may be completed (BAND_GAP_MAX_DEG), a band the form never had may not.
+    {'head_mm2', 'head_at'}: in the upper half, under the head, the area of it: a strip laid across a hollow is surface
+    the sketch does not have (CB03, CB13)."""
     points, normals, per_point = _sample(mesh, DELIVERED_R_MM, seed=0)
-    on = _exact_bore(points, normals) & (points[:, 2] < 0)
-    points = points[on]
+    points = points[_exact_bore(points, normals)]
+    none = {"deg": 0.0, "mm2": 0.0, "at": None, "head_mm2": 0.0, "head_at": None}
     if not len(points):
-        return {"deg": 0.0, "mm2": 0.0, "at": None}
+        return none
     ref, faces = trimesh.sample.sample_surface(sketch, MAX_SAMPLES, seed=1)
     distance, j = cKDTree(ref).query(points, workers=-1)
     outside = ((points - ref[j]) * np.asarray(sketch.face_normals)[faces[j]]).sum(1) > 0   # a cut into metal is backed
     bare = outside & (distance > REACH_MM)
+    head = _patches(points[bare & (points[:, 2] >= 0)], per_point)
+    under = {"head_mm2": round(float(sum(p["mm2"] for p in head)), 3), "head_at": head[0]["at"] if head else None}
+    low = points[:, 2] < 0
+    points, bare = points[low], bare[low]
     if not bare.any():
-        return {"deg": 0.0, "mm2": 0.0, "at": None}
+        return {**none, **under}
     sector = ((np.arctan2(points[:, 2], points[:, 0]) / (2 * np.pi)) % 1 * BAND_SECTORS).astype(int) % BAND_SECTORS
     every = np.bincount(sector, minlength=BAND_SECTORS)
     gone = np.bincount(sector, weights=bare.astype(float), minlength=BAND_SECTORS) > 0.5 * np.maximum(every, 1)
     largest = _patches(points[bare], per_point)
     return {"deg": float(_longest_run(gone) * 360 / BAND_SECTORS), "mm2": round(float(bare.sum() * per_point), 3),
-            "at": largest[0]["at"] if largest else None}
+            "at": largest[0]["at"] if largest else None, **under}
 
 
 def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), pads=(), band=None) -> dict:
     """engine/cad/quality.py's shape of a check. Without a reference there is nothing to grade."""
     if reference is None:
         return {"pass": True, "graded": False}
-    bare = {"deg": 0.0} if band is None else unbacked_band(mesh, reference)
+    bare = {"deg": 0.0, "head_mm2": 0.0} if band is None else unbacked_band(mesh, reference)
     if band is not None:  # a part we declare we built (the finger band): sketch and band together are the reference
         reference = trimesh.util.concatenate([reference, band])
     found = measure(mesh, reference, stones, pads)
     step = 0.0 if band is None else steps_mm2(mesh, band)
-    ok = found["bad_mm2"] <= BAD_MM2 and step <= STEP_MM2 and bare["deg"] <= BAND_GAP_MAX_DEG
+    ok = found["bad_mm2"] <= BAD_MM2 and step <= STEP_MM2 and bare["deg"] <= BAND_GAP_MAX_DEG and bare["head_mm2"] <= BAD_MM2
     why = [] if found["bad_mm2"] <= BAD_MM2 else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
     rejects = [] if found["bad_mm2"] <= BAD_MM2 else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",
                               "where": found["worst"][0]["at"], "value": found["bad_mm2"], "bar": BAD_MM2,
@@ -216,5 +224,10 @@ def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), p
                    f"{bare['at']} of band it does not have; build that band as exact CAD (the bench path)")
         rejects.append({"check": "blemish", "what": "a finger band where the sketch has none", "where": bare["at"],
                         "value": bare["deg"], "bar": BAND_GAP_MAX_DEG, "unit": " degrees"})
-    return {"pass": ok, "graded": True, **found, "step_mm2": step, "unbacked_deg": bare["deg"], "failing": why,
-            "rejects": rejects}
+    if bare["head_mm2"] > BAD_MM2:
+        why.append(f"a band across the hollow under the head: {bare['head_mm2']} mm2 at {bare['head_at']} of finger hole "
+                   "the sketch does not have")
+        rejects.append({"check": "blemish", "what": "a band across the hollow under the head", "where": bare["head_at"],
+                        "value": bare["head_mm2"], "bar": BAD_MM2, "unit": " mm2"})
+    return {"pass": ok, "graded": True, **found, "step_mm2": step, "unbacked_deg": bare["deg"],
+            "unbacked_mm2": bare["head_mm2"], "failing": why, "rejects": rejects}
