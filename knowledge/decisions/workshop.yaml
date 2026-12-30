@@ -3,7 +3,7 @@ decisions:
 
   link_joint:
     question: How are the links of a bracelet or necklace joined, and at what size?
-    when: a line or station bracelet, a necklace of cast links
+    when: a line or station bracelet, a necklace of cast links; tennis links that move without twisting
     for: [bracelet.line, bracelet.link, bracelet.station, bracelet.tennis, necklace]
     page: 'agent/skills/hang.md#Joints and bails as designers built them'
     choices: [flat bar hinge, tab through eye, rivet pivot]

@@ -114,7 +114,7 @@ decisions:
 
   clasp_choice:
     question: "Which clasp suits which chain, bracelet, necklace or anklet?"
-    when: "choosing a toggle, hook, spring ring, lobster, box or screw clasp for a heavy curb chain, a tennis bracelet, pearls, an anklet or an older hand"
+    when: "choosing a toggle, hook, spring ring, lobster, box or screw clasp for a heavy curb chain, a tennis bracelet, pearls, an anklet or an older hand; the safest one so it does not open"
     for: [bracelet, necklace, anklet]
     page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
     answer: "By load and hand. A box clasp with safety for line bracelets and valuable pieces. A toggle holds only if the ring barely passes the bar and its jump ring, and on a loose piece it can slip out. A hook holds only under tension: on a loose bracelet or anklet it must snap tight, and is never made of thin annealed wire. The wearer must be able to work it; design it as part of the piece"
@@ -136,7 +136,7 @@ decisions:
 
   chain_strength:
     question: "How thick must a chain be not to break, and how weak is a hollow chain?"
-    when: "a chain or thin link bracelet, necklace or anklet; a heavy pendant; thick gold chain hollow or solid; a very thin delicate piece is asked for"
+    when: "a chain or thin link bracelet, necklace or anklet; a heavy pendant; thick gold chain hollow or solid; a very thin delicate piece is asked for; the strongest type, strong enough not to snap"
     for: [bracelet, necklace, anklet]
     page: 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)'
     answer: "Measured: solid rope chain 1.8 mm across breaks near 6.8 kg, 3.4 mm over 27 kg, so twice the thickness is about four times the strength. Same size, hollow breaks near 2.3 kg against 13.6 to 15.9 solid; halving the weight loses more than half the strength. Under about 3 kg the chain is weak: say so, or refuse it for a heavy pendant"
@@ -180,7 +180,7 @@ decisions:
 
   charm_and_dangle_rings:
     question: "How are charms, bells and dangles attached so they do not come off?"
-    when: "a charm bracelet or anklet with hanging charms or bells"
+    when: "a charm bracelet or anklet with hanging charms or bells; dangles that snag, and how to attach them"
     for: [bracelet.charm, anklet]
     page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
     answer: "Every dangle on its own ring, soldered or laser closed; spread them so they do not wrap one another, and keep nothing sharp that catches cloth. A soldered ring holds until it is nearly worn through; an unsoldered one must be hard wire and thick"
