@@ -132,7 +132,10 @@ def test_point_claws_of_the_older_cuts_are_unchanged():
         assert abs(head.shape.volume() - VOLUMES[shape]) < 0.02, (shape, head.shape.volume())
 
 
-VOLUMES = {"pear": 42.228, "marquise": 14.553, "heart": 35.8517, "princess": 31.6126}  # before the folded claw, 51d9ec28
+# since 4d781fa8, corner claws face the bisector (before: 42.228, 14.553, 35.8517, 31.6126, unchanged by the folded claw
+# of 51d9ec28). Compared per cut: claws, places, diameter and height the same, only the corner claws turned, bare arc the
+# same within its sampling noise and far inside 150
+VOLUMES = {"pear": 42.3038, "marquise": 14.5771, "heart": 35.9209, "princess": 31.6679}
 
 
 def test_held_on_the_exported_ring():
