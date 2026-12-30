@@ -42,7 +42,7 @@ decisions:
 
   earring_weight:
     question: How many grams may one earring weigh?
-    when: any earring, above all a large or solid one
+    when: any earring, above all a large or solid one; too heavy for the earlobe
     for: [earring]
     page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
     answer: "One earring: 1-4 g all day, 5-7 g for a few hours, 8 g or more only briefly; over 7 g hollow or pierce it, and measure the model's volume times the alloy's density"
@@ -53,10 +53,10 @@ decisions:
 
   brooch_pin_place:
     question: Where on the back does a brooch pin go, and which way does the catch open?
-    when: any brooch or lapel pin
+    when: any brooch or lapel pin; where the joint and catch go so the pin points the right way
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
-    answer: "Joint and catch in the top third of the brooch's height (higher is steadier), catch opening downward; a long narrow brooch carries the pin along its length; a very heavy one takes two pins or a vertical one; measure both heights on the model"
+    answer: "Joint and catch in the top third of the brooch's height (higher is steadier), catch opening downward; for a right handed wearer the joint on the left seen from behind; a long narrow brooch carries the pin along its length; a very heavy one takes two pins or a vertical one; measure both heights on the model"
     grade: B
     basis: "C. Lewton-Brain, 'Pinback Placement Hints' (Ganoksin), opened; no code holds it"
     agrees: []

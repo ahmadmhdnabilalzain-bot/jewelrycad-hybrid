@@ -165,13 +165,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: link_must_not_turn
-  matters: does not fit
-  kind: necklace, bracelet
-  to_close: built and balanced on our own mesh, then worn once
-  times: 0
-  improvised: ''
-  status: open
 - row: clasp_safety
   matters: breaks
   kind: necklace, bracelet, brooch
@@ -374,6 +367,410 @@ questions:
   improvised: ''
   status: answered by sprue_on_a_ring
   asked: "How thick must the sprue be and where on a ring?"
+- row: tie_bar_first
+  matters: looks
+  kind: tie bar
+  to_close: "the founder, on real tie bar orders"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_back
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing of a tie clip and a tack"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_weight
+  matters: looks
+  kind: tie bar
+  to_close: "a weighed tie bar from the workshop"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_worn
+  matters: looks
+  kind: tie bar
+  to_close: "a worn photo from the founder"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_refuse
+  matters: breaks
+  kind: tie bar
+  to_close: "the workshop's returns on tie bars"
+  times: 0
+  improvised: ''
+  status: open
+- row: sprue_long_thin_piece
+  matters: breaks
+  kind: tie bar
+  to_close: "the caster's word on long thin pieces"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick is the face bar of a tie clip?"
+  proposal: ''
+  matters: breaks
+  kind: tie bar
+  to_close: "a maker's drawing or a measured tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far does the jaw of a tie clip open, and how hard must it grip?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a bought clip measured: jaw gap and pull"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Is a tie bar built flat or curved, and can it carry stones without catching the tie?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "worn test of a built tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a monogram laid out on a tie bar, and what finish do the face and back get?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "an engraver's guide opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What are the head and post sizes of a tie tack?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tie chain with a button loop built?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "a museum or maker record with sizes"
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_first
+  matters: looks
+  kind: "bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: charm_and_dangle_rings
+  matters: breaks
+  kind: "bracelet, anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_polish_safe
+  matters: breaks
+  kind: "chain"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_first
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_stays_back
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_first
+  matters: looks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_build
+  matters: breaks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: nickel_against_skin
+  matters: does not fit
+  kind: "earring, anklet, bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is a bracelet, necklace or anklet for a child or a baby?"
+  proposal: ''
+  matters: does not fit
+  kind: "child's piece"
+  to_close: "a children size chart from a maker, opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide may a rigid cuff or bangle be and still be comfortable?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest wire for an open link bracelet, necklace or anklet chain that will not break?"
+  proposal: ''
+  matters: breaks
+  kind: "chain"
+  to_close: "a maker chart of break load by wire"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which size of lobster clasp and jump ring fits a bracelet of a given width and weight?"
+  proposal: ''
+  matters: breaks
+  kind: "bracelet"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much does a gold chain weigh per centimetre by style and width?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a chain maker's catalogue"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is an extender chain on a necklace or bracelet?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a maker's page opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tennis necklace or riviere sized and graduated?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "designer files or a maker record"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are two necklaces layered so they do not tangle?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's advice"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are the small bells of an anklet made so that they ring?"
+  proposal: ''
+  matters: looks
+  kind: "anklet"
+  to_close: "a bell maker's page"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where does the clasp or hinge go so a bracelet suits a right handed wearer?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_first
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_back_choice
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_face_mirror
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_enamel_cells
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_refuse
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_first
+  matters: looks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_as_pendant
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_refuse
+  matters: breaks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_first
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_weight_calc
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_first
+  matters: looks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_sits_upright
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_drops_free
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_refuse
+  matters: breaks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide is a French cuff buttonhole, so what part of a cufflink passes it?"
+  proposal: ''
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a shirt maker's or findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick must a cufflink post be not to bend, and how heavy may a pair be?"
+  proposal: ''
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a findings maker's drawing and weighed pairs"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a trembling (en tremblant) flower made?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a museum conservation or bench article opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How high may a brooch stand off the cloth, and how thin may a flower petal be?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What size is a lapel pin, its post and clutch?"
+  proposal: ''
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How springy is a torque or expanding bangle, and how is it sized?"
+  proposal: ''
+  matters: breaks
+  kind: "bangle"
+  to_close: "a maker's page or a bench test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a cast bangle kept round, and what sprues does it take?"
+  proposal: ''
+  matters: does not fit
+  kind: "bangle"
+  to_close: "the caster's word"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a clip-on earring grip without pain?"
+  proposal: ''
+  matters: does not fit
+  kind: "earring"
+  to_close: "a findings maker's data sheet"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a screw back post threaded, for a child or a heavy stud?"
+  proposal: ''
+  matters: stone lost
+  kind: "earring"
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a jhumka hang and what carries its weight?"
+  proposal: ''
+  matters: breaks
+  kind: "earring"
+  to_close: "a museum record or a bench article opened"
+  times: 0
+  improvised: ''
+  status: open
 - row: size_by_kind
   matters: does not fit
   kind: ring, pendant, earring, bracelet, anklet, brooch, cufflinks, tie bar
