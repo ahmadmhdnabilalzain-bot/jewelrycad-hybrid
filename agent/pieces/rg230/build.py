@@ -25,8 +25,8 @@ from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
-STEP = 0.03                                     # mm, the grid of the skin
-CREASE, FILLET = 0.11, 0.18                     # mm, where a wire meets a wire; where one meets the collet or the band
+STEP = 0.028                                    # mm, the grid of the skin
+CREASE, FILLET = 0.15, 0.18                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
                                  [0.48795065, 0.56277381, 0.66722545]]), 135.7518619504, 13832.1005728342, 1130.4031933809,
@@ -46,13 +46,13 @@ def px(text: str) -> np.ndarray:
 PLAN = {
     'A': px('.45,-.5 .9,-.95 1.4,-1.29 2.02,-1.62 2.7,-1.83 3.37,-1.83 3.98,-1.61 4.47,-1.22 4.78,-.70 4.87,-.14 4.75,.36 '
             '4.46,.78 4.05,1.05 3.58,1.09 3.14,.84 2.89,.40 2.96,-.12 3.43,-.62'),
-    'B': px('-2.42,-1.22 -2.05,-1.40 -1.6,-1.64 -1.05,-1.97 -.51,-2.36 -.13,-2.8 .1,-3.27 .38,-3.72 .8,-4.09 1.38,-4.42 1.99,-4.68 2.58,-4.77 '
+    'B': px('-2.74,-1.36 -2.4,-1.33 -2.05,-1.42 -1.6,-1.64 -1.05,-1.97 -.51,-2.36 -.13,-2.8 .1,-3.27 .38,-3.72 .8,-4.09 1.38,-4.42 1.99,-4.68 2.58,-4.77 '
             '3.08,-4.63 3.4,-4.29 3.5,-3.83 3.36,-3.38 3.02,-3.06 2.58,-2.93 2.13,-2.98 1.83,-3.2 1.78,-3.56 1.98,-3.94'),
-    'C': px('.95,-.98 1.38,-1.36 1.61,-1.8 1.62,-2.24 1.43,-2.6 1.06,-2.81 .63,-2.8 .26,-2.56 .09,-2.16 .19,-1.72'),
+    'C': px('.95,-.98 1.38,-1.36 1.61,-1.8 1.62,-2.24 1.43,-2.6 1.06,-2.81 .63,-2.8 .26,-2.56 .09,-2.18 .23,-1.80'),
     'E': px('-.17,-2.80 .12,-3.36 .17,-3.78 -.05,-4.02 -.46,-3.95 -.87,-3.63 -1.17,-3.22 -1.27,-2.9 -1.13,-2.76 -.86,-2.89'),
     'G': px('-5.0,0 -4.5,.07 -4.0,.13 -3.4,.12 -2.83,-.07 -2.42,-.42 -2.3,-.91 -2.42,-1.27 -2.74,-1.36 -3.15,-1.27 '
             '-3.55,-1.14 -4.04,-.79 -4.42,-.5 -4.62,-.25 -4.38,-.2 -4.05,-.38 -3.72,-.54'),
-    'F': px('-.6,-.6 -1.1,-1.05 -1.45,-1.35 -1.72,-1.58')}
+    'F': px('-.6,-.6 -1.1,-1.05 -1.35,-1.27 -1.52,-1.42')}
 
 
 def gauge(name: str, points: np.ndarray, size: float) -> np.ndarray:
@@ -60,7 +60,8 @@ def gauge(name: str, points: np.ndarray, size: float) -> np.ndarray:
     if name == 'F':
         return np.full(len(points), size)
     to_end = np.r_[np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1)[::-1])[::-1], 0]
-    return size * np.interp(to_end, [0, .25, .8, 1.9], [SWELL, SWELL, TAPER, 1])
+    size = size * np.interp(to_end, [0, .25, .8, 1.9], [SWELL, SWELL, TAPER, 1])
+    return size * np.interp(to_end[0] - to_end, [0, 1.3], [FINE_W / W, 1]) if name == 'B' else size    # B grows out of G
 
 
 # G's height over the other wires, point by point: its root sinks into the band, its far strand drops beside the band and
@@ -128,7 +129,7 @@ def _rounded(a: np.ndarray, b: np.ndarray, c: float) -> np.ndarray:
 def seat() -> tuple[seats.Setting, m3d.Manifold]:
     """The setting (for its stone's place) and what is cut for it: seat, open light hole, and the lip rounded inside."""
     frame = seats.frame_at(np.array([0, 0, BORE / 2 - 0.12]), np.array([0, 0, 1.0]))
-    setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.46,
+    setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.52,
                                    lip_wall=RIM)
     r, a = RIM / 2, np.linspace(0, np.pi / 2, 24)
     inner = STONE / 2 + 0.005
@@ -141,10 +142,10 @@ def seat() -> tuple[seats.Setting, m3d.Manifold]:
 
 
 def rows(lo: float, hi: float, step: float, edges, reach: float) -> np.ndarray:
-    """Grid rows `step` apart, closing to 0.37 of it over the band's small edge rounds."""
+    """Grid rows `step` apart, closing to 0.6 of it over the band's small edge rounds."""
     fine = np.linspace(lo, hi, 20000)
     near = np.min([np.abs(fine - e) for e in edges], axis=0)
-    dense = np.interp(near, [reach, reach + .15], [2.7 / step, 1 / step])
+    dense = np.interp(near, [reach, reach + .15], [1.6 / step, 1 / step])
     count = np.r_[0, np.cumsum((dense[1:] + dense[:-1]) / 2 * np.diff(fine))]
     return np.interp(np.arange(1, int(count[-1])) + 1 / 3, count, fine)
 
@@ -153,7 +154,7 @@ def skin(shank: Shank, paths, step: float):
     """The piece's skin on a grid that runs along the band: s round the finger, v across in shares of the band's width, h
     out from the finger. A cubic grid crosses the band's edges and leaves a saw line there; on this one they are rows."""
     turn = 2 * np.pi
-    head, coarse = 0.62, 0.075                                   # rad that hold the scrolls; mm along the plain band
+    head, coarse = 0.62, 0.05                                   # rad that hold the scrolls; mm along the plain band
     n_head = int(np.ceil(2 * head * SCROLL.r / step))
     n_back = int(np.ceil((turn - 2 * head) * SCROLL.r / coarse))
     pieces = []
@@ -183,7 +184,7 @@ def skin(shank: Shank, paths, step: float):
     if mesh.volume < 0:
         mesh.invert()
     mesh = wires.one_body(wires._without_pinholes(mesh), list(PLAN))
-    return facets.even(mesh, wires._Skin(lambda p: _near(p, paths, shank, step), step), rounds=3)
+    return facets.even(mesh, wires._Skin(lambda p: _near(p, paths, shank, step), step), rounds=8)
 
 
 def solid(shank: Shank, step: float = STEP):
@@ -195,7 +196,7 @@ def solid(shank: Shank, step: float = STEP):
     gem = export.Stone('round', (STONE,), tuple(at[:3, 3] + at[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
     collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, 7))
-    tidy = man.simplify(0.0003)
+    tidy = man.simplify(0.0001)
     own = [('shank.plain', seats.manifold_to_trimesh(tidy - collet)), ('head.bezel', seats.manifold_to_trimesh(tidy ^ collet))]
     return seats.manifold_to_trimesh(tidy), [gem], own
 
