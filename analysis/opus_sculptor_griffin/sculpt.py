@@ -27,14 +27,18 @@ def body(D, G):
     for v in forms.LOCKS: F = grow(F, G, v, forms.LOCKS[v])
     return lay_all(Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo), forms.MOUTH)
 def eased(f, h, lo, e): return f if e is None else f-nd.map_coordinates(e, np.stack(np.meshgrid(*[(lo[i]-LO[i]+np.arange(k)*h)/.5 for i, k in enumerate(f.shape)], indexing='ij')), order=1, mode='nearest').astype(np.float32)
+ROOTS = [((-7.15,3.55,9.6), 1.2), ((-6.6,3.1,8.8), .9), ((-7.0,2.25,-8.1), .8)]
 def whole(F, Q, h, e=None):
     """e: the easing of ears and crest (mm on a .5 mm grid), before their hollows are carved."""
     f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(eased(Q['crest'], h, lo, e), h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
-    soft = (.35+.5*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
+    soft = (.35-.17*np.clip((lo[0]+np.arange(cr.f.shape[0])*h+3.)/1., 0, 1)+1.*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; X_, Z_ = (lo[i]+np.arange(cr.f.shape[i])*h for i in (0, 2)); up = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); w = (up((X_-X_[0]-.1)/1.9)[:, None]*up((Z_-Z_[0]-.1)/1.6)*up((Z_[-1]-Z_-.1)/1.6))[:, None]      # the crest dies away before its own box ends
+    compose.put(f, at, cr.f, lo, lambda a, b: a+w*(smin(a, b, soft)-a))
     for s in 'RL':
         l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); rim = bead(g, forms.EARS[s][0], forms.EARS[s][1][0].px); g = carve(g, *forms.EARS[s]); g = Field(smin(g.f, rim, .2), h, l)
         soft = (.12+2.1*np.clip((-5.4-(l[0]+np.arange(g.f.shape[0])*h))/3.4, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
+    for p, r in ROOTS:      # the pinch where an ear's rim meets the neck, evened there and nowhere else
+        c = np.round((np.array(p)-LO)/h).astype(int); w = int(2./h); b = tuple(slice(max(k-w, 0), min(k+w, m)) for k, m in zip(c, f.shape)); d = np.sqrt(sum(q**2 for q in np.meshgrid(*[LO[i]+np.arange(b[i].start, b[i].stop)*h-p[i] for i in range(3)], indexing='ij'))); t = np.clip((r-d)/(.6*r), 0, 1); t = t*t*(3-2*t); f[b] = f[b]*(1-t)+nd.gaussian_filter(f[b], .4/h)*t
     return Field(f, h, LO)
 if __name__ == '__main__':
     D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step
