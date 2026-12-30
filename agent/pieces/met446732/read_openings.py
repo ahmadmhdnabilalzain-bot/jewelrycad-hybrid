@@ -187,13 +187,13 @@ class Through:
         self.forms = dict(kada.all_openings(found))
         self.names = list(self.forms)
         self.beside = {n: [] for n in self.names}
-        even = [f for _, f in kada.all_openings({})]
+        even = dict(kada.all_openings({}))
         self.room = {}
         for i, j in neighbours([self.forms[n] for n in self.names]):
             a, b = self.names[i], self.names[j]
             self.beside[a].append(b)
             self.beside[b].append(a)
-            self.room[a, b] = self.room[b, a] = min(BAR, apart(even[i], even[j]))
+            self.room[a, b] = self.room[b, a] = min(BAR, apart(even[a], even[b])) if a in even and b in even else BAR
         self.rings = {n: self.drawn(f) for n, f in self.forms.items()}
 
     def drawn(self, form) -> list[np.ndarray]:
@@ -256,8 +256,8 @@ class Through:
                 continue
             self.forms[n], self.rings[n] = new, self.drawn(new)
             if len(self.closed(box, here)) < before:
-                was = self.found.get(n, (0.0, 0.0, 1.0))
-                self.found[n] = [was[0] + d[0], was[1] + d[1], was[2] * z]
+                was = self.found.get(n + kada.LAST, (0.0, 0.0, 1.0))
+                self.found[n + kada.LAST] = [was[0] + d[0], was[1] + d[1], was[2] * z]
                 print(f'{n} goes {d[0]:.2f}, {d[1]:.2f} mm, size {z}', flush=True)
                 return
             self.forms[n], self.rings[n] = old, ring

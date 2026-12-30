@@ -19,7 +19,7 @@ import numpy as np
 import trimesh
 from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, cylinder, grains, loft, loop,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
-from clasp_roundel import Roundel, gusset, knob, rim, roundel
+from clasp_roundel import LIP, Roundel, gusset, knob, rim, roundel
 from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
                    hoop_tangent, skin_wall)
 
@@ -312,6 +312,24 @@ def _up_to(x: float, side: int) -> Solid:
     return Solid.cube((deep, deep, deep), True).translate((side * (x - deep / 2), 0, 0))
 
 
+def _rim_arc(at: Frame, side: int, up: int, radius: float) -> Solid:
+    """Where a disc's rim stands, clear of the hem and the sleeve: a sector of its round, so that its ends are cut square.
+    Cut along the hem or the sleeve they tapered to a blade."""
+    t = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    free = np.ones(len(t), bool)
+    for r in (radius, radius - WALL):
+        for z in (0, -LIP):
+            p = at.points(np.stack([r * np.cos(t), r * np.sin(t), np.full_like(t, z)], 1))
+            height = (p - panel(side).origin) @ panel(side).axes[:, 1]
+            free &= (side * p[:, 0] > HEM_X + WALL + RIM_OFF) & (up * height > RIM_Y[up])
+    turn = int(np.flatnonzero(~free)[0])
+    free, t = np.roll(free, -turn), np.roll(t, -turn)
+    edges = np.flatnonzero(np.diff(np.r_[False, free, False].astype(int))).reshape(-1, 2)
+    a, b = max(edges, key=lambda e: e[1] - e[0])
+    round_ = np.unwrap(t[a:b])[::8]
+    return prism([(0, 0), *(2 * radius * np.stack([np.cos(round_), np.sin(round_)], 1))], -LIP - 1, 1)
+
+
 def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     """Metal and air of one roundel in its place, with its gusset. Its disc ends in the hem's sheet, its rim stops before
     the hem and the sleeve, and the gusset makes way for the strap: where two sheets lay on each other the gold would set
@@ -319,10 +337,8 @@ def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid
     at = panel(side).turned(-up * SPLAY_DEG[up], (r.x, up * DISC_Y[up], 0))
     metal, air = roundel(r, step)
     under_strap = Solid.cube((2 * STRAP_HALF - 0.2, 60, 60), True).translate((STRAP_X * side, 0, 0))
-    beside_sleeve = Solid.cube((60, 2 * RIM_Y[up], 60), True)
     return ([*(at.place(m) - _up_to(HEM_X + WALL / 2, side) for m in metal),
-             at.place(rim(r, step)) - _up_to(HEM_X + WALL + RIM_OFF, side)
-             - panel(side).place(beside_sleeve),
+             at.place(rim(r, step) ^ _rim_arc(at, side, up, r.radius)),
              at.place(gusset(side, up)) - panel(side).place(under_strap)], [at.place(a) for a in air])
 
 

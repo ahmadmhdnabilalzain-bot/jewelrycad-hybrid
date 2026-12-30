@@ -25,6 +25,7 @@ from scipy.interpolate import CubicSpline, PchipInterpolator, make_smoothing_spl
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, shift, zoom
 from scipy.spatial import cKDTree
 from shapely.affinity import rotate, scale, translate
+from shapely import contains_xy
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -777,6 +778,9 @@ DRIFT_LONG = [(49.8, .289, .198), (55.8, .227, .241), (61.8, .314, .449), (67.9,
 PLACES_READ = Path(__file__).with_name('openings.json')
 
 
+LAST = ' last'                         # openings.json: a shift and a size given after the borders have moved an opening; size 0, none
+
+
 @lru_cache(maxsize=1)
 def places_read() -> dict[str, list[float]]:
     return json.loads(PLACES_READ.read_text(encoding='utf-8')) if PLACES_READ.exists() else {}
@@ -804,15 +808,46 @@ def named_openings(s0: float, s1: float, solid, drift, off: dict) -> list[tuple[
             dx, dy, size = off.get(name, (0.0, 0.0, 1.0))
             one = scale(one, size * min(long / PITCH, 1.08), size, origin=(0, 0))
             cell = translate(rotate(one, np.degrees(np.arctan(lean)), origin=(0, 0)), x + dx, y + dy)
-            cut = cell if field.contains(cell) else cell.intersection(field).buffer(-.24).buffer(.24, quad_segs=ARC)
-            out += [(name, evened(g)) for g in getattr(cut, 'geoms', [cut]) if g.area > .3]
-    return out
+            out.append((name, cell))
+    whole = {name: evened(cell) for name, cell in out if field.contains(cell)}
+    for name, cell in out:                                                       # those that a border cuts, once the others stand
+        if name not in whole and cell.intersection(field).area > .15 * cell.area:
+            turned = [translate(f, 0, k * 2 * np.pi * TUBE_R) for f in whole.values() for k in (-1, 0, 1)]        # the drawing's seam
+            one = beside_border(cell, field, [f for f in turned if f.distance(cell) < 2])
+            whole |= {} if one is None else {name: evened(one)}
+    last = {n: off.get(n + LAST, (0.0, 0.0, 1.0)) for n in whole}               # read_openings.py settles them where they stand
+    return [(n, translate(scale(whole[n], z, z, origin='centroid'), a, b)) for n, _ in out if n in whole for a, b, z in [last[n]] if z > 0]
+
+
+BAR = .45                              # mm of metal between two openings, at least
+ASIDE = sorted(((a, b) for a in np.arange(-1.2, 1.21, .1) for b in np.arange(-.8, .81, .1)), key=lambda v: np.hypot(*v))
+
+
+def beside_border(cell: Polygon, field, others: list) -> Polygon | None:
+    """An opening that a border cuts: the same form, moved aside and made as little smaller as its neighbours allow, never a
+    cut-off stump."""
+    taken = unary_union([f.buffer(BAR + .01) for f in others])
+    free = field.difference(taken)
+    for size in (1, .9, .8, .7, .6, .5):
+        one = scale(cell, size, size, origin='centroid')
+        for d in ASIDE:
+            moved = translate(one, *d)
+            if free.contains(moved):
+                return moved
+    return None
+
+
+def at_split(s: float) -> Polygon:
+    """The plain edges of the two halves: a strip that bows with the split."""
+    v = np.linspace(-30, 30, 1201)
+    middle, half = s + BOW * np.sin(v / TUBE_R) ** 2, SPLIT / 2 + RIM
+    return Polygon(np.r_[np.stack([middle - half, v], 1), np.stack([middle + half, v], 1)[::-1]])
 
 
 def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     """Both halves' openings by name; `off`: how far each stands off the even order, and its size."""
     s, end = along(HINGE_AT), hoop().x[-1]
-    plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), box(s - SPLIT / 2 - RIM, -99, s + SPLIT / 2 + RIM + BOW * .6, 99)])
+    plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), at_split(s)])
     return named_openings(.35, s, plain, DRIFT_SHORT, off) + named_openings(s, end - .35, plain, DRIFT_LONG, off)
 
 
@@ -852,11 +887,13 @@ ROUNDEL_UP = [(580, 655), (300, 665), (148, 692), (165, 560), (215, 420), (290, 
 ROUNDEL_DOWN = [(580, 775), (350, 795), (132, 845), (137, 1000), (187, 1170), (280, 1310), (420, 1378), (490, 1380), (522, 1310), (520, 1150),
                 (505, 1012), (420, 990), (330, 1030), (325, 1105), (400, 1140), (440, 1180), (425, 1240), (330, 1195), (237, 1080), (203, 930),
                 (350, 885), (580, 870)]
-GROOVE = (.34, .25)                    # mm, wide and deep
+CHASED = (.23, .18)                    # mm, half width and depth of a chased line: soft shoulders, as view 3 shows them, no channel
+PLATE_RIM, PLATE_SOFT = .48, .40       # mm from the plate's edge: its rim line, and how far the edge swells up from the hoop
+PLATE_MESH = .055                      # mm
 
 
-def roundel_lines(at: float, apart: float):
-    """The two closed lines of the roundel on the hoop's skin."""
+def roundel_lines(at: float, apart: float) -> np.ndarray:
+    """Points close together on the two closed lines of the roundel, on the hoop's skin."""
     out = []
     for side, half in ((-1, ROUNDEL_UP), (1, ROUNDEL_DOWN)):
         p = np.array(half, float)
@@ -865,24 +902,47 @@ def roundel_lines(at: float, apart: float):
         v = np.arcsin(np.clip((whole[:, 0] - 580) / 500, -1, 1) * np.sin(PLATE_WIDE)) * TUBE_R
         ring = LineString(np.stack([s, v], 1)[np.r_[:len(s), 0]]).segmentize(.05)
         ring = gaussian_filter1d(np.array(ring.coords)[:-1], 4, axis=0, mode='wrap')
-        out.append(LineString(ring[np.r_[:len(ring), 0]]).simplify(.001).buffer(GROOVE[0] / 2, quad_segs=ARC))
-    return unary_union(out)
+        out.append(np.array(LineString(ring[np.r_[:len(ring), 0]]).segmentize(.02).coords))
+    return np.vstack(out)
 
 
 def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
-    """A raised oval plate with its rim and its engraved line."""
-    r = TUBE_R + PLATE_HIGH
+    """A raised oval plate that swells out of the hoop, with its rim line and its chased line: one height over the hoop's skin
+    at every place, so that no line has a wall and no edge stands up."""
     whole = oval(at, stretch=apart)
-    plate = on_hoop(whole, TUBE_R - .4, r)
-    rim = whole.buffer(-.37).exterior.buffer(GROOVE[0] / 2)
-    lines = roundel_lines(at, apart).intersection(whole.buffer(-.62)).buffer(-.12).buffer(.12, quad_segs=ARC)      # no sliver of a line
-    return plate - on_hoop(rim, r - GROOVE[1], r + .5) - on_hoop(lines, r - GROOVE[1], r + .5)
+    s0, v0, s1, v1 = whole.bounds
+    s, v = (np.linspace(a - .2, b + .2, int((b - a + .4) / PLATE_MESH)) for a, b in ((s0, s1), (v0, v1)))
+    at_s, at_v = np.meshgrid(s, v, indexing='ij')
+    q = np.stack([at_s.ravel(), at_v.ravel()], 1)
+    edge = cKDTree(np.array(whole.exterior.segmentize(.02).coords)).query(q)[0] * np.where(contains_xy(whole, q[:, 0], q[:, 1]), 1, -1)
+    lines = roundel_lines(at, apart)
+    inner = whole.buffer(-PLATE_RIM - 1.6 * CHASED[0])
+    line = cKDTree(lines[contains_xy(inner, lines[:, 0], lines[:, 1])]).query(q)[0]
+    near = np.minimum(np.abs(edge - PLATE_RIM), line) / CHASED[0]
+    sunk = .06                                                                  # the edge starts this far under the skin
+    high = -sunk + (PLATE_HIGH + sunk) * np.sin(np.pi / 2 * np.clip(edge / PLATE_SOFT, 0, 1)) \
+        - CHASED[1] * np.cos(np.pi / 2 * np.clip(near, 0, 1)) ** 2 * (np.clip((np.abs(q[:, 0] - at) - BLUNT - .35) / .7, 0, 1) if apart else 1)
+    # beside the hinge the lines run out before the cut for the barrels: a ridge as thin as 0.08 mm stood between
+    n, m = at_s.shape
+    k = np.arange(n * m).reshape(n, m)
+    a, b, c, d = k[:-1, :-1].ravel(), k[1:, :-1].ravel(), k[1:, 1:].ravel(), k[:-1, 1:].ravel()
+    top = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+    rim = np.concatenate([k[:, 0], k[-1, 1:], k[-2::-1, -1], k[0, -2:0:-1]])
+    nxt = np.roll(rim, -1)
+    faces = np.concatenate([top, top[:, ::-1] + n * m, np.stack([nxt, rim, rim + n * m], 1), np.stack([nxt, rim + n * m, nxt + n * m], 1)])
+    points = np.concatenate([hoop_place(q[:, 0], q[:, 1] / TUBE_R, TUBE_R + high), hoop_place(q[:, 0], q[:, 1] / TUBE_R, np.full(n * m, TUBE_R - .4))])
+    if trimesh.Trimesh(points, faces, process=False).volume < 0:
+        faces = faces[:, ::-1]
+    slab = m3d.Manifold(m3d.Mesh(points.astype(np.float32), faces.astype(np.uint32)))
+    if slab.status() != m3d.Error.NoError:
+        raise ValueError(f'roundel: not a solid ({slab.status()})')
+    return slab ^ on_hoop(whole.buffer(.02), TUBE_R - .39, TUBE_R + .5)
 
 
 # ---------------------------------------------------------------- hinge and clasp
 
 HINGE_MM = 4.7                         # length of the hinge across the hoop
-BLUNT = 1.22                           # mm each side of the split where the skin over the barrels is cut back: nearer, it is a knife edge
+BLUNT = 1.45                           # mm each side of the pin where the skin is cut back for the barrels: they reach 1.245
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.9, 5.2        # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
@@ -893,8 +953,15 @@ STRAP = 2.9                            # mm, half width of the straps that root 
 APART_CLASP = .35                      # mm between the knuckles, and between a knuckle and the other head
 
 
+@lru_cache(maxsize=1)
 def hinge_joint() -> J.Joint:
     """The pin hinge at the split, its axis across the hoop just under the skin."""
+    joint = J.hinge(HINGE_MM, 18, scale='rivet', leaf_len=2.2)
+    return joint.placed(hinge_frame())
+
+
+def hinge_frame() -> np.ndarray:
+    """The hinge's own x (across the hoop), y (from the short half to the long one) and z (out), and where its pin lies."""
     joint = J.hinge(HINGE_MM, 18, scale='rivet', leaf_len=2.2)
     s = along(HINGE_AT)
     r = TUBE_R + PLATE_HIGH - joint.dims['od'] / 2 - .02
@@ -902,24 +969,53 @@ def hinge_joint() -> J.Joint:
     on = np.cross(out, [0, 0, 1])                                             # joint Y: from the short half to the long one
     on = on if on @ (hoop_place(s + .1, 0, 0) - hoop_place(s, 0, 0)) > 0 else -on
     turn = np.stack([np.cross(on, out), on, out], 1)
-    return joint.placed(np.column_stack([turn, at]))
+    return np.column_stack([turn, at])
+
+
+CHEEK = (2.68, 1.75, -1.6)              # mm: from the hinge's middle, along the hoop each way, and under the pin
+CHEEK_TOP = -.4                        # mm from the pin's middle: higher up the hoop's round leaves the cheeks no thickness
+PIN_HEAD = 1.1                         # mm, radius of the room round the pin's riveted heads, open to the side
+
+
+def pin_room() -> m3d.Manifold:
+    """What stays free between the cheeks and beside them: the barrels to their full depth, the pin's riveted heads and all above them."""
+    ends = m3d.Manifold.cylinder(20, PIN_HEAD, PIN_HEAD, 96, True).rotate([0, 90, 0])
+    above = m3d.Manifold.cube([20, 2 * BLUNT, 5]).translate([-10, -BLUNT, CHEEK_TOP])
+    barrels = m3d.Manifold.cube([2 * CHEEK[0], 2 * BLUNT, 9], True)
+    return (ends + above + barrels).transform(hinge_frame())
+
+
+def cheeks() -> m3d.Manifold:
+    """The hoop's flanks beside the barrels, solid: the hinge's room is wider than the barrels, and the skin outside it ran out to
+    a knife edge. Open round the pin's ends, which are riveted from the side."""
+    a, along_hoop, low = CHEEK
+    block = m3d.Manifold.cube([3.0, 2 * along_hoop, 3.4]).translate([a, -along_hoop, low])
+    both = (block + block.mirror([1, 0, 0])).transform(hinge_frame())
+    return (both ^ rod(TUBE_R, along(HINGE_AT) - 4, along(HINGE_AT) + 4)) - pin_room()
 
 
 def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
     holes = pierced([form for _, form in all_openings(places_read())])
-    tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes + roundel(s, APART) + roundel(plate_at)
+    tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
     if walls.hoop < WALL:
         plates = on_hoop(unary_union([oval(s, .3, APART), oval(plate_at, .3)]), TUBE_R - WALL - PAST, TUBE_R)
         tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
     joint = hinge_joint()
-    tube -= on_hoop(box(s - BLUNT, -HINGE_MM / 2 - .3, s + BLUNT, HINGE_MM / 2 + .3), TUBE_R - .6, TUBE_R + .5)
-    short = tube ^ bowed(rod(9, -2, s - SPLIT / 2).refine_to_length(.4), s)
-    long = tube ^ bowed(rod(9, s + SPLIT / 2, end + 2).refine_to_length(.4), s)
-    return joint.fuse(short, 'a'), joint.fuse(long, 'b')
+    over_barrels = on_hoop(box(s - BLUNT, -HINGE_MM / 2 - .3, s + BLUNT, HINGE_MM / 2 + .3), TUBE_R - .6, TUBE_R + .5)
+    room = pin_room() ^ rod(9, s - 4, s + 4)                                    # not the hoop's far side
+    tube -= over_barrels + room
+    plate = roundel(s, APART) - over_barrels - room + cheeks() + roundel(plate_at)
+    barrels = m3d.Manifold.cube([9, 2 * BLUNT, 9], True).transform(hinge_frame())
+    round_ = rod(TUBE_R, -1.2, end + 1.2) + barrels                              # the leaves' square corners stood out of the plate
+
+    def side(which: str, reach: m3d.Manifold) -> m3d.Manifold:
+        reach = bowed(reach.refine_to_length(.4), s)
+        return (joint.fuse(tube ^ reach, which) ^ round_) + (plate ^ reach)
+    return side('a', rod(9, -2, s - SPLIT / 2)), side('b', rod(9, s + SPLIT / 2, end + 2))
 
 
 def upright(r: float, z0: float, z1: float) -> m3d.Manifold:
@@ -956,7 +1052,14 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
         return block.warp_batch(move)
     room_left = upright(big, outer[0][0] - 9, -third) + upright(big, third, 9) + beyond(1)
     room_right = upright(big, -third - APART_CLASP, third + APART_CLASP) + beyond(-1)
+    room_left += tipped(-4.04, 25.13, -9, -third) + tipped(-4.04, 25.13, third, 9)
+    room_right += tipped(-1.24, 24.86, -third - APART_CLASP, third + APART_CLASP) + tipped(-.66, 22.60, -third - APART_CLASP, third + APART_CLASP)
     return left, right, room_left, room_right
+
+
+def tipped(x: float, y: float, z0: float, z1: float) -> m3d.Manifold:
+    """Takes the point off an upright corner inside a muzzle, where the knuckle's room met it at 45 degrees or less."""
+    return m3d.Manifold.cylinder(z1 - z0, .35, .35, 48).translate([x, y, z0 + CLASP_LOW])
 
 
 def clasp_pin() -> m3d.Manifold:

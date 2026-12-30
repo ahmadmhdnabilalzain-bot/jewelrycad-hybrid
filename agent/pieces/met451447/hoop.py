@@ -84,6 +84,7 @@ SKEW = float(np.arcsin(F.pin_axis() @ F.hoop_tangent(F.HINGE_DEG)))      # radia
 LEAN = float(np.arctan2(F.pin_axis() @ np.cross(F.hoop_tangent(F.HINGE_DEG), (0, 1, 0)), F.pin_axis()[1]))    # and outwards
 OUT_AT = COLLAR_R / np.cos(SKEW)            # where the pin comes through the collar
 SOCKET_R, SOCKET_Y = 2.2, OUT_AT + 1.2
+SOCKET_WALL = 0.6                       # mm round the bore under the socket's ball
 SOCKET_END = SOCKET_Y + SOCKET_R - 1.0      # the pin's hole runs up to one wall under the socket's top
 SHANK_SHOWN = 1.8               # bare pin between collar and dome (57.88e): the dome's flat side stands 19 degrees askew to it
 DOME_OFF = 1.3                  # the dome's middle beside the pin's, towards the wrist: 57.88e shows it off centre
@@ -437,7 +438,9 @@ def _left(arc: Arc) -> m3d.Manifold:
     arm = _box((0, BRIDGE_U[1]), (-KNUCKLE_Y, KNUCKLE_Y), (-WEB_Z, WEB_Z))
     bridge = _box(BRIDGE_U, (-BRIDGE_Y, BRIDGE_Y), (-20, 20))
     knuckle = _on_pin(_post(KNUCKLE_R, -KNUCKLE_Y, KNUCKLE_Y) + arm + bridge) ^ (tube + collar)
-    socket = _on_pin(_ball(SOCKET_R, (0, SOCKET_Y, 0)) - _capsule(CAVITY_R))
+    # under its middle the ball draws in faster than the pin's bore: a foot one wall round the bore, or it ends in a blade
+    foot = _post(PIN_R + F.CLEAR + SOCKET_WALL, CAVITY_R - 1, SOCKET_Y)
+    socket = _on_pin(_ball(SOCKET_R, (0, SOCKET_Y, 0)) + foot) - _in_place(_capsule(CAVITY_R))
     return skin - hollow + knuckle + socket - _on_pin(_bore())
 
 
