@@ -5,7 +5,11 @@
   `knowledge/decisions/worn.yaml` (A 8, B 8, C 28), 26 questions with no source in `open_questions.yaml`.
 - Upgraded or filled: link_must_not_turn (C to B), clasp_safety, bracelet_anklet_length; brooch_pin_place
   (pool-2 did the same upgrade; their wording kept).
-- The lead's branch is merged (b6c8bae, lead at its second parent). Lead integrates; no PR.
+- The lead's branch is merged up to 3e37692 (merge 3b4283d). Lead integrates; no PR.
+- Tests on 3b4283d: know, searches, knowledge_pages, contract, detail_metrics, knowledge_agrees, pool_gaps,
+  knowledge_all pass; bench_brief 37 of 38. **Red on the lead's branch alone too** (3e37692, and at the merge
+  before it; green at 0fc5527): test_any_living_thing_brings_the_reading_method, `animal_depth.yaml` is no
+  longer in a sculpted animal pendant's brief. Not mine; test not touched.
 
 ## Numbers (hand judged by the author; `tools/pool_count/`)
 | set | asked | miss before > after | fits before > after |
