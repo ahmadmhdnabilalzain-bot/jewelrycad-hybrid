@@ -291,8 +291,8 @@ FAULTS = {
     'bore leaves a 0.15 mm wall': ('pendant', lambda p: bored(p, .15), None),
     'membrane 0.06 under a 0.5 mm well': ('pendant', lambda p: boss(p, well(.5, 2.0, 7.5),
         well(.5, .94, 7.5).rotate((180, 0, 0))), None),
-    'open: wall 0.38 between two bores': ('pendant', lambda p: boss(p, well(1.6, 2.2, 6.51), well(1.6, 2.2, 8.49)), None),
-    'open: wall 0.38 over a bore (told only: a non-ring hollow)': ('pendant', lambda p: bored(p, .38), None),
+    'wall 0.38 between two bores': ('pendant', lambda p: boss(p, well(1.6, 2.2, 6.51), well(1.6, 2.2, 8.49)), None),
+    'wall 0.38 over a bore on a pendant': ('pendant', lambda p: bored(p, .38), None),
     'ring wall 0.38 over the finger': ('ring', lambda p: hollow_band(p, .38), None),
     # ten kinds of fault a caster would send back
     'closed hollow': ('pendant', lambda p: boss(p, m3d.Manifold.sphere(1.0, 64).translate((7.5, 0, 0))), None),

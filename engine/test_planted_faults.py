@@ -1,9 +1,13 @@
 """Faults a caster would send back, planted and refused (night casting): a drilled hole too narrow to clear, and solids
 that only meet at a point. Run: uv run python test_planted_faults.py (from engine/, offline)."""
+import tempfile
+
 import manifold3d as m3d
+import trimesh
 
 import final_check as F
 import seats
+from bench import checklist
 
 BLOCK = m3d.Manifold.cube([5, 5, 3], True)
 
@@ -28,6 +32,33 @@ def test_wide_and_shallow_holes_and_open_slits_are_no_fault():
                       ('nothing', m3d.Manifold())):
         got = holes(BLOCK - cut)
         assert got.status == F.PASS, (name, got.status, got.reason)
+
+
+def bores(solid, **declared):
+    mesh = seats.manifold_to_trimesh(solid)
+    return F.check_hollow_walls(mesh, F._surface(mesh), F.Expected('pendant', 1, None, **declared), [])
+
+
+def test_a_thin_wall_of_a_bore_is_refused_undeclared_and_held_to_the_number_declared():
+    over = BLOCK - m3d.Manifold.cylinder(8, .6, .6, 96, True).rotate((90, 0, 0)).translate((0, 0, .52))   # 0.38 left
+    bore = m3d.Manifold.cylinder(8, .6, .6, 96, True).rotate((90, 0, 0))
+    between = BLOCK - bore.translate((-.79, 0, 0)) - bore.translate((.79, 0, 0))
+    for name, solid in (('over a bore', over), ('between two bores', between)):
+        assert bores(solid).status == F.FAIL, (name, bores(solid))
+        assert bores(solid, hollow='pin bores', wall_mm=.38).status == F.PASS, (name, bores(solid, wall_mm=.38))
+        assert bores(solid, hollow='pin bores', wall_mm=.45).status == F.FAIL, name
+    assert bores(BLOCK - bore).status == F.PASS                                  # 0.9 of metal all round
+    flange = BLOCK + m3d.Manifold.cube([7, 5, .38], True)                         # thin, and no hollow behind it
+    assert bores(flange).status == F.PASS, bores(flange)
+
+
+def test_a_file_that_is_no_solid_is_refused_by_name():
+    whole = seats.manifold_to_trimesh(BLOCK)
+    holed = trimesh.Trimesh(whole.vertices, whole.faces[2:], process=False)
+    order = checklist.Order('pendant', karat='18k', colour='yellow')
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(holed, [], order, d)
+    assert not rep['castable'] and rep['failing'][0].startswith('solid:') and not rep['files'], rep
 
 
 def test_solids_that_meet_at_a_corner_are_two():
