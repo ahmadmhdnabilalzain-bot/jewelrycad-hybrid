@@ -233,7 +233,7 @@ status:   # id: [fixed, commit, test that fails without it] | [open, why, minute
   CC-03: [fixed, 9ceb08b, "cad/test_row_head.py test_large_stones_held"]
   CC-04: [fixed, 6158204, "cad/test_heads.py test_a_pave_field_one_stone_wide_is_built"]
   CC-05: [fixed, a3e902d, "cad/test_row_head.py test_the_agents_pages_run"]
-  CC-06: [fixed, "62c4eed5 (fix 23)", "fix 23's tests; not run by this session"]
+  CC-06: [fixed, "62c4eed5 (fix 23)", "bench/test_in_solid.py, test_jeweller.py"]
   CC-07: [fixed, 580b0d1, "cad/test_heads.py test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count; cad/test_row_head.py test_stepped_down_stones_are_said"]
   CC-08: [open, "fix 21's: the face budget holds 30 x 30 under export's cap (ed10a24b); time and memory not measured again", 120]
   CC-09: [fixed, 580b0d1, "cad/test_heads.py test_sizes_that_cannot_be_made_are_refused"]
