@@ -399,19 +399,29 @@ def _clean(mask: np.ndarray, f: Field, min_depth: float) -> np.ndarray:
 
 @nb.njit(cache=True)
 def _between_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x: float, y: float, z: float) -> float:
-    """sd at the point (x, y, z), linear between its voxels: ox, oy, oz is where voxel 0 lies, p the pitch; far outside
-    the grid. Compiled because `Manifold.level_set` asks for one point at a time, 50 million of them for the scoop of a
-    ring: as Python that took 192 s of the 211 s `lighten` needed, the same arithmetic to the last bit."""
+    """sd at the point (x, y, z), a cubic B-spline over its voxels: ox, oy, oz is where voxel 0 lies, p the pitch; far
+    outside the grid. Smooth across the voxel planes: linear between voxels the field had a kink at every one, the level
+    set left needle facets 0.002-0.02 mm high there, and a shallow scoop failed the printer's turn grade on them alone
+    (plain band 21.0 x 1.3: 7.7 deg against 5; with this 1.8). It rounds by 0.6 voxel more than the linear reading; the
+    walls are held by `_protect` and checked on the cut metal. Compiled because `Manifold.level_set` asks for one point
+    at a time, 50 million of them for the scoop of a ring."""
     u, v, w = (x - ox) / p, (y - oy) / p, (z - oz) / p
     i, j, k = int(u), int(v), int(w)
-    if i < 0 or j < 0 or k < 0 or i >= sd.shape[0] - 1 or j >= sd.shape[1] - 1 or k >= sd.shape[2] - 1:
+    if u < 1 or v < 1 or w < 1 or i >= sd.shape[0] - 2 or j >= sd.shape[1] - 2 or k >= sd.shape[2] - 2:
         return -3 * p
-    a, b, c = u - i, v - j, w - k
-    c00 = sd[i, j, k] * (1 - a) + sd[i + 1, j, k] * a
-    c10 = sd[i, j + 1, k] * (1 - a) + sd[i + 1, j + 1, k] * a
-    c01 = sd[i, j, k + 1] * (1 - a) + sd[i + 1, j, k + 1] * a
-    c11 = sd[i, j + 1, k + 1] * (1 - a) + sd[i + 1, j + 1, k + 1] * a
-    return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
+    wx, wy, wz = _spline(u - i), _spline(v - j), _spline(w - k)
+    out = 0.0
+    for a in range(4):
+        for b in range(4):
+            for c in range(4):
+                out += wx[a] * wy[b] * wz[c] * sd[i - 1 + a, j - 1 + b, k - 1 + c]
+    return out
+
+
+@nb.njit(cache=True)
+def _spline(t: float):
+    """The weights of a cubic B-spline's four voxels round a point t of the way from the second to the third."""
+    return ((1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t ** 2 + 4) / 6, (-3 * t ** 3 + 3 * t ** 2 + 3 * t + 1) / 6, t ** 3 / 6)
 
 
 def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
