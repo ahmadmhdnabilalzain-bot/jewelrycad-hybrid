@@ -22,6 +22,8 @@ Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analy
 
 Size 36.05 x 36.8 x 30.4 (recorded W 36); 4.30 cm3. One closed body as built; merging equal points still pinches a few edges.
 Metal step tried on this very form (`metal.py`), solid and hollow: `locks.finish` 0 teeth, closed; thickness, print, clearance, weight, watertight pass.
+That was before the merge of the lead's tip 368ba76, whose `locks.finish` works the grid twice as fine (2.2 M faces). After it: solid the same passes, 1 min check;
+hollow NOT proven: its `locks.finish` had not ended after 25 min (9 GB). Give it a longer run, or `hollowed` a rounder inner skin.
 Flow WARN, not cleared: solid 2 feeders; hollow (2.85 cm3) 10 to 11 feeders and 34 abrupt steps. This is a trial, no sign-off: the detail comes first.
 
 ## Wrong or weak
