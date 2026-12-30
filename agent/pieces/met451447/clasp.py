@@ -29,7 +29,7 @@ STRAP_X, STRAP_HALF = -3.6, 1.5                     # the strap over the sleeve'
 GROOVE_HALF = 0.9                                  # of the groove under it: a wider one leaves 0.33 mm at the strap's edges
 SIDES = {'right': 1, 'left': -1}
 PANEL_X, PANEL_Z, PANEL_DEG = 16.3, 30.5, 16.5     # middle of a half's face, and its turn away from the other half
-DISC_Y, SPLAY_DEG = 19.1, {1: 8.5, -1: 4.0}         # the discs also lean apart, the upper and the lower
+DISC_Y, SPLAY_DEG = {1: 18.5, -1: 20.2}, {1: 8.5, -1: 4.0}        # the discs also lean apart, the upper and the lower
 SLEEVE_R = 8.0
 BOSS_SCALE, BOSS_H = 1.18, 4.3                     # the bosses' plan sizes below, and their height, as the front view asks
 SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle at the hinge
@@ -45,7 +45,7 @@ ROPE, ROPE_LEAD, ROPE_OUT = 0.6, 1.2, 0.05         # the twisted wires along a k
 
 PITCH_Y, KNUCKLES = 5.83, 7                        # the odd knuckles, from the top, belong to the picture's left half
 KNUCKLE_R, BORE_R, KEY_R, KEY_W = 3.0, 1.45, 2.15, 1.7
-HEM_X, HEM_Y = 3.9, 20.6                           # the upright sheet along the hinge: its inner face, half its length
+HEM_X, HEM_Y = 3.9, (-21.7, 20.0)                  # the upright sheet along the hinge: its inner face, its two ends
 NECK_R, FINIAL_R, FINIAL_H = 2.9, 3.4, 3.7
 LUG_H, LUG_W = 1.2, 1.1                             # height and width of the pin's lugs
 MIDDLE = 4                                         # the pin has lugs in the hollow of this knuckle of the right half too
@@ -90,15 +90,15 @@ HALVES = {
         (Boss(12.0, 10.6, 6.6, 7.0, 9.6, -58), Boss(2.0, 6.5, 8.6, 6.8, 6.9, 0), Boss(-2.0, 0.0, 10.2, 7.2, 9.8, 8),
          Boss(10.0, 2.2, 10.2, 7.4, 9.2, 178), Boss(4.4, -4.8, 8.6, 6.6, 7.6, 88), Boss(11.7, -7.4, 6.6, 7.0, 9.6, 60)),
         (Cup(-8.8, 10.6, 9.3, -6, 12), Cup(-7.9, -10.0, 8.2, -10, -4)),
-        (Roundel('upper left roundel', 12.8, -0.3, 78, (0.0, 0.0), 'right'),
-         Roundel('lower left roundel', 12.1, 0.6, 85, (3.5, 1.2), 'right'))),
+        (Roundel('upper left roundel', 12.8, -0.9, 78, (0.0, 0.0), 'right'),
+         Roundel('lower left roundel', 12.4, -0.1, 85, (3.5, 1.2), 'right'))),
     'right': Half(
         (Boss(-11.9, 10.0, 6.6, 7.4, 9.4, -96), Boss(-3.0, 6.2, 8.6, 6.8, 6.9, 0), Boss(2.6, 0.0, 10.2, 7.2, 10.2, 175),
          Boss(-10.4, 1.2, 10.2, 7.6, 9.4, 0), Boss(-3.3, -5.4, 8.6, 6.6, 7.7, 90),
          Boss(-12.2, -8.4, 6.6, 7.2, 10.0, 118)),
         (Cup(8.6, 11.4, 9.3, 12, 24), Cup(7.6, -10.8, 8.2, 10, 6)),
         (Roundel('upper right roundel', 12.7, 0.2, 71, (0.0, 0.0), 'left'),
-         Roundel('lower right roundel', 12.1, -0.6, 75, (-2.0, 1.2), 'left')))}
+         Roundel('lower right roundel', 12.4, -0.4, 75, (-2.0, 1.2), 'left')))}
 
 
 def panel(side: int) -> Frame:
@@ -299,7 +299,7 @@ def pin_front(step: float) -> trimesh.Trimesh:
 
 def _hem(side: int, step: float) -> tuple[list[Solid], list[Solid]]:
     """The upright sheet along the hinge, the beads on the sleeve's edge, and the drain behind the knuckles."""
-    sheet = Solid.cube((WALL, 2 * HEM_Y, 6.3)).translate((HEM_X, -HEM_Y, 30.4))
+    sheet = Solid.cube((WALL, HEM_Y[1] - HEM_Y[0], 6.3)).translate((HEM_X, HEM_Y[0], 30.4))
     end = axis_frame((SLEEVE_IN[0] + 0.3, 0, SLEEVE_IN[1]), (1, 0, 0))
     beads = [end.place(g) for g in circle_row(SLEEVE_R, 0, GRAIN)]
     drain = Solid.cube((3, 5.0, 1.2)).translate((HEM_X - 1, -2.5, 28.7))
@@ -317,7 +317,7 @@ def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid
     """Metal and air of one roundel in its place, with its gusset. Its disc ends in the hem's sheet, its rim stops before
     the hem and the sleeve, and the gusset makes way for the strap: where two sheets lay on each other the gold would set
     last."""
-    at = panel(side).turned(-up * SPLAY_DEG[up], (r.x, up * DISC_Y, 0))
+    at = panel(side).turned(-up * SPLAY_DEG[up], (r.x, up * DISC_Y[up], 0))
     metal, air = roundel(r, step)
     under_strap = Solid.cube((2 * STRAP_HALF - 0.2, 60, 60), True).translate((STRAP_X * side, 0, 0))
     beside_sleeve = Solid.cube((60, 2 * RIM_Y, 60), True)
