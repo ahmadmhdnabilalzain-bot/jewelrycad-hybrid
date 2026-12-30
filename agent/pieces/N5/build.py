@@ -132,9 +132,12 @@ def arm(start: float, face: float, sides: tuple, z: tuple, room: tuple, edge: fl
     t = np.linspace(0, np.pi / 2, 19)
     rims = []
     for k in range(len(x)):
-        y0, y1, z0, z1 = sides[0] - back[k], sides[1] + out[k], z[0], z[1] + top[k]
-        yz = np.vstack([np.c_[cy + edge * np.cos(t + q), cz + edge * np.sin(t + q)] for cy, cz, q in (
-            (y1 - edge, z1 - edge, 0), (y0 + edge, z1 - edge, np.pi / 2), (y0 + edge, z0 + edge, np.pi), (y1 - edge, z0 + edge, 1.5 * np.pi))])
+        # the corners grow with the sides: kept at their first radius, they stood out as small horns. A side flush with the
+        # post grows none: its corner rounds off inwards instead, or it stands proud of the post's rolled edge
+        turn = edge + (0 if room[1] else EDGE / FOOT_FILLET * top[k])
+        yz = np.vstack([np.c_[cy + ry * np.cos(t + q), cz + rz * np.sin(t + q)] for cy, ry, cz, rz, q in (
+            (sides[1] - turn, turn + out[k], z[1] - edge, edge + top[k], 0), (sides[0] + edge, edge + back[k], z[1] - edge, edge + top[k], np.pi / 2),
+            (sides[0] + edge, edge + back[k], z[0] + edge, edge, np.pi), (sides[1] - edge, edge + out[k], z[0] + edge, edge, 1.5 * np.pi))])
         rims.append(np.c_[np.full(len(yz), x[k]), yz])
     body = [box((start, face - 0.02), sides, z, edge)] if end else []
     straight = rims[0].copy()
