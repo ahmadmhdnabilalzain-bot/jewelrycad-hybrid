@@ -125,7 +125,8 @@ class Clay:
         cut, d = form
         a = s.f[cut]
         h = np.clip(.5 + .5 * (a - d) / soft, 0, 1)
-        s.f[cut] = np.clip(a * (1 - h) + d * h - soft * h * (1 - h), -BAND, BAND)
+        near = np.clip((BAND - np.minimum(a, d)) / .3, 0, 1)             # far from both nothing is blended: `weld` reads the distance there
+        s.f[cut] = np.clip(a * (1 - h) + d * h - soft * h * (1 - h) * near, -BAND, BAND)
 
     def cut(s, form, soft=.15):
         cut, d = form
@@ -242,8 +243,8 @@ class Clay:
         t = np.linspace(0, 1, len(line))
         line = CubicSpline(t, line)(np.linspace(0, 1, 600))
         cut, g = s.region(line.min(0) - 1, line.max(0) + 1)
-        far = cKDTree(line).query(g.reshape(-1, 3), workers=-1)[0].reshape(g.shape[:3])
-        s.f[cut] += (deep * np.exp(-(far / wide) ** 2)).astype(F32)
+        far, i = (q.reshape(g.shape[:3]) for q in cKDTree(line).query(g.reshape(-1, 3), workers=-1))
+        s.f[cut] += (deep * np.clip(8 * np.minimum(i / 599, 1 - i / 599), 0, 1) * np.exp(-(far / wide) ** 2)).astype(F32)          # runs out at both ends
 
     def fall(s, line, out, n, deep, wide, edge=.25, flat=False):
         """Let the skin fall away on one side (`out`) of a line on it: steepest at the line, `deep` mm (one per point) at `wide` mm, then running out.
@@ -315,7 +316,7 @@ class Clay:
             up *= np.sign((up * (e[0] + e[1])).sum(1, keepdims=True))
             u = np.stack([x, y], 1) - e[0][i]
             a = (u * over[i]).sum(1)
-            d = np.maximum(d, (u * up[i]).sum(1) + deep(a / wide[i], a) * there[i] * np.clip((len(line) - 1 - i) * np.linalg.norm(line[-1] - line[-2]) / max(run_out, 1e-6) - .4, 0, 1) - np.where(there[i] > 0, .6 * (1 - there[i]), 9))
+            d = np.maximum(d, (u * up[i]).sum(1) + deep(a / wide[i], a) * there[i] * np.clip((len(line) - 1 - i) * np.linalg.norm(line[-1] - line[-2]) / max(run_out, 1e-6) - .4, 0, 1) - np.where(there[i] > 0, 2.2 * (1 - there[i]) ** 1.5, 9))
         near = i > len(line) * .9
         rest = np.where(i == 0, np.abs(z), np.where(near, (q[k] - line[-1]) @ along[-1], -9.))
         a, b = d + end, rest + end
@@ -367,8 +368,8 @@ class Clay:
         """Where sight lines meet the clay, and the outward direction there."""
         at = lambda p, f: map_coordinates(f, ((p - s.lo) / s.step).T, order=1, mode='nearest')
         t = np.full(len(rays), np.linalg.norm(eye - (s.lo + s.shape * s.step / 2)) - 32.)
-        for _ in range(160):
-            t = t + np.clip(at(eye + rays * t[:, None], s.f), -.3, BAND) * .8
+        for i in range(220):
+            t = t + np.clip(at(eye + rays * t[:, None], s.f), -.3, BAND) * (.8 if i < 160 else .2)         # small steps at the end: a weld leaves the field steep
         p = eye + rays * t[:, None]
         if np.abs(at(p, s.f)).max() > .1:
             raise ValueError(f'sight lines miss the clay: {np.abs(at(p, s.f)).round(1)}')
