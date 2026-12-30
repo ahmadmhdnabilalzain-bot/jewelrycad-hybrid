@@ -35,7 +35,8 @@ STL. Every length is in mm; lower is better unless stated.
                            on past another such crease to a like facet, in the same sense, turning alike (within
                            FACET_TURN_DEG) and under COARSE_MAX_DEG (5 sides or more
                            a turn), over FACET_OUTLINE of each one's outline. {n, places}. Geometry cannot say whether such facets were meant, so any of them
-                           reads "faceting not proven". Square edges and narrow chamfers are designed edges.
+                           reads "faceting not proven". Square edges and narrow chamfers are designed edges, and so is a crease both of
+                           whose faces are cut by one declared stone (`measure(stones=...)`): its seat has its facets.
     finest                 (with `spots=n`) where the finest curved detail is, for the 100 % zoom crops of the job sheet
                            (export.detail_crops): up to n places, densest fine detail first, each with its centre,
                            viewing normal, median radius and the detail edge there.
@@ -66,6 +67,8 @@ COARSE_MAX_DEG = 80.0  # a crease turning CREASE_DEG to this may be a coarse cur
 FACET_LIKE = 1.5        # facets of one curve: the wider under this many times the narrower ...
 FACET_TURN_DEG = 10.0   # ... and the turns round one facet within this of each other; chamfers are not such a run
 FACET_OUTLINE = 0.6     # ... and each of its two facets has this share of its outline on such creases
+SEAT_PLAY_MM = 0.055    # a seat stands this far off its stone at most (seat = girdle + 0.03; a station's relief 0.05)
+SEAT_PARALLEL_DEG = 2.0  # ... and its faces are parallel to the stone's facets (growing a cut by its fit tilts them < 1)
 FLAT_DEG = 0.05        # below this the pair is flat (planar regions say nothing about chord error)
 DETAIL_R_MM = 1.0      # local radius at or below this: fine curved detail (bead Ø0.35-0.65, prong tips, milgrain)
 FEATURE_EDGES = 3      # edges across a feature for it to read as its shape and not a facet
@@ -140,7 +143,7 @@ def _pct(x, q):
     return float(np.percentile(x, q)) if len(x) else 0.0
 
 
-def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) -> dict:
+def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None, stones=()) -> dict:
     """The detail numbers of one mesh (mm). Works on open or closed meshes, any number of shells. With spots > 0,
     also `finest`: where the finest curved detail is (see the module docstring). With `regions` ({name: boolean face
     mask}), also `regions`: the same numbers per region, over the facet pairs with both faces in it, so a coarse
@@ -158,7 +161,7 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
     t, kappa, h, smooth, band, mid, feat, share, wide = _facet_pairs(m)
     pairs = (t, kappa, h, smooth, band, wide)
     out |= _stats(*_pair_view(pairs, np.ones(len(t), bool)))
-    out['faceting'] = coarse_faceting(m, t)
+    out['faceting'] = coarse_faceting(m, t, stones)
     out['features'] = feat | {'share': round(share, 4), 'used': share <= SEAM_MAX_SHARE}
     if spots:
         radius = np.full(len(t), np.inf)
@@ -229,9 +232,32 @@ def _flat_width(m: trimesh.Trimesh, t: np.ndarray) -> np.ndarray:
     return out
 
 
-def coarse_faceting(m: trimesh.Trimesh, t: np.ndarray) -> dict:
+def _cut_by_stone(m: trimesh.Trimesh, pairs: np.ndarray, stones) -> np.ndarray:
+    """Which face pairs are both the cut of one of these stones: each face parallel to a facet of the stone, facing it,
+    and lying on the stone's surface within SEAT_PLAY_MM. Their creases are the stone's own, however they look."""
+    cut = np.zeros(len(pairs), bool)
+    if not len(pairs) or not len(stones):
+        return cut
+    import export                                            # here: export imports this module
+    tri, normals = m.triangles, m.face_normals
+    for stone in stones:
+        gem = export.gem_mesh(stone.to_export() if hasattr(stone, 'to_export') else stone)
+        lo, hi = gem.bounds[0] - SEAT_PLAY_MM, gem.bounds[1] + SEAT_PLAY_MM
+        faces = np.unique(pairs[~cut])
+        faces = faces[((tri[faces] >= lo) & (tri[faces] <= hi)).all(axis=(1, 2))]
+        if not len(faces):
+            continue
+        _, far, _ = trimesh.proximity.closest_point(gem, tri[faces].reshape(-1, 3))
+        faces = faces[far.reshape(-1, 3).max(axis=1) <= SEAT_PLAY_MM]
+        facing = -(normals[faces] @ gem.face_normals.T).min(axis=1)          # 1: the face looks straight at a facet
+        cut |= np.isin(pairs, faces[facing >= math.cos(math.radians(SEAT_PARALLEL_DEG))]).all(axis=1)
+    return cut
+
+
+def coarse_faceting(m: trimesh.Trimesh, t: np.ndarray, stones=()) -> dict:
     """`faceting` of the module docstring: {'n': creases that may be a curve cut coarsely, 'places': up to 5 of the
-    2 mm cells holding the most, [{'at': [x, y, z], 'n': creases there}]}. `t`: m.face_adjacency_angles (rad)."""
+    2 mm cells holding the most, [{'at': [x, y, z], 'n': creases there}]}. `t`: m.face_adjacency_angles (rad).
+    `stones`: the stones the builder declares (StonePlacement or export.Stone): the creases their seats cut are theirs."""
     adj = m.face_adjacency
     flat = adj[t <= math.radians(FLAT_DEG)]
     n = len(m.faces)
@@ -266,7 +292,9 @@ def coarse_faceting(m: trimesh.Trimesh, t: np.ndarray) -> dict:
     low, high = np.minimum(width[a], width[b]), np.maximum(width[a], width[b])
     coarse = ((runs[a, sense] >= 2) & (runs[b, sense] >= 2) & cut[a] & cut[b] & (low > PRINTER['detail_edge_mm'])
               & (high < FACET_LIKE * low))
-    mid = m.vertices[m.face_adjacency_edges[band]][coarse].mean(axis=1)
+    found = np.flatnonzero(band)[coarse]
+    found = found[~_cut_by_stone(m, adj[found], stones)]
+    mid = m.vertices[m.face_adjacency_edges[found]].mean(axis=1)
     if not len(mid):
         return {'n': 0, 'places': []}
     _, cell, held = np.unique(np.floor(mid / SPOT_CELL_MM), axis=0, return_inverse=True, return_counts=True)
