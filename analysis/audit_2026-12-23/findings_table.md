@@ -6,10 +6,10 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | severity | fixed | partly | open | waits for the founder | waits for the switch | all |
 |---|---|---|---|---|---|---|
 | P0 | 10 | 1 | 0 | 0 | 0 | 11 |
-| P1 | 51 | 10 | 1 | 1 | 0 | 63 |
+| P1 | 50 | 11 | 1 | 1 | 0 | 63 |
 | P2 | 68 | 1 | 2 | 1 | 2 | 74 |
 | P3 | 12 | 1 | 4 | 0 | 0 | 17 |
-| all | 141 | 13 | 7 | 2 | 2 | 165 |
+| all | 140 | 14 | 7 | 2 | 2 | 165 |
 
 | id | severity | status | commit | test | fails without the fix | owner branch | note |
 |---|---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | CS-04 | P1 | fixed | 4e81bfc7 | bench/test_sign_off_complete.py test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed | yes | claude/audit-04-castable |  |
 | CS-05 | P1 | fixed | 3a65d077 | bench/test_sign_off_written.py test_a_wall_under_what_a_casting_service_takes_is_noted (a note; the 0.18 fail floor is kept) | yes | claude/audit-04-castable |  |
 | CS-06 | P1 | fixed | 23fbe16a | bench/test_sign_off_written.py test_a_slit_inside_one_casting_that_metal_would_fill_is_noted (a note, not a refusal) | yes | claude/audit-04-castable |  |
-| CS-07 | P1 | fixed | e1043372 | cad/test_heads.py | yes | claude/audit-04-castable |  |
+| CS-07 | P1 | partly | e1043372 | cad/test_heads.py | yes | claude/audit-04-castable | Re-test: 14 of about 95 claw head cut-and-size pairs still fail the turn bar (seat facets on princess and heart, claw rails on trillion and emerald). Not loosen the bar. Owner: findings |
 | CS-08 | P1 | fixed | 234a118d | bench/test_sign_off_complete.py test_the_alloy_filed_is_the_alloy_weighed | yes | claude/audit-04-castable |  |
 | FF-03 | P1 | fixed | ba7e0c14 | bench/test_general.py::test_the_body_comes_out_posed_and_sized | yes | claude/audit-06-cad-freeform |  |
 | FF-04 | P1 | partly | 085dca02 | cad/test_freeform_function.py::test_the_fill_keeps_a_split_shank_open and 3 more | yes | claude/audit-06-cad-freeform | a split shank is kept open; the CB03 shoulder is still refused. Owner: freeform |
