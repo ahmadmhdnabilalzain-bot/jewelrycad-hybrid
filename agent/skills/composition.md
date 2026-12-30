@@ -9,7 +9,7 @@ Terms: [design fundamentals](https://guides.lib.berkeley.edu/design) (balance sy
 
 Write these five answers in the notes; each is checked at the end.
 
-1. **Leader:** the one thing the eye hits first (stone, head, motif). Supports: what leads the eye to it. Ground: texture,
+1. **Leader:** what the eye should see first on this ring, pendant or brooch: one thing only (stone, head, motif). If you cannot tell, two things compete: look which one the photo makes higher, bigger or brighter. Supports: what leads the eye to it. Ground: texture,
    grain, small stones. Name the rank of every element; the reading's `role` main or minor follows it.
 2. **Rhythm:** what repeats, how many, and whether size, spacing or direction changes along the run.
 3. **Lines:** the two or three long curves the eye travels along. Trace them as curves; every leaf, scroll and row hangs

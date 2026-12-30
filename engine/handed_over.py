@@ -44,7 +44,8 @@ def order_of(order: dict, size: dict | None) -> dict:
         out['colour'] = order['gold_colour']
     if piece and piece != 'auto':
         pieces.named(piece)
-        out |= {'kind': 'bracelet', 'bangle': True} if piece == 'bangle' else {'kind': piece}
+        # the bench has no kind of its own for a bangle or an anklet: both are bracelets to its sign-off and pictures
+        out |= {'bangle': {'kind': 'bracelet', 'bangle': True}, 'anklet': {'kind': 'bracelet'}}.get(piece, {'kind': piece})
     if size and 'length_mm' in size:
         if piece == 'bangle':
             out['inner_diameter_mm'] = size['length_mm'] / math.pi
