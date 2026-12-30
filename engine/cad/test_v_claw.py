@@ -39,8 +39,8 @@ def v_claws(shape, L, W):
     return [c for c in H.claw_layout(shape, L, W, SIX.get(shape)) if c.kind == "v"]
 
 
-def head_of(shape, L, W):
-    return H.claw_head(shape, L, W, n_claws=SIX.get(shape))
+def head_of(shape, L, W, band_w=None):
+    return H.claw_head(shape, L, W, n_claws=SIX.get(shape), band_w=band_w)
 
 
 SIX = {"hexagon": 6}  # a hexagon's folded claws are the six on its corners
@@ -117,12 +117,19 @@ VOLUMES = {"pear": 42.228, "marquise": 14.553, "heart": 35.8517, "princess": 31.
 
 
 def test_held_on_the_exported_ring():
+    """As the planner builds a ring head: told the band's width, so its light hole leaves a wall each side."""
     for shape, L, W in CASES + [("hexagon", 3.0, 2.5), ("kite", 3.0, 2.0), ("trapezoid", 10.0, 8.0),
                                 ("halfmoon", 3.0, 1.8)]:
-        problems = SP.problems(head_of(shape, L, W))
+        problems = SP.problems(head_of(shape, L, W, band_w=SP.BAND_W))
         assert not problems, (shape, L, W, problems[:4])
-    four = H.claw_head("hexagon", 7.0, 6.0)
+    four = H.claw_head("hexagon", 7.0, 6.0, band_w=SP.BAND_W)
     assert not SP.problems(four), SP.problems(four)[:4]
+
+
+def test_a_hole_that_thins_the_band_is_refused():
+    """A half-moon 5 mm wide not told of its 2.4 mm band bores it to under 0.1 mm each side: a fault, and named."""
+    problems = SP.problems(head_of("halfmoon", 8.0, 5.0))
+    assert any("thickness" in p for p in problems), problems
 
 
 if __name__ == "__main__":
