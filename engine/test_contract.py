@@ -386,6 +386,7 @@ run_id = APP.offer("build", PHOTO, {**BUILD, "changes": [change("white gold for 
 APP.order["params"]["changes"] = [change("white gold")]
 env = {**os.environ, "ENGINE_APP_URL": APP.url, "ENGINE_CALLBACK_SECRET": APP.secret, "RUN_ID": run_id,
        "ENGINE_DEV_PARAMS": "{}", "GITHUB_ACTIONS": "true"}
+env.pop("PYTHONUNBUFFERED", None)  # set on some machines: it hides a line that was not yet written when the log went up
 p = subprocess.run([sys.executable, "-c", script, str(work)], env=env, capture_output=True, text=True, check=False)
 assert p.returncode == 0, p
 printed = (p.stdout + p.stderr).splitlines()
