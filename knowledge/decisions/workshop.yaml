@@ -186,7 +186,7 @@ decisions:
     when: the file carries a seat or bore
     for: [stones]
     page: 'agent/skills/stones.md'
-    answer: "Setter cuts the seat: draw the cutter under the stone, 98 % of the girdle for flush seats and pilot holes, 95 % in a channel (about 0.05 to 0.15 mm under on 1.5 to 3 mm); claws overlap the girdle 0.15 and the model seat cuts no deeper than 25 % of the claw. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
+    answer: "Claw seat the setter cuts: model it at 100 % of the girdle; claws overlap 0.15 and the model notch cuts no deeper than 25 % of the claw. Cutter sizes for other cuts, not claw seats: pilot holes and divots 98 %, flush (gypsy) azure cutter 100 %, channel cutter 95 % (rounds) or 98 % (princess, baguette), shared-prong channel 110 %. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); engine/seats.py and its tests seat cast-in-place stones at +0.03; no code holds it"
     agrees: []

@@ -18,8 +18,8 @@ Settled: gap between cast parts 0.3 (CONVENTIONS 7; 0.2 is only the engine's "su
 wires; UAE 14k 583; a granule or milgrain bead under 0.4 is not modelled; an alloy maker's flask temperature wins.
 
 For the lead (engine code, not changed):
-1. Seat: Stuller draws a setter-cut seat at 95-98 % of the girdle; HANDOVER 8 and `engine/seats.py` use
-   girdle + 0.03. Not measured on the training originals by me.
+1. Seat: settled with the lead's findings. Stuller's 95-98 % are cutter sizes (pilot holes, divots, channels), not
+   claw seats; a setter-set claw seat is 100 %, +0.03 is the cast-in-place fit. The rows now say which is which.
 2. Milgrain bead: `channel_band.MILGRAIN_D` 0.35 is under the 0.4 floor (Stuller, techniques.yaml);
    `lattice.GAUGES` has 0.6 and `texture` reads 0.5.
 
