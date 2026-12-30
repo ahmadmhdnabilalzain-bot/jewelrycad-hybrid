@@ -121,7 +121,7 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
     if as_set is None:
         return quality.gate(metal, list(stones), kind=kind, karat=karat, castability=analysed)
     claws.check_as_set(as_set, metal, stones)
-    cast = quality.gate(metal, kind=kind, karat=karat, castability=analysed,
+    cast = quality.gate(metal, kind=kind, karat=karat, castability=analysed, cut_by=list(stones),
                         checks=tuple(c for c in quality.CHECKS if c != 'stones'))
     held = quality.gate(as_set, list(stones), kind=kind, karat=karat, checks=('stones',))
     parts = (cast, held)

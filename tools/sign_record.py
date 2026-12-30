@@ -60,12 +60,12 @@ def step(piece_id: str, name: str, given: Path | None = None) -> None:
     piece = build(photo)
     elements, unread = bench_exam.reading_of(PIECES / piece_id)
     if name == 'standard':
-        report = versions.standard(piece, out, elements=elements)
+        report = versions.standard(piece, out, photo, elements=elements)
         report['notes'] += unread
         result = {'shape': shape_of(piece), 'report': report}
     else:
         signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))['report']
-        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), elements=elements)
+        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), photo, elements=elements)
         if report:
             report['notes'] += unread
         result = {'report': report, 'reason': reason}
