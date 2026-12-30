@@ -4,6 +4,7 @@ library's own light tent in the library's own gold, developed like a render. Run
 import itertools
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -273,6 +274,29 @@ def test_a_vision_reject_blocks_the_view():
         assert judged("reject", 5)["verdict"] == "reject", "the rubric never rescues a measured reject"
     views = R.vision_views([{"name": "side"}, {"name": "top"}, {"name": "hero"}], "ring")
     assert views == ["hero", "side"], views
+
+def test_the_piece_mask_is_every_silhouette_and_the_views_keep_their_names():
+    """The mask is kept packed to bits for the second check of a view, and views are worked on several at once: neither
+    may change a pixel or hand one view another's answer."""
+    cam = {"location": [0.0, -50.0, 0.0], "rotation": [[1, 0, 0], [0, 0, -1], [0, 1, 0]], "lens_mm": 100.0,
+           "sensor_mm": 36.0, "shift": [0.0, 0.0]}
+    with tempfile.TemporaryDirectory() as tmp:
+        objects, shape = [], (90, 131)  # not square, and not a whole number of bytes a row
+        for i, x in enumerate((-3.0, 4.0)):
+            box = trimesh.creation.box((3.0, 3.0, 3.0))
+            box.apply_translation((x, 0.0, 0.0))
+            path = f"{tmp}/{i}.npz"
+            np.savez(path, V=box.vertices, F=box.faces)
+            objects.append({"mesh": path})
+        each = [R.silhouette_mask(np.load(o["mesh"])["V"], np.load(o["mesh"])["F"], cam, shape) for o in objects]
+        assert each[0].any() and each[1].any() and not (each[0] & each[1]).any()
+        for _ in range(2):  # the second from the store
+            got = R.piece_mask({"objects": objects}, cam, shape)
+            assert got.dtype == bool and np.array_equal(got, each[0] | each[1])
+    cameras = [{"name": f"v{i}", "wait": (5 - i) / 100} for i in range(6)]  # the last is done first
+    done = R.per_view(lambda c: time.sleep(c["wait"]) or c["name"].upper(), cameras)
+    assert list(done.items()) == [(f"v{i}", f"V{i}") for i in range(6)]
+
 
 def test_stones_painted_over_block_the_view():
     """A stone's pixels were never looked at: black, flat grey and pink diamonds passed (RJ-08)."""
