@@ -4,8 +4,8 @@
 - Cause 1, categories: `0c91125`. Anklet is `bracelet.anklet`; cufflinks and tie bar are bench kinds, which the older
   path refuses with "bench path". A test compares every vocabulary word with its builder (`engine/test_pieces.py`).
 - Cause 2, faceting: `35748bd`. `coarse_faceting` leaves out a crease whose two faces lie on one declared stone's surface.
-- Cause 3, crevices: the filler no longer stays 0.6 cells under its own closed form (`SINK_CELLS` removed). Not
-  finished until the files that reach `crevices.py` have all passed.
+- Cause 3, crevices: the filler no longer stays 0.6 cells under its own closed form (`SINK_CELLS` removed). All five
+  red files and the 46 other files that reach the three changes passed; rerun of the red five after the merge: green.
 
 ## Crevices: what the pictures and numbers showed
 - A real pave (dome, honeycomb, snout, grains, rows) had NO crevice under 0.13 mm. A wall stood 0.06 mm off an outer
