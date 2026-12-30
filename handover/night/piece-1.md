@@ -31,3 +31,16 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
    finding it took a script. It has the places (`thin_patches`) and should print them.
 
 ## (b) Minutes
+| UTC | Step | Minutes |
+|---|---|---|
+| 17:49 | pages, old builds signed for a baseline (both refused) | 8 |
+| 17:51 | photos read, briefs, N6's lens and poses fitted | 9 |
+| 18:00 | N6 built, corner tests, first sign-off (refused: coarse turns) | 25 |
+| 18:09 | N5 measured and built, five rounds on the claws | 20 |
+| 18:23 | N5 signed twice (first refused: nicks from `open_piece`) | 9 |
+| 18:27 | N6: rails eased, button thicker, two sign-offs lost, cause found at the claws' risers | 15 |
+| 18:42 | N6: own open claws, signed; thin floor under the post hole found and mended | 18 |
+| 18:48 | N5: claws on the photo's diagonal; sheets, scores | 15 |
+| 19:03 | newest tip merged, both signed on it; N5's seat cone and seam mended after seeing the picture without its stone | 14 |
+
+One sign-off: N5 about 2.5 minutes for both weights, N6 10 to 15 (0.9 million triangles). One 3000 to 4000 px picture: 3 to 7.
