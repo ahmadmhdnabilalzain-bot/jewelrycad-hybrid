@@ -276,6 +276,7 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
 CUTS: dict[int, tuple] = {}
 CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
 SEAT_KINDS = ("round", "pave", "collet", "fancy", "head")
+CALIBRATED_CUTS = ("hexagon", "kite", "trapezoid", "halfmoon")  # cut by cad.heads only, on export's own outline
 PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
 def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
     """extra: a fancy seat's pavilion angle, or a head seat's bur."""
@@ -338,7 +339,7 @@ def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
             L, W, extra = float(L), float(W), tuple(float(v) for v in extra)
             pose = np.asarray(pose, float)
             turn = pose[:, :3]
-            sound = (kind in SEAT_KINDS and shape in (*FANCY_SHAPES, "cabochon") and 0 < W <= L <= 40
+            sound = (kind in SEAT_KINDS and shape in (*FANCY_SHAPES, "cabochon", *CALIBRATED_CUTS) and 0 < W <= L <= 40
                      and len(extra) == {"fancy": 1, "head": len(extra) and 3}.get(kind, 0)
                      and all(math.isfinite(v) and 0 <= v <= 90 for v in extra)
                      and pose.shape == (3, 4) and np.isfinite(pose).all()

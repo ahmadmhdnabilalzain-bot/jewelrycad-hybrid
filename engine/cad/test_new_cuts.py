@@ -15,6 +15,7 @@ import numpy as np
 from scipy.spatial import ConvexHull
 
 import export
+import seats
 from cad import heads as H, setting_proof as SP
 from cad.types import PlanGap
 
@@ -37,6 +38,31 @@ def test_stone_is_drawn_to_its_outline():
         assert abs(ConvexHull(o).volume / 24.0 - area) < 0.01, (shape, ConvexHull(o).volume / 24.0)
     moon = export._outline("halfmoon", 6.0, 3.0)
     assert (np.abs(moon[:, 1] + 1.5) < 1e-6).sum() >= 10, "a half-moon has one flat side"
+
+
+def test_the_render_draws_the_stone_the_seat_is_cut_for():
+    """A job with one of these stones must be able to draw it: closed, the seat's size, and inside the seat's cone."""
+    import render_gems as G
+    for shape in AREA:
+        m = G.cut_mesh(shape, 6.0, 4.0)
+        assert m.is_watertight and m.is_winding_consistent and m.volume > 0, shape
+        assert np.allclose(np.ptp(m.vertices, axis=0)[:2], (6.0, 4.0), atol=0.02), (shape, np.ptp(m.vertices, axis=0))
+        _, _, girdle, pav = (4.0 * k for k in G.proportions(shape))
+        assert G.cone_excess(np.asarray(m.vertices), G.outline(shape, 6.0, 4.0), girdle, pav) <= 1e-6, shape
+
+
+def test_a_head_seat_of_these_cuts_crosses_as_data():
+    """The record the builder's sandbox writes for such a seat is read back, not refused; a made-up cut still is."""
+    for shape in AREA:
+        cut = H.seat_cutter(shape, 6.0, 4.0, 4.0)
+        (spec, pose), = seats.read_seats(cut)
+        rows = [[*spec[:4], list(spec[4]), pose.tolist()]]
+        assert seats.seats_from_data(rows)[0][0] == spec, shape
+    try:
+        seats.seats_from_data([["head", "starfish", 6.0, 4.0, [], np.eye(3, 4).tolist()]])
+    except ValueError:
+        return
+    raise AssertionError("an unknown cut was read")
 
 
 def test_claws_and_bezel_hold_on_the_exported_ring():
