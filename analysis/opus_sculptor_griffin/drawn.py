@@ -1,7 +1,7 @@
 """Relief drawn over a photo, laid along the skin's own normal.
 
 The ground is one evened mass without any relief.  On it traced lines carry heights (mm, square to the ground), and between the lines a taut skin is solved.  On a `crease` that skin
-may break, so the light breaks in a line there; on a `soft` line it rolls over.  Nothing is smoothed afterwards.  A line is traced where the photo shows it; the tool slides it back to the
+may break, so the light breaks in a line there; on a `soft` line it rolls over.  Afterwards only an edge radius of .035 mm.  A line is traced where the photo shows it; the tool slides it back to the
 ground's own place below it (parallax), so high forms on slanting sides do not lean.
 
     lay_all(ground, [Patch('F', outline_px, [crease(px, h), soft(px, h), cut(px, deep, wide), ...], fade=.3), ...])"""
@@ -39,16 +39,18 @@ def course(L, mm, gap=.025):
     q = CubicSpline(u, p, bc_type='periodic' if L.closed else 'natural')(t) if len(p) > 2 else np.stack([np.interp(t, u, a) for a in p.T], 1); return q, PchipInterpolator(u, h)(t) if len(p) > 2 else np.interp(t, u, h)
 def solve(P, at, lx, ly, inside, feet):
     """Heights on the photo's cells; lx, ly: how many mm of skin one cell spans."""
-    k = P.cells; n = inside.shape; N = inside.size; idx = np.arange(N).reshape(n); broken = np.zeros(n, bool); A, r = [], []
+    k = P.cells; n = inside.shape; N = inside.size; idx = np.arange(N).reshape(n); lost = np.full(n, 9.); A, r = [], []
     for L, (q, h) in feet:
         if L.kind == 'cut' or not len(q): continue
         g = np.stack([(q[:, 1]-at[1])/k-.5, (q[:, 0]-at[0])/k-.5]); ok = (g[0] > 1) & (g[0] < n[0]-2) & (g[1] > 1) & (g[1] < n[1]-2); g, h = g[:, ok], h[ok]
         if not g.size: continue
         i, j = np.floor(g).astype(int); a, b = g[0]-i, g[1]-j; s = np.arange(len(h)); W = 30*L.firm
         A.append(sp.csr_matrix((np.concatenate([(1-a)*(1-b), a*(1-b), (1-a)*b, a*b])*W, (np.tile(s, 4), np.concatenate([idx[i, j], idx[i+1, j], idx[i, j+1], idx[i+1, j+1]]))), (len(h), N))); r.append(h*W)
-        if L.kind.startswith('crease'): broken[np.round(g[0]).astype(int), np.round(g[1]).astype(int)] = True
+        if L.kind.startswith('crease'): 
+            for di in range(-1, 3):      # how far each cell lies from the line itself: a break that hops from cell to cell would leave stairs along every slanting edge
+                for dj in range(-1, 3): np.minimum.at(lost, (np.clip(i+di, 0, n[0]-1), np.clip(j+dj, 0, n[1]-1)), np.hypot(di-a, dj-b))
     def sh(di, dj): a = idx[max(-di, 0):n[0]-max(di, 0), max(-dj, 0):n[1]-max(dj, 0)].ravel(); b = idx[max(di, 0):n[0]+min(di, 0), max(dj, 0):n[1]+min(dj, 0)].ravel(); return sp.csr_matrix((np.ones(len(a)), (a, b)), (N, N))
-    E = sp.eye(N, format='csr'); R, Lf, D, U = sh(0, 1), sh(0, -1), sh(1, 0), sh(-1, 0); inner = np.zeros(n, bool); inner[1:-1, 1:-1] = True; free = (inner & ~broken).astype(float); area = np.sqrt(lx*ly); w = lambda a: sp.diags(a.ravel()); on = lambda M: w(np.asarray(M.sum(1)).reshape(n))
+    E = sp.eye(N, format='csr'); R, Lf, D, U = sh(0, 1), sh(0, -1), sh(1, 0), sh(-1, 0); inner = np.zeros(n, bool); inner[1:-1, 1:-1] = True; free = inner*np.clip((lost-.5)/.8, 0, 1); area = np.sqrt(lx*ly); w = lambda a: sp.diags(a.ravel()); on = lambda M: w(np.asarray(M.sum(1)).reshape(n))
     b = P.bend; H = [w(free*b*area/lx**2)@(R+Lf-2*E), w(free*b*area/ly**2)@(D+U-2*E), w(free*b*area/(lx*ly)*2**.5/4)@(sh(1, 1)+sh(-1, -1)-sh(1, -1)-sh(-1, 1)), w(area/lx)@(R-on(R)@E), w(area/ly)@(D-on(D)@E)]
     hold = np.where(inside, P.hold, 3.)*1.; K = sp.vstack(H+[w(hold)]+A).tocsc(); y = np.concatenate([np.zeros(6*N)]+r); return splu((K.T@K).tocsc()).solve(K.T@y).reshape(n)
 def lay(F, G, P):
@@ -78,7 +80,7 @@ def lay(F, G, P):
             if L.closed: r = nd.gaussian_filter1d(r, 3, axis=0, mode='wrap')
             m = Line([], 0, 'crease' if kind == 'c' else 'soft', firm=L.firm); out.append((m, (onto(r, L.closed), h*share if np.isscalar(share) else h*0+share[0]*np.clip(np.abs(h)/max(np.abs(h).max(), 1e-6)*1.5, 0, 1))))
         return out
-    legs = [m for L in P.lines for m in legs_of(L)]; tall = np.concatenate([h for _, (q, h) in legs if _.kind != 'cut']); H = np.clip(solve(P, at, lx, ly, inside, legs), tall.min()-.08, tall.max()+.08); far = nd.distance_transform_edt(inside)*k/mm; w = np.clip(far/P.fade, 0, 1); w = w*w*(3-2*w)
+    legs = [m for L in P.lines for m in legs_of(L)]; tall = np.concatenate([h for _, (q, h) in legs if _.kind != 'cut']); H = nd.gaussian_filter(np.clip(solve(P, at, lx, ly, inside, legs), tall.min()-.08, tall.max()+.08), .035*mm/k); far = nd.distance_transform_edt(inside)*k/mm; w = np.clip(far/P.fade, 0, 1); w = w*w*(3-2*w)
     x = lo+np.stack(np.meshgrid(*[np.arange(s) for s in g.shape], indexing='ij'), -1)*F.step; near = np.abs(g) < 1.6; x = x[near]; e = g[near]; foot = x-G.normal(x, .15)*e[:, None]; foot = foot-G.normal(foot, .15)*G(foot)[:, None]; q, _ = cam.project(foot); c = [(q[:, 1]-y0)/k-.5, (q[:, 0]-x0)/k-.5]; t = np.linalg.norm(foot-cam.eye, axis=1)
     W = nd.map_coordinates(w, c, order=1, cval=0.)*np.clip((P.near-np.abs(t-nd.map_coordinates(T, c, order=1, mode='nearest')))/.3, 0, 1)*np.clip((1.6-np.abs(e))/.5, 0, 1); h = nd.map_coordinates(H, c, order=1, mode='nearest')
     N = G.normal(foot, .15); to = cam.eye-foot; to /= np.linalg.norm(to, axis=1, keepdims=True); W = W*np.clip(((N*to).sum(1)-.04)/.2, 0, 1)

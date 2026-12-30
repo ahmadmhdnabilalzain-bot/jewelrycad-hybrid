@@ -1,5 +1,6 @@
 """The forms drawn on the closed skin, one patch each (drawn.py).  Pixels of the photo named first; heights in mm toward that camera over the evened skin, by eye unless said."""
 import numpy as np
+from scipy import ndimage as nd
 from drawn import Patch, crease, soft, cut, swept, through
 from bodies import Lock
 from carve import Hollow
@@ -40,7 +41,7 @@ FACE = Patch('F', [(1492,1300),(1535,1222),(1585,1155),(1640,1100),(1700,1053),(
     swept([(1872,1535),(1890,1562),(1950,1592),(2000,1606),(2040,1636),(2076,1656),(2100,1602),(2150,1552),(2185,1526),(2235,1488)], [.1,.18,.2,.2,.18,.1,.2,.24,.24,.1], [(0,1.,'c'),(.12,(-.08,),'c')]),
     cut([(2035,1500),(2037,1560),(2043,1612)], .2, .2, (.5, .3)), cut([(2076,1410),(2082,1490),(2090,1585)], .2, .28, (.4, .25)), cut([(2110,1405),(2142,1455),(2166,1538)], .22, .28, (.3, .08)), cut([(2150,1392),(2184,1440),(2198,1506)], .18, .2, (.3, .1)), cut([(2196,1392),(2226,1440),(2236,1492)], .14, .18, (.3, .1)),
     cut([(2012,1400),(1996,1480),(1992,1550),(2004,1598)], .18, .3, (.4, .1)), cut([(1968,1370),(1942,1450),(1922,1560)], .18, .25, (.3, .1)), cut([(1928,1430),(1908,1490),(1892,1545)], .13, .2, (.3, .1)),
-    through(CULMEN[CULMEN[:, 1] > -1.9]),      # the beak's two planes are strung by flanks() below
+    through(CULMEN[CULMEN[:, 1] > -1.9]),      # below it the beak is two planes: beak()
     ], fade=.25, name='face')
 K = lambda px, w, up, **k: Lock(px, w, up, **k)
 LOCKS = dict(R=[K([(1950,1705),(1850,1685),(1750,1680),(1645,1685)], .42, .28), K([(1930,1722),(1820,1729),(1700,1736),(1590,1744)], .4, .3), K([(1900,1765),(1820,1790),(1700,1815),(1580,1828),(1478,1835)], .45, .24), K([(1800,1815),(1740,1845),(1640,1885),(1540,1912),(1435,1925)], .45, .34),
@@ -84,15 +85,21 @@ L = Patch('L', [(1560,1530),(1760,1535),(1900,1530),(2000,1570),(2090,1590),(214
     crease([(1969,1580),(2031,1614),(2100,1672),(2156,1728),(2202,1798),(2246,1860),(2278,1930),(2294,2000),(2298,2062),(2296,2150),(2290,2230)], [-.05,-.15,-.24,-.28,-.28,-.28,-.28,-.28,-.26,-.24,-.24]),
     soft([(2250,1600),(2350,1700),(2400,1830),(2440,1980),(2430,2130),(2380,2270)], -.22),      # the ruff's bed; its locks are bodies (LOCKS)
     ], fade=.3, name='left')
+# the neck: on the left a tent-like fold from behind the ear down to the rim, the hollow behind it; on the right only the hollow behind the ruff
+NECK = Patch('L', [(2480,1290),(2600,1230),(2800,1300),(2945,1440),(2960,1600),(2900,1720),(2880,1900),(2820,2050),(2860,2160),(2720,2250),(2580,2220),(2500,2000),(2440,1700),(2440,1450)], [
+    crease([(2554,1362),(2620,1440),(2700,1508),(2810,1575),(2925,1628)], [.1,.32,.36,.28,.1]), soft([(2640,1370),(2740,1440),(2850,1510)], [-.08,-.12,-.08]),
+    soft([(2550,1375),(2522,1480),(2512,1600),(2525,1760)], [.1,.28,.3,.12]), soft([(2620,1560),(2640,1660)], [.24,.16]),
+    soft([(2700,1690),(2680,1800),(2665,1930),(2650,2040)], [-.1,-.26,-.32,-.2]), soft([(2800,1720),(2790,1850)], [-.08,-.08]), crease([(2590,2110),(2680,2090),(2790,2060)], [.05,.16,.1])], fade=.5, name='neck, left')
+NAPE = Patch('R', [(1100,1420),(1500,1400),(1560,1560),(1440,1760),(1360,1900),(1340,2040),(1200,2060),(1090,1950)], [soft([(1400,1500),(1360,1620),(1325,1750),(1300,1900)], [-.06,-.2,-.26,-.18]), soft([(1170,1480),(1150,1650),(1150,1850)], [.06,.1,.06])], fade=.6, name='neck, right')
 def beak(G, out=2.9, swell=.34):
     """The beak's front as two full planes that meet in the middle line, put into the ground itself: ruled from that line to the ground beside it, a little swelled."""
-    import mouth; from drawn import Field; ease = lambda a: np.clip(a, 0, 1)**2*(3-2*np.clip(a, 0, 1)); u = mouth.courses()[2]; o = np.argsort(u[:, 2]); m = CULMEN[np.argsort(-CULMEN[:, 1])]; ys = np.linspace(-1.2, -5.2, 60); T = np.arange(9.5, 2, -.05); cx, cz = (np.interp(-ys, -m[:, 1], m[:, k]) for k in (0, 2)); far = {}
+    import mouth; from drawn import Field; ease = lambda a: np.clip(a, 0, 1)**2*(3-2*np.clip(a, 0, 1)); u = mouth.courses()[2]; o = np.argsort(u[:, 2]); m = CULMEN[np.argsort(-CULMEN[:, 1])]; ys = np.linspace(-1.2, -5.2, 60); T = np.arange(9.5, 2, -.05); m = np.stack([np.linspace(m[0, 1], m[-1, 1], 200) if c == 1 else np.interp(-np.linspace(m[0, 1], m[-1, 1], 200), -m[:, 1], m[:, c]) for c in range(3)], 1); m[:, [0, 2]] = nd.gaussian_filter1d(m[:, [0, 2]], 12, axis=0, mode='nearest'); m[:, 0] += .1*ease((-1.8-m[:, 1])/.5); cx, cz = (np.interp(-ys, -m[:, 1], m[:, k]) for k in (0, 2)); far = {}
     for side in (1, -1):
         z = cz+side*out; v = G(np.stack([np.tile(T, len(ys)), np.repeat(ys, len(T)), np.repeat(z, len(T))], 1)).reshape(len(ys), -1); x = T[(v < 0).argmax(1)]; ok = ys > np.interp(z, u[o, 2], u[o, 1])+.1; ok &= ys < -1.7; far[side] = np.polyfit(ys[ok], x[ok], 1)
     a = np.round((np.array([3., -5.6, -4.8])-G.lo)/G.step).astype(int); b = np.round((np.array([9., -.6, 4.4])-G.lo)/G.step).astype(int); k = tuple(slice(i, j) for i, j in zip(a, b)); x, y, z = (G.lo[n]+np.arange(a[n], b[n])*G.step for n in range(3)); Y, Z = np.meshgrid(y, z, indexing='ij')
-    cx, cz = (np.interp(-Y, -m[:, 1], m[:, n]) for n in (0, 2)); d = Z-cz; t = np.sqrt(d**2+.07**2)/out; s = np.where(d > 0, np.polyval(far[1], Y), np.polyval(far[-1], Y)); q = np.minimum(t, 1.4); X = cx*(1-q)+s*q+swell*4*q*(1-q); g = np.gradient(X, G.step); c = 1/np.sqrt(1+np.minimum(g[0]**2+g[1]**2, 6))
+    cx, cz = (np.interp(-Y, -m[:, 1], m[:, n]) for n in (0, 2)); d = Z-cz; t = np.sqrt(d**2+.16**2)/out; r = .5+.5*d/np.sqrt(d**2+.16**2); s = np.polyval(far[1], Y)*r+np.polyval(far[-1], Y)*(1-r); q = np.minimum(t, 1.4); X = cx*(1-q)+s*q+swell*4*q*(1-q); g = np.gradient(X, G.step); c = 1/np.sqrt(1+np.minimum(g[0]**2+g[1]**2, 6))
     w = ease((1.05-t)/.35)*ease((-1.2-Y)/1.3)*ease((Y-np.interp(Z, u[o, 2], u[o, 1])+.75)/.4); f = G.f.copy(); near = ease((1.6-np.abs(f[k]))/.6); W = w[None]*near; f[k] = f[k]*(1-W)+((x[:, None, None]-X)*c)*W; return Field(f.astype(np.float32), G.step, G.lo)
-FORMS = [R, L, FACE]
+FORMS = [R, L, FACE, NECK, NAPE]
 CREST = []      # its tiers are the solids of crest.py: a relief laid over them tore at their ledges
 # the ears' hollows, carved (carve.py): a bevel from the rim's bright ridge, then the bowl within its own traced edge
 EARS = dict(

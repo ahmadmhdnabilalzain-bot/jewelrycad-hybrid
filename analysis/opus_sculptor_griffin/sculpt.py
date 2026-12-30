@@ -22,7 +22,7 @@ def parts(D, h):
         lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out)
     return dict(np.load(n))
 def body(D, G):
-    G = forms.beak(G); F = lay_all(G, [forms.R, forms.L, forms.FACE])
+    G = forms.beak(G); F = lay_all(G, forms.FORMS)
     for v in 'RL': F = grow(F, G, v, forms.LOCKS[v])
     return Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo)
 def whole(F, Q, h):
