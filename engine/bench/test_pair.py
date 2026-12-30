@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bench import start  # noqa: E402
+from bench import camera, pair, start  # noqa: E402
 from cad import heads as H  # noqa: E402
 import seats  # noqa: E402
 from bench.piece import as_photographed  # noqa: E402
@@ -151,6 +151,32 @@ def test_a_stud_with_a_head_is_the_librarys_claw_setting_not_a_slab():
         assert bodies[0].volume < .4 * np.prod(np.ptp(bodies[0].bounds, axis=0)), 'open claw work, not a block'
         assert got['regions']['overlap'] > .9, got['regions']                  # the stones are part of what is seen
         assert not got['flat'] and '2 stones set in library claw heads' in (folder / 'start.md').read_text()
+
+
+def test_a_stud_marked_as_a_bezel_builds_one_casting_each_with_its_post():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), [('ellipse', (150, 150, 350, 350)), ('ellipse', (550, 150, 750, 350))], {
+            'scale': SCALE, 'elements': [{'name': n, 'shape': 'head', 'setting': 'bezel', 'points': ring(x, 250, 89.25, 89.25)}
+                                         for n, x in (('gem', 250), ('gem2', 650))]})
+        start.start(folder)
+        piece = built(folder)
+        bodies = piece.metal.split(only_watertight=False)
+        assert len(bodies) == 2 and all(b.is_watertight for b in bodies)
+        assert [round(st.size_mm[0], 1) for st in piece.stones] == [7.1, 7.1]
+        assert 'basket depth' not in (folder / 'start.md').read_text()
+
+
+def test_an_unnamed_basket_is_the_one_whose_width_fits_the_drawn_outline():
+    for r, basket in ((100, 'deep'), (93, 'open')):                   # between the claws: deep 4.11 mm, open 3.72 mm
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), [('ellipse', (250 - r, 250 - r, 250 + r, 250 + r)), ('ellipse', (650 - r, 250 - r, 650 + r, 250 + r))], {
+                'scale': SCALE, 'elements': [{'name': n, 'shape': 'head', 'claws': 4, 'points': ring(x, 250, 89.25, 89.25)}
+                                             for n, x in (('gem', 250), ('gem2', 650))]})
+            got = start.start(folder)
+            assert got['regions']['overlap'] > .9, (r, got['regions'])
+            said = (folder / 'start.md').read_text()
+            assert f'{basket} basket, the one whose width fits the photo' in said or basket == 'open', (r, said)
+            assert ('ASSUMED: an open basket' in said) == (basket == 'open'), (r, said)
 
 
 def test_claw_count_and_angle_are_read_from_the_tips_marked():
@@ -324,6 +350,36 @@ def test_camera_marks_the_pair_does_not_read_are_refused_not_ignored():
                 assert '`camera:`' in str(e) and 'left' in str(e), e
             else:
                 raise AssertionError(marks)
+
+
+def test_a_studs_basket_is_open_round_the_pavilion_and_its_post_stays_on_the_centre_line():
+    from cad import quality
+    for width in (3.0, 4.7, 5.5, 7.14):                                  # the blind studs' stones and the drawn ones
+        scale = width / 220
+        cam = camera.facing((600, 600), scale, (300, 300), (0.0, 0.0))
+        ring_ = [[300 + 110 * np.cos(a), 300 + 110 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+        metal, stones = pair._head({'name': 'head', 'points': ring_}, cam, scale)
+        stone = stones[0]
+        pavilion = H.proportions('round', stone.size_mm[0])['pavilion']
+        under = stone.position[2] - metal.bounds[0][2]
+        assert under < pavilion, (width, under, pavilion)                              # the culet hangs free below the rails
+        cast, post = pair._posted(metal, 18, stones)
+        assert cast.is_watertight and len(cast.split(only_watertight=False)) == 1, width
+        axis = post.vertices[:, :2].max(0) / 2 + post.vertices[:, :2].min(0) / 2
+        assert np.abs(axis - stone.position[:2]).max() < .1, (width, axis)
+        culet = np.array(stone.position) - (0, 0, pavilion)
+        clear = np.linalg.norm(trimesh.sample.sample_surface(cast, 60000, seed=1)[0] - culet, axis=1).min()
+        assert clear >= .2 - .02, (width, clear)
+        rows = quality.stone_checks(pair._manifold(cast), stones)['rows']
+        assert not rows[0]['problems'], (width, rows[0]['problems'])
+        deep, _ = pair._head({'name': 'head', 'points': ring_, 'basket': 'deep'}, cam, scale)
+        assert stone.position[2] - deep.bounds[0][2] > pavilion + .2, width
+    try:
+        pair._head({'name': 'head', 'points': ring_, 'basket': 'cup'}, cam, scale)
+    except ValueError as e:
+        assert 'open' in str(e) and 'deep' in str(e), e
+    else:
+        raise AssertionError('an unknown basket was taken')
 
 
 if __name__ == '__main__':
