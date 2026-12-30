@@ -267,10 +267,10 @@ def horn(c, sign):
 
 HOLE = (5.65, -10.4), 1.85
 # cobra and ring are one body: its outline in the side view (y, z), read from both profiles
-FRONT = [(4.0, 1.5), (5.5, .88), (6.25, .37), (7, -.09), (7.75, -.84), (8.5, -1.94), (9.25, -3.3), (10, -4.8), (10.75, -6.27), (11.5, -7.37), (12.25, -7.87), (13, -7.57), (13.75, -6.97), (14.5, -6.6), (15.4, -6.7)]
-BACK = [(16.2, -7.6), (16.5, -9.2), (16.1, -11.2), (15.2, -11.4), (14.5, -10.85), (13, -10.7), (12.35, -10.75), (12.1, -11.8), (11.5, -13.7), (10.75, -15.1), (10, -15.8), (8.5, -16.6), (7, -17), (5.25, -17.15), (4, -16.9), (2.5, -16.2), (1, -15), (0, -13.8), (-1, -12.3), (-1, -9.5), (0, -6), (1.8, -2.5), (2.6, .5)]
+FRONT = [(4.0, .9), (4.7, .82), (5.3, .7), (5.7, .59), (5.88, .54), (5.97, .47), (6.19, .34), (6.62, .05), (7.18, -.45), (7.75, -1.14), (8.5, -2.2), (9.25, -3.52), (10, -5.0), (10.75, -6.42), (11.5, -7.42), (12.25, -7.85), (13.05, -7.47), (13.95, -6.85), (14.9, -6.4), (15.6, -6.6)]
+BACK = [(16.0, -7.6), (15.7, -9.2), (15.0, -10.8), (13.95, -10.85), (13.2, -10.6), (12.65, -10.4), (12.15, -10.38), (11.8, -10.7), (11.7, -11.3), (11.72, -12.0), (11.45, -13.2), (10.75, -15.1), (10, -15.8), (8.5, -16.6), (7, -17), (5.25, -17.15), (4, -16.9), (2.5, -16.2), (1, -15), (0, -13.8), (-1, -12.3), (-1, -9.5), (0, -6), (1.8, -2.5), (2.6, .5)]
 # the hood from the front: y, middle, half width
-HOOD = [(4, .1, 1.68), (5.3, .07, 1.68), (6.2, 0, 1.68), (7.7, -.24, 2.15), (8.8, -.46, 2.9), (9.6, -.62, 3.35), (10.5, -.76, 3.5), (11.2, -.74, 3.15), (11.9, -.76, 2.68), (13.1, -.66, 2.25), (14.2, -.7, 2.18), (15.8, -.7, 2.1), (16.6, -.75, 1.8)]
+HOOD = [(4, 0, 1.6), (5.4, -.03, 1.62), (6.06, -.05, 1.74), (6.6, -.1, 1.8), (7.7, -.24, 2.08), (8.8, -.5, 2.82), (9.6, -.65, 3.27), (10.5, -.76, 3.39), (11.2, -.77, 3.08), (11.9, -.76, 2.68), (13.1, -.66, 2.36), (14.2, -.7, 2.3), (15.8, -.7, 2.2), (16.6, -.75, 1.8)]
 
 
 def ring(c):
@@ -284,12 +284,16 @@ def ring(c):
         back = 1.3 * np.clip(1 - inside / 3.2, 0, 1) ** 1.5 / (1 + np.exp((z + 9.5) / .8))       # on +x the rim leans in towards the back edge
         lo, hi = -2.8 + .9 * web + dish + turn, .9 - .5 * web - dish * .8 - np.maximum(turn, back)
         middle, half = (np.interp(y, [h[0] for h in HOOD], [h[k] for h in HOOD]) for k in (1, 2))
-        lo, hi = lo * (1 - neck) + (middle - 1.5) * neck, hi * (1 - neck) + (middle + 1.5) * neck
+        lo, hi = lo * (1 - neck) + (middle - 1.3) * neck, hi * (1 - neck) + (middle + 1.2) * neck
         behind = np.clip(np.interp(y, *zip(*FRONT)) - z, 0, None)
-        t = np.clip(1 - np.maximum(behind - .25, 0) / 4.2, 0, 1) ** 1.8         # full width at the hood's edge, flowing back into the web
-        throat = .55 * np.clip(1 - behind / 1.1, 0, 1) ** 2 * np.clip((y - 12.2) / .7, 0, 1)        # round at the front of the neck
+        sag = np.interp(y, [5.8, 7, 9, 11, 12.5, 14], [.12, .3, .55, .55, .35, .3])      # the hood is a shallow arc: its middle stands before its edges
+        t = np.clip(1 - np.maximum(behind - sag - .15, 0) / 4.2, 0, 1) ** 1.8         # full width at the hood's edge, flowing back into the web
+        throat = .3 * np.clip(1 - behind / 1.1, 0, 1) ** 2 * np.clip((y - 12.2) / .7, 0, 1)        # round at the front of the neck
+        throat = np.maximum(throat, half * (1 - np.sqrt(np.clip((behind + .02) / sag, 0, 1))))
         return lo + (middle - half - lo) * t + throat, hi + (middle + half - hi) * t - throat
-    c.add(c.plate(FRONT + BACK, faces, .18), .3)
+    body = c.plate(FRONT + BACK, faces, .12)
+    y = c.lo[1] + c.step * np.arange(c.f.shape[1])[body[0][1]]
+    c.add(body, np.interp(y, [6, 8], [.1, .3])[None, :, None])           # the hood ends in a square foot that stands on the forehead with a clean line
 
 
 def hole(c):
@@ -297,18 +301,35 @@ def hole(c):
     c.cut(c.strip(a, (0, 1, 0), HOLE[1], HOLE[1]), .12)
 
 
+# the disc: an egg whose outline touches the sight lines of all four photos (checks/kit/egg_fit.py: miss .04 to .07 mm)
+DISC = (-.79, 17.11, -10.42), (2.08, 1.98, 2.54), (0, -.52, .85)
+# two raised cords down the hood, the ladder of rungs between them comes with the detail
+CORDS = [[(630, 296), (637, 340), (646, 390), (655, 440), (659, 468), (661, 486), (663, 503)], [(712, 296), (717, 340), (723, 390), (728, 440), (730, 466), (731, 484), (732, 502)]]
+
+
 def cobra(c):
-    # the hood is shallow between its edge and the middle strip that carries the ribs
-    groove(c, 'F', [(608, 298), (606, 350), (620, 410), (637, 465)], [.3, .5, .4, .2], [.12, .24, .24, .12], .25)
-    groove(c, 'F', [(736, 298), (742, 350), (738, 410), (735, 470)], [.25, .42, .3, .15], [.12, .24, .2, .1], .25)
-    c.add(c.strip([(-.7, 14.9, -9.0), (-.7, 15.75, -8.0), (-.7, 15.9, -7.1)], (0, 1, .1), [1.7, 1.75, 1.5], [1.0, 1.1, 1.0], 2.), 1.)       # head
-    c.add(c.egg((-.7, 15.85, -7.0), (1.75, 1.05, 1.1), (1, 0, 0), (0, 0, 1)), .4)                    # snout
-    c.add(c.egg((-.7, 12.3, -8.15), (1.75, 1.1, .75), (1, 0, 0), (0, .5, 1)), 1.5)          # the throat: one hollow curve from hood to chin
-    for x in (.95, -2.35):
-        c.add(c.egg((x, 15.85, -8.05), (.95, .8, .8), (0, .2, 1), (1, 0, 0)), .05)
-    # the disc: an egg, its thick end up and back, on a thick neck that grows out of the head
-    c.add(c.egg((-.85, 17.6, -10.85), (1.95, 1.95, 1.85), (0, .7, -.7), (0, .7, .7)), .1)
-    c.add(c.strip([(-.75, 15.6, -8.9), (-.8, 16.6, -9.7), (-.85, 17.5, -10.5)], (0, .7, .7), [1.7, 1.6, 1.45], [1.6, 1.45, 1.35]), .3)
+    for px in CORDS:
+        p, n, _ = run(*at(c, 'F', px), 40, 2)
+        k = np.r_[0:37:4, 39]
+        c.add(c.strip((p + n * .02)[k], n[k], .2, [.24] * 10 + [.12]), .1)
+    # head: a blunt block over the throat, its flat underside running down into the hood
+    c.add(c.strip([(-.74, 15.95, -6.75), (-.74, 15.95, -7.8), (-.76, 15.75, -9.0), (-.78, 15.5, -9.8)], (0, 1, .1), [1.5, 1.72, 1.72, 1.5], [.8, .95, 1.1, 1.15], 2.8), .25)
+    c.add(c.egg((-.74, 16.08, -6.88), (1.72, 1.02, .95), (1, 0, 0), (0, 1, 0)), .5)                    # snout
+    # disc: seated on a short collar, a tight crease all round
+    m, half, up = DISC
+    c.add(c.strip([(-.76, 16.0, -8.9), (-.78, 16.45, -9.7)], (0, .85, .52), [1.6, 1.62], [1.15, 1.5], 2.2), .3)
+    c.add(c.egg((-.79, 17.13, -10.12), (2.0, 1.98, 1.98), (1, 0, 0), up), .03)       # both profiles hold it fuller towards the head than one egg is
+    c.add(c.egg(m, half, (1, 0, 0), up), .4)
+    # eyes: a flat almond set into the side of the head, a ring cut in it, a bead in the ring
+    for k, eye in ((1, (.88, 15.93, -8.36)), (-1, (-2.36, 15.89, -8.12))):
+        eye, side = np.array(eye), np.array([k, 0, 0.])
+        c.add(c.egg(eye, (1.05, .9, .5), (0, .12, 1), side), .06)
+        c.cut(c.egg(eye + side * .52, (.78, .64, .3), (0, .12, 1), side), .05)
+        c.add(c.egg(eye + side * .2, (.52, .45, .36), (0, .12, 1), side), .04)
+    # the cut that parts snout and throat from the eye, running down into the edge of the neck
+    for v, px in (('L', [(1026, 104), (1033, 135), (1046, 172), (1064, 205), (1076, 232)]), ('R', [(334, 146), (328, 180), (316, 212), (304, 244)])):
+        p, n, t = run(*at(c, v, px), 40, 2)
+        c.cut(c.strip(p[::3], n[::3], np.interp(t[::3], [0, .3, 1], [.08, .15, .06]), np.interp(t[::3], [0, .3, 1], [.12, .32, .05])), .06)
 
 
 def block(step=.1):
