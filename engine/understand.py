@@ -63,6 +63,8 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
    type that also applies to `subtypes` (a bypass cluster ring: type ring.cluster, subtypes [ring.bypass]).
    A pendant shown on a chain is a pendant; use necklace only when the chain itself is designed (drops,
    stations, a Y shape).
+   Cufflinks and tie bars have their own types (cufflinks.*, tie_bar.*): name those, never an earring or a pendant
+   (they are made elsewhere, so the category you must then give does not matter).
 2. VIEW. angle (front / top / side / three_quarter / multi), how many copies of the piece are shown (a pair of
    earrings = 2, several views of one ring = the number of views), and the photo kind (studio_render: plain
    background product render; cad_render: CAD software render, often watermarked or empty seats; product_photo;
@@ -174,7 +176,10 @@ class UnderstandProvider(Protocol):
 def parse_spec(data: dict) -> D.DesignSpec:
     """dict → validated, finalized DesignSpec (raises ValueError listing every problem). Pavé counts the
     reader measured instead of counting (`field_rel`) are derived here (#91)."""
-    spec = D.finalize(D.from_dict(data))
+    spec = D.from_dict(data)
+    if spec.piece.type in D.vocabulary()["bench_kind"]:
+        raise D.BenchKind(D.bench_only(spec.piece.type))
+    spec = D.finalize(spec)
     errors = D.validate(spec)
     if errors:
         raise ValueError("invalid DesignSpec: " + "; ".join(errors))
