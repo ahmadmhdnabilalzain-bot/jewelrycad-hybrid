@@ -153,7 +153,7 @@ class Clay:
         first = np.full([k.max() + 1 for k in cell], -np.inf)
         full = s.f[tuple(g.T)] < 0
         np.maximum.at(first, tuple(k[full] for k in cell), z[full])
-        near = z > first[cell] - deep - .5
+        near = z > first[cell] - deep - 1.
         g, px, mm = g[near], px[near], mm[near]
         d = cKDTree(o).query(px, workers=-1)[0] * mm * np.where(Shape(o).contains_points(px), -1, 1)
         i = tuple(g.T)
@@ -175,14 +175,24 @@ class Clay:
         e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
         return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
 
-    def meet(s, line, wide):
-        """Bring the skin to a line lying near it, fading out over `wide` mm and towards the line's ends."""
+    def iron(s, middle, r, blur):
+        """Even the bare skin inside a ball (radius r mm, fading over its outer half) by `blur` mm: only before forms are laid on it."""
+        cut, g = s.region(np.asarray(middle) - r, np.asarray(middle) + r)
+        w = np.clip(2 - 2 * np.linalg.norm(g - middle, axis=-1) / r, 0, 1)
+        w = w * w * (3 - 2 * w)
+        s.f[cut] += (w * (gaussian_filter(s.f[cut], blur / s.step) - s.f[cut])).astype(F32)
+
+    def meet(s, line, wide, even=0):
+        """Bring the skin to a line lying near it, fading out over `wide` mm and towards the line's ends. even: mm over which
+        the shift is evened, for a line with a corner in it."""
         cut, g = s.region(line.min(0) - 2.5 * wide, line.max(0) + 2.5 * wide)
         far, i = cKDTree(line).query(g.reshape(-1, 3), workers=-1)
         t = np.linspace(0, 1, len(line))
         off = gaussian_filter1d(map_coordinates(s.f, ((line - s.lo) / s.step).T, order=1), len(line) / 12, mode='nearest')
         off = (np.clip(off, -.6, .3) * np.clip(4 * np.minimum(t, 1 - t), 0, 1))[i] * np.exp(-(far / wide) ** 2)
-        f = s.f[cut]
+        f, off = s.f[cut], off.reshape(g.shape[:3])
+        if even:
+            off = gaussian_filter(off, even / s.step)
         s.f[cut] = np.where(np.abs(f) < BAND, np.clip(f - off.reshape(f.shape), -BAND, BAND), f)
 
     def score(s, line, deep, wide):
@@ -193,11 +203,13 @@ class Clay:
         far = cKDTree(line).query(g.reshape(-1, 3), workers=-1)[0].reshape(g.shape[:3])
         s.f[cut] += (deep * np.exp(-(far / wide) ** 2)).astype(F32)
 
-    def fall(s, line, out, n, deep, wide, edge=.25):
-        """Let the skin fall away on one side (`out`) of a line on it: steepest at the line, `deep` mm (one per point) at `wide` mm, then running out."""
+    def fall(s, line, out, n, deep, wide, edge=.25, flat=False):
+        """Let the skin fall away on one side (`out`) of a line on it: steepest at the line, `deep` mm (one per point) at `wide` mm, then running out.
+        flat: past `wide` it stays down, a plane beside the edge, and comes back only slowly."""
         g = np.argwhere(np.abs(s.f) < BAND)
         q = g * s.step + s.lo
-        far = cKDTree(line).query(q, workers=-1)[0]
+        e = np.linspace(0, len(line) - 1, 20 * len(line))    # nearest on the line itself, not on its few points: else the edge is scalloped
+        far = cKDTree(np.stack([np.interp(e, np.arange(len(line)), line[:, j]) for j in range(3)], 1)).query(q, workers=-1)[0]
         k = far < 5 * wide
         g, q, far = g[k], q[k], far[k]
         w = np.exp(-(((q[:, None] - line) ** 2).sum(-1) - far[:, None] ** 2) / .8 ** 2)      # neighbours along the line share: no jump inside its bend
@@ -210,7 +222,28 @@ class Clay:
         fade = (1 - (far / (5 * wide)) ** 2) ** 2
         for end, d in ((line[0], line[0] - line[2]), (line[-1], line[-1] - line[-3])):      # past its ends
             fade *= np.exp(-(np.clip((q - end) @ d / np.linalg.norm(d), 0, None) / 1.6) ** 2)
-        s.f[i] = np.clip(s.f[i] + w @ deep * u * np.exp(1 - u) * fade, -BAND, BAND)
+        s.f[i] = np.clip(s.f[i] + w @ deep * (np.tanh(1.3 * u) if flat else u * np.exp(1 - u)) * fade, -BAND, BAND)
+
+    def crease(s, line, out, deep, roll, run):
+        """One form rolls under and meets a flat in a sharp valley: before the line the skin turns down over `roll` mm to `deep`, steepest at the
+        line; on its `out` side it lies flat and comes back up over `run` mm. deep, roll, run: one per point; deep 0 at an end lets it run out."""
+        g = np.argwhere(np.abs(s.f) < BAND)
+        q = g * s.step + s.lo
+        e, m = np.linspace(0, len(line) - 1, 30 * len(line)), np.arange(len(line))
+        fine = lambda a: np.stack([np.interp(e, m, k) for k in np.asarray(a).T], 1)
+        line, out = fine(line), fine(out)
+        far, i = cKDTree(line).query(q, workers=-1, distance_upper_bound=max(np.max(roll), np.max(run)))
+        k = np.isfinite(far)
+        g, q, i = g[k], q[k], i[k]
+        deep, roll, run = (np.interp(e, m, a)[i] for a in (deep, roll, run))
+        d = q - line[i]
+        u = (d * out[i]).sum(1)
+        way = np.gradient(line, axis=0)
+        way /= np.linalg.norm(way, axis=1, keepdims=True)
+        past = np.abs((d * way[i]).sum(1)) * ((i == 0) | (i == len(line) - 1))
+        x = np.where(u < 0, np.clip(1 + u / roll, 0, 1) ** 2, np.clip(1 - u / run, 0, 1) ** 1.25)
+        i = tuple(g.T)
+        s.f[i] = np.clip(s.f[i] + deep * x * np.exp(-(past / .8) ** 2), -BAND, BAND)
 
     def behind(s, form, line, ahead, wide):
         """The part of a form on the `ahead` side of a line drawn on the skin, cut straight in; the form's own skin comes to the line over `wide` mm."""

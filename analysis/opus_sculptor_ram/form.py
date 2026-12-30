@@ -3,6 +3,7 @@
 GUESSED, in no photo: back of the head and neck, throat and jaw underside, backs of the ears, inner back faces of the horns, ear root on the -x side.
 """
 import json
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -80,57 +81,87 @@ def groove(c, view, px, wide, deep, soft=.15):
     c.cut(c.strip(p, n, wide, deep), soft)
 
 
-# brow corner to nose bridge, where the light breaks in the front photo
-BROW = {-1: [(438, 747), (470, 752), (505, 757), (530, 771), (541, 795), (546, 835), (550, 885), (556, 940), (565, 1000)],
-        1: [(948, 745), (918, 754), (888, 766), (870, 785), (862, 815), (860, 860), (859, 910), (854, 960), (845, 1005)]}
-# upper lid and tear groove as one line in the profile: along the lid, round the front of the bead, tapering down the cheek; half widths, depths; the bead
-EYE = {'L': (1, [(636, 784), (598, 767), (550, 774), (514, 798), (498, 832), (465, 870), (426, 905)], [.14, .28, .3, .32, .34, .26, .08], [.15, .35, .45, .55, .5, .35, .04],
-             [(512, 822), (570, 816), (630, 806)], 1.02),
-       'R': (-1, [(704, 782), (748, 777), (800, 780), (836, 794), (860, 815), (884, 845), (902, 874)], [.14, .26, .28, .32, .42, .34, .08], [.15, .3, .4, .55, .5, .35, .04],
-             [(828, 812), (770, 811), (712, 803)], .76)}
+# the brow's lower edge, one line: first over the eye as the profile shows it, then from the brow's corner to the nose bridge as the front photo does
+BROW = {-1: ('R', [(700, 744), (730, 757), (762, 766)], [(440, 750), (462, 755), (486, 761), (510, 772), (526, 793), (534, 820), (543, 858), (552, 905), (562, 960), (570, 1010)]),
+        1: ('L', [(640, 752), (602, 763), (562, 775)], [(934, 762), (910, 772), (886, 783), (869, 801), (860, 828), (857, 864), (852, 910), (846, 960), (840, 1010)])}
+# the eye as it was made: a socket punched under the brow, its lower rim a crisp lip, running out to the front in a tapering tear cut; in it a bead.
+# view, side, socket outline (first the brow side from back to front, round the tear's end, back along the rim), rim, bead outline ends, half height, x of its top
+SOCKET = {'L': (1, [(642, 754), (605, 764), (565, 776), (528, 785), (503, 802), (490, 828), (470, 850), (440, 876), (424, 905), (432, 909), (468, 889), (500, 873), (520, 882), (545, 884), (575, 875), (606, 862), (634, 838), (650, 800)],
+                [(452, 898), (500, 873), (520, 882), (545, 884), (575, 875), (606, 862), (634, 838)], [(510, 836), (635, 796)], 1.18),
+          'R': (-1, [(700, 746), (730, 758), (762, 768), (800, 772), (832, 776), (853, 790), (872, 815), (892, 842), (906, 868), (902, 875), (876, 862), (842, 846), (818, 843), (790, 851), (760, 849), (735, 840), (710, 824), (698, 795)],
+                [(880, 864), (842, 846), (818, 843), (790, 851), (760, 849), (735, 840), (710, 824)], [(829, 804), (714, 802)], .9)}
+
+
+BROW_DEEP = {-1: ([.2, .4, .55, .5, .3, .15, 0], [.5, .5, .6, .8, 1.1, 1.3, 1.4], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it
+             1: ([.15, .3, .42, .38, .2, .08, 0], [.5, .5, .8, 1., 1.1, 1.3, 1.4], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4])}
+RIM, BEAD = .32, {1: .15, -1: .6}                                        # mm the rim stands over the plain cheek; the bead's middle under the old skin
 
 
 def face(c):
-    # the pad between the nostrils; the ledge across the top of the forehead
-    p, n = at(c, 'F', [(704, 1085), (705, 1130), (707, 1185), (708, 1235), (709, 1275)])
-    c.add(c.strip(p - n * np.array([.7, .3, .25, .25, .3])[:, None], n, [.6, 1.3, 1.9, 1.3, .4], [.03, .3, .58, .4, .1]), .9)
+    # the ledge across the top of the forehead
     p, n = at(c, 'F', [(505, 562), (560, 557), (620, 553), (755, 552), (820, 556), (880, 562)])
     back = np.array([0, *S]) - n * (n[:, 1:] @ S)[:, None]
     c.cut(c.strip(p - back * .62, n, .6, .12, 10.), .12)                # the hair lies a fine step lower than the forehead
     # the brow's lower edge: from its corner in a hollow sweep down on to the side of the nose bridge; under it the socket is a plane of its own
-    for k, edge in BROW.items():
-        p, n = at(c, 'F', edge)
-        t = np.linspace(0, 1, len(p))
-        fine = lambda q: CubicSpline(t, q)(np.linspace(0, 1, 40))
-        p, n = fine(p), gaussian_filter1d(fine(n), 5, axis=0, mode='nearest')
+    for k, (v, back, edge) in BROW.items():
+        p, n = map(np.vstack, zip(at(c, v, back), at(c, 'F', edge)))
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+        e = np.linspace(0, t[-1], 50)
+        p, n = (gaussian_filter1d(np.stack([np.interp(e, t, q[:, j]) for j in range(3)], 1), r, axis=0, mode='nearest') for q, r in ((p, 2), (n, 5)))
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         out = np.cross(np.gradient(p, axis=0), n)
         out *= np.sign((out @ [k, -1, 0]).sum()) / np.linalg.norm(out, axis=1, keepdims=True)
-        c.fall(p, out, n, np.interp(np.linspace(0, 1, 40), [0, .1, .2, .4, .6, 1], [.4, .65, .75, .6, .32, 0] if k < 0 else [.22, .4, .7, .6, .32, 0]), 1.3, .12)
-    # eyes: a full oval bead under the lid, set into the plane below the brow
-    for v, (k, line, wide, deep, ball, tall) in EYE.items():
-        p, n = at(c, v, ball)                               # the skin as it is before the groove
-        groove(c, v, line, wide, deep, .1)
-        long, out = p[0] - p[2], n.mean(0)
-        half = np.array([np.linalg.norm(long) / 2 * 1.06, tall, .75])
-        lid = np.cross(long, out) / np.linalg.norm(np.cross(long, out))
-        lid *= np.sign(lid[1])
-        c.cut(c.egg(p[1] - out * .15 + lid * .2, half + [.02, .02, .12], long, out), .1)    # room under the lid only, no ring round the bead
-        c.add(c.egg(p[1] - out * .15, half, long, out), .03)
-    # nostrils: a deep round hole, seen from the side, that runs out into a slit, seen from the front
-    c.pocket(CAM['L'], full('L', [(66, 1131), (82, 1127), (95, 1136), (101, 1155), (98, 1172), (84, 1188), (60, 1212), (38, 1236), (24, 1252), (24, 1240), (38, 1212), (56, 1186), (72, 1160), (68, 1145)]), 1., ('x', 1), .05, .3)
-    c.pocket(CAM['R'], full('R', [(1164, 1112), (1185, 1103), (1204, 1110), (1208, 1130), (1216, 1150), (1236, 1171), (1250, 1188), (1249, 1198), (1236, 1194), (1214, 1179), (1190, 1163), (1170, 1152), (1162, 1134)]), 1., ('x', -1), .05, .3)
-    groove(c, 'F', [(640, 1267), (668, 1283), (700, 1300)], [.1, .18, .08], [.1, .3, .08], .05)
-    groove(c, 'F', [(782, 1260), (762, 1276), (738, 1290)], [.1, .18, .08], [.1, .3, .08], .05)
-    # the mouth: a short broad cut on each side, and the thin line of the lower lip
-    c.pocket(CAM['L'], full('L', [(57, 1311), (56, 1302), (77, 1288), (95, 1267), (112, 1253), (132, 1251), (124, 1268), (102, 1285), (78, 1304)]), .35, ('x', 1), .1, .3)
-    groove(c, 'R', [(1172, 1228), (1198, 1244), (1226, 1250)], [.1, .22, .1], [.1, .25, .1])
-    groove(c, 'F', [(622, 1328), (645, 1338), (672, 1344)], [.08, .16, .08], [.08, .18, .06])
-    groove(c, 'F', [(735, 1346), (775, 1334), (812, 1308)], [.08, .16, .08], [.06, .18, .08])
-    # the tab under the chin: a flat plate, square at its edges, slanting down and back
+        c.crease(p, out, *(np.interp(e / e[-1], [0, .15, .3, .45, .6, .8, 1], q) for q in BROW_DEEP[k]))
+    for v, (k, field, rim, ball, tall) in SOCKET.items():
+        q, m = at(c, v, ball)                               # the skin as it is before the socket
+        p, n = at(c, v, rim)
+        t = np.linspace(0, 1, len(p))
+        lip = CubicSpline(t, p + n * RIM)(np.linspace(0, 1, 60))      # the cheek stands up to the rim, measured on left profile and three-quarter
+        c.meet(gaussian_filter1d(lip, 5, axis=0, mode='nearest'), 1.7, .35)
+        c.pocket(CAM[v], full(v, field), .55, ('x', k), .05, .3)
+        long, out = q[0] - q[1], m.mean(0)
+        half = np.array([np.linalg.norm(long) / 2, tall, .8])
+        c.add(c.egg(q.mean(0) - out * BEAD[k], half, long, out), .04)
+
+
+# from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
+# inner end; the open pits at their tops from the two profiles; the one mouth line from corner to corner.
+CHANNEL = {1: [(828, 1168), (818, 1198), (802, 1230), (781, 1258), (758, 1281), (736, 1301)], -1: [(590, 1182), (593, 1207), (606, 1236), (630, 1264), (660, 1284), (692, 1301)]}
+PIT = {1: ('L', [(64, 1134), (78, 1126), (94, 1127), (102, 1140), (102, 1162), (95, 1178), (84, 1186), (76, 1172), (74, 1152)]),
+       -1: ('R', [(1164, 1116), (1176, 1105), (1194, 1103), (1206, 1112), (1213, 1130), (1218, 1150), (1206, 1160), (1186, 1155), (1168, 1146), (1162, 1132)])}
+MOUTH = [('L', [(130, 1254), (106, 1270), (82, 1290)]), ('F', [(812, 1324), (780, 1337), (742, 1345), (705, 1348), (668, 1343), (642, 1333)]), ('R', [(1202, 1246), (1186, 1239), (1170, 1231)])]
+
+
+def run(p, n, many=60, even=3):
+    """A line through places on the skin, evenly laid out, with its outward directions."""
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    e = np.linspace(0, t[-1], many)
+    p, n = (gaussian_filter1d(np.stack([np.interp(e, t, q[:, j]) for j in range(3)], 1), even, axis=0, mode='nearest') for q in (p, n))
+    return p, n / np.linalg.norm(n, axis=1, keepdims=True), e / e[-1]
+
+
+def muzzle(c):
+    c.iron((.4, -15.2, 11.2), 4.4, .5)                       # the bare end of the skull closes in folds of its own: even it before any form is laid
+    p, n = at(c, 'F', [(704, 1080), (705, 1122), (707, 1175), (708, 1225), (709, 1270)])
+    c.add(c.strip(p - n * np.array([.7, .3, .22, .2, .3])[:, None], n, [.6, 1.4, 2.1, 1.5, .4], [.03, .2, .46, .36, .1]), .7)     # the pad: lit on top, then a firm turn to its front
+    lip = run(*at(c, 'F', [(778, 1344), (745, 1353), (705, 1356), (668, 1353), (640, 1344)]))
+    c.add(c.strip((lip[0] - lip[1] * .54)[::6], lip[1][::6], [.3, .5, .65, .7, .7, .7, .7, .65, .5, .3], [.3, .5, .6, .62, .62, .62, .62, .6, .5, .3]), .5)     # a full lower lip
+    for k, px in CHANNEL.items():
+        p, n, t = run(*at(c, 'F', px))
+        out = np.cross(np.gradient(p, axis=0), n)
+        out *= np.sign((out @ [k, 0, -.3]).sum()) / np.linalg.norm(out, axis=1, keepdims=True)
+        deep = np.interp(t, [0, .3, .6, .85, 1], [.45, .75, .7, .33, 0]) * (1 if k > 0 else .6)      # the three-quarter outline holds the -x wing fuller
+        c.crease(p, out, deep, np.interp(t, [0, 1], [1., .8]), np.interp(t, [0, 1], [2.6, 1.6]) * (1 if k > 0 else .7))
+        c.pocket(CAM[PIT[k][0]], full(*PIT[k]), .85, ('x', k), .16, .5)
+        p = p - n * deep[:, None]
+        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .3, .7, 1], [.44, .36, .25, .08]), np.interp(t[::4], [0, .3, .7, 1], [1.05, .72, .36, .06])), .1)
+    p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 4)
+    c.cut(c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.1, .24, .17, .17, .22, .08]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.06, .24, .13, .13, .24, .05])), .1)
+    # the tab under the chin: a flat plate slanting down and back, wider where it grows out of the chin
     side = place.on('L', [(140, 1318), (160, 1350), (186, 1375), (208, 1387), (236, 1389), (262, 1376), (284, 1356), (302, 1332), (300, 1290), (220, 1275), (150, 1290)], 0, .7)[:, 1:]
-    x = place.on('F', [(658, 1382), (759, 1382)], 2, side[3, 1])[:, 0]
-    c.add(c.plate(side, lambda y, z, inside: (x[0], x[1]), .2), .12)
+    x = place.on('F', [(662, 1386), (756, 1386)], 2, side[3, 1])[:, 0]
+    wider = lambda y: .45 * np.clip((y - side[3, 0]) / 1.4, 0, 1.3) ** 1.5
+    c.add(c.plate(side, lambda y, z, inside: (x[0] - wider(y), x[1] + wider(y)), .3), .35)
 
 
 def faces_of_horns(c):
@@ -280,10 +311,16 @@ def cobra(c):
     c.add(c.strip([(-.75, 15.6, -8.9), (-.8, 16.6, -9.7), (-.85, 17.5, -10.5)], (0, .7, .7), [1.7, 1.6, 1.45], [1.6, 1.45, 1.35]), .3)
 
 
+def block(step=.1):
+    return Clay((-19.2, -18.8, -18.4), (19.2, 21., 14.2), step)
+
+
+STAGES = [('skull', skull), ('face', face), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
+          ('faces_of_horns', faces_of_horns), ('ears', ears), ('hole', hole)]
+
+
 def build(step=.1):
-    c = Clay((-19.2, -18.8, -18.4), (19.2, 21., 14.2), step)
-    skull(c), face(c), ring(c), cobra(c)
-    for sign in '+-':
-        horn(c, sign)
-    faces_of_horns(c), ears(c), hole(c)
+    c = block(step)
+    for _, f in STAGES:
+        f(c)
     return c
