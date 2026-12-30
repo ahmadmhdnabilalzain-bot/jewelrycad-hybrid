@@ -106,5 +106,9 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
 
+    $P metal.py $W 18k .80 .60 .50 15.5 # hollowed for casting: cast_18k.npz (1 min); numbers per alloy in handover/night/griffin.md
+    $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
+    $P cast.py skin $W 18k 18k out; $P cast.py sign $W 18k 18k out      # locks.finish (5 min, 5.4 GB); sign-off (5 min, 9 GB)
+
 After a change in `ears.py` or `tent.py` delete `$W/parts_*.npz`. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
 `carve.py` ear bowls, `tent.py` (crest) and `ears.py` the solids, `compose.py` joining and outlines, `ground.py` the ground. `beak.py`, `masses.py`, `lines.py`, `relief.py`: the older way; `sculpt.py` still uses parts of the first three.
