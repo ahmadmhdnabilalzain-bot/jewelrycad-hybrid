@@ -3,7 +3,7 @@
  "failing": [],
  "notes": [
   "casting: flow: 3 masses need their own feeder (0 severe)",
-  "holes through the outside were not checked against a photo",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
   "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.50 mm: the designer gauges allow it, the factory may refuse it"
  ],
  "grams": 1.068,
@@ -331,7 +331,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "915179795de0",
+ "rules": "69b42a506240",
  "weight": {
   "cast_g": 1.068,
   "stones_g": 0.337,
@@ -352,7 +352,7 @@
   "failing": [],
   "notes": [
    "casting: flow: 3 masses need their own feeder (0 severe)",
-   "holes through the outside were not checked against a photo",
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.48 mm: the designer gauges allow it, the factory may refuse it"
   ],
   "grams": 0.938,
@@ -688,7 +688,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "915179795de0",
+  "rules": "69b42a506240",
   "weight": {
    "cast_g": 0.938,
    "stones_g": 0.337,
@@ -763,8 +763,8 @@
  "stamp": {
   "round": 4,
   "first_signed": "2026-12-30T17:57:07+00:00",
-  "signed": "2026-12-30T18:53:17+00:00",
-  "minutes": 56.2,
-  "sign_minutes": 3.0
+  "signed": "2026-12-30T19:06:33+00:00",
+  "minutes": 69.4,
+  "sign_minutes": 3.3
  }
 }

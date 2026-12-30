@@ -13,8 +13,7 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 4. `bench/gem_fit.py`: `trimesh.util.concatenate` drops the seat record without a word; the message then asks for a judge and a
    section picture in place of saying "the seat record is lost". Did: joined the two studs as manifolds.
 5. `tools/sign_record.py` shows nothing until both weights are done, starts the light one only after the standard one passed,
-   and overwrites the piece's `sign_off.json` also when it fails. It passes no photo on: every record says "holes through the
-   outside were not checked against a photo".
+   and overwrites the piece's `sign_off.json` also when it fails. (That it passed no photo on is mended on the tip.)
 6. `bench.brief`: `technique: prong` is refused, the vocabulary wants `head.prong_4`; several headings come out empty; the
    piece nearest to N6 is N6 itself. Its claw (0.85 to 1.08 mm for a 6.5 mm stone) is far from the photo's 1.46.
 7. `agent/skills/prongs_and_studs.md` teaches round-wire rails and a flat scale. No builder for flat-faced rails with `rods`
@@ -23,5 +22,12 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 9. `agent/skills/necklaces.md` 4 asks for eyes with 0.6 mm hole and 0.55 mm wire; a bought link 0.86 mm wide cannot go round
    that. Did: 0.5 mm wire and a longer end link.
 10. `sizes.yaml` is a list of rows; the page I wrote from did not say so, the error did, well.
+11. `engine/render.py::render_job` / `seat_stones.detect_seats`: the oval end link of the bought chain was read as an empty stone
+   seat, so the with-stones set of N5 was refused whole, after ten minutes, and the metal set delivered alone. Did: gave the
+   finder the casting without its bought parts (`seats=`). It should do so itself.
+12. `render_job(conventional=True)` on a bench piece built stone-up draws a necklace lying on its back; nothing refuses it. Did:
+   stood the piece up first (`as_photographed` with a quarter turn as pose).
+13. "RISKY" of the casting check gives a count and a thickness, no place. N6's was the floor under the post hole (0.38 mm);
+   finding it took a script. It has the places (`thin_patches`) and should print them.
 
 ## (b) Minutes
