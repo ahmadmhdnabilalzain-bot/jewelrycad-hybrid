@@ -128,6 +128,13 @@ def test_each_sign_off_is_stamped_with_its_round_and_minutes():
     assert first['minutes'] == 0 and moved['minutes'] >= 0 and moved['sign_minutes'] >= 0
 
 
+def test_a_resigned_shape_keeps_what_a_judge_holds_and_never_a_yes():
+    remark = {'id': '1.1', 'closed': {'build': 'a' * 16}}
+    old = {'shape': 'a' * 16, 'judged': {'same_piece': True, 'build': 'a' * 16, 'of': 2, 'short': False, 'remarks': [remark]}}
+    judged = R.merged(old, SIGNED, None, 'x', 'b' * 16)['judged']
+    assert (judged['same_piece'], judged['build'], judged['remarks']) == (False, 'b' * 16, [remark]), judged
+
+
 def test_minutes_run_from_the_first_sign_off():
     old = {'shape': 'a', 'stamp': {'round': 3, 'first_signed': '2026-12-23T10:00:00+00:00'}}
     now = dt.datetime(2026, 12, 23, 11, 30, tzinfo=dt.timezone.utc)
@@ -145,7 +152,7 @@ def test_a_card_verdict_carries_the_round_it_judged():
                             encoding='utf-8')
         real, R.PIECES = R.PIECES, Path(t)
         try:
-            R.card(readings, {'k': 'p'})
+            R.card(readings, {'k': 'p'}, 'as delivered')
         finally:
             R.PIECES = real
         assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
@@ -178,6 +185,24 @@ def test_the_record_is_signed_with_the_pieces_reading():
             assert any(n.startswith('standard: ') and 'openings_per_cm2' in n for n in notes), notes
         finally:
             R.PIECES, R.OUT = pieces, out
+
+
+def test_the_card_command_records_a_verdict_with_its_finish():
+    element = 'SAME | main | element {i} | there | there {r}'
+    rows = [{'name': 'k01', 'answers': ['\n'.join(element.format(i=i, r=r) for i in range(6)) for r in range(2)]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / 'X1').mkdir()
+        (Path(tmp) / 'X1' / 'sign_off.json').write_text(json.dumps({'shape': 'd' * 16}), encoding='utf-8')
+        (Path(tmp) / 'r.json').write_text(json.dumps(rows), encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(tmp)
+        try:
+            R.main(['card', f'{tmp}/r.json', 'k01=X1', '--finish', 'as delivered'])
+        finally:
+            R.PIECES = real
+        judged = json.loads((Path(tmp) / 'X1' / 'sign_off.json').read_text())['judged']
+        assert (judged['same_piece'], judged['finish'], judged['remarks']) == (True, 'as delivered', []), judged
+
+
 
 
 if __name__ == '__main__':
