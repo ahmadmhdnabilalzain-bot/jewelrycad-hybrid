@@ -41,9 +41,9 @@ ZG = heads.girdle_z('round', STONE)                     # girdle bottom above th
 CROWN = heads.proportions('round', STONE)
 ZT = ZG + CROWN['girdle']                                # girdle top
 BACK = ZG - CROWN['pavilion'] - 1.8                      # the box's back: the depth of the undersides on the photo
-EDGE = 0.28                     # rounding of the box's edges
+EDGE = 0.25                     # rounding of the box's edges
 CLAW_REACH = 0.20               # the claw's inner side goes this far over the stone's edge, at its middle
-CLAW_NOSE = 0.23                # radius of the claw's rolled inner edge
+CLAW_NOSE = EDGE                # the claw's rolled edge: the box's own, or a seam shows where the claw stands on its post
 CLAW_ARMS, CLAW_END = (33 * MM, 29.5 * MM), 0.10     # its arms along the box's top and down its side; how thick their ends are, less the roll
 CLAW_TOP, CLAW_IN = 1.0, 0.42   # a cushion: its highest place over the girdle, this far in from the corner's rounding both ways
 CLAW_DOME, CLAW_FALL = 0.34, 0.22   # how it curves down on all sides (per mm squared); and falls towards the stone (per mm)
@@ -115,7 +115,11 @@ def feet(h: float, w: float) -> list[m3d.Manifold]:
 
 def seat_ring(d: float) -> m3d.Manifold:
     z = ZG - CROWN['pavilion'] * (1 - RING_R / HALF) - 0.15
-    return m3d.CrossSection.circle(d / 2, 64).translate([RING_R, 0]).revolve(200).translate([0, 0, z])
+    ring = m3d.CrossSection.circle(d / 2, 64).translate([RING_R, 0]).revolve(288).translate([0, 0, z])
+    # its bearing turned smooth, a hair wider than the seat tool, whose 72 flat sides show as bands without the stone
+    tip, hole = ZG - CROWN['pavilion'], HALF * heads.HEAD_RULES['hole_ratio'] + 0.003
+    cone = m3d.Manifold.cylinder(CROWN['pavilion'], 0.003, HALF + 0.003, 288).translate([0, 0, tip])
+    return ring - cone - m3d.Manifold.cylinder(9, hole, hole, 288, True)
 
 
 def eyes() -> tuple[m3d.Manifold, m3d.Manifold]:
@@ -139,8 +143,8 @@ def build_head(light: bool = False, as_set: bool = False):
     metal = K.union([posts, *feet(foot_h, foot_w), seat_ring(ring), loops]) - holes
     metal = metal - heads.seat_cutter('round', STONE, STONE, depth=abs(BACK) + 0.5)
     if as_set:
-        metal = metal + K.union(mirrored(claw()))
-        metal = metal - heads.gem_solid('round', STONE, STONE, grow=0.0).translate([0, 0, ZG])
+        # only the claws are cut by the faceted stone: over the seat's smooth cone its facets leave ragged streaks
+        metal = metal + (K.union(mirrored(claw())) - heads.gem_solid('round', STONE, STONE, grow=0.0).translate([0, 0, ZG]))
     else:
         way_in = HALF + claws.FIT_MM
         metal = metal - m3d.Manifold.cylinder(9, way_in, way_in, 256).translate([0, 0, ZG + CROWN['girdle'] / 2])
