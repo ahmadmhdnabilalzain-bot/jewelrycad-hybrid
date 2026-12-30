@@ -106,6 +106,8 @@ def private_output(log: Path):
     with open(log, 'ab') as f:
         os.dup2(f.fileno(), 1)
         os.dup2(f.fileno(), 2)
+    # a line is in the file when it is printed: the log is uploaded while the stage still runs, or after it was cut
+    sys.stdout.reconfigure(line_buffering=True)
     try:
         yield
     finally:

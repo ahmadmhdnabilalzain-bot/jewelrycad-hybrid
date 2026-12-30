@@ -36,6 +36,7 @@ import repair
 import symmetry
 from cad import freeform_walls as walls
 
+from . import facets
 from .camera import Camera
 from .trace import _ruler
 from .wires import MAX_CELLS, blend, finger_hole
@@ -79,6 +80,7 @@ class Clay:
     field: np.ndarray        # float32, mm to the surface, negative in metal
     lo: np.ndarray           # place of field[0, 0, 0]
     step: float
+    edges: tuple = ()        # (places along a cut edge, mm from them that the cut reaches): later smoothing leaves them
 
     @property
     def bounds(self) -> np.ndarray:
@@ -706,15 +708,31 @@ def _moved(clay: Clay, at: tuple, new: np.ndarray) -> Clay:
     return replace(clay, field=field)
 
 
+def _held(clay: Clay, radius_mm: float, edges) -> np.ndarray:
+    """1 on every cell that smoothing by `radius_mm` must leave as it is, so that no cut edge is worn: round the edges."""
+    held = np.zeros(clay.field.shape, np.float32)
+    for points, deep in edges:
+        far = deep + 3 * radius_mm
+        win = _window(clay, np.stack([points.min(0) - far, points.max(0) + far]))
+        d = cKDTree(points).query(_places(clay, win), distance_upper_bound=far, workers=-1)[0]
+        held[win] = np.maximum(held[win], _fade((far - d) / radius_mm))
+    return held
+
+
 def smooth(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> Clay:
     """Bumps and pits smaller than about 2 x `radius_mm` ironed out of a part: melted pave, noise. Before carving, never
-    after. spare: patches inside it that stay as they are (an eye)."""
+    after. The edges that `carve`, `raise_` ('v', 'flat', 'step') and `sharpen` made are left as cut. spare: patches inside
+    it that stay as they are (an eye), and lines whose edge stays (one that no tool here made)."""
     win = _window(clay, part.bounds)
     old = clay.field[win]
     p = _places(clay, win)
     w = part.weight(p).astype(np.float32)
     for keep in spare:
-        w *= 1 - keep.weight(p).astype(np.float32)
+        if not isinstance(keep, Line):
+            w *= 1 - keep.weight(p).astype(np.float32)
+    named = tuple((k.points, 0.0) for k in spare if isinstance(k, Line))
+    if clay.edges or named:
+        w *= 1 - _held(clay, radius_mm, clay.edges + named)[win]
     field = clay.field.copy()
     field[win] = old + w * (ndimage.gaussian_filter(old, radius_mm / clay.step) - old)
     return replace(clay, field=field)
@@ -722,7 +740,7 @@ def smooth(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> 
 
 def polish(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> Clay:
     """The wheel: ridges and points are worn round to about `radius_mm`, metal only comes off, and valleys stay as sharp as
-    they were cut (`smooth` fills those too). After carving; spare: as in `smooth`."""
+    they were cut (`smooth` fills those too). After carving; edges and spare: as in `smooth`."""
     worn = smooth(clay, part, radius_mm, spare)
     return replace(clay, field=np.maximum(clay.field, worn.field))
 
@@ -769,7 +787,8 @@ def mirror(clay: Clay, plane: symmetry.Plane, keep, part: Ball) -> Clay:
         cut = field[win].reshape(-1)
         cut[do] += w[do] * (clay.distance(symmetry.reflect(p[do], n, plane.offset)) - cut[do])
         field[win] = cut.reshape(field[win].shape)
-    return replace(clay, field=field)
+    twins = tuple((symmetry.reflect(points, n, plane.offset), deep) for points, deep in clay.edges)
+    return replace(clay, field=field, edges=clay.edges + twins)
 
 
 # ---------------------------------------------------------------- lines traced on the photo
@@ -874,7 +893,8 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     was = clay.field[at]
     # only what the stroke moves, and only where the new skin will be, takes the measured distance: the rest stays
     taken = np.clip(np.abs(amount) / clay.step, 0, 1) * np.clip(2 - np.abs(was + amount) / clay.step, 0, 1)
-    return _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
+    new = _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
+    return new if profile == 'round' or not sharp else replace(new, edges=clay.edges + ((line.points, float(most)),))
 
 
 def _along(line: Line, value) -> np.ndarray:
@@ -1027,6 +1047,39 @@ def sleeve(clay: Clay, a, b, radius: float, blend: float = .4) -> Clay:
     return replace(clay, field=field)
 
 
+def plane(clay: Clay, points, radius: float = .1, bend: float | None = None, reach: float | None = None) -> Clay:
+    """The swell standing proud of these points cut off to one flat facet, met by what is beside it in a round edge of
+    `radius` mm (.05 to .3: gold's firm edge; under the grid's step it comes out about a step). points: three or more on
+    the skin round the facet (`pick`), not in a line. bend: mm, the facet domed to this radius instead of flat. reach:
+    mm from the points' middle that may be cut (1.3 times their spread); a facet that runs on past it is refused."""
+    pts = np.asarray(points, float)
+    mid = pts.mean(0)
+    _, s, vt = np.linalg.svd(pts - mid)
+    if len(pts) < 3 or s[1] < .05:
+        raise ValueError('a facet needs three points or more, not in a line')
+    n = vt[2] * (1 if vt[2] @ clay.normal(pts).mean(0) > 0 else -1)
+    reach = reach or 1.3 * np.linalg.norm(pts - mid, axis=1).max()
+    win = _window(clay, (mid - reach, mid + reach))
+    at = _places(clay, win)
+    past = (at - mid) @ n if bend is None else np.linalg.norm(at - (mid - n * bend), axis=-1) - bend
+    far = np.linalg.norm(at - mid, axis=-1)
+    f = clay.field[win]
+    g = np.minimum(past, reach - far)                                       # past the reach the facet is not there
+    # the two surfaces cut into each other with a circle's edge between them, whatever angle they meet at
+    across = np.stack(np.gradient(f, clay.step), -1)
+    facet = n if bend is None else _unit(at - (mid - n * bend))
+    c = np.clip((_unit(across) * facet).sum(-1), -.99, .99)                  # cosine of the angle between them
+    u, v = f + radius, g + radius
+    corner = (u - c * v > 0) & (v - c * u > 0)
+    new = np.where(corner, np.sqrt(np.maximum(u * u + v * v - 2 * c * u * v, 0) / (1 - c * c)) - radius, np.maximum(f, g))
+    if ((past > clay.step) & (f < 0) & (np.abs(far - reach) < clay.step)).any():
+        raise ValueError(f'the facet runs on past its reach of {reach:.2f} mm and would leave a wall there: '
+                         'give points further out on the swell, or a larger reach')
+    field = clay.field.copy()
+    field[win] = new
+    return replace(clay, field=field)
+
+
 def _nicked(clay: Clay, a: np.ndarray, b: np.ndarray, radius: float) -> Clay:
     """Round cuts from a[i] to b[i] with a tool of this radius; a = b: a punched dimple."""
     field = clay.field.copy()
@@ -1066,20 +1119,6 @@ def punch(clay: Clay, only: Clay, apart: float = .33, wide: float = .3, deep: fl
     return _nicked(clay, p, p, radius)
 
 
-def rays(clay: Clay, cam: Camera, centre_px, inner: float, outer: float, n: int, wide: float = .36, deep: float = .13,
-         from_deg: float = 0, to_deg: float = 360) -> Clay:
-    """A rosette of short flat radial cuts round a place on the photo, from `inner` to `outer` mm out, n of them from
-    `from_deg` to `to_deg` (anticlockwise from the photo's right; a whole turn is not cut twice)."""
-    angles = np.radians(np.linspace(from_deg, to_deg, n, endpoint=(to_deg - from_deg) % 360 != 0))
-    way = np.stack([np.cos(angles), -np.sin(angles)], 1) * cam.px_per_mm
-    radius = _tool(wide, deep)
-    ends = []
-    for out in (inner, (inner + outer) / 2, outer):
-        p = pick(clay, cam, np.asarray(centre_px, float) + out * way)
-        ends.append(p + clay.normal(p) * (radius - deep))
-    return _nicked(clay, np.vstack(ends[:-1]), np.vstack(ends[1:]), radius)
-
-
 def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     """The edge or the crease under a line made crisp: the surfaces on both sides, read `reach` mm away from it, are run on
     until they meet. radius: rounding left on the edge, mm. An edge grows, a crease deepens; nothing else moves."""
@@ -1106,7 +1145,7 @@ def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     crisp = -way * blend(-a, -b, max(radius, 1e-6))
     keep = _fade(2 * (1 - d / reach))
     old = clay.field[at]
-    return _moved(clay, at, (old + keep * (crisp - old)).astype(np.float32))
+    return replace(_moved(clay, at, (old + keep * (crisp - old)).astype(np.float32)), edges=clay.edges + ((line.points, 0.0),))
 
 
 def crisp(clay: Clay, part: Ball | Box | Patch, reach: float, spare=()) -> Clay:
@@ -1226,7 +1265,7 @@ def _grown(clay: Clay, bounds) -> Clay:
                          'with a larger step, or finish both apart and unite them in CAD')
     far = np.float32(np.abs(np.ptp(clay.bounds, axis=0)).max())
     field = np.pad(clay.field, list(zip(before, after)), constant_values=far)
-    return Clay(field, clay.lo - before * clay.step, clay.step)
+    return replace(clay, field=field, lo=clay.lo - before * clay.step)
 
 
 def join(clay: Clay, shank, fillet: float = 0.3) -> Clay:
@@ -1259,10 +1298,10 @@ def morph(clay: Clay, form, part: Ball | Box) -> Clay:
     return replace(clay, field=field)
 
 
-def finish(clay: Clay, bore_mm: float | None = None) -> tuple[trimesh.Trimesh, dict]:
+def finish(clay: Clay, bore_mm: float | None = None, rounds: int = 2) -> tuple[trimesh.Trimesh, dict]:
     """The clay as one closed solid, the finger hole cut exactly. Crumbs under castability's debris volume are dropped and
-    counted; a loose part above it raises."""
-    man = repair.to_manifold(clay.mesh())
+    counted; a loose part above it raises. rounds: of `facets.even`; 0 for a caller that evens the skin itself."""
+    man = repair.to_manifold(facets.even(clay.mesh(), clay, rounds=rounds))   # the grid's slivers show on polished gold
     if not repair._ok(man):
         raise ValueError(f'the skin is not closed ({man.status().name}): the clay runs out of its grid, give `model` a larger box')
     if bore_mm:
