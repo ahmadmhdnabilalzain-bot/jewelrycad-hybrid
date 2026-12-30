@@ -15,6 +15,7 @@
 - 20 of 21 runs green. Red: `test_handed_over` ..._goes_on_after_a_lost_run_...: the piece is held, "camera not
   proven: outline 1.3% from the photo's, 1.3% allowed". The same on 2b6a505 alone.
 - Not run on this hash: the rest of the suite.
+- Pool count (`pool_count.md`): of 100 fresh questions 50 missing as the agent asks, 24 fit. No hole filled.
 
 ## Not done
 - `web/ENGINE_CONTRACT.md` still says one hour per design (`web/` is closed, #107).
