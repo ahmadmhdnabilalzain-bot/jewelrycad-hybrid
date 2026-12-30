@@ -30,7 +30,7 @@ SHARED, BAR = "head.shared_prong", "head.bar"
 TEMPLATES = (SHARED, BAR)
 
 GAP_MM = {SHARED: 0.12, BAR: 0.2}  # girdle to girdle: a shared claw or bead reaches over both stones across it
-BITE_MM = {SHARED: 0.18, BAR: 0.12}  # how far a claw or bead leans over each girdle it holds
+BITE_MM = {SHARED: 0.22, BAR: 0.12}  # how far a claw or bead leans over each girdle it holds
 # A culet over the finger, above its light hole. pairs/fivestone has blind seats under its 1.5 mm stones; ours are
 # open: a stone never stands on its culet, it can be cleaned, and one cast in place needs the hole (CIP-034).
 CULET_MM = {SHARED: 0.6, BAR: 1.2}

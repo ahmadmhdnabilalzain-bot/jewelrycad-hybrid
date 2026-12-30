@@ -36,7 +36,7 @@ import symmetry
 from bench import checklist, clay, even_skin, look, versions
 from bench.camera import Camera, facing
 from bench.live import Part, kept
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad.bracelets import model
 
 # ---------------------------------------------------------------- view 1: scale and places
@@ -1156,6 +1156,8 @@ def camera_of(photo) -> Camera:
 def build(photo: Path, light: bool = False) -> Piece:
     """Every place was read on the museum's views and is written above: `photo` only names what it came from. `light`: thinner walls
     for the lightweight version, the same piece with thinner hidden walls."""
+    own_photo(photo, '2221x2141:0000033000fc098e17061c07180330'
+                   '033803380318060e06071c017800c0000000000cc03e00725060f06038c01cc01cc00cc01c6038603830e01e0003000000')
     held = assembly(LIGHT if light else STANDARD)
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)

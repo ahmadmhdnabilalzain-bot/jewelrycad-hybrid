@@ -106,6 +106,8 @@ def private_output(log: Path):
     with open(log, 'ab') as f:
         os.dup2(f.fileno(), 1)
         os.dup2(f.fileno(), 2)
+    # a line is in the file when it is printed: the log is uploaded while the stage still runs, or after it was cut
+    sys.stdout.reconfigure(line_buffering=True)
     try:
         yield
     finally:
@@ -830,6 +832,9 @@ def handed_over_build(job_dir: Path, params: dict, work: Path) -> dict:
         report, extra, also = H.delivery(job_dir, order, size_of(order), work / 'handed_over')
     except H.NotDeliverable as e:
         raise SystemExit(f'not delivered: {e}') from e
+    if held := extra.pop('held'):
+        say('TAKE_THIS_PIECE_OVER', agent='delivered', why=held[0])
+        return {**finalizing(report), 'message': held[0][:300]}
     out = finished_build(report, work / 'handed_over', params, work)
     if out['status'] == 'done':
         out['result'] |= extra
@@ -1264,6 +1269,9 @@ def deliver(app: App, job_dir: Path, work: Path):
             app.finish(**end, files=save_design(app, order, job_dir, work, accepted=False))
             return
         out = handed_over_build(job_dir, order['params'], work)
+        if out['status'] == 'finalizing' and out.get('message'):     # held for a person: the work is kept, nothing sold
+            app.finish(**out, files=save_design(app, order, job_dir, work, accepted=False))
+            return
     else:
         out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':

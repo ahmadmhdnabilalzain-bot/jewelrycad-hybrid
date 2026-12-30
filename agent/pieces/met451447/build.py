@@ -22,7 +22,7 @@ import numpy as np
 import seats
 from bench import checklist, look, versions
 from bench.camera import Camera
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad.bracelets import bangle, model
 from scipy.spatial.transform import Rotation
 
@@ -76,6 +76,8 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
 
 def build(photo: Path, light: bool = False) -> Piece:
     """light: the same piece with thinner hidden walls (frame.LIGHT_WALL)."""
+    own_photo(photo, '3811x3049:00000000000000000038041c080613'
+                   '76526c437c407802700270016000280010000000000000000006403b80f0c8e488ad80bc80bc80f5803d800c0000000000')
     with frame.weight(light):
         parts = castings()
     inner = (2 * (frame.A - frame.TUBE_R), 2 * (frame.B - frame.TUBE_R))
