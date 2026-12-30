@@ -1,11 +1,9 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: rebuilt, signed on the written STL and 3DM in both weights, 1.642 g and 1.540 g, nothing failing, printers 10/10. The first reader's five remarks are settled (NOTES 12) and a setter can now reach every stone and bead (NOTES 9). Likeness NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg` (3200 px, 1580 px a side).
-  Build and sign: `python tools/sign_record.py sign rg154` (3 min). Numbers: outline 0.967 metal, 0.977 with stones; every bead pair within 3.2 px; `stones_compare` passes 8 of 8.
+- **rg154**: the judge's six points mended (NOTES 13); signed in both weights, 1.639 g and 1.537 g, nothing failing, printers and casters 10/10. Outline 0.967 metal, 0.977 with stones; `stones_compare` 8 of 8; every stone and bead reachable. NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg`. `python tools/sign_record.py sign rg154` (3 min).
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
-- **rg173**: taken in its place on the lead's word; rebuilt, castable in both weights, 1.311 g and 1.218 g, nothing failing, printers 10/10 (5/10 before). Likeness NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg` (3200 px).
-  Build and sign: `python tools/sign_record.py sign rg173` (4 min). Outline 0.942 metal, 0.947 with stones; the rest is the arms, 0.85 x 0.90 mm for the photo's 0.76 x 0.85, by the casting floor.
+- **rg173**: the judge's eight points mended (NOTES 4 to 7), but the cluster itself could not go lower at the photo's angle; signed in both weights, 1.279 g and 1.188 g, nothing failing, printers and casters 10/10. Outline 0.950 metal, 0.955 with stones. NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg`. `python tools/sign_record.py sign rg173` (4 min).
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -28,6 +26,9 @@
 18. `seats.pave_field` mills the whole row down to the seats, over the full width: with sunk stones this cuts a channel with a step at both ends. The build puts a pocket per stone in its place (`cutters[0]`).
 19. `bench/gem_fit.py` `_seat_cut`: when a stone is sunk in metal, the sign-off takes over 10 minutes of silence before it says so (`_on_metal`, closest points one stone after another). `standard.checks/quality-*.pkl` held the answer after one minute.
 20. `bench/cuts.find`: the same nook beside a bead reads 0.11 mm, 0.2 mm or not at all when a pocket changes by 0.03 mm. One reading of it proves little.
+21. No check names a wire end standing proud on a flank, a lump beside a plate, or a splinter: rg154's leg broke through the petal's edge as a thin splinter and passed the sign-off with 10/10 printers. Found by eye; measured as `leg minus plate`, more than one body left. A check of its own would catch the judge's points 1 and 3.
+22. No check sees a cutter that nicks a hidden wall (rg173's half-moons). Found by a section: the bore's radius was 1.55 to 1.588.
+23. The machines' answers (printers 5/10, 6/10) stand only in `standard.json`; `sign` prints "castable True" and nothing about them.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -43,3 +44,4 @@
 | rg173: measures on the written STL, sheet, notes | 18:44 | 18:49 |
 | rg173: re-sign on the lead's tip, pictures | 18:46 | 18:59 |
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
+| rg154 and rg173: the judge's 14 points (12 builds, 7 sign-offs) | 20:14 | 21:25 |
