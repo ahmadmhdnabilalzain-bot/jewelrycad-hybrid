@@ -28,6 +28,11 @@ BORE = 17.35                                    # US 7: the order gave no size
 BEAD_D = 0.36                                   # the photo's are 32 to 33 px, 0.32; 0.35 is the smallest bead designers cast
                                                 # (knowledge vs_designer_files.csv VS-22), 0.37 to 0.45 x stone (PV-040)
 BAND_T = 1.08                                   # the arm's side wall seen from above at x = 400 px: 32 px = 1.1
+BEAD_HIGH = 0.40                                # over the seat: low and tight on the stones, as the photo has them; the least
+                                                # that still holds (seats.RULES bead_height_min)
+PAVE_SUNK = 0.10                                # the small stones' girdles stand level with the band's face, not over it
+BEAD_APART = 0.50                               # the two beads of a pair: 45 to 53 px between their middles
+BEAD_END_IN = 0.03                              # the end pairs stand this much closer to their stones: 424 and 1600 px
 PAVE_D, PAVE_N = 0.9, 13                        # 92 px across at pitch 97.5 px: the trade's 0.9 at stone + 0.05
 STONE_D = 1.75                                  # 187 px across at 107 px/mm, a calibrated size
 LENS_MM = 80.0                                  # lens to finger axis: where the pave pitch reads 0.95. The band's edges alone
@@ -78,21 +83,33 @@ PRONG_START_DEG = 0.0                           # prongs at (1112,1027), (948,92
 ARM_LOW = [(170, 900), (200, 921), (240, 941), (280, 956), (320, 969), (400, 989), (500, 1009), (600, 1023), (700, 1033),
            (850, 1043)]                         # px: the arm's lower outline
 ARM_W = 0.79                                    # 85 px high at x = 880, and its two rims to the pixel of the outline
-ARM_ROUND = 0.20                                # the arm's edges at the head: its flat is 38 px of 85 there; ROUND at the back
+# The two sharp lines on the arm's front, px: between them it is flat, outside them two planes fall away to its sides. The
+# flat is 64 px high at x = 340 and 40 at 860, its upper plane grows to 26 px and its lower one to 19.
+ARM_UPPER_LINE = [(300, 886), (340, 901), (380, 913), (420, 924), (460, 934), (500, 943), (540, 952), (580, 959.5), (620, 965),
+                  (650, 968), (700, 973), (740, 977), (780, 980), (820, 982.5), (860, 984)]
+ARM_LOWER_LINE = [(220, 919), (260, 939), (300, 954), (340, 965), (380, 974), (420, 981), (460, 988), (500, 993), (540, 998),
+                  (580, 1002), (620, 1006), (660, 1010), (700, 1014), (740, 1017.5), (780, 1020), (820, 1023), (860, 1024.5)]
+ARM_PLANE_DEEP = 0.20                           # how far these planes fall, never steeper than 45 degrees: hidden from the lens
+ARM_ROUND = 0.20                                # the arm's hidden lower edges at the head; ROUND at the back
+ARM_PLANES_FROM = (-15.5, -12.5)                # arc mm: the band's round edge turns into the two planes here
+ARM_END = (-3.2, -1.2)                          # arc mm: its underside comes level with the head's plate here, no step
 ARM_BACK_DEG = -150.0                           # hidden: the arm ends inside the back of the band
 ARM_LEAVES = -20.7                              # hidden, arc mm: its outer side leaves the band's side here without a corner
 ARM_RISE = (-10.5, 0.0)                          # arc mm: it leaves the finger here. Its shine, read like the petals', gives
                                                 # a climb of 12 degrees over the finger's round at 510 to 650 px, 5 at 830
-SLOT_ROOT = 0.20                                # the split's root is closed until the slot is this wide
+SLOT_ROOT = 0.20                                # the split goes right through where it is this wide; from its fine point to
+                                                # there its floor falls away in a quarter round (SLOT_FLOOR under the face)
+SLOT_FLOOR = 0.17
 SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches the pavilion and leaves a metal sliver
-TIE_GAPS = (5, 8)                               # hidden: under the top petal's legs, where two upper beads stand
-TIE = [(0.38, -0.70, 0.20), (0.70, 0.10, 0.33), (0.86, 2.30, 0.33)]
-                                                # a post, round: (mm along the finger, over the band's face, radius). It grows
-                                                # out of the band's side, clear of the stones, 0.66 thick: 0.6 is the least
-                                                # metal under a head. The petals hide it from the lens
-TIE_LEAN = 0.12                                 # its top stands this much nearer to the ring's middle than the bead pair
+# Two hidden posts hold the head off the stones. Arc mm of their middles, and their line: (mm along the finger, over the
+# band's face, radius). Each leaves the band's side square to it, below the stones, and turns up under a leg of the top
+# petal. They stand here so that a setter gets in: every small stone goes in from above, and a 0.5 mm beading tool reaches
+# every bead (NOTES.md 9). 0.6 thick is the least metal under a head.
+TIE_AT = (-0.90, 0.90)
+TIE = [(0.30, -0.44, 0.40), (0.62, -0.42, 0.33), (0.92, -0.26, 0.30), (1.13, 0.02, 0.30), (1.20, 0.40, 0.30), (1.20, 2.2, 0.30)]
 
 R_OUT = BORE / 2 + BAND_T
+PAVE_R = R_OUT - PAVE_SUNK                      # the seats' own radius
 MID_R = (BORE + BAND_T) / 2
 SEAT_Z = GIRDLE_Z - seats.girdle_height(STONE_D)
 PETAL_TOP = SEAT_Z - 0.1                         # the petals' upper face at their roots: the cup's rim clears it by 0.1
@@ -104,7 +121,7 @@ def fit_camera(size: int) -> tuple[camera.Camera, float, float]:
     """(camera, band width, rms px). bench.camera.fit_ring needs to see through the finger hole; here the front of the
     band hides it, so the camera is solved from the band's drawn edges and the 14 bead pairs instead."""
     th = np.linspace(0, 2 * np.pi, 1441)
-    pitch = seats.pave_pitch(PAVE_D) / R_OUT
+    pitch = seats.pave_pitch(PAVE_D) / PAVE_R
     gaps = (np.arange(PAVE_N + 1) - PAVE_N / 2) * pitch
 
     def make(p):
@@ -194,8 +211,35 @@ def arm_line(cam, head, width) -> tuple[np.ndarray, np.ndarray]:
     return s, UnivariateSpline(s, v, s=len(s) * 0.004 ** 2, k=3)(s)          # one clean curve within 0.004 mm of the trace
 
 
-def arm(s: np.ndarray, v: np.ndarray, thick: float) -> m3d.Manifold:
-    """The second arm: a flat strip with rounded edges that leaves the band at the side and rises to the head."""
+def smooth(x, a: float, b: float):
+    """0 at a, 1 at b, level at both."""
+    k = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
+    return k ** 3 * (10 - 15 * k + 6 * k * k)
+
+
+def arm_planes(cam, s: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Widths of the plane below and above the arm's flat, mm, at every s: from the two lines on the photo."""
+    out = []
+    half = ARM_W / 2 * np.hypot(1, np.gradient(v, s))
+    for line, sign in ((ARM_LOWER_LINE, -1), (ARM_UPPER_LINE, 1)):
+        at = []
+        for px in line:
+            where = -6.0
+            for _ in range(12):
+                r = MID_R + float(arm_rise(where)) + BAND_T / 2
+                got = trace.to_chart(cam, trace.Finger(r), [px])[0]
+                where = got[0] / r * MID_R
+            at.append((where, (np.interp(where, s, v) + sign * np.interp(where, s, half) - got[1]) * sign))
+        at = np.array(at)
+        fit = np.polynomial.Polynomial.fit(at[:, 0], at[:, 1], 3)      # one quiet line through the readings
+        w = fit(np.clip(s, at[0, 0], at[-1, 0]))
+        k = smooth(s, *ARM_PLANES_FROM)
+        out.append(np.maximum(ROUND + (w - ROUND) * k, 0.05))
+    return out[0], out[1]
+
+
+def arm(s: np.ndarray, v: np.ndarray, thick: float, planes, plate: float) -> m3d.Manifold:
+    """The second arm: a strip that leaves the band at the side and rises to the head, flat in front between two planes."""
     rise = arm_rise(s)
     mid = np.stack([(MID_R + rise) * np.sin(s / MID_R), v, (MID_R + rise) * np.cos(s / MID_R)], 1)
     along = np.gradient(mid, axis=0)
@@ -204,17 +248,29 @@ def arm(s: np.ndarray, v: np.ndarray, thick: float) -> m3d.Manifold:
     up /= np.linalg.norm(up, axis=1, keepdims=True)
     up *= np.sign((up * mid).sum(1, keepdims=True))
     side = np.cross(up, along)
-    # `thick` at the head, the band's own thickness where the two run together
+    side *= np.sign(side[:, 1:2])                                     # towards +y: the upper plane's side
+    # `thick` on the way up, the band's own thickness where the two run together, just inside the head's plate at its end
     k = np.clip(rise / rise.max(), 0, 1)
-    under = BAND_T / 2 - (BAND_T - thick) * k
-    r = np.interp(s, (ARM_LEAVES, ARM_RISE[0]), (ROUND, ARM_ROUND))[:, None]
-    spare = np.maximum(0.05 - rise, 0)                                # just inside the finger hole, cut off exactly
+    under = BAND_T - (BAND_T - thick) * k
+    under += (plate - 0.05 - under) * smooth(s, *ARM_END)
+    under = (under - BAND_T / 2)[:, None]
+    r = (0.03 + (ARM_ROUND - 0.03) * smooth(s, ARM_RISE[0], -5.0))[:, None]    # square where the finger hole cuts it: no notch
+    spare = 0.05 * (1 - smooth(s, ARM_RISE[0], -5.0))[:, None]          # just inside the finger hole, cut off exactly
+    flat = smooth(s, *ARM_PLANES_FROM)[:, None]
+    deep = ROUND + (ARM_PLANE_DEEP - ROUND) * flat
     a = np.radians(np.linspace(0, 90, TURN // 4 + 1))
-    corners = [(sx, sy, t) for sx, sy, turn in ((1, 1, a), (-1, 1, a[::-1]), (-1, -1, a), (1, -1, a[::-1])) for t in turn]
+    line = a / a[-1]
+    corners = [(sx, sy, t, q) for sx, sy, back in ((1, 1, 0), (-1, 1, 1), (-1, -1, 0), (1, -1, 1))
+               for t, q in list(zip(a, line))[::-1 if back else 1]]
     rings = np.empty((len(s), len(corners), 3))
-    for i, (sx, sy, t) in enumerate(corners):
-        x = sx * (ARM_W / 2 - r + r * np.cos(t))
-        y = BAND_T / 2 - r + r * np.sin(t) if sy > 0 else -(under[:, None] - r + r * np.sin(t)) - spare[:, None]
+    for i, (sx, sy, t, q) in enumerate(corners):
+        if sy > 0:                                                    # from the side (q = 0) to the flat (q = 1)
+            w = planes[1 if sx > 0 else 0][:, None]
+            x = sx * (ARM_W / 2 - w * ((1 - np.cos(t)) * (1 - flat) + q * flat))
+            y = BAND_T / 2 - np.minimum(deep, np.maximum(w, 0.05)) * ((1 - np.sin(t)) * (1 - flat) + (1 - q) * flat)
+        else:
+            x = sx * (ARM_W / 2 - r + r * np.cos(t))
+            y = -(under - r + r * np.sin(t)) - spare
         rings[:, i] = mid + side * x + up * y
     try:
         return loft(rings)
@@ -223,22 +279,32 @@ def arm(s: np.ndarray, v: np.ndarray, thick: float) -> m3d.Manifold:
 
 
 def crotch(width: float, s: np.ndarray, v: np.ndarray) -> m3d.Manifold:
-    """The root of the split, filled until the slot is wide enough to cast and polish: a rounded end, as in the photo."""
-    import shapely
-    half = ARM_W / 2 * np.hypot(1, np.gradient(v, s))
-    both = shapely.union(shapely.Polygon(np.vstack([np.c_[s, v - half], np.c_[s, v + half][::-1]])),
-                         shapely.box(s[0] - 1, -width / 2, s[-1], width / 2))
-    closed = both.buffer(SLOT_ROOT / 2, 32).buffer(-SLOT_ROOT / 2, 32)
-    fill = closed.difference(both.buffer(1e-4)).buffer(0)
-    pieces = [g for g in getattr(fill, 'geoms', [fill]) if g.bounds[0] < ARM_RISE[1] and g.area > 1e-3]
-    if not pieces:
+    """The floor of the split: a hollow that starts as a fine point, breaks through to the finger where the slot is wide
+    enough to cast and polish, and there runs out into the slot's two walls. No step, no edge across the slot."""
+    top_edge = v + ARM_W / 2 * np.hypot(1, np.gradient(v, s))
+    slot = -width / 2 - top_edge
+    way = np.flatnonzero(s < ARM_RISE[1] - 2)
+    start, end = np.interp((0.0, SLOT_ROOT), slot[way], s[way])
+    if not start < end < ARM_RISE[1]:
         raise ValueError('the two arms never part: check ARM_LOW')
-    piece = max(pieces, key=lambda g: g.area).buffer(0.05, 8).intersection(closed.buffer(-1e-4))       # into the arms, not the slot
-    piece = max(getattr(piece, 'geoms', [piece]), key=lambda g: g.area)
-    low, top = BORE / 2 - 0.2, R_OUT - 0.03                       # 0.03 under the arms' faces: no two faces coincide
-    man = m3d.Manifold.extrude(m3d.CrossSection([np.array(piece.exterior.coords)[:-1]], m3d.FillRule.EvenOdd), top + 0.2 - low)
-    man = about_finger(man.translate((0, 0, low)).refine_to_length(0.12))
-    return man ^ m3d.Manifold.cylinder(3 * width, top, top, 360, True).rotate((90, 0, 0))    # as smooth outside as the band
+    high = R_OUT - SLOT_FLOOR
+    full, low = high - BORE / 2, BORE / 2 - 0.2                        # cut off exactly by the finger hole
+    turn = np.linspace(-np.pi / 2, np.pi / 2, 49)
+    rings = []
+    for k in np.linspace(-1.0, 0.995, 120):                           # 0: the fine point; 0.7: through; 1: nothing left
+        x = start + (end - start) * k / 0.7
+        deep = full * k * k / (1 - k * k) * 1.04 if k > 0 else 0.0
+        a, b = np.interp(x, s, top_edge), -width / 2                  # the slot's two walls
+        half = max((b - a) / 2, 0.0)
+        across = np.r_[-half - 0.05, half * np.sin(turn), half + 0.05] + (a + b) / 2
+        h = np.r_[high, np.maximum(high - deep * np.cos(turn), low), high]
+        rings.append([[x, across[0], low - 0.1], [x, across[-1], low - 0.1], *np.c_[np.full(51, x), across, h][::-1]])
+    rings = np.array(rings)
+    try:
+        man = loft(rings)
+    except ValueError:
+        man = loft(rings[:, ::-1])
+    return about_finger(man)
 
 
 def head_plate(head, thick: float) -> m3d.Manifold:
@@ -321,15 +387,29 @@ def centre(head, thick: float) -> seats.Setting:
     return setting
 
 
+def m3d_turn(angle: float) -> np.ndarray:
+    """3 x 3: a turn about the finger that adds `angle` to arctan2(x, z)."""
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+
+
 def pave() -> seats.Setting:
     frame = np.eye(4)
     frame[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).T        # u runs round the finger from the head
-    patch = seats.SurfacePatch('cylinder', frame, PAVE_N * seats.pave_pitch(PAVE_D), PAVE_D, R_OUT)
+    patch = seats.SurfacePatch('cylinder', frame, PAVE_N * seats.pave_pitch(PAVE_D), PAVE_D, PAVE_R)
     field = seats.pave_field(patch, PAVE_D, layout='rail', plate=None, bead_height=seats.pave_bead_height(PAVE_D),
                             clearance=0.5, cone_half_angle_deg=SEAT_CONE_DEG)
+    # pave_field mills the whole row down to the seats: here only a round pocket for each stone goes under the band's face
+    pocket = m3d.Manifold.cylinder(0.5, seats.pave_pitch(PAVE_D) / 2 + 0.01, circular_segments=96)
+    field.cutters[0] = m3d.Manifold.batch_boolean([seats.place(pocket, f) for f in field.meta['seat_frames']], m3d.OpType.Add)
     # pave_field has one bead for every stone of a size, 0.45 here: the photo's own size goes on the same places
-    pin = seats.cq_to_manifold(seats.bead_pin(BEAD_D, seats.pave_bead_height(PAVE_D), seats.RULES['bead_embed']),
+    pin = seats.cq_to_manifold(seats.bead_pin(BEAD_D, BEAD_HIGH, seats.RULES['bead_embed']),
                                seats.bead_tess(BEAD_D)[0], 0.1)          # 6 degrees a facet: a round dome
+    turns = [np.arctan2(f[0, 3], f[2, 3]) for f in field.meta['bead_frames']]
+    for f, turn in zip(field.meta['bead_frames'], turns):
+        f[1, 3] = np.sign(f[1, 3]) * BEAD_APART / 2
+        if abs(turn) > max(turns) - 1e-6:                             # an end pair, turned a little about the finger
+            f[:3] = m3d_turn(-np.sign(turn) * BEAD_END_IN / PAVE_R) @ f[:3]
     field.retainers = [m3d.Manifold.batch_boolean([seats.place(pin, f) for f in field.meta['bead_frames']], m3d.OpType.Add)]
     field.meta['bead_d'] = BEAD_D
     return field
@@ -337,15 +417,19 @@ def pave() -> seats.Setting:
 
 def ties() -> m3d.Manifold:
     """Two hidden round posts from the band's side into the top petal's legs: the head cannot bend down on the stones."""
-    pitch = seats.pave_pitch(PAVE_D) / R_OUT
+    from scipy.interpolate import PchipInterpolator
+    line = np.array(TIE)
+    way = np.r_[0, np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))]
+    line = np.vstack([PchipInterpolator(way, line)(np.linspace(0, way[-2], 33)), line[-1]])     # one smooth curve
     posts = []
-    for gap in TIE_GAPS:
-        a = (gap - PAVE_N / 2) * pitch
-        foot = np.array([R_OUT * np.sin(a), 0, R_OUT * np.cos(a)])
+    for arc in TIE_AT:
+        a = arc / R_OUT
+        out = np.array([np.sin(a), 0, np.cos(a)])
+        foot = R_OUT * out
         balls = []
-        for k, (y, up, r) in enumerate(TIE):
-            at = foot + (np.array([np.sin(a), 0, np.cos(a)]) * up if k < 2 else [-np.sign(a) * TIE_LEAN, 0, up]) + [0, y, 0]
-            balls.append(m3d.Manifold.sphere(r, 64).translate(tuple(at)))
+        for y, up, r in line:                                         # square to the band while low, then straight up
+            at = foot + out * min(up, 0) + [0, y, max(up, 0)]
+            balls.append(m3d.Manifold.sphere(r, 96).translate(tuple(at)))
         posts += [m3d.Manifold.batch_hull(balls[k:k + 2]) for k in range(len(balls) - 1)]
     return m3d.Manifold.batch_boolean(posts, m3d.OpType.Add)
 
@@ -365,7 +449,7 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     s, v = arm_line(cam, head, width)
     petal_t, arm_t = (PETAL_T_LIGHT, ARM_T_LIGHT) if light else (PETAL_T, BAND_T)
     settings = [centre(head, petal_t), pave()]
-    man = m3d.Manifold.batch_boolean([band(width), arm(s, v, arm_t), crotch(width, s, v), head_plate(head, petal_t)], m3d.OpType.Add)
+    man = m3d.Manifold.batch_boolean([band(width), arm(s, v, arm_t, arm_planes(cam, s, v), petal_t), crotch(width, s, v), head_plate(head, petal_t)], m3d.OpType.Add)
     man = seats.apply_settings(man, settings, max_faces=None)
     bodies = (man + ties() - wires.finger_hole(BORE)).simplify(0.0002).decompose()
     metal = seats.manifold_to_trimesh(sum(bodies[1:], bodies[0]))
