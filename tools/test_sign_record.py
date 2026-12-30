@@ -162,7 +162,7 @@ def build(photo):
 """
 
 
-def test_the_record_is_signed_with_the_pieces_reading():
+def test_the_record_is_signed_with_the_pieces_reading_and_its_photo():
     pieces, out = R.PIECES, R.OUT
     with tempfile.TemporaryDirectory() as t:
         R.PIECES, R.OUT = Path(t) / 'pieces', Path(t) / 'out'
@@ -176,6 +176,7 @@ def test_the_record_is_signed_with_the_pieces_reading():
             R.step('p1', 'standard', Path(t) / 'photo.png')
             notes = json.loads((R.OUT / 'p1' / 'standard.json').read_text())['report']['notes']
             assert any(n.startswith('standard: ') and 'openings_per_cm2' in n for n in notes), notes
+            assert 'holes through the outside were not checked against a photo' not in notes, notes
         finally:
             R.PIECES, R.OUT = pieces, out
 

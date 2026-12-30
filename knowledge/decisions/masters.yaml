@@ -40,9 +40,9 @@ decisions:
     when: any pierced part, above all behind a stone or a second layer
     for: [openwork, gallery, stones]
     page: 'agent/skills/openwork.md#Inner walls'
-    answer: "Walls straight through or opening toward the back, no floor behind a hole; depth at most 2 to 2.5 times the opening's width; what no tool reaches after assembly is polished before it or left matte; ask the caster"
-    grade: C
-    basis: our judgement; the deepest case seen is one designer disc; ask the caster
+    answer: "Walls straight through or opening toward the back, no floor behind a hole; an opening's depth at most twice its width, or investment breaks off in it; openings at least 0.4-0.5 wide; what no tool reaches after assembly is polished before it or left matte"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (depth, width); the finishing lines are our judgement; no code holds it"
     agrees: []
     supersedes: []
 

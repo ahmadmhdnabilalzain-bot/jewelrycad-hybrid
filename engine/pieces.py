@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from design_spec import TWINS
+
 
 @dataclass(frozen=True)
 class Piece:
@@ -42,7 +44,7 @@ def named(name: str) -> Piece:
 
 def of_spec(spec) -> Piece:
     """The app's piece of a DesignSpec."""
-    category, kind = spec.piece.category, spec.piece.type
+    category, kind = spec.piece.category, TWINS.get(spec.piece.type, spec.piece.type)
     if category == 'bracelet':
         if kind.startswith('bracelet.anklet'):
             return PIECES['anklet']
