@@ -41,7 +41,7 @@ if __name__ == '__main__':
     Q = parts(D, h)
     n = f'{D}/ease.npz'; E = dict(np.load(n)) if os.path.exists(n) and name != 'ease' else {}
     if name == 'ease':      # the finished skin against the photos' outlines: the miss goes back into the ground (broadly), then into ears and crest, and every form is laid again.  Once after ground.py, or when a form that carries an outline has changed
-        true = lambda F, w: compose.true_to_outlines(F, D, 3, None, w, only=True).f; E['ground'] = true(whole(body(D, G), Q, h), 2.2); E['solids'] = true(whole(body(D, Field(eased(G.f, h, LO, E['ground']), h, LO)), Q, h), 1.1); np.savez(n, **E); print('eased, most', *(round(float(np.abs(a).max()), 2) for a in E.values()), round(time.time()-t, 1)); sys.exit()
+        true = lambda F, w: compose.true_to_outlines(F, D, 3, None, w, only=True).f; E['ground'] = true(whole(body(D, G), Q, h), 2.2); E['solids'] = true(whole(body(D, Field(eased(G.f, h, LO, E['ground']), h, LO)), Q, h), 2.2); np.savez(n, **E); print('eased, most', *(round(float(np.abs(a).max()), 2) for a in E.values()), round(time.time()-t, 1)); sys.exit()
     F = whole(body(D, Field(eased(G.f, h, LO, E.get('ground')), h, LO)), Q, h, E.get('solids')); keep(f'{D}/{name}.npz', F); print('sculpted', round(time.time()-t, 1))
     if name != 'try':      # closed skin -> hollowed head and bar
         L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}

@@ -31,6 +31,29 @@ nothing: take the nearest one and adjust its landmarks.
 `from bench.heads import lion`; `lion.lion(mouth=20, mane=(lion.Row(...), ...))` gives a species for `fit` or `stand`:
 `mouth` in degrees (0 closed, 25 roaring), one `Row` per row of locks, counted and sized from the photo.
 
+## A head sculpted after sharp photos, form by form
+Proved on the gold griffin (Met 324171): `analysis/night/griffin/method.jpg` shows photo, the same head smoothed and
+patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_griffin/` (`drawn.py`, `bodies.py`, `carve.py`, `sculpt.py`).
+
+1. **One calm ground first.** Even the bare mass (0.5 mm), lay it on the photos' outlines, and keep it. Every form is measured
+   from this ground, never from the last form. Patching form over form is what melts a head.
+2. **Pick the way by the form**, not by habit:
+   | the gold shows | make it as |
+   |---|---|
+   | low relief seen square on (brow, lid, cheek fold, shield) | heights drawn along traced lines, a taut skin solved between them (`drawn.py`) |
+   | a ledge that hides its own foot | ONE traced line with its whole cross-section, not two traced lines: two cross at a slant and tear |
+   | hair, feathers, ruff: forms that overlap | a body for each lock, roof-like in section, tip narrower and lower; joined with a valley of 0.06 mm |
+   | a bowl behind a narrow rim (ear) | a crisp leaf, then the bowl carved along the photo's own sight line inside its traced edge |
+   | plain faces that meet in an edge (crest, beak) | planes ruled between traced edges, put into the ground; no lines drawn on them |
+3. **Nothing is smoothed afterwards**, but an edge radius of 0.035 mm. A crease must be broken by its true distance to the line:
+   a break that hops from cell to cell leaves stairs on every slanting edge, and a finer grid does not cure them.
+4. **Forms carry the outline outward.** Measure the finished skin against the outlines, put the miss back into the GROUND
+   (spread over 2 mm, 0.25 mm at most, none at eyes and lips), then lay the same forms again. Easing the finished skin itself
+   eats thin locks to threads.
+5. **After each form look at all views**, also from below and behind: a row of tips under the chin was lost once this way
+   and no side view showed it.
+6. Two rounds without progress: change the way in the table, not the numbers.
+
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth
   on a coarser grid). A step above 0.098 mm is refused.
