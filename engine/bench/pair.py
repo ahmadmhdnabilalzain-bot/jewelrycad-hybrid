@@ -15,7 +15,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 from . import camera, fit_photo, flat_camera, start
@@ -26,6 +26,7 @@ SECOND = .2                     # the other earring's patch is at least this sha
 MIRRORED = .9                   # one outline flipped against the other: their overlap, above which they are a mirror pair
 GAP_MM = 4.0                    # between the two as delivered
 DEPTH_LEAN_DEG = 40.0       # flatter than this, an error in the foot's radius grows (x cot lean) past the depth's use
+OPEN_BASKET = 0.75          # an open basket's foot under the girdle, as a share of the pavilion's depth
 TIP_OFF_DEG = 15.0          # a marked claw tip this far from even spacing: the camera or the marks are wrong
 
 
@@ -98,17 +99,53 @@ def _basket(head, cam: camera.Camera, low, girdle: np.ndarray) -> float:
     return round(deep, 2)
 
 
-def _head(element: dict, cam: camera.Camera, mm_px: float) -> tuple[trimesh.Trimesh, list]:
+def _silhouette_fit(made: tuple, cam: camera.Camera, mask: np.ndarray, centre: np.ndarray, reach: float) -> float:
+    """Overlap of a head and its stones, as the camera sees them, with the photo's cut-out round the head."""
+    metal, stones = made
+    im = Image.new('1', mask.shape[::-1])
+    pen = ImageDraw.Draw(im)
+    for m in (metal, *map(_gem, stones)):
+        for tri in cam.project(m.vertices)[0][m.faces]:
+            pen.polygon([tuple(q) for q in tri], fill=1)
+    y, x = np.ogrid[:mask.shape[0], :mask.shape[1]]
+    near = (x - centre[0]) ** 2 + (y - centre[1]) ** 2 < reach ** 2
+    drawn, seen = np.asarray(im) & near, mask & near
+    return float((drawn & seen).sum() / max((drawn | seen).sum(), 1))
+
+
+def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | None = None) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones) of the library's claw head for a round stone whose girdle is traced on the photo, facing +Z."""
     from cad import heads as H
     from cad.earring_item import solidify
     girdle = np.asarray(element['points'], float)
     width = round(float(np.ptp(girdle, axis=0).max()) * mm_px, 2)     # a turned girdle keeps its long axis
+    if (setting := element.get('setting', 'claws')) not in ('claws', 'bezel'):
+        raise ValueError(f"element {element['name']!r}: setting is `claws` or `bezel`, got {setting!r}")
+    if setting == 'bezel':
+        item = solidify([H.bezel_head('round', width, width, name=element['name'])], element['name'])
+        at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
+        import seats                                                          # its conversion keeps the union's vertices
+        metal = seats.manifold_to_trimesh(item.solid.translate([float(at[0]), float(at[1]), 0.0]))
+        stones = [placed.to_export() for placed, _ in item.stones]
+        return metal, [replace(st, position=tuple(np.add(st.position, (at[0], at[1], 0.0)).tolist())) for st in stones]
     tips = element.get('claw_tips')
     if tips is not None and len(tips) < 2:
         raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
                 claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'])
+    basket = element.get('basket', 'open')
+    if 'basket' not in element and element.get('basket_low') is None and mask is not None:
+        # the one whose outline fits the drawing better; a tie stays open
+        girdle = np.asarray(element['points'], float)
+        centre, reach = (girdle.min(0) + girdle.max(0)) / 2, .75 * float(np.ptp(girdle, axis=0).max())
+        fit = {b: _silhouette_fit(_head({**element, 'basket': b}, cam, mm_px), cam, mask, centre, reach) for b in ('open', 'deep')}
+        if fit['deep'] > fit['open']:
+            basket = element['basket_fitted'] = 'deep'
+    if basket not in ('open', 'deep'):
+        raise ValueError(f"element {element['name']!r}: basket is `open` (rails round the pavilion, the culet free below) "
+                         f"or `deep` (under the culet), got {basket!r}")
+    if basket == 'open':                                              # assumed for a stud: the usual form
+        made['base_mm'] = round(OPEN_BASKET * H.proportions('round', width)['pavilion'] - H.girdle_z('round', width), 2)
     lean = np.degrees(np.arccos(np.clip(cam.rot[2][2], -1, 1)))
     if element.get('basket_low') is not None and lean >= DEPTH_LEAN_DEG:
         made['base_mm'] = _basket(H.claw_head(**made), cam, element['basket_low'], girdle)
@@ -206,8 +243,9 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
             for p in drawn:
                 if p['shape'] == 'head':
                     element = next(e for e in own[i] if e['name'] == p['name'])
-                    metal_of_head, its = _head(element, cam, mm_px)
-                    p['basket_mm'] = element.get('basket_mm')
+                    metal_of_head, its = _head(element, cam, mm_px, mask)
+                    p['basket_mm'], p['setting'] = element.get('basket_mm'), element.get('setting', 'claws')
+                    p['basket'] = 'deep' if element.get('basket_fitted') else element.get('basket')
                     p['plane'], p['side'] = ('top', 0.0), side
                     solids.append(metal_of_head)
                     set_stones += its
@@ -306,5 +344,5 @@ def _script(order: dict, cam: camera.Camera, poses: list, stones: list) -> str:
         'def build(photo):',
         "    metal = trimesh.util.concatenate([part('left'), part('right')])",
         "    posts = (('ear post a', part('post_left')), ('ear post b', part('post_right')))",
-        f'    return Piece(metal, [export.Stone(*row) for row in STONES], Order(**{order!r}), camera_of(photo), [], findings=posts,',
+        f'    return Piece(metal, [export.Stone(*row) for row in STONES], Order(**{order!r}), camera_of(photo), None, findings=posts,',
         '                 poses=tuple(np.array(p) for p in POSES))', ''])

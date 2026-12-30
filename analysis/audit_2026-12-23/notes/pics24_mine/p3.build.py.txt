@@ -1,0 +1,27 @@
+# written by bench.start: 3944e02018ae7263
+"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""
+import numpy as np
+
+from bench import camera, start
+from bench.piece import Piece
+from bench.checklist import Order
+
+CAMERA = {'rot': [[-0.8781164578261399, -0.4763421803412238, 0.04482871538023685], [0.2521624076959509, -0.3811429920341661, 0.8894628377668314], [-0.4066025167652732, 0.7923560732719935, 0.4548035251722804]], 'dist': 104.87278423738015, 'focal': 5804.559929329374, 'cx': 740.0695260967209, 'cy': 846.2221927249315, 'width': 1500, 'height': 1500, 'overlap': 0.9809, 'band': {'width_mm': 1.705, 'width_swing_mm': 0.147, 'thickness_mm': 1.258, 'thickness_swing_mm': 0.049, 'edge_round': 0.56, 'head_on_outer_face': True, 'head_lean_deg': 5.5, 'compared': 0.85, 'shape': [1.7051, 0.0232, -0.1456, 1.2577, -0.0098, 0.0478, 0.5578]}}
+
+
+def camera_of(photo):
+    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
+
+
+def part_band(photo):
+    return start.hoop(CAMERA['band']['shape'], 8.55, camera_of(photo), [], {'outside': [[450, 383], [540, 330], [870, 333], [960, 402], [1044, 480]]})
+
+
+def parts(photo):
+    from bench.live import Part
+    return [Part('band', part_band, photo)]
+
+
+def build(photo):
+    metal, stones = start.join([part_band(photo)]), []
+    return Piece(metal, stones, Order(**{'kind': 'ring', 'inner_diameter_mm': 17.1, 'design': 'design'}), camera_of(photo), None)
