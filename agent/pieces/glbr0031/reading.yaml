@@ -4,16 +4,16 @@ metal: 18k rose
 size: 180 mm, pulled straight with the clasp shut (ordered)
 writing: no
 elements:
-  - {name: bracelet.tennis, count: 28, technique: plain, role: main, made_of: solid, relief: 1.0,
+  - {name: not in the vocabulary, words: 'box links with windows', count: 28, technique: plain, role: main, made_of: solid, relief: 1.0,
      lies: 'one row of equal square box links, 14 on each side of the front seam, narrower at the back'}
-  - {name: head.prong_4_claw, count: 31, technique: prong, role: main, stones: 31, made_of: stone, relief: 0.9,
+  - {name: head.prong_4_claw, count: 31, technique: head.prong_4, role: main, stones: 31, made_of: stone, relief: 0.9,
      lies: 'one princess stone to a link; four square corner claws drawn flat over its edge; 3 stones on the clasp, one of them hidden'}
   - {name: gallery.peekaboo_windows, count: 28, technique: plain, role: minor, made_of: solid, relief: 0.5,
      lies: 'a window in each side wall and one in the back of every link'}
-  - {name: 'not in the vocabulary, words: strap hinge between box links', count: 29, technique: plain, role: minor,
+  - {name: not in the vocabulary, words: 'strap hinge between box links', count: 29, technique: plain, role: minor,
      made_of: solid, relief: 0.4, lies: 'a flat strap that reaches through a slot into the next link, low at the back'}
-  - {name: 'not in the vocabulary, words: box clasp with thumb piece', count: 1, technique: plain, role: main,
+  - {name: not in the vocabulary, words: 'box clasp with thumb piece', count: 1, technique: plain, role: main,
      made_of: solid, relief: 0.8, lies: 'two boxes in line with the links, at the back; a beaded thumb piece on the upper edge'}
-  - {name: 'not in the vocabulary, words: folding safety strap', count: 1, technique: plain, role: minor,
+  - {name: not in the vocabulary, words: 'folding safety strap', count: 1, technique: plain, role: minor,
      made_of: solid, relief: 0.6, lies: 'a flat strap on two knuckles, folded down over the long box'}
 questions: ['how is the ordered length of a bracelet measured?', 'what strain may a spring of an 18k box clasp take?']

@@ -2,7 +2,7 @@
   seen: the closed-loop ruler read 180, and it was the old build's only measure
   cause: the ruler goes round the middles of the links' boxes, which lie outside the joints
   cure: solve the joints' radius from the ordered length pulled straight, with every joint's play and the clasp shut
-  proof: the solids pulled until they touch measure 180.79 mm (test_parts.py); the closed ruler reads 178.9
+  proof: the solids pulled until they touch measure 180.76 mm (test_parts.py); the closed ruler reads 178.9
   element: bracelet.tennis
   piece: glbr0031
 - what: the links were 0.6 mm too shallow and had no taper, and the outline still scored 0.970
@@ -25,4 +25,11 @@
   cure: the key bears on two small pads only; the slit beside them is wide enough to stay open
   proof: test_parts.py, pull held by the key, spring free at 0.246 % strain
   element: finding.box_clasp
+  piece: glbr0031
+- what: a sign-off with nothing failing that half the printers would refuse
+  seen: 5 of 10 printers said no in the report's table; no line of the notes said so
+  cause: a crevice of 0.1 mm where the round top of each hinge strap meets the end wall, and small V cuts beside the key's pads
+  cure: the strap's flat top runs on into the wall; the pads are flush with the key's ends
+  proof: machines.too_fine on one link finds nothing under 0.18 mm; 9 of 10 printers say yes, the tenth has too small a bed
+  element: strap hinge
   piece: glbr0031

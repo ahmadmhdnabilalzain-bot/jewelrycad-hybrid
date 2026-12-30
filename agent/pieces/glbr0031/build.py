@@ -45,7 +45,7 @@ CLASP = LENGTH - LINKS * PITCH
 
 STRAP, RUN, BAR = 0.55, 0.32, 0.65   # joint: strap metal, running gap (findings.MIN_CLEARANCE is 0.3), the bar it goes round
 EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius: it lies flush in the back face
-LATCH, KEY = 0.3, 0.15               # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
+LATCH, KEY = 0.3, 0.18               # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
 SCALE_BACK = 25.94                   # radius of the back face at the photo's scale K = 1
 _CHORDS = 2 * (LINKS * math.sin(STEP / 2) + math.sin((UNITS - LINKS) * STEP / 2))
 JOINT = (TAUT - (LINKS + 1) * RUN - LATCH - KEY) / _CHORDS     # radius of the joints: chords + every joint's play = TAUT
@@ -106,8 +106,8 @@ SHOULDER, LOW_ARM = 1.96, 1.30           # top of the tongue behind the tab, and
 # the pull does not go through the spring: its free end is keyed behind the short half's end wall and slides there
 KEY_BAR = (2.56, 4.9, 0.5, 1.25, SPRING + 0.95, SPRING + THICK)            # s, s, y, y, r, r
 KEY_HEAD = (4.30 + 0.32, 5.0, -0.75, 1.9, SPRING + 0.85, SPRING + THICK + 0.05)
-# only two pads stand KEY from the wall: a slit of 0.15 mm over the whole head would fill in the casting and lock the spring
-KEY_PADS = [(4.30 + KEY, 4.85, y, y + 0.5, SPRING + 0.98, SPRING + THICK - 0.04) for y in (-0.7, 1.2)]
+# only two pads stand KEY from the wall: a slit of 0.18 mm over the whole head would fill in the casting and lock the spring
+KEY_PADS = [(4.30 + KEY, 4.85, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
 PRESS = 0.39                             # travel of the button that frees it
 GUIDE = -2.2                             # the lower arm's guide: less play than the tab's hold
 STRAP_S = (-4.80, -1.86)                 # safety strap
@@ -279,7 +279,10 @@ def eye(angle: float, face: float, wall: float) -> m3d.Manifold:
     foot = np.array([(-face - 0.3, 0.0), (-face + f, 0.0), *arc[::-1], (-face - 0.3, arc[0][1])])
     foot = m3d.CrossSection([foot], m3d.FillRule.NonZero).extrude(STRAP - 2 * e - 0.05).translate([0, 0, JOINT - EYE_R + e])
     foot = foot.minkowski_sum(puck(e))
-    return upright(union([ring, foot, foot.mirror([0, 1, 0])]), angle)
+    # the strap's round top would leave a crevice of 0.1 mm where it meets the wall: its flat top runs on into the wall
+    lo, hi = np.array([-face - 0.1, 0.02 - EYE_HALF, JOINT + EYE_R - 0.4]), np.array([near, EYE_HALF - 0.02, JOINT + EYE_R - 0.005])
+    step = m3d.Manifold.cube(hi - lo - 2 * soft).translate(lo + soft).minkowski_sum(ball(soft))
+    return upright(union([ring, step, foot, foot.mirror([0, 1, 0])]), angle)
 
 
 # --- a link ----------------------------------------------------------------------------------------------------------
