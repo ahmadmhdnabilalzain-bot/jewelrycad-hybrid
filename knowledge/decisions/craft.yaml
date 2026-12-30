@@ -56,9 +56,9 @@ decisions:
     when: any brooch or lapel pin
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
-    answer: "Joint and catch 1/4-1/3 of the height below the top, catch opening downward; a long narrow brooch carries the pin along its length; measure both heights on the model"
-    grade: C
-    basis: two bench articles, search results not opened; measure; no code holds it
+    answer: "Joint and catch in the top third seen from behind; for a right handed wearer the joint on the left; the catch opens downward and the stem rests above it. A long narrow brooch carries the pin along its length; an irregular one has the longest stem run at the highest place it fits"
+    grade: B
+    basis: Charles Lewton-Brain, pinback placement hints, on Ganoksin, opened; the top third replaces our earlier 1/4-1/3 from unopened results; measure on the model; no code holds it
     agrees: []
     supersedes: []
 

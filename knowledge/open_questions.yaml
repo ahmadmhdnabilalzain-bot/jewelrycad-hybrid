@@ -187,13 +187,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: brooch_pin_place
-  matters: does not fit
-  kind: brooch
-  to_close: worn test of a built brooch
-  times: 0
-  improvised: ''
-  status: open
 - row: hook_and_lever_back
   matters: does not fit
   kind: earring
@@ -556,6 +549,184 @@ questions:
   matters: does not fit
   kind: "bracelet"
   to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_first
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_back_choice
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_face_mirror
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_enamel_cells
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_refuse
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_first
+  matters: looks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_as_pendant
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_refuse
+  matters: breaks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_first
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_weight_calc
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_first
+  matters: looks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_sits_upright
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_drops_free
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_refuse
+  matters: breaks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide is a French cuff buttonhole, so what part of a cufflink passes it?"
+  proposal: ''
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a shirt maker's or findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick must a cufflink post be not to bend, and how heavy may a pair be?"
+  proposal: ''
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a findings maker's drawing and weighed pairs"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a trembling (en tremblant) flower made?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a museum conservation or bench article opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How high may a brooch stand off the cloth, and how thin may a flower petal be?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What size is a lapel pin, its post and clutch?"
+  proposal: ''
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How springy is a torque or expanding bangle, and how is it sized?"
+  proposal: ''
+  matters: breaks
+  kind: "bangle"
+  to_close: "a maker's page or a bench test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a cast bangle kept round, and what sprues does it take?"
+  proposal: ''
+  matters: does not fit
+  kind: "bangle"
+  to_close: "the caster's word"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a clip-on earring grip without pain?"
+  proposal: ''
+  matters: does not fit
+  kind: "earring"
+  to_close: "a findings maker's data sheet"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a screw back post threaded, for a child or a heavy stud?"
+  proposal: ''
+  matters: stone lost
+  kind: "earring"
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a jhumka hang and what carries its weight?"
+  proposal: ''
+  matters: breaks
+  kind: "earring"
+  to_close: "a museum record or a bench article opened"
   times: 0
   improvised: ''
   status: open

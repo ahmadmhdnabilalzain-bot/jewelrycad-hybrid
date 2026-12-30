@@ -298,3 +298,190 @@ decisions:
     basis: "REACH Annex XVII entry 27 read as search excerpts, the legal text not opened; ask the caster for the alloy"
     agrees: []
     supersedes: []
+
+  cufflink_first:
+    question: "What is settled first for cufflinks ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of cufflinks"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "In this order: how thick the shirt cuff is; which back goes through it (swivel bar, whale tail, chain with a second face, or fixed); face size and weight; whether the two faces mirror or read the same; solid or hollow back. A front photo does not show the back: ask"
+    grade: C
+    basis: "our order of asking, from the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  cufflink_back_choice:
+    question: "Which cufflink back: whale tail, bullet (torpedo) swivel, chain link or fixed?"
+    when: "choosing the back, or how the toggle swivel is made"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Swivel (bullet) or whale tail passes the buttonholes one handed: a bought finding, riveted on, so cast only its two ears. Chain link shows two faces and takes two hands. A fixed back is the most secure and the hardest to put in. A wrought swivel needs stiff uprights that keep their snap"
+    grade: C
+    basis: "the findings page and Charles Lewton-Brain on cufflink hinge pins (Ganoksin, opened); ask the customer"
+    agrees: []
+    supersedes: []
+
+  cufflink_face_mirror:
+    question: "Which way round does a crest or letter read on a pair of cufflinks?"
+    when: "a directional design, initials or an animal on the left and right cufflink"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Make two: a picture with a direction is mirrored so the pair face each other; letters and crests are never mirrored, both read upright as seen by others with the hands down by the body. Show the customer both before casting"
+    grade: C
+    basis: "our judgement on top of the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  cufflink_enamel_cells:
+    question: "How deep are champleve enamel cells or engraving on a cufflink face?"
+    when: "enamel or deep engraving on a flat face such as a cufflink"
+    for: [cufflinks, brooch]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Champleve cells 0.5 to 0.7 mm: the shallow end for one colour, the deep end when colours are layered; the metal left under them keeps at least the wall floor. Cut engraving stays at most 0.5. Enamel goes on before any spring or soft solder; measure the metal left and ask the enameller"
+    grade: C
+    basis: "an Orchid thread on champleve cell depth, opened, and CD-040; ask the caster and the enameller"
+    agrees: []
+    supersedes: []
+
+  cufflink_refuse:
+    question: "What is refused on a pair of cufflinks?"
+    when: "a cufflink order asks for something that will not work in a shirt cuff"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Refuse: a fixed bar too wide to pass the buttonhole; a thin post that bends; a cast spring or cast swivel joint; faces or claws that snag the sleeve; a face so heavy it drags the cuff over; a pair where one was not mirrored"
+    grade: C
+    basis: "findings page and bench judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  brooch_first:
+    question: "What is settled first for a brooch ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a brooch"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "In this order: the cloth it is worn on (it sets the weight and the pin); which way is up; size; how far it may stand off the cloth; which catch and whether it also hangs as a pendant; the back, which a photo never shows"
+    grade: C
+    basis: "our order of asking, from the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  brooch_pin_fit:
+    question: "How is the pin stem of a brooch made, tensioned and fitted?"
+    when: "the stem wire, whether cast or hard drawn, its length past the catch, soldering the joint"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Never cast. Hard drawn wire (nickel white gold or nickel silver), with a small long taper; as long a stem as the back allows; it rests a little above the catch so it presses up into it (angle the joint or add a stop). Solder joint and catch first, rivet the stem in last and cut it flush with the catch"
+    grade: B
+    basis: "Charles Lewton-Brain, pinback placement hints, on Ganoksin, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brooch_weight_measured:
+    question: "How heavy is a brooch?"
+    when: "the grams of a brooch, or whether it will drag a thin fabric"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Museum pieces: about 48 mm across 20 g, 47 mm 40 g, 76 mm about 100 g, a bar of 83 x 22 mm 50 g. No sourced limit for silk: ask the cloth, give the model volume times density, hollow the back and widen the pin base on thin cloth"
+    grade: A
+    basis: "V&A records opened (O112577, O112686, O111113, O1803249); the advice after the colon is judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brooch_as_pendant:
+    question: "How can a brooch also be worn as a pendant?"
+    when: "a brooch and pendant in one"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "A short tube that slides over the pin stem, with a loop soldered at its middle: on for a chain, off for a brooch. Cut it a little shorter than joint to catch, bore close to the stem. Or buy the converter bail. Check it hangs upright from that height"
+    grade: C
+    basis: "a bench answer on Orchid, opened; ask the maker"
+    agrees: []
+    supersedes: []
+
+  brooch_refuse:
+    question: "What is refused on a brooch?"
+    when: "a brooch order with a weak or unsafe back"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Refuse: a cast pin stem; joint and catch below the middle; a catch that opens upward; a stem past the outline of the piece; no safety catch on a valuable piece; one short pin on a wide heavy brooch; thin petals that snag or bend"
+    grade: C
+    basis: "findings page and bench judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  bangle_first:
+    question: "What is settled first for a bangle ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a bangle or kada"
+    for: [bracelet.bangle]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "In this order: closed, hinged, open cuff or expanding; the hand or arm measured (which of the two depends on the form); width and section; solid or hollow, and the grams the customer pays for; where the hinge and catch go; the inside of the band, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the wearing page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  bangle_hollow_build:
+    question: "How is a hollow hinged bangle built and cleaned out, and how thin is its wall?"
+    when: "a hollow bangle or kada, its wall, vent and catch"
+    for: [bracelet.bangle]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "Shape the whole band first, then cut in the hinge and the box tongue, and cut a vent so nothing is sealed. A bought or stamped hollow one has metal near 0.5 mm: it dents easily and takes only low temperature solder, so say so or make it heavier"
+    grade: B
+    basis: "Charles Lewton-Brain (hollow core bracelet) and Jo Haemer (sizing a hinged hollow bangle) on Orchid, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  bangle_weight_calc:
+    question: "How much does a solid gold bangle weigh?"
+    when: "the grams of a 22k or 18k bangle before quoting"
+    for: [bracelet.bangle]
+    page: 'agent/skills/weight.md'
+    answer: "Calculation: volume x density. A solid round wire bangle 65 mm inside and 4 mm thick is about 2.7 cm3: from 42 to 48.5 g (18k yellow 15.5, 22k 17.8 g/cm3). Those sizes are an example: measure the model; quote by the file volume"
+    grade: C
+    basis: "calculation, ring of round section, densities from engine/export.py; measure"
+    agrees: []
+    supersedes: []
+
+  earring_first:
+    question: "What is settled first for earrings ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of earrings"
+    for: [earring]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "In this order: pierced or clip; the fitting (post, hook, lever or omega back, hoop); size and drop on this face and neck; the grams each; whether parts swing; one or a mirrored pair; the back, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  stud_sits_upright:
+    question: "Which back does a heavy stud need so it does not droop, and where does the post go?"
+    when: "a large or heavy stud tips forward or sags on the lobe"
+    for: [earring.stud]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Put the post above the centre of weight, so the earring hangs against the lobe instead of tipping out. A wide or heavy one takes an omega back (post plus sprung clip), or a wide disc behind; hollow the back before adding a bigger clutch"
+    grade: C
+    basis: "findings page and plain statics; measure on the model"
+    agrees: []
+    supersedes: []
+
+  earring_drops_free:
+    question: "How do drops swing freely, face forward and not tangle?"
+    when: "chandelier, jhumka or dangle earrings that swing"
+    for: [earring.drop, earring.chandelier]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Each drop on its own ring or eye with room all round, shorter outer drops not touching the neighbour when it swings. Turn each joint a quarter turn so the face looks forward; hang a wide part from two points; keep the weight low and central"
+    grade: C
+    basis: "the wearing page (museum pieces where each drop hangs apart) and pendants page; measure on the model"
+    agrees: []
+    supersedes: []
+
+  earring_refuse:
+    question: "What is refused on an earring?"
+    when: "an earring order too heavy or unsafe to wear"
+    for: [earring]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Refuse: a heavy drop on a plain hook; a post that is cast thin and soft; a weight the lobe cannot carry all day; parts on a child's piece that come off; nickel in a new piercing; a hoop wall too thin to survive closing"
+    grade: C
+    basis: "findings and wearing pages; ask the customer"
+    agrees: []
+    supersedes: []
