@@ -385,10 +385,13 @@ work = Path(tempfile.mkdtemp(dir=TMP))
 run_id = APP.offer("build", PHOTO, {**BUILD, "changes": [change("white gold for SECRET-name")]})
 APP.order["params"]["changes"] = [change("white gold")]
 env = {**os.environ, "ENGINE_APP_URL": APP.url, "ENGINE_CALLBACK_SECRET": APP.secret, "RUN_ID": run_id,
-       "ENGINE_DEV_PARAMS": "{}"}
+       "ENGINE_DEV_PARAMS": "{}", "GITHUB_ACTIONS": "true"}
+env.pop("PYTHONUNBUFFERED", None)  # set on some machines: it hides a line that was not yet written when the log went up
 p = subprocess.run([sys.executable, "-c", script, str(work)], env=env, capture_output=True, text=True, check=False)
 assert p.returncode == 0, p
-public = p.stdout + p.stderr
+printed = (p.stdout + p.stderr).splitlines()
+assert any(x.startswith(f"::add-mask::{APP.url}/photo?sig=") for x in printed), printed    # the photo's signed link
+public = "\n".join(x for x in printed if not x.startswith("::add-mask::"))     # the runner's own command: it shows ***
 assert "SECRET" not in public and "sig=" not in public and "white gold" not in public, public
 assert "ValueError at" in public and run_id in public, public
 kept_log = APP.files["engine.log"].decode()
@@ -542,6 +545,10 @@ walls = next(s for s in steps if "bubblewrap" in s.get("run", ""))
 assert steps.index(walls) < steps.index(longest) and "ENGINE_AGENT_BUILD == 'on'" in walls["if"], walls
 from jeweller import workshop  # noqa: E402
 assert f'= on ]; then ulimit -v {workshop.MEMORY_GB * 2**20};' in longest["run"], longest["run"]
+# and the sandbox is tried, with Blender, under that limit, after it is installed and before the paid stage
+tried = next(s for s in steps if "-m jeweller.workshop blender" in s.get("run", ""))
+assert steps.index(walls) < steps.index(tried) < steps.index(longest) and tried["if"] == walls["if"], tried
+assert f'ulimit -v {workshop.MEMORY_GB * 2**20}' in tried["run"], tried["run"]
 
 APP.server.shutdown()
 print("test_contract: all checks passed")

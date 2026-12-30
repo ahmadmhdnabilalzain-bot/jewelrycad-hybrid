@@ -750,9 +750,45 @@ def _exam_copies() -> list[str]:
     return out
 
 
+PROBE = """import subprocess, sys, manifold3d, numpy, yaml, PIL.Image
+import export, seats
+from bench import checklist, piece
+if sys.argv[1:]:
+    from render import find_blender
+    command = find_blender()
+    assert command, 'no Blender inside the sandbox'
+    python = command[0].endswith(('python', 'python3'))
+    subprocess.run([command[0], '-c', 'import bpy'] if python else [command[0], '-b', '--version'], check=True)
+print('sandbox works')
+"""
+
+
+def preflight(blender: bool = False) -> str:
+    """The sandbox and the memory limit, tried with what a build loads (and Blender) before any paid model call (JB-07:
+    a runner that cannot run the agent's scripts must say so first, not after the first script of a customer's job)."""
+    with tempfile.TemporaryDirectory() as d:
+        shop = Workshop(Path(d) / 'bench')
+        code, said, _ = shop.program([sys.executable, '-c', PROBE, *(['blender'] if blender else [])], 5)
+    if code != 0:
+        raise RuntimeError(f"the agent's sandbox does not work here (exit {code}): {said[-2000:]}")
+    return said.strip()
+
+
+def _python_homes(python: Path) -> list[str]:
+    """The folder of every link between `python` and the real program, and its real folder: uv puts a linked folder
+    (cpython-3.13-...) in front of the installed one (cpython-3.13.18-...), and inside the walls each link must lead on."""
+    out = []
+    while True:
+        if any(python.parents[1].glob('lib/python3*')):                         # a Python's own folder, never a bare bin/
+            out += [str(python.parents[1]), str(python.parents[1].resolve())]
+        if not python.is_symlink():
+            return out
+        python = Path(os.path.normpath(python.parent / os.readlink(python)))
+
+
 def _programs() -> list[str]:
     """The folders every script may read."""
-    homes = {sys.prefix, sys.base_prefix, str(ROOT)}
+    homes = {sys.prefix, sys.base_prefix, str(ROOT), *_python_homes(Path(sys.executable))}
     for name in TOOL_VARS:
         if given := os.environ.get(name):
             for p in (Path(given).absolute(), Path(given).resolve()):          # a virtual environment and its real python
@@ -779,3 +815,7 @@ def picture(im: Image.Image, longest: int = LOOK_PX) -> dict:
     kind = 'png' if buf.getvalue()[:4] == b'\x89PNG' else 'jpeg'
     return {'type': 'image', 'source': {'type': 'base64', 'media_type': f'image/{kind}',
                                         'data': base64.standard_b64encode(buf.getvalue()).decode()}}
+
+
+if __name__ == '__main__':                  # python -m jeweller.workshop [blender]: engine.yml, before the stage runs
+    print(preflight(blender='blender' in sys.argv[1:]))

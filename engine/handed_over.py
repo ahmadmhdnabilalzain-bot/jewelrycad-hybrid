@@ -44,7 +44,8 @@ def order_of(order: dict, size: dict | None) -> dict:
         out['colour'] = order['gold_colour']
     if piece and piece != 'auto':
         pieces.named(piece)
-        out |= {'kind': 'bracelet', 'bangle': True} if piece == 'bangle' else {'kind': piece}
+        # the bench has no kind of its own for a bangle or an anklet: both are bracelets to its sign-off and pictures
+        out |= {'bangle': {'kind': 'bracelet', 'bangle': True}, 'anklet': {'kind': 'bracelet'}}.get(piece, {'kind': piece})
     if size and 'length_mm' in size:
         if piece == 'bangle':
             out['inner_diameter_mm'] = size['length_mm'] / math.pi
@@ -53,6 +54,10 @@ def order_of(order: dict, size: dict | None) -> dict:
     elif size:
         out['inner_diameter_mm'] = job.target_id_mm(size)
     return out
+
+
+# an open camera line: the piece is not sold until a person has settled it (an angle not judged does not hold it)
+HOLDS = ('OPEN: camera not proven', 'OPEN: the build differs from the photo')
 
 
 def _same(a, b) -> bool:
@@ -261,6 +266,8 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
             raise NotDeliverable(f'{source.name} is missing')
         shutil.copyfile(source, into / source.name)
         extra[key] = source.name
+    signed = _read(attempt / VERSIONS['recommended'][0] / 'sign_off.json')
+    extra['held'] = [line for line in signed.get('remarks', []) if line.startswith(HOLDS)]
     also = [v[k] for v in versions.values() for k in DOWNLOADS] + [extra['factory_page'], extra['comparison']]
     for source in sorted((attempt / 'pictures').glob('*.png')):      # the workshop's own: to compare, never as renders
         also.append(f'comparison_{source.name}')

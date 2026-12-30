@@ -1,0 +1,8 @@
+camera:
+  ring:
+    head_foot: [748, 420]
+    head_top: [751, 216]
+    ignore:
+    - [550, 110, 950, 520]
+elements:
+- {name: band, shape: hoop}

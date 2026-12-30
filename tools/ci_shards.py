@@ -2,7 +2,6 @@
 
     uv run python tools/ci_shards.py plan --shards 24            # what each shard runs
     uv run python tools/ci_shards.py run --shard 3/24            # run shard 3 (1-24); exit 1 when any file failed
-    uv run python tools/ci_shards.py needs-blender --shard 3/24  # prints yes when it holds a test that renders
 
 A new test file needs no entry anywhere: it is found by its place and name, and counts as DEFAULT_SECONDS until
 analysis/ci/timings.json has its time.
@@ -78,7 +77,7 @@ def table(rows) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=('plan', 'run', 'needs-blender'))
+    ap.add_argument('cmd', choices=('plan', 'run'))
     ap.add_argument('--shard', help='i/n, i from 1')
     ap.add_argument('--shards', type=int, default=24)
     a = ap.parse_args(argv)
@@ -91,9 +90,6 @@ def main(argv=None) -> int:
     if not 1 <= i <= n:
         raise SystemExit(f'--shard {a.shard}: the first number must be 1 to {n}')
     tests = plan(all_tests(), seconds, n)[i - 1]
-    if a.cmd == 'needs-blender':
-        print('yes' if set(tests) & set(BLENDER_TESTS) else 'no')
-        return 0
     rows = run(tests)
     print(table(rows))
     if summary := os.environ.get('GITHUB_STEP_SUMMARY'):

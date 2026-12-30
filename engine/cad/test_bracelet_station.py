@@ -57,7 +57,7 @@ def prints_clean(label: str, piece: K.Piece):
     mesh = S.manifold_to_trimesh(piece.metal().refine_to_length(plan.MAX_EDGE_MM))
     clean, report = E.clean_for_stl(mesh, bodies=len(piece.parts))
     why = E.stl_ok(report["topology"], E.STL_INTEGRITY | {"bodies": len(piece.parts)})
-    detail = DM.measure(mesh)  # as cad.quality does: before the STL cleaning
+    detail = DM.measure(mesh, stones=piece.stones)  # as cad.quality does: before the STL cleaning
     print(f"  {label}: {len(clean.faces)} faces, detail edge {detail['detail_edge_mm']['p95']} mm, "
           f"turn {detail['turn_surface_deg']} deg")
     fails = why + DM.printer_ready(detail)["fails"]
