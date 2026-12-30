@@ -1000,7 +1000,7 @@ HELD_BY = 3        # separate places without which a stone is not set at all (be
 
 HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider; none under 1 mm, where it sinks the stone
 BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
-BEAD_MOST_SMALL = 0.11  # ... and over a girdle under 1 mm. Designers: median 0.095 to 0.112; Stuller: 15 % (0.12 at 0.8). See fix-05
+BEAD_MOST_SMALL = 0.11  # ... and over a girdle under 1 mm. Designers: median about 0.1; Stuller: 15 % (0.12 at 0.8). See fix-05
 
 
 def own_place(c, holders, bead_d: float) -> bool:

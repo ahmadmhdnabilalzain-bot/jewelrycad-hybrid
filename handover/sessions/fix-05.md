@@ -30,11 +30,11 @@ Run from `engine/`: `PYTHONPATH=. ../.venv/bin/python -P cad/test_x.py`. At most
 ## Wrong or weak
 - **Bead reach under 1 mm, 0.18 to 0.11 mm:** first chosen only to clear a red test; measured since
   (session findings, 2026-12). Unsealed designer files with bead pins and readable holes: three designs.
-  Holes stand in for stones, so the stone is taken as pitch less the usual 0.05 mm gap. Median reach per
-  design 0.095 to 0.112 mm; all pins pooled, 10th to 90th percent 0.08 to 0.14 mm. A gap of 0 or 0.10 moves
-  the medians to 0.083..0.137. Setter's figure: Stuller CAD/CAM Production Standards, shared prong: "0.15
-  into the stone or 15%", which is 0.12 mm on a 0.8 mm stone. 0.11 lies inside both. Weak: no designer
-  field of 0.8 mm was measured (stones about 0.9 to 1.1 mm), and the designs are few.
+  Holes stand in for stones, so the stone is taken as pitch less the usual 0.05 mm gap. Over the three
+  designs the median reach is about 0.1 mm, pooled 10th to 90th percent 0.08 to 0.14 mm; a gap of 0 or
+  0.10 moves it by a few hundredths. Setter's figure: Stuller CAD/CAM Production Standards, shared prong:
+  "0.15 into the stone or 15%", which is 0.12 mm on a 0.8 mm stone. 0.11 lies inside both. `test_pave_held`
+  fails with 0.18 (a 0.8 mm stone 9 % in metal). Weak: no designer field of 0.8 mm was measured.
 - CC-06 is marked fixed by another session's commit (62c4eed5); its tests were not run here.
 - `bench/test_pave` `test_grains_beside_a_polished_part` fails run alone, passes in the whole file.
 - The bead picture ("still looks like a setter's rows") was never rendered.
