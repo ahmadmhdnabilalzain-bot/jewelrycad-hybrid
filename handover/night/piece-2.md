@@ -1,7 +1,7 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: the judge's six points mended (NOTES 13); signed in both weights, 1.639 g and 1.537 g, nothing failing, printers and casters 10/10. Outline 0.967 metal, 0.977 with stones; `stones_compare` 8 of 8; every stone and bead reachable. NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg`. `python tools/sign_record.py sign rg154` (3 min).
+- **rg154**: the judges' points mended (NOTES 13, 14 says what is not); to be cast in TWO parts, or the row cannot be set (NOTES 9); signed in both weights, 1.638 g and 1.535 g, nothing failing, printers and casters 10/10. Outline 0.967 metal, 0.977 with stones; `stones_compare` 8 of 8. NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg`. `python tools/sign_record.py sign rg154` (3 min).
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
 - **rg173**: the judge's eight points mended (NOTES 4 to 7), but the cluster itself could not go lower at the photo's angle; signed in both weights, 1.279 g and 1.188 g, nothing failing, printers and casters 10/10. Outline 0.950 metal, 0.955 with stones. NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg`. `python tools/sign_record.py sign rg173` (4 min).
 
@@ -22,13 +22,14 @@
 14. `band.width` reads a round wire at half its depth in steps of 0.1: 0.9 for 1.02 mm. A note only.
 15. `sign_record.py sign`: a wrong word in reading.yaml ("role: detail") is told only in the notes, after four minutes. It could be read first.
 16. `seats.seat_only`: cuts straight down to the seat plane, so neighbouring stones in a cluster show black gaps. The build adds a bed up to the girdles.
-17. No check sees that a setter cannot get in: rg154 passed every check while one stone could not go into its seat and two beads could not be reached. Found with rays against the metal: a disc for the stone, a 0.5 mm beading tool for the bead, 469 directions each (45 s). Worth a check of its own.
+17. No check sees that a setter cannot get in: rg154 passed every check while one stone could not go into its seat and two beads could not be reached. Found with rays against the metal: a disc for the stone, a 0.5 mm beading tool for the bead, 469 directions each (45 s). Worth a check of its own, and it must give the room in mm: my first version counted free directions and called 0.02 mm "reachable".
 18. `seats.pave_field` mills the whole row down to the seats, over the full width: with sunk stones this cuts a channel with a step at both ends. The build puts a pocket per stone in its place (`cutters[0]`).
 19. `bench/gem_fit.py` `_seat_cut`: when a stone is sunk in metal, the sign-off takes over 10 minutes of silence before it says so (`_on_metal`, closest points one stone after another). `standard.checks/quality-*.pkl` held the answer after one minute.
 20. `bench/cuts.find`: the same nook beside a bead reads 0.11 mm, 0.2 mm or not at all when a pocket changes by 0.03 mm. One reading of it proves little.
 21. No check names a wire end standing proud on a flank, a lump beside a plate, or a splinter: rg154's leg broke through the petal's edge as a thin splinter and passed the sign-off with 10/10 printers. Found by eye; measured as `leg minus plate`, more than one body left. A check of its own would catch the judge's points 1 and 3.
 22. No check sees a cutter that nicks a hidden wall (rg173's half-moons). Found by a section: the bore's radius was 1.55 to 1.588.
 23. The machines' answers (printers 5/10, 6/10) stand only in `standard.json`; `sign` prints "castable True" and nothing about them.
+24. `checklist.Order` / `assembly_failures`: no way to declare castings that are soldered together. `bodies=2` asks for a moving assembly, `swivel=True` would be a false statement, and with two bodies no stone's seat is read off any more (fails 14 stones that pass as one body). rg154 is therefore signed joined, and its two castings are written and checked beside it. Wanted: `joint='soldered'`, both parts checked, both in the package.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -45,3 +46,4 @@
 | rg173: re-sign on the lead's tip, pictures | 18:46 | 18:59 |
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
 | rg154 and rg173: the judge's 14 points (12 builds, 7 sign-offs) | 20:14 | 21:25 |
+| rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |

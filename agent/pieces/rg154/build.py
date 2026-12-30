@@ -13,6 +13,7 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
@@ -97,7 +98,7 @@ ARM_LOWER_LINE = [(220, 919), (260, 939), (300, 954), (340, 965), (380, 974), (4
                   (580, 1002), (620, 1006), (660, 1010), (700, 1014), (740, 1017.5), (780, 1020), (820, 1023), (860, 1024.5)]
 ARM_PLANE_DEEP = 0.20                           # how far these planes fall, never steeper than 45 degrees: hidden from the lens
 ARM_ROUND = 0.20                                # the arm's hidden lower edges at the head; ROUND at the back
-ARM_PLANES_FROM = (-15.5, -12.5)                # arc mm: the band's round edge turns into the two planes here
+ARM_PLANES_FROM = (-20.7, -8.5)                 # arc mm: the band's round edge turns into the two planes, slowly: a short turn shows as a ripple
 ARM_END = (-3.2, -1.2)                          # arc mm: its underside comes level with the head's plate here, no step
 ARM_BACK_DEG = -150.0                           # hidden: the arm ends inside the back of the band
 ARM_LEAVES = -20.7                              # hidden, arc mm: its outer side leaves the band's side here without a corner
@@ -112,9 +113,18 @@ SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches t
 # under a leg of the top petal. They stand here so that a setter gets in: every small stone goes in from above, and a 0.5 mm
 # beading tool reaches every bead (NOTES.md 9). 0.6 thick is the least metal under a head.
 LEG_AT = (-0.92, 0.92)                          # arc mm of their middles
-LEG_FOOT = (-0.98, 0.75)                        # it starts so far under the band's face, half as wide as this
-LEG_LINE = [(-0.98, 0.70), (-0.45, 0.72), (0.0, 0.83), (0.6, 1.03), (1.3, 1.18), (2.2, 1.22), (2.5, 1.22)]   # over the face, along the finger
-LEG_HALF = (0.31, 0.31)                         # half its thickness, across and along the finger
+BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl; the signed file shows them joined. Reason: with the flower '
+         'on, two beads of the row leave a pusher (tip 0.5 mm, 2.4 mm at 8 mm) only 0.02 to 0.06 mm of room.',
+         'First set and tighten the 13 stones of the row: every bead then has 0.6 mm of room or more.',
+         'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal, and the end of the '
+         'arm against the core under the centre stone. Laser weld, no flame: the row is set. Fill the seam at the arm and polish.',
+         'Set the centre stone last.')
+LEG_R = 0.31                                   # half its thickness
+LEG_LOW = -0.95                                # so far under the band's face it has sunk wholly into the flank: no end stands proud
+LEG_FACE = 0.83                                # where its middle passes the face, along the finger
+LEG_RUN_OUT = 0.35                             # how steeply it leaves the flank at that point
+LEG_TOP = (1.6, 1.22)                          # from this height on it stands upright, so far along the finger
+LEG_FILLET = 0.05                              # radius of the fillet to the flank
 
 R_OUT = BORE / 2 + BAND_T
 PAVE_R = R_OUT - PAVE_SUNK                      # the seats' own radius
@@ -443,32 +453,46 @@ def pave() -> seats.Setting:
 
 
 def ties(clear: list, width: float) -> m3d.Manifold:
-    """Two hidden legs from the band's flank into the top petal: the head cannot bend down on the stones.
+    """Two hidden legs from the band's flank into the top petal: the head cannot bend down on the stones. A round leg sinks
+    into the flank and runs out there in a point; at every height an exact fillet joins it to the flank.
     `clear`: the small stones' seats, which they may not fill."""
-    from scipy.interpolate import PchipInterpolator
-    flank = width / 2 - 0.001
-    middle = PchipInterpolator(*np.array(LEG_LINE).T)
-    ups = np.linspace(LEG_FOOT[0], LEG_LINE[-1][0], 110)
-    turn = np.linspace(-np.pi / 2, np.pi / 2, 49)
+    from scipy.interpolate import CubicSpline
+    flank, r = width / 2 - 0.001, LEG_R
+    middle = CubicSpline((LEG_LOW, 0, LEG_TOP[0]), (-r, LEG_FACE - flank, LEG_TOP[1] - flank), bc_type=((1, LEG_RUN_OUT), (1, 0)))
+    part = np.linspace(0, 1, 25)[:, None]
+
+    def ring(up):
+        c = float(middle(min(up, LEG_TOP[0])))             # the leg's middle over the flank
+        f = LEG_FILLET * float(1 - smooth(up, -0.80, -0.02)) + 1e-4
+        low = min(c, LEG_FACE - flank)                                         # over the face: a full circle, split as at the face
+        side = np.sqrt(max((r + f) ** 2 - (low - f) ** 2, 1e-10))                 # the fillet's middle, across
+        touch = np.array([side, f - low]) * r / (r + f)                           # where leg and fillet meet, from the leg's middle
+        a = np.arctan2(touch[1], touch[0])
+        arc = a + (np.pi - 2 * a) * np.linspace(0, 1, 61)
+        front = r * np.c_[np.cos(arc), np.sin(arc)] + [0, c]
+        shift = np.array([0, c - low])
+        b = np.arctan2(touch[1] + low - f, touch[0] - side)
+        b = b % (2 * np.pi)
+        turn = 1.5 * np.pi + (b - 1.5 * np.pi) * part[:-1]
+        web = np.hstack([side + f * np.cos(turn), f + f * np.sin(turn)]) + shift
+        back = np.linspace(np.pi, 2 * np.pi, 41)[1:-1]
+        deep = min(r - low, 0.15)
+        rear = np.c_[side * np.cos(back), deep * np.sin(back)]
+        if up > -0.02:                                                            # the rest of the circle itself
+            back = np.pi - a + (np.pi + 2 * a) * np.linspace(0, 1, 41)[1:-1]
+            rear = r * np.c_[np.cos(back), np.sin(back)] + [0, c]
+        return np.vstack([web, front, web[::-1] * [-1, 1], rear]) + [0, flank]
+
+    ups = np.r_[np.linspace(LEG_LOW + 0.012, -0.021, 90), np.linspace(-0.019, 2.5, 90)]
     legs = []
     for arc in LEG_AT:
         a = arc / R_OUT
         out, along = np.array([np.sin(a), 0, np.cos(a)]), np.array([np.cos(a), 0, -np.sin(a)])
         rings = []
         for up in ups:
-            y = float(middle(up))
-            free = float(smooth(up, -0.85, 0.30))                     # 0: a swelling of the flank; 1: a leg of its own
-            half = LEG_FOOT[1] + (LEG_HALF[0] - LEG_FOOT[1]) * float(smooth(up, LEG_FOOT[0], 0.0))
-            t = np.clip((up - LEG_FOOT[0]) / -LEG_FOOT[0], 0, 1)      # flat at the foot, at the face as steep as the leg goes on
-            high = ((float(middle(0.0)) + LEG_HALF[1] - flank) * t * t * (3 - 2 * t)
-                    - float(middle.derivative()(0.0)) * LEG_FOOT[0] * t * t * (t - 1))
-            swell = np.vstack([np.c_[half * np.sin(turn), flank + high * np.cos(turn) ** 2],
-                               np.c_[half * np.sin(turn[::-1]), np.full(49, flank - 0.15)]])
-            round_ = np.vstack([np.c_[LEG_HALF[0] * np.sin(turn), y + LEG_HALF[1] * np.cos(turn)],
-                                np.c_[LEG_HALF[0] * np.sin(turn[::-1]), y - LEG_HALF[1] * np.cos(turn[::-1])]])
-            ring = swell + (round_ - swell) * free
             upright = np.array([-max(up, 0.0) * np.sin(a) * float(smooth(up, 0.3, 1.8)), 0, 0])     # or it leans out of the petal
-            rings.append((R_OUT + up) * out + upright + ring[:, :1] * along + ring[:, 1:] * [0, 1, 0])
+            q = ring(up)
+            rings.append((R_OUT + up) * out + upright + q[:, :1] * along + q[:, 1:] * [0, 1, 0])
         rings = np.array(rings)
         try:
             legs.append(loft(rings))
@@ -487,17 +511,33 @@ def gems(settings) -> list[export.Stone]:
 
 
 def solid(cam, width: float, light: bool = False) -> tuple:
-    """(the finished metal, its stones)."""
+    """(the finished ring as one body, its stones, its two castings: the ring and the flower, both in place).
+    The flower is cast on its own: with it on, a setter's pusher has 0.02 mm of room at two beads of the row. It is joined when
+    the row is set, against three faces that nobody sees: the tops of the two legs and the end of the arm."""
     head = head_place(cam)
     s, v = arm_line(cam, head, width)
     petal_t, arm_t = (PETAL_T_LIGHT, ARM_T_LIGHT) if light else (PETAL_T, BAND_T)
-    settings = [centre(head, petal_t), pave()]
-    man = m3d.Manifold.batch_boolean([band(width), arm(s, v, arm_t, arm_planes(cam, s, v), petal_t), crotch(width, s, v), head_plate(head, petal_t)], m3d.OpType.Add)
-    man = seats.apply_settings(man, settings, max_faces=None)
-    bodies = (man + ties(settings[1].cutters, width) - wires.finger_hole(BORE)).simplify(0.0002).decompose()
-    metal = seats.manifold_to_trimesh(sum(bodies[1:], bodies[0]))
-    metal = seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(0.0001))   # welded again: no needle is left
-    return wires.one_body(metal), gems(settings)
+    middle, row = centre(head, petal_t), pave()
+    plate, legs, hole = head_plate(head, petal_t), ties(row.cutters, width), wires.finger_hole(BORE)
+    ring = m3d.Manifold.batch_boolean([band(width), arm(s, v, arm_t, arm_planes(cam, s, v), petal_t), crotch(width, s, v)], m3d.OpType.Add)
+    bodies = (seats.apply_settings(ring + plate, [middle, row], max_faces=None) + legs - hole).simplify(0.0002).decompose()
+    joined = _clean(sum(bodies[1:], bodies[0]))
+
+    ring = seats.apply_settings(ring, [row], max_faces=None) + legs - hole
+    under_stone = m3d.Manifold.cylinder(6.0, STONE_D / 2, STONE_D / 2, 192).translate((*head, PETAL_TOP - petal_t - 0.5))
+    for taken in (plate, *middle.retainers, *middle.cutters, under_stone):     # the arm ends square, no thin flag over the core
+        ring -= taken
+    pieces = sorted(ring.decompose(), key=lambda m: -m.volume())
+    lost = sum(m.volume() for m in pieces[1:])                    # ends of the arm and legs past the joint
+    if lost > 0.5:
+        raise ValueError(f'the joint cuts {lost:.2f} mm3 off the ring')
+    flower = seats.apply_settings(plate, [middle], max_faces=None)
+    return joined, gems([middle, row]), (_clean(pieces[0]), _clean(flower))
+
+
+def _clean(man) -> trimesh.Trimesh:
+    metal = seats.manifold_to_trimesh(man.simplify(0.0002))
+    return wires.one_body(seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(0.0001)))   # no needle is left
 
 
 # Counted on the photo, apart from PAVE_N: one stone in the head; in the band 5 small ones left of the top petal, 3 in its
@@ -511,9 +551,19 @@ def build(photo: Path, light: bool = False) -> Piece:
     if tuple(size) != (PHOTO_PX, PHOTO_PX):
         raise ValueError(f'the px readings are of the {PHOTO_PX} px photo of rg154; this one is {size[1]} x {size[0]}')
     cam, width, _ = fit_camera(PHOTO_PX)
-    metal, stones = solid(cam, width, light)
+    metal, stones, _ = solid(cam, width, light)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg154')
-    return Piece(metal, stones, order, cam, list(PHOTO_STONES))
+    return Piece(metal, stones, order, cam, list(PHOTO_STONES), remarks=BENCH)
+
+
+def castings(out: Path, light: bool = False) -> list[Path]:
+    """The two castings, each in its own STL, for the caster. The signed file is the finished ring in one body."""
+    cam, width, _ = fit_camera(PHOTO_PX)
+    files = []
+    for name, metal in zip(('ring', 'flower'), solid(cam, width, light)[2]):
+        files.append(Path(out) / f"rg154_{'light_' if light else ''}{name}.stl")
+        export.export_stl(export.clean_for_stl(metal, bore=BORE if name == 'ring' else None)[0], files[-1])
+    return files
 
 
 def main(photo: str, out: str) -> int:
@@ -523,8 +573,10 @@ def main(photo: str, out: str) -> int:
     cam = piece.camera
     cam.save(out / 'camera.json')
     over = look.outline(photo, cam, piece.metal)
+    castings(out)
+    castings(out, light=True)
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     views = look.render(piece.metal, look.gems(piece.stones), cam, out / 'views', 'rose')
     look.sheet(photo, views).save(out / 'sheet.png')
