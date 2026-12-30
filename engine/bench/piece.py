@@ -5,6 +5,7 @@ agent/pieces/<id>/build.py defines
     def build(photo: Path, light: bool = False) -> Piece
 
 from the photo alone: it writes nothing, renders nothing and reads no file of its own apart from the photo and code.
+Its numbers are pixels of ONE photo, so build() starts with own_photo(photo, mark): another photo is refused (PC-05).
 `light=True` is the second weight: the same design, stones and camera with thinner walls where nobody sees them. Only a piece
 under 5 g may do without the switch; then the checker looks for a thick back to hollow, and says so when there is none.
 """
@@ -12,15 +13,55 @@ from __future__ import annotations
 
 import inspect
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 import numpy as np
 import trimesh
+from PIL import Image, ImageOps
 
 import export
 import final_check
 
 from .camera import Camera
 from .checklist import Order
+
+
+MARK_SIDE, MARK_STEP = 16, 3      # a mark: which way the grey steps over a 16 x 16 thumbnail, two bits a place
+# share of the marked steps that may differ. Measured on 34 public piece photos (30 December): saved again or cut out of
+# its ground the same photo differs by 0.30 at most (one cut of an already cut picture: 0.66), another of its size by 0.56
+MARK_FAR = 0.45
+
+
+def _steps(photo: Path) -> tuple[tuple[int, int], np.ndarray]:
+    im = ImageOps.exif_transpose(Image.open(photo)).convert('RGBA')
+    grey = Image.alpha_composite(Image.new('RGBA', im.size, 'white'), im).convert('L')
+    a = np.asarray(grey.resize((MARK_SIDE + 1, MARK_SIDE), Image.BOX), float)
+    d = a[:, 1:] - a[:, :-1]
+    return im.size, np.r_[(d > MARK_STEP).ravel(), (d < -MARK_STEP).ravel()]
+
+
+def photo_mark(photo: Path) -> str:
+    """'WIDTHxHEIGHT:hex' of the photo a build is read off: enough to know it again, too little to be a picture."""
+    (w, h), bits = _steps(photo)
+    return f'{w}x{h}:{np.packbits(bits).tobytes().hex()}'
+
+
+def own_photo(photo, mark: str) -> None:
+    """Refuse a photo that is not the one `mark` was taken from. `mark` without ':hex' holds the size only (a photo that
+    is not at hand to mark). None: no photo is given, so none can be mistaken."""
+    if photo is None:
+        return
+    size, _, seen = mark.partition(':')
+    (w, h), bits = _steps(photo)
+    if f'{w}x{h}' != size:
+        raise ValueError(f'{photo}: {w} x {h} px is not the photo this build was read off ({size.replace("x", " x ")} px)')
+    if not seen:
+        return
+    had = np.unpackbits(np.frombuffer(bytes.fromhex(seen), np.uint8))[:bits.size].astype(bool)
+    far = (had != bits).sum() / max(1, had.sum() + bits.sum())
+    if far > MARK_FAR:
+        raise ValueError(f'{photo}: not the photo this build was read off ({far:.2f} of its mark differs, {MARK_FAR} '
+                         'allowed). For a new photo run bench.start again')
 
 
 @dataclass(frozen=True)

@@ -83,6 +83,46 @@ def test_no_piece_writes_the_plain_union_again():
     assert not again, again
 
 
+# cells of enamel, not metal: what is under this is no cell a painter can fill
+NOT_METAL = {'rehearsal_r2/perch.py'}
+
+
+def thrown_away(tree: ast.Module):
+    """(line, mm3) of every filter that keeps the bodies of a split above a volume and lets the rest go."""
+    names = {t.id: n.value.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)
+             for t in n.targets if isinstance(t, ast.Name)}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.ListComp, ast.GeneratorExp)):
+            continue
+        for cond in (c for g in node.generators for c in g.ifs):
+            if (isinstance(cond, ast.Compare) and isinstance(cond.ops[0], (ast.Gt, ast.GtE))
+                    and 'volume' in ast.unparse(cond.left)):
+                right = cond.comparators[0]
+                value = right.value if isinstance(right, ast.Constant) else names.get(getattr(right, 'id', None))
+                if value is not None:
+                    yield node.lineno, value
+
+
+def test_no_piece_lets_more_metal_go_than_a_crumb():
+    """PC-06: one limit for what a build may throw away unasked, solids.CRUMB_MM3."""
+    assert list(thrown_away(ast.parse('A = .05\nk = [p for p in m.split() if p.volume > A]'))) == [(2, .05)]
+    more = []
+    for f in sorted((Path(__file__).parents[2] / 'agent' / 'pieces').glob('*/*.py')):
+        if f'{f.parent.name}/{f.name}' in NOT_METAL:
+            continue
+        more += [f'{f.parent.name}/{f.name}:{line} drops up to {v} mm3'
+                 for line, v in thrown_away(ast.parse(f.read_text(encoding='utf-8'))) if v > solids.CRUMB_MM3]
+    assert not more, more
+
+
+def test_the_shared_spline_runs_through_its_points():
+    points = np.array([(0, 0, 0), (2, 1, 0), (5, 0, 0), (6, 3, 0)], float)
+    line = solids.spline(points, 0.01)
+    assert all(np.linalg.norm(line - p, axis=1).min() < 0.01 for p in points)
+    assert np.linalg.norm(np.diff(line, axis=0), axis=1).max() <= 0.01 + 1e-9
+    assert len(solids.spline(points, 0.5, closed=True)) > 4
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

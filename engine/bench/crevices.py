@@ -28,7 +28,6 @@ HALF_BOX_MM = 1.1      # half the side of the cube that is worked on round a pla
 RIM_MM = 0.25          # of it at the walls, where metal outside the cube would have counted, nothing is filled
 NEAR_MM = 0.5          # a filler further than this from the place named belongs to something else
 ROOT_MM = 0.05         # how far the filler reaches into the metal
-SINK_CELLS = 0.6       # and how far it stays under the skin, so that it changes no surface beside the crevice
 FLAT_MM = 0.01         # few flat facets: fine ones on a filler this narrow only carry the grid's noise into the detail gate
 TAPER_CELLS = 5
 STONE_ROOM_MM = 0.02   # kept free all round a stone
@@ -157,7 +156,8 @@ def _filler(solid: m3d.Manifold, at: np.ndarray, ball_mm: float) -> m3d.Manifold
         return None
     fill &= ndimage.binary_dilation(core, iterations=TAPER_CELLS)  # its thin ends back: a filler cut short leaves a pit
     root = ndimage.distance_transform_edt(~fill) * step - ROOT_MM
-    field = np.maximum(ndimage.gaussian_filter(skin, .7) + SINK_CELLS * step, root).astype(np.float32)
+    # the closed form itself, not held under its skin: its ends thin to nothing, so any hold shortens them and leaves a slit
+    field = np.maximum(ndimage.gaussian_filter(skin, .7), root).astype(np.float32)
     grown = np.pad(field, 1, constant_values=step)
     mesh = clay.Clay(grown, here.lo - step, step).mesh()
     mesh.merge_vertices()
