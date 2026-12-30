@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 from bench import camera, checklist, look, plates, solids, trace, wires
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
@@ -190,6 +190,7 @@ def order_and_count() -> tuple[checklist.Order, list]:
 
 def build(photo) -> Piece:
     """The exam's contract: the camera is fitted already (CAMERA), so `photo` only names what it came from."""
+    own_photo(photo, '2600x2600')
     cam = cam_from_photo()
     metal, gems = castings(cam)
     order, counted = order_and_count()

@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 import seats
 from bench import checklist, judging, look, solids, versions
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 
 import body
 import feathers
@@ -43,6 +43,8 @@ def _cast(metal: list, cuts: list, name: str) -> trimesh.Trimesh:
 
 
 def build(photo: Path, light: bool = False) -> Piece:
+    own_photo(photo, '2686x4000:0000008000c000c00120012001a0006001300120004000e000f00000008000000000010001000300024002c002400380'
+                     '04c002c002000f000700000002000000')
     mount, _ = body.mount()
     low, top, eyes = perch.build(), hanging.build(), body.eye_parts()
     bird = _cast([mount, *low.metal], [], 'bird')

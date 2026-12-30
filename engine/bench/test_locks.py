@@ -168,10 +168,11 @@ def test_the_hand_over_mends_the_valleys_and_moves_nothing_else():
     kept = facets.mend(cube, form.step)
     assert np.linalg.norm(kept.vertices - cube.vertices, axis=1).max() <= form.step + 1e-9
     raises('saw teeth', facets.refuse_teeth, kept)                            # a real edge stays one
-    moved = np.linalg.norm(metal.vertices - rough.vertices, axis=1)
-    kinks = [facets.teeth(m, over=35, wanted=RIM)['count'] for m in (rough, metal)]
+    mended = facets.mend(rough, form.step, RIM)
+    moved = np.linalg.norm(mended.vertices - rough.vertices, axis=1)
+    kinks = [facets.teeth(m, over=35, wanted=RIM)['count'] for m in (rough, mended)]
     assert kinks[1] < kinks[0] / 5, ('the zigzags that the eye sees under 60 degrees go too', kinks)
-    assert metal.is_watertight and moved.max() < 2 * form.step and (moved > 1e-6).mean() < .05, (moved.max(), moved.mean())
+    assert metal.is_watertight and mended.is_watertight and moved.max() < 2 * form.step and (moved > 1e-6).mean() < .05, (moved.max(), moved.mean())
 
 
 def test_a_toothed_skin_is_refused_with_its_places():
@@ -193,6 +194,33 @@ def test_punching_mats_the_whole_field_of_a_crown_on_both_halves():
     for side in (at[:, 2] > 0, at[:, 2] < 0):                                 # no bare strip from end to end
         along = np.histogram(np.arctan2(at[side, 0], np.abs(at[side, 2])), 6, (-.55, .55))[0]
         assert (along > 0).all(), along
+
+
+def test_the_hand_over_of_a_coarse_form_wobbles_less_than_its_own_grid():
+    form, line = bars(.08)
+    way = clay._unit(np.array([1.0, .37, .21]))
+    ends = [(end * 3.5 * way, 1.7) for end in (-1, 1)]                        # where the bars are cut off
+    before, after = (np.median(facets.wobble(m, line, reach=.4)) for m in (clay.finish(form)[0], locks.finish(form, ends)[0]))
+    assert after < .75 * before, (before, after)
+
+
+def test_the_hand_over_evens_the_triangles_without_moving_the_form():
+    from trimesh.proximity import closest_point
+    form, _ = bars(.04)                                                      # fine enough to be handed over as it is
+    way = clay._unit(np.array([1.0, .37, .21]))
+    ends = [(end * 3.5 * way, 1.7) for end in (-1, 1)]
+    rough, metal = clay.finish(form, rounds=0)[0], locks.finish(form, ends)[0]   # rough: the grid's own triangles
+
+    def turned(m):                                                    # the smooth skin: a face on a crease leans by right
+        crisp = m.face_adjacency_edges[m.face_adjacency_angles > np.radians(facets.MEND_DEG)]
+        smooth = ~np.isin(m.faces, crisp).any(1)
+        cos = (m.face_normals * form.normal(m.triangles_center)).sum(1)[smooth]
+        return np.percentile(np.degrees(np.arccos(np.clip(cos, -1, 1))), 95)
+
+    assert turned(metal) < .9 * turned(rough), (turned(rough), turned(metal))  # a mirror shows each face's lean
+    assert metal.is_watertight and np.abs(form.distance(facets.even(rough, form).vertices)).max() < .01, 'points stay on the form'
+    shift = closest_point(rough, metal.vertices[::7])[1].max()
+    assert shift < .05, f'no line on the piece may move: {shift}'
 
 
 def test_a_sculpted_piece_that_skipped_the_hand_over_is_refused_by_sign_off():
@@ -217,14 +245,46 @@ def bars(step: float, wave: float = 0.0):
     u = u + wave * np.sin(2 * np.pi * s / .6)
     bar = lambda at: np.hypot(u - at, h) - .9
     field = np.maximum(np.minimum(bar(-.7), bar(.7)), np.abs(s) - 3.5)
-    mesh = clay.Clay(field.astype(np.float32), lo, step).mesh()
-    return mesh, np.array([-3 * way + .55 * up, 3 * way + .55 * up])
+    return clay.Clay(field.astype(np.float32), lo, step), np.array([-3 * way + .55 * up, 3 * way + .55 * up])
 
 
 def test_the_wobble_of_an_edge_is_measured_along_it():
-    straight, waved = (facets.wobble(*bars(.03, w), reach=.4) for w in (0.0, .03))
+    straight, waved = (facets.wobble(form.mesh(), line, reach=.4) for form, line in (bars(.03, w) for w in (0.0, .03)))
     assert np.median(np.abs(straight)) < .004 < .012 < np.median(np.abs(waved)), (np.median(np.abs(straight)), np.median(np.abs(waved)))
     assert .02 < np.percentile(np.abs(waved), 95) < .04
+
+
+# In use: the sculptor finds what to mend at a tooth by it. Do not remove it as unused.
+def test_a_place_names_the_lock_that_makes_it():
+    base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.2))
+    places = [(8 + .5) * around(0.0, el) for el in (-.2, .45)] + [np.array([0, 0, 30.0])]
+    assert locks.which(base, base, [a, b], DOWN, places) == [1, 0, None]
+
+
+def test_the_photos_lines_are_compared_with_the_builds_own_in_mm():
+    from PIL import Image
+    base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.1))
+    px_ = lambda line: DOWN.project(np.asarray(line, float))[0]
+    crest = px_(np.array(a.line) * (8 + a.high) / 8)
+    arc = [(400 + 400 * np.cos(t), 700 - 400 * np.sin(t)) for t in np.linspace(1.2, 1.9, 9)]      # the ball's own rim
+    traced = {'fold': crest, 'fold, 1 mm off': crest - [0, 50], 'outline top': arc}
+    said, drawn = locks.compare(Image.new('RGB', (800, 900)), DOWN, traced, base, base, [a, b], DOWN, form=base)
+    off = {k: v['median_mm'] for k, v in said['traced'].items()}
+    assert off['fold'] < .1 and abs(off['fold, 1 mm off'] - 1) < .1 and off['outline top'] < .15, off
+    assert said['traced']['fold']['lock'] == 0 and said['untraced_locks'] == [1], 'a strand the photo does not have'
+    assert drawn.size == (800, 900)
+
+
+def test_without_locks_the_compare_reads_crests_and_valleys_off_the_form():
+    from PIL import Image
+    base, a = dome(), lock()
+    form = laid(base, a)
+    crest = DOWN.project(np.array(a.line) * (8 + a.high) / 8)[0][4:-8]
+    traced = {'fold': crest, 'fold, 1 mm off': crest - [0, 50], 'valley on the crest': crest}
+    said, _ = locks.compare(Image.new('RGB', (800, 900)), DOWN, traced, None, None, [], None, form=form)
+    off = {k: v['median_mm'] for k, v in said['traced'].items()}
+    assert off['fold'] < .15 and abs(off['fold, 1 mm off'] - 1) < .2, off
+    assert off['valley on the crest'] > .4, 'a crest is no valley'
 
 
 if __name__ == '__main__':

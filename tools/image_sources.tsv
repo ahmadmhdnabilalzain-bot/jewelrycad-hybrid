@@ -170,12 +170,14 @@ analysis/cad_heads/catalogue_bar_metal_heads.jpg	own render or plot
 analysis/cad_heads/catalogue_close.jpg	own render or plot
 analysis/cad_heads/fix22_row_heads.jpg	own render or plot
 analysis/cad_heads/fix22_row_heads_close.jpg	own render or plot
+analysis/cage_proof/compare_griffin.jpg	photo; public domain; analysis/opus_sculptor_griffin/README.md:4
 analysis/cage_proof/features.jpg	own render or plot
 analysis/cage_proof/fit.jpg	photo; public domain; analysis/cage_proof/README.md:1
 analysis/cage_proof/heads.jpg	photo; public domain; analysis/cage_proof/README.md:1
 analysis/cage_proof/locks.jpg	photo; public domain; analysis/cage_proof/README.md:1
 analysis/cage_proof/mend_face.jpg	own render or plot
 analysis/cage_proof/sheet.jpg	photo; public domain; analysis/cage_proof/README.md:1
+analysis/cage_proof/zigzag.jpg	own render or plot
 analysis/castability/out/011_heat.png	own render or plot
 analysis/castability/out/03_heat.png	own render or plot
 analysis/castability/out/1 (158)_heat.png	own render or plot
@@ -486,6 +488,17 @@ analysis/lattice_castable/regen_out/CB11_regen_sheet.jpg	no licence recorded; ke
 analysis/lettering_2026-12-23/cutouts_blind.png	own render or plot
 analysis/lettering_2026-12-23/cutouts_dots_variant.png	own render or plot
 analysis/lettering_2026-12-23/scripts_sheet.png	own render or plot
+analysis/lettering_2026-12-23/cutouts_blind_2.png	own render or plot
+analysis/lettering_2026-12-23/firstlook_1.png	own render or plot
+analysis/lettering_2026-12-23/readers_front_3.png	own render or plot
+analysis/lettering_2026-12-23/setback_flat.png	own render or plot
+analysis/lettering_2026-12-23/setback_renders_1_5.png	own render or plot
+analysis/lettering_2026-12-23/worn_1_angled.png	own render or plot
+analysis/lettering_2026-12-23/worn_1_straight.png	own render or plot
+analysis/lettering_2026-12-23/worn_2_angled.png	own render or plot
+analysis/lettering_2026-12-23/worn_2_straight.png	own render or plot
+analysis/lettering_2026-12-23/worn_5_angled.png	own render or plot
+analysis/lettering_2026-12-23/worn_5_straight.png	own render or plot
 analysis/multipart/CB10/segmentation.jpg	own render or plot
 analysis/multipart/CB10/sheet_assembled.jpg	no licence recorded; kept until done (#112)
 analysis/multipart/CB10/sheet_parts.jpg	no licence recorded; kept until done (#112)
@@ -975,3 +988,8 @@ analysis/opus_sculptor_ram/clay_lines.jpg	photo; public domain; analysis/opus_sc
 analysis/opus_sculptor_ram/clay_right_profile.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
 analysis/opus_sculptor_ram/clay_three_quarter.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
 analysis/opus_sculptor_ram/tracing.jpg	photo; public domain; analysis/opus_sculptor_ram/README.md:1
+analysis/blind_pictures/p1.png	own render or plot
+analysis/blind_pictures/p2.png	own render or plot
+analysis/blind_pictures/p3.png	own render or plot
+analysis/blind_pictures/p4.png	own render or plot
+analysis/blind_pictures/p5.png	own render or plot

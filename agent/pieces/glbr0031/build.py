@@ -26,7 +26,7 @@ import stone_policy
 from bench import checklist, look
 from bench.camera import Camera
 from bench.live import Part
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad import heads
 from cad.bracelets import model
 from final_check import ReadStones
@@ -616,6 +616,8 @@ def camera_of(photo) -> Camera:
 
 def build(photo, light: bool = False) -> Piece:
     """light: the same outside, stones and joints; hidden walls behind the frames at LIGHT_WALL."""
+    own_photo(photo, '3367x3367:0000000000000000000000b803971c'
+                   '473e030a4f025800000000000000000000000000000000000000001d00ec60e0b8c07cf4b03da000000000000000000000')
     made = bracelet(light)
     order = checklist.Order('bracelet', f'{KARAT}k', COLOUR, bodies=len(made.parts), design='glbr0031',
                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=True)
