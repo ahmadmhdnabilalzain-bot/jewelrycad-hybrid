@@ -88,6 +88,27 @@ def test_the_seat_record_crosses_from_the_sandbox_as_data():
         assert gem_fit.check(piece.metal, piece.stones) == ([], [])
 
 
+def test_a_finished_job_that_lost_its_setting_record_is_refused():
+    """The planted loss: the same ring, its metal rebuilt as a plain mesh on the way out (fix-03)."""
+    lost = BUILD.replace('return Piece(seats.manifold_to_trimesh(man), [gem]',
+                         'out = seats.manifold_to_trimesh(man)\n'
+                         '    out = trimesh.Trimesh(out.vertices, out.faces, process=False)\n'
+                         '    return Piece(out, [gem]').replace('import export, seats', 'import trimesh\nimport export, seats')
+    assert lost != BUILD
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        j, _ = at.job(d, [], photo=photo_on_a_cloth(d))
+        j.shop.handover.judge = lambda *_: {'same_piece': True}
+        (j.bench / 'build.py').write_text(lost)
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'sizes.yaml').write_text(SIZES)
+        rep = j.shop.handover('set after casting')
+        assert not rep['accepted'], 'a piece without its setting record left the workshop'
+        said = ' '.join(rep['reasons'])
+        assert 'setting record lost' in said and 'seats.join' in said, said
+        assert not (Path(rep['folder']) / 'standard').exists(), 'it was signed off before it was refused'
+
+
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)

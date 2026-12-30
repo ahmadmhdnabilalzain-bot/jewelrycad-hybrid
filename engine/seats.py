@@ -351,6 +351,21 @@ def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
     return out
 
 
+def join(bodies: list) -> trimesh.Trimesh:
+    """(mesh, move) bodies side by side in one mesh, each moved by (x, y, z), their seat records moved with them:
+    trimesh.util.concatenate alone drops the record. The geometry is exactly what concatenate gives."""
+    moved, record = [], []
+    for mesh, move in bodies:
+        moved.append(mesh.copy().apply_translation(move))
+        for spec, pose in mesh.metadata.get("seats", ()):
+            pose = np.array(pose, float)
+            pose[:, 3] += move
+            record.append((spec, pose))
+    out = trimesh.util.concatenate(moved)
+    out.metadata["seats"] = record
+    return out
+
+
 def manifold_to_trimesh(man: m3d.Manifold) -> trimesh.Trimesh:
     """metadata['seats'] carries the seat record with its own mesh; a later rebuild of the mesh drops it."""
     mesh = man.to_mesh()

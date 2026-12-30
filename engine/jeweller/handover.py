@@ -49,6 +49,11 @@ LIGHT_WAIT_S = 1800.0                              # a whole sign-off: 7 minutes
 # Every field of a Piece and of its assembly crosses to the grader, or is named here (test_handover_fields)
 STAYS_BEHIND = {'assembly.stones': "the Piece's own stones are what is checked"}
 CHARTS = {'Flat': trace.Flat, 'Finger': trace.Finger}
+# without it no gem can be held against its seat, and a gem of the wrong size or height would leave as an open line
+LOST_RECORD = ('setting record lost: build() cut library seats, but the metal it hands over carries no record of any of '
+               'them. A step after the cutting rebuilt the mesh (trimesh.util.concatenate, a new trimesh.Trimesh, a '
+               "remesh) and dropped metal.metadata['seats']: join bodies with seats.join, keep a solid as a Manifold, "
+               'and remesh before the seats are cut, not after')
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -56,8 +61,9 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     """Run build(photo) and leave its Piece as geometry and numbers; nothing when it has no `light` switch."""
     import importlib.util
     spec = importlib.util.spec_from_file_location('piece_build', script)
-    module = importlib.util.module_from_spec(spec)
+    module = sys.modules[spec.name] = importlib.util.module_from_spec(spec)   # dataclass looks itself up there
     spec.loader.exec_module(module)
+    tagged = len(seats.CUTS)                     # seat cutters this build makes, to hold its record against
     piece = own_lighter(module.build, photo) if light else module.build(photo)
     if light and piece is None:
         return
@@ -75,6 +81,8 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
     if linked is not None:
         cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
+    if piece.stones and len(seats.CUTS) > tagged and not cuts:
+        raise ValueError(LOST_RECORD)
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
     written = [{**{k: getattr(w, k) for k in ('text', 'mode', 'height', 'at', 'font', 'mirror')},

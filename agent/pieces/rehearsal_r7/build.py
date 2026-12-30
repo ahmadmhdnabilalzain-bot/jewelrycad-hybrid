@@ -271,7 +271,7 @@ def build(photo, light: bool = False) -> Piece:
             ReadStones('accent', 'cushion', 36, 4.3)]
     remarks = ('stones are bezel/bead set after casting', 'join drop to cluster with the 0.8 mm pin, rivet its ends',
                'solder the 0.8 mm ear post to the back of the arch')
-    return Piece(trimesh.util.concatenate(metals), stones, order, cam, seen, tuple(parts), remarks=remarks,
+    return Piece(seats.join([(m, (0, 0, 0)) for m in metals]), stones, order, cam, seen, tuple(parts), remarks=remarks,
                  built=(('head.cluster', 4),))
 
 
