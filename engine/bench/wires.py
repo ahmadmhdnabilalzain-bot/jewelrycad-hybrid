@@ -21,6 +21,8 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+from . import facets
+
 SAMPLES = 400                # points along a wire, at least
 SAMPLE_MM = 0.025            # and never further apart than this: a wire is as round as its samples are close
 SHAPE = 2.2                  # section: 2 = ellipse, higher = squarer, 1 = a V
@@ -143,6 +145,7 @@ class RingBand:
     thickness: float
     back_width: float | None = None
     back_thickness: float | None = None
+    corner: float = BAND_CORNER   # radius of the outside edges; small = faces that meet in a crisp edge
 
     @property
     def bounds(self) -> np.ndarray:
@@ -155,7 +158,7 @@ class RingBand:
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = (self.back_width or self.width) * (1 - f) + self.width * f
         t = (self.back_thickness or self.thickness) * (1 - f) + self.thickness * f
-        c = min(BAND_CORNER, 0.45 * min(self.width, self.back_width or self.width))
+        c = min(self.corner, 0.45 * min(self.width, self.back_width or self.width))
         half = (t + BORE_SPARE) / 2
         a, b = np.abs(p[..., 1]) - (w / 2 - c), np.abs(rr - (r_in - BORE_SPARE + half)) - (half - c)
         return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - c
@@ -369,6 +372,18 @@ def _split_nicks(V: np.ndarray, F: np.ndarray, look: np.ndarray, distance, h: fl
     return V, F
 
 
+@dataclass(frozen=True)
+class _Skin:
+    """The piece's true surface, as `facets.even` asks for it."""
+    distance: object
+    step: float
+
+    def normal(self, p: np.ndarray) -> np.ndarray:
+        h = self.step / 10
+        g = np.stack([self.distance(p + e) - self.distance(p - e) for e in np.eye(3) * h], 1)
+        return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+
+
 def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> trimesh.Trimesh:
     """One closed mesh of the wires and the base, facets about `step` mm. Raises when it is not one closed body: a wire
     that touches nothing falls off in the flask. Only the blocks of the grid that hold a surface are worked out, so time
@@ -389,6 +404,7 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     mesh = _without_pinholes(_joined(pieces))
     if any(p.shape < SHAPE for p in paths):          # a crest: its ridge and creases are lines the grid saws
         mesh = _mend(mesh, partial(_near, blocks=blocks, lo=lo, step=step, paths=paths, base=base, fillet=fillet), step)
+    # The skin evening (facets.even with _Skin) is held back: it turns bench/test_camera red until fit_ring is mended.
     return one_body(mesh, [w.name for w in wires])
 
 

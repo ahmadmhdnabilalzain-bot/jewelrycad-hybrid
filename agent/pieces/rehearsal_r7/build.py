@@ -23,7 +23,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 import export
 import seats
 from bench import camera, checklist, solids, versions
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from final_check import ReadStones
 
 PHOTO_SIZE = (4000, 3611)
@@ -259,6 +259,7 @@ def body_of(man: m3d.Manifold, name: str) -> trimesh.Trimesh:
 
 
 def build(photo, light: bool = False) -> Piece:
+    own_photo(photo, '4000x3611')
     cam = camera.facing(PHOTO_SIZE, 1 / PX_PER_MM, (PHOTO_SIZE[0] / 2, PHOTO_SIZE[1] / 2))
     metals, stones, parts = [], [], []
     for i, x in enumerate(EARRING_X, 1):

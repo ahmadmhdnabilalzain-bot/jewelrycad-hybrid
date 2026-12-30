@@ -1,0 +1,15 @@
+kind: ring
+worn: on the ring finger
+metal: 18k rose
+size: not given
+writing: no
+elements:
+  - {name: head.prong_3, count: 1, technique: plain, role: main, stones: 1, made_of: wire, relief: 1.0,
+     lies: 'in the middle of the three petals, at the end of the second arm'}
+  - {name: not in the vocabulary, words: open kite petal curving up from the stone, count: 3, technique: plain, role: main,
+     made_of: sheet, relief: 0.3, lies: 'round the stone; the top one over the pave row'}
+  - {name: shank.pave, count: 1, technique: pave.bead_set, role: main, stones: 13, made_of: stone, relief: 0.4,
+     lies: 'in the plain band, partly under the top petal'}
+  - {name: shank.split, count: 1, technique: plain, role: main, made_of: solid, relief: 1.0,
+     lies: 'the second arm leaves the band at the left and rises to the stone'}
+questions: ['what holds the head up behind the petals?', 'how high does the head stand over the band?']

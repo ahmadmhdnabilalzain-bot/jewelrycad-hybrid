@@ -19,7 +19,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 import export
 import seats
 from bench import camera, checklist, claws, look, rods, solids
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad import heads
 from final_check import ReadStones
 
@@ -88,6 +88,8 @@ def pair(metal, stone, post):
 
 
 def build(photo) -> Piece:
+    own_photo(photo, '846x846:0000000000000000101016281b8b0b0b'
+                   '2a19161304070005000000000000000000000000000000004020e1c0e074f470d466e06c307800380000000000000000')
     cam = camera.facing((PHOTO_PX, PHOTO_PX), 1 / PX_PER_MM, (PHOTO_PX / 2, PHOTO_PX / 2))
     metal, stones, posts = pair(*stud())
     order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=6.7)

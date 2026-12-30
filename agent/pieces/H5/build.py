@@ -19,7 +19,7 @@ import export
 import seats
 import trimesh
 from bench import camera, checklist, look, solids, versions
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad import chains
 from cad import contour as K
 from cad import heads
@@ -242,6 +242,8 @@ def chain() -> list[tuple[str, trimesh.Trimesh]]:
 
 def build(photo) -> Piece:
     """The exam's contract: everything is read on the photo already, so `photo` only names what it came from."""
+    own_photo(photo, '2906x2906:000040004000200030011802080606'
+                   '0c011800a000400040004000c0008000000000800080004000400220041008081004600340018001800180010001000000')
     metal, gems, plated = build_cast()
     order = checklist.Order('necklace', '18k', 'rose', bodies=3, design='H5')
     return Piece(metal, gems, order, photo_camera(), [ReadStones('accent', 'round', SEEN, STONE['big'])], tuple(chain()), plated=plated)

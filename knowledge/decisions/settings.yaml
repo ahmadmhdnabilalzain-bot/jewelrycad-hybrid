@@ -18,7 +18,7 @@ decisions:
 
   claw_diameter:
     question: How thick is a claw (prong), by stone size, 18k or 14k?
-    when: before modelling any claw head
+    when: before modelling any claw head; thickness of a 3-prong, 4-prong, 6-prong, basket or crown head
     for: [head.prong, head.double_claw, head.v_prong, head.basket, head.compass, head.crown, head.trellis, head.tulip, head.peg]
     page: 'analysis/CONVENTIONS.md#3. Stone settings'
     answer: "Stone up to 1.6 mm: 0.35-0.38 x stone, never under 0.53 mm. Up to 3 mm: 0.60. Under 5: 0.70. Up to 8: 0.17 x stone, 0.85-1.08. Over 8: 0.13 x stone, at least 1.2. Cornered stone from 5 mm: 1.07"
@@ -101,9 +101,9 @@ decisions:
     when: stones run in a channel
     for: [shank.channel, ring.eternity, bracelet.line]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel'
-    answer: "Bead-set bar channel, stones up to 1.5 mm: rails 0.55 (designers). Grooved channel: 0.55-0.8 mm, 1.0 for large stones; ask the caster"
-    grade: C
-    basis: rail 0.55 from designer file Five-Stone; grooved channel has no designer file, ask the caster
+    answer: "Rail at the top: 0.55 mm for stones under 2.5 mm long, 0.8 from 2.5, never under the karat wall floor; our channel builder keeps to this. For a grooved channel aim at 0.8 or more from outer to inner face (Stuller), 1.0 for large stones; a bead-set bar channel keeps 0.55 (designers; Stuller's floor for its pinpoint channel is 0.4). Not bending-tested"
+    grade: B
+    basis: "engine/channel_band.py WALL_MIN and WALL_LARGE; designer rail 0.55 (Five-Stone); Stuller's two CAD production standards, opened (stuller.scene7.com)"
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.bead_set_bar.rail.value', value: 0.55}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.grooved_channel.wall.min', value: 0.55}
@@ -114,9 +114,9 @@ decisions:
     when: a stone is flush or gypsy set
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
-    answer: "Metal deeper than the whole stone, else a through-hole of 0.75 x stone so the culet clears; seat ledge 0.2-0.3 mm; ask the caster"
-    grade: C
-    basis: research rules BZ-021, BZ-022, PV-058; no designer file
+    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.2-0.3 mm; azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots), the setter cuts the seat"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (spacing, culet, scale) and C. Lewton-Brain's gypsy setting page on Ganoksin, opened (3/4 hole, 0.3 ledge)"
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.seat_ledge_min.value', value: 0.3}
     supersedes: [PV-058, FL013, FL015, FL016, BZ-022]
@@ -139,10 +139,11 @@ decisions:
     when: pave with beads
     for: [pave, shank.pave, head.dome_pave]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
-    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45"
+    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45. Smallest cast bead 0.35 (resin, 18k/14k), only where the photo shows finer beads; 21k 0.50, 22k 0.55"
     grade: A
-    basis: designer files (rg154; 50/51; CONVENTIONS §3)
+    basis: designer files (rg154; 50/51; CONVENTIONS §3); floor = what designers ship (gems_settings VS-22), under Stuller's 0.40
     agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.figurative.min_mm', value: 0.35}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.min_mm', value: 0.43}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.max_mm', value: 0.65}
     supersedes: [PV033, PV034, vs.pave_beads, PV-019, PV-017]
@@ -164,9 +165,9 @@ decisions:
     when: a raised head, or a stone over the finger
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
-    answer: "Upper rail in the middle third between girdle and culet, 0.25-0.4 mm off the pavilion (diamond to coloured); rails at least 0.4 apart; culet 0.5-0.8 over the finger; measure it on the model"
-    grade: C
-    basis: research rules PR-050 to PR-052, CD-046; culet ADCAD-323
+    answer: "Gallery rails at least 0.4 mm apart, the pavilion only resting on the rail, the culet seen above the bottom rail; upper rail in the middle third between girdle and culet (our judgement), 0.25-0.4 mm off the pavilion; culet at least 0.5 from the finger side (designers keep 0.8); measure it on the model"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); culet 0.8 from designer file ADCAD-323"
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery.rail_gap_min', value: 0.4}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger.min', value: 0.5}
@@ -190,7 +191,7 @@ decisions:
     when: filigree, openwork, hollow or thin work
     for: [every]
     page: 'analysis/CONVENTIONS.md#4. Wire and wall gauges'
-    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening: aim 0.5, never under 0.4 (a stone's light hole 0.35)"
+    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening aim 0.5, never under 0.4 (stone light hole 0.35)"
     grade: A
     basis: designer files (CONVENTIONS §4); the caster Stuller's sheets give 0.4 (CAD) and 0.5 (cut-outs); 0.4 is the check, 0.5 the aim because polishing and plating close an opening further
     agrees:
@@ -232,7 +233,7 @@ decisions:
     when: every pendant and drop
     for: [pendant, bail, necklace, earring.drop, earring.chandelier]
     page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
-    answer: "Jump ring or flat loop: wire 0.6-1.0, inside 1.0-2.1 (findings.jump_ring). Cast loop bail (cad.pendants.loop_bail): inside 2.0 and wire 1.0, never under 1.5 and 0.8. Either passes the chain or clasp by 0.5 or more, so ask which chain"
+    answer: "Jump ring or flat loop: wire 0.6-1.0, inside 1.0-2.1 (findings.jump_ring). Cast loop bail (cad.pendants.loop_bail): inside 2.0, wire 1.0, never under 1.5 and 0.8. Pass the chain or clasp by 0.5 or more; ask which chain"
     grade: A
     basis: designer files (12#10010P, 3alola; CONVENTIONS §5)
     agrees:
@@ -260,8 +261,8 @@ decisions:
     when: a pave, melee or calibrated stone is named by carat, sieve or nominal size instead of measured
     for: [stones]
     page: 'knowledge/expert/gems_settings/calibrated_sizes.csv'
-    answer: "Not verified against a maker's chart: measure the stone and cut the seat to it; never size a seat from a carat or sieve figure alone"
+    answer: "Round melee by diameter: 1.0 mm 0.0045-0.005 ct, 1.3 mm 0.0097-0.01, 1.5 mm 0.014-0.015, 1.7 mm about 0.021, 2.0 mm 0.029-0.035; three trade charts agree within about 10 % up to 2 mm. Ask for the parcel's measured size (within 0.03) and measure before cutting a seat"
     grade: C
-    basis: the melee rows come from one unopened trade chart; only one GIA parcel agrees (1.5 mm, 0.015 ct); no code holds it
+    basis: "melee-express, Imperial Facets and Stuller tolerance charts, read as search excerpts (calibrated_sizes.csv MEL rows); no code holds it"
     agrees: []
     supersedes: []

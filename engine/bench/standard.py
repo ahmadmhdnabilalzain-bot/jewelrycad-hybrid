@@ -380,6 +380,10 @@ def main(argv=None) -> int:
         p.error('give --works or --reading')
     if bool(a.photo) != bool(a.camera):
         p.error('--photo and --camera go together')
+    if not TABLE.is_file():                                             # the jeweller's sandbox hides analysis/
+        print("the designers' table is not open to scripts: run again with --json for the piece's measures and compare "
+              'them with the ranges in agent/STANDARD.md (`read` tool)')
+        return 1
     works = a.works.split(',') if a.works else works_of(
         yaml.safe_load(Path(a.reading).read_text(encoding='utf-8'))['elements'])
     found = None

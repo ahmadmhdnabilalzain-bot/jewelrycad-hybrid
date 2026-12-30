@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import shutil
+import signal
 import sys
 import time
 import traceback
@@ -42,6 +43,8 @@ import preprocess
 from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
+REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
+STEP_MINUTES = 60                                  # any one step of a hand-over: a guard against a hang, not a budget
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
 NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
 LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
@@ -94,6 +97,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
+                 'joints': linked.joints,
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -149,7 +153,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
-            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']]},
+            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
+                                             'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']]},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
@@ -198,6 +203,10 @@ def locket_failures(said: str, piece: Piece) -> list[str]:
     return locket.closing_failures(piece.metal, piece.shut_mm)
 
 
+class StepHung(BaseException):
+    """A step of the hand-over hung. Not an Exception, so that no handler takes it for a failed piece and goes on."""
+
+
 class Refused(Exception):
     """What the agent is told instead of an acceptance: the reasons, and what else goes into the report."""
 
@@ -234,17 +243,26 @@ class Handover:
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
+        """One step of a hand-over, timed, and stopped with StepHung after STEP_MINUTES: most steps run in this process,
+        and nothing else would end one that hangs (#114). A single call into native code ends first."""
+        def hung(*_):
+            raise StepHung(f'hand_over: the step {stage} did not end in {STEP_MINUTES:g} minutes')
         start = time.monotonic()
+        before = signal.signal(signal.SIGALRM, hung)
+        signal.setitimer(signal.ITIMER_REAL, STEP_MINUTES * 60)
         try:
             yield
         finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, before)
             self.seconds[stage] = round(time.monotonic() - start, 1)
             print(f'hand_over {self.tries}: {stage} {self.seconds[stage]} s', file=sys.stderr, flush=True)
 
     def __call__(self, notes: str, changes: list = ()) -> dict:
         self.tries += 1
         self.seconds, self._own, self._light = {}, None, None
-        out = self.out / f'try_{self.tries}'
+        while (out := self.out / f'try_{self.tries}').exists():   # a run that stopped inside its hand-over left one
+            self.tries += 1
         out.mkdir(parents=True)
         rep = self.check(out, notes)
         if rep['accepted']:                              # what is delivered is what was signed off, for this order
@@ -313,6 +331,12 @@ class Handover:
         wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
+        try:
+            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece),
+                              *likeness.unproven_angles(self.photo, piece)]
+        except ValueError as e:                              # no cut-out to hold the camera against
+            return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *self._unproven))
         digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
         digest += ''.join(follow.said(self.workshop.folder))                           # a new line, a new sheet
         if before := self._kept_as(digest, out):
@@ -340,12 +364,15 @@ class Handover:
     def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
-            wrong, overlay = likeness.against_photo(self.photo, piece)
+            with self._timed('likeness'):
+                wrong, overlay = likeness.against_photo(self.photo, piece)
         except ValueError as e:
             raise Refused(str(e)) from e
         if wrong:
             overlay.save(out / 'likeness.png')
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        if why := likeness.camera_unproven(self.photo, piece):
+            raise Refused(why)
         if asked := reading.open_lines(seen, piece.order.ordered_text):
             piece = replace(piece, remarks=(*piece.remarks, *asked))
         try:
@@ -438,6 +465,8 @@ class Handover:
                     return None, f'the lighter locket lays its lid {lighter.shut_mm} mm clear, the standard {piece.shut_mm}'
                 if bad := locket_failures('locket', lighter):
                     return None, '; '.join(bad)
+            if lighter:
+                lighter = replace(lighter, remarks=(*lighter.remarks, *self._unproven))
             light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
             # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
             if light and lighter and (absent := _absent(seen, lighter, light)):
@@ -452,10 +481,8 @@ class Handover:
         packed = out / 'packed'
         packed.mkdir()
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
-                                               *(['light'] if light else [])], 30, writable=packed)
+                                               *(['light'] if light else [])], REBUILD_MINUTES, writable=packed)
         try:
-            if code is None and self.workshop.deadline is not None and time.monotonic() >= self.workshop.deadline:
-                raise Refused("the job's time ran out while the checker was rebuilding the piece; build.py is not at fault")
             if code != 0:
                 raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
             if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):

@@ -173,7 +173,9 @@ def test_bevel_rounds_the_edges_inside_the_old_size():
 def test_cloth_hangs_folds_over_a_form():
     form = trimesh.creation.icosphere(subdivisions=3, radius=3)
     got = closed(B.cloth(form, size_mm=(12, 12), thickness_mm=0.6, voxel_mm=0.25, frames=30))
-    assert got.bounds[0][2] < 1.5 and got.bounds[1][2] > 3.0, got.bounds
+    # it lies ON the form with its whole thickness: its top at least 3.0 + 0.6, less a cell; its under side never in the form
+    assert got.bounds[0][2] < 1.5 and 3.35 < got.bounds[1][2] < 4.2, got.bounds
+    assert np.linalg.norm(got.vertices, axis=1).min() > 2.85, 'the cloth runs into the form'
     assert got.extents[0] < 12, 'the cloth did not fall into folds'
 
 

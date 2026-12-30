@@ -15,6 +15,7 @@ import numpy as np
 import seats
 from bench.wrapped_leaf import Leaf, leaf
 from scipy.interpolate import CubicSpline
+from bench.solids import CRUMB_MM3
 from bench.solids import joined as union
 
 # The centre line of the right half, read on the photo: crown, hinge, arm, arm's end (mm)
@@ -37,7 +38,6 @@ LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 END_STOP = 2.2                       # the arm's last collar stops this far short of the end bar
 STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
 BEZEL = 0.55
-CRUMB_MM3 = 0.05
 MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
 SECTION_POINTS = 440                     # round a section: 0.09 mm facets, for the printer's detail bar
 LEAVES = 7                                # photo: many narrow pointed leaves, in two layers
