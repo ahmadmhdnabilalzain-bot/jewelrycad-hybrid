@@ -242,17 +242,7 @@ piece_types:
     photo_cues: ["no shank, bail or post; an ornament seen from the front"]
     sources: [repo.pieces]
 
-  # ------------------------------------------------------------- cufflinks, tie bars, anklets
-  cufflinks.swivel:
-    name: Cufflinks
-    definition: "A pair of faces, each on a post with a back that passes both buttonholes and turns across them."
-    photo_cues: ["a face with a short post and a small swivel or whale-tail bar behind it; often a pair"]
-    sources: [gentlemansgazette.cufflinks]
-  tie_bar.clip:
-    name: Tie bar / tie clip
-    definition: "A narrow bar worn across the tie, holding it to the shirt by a sprung clip or slide behind."
-    photo_cues: ["a long narrow face with a clip arm behind it"]
-    sources: [menswearhouse.tie_bar]
+  # ------------------------------------------------------------- anklets
   anklet.chain:
     name: Anklet
     definition: "A chain or line bracelet worn round the ankle, longer than a wrist bracelet and with a sturdy clasp."
@@ -377,8 +367,14 @@ galleries:
   gallery.bridge: {name: Bridge, definition: "Structure under the head toward the finger.", sources: [brilliantearth.anatomy], conflicts: "One source uses 'bridge' for the top section of the shank."}
   gallery.hidden_halo: {name: Hidden halo, definition: "See ring.halo.hidden.", sources: [liori.hidden_halo]}
 
-# kinds only the agent's workbench takes: the app (design_spec, piece_types) does not offer or read them
+# kinds only the agent's workbench takes: the app does not offer them. design_spec lets a reader name them and refuses the
+# reading (design_spec.BenchKind), so the older path never builds them as something else
 bench_kinds:
+  cufflinks.swivel:
+    name: Cufflinks
+    definition: "A pair of faces, each on a post with a back that passes both buttonholes and turns across them."
+    photo_cues: ["a face with a short post and a small swivel or whale-tail bar behind it; often a pair"]
+    sources: [gentlemansgazette.cufflinks]
   cufflinks.toggle:
     name: Toggle (whale back) cufflinks
     definition: "A pair; each a face on a post with a bar that turns through the buttonhole. Faces about 15-20 mm (listings run 10-25)."

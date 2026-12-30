@@ -196,7 +196,7 @@ def open_lines(reading: Reading, ordered_text: str | None) -> tuple:
 
 # the order's kind is one of checklist.Order.kind. A brooch is its own kind; a pendant order still takes a brooch
 # reading, for a brooch also worn on a chain
-ORDER_FAMILIES = {'brooch': ('brooch',), 'ring': ('ring',), 'bracelet': ('bracelet',), 'necklace': ('necklace',), 'earrings': ('earring',),
+ORDER_FAMILIES = {'brooch': ('brooch',), 'ring': ('ring',), 'bracelet': ('bracelet', 'anklet'), 'necklace': ('necklace',), 'earrings': ('earring',),
                   'pendant': ('pendant', 'brooch'), 'cufflinks': ('cufflinks',), 'tie_bar': ('tie_bar',)}
 
 

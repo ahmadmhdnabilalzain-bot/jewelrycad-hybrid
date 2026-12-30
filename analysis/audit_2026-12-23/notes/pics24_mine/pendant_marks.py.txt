@@ -1,0 +1,32 @@
+import json,yaml,numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from skimage.measure import find_contours
+S='/tmp/claude-0/s/592564272083/scratchpad/five'
+def mask(p): return np.asarray(Image.open(f'{S}/{p}/photo.png').convert('L'))>25
+def ellipse(c,n=40,grow=0.0):
+    u,v=c[:,0]-c[:,0].mean(),c[:,1]-c[:,1].mean()
+    A,B,C,D,E=np.linalg.lstsq(np.stack([u*u,u*v,v*v,u,v],1),np.ones_like(u),rcond=None)[0]
+    M=np.array([[A,B/2],[B/2,C]]); ctr=np.linalg.solve(2*M,[-D,-E]); val,vec=np.linalg.eigh(M)
+    axes=np.sqrt((1+ctr@M@ctr)/val)+grow; t=np.linspace(0,2*np.pi,n,endpoint=False)
+    return np.round((vec@(axes[:,None]*np.stack([np.cos(t),np.sin(t)]))).T+ctr+c.mean(0),1)
+def write(p,order,spec):
+    open(f'{S}/{p}/order.json','w').write(json.dumps(order)); open(f'{S}/{p}/elements.yaml','w').write(yaml.safe_dump(spec,default_flow_style=None))
+def circle(x,y,r,n=20): return [[round(float(x+r*np.cos(a)),1),round(float(y+r*np.sin(a)),1)] for a in np.linspace(0,2*np.pi,n,endpoint=False)]
+# p1: disc outline from the cut-out below the bail; holes and stone by eye
+m=ndi.binary_fill_holes(mask('p1')); c=find_contours(m.astype(float),.5); c=max(c,key=len)[:,::-1]; c=c[c[:,1]>480]
+disc=ellipse(c); w=float(np.ptp(disc[:,0])); print('p1 disc px',w,float(np.ptp(disc[:,1])))
+holes=[circle(x,y,r) for x,y,r in ((624,558,48),(839,557,50),(462,712,47),(983,710,52),(446,929,48),(969,929,52),(587,1084,50),(804,1085,52))]
+x0=float(disc[:,0].min()); x1=float(disc[:,0].max()); y=float(disc[:,1].mean())
+
+write('p1',{'kind':'pendant'},{'scale':{'from':[x0,y],'to':[x1,y],'mm':17.92},'elements':[
+    {'name':'disc','shape':'plate','points':disc.tolist(),'holes':holes},{'name':'stone','shape':'stones','points':circle(700,807,95),'stones':[[700,807,190]]}]})
+# p4: oval wire, one bar, one stone
+m=mask('p4'); outer=ndi.binary_fill_holes(m); c=max(find_contours(outer.astype(float),.5),key=len)[:,::-1]; c=c[c[:,1]>450]
+w4=float(np.ptp(ellipse(c)[:,0])); print('p4 oval px',w4,float(np.ptp(ellipse(c)[:,1])))
+WIRE=84
+mid=ellipse(c,48,grow=-WIRE/2); mid=mid.tolist(); mid.append(mid[0])
+x0=float(c[:,0].min()); x1=float(c[:,0].max())
+write('p4',{'kind':'pendant'},{'scale':{'from':[float(x0),880],'to':[float(x1),880],'mm':9.18},'elements':[
+    {'name':'oval','shape':'wire','points':mid,'width_px':WIRE},{'name':'bar','shape':'wire','points':[[772,400],[752,755],[732,1300]],'width_px':78},
+    {'name':'stone','shape':'stones','points':circle(751,755,102),'stones':[[751,755,205]]}]})

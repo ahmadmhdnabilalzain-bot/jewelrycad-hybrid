@@ -23,7 +23,7 @@ Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (
 and 137 at .07, with even=.7 0 and 2; a whole head of 23
 locks keeps 202 to 297 at even=.7, 67 to 138 at 1.0 and 46 to 56 at 1.4 (mesh steps .1 and .06); 8 locks on a 25 mm head take about 70 s; a lock
 narrower than 3 steps is not drawn. An eye is `eye`; a mane or a cut leaf is curved parallel locks, a leaf two or three short ones whose
-roots lie inside a big one, lower than it, tips past its end. Punched matting and cut rays: `clay.punch`, `clay.rays`.
+roots lie inside a big one, lower than it, tips past its end. Punched matting: `clay.punch`.
 
       crest (0, high)
         .--.                back: a long hollow flank that dives under the neighbour that lies over it
@@ -39,8 +39,9 @@ from dataclasses import dataclass, replace
 
 import numba as nb
 import numpy as np
+from PIL import ImageDraw
 from scipy.interpolate import PchipInterpolator, splev, splprep
-from scipy.ndimage import gaussian_filter, gaussian_filter1d
+from scipy.ndimage import binary_erosion, gaussian_filter, gaussian_filter1d, zoom
 from scipy.spatial import cKDTree
 
 from bench import clay, facets
@@ -204,6 +205,114 @@ def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrore
     return field
 
 
+def which(base: clay.Clay, seen: clay.Clay, locks, cam, places, mirrored: bool = False, keep: dict | None = None) -> list:
+    """For each place in mm (a thin wall's, a tooth's): the index of the lock that makes the skin there, the one whose own
+    surface runs nearest to it or deepest round it; None where no lock reaches. keep: as for `lay`."""
+    keep, owed = {} if keep is None else keep, set(facets._owed)
+    lay(base, seen, base.field, locks, cam, mirrored, keep)
+    facets._owed.intersection_update(owed)                                    # only asked, nothing sculpted
+    cells = np.clip(np.rint((np.asarray(places, float) - base.lo) / base.step).astype(int), 0,
+                    np.array(base.field.shape) - 1)
+    best, found = np.full(len(cells), np.inf), [None] * len(cells)
+    for i, k in enumerate(locks):
+        for win, at, dist, blend in keep[pickle.dumps((k, mirrored))]:
+            own = np.full(base.field[win].shape, np.inf, np.float32)
+            own[at] = dist
+            for n, cell in enumerate(cells - [w.start for w in win]):
+                if (cell >= 0).all() and (cell < own.shape).all() and own[tuple(cell)] < min(best[n], np.max(blend)):
+                    best[n], found[n] = own[tuple(cell)], i
+    return found
+
+
+def compare(photo, cam, traced: dict, base: clay.Clay, seen: clay.Clay, locks, read_on, form: clay.Clay | None = None,
+            mirrored: bool = False) -> tuple:
+    """The lines traced on a photo against the build's own, from that photo's camera, in mm. traced: {name: [pixels]};
+    a name beginning 'outline' is held against the edge of `form` as the camera sees it, every other against the crests
+    of `locks` (drawn on the photo of `read_on`). With no locks (a build that has none: [], base and seen None) the
+    crests are read off `form` itself: across each traced line the nearest place, within 1.5 mm, where the skin bends
+    hardest, outwards for a crest, inwards for a name beginning 'valley'; none there counts as 1.5. Returns (report, picture): the report has for each traced line its
+    median_mm and p95_mm and the nearest lock, and `untraced_locks`, those no traced line runs along (strands the photo
+    does not have); the picture is the photo with the traced lines red and the build's cyan, each lock numbered."""
+    def dense(line):
+        line = np.asarray(line, float)
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+        return np.stack([np.interp(np.arange(0, s[-1], 2.0), s, line[:, k]) for k in range(2)], 1)
+
+    crests = []
+    for k in locks:
+        feet, _ = place(base, seen, read_on, k)
+        high = np.atleast_1d(np.asarray(k.high, float))
+        high = np.interp(np.linspace(0, 1, len(feet)), np.linspace(0, 1, len(high)), high)
+        top = feet + seen.normal(feet) * high[:, None]
+        for z in ((1, -1) if mirrored else (1,)):
+            crests.append(dense(cam.project(top * [1, 1, z])[0]))
+    of = np.repeat(np.arange(len(locks)), 2 if mirrored else 1)
+    out = photo.convert('RGB').copy()
+    draw = ImageDraw.Draw(out)
+    for n, line in zip(of, crests):
+        draw.line([tuple(q) for q in line], fill=(0, 255, 255), width=3)
+        draw.text(tuple(line[0]), str(n), fill=(255, 255, 0))
+    trees, rim = [cKDTree(c) for c in crests], None
+    report, along = {}, set()
+    for name, line in traced.items():
+        pts = dense(line)
+        draw.line([tuple(q) for q in pts], fill=(255, 0, 0), width=2)
+        if form is None and (name.startswith('outline') or not len(locks)):
+            raise ValueError(f'{name!r}: an outline, or a compare without locks, needs `form`')
+        if name.startswith('outline'):
+            if rim is None:
+                rim = cKDTree(_rim(form, cam))
+            d, lock = rim.query(pts)[0], None
+        elif not len(locks):
+            d, found = _bends(form, cam, pts, name.startswith('valley'))
+            lock = None
+            for q in found:
+                draw.ellipse([*(q - 2), *(q + 2)], fill=(0, 255, 255))
+        else:
+            each = np.array([tree.query(pts)[0] for tree in trees])
+            best = int(np.median(each, axis=1).argmin())
+            d, lock = each[best], int(of[best])
+            own = cKDTree(pts)
+            along |= {int(n) for n, c in zip(of, crests) if np.median(own.query(c)[0]) < 1.0 * cam.px_per_mm}
+            along.add(lock) if np.median(d) < 1.5 * cam.px_per_mm else None
+        d = d / cam.px_per_mm
+        report[name] = {'median_mm': round(float(np.median(d)), 2), 'p95_mm': round(float(np.percentile(d, 95)), 2), 'lock': lock}
+    return {'traced': report, 'untraced_locks': sorted(set(range(len(locks))) - along)}, out
+
+
+BEND = 1.0                              # per mm: a skin turning on more than a 1 mm radius is no traced crest or valley
+
+
+def _bends(form: clay.Clay, cam, pts: np.ndarray, valley: bool, far: float = 1.5) -> np.ndarray:
+    """For each pixel of a traced line, the pixels to the nearest crest (or valley) of the form across it; and where the
+    ones found lie."""
+    along = np.gradient(pts, axis=0)
+    across = np.stack([-along[:, 1], along[:, 0]], 1) / np.linalg.norm(along, axis=1, keepdims=True)
+    r = np.arange(-far, far + 1e-9, .05)                                                                        # mm
+    p = clay._hits(form, cam, (pts[:, None] + across[:, None] * r[None, :, None] * cam.px_per_mm).reshape(-1, 2))
+    seen = np.isfinite(p).all(1)
+    n = np.zeros_like(p)
+    n[seen] = form.normal(p[seen])
+    p, n = p.reshape(len(pts), len(r), 3), n.reshape(len(pts), len(r), 3)
+    step = p[:, 2:] - p[:, :-2]
+    bend = ((n[:, 2:] - n[:, :-2]) * step).sum(-1) / np.maximum((step ** 2).sum(-1), 1e-12)                  # 1 / mm
+    bend = gaussian_filter1d(np.nan_to_num(bend), 2, axis=1) * (-1 if valley else 1)
+    peak = (bend[:, 1:-1] > BEND) & (bend[:, 1:-1] >= bend[:, :-2]) & (bend[:, 1:-1] >= bend[:, 2:])
+    away = np.where(peak, np.abs(r[2:-2]), far)                                  # none: as far as was looked
+    best = away.argmin(1)
+    at = pts + across * (r[2:-2][best] * cam.px_per_mm)[:, None]
+    return away.min(1) * cam.px_per_mm, at[peak.any(1)]
+
+
+def _rim(form: clay.Clay, cam, px: float = 4.0) -> np.ndarray:
+    """The pixels on the edge of the form as the camera sees it."""
+    ends = cam.project(np.stack(np.meshgrid(*form.bounds.T), -1).reshape(-1, 3))[0]
+    lo, hi = np.floor(ends.min(0)) - px, np.ceil(ends.max(0)) + px
+    xy = np.stack(np.meshgrid(np.arange(lo[0], hi[0], px), np.arange(lo[1], hi[1], px)), -1)
+    inside = np.isfinite(clay._hits(form, cam, xy.reshape(-1, 2))[:, 0]).reshape(xy.shape[:2])
+    return xy[inside & ~binary_erosion(inside)]
+
+
 def _one(base, k: Lock, c, u, side: str) -> tuple:
     """One lock's own distances: (the window of cells, the cells, their distance, their blend)."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
@@ -295,12 +404,23 @@ def eye(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, ball_px, lower
     return lay(base, seen, field, lids, cam, mirrored=mirrored)
 
 
+# On the sculptor's head built at .08 mm, the folds' edges stray from their own smooth line by 12.8 um (median), 48 um
+# (95 %); resampled here, 6.1 and 38, for 140 s; built at .04, 5.7 and 33, for 350 s.
+HAND_OVER_STEP = .045
+
+
 def finish(form: clay.Clay, wanted=()) -> tuple:
     """The hand-over of a sculpted skin, before any CAD cut (bore, seats, prongs come after): `clay.finish`, its valleys
     mended, refused if saw teeth are left. wanted: [(place, radius mm)] round creases that are meant (a rosette's cuts).
-    Returns (metal, report)."""
-    metal, report = clay.finish(form)
+    A grid coarser than HAND_OVER_STEP is first worked twice as fine between its points (cubic): the edges of the folds
+    wobble with the grid's step, not with the triangles. Returns (metal, report)."""
+    if form.step > HAND_OVER_STEP:
+        n = np.array(form.field.shape)
+        form = replace(form, field=zoom(form.field, (2 * n - 1) / n, order=3).astype(np.float32), step=form.step / 2)
+    metal, report = clay.finish(form, rounds=0)                 # evened once, below, after the mend
+    rough = metal.vertices.view(np.ndarray).copy()
     metal = facets.mend(metal, 1.5 * form.step, wanted)         # one step leaves a whole head's last teeth
+    metal = facets.even(metal, form, hold=np.any(metal.vertices != rough, axis=1))
     facets.refuse_teeth(metal, wanted)
     facets._owed.clear()
     return metal, report | {'teeth': facets.teeth(metal, wanted=wanted)['count'], 'volume_mm3': round(float(metal.volume), 2)}
@@ -310,5 +430,8 @@ def on(form: clay.Clay, field: np.ndarray, even: float = 0.0) -> clay.Clay:
     """The form with this field. even: cells over which the field is evened, the last step of a head of locks: 1.0 as
     the sculptor uses it takes most saw teeth out of the valleys (`facets.teeth` counts them) and rounds every edge as much."""
     if even:
-        field = gaussian_filter(field.astype(np.float32), even)
+        evened = gaussian_filter(field.astype(np.float32), even)
+        if form.edges:
+            evened += clay._held(form, even * form.step, form.edges) * (field - evened)
+        field = evened
     return replace(form, field=field.astype(np.float32))
