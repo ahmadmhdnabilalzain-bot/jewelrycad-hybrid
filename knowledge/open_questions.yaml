@@ -340,3 +340,93 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: tie_bar_first
+  matters: looks
+  kind: tie bar
+  to_close: "the founder, on real tie bar orders"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_back
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing of a tie clip and a tack"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_weight
+  matters: looks
+  kind: tie bar
+  to_close: "a weighed tie bar from the workshop"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_worn
+  matters: looks
+  kind: tie bar
+  to_close: "a worn photo from the founder"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_refuse
+  matters: breaks
+  kind: tie bar
+  to_close: "the workshop's returns on tie bars"
+  times: 0
+  improvised: ''
+  status: open
+- row: sprue_long_thin_piece
+  matters: breaks
+  kind: tie bar
+  to_close: "the caster's word on long thin pieces"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick is the face bar of a tie clip?"
+  proposal: ''
+  matters: breaks
+  kind: tie bar
+  to_close: "a maker's drawing or a measured tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far does the jaw of a tie clip open, and how hard must it grip?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a bought clip measured: jaw gap and pull"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Is a tie bar built flat or curved, and can it carry stones without catching the tie?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "worn test of a built tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a monogram laid out on a tie bar, and what finish do the face and back get?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "an engraver's guide opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What are the head and post sizes of a tie tack?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tie chain with a button loop built?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "a museum or maker record with sizes"
+  times: 0
+  improvised: ''
+  status: open

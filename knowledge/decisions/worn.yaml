@@ -1,0 +1,102 @@
+# Pieces that are worn and linked: tie bar, bracelet, necklace, anklet, cufflinks, brooch, bangle, earring. The row's
+# format is in settings.yaml. A number in a C row is a range to check, never a figure to build from blind.
+decisions:
+
+  tie_bar_first:
+    question: What is settled first for a tie bar or tie clip ordered from a photo?
+    when: what to settle first when a customer sends a photo of a tie bar, tie clip or tie slide
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "In this order: the width of the tie it is worn on (it sets the length); which back (sprung clip, slide-on, or tie tack); how thick the tie and shirt placket are; metal and colour; what goes on the face (plain, engraved, stones). A photo shows the face only, so ask to see or be told the back"
+    grade: C
+    basis: our order of asking, from findings and design_craft; ask the customer
+    agrees: []
+    supersedes: []
+
+  tie_bar_size:
+    question: How long and how wide is a tie bar or tie clip, and how far does it stand off the tie?
+    when: sizing a tie bar, the face width seen from the front, a slim tie or a classic tie
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Never wider than the tie, about three quarters of it; trade guides give 35 to 55 mm long. Museum pieces are 50 to 62 mm long and 10 to 13 mm wide, and 15 to 19 mm high with the clip on. Slim tie: the short end of the range. Measure the customer's tie"
+    grade: A
+    basis: V&A O1822716, O1822717 and O1837237, records with sizes opened; the trade range is shop guides read as excerpts; no code holds it
+    agrees: []
+    supersedes: []
+
+  tie_bar_back:
+    question: Which back holds a tie bar, a pinch clip with teeth, a slide or a tie tack?
+    when: choosing the mechanism, alligator clip, slide-on or pin, or whether the back has teeth
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Pinch (alligator) clip: a hinged, sprung rear jaw, usually toothed, for thicker ties. Slide: no hinge, the bent back arm is the spring, for thin ties, kinder to silk. Tie tack: a short pin through the tie into a clutch, set above the centre of gravity. The mechanism is bought or wrought, never cast; ask the maker for its drawing"
+    grade: C
+    basis: menswear and findings shop pages read as search excerpts; a slide without a spring part is described on Orchid; ask the maker
+    agrees: []
+    supersedes: []
+
+  tie_clip_spring:
+    question: How is a bought sprung clip joined to a cast tie bar without killing the spring?
+    when: an alligator clip or spring mechanism is soldered to the back of a tie clip, or its metal and temper are asked
+    for: [tie_bar.clip]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Buy the clip with its spring: bench jewellers report nobody makes the spring. Build the back of the bar for the clip, with flat pads under it. Solder with the spring taken out, or fit the clip last with no heat on it: a heated steel spring loses its temper. Never pickle a steel spring"
+    grade: B
+    basis: Orchid threads by named bench jewellers, opened (David L Huffman on tie clip springs; Peter Rowe on heat and pickle and steel springs; spring-out soldering on clip-ons); no code holds it
+    agrees: []
+    supersedes: []
+
+  tie_slide_strip:
+    question: How is a tie slide made as one bent strip that grips by itself?
+    when: a slide-on tie bar without a hinged jaw, and what alloy temper keeps it springy
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "A hard rolled strip, not a casting: one bench jeweller takes a strip 110 mm long and about 7 mm wide, waves the first 30 percent of it for grip, bends it at 40 percent with the arms pre-tensioned against each other, and leaves a 55 mm front"
+    grade: B
+    basis: Martin Niemeijer on Orchid (moneyclips-tiepins), opened; one maker's recipe, try it on the tie; no code holds it
+    agrees: []
+    supersedes: []
+
+  tie_bar_weight:
+    question: How heavy is a tie bar in gold or silver?
+    when: the weight or metal price of a tie bar or tie clip is asked, or whether to hollow the underside
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Calculation, volume x density: a solid face bar 50 x 8 x 1.2 mm (480 mm3) is 5.0 to 7.4 g (silver 925 5.0, 14k yellow 6.3, 18k yellow 7.4) before the bought clip. Those sizes are an example, not a rule: measure the model. Hollowing a face this thin saves little and lets it bend"
+    grade: C
+    basis: calculation with the densities in engine/export.py; the hollowing remark is judgement; measure
+    agrees: []
+    supersedes: []
+
+  tie_bar_worn:
+    question: Where on the shirt does a tie bar sit and what does it clip to?
+    when: placing a tie bar on a figure or in a render, or telling the customer how it is worn
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Level, between the third and fourth shirt button from the collar, gripping both blades of the tie and the shirt placket. Never wider than the tie: past its edge it grips nothing on that side and reads as a mistake"
+    grade: C
+    basis: menswear guides read as search excerpts; ask the wearer
+    agrees: []
+    supersedes: []
+
+  tie_bar_refuse:
+    question: What is refused on a tie bar?
+    when: a tie clip order asks for a cast spring, a sharp edge or an oversize face
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Refuse: a cast spring or cast sprung jaw; a sharp back edge or rough teeth that cut silk; a bar wider than the tie; raised claws or points on the back; a long thin face that bends in the hand. Say which of these the photo needs changed before building"
+    grade: C
+    basis: findings page and bench judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  sprue_long_thin_piece:
+    question: Where is a long thin piece sprued so that it fills and stays flat?
+    when: a tie bar, bar pendant or hair pin is to be poured and must not warp or bend
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Round sprue at the thickest section, filleted where it joins, its area 70 to 150 percent of the section it feeds; on long skinny pieces casters add extra sprue wax toward the ends. Check the casting on a flat plate before finishing; ask the caster to choose the tree"
+    grade: C
+    basis: Ganoksin article on sprue system design, opened; the extra wax at the ends is one forum post; ask the caster
+    agrees: []
+    supersedes: []
