@@ -416,7 +416,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "915179795de0",
+ "rules": "fa295226d5de",
  "weight": {
   "cast_g": 1.657,
   "stones_g": 0.018,
@@ -438,7 +438,7 @@
   "notes": [
    "casting: flow: 2 masses need their own feeder (0 severe)",
    "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 34 deg from the head, (5.13, 0.41, 7.66): under 0.9 mm over 11 deg of the band",
-   "holes through the outside were not checked against a photo",
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "stones: stone 2 (round 0.9 mm at [-4.62, 0.00, 8.72]) and stone 3 (round 0.9 mm at [-3.75, 0.00, 9.13]) are 0.060 mm apart; 12 pairs under 0.1 mm",
    "RISKY: 40 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.36 mm: the designer gauges allow it, the factory may refuse it",
    "narrow gap: 9.0 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.20 mm: it may fill in the casting",
@@ -833,7 +833,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "915179795de0",
+  "rules": "fa295226d5de",
   "weight": {
    "cast_g": 1.556,
    "stones_g": 0.018,
@@ -904,8 +904,8 @@
  "stamp": {
   "round": 3,
   "first_signed": "2026-12-30T17:53:33+00:00",
-  "signed": "2026-12-30T18:23:47+00:00",
-  "minutes": 30.2,
-  "sign_minutes": 3.0
+  "signed": "2026-12-30T18:42:24+00:00",
+  "minutes": 48.9,
+  "sign_minutes": 4.5
  }
 }
