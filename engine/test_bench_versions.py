@@ -138,6 +138,34 @@ def test_the_lighter_version_is_judged_with_its_own_set_claws(tmp):
     assert abs(as_set.volume - lighter.volume - extra) < 0.02 * lighter.volume, (as_set.volume, lighter.volume, extra)
 
 
+def test_the_intake_says_before_payment_whether_a_light_version_is_possible():
+    ask = lambda w, t, karat='18k', inner=17.35: versions.light_option(karat, inner, w, t, plain_flat_band=True)  # noqa: E731
+    assert ask(4.0, 1.7).answer == 'yes' and ask(3.0, 1.2, inner=14.0).answer == ask(6.0, 2.4, inner=22.0).answer == 'yes'
+    assert ask(2.0, 1.7).answer == 'no' and 'wide' in ask(2.0, 1.7).reason
+    assert ask(4.0, 1.0).answer == 'no' and 'thick' in ask(4.0, 1.0).reason
+    assert ask(2.0, 1.7, karat='22k').answer == 'no'                                       # its floors are higher still
+    for unmeasured in (ask(2.5, 1.7), ask(8.0, 1.7), ask(4.0, 1.15), ask(4.0, 2.6), ask(4.0, 1.7, inner=23.0),
+                       ask(4.0, 1.7, karat='22k')):
+        assert unmeasured.answer == 'design', unmeasured
+    assert versions.light_option('18k').answer == 'design'                                 # not a plain band
+    try:
+        versions.light_option('18k', 17.35, None, 1.7, plain_flat_band=True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('a band without its width was answered')
+
+
+def test_what_the_intake_promises_comes_out_and_what_it_refuses_does_not():
+    """The corners of the sizes, built and lightened for real."""
+    for inner, width, thick in ((14.0, 3.0, 1.2), (22.0, 6.0, 2.4), (17.35, 2.0, 1.7)):
+        m = trimesh.creation.annulus(inner / 2, inner / 2 + thick, width, sections=256)
+        m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        metal, how = versions.lighter_metal(Piece(m, [], Order('ring', '18k', inner_diameter_mm=inner), None, []))
+        said = versions.light_option('18k', inner, width, thick, plain_flat_band=True).answer
+        assert said == ('yes' if metal is not None else 'no'), (inner, width, thick, said, how)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

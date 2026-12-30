@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -215,6 +215,44 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     return rep | {'lightening': how}, None
+
+
+# Plain flat-section bands measured through `lightweight` with its whole sign-off (handover/night/light.md): every size in
+# these ranges got a light version (8 mm wide is left out: two sizes there failed the sign-off). 18k only; a "yes" is a promise (no refunds), so nothing outside them is given one
+BAND_YES = {'inner_mm': (14.0, 22.0), 'width_mm': (3.0, 6.0), 'thickness_mm': (1.2, 2.4)}
+
+
+@dataclass(frozen=True)
+class LightOption:
+    answer: str      # 'yes' | 'no' | 'design'
+    reason: str      # plain words for the order form
+
+
+def light_option(karat: str, inner_mm: float | None = None, width_mm: float | None = None,
+                 thickness_mm: float | None = None, plain_flat_band: bool = False) -> LightOption:
+    """Before payment, from the order alone: can this piece be sold as light weight?
+
+    'yes'    a plain band of flat section and no stones, in the measured sizes (BAND_YES): a light version comes out.
+    'no'     a plain band too narrow or too thin for any channel at this karat's floors.
+    'design' anything else: only the built design tells (`two_versions`: versions.json, lightweight_reason). The intake
+             must not offer light weight on this answer.
+    """
+    if not plain_flat_band:
+        return LightOption('design', 'whether gold can come out without showing depends on the design')
+    if None in (inner_mm, width_mm, thickness_mm):
+        raise ValueError('light_option: a plain band needs inner_mm, width_mm and thickness_mm')
+    floor = lighten.floors(karat, 'lightest')
+    if width_mm <= 2 * floor['rail']:
+        return LightOption('no', f"the band is {width_mm:g} mm wide: a {floor['rail']:g} mm wall stays at each side and "
+                                 'nothing is left between them to take out')
+    least = floor['wall'] + lighten.RULES['min_depth_lightest']
+    if thickness_mm < least:
+        return LightOption('no', f"the band is {thickness_mm:g} mm thick: {floor['wall']:g} mm stays under the outer face "
+                                 f"and the channel behind it needs {lighten.RULES['min_depth_lightest']:g} mm")
+    given = {'inner_mm': inner_mm, 'width_mm': width_mm, 'thickness_mm': thickness_mm}
+    if karat == '18k' and all(low <= given[k] <= high for k, (low, high) in BAND_YES.items()):
+        return LightOption('yes', 'a channel inside the band takes gold out; it does not show when worn')
+    return LightOption('design', 'this size or karat has not been measured: the built band tells')
 
 
 def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None) -> dict:
