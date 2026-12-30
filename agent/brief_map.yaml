@@ -371,8 +371,8 @@ parts:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Measure size'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.{karat}'
-    skills: [agent/skills/shanks.md]
-    tools: ['engine/cad/shanks.py', 'engine/bench/hollow.py']
+    skills: [agent/skills/shanks.md, agent/skills/free_shank.md, agent/skills/network_surface.md]
+    tools: ['engine/bench/surface.py', 'engine/bench/rail.py', 'engine/cad/shanks.py', 'engine/bench/hollow.py']
   - match: [shank.split, shank.bypass, shank.crossover]        # a band traced by its two edges
     stage: 1
     rules: ['agent/skills/shanks.md?Split']
@@ -442,9 +442,9 @@ parts:
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#order_of_carving_any_sculpted_form'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
       - 'agent/CHECKLIST.md#Metal?fillet'
-    skills: [agent/skills/cage.md, agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
+    skills: [agent/skills/network_surface.md, agent/skills/cage.md, agent/skills/petals.md, agent/skills/sculpting.md, agent/skills/blender.md, agent/skills/foliage.md,
              agent/LIBRARY.md]
-    tools: ['engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/part_library/star_rosette.py#rosette', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/locks.py']
+    tools: ['engine/bench/surface.py', 'engine/bench/cage.py', 'engine/bench/part_library/rope.py#petal', 'engine/bench/part_library/rope.py#ring', 'engine/bench/part_library/star_rosette.py#rosette', 'engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py', 'engine/bench/petal_field.py', 'engine/bench/heightmap.py', 'engine/bench/wrapped_leaf.py', 'engine/bench/blender.py', 'engine/bench/foliage.py', 'engine/bench/locks.py']
   - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, head.figurative, shank.figure]
     stage: 2
     rules: ['agent/skills/living_form.md#5. Typical faults of a carved creature', 'agent/skills/living_form.md#Depth per creature']

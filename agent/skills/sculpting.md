@@ -24,6 +24,10 @@ exact CAD, cut after `finish`.
    sharp (0.10 mm; 0.17 for points as worn as a coat hook). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
    the photo's lines will replace a melted detail, iron that detail away first: an old edge 0.1 mm beside the new one reads
    as damage. `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.
+   A **decided edge** comes from `carve` (`step`, `v`, `flat`), `raise_` (`v`, `flat`), `sharpen` or `plane`. `smooth`,
+   `polish` and `locks.on(even=)` leave the edges of the first three as cut, so their own bumps stay there too: iron
+   first. A `plane`'s rim or an imported edge is not remembered: pass its line in `spare`. A `round` cut or ridge, a
+   lock or a mass is smeared by the same passes. `clay.finish`, `locks.finish` and the STL take nothing off an edge.
 5. **Trace each line on the enlarged photo** and carve it:
 
    | In the photo | Tool |
@@ -65,6 +69,29 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
+## Form first, metal last
+
+A passed `locks.finish` and sign-off say nothing about the form: a head passed both and an independent judge refused it
+(9 of 14 elements wrong, not sellable).
+
+1. Trace the photo: every crest, the outlines, the landmarks.
+2. Masses in matt clay.
+3. Compare with the photo's lines, in mm: `said, picture = locks.compare(photo, cam, traced, base, seen, ls, cam, form=form)`.
+   `traced`: {name: [pixels]}, a name beginning `outline` is held against the form's edge. Look at `picture`; mend every
+   line that is off, and every lock in `untraced_locks` (a strand the photo does not have). A build without locks:
+   `locks.compare(photo, cam, traced, None, None, [], None, form=form)`, any grid form and any camera with `rays`,
+   `project` and `px_per_mm`; name grooves `valley ...`. A line at 1.5 mm means no edge there bends on a radius under
+   1 mm: a soft swell where the photo has a firm step.
+   Line distances do not see volume. A head with 53 traced lines at 0.10 mm (median) was still refused for its nose,
+   both horns, palmette, eye, rear beads and mouth hollow; the lines showed only the nose. A good figure is no pass.
+4. A fresh judge who has not seen the work.
+5. Only then the detail.
+6. The judge again.
+7. ONLY then metal (`locks.finish`) and sign-off.
+
+Faults by name, seen on refused heads: even thin strands where the photo has a few broad folds; a lobe laid on like a
+dish; an eye that is a human almond; bare flats between parts; square stubs at lock ends; pits instead of scales.
+
 ## Lock, mass or stroke
 
 A sculpted head is **forms that overlap**, not lines on a smooth body. Locks for what flows (hair, mane, feathers,
@@ -76,16 +103,26 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   `back`, `lead`, `high` take one number or several along the lock. `tip`/`heel`: mm over which an end closes to a point.
   `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
   `base = ground(form)` first, `on(base, field, even=1.0)` last, then
-  `metal = locks.finish(form)[0]`: it mends the valleys and refuses saw teeth; bore, seats and prongs are cut after it. Name a rosette's cuts in
+  `metal = locks.finish(form)[0]`: it works a coarse grid finer (so build at .06 to .08),
+  evens the triangles (their zigzag showed on polished gold),
+  mends the valleys and refuses saw teeth; bore, seats and prongs are cut after it. Name a rosette's cuts in
   `wanted=[(place, mm)]`, or their rims are rounded.
   While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},
   cams, box)` puts photo and clays side by side in seconds.
 - An eye: `locks.eye(base, seen, field, cam, ball_px, lower_px, upper_px, half=1.5)`, each lid's crest drawn corner to
   corner, the upper's ends beyond the lower's. A mane or a run of leaves: curved parallel locks, each drawn. A cut leaf: two or
   three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
+- A thin wall or a tooth `locks.finish` names by place: `locks.which(base, seen, ls, cam, places)` says which lock makes it.
+- Gold is planes meeting in firm edges, not swells: `form = clay.plane(form, points, radius=.1)` cuts what stands proud
+  of three or more skin points (`clay.pick(form, cam, pixels)`) to one facet; `bend=12` domes it; radius .05 to .3 is
+  the edge. A second plane beside it meets it in that edge. It only cuts, and refuses a facet running past `reach`.
+  Planes where the light breaks, domes where it rolls: a wide soft highlight on the photo is a dome, one that breaks in a
+  line is an edge, the break's width its radius. More plane is not better (a soft forehead became a board). Look for it
+  by eye: no tool finds it (brightness alone takes a dome's mirror highlight and tool marks for edges).
+  `facets.planes(metal)` says how faceted a skin is, not whether that is right.
 - A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
-  `mirrored` as the form is); a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
-  Seen on the kada head: the eye is as the sculptor's. Rays not yet seen on a piece.
+  `mirrored` as the form is).
+  Seen on the kada head: the eye is as the sculptor's.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
@@ -126,7 +163,7 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
 | Last evening of the field | 1 cell (`locks.on(even=1.0)`), then `locks.finish` |
 
 10. **Tool marks last, on the joined and evened field**: matting is even punching (`clay.punch`: 0.33 mm apart, 0.30 wide,
-    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`clay.rays`, not yet proven on a piece: 0.36 wide, 0.13 deep).
+    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (by hand, no tool yet: 0.36 wide, 0.13 deep).
 
 11. **Fetch the original photo before the first crest.** A 527 px copy gave the folds rightly and the nose, lobe end and matting wrongly.
 12. **Size last, with one number**: bring the head to the source's depth by scaling across it (by hand: no tool yet), blended out before the collar, and
