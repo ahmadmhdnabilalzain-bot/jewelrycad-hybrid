@@ -383,10 +383,9 @@ class Scripted:
 
     def say(self, messages, system, tools=(), schema=None, max_tokens=0):
         self.seen.append(len(messages))
-        if not self.turns:                                          # the words of the last answers, not the brief or the sheet's picture
-            last = [part['text'][:1500] for answer in messages[-1]['content'] if isinstance(answer, dict)
-                    for part in answer.get('content', ()) if isinstance(part, dict) and part['type'] == 'text']
-            raise AssertionError(f'asked for one turn more; the last answers: {last[-3:]}')
+        if not self.turns:                                   # the hand-over answers last: say why it was refused
+            last = ' | '.join(t['text'] for t in messages[-1]['content'][-1]['content'] if t['type'] == 'text')
+            raise AssertionError(f'asked for one turn more; the last answer: {last[:4000]}')
         calls = self.turns.pop(0)
         if calls is None:
             raise RuntimeError('the machine is lost')
