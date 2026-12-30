@@ -33,7 +33,7 @@ def solid_ear(s, L, h, lo, hi):
     q = nd.gaussian_filter1d(q, 1.5, axis=0, mode='nearest'); n = 120; out = []
     for n_, r in enumerate(q):      # even steps round it, then every edge rolled over; both rims stay firm
         p = np.r_[r, r[:1]]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; e = np.stack([np.interp(np.arange(n)/n*d[-1], d, p[:, k]) for k in range(3)], 1); step = d[-1]/n
-        soft, firm = (nd.gaussian_filter1d(e, k/step, axis=0, mode='wrap') for k in (ROUND, ROUND*.3)); g = np.maximum(np.exp(-(np.linalg.norm(e-r[0], axis=1)/.4)**2), np.exp(-(np.linalg.norm(e-r[7], axis=1)/.4)**2))[:, None]*np.clip((n_-14)/14, 0, 1); out.append(soft*(1-g)+firm*g)
+        soft, firm = (nd.gaussian_filter1d(e, k/step, axis=0, mode='wrap') for k in (ROUND, ROUND*.6)); g = np.maximum(np.exp(-(np.linalg.norm(e-r[0], axis=1)/.4)**2), np.exp(-(np.linalg.norm(e-r[7], axis=1)/.4)**2))[:, None]*np.clip((n_-10)/40, 0, 1); out.append(soft*(1-g)+firm*g)
     q = np.array(out)
     a, b = np.meshgrid(np.arange(89), np.arange(n), indexing='ij'); c = (b+1) % n; g = lambda i, j: (i*n+j).ravel(); f = np.concatenate([np.stack([g(a, b), g(a+1, b), g(a+1, c)], 1), np.stack([g(a, b), g(a+1, c), g(a, c)], 1)]); v = q.reshape(-1, 3)
     for k, turn in ((0, 1), (89, -1)):      # both ends closed

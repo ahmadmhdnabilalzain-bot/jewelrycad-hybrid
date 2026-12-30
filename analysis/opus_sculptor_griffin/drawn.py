@@ -17,7 +17,7 @@ from places import C
 from see import cast
 SLANT = .5      # the most a line may be slid along the skin, per mm of height: at a grazing sight line the photo no longer tells
 @dataclass
-class Line: px: list; h: object; kind: str = 'soft'; wide: float = 0.; ends: tuple = (1., 1.); firm: float = 1.; closed: bool = False; across: tuple = ()
+class Line: px: list; h: object; kind: str = 'soft'; wide: float = 0.; ends: tuple = (1., 1.); firm: float = 1.; closed: bool = False; across: tuple = (); by: str = ''      # by: the photo it is traced in, if not the patch's own: two patches that share a line in space cannot part there
 def crease(px, h, **k): return Line(px, h, 'crease', **k)
 def soft(px, h, **k): return Line(px, h, 'soft', **k)
 def swept(px, h, across, **k):
@@ -61,10 +61,12 @@ def lay(F, G, P):
     a = np.maximum(((np.nanmin(X[m], 0)-2.2-F.lo)/F.step).astype(int), 0); b = np.minimum(((np.nanmax(X[m], 0)+2.2-F.lo)/F.step).astype(int)+2, F.f.shape); box = tuple(slice(i, j) for i, j in zip(a, b)); lo = F.lo+a*F.step
     g = G.f[box]; miss = ~np.isfinite(T); fill = nd.distance_transform_edt(miss, return_indices=True)[1]; T, X = T[tuple(fill)], X[tuple(fill)]
     lx, ly = (np.clip(np.linalg.norm(np.gradient(nd.gaussian_filter(X, (1, 1, 0)), axis=i), axis=-1), k/mm*.9, k/mm*3.5) for i in (1, 0)); lx, ly = (nd.gaussian_filter(q, 3) for q in (lx, ly))
+    def far(v, q):      # how far along another camera's sight lines the ground stands
+        a = (q.min(0)-60).astype(int); n = np.ceil((q.max(0)+60-a)/4).astype(int); t = cast(G, C[v], (a[0], a[1], a[0]+n[0]*4, a[1]+n[1]*4), .25)[0].astype(float); t = t[tuple(nd.distance_transform_edt(~np.isfinite(t), return_indices=True)[1])]; return nd.map_coordinates(t, [(q[:, 1]-a[1])/4-.5, (q[:, 0]-a[0])/4-.5], order=1, mode='nearest')
     def feet(L):      # where on the ground a traced line stands
         if L.kind.endswith('3d'):
             p = np.array(L.px, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; p = np.stack([np.interp(np.arange(0, u[-1], .025), u, c) for c in p.T], 1); h = np.clip(G(p), -1.2, 1.2); q = cam.project(p-G.normal(p, .25)*h[:, None])[0]; return q, h
-        q, h = course(L, mm); lift = np.zeros(len(h)) if L.kind == 'cut' else h; o, d = cam.rays(q); t = nd.map_coordinates(T, [(q[:, 1]-y0)/k-.5, (q[:, 0]-x0)/k-.5], order=1, mode='nearest'); p = o+d*t[:, None]; N = nd.gaussian_filter1d(G.normal(p, .25), 4, axis=0, mode='wrap' if L.closed else 'nearest'); N = unit(N); a = np.maximum(-(N*d).sum(1), .1)
+        q, h = course(L, mm); lift = np.zeros(len(h)) if L.kind == 'cut' else h; o, d = C[L.by or P.view].rays(q); t = nd.map_coordinates(T, [(q[:, 1]-y0)/k-.5, (q[:, 0]-x0)/k-.5], order=1, mode='nearest') if not L.by else far(L.by, q); p = o+d*t[:, None]; N = nd.gaussian_filter1d(G.normal(p, .25), 4, axis=0, mode='wrap' if L.closed else 'nearest'); N = unit(N); a = np.maximum(-(N*d).sum(1), .1)
         slide = d+N*a[:, None]; tan = np.linalg.norm(slide, axis=1)/a; go = unit(slide)*(lift*np.minimum(tan, SLANT))[:, None]; p = p-go      # the way along the skin from where the line is seen to where it stands
         for _ in range(3): p = p-G(p)[:, None]*G.normal(p, .25)
         return p, h

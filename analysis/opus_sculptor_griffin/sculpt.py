@@ -10,7 +10,7 @@ import mouth, compose
 from ground import true
 from drawn import lay_all
 from bodies import grow
-from carve import carve
+from carve import carve, bead
 import forms
 def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
 def keep(n, F): np.savez(n, f=F.f.astype(np.float32), step=F.step, lo=F.lo)
@@ -25,15 +25,15 @@ def parts(D, h):
 def body(D, G):
     G = forms.beak(G); F = lay_all(G, forms.FORMS)
     for v in forms.LOCKS: F = grow(F, G, v, forms.LOCKS[v])
-    return Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo)
+    return lay_all(Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo), forms.MOUTH)
 def eased(f, h, lo, e): return f if e is None else f-nd.map_coordinates(e, np.stack(np.meshgrid(*[(lo[i]-LO[i]+np.arange(k)*h)/.5 for i, k in enumerate(f.shape)], indexing='ij')), order=1, mode='nearest').astype(np.float32)
 def whole(F, Q, h, e=None):
     """e: the easing of ears and crest (mm on a .5 mm grid), before their hollows are carved."""
     f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(eased(Q['crest'], h, lo, e), h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
-    soft = (.12+.7*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
+    soft = (.35+.5*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
     for s in 'RL':
-        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); g = carve(g, *forms.EARS[s])
-        soft = (.15+2.2*np.clip((-4.5-(l[0]+np.arange(g.f.shape[0])*h))/3.5, 0, 1))[:, None, None]
+        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); rim = bead(g, forms.EARS[s][0], forms.EARS[s][1][0].px); g = carve(g, *forms.EARS[s]); g = Field(smin(g.f, rim, .2), h, l)
+        soft = (.12+2.1*np.clip((-5.4-(l[0]+np.arange(g.f.shape[0])*h))/3.4, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     return Field(f, h, LO)
 if __name__ == '__main__':

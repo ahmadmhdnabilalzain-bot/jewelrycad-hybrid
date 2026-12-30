@@ -31,7 +31,7 @@ def opening(X, cone, smin, smax):
     p, *_ = courses(); q = along(p, 600, True); px = C['F'].project(q)[0]; loop = cone(X, 'F', [tuple(a) for a in px[::4]]); k = np.arange(600)/600*len(p); low = px[(k > 7.6) & (k < 23.4)][::4]
     low = cone(X, 'F', [(low[0][0], 1780), (low[-1][0], 1780)]+[tuple(a) for a in low[::-1]]); from scipy.interpolate import RBFInterpolator
     r = RBFInterpolator(q[::12, 1:], q[::12, 0], kernel='thin_plate_spline', smoothing=.02); y, z = np.meshgrid(np.arange(-8, -2, .1), np.arange(-8, 8, .1), indexing='ij'); t = r(np.stack([y, z], -1).reshape(-1, 2)).reshape(y.shape); ring = nd.map_coordinates(t, [(X[..., 1]+8)/.1, (X[..., 2]+8)/.1], order=1, mode='nearest')
-    hole = smax(cone(X, 'F', HOLE), loop, .08); run = np.clip(-low/np.maximum(-low+np.maximum(hole, 0), .05), 0, 1); floor = ring-.02-run*(.55+1.15*np.exp(-((X[..., 2]+.5)/2.5)**2))+.8*np.maximum(low, 0); return smin(smax(loop, floor-X[..., 0], .08), smax(hole, -4-X[..., 0], .2), .15), floor, hole, loop, p[[8, 23]]
+    hole = smax(cone(X, 'F', HOLE), loop, .08); run = np.clip(-low/np.maximum(-low+np.maximum(hole, 0), .05), 0, 1); floor = ring-.02-.24*np.clip(-low/.12, 0, 1)-run*(.35+.8*np.exp(-((X[..., 2]+.5)/2.5)**2))+.8*np.maximum(low, 0); return smin(smax(loop, floor-X[..., 0], .08), smax(hole, -4-X[..., 0], .2), .35), floor, hole, loop, p[[8, 23]]
 if __name__ == '__main__':
     i, o, u, m = courses()
     for n, p, d in zip(('inner', 'outer', 'above'), (i, o, u), m): print(n, 'sight lines pass, mm: median', np.median(d).round(2), 'worst', d.max().round(2)); print(np.c_[p, d].round(2).tolist())

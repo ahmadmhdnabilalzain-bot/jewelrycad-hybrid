@@ -26,8 +26,8 @@ def sight(G, cam, L):
 def grow(F, G, view, locks):
     f = F.f.copy(); cam = C.get(view); every = None
     for L in locks:
-        p, N = axis(G, cam, L); s = np.linspace(0, 1, len(p)); w = 1.16*L.wide*np.interp(s, [0, .35, .75, 1], [L.root, .85, 1, L.end]); up = L.up*PchipInterpolator([0, .35, .7, 1], [-.55, .7, 1., .42])(s); T = unit(np.gradient(p, axis=0)); S = unit(np.cross(T, N)); down = S*np.sign(-(S[:, 1:2])); c = p+N*(up-w*FLAT)[:, None]
+        p, N = axis(G, cam, L); s = np.linspace(0, 1, len(p)); w = 1.16*L.wide*PchipInterpolator([0, .35, .72, .9, 1], [L.root, .85, 1, .84, L.end])(s); up = L.up*PchipInterpolator([0, .35, .7, 1], [-.55, .7, 1., .2])(s); T = unit(np.gradient(p, axis=0)); S = unit(np.cross(T, N)); down = S*np.sign(-(S[:, 1:2])); c = p+N*(up-w*FLAT)[:, None]
         a = np.maximum(((c.min(0)-1.4-F.lo)/F.step).astype(int), 0); b = np.minimum(((c.max(0)+1.4-F.lo)/F.step).astype(int)+2, f.shape); k = tuple(slice(i, j) for i, j in zip(a, b)); X = F.lo+np.stack(np.meshgrid(*[np.arange(i, j) for i, j in zip(a, b)], indexing='ij'), -1)*F.step; x = X.reshape(-1, 3)
         d, i = cKDTree(c).query(x, distance_upper_bound=1.6, workers=-1); g = np.full(len(x), 3.); m = np.isfinite(d); i = i[m]; r = x[m]-c[i]; n, e, l = (r*N[i]).sum(1), (r*down[i]).sum(1), (r*T[i]).sum(1); W = w[i]
-        e = e-L.lean*np.clip(n, -W, W)*.8; y = ((np.abs(e/W)**RIDGE+(np.abs(n/(W*FLAT))**2+.004)**(RIDGE/2))**(3/RIDGE)+np.abs(l/(W*.6))**3)**(1/3); g[m] = (y-1)*W*.85; g = g.reshape(X.shape[:3]).astype(np.float32); every = np.full(f.shape, 3., np.float32) if every is None else every; every[k] = smin(every[k], g, JOIN)
+        e = e-L.lean*np.clip(n, -W, W)*.8; y = ((np.abs(e/W)**RIDGE+(np.abs(n/(W*FLAT))**2+.004)**(RIDGE/2))**(3/RIDGE)+np.abs(l/(W*1.1))**3)**(1/3); g[m] = (y-1)*W*.85; g = g.reshape(X.shape[:3]).astype(np.float32); every = np.full(f.shape, 3., np.float32) if every is None else every; every[k] = smin(every[k], g, JOIN)
     return Field(smin(f, every, .16), F.step, F.lo)

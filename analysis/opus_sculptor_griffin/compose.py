@@ -17,7 +17,7 @@ from planes import along
 from masses import masses_on, shield_on
 from beak import beak_on, corners, hit, LID
 from ears import solid_ear
-from crest import crest as crest_of
+from tent import crest as crest_of
 WALL_BACK, WALL_FRONT = .3, .55
 RIM = [(2000,985,25),(1800,1040,40),(1650,1160,35),(1410,1450,15),(1480,1680,20),(1560,1880,35),(1700,2060,25),(2000,2130,35),(2300,2000,30),(2650,1700,20),(2700,1500,40),(2600,1250,35),(2500,1050,35),(2350,1000,30)]      # back photo: place on the rim and its thickness there, px
 FOLD = (1540, 1850)      # back photo: the rim's inward fold
