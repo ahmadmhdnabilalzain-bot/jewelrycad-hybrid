@@ -1,7 +1,9 @@
 # piece-3: met446732 (gold kada), then met451447 (granulated armlet)
 
 ## State
-(being worked on)
+- Kada met446732: signed on the tip 8fb94fed, both weights castable, nothing failing: 55.62 g and 44.43 g, shape 5da1f71c32f63aa1. Thinnest place .41 mm (was .07): 132 bars between openings, no blade. Opens to 90 degrees, pin holds. Sheet: agent/pieces/met446732/sheet.jpg. Not proven: likeness (readers).
+- Kada, open for the lead: `worn.py` fails its limit; the heads swing under a loose wrist, as the original's must.
+- Armlet met451447: NOT SIGNED. STATE_ARMLET
 
 ## Tool, check and pool faults
 1. A wrong count passes: the kada had 10 openings round its tube, the photo has 9 (phase fit over 47 and 91 mm of hoop); sign-off and 3 of 3 readers passed it. The sign-off only says "holes were not checked against a photo". Nothing compares the count or phase of a repeating pattern with the photo.
@@ -25,6 +27,10 @@
 19. `preprocess.classical_matte` keeps a contact shadow as part of the piece; `look.outline` refuses a plain photo and wants a cut-out first.
 20. `sign_record` writes standard.log only when a step fails and leaves the old one lying: while a new run goes well, the log still shows the last crash. It should clear it at the start.
 21. The old armlet passed every check with a collar that stopped 0.06 mm short of the hoop on one side (it tilts with the clasp, the hoop does not). Only the machines' detail line showed it, as "0.01 at (29.7, -7.1, 34.5)"; what met there I had to find by cutting sections. A check that shows a section at each refused place would save most of my minutes.
+22. `hollow.drain` also warns on the kada (3653 mm3, "no 2 mm way out"), for it closes the open ends of the two halves against each other. Each half by itself, as it is cast: pass, 0 mm3. Same cause as 14: read each casting alone.
+23. The thin-patch warning gives a count and the one worst place ("148 patches, thinnest 0.07"), so 11 real blades hid among 127 honest bars of 0.42 to 0.50 mm. It should list them by kind (blade, bar, edge) with a section picture: that sorting was all the work. `quick_check` said `thin=[]` on the same piece (its floor is 0.25 mm) while the full analysis found 0.08.
+24. `openings.json` was settled against a shape that build.py then changed at the borders (mine): a repair has to be tested on what is built, not on a copy of its rule.
+25. A sign-off cannot be asked for one check alone: to see the thin places again costs the whole run. I called `castability.thickness_field` and `thin_patches` on a 10 mm ball round the hinge: 40 s in place of 7 minutes. Worth a command.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -44,3 +50,6 @@
 | kada: sign-offs 4 to 6 (one stopped for the clasp, one light refused on one hole, last 22 min clean) | 20:33 | 21:34 |
 | armlet: slit at the front collar found and closed, wear proof of both weights | 20:44 | 21:18 |
 | kada: pictures and opening proof from the signed STL | 21:35 | 21:42 |
+| kada: the lead's three remarks: 11 blades, soft roundels, openings up to the split; photo.yaml | 21:42 | 22:21 |
+| armlet: quick_check of the standard clean (15 min, beside); rim ends and rear socket's blade | 21:42 | 22:18 |
+| kada: merge of the lead's tip, sign-off (22 min), pictures, proofs of both weights | 22:22 | 23:02 |
