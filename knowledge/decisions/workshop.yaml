@@ -271,7 +271,7 @@ decisions:
 
   bangle_inside:
     question: What inside size is a bangle?
-    when: a bangle of any form
+    when: a bangle of any form; the standard sizes in mm of inside diameter
     for: [bracelet.bangle]
     page: 'agent/skills/other_pieces.md'
     answer: "Never build from a letter: measure the hand or wrist. Round: 54 to 76 mm inside (Indian 2-6 is 60.3). Hinged oval short axis 42 to 52 mm, small to medium-large. A tight cuff style adds about 10 mm to the wrist girth"

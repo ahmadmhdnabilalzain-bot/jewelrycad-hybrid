@@ -53,7 +53,7 @@ decisions:
 
   brooch_pin_place:
     question: Where on the back does a brooch pin go, and which way does the catch open?
-    when: any brooch or lapel pin
+    when: any brooch or lapel pin; where the joint and catch go so the pin points the right way
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
     answer: "Joint and catch in the top third seen from behind; for a right handed wearer the joint on the left; the catch opens downward and the stem rests above it. A long narrow brooch carries the pin along its length; an irregular one has the longest stem run at the highest place it fits"

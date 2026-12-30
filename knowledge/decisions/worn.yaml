@@ -367,7 +367,7 @@ decisions:
 
   brooch_pin_fit:
     question: "How is the pin stem of a brooch made, tensioned and fitted?"
-    when: "the stem wire, whether cast or hard drawn, its length past the catch, soldering the joint"
+    when: "the stem wire, whether cast or hard drawn, its length past the catch, soldering the joint; how the pin joint is soldered or attached after casting"
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
     answer: "Never cast. Hard drawn wire (nickel white gold or nickel silver), with a small long taper; as long a stem as the back allows; it rests a little above the catch so it presses up into it (angle the joint or add a stop). Solder joint and catch first, rivet the stem in last and cut it flush with the catch"
@@ -422,7 +422,7 @@ decisions:
 
   bangle_hollow_build:
     question: "How is a hollow hinged bangle built and cleaned out, and how thin is its wall?"
-    when: "a hollow bangle or kada, its wall, vent and catch"
+    when: "a hollow bangle or kada, its wall, vent and catch; how thin the wall may be"
     for: [bracelet.bangle]
     page: 'agent/skills/wearing.md#Bangles and bracelets'
     answer: "Shape the whole band first, then cut in the hinge and the box tongue, and cut a vent so nothing is sealed. A bought or stamped hollow one has metal near 0.5 mm: it dents easily and takes only low temperature solder, so say so or make it heavier"
