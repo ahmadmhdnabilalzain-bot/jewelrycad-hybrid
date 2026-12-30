@@ -21,7 +21,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 import export
 import seats
 from bench import camera, checklist, claws, look, rods, solids, versions, wires
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from bench.sizes import size
 from cad import heads
 from final_check import ReadStones
@@ -188,6 +188,8 @@ def poses() -> tuple:
 
 
 def build(photo, light: bool = False) -> Piece:
+    own_photo(photo, '846x846:0000000000000000101016281b8b0b0b'
+                   '2a19161304070005000000000000000000000000000000004020e1c0e074f470d466e06c307800380000000000000000')
     cam = camera.Camera(np.eye(3), LENS, FOCAL, PHOTO_PX / 2, PHOTO_PX / 2, PHOTO_PX, PHOTO_PX)
     move = [(-PAIR_STEP / 2, 0, 0), (PAIR_STEP / 2, 0, 0)]       # a stud is its own mirror image
     # joined as solids: a mesh put together afterwards loses the record of its seats, and the stones cannot be signed
