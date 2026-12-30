@@ -626,7 +626,7 @@ def test_a_rings_head_stands_where_its_girdle_was_traced_and_reaches_the_band():
 
 
 def test_a_ring_with_a_head_builds_its_stone_and_one_body():
-    import test_camera
+    from bench import test_camera
     bore, width, thick, dist = 17.0, 2.6, 1.6, 250
     mask, true, foot, top = test_camera.drawn_band(bore, width, thick, 0.0, dist)
     r_top = bore / 2 + thick
