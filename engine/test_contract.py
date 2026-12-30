@@ -545,6 +545,10 @@ walls = next(s for s in steps if "bubblewrap" in s.get("run", ""))
 assert steps.index(walls) < steps.index(longest) and "ENGINE_AGENT_BUILD == 'on'" in walls["if"], walls
 from jeweller import workshop  # noqa: E402
 assert f'= on ]; then ulimit -v {workshop.MEMORY_GB * 2**20};' in longest["run"], longest["run"]
+# and the sandbox is tried, with Blender, under that limit, after it is installed and before the paid stage
+tried = next(s for s in steps if "-m jeweller.workshop blender" in s.get("run", ""))
+assert steps.index(walls) < steps.index(tried) < steps.index(longest) and tried["if"] == walls["if"], tried
+assert f'ulimit -v {workshop.MEMORY_GB * 2**20}' in tried["run"], tried["run"]
 
 APP.server.shutdown()
 print("test_contract: all checks passed")
