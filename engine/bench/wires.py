@@ -402,14 +402,9 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         pieces = [q for q in pool.map(work, sorted(blocks.items())) if q is not None]
     mesh = _without_pinholes(_joined(pieces))
-    near = partial(_near, blocks=blocks, lo=lo, step=step, paths=paths, base=base, fillet=fillet)
-    held = False
     if any(p.shape < SHAPE for p in paths):          # a crest: its ridge and creases are lines the grid saws
-        was = mesh.vertices.copy()
-        mesh = _mend(mesh, near, step)
-        held = np.ones(len(mesh.vertices), bool)     # what the split of a nick added (at the end) holds too
-        held[:len(was)] = (mesh.vertices[:len(was)] != was).any(1)      # on the crease now, not on the field
-    mesh = facets.even(mesh, _Skin(near, step), held, rounds=2)
+        mesh = _mend(mesh, partial(_near, blocks=blocks, lo=lo, step=step, paths=paths, base=base, fillet=fillet), step)
+    # The skin evening (facets.even with _Skin) is held back: it turns bench/test_camera red until fit_ring is mended.
     return one_body(mesh, [w.name for w in wires])
 
 
