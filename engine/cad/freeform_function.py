@@ -67,7 +67,7 @@ def apply(body: m3d.Manifold, request: Request) -> tuple[m3d.Manifold, list[Ston
     for i, pad in enumerate(request.pads):
         body = _whole(_pad(body, pad, f"pad_{i}", elements), n, f"pad_{i}")
     if request.finger_hole:
-        body = _whole(_finger_hole(body, request.finger_hole, elements), n, "finger_hole")
+        body = _whole(_finger_hole(body, request.finger_hole, elements, request.band_known), n, "finger_hole")
     if request.seats:
         body, stones = _seats(body, request, elements)
         body = _whole(body, n, "seats")
@@ -546,9 +546,10 @@ def _sleeves(sections: dict[int, tuple], extent, outlines, radius: float) -> lis
 
 
 def _band_filled(body, hole, band: float,
-                 floor: float | None = None) -> tuple[m3d.Manifold, m3d.Manifold, np.ndarray, list, int]:
+                 floor: float | None = None, known: tuple | None = None) -> tuple:
     """(body, the same with its band filled to `band` mm around the hole, the band's axial extent per sector, its
     openings per sector, the sectors filled, the sketch's breaks per sector), both in the bore's frame (axis z). No bore is cut.
+    `known`: (extent, openings, breaks) of an earlier reading of this band, used instead of reading it anew.
     `floor`: sectors are filled only within BAND_SMOOTH of one that holds less than this (default: every one under
     `band`), so a band that is nowhere under its floor stays as the sketch has it."""
     radius = hole.id_mm / 2
@@ -570,7 +571,10 @@ def _band_filled(body, hole, band: float,
                 for i, o in enumerate(outlines)]
     outlines = [None if o is None or not len(o) else o for o in outlines]
     step = 2 * math.pi / BAND_SECTORS
-    slots = _open_slots(local, breaks, extent, radius, band, far)
+    if known is None:
+        slots = _open_slots(local, breaks, extent, radius, band, far)
+    else:
+        extent, slots, breaks = known
     reaches: dict[int, float] = {}
     head = _under_head(frame)
     def short(of: float) -> np.ndarray:
@@ -604,8 +608,10 @@ def fill_band(body: m3d.Manifold, hole) -> tuple[m3d.Manifold, dict]:
     """The body with the metal its finger band needs, BAND_MARGIN_MM to spare, and no bore yet: what the surface
     step is fitted to, so that the fill's outside and its joint with the body are smoothed with the rest. `apply`
     then cuts the exact bore."""
-    local, filled, _, _, sectors, _ = _band_filled(body, hole, hole.min_band_mm + BAND_MARGIN_MM, floor=hole.min_band_mm)
-    info = {"sectors_filled": sectors, "added_mm3": round(filled.volume() - local.volume(), 3)}
+    local, filled, extent, slots, sectors, breaks = _band_filled(body, hole, hole.min_band_mm + BAND_MARGIN_MM,
+                                                                floor=hole.min_band_mm)
+    info = {"sectors_filled": sectors, "added_mm3": round(filled.volume() - local.volume(), 3),
+            "known": (extent, slots, breaks)}                          # for `apply`: the band is read once
     return filled.transform(S.frame_at(hole.centre, hole.axis)[:3]), info
 
 
@@ -675,10 +681,12 @@ def exact_shank(body: m3d.Manifold, hole, width: float | None = None, thickness:
     return joined.transform(frame[:3])
 
 
-def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
+def _finger_hole(body, hole, elements: list, known: tuple | None = None) -> m3d.Manifold:
+    """The exact bore. `known`: `fill_band`'s reading of the band (its width and openings on the sketch). The fitted
+    surface narrows an opening; read anew, it passed for a thin band and was bridged (rg168, N4, rg173)."""
     radius, band = hole.id_mm / 2, hole.min_band_mm
     frame = S.frame_at(hole.centre, hole.axis)
-    local, filled, extent, slots, sectors, breaks = _band_filled(body, hole, band)
+    local, filled, extent, slots, sectors, breaks = _band_filled(body, hole, band, known=known)
     bb = np.asarray(local.bounding_box(), float)
     far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
     step = 2 * math.pi / BAND_SECTORS

@@ -214,6 +214,28 @@ def test_what_stands_beside_the_band_does_not_pull_the_fill_out_to_it():
     assert spans[0][1] <= hole.id_mm / 2 + hole.min_band_mm + F.BAND_MARGIN_MM + 0.05, spans
 
 
+def test_the_cut_of_the_hole_keeps_the_openings_the_first_reading_found():
+    """rg168, N4, rg173: the surface fit narrows an opening under the 0.4 mm the reading knows; a second reading of the
+    fitted body took it for a thin band and bridged it with a wedge the sketch never had. The band is read once."""
+    hole = FingerHole(17.35)
+    r = hole.id_mm / 2
+
+    def split(gap: float):
+        def ring(r0, r1, z0, z1):
+            both = m3d.CrossSection.circle(r1, 360) - m3d.CrossSection.circle(r0, 360)
+            return both.extrude(z1 - z0).translate((0, 0, z0))
+        arm = m3d.Manifold.cube((2 * r + 6, 2 * r + 6, gap), True)        # two arms, open all round
+        return (ring(r, r + 1.4, -2.0, 2.0) - arm).rotate((90, 0, 0))
+
+    sketch, fitted = split(0.7), split(0.34)
+    _, info = F.fill_band(sketch, hole)
+    assert info["sectors_filled"] == 0 and any(info["known"][1]), "the reading sees the opening"
+    again, once = [], []
+    F._finger_hole(fitted, hole, again)                      # read anew: the narrowed opening is bridged
+    F._finger_hole(fitted, hole, once, info["known"])
+    assert again[0]["added_mm3"] > 0.5 and once[0]["added_mm3"] < 1e-3, (again, once)
+
+
 def test_the_fill_runs_on_past_the_place_that_is_under_the_floor():
     """rg154: filling only the sectors under 1.0 left steps beside them; their neighbours get the margin too."""
     hole = FingerHole(17.35)

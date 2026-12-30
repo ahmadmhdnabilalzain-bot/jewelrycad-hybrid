@@ -178,6 +178,7 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
     if request.finger_hole is not None:
         before = SF._manifold_of(volume)
         solid, info = FN.fill_band(before, request.finger_hole)
+        request = replace(request, band_known=info.pop("known"))
         if info["sectors_filled"]:
             band = _engine("seats").manifold_to_trimesh(solid - before)
             degrees = info["sectors_filled"] * 360 / FN.BAND_SECTORS
