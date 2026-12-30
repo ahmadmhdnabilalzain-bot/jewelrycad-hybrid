@@ -525,7 +525,8 @@ def beads_of(stones: list, beads: list) -> str:
 
 def doubt_the_finder(parts: list, px_per_mm: float) -> None:
     """Stones the finder read smaller than anyone sets by hand are not placed: it has cut stones that stand half behind
-    beads into pieces, or read beads or glints. Stones marked in elements.yaml stand as marked."""
+    beads into pieces, or read beads or glints. Stones marked in elements.yaml stand as marked. Only a part flagged `found`
+    is doubted: the draft no longer calls the finder, so none is today (a mark on the photo is a person's, not the finder's)."""
     for p in parts:
         seen = p['args'].get('stones') if p.get('found') else None
         if seen and (mm := float(np.median([d for _, _, d in seen])) / px_per_mm) < HAND_SET_MIN_MM:
@@ -763,7 +764,6 @@ def _parts_of(spec: dict, cut: Image.Image, px_per_mm: float, on_plane) -> list[
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why
-            part['found'] = True
             if got.doubt:
                 part['doubt'], part['buy'] = got.doubt, got.buy
             if got.ask:

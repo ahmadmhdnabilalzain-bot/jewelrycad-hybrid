@@ -572,6 +572,17 @@ def test_stones_the_finder_reads_too_small_to_set_are_not_placed_and_are_asked_t
     assert 'beads' in parts[0]['read'] and len(parts[1]['args']['stones']) == 1 and len(parts[2]['args']['stones']) == 2
 
 
+def test_small_stones_marked_on_the_photo_are_never_taken_for_the_finders():
+    """The finder is no longer called, so every read stone was marked by hand and none is dropped as doubtful. A small one is
+    raised to the smallest sold size, 0.8 mm, and its width rounded to 0.1 px can then read a hair under it."""
+    spec = {'elements': [{'name': 'field', 'shape': 'stones', 'points': [[100, 100], [300, 100], [300, 300], [100, 300]],
+                          'marked': [[[x, 200], [x + 10, 200]] for x in (180, 200, 220)]}]}
+    cut = Image.new('RGBA', (400, 400), (200, 200, 200, 255))
+    parts = start._parts_of(spec, cut, 17.53, lambda px: px)          # 0.8 mm is 14.02 px here, kept as 14.0
+    start.doubt_the_finder(parts, 17.53)
+    assert len(parts[0]['args']['stones']) == 3 and 'doubtful' not in parts[0]['read'], parts[0]
+
+
 def test_start_seats_nothing_from_a_doubtful_reading():
     found = stones_on_photo.find_stones
     stones_on_photo.find_stones = lambda photo, points: SimpleNamespace(pixels=[(280, 190), (300, 190), (320, 190)], seen_px=[8, 8, 8], why='x', doubt='', ask='')
