@@ -43,6 +43,10 @@ Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `fo
 - A hole seen from two sides: fit its axis as well as its place. The ram's opening went from .18 to .03 mm.
 - Where two parts were soldered do not pile up blocks: let a ball roll round the joint and fill what it cannot reach (`Clay.weld`), then cut the bowls. A soft union must not lower the field far from the skin, or the ball fits nowhere and leaves a block. End the fill behind something, never on bare skin.
 - Smooth only the bare mass, before forms are laid on it.
+- Two cuts that meet leave a kink: make one cut whose width and depth change along it (eye into tear). A cut beside a ball must lie on the ball, or a thin rough sliver stays between them.
+- A blur shrinks a form (a horn tip lost .8 mm). To take out wrinkles only, blur twice against itself, 2G - GG (`Clay.soften`), before the form is laid.
+- An animal's ear is a pointed leaf, not a spoon: V fold at the head, upper edge overhanging, lower edge thin, tip filed in small flats (`Clay.bowl`, `Clay.facet`).
+- Smooth an edge last, after every place traced in a photo has been hit. Then compare the widths again: the cobra's hood had lost .4 mm unseen.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth

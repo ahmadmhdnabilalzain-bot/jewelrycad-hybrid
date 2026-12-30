@@ -1,8 +1,8 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
-State: masses in clay, ninth round: the ten points of the two judges are worked, not yet judged again. No ribs, no rungs, no scratches, no metal.
+State: masses in clay, tenth round: the two judges' list on ebc70ef8 is worked, not yet judged again. No ribs, no rungs, no scratches; metal only tried (`metal.py`), not signed off.
 Sheets, photo beside clay in all four views and before/after: `analysis/night/ram/`.
-Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 35.7. Only W sets the scale; H and D depend on how the museum held the piece.
+Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W sets the scale; H and D depend on how the museum held the piece.
 
 ## Pictures
 `clay_front.jpg`, `clay_left_profile.jpg`, `clay_right_profile.jpg`, `clay_three_quarter.jpg`: photo beside clay, same camera, 3012 px.
@@ -11,18 +11,18 @@ Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 35.7. Only W set
 ## Outline miss, mm (photo to clay and back, openings included, places touched by the stand and one named shadow left out)
 | view | median | 90 % under | worst |
 |---|---|---|---|
-| front | 0.08 | 0.31 | 2.67 |
-| left profile | 0.05 | 0.14 | 0.84 |
-| right profile | 0.09 | 0.28 | 0.55 |
-| three-quarter | 0.10 | 0.28 | 0.52 |
+| front | 0.08 | 0.36 | 2.76 |
+| left profile | 0.05 | 0.15 | 0.84 |
+| right profile | 0.09 | 0.27 | 0.55 |
+| three-quarter | 0.10 | 0.29 | 3.52 |
 
-Before this round: .08/.30/2.70, .05/.19/.41, .11/.35/.58, .09/.28/.74.
+Before this round: .08/.31/2.67, .05/.14/.84, .09/.28/.55, .10/.28/.52. The 3.52 is a pinhole between horn and ear that the photo shows too, but the traced outline does not.
 
 The cameras now come from 32 marks alone; no outline took part. (Before, they were settled on the clay's own outline, which made the
 right profile look better, 0.08, than it was.) The clay itself was shaped to these photos, so the table shows fit, not proof.
 The worst misses are at the small openings between horn, ear and head.
 Not proven: the lower edge of the +x horn's upper arm beside the front opening. The photo's outline there follows a dark shadow, not the gold, so
-that stretch is left out by name (`SHADOW` in `traces.py`). Without the mask `checks/judge_lines.txt` would read 1.09 mm there instead of 0.31;
+that stretch is left out by name (`SHADOW` in `traces.py`). Without the mask `checks/judge_lines.txt` would read 1.09 mm there instead of 0.32;
 the clay did not get better at that place, it is only no longer judged.
 `before_after.jpg`: photo, the round before, this round, for the forms changed.
 
@@ -34,7 +34,7 @@ the clay did not get better at that place, it is only no longer judged.
 - Three cobra grooves kept out of the fit: sight lines meet within 0.04, 0.09, 0.14 mm.
 - Outlines, now unused, would turn the left camera 0.7 degrees and the right one 0.6 to 2.8 (`checks/held_out.txt`). The right camera is the weak one.
 - Size: turned 25 degrees about the ear axis the clay is 42.1 high, 21.1 deep; recorded 42 and 20 (good to about 0.8 mm if taken in inches). First round: 42.2 and 20.2. So depth is now 1.1 mm over.
-- Volume 4.31 cm3; with 65 g recorded that is 15.1 g/cm3, what gold with a good share of silver would weigh. The alloy is not recorded here,
+- Volume 4.30 cm3; with 65 g recorded that is 15.1 g/cm3, what gold with a good share of silver would weigh. The alloy is not recorded here,
   so the weight neither proves nor disproves the form.
 - The cameras are fixed from here on; `cams.json` is not to be refitted.
 

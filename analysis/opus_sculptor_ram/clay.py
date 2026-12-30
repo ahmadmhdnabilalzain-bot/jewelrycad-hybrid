@@ -236,6 +236,15 @@ class Clay:
         w = w * w * (3 - 2 * w)
         s.f[cut] += (w * (gaussian_filter(s.f[cut], blur / s.step) - s.f[cut])).astype(F32)
 
+    def soften(s, form, middle, r, blur):
+        """The same on a form that is not laid yet, round one place or many: what lies near it on the piece does not run into it."""
+        cut, d = form
+        g = np.stack(np.meshgrid(*[s.lo[k] + np.arange(cut[k].start, cut[k].start + d.shape[k]) * s.step for k in range(3)], indexing='ij'), -1)
+        w = np.clip(2 - 2 * cKDTree(np.atleast_2d(middle)).query(g.reshape(-1, 3), workers=-1)[0].reshape(d.shape) / r, 0, 1)
+        w = w * w * (3 - 2 * w)
+        even = gaussian_filter(d, blur / s.step)
+        return cut, d + w * (2 * even - gaussian_filter(even, blur / s.step) - d)      # evened twice against itself: the small wrinkles go, the bulk stays
+
     def meet(s, line, wide, even=0):
         """Bring the skin to a line lying near it, fading out over `wide` mm and towards the line's ends. even: mm over which
         the shift is evened, for a line with a corner in it."""

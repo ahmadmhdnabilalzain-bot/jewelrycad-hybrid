@@ -1,22 +1,22 @@
 - horn, lower outer edge                     F  median 0.08  worst 0.40
 - horn, lower outer edge                     R  median 0.08  worst 0.55
 - horn, upper arm                            F  median 0.03  worst 0.40
-- horn, upper arm                            R  median 0.10  worst 0.22
-- horn, tip                                  F  median 0.08  worst 0.19
-- horn, tip                                  R  median 0.10  worst 0.29
-- horn, tip                                  Q  median 0.03  worst 0.11
-+ horn, upper arm                            F  median 0.08  worst 0.31
+- horn, upper arm                            R  median 0.10  worst 0.17
+- horn, tip                                  F  median 0.16  worst 0.24
+- horn, tip                                  R  median 0.10  worst 0.26
+- horn, tip                                  Q  median 0.02  worst 0.11
++ horn, upper arm                            F  median 0.08  worst 0.32
 + horn, outer edge                           L  median 0.10  worst 0.26
-+ horn, tip                                  F  median 0.14  worst 0.36
-ring, back edge                              L  median 0.03  worst 0.11
-ring, back edge                              R  median 0.08  worst 0.20
++ horn, tip                                  F  median 0.19  worst 0.47
+ring, back edge                              L  median 0.02  worst 0.09
+ring, back edge                              R  median 0.05  worst 0.17
 disc, height at its middle (first is the top) L  photo 4.28  clay 4.06; edges off by +0.12 and -0.10
 disc, height at its middle                   F  photo 1.41  clay 1.35; edges off by +0.05 and +0.00
-hood, width at row 300                       F  photo 5.52  clay 5.46; edges off by +0.05 and +0.00
-hood, width at row 340                       F  photo 6.21  clay 6.10; edges off by +0.05 and -0.05
-hood, width at row 380                       F  photo 5.89  clay 5.62; edges off by +0.16 and -0.11
+hood, width at row 300                       F  photo 5.52  clay 5.38; edges off by +0.08 and -0.05
+hood, width at row 340                       F  photo 6.21  clay 6.07; edges off by +0.05 and -0.08
+hood, width at row 380                       F  photo 5.89  clay 5.68; edges off by +0.11 and -0.11
 chin tab                                     L  median 0.07  worst 0.14
 chin tab                                     F  median 0.03  worst 0.11
 brow, widest on the - side: photo x -7.1 at row 738; clay x -7.03 at row 713 (-0.66 mm down)
-brow edge above the eye, + x on the clay [6.94 6.96 6.74] ; from photo pairs 6.8 6.9 6.9
-brow edge above the eye, - x on the clay [-6.85 -6.61 -6.26] ; from photo pairs -7.1 -6.7 -6.3
+brow edge above the eye, + x on the clay [6.94 6.96 6.67] ; from photo pairs 6.8 6.9 6.9
+brow edge above the eye, - x on the clay [-6.78 -6.44 -6.24] ; from photo pairs -7.1 -6.7 -6.3

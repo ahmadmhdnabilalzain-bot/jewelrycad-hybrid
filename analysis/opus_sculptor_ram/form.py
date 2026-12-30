@@ -101,7 +101,7 @@ BROW = {-1: ('R', [(700, 744), (730, 757), (762, 766)], [(440, 750), (462, 755),
 # the eye: a ball grown out of the cheek, one cut from its back corner along under the brow, round the front corner and on as the tear; below it only a fine line.
 # View, side, the ball's front and back corner, half height, the cut, the line below
 EYE = {'L': (1, [(503, 840), (630, 804)], 1.07, [(630, 795), (603, 778), (562, 778), (527, 791), (505, 811), (491, 834), (478, 854), (462, 872), (444, 890), (424, 910)], [(630, 792), (633, 822), (610, 856), (570, 876), (530, 872), (498, 842)]),
-       'R': (-1, [(832, 811), (712, 803)], .82, [(709, 797), (724, 779), (756, 771), (796, 772), (823, 784), (839, 802), (854, 815), (870, 830), (889, 851), (909, 876)], [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
+       'R': (-1, [(832, 811), (712, 803)], .82, [(709, 800), (724, 784), (756, 777), (796, 778), (822, 788), (838, 804), (854, 815), (870, 830), (889, 851), (909, 876)], [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
 
 
 BROW_DEEP = {-1: ([0, .25, .5, .42, .16, 0, 0], [.2, .25, .3, .5, 1.2, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it: firm over the eye to its corner, then running out
@@ -138,7 +138,7 @@ def face(c):
 # inner end; the open pits at their tops from the two profiles; the one mouth line from corner to corner.
 CHANNEL = {1: [(828, 1168), (818, 1198), (802, 1230), (781, 1258), (758, 1281), (736, 1301)], -1: [(590, 1182), (593, 1207), (606, 1236), (630, 1264), (660, 1284), (692, 1301)]}
 PIT = {1: ('L', (88, 1152)), -1: ('R', (1189, 1130))}                       # the round head of the comma
-MOUTH = [('L', [(130, 1254), (106, 1270), (82, 1290)]), ('F', [(812, 1324), (780, 1337), (742, 1345), (705, 1348), (668, 1343), (642, 1333)]), ('R', [(1202, 1246), (1186, 1239), (1170, 1231)])]
+MOUTH = [('L', [(130, 1254), (106, 1271)]), ('F', [(780, 1337), (742, 1345), (705, 1348), (668, 1343), (642, 1333)]), ('R', [(1202, 1246), (1186, 1239), (1170, 1231)])]
 
 
 def run(p, n, many=60, even=3):
@@ -162,23 +162,27 @@ def muzzle(c):
     rise = c.f - before
     c.f = (c.f + w * (gaussian_filter(rise, .8 / c.step) - rise)).astype(np.float32)
     lip = run(*at(c, 'F', [(778, 1344), (745, 1353), (705, 1356), (668, 1353), (640, 1344)]))
-    c.add(c.strip((lip[0] - lip[1] * .62)[::6], lip[1][::6], [.3, .5, .65, .7, .7, .7, .7, .65, .5, .3], [.3, .5, .6, .62, .62, .62, .62, .6, .5, .3]), .5)     # a full lower lip
+    c.add(c.strip((lip[0] - lip[1] * .5)[::6], lip[1][::6], [.3, .5, .65, .7, .7, .7, .7, .65, .5, .3], [.3, .5, .6, .62, .62, .62, .62, .6, .5, .3]), .5)     # a full lower lip
     for k, px in CHANNEL.items():
         p, n, t = run(*at(c, 'F', px))
         out = np.cross(np.gradient(p, axis=0), n)
         out *= np.sign((out @ [k, 0, -.3]).sum()) / np.linalg.norm(out, axis=1, keepdims=True)
-        deep = np.interp(t, [0, .3, .6, .85, 1], [.3, .45, .42, .2, 0]) * (1 if k > 0 else .6)      # the three-quarter outline holds the -x wing fuller
+        deep = np.interp(t, [0, .3, .6, .8, .94, 1], [.3, .45, .36, .1, 0, 0]) * (1 if k > 0 else .6)      # the three-quarter outline holds the -x wing fuller
         c.crease(p, out, deep, np.interp(t, [0, 1], [1., .8]), np.interp(t, [0, 1], [2.6, 1.6]) * (1 if k > 0 else .7))
         a, b = at(c, 'F', px[1:]), at(c, PIT[k][0], [PIT[k][1]])          # one comma: a round head, a narrow tail with round walls
         p, n, t = run(np.vstack([b[0], a[0]]), np.vstack([b[1], a[1]]), 60, 3)
-        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.24, .4, .25, .18, .04]), np.interp(t[::4], [0, .1, .32, .7, 1], [.5, .8, .52, .34, .04])), .14)
-    p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 4)
-    c.cut(c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.1, .24, .13, .13, .22, .08]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.06, .24, .05, .05, .24, .05])), .1)
+        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.16, .31, .24, .18, .04]), np.interp(t[::4], [0, .1, .32, .7, 1], [.5, .8, .52, .34, .04])), .14)
+    p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 7)
+    place_, d = c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.12, .26, .17, .17, .24, .1]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.1, .3, .12, .1, .28, .08]))
+    c.cut((place_, gaussian_filter(d, .09 / c.step)), .1)
+    c.iron(at(c, 'F', [(713, 1296)])[0][0], 1.5, .35)            # the two slots run out before the nose's outline
     # the tab under the chin: a flat plate slanting down and back, wider where it grows out of the chin
     side = place.on('L', [(140, 1318), (160, 1350), (186, 1375), (208, 1387), (236, 1389), (262, 1376), (284, 1356), (302, 1332), (300, 1290), (220, 1275), (150, 1290)], 0, .7)[:, 1:]
     x = place.on('F', [(662, 1386), (756, 1386)], 2, side[3, 1])[:, 0]
     wider = lambda y: .45 * np.clip((y - side[3, 0]) / 1.4, 0, 1.3) ** 1.5
     c.add(c.plate(side, lambda y, z, inside: (x[0] - wider(y), x[1] + wider(y)), .3), .35)
+    for q in at(c, 'L', [(236, 1331), (262, 1334)])[0]:
+        c.iron(q, 1.3, .4)
 
 
 # ears: across the front photo (px): top and bottom edge there, front and back edge in the profile; then the mouth of the bowl in the front photo, its upper edge
@@ -205,11 +209,12 @@ def openings(c):
 def solder(c):
     """Where the goldsmith's solder shows full: between hood and left horn."""
     c.add(c.strip([(-2.0, 5.5, -2.0), (-3.4, 5.5, -2.9), (-4.9, 4.9, -3.9)], (0, 1, 0), .8, .8), .5)
+    c.weld(at(c, 'F', [(608, 518)])[0][0] + (0, 0, .3), (1.4, 1.5, 1.5), .9, .6)          # and no pocket between it and the foot
 
 
 def ears(c):
     """A solid round cone out of the side of the head, cut off blunt; its front is one bowl, deepest right under the roll, steep at the head, running out to a lower rim."""
-    c.add(c.egg((4.5, -1.2, -7.2), (2.1, 1.7, 2.2), (1, 0, 0), (0, 1, 0)), .6)          # GUESSED: the temple behind the wire, full enough to leave only a pinhole
+    c.add(c.egg((4.35, -1.2, -6.5), (2.0, 1.65, 1.6), (1, 0, 0), (0, 1, 0)), 1.)          # GUESSED: the temple behind the wire, full enough to leave only a pinhole
     # behind and under the ears solder and gold close the gap to the horn, one full block; only next to the head it stays open
     for web, fillet in (([(12.2, 1.2, -7.0), (12.5, -1, -7.0), (12.1, -3.7, -7.0)], [(8.6, .5, -5.3), (10, .6, -5.7), (11.9, .8, -6.4)]),
                       ([(-12.7, 1.2, -5.3), (-12.6, -1, -5.4), (-11.4, -3.9, -5.0)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)])):
@@ -301,7 +306,7 @@ def horn(c, sign):
     oval = lambda C, S: np.hypot(np.where(C > 0, w[:, :1], w[:, 1:2]) * C, np.where(S > 0, w[:, 2:3], w[:, 3:4]) * S)
     reach = oval(C, S)
     less = gaussian_filter1d(fine(less), 60, axis=0, mode='nearest')                                       # squarer on the outside than an oval, as much as the photos ask
-    less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 3.5, 6], [.85, .62, .2, 0]) * (sign == '+')
+    less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 3.5, 6, 9], [.85, .72, .42, .15, 0]) * (sign == '+')
     for k in (0, 1):
         reach = reach - less[:, k:k + 1] * np.exp(-(np.arccos(np.clip(less[:, k + 2:k + 3] * C + less[:, k + 4:k + 5] * S, -1, 1)) / .5) ** 2)
     # ... and along the lower arm a full round corner below on the inside, where only the front photo sees it, at the tip: out to the edges the photos show
@@ -321,18 +326,26 @@ def horn(c, sign):
     for q in edge:
         o = q[j] - line[j]
         q[:j] = line[:j] + n1[:j] * (o @ n1[j]) + n2[:j] * (o @ n2[j])
-    start = f[j] - 5.
-    there = np.interp(f, [start, start + 5.5], [0, 1])
+    start = f[j] - 8.
+    there = np.interp(f, [start, start + 8.5], [0, 1])
     step = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
     deep = lambda s, mm: .14 + .16 * step(mm / 1.2) * np.clip(1 - s, 0, 1) ** .8
-    form = c.swept(line, n1, n2, reach, (*edge, there, deep), end=.8, run_out=1.6)
+    form = c.swept(line, n1, n2, reach, (*edge, there, deep), end=.8, run_out=4.5)
+    form = c.soften(form, line[-1] - d[-1] * .8, 4.2 if sign == '+' else 3.2, .6 if sign == '+' else .4)            # the tip is one round end: no edge of the section runs over it
+    form = c.soften(form, (edge[0][j] + edge[1][j]) / 2, 4., .35)       # and the plain face begins without a shoulder
+    k = np.flatnonzero(f > f[-1] - 15)[::60]
+    form = c.soften(form, line[k] - np.array([0, .3, 1]) * 1.5, 1.9, .5)            # its back, which no photo shows, is one plain round
     border = np.array(START[sign], float)
     border = CubicSpline(np.arange(6), border)(np.linspace(0, 5, 60))
     c.add(c.behind(form, border, d[np.linalg.norm(line - border.mean(0), axis=1).argmin()], 2.), .35)
     border = border[::10]
-    if sign == '-':
-        for q in c.onto(border)[0]:
-            c.iron(q, 1.5, .4)                       # no wall where the horn begins
+    for q in c.onto(border)[0]:
+        c.iron(q, 1.5, .4)                           # no wall where the horn begins
+    for q in c.onto(border[[0, 0, -1, -1]])[0]:
+        c.iron(q, 2., .5)                            # and no spur at its two corners
+    if sign == '+':
+        for q in at(c, 'Q', [(918, 856), (930, 846), (945, 842)])[0]:
+            c.iron(q, 1.7, .25)                      # its upper outline rises from the solder without a nick
     c.score(c.onto(border)[0], .12, .13)                 # skull and horn part at a fine line
 
 
@@ -345,7 +358,7 @@ BACK = [(16.0, -7.6), (15.7, -9.2), (15.0, -10.55), (13.95, -10.55), (13.2, -10.
         (11.76, -12.62), (11.35, -13.88), (10.65, -15.03), (9.62, -15.91), (8.42, -16.53), (7.13, -16.92), (5.79, -17.07), (4.44, -16.93), (3.16, -16.48), (2.0, -15.78), (.98, -14.88), (.08, -13.82), (-.68, -12.64),
         (-1.24, -11.35), (-1.55, -9.9), (-1.2, -8.2), (0, -6), (1.8, -2.5), (2.6, .5)]
 # the hood from the front: y, middle, half width
-HOOD = [(4, 0, 1.6), (5.4, -.03, 1.62), (6.06, -.05, 1.74), (6.6, -.1, 1.8), (7.7, -.24, 2.08), (8.8, -.5, 2.82), (9.6, -.65, 3.27), (10.5, -.76, 3.39), (11.2, -.77, 3.08), (11.9, -.76, 2.68), (13.1, -.66, 2.36), (14.2, -.7, 2.3), (15.8, -.7, 2.2), (16.6, -.75, 1.8)]
+HOOD = [(4, 0, 1.6), (5.4, -.03, 1.62), (6.06, -.05, 1.74), (6.6, -.1, 1.8), (7.7, -.24, 2.08), (8.8, -.5, 2.98), (9.6, -.65, 3.55), (10.5, -.76, 3.64), (11.2, -.77, 3.2), (11.9, -.76, 2.68), (13.1, -.66, 2.36), (14.2, -.7, 2.3), (15.8, -.7, 2.2), (16.6, -.75, 1.8)]
 
 
 def ring(c):
@@ -361,14 +374,16 @@ def ring(c):
         sag = np.interp(y, [5.8, 7, 9, 11, 12.5, 14], [.12, .3, .55, .55, .35, .3])      # the hood is a shallow arc: its middle stands before its edges
         dip = .25 * neck * np.exp(-((behind - 1.9) / .8) ** 2) * np.clip((15.2 - y) / .8, 0, 1)      # the stem under the disc is hollowed at both sides
         lo, hi = lo + dip, hi - dip
-        t = np.clip(1 - np.maximum(behind - sag - .15, 0) / (4.2 - 2. * neck), 0, 1) ** 1.8         # full width at the hood's edge, flowing back into the web
+        t = np.clip(1 - np.maximum(behind - sag - .32, 0) / (4.2 - 2. * neck), 0, 1) ** 1.8         # full width at the hood's edge, flowing back into the web
         throat = .45 * np.clip(1 - behind / 1.3, 0, 1) ** 2 * np.clip((y - 12.2) / .7, 0, 1)        # round at the front of the neck
         throat = np.maximum(throat, half * (1 - np.sqrt(np.clip((behind + .02) / sag, 0, 1))))
         return lo + (middle - half - lo) * t + throat, hi + (middle + half - hi) * t - throat
     body = c.plate(FRONT + BACK, faces, .12)
+    body = body[0], gaussian_filter(body[1], .19 / c.step)            # the thin edge of the hood runs clean over the grid
     y = c.lo[1] + c.step * np.arange(c.f.shape[1])[body[0][1]]
     c.add(body, np.interp(y, [6, 8], [.1, .3])[None, :, None])
     c.iron((-.7, 12.1, -7.7), 2., .35)                       # the throat turns into the hood in one roll
+    c.weld((-.95, -1.4, -10.2), (2.6, 1.6, 2.4), 1.2)         # the loop runs into the nape in a fillet
 
 
 def hole(c):
@@ -408,11 +423,23 @@ def cobra(c):
 
 def edges(c):
     """The hood's edge climbs as a cord to the eye; its foot is a thick round lip on the forehead."""
+    for v, px in (('L', [(1058, 280), (1050, 250), (1040, 215), (1030, 182), (1030, 150)]), ('R', [(312, 320), (322, 285), (333, 245), (334, 215), (328, 190)])):
+        for q in run(*at(c, v, px), 14, 1)[0]:
+            c.iron(q, 1.1, .2)                      # the cord is the one edge there
     for v, px in (('L', [(1086, 318), (1092, 288), (1089, 250), (1072, 214), (1054, 188), (1040, 160), (1030, 128)]), ('R', [(301, 330), (293, 300), (292, 272), (298, 242), (311, 210), (325, 178), (332, 152)])):
         p, n, t = run(*at(c, v, px), 40, 3)
         c.add(c.strip((p + n * .02)[::3], n[::3], np.interp(t[::3], [0, .3, 1], [.08, .19, .1]), np.interp(t[::3], [0, .3, 1], [.02, .19, .04])), .2)
     p, n, t = run(*at(c, 'F', [(609, 526), (645, 530), (685, 531), (722, 529), (749, 524)]), 40, 3)
-    c.add(c.strip(p[::3], n[::3], .36, np.interp(t[::3], [0, .15, .85, 1], [.24, .4, .4, .24])), .45)
+    c.add(c.strip((p - n * .3)[::3], n[::3], .4, np.interp(t[::3], [0, .15, .85, 1], [.24, .4, .4, .24])), .45)
+    # the forehead ends at a cross edge from horn to horn, a narrow band behind it runs up to the foot
+    p, n, t = run(*at(c, 'F', [(566, 549), (610, 551), (685, 553), (760, 551), (812, 547)]), 40, 3)
+    c.fall(p, np.tile([0, .5, -.85], (len(p), 1)), n, .13 * np.clip(5 * np.minimum(t, 1 - t), 0, 1), .5, .12)
+    y = np.arange(5.4, 12, .25)
+    middle, half = (np.interp(y, [h[0] for h in HOOD], [h[k] for h in HOOD]) for k in (1, 2))
+    z = np.interp(y, *zip(*FRONT)) - np.interp(y, [5.8, 7, 9, 11, 12.5, 14], [.12, .3, .55, .55, .35, .3]) - .15
+    for k in (1, -1):
+        for q in np.stack([middle + k * half, y, z], 1):
+            c.iron(q, .8, .1)                        # the hood's thin edge without the grid's teeth
 
 
 def block(step=.1):
