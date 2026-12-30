@@ -88,6 +88,7 @@ RULES = {
     "pave_gap": 0.05,
     "bead_ratio": _BEAD["value"],  # rg154 rule "beads 0.5 × stone"; 50/51 Ø0.60 on ~1.2 stones
     "bead_d_range": (_BEAD["min_mm"], _BEAD["max_mm"]),
+    "bead_d_min": _BEAD["figurative"]["min_mm"],  # the smallest bead our designers ship, and so the floor
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
     # Figurative/curved pavé on small melee (CONVENTIONS §3 "beads Ø0.35–0.45", a1): measured on a1's crown tiles
@@ -1347,7 +1348,7 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
                cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
                seat_fit: float = 0.0, prong_overhang: float = RULES["cip_prong_overhang"],
                stone_type: str = "diamond", pavilion_deg: float = GEM["pavilion_deg"],
-               crown_deg: float = GEM["crown_deg"]) -> Setting:
+               crown_deg: float = GEM["crown_deg"], bead_d: float | None = None) -> Setting:
     """Fill a surface patch with pavé: a plate (0.40) under the stones, a seat + through-hole per
     stone, shared domed bead pins, and a clearance slab that removes any (melted) metal above the
     plate. layout: 'hex' (3 beads per stone), 'rail' (one row, 4 per stone) or 'auto'. `pitch`
@@ -1355,10 +1356,14 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     of cast in place) in both layouts.
     Holes go through the plate, or 1.25 deep without one (rg154: through a 1.0 band; B C12 pavé
     bands are 0.95–1.2 thick). Cast in place: the seats are the stone bodies + seat_fit, cut after
-    the beads so the beads are notched to the stones."""
+    the beads so the beads are notched to the stones. `bead_d` overrides the bead Ø (a photo with finer
+    beads), never under the smallest bead that casts."""
     if cast_in_place and bead_height < _cip_tip(stone_d, pavilion_deg, prong_overhang):
         raise ValueError(f"bead height {bead_height} cannot close over a {stone_d} girdle")
-    bd = bead_diameter(stone_d)
+    bd = bead_diameter(stone_d) if bead_d is None else float(bead_d)
+    if bead_d is not None and bd < RULES["bead_d_min"]:
+        raise ValueError(f"bead Ø{bd:g} is under {RULES['bead_d_min']:g}, the smallest bead known to cast (resin "
+                         "pattern, 18k/14k; knowledge/decisions/settings.yaml#pave_bead)")
     margin = stone_d / 2
     if layout == "auto":
         layout = "rail" if surface_patch.size_v < (pitch or pave_pitch(stone_d)) * (1 + math.sqrt(3) / 2) else "hex"

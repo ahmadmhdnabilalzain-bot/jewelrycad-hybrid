@@ -139,10 +139,11 @@ decisions:
     when: pave with beads
     for: [pave, shank.pave, head.dome_pave]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
-    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45"
+    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45. Smallest cast bead 0.35 (resin, 18k/14k), only where the photo shows finer beads; 21k 0.50, 22k 0.55"
     grade: A
-    basis: designer files (rg154; 50/51; CONVENTIONS §3)
+    basis: designer files (rg154; 50/51; CONVENTIONS §3); floor = what designers ship (gems_settings VS-22), under Stuller's 0.40
     agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.figurative.min_mm', value: 0.35}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.min_mm', value: 0.43}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.max_mm', value: 0.65}
     supersedes: [PV033, PV034, vs.pave_beads, PV-019, PV-017]
