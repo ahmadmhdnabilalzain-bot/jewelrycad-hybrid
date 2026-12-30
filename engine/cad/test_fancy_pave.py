@@ -35,6 +35,16 @@ def test_grid_holds_and_casts_on_the_exported_ring():
         assert not problems, (shape, L, W, rows, arc, problems[:4])
 
 
+def test_the_edge_is_a_rail_and_not_a_knife():
+    """bench_setting pave.border: 0.45 mm at least. Read just under the rail's top, which it must still be wide at."""
+    for shape, L, W, rows, arc in CASES:
+        ring = FP.build(shape, L, W, 17.3, rows=rows, arc_deg=arc)
+        band = ring.parts[0].shape
+        half = np.abs(band.to_mesh().vert_properties[:, :3][:, 1]).max()
+        floor, top = top_at(band, 0.0), top_at(band, half - 0.1)
+        assert top_at(band, half - 0.26) >= top - 0.01 > floor + 0.05, (shape, "no flat top on the rail")
+
+
 def top_at(shape, y: float) -> float:
     """The band's outer radius at the top of the ring, `y` along the finger."""
     top = []

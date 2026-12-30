@@ -24,7 +24,8 @@ ARC_DEG = (30.0, 200.0)      # about the top; the back stays a sizing segment
 GAP_MM = 0.15                # girdle to girdle, round the finger and across it
 BITE_MM = 0.1                # how far a bead reaches over each corner
 BEAD_MM = (0.45, 0.6)        # the bead's Ø at most: stones up to 2 mm, at 3 mm
-EDGE_MM = 0.25               # the bright-cut edge along each side, level with the girdles
+EDGE_MM = 0.45               # the edge rail along each side, level with the girdles (bench_setting pave.border, PV-001: 0.45-0.6)
+EDGE_LEAN_MM = 0.1           # its inner face leans this far, so the rail keeps a flat top and no knife edge
 
 
 def bead_d(side: float) -> float:
@@ -103,7 +104,9 @@ def build(shape: str, L: float, W: float, id_mm: float, rows: int = 2, arc_deg: 
     body = m3d.CrossSection.square((under, 2 * half), True).offset(-0.1, m3d.JoinType.Round).offset(
         0.1, m3d.JoinType.Round, 2.0, 32).translate((r_in + under / 2, 0))
     edges = [m3d.CrossSection([[(r_in + under - 0.15, k * half), (r_in + under + lip - 0.08, k * half),
-                                (r_in + under + lip, k * (half - 0.08)), (r_in + under - 0.15, k * (half - EDGE_MM))]
+                                (r_in + under + lip, k * (half - 0.08)),
+                                (r_in + under + lip, k * (half - EDGE_MM + EDGE_LEAN_MM)),
+                                (r_in + under - 0.15, k * (half - EDGE_MM))]
                                [::-int(k)]]) for k in (-1, 1)]
     band = m3d.Manifold.revolve(body + edges[0] + edges[1], 4 * 48).rotate((90, 0, 0))
     asm = Assembly(meta={"intent": {"id_mm": id_mm}, "columns": columns, "rows": rows, "bead_d": round(2 * rb, 3),
