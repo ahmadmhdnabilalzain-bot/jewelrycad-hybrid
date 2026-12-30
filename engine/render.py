@@ -377,6 +377,22 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
 # Gem solids for rendering: faceted, so the stones sparkle (the 3DM placement solids are smooth revolves)
 # ---------------------------------------------------------------------------------------------------------
 
+UPRIGHT_KINDS = ("pendant", "earring", "brooch")
+
+
+def frame_pose(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
+    """4x4 transform of a piece that is in the engine/cad frame already: no pose guess. A ring stands and a bracelet lies as
+    built; a flat piece is built face +Z, top +Y (cad/necklaces.py, cad/pendant_build.py) and is stood up to face the camera
+    (-Y). On the floor (z = 0), or the sweep hides what is under it (H3's band bottom, 2026-10-27)."""
+    M = np.eye(4)
+    if kind in UPRIGHT_KINDS:
+        M[:3, :3] = [[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]
+    q = np.asarray(mesh.vertices, float) @ M[:3, :3].T
+    lo, hi = q.min(0), q.max(0)
+    M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    return M
+
+
 def stone_render_mesh(stone: Stone) -> trimesh.Trimesh:
     """The render solid of one placed stone, in the stone's own file coordinates. A cabochon is the very body the files
     hold (`export.cabochon_mesh`), so a dome measured off a photo (`extra['dome_mm']`) is drawn at its height."""
@@ -913,11 +929,8 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     studio = job.studio or STUDIO
     mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
     cat = studio == "catalogue" or mx
-    if job.conventional:  # already in the FRAME: no pose guess, but it still stands on the floor (z = 0), or the
-        # sweep hides everything under the bore's centre (H3's band bottom, 2026-10-27)
-        lo, hi = job.metal_mesh.bounds
-        M = np.eye(4)
-        M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    if job.conventional:
+        M = frame_pose(job.metal_mesh, kind)
     else:
         M = pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
@@ -2109,7 +2122,8 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     every view; by default the schedule's own sizes, a 4000 px hero and 3000 px views. `exposure` and `reframe` come
     from the retry ladder. `vision`: see `vision_provider` (default $JOB_RENDER_VISION). invent_stones=False
     (engine/job.py, #285): only the job's own placements, a seat without one stays empty and fails the gate.
-    conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
+    conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (`frame_pose`: a flat piece is built
+    face +Z, top +Y, and is stood up).
     turntable: frames of a turntable GIF, from the first option. inlays: the fills of the cells, as export takes them
     ((name, mesh, info)); they are drawn with the stones."""
     import render_schedule as RS
