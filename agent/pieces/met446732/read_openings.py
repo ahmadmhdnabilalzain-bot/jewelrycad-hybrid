@@ -175,6 +175,7 @@ def held_apart(off: dict) -> dict:
 
 
 FINE = 2                        # the see-through picture is drawn at so many times the photo's pixels
+WEIGHTS = kada.STANDARD, kada.LIGHT
 ASIDE = .35                     # mm an opening may still go: glare and dirt hide the edge of some
 
 
@@ -197,17 +198,21 @@ class Through:
 
     def drawn(self, form) -> list[np.ndarray]:
         q = np.array(form.exterior.coords)
-        return [self.cam.project(kada.hoop_place(q[:, 0], q[:, 1] / kada.TUBE_R, r))[0] for r in (kada.TUBE_R, kada.TUBE_R - kada.WALL)]
+        return [self.cam.project(kada.hoop_place(q[:, 0], q[:, 1] / kada.TUBE_R, r))[0] for r in (kada.TUBE_R, *(kada.TUBE_R - w.hoop for w in WEIGHTS))]
 
     def closed(self, box: tuple[int, int, int, int], names=None) -> list[tuple[float, float, float]]:
-        """(width mm, x, y) of each see-through hole in the photo's box (x0, y0, x1, y1) where the photo shows gold."""
+        """(width mm, x, y) of each see-through hole in the photo's box (x0, y0, x1, y1) where the photo shows gold, in
+        either weight: the light one's thinner wall lets more through."""
+        return [hole for k in range(len(WEIGHTS)) for hole in self.closed_in(k, box, names)]
+
+    def closed_in(self, weight: int, box, names) -> list[tuple[float, float, float]]:
         x0, y0, x1, y1 = box
         layers = [[Image.new('1', ((x1 - x0) * FINE, (y1 - y0) * FINE)) for _ in range(2)] for _ in range(2)]
         for n in names or self.names:
             rings = self.rings[n]
             if (rings[0].max(0) < (x0, y0)).any() or (rings[0].min(0) > (x1, y1)).any():
                 continue
-            for r, ring in enumerate(rings):
+            for r, ring in enumerate((rings[0], rings[1 + weight])):
                 side = int(np.sin(self.forms[n].centroid.y / kada.TUBE_R) > 0)
                 ImageDraw.Draw(layers[side][r]).polygon([tuple(v) for v in (ring - (x0, y0)) * FINE], fill=1)
         parts, _ = label(np.logical_and.reduce([np.asarray(im) for side in layers for im in side]))

@@ -23,6 +23,8 @@
 17. `Manifold.min_gap` with a long reach on millions of faces never ends (7 minutes, stopped): measure wide gaps from point to point.
 18. `facets.report` names places but not the direction of the coarse turn; the armlet's were along the tube, two wrong cures first.
 19. `preprocess.classical_matte` keeps a contact shadow as part of the piece; `look.outline` refuses a plain photo and wants a cut-out first.
+20. `sign_record` writes standard.log only when a step fails and leaves the old one lying: while a new run goes well, the log still shows the last crash. It should clear it at the start.
+21. The old armlet passed every check with a collar that stopped 0.06 mm short of the hoop on one side (it tilts with the clasp, the hoop does not). Only the machines' detail line showed it, as "0.01 at (29.7, -7.1, 34.5)"; what met there I had to find by cutting sections. A check that shows a section at each refused place would save most of my minutes.
 
 ## Minutes (UTC)
 | step | from | to |
