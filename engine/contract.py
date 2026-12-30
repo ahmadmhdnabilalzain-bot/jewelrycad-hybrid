@@ -28,7 +28,6 @@ import json
 import os
 import re
 import shutil
-import signal
 import sys
 import tempfile
 import threading
@@ -45,7 +44,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import pieces  # noqa: E402
 import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
-from deadline import Deadline, OutOfTime  # noqa: E402
+import deadline as clock  # noqa: E402
+from deadline import Deadline  # noqa: E402
 from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
 
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
@@ -121,8 +121,14 @@ def private_output(log: Path):
         _public = None
 
 
+class OurWords(RuntimeError):
+    """An error whose whole text the engine wrote itself (no customer's data, path or wording), so it may be told."""
+
+
 def describe(e: BaseException) -> str:
     """What may be said about an error in public: its type and the engine line it came from, not its text."""
+    if isinstance(e, OurWords):
+        return str(e)
     frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent in (ENGINE, ROOT / 'tools')]
     return type(e).__name__ + (f' at {Path(frames[-1].filename).name}:{frames[-1].lineno}' if frames else '')
 
@@ -832,6 +838,9 @@ def handed_over_build(job_dir: Path, params: dict, work: Path) -> dict:
         report, extra, also = H.delivery(job_dir, order, size_of(order), work / 'handed_over')
     except H.NotDeliverable as e:
         raise SystemExit(f'not delivered: {e}') from e
+    if held := extra.pop('held'):
+        say('TAKE_THIS_PIECE_OVER', agent='delivered', why=held[0])
+        return {**finalizing(report), 'message': held[0][:300]}
     out = finished_build(report, work / 'handed_over', params, work)
     if out['status'] == 'done':
         out['result'] |= extra
@@ -1009,36 +1018,6 @@ def stamp(job_dir: Path, what: str):
     record.write_text(json.dumps(times, indent=1))
 
 
-CLOSE_SECONDS = 30                      # a job whose time is up still gets this long to end by itself
-
-
-@contextlib.contextmanager
-def cut_at(by: float):
-    """OutOfTime in this thread at `by` (time.time()), whatever it waits for: a tool, a check, the judge. A single call into
-    native code ends first. Not deadline.watched: the agent's job, its model meter and its app stay in this process."""
-    def cut(*_):
-        raise OutOfTime("the job's time is over")
-    before = signal.signal(signal.SIGALRM, cut)
-    signal.setitimer(signal.ITIMER_REAL, max(by - time.time(), 0.01))
-    try:
-        yield
-    finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        signal.signal(signal.SIGALRM, before)
-
-
-def step_cut(job) -> str:
-    """The tool the agent's job was in, for us to read: its last call, and for a hand-over the checker's steps."""
-    lines = job.talk.read_text(encoding='utf-8').splitlines() if job.talk.exists() else []
-    calls = [block for line in lines
-             for block in json.loads(line)['message']['content'] if block.get('type') == 'tool_use']
-    if not calls:
-        return 'designing'
-    if calls[-1]['name'] != 'hand_over':
-        return calls[-1]['name']
-    return f'hand_over ({", ".join(job.shop.handover.seconds) or "started"})'
-
-
 def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadline: Deadline, model=None) -> dict:
     """The build stage by the jeweller agent, in the design's saved work, so that a run that was lost goes on from its
     last turn: nothing is bought twice, and time and money already spent count to the same limits."""
@@ -1070,9 +1049,6 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     if not (job_dir / 'forms').exists():
         (job_dir / 'forms').symlink_to(Path('..') / saved_work.PAID['build'] / 'forms')
     took(job_dir, 'photo_check', since, progress.app.run_id)
-    state = job_dir / 'state.json'
-    used = json.loads(state.read_text())['seconds'] if state.exists() else 0
-    minutes = min(L.Limits.minutes, (used + max(deadline.stl_by - time.time(), 0)) / 60)
     progress.step('Designing your piece', 0.1, 'building')
     progress.watch(job_dir, work)
     order = json.loads((job_dir / 'order.json').read_text())
@@ -1085,14 +1061,12 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         return ask(*a, **k)
     model.say = _module('job_cost').metered(model, ask_while_wanted, job_dir)
     since = time.time()
-    job = L.Job(job_dir, order, model, L.Limits(minutes=minutes))
+    job = L.Job(job_dir, order, model)
     try:
-        with cut_at(max(deadline.stl_by, time.time() + CLOSE_SECONDS)):
-            made = job.run()
-    except OutOfTime:                                                  # what is on disk stays; we are told where it stood
-        step = step_cut(job)
-        say('CUT_AT_THE_HOUR', run=progress.app.run_id, step=step)
-        made = job.close({'status': 'not_finished', 'why': f'the time limit ended during {step}'})
+        made = job.run()                          # no total time (#114): every call and step inside has its own limit
+    except _module('jeweller.handover').StepHung as e:
+        # the job is not closed: the run ends here for us to see, and the next one goes on from the last kept turn
+        raise OurWords(str(e)) from None
     took(job_dir, 'design', since, progress.app.run_id)                # its own checks and hand-overs included
     if 'earlier' in order:                                             # a change round: was the accepted piece used?
         say('accepted_piece', run=progress.app.run_id, opened=accepted_piece_opened(job_dir))
@@ -1112,7 +1086,7 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
         say('against_accepted', run=progress.app.run_id, **moved)
     since = time.time()
     try:
-        H.render(job_dir, params.get('weight_version') or 'recommended', by=deadline.pictures_by)
+        H.render(job_dir, params.get('weight_version') or 'recommended', by=time.time() + clock.PICTURES_SECONDS)
     except H.PicturesLate as e:
         say('PICTURES_LATE', why=str(e))
         return finalizing({})
@@ -1266,6 +1240,9 @@ def deliver(app: App, job_dir: Path, work: Path):
             app.finish(**end, files=save_design(app, order, job_dir, work, accepted=False))
             return
         out = handed_over_build(job_dir, order['params'], work)
+        if out['status'] == 'finalizing' and out.get('message'):     # held for a person: the work is kept, nothing sold
+            app.finish(**out, files=save_design(app, order, job_dir, work, accepted=False))
+            return
     else:
         out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
     if out['status'] != 'done':

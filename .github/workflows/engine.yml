@@ -28,9 +28,9 @@ env:
 jobs:
   stage:
     runs-on: ubuntu-latest
-    # A design may take three hours from the first step here to its verified files (the founder's ceiling;
-    # tools/gate_rules.py LIMIT_SECONDS). engine/deadline.py stops the work inside it, then gives the pictures and the upload
-    # 20 minutes. The limits below only catch an engine that cannot stop itself. What is not done goes to a person.
+    # A design has no limit of hours (ledger #114); each step of the agent has its own. The limits below are GitHub's guard
+    # for one run: what is cut here goes to a person, and its saved work lets the next run go on. The older mesh pipeline
+    # still ends itself after three hours (tools/gate_rules.py LIMIT_SECONDS, engine/deadline.py).
     timeout-minutes: 250
     steps:
       - name: Start the clock

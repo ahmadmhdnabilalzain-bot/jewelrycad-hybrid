@@ -1050,7 +1050,7 @@ def wall_at(mesh: trimesh.Trimesh, idx, spacing: float = 0.03, lam: float = 2.0,
         return t
     P, PN, _ = Fi.FM.samples(mesh, spacing, seed)
     V, VN = np.asarray(mesh.vertices)[idx], np.asarray(mesh.vertex_normals)[idx]
-    tree = cKDTree(np.hstack([P, lam * PN]))
+    tree = cKDTree(np.hstack([P, lam * PN]), balanced_tree=False, compact_nodes=False)   # as finish.wall_thickness
     for c in range(0, len(idx), 50000):
         v, n = V[c:c + 50000], VN[c:c + 50000]
         _, nb = tree.query(np.hstack([v, -lam * n]), k=8, workers=-1)

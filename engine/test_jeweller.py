@@ -26,6 +26,7 @@ from jeweller import misses, handbook, judge, loop, model, workshop  # noqa: E40
 WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
 BUILD = '''
+from dataclasses import replace
 import numpy as np, trimesh, export
 from bench import camera, checklist, sizes
 from bench.piece import Piece
@@ -35,7 +36,7 @@ def build(photo):
         sizes.size(name)
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-    cam = camera.facing((400, 400), .06, (200, 200))
+    cam = replace(camera.facing((400, 400), .06, (200, 200)), overlap=.97)     # the hand-over takes no camera without a score
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
@@ -143,6 +144,11 @@ def job(folder, answers, order=RING, limits=loop.Limits(), photo=None, **more):
     return j, client
 
 
+def said_back(j) -> str:
+    """What the job's tools told the model, as its talk keeps it."""
+    return j.talk.read_text(encoding='utf-8')
+
+
 def said(request) -> str:
     """The text of the last message sent."""
     out = []
@@ -248,7 +254,19 @@ def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
         assert 'in broken' in (j.log / 'errors.txt').read_text()
 
 
-def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
+def test_no_total_time_ends_a_job():
+    """#114, the founder: no limit of hours, the minutes are quoted. Only the dollars and the turns end a job."""
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        (j.folder / 'state.json').write_text(json.dumps(j.state | {'seconds': 100 * 3600.0}))
+        j, client = job(d, [call('stop', reason='unsafe', needed='x')])
+        out = j.run()
+        assert out['status'] == 'cannot_be_made' and out['minutes'] >= 6000, out
+        assert '6000 minutes so far' in said_back(j), said_back(j)
+
+
+def test_one_answer_that_never_ends_is_stopped_and_asked_for_once_more():
+    """Each call keeps a limit of its own: it catches a call that hangs, not a design that takes long."""
     class Endless(Stream):
         def __iter__(self):
             for _ in range(200):                          # twenty seconds of one answer
@@ -259,14 +277,18 @@ def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
         def stream(self, **request):
             self.requests.append(request)
             return Endless(None)
-    with tempfile.TemporaryDirectory() as d:
-        j, client = job(d, [], limits=loop.Limits(minutes=2 / 60))
-        j.model._client = Slow([])
-        start = time.monotonic()
-        out = j.run()
-        assert time.monotonic() - start < 6, out
-        assert out['status'] == 'not_finished' and "job's time" in out['why'], out
-        assert 0 < j.model._client.requests[0]['timeout'] <= 2
+    real, model.ANSWER_S = model.ANSWER_S, 1.0
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, client = job(d, [])
+            j.model._client = Slow([])
+            start = time.monotonic()
+            out = j.run()
+            assert time.monotonic() - start < 8, out
+            assert out['status'] == 'not_finished' and 'did not finish an answer' in out['why'], out
+            assert [r['timeout'] for r in j.model._client.requests] == [1.0, 1.0], 'asked for once more, then given up'
+    finally:
+        model.ANSWER_S = real
 
 
 def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
@@ -1175,14 +1197,19 @@ def test_a_row_keeps_its_own_key_when_an_earlier_one_goes():
         assert keys == ['miss2', 'miss3'], keys
 
 
-def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
-    with tempfile.TemporaryDirectory() as d:
-        j, _ = job(d, [])
-        (j.bench / 'reading.yaml').write_text(READING)
-        (j.bench / 'build.py').write_text('import time\ntime.sleep(60)')
-        j.shop.deadline = time.monotonic() + 1
-        said = j.shop.handover('')['reasons'][0]
-        assert "the job's time ran out" in said and 'not at fault' in said and 'build.py ran out' not in said, said
+def test_a_rebuild_that_hangs_is_stopped_by_its_own_limit():
+    from jeweller import handover
+    real, handover.REBUILD_MINUTES = handover.REBUILD_MINUTES, 1 / 60
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text('import time\ntime.sleep(60)')
+            began = time.monotonic()
+            said = j.shop.handover('')['reasons'][0]
+            assert 'build.py ran out of time' in said and time.monotonic() - began < 20, said
+    finally:
+        handover.REBUILD_MINUTES = real
 
 
 def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
