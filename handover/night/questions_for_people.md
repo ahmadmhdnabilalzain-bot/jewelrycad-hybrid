@@ -23,7 +23,7 @@ Five at a time. Answer in any words; a number with "about" is fine. Each answer 
 2. Baguettes in a row: how much space between stones, and how wide are the bars?
 3. Invisible setting: how much narrower than the groove spacing do you want the opening?
 4. Under what size do you call it micro pave, and how closely must the stones match?
-5. A tension set ring: how thick must the band be, in which gold?
+5. A tension set ring: we draw the shank ends at least 2.2 mm thick (or half the stone plus 0.6), 14k or 18k only. Is that right for you?
 
 ## A bench jeweller or findings supplier
 
