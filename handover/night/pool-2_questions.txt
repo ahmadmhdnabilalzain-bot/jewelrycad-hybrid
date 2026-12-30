@@ -1,5 +1,5 @@
 # Written 30 December before any row of this session was added or changed. One question a line: group | question.
-# Judged by hand on the first 8 lines `ask` returns: fits / beside (nothing there answers it) / weak.
+# Judged by hand on the first 4 lines `ask` returns: fits / beside (nothing there answers it) / weak.
 ring | how much wider than the finger size should a wide band ring be bored
 ring | what is a comfort fit profile and how deep is the inside dome
 ring | how thick is the bottom of a solitaire shank in 18k

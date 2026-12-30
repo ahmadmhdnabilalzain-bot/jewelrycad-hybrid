@@ -76,7 +76,7 @@ decisions:
     for: [stones]
     page: 'agent/skills/stone_kinds.md#Corners and points by cut'
     choices: [V claws, bezel, claws on the sides]
-    answer: "Every corner and point covered by a V claw or a bezel; never claws on the long sides alone; a rounded-corner cushion turns in four claws, so use double claws or a gallery rail. Fragile stones (topaz, tanzanite, tourmaline, kunzite, emerald, opal, pearl) go best in pendants, earrings and brooches or a ring for now-and-then wear; in a ring warn and offer a bezel, never pave or channel. Tension never under Mohs 9, never CZ"
+    answer: "Every corner and point covered by a V claw or a bezel; never claws on the long sides alone; a rounded-corner cushion turns in four claws, so use double claws or a gallery rail. Fragile stones (topaz, tanzanite, tourmaline, kunzite, emerald, opal, pearl) go best in pendants, earrings and brooches or a ring for now-and-then wear; in a ring warn and offer a bezel, not a row setting. Tension never under Mohs 9, never CZ"
     grade: A
     basis: "GIA, 'Gemstone Durability: Design to Display', opened; the cushion line from Stuller's standard; no code holds it"
     agrees: []
@@ -312,3 +312,15 @@ decisions:
     basis: "a sum (one size = 0.032 inch of diameter); it agrees within 0.1 mm with a shop's conversion table at sizes 3, 5, 7 and 10 (thejewelleryroom.com/pages/size-guide, opened)"
     agrees: []
     supersedes: [RS001, RS005, RS006, RS007, RS008, RS009]
+
+  gap_that_stays_open:
+    question: How small a gap between two cast parts stays open?
+    when: two parts, wires or walls of one casting stand near each other
+    for: [every]
+    page: 'analysis/CONVENTIONS.md'
+    answer: "Draw a gap 0.3 mm or wider, or close it (overlap the parts by 0.15 or more). Under 0.2 it surely fills; an opening through metal wants 0.4-0.5. Interlocked rings cast in place 0.3 or more. A wider gap is needed where a polishing thread must pass"
+    grade: A
+    basis: designer files (CONVENTIONS §7, gaps under 0.3 closed or opened; one file at 0.038 would fuse); Morris & Watson 0.2 and Shapeways 0.3 agree on the range
+    agrees:
+      - {at: 'bench.break_through:FILLS_MM', value: 0.2}
+    supersedes: [AL001]
