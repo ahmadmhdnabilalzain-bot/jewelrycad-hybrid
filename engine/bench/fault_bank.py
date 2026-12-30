@@ -211,6 +211,55 @@ def hair(length: float, d: float) -> m3d.Manifold:
     return m3d.Manifold.cylinder(length + .2, d / 2, d / 2, 48).rotate((0, 90, 0)).translate((4.8, 3, 0))
 
 
+def boss(piece: Piece, *holes: m3d.Manifold) -> Piece:
+    """A boss on each side of the pendant (twin: it hangs true), `holes` cut out of the right one."""
+    out = add(piece, box([5, 5, 3], (7.5, 0, 0)), box([5, 5, 3], (-7.5, 0, 0)))
+    for h in holes:
+        out = cut(out, h)
+    return out
+
+
+def well(d: float, deep: float, x: float, y: float = 0.0) -> m3d.Manifold:
+    """A blind round hole `d` wide and `deep` into the right boss's top face."""
+    return m3d.Manifold.cylinder(deep + 1, d / 2, d / 2, 64).translate((x, y, 1.5 - deep))
+
+
+def hollow_band(piece: Piece, wall: float) -> Piece:
+    """The ring bank's band (bore 17.35, 1.7 thick) with a cavity left `wall` over the finger."""
+    tube = lambda a, b, w: (m3d.Manifold.cylinder(w, b, b, 256, True)
+                            - m3d.Manifold.cylinder(w + 1, a, a, 256, True)).rotate((90, 0, 0))
+    drain = m3d.Manifold.cylinder(3.0, .4, .4, 48).rotate((-90, 0, 0)).translate((0, .3, 9.45))
+    return cut(piece, tube(8.675 + wall, 9.8, 2.0) + drain)
+
+
+def inverted(piece: Piece) -> Piece:
+    flipped = piece.metal.copy()
+    flipped.invert()
+    return replace(piece, metal=flipped)
+
+
+def inverted_shell(piece: Piece) -> Piece:
+    body = mesh(box([2, 2, 2], (7, 0, 0)))
+    body.invert()
+    return joined(piece, body)
+
+
+def holed(piece: Piece) -> Piece:
+    """The file with a patch of its faces gone."""
+    m = piece.metal.copy()
+    far = np.linalg.norm(m.triangles_center - m.triangles_center[m.triangles_center[:, 0].argmax()], axis=1)
+    keep = np.ones(len(m.faces), bool)
+    keep[np.argsort(far)[:40]] = False
+    m.update_faces(keep)
+    return replace(piece, metal=m)
+
+
+def sheet(piece: Piece) -> Piece:
+    """A surface with no thickness standing off the right edge."""
+    quad = trimesh.Trimesh([[4.8, -2, 0], [7.8, -2, 0], [7.8, 2, 0], [4.8, 2, 0]], [[0, 1, 2], [0, 2, 3]])
+    return joined(piece, quad)
+
+
 # name: (piece, the fault planted into it, a Written fault or None)
 FAULTS = {
     'wall under the floor': ('pendant', lambda p: add(p, box([8, 6, .10], (8.9, 0, 0))), None),
@@ -224,6 +273,11 @@ FAULTS = {
     # 0.38 under a face nothing wears is over the plate floor (0.25), so it is no fault; a ring's worn wall is
     # final_check.check_wall's (test_declared_wall)
     'bore leaves a 0.15 mm wall': ('pendant', lambda p: bored(p, .15), None),
+    'membrane 0.06 under a 0.5 mm well': ('pendant', lambda p: boss(p, well(.5, 2.0, 7.5),
+        well(.5, .94, 7.5).rotate((180, 0, 0))), None),
+    'open: wall 0.38 between two bores': ('pendant', lambda p: boss(p, well(1.6, 2.2, 6.51), well(1.6, 2.2, 8.49)), None),
+    'open: wall 0.38 over a bore (told only: a non-ring hollow)': ('pendant', lambda p: bored(p, .38), None),
+    'ring wall 0.38 over the finger': ('ring', lambda p: hollow_band(p, .38), None),
     # OPEN, owner 06 (cad freeform): the sign-off passes these
     **{f'open: ripple {a:g} mm on a plain band': ('ring', lambda p, a=a: ripple(p, a), None) for a in (.05, .1, .2)},
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),
