@@ -544,9 +544,10 @@ WALL_AREA_MM2 = 1.0         # our measuring floor: less of it in one place is an
 WALL_TOL_MM = 0.02          # the rays are exact on the file; this is its tessellation
 
 
-def check_wall(metal: trimesh.Trimesh, expected: Expected) -> Result:
+def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> Result:
     """A ring's skin over the finger and outside, read by radial rays: thin only where the builder declares it, and then
-    no thinner, at its thinnest and typically. A wall that leans to the ray reads thick by 1/cos."""
+    no thinner, at its thinnest and typically. Undeclared it is refused, but under a stone's seat only below the
+    designers' thinnest there (HANDOVER 8 "Metal"). A wall that leans to the ray reads thick by 1/cos."""
     name, source, want = 'wall.declared', 'casting_rules.csv cast.wall.abs_min; the order', expected.wall_mm
     band = measure_band(metal)
     if band is None:
@@ -582,15 +583,27 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected) -> Result:
     if want is None:
         if not thin.any():
             return Result(name, 'castability', PASS, thinnest, None, 'mm', source, reason=f'hollow: {said}')
-        # TODO(lead): a refusal once the pave builders declare; the designer's own pave rings read 0.24 mm under stones
-        return Result(name, 'castability', WARN, thinnest, WORN_WALL_MM, 'mm', source,
-                      reason=f'wall {thinnest:.2f} mm found where the design says solid: {said}')
+        theta, y = (x.ravel() for x in np.meshgrid(grid.theta, grid.y, indexing='ij'))
+        r = radius.ravel()
+        at = np.column_stack([band.centre[0] + r * np.cos(theta), y, band.centre[1] + r * np.sin(theta)])
+        refused = None
+        sealed = (Shells.of(metal).volume < 0).any()        # a closed hollow is refused by `voids`: one fault, one line
+        for k in 1 + np.flatnonzero(areas >= WALL_AREA_MM2):
+            patch = (found == k).ravel()
+            mm = float(np.median(skin.ravel()[patch]))     # its typical, not its edge: a ray grazes there
+            walled = hollow.ravel()[patch].mean() >= 0.5    # a solid side that runs thin is band.thickness's
+            if walled and not sealed and mm >= 0.015 and (mm < SEAT_WALL_MM - WALL_TOL_MM or _under_a_seat(at[patch], stones) < 0.5):
+                refused = min(refused or (mm, areas[k - 1]), (mm, areas[k - 1]))
+        return Result(name, 'castability', FAIL if refused else WARN, thinnest, WORN_WALL_MM, 'mm', source,
+                      reason=f'wall {thinnest:.2f} mm found where the design says solid: {said}'
+                      + (f'; refused: {refused[0]:.2f} mm over {refused[1]:.1f} mm2' if refused
+                         else '; open until the builder declares it'))
     ok = thinnest >= want - WALL_TOL_MM
     return Result(name, 'castability', PASS if ok else FAIL, thinnest, want, 'mm', source,
                   reason=f'declared {want:g} mm; {said}{under}' + ('' if ok else ': thinner than declared'))
 
 
-def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+def check_band(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> list[Result]:
     """Ring size, and the band's thinnest and narrowest place over the full 360 degrees."""
     if expected.second_diameter_mm is not None:
         return check_two_fingers(metal, expected)
@@ -600,7 +613,7 @@ def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     if band is None:
         why = 'no finger hole on the +Y axis'
         return [not_measured('ring.size', 'ring_id', why), not_measured('band.thickness', 'castability', why)]
-    return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected)]
+    return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected, stones)]
 
 
 SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees
@@ -972,13 +985,114 @@ def _gems_match(gems, stones) -> Result:
 
 # ---------------------------------------------------------------- the gate
 
+# ---------------------------------------------------------------- the skin of a hollow
+
+SPACING_MM = 0.1                # one sample per 0.1 x 0.1 mm of surface
+SEAT_WALL_MM = 0.24             # HANDOVER 8 "Metal": the designers' thinnest under a stone's seat (0.24 to 0.27)
+HOLLOW_SKY = 0.1                # the share of the sky a face of a hollow sees at most
+
+
+def _surface(metal: trimesh.Trimesh):
+    """(solid, points, outward normals, mm2 each) over the whole surface, or None where the metal is no solid."""
+    man = E._manifold(metal)
+    if man.status() != E.manifold3d.Error.NoError:
+        return None
+    n = int(min(metal.area / SPACING_MM ** 2, 250_000))
+    points, face = trimesh.sample.sample_surface(metal, n, seed=0)
+    return man, np.asarray(points), np.asarray(metal.face_normals)[face], metal.area / max(n, 1)
+
+
+def _first(man, a, b):
+    hits = man.ray_cast(a, b)
+    return hits[0] if hits else None
+
+
+def _patches(points, normals, keep):
+    """Connected patches of the kept samples, one face each (not across a wall)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    if not len(keep):
+        return []
+    pairs = cKDTree(points[keep]).query_pairs(2.5 * SPACING_MM, output_type='ndarray')
+    pairs = pairs[np.einsum('ij,ij->i', normals[keep[pairs[:, 0]]], normals[keep[pairs[:, 1]]]) > 0.7]
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(keep), len(keep)))
+    label = connected_components(graph, directed=False)[1]
+    return [keep[label == c] for c in np.unique(label)]
+
+
+def _around(axis):
+    """Two unit vectors that span the plane across `axis`."""
+    u = np.cross(axis, (1.0, 0, 0) if abs(axis[0]) < .9 else (0, 1.0, 0))
+    u /= np.linalg.norm(u)
+    return u, np.cross(axis, u)
+
+
+def _hits(man, at, d, reach: float = 6) -> bool:
+    """Whether metal lies within `reach` mm of `at` along `d`. In short steps: ray_cast looks through the whole box of its
+    segment, and a long one takes 100 times as long to answer."""
+    return any(man.ray_cast(at + a * d, at + (a + 0.5) * d) for a in np.arange(0, reach, 0.5))
+
+
+def _sky(man, at, directions: int = 200, side=None) -> float:
+    """The share of directions (all round, or on `side` of a face) that leave `at` without meeting metal."""
+    k = np.arange(directions) + 0.5
+    z, w = 1 - 2 * k / directions, k * math.pi * (3 - 5 ** 0.5)
+    ways = np.column_stack([np.sqrt(1 - z * z) * np.cos(w), np.sqrt(1 - z * z) * np.sin(w), z])
+    if side is not None:
+        ways = ways[ways @ side > 0]
+    return float(np.mean([not _hits(man, at, d) for d in ways]))
+
+
+def _looks_into_a_hollow(man, points, normals) -> bool:
+    """Whether what stands off a face is walled round: 0.15 mm off it, under HOLLOW_SKY of the directions get out."""
+    return float(np.median([_sky(man, p + 0.15 * n, 120, n) for p, n in zip(points, normals)])) <= HOLLOW_SKY
+
+
+def _under_a_seat(points, stones) -> float:
+    """The share of the points that lie under a stone, within 0.3 mm of its outline."""
+    under = np.zeros(len(points), bool)
+    for s in stones or ():
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        v = points - np.asarray(s.position, float)
+        h = v @ a
+        under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + 0.3) & (h < 0.3)
+    return float(under.mean())
+
+
+def check_hollow_walls(surface) -> Result:
+    """A skin under WORN_WALL_MM, over WALL_AREA_MM2, that looks into a hollow or a bore on a piece other than a ring.
+    An open line, never a refusal (HANDOVER 8 "Metal": "non-ring hollow not read = open line"): no reading tried here
+    tells a bore's skin from a designed flange or rim without refusing sound pieces (handover/night/casting.md)."""
+    name, source = 'wall.hollow', 'HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, each = surface
+    t = np.full(len(P), np.inf)
+    for i, (p, n) in enumerate(zip(P, N)):
+        hit = _first(man, p - 1e-4 * n, p - (WORN_WALL_MM + 0.05) * n)
+        if hit is not None and np.dot(hit.normal, n) < -0.7:        # a web between two bores is round
+            t[i] = np.linalg.norm(np.asarray(hit.position) - p)
+    thin = np.flatnonzero((t >= 0.015) & (t < WORN_WALL_MM - WALL_TOL_MM))
+    for mm, patch in sorted(((float(np.median(t[p])), p) for p in _patches(P, N, thin)), key=lambda x: x[0]):
+        area = len(patch) * each
+        if area < WALL_AREA_MM2:
+            continue
+        some = patch[::max(len(patch) // 8, 1)]
+        if (_looks_into_a_hollow(man, P[some], N[some])
+                or _looks_into_a_hollow(man, P[some] - t[some, None] * N[some], -N[some])):
+            return Result(name, 'castability', WARN, mm, WORN_WALL_MM, 'mm', source, _xyz(P[patch].mean(0)),
+                          f'a wall of a hollow {mm:.2f} mm over {area:.1f} mm2 that nobody declared: open line')
+    return Result(name, 'castability', PASS, None, WORN_WALL_MM, 'mm', source)
+
+
 def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) -> list[Result]:
     """Every measurement that needs the metal and the stones only (a builder's own metal before export)."""
     out = check_bodies(metal, expected)
     if expected.category is None:
         out.append(not_measured('ring.size', 'ring_id', 'the kind of piece is unknown'))
     elif expected.category == 'ring':
-        out += check_band(metal, expected)
+        out += check_band(metal, expected, stones)
     elif expected.category in ('bracelet', 'necklace'):
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
@@ -986,6 +1100,9 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
     elif expected.category == 'pendant':
         out += check_pendant_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
+    surface = _surface(metal)
+    if expected.category != 'ring':                      # a ring's skin is check_wall's
+        out.append(check_hollow_walls(surface))
     return out + check_stones(metal, stones, expected.stones)
 
 

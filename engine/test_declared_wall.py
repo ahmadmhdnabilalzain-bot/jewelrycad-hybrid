@@ -4,6 +4,7 @@
 """
 import manifold3d as m3d
 
+import export as E
 import final_check as F
 import seats
 
@@ -23,13 +24,45 @@ def band(bore_wall=None, skin=0.8):
     return seats.manifold_to_trimesh(m)
 
 
+def drained(metal):
+    """The hollow opened to the outside at one side, as a cast hollow has to be (a sealed one is `voids`' to refuse)."""
+    hole = m3d.Manifold.cylinder(3.0, .5, .5, 48).rotate((-90, 0, 0)).translate((0, .5, ID / 2 + 1.1))
+    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal) - hole)
+
+
 def wall(metal, declared=None):
     return F.check_wall(metal, F.Expected('ring', 1, ID, wall_mm=declared))
 
 
-def test_an_undeclared_thin_wall_is_told():
-    got = wall(band(.38))
-    assert got.status == F.WARN and 'design says solid' in got.reason and abs(got.value - .38) < .02, (got.status, got.reason)
+def seat(metal_wall):
+    """A 4 mm stone over the top of the band, looking out: the metal under it is a seat's."""
+    return [E.Stone('round', (4.0, 4.0, 2.4), (0.0, 0.0, ID / 2 + DEEP), (0.0, 0.0, 1.0), 'bezel', None, 'cz', {})]
+
+
+def test_an_undeclared_thin_wall_is_refused_away_from_a_seat():
+    got = wall(drained(band(.38)))
+    assert got.status == F.FAIL and 'design says solid' in got.reason and abs(got.value - .38) < .02, (got.status, got.reason)
+
+
+def under_a_stone(bore_wall):
+    """A band hollow only under the top, where the stone sits."""
+    cavity = tube(ID / 2 + bore_wall, ID / 2 + DEEP - .8, 3.0) ^ m3d.Manifold.cube([3.0, 3.0, 8.0], True).translate(
+        (0, 0, ID / 2 + 3))
+    return seats.manifold_to_trimesh(tube(ID / 2, ID / 2 + DEEP, WIDTH) - cavity)
+
+
+def test_under_a_stone_seat_it_stays_open_down_to_the_designers_thinnest():
+    for built, status in ((.3, F.WARN), (.2, F.FAIL)):
+        metal = drained(under_a_stone(built))
+        got = F.check_wall(metal, F.Expected('ring', 1, ID), seat(built))
+        assert got.status == status and abs(got.value - built) < .02, (built, got.status, got.reason)
+        assert F.check_wall(metal, F.Expected('ring', 1, ID)).status == F.FAIL      # no stone there: refused
+
+
+def test_behind_a_sealed_cavity_the_voids_check_refuses():
+    metal = band(.38)
+    assert wall(metal).status == F.WARN
+    assert [r for r in F.check_bodies(metal, F.Expected('ring', 1, ID)) if r.name == 'voids'][0].status == F.FAIL
 
 
 def test_a_declared_wall_passes_and_is_said():
