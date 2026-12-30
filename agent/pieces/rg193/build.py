@@ -17,7 +17,7 @@ import manifold3d as m3d
 import numpy as np
 import shapely
 from scipy.interpolate import CubicSpline, RBFInterpolator, UnivariateSpline, splev, splprep
-from scipy.ndimage import gaussian_filter1d, map_coordinates, spline_filter
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, spline_filter
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 from shapely.geometry import Point, Polygon
@@ -55,19 +55,23 @@ HUB_R = 0.98                                    # the round post, from the band 
 BAND_HEAD, BAND_BACK, BAND_T = 0.85, 1.30, 0.92         # width at the head (photo 0.70) and back, thickness (photo 0.86 to 0.94)
 BAND_EDGE = 0.30                                # corner radius outside, fitted on the photo's outline
 SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
-SHEET_EDGE = 0.13                               # the bars' rounded edges
+SHEET_EDGE = 0.15                               # the bars' rounded edges
 CORNER = 0.14                                   # the windows' corner radius
 RIM_W, RIM_H = 0.42, 0.66                       # the rim's section, leaning with the sheet
 RIM_OUT = 0.05                                  # the rim's middle lies this far outside the read line
 RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from the outline to its middle, seen edge on in front, from above at the back
-TIP = (-0.30, -5.42, 11.64)                     # where the rim's two halves meet: the far corner and the near one, both seen
+TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves meet: the far corner and the near one, both seen
+TIP_FILLET, TIP_FILL = 0.14, 0.05                # between the halves; the sheet's extra depth there, so no pocket stays below
+TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
 RIM_IN = {'slot': 0.20, 'long': 0.28, None: 0.32}                                   # a window's wall stands this far inside the rim's middle
-ROLL, ROLL_REACH = 0.17, 0.70                   # the sheet rises by this towards the rim, over this width
-RIM_SHAPE = 2.4                                 # 2 = ellipse, higher = squarer
+SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
+ROLL, ROLL_REACH = 0.16, 1.05                   # the sheet ends this far over the rim's middle, climbing over this width,
+LAND, LEVEL = 0.26, 0.75                        # and lies level along the rim: a window's edge there is square, not a knife
 FILLET = 0.13
-COVE = 0.24                                     # the hollow where the sheet runs up into the rim
+COVE = 0.18                                     # the hollow where the sheet runs up into the rim
 STEP = 0.035
+POST = 'round post that carries the head on the band'
 
 # The head's outline on the photo, px. FRONT runs from the lower-right tip along the front and up the left side to the
 # upper-left tip; BACK runs on over the top and down the right side. Half a turn carries one to the other.
@@ -94,7 +98,7 @@ AT_RIM = {
     'tip': [(-1.30, -4.62), (-1.14, -4.42), (-0.84, -3.98), (-0.60, -3.68), (-0.38, -3.58), (0.10, -3.48), (0.47, -3.44),
             (0.57, -3.62), (0.64, -4.00), (0.66, -4.18), (0.84, -4.40)],
     'long': [(-1.74, -4.24), (-1.56, -4.14), (-1.38, -4.06), (-1.06, -3.60), (-1.04, -3.36), (-1.20, -3.04), (-1.52, -2.56),
-             (-1.93, -2.48), (-2.62, -2.48), (-3.02, -1.98), (-3.26, -1.62), (-3.42, -1.50), (-3.62, -1.49),
+             (-1.91, -2.45), (-2.60, -2.45), (-3.02, -1.98), (-3.26, -1.62), (-3.42, -1.50), (-3.62, -1.49),
              (-3.98, -1.60)],
     'round': [(-4.30, 0.62), (-3.86, 0.72), (-3.38, 0.72), (-3.20, 0.62), (-3.05, 0.38), (-3.00, 0.10), (-3.02, -0.36),
               (-3.10, -0.72), (-3.26, -0.94), (-3.45, -1.01), (-3.95, -1.08), (-4.35, -1.04)],
@@ -108,7 +112,7 @@ INSIDE = {
               (0.40, -1.40), (0.52, -1.80), (0.72, -2.36), (0.72, -2.72)],
     'inner': [(-1.42, -0.62), (-2.36, -0.66), (-2.52, -0.86), (-2.58, -1.30), (-2.44, -1.94), (-2.20, -2.06), (-1.56, -2.04),
               (-1.34, -1.90), (-0.96, -1.36), (-1.02, -1.10)]}
-GRID, HALF = 0.0125, 7.0                        # mm: step and half size of the plan the head is laid out on
+GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
 
 # ------------------------------------------------------------------------------ reading the photo
@@ -182,12 +186,11 @@ class Sheet:
         fit = RBFInterpolator(points[:, :2], points[:, 2], smoothing=0.02, kernel='thin_plate_spline')
         g = np.arange(-HALF, HALF + 0.05, 0.1)
         self.z = fit(np.stack(np.meshgrid(g, g, indexing='ij'), -1).reshape(-1, 2)).reshape(len(g), len(g))
-        self.slope = spline_filter(np.hypot(*np.gradient(self.z, 0.1)))
         self.z = spline_filter(self.z)
 
-    def at(self, x, y, table=None) -> np.ndarray:
+    def at(self, x, y) -> np.ndarray:
         q = [(np.asarray(x) + HALF) / 0.1, (np.asarray(y) + HALF) / 0.1]
-        return map_coordinates(self.z if table is None else table, q, order=3, mode='nearest', prefilter=False)
+        return map_coordinates(self.z, q, order=3, mode='nearest', prefilter=False)
 
     def under_pixels(self, cam: camera.Camera, pixels) -> np.ndarray:
         """Photo pixels → (x, y) where the line of sight meets the sheet."""
@@ -223,7 +226,7 @@ def rim_halves(rim: np.ndarray) -> list[np.ndarray]:
     line = np.vstack([turned(tip), line[free], tip])
     along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
     weight = np.r_[50, np.ones(free.sum()), 50]
-    t = np.linspace(0, along[-1], 6000)
+    t = np.linspace(0, along[-1], 2000)
     one = np.stack([UnivariateSpline(along, line[:, k], weight, s=len(line) * 0.01 ** 2)(t) for k in range(3)], 1)
     return [one, turned(one)]
 
@@ -248,11 +251,17 @@ def distance_map(shape) -> np.ndarray:
     points = shapely.get_coordinates(edge)
     d = cKDTree(points).query(np.stack([x, y], 1), workers=-1)[0]
     shapely.prepare(shape)
-    return np.where(shapely.contains_xy(shape, x, y), -d, d).reshape(len(g), len(g))
+    return spline_filter(np.where(shapely.contains_xy(shape, x, y), -d, d).reshape(len(g), len(g)))
 
 
-def on_plan(table: np.ndarray, x, y) -> np.ndarray:
-    return map_coordinates(table, [(x + HALF) / GRID, (y + HALF) / GRID], order=1, mode='nearest')
+def smooth(t) -> np.ndarray:
+    """0 to 1 with level ends."""
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def on_plan(table: np.ndarray, x, y, grid: float = GRID) -> np.ndarray:
+    return map_coordinates(table, [(x + HALF) / grid, (y + HALF) / grid], order=3, mode='nearest', prefilter=False)
 
 
 def cup_plan(places: np.ndarray) -> Polygon:
@@ -274,12 +283,24 @@ class Metal:
 
     def __init__(self, cam: camera.Camera):
         self.halves = rim_halves(rim_line(cam))
-        self.sheet = Sheet(cam, self.halves[0][::250])
+        self.sheet = Sheet(cam, self.halves[0][::83])
         self.outline = Polygon(np.vstack([h[:, :2] for h in self.halves])).buffer(0)
         self.windows = windows(self.outline)
         self.plate = distance_map(self.outline)
+        self.top, self.lean, self.roll = self.upper_face()
         self.open = distance_map(shapely.union_all(list(self.windows.values())))
         self.cup = distance_map(cup_plan(stone_places()))
+
+    def upper_face(self) -> tuple:
+        """Tables over FACE: the sheet's upper face as built, its slope as a length factor, and how near the rim it is (0..1)."""
+        g = np.arange(-HALF, HALF + FACE / 2, FACE)
+        x, y = np.meshgrid(g, g, indexing='ij')
+        line = np.vstack(self.halves)
+        rim = line[cKDTree(line[:, :2]).query(np.stack([x, y], -1))[1], 2]
+        roll = gaussian_filter(smooth((on_plan(self.plate, x, y) + ROLL_REACH) / (ROLL_REACH - LAND)), 1)
+        z = self.sheet.at(x, y)
+        z = gaussian_filter(z + roll * (LEVEL * (rim - z) + ROLL), 1.5)
+        return tuple(spline_filter(t) for t in (z, np.sqrt(1 + np.sum(np.square(np.gradient(z, FACE)), 0)), roll))
 
     @cached_property
     def tubes(self) -> list[np.ndarray]:
@@ -289,22 +310,32 @@ class Metal:
         out = np.stack([out[:, 1], -out[:, 0]], 1) / np.linalg.norm(out, axis=1, keepdims=True)
         out *= np.sign((out * one[:, :2]).sum(1).mean())
         rise = (self.sheet.at(*one[:, :2].T) - self.sheet.at(*(one[:, :2] - 0.4 * out).T)) / 0.4
-        lean = gaussian_filter1d(np.arctan(np.clip(rise, -0.8, 0.8)), 200, mode='nearest')
+        lean = gaussian_filter1d(np.arctan(np.clip(rise, -0.8, 0.8)), 67, mode='nearest')
+        # upright at the two tips, so that both halves meet there in one height and one section
+        ends = np.minimum(np.linalg.norm(one[:, :2] - TIP[:2], axis=1), np.linalg.norm(one[:, :2] + TIP[:2], axis=1))
+        lean = lean * smooth(ends / TIP_UPRIGHT)
         one = np.column_stack([one, out, lean])
         return [one, one * [-1, -1, 1, -1, -1, 1]]
 
     def tube(self, line: np.ndarray, x, y, z) -> np.ndarray:
         """Distance to one half of the rim; it ends round."""
-        far, i = cKDTree(line[:, :2]).query(np.stack([x, y], -1), distance_upper_bound=1.2)
+        far, i = cKDTree(line[:, :2]).query(np.stack([x, y], -1), distance_upper_bound=0.8)
         near = np.isfinite(far)
-        i, at = i[near], line[i[near]]
-        u = np.stack([x[near], y[near]], -1) - at[:, :2]
-        u, past = (u * at[:, 3:5]).sum(-1), np.abs(u[:, 0] * at[:, 4] - u[:, 1] * at[:, 3])
-        past = np.where((i == 0) | (i == len(line) - 1), past, 0.0)
+        i, here = i[near], np.stack([x[near], y[near]], -1)
+        # between the line's points, not on the nearest: a jump from point to point shows as ripples in the polish
+        way = np.gradient(line[:, :2], axis=0)[i]
+        size = (way * way).sum(-1)
+        along = i + ((here - line[i, :2]) * way).sum(-1) / size
+        k = np.clip(along, 0, len(line) - 1.0)
+        low = np.minimum(k.astype(int), len(line) - 2)
+        at = line[low] + (k - low)[:, None] * (line[low + 1] - line[low])
+        past = np.abs(along - k) * np.sqrt(size)
+        u = ((here - at[:, :2]) * at[:, 3:5]).sum(-1)
         dz, c, s = z[near] - at[:, 2], np.cos(at[:, 5]), np.sin(at[:, 5])
         across, over = np.abs(u * c + dz * s), np.abs(dz * c - u * s)
-        g = ((across / (RIM_W / 2)) ** RIM_SHAPE + (over / (RIM_H / 2)) ** RIM_SHAPE
-             + (past / (RIM_W / 2)) ** RIM_SHAPE) ** (1 / RIM_SHAPE)
+        # between an ellipse and a squarer curve: full, yet round everywhere, so that a reflection runs clean along it
+        q = np.stack([across / (RIM_W / 2), over / (RIM_H / 2), past / (RIM_W / 2)])
+        g = (np.sqrt((q ** 2).sum(0)) + np.cbrt((q ** 3).sum(0))) / 2
         out = np.full(x.shape, 9.0)
         out[near] = (g - 1) * RIM_W / 2
         return out
@@ -324,21 +355,23 @@ class Metal:
 
     def head(self, p) -> np.ndarray:
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
-        lean = np.sqrt(1 + self.sheet.at(x, y, self.sheet.slope) ** 2)
+        lean, roll = on_plan(self.lean, x, y, FACE), on_plan(self.roll, x, y, FACE)
         plate, cup = on_plan(self.plate, x, y), on_plan(self.cup, x, y)
-        # one skin: the sheet climbs to the rim's crest, then the windows are cut through sheet and rim together
-        roll = np.clip(1 + plate / ROLL_REACH, 0, 1)
-        mid = self.sheet.at(x, y) - SHEET * lean / 2 + ROLL * roll * roll * (3 - 2 * roll)
-        d = np.maximum(plate, np.abs(z - mid) / lean - SHEET / 2)
-        # the two halves meet hard: a fillet between them would swell the tip into a ball
-        d = wires.blend(d, np.minimum(*(self.tube(line, x, y, z) for line in self.tubes)), COVE)
+        # one skin: the sheet climbs to the rim, then the windows are cut through sheet and rim together
+        thick = SHEET + (SHEET_RIM - SHEET) * roll
+        tip = np.minimum(np.hypot(x - TIP[0], y - TIP[1]), np.hypot(x + TIP[0], y + TIP[1]))
+        thick = thick + TIP_FILL * (1 - smooth(tip - 0.5))
+        mid = on_plan(self.top, x, y, FACE) - thick * lean / 2
+        d = rounded(plate, np.abs(z - mid) / lean - thick / 2, 0.18)         # its round end lies inside the rim
+        # the two halves meet nearly hard: a wide fillet between them would swell the tip into a ball
+        d = wires.blend(d, wires.blend(*(self.tube(line, x, y, z) for line in self.tubes), TIP_FILLET), COVE)
         # under the cup the bars stand up to its foot: no slit between the two
-        d = wires.blend(d, np.maximum(cup + 0.04, np.maximum(mid - z, z - CUP_FOOT - 0.15)), 0.06)
+        d = wires.blend(d, np.maximum(cup + 0.04, np.maximum(mid - z, z - CUP_FOOT - 0.15)), 0.12)
         d = rounded(-on_plan(self.open, x, y), d, SHEET_EDGE)
         centre = np.hypot(x, y)
         post = np.maximum(centre - HUB_R, np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
         d = wires.blend(d, post, FILLET)
-        return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.05), 0.08)
+        return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.12)
 
     def distance(self, p) -> np.ndarray:
         d = self.band(p)
@@ -392,12 +425,24 @@ def seat(hole: float | None) -> m3d.Manifold:
     return turned_body([(0, -3), (h, -3), (h, (h - r) / slope), (r, 0), (r, 1.2), (0, 1.2)])
 
 
-def casting(cam: camera.Camera, step: float = STEP):
-    """(the finished metal, its stones): one body, seats cut, the finger hole last."""
+def elements(man: m3d.Manifold) -> tuple:
+    """(name in reading.yaml, its own metal) in the finished casting."""
+    def part(shape, low, high):
+        rings = m3d.CrossSection([np.array(shape.exterior.coords)[:-1]])
+        return m3d.Manifold.extrude(rings, high - low).translate((0, 0, low))
+    top = BORE / 2 + BAND_T
+    cup, post = part(cup_plan(stone_places()).buffer(PRONG_D), CUP_FOOT, 14), part(Point(0, 0).buffer(HUB_R), top, CUP_FOOT)
+    band = m3d.Manifold.cylinder(4, top, circular_segments=256, center=True).rotate((90, 0, 0))
+    return tuple((name, seats.manifold_to_trimesh(max((man ^ body).decompose(), key=lambda b: b.volume()))) for name, body in (
+        ('head.flower_cluster', cup), ('openwork.pierced_sheet', part(Point(0, 0).buffer(7), top, 14) - cup - post),
+        (POST, post), ('shank.tapered', band)))
+
+
+def casting(cam: camera.Camera):
+    """(the finished metal, its stones, its elements): one body, seats cut, the finger hole last."""
     metal = Metal(cam)
-    body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=step)
-    if step <= STEP:
-        body = facets.even(body, wires._Skin(metal.distance, step))
+    body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
+    body = facets.even(body, wires._Skin(metal.distance, STEP))
     man = seats.trimesh_to_manifold(body).simplify(0.0004)
     places = stone_places()
     # the cup's top: level under the six girdles, one step higher round the middle stone
@@ -419,16 +464,16 @@ def casting(cam: camera.Camera, step: float = STEP):
     half = seats.GEM['girdle'] * STONE / 2                       # export places a stone by its girdle's middle
     gems = [export.Stone('round', (STONE,), (float(x), float(y), float(z + half)), (0.0, 0.0, 1.0), 'prong')
             for x, y, z in places]
-    return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems
+    return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems, elements(bodies[0])
 
 
-def build(photo: Path, step: float = STEP) -> Piece:
+def build(photo: Path) -> Piece:
     """The ring from its photo alone. Writes nothing, renders nothing."""
     cam = solved_camera(photo)
-    metal, gems = casting(cam, step)
+    metal, gems, own = casting(cam)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193')
     counted = [ReadStones('centre', 'round', 1, STONE), ReadStones('accent', 'round', 6, STONE)]     # on the photo
-    return Piece(metal, gems, order, cam, counted)
+    return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own)
 
 
 def drawn_over(photo: str, cam: camera.Camera, metal: Metal):
