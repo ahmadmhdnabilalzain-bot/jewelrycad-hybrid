@@ -10,6 +10,10 @@ Each module has parts() -> dict[str, trimesh.Trimesh] with the keys above that i
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 import numpy as np
 
 A, B = 58.0, 37.5               # semi-axes of the hoop's middle line, X and Z
@@ -17,12 +21,31 @@ TUBE_R = 7.6                    # hoop tube radius over the flutes
 FACET = 0.096                   # widest facet across a bead or wire: over 0.1 a printer shows it and the detail check fails
 WALL = 0.8                      # one wall everywhere, under granules too: the original is hollow sheet gold. A thinner
                                 # one is a neck that freezes before the knobs and joints behind it are fed
+LIGHT_WALL = 0.64               # the same in the lightweight version: hidden faces alone move, .04 over the floor of 18k (.6)
 CLASP_DEG = 30.0                # the hoop ends and the clasp's beaded collar sits here, both sides
 HINGE_DEG = 113.0               # rear hinge: axis parallel to Y, on the back right
 FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
 CLEAR = 0.3                     # gap between parts that move against each other: cast in place, a narrower one fuses
 COLLAR_OVERLAP = 1.0            # the collar reaches this far along the hoop, so the union is one body
 END_WALL = WALL / 2             # the hoop's wall at its very end, inside the collar, which adds its own there
+
+
+_skin: ContextVar[float] = ContextVar('skin', default=WALL)
+
+
+def skin_wall() -> float:
+    """The wall behind the outer skin of the hoop, the sleeves, the domes and the bosses, in the version that is being built. The
+    hinges, the pins, the cups and every sheet that is seen from both sides keep WALL."""
+    return _skin.get()
+
+
+@contextmanager
+def weight(light: bool) -> Iterator[None]:
+    was = _skin.set(LIGHT_WALL if light else WALL)
+    try:
+        yield
+    finally:
+        _skin.reset(was)
 
 
 def ball_facets(radius: float) -> int:

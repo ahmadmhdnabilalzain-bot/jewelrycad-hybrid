@@ -1,0 +1,15 @@
+kind: bracelet.bangle.hinged
+worn: round the upper arm
+metal: 18k yellow
+size: clasp 64 mm high, 105 mm across at most (museum's record)
+writing: cannot tell
+elements:
+  - {name: not in the vocabulary, words: hollow hoop of twisted flutes with a twisted wire in every groove, count: 1, technique: twisted_wire.rope,
+     role: main, made_of: sheet, relief: 0.3, lies: 'round the arm, five starts, a groove every 3.1 mm'}
+  - {name: granulation, count: 4, technique: granulation, role: main, made_of: sheet, relief: 1.0,
+     lies: 'the domed roundels: five drop openings each with a raised beaded border, raised strips of three beaded wires between them, a granulated boss on top'}
+  - {name: granulation, count: 12, technique: granulation, role: main, made_of: sheet, relief: 1.0, lies: 'the pear and round bosses on the two sleeves, six a side'}
+  - {name: not in the vocabulary, words: small open cup on a stem, count: 4, technique: plain, role: minor, made_of: sheet, relief: 0.6, lies: 'one beside each disc, on the hoop side'}
+  - {name: not in the vocabulary, words: front hinge of seven filigree knuckles with a pin under granulated caps, count: 1, technique: twisted_wire.rope, role: main}
+  - {name: not in the vocabulary, words: rear hinge with a pin under a granulated dome, count: 1, technique: plain, role: minor}
+questions: ['how is the front pin locked?', 'how thin was the sheet?']

@@ -75,8 +75,10 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     return out
 
 
-def build(photo: Path) -> Piece:
-    parts = castings()
+def build(photo: Path, light: bool = False) -> Piece:
+    """light: the same piece with thinner hidden walls (frame.LIGHT_WALL)."""
+    with frame.weight(light):
+        parts = castings()
     inner = (2 * (frame.A - frame.TUBE_R), 2 * (frame.B - frame.TUBE_R))
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
     linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS)
@@ -101,7 +103,7 @@ def main(photo: str, out: str) -> int:
     piece = build(Path(photo))
     sheet, _ = look.beside_photo(Path(photo), piece, out / 'views', size=1800)
     sheet.save(out / 'sheet.png')
-    made = versions.two_versions(piece, out / 'versions')
+    made = versions.two_versions(piece, out / 'versions', lighter=build(Path(photo), light=True))
     print(json.dumps(made, indent=1, default=str)[:4000], flush=True)
     return 0 if made['standard']['castable'] else 1
 

@@ -149,7 +149,7 @@ class Half:
 
     def end_wall(self, s) -> np.ndarray:
         """Wall of the plain tube: thinner inside the clasp's collar, whole again where the collar stops."""
-        return np.interp(np.abs(s - self.clasp), (0, F.COLLAR_OVERLAP), (F.END_WALL, F.WALL))
+        return np.interp(np.abs(s - self.clasp), (0, F.COLLAR_OVERLAP), (F.END_WALL, F.skin_wall()))
 
 
 def _groove(k: int) -> float:
@@ -173,9 +173,10 @@ def _sheet_rib(x: np.ndarray) -> np.ndarray:
 
 
 def _inner_rib(x: np.ndarray) -> np.ndarray:
-    """Radius of the inside: the sheet moved in by WALL square to the surface, not merely along the radius."""
-    d = np.linspace(-F.WALL, F.WALL, 161)
-    return np.min(_sheet_rib(x[..., None] + d / RIB) - np.sqrt(F.WALL ** 2 - d ** 2), axis=-1)
+    """Radius of the inside: the sheet moved in by its wall square to the surface, not merely along the radius."""
+    wall = F.skin_wall()
+    d = np.linspace(-wall, wall, 161)
+    return np.min(_sheet_rib(x[..., None] + d / RIB) - np.sqrt(wall ** 2 - d ** 2), axis=-1)
 
 
 def _rib_grid(inner: bool) -> np.ndarray:
@@ -183,7 +184,7 @@ def _rib_grid(inner: bool) -> np.ndarray:
     round it on a radius of one WALL: there the lines stand closer."""
     if not inner:
         return np.arange(round(PITCH / OUTER_STEP)) / round(PITCH / OUTER_STEP)
-    bend = F.WALL * np.sin(np.arctan(np.pi * FLUTE / RIB)) / RIB     # half the bend's width, in pitches
+    bend = F.skin_wall() * np.sin(np.arctan(np.pi * FLUTE / RIB)) / RIB     # half the bend's width, in pitches
     n = int(np.ceil(bend * PITCH / BEND_STEP))
     near = np.linspace(-bend, bend, 2 * n + 1)
     far = np.linspace(bend, 1 - bend, round((1 - 2 * bend) * PITCH / INNER_STEP) + 1)[1:-1]
@@ -410,7 +411,7 @@ def _right(arc: Arc) -> m3d.Manifold:
     skin = _join([_tube('right outside', arc, half, inner=False), *_groove_wires('right', arc, half)])
     skin = skin ^ _in_place(behind + (_ball(BALL_R) ^ ball_end))
     hollow = _tube('right inside', arc, half, inner=True) ^ _in_place(
-        behind + (_ball(BALL_R - F.WALL) ^ _box((BALL_FROM, BALL_END + 1), (-20, 20), (-20, 20))))
+        behind + (_ball(BALL_R - F.skin_wall()) ^ _box((BALL_FROM, BALL_END + 1), (-20, 20), (-20, 20))))
     low = _post(KNUCKLE_R, -20, -KNUCKLE_Y - F.CLEAR)
     high = _post(KNUCKLE_R, KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR, 20)
     knuckles = (low + high) ^ _ball(BALL_R - 0.1)

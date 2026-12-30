@@ -104,7 +104,7 @@ JAW = [(120, 1040), (290, 825), (390, 772), (500, 740), (650, 692), (740, 668), 
        (960, 500), (978, 430), (990, 330), (995, 232)]
 AXIS = [(160, 660), (300, 550), (500, 440), (700, 400), (860, 395), (958, 392)]       # the head's own middle line
 # half width across the wrist, mm, at these shares of the axis
-WIDE = [(0, 4.3), (.12, 4.45), (.35, 5.1), (.6, 5.1), (.75, 4.5), (.88, 3.9), (.95, 3.45), (1, 2.8)]
+WIDE = [(0, 4.45), (.12, 4.75), (.35, 5.85), (.6, 5.85), (.75, 5.2), (.88, 4.5), (.95, 3.95), (1, 3.2)]    # 1.55 tubes deep in view 2
 RIGHT_LARGER = (1.09, 1.03)            # the right head against the left one in view 1, along its axis and across it
 SQUARE = 2.25                          # superellipse exponent of the head's section
 
@@ -175,7 +175,7 @@ def mirrored(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 # ---------------------------------------------------------------- the left head: chased on the clay
 
 STEP = 0.06                            # mm, the clay's grid
-HAMMER = .016                          # mm
+HAMMER = .008                          # mm
 ACROSS = symmetry.Plane((0.0, 0.0, 1.0), 0.0, 1.0, 0.0, 0.0)          # the heads are the same on both sides of the hoop's plane
 MASK_Z = -.8                           # mm, the middle of the face as view 2 shows it: the maker's, a little off the hoop's plane
 HEAD_MM = 21.3                         # the head's length along its axis
@@ -200,7 +200,7 @@ class Roll:
     on: str                            # 'side' or 'front'
     line: list                         # px on that enlargement, the bar's middle
     half: list                         # mm, half its width along the line
-    high: float                        # mm, how far it stands over the ground, as a share of its half width at most `HIGH`
+    high: object                       # mm, how far it stands over the ground, one number or several along the line
     lift: float = 0.0                  # mm that its top stands over the head's outline of view 1
     middle: bool = False               # lies on the middle of the face: moved there, no twin
     under: bool = False                # runs on across the wrist side to its twin
@@ -234,33 +234,43 @@ SEAM = .07                             # mm, how soft two folds meet: a crisp va
 ROLLS = [
     # the collar's two rings
     Roll('ring', [.034], [.82], .7, .06), Roll('ring', [.092], [.70], .65, .01),
-    # the crown's dome between the lobes, the bulb of the nose
-    Roll('front', [(615, 872), (720, 880), (900, 890), (1040, 893), (1110, 895)], [1.35, 2.35, 2.75, 2.5, 2.1], 2.0, .28, middle=True),
-    Roll('front', [(1480, 864), (1600, 868), (1720, 870)], [1.2, 1.9, 1.9], 1.3, .05, middle=True),
-    # the long lobe with its horn-like tail, and the rim along it that ends in a curled bead
-    Roll('front', [(322, 252), (300, 325), (335, 425), (450, 485), (610, 500), (760, 472), (900, 470), (1015, 492), (1105, 545)],
-         [.5, .8, 1.2, 1.65, 1.9, 2.3, 2.75, 3.0, 2.75], 1.7, .08),
-    Roll('front', [(290, 420), (380, 520), (470, 590), (512, 660), (535, 730)], [.3, .4, .45, .42, .4], .9, 0),
-    Roll('front', [(575, 715), (590, 735)], [.75, .75], 1.1, .05),
-    Roll('front', [(1285, 540), (1290, 595)], [.55, .5], .8, -.15),
-    # nostrils and the wings of the nose
-    Roll('front', [(1572, 550), (1588, 640), (1640, 760)], [1.05, 1.1, 1.3], 1.3, .12),
-    # the folds of the cheek: from under the jaw up in an S to the muzzle
-    Roll('side', [(1415, 590), (1335, 680), (1245, 745), (1140, 782), (1030, 805), (900, 855), (800, 945), (755, 1060), (760, 1180)],
-         [1.25, 1.55, 1.5, 1.3, 1.15, 1.15, 1.35, 1.55, 1.75], 1.35, .1, under=True),
-    Roll('side', [(1240, 852), (1120, 900), (1030, 970), (970, 1080), (965, 1190)], [.35, .65, .95, 1.3, 1.5], 1.25, .05, under=True),
-    Roll('side', [(1690, 470), (1645, 600), (1560, 735), (1450, 845), (1310, 940), (1200, 1015), (1145, 1100), (1145, 1175)],
-         [.7, .9, 1.0, .9, .85, .9, 1.15, 1.45], 1.25, .05, under=True),
-    Roll('front', [(1690, 520), (1760, 620), (1800, 760), (1805, 880)], [.85, 1.0, 1.1, 1.1], 1.0, -.05),
-    # the plump lip, the open corner of the mouth in it, the ball in the corner
-    Roll('side', [(1660, 880), (1590, 985), (1470, 1060), (1340, 1110)], [1.0, 1.45, 1.6, 1.4], 1.35, .1),
-    Roll('side', [(1355, 1090), (1420, 1075), (1500, 1050)], [.84, 1.15, .86], 1.35, 1.12, cut=True),
-    Roll('side', [(1462, 1112), (1490, 1104)], [.72, .72], 1.0, -.02),
-    # the cheek's cell with its spiral, the bead in the lobe's hook, the leaf and the belly below
-    Roll('side', [(585, 1010), (600, 920), (690, 840), (820, 785)], [1.3, 1.55, 1.0, .4], 1.2, .05),
-    Roll('side', [(388, 915), (388, 945)], [.78, .78], 1.1, .1),
-    Roll('side', [(330, 1095), (420, 1130), (530, 1165), (640, 1190)], [.7, .85, .85, .6], 1.0, 0),
-    Roll('side', [(410, 1225), (480, 1250), (570, 1275), (650, 1290)], [1.0, 1.1, 1.1, 1.0], 1.0, -.05),
+    # the crown's dome between the lobes, the bridge, the disc of the nose
+    Roll('front', [(600, 872), (720, 880), (900, 890), (1060, 893), (1150, 895)], [1.6, 2.6, 3.05, 2.8, 2.2], 2.0, .26, middle=True),
+    Roll('front', [(1270, 885), (1370, 875), (1530, 868)], [2.2, 2.3, 2.2], .95, -.16, middle=True),
+    Roll('front', [(1420, 872), (1540, 868)], [2.3, 2.4], 1.15, .04, middle=True),
+    Roll('front', [(500, 868), (560, 870), (640, 875)], [2.2, 2.6, 2.6], .9, -.22, middle=True),
+    Roll('front', [(1510, 864), (1600, 868), (1710, 870)], [1.6, 2.2, 2.2], 1.2, .05, middle=True),
+    # belly and the band behind it, round the jaw
+    Roll('side', [(330, 1130), (385, 1240), (430, 1350)], [.55, .8, 1.0], [.7, .75, .7], 0, under=True),
+    Roll('side', [(470, 1130), (560, 1220), (610, 1330)], [.8, 1.35, 1.7], [.9, .95, .8], .02, under=True),
+    Roll('side', [(300, 1060), (400, 1085), (520, 1120), (640, 1110)], [.45, .6, .65, .45], .8, .02),
+    # the folds of the cheek, one over the other: from under the jaw up in an S to the muzzle
+    Roll('side', [(1700, 480), (1660, 570), (1590, 690), (1470, 835), (1330, 935), (1200, 1015), (1130, 1095), (1125, 1185)],
+         [.7, .85, .9, .85, .85, .95, 1.2, 1.5], [1.2, 1.25, 1.25, 1.25, 1.25, 1.2, 1.0, .75], .05, under=True),
+    Roll('side', [(1215, 855), (1120, 890), (1040, 945), (975, 1035), (955, 1160)], [.3, .6, .9, 1.2, 1.45], [.8, 1.15, 1.3, 1.1, .75], .05, under=True),
+    Roll('side', [(1490, 545), (1440, 610), (1375, 715), (1295, 785), (1190, 822), (1060, 826), (950, 858), (850, 935), (785, 1045), (765, 1180)],
+         [.95, 1.0, 1.1, 1.15, 1.1, 1.05, 1.05, 1.15, 1.35, 1.6], [1.0, 1.15, 1.3, 1.4, 1.4, 1.4, 1.4, 1.35, 1.1, .75], .1, under=True),
+    Roll('front', [(1700, 540), (1765, 640), (1800, 770), (1805, 880)], [.8, .95, 1.05, 1.05], 1.0, -.05),
+    # the lower lip, the open corner of the mouth in it, the ball in the corner
+    Roll('side', [(1660, 900), (1600, 1010), (1480, 1090), (1330, 1130)], [1.0, 1.4, 1.5, 1.3], 1.3, .1),
+    Roll('side', [(1360, 1090), (1430, 1078), (1510, 1050)], [.80, 1.05, .75], 1.35, 1.12, cut=True),
+    Roll('side', [(1445, 1118), (1475, 1108)], [.62, .62], 1.0, -.05),
+    # the eye's cell, the bead in the hook
+    Roll('side', [(585, 1015), (605, 920), (690, 845), (800, 800), (930, 765)], [1.35, 1.6, 1.3, .8, .4], [1.15, 1.2, 1.1, .85, .45], .05),
+    Roll('side', [(388, 920), (388, 945)], [.72, .72], 1.1, .1),
+    # the lobe over the eye, one plump S from the hook to its leaves, and the lip along its edge on the crown's side
+    Roll('side', [(372, 905), (395, 812), (465, 708), (595, 615), (780, 565), (950, 545), (1090, 542)],
+         [.85, 1.35, 1.75, 2.0, 2.5, 2.8, 2.35], [1.2, 1.5, 1.6, 1.7, 1.75, 1.75, 1.5], .1),
+    Roll('front', [(262, 330), (268, 410), (330, 500), (470, 575), (580, 588), (700, 572), (850, 608), (1000, 666), (1120, 700), (1230, 692), (1300, 655)],
+         [.3, .36, .4, .42, .42, .42, .44, .46, .46, .4, .25], [.8, 1.0, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.0, .9, .6], .08),
+    Roll('front', [(300, 330), (345, 440), (440, 525), (560, 560)], [.8, .95, .95, .8], .95, -.04),
+    # the ball in the curl beside the fan, the bead at the lobe's end
+    Roll('front', [(566, 705), (584, 738)], [.72, .72], 1.05, .1),
+    Roll('front', [(1285, 535), (1290, 595)], [.5, .45], .85, -.1),
+    # the nostril: a ball, its wing curled round it, the flank down to the nose
+    Roll('front', [(1548, 538), (1578, 600)], [1.0, .95], 1.25, .12),
+    Roll('front', [(1600, 492), (1662, 540), (1688, 610), (1655, 662)], [.45, .55, .55, .45], 1.15, .06),
+    Roll('front', [(1565, 640), (1620, 720), (1690, 800)], [.95, 1.1, 1.0], 1.15, .02),
 ]
 
 
@@ -272,18 +282,17 @@ def swirl(centre, start_px: float, end_px: float, turns: float, first: float, sq
 
 
 SMALL = [
-    # the lobe stands off the dome
-    Mark('front', [(590, 640), (700, 618), (850, 662), (1000, 722), (1120, 752), (1230, 738), (1305, 695)], .42, -.36, 'v', taper=.8),
-    # the spiral of the cheek and its bead
-    Mark('side', swirl((632, 918), 56, 84, .95, 100), .36, -.3, 'v', taper=.5), spot('side', (632, 918), .95, .2, .8),
+    # the spiral of the eye and its ball
+    Mark('side', swirl((628, 915), 52, 80, .95, 100), .34, -.3, 'v', taper=.5), spot('side', (628, 915), .95, .3, .8),
     # the two cuts that split the lobe's end into leaves
-    Mark('front', [(1035, 470), (1085, 530), (1140, 566), (1185, 584), (1192, 592), (1182, 602), (1140, 652), (1100, 685),
-                   (1030, 722)], .30, -.24, 'v', taper=1.0),
-    # the dents beside the ridge of the nose, the bead's ring, the nostril's curl
-    *[Mark('front', q, [.5, .85, .5], [-.12, -.3, -.12], sharp=.4, taper=.5, both=False)
-      for q in ([(1500, 780), (1570, 795), (1640, 790)], [(1520, 925), (1590, 940), (1650, 925)])],
-    Mark('front', [(1240, 640), (1228, 560), (1250, 490), (1290, 470), (1330, 510), (1340, 580), (1322, 650)], .34, -.24, 'v', taper=.5),
-    Mark('front', [(1590, 575), (1590, 625), (1622, 668), (1672, 672), (1702, 630), (1692, 560), (1650, 500)], .36, -.3, 'v', taper=.5),
+    Mark('front', [(1035, 470), (1085, 530), (1140, 566), (1185, 584), (1192, 592), (1182, 602), (1140, 652), (1100, 680), (1050, 700)], .30, -.26, 'v', taper=1.0),
+    # the curl round the ball, the ring round the bead, the nostril's curl
+    Mark('front', [(530, 640), (570, 632), (618, 648), (642, 700), (636, 760), (604, 792)], .34, -.26, 'v', taper=.5),
+    Mark('front', [(1240, 640), (1228, 560), (1250, 490), (1290, 470), (1330, 510), (1340, 580), (1322, 650)], .32, -.2, 'v', taper=.5),
+    Mark('front', [(1590, 470), (1625, 520), (1644, 580), (1625, 630)], .32, -.26, 'v', taper=.6),
+    # the notches beside the tongue of the nose
+    *[Mark('front', q, [.5, .85, .35], [-.15, -.4, -.12], sharp=.4, taper=.5, both=False)
+      for q in ([(1500, 775), (1570, 790), (1640, 795)], [(1510, 925), (1580, 942), (1645, 938)])],
 ]
 EYE = (1300, 896)                      # the small ringed eye in the middle of the brow, on 'front'
 FRILL = (468, 860)                     # the bead in the middle of the frill
@@ -344,11 +353,11 @@ def frill(form: clay.Clay, plain: clay.Clay) -> clay.Clay:
     """The fan's fine rays and its bead."""
     at, t, n = _seat(plain, FRILL)
     rng = np.random.default_rng(7)
-    for a in np.linspace(105, 255, 13) + rng.uniform(-1.5, 1.5, 13):
+    for a in np.linspace(102, 258, 17) + rng.uniform(-1.5, 1.5, 17):
         w = np.radians(a)
         way = t * np.cos(w) + np.cross(n, t) * np.sin(w)
-        form = _strike(form, at + np.outer(np.linspace(1.35, rng.uniform(2.3, 3.0), 12), way), n, .26, .16, 'round')
-    return raised(form, at, t, n, 2.0, lambda u, v: .75 * np.sqrt(np.clip(1 - (u / .66) ** 2 - (v / .9) ** 2, 0, 1)))
+        form = _strike(form, at + np.outer(np.linspace(1.35, rng.uniform(2.3, 3.0), 12), way), n, .22, .15)
+    return raised(form, at, t, n, 2.0, lambda u, v: .75 * np.sqrt(np.clip(1 - (u / .80) ** 2 - (v / 1.0) ** 2, 0, 1)))
 
 
 def _strike(form: clay.Clay, points: np.ndarray, n: np.ndarray, width: float, depth: float, tool: str = 'v') -> clay.Clay:
@@ -361,7 +370,7 @@ def _strike(form: clay.Clay, points: np.ndarray, n: np.ndarray, width: float, de
 def eye(form: clay.Clay, plain: clay.Clay) -> clay.Clay:
     """A small crisp disc in a sunk ring, with its pupil."""
     at, _, n = _seat(plain, EYE)
-    r0, r1, top, floor = .98, 1.24, -.2, -.85                                # mm: the disc, its ring, both against the outline
+    r0, r1, top, floor = .95, 1.17, -.12, -.52                                # mm: the disc, its ring, both against the outline
     where, p = clay._near_surface(form, np.stack([at - 3, at + 3]), 2.0)
     off = p - at
     up, across = (off * n).sum(1), np.linalg.norm(np.cross(off, n), axis=1)
@@ -374,23 +383,23 @@ def eye(form: clay.Clay, plain: clay.Clay) -> clay.Clay:
 
 
 def punches(form: clay.Clay, plain: clay.Clay) -> clay.Clay:
-    """The dome's scales: rows of small punch marks, struck by hand, none quite like the next."""
+    """The crown's matting as view 2 has it: scales struck close together on the side of the upper rim, bare metal along the
+    middle, and one loose row of three-cornered pits on the other side."""
     rng = np.random.default_rng(33)
     c, t, n = _seat(plain, (900, 890))
     side = np.cross(n, t)
-    for row, u in enumerate(np.arange(-3.7, 3.2, .66)):
-        wide = np.interp(u, [-3.6, -2.4, 0, 2.6, 4.4], [1.2, 2.0, 2.5, 2.1, 1.0])
-        for v in np.arange(-3.3, 3.4, .66) + (.33 if row % 2 else 0):
-            du, dv = rng.normal(0, .07, 2)
-            if abs(v) > wide or rng.random() < .14:
+    side = side if side[2] < 0 else -side
+    for row, v in enumerate(np.arange(.55, 2.5, .42)):
+        for u in np.arange(-3.5, 3.4, .56) + (.28 if row % 2 else 0):
+            if abs(u) > np.interp(v, [.5, 1.5, 2.8], [2.6, 3.3, 2.6]):
                 continue
-            a, b_ = rng.uniform(.22, .34), rng.uniform(.16, .24)               # an arc open to the back, or a three-cornered pit
-            mid = c + (u + du) * t + (v + dv) * side
-            if rng.random() < .55:
-                form = _strike(form, mid + np.outer([-.6 * a, 0], t) + np.outer([-b_, b_], side), n, .36, .15)
-            else:
-                w = np.linspace(-1, 1, 9)
-                form = _strike(form, mid + np.outer(-.7 * a * w ** 2, t) + np.outer(1.35 * b_ * w, side), n, .24, .11)
+            (du, dv), a = rng.normal(0, .05, 2), rng.uniform(.20, .27)
+            w = np.linspace(-1, 1, 9)                                          # a scale: an arc open to the brow
+            form = _strike(form, c + (u + du) * t + (v + dv) * side + np.outer(-.7 * a * w ** 2, t) + np.outer(a * w, side), n, .22, .09)
+    for u in np.arange(-2.6, 2.7, .74):
+        du, dv = rng.normal(0, .08, 2)
+        a, b_ = rng.uniform(.24, .32), rng.uniform(.18, .24)
+        form = _strike(form, c + (u + du) * t + (dv - 1.75) * side + np.outer([-.6 * a, 0], t) + np.outer([-b_, b_], side), n, .38, .17)
     return form
 
 
@@ -456,11 +465,11 @@ def _on_skin(form: clay.Clay, line: clay.Line, z: float) -> clay.Line:
     return _line(form, p, line.closed)
 
 
-def _bar(field: np.ndarray, form: clay.Clay, line: clay.Line, roll: Roll, half: np.ndarray) -> None:
+def _bar(field: np.ndarray, form: clay.Clay, line: clay.Line, roll: Roll, half: np.ndarray, high: np.ndarray) -> None:
     """Joins one roll to the field, in place."""
     n = clay._unit(gaussian_filter1d(line.normals, .6 / (.5 * form.step), axis=0, mode='nearest'))
-    high = np.minimum(roll.high, 1.25 * half)
     run = _length(line.points)
+    high = np.minimum(high, 1.25 * half)
     high = np.interp(run, run, gaussian_filter1d(high, 10, mode='nearest'))
     middle = line.points + (roll.lift - high)[:, None] * n
     if roll.cut:                                                              # a hollow has one clean edge
@@ -512,19 +521,19 @@ def modelled(form: clay.Clay, rolls: list[Roll]) -> clay.Clay:
     for one in rolls:
         line = _place(form, one)
         share = _length(line.points) / _length(line.points)[-1]
-        half = np.interp(share, _clicked(one), one.half)
+        at = np.stack([np.interp(share, _clicked(one), v) for v in (one.half, np.broadcast_to(one.high, len(one.half)))])
         if one.middle:
             line = _line(form, _brow(form, line.points))
-            half = np.interp(np.linspace(0, 1, len(line.points)), share, half)
+            at = np.stack([np.interp(np.linspace(0, 1, len(line.points)), share, v) for v in at])
         if one.under:
             line = _across_wrist(form, line)
             run = _length(line.points) / _length(line.points)[-1]
             here = share[-1] * _length(_place(form, one).points)[-1] / _length(line.points)[-1]
-            half = np.interp(np.minimum(run, 1 - run), share * here, half)
-        _bar(field, form, line, one, half)
+            at = np.stack([np.interp(np.minimum(run, 1 - run), share * here, v) for v in at])
+        _bar(field, form, line, one, *at)
         if not (one.middle or one.under or one.on == 'ring'):
             twin = _on_skin(form, line, MASK_Z if one.on == 'front' else 0.0)
-            _bar(field, form, twin, one, np.interp(np.linspace(0, 1, len(twin.points)), share, half))
+            _bar(field, form, twin, one, *(np.interp(np.linspace(0, 1, len(twin.points)), share, v) for v in at))
     return replace(form, field=field)
 
 
@@ -671,7 +680,7 @@ def on_the_right(solid: m3d.Manifold) -> m3d.Manifold:
 
 # ---------------------------------------------------------------- the pierced hoop
 
-CELLS_ROUND, PITCH = 10, 3.4           # openings round the tube (rows 18 to 20 degrees apart in views 1 and 3); mm along it (view 1)
+CELLS_ROUND, PITCH = 9, 3.42            # openings round the tube and mm along it, both by the spectrum of view 1 unrolled (phase in DRIFT)
 RIM = .55                              # mm, plain edge at the split
 SPLIT = .35                            # mm between the closed halves
 HINGE_AT = (537 * 1.1332, 1455 * 1.1332)       # middle of the split in view 1, px
@@ -711,16 +720,25 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
     return solid if solid.volume() > 0 else flat.mirror([0, 0, 1]).translate([0, 0, r1 - r0]).warp_batch(lay)
 
 
+# the opening as view 1 shows it: the mean of 180 of them, unrolled from the tube and laid on one another, with the part of its wall that
+# the light reached; one quarter, mm
+CUSP = [(1.34, 0), (1.33, .09), (1.29, .18), (1.21, .25), (1.09, .285), (.96, .27), (.84, .25), (.72, .26), (.60, .295), (.49, .34),
+        (.38, .385), (.28, .43), (.20, .49), (.13, .565), (.06, .64), (0, .68)]
+SIDE = .065                            # mm, one side of an opening's outline
+
+
 def opening(rng: np.random.Generator) -> Polygon:
-    """One opening as sawn by hand: four soft lobes, the two along the hoop longer; no two quite alike."""
-    k = 1 + np.clip(rng.normal(0, .035, 5), -.05, .05)
-    lobes = [scale(Point(0, 0).buffer(1, quad_segs=ARC), .76, .44), scale(Point(0, 0).buffer(1, quad_segs=ARC), 1.08, .28)]
-    lobes += [scale(Point(side * .96, 0).buffer(1, quad_segs=ARC), .36 * k[i], .27 * k[i]) for i, side in ((0, 1), (1, -1))]
-    lobes += [scale(Point(0, side * .37).buffer(1, quad_segs=ARC), .32 * k[i], .29 * k[i]) for i, side in ((2, 1), (3, -1))]
-    soft = unary_union(lobes).buffer(.07, quad_segs=ARC).buffer(-.12, quad_segs=ARC).buffer(.05, quad_segs=ARC)
-    edge = soft.exterior                                                      # sides too short to be read as flats by a printer's bar
-    even = Polygon([edge.interpolate(q, normalized=True) for q in np.linspace(0, 1, int(edge.length / .072), endpoint=False)])
-    return translate(rotate(even, np.clip(rng.normal(0, 2.5), -4, 4), origin=(0, 0)), *np.clip(rng.normal(0, .035, 2), -.05, .05))
+    """One opening as sawn by hand: a cusp up and down, a soft lobe at either end; no two quite alike."""
+    k = 1 + np.clip(rng.normal(0, .03, 4), -.05, .05)
+    q = np.array(CUSP, float)
+    ring = np.vstack([q * [k[0], k[1]], (q * [-k[2], k[1]])[-2::-1], (q * [-k[2], -k[3]])[1:], (q * [k[0], -k[3]])[-2:0:-1]])
+    return evened(rotate(Polygon(ring).buffer(-.05).buffer(.05, quad_segs=ARC), np.clip(rng.normal(0, 1.5), -3, 3), origin=(0, 0)))
+
+
+def evened(form: Polygon) -> Polygon:
+    """The outline in sides of one length."""
+    edge = form.exterior
+    return Polygon([edge.interpolate(q, normalized=True) for q in np.linspace(0, 1, int(edge.length / SIDE), endpoint=False)])
 
 
 def oval(at: float, grow: float = 0.0, stretch: float = 0.0) -> Polygon:
@@ -729,42 +747,66 @@ def oval(at: float, grow: float = 0.0, stretch: float = 0.0) -> Polygon:
     return Polygon(np.stack([at + (PLATE_HALF + grow) * c + stretch * np.sign(c), (PLATE_WIDE * TUBE_R + grow) * np.sin(a)], 1))
 
 
-def lattice(s0: float, s1: float, solid) -> list[tuple[float, float, Polygon]]:
-    """The openings between two places of the hoop, clear of the plain areas, each as (mm along the hoop, mm round it, its form
-    round that place); a remnant that would not cast stays metal."""
+# Where the openings lie, read in view 1 unrolled: along the hoop they stand at a half whole number of s / PITCH + along, round it at
+# a half whole number of rows + round. The two sheets were bent a little askew, so the rows climb and fall: (s mm, along, round)
+DRIFT_SHORT = [(2.0, -.050, .296), (8.4, -.173, .318), (14.8, -.388, .403), (21.2, -.576, .582), (27.6, -.605, .785), (34.0, -.584, .944),
+               (40.4, -.620, 1.170), (46.8, -.587, 1.335)]
+DRIFT_LONG = [(49.8, .289, .198), (55.8, .227, .241), (61.8, .314, .449), (67.9, .273, .537), (73.9, .271, .422), (79.9, .304, .397),
+              (86.0, .393, .288), (92.0, .427, .136), (98.0, .526, -.064), (104.1, .489, -.306), (110.1, .549, -.520), (116.2, .593, -.699),
+              (122.2, .451, -.798), (128.2, .258, -.922), (134.3, -.005, -1.040), (140.3, -.142, -1.146)]
+
+
+def lattice(s0: float, s1: float, solid, drift) -> list[Polygon]:
+    """The openings between two places of the hoop where view 1 shows them, clear of the plain areas, drawn in (mm along the hoop, mm
+    round it, 0 = away from the wrist); a remnant that would not cast stays metal."""
     rng = np.random.default_rng(int(s0 * 100) + 15)
     field = box(s0, -99, s1, 99).difference(solid)
-    turn = 2 * np.pi * TUBE_R
+    row = 2 * np.pi * TUBE_R / CELLS_ROUND
+    knots, on, up = np.array(drift).T
+    s = np.linspace(s0 - 3, s1 + 3, 4000)
+    on, up = (make_smoothing_spline(knots, v, lam=8.0)(np.clip(s, knots[0], knots[-1])) for v in (on, up))
+    phase = s / PITCH + on
+    slope, pitch = -np.gradient(up, s) * row, 1 / np.gradient(phase, s)
     out = []
-    for j in range(int(s0 / PITCH * 2) - 2, int(s1 / PITCH * 2) + 3):
-        for k in range(CELLS_ROUND):
-            x, y = j * PITCH / 2, (k + (j % 2) / 2 - CELLS_ROUND / 2) * turn / CELLS_ROUND
-            cell = translate(opening(rng), x, y)
+    for m in range(int(np.ceil(2 * phase[0])), int(2 * phase[-1]) + 1):
+        x, v, lean, long = (float(np.interp(m / 2, phase, q)) for q in (s, up, slope, pitch))
+        first = int(np.ceil(2 * (v - CELLS_ROUND / 2)))                       # one turn of rows, whatever the drift
+        for n in range(first + (first + m) % 2, first + (first + m) % 2 + 2 * CELLS_ROUND, 2):
+            y = (n / 2 - v) * row + TUBE_R * np.pi / 2                        # the photo's rows are counted from the side that faces it
+            one = scale(opening(rng), min(long / PITCH, 1.08), 1, origin=(0, 0))
+            cell = translate(rotate(one, np.degrees(np.arctan(lean)), origin=(0, 0)), x, y)
             cut = cell if field.contains(cell) else cell.intersection(field).buffer(-.24).buffer(.24, quad_segs=ARC)
-            out += [(x, y, translate(g, -x, -y)) for g in getattr(cut, 'geoms', [cut]) if g.area > .3]
+            out += [evened(g) for g in getattr(cut, 'geoms', [cut]) if g.area > .3]
     return out
 
 
-NARROWS = .23                          # share of its size that an opening loses per mm of depth: the bars keep their width inside
-PAST = .5                              # mm a cutter runs past the wall on both sides
+PAST = .4                              # mm a cutter runs past the wall on both sides
+WORN = .055                            # mm, an opening's outer edge broken at 45 degrees; the polish rounds it
 
 
-def pierced(cells) -> m3d.Manifold:
-    """The cutters of the openings: straight and slightly tapered, so that every wall is flat."""
-    low, high = TUBE_R - WALL - PAST, TUBE_R + PAST
-    small, large = 1 - NARROWS * (WALL + PAST), 1 + NARROWS * PAST
+def pierced(cells: list[Polygon]) -> m3d.Manifold:
+    """The cutters of the openings, bent to the tube: narrower inside as the tube's circle is, with a broken outer edge."""
+    depth = np.array([TUBE_R - WALL - PAST, TUBE_R - WORN, TUBE_R + PAST])
+    wider = np.array([0, 0, WORN + PAST])
     out = []
-    for x, y, form in cells:
-        phi = y / TUBE_R
-        at = hoop_place(x, phi, 0.0)
-        up = hoop_place(x, phi, 1.0) - at
-        step = hoop_place(x + .05, phi, TUBE_R) - hoop_place(x - .05, phi, TUBE_R)
-        on = step - (step @ up) * up
-        stretch = np.linalg.norm(on) / .1                                     # the hoop's outer side is longer than its inner side
-        on /= np.linalg.norm(on)
-        ring = np.asarray(form.exterior.coords)[:-1] * [stretch, 1] * small
-        body = m3d.Manifold.extrude(m3d.CrossSection([ring], m3d.FillRule.EvenOdd), high - low, scale_top=(large / small,) * 2)
-        out.append(body.transform(np.column_stack([on, np.cross(up, on), up, at + low * up])))
+    for form in cells:
+        ring = np.asarray(form.exterior.coords)[:-1]
+        if form.exterior.is_ccw is False:
+            ring = ring[::-1]
+        t = np.roll(ring, -1, 0) - np.roll(ring, 1, 0)
+        t /= np.linalg.norm(t, axis=1, keepdims=True)
+        normal, near = np.stack([t[:, 1], -t[:, 0]], 1), cKDTree(ring)
+        body = m3d.Manifold.extrude(m3d.CrossSection([ring]), 1.0, len(depth) - 2)
+
+        def bent(p, near=near, normal=normal):
+            p = np.asarray(p)
+            k = np.rint(p[:, 2] * (len(depth) - 1)).astype(int)
+            q = p[:, :2] + normal[near.query(p[:, :2])[1]] * wider[k][:, None]
+            return hoop_place(q[:, 0], q[:, 1] / TUBE_R, depth[k])
+        solid = body.warp_batch(bent)
+        if solid.volume() < 0:
+            solid = body.mirror([0, 0, 1]).translate([0, 0, 1]).warp_batch(lambda p, f=bent: f(np.asarray(p) * [1, 1, -1] + [0, 0, 1]))
+        out.append(solid)
     return m3d.Manifold.batch_boolean(out, m3d.OpType.Add)
 
 
@@ -804,6 +846,7 @@ def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
 # ---------------------------------------------------------------- hinge and clasp
 
 HINGE_MM = 4.7                         # length of the hinge across the hoop
+BLUNT = 1.22                           # mm each side of the split where the skin over the barrels is cut back: nearer, it is a knife edge
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.9, 5.0        # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
@@ -828,7 +871,7 @@ def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
     plain = unary_union([oval(s, .1, APART), oval(plate_at, .1), box(s - SPLIT / 2 - RIM, -99, s + SPLIT / 2 + RIM, 99)])
-    holes = pierced(lattice(.35, end - .35, plain))
+    holes = pierced(lattice(.35, s, plain, DRIFT_SHORT) + lattice(s, end - .35, plain, DRIFT_LONG))
     tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes + roundel(s, APART) + roundel(plate_at)
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
@@ -836,6 +879,7 @@ def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]
         plates = on_hoop(unary_union([oval(s, .3, APART), oval(plate_at, .3)]), TUBE_R - WALL - PAST, TUBE_R)
         tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
     joint = hinge_joint()
+    tube -= on_hoop(box(s - BLUNT, -HINGE_MM / 2 - .3, s + BLUNT, HINGE_MM / 2 + .3), TUBE_R - .6, TUBE_R + .5)
     short = tube ^ rod(9, -2, s - SPLIT / 2)
     long = tube ^ rod(9, s + SPLIT / 2, end + 2)
     return joint.fuse(short, 'a'), joint.fuse(long, 'b')

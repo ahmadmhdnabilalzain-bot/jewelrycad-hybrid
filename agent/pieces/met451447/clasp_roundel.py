@@ -8,7 +8,7 @@ import numpy as np
 import shapely
 from clasp_forms import (GRAIN, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
                          prism, ring_wire, tube)
-from frame import FACET, WALL
+from frame import FACET, WALL, skin_wall
 
 PLATE = 0.7                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
 DOME_CUT = -0.05                # the dome's hollow goes this far into the disc: two faces in one plane leave folds
@@ -20,6 +20,8 @@ KNOB, KNOB_UP, KNOB_BORE = 1.6, 0.5, 0.35   # the ball on a boss, its middle ove
 BEAD, BEAD_PITCH = 1.2, 1.3    # the large granules round the dome
 FOOT_BEAD, TIP_BEAD = 0.95, 0.9 # those on the dome, between its openings and at their tips
 OPENINGS = 5
+RIB_W, RIB_UP, RIB_FROM, RIB_TO = 1.75, 0.45, 4.0, 12.3    # the raised strip between two openings: three beaded wires on it
+RIM_W, RIM_UP = 1.10, 0.45      # the raised border round an opening, two beaded wires on it, a row of granules at its foot
 TIP, FOOT, HOLE_W = 5.0, 10.6, 3.1     # an opening from its tip to its round foot, measured over the dome from the top
 COIN_R = 9.8
 RELIEF, DRAFT = 0.4, 0.4        # height of the script, and how much its sides slope
@@ -92,13 +94,27 @@ def _opening(turn_deg: float, name: str) -> Solid:
     return loft(np.stack([_on_dome(flat, r, turn_deg) for r in (DOME_R - 2.2, DOME_R + 1.5)]), name)
 
 
+def _raised(flat, height: float, turn_deg: float, name: str) -> Solid:
+    """A strip laid on the dome, `height` over it, its outline drawn flat like an opening's: cut out of a larger ball, so that
+    its top is as round as the dome."""
+    ring = along(np.asarray(flat.exterior.coords)[:-1], 2 * FACET, closed=True)
+    wall = loft(np.stack([_on_dome(ring, r, turn_deg) for r in (DOME_R - 3.5, DOME_R + 4)]), name)
+    return (wall ^ Solid.sphere(DOME_R + height, 160)) - Solid.sphere(DOME_R - 0.3, 96)
+
+
+def _rib() -> shapely.Polygon:
+    return shapely.box(-RIB_W / 2, RIB_FROM, RIB_W / 2, RIB_TO)
+
+
 def _dome_rows(turn_deg: float) -> np.ndarray:
-    """Middles of the granules round one opening and of the stripes between it and the next."""
-    ring = [np.asarray(_drop().buffer(d).exterior.coords)[:-1] for d in (0.34, 0.86)]
-    between = 180 / OPENINGS
-    stripes = [_on_dome(along([(x, 4.0), (x, 13.6)]), DOME_R, turn_deg + between)
-               for x in (0.0, -0.55, 0.55, -1.2, 1.2, -1.75, 1.75)]
-    return np.vstack([_on_dome(along(r, closed=True), DOME_R, turn_deg) for r in ring] + stripes)
+    """Middles of the granules round one opening and of the strip between it and the next: on the raised borders and strips,
+    and one row on the dome itself at each border's foot. The dome stays bare between them."""
+    between = turn_deg + 180 / OPENINGS
+    border = [np.asarray(_drop().buffer(d).exterior.coords)[:-1] for d in (0.28, 0.28 + PITCH)]
+    foot = np.asarray(_drop().buffer(RIM_W + GRAIN / 2 + 0.05).exterior.coords)[:-1]
+    wires = [_on_dome(along([(x, RIB_FROM + 0.3), (x, RIB_TO - 0.25)]), DOME_R + RIB_UP, between) for x in (0.0, -PITCH, PITCH)]
+    return np.vstack([*(_on_dome(along(b, closed=True), DOME_R + RIM_UP, turn_deg) for b in border), *wires,
+                      _on_dome(along(foot, closed=True), DOME_R, turn_deg)])
 
 
 def knob(height: float, step: float, name: str) -> tuple[Solid, Solid]:
@@ -110,22 +126,24 @@ def knob(height: float, step: float, name: str) -> tuple[Solid, Solid]:
 def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     turns = r.openings_deg + 360 / OPENINGS * np.arange(OPENINGS)
     shell = Solid.sphere(DOME_R, 128) ^ cylinder(DOME_R + 1, -PLATE / 2, DOME_R + 1, step, r.name)
-    room = Solid.sphere(DOME_R - WALL, 128) ^ cylinder(DOME_R + 1, DOME_CUT, DOME_R + 1, step, r.name)
+    room = Solid.sphere(DOME_R - skin_wall(), 128) ^ cylinder(DOME_R + 1, DOME_CUT, DOME_R + 1, step, r.name)
     boss = Bulb(pear_outline(2 * BOSS_R, 2 * BOSS_R, 0), BOSS_H, below_deg=155)
     at = np.array([*r.lean, BOSS_Z])
     rows = np.vstack([_dome_rows(t) for t in turns])
     rows = rows[(rows[:, 2] > 0.25) & (np.linalg.norm(rows - at, axis=1) > BOSS_R - 0.2)]
     rows = rows[apart(rows, 0.95 * PITCH)]
-    foot = np.vstack([_on_dome([(x, 13.9) for x in (-2.2, 2.2)], DOME_R, t + 180 / OPENINGS) for t in turns])
+    foot = np.vstack([_on_dome([(x, 13.3) for x in (-1.75, 1.75)], DOME_R, t + 180 / OPENINGS) for t in turns])
     tips = np.vstack([_on_dome([(0, TIP - 0.75)], DOME_R, t) for t in turns])
-    metal = [shell, boss.body(r.name + ' boss').translate(at)]
+    raised = [_raised(_drop().buffer(RIM_W), RIM_UP, t, f'{r.name} border {i + 1}') for i, t in enumerate(turns)]
+    raised += [_raised(_rib(), RIB_UP, t + 180 / OPENINGS, f'{r.name} strip {i + 1}') for i, t in enumerate(turns)]
+    metal = [shell, *raised, boss.body(r.name + ' boss').translate(at)]
     metal += [g.translate(at) for g in boss.granulated()]
     ball, bore = knob(BOSS_H, step, r.name)
     metal.append(ball.translate(at))
     metal += grains(rows, rows, GRAIN)
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
     # the boss opens into the dome over its whole foot
-    air = [room, boss.inside(WALL, r.name + ' boss').translate(at), bore.translate(at)]
+    air = [room, boss.inside(skin_wall(), r.name + ' boss').translate(at), bore.translate(at)]
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
 

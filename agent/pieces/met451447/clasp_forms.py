@@ -15,10 +15,11 @@ import trimesh
 from bench import solids
 from frame import ball_facets, wire_facets
 from bench.solids import joined as union
+from scipy.spatial import cKDTree
 
 GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
-ROW = 0.48                      # spacing of the rows of a granulated field
+LAID = 0.515                    # and the nearest two of a field stand: a hair apart, so that no two run together
 SUNK = 0.025                    # a granule's widest line lies this deep in its carrier. Higher, its skirt shows and the
                                 # union cuts every granule into a third more facets
 SKIRT = 0.2                     # a small granule's sides go straight down this far, into its carrier
@@ -217,21 +218,22 @@ class Bulb:
         return Bulb(self.outline * (1 - wall / r), self.height - wall, self.below_deg).body(name)
 
     def granulated(self, start: float = 0.75, end_deg: float = 102.0) -> list[Solid]:
-        """Granules in rings round the top, `start` mm from it, each ring turned half a pitch against the last."""
-        t = np.linspace(0, np.radians(end_deg), 400)
-        mid = self.at(np.full(400, 0.25), t)
-        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
-        out: list[Solid] = []
-        for i, turn in enumerate(np.interp(np.arange(start, s[-1], ROW), s, t)):
-            u = np.linspace(0, 1, 193)
-            length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(self.at(u, np.full(193, turn)), axis=0), axis=1))]
-            count = max(round(length[-1] / PITCH), 3)
-            u = np.interp((np.arange(count) + i % 2 / 2) * length[-1] / count, length, u)
-            lower, e = np.full(count, turn), 1e-3
-            p = self.at(u, lower)
-            normal = np.cross(self.at(u, lower + e) - p, self.at((u + e) % 1, lower) - p)
-            out += grains(p, normal, GRAIN)
-        return out
+        """Granules laid on by hand from the top down: each in the highest place left where it stands free of the others, so
+        the field is close everywhere and shows no rows, whatever the boss's outline."""
+        t, u = np.linspace(0, np.radians(end_deg), 260), np.linspace(0, 1, 721)[:-1]
+        skin = self.at(*np.broadcast_arrays(u[:, None], t[None]))
+        down = np.concatenate([np.zeros((len(u), 1)), np.cumsum(np.linalg.norm(np.diff(skin, axis=1), axis=2), axis=1)], 1)
+        near = down >= start
+        places, order = skin[near], np.lexsort((np.broadcast_to(u[:, None], down.shape)[near], np.round(down[near] / 0.05)))
+        tree, free, kept = cKDTree(places), np.ones(len(places), bool), []
+        for i in order:
+            if free[i]:
+                kept.append(i)
+                free[tree.query_ball_point(places[i], LAID)] = False
+        uu, tt = (np.broadcast_to(v, down.shape)[near][kept] for v in (u[:, None], t[None]))
+        e = 1e-3
+        p = self.at(uu, tt)
+        return grains(p, np.cross(self.at(uu, tt + e) - p, self.at((uu + e) % 1, tt) - p), GRAIN)
 
 
 Place = Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]
