@@ -8,7 +8,7 @@ import manifold3d as m3d
 import numpy as np
 
 import seats
-from bench import fillets
+from bench import fillets, wires
 
 R = 0.2
 JOINT = fillets.Joint('foot', (1.0, 0.5, 0.5))
@@ -57,6 +57,29 @@ def test_the_corner_of_a_hole_counts_the_other_way_round():
     j = fillets.Joint('corner of the hole', (1.5, 1.5, 0.5))
     assert fillets.problems(sharp, [j], R)
     assert not fillets.problems(seats.manifold_to_trimesh((plate - soft).extrude(1)), [j], R)
+
+
+def test_a_fillet_that_runs_out_in_a_v_is_refused_and_a_blended_one_passes():
+    """A foot and a post with rolled edges on top. The fillet is a straight strip up to the top: beside the rolled edges it stands
+    alone and leaves Vs. The same as one distance field runs into them."""
+    end = fillets.Joint('foot', (1.0, 0.5, 0.5), ends=((1.0, 0.5, 1.0),))
+
+    def soft(x0, x1, y0, y1, r=0.25):
+        ball = m3d.Manifold.sphere(r, 48)
+        return m3d.Manifold.batch_hull([ball.translate([x, y, z]) for x in (x0 + r, x1 - r) for y in (y0 + r, y1 - r) for z in (-1 + r, 1 - r)])
+    strip = (m3d.CrossSection.square([R, R]) - m3d.CrossSection.circle(R, 96).translate([R, R])).translate([1.0, 0.5]).extrude(1.9).translate([0, 0, -0.95])
+    bars = soft(-1, 1, -1.5, 1.5) + soft(0, 3, -0.5, 0.5) + strip
+    got = fillets.problems(seats.manifold_to_trimesh(bars), [end], R)
+    assert len(got) == 1 and 'runs out in a V' in got[0], got
+
+    axes = [np.arange(a, b, 0.04) for a, b in ((-1.1, 3.1), (-1.6, 1.6), (-1.1, 1.1))]
+    p = np.stack(np.meshgrid(*axes, indexing='ij'), -1)
+
+    def far(lo, hi, r=0.25):
+        q = np.abs(p - (np.array(lo) + hi) / 2) - (np.array(hi) - lo) / 2 + r
+        return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
+    field = wires.blend(far((-1, -1.5, -1), (1, 1.5, 1)), far((0, -0.5, -1), (3, 0.5, 1)), 1.2 * R)
+    assert not fillets.problems(wires.skin(field, [a[0] for a in axes], 0.04), [end], R)
 
 
 if __name__ == '__main__':

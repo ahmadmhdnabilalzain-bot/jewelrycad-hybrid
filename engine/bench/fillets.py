@@ -5,7 +5,10 @@ fillet (N5, 30 Dec 2026: 12 of 16 joints). Name every joint a piece rounds and a
 
     fillets.check(mesh, [fillets.Joint('foot 1', at=(x, y, z), axis=(0, 0, 1))], radius=0.2)    # raises FilletError
 
-at: where the two faces would meet, were there no fillet. axis: along the joint; the cut stands square to it.
+at: where the two faces would meet, were there no fillet. axis: along the joint; the cut stands square to it. ends: the places where
+the fillet runs out into another edge. Built bar by bar it often stops there in a small V, open to the outside, where no wheel
+reaches (N5 again): any corner that turns inwards by more than CREASE_DEG near an end is refused. A distance field
+(`bench.rods`) lets the two roundings run into each other.
 """
 from __future__ import annotations
 
@@ -15,6 +18,9 @@ import numpy as np
 
 STEP = 0.01             # mm between the places looked at along the cut's outline
 SHARE = 0.4             # a hollow of less than this share of the radius asked for is no fillet of that radius
+CREASE_DEG = 35.0       # between two faces of the mesh; a fillet of 0.12 mm on a grid of 0.03 turns 14 from face to face
+CREASE_MM = 0.05        # all such edges near one end, together: less is the mesh's own crumbs, not a V one can see
+NEAR = 3.0              # how many radii from the end count as near
 
 
 class FilletError(ValueError):
@@ -26,6 +32,7 @@ class Joint:
     name: str
     at: tuple
     axis: tuple = (0.0, 0.0, 1.0)
+    ends: tuple = ()
 
 
 def hollow(mesh, joint: Joint, radius: float) -> tuple[float, float]:
@@ -77,6 +84,20 @@ def _holds(ring: np.ndarray, q: np.ndarray) -> bool:
     return bool(np.sum(q[0] < a[:, 0] + (q[1] - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])) % 2)
 
 
+def creases(mesh, joint: Joint, radius: float) -> list[str]:
+    """The Vs where the joint's fillet runs out."""
+    edges = mesh.face_adjacency_edges[~mesh.face_adjacency_convex & (mesh.face_adjacency_angles > np.radians(CREASE_DEG))]
+    a, b = mesh.vertices[edges[:, 0]], mesh.vertices[edges[:, 1]]
+    middle, long = (a + b) / 2, np.linalg.norm(b - a, axis=1)
+    out = []
+    for end in joint.ends:
+        total = long[np.linalg.norm(middle - end, axis=1) < NEAR * radius].sum()
+        if total > CREASE_MM:
+            out.append(f'{joint.name}: its fillet runs out in a V at {np.round(end, 2).tolist()}: {total:.2f} mm of corner sharper than '
+                       f'{CREASE_DEG:g} degrees, open to the outside')
+    return out
+
+
 def problems(mesh, joints: list[Joint], radius: float) -> list[str]:
     out = []
     for j in joints:
@@ -86,6 +107,7 @@ def problems(mesh, joints: list[Joint], radius: float) -> list[str]:
         elif r < SHARE * radius:
             out.append(f'{j.name}: a sharp corner at {np.round(j.at, 2).tolist()}, radius {r:.2f} mm where {radius:.2f} was built: '
                        'the fillet lies buried or was cut away')
+        out += creases(mesh, j, radius)
     return out
 
 

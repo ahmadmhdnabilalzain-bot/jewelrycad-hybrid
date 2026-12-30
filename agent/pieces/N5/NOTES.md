@@ -9,12 +9,13 @@
   of the seat ring (beside it a slit of 0.06 mm would have filled in the casting).
 - The camera looks up at it by 13 degrees; that and the undersides put the box's back 1.8 mm behind the stone's tip.
 - Claws: strongly domed (the photo's bright and dark bands), a longer claw over its own length.
-- Claws: one cushion a corner with rolled edges, 0.20 mm over the stone's edge (`claw`). Cast standing open, drawn as set.
+- Claws: one cushion a corner with rolled edges, 0.20 mm over the stone's edge, the fold round the crown crisper than the box's edges (`claw`). Cast standing open, drawn as set.
 - Rings at the head: drawn wire 0.4 mm as on the photo, too thin to cast, so separate parts, each soldered into a groove in its post.
-- Every joint of foot or side rail with a post has a hollow fillet; `build_head` cuts through all 20 and refuses a sharp one.
+- Posts, feet, side rails and seat ring are one distance field (`frame`): each fillet (0.12 mm) runs on into the rolled edges beside it.
+  `build_head` cuts through all 20 joints and refuses a sharp one, or one whose fillet runs out in a V.
 - Cast: the head, one body, 18k rose. Not cast: the two rings. Bought: the cable chain, two oval end links, a lobster clasp; length and clasp are the customer's to
   say, 450 mm round is offered. Tried at 420 mm: `cad.necklaces` refuses this head (no ring of its set passes round 0.4 mm drawn
   rings); with its own cast eyes on the head it closes at 420.6 mm, but that is another head. So no file holds the full chain.
 - Stone: cubic zirconia unless the order says otherwise; set after casting (the claws are bent over it).
-- Light weight: posts bored behind the stone, slimmer ring and feet; nothing of it shows from the front.
+- Light weight: posts bored behind the stone, the hollow's rim rounded, slimmer ring, feet and rails. The feet keep their full height: and the two seen from the front their thickness: less left a bright gap over each foot.
 - Rebuild and sign: `python tools/sign_record.py sign N5=<photo>`; numbers are photo px at the top of build.py.

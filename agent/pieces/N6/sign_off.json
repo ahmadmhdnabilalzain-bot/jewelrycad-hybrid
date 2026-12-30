@@ -14,6 +14,8 @@
  "remarks": [
   "bought, not cast: 2 threaded ear posts 0.9 mm, 18k white, 10.7 mm showing, and 2 screw backs for them",
   "solder each post all round in its button; burnish the creases where the rails meet the claws",
+  "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
+  "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
   "nicks not judged by measuring on: left (89%), right (91%), front (86%), back (88%), bottom (100%), top (84%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
  "faces": 551924,
@@ -412,7 +414,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "de8a9ef699cb",
+ "rules": "a4d99e68b409",
  "weight": {
   "cast_g": 1.571,
   "stones_g": 0.675,
@@ -444,6 +446,8 @@
   "remarks": [
    "bought, not cast: 2 threaded ear posts 0.9 mm, 18k white, 10.7 mm showing, and 2 screw backs for them",
    "solder each post all round in its button; burnish the creases where the rails meet the claws",
+   "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
+   "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
    "nicks not judged by measuring on: left (91%), right (92%), front (87%), back (89%), bottom (100%), top (85%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
   "faces": 516584,
@@ -842,7 +846,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "de8a9ef699cb",
+  "rules": "fbc0f54f9aa4",
   "weight": {
    "cast_g": 1.457,
    "stones_g": 0.675,
@@ -906,8 +910,8 @@
  "stamp": {
   "round": 2,
   "first_signed": "2026-12-30T19:19:38+00:00",
-  "signed": "2026-12-30T22:29:52+00:00",
-  "minutes": 190.2,
-  "sign_minutes": 17.5
+  "signed": "2026-12-30T23:11:46+00:00",
+  "minutes": 232.1,
+  "sign_minutes": 18.5
  }
 }

@@ -14,7 +14,7 @@
   "chain_right"
  ],
  "remarks": [
-  "delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the clasp. Offered: 450 mm round, lobster clasp. cad.necklaces builds a whole necklace, chain and clasp, to the length ordered",
+  "delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the clasp. Offered: 450 mm round, lobster clasp. The bench cuts the bought chain to that length; the full chain and the clasp are in no file",
   "NOT cast: the two rings at the head, oval, 18k rose drawn wire 0.4 mm, 1.15 x 1.4 mm outside; separate parts in the 3DM. Lay each in its groove in the post and solder it all round, before the stone is set",
   "bought, not cast: 18k rose diamond-cut cable chain, wire 0.3, link 2.00 x 1.14 mm, 0.8 across the cut, in two equal lengths",
   "an oval link 1.95 x 1.05 mm, wire 0.25, goes round each ring; solder it shut",
@@ -341,7 +341,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "de8a9ef699cb",
+ "rules": "a4d99e68b409",
  "weight": {
   "cast_g": 1.189,
   "stones_g": 0.337,
@@ -373,7 +373,7 @@
    "chain_right"
   ],
   "remarks": [
-   "delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the clasp. Offered: 450 mm round, lobster clasp. cad.necklaces builds a whole necklace, chain and clasp, to the length ordered",
+   "delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the clasp. Offered: 450 mm round, lobster clasp. The bench cuts the bought chain to that length; the full chain and the clasp are in no file",
    "NOT cast: the two rings at the head, oval, 18k rose drawn wire 0.4 mm, 1.15 x 1.4 mm outside; separate parts in the 3DM. Lay each in its groove in the post and solder it all round, before the stone is set",
    "bought, not cast: 18k rose diamond-cut cable chain, wire 0.3, link 2.00 x 1.14 mm, 0.8 across the cut, in two equal lengths",
    "an oval link 1.95 x 1.05 mm, wire 0.25, goes round each ring; solder it shut",
@@ -694,7 +694,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "de8a9ef699cb",
+  "rules": "a4d99e68b409",
   "weight": {
    "cast_g": 1.061,
    "stones_g": 0.337,
@@ -769,8 +769,8 @@
  "stamp": {
   "round": 10,
   "first_signed": "2026-12-30T17:57:07+00:00",
-  "signed": "2026-12-30T22:12:14+00:00",
-  "minutes": 255.1,
-  "sign_minutes": 2.5
+  "signed": "2026-12-30T22:53:09+00:00",
+  "minutes": 296.0,
+  "sign_minutes": 3.3
  }
 }
