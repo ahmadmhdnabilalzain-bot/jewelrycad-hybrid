@@ -4,11 +4,12 @@
  "notes": [
   "casting: flow: 1 masses need their own feeder (0 severe)",
   "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 54 deg from the head, (-7.45, -0.26, 5.37): under 1.0 mm over 1 deg of the band",
-  "holes through the outside were not checked against a photo",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
   "stones: stone 1 (round 1.15 mm at [-0.40, 4.67, 11.14]) and stone 2 (round 1.15 mm at [-1.26, 3.83, 11.14]) are 0.058 mm apart; 12 pairs under 0.1 mm",
   "RISKY: 11 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.40 mm: the designer gauges allow it, the factory may refuse it",
   "narrow gap: 2.7 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.15 mm: it may fill in the casting",
-  "standard: not said, reading.yaml: element 4 (head.bar): role must be one of ['main', 'minor'], not 'detail'"
+  "standard: BELOW  beads_per_cm2 3.7 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
+  "standard: ABOVE  back_polish_um 2.33 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
  ],
  "grams": 1.311,
  "findings": [],
@@ -400,7 +401,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "218735d20183",
+ "rules": "69b42a506240",
  "weight": {
   "cast_g": 1.311,
   "stones_g": 0.016,
@@ -421,11 +422,12 @@
   "failing": [],
   "notes": [
    "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 54 deg from the head, (-7.45, -0.26, 5.37): under 1.0 mm over 1 deg of the band",
-   "holes through the outside were not checked against a photo",
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "stones: stone 1 (round 1.15 mm at [-0.40, 4.67, 11.14]) and stone 2 (round 1.15 mm at [-1.26, 3.83, 11.14]) are 0.058 mm apart; 12 pairs under 0.1 mm",
    "RISKY: 12 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.40 mm: the designer gauges allow it, the factory may refuse it",
    "narrow gap: 2.7 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.14 mm: it may fill in the casting",
-   "standard: not said, reading.yaml: element 4 (head.bar): role must be one of ['main', 'minor'], not 'detail'"
+   "standard: BELOW  beads_per_cm2 3.75 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
+   "standard: ABOVE  back_polish_um 2.72 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
   ],
   "grams": 1.218,
   "findings": [],
@@ -817,7 +819,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "218735d20183",
+  "rules": "69b42a506240",
   "weight": {
    "cast_g": 1.218,
    "stones_g": 0.016,
@@ -895,8 +897,8 @@
  "stamp": {
   "round": 1,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-30T18:44:10+00:00",
-  "minutes": 3.9,
-  "sign_minutes": 3.6
+  "signed": "2026-12-30T18:50:50+00:00",
+  "minutes": 10.5,
+  "sign_minutes": 3.2
  }
 }
