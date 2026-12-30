@@ -16,9 +16,10 @@ from bench import know  # noqa: E402
 p = argparse.ArgumentParser()
 p.add_argument('kind')
 p.add_argument('--chars', type=int, default=260)
+p.add_argument('--file', default='questions.tsv')
 p.add_argument('--top', type=int, default=4)
 a = p.parse_args()
-rows = [r for r in csv.reader((HERE / 'questions.tsv').open(encoding='utf-8'), delimiter='\t') if r[0] == a.kind]
+rows = [r for r in csv.reader((HERE / a.file).open(encoding='utf-8'), delimiter='\t') if r[0] == a.kind]
 for n, (_, q) in enumerate(rows, 1):
     found = know.ask(q)
     ok = know.answers(q, found)
