@@ -1,10 +1,11 @@
-"""rg193 from its one photo: seven stones on one scalloped wall, over a wavy pierced sheet with a pointed rim, thin band.
+"""rg193 from its one photo: seven stones on one scalloped cup, over a wavy openwork sheet with a round rim, thin band.
 
     python agent/pieces/rg193/build.py photo.png out/          # from the repository's root, engine environment
 
 Every number is read on the photo (rg193.input.png of the known set) or is a named trade rule. The head is the same
 after half a turn about its axis (rim and windows, checked on the photo), so one photo shows it from two sides: a rim or
-window edge and its twin give the edge's place in space. That is how the sheet's waves were measured.
+window edge and its twin give the edge's place in space. That is how the sheet's waves were measured. With the waves known,
+the photo is unrolled on to the sheet, and the windows are traced there, in mm, on a true top view.
 """
 from __future__ import annotations
 
@@ -14,15 +15,17 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
-from scipy.interpolate import CubicSpline, RBFInterpolator, splev, splprep
-from scipy.ndimage import distance_transform_edt, gaussian_filter1d, map_coordinates, spline_filter
+import shapely
+from scipy.interpolate import CubicSpline, RBFInterpolator, UnivariateSpline, splev, splprep
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, spline_filter
 from scipy.optimize import least_squares
-from scipy.spatial import ConvexHull, cKDTree
+from scipy.spatial import cKDTree
+from shapely.geometry import Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
-from bench import camera, checklist, look, trace, wires
+from bench import camera, checklist, facets, look, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
@@ -37,34 +40,43 @@ STONE = 1.6                                     # read 1.54 to 1.57; the calibra
 PITCH = 1.65                                    # read 1.635; stone + the melee gap (seats.pave_pitch)
 PETAL_TURN = 29.6                               # degrees: the first petal
 PETAL_Z = 12.28                                 # the six outer girdles
-LIFT, LIFT_READ = 0.25, 0.39                    # the middle stone above them: as built (NOTES 5) and as read
-WALL_FOOT = 11.32                               # the seat wall's flat lower edge
-GALLERY = 0.2                                   # the wall is this much wider than a stone
+LIFT, LIFT_READ = 0.25, 0.39                    # the middle stone above them: as built (NOTES) and as read
+CUP_FOOT = 11.32                                # the cup's flat lower edge
+CUP_WALL = 0.1                                  # the cup stands this far out past a stone's girdle
+CUP_UNDER = 0.06                                # its top edge under the girdle: the photo shows no gap there
 SCALLOP = 0.50                                  # radius that runs one scallop into the next
-PRONG_D = 0.53                                  # read 0.42; seats' designer floor
-PRONG_TIP = 0.6                                 # above the seat: read 0.45; seats' lowest
-SEAT_CONE_DEG = 47.0                            # seats' low-RI angle: 50 matches the pavilion and leaves a metal sliver
-AZURE = (0.6, 10.3)                             # mm across and floor z of the open back under each outer stone
-CORE_R = 1.35                                   # the wall stands on the sheet with this core: hidden
+PRONG_D, PRONG_END = 0.56, 0.49                 # foot and end: the designers' 0.87 taper; read 0.42, floor 0.53
+PRONG_TIP = 0.56                                # above the seat plane: read 0.45
+PRONG_DOME = 0.22                               # height of its rounded end
+POCKET = 0.80                                   # the middle stone's blind one, this deep under its girdle: the post is below
+HOLE_D = 0.72                                   # the light hole through the cup under each outer stone (0.45 x stone)
+HUB_R = 0.98                                    # the round post, from the band up into the cup: read 0.90
 
-BAND_HEAD, BAND_BACK, BAND_T = 1.03, 1.40, 1.02         # width at the head (photo 0.70) and back, thickness (photo 0.94)
-BAND_ROUND = 0.46                               # corner radius over width: the outside is nearly half round
-POST_R = 0.90                                   # the round post under the head
-SHEET = 0.55                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
-SHEET_LEAST = 0.40                              # narrower scraps between a window and the rim go; corners are rounded to it
-SHEET_EDGE = 0.12                               # its edges are rounded by this
-WEB = 0.45                                      # least metal between two windows: read 0.35 and up, wire floor 0.25
-CORNER = 0.18                                   # the windows' corner radius
-RIM_W, RIM_H = 0.50, 0.66                       # the rim's section, leaning with the sheet: seen edge on in front (65 px),
-RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from above at the back (49 px): half of each, px
-RIM_REACH = 0.36                                # its outer edge from its middle, in plan
-RIM_ENDS = (0.20, 0.02)                         # past the last readings: the blunt lower-right end, the end it passes
-TUCK = 0.15                                     # the sheet rises this much at the rim, so that it does not hang below it
-TIP_SOLID = 0.45                                # the sheet is whole this far in from each tip: a sliver would stand there
-RIM_TRIM = 8                                    # readings left off the end that the other passes (the corner's own px)
-UNDER_RIM = 0.25                                # a window's outer edge runs on this far, under the rim: no sheet beside it
-RIM_SHAPE = 2.4                                 # 2 = ellipse, higher = squarer
-FILLET = 0.12
+BAND_HEAD, BAND_BACK, BAND_T = 0.85, 1.30, 0.92         # width at the head (photo 0.70) and back, thickness (photo 0.86 to 0.94)
+BAND_EDGE = 0.30                                # corner radius outside, fitted on the photo's outline
+BAND_SOFT = 0.15                                # the edges towards the finger, rounded: they are felt
+SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
+SHEET_EDGE = 0.15                               # the bars' rounded edges
+CORNER = 0.14                                   # the windows' corner radius
+RIM_W, RIM_H = 0.42, 0.66                       # the rim's section, leaning with the sheet
+RIM_OUT = 0.05                                  # the rim's middle lies this far outside the read line
+RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from the outline to its middle, seen edge on in front, from above at the back
+TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves meet: the far corner and the near one, both seen
+TIP_FILLET, TIP_FILL = 0.08, 0.05                # between the halves; the sheet's extra depth there, so no pocket stays below
+TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
+TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
+RIM_IN = {'slot': 0.20, 'long': 0.26, None: 0.32}                                   # a window's wall stands this far inside the rim's middle
+SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
+SPUR, SPUR_UP = (-2.60, -2.43), 0.27            # the long window's spur turns up at its point: with its 0.4 gap it shows as on the photo
+SLOT_DEPTH = 0.24                               # the sheet's extra depth round the slot: the photo shows its wall, no daylight
+ROLL, ROLL_REACH = 0.16, 1.05                   # the sheet ends this far over the rim's middle, climbing over this width,
+LAND, LEVEL = 0.26, 0.75                        # and lies level along the rim: a window's edge there is square, not a knife
+FILLET = 0.13
+COVE = 0.18                                     # the hollow where the sheet runs up into the rim
+# the lighter version: thinner below and towards the finger, the same from above
+LIGHT = {'sheet': 0.42, 'band': 0.86, 'post': 0.90}
+STEP = 0.035
+POST = 'round post that carries the head on the band'
 
 # The head's outline on the photo, px. FRONT runs from the lower-right tip along the front and up the left side to the
 # upper-left tip; BACK runs on over the top and down the right side. Half a turn carries one to the other.
@@ -83,26 +95,29 @@ TWINS = [((790, 567), (1489, 472)), ((832, 545), (1457, 533)), ((788, 610), (149
          ((885, 622), (1400, 469)), ((835, 612), (1440, 443)), ((808, 609), (1468, 428))]
 UNDERSIDE = [(2.0, 3.2, 11.75), (1.0, 4.2, 11.8)]       # mm: the high side from the sheet's lower edge under the rim
 
-# Six windows, px along their upper edges; the other six are these after half a turn. 'twin': read on the other side,
-# where that part shows. The long window's notch (photo y 229) and tongue are opened to 0.4 mm under the cast rim. The 'under' window is hidden but for one corner: its other sides, in mm, are a decision.
-WINDOWS = {
-    'tip': [(845, 222), (838, 235), (836, 300), (832, 340), (845, 348), (880, 360), (900, 352), (930, 325), (960, 300),
-            (969, 280), (965, 230), (958, 205), (945, 200), (900, 206), (865, 215)],
-    'long': [(1002, 200), (1030, 191), (1080, 190), (1160, 196), (1230, 211), (1300, 232), (1325, 242), (1333, 258),
-             (1322, 285), (1305, 300), (1285, 297), (1240, 277), (1200, 247), (1190, 247), (1174, 257), (1133, 298),
-             (1085, 320), (1040, 302), (1020, 292), (1003, 280), (997, 240), (997, 210)],
-    'round': [(1388, 277), (1376, 281), (1340, 318), (1334, 340), (1335, 365), (1350, 420), (1400, 444), (1440, 443),
-              (1465, 430), (1488, 405), (1491, 393), (1480, 360), (1450, 318), (1410, 288)],
-    'left': [(825, 392), (835, 384), (855, 385), (872, 397), (878, 415), (880, 488), (840, 500), (803, 512), (794, 505),
-             (797, 480), (810, 430), (820, 400)],
-    'east': [(1322, 595), (1365, 592), (1400, 578), (1445, 550), (1459, 533)],
-}
-TWIN_WINDOWS = {'east': [(838, 585), (860, 607), (920, 632), (950, 640), (1000, 630), (1022, 618)]}
-UNDER = [(0.60, -2.95), (0.00, -3.05), (-0.55, -3.05), (-0.75, -2.50), (-0.60, -1.80), (0.30, -1.75), (0.75, -2.20)]
-SLOT = ((1487, 466), (1498, 494), 0.40)         # px: its two ends' middles; mm: its width (photo 0.25, least opening 0.4)
-# The rim stands over the outer side of the slot and of the 'left' windows: what is left clear was under 0.4 mm.
-INWARD = {'slot': 0.24, 'left': 0.14}            # mm towards the middle: the slot moves, the windows grow
-GRID, HALF = 0.02, 7.0                          # mm: step and half size of the plan the head is laid out on
+# The windows, mm on the true top view (the unrolled photo), one of each pair: the other is half a turn away. The first four
+# end under the rim, which is their outer wall. 'long': its notch reads 0.2 clear of the rim and is held at the 0.4 a caster
+# asks; 'slot' the same (read 0.22). 'east' and 'under' run on under the stones, 'inner' is hidden: the lattice goes on as
+# it goes in, six webs to the middle post and one opening under each outer stone.
+AT_RIM = {
+    'tip': [(-1.30, -4.62), (-1.14, -4.42), (-0.84, -3.98), (-0.60, -3.68), (-0.38, -3.58), (0.10, -3.48), (0.47, -3.44),
+            (0.57, -3.62), (0.64, -4.00), (0.66, -4.18), (0.84, -4.40)],
+    'long': [(-1.74, -4.24), (-1.56, -4.14), (-1.38, -4.06), (-1.06, -3.60), (-1.04, -3.36), (-1.20, -3.04), (-1.52, -2.56),
+             (-1.91, -2.48), (-2.64, -2.46), (-3.02, -1.98), (-3.26, -1.62), (-3.42, -1.50), (-3.62, -1.49),
+             (-3.98, -1.60)],
+    'round': [(-4.30, 0.62), (-3.86, 0.72), (-3.38, 0.72), (-3.20, 0.62), (-3.05, 0.38), (-3.00, 0.10), (-3.02, -0.36),
+              (-3.10, -0.72), (-3.26, -0.94), (-3.45, -1.01), (-3.95, -1.08), (-4.35, -1.04)],
+    'slot': [(-3.80, 1.42), (-3.42, 1.21), (-3.22, 1.19), (-2.90, 1.62), (-2.96, 1.82), (-3.30, 2.12)],
+    'side': [(1.00, -4.10), (1.02, -3.60), (0.98, -3.36), (1.07, -3.04), (1.24, -2.72), (1.52, -2.50), (2.30, -2.36),
+             (2.75, -2.56)]}
+INSIDE = {
+    'east': [(1.86, 0.24), (2.52, 0.20), (2.57, 0.08), (2.59, -0.40), (2.74, -1.02), (2.68, -1.20), (2.40, -1.64),
+             (2.28, -1.88), (1.98, -1.98), (1.46, -2.04), (1.06, -1.80), (1.00, -1.42), (1.40, -0.66), (1.66, -0.10)],
+    'under': [(0.58, -2.96), (0.10, -3.02), (-0.40, -3.08), (-0.62, -2.88), (-0.92, -2.42), (-0.86, -1.98), (-0.46, -1.44),
+              (0.40, -1.40), (0.52, -1.80), (0.72, -2.36), (0.72, -2.72)],
+    'inner': [(-1.42, -0.62), (-2.36, -0.66), (-2.52, -0.86), (-2.58, -1.30), (-2.44, -1.94), (-2.20, -2.06), (-1.56, -2.04),
+              (-1.34, -1.90), (-0.96, -1.36), (-1.02, -1.10)]}
+GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
 
 # ------------------------------------------------------------------------------ reading the photo
@@ -171,17 +186,16 @@ class Sheet:
     """The sheet's upper face, z over (x, y): a smooth surface through the rim and the window corners seen twice."""
 
     def __init__(self, cam: camera.Camera, rim: np.ndarray):
-        points = np.vstack([rim[::12], [twin_point(cam, *t) for t in TWINS], UNDERSIDE])
+        points = np.vstack([rim, [twin_point(cam, *t) for t in TWINS], UNDERSIDE])
         points = np.vstack([points, turned(points)])
         fit = RBFInterpolator(points[:, :2], points[:, 2], smoothing=0.02, kernel='thin_plate_spline')
         g = np.arange(-HALF, HALF + 0.05, 0.1)
         self.z = fit(np.stack(np.meshgrid(g, g, indexing='ij'), -1).reshape(-1, 2)).reshape(len(g), len(g))
-        self.slope = spline_filter(np.hypot(*np.gradient(self.z, 0.1)))
         self.z = spline_filter(self.z)
 
-    def at(self, x, y, table=None) -> np.ndarray:
+    def at(self, x, y) -> np.ndarray:
         q = [(np.asarray(x) + HALF) / 0.1, (np.asarray(y) + HALF) / 0.1]
-        return map_coordinates(self.z if table is None else table, q, order=3, mode='nearest', prefilter=False)
+        return map_coordinates(self.z, q, order=3, mode='nearest', prefilter=False)
 
     def under_pixels(self, cam: camera.Camera, pixels) -> np.ndarray:
         """Photo pixels → (x, y) where the line of sight meets the sheet."""
@@ -192,117 +206,73 @@ class Sheet:
         return p[:, :2]
 
 
-# ------------------------------------------------------------------------------ the pierced head, in plan
+# ------------------------------------------------------------------------------ the openwork, in plan
 
-def polygon(points) -> m3d.CrossSection:
-    return m3d.CrossSection([np.asarray(points, float)], m3d.FillRule.NonZero)
-
-
-def both(cs: m3d.CrossSection) -> m3d.CrossSection:
-    return cs + cs.rotate(180)
+def biggest(shape) -> Polygon:
+    return max(shape.geoms, key=lambda g: g.area) if hasattr(shape, 'geoms') else shape
 
 
-def offset(cs: m3d.CrossSection, by: float) -> m3d.CrossSection:
-    return cs.offset(by, m3d.JoinType.Round, circular_segments=48)
+def rounded_corners(points, r: float = CORNER) -> Polygon:
+    return biggest(Polygon(points).buffer(-r, quad_segs=48).buffer(2 * r, quad_segs=48).buffer(-r, quad_segs=48))
 
 
-def extended(line: np.ndarray, by: float = 0.9) -> np.ndarray:
-    """The line run on straight past both ends."""
-    a, b = line[0] - line[8], line[-1] - line[-9]
-    return np.vstack([line[0] + by * a / np.linalg.norm(a), line, line[-1] + by * b / np.linalg.norm(b)])
+def half_turn(shape):
+    return shapely.affinity.rotate(shape, 180, origin=(0, 0))
 
 
-def rim_outline(rim: np.ndarray) -> m3d.CrossSection:
-    """The head's outer edge: both halves of the rim, half its width outwards, cut off where they cross (the two tips)."""
-    half = extended(rim[:, :2])
-    side = np.gradient(half, axis=0)
-    side = np.stack([side[:, 1], -side[:, 0]], 1) / np.linalg.norm(side, axis=1, keepdims=True)
-    if (side[len(side) // 2] @ half[len(half) // 2]) < 0:
-        side = -side
-    outer = half + side * RIM_REACH
-    # each half bounds the head on its own side: closed far off on the other, the two overlap in the head
-    far = -20 * outer[len(outer) // 2] / np.linalg.norm(outer[len(outer) // 2])
-    one = polygon(np.vstack([outer, outer[-1] + far, outer[0] + far]))
-    return one ^ one.rotate(180)
+def rim_halves(rim: np.ndarray) -> list[np.ndarray]:
+    """Both halves of the rim's middle line (x, y, z) in mm. They meet at the same height at the two tips (TIP)."""
+    out = np.gradient(rim[:, :2], axis=0)
+    out = np.stack([out[:, 1], -out[:, 0]], 1) / np.linalg.norm(out, axis=1, keepdims=True)
+    out *= np.sign((out * rim[:, :2]).sum(1).mean())
+    line = rim + np.column_stack([RIM_OUT * out, np.zeros(len(rim))])
+    tip = np.array(TIP)
+    free = np.minimum(np.linalg.norm(line[:, :2] - tip[:2], axis=1), np.linalg.norm(line[:, :2] + tip[:2], axis=1)) > TIP_FREE
+    line = np.vstack([turned(tip), line[free], tip])
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    weight = np.r_[50, np.ones(free.sum()), 50]
+    t = np.linspace(0, along[-1], 2000)
+    one = np.stack([UnivariateSpline(along, line[:, k], weight, s=len(line) * 0.01 ** 2)(t) for k in range(3)], 1)
+    return [one, turned(one)]
 
 
-def windows(cam: camera.Camera, sheet: Sheet, rim: np.ndarray) -> m3d.CrossSection:
-    """All windows as read, the slots at their least width, drawn back from each other until WEB of metal stands."""
-    read = {n: sheet.under_pixels(cam, px) for n, px in WINDOWS.items()}
-    for n, px in TWIN_WINDOWS.items():
-        seen = np.vstack([read[n], turned(sheet.under_pixels(cam, px))])
-        read[n] = seen[ConvexHull(seen).vertices]         # two part readings of one window, which is convex
-    read = {n: under_the_rim(p, rim) for n, p in read.items()}
-    a, b = (p - INWARD['slot'] * p / np.linalg.norm(p) for p in sheet.under_pixels(cam, SLOT[:2]))
-    dot = m3d.CrossSection.circle(SLOT[2] / 2, 48)
-    slot = both(m3d.CrossSection.batch_hull([dot.translate(tuple(a)), dot.translate(tuple(b))]))
-    shapes = [s for one in map(polygon, read.values()) for s in (one, one.rotate(180))]
-    solid_from = m3d.CrossSection.circle(np.linalg.norm(rim[0, :2]) - TIP_SOLID, 96)
-    shapes = [s ^ solid_from for s in shapes]
-    for _ in range(4):                                      # a side drawn back can leave the next corner too near
-        shapes = [apart(s, shapes[:i] + shapes[i + 1:], slot.decompose()) for i, s in enumerate(shapes)]
-    first = 2 * list(read).index('left')
-    for i in (first, first + 1):
-        middle = np.mean(np.vstack(shapes[i].to_polygons()), axis=0)
-        grown = (shapes[i] + shapes[i].translate(tuple(-INWARD['left'] * middle / np.linalg.norm(middle)))).hull()
-        shapes[i] = grown - offset(sum(shapes[:i] + shapes[i + 1:], slot), WEB)
-    out = sum((offset(offset(s, -CORNER), CORNER) for s in shapes), m3d.CrossSection())        # rounds the corners
-    under = both(polygon(UNDER)) - offset(out + slot, WEB)
-    return out + slot + offset(offset(under, -CORNER), CORNER)
-
-def apart(one: m3d.CrossSection, others: list, slots: list) -> m3d.CrossSection:
-    """One window with WEB of metal to every other: two windows share what is missing, a slot gives nothing."""
-    cut = one
-    for other in others:
-        cut = drawn_back(cut, one, other, 0.5)
-    for piece in slots:
-        cut = drawn_back(cut, one, piece, 1.0)
-    return cut
+def windows(rim_area: Polygon) -> dict[str, Polygon]:
+    """Every window by name, the half turned ones with a prime. The rim's inner wall bounds those that reach it."""
+    found = {}
+    for name, points in AT_RIM.items():
+        first, last = np.array(points[0]), np.array(points[-1])
+        free = rim_area.buffer(-RIM_IN.get(name, RIM_IN[None]), quad_segs=48)
+        beyond = [last * 1.25, (first + last) / 2 * 1.5, first * 1.25]
+        found[name] = rounded_corners(biggest(Polygon([*points, *beyond]).intersection(free)).exterior.coords)
+    found |= {name: rounded_corners(points) for name, points in INSIDE.items()}
+    return found | {name + "'": half_turn(shape) for name, shape in found.items()}
 
 
-def under_the_rim(points: np.ndarray, rim: np.ndarray) -> np.ndarray:
-    """The points that lie beside the rim's inner edge, moved out under it."""
-    line = np.vstack([rim[:, :2], turned(rim[:, :2])])
-    far, i = cKDTree(line).query(points)
-    way = (line[i] - points) / np.maximum(far, 1e-6)[:, None]
-    return points + way * (UNDER_RIM * ((far > 0.02) & (far < 0.42)))[:, None]
+def distance_map(shape) -> np.ndarray:
+    """mm from the outline over the plan's grid, negative inside: measured to the line itself, so the walls stay smooth."""
+    g = np.arange(-HALF, HALF + GRID / 2, GRID)
+    x, y = (a.ravel() for a in np.meshgrid(g, g, indexing='ij'))
+    edge = shapely.segmentize(shapely.boundary(shape), 0.004)
+    points = shapely.get_coordinates(edge)
+    d = cKDTree(points).query(np.stack([x, y], 1), workers=-1)[0]
+    shapely.prepare(shape)
+    return spline_filter(np.where(shapely.contains_xy(shape, x, y), -d, d).reshape(len(g), len(g)))
 
 
-def drawn_back(cut: m3d.CrossSection, one: m3d.CrossSection, other: m3d.CrossSection, share: float) -> m3d.CrossSection:
-    """`cut` with a straight side where `one` comes nearer to `other` than WEB; it gives `share` of what is missing."""
-    p, q = (np.vstack([np.linspace(u, v, 30) for c in s.to_polygons() for u, v in zip(c, np.roll(c, -1, 0))])
-            for s in (one, other))
-    far, i = cKDTree(q).query(p)
-    k = far.argmin()
-    if far[k] >= WEB:
-        return cut
-    # the web runs square to the mean direction of the near stretch, not to one corner of it
-    near = far < far[k] + 0.12
-    way = (p[near] - q[i[near]]).mean(0)
-    way /= np.linalg.norm(way)
-    face = p[k] + way * share * (WEB - far[k])
-    along = np.array([-way[1], way[0]])
-    block = [face - 1.3 * along, face + 1.3 * along, face + 1.3 * along - 1.2 * way, face - 1.3 * along - 1.2 * way]
-    return cut - offset(polygon(block), 1e-4)
+def smooth(t) -> np.ndarray:
+    """0 to 1 with level ends."""
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-def distance_map(cs: m3d.CrossSection) -> np.ndarray:
-    """mm from the outline over the plan's grid, negative inside."""
-    from PIL import Image, ImageDraw
-    n = round(2 * HALF / GRID) + 1
-    k = 4
-    im = Image.new('L', (n * k, n * k))
-    d = ImageDraw.Draw(im)
-    for c in sorted(cs.to_polygons(), key=lambda c: -abs(m3d.CrossSection([c], m3d.FillRule.NonZero).area())):
-        turn = np.sum(c[:, 0] * np.roll(c[:, 1], -1) - np.roll(c[:, 0], -1) * c[:, 1])
-        d.polygon([tuple(q) for q in ((c + HALF) / GRID + 0.5) * k], fill=255 if turn > 0 else 0)
-    inside = np.asarray(im) > 127
-    dist = (distance_transform_edt(~inside) - distance_transform_edt(inside)) * GRID / k
-    return dist.reshape(n, k, n, k).mean((1, 3)).T
+def on_plan(table: np.ndarray, x, y, grid: float = GRID) -> np.ndarray:
+    return map_coordinates(table, [(x + HALF) / grid, (y + HALF) / grid], order=3, mode='nearest', prefilter=False)
 
 
-def on_plan(table: np.ndarray, x, y) -> np.ndarray:
-    return map_coordinates(table, [(x + HALF) / GRID, (y + HALF) / GRID], order=1, mode='nearest')
+def cup_plan(places: np.ndarray) -> Polygon:
+    """The scalloped outline round the six outer stones."""
+    discs = shapely.union_all([Point(x, y).buffer(STONE / 2 + CUP_WALL, quad_segs=64) for x, y, _ in places])
+    return biggest(discs.buffer(SCALLOP, quad_segs=64).buffer(-SCALLOP, quad_segs=64))
 
 
 # ------------------------------------------------------------------------------ the metal as one filleted field
@@ -314,76 +284,110 @@ def rounded(a, b, c: float):
 
 
 class Metal:
-    """Band, post, wavy pierced sheet, rim and core as one distance, for wires.solid (its `base`)."""
+    """Band, post, wavy openwork, rim and cup as one distance, for wires.solid (its `base`)."""
 
-    def __init__(self, cam: camera.Camera):
-        self.rim = rim_line(cam)
-        self.sheet = Sheet(cam, self.rim)
-        self.outline = rim_outline(self.rim)
-        self.windows = windows(cam, self.sheet, self.rim)
-        self.outer = distance_map(self.outline)
-        inside = offset(self.outline, -RIM_REACH) ^ m3d.CrossSection.circle(np.linalg.norm(self.rim[0, :2]) - 0.15, 96)
-        rim = self.outline - offset(self.outline, -RIM_REACH - RIM_W / 2)
-        cut = inside - self.windows
-        whole = offset(offset(cut + rim, -SHEET_LEAST / 2), SHEET_LEAST / 2)      # no scrap, no spike
-        self.plate = distance_map(whole ^ cut)
+    def __init__(self, cam: camera.Camera, light: bool = False):
+        self.gauge = LIGHT if light else {'sheet': SHEET, 'band': BAND_T, 'post': HUB_R}
+        self.halves = rim_halves(rim_line(cam))
+        self.sheet = Sheet(cam, self.halves[0][::83])
+        self.outline = Polygon(np.vstack([h[:, :2] for h in self.halves])).buffer(0)
+        self.windows = windows(self.outline)
+        self.plate = distance_map(self.outline)
+        self.top, self.lean, self.roll = self.upper_face()
+        self.open = distance_map(shapely.union_all(list(self.windows.values())))
+        self.cup = distance_map(cup_plan(stone_places()))
+        self.slots = distance_map(shapely.union_all([self.windows['slot'], self.windows["slot'"]]))
+
+    def upper_face(self) -> tuple:
+        """Tables over FACE: the sheet's upper face as built, its slope as a length factor, and how near the rim it is (0..1)."""
+        g = np.arange(-HALF, HALF + FACE / 2, FACE)
+        x, y = np.meshgrid(g, g, indexing='ij')
+        line = np.vstack(self.halves)
+        rim = line[cKDTree(line[:, :2]).query(np.stack([x, y], -1))[1], 2]
+        roll = gaussian_filter(smooth((on_plan(self.plate, x, y) + ROLL_REACH) / (ROLL_REACH - LAND)), 1)
+        z = self.sheet.at(x, y)
+        for sx, sy in (SPUR, (-SPUR[0], -SPUR[1])):
+            z = z + SPUR_UP * np.exp(-((x - sx) ** 2 + (y - sy) ** 2) / (2 * 0.32 ** 2))
+        z = gaussian_filter(z + roll * (LEVEL * (rim - z) + ROLL), 1.5)
+        return tuple(spline_filter(t) for t in (z, np.sqrt(1 + np.sum(np.square(np.gradient(z, FACE)), 0)), roll))
 
     @cached_property
-    def halves(self) -> list[np.ndarray]:
+    def tubes(self) -> list[np.ndarray]:
         """The rim's two halves: x, y, z, the way outwards (2), and how far the section leans with the sheet (rad)."""
-        t = np.linspace(0, len(self.rim) - 1 - RIM_TRIM, 1500)
-        one = np.stack([np.interp(t, np.arange(len(self.rim)), self.rim[:, k]) for k in range(3)], 1)
+        one = self.halves[0]
         out = np.gradient(one[:, :2], axis=0)
-        out = gaussian_filter1d(np.stack([out[:, 1], -out[:, 0]], 1), 15, axis=0)
-        out /= np.linalg.norm(out, axis=1, keepdims=True)
+        out = np.stack([out[:, 1], -out[:, 0]], 1) / np.linalg.norm(out, axis=1, keepdims=True)
         out *= np.sign((out * one[:, :2]).sum(1).mean())
         rise = (self.sheet.at(*one[:, :2].T) - self.sheet.at(*(one[:, :2] - 0.4 * out).T)) / 0.4
-        lean = gaussian_filter1d(np.arctan(np.clip(rise, -0.8, 0.8)), 60)
+        lean = gaussian_filter1d(np.arctan(np.clip(rise, -0.8, 0.8)), 67, mode='nearest')
+        # upright at the two tips, so that both halves meet there in one height and one section
+        ends = np.minimum(np.linalg.norm(one[:, :2] - TIP[:2], axis=1), np.linalg.norm(one[:, :2] + TIP[:2], axis=1))
+        lean = lean * smooth(ends / TIP_UPRIGHT)
         one = np.column_stack([one, out, lean])
         return [one, one * [-1, -1, 1, -1, -1, 1]]
 
     def tube(self, line: np.ndarray, x, y, z) -> np.ndarray:
-        """Distance to one half of the rim, its ends cut blunt with rounded edges."""
-        far, i = cKDTree(line[:, :2]).query(np.stack([x, y], -1), distance_upper_bound=1.2)
+        """Distance to one half of the rim; it ends round."""
+        far, i = cKDTree(line[:, :2]).query(np.stack([x, y], -1), distance_upper_bound=0.8)
         near = np.isfinite(far)
-        i, at = i[near], line[i[near]]
-        u = np.stack([x[near], y[near]], -1) - at[:, :2]
-        u, past = (u * at[:, 3:5]).sum(-1), np.abs(u[:, 0] * at[:, 4] - u[:, 1] * at[:, 3])
+        i, here = i[near], np.stack([x[near], y[near]], -1)
+        # between the line's points, not on the nearest: a jump from point to point shows as ripples in the polish
+        way = np.gradient(line[:, :2], axis=0)[i]
+        size = (way * way).sum(-1)
+        along = i + ((here - line[i, :2]) * way).sum(-1) / size
+        k = np.clip(along, 0, len(line) - 1.0)
+        low = np.minimum(k.astype(int), len(line) - 2)
+        at = line[low] + (k - low)[:, None] * (line[low + 1] - line[low])
+        past = np.abs(along - k) * np.sqrt(size)
+        u = ((here - at[:, :2]) * at[:, 3:5]).sum(-1)
         dz, c, s = z[near] - at[:, 2], np.cos(at[:, 5]), np.sin(at[:, 5])
         across, over = np.abs(u * c + dz * s), np.abs(dz * c - u * s)
-        g = ((across / (RIM_W / 2)) ** RIM_SHAPE + (over / (RIM_H / 2)) ** RIM_SHAPE) ** (1 / RIM_SHAPE)
-        end = np.where(i < len(line) // 2, RIM_ENDS[0], RIM_ENDS[1])
-        past = np.where((i == 0) | (i == len(line) - 1), past, -1.0)         # only the ends are cut
+        # between an ellipse and a squarer curve: full, yet round everywhere, so that a reflection runs clean along it
+        q = np.stack([across / (RIM_W / 2), over / (RIM_H / 2), past / (RIM_W / 2)])
+        g = (np.sqrt((q ** 2).sum(0)) + np.cbrt((q ** 3).sum(0))) / 2
         out = np.full(x.shape, 9.0)
-        out[near] = rounded((g - 1) * RIM_W / 2, past - end, 0.12)
+        out[near] = (g - 1) * RIM_W / 2
         return out
 
     @property
     def bounds(self) -> np.ndarray:
         r = BORE / 2 + BAND_T + 0.2
-        return np.array([[-r, -6.6, -r], [r, 6.6, self.rim[:, 2].max() + RIM_H]])
+        return np.array([[-r, -6.8, -r], [r, 6.8, 13.2]])
+
+    def softened(self, rr) -> np.ndarray:
+        """How far an edge at the finger hole is drawn in, at this distance from the finger's axis."""
+        # the round ends 30 degrees short of the hole's face and runs on straight: a touching round would leave a ragged seam
+        start = BAND_SOFT * (1 - np.cos(np.pi / 6))
+        deep = np.clip(rr - BORE / 2 + start, start, BAND_SOFT)
+        return BAND_SOFT - np.sqrt(BAND_SOFT ** 2 - (BAND_SOFT - deep) ** 2) + np.clip(BORE / 2 - rr, 0, 0.06) * np.sqrt(3)
 
     def band(self, p) -> np.ndarray:
         rr, r_in = np.hypot(p[..., 0], p[..., 2]), BORE / 2
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = BAND_BACK * (1 - f) + BAND_HEAD * f
-        half = (BAND_T + wires.BORE_SPARE) / 2
-        c = BAND_ROUND * w
-        a, b = np.abs(p[..., 1]) - w / 2, np.abs(rr - (r_in - wires.BORE_SPARE + half)) - half
-        return rounded(a, b, c)
+        half = (self.gauge['band'] + wires.BORE_SPARE) / 2
+        a, b = np.abs(p[..., 1]) - w / 2 + self.softened(rr), np.abs(rr - (r_in - wires.BORE_SPARE + half)) - half
+        return rounded(a, b, BAND_EDGE)
 
     def head(self, p) -> np.ndarray:
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
-        top = self.sheet.at(x, y) + TUCK * np.clip(1 + (on_plan(self.outer, x, y) + RIM_REACH) / 0.8, 0, 1)
-        lean = np.sqrt(1 + self.sheet.at(x, y, self.sheet.slope) ** 2)
-        up = np.abs(z - top + SHEET * lean / 2) / lean - SHEET / 2
-        d = rounded(on_plan(self.plate, x, y), up, SHEET_EDGE)
-        for line in self.halves:
-            d = wires.blend(d, self.tube(line, x, y, z), FILLET)
+        lean, roll = on_plan(self.lean, x, y, FACE), on_plan(self.roll, x, y, FACE)
+        plate, cup = on_plan(self.plate, x, y), on_plan(self.cup, x, y)
+        # one skin: the sheet climbs to the rim, then the windows are cut through sheet and rim together
+        thick = self.gauge['sheet'] + (SHEET_RIM - self.gauge['sheet']) * roll + SLOT_DEPTH * (1 - smooth(on_plan(self.slots, x, y) / 0.6 - 0.3))
+        tip = np.minimum(np.hypot(x - TIP[0], y - TIP[1]), np.hypot(x + TIP[0], y + TIP[1]))
+        thick = thick + TIP_FILL * (1 - smooth(tip - 0.5))
+        mid = on_plan(self.top, x, y, FACE) - thick * lean / 2
+        d = rounded(plate, np.abs(z - mid) / lean - thick / 2, 0.18)         # its round end lies inside the rim
+        # the two halves meet nearly hard: a wide fillet between them would swell the tip into a ball
+        d = wires.blend(d, wires.blend(*(self.tube(line, x, y, z) for line in self.tubes), TIP_FILLET), COVE)
+        # under the cup the bars stand up to its foot: no slit between the two
+        d = wires.blend(d, np.maximum(cup + 0.04, np.maximum(mid - z, z - CUP_FOOT - 0.15)), 0.12)
+        d = rounded(-on_plan(self.open, x, y), d, SHEET_EDGE)
         centre = np.hypot(x, y)
-        post = np.maximum(centre - POST_R, np.maximum(BORE / 2 - 0.3 - z, z - (top - 0.2)))
-        core = rounded(centre - CORE_R, np.maximum(top - 0.3 - z, z - WALL_FOOT - 0.2), 0.05)
-        return wires.blend(wires.blend(d, post, FILLET), core, FILLET)
+        post = np.maximum(centre - self.gauge['post'] + self.softened(np.hypot(x, z)), np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
+        d = wires.blend(d, post, FILLET)
+        return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.12)
 
     def distance(self, p) -> np.ndarray:
         d = self.band(p)
@@ -402,64 +406,92 @@ def stone_places() -> np.ndarray:
     return np.vstack([[0, 0, PETAL_Z + LIFT], petals])
 
 
-def notch_prongs(setting: seats.Setting, places: np.ndarray, seat_z: float) -> None:
-    """The six prongs in the notches of the wall, each held by two petals: cluster_head leaves them out."""
-    reach = STONE / 2 + PRONG_D / 2 - seats.RULES['prong_girdle_overlap'] * PRONG_D
-    r = PITCH * np.sqrt(0.75) + np.sqrt(reach ** 2 - (PITCH / 2) ** 2)
-    one = seats.cq_to_manifold(seats.prong(PRONG_D, PRONG_TIP, seat_z - WALL_FOOT + 0.1), *seats.bead_tess(PRONG_D))
-    for a in np.radians(PETAL_TURN + 30 + 60 * np.arange(6)):
-        setting.retainers.append(one.translate((r * np.cos(a), r * np.sin(a), seat_z)))
+def turned_body(profile) -> m3d.Manifold:
+    """A closed (r, z) profile turned round z."""
+    return m3d.Manifold.revolve(m3d.CrossSection([np.asarray(profile, float)]), 96)
 
 
-def setting_of(places: np.ndarray) -> tuple[seats.Setting, list[export.Stone]]:
-    rise = seats.girdle_height(STONE, 'seat')
-    seat_z = PETAL_Z - rise
-    frames = [seats.frame_at((x, y, z - rise), (0.0, 0.0, 1.0)) for x, y, z in places]
-    setting = seats.cluster_head([(STONE, f) for f in frames], cup_height=seat_z - WALL_FOOT, prong_d=PRONG_D,
-                                 prong_height=PRONG_TIP, cone_half_angle_deg=SEAT_CONE_DEG)
-    notch_prongs(setting, places, seat_z)
-    half = seats.GEM['girdle'] * STONE / 2                       # export places a stone by its girdle's middle
-    gems = [export.Stone('round', (STONE,), (float(x), float(y), float(z + half)), (0.0, 0.0, 1.0), 'prong')
-            for x, y, z in places]
-    return setting, gems
+def claw(tip: float, foot: float) -> m3d.Manifold:
+    """One claw round z: thinner towards its end, the end softly domed, the foot rounded off."""
+    r0, r1 = PRONG_D / 2, PRONG_END / 2
+    a = np.linspace(0, np.pi / 2, 17)
+    dome = np.stack([r1 * np.cos(a), tip - PRONG_DOME + PRONG_DOME * np.sin(a)], 1)
+    heel = np.stack([r0 - 0.08 + 0.08 * np.sin(a), foot + 0.08 - 0.08 * np.cos(a)], 1)
+    return turned_body(np.vstack([[0, foot], heel, dome]))
 
 
-def seat_wall(places: np.ndarray) -> m3d.Manifold:
-    """One scalloped wall round the six petals, flat below, with the middle stone's boss standing out of it."""
-    rise = seats.girdle_height(STONE, 'seat')
-    disc = m3d.CrossSection.circle((STONE + GALLERY) / 2, 96)
-    plan = sum((disc.translate((float(x), float(y))) for x, y, _ in places[1:]), disc)
-    plan = offset(offset(plan, SCALLOP), -SCALLOP)
-    wall = m3d.Manifold.extrude(plan, PETAL_Z - rise - WALL_FOOT)
-    boss = m3d.Manifold.extrude(disc, places[0, 2] - rise - WALL_FOOT)
-    return (wall + boss).translate((0.0, 0.0, WALL_FOOT))
+def claw_places(places: np.ndarray) -> list[tuple]:
+    """(x, y, girdle z it reaches over) of the 18: six between the middle and two outer stones, six in the notches, six out."""
+    reach = STONE / 2 + PRONG_END / 2 - seats.RULES['prong_girdle_overlap'] * PRONG_END
+    notch = PITCH * np.sqrt(0.75) + np.sqrt(reach ** 2 - (PITCH / 2) ** 2)
+    out = []
+    for k in range(6):
+        a, b = np.radians(PETAL_TURN + 60 * k), np.radians(PETAL_TURN + 30 + 60 * k)
+        for r, t, z in ((PITCH / np.sqrt(3), b, places[0, 2]), (notch, b, PETAL_Z), (PITCH + reach, a, PETAL_Z)):
+            out.append((r * np.cos(t), r * np.sin(t), z))
+    return out
 
 
-def casting(cam: camera.Camera, step: float = 0.04):
-    """(the finished metal, its stones): one body, seats cut, the finger hole last."""
-    body = wires.solid(trace.Flat(0.0), [], Metal(cam), fillet=FILLET, step=step)
+def seat(bottom: float) -> m3d.Manifold:
+    """What a stone's seat takes out, z = 0 at the girdle: a cone at the pavilion's own angle, and the light hole."""
+    r, h, slope = STONE / 2, HOLE_D / 2, np.tan(np.radians(90 - seats.GEM['pavilion_deg']))
+    rim, rise = seats.RULES['cone_rim_ratio'] * r, seats.girdle_height(STONE, 'seat')
+    top = rim + rise * slope                                     # the stone rests on the cone
+    cutter = turned_body([(0, -bottom), (h, -bottom), (h, (h - rim) / slope - rise), (top, 0), (top, 1.2), (0, 1.2)])
+    # recorded as the shop's round seat, whose plane lies `rise` lower: bench.gem_fit holds the metal against it
+    return seats.tag_seat(cutter.translate((0, 0, rise)), 'round', 'round', STONE, STONE).translate((0, 0, -rise))
+
+
+
+def elements(man: m3d.Manifold) -> tuple:
+    """(name in reading.yaml, its own metal) in the finished casting."""
+    def part(shape, low, high):
+        rings = m3d.CrossSection([np.array(shape.exterior.coords)[:-1]])
+        return m3d.Manifold.extrude(rings, high - low).translate((0, 0, low))
+    top = BORE / 2 + BAND_T
+    cup, post = part(cup_plan(stone_places()).buffer(PRONG_D), CUP_FOOT, 14), part(Point(0, 0).buffer(LIGHT['post']), top, CUP_FOOT)
+    band = m3d.Manifold.cylinder(4, top, circular_segments=256, center=True).rotate((90, 0, 0))
+    return tuple((name, seats.manifold_to_trimesh(max((man ^ body).decompose(), key=lambda b: b.volume()))) for name, body in (
+        ('head.flower_cluster', cup), ('openwork.pierced_sheet', part(Point(0, 0).buffer(7), top, 14) - cup - post),
+        (POST, post), ('shank.tapered', band)))
+
+
+def casting(cam: camera.Camera, light: bool = False):
+    """(the finished metal, its stones, its elements): one body, seats cut, the finger hole last."""
+    metal = Metal(cam, light)
+    body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
+    body = facets.even(body, wires._Skin(metal.distance, STEP))
+    man = seats.trimesh_to_manifold(body)                       # not thinned: that leaves slivers tilted up to 58 degrees
     places = stone_places()
-    setting, gems = setting_of(places)
-    man = seats.trimesh_to_manifold(body).simplify(0.0004) + seat_wall(places)
-    man = seats.apply_settings(man, [setting], max_faces=None)
-    # the back is pierced under each outer stone, as a setter's work is; the middle one sits on the post
-    across, floor = AZURE
-    hole = m3d.Manifold.cylinder(WALL_FOOT + 0.2 - floor, across / 2, circular_segments=96)
-    for x, y, _ in places[1:]:
-        man -= hole.translate((float(x), float(y), floor))
+    # the cup's top: level under the six girdles, one step higher round the middle stone
+    level, high = PETAL_Z - CUP_UNDER, PETAL_Z + LIFT - CUP_UNDER
+    boss = m3d.Manifold.cylinder(high - CUP_FOOT - 0.3, STONE / 2 + CUP_WALL, circular_segments=128)
+    man -= m3d.Manifold.cylinder(2, 2.75, circular_segments=96).translate((0, 0, level))
+    man += boss.translate((0, 0, CUP_FOOT + 0.3))
+    claws = []
+    rise = seats.girdle_height(STONE, 'seat')
+    for x, y, z in claw_places(places):
+        foot = CUP_FOOT - 0.05 if np.hypot(x, y) > 1.5 else CUP_FOOT + 0.1
+        claws.append(claw(z - rise + PRONG_TIP, foot).translate((x, y, 0)))
+    man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
+                                             for i, p in enumerate(places))], m3d.OpType.Subtract)
+    man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
     bodies = (man - wires.finger_hole(BORE)).decompose()
     if len(bodies) != 1:
         raise ValueError(f'{len(bodies)} separate bodies, volumes {[round(b.volume(), 2) for b in bodies]}')
-    return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems
+    half = seats.GEM['girdle'] * STONE / 2                       # export places a stone by its girdle's middle
+    gems = [export.Stone('round', (STONE,), (float(x), float(y), float(z + half)), (0.0, 0.0, 1.0), 'prong')
+            for x, y, z in places]
+    return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems, elements(bodies[0])
 
 
-def build(photo: Path) -> Piece:
+def build(photo: Path, light: bool = False) -> Piece:
     """The ring from its photo alone. Writes nothing, renders nothing."""
     cam = solved_camera(photo)
-    metal, gems = casting(cam)
+    metal, gems, own = casting(cam, light)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193')
     counted = [ReadStones('centre', 'round', 1, STONE), ReadStones('accent', 'round', 6, STONE)]     # on the photo
-    return Piece(metal, gems, order, cam, counted)
+    return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own)
 
 
 def drawn_over(photo: str, cam: camera.Camera, metal: Metal):
@@ -467,11 +499,11 @@ def drawn_over(photo: str, cam: camera.Camera, metal: Metal):
     from PIL import ImageDraw
     im = trace._photo(photo)
     d = ImageDraw.Draw(im)
-    for c in metal.windows.to_polygons():
-        c = np.vstack([c, c[:1]])
+    for shape in metal.windows.values():
+        c = np.array(shape.exterior.coords)
         d.line([tuple(q) for q in cam.project(np.column_stack([c, metal.sheet.at(c[:, 0], c[:, 1])]))[0]],
                fill=(230, 0, 0), width=3)
-    for line in (metal.rim, turned(metal.rim)):
+    for line in metal.halves:
         d.line([tuple(q) for q in cam.project(line)[0]], fill=(0, 160, 0), width=3)
     return im
 
