@@ -18,7 +18,7 @@ decisions:
 
   claw_diameter:
     question: How thick is a claw (prong), by stone size, 18k or 14k?
-    when: before modelling any claw head
+    when: before modelling any claw head; thickness of a 3-prong, 4-prong, 6-prong, basket or crown head
     for: [head.prong, head.double_claw, head.v_prong, head.basket, head.compass, head.crown, head.trellis, head.tulip, head.peg]
     page: 'analysis/CONVENTIONS.md#3. Stone settings'
     answer: "Stone up to 1.6 mm: 0.35-0.38 x stone, never under 0.53 mm. Up to 3 mm: 0.60. Under 5: 0.70. Up to 8: 0.17 x stone, 0.85-1.08. Over 8: 0.13 x stone, at least 1.2. Cornered stone from 5 mm: 1.07"
@@ -101,9 +101,9 @@ decisions:
     when: stones run in a channel
     for: [shank.channel, ring.eternity, bracelet.line]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel'
-    answer: "Bead-set bar channel, stones up to 1.5 mm: rails 0.55 (designers; Stuller's floor for its pinpoint channel is 0.4). Grooved channel: aim 0.8 mm or more from the outer to the inner face (Stuller), 1.0 for large stones; 0.55 is the builder's floor"
+    answer: "Rail at the top: 0.55 mm for stones under 2.5 mm long, 0.8 from 2.5, never under the karat wall floor; our channel builder keeps to this. For a grooved channel aim at 0.8 or more from outer to inner face (Stuller), 1.0 for large stones; a bead-set bar channel keeps 0.55 (designers; Stuller's floor for its pinpoint channel is 0.4). Not bending-tested"
     grade: B
-    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); rail 0.55 from designer file Five-Stone; the builder accepts 0.55, under Stuller's 0.8"
+    basis: "engine/channel_band.py WALL_MIN and WALL_LARGE; designer rail 0.55 (Five-Stone); Stuller's two CAD production standards, opened (stuller.scene7.com)"
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.bead_set_bar.rail.value', value: 0.55}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel.grooved_channel.wall.min', value: 0.55}
@@ -114,7 +114,7 @@ decisions:
     when: a stone is flush or gypsy set
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
-    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.2-0.3 mm; seat 98 % of the girdle, so the setter cuts"
+    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.2-0.3 mm; azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots), the setter cuts the seat"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (spacing, culet, scale) and C. Lewton-Brain's gypsy setting page on Ganoksin, opened (3/4 hole, 0.3 ledge)"
     agrees:

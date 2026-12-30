@@ -82,6 +82,8 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **A flat or domed piece seen at a slant: read the lean, do not assume face-on.** A stone's girdle: `camera: {round: [..],
   nearer: [..], length: ..}`. A bail or jump ring: `camera: {loop: {outer: [rim], inner: [rim], seen_from: above}, length:
   {ends: [[x, y], [x, y]], mm: ..}}`. An oval outline alone says nothing about the lean.
+- **A stud's basket** is assumed open: rails round the pavilion, the culet free, a cross bar under it that carries the post.
+  `basket: deep` puts the rails under the culet.
 - **A stud with one round stone**: `{shape: head, points: the girdle, claw_tips: [[x, y] of every tip]}` (their count and angle are read; `claws: n` alone
   leaves the angle to the library).
   `claw_px:` the width of a claw on the photo, else the bench rule's diameter. The basket's depth is the rule's: a
@@ -89,6 +91,9 @@ on an outline, so that shape, count and place are wrong only where the reading i
   On a view with the side showing (lean 40 degrees or more), `basket_low: [x, y]` (the foot's point furthest out) gives
   the depth; else start.md says `depth not seen`: ask the customer instead of a dome or plate: the library's claw
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
+- **A ring's head with one round stone** (with the `hoop`): the same `shape: head`, `points` the girdle, `claw_tips`
+  or `claws`. It stands on the finger's middle line and reaches the band.
+- **A bezel** (a rim all round the girdle, no claws): `setting: bezel` on the `head`, on a ring or an earring.
 - **A bead-set cluster** (beads stand in front of the stones, so the finder cuts a stone into pieces): mark two lists on
   the element, `stones: [[x, y, width]]` (the big faceted fields, width in photo px) and `beads: [[x, y]]` (the small round
   metal spots between them). The marks are taken as they are and checked: 3 or more beads round every stone.
@@ -96,6 +101,14 @@ on an outline, so that shape, count and place are wrong only where the reading i
   library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.
   No claw or bead stands above a stone's table: the draft dresses them down to it.
 - **A domed body with an open back** (from a photo of the back, or the customer): `back: hollow` on the dome, 0.8 mm wall.
+- **A ring's band:** its width and thickness are yours to decide inside the range start.md prints for this view
+  (never a question to the customer), and the sheet says `chosen, not read`. A thickness goes in `thickness_mm:`
+  under `camera: ring:`. A second known length (a stone) goes in `scale:`: start.md says how far the camera misses it.
+  What one view can give depends on the angle between the finger and the line of sight (drawn rings): at 15 to 30 deg
+  the width reads short (down to 0.74) and the thickness within 7 %; at 45 the width within 4 %, the thickness within
+  8 %; at 58 the width within 10 %, the thickness -21/+23 %; past 64 do not trust either. With a second angle, read the
+  thickness from the view that shows it (finger along the line of sight) and the width from the one that shows the
+  band's side.
 - **Shoulders that swell towards the head:** box them in `camera: ring: ignore` with the head (they are not plain band),
   then `{shape: hoop, shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}}`. `outside`: points on the outline of
   both shoulders, where no head covers it (thickness). `across`: the two edges of the band at one swollen place, near the

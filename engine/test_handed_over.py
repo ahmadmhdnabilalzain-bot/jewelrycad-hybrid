@@ -383,6 +383,7 @@ class Scripted:
 
     def say(self, messages, system, tools=(), schema=None, max_tokens=0):
         self.seen.append(len(messages))
+        assert self.turns, f'asked for one turn more; the last answer: {str(messages[-1])[:2500]}'
         calls = self.turns.pop(0)
         if calls is None:
             raise RuntimeError('the machine is lost')
