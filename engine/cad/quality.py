@@ -591,9 +591,10 @@ def provenance_check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, r
 
 
 def detail_check(mesh: trimesh.Trimesh, designer: trimesh.Trimesh | None = None, measured: dict | None = None,
-                 regions: dict | None = None) -> dict:
+                 regions: dict | None = None, stones=()) -> dict:
+    """stones: the piece's own, so that the creases their seats cut are not read as a coarse curve."""
     import detail_metrics as DM
-    m = measured or DM.measure(mesh, regions=regions)
+    m = measured or DM.measure(mesh, regions=regions, stones=stones)
     pr = DM.printer_ready(m)
     out = {"printer": pr, "measured": {k: v for k, v in m.items() if k != "regions"}}
     fails = list(pr["fails"])
@@ -661,7 +662,7 @@ def edge_check(mesh: trimesh.Trimesh, intent: trimesh.Trimesh | None = None,
 
 def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None, intent=None, designer=None,
          castability=None, regions=None, reference=None, expected_stones=None, reading=None, sketch=None, claims=None,
-         rebuilt_from=None, checks=CHECKS) -> dict:
+         rebuilt_from=None, checks=CHECKS, cut_by=None) -> dict:
     """Grade a delivered piece. mesh: the metal (trimesh, mm); stones: StonePlacements / export.Stones; metal: its
     manifold3d Manifold when the caller has one; reference: the Tripo sketch in the job's frame (provenance);
     expected_stones: the intent's stone count (missing seats); reading: the DesignSpec the piece was designed from
@@ -696,7 +697,7 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
         if "edges" in checks:
             timed("edges", edge_check, mesh, intent, designer, measured=fm)
     if "detail" in checks:
-        timed("detail", detail_check, mesh, designer, regions=regions)
+        timed("detail", detail_check, mesh, designer, regions=regions, stones=stones if cut_by is None else cut_by)
     if "provenance" in checks:
         timed("provenance", provenance_check, mesh, reference, sketched=sketch is not None)
     if "blemish" in checks:

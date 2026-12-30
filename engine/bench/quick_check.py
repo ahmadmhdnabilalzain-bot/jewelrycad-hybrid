@@ -94,16 +94,16 @@ def stray_and_overlap(piece: Piece) -> list[str]:
     return [r.line() for r in results if not r.ok]
 
 
-def coarse_turns(metal: trimesh.Trimesh) -> list[str]:
+def coarse_turns(metal: trimesh.Trimesh, stones=()) -> list[str]:
     """The gate's detail check on the whole mesh, as the sign-off runs it; a refusal carries detail_report's worst
     places, casting by casting. A casting is not refused on its own: the sign-off could pass what that refuses."""
     # graded as the sign-off grades it: as a reader gets it back from an STL (else equal places are named differently)
     cleaned = export.clean_for_stl(metal)[0]
     metal = trimesh.load(io.BytesIO(cleaned.export(file_type='stl')), file_type='stl')
-    rejects = quality.detail_check(metal)['rejects']
+    rejects = quality.detail_check(metal, stones=stones)['rejects']
     if not rejects:
         return []
-    places = _turn_places(detail_report.report(metal))
+    places = _turn_places(detail_report.report(metal, stones))
     return [f'quality gate: {quality.reject_text(r)}{places}' for r in rejects]
 
 
@@ -202,7 +202,7 @@ def quick_check(piece: Piece, tell: Callable[[str], None] = lambda line: None) -
     def named(lines: list[str]) -> list[str]:
         return [places.named(line) for line in lines]
     checks = {'bodies and overlap': lambda: (named(stray_and_overlap(piece)), []),
-              'coarse turns': lambda: (named(coarse_turns(piece.metal)), []),
+              'coarse turns': lambda: (named(coarse_turns(piece.metal, piece.stones)), []),
               'fills': lambda: (buried_or_loose(piece), []),                   # each names itself
               'thin metal': lambda: map(named, thin_metal(piece)),
               'stone gaps': lambda: stone_gap.problems(piece.stones)}      # each names its two stones
