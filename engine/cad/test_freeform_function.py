@@ -434,6 +434,123 @@ def pictures(out_dir):
         export.render_views(meshes, Path(out_dir) / name, size=420)
 
 
+def test_an_exact_shank_takes_the_ripple_out_of_the_lower_hoop_and_leaves_the_head():
+    """rg193: the general body's plain shank came out rippled; it is swept exactly and joined, the head stays."""
+    hole = FingerHole(17.3)
+    a = np.linspace(0, 2 * np.pi, 721)[:-1]
+    outer = (hole.id_mm / 2 + 1.2 + 0.1 * np.sin(33 * a))[:, None] * np.c_[np.cos(a), np.sin(a)]
+    band = m3d.CrossSection([outer]) - m3d.CrossSection.circle(hole.id_mm / 2, 720)
+    head = m3d.Manifold.cube((4.0, 4.0, 2.0), True).translate((0, hole.id_mm / 2 + 2.0, 0))
+    body = (band.extrude(2.0).translate((0, 0, -1.0)) + head).rotate((90, 0, 0))     # bore along Y, head +Z
+    out = F.exact_shank(body, hole, width=2.0, thickness=1.2)
+    assert len(out.decompose()) == 1
+    local = out.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
+    down = np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3, :3] @ np.array([0.0, 0.0, -1.0])
+    bottom = float(np.arctan2(down[1], down[0]))
+    radii = [F._radial_spans(local, bottom + t, 0.0, 40)[0][1] for t in np.radians(np.arange(-79.0, 80.0, 0.7))]
+    assert max(radii) - min(radii) < 0.02 and abs(np.mean(radii) - (hole.id_mm / 2 + 1.2)) < 0.02, (min(radii), max(radii))
+    above = m3d.Manifold.cube((30, 30, 10), True).translate((0, 0, hole.id_mm / 2 + 6.0))
+    assert abs((out ^ above).volume() - (body ^ above).volume()) < 1e-3
+
+
+def test_the_exact_shank_tapers_as_the_photo_measured_it():
+    """Most shanks are not one section all round: width and thickness given by angle from the bottom."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    band = m3d.CrossSection.circle(r + 1.4, 720) - m3d.CrossSection.circle(r, 720)
+    body = band.extrude(3.0).translate((0.0, 0.0, -1.5)).rotate((90, 0, 0))
+    out = F.exact_shank(body, hole, section=((0, 2.0, 1.05), (30, 2.2, 1.15), (60, 2.6, 1.3), (90, 3.0, 1.4)))
+    assert len(out.decompose()) == 1
+    for deg, width, thickness in ((0, 2.0, 1.05), (30, 2.2, 1.15), (60, 2.6, 1.3), (-60, 2.6, 1.3)):
+        a = math.radians(deg - 90.0)                              # from the bottom (-Z) of the hoop, bore along Y
+        ray = m3d.Manifold.cube((8.0, 8.0, 0.02), True).translate((r + 0.5, 0.0, 0.0))
+        cut = (out ^ ray.rotate((0, -math.degrees(a), 0))).rotate((0, math.degrees(a), 0))
+        x0, y0, _, x1, y1, _ = cut.bounding_box()
+        assert abs((y1 - y0) - width) < 0.03 and abs(x1 - (r + thickness)) < 0.02, (deg, y1 - y0, x1 - r)
+
+
+def test_the_exact_shank_meets_a_shoulder_in_one_fair_surface_not_a_notch():
+    """CB03: the new band under the hollow head left a crevice against the shoulders."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    band = m3d.CrossSection.circle(r + 1.2, 720) - m3d.CrossSection.circle(r, 720)
+    # a shoulder stands on the hoop across one seam (3 o'clock); where the exact band takes over, its cut end makes a corner
+    shoulder = m3d.CrossSection([[(r + 0.6, -1.4), (r + 2.6, -1.4), (r + 2.6, 1.6), (r + 0.6, 1.6)]])
+    body = ((band + shoulder).extrude(2.0).translate((0, 0, -1.0))).rotate((90, 0, 0))
+    probe = m3d.Manifold.sphere(0.04, 16).translate((r + 1.35, 0.0, -0.15))      # in that corner, off both faces
+    out = F.exact_shank(body, hole, width=2.0, thickness=1.2)
+    assert (out ^ probe).volume() > 0.9 * probe.volume(), "the notch is still open"
+    assert len(out.decompose()) == 1
+    v = np.asarray(out.to_mesh().vert_properties)[:, :3]
+    assert np.hypot(v[:, 0], v[:, 2]).min() > r - 0.012, "the blend reached into the finger hole"    # the band's own facets
+    far = m3d.Manifold.sphere(0.2, 24).translate((r + 1.45, 0.0, -2.2))       # 1.7 mm down the band: still open air
+    assert (out ^ far).volume() < 1e-7
+
+
+def test_a_break_at_the_edge_never_takes_most_of_the_band_away():
+    """CB03 under the head: a sliver of metal at one edge and a wide break beside it are not an opening to the edge."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    local = m3d.Manifold.cylinder(0.05, r + 0.7, r + 0.7, 360, False).translate((0.0, 0.0, -1.5))
+    extent = np.array([[-1.5, 2.5]] * F.BAND_SECTORS)
+    breaks = [[(-1.45, 2.45)] for _ in range(F.BAND_SECTORS)]
+    assert F._open_slots(local, breaks, extent, r, 1.2, 40.0)[0] == []
+
+
+def test_a_split_that_runs_together_ends_round_and_runs_on_as_a_fading_groove():
+    """A split between two rails ends in metal as a V. It stays open down to 0.4 mm, ends there with a round end, and
+    the line goes on as an outside groove as deep as it is wide, gone within 2 mm: the eye still sees the line."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    z = lambda section, lo, hi: section.extrude(hi - lo).translate((0.0, 0.0, lo))
+    local = z(m3d.CrossSection.circle(r + 1.5, 720) - m3d.CrossSection.circle(r, 720), -1.4, 1.4)
+    gap = lambda deg: 1.2 - 0.8 * (deg - 200.0) / 70.0                 # 1.2 mm at 200 deg, 0.4 mm at 270 deg
+    for d in range(200, 270):
+        local -= m3d.Manifold.hull_points([(rr * math.cos(math.radians(a)), rr * math.sin(math.radians(a)), h)
+                                           for rr in (r - 0.5, r + 2.0) for a in (d, d + 1.02)
+                                           for h in (-gap(a) / 2, gap(a) / 2)])
+    frame = F.S.frame_at(hole.centre, hole.axis)
+    out = F._finger_hole(local.transform(frame[:3]), hole, []).transform(np.linalg.inv(frame)[:3])
+    top = lambda deg, h: max((b for _, b in F._radial_spans(out, math.radians(deg), h, 40)), default=0.0)
+    past = lambda mm: 270.0 + math.degrees(mm / (r + 1.5))
+    assert top(262.0, 0.0) == 0.0, f"open down to the end: {top(262.0, 0.0)}"
+    assert 0.2 < r + 1.5 - top(past(0.4), 0.0) < 0.45, f"a groove carries the line on: {r + 1.5 - top(past(0.4), 0.0)}"
+    assert r + 1.5 - top(past(1.0), 0.0) < r + 1.5 - top(past(0.4), 0.0), f"and it fades: {r + 1.5 - top(past(1.0), 0.0)}"
+    assert r + 1.5 - top(past(2.2), 0.0) < 0.02, "gone within 2 mm"
+    assert r + 1.5 - top(past(0.4), 0.5) < 0.02, "no wider than the line"
+    pieces = [round(p.volume(), 4) for p in out.decompose() if p.volume() > 0.001]    # apply() drops the specks
+    assert len(pieces) == 1, pieces
+
+
+def test_an_opening_whose_far_side_is_outside_the_hoops_width_stays_open():
+    """rg154: further round, the second rail has left the band altogether; the opening begins inside the hoop's width
+    and ends beyond it. Filling the part inside closes the split all the same."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    local = m3d.Manifold.cylinder(0.05, r + 0.7, r + 0.7, 360, False).translate((0.0, 0.0, -1.5))
+    extent = np.array([[-1.4, 0.72]] * F.BAND_SECTORS)
+    breaks = [[(0.3, 1.36)] for _ in range(F.BAND_SECTORS)]
+    assert F._open_slots(local, breaks, extent, r, 1.2, 40.0)[0] == [(0.3, 0.72)]
+
+
+def test_a_rail_leaving_the_hoops_width_keeps_its_opening():
+    """rg154: the split shank's second rail leaves the band sideways, so only a sliver of it is inside the width the
+    lower half says the band has. The opening beside it is still the design's."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    ring = m3d.CrossSection.circle(r + 0.7, 360) - m3d.CrossSection.circle(r, 360)
+    upper = m3d.CrossSection.square((40.0, 20.0)).translate((-20.0, -20.0))        # local y < 0 is the head's half
+    z = lambda section, lo, hi: section.extrude(hi - lo).translate((0.0, 0.0, lo))
+    local = z(ring - upper, -1.4, 0.72) + z(ring ^ upper, -1.4, 0.08) + z(ring ^ upper, 0.68, 1.75)
+    frame = F.S.frame_at(hole.centre, hole.axis)[:3]
+    filled, info = F.fill_band(local.transform(frame), hole)
+    assert info["sectors_filled"] > 0, "the thin band must be filled, or the test says nothing"
+    back = filled.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
+    for deg in (240.0, 270.0, 300.0):
+        spans = F._radial_spans(back, math.radians(deg), 0.38, 40)
+        assert not any(a < r + 1.0 for a, _ in spans), (deg, spans)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -106,6 +106,26 @@ def test_a_closed_opening_is_named_and_a_kept_one_is_not():
     assert "front" in {d["view"] for d in G.dropped_openings(truth, truth.convex_hull)}
 
 
+def test_a_plain_shank_is_swept_exactly_and_joined():
+    import manifold3d as m3d
+    import seats
+
+    section = m3d.CrossSection.square((0.6, 2.2), True).offset(0.4, m3d.JoinType.Round, circular_segments=64)
+    ring = m3d.Manifold.revolve(section.translate((8.65 + 0.7, 0)), 360) + m3d.Manifold.sphere(2.5, 96).translate((0, 11.0, 0))
+    out = ring.refine_to_length(0.25).to_mesh()
+    v = np.array(out.vert_properties)[:, :3]
+    r = np.hypot(v[:, 0], v[:, 1])
+    v[:, :2] *= ((r + 0.08 * np.sin(33 * np.arctan2(v[:, 1], v[:, 0])) * (r > 9.3)) / r)[:, None]     # a rippled outside
+    body = trimesh.Trimesh(v[:, [0, 2, 1]] * (1, -1, 1), np.asarray(out.tri_verts), process=False)    # bore along Y, head +Z
+    pose = C.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0))
+    metal, report = G.general(C.Sketch(body), pose, bore_mm=17.3, shank=(3.0, 1.4))
+    sec = metal.section(plane_normal=(0, 1, 0), plane_origin=(0, 0, 0)).vertices
+    r, deg = np.hypot(sec[:, 0], sec[:, 2]), np.degrees(np.arctan2(sec[:, 2], sec[:, 0]))
+    low = r[(r > 9.4) & (deg < -20) & (deg > -160)]
+    assert len(low) > 40 and np.ptp(low) < 0.02, (len(low), np.ptp(low))
+    assert report["shank"] == {"width_mm": 3.0, "thickness_mm": 1.4}
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

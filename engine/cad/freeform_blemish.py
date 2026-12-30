@@ -39,6 +39,8 @@ SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside
 SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
 SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
 BAD_MM2 = 0.40             # the bar on the patches' area together (module docstring)
+STEP_MM = 0.035            # two faces that look the same way, this far off each other, beside one another: a step
+STEP_MM2 = 0.30            # on a declared band (measured CB03: 0.08 as built, 1.13 with a 0.05 step put in)
 
 
 def _sample(mesh: trimesh.Trimesh, radius: float, seed: int):
@@ -146,14 +148,38 @@ def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, stones=(), pads=(
             "compared_mm2": round(float(compared.sum() * per_point), 1), "worst": patches[:10]}
 
 
-def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), pads=()) -> dict:
+def steps_mm2(mesh: trimesh.Trimesh, band: trimesh.Trimesh, near: float = 0.3) -> float:
+    """Area of `mesh`, on the declared band and its join, beside a step: a neighbour 0.05 to 0.2 mm away faces the same
+    way but lies STEP_MM off the plane. A fillet or a round face turns as it moves away and never does (the finger
+    hole is left to its own check)."""
+    points, normals, per_point = _sample(mesh, 0.04, seed=0)
+    at = cKDTree(_sample(band, 0.08, seed=1)[0]).query(points, distance_upper_bound=near)[0]
+    keep = (at < near) & ~_exact_bore(points, normals)
+    points, normals = points[keep], normals[keep]
+    i, j = cKDTree(points).query_pairs(0.2, output_type="ndarray").T
+    alike = (normals[i] * normals[j]).sum(1) > 0.985
+    i, j = i[alike], j[alike]
+    mean = normals[i] + normals[j]
+    off = np.abs(((points[j] - points[i]) * mean).sum(1)) / np.linalg.norm(mean, axis=1) > STEP_MM
+    seen = np.bincount(np.r_[i[off], j[off]], minlength=len(points))
+    return round(float((seen >= 3).sum() * per_point), 3)
+
+
+def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), pads=(), band=None) -> dict:
     """engine/cad/quality.py's shape of a check. Without a reference there is nothing to grade."""
     if reference is None:
         return {"pass": True, "graded": False}
+    if band is not None:  # a part we declare we built (the finger band): sketch and band together are the reference
+        reference = trimesh.util.concatenate([reference, band])
     found = measure(mesh, reference, stones, pads)
-    ok = found["bad_mm2"] <= BAD_MM2
-    why = [] if ok else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
-    rejects = [] if ok else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",
+    step = 0.0 if band is None else steps_mm2(mesh, band)
+    ok = found["bad_mm2"] <= BAD_MM2 and step <= STEP_MM2
+    why = [] if found["bad_mm2"] <= BAD_MM2 else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
+    rejects = [] if found["bad_mm2"] <= BAD_MM2 else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",
                               "where": found["worst"][0]["at"], "value": found["bad_mm2"], "bar": BAD_MM2,
                               "unit": " mm2"}]
-    return {"pass": ok, "graded": True, **found, "failing": why, "rejects": rejects}
+    if step > STEP_MM2:
+        why.append(f"a step on the declared band or its join ({step} mm2 beside it)")
+        rejects.append({"check": "blemish", "what": "a step on the declared band", "where": None, "value": step,
+                        "bar": STEP_MM2, "unit": " mm2"})
+    return {"pass": ok, "graded": True, **found, "step_mm2": step, "failing": why, "rejects": rejects}

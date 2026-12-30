@@ -9,7 +9,9 @@ HERE = Path(__file__).resolve().parent
 sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != HERE]
 sys.path.insert(0, str(HERE.parent))
 
+import manifold3d as m3d  # noqa: E402
 import numpy as np  # noqa: E402
+import seats  # noqa: E402
 import trimesh  # noqa: E402
 
 from cad import freeform_blemish as B  # noqa: E402
@@ -103,6 +105,30 @@ def test_a_stones_exact_seat_is_no_blemish_but_a_pit_elsewhere_still_is():
 
 def test_without_a_sketch_nothing_is_graded():
     assert B.check(_band(), None) == {"pass": True, "graded": False}
+
+
+def test_a_declared_band_is_judged_as_the_plain_face_it_is_and_only_it():
+    """CB03: the band we add is not in the sketch. Declared, it is compared as part of the reference; a step at its
+    join, a lump on it and a lump beside it are still refused."""
+    r_in = 8.65
+
+    def arc(a0, a1, r_out=r_in + 1.5):
+        a = np.radians(np.linspace(a0, a1, int((a1 - a0) * 2) + 1))
+        ring = np.r_[r_out * np.c_[np.cos(a), np.sin(a)], r_in * np.c_[np.cos(a), np.sin(a)][::-1]]
+        return m3d.CrossSection([ring]).extrude(3.0).translate((0, 0, -1.5))
+
+    mesh = seats.manifold_to_trimesh
+    sketch, band = arc(-5, 185), arc(180, 360)
+    whole = sketch + band
+    clean = B.check(mesh(whole), mesh(sketch), band=mesh(band))
+    assert clean['pass'], clean
+    at = lambda deg, r: (r * np.cos(np.radians(deg)), r * np.sin(np.radians(deg)), 0.0)
+    lump = m3d.Manifold.sphere(0.6, 48)
+    for name, bad in (('a 0.05 step at the join', whole + arc(182, 215, r_in + 1.55)),
+                      ('a lump on the band', whole + lump.translate(at(270, r_in + 1.5))),
+                      ('a lump 3 mm from the join', whole + lump.translate(at(20, r_in + 1.5)))):
+        found = B.check(mesh(bad), mesh(sketch), band=mesh(band))
+        assert not found['pass'], (name, found)
 
 
 if __name__ == "__main__":

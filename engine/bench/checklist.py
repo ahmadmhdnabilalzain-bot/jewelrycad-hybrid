@@ -1,6 +1,7 @@
 """The casting standard on a finished piece: every check a senior jeweller signs off, measured on the WRITTEN files.
 
-    rep = sign_off(metal, stones, Order('ring', karat='18k', colour='rose', inner_diameter_mm=17.35), out_dir)
+    rep = sign_off(metal, stones, Order('ring', karat='18k', colour='rose', inner_diameter_mm=17.35), out_dir,
+                   photo_stones=[])        # counted on the photo: required
     rep['castable'], rep['failing'], rep['notes']
 
 The rules are the engine's own (castability.py, cad/quality.py, final_check.py) and are not repeated here. Nothing is
@@ -25,7 +26,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, machines, nicks, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, machines, nicks, ripple, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -50,6 +51,11 @@ class Order:
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
     bangle: bool = False
+    # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
+    # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
+    plain_arc_deg: float | None = None
+    # ... and its thickness as meant, (degrees from the bottom, mm) samples: a wave too long to be ripple shows only here
+    plain_section: tuple | None = None
     # a bracelet's or necklace's length; a pendant's or earring's size (the body, a hoop's outer diameter)
     length_mm: float | None = None
     built_length_mm: float | None = None
@@ -85,6 +91,29 @@ def read_stones(stones) -> list:
             for i, s in enumerate(stones)]
 
 
+def _ripple(metal, order: Order, elements=None) -> tuple[list[str], list[str]]:
+    """(failing, notes) of the faces declared plain: a ripple there shows in the reflection."""
+    if order.kind != 'ring':
+        return [], []
+    if order.plain_arc_deg is None:
+        named = [e.get('name', '') if isinstance(e, dict) else getattr(e, 'name', '') for e in elements or ()]
+        if 'shank.plain' in named:
+            return ['ripple: the reading names a plain band: give Order.plain_arc_deg, the arc each side of the bottom '
+                    'that is plain and polished'], []
+        return [], ['no face was declared plain (Order.plain_arc_deg): ripple not measured']
+    worst = ripple.measure(metal, order.plain_arc_deg)
+    if worst is None:
+        return [f'ripple: no single band found over {order.plain_arc_deg:g} degrees each side of the bottom'], []
+    failing = [] if worst <= ripple.LIMIT_MM else \
+        [f'ripple: {worst:.3f} mm on a face declared plain, {ripple.LIMIT_MM} mm allowed']
+    if order.plain_section is None:
+        return failing, ['no section was declared (Order.plain_section): a wave longer than a third of the arc was not '
+                         'measured']
+    off = ripple.off_section(metal, order.plain_arc_deg, order.plain_section)
+    if off is None or off > ripple.LIMIT_MM:
+        failing.append('ripple: the thickness is ' + ('not measurable' if off is None else f'{off:.3f} mm')
+                       + f' off the declared section, {ripple.LIMIT_MM} mm allowed')
+    return failing, []
 def _groups(assembly) -> int:
     """How many separate things the declared links make of the parts and bought bodies."""
     group = {n: n for n, _ in (*assembly.parts, *assembly.hardware)}
@@ -406,12 +435,17 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += size_failures(order, gate)
     failing += count_failures(order, stones)
     failing += [f'stones: {problem}' for problem in plan['problems']]
+    if photo_stones is None:
+        failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
+                       "else photo_stones=[final_check.ReadStones('centre', 'round', 1, size), ...]")
     crowded, near = stone_gap.problems(stones)
     failing += crowded
     faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    rippled, unmeasured = _ripple(sent, order, elements)
+    failing += rippled
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
@@ -433,7 +467,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
+    if photo_stones is not None and not photo_stones:
+        notes.append('no stones seen in the photo')
+    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else []) + unmeasured
     if elements:
         notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
