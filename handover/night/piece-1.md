@@ -22,7 +22,7 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 9. `agent/skills/necklaces.md` 4 asks for eyes with 0.6 mm hole and 0.55 mm wire; a bought link 0.86 mm wide cannot go round
    that. Did: 0.5 mm wire and a longer end link.
 10. `sizes.yaml` is a list of rows; the page I wrote from did not say so, the error did, well.
-11. MENDED (11 to 14: on my tools branch, pushed once the wider tests are through). `seat_stones.fill`: the oval end link of a bought chain was read as an empty seat and N5's with-stones set was
+11. MENDED. `seat_stones.fill`: the oval end link of a bought chain was read as an empty seat and N5's with-stones set was
    refused whole. (The house route passes `seats=[]` and never met it: partly my own use.)
 12. MENDED. `render_job(conventional=True)` drew a flat CAD piece on its back (`job.py` does so for its compare sheets too).
 13. MENDED. "RISKY" of the casting check gave no place; it now names the thinnest ones.
@@ -32,18 +32,28 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 15. `render_normals.corner_normals`: on the long thin triangles of a turned cone the shading lies further off than the metal
    (1.8 against 0.8 degrees). Not touched: every picture uses it.
 16. My slip: customer pictures need six views with stones (`render.JOB_MIN_VIEWS`); I asked for three.
+17. `bench/look.py::_draw` returns nothing and says nothing when Blender is not found (a fresh worktree: set `JEWELRY_BPY_PYTHON`);
+   tests skip their pictures quietly, and `test_handed_over.py` ends in an IndexError (seen on the untouched code too).
+18. `rods.threaded_post`: eight steps a turn show as a weave, not rings. N6 draws its own post (`screw_post`).
 
 ## (b) Minutes
 | UTC | Step | Minutes |
 |---|---|---|
-| 17:49 | pages, old builds signed for a baseline (both refused) | 8 |
-| 17:51 | photos read, briefs, N6's lens and poses fitted | 9 |
+| 17:49 | pages, old builds signed for a baseline (both refused); photos read, N6's lens and poses fitted | 17 |
 | 18:00 | N6 built, corner tests, first sign-off (refused: coarse turns) | 25 |
 | 18:09 | N5 measured and built, five rounds on the claws | 20 |
 | 18:23 | N5 signed twice (first refused: nicks from `open_piece`) | 9 |
 | 18:27 | N6: rails eased, button thicker, two sign-offs lost, cause found at the claws' risers | 15 |
 | 18:42 | N6: own open claws, signed; thin floor under the post hole found and mended | 18 |
-| 18:48 | N5: claws on the photo's diagonal; sheets, scores | 15 |
-| 19:03 | newest tip merged, both signed on it; N5's seat cone and seam mended after seeing the picture without its stone | 14 |
+| 19:03 | N5: claws on the photo's diagonal, sheets, scores (15); newest tip merged, both signed on it; N5's seat cone and seam mended after seeing the picture without its stone | 14 |
+| 19:26 | four tool mends, each test seen red first; N5's resize check | 22 |
+| 19:48 | the judges' remarks read on the photo, N6 and N5 rebuilt, three rounds of pictures | 35 |
+| 20:20 | both signed; N5 twice (a slit beside its new side rail) | 25 |
 
 One sign-off: N5 about 2.5 minutes for both weights, N6 10 to 15 (0.9 million triangles). One 3000 to 4000 px picture: 3 to 7.
+
+## State
+Both pieces mended after the two judges and signed in both weights, nothing failing: N6 1.571 / 1.457 g, N5 1.195 / 1.040 g.
+Likeness: N6 outline 0.971, edges 0.806 (was 0.788); N5 0.846 (0.818) and 0.890 (0.843).
+Told: N5's eyes 0.40 mm (the photo's; a service asks 0.5). N6's claws taper to 0.37 mm at one side edge, beside the way in.
+Trap: N5's pictures and photo sheet stay out of git. Open: resize check and customer pictures (six views) on these builds.
