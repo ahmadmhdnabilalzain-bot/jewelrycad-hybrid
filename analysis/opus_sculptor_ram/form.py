@@ -274,7 +274,9 @@ TIP = {'+': 0, '-': 0}                                                  # mm the
 ROOTS_JOIN = {'+': 76, '-': 100}                                            # station of horns.json where roots.json hands over
 
 
-def horn(c, sign):
+def course(sign):
+    """One horn's own frame at 1800 places from the skull to the tip: line, its two directions across and the one along, mm from the start, the section by
+    its tangents, the plain face's two edges (ridge, inner), how much of the face is there (0..1), the place it begins."""
     arm = {k: np.array(q) for k, q in json.loads((HERE / 'arms.json').read_text())[sign].items()}      # the whole horn, its lower arm fitted again (arms.py)
     p, n1, w, less = arm['line'], arm['n1'], arm['w'], np.concatenate([arm['pare'], np.cos(arm['way']), np.sin(arm['way'])]).T
     root = [np.array(k) for k in json.loads((HERE / 'roots.json').read_text())[sign]]        # the first part again, one even curve out of the skull (roots.py)
@@ -328,6 +330,11 @@ def horn(c, sign):
         q[:j] = line[:j] + n1[:j] * (o @ n1[j]) + n2[:j] * (o @ n2[j])
     start = f[j] - 8.
     there = np.interp(f, [start, start + 8.5], [0, 1])
+    return line, n1, n2, d, f, reach, edge, there, j
+
+
+def horn(c, sign):
+    line, n1, n2, d, f, reach, edge, there, j = course(sign)
     step = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
     deep = lambda s, mm: .14 + .16 * step(mm / 1.2) * np.clip(1 - s, 0, 1) ** .8
     form = c.swept(line, n1, n2, reach, (*edge, there, deep), end=.8, run_out=4.5)
