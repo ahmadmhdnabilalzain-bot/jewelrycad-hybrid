@@ -196,7 +196,7 @@ def build(photo, light: bool = False) -> Piece:
     stones = [export.Stone('round', (STONE,), m, (0, 0, 1), 'prong') for m in move]
     post = screw_post(back(light) + SEAT_HOLE, POST_END, back(light))
     posts = tuple((f'screw post {i}', post.copy().apply_translation(m)) for i, m in enumerate(move, 1))
-    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=size('length'),
+    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=size('body across') + GROW,
                             stone_counts={'head.basket': (2, 0)})
     remarks = (f'bought, not cast: 2 threaded ear posts {POST_D:g} mm, 18k white, {abs(POST_END - back(light)):.1f} mm showing, and 2 screw backs for them',
                'solder each post all round in its button; burnish the creases where the rails meet the claws')
