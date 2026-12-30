@@ -4,12 +4,16 @@ usage: cd engine && uv run python test_preprocess.py
 """
 import os
 import tempfile
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 os.environ["JEWELRY_MODELS"] = tempfile.mkdtemp()  # empty: "auto" must fall back to classical offline
 import preprocess as P  # noqa: E402
+from bench import camera  # noqa: E402
+from jeweller import loop  # noqa: E402
 
 H, W = 900, 1200
 
@@ -159,10 +163,81 @@ def test_one_copy():
     print(f"one copy: 3 views -> the side view, out {r.image.size}")
 
 
+def cut_picture(extra: str) -> tuple[Image.Image, np.ndarray]:
+    """A transparent picture of the ring as a matting tool hands it over: opaque metal with a soft 1 px edge, and `extra`
+    around it: 'clean' nothing; 'glow' a light halo 129 to 249 round the piece and on the floor under it, as measured on
+    two of the founder's photos; 'shadow' a soft contact shadow up to 200 under the band."""
+    m = ring_mask()
+    alpha = ndimage.gaussian_filter(m.astype(np.float32), 0.7)
+    alpha = np.where(ndimage.binary_erosion(m), 1.0, alpha)
+    yy, xx = np.mgrid[0:H, 0:W]
+    if extra == "glow":
+        away = ndimage.distance_transform_edt(~m)
+        halo = np.where(away < 60, (249 - away * 2.0) / 255, 0)
+        floor = np.where(((yy - 750) / 45.0) ** 2 + ((xx - 700) / 260.0) ** 2 < 1, 180 / 255, 0)
+        alpha = np.maximum(alpha, np.maximum(halo, floor))
+    if extra == "shadow":
+        alpha = np.maximum(alpha, (200 / 255) * np.exp(-(((yy - 735) / 14.0) ** 2 + ((xx - 700) / 170.0) ** 2)))
+    rgb = metal(m) + (~m)[..., None] * 0.6
+    return Image.fromarray((np.dstack([rgb, alpha]) * 255).round().astype(np.uint8), "RGBA"), m
+
+
+def box(mask):
+    ys, xs = np.nonzero(mask)
+    return np.array([xs.min(), ys.min(), xs.max(), ys.max()])
+
+
+def test_the_glow_round_a_transparent_picture_is_not_metal():
+    """The alpha over 128 was the piece, glow and all: sizes came out too big."""
+    with tempfile.TemporaryDirectory() as d:
+        for extra in ("clean", "glow", "shadow"):
+            im, m = cut_picture(extra)
+            im.save(Path(d) / f"{extra}.png")
+            raw = np.asarray(im)[..., 3] > 128
+            if extra != "clean":  # the plant really does what the fault did
+                assert np.abs(box(raw) - box(m)).max() > 15, (extra, box(raw), box(m))
+            for name, got in (("camera", camera.photo_mask(Path(d) / f"{extra}.png")),
+                              ("load", P.load(Path(d) / f"{extra}.png")[1] > 0.5)):
+                off = np.abs(box(got) - box(m)).max()
+                assert off <= 3, f"{extra} read by {name}: the outline is {off} px off, {box(got)} for {box(m)}"
+                assert P.iou(got, m) > 0.96, (extra, name, P.iou(got, m))  # 2 px of the glow ride on the soft edge
+        # a clean cut-out is not touched at all
+        assert np.array_equal(np.asarray(P.open_photo(Path(d) / "clean.png")), np.asarray(cut_picture("clean")[0]))
+
+
+def test_a_job_is_laid_without_the_glow():
+    """The intake writes the one photo.png that the agent, the measures and the checker all read."""
+    with tempfile.TemporaryDirectory() as d:
+        im, m = cut_picture("glow")
+        im.save(Path(d) / "sent.png")
+        job = loop.new_job(Path(d) / "job", Path(d) / "sent.png", {"kind": "ring"})
+        for where in (job / "photo.png", job / "bench" / "photo.png"):
+            got = np.asarray(Image.open(where).getchannel("A")) > 128
+            assert np.abs(box(got) - box(m)).max() <= 3, (where.name, box(got), box(m))
+
+
+def test_a_see_through_stone_inside_the_metal_stays():
+    """A stone the matting tool made half transparent, held all round by metal, belongs to the piece; so does a picture
+    that is nowhere quite opaque (nothing to tell its glow by: left as it is)."""
+    m = ring_mask()
+    yy, xx = np.mgrid[0:H, 0:W]
+    stone = np.hypot(yy - 330, xx - 700) < 45
+    alpha = np.where(stone, 170, np.where(m, 255, 0)).astype(np.uint8)
+    faint = np.where(m, 240, 0).astype(np.uint8)
+    with tempfile.TemporaryDirectory() as d:
+        for name, a, truth in (("stone", alpha, m | stone), ("faint", faint, m)):
+            Image.fromarray(np.dstack([(metal(truth) * 255).astype(np.uint8), a]), "RGBA").save(Path(d) / f"{name}.png")
+            got = camera.photo_mask(Path(d) / f"{name}.png")
+            assert P.iou(got, truth) > 0.99, (name, P.iou(got, truth))
+
+
 if __name__ == "__main__":
     test_alpha_halo()
     test_classical_shadow()
     test_white_background_and_debris()
     test_clean_mask_keeps_bore()
     test_one_copy()
+    test_the_glow_round_a_transparent_picture_is_not_metal()
+    test_a_job_is_laid_without_the_glow()
+    test_a_see_through_stone_inside_the_metal_stays()
     print("preprocess: all checks passed")

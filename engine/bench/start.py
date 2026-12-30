@@ -21,11 +21,12 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 import yaml
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from skimage.measure import approximate_polygon, find_contours
 
+import preprocess
 from cad import pendants
 from cad.bracelets import bangle_curves
 
@@ -85,7 +86,7 @@ def read_order(folder: Path) -> dict:
 
 def cut_out(folder: Path) -> Image.Image:
     """The photo with the piece's mask as its alpha; written to cutout.png."""
-    photo = ImageOps.exif_transpose(Image.open(folder / 'photo.png'))
+    photo = preprocess.open_photo(folder / 'photo.png')
     if 'A' not in photo.getbands() or np.asarray(photo.getchannel('A')).min() > 128:
         try:
             photo = cutout.cut(photo).image
