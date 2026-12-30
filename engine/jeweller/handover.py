@@ -305,6 +305,12 @@ class Handover:
         wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
+        try:
+            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece),
+                              *likeness.unproven_angles(self.photo, piece)]
+        except ValueError as e:                              # no cut-out to hold the camera against
+            return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *self._unproven))
         digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
         digest += ''.join(follow.said(self.workshop.folder))                           # a new line, a new sheet
         if before := self._kept_as(digest, out):
@@ -338,6 +344,8 @@ class Handover:
         if wrong:
             overlay.save(out / 'likeness.png')
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
+        if why := likeness.camera_unproven(self.photo, piece):
+            raise Refused(why)
         if asked := reading.open_lines(seen, piece.order.ordered_text):
             piece = replace(piece, remarks=(*piece.remarks, *asked))
         try:
@@ -430,6 +438,8 @@ class Handover:
                     return None, f'the lighter locket lays its lid {lighter.shut_mm} mm clear, the standard {piece.shut_mm}'
                 if bad := locket_failures('locket', lighter):
                     return None, '; '.join(bad)
+            if lighter:
+                lighter = replace(lighter, remarks=(*lighter.remarks, *self._unproven))
             light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
             # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
             if light and lighter and (absent := _absent(seen, lighter, light)):

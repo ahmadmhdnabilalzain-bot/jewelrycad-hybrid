@@ -31,7 +31,7 @@ from bench import forms, solids  # noqa: E402
 from bench.camera import Camera  # noqa: E402
 from bench.checklist import Order  # noqa: E402
 from bench.forms import Ball, Limb, Shape, Stroke  # noqa: E402
-from bench.piece import Piece  # noqa: E402
+from bench.piece import Piece  # noqa: E402, own_photo
 from bench.prism import Prism  # noqa: E402
 from bench.wires import finger_hole, one_body  # noqa: E402
 
@@ -838,6 +838,8 @@ def order() -> Order:
 
 
 def build(photo: Path) -> Piece:
+    own_photo(photo, '1140x893:000000005b24da04dcc4d240f0b0e4b'
+                   '0e250ea54e270fd5138c29d0c1b4800000000000024da249a233b0dbe054f1b4f14af15ab0c8e028c451c227124b20000')
     camera = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
     return Piece(cast_solid(STEP_MM), [], order(), camera, [])
 

@@ -45,6 +45,7 @@ def test_a_piece_with_writing_and_no_text_carries_the_question_and_one_without_d
         remarks: tuple = ()
 
     handover.likeness.against_photo = lambda *_: (None, None)
+    handover.likeness.camera_unproven = lambda *_: None          # its own tests: test_jeweller_handover
     handover.versions.standard = signing
     job = SimpleNamespace(photo=None, _timed=lambda _: contextlib.nullcontext())
     plain = Made(checklist.Order('ring', inner_diameter_mm=17.3))
