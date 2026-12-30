@@ -47,7 +47,7 @@ SAME = [
     'weight weigh weighs gram grams heavy', 'cufflink cuff-link cuff-links', 'tie-bar tie-clip tie-slide', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
     'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
-    'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
+    'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening aperture', 'gap spacing distance', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
     'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm',
 ]
@@ -56,7 +56,7 @@ STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 
             'one', 'does', 'differ', 'usual', 'usually', 'typical', 'common', 'make', 'made', 'piece', 'pieces', 'jewelry',
             'jewellery', 'kind', 'way', 'get', 'used', 'use', 'someone', 'your', 'you',
             'photo', 'photos', 'show', 'shows', 'say', 'says', 'build', 'order', 'no', 'not',
-            'look', 'looks', 'like', 'too', 'there', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
+            'look', 'looks', 'like', 'too', 'there', 'between', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
@@ -74,6 +74,12 @@ def _compound(text: str) -> str:
 
 
 _CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' not in t}
+
+
+def loose(found: list[str]) -> set[str]:
+    """Words without a last "e", for `answers`: "domed" is stemmed "dom" and "dome" stays, "stones" and "stone" alike.
+    The ranking of `ask` keeps the plain stems: merging them there moved rows other questions rely on."""
+    return {w[:-1] if len(w) > 2 and w.endswith('e') else w for w in found}
 
 
 def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
@@ -260,6 +266,8 @@ def _read_all():
             continue
         if rel in ('knowledge/retired.yaml', 'knowledge/open_questions.yaml', 'knowledge/README.md'):
             continue                                                  # ids, open questions and how-to: no answers
+        if rel.startswith('knowledge/coverage/map_'):                 # the list of a kind's decisions: names, no answers
+            continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
@@ -386,9 +394,18 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
 SIZE_ASKED = re.compile(r'\bhow (?:thick|thin|wide|long|deep|high|tall|big|heavy|far|much|many|small)\b|\b(?:diameter|size|gauge|gap|'
                         r'thickness|width|length|weight|temperature|density|thinnest|smallest)\b')
 PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
-NOT_A_SUBJECT = frozenset(words('thinnest smallest widest largest minimum maximum usual'))
+NOT_A_SUBJECT = frozenset(loose(words('thinnest smallest widest largest minimum maximum usual')))
 NUMBER = re.compile(r'\d')
+# words a question is put in, not words for what it asks about: rare in the pool, so each would pass for the subject
+FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
+                          'about model draw drawn give pick choose want keep stay end up whole good best right together '
+                          'still just also really only other same some any more less has have after')))
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
+
+
+@functools.lru_cache(maxsize=1)
+def _loose_seen() -> Counter:
+    return Counter(w for b in index()[1] for w in loose(list(b)))
 
 
 def answers(question: str, found: list[Fact]) -> list[Fact]:
@@ -398,15 +415,17 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
     one ("nose stud"), and a number when a size is asked. A word test, not understanding: it can still pass a near line.
     """
     facts, _, seen, _ = index()
-    asked = set(words(question))
-    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.3 if w[0].isdigit() else 1) for w in asked}
-    subject = max((w for w in asked - NOT_A_SUBJECT if not w[0].isdigit()), key=idf.get, default=None)
+    # a size in the question is the case it asks for, not its subject: a row that does not repeat it still answers
+    asked = loose([w for w in words(question) if not w[0].isdigit()]) - FRAMING
+    often = _loose_seen()
+    idf = {w: math.log(1 + (len(facts) - often[w] + .5) / (often[w] + .5)) for w in asked}
+    subject = max(asked - NOT_A_SUBJECT, key=idf.get, default=None)
     phrases = [m.group(0) for m in PART_OF.finditer(question.lower().replace('-', ' '))]
     sized = SIZE_ASKED.search(question.lower())
     out = []
     for fact in found:
         said = f'{fact.title} {fact.text} {fact.about} {fact.where}'
-        here = asked & set(words(said))
+        here = asked & loose(words(said))
         plain = said.lower().replace('_', ' ').replace('-', ' ')
         if ((subject is None or subject in here) and sum(idf[w] for w in here) >= SHARE * sum(idf.values())
                 and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
