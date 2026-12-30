@@ -176,8 +176,9 @@ class Clay:
         e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
         return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
 
-    def bowl(s, cam, upper, lower, deep, soft):
-        """A bowl sunk into the front of a form, its mouth drawn in a photo by two lines from one corner to the other: steep and deepest right under the `upper` one, running out to the `lower`."""
+    def bowl(s, cam, upper, lower, deep, soft, under=0.):
+        """A leaf sunk into the front of a form, its mouth drawn in a photo by two lines from one corner to the other: steep and deepest right under the `upper` one, which overhangs it by
+        `under` mm, running out to a thin `lower` edge. At the first corner it starts in a fold: the wall there turns into the floor along the first third of the lower line."""
         def dense(q):
             t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
             return PchipInterpolator(t, q)(np.linspace(0, t[-1], 300))
@@ -190,10 +191,12 @@ class Clay:
         px, _ = cam.project(p)
         one = np.linalg.norm(cam.project(skin[0][8:9] + [1., 0, 0])[0] - cam.project(skin[0][8:9])[0])          # px to a mm
         # the end wall at the head belongs to the steep side
-        wall = np.vstack([low[:90][::-1], up])
-        a, b = cKDTree(wall).query(px)[0] / one, cKDTree(low[70:]).query(px)[0] / one
+        a, b = cKDTree(up).query(px)[0] / one, cKDTree(low[70:]).query(px)[0] / one
+        fold = np.min([np.linalg.norm(px - q, axis=1) / one + .9 * (i / 90) ** 1.5 for i, q in zip(range(0, 91, 3), low[0:91:3])], axis=0)
+        edge = np.minimum(np.minimum(a, b), cKDTree(low[:90]).query(px)[0] / one)
+        a = np.minimum(a, fold)
         inside = Shape(np.vstack([up, low[::-1]])).contains_points(px)
-        rim = np.minimum(a, b) * np.where(inside, -1, 1)
+        rim = edge * np.where(inside, -1, 1)
         share = a / np.maximum(a + b, 1e-6)
         hold = []                                            # how far forward the form stands at the two lips, across the photo
         for q in skin:
@@ -204,8 +207,16 @@ class Clay:
         step = np.clip(a / .7, 0, 1)
         room = np.clip((a + b) / 2.2, 0, 1)
         floor = front - deep * room * step * (2 - step) * (1 - share) ** .75
+        above = np.clip((cKDTree(low).query(px)[0] / one - cKDTree(up).query(px)[0] / one) / .5, 0, 1)
+        rim = rim - under * above * np.clip((front - p[:, 2] - .12) / .3, 0, 1)
         e = np.maximum(rim, (floor - p[:, 2]) * .75)
-        s.cut((cut, gaussian_filter(np.clip(e, -BAND, BAND).reshape(g.shape[:3]), 1.6)), soft)
+        s.cut((cut, gaussian_filter(np.clip(e, -BAND, BAND).reshape(g.shape[:3]), .1 / s.step)), soft)
+
+    def facet(s, tip, n, off=0, r=1.6, soft=.08):
+        """A small flat face: what lies more than -`off` mm along n past `tip` is filed away, within r mm of it."""
+        tip, n = np.asarray(tip, float), np.asarray(n, float) / np.linalg.norm(n)
+        cut, g = s.region(tip - r, tip + r)
+        s.cut((cut, np.clip(-off - (g - tip) @ n, -BAND, BAND)), soft)
 
     def weld(s, middle, half, ball, fade=.8):
         """Solder run into a joint: inside the box (its last `fade` mm run out) every place a ball of this radius cannot reach from outside is filled. Leaves all skin the ball touches where it is (a fill under .08 mm is the field's own noise)."""

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from scipy.spatial.transform import Rotation
 
 import cams
@@ -98,14 +98,16 @@ def groove(c, view, px, wide, deep, soft=.15):
 # the brow's lower edge, one line: first over the eye as the profile shows it, then from the brow's corner to the nose bridge as the front photo does
 BROW = {-1: ('R', [(700, 744), (730, 757), (762, 766)], [(440, 750), (462, 755), (486, 761), (510, 772), (526, 793), (534, 820), (543, 858), (552, 905), (562, 960), (570, 1010)]),
         1: ('L', [(640, 752), (602, 763), (562, 775)], [(934, 762), (910, 772), (886, 783), (869, 801), (860, 828), (857, 864), (852, 910), (846, 960), (840, 1010)])}
-# the eye: an almond grown into its lids, the tear cut running out of its front corner. View, side, middle of the cut, the almond's front and back corner, half height
-EYE = {'L': (1, [(512, 834), (492, 845), (470, 862), (447, 885), (426, 908)], [(498, 838), (628, 798)], 1.0),
-       'R': (-1, [(828, 808), (846, 818), (866, 834), (886, 854), (906, 874)], [(836, 811), (718, 800)], .8)}
+# the eye: a ball grown out of the cheek, one cut from its back corner along under the brow, round the front corner and on as the tear; below it only a fine line.
+# View, side, the ball's front and back corner, half height, the cut, the line below
+EYE = {'L': (1, [(503, 840), (630, 804)], 1.07, [(630, 795), (603, 778), (562, 778), (527, 791), (505, 811), (491, 834), (478, 854), (462, 872), (444, 890), (424, 910)], [(630, 792), (633, 822), (610, 856), (570, 876), (530, 872), (498, 842)]),
+       'R': (-1, [(832, 811), (712, 803)], .82, [(709, 797), (724, 779), (756, 771), (796, 772), (823, 784), (839, 802), (854, 815), (870, 830), (889, 851), (909, 876)], [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
 
 
 BROW_DEEP = {-1: ([0, .25, .5, .42, .16, 0, 0], [.2, .25, .3, .5, 1.2, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it: firm over the eye to its corner, then running out
              1: ([.15, .3, .42, .32, .12, 0, 0], [.3, .3, .35, .6, 1.2, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4])}
-BEAD = {1: .2, -1: .26}                                                   # mm the eye's middle lies under the old skin
+INNER = {1: [.1, .2, .24, .26, .32, .4, .36, .25, .15, .06], -1: [.1, .2, .24, .26, .34, .48, .52, .42, .24, .08]}           # half width of the cut: before the front corner it opens to a dark almond, the one the front photo shows beside the bridge
+BEAD = {1: .13, -1: .15}                                                 # mm the ball's middle lies under the old skin
 
 
 def face(c):
@@ -119,22 +121,17 @@ def face(c):
         out = np.cross(np.gradient(p, axis=0), n)
         out *= np.sign((out @ [k, -1, 0]).sum()) / np.linalg.norm(out, axis=1, keepdims=True)
         c.crease(p, out, *(np.interp(e / e[-1], [0, .15, .3, .45, .6, .8, 1], q) for q in BROW_DEEP[k]))
-    for v, (k, tear, ends, tall) in EYE.items():
-        q, m = at(c, v, ends)
-        a, b = np.array(ends, float)
-        middle, out = at(c, v, [(a + b) / 2])
-        px = np.linalg.norm(a - b) / np.linalg.norm(q[0] - q[1])
-        w = np.linspace(0, 2 * np.pi, 64, endpoint=False)
-        long, out = q[0] - q[1], out[0]
-        side = np.array([(a - b)[1], -(a - b)[0]]) / np.linalg.norm(a - b)
-        ring, n = at(c, v, (a + b) / 2 + np.cos(w)[:, None] * (a - b) / 2 * 1.06 + (np.sin(w) * np.abs(np.sin(w)) ** .25)[:, None] * side * tall * px)
-        p, m, t = run(*at(c, v, tear), 40, 2)
-        c.cut(c.strip(p[::3], m[::3], np.interp(t[::3], [0, .35, 1], [.22, .3, .04]), np.interp(t[::3], [0, .35, 1], [.4, .38, .04])), .08)          # the tear cut, widest beside the eye
-        ring = np.vstack([ring, ring[:1]])
-        n = np.vstack([n, n[:1]])
-        lid = .1 + .05 * np.abs(np.sin(np.r_[w, 0]))
-        c.add(c.strip((ring - n * .07)[::4], n[::4], (lid + .05)[::4], lid[::4]), .25)                     # the lids, thinner to the corners
-        c.add(c.egg(middle[0] - out * BEAD[k], np.array([np.linalg.norm(long) / 2, tall * .97, .66]), long, out), .04)
+    for v, (k, ends, tall, cut, under) in EYE.items():
+        q, _ = at(c, v, ends)
+        middle, out = at(c, v, [np.mean(ends, 0)])
+        for px, wide, deep in ((under, [.1, .1, .1, .1, .1, .1], [.1, .14, .12, .12, .14, .06]), (cut, INNER[k], [.12, .3, .42, .46, .48, .5, .46, .34, .16, .02])):
+            p, m, t = run(*at(c, v, px), 60, 2)
+            e = np.linspace(0, 1, len(px))
+            place_, d = c.strip(p[::3], m[::3], np.interp(t[::3], e, wide), np.interp(t[::3], e, deep))
+            c.cut((place_, gaussian_filter(d, .13 / c.step)), .16)
+        long = q[0] - q[1] - out[0] * .5                     # the ball looks a little forward
+        c.cut(c.egg(middle[0] + out[0] * .4, np.array([np.linalg.norm(long) / 2, tall, .85]), long, out[0]), .12)       # the ball's bed: no old skin stands through it
+        c.add(c.egg(middle[0] - out[0] * BEAD[k], np.array([np.linalg.norm(long) / 2, tall, .62]), long, out[0]), .1)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
@@ -157,7 +154,13 @@ def muzzle(c):
     c.add(c.strip(p + (.28, .12, -.12), (0, .5, 1), [.3, .55, .62, .62], [.3, .55, .62, .62]), .5)
     c.iron((.4, -15.2, 11.2), 4.4, .5)                       # the bare end of the skull closes in folds of its own: even it before any form is laid
     p, n = at(c, 'F', [(704, 1080), (705, 1122), (707, 1175), (708, 1225), (709, 1270)])
+    before = c.f.copy()
     c.add(c.strip(p - n * np.array([1.5, 1.3, 1.03, .66, .2])[:, None], n, [.6, 1.4, 2.1, 1.5, .4], [.03, .2, .46, .36, .1]), 1.)     # the pad: lit on top, then a firm turn to its front
+    y = c.lo[1] + c.step * np.arange(c.f.shape[1])
+    w = np.clip((y + 12.4) / 2.6, 0, 1)[None, :, None]        # it rises out of the bridge without a line: its rise is evened, not the skin; the turn at its front stays firm
+    w = w * w * (3 - 2 * w)
+    rise = c.f - before
+    c.f = (c.f + w * (gaussian_filter(rise, .8 / c.step) - rise)).astype(np.float32)
     lip = run(*at(c, 'F', [(778, 1344), (745, 1353), (705, 1356), (668, 1353), (640, 1344)]))
     c.add(c.strip((lip[0] - lip[1] * .62)[::6], lip[1][::6], [.3, .5, .65, .7, .7, .7, .7, .65, .5, .3], [.3, .5, .6, .62, .62, .62, .62, .6, .5, .3]), .5)     # a full lower lip
     for k, px in CHANNEL.items():
@@ -180,15 +183,17 @@ def muzzle(c):
 
 # ears: across the front photo (px): top and bottom edge there, front and back edge in the profile; then the mouth of the bowl in the front photo, its upper edge
 # under the roll from the head outwards, and its other side: the end wall at the head and the lower rim out to the tip
-EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 736, 908, 785, 938), (1250, 748, 897, 800, 918), (1300, 756, 877, 806, 894), (1335, 765, 853, 810, 886), (1364, 776, 836, 820, 874)],
-              [(1097, 791), (1133, 779), (1177, 772), (1240, 777), (1300, 794), (1338, 812)],
-              [(1097, 791), (1101, 815), (1110, 845), (1120, 868), (1150, 883), (1200, 890), (1250, 880), (1300, 860), (1330, 840), (1338, 812)]),
-        '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 726, 857, 632, 480), (300, 719, 885, 622, 468), (250, 714, 900, 612, 468), (200, 710, 898, 598, 474), (150, 715, 880, 588, 490), (100, 722, 862, 582, 502), (50, 740, 826, 578, 513), (14, 763, 804, 570, 526)],
-              [(324, 794), (289, 775), (235, 765), (172, 762), (126, 763), (68, 780), (40, 794)],
-              [(324, 794), (312, 828), (298, 866), (280, 881), (239, 889), (193, 886), (130, 868), (80, 843), (50, 814), (40, 794)])}
+EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 736, 908, 785, 938), (1250, 748, 897, 800, 918), (1300, 756, 877, 806, 894), (1335, 765, 853, 810, 886), (1382, 783, 830, 820, 874)],
+              [(1096, 792), (1120, 781), (1165, 775), (1220, 781), (1270, 794), (1315, 811), (1350, 826)],
+              [(1096, 792), (1104, 815), (1117, 843), (1128, 868), (1150, 889), (1200, 897), (1250, 886), (1300, 863), (1330, 843), (1350, 826)]),
+        '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 726, 857, 632, 480), (300, 719, 885, 622, 468), (250, 714, 900, 612, 468), (200, 710, 898, 598, 474), (150, 715, 886, 588, 490), (100, 722, 869, 582, 502), (50, 740, 834, 578, 513), (-4, 768, 802, 570, 526)],
+              [(327, 797), (292, 779), (240, 769), (180, 765), (130, 769), (85, 782), (50, 800)],
+              [(327, 797), (318, 822), (307, 848), (293, 872), (262, 889), (215, 893), (160, 883), (110, 862), (72, 834), (50, 800)])}
 
 
-LIP = {'+': [(1088, 784), (1091, 812), (1101, 843), (1114, 868)], '-': [(332, 790), (321, 828), (307, 864), (289, 886)]}
+LIP = {'+': [(1084, 782), (1096, 812), (1109, 843), (1120, 870)], '-': [(340, 789), (328, 822), (316, 850), (302, 876)]}
+FACETS = {'+': [((1354, 783), 0, (.8, .58, 0)), ((1362, 806), 0, (1, -.1, 0)), ((1348, 795), .52, (.6, .15, .8)), ((1348, 795), -.62, (.6, .15, -.8))],
+          '-': [((23, 764), 0, (-.75, .65, 0)), ((13, 790), 0, (-1, -.15, 0)), ((28, 782), .52, (-.6, .1, .8)), ((28, 782), -.6, (-.6, .1, -.8))]}          # the tips are filed in small flat faces: a pixel of the front photo, mm before the ear's middle, which way the face looks
 
 
 def openings(c):
@@ -232,10 +237,12 @@ def ears(c):
         line, half, deep = (gaussian_filter1d(PchipInterpolator(t, q)(f), 14, axis=0, mode='nearest') for q in (line, half, deep))
         d = np.gradient(line, axis=0)
         d /= np.linalg.norm(d, axis=1, keepdims=True)
-        up = np.array([0, 1., 0]) - d * d[:, 1:2]
+        lean = np.array([0, 1., -.17 if k == '-' else 0])             # the left ear's lower edge stands forward: right profile and three-quarter
+        line[:, 2] += (.12 if k == '-' else 0) * np.clip(np.abs(line[:, 0]) - 8, 0, 1)
+        up = lean - d * (d @ lean)[:, None]
         up /= np.linalg.norm(up, axis=1, keepdims=True)
         w = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-        ear = c.swept(line, up, np.cross(d, up), np.hypot(half[:, None] * np.cos(w), deep[:, None] * np.sin(w)), end=.68)
+        ear = c.swept(line, up, np.cross(d, up), np.hypot(half[:, None] * np.cos(w), deep[:, None] * np.sin(w)), end=.45)
         x = np.abs(c.lo[0] + c.step * np.arange(c.f.shape[0])[ear[0][0]])
         c.add(ear, np.interp(x, [5.5, 8.5], [1.2, .35])[:, None, None])        # the root flares out of the head
         c.weld((11.7, -4.9, -5.2) if k == '+' else (-11.6, -4.9, -4.4), (3.1, 2.4, 2.8), 1.4)
@@ -246,9 +253,11 @@ def ears(c):
             for px, z in (((1003, 968), -5.), ((1216, 975), -7.)):       # no step where the neck's edges run out on the horn
                 c.iron(place.on('F', [px], 2, z)[0], 2.4, .6)
             c.iron((13.2, -4.23, -7.26), 2.6, .5)
-        c.bowl(CAM['F'], full('F', upper), full('F', lower), .85, .12)
         p, n, t = run(*at(c, 'F', LIP[k]), 40, 2)
-        c.add(c.strip((p - n * .05)[::3], n[::3], np.interp(t[::3], [0, .2, .8, 1], [.12, .17, .17, .13]), np.interp(t[::3], [0, .2, .8, 1], [.1, .24, .24, .12])), .15)      # the bowl's inner end: a turned-over lip
+        c.add(c.strip((p - n * .02)[::3], n[::3], np.interp(t[::3], [0, .3, .8, 1], [.12, .26, .24, .12]), np.interp(t[::3], [0, .3, .8, 1], [.06, .24, .22, .08])), .2)      # the bowl's inner end: a lip, and the bowl is cut right along it
+        c.bowl(CAM['F'], full('F', upper), full('F', lower), .62, .06, .2)
+        for px, z, n in FACETS[k]:
+            c.facet(place.on('F', [px], 2, line[-1][2] + z)[0], n, 0)
 
 
 # where each horn starts: its border on the skull, read in the front photo and in its profile (they agree within .24 mm)
