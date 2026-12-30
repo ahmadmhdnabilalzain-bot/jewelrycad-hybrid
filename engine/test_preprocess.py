@@ -11,9 +11,9 @@ from PIL import Image
 from scipy import ndimage
 
 os.environ["JEWELRY_MODELS"] = tempfile.mkdtemp()  # empty: "auto" must fall back to classical offline
-import preprocess as P  # noqa: E402
-from bench import camera  # noqa: E402
-from jeweller import loop  # noqa: E402
+import preprocess as P
+from bench import camera
+from jeweller import loop
 
 H, W = 900, 1200
 
