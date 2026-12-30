@@ -13,3 +13,4 @@
 - Light weight: the claws' inner sides turned off between the rails, 0.95 mm left; nothing of it shows from the front.
 - At the bench: solder each post all round in its button; burnish the creases where the rails meet the claws.
 - Rebuild and sign: `python tools/sign_record.py sign N6=<photo>`; places are at the top of build.py.
+- The sign-off's thinnest place, 0.37 mm, is no blade: an 83 degree corner of a solid claw (0.83 mm2), beside the stone's way in.

@@ -55,5 +55,6 @@ One sign-off: N5 about 2.5 minutes for both weights, N6 10 to 15 (0.9 million tr
 ## State
 Both pieces mended after the two judges and signed in both weights, nothing failing: N6 1.571 / 1.457 g, N5 1.195 / 1.040 g.
 Likeness: N6 outline 0.971, edges 0.806 (was 0.788); N5 0.846 (0.818) and 0.890 (0.843).
-Told: N5's eyes 0.40 mm (the photo's; a service asks 0.5). N6's claws taper to 0.37 mm at one side edge, beside the way in.
+N5 was reported with filleted feet when most were sharp: mended, and `bench/fillets.py` now cuts through every such joint.
+N5's rings at the head: drawn wire 0.4 mm, separate parts soldered into grooves, for no caster takes them. N6's 0.37 mm place is an 83 degree corner of a solid claw, no blade.
 Trap: N5's pictures and photo sheet stay out of git. Open: resize check and customer pictures (six views) on these builds.

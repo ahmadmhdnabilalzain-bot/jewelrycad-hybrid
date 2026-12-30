@@ -26,3 +26,17 @@
   proof: links, gaps and the place where the chain turns flat lie side by side with the photo's
   element: chain.cable
   piece: N5
+- what: the feet were reported filleted, but 12 of 16 joints were sharp corners
+  seen: by a cut through the signed STL, after the report had gone out
+  cause: the fillet was built for one size of post and its rolled ends; in the wider posts it lay buried
+  cure: each foot widens towards its own post's face, along the circle that touches foot and post
+  proof: bench.fillets refuses all 16 joints of the old build and passes all 20 of the new one, in both weights
+  element: head.prong_4
+  piece: N5
+- what: chain 5 % short in the link and 13 % narrow, though the link had been set to the photo's 27.5 px
+  seen: by two judges; then on strips of both chains pulled straight and laid under each other
+  cause: the size typed in is not the pitch that comes out - the drape leaves play, and the cut takes width
+  cure: pitch and width measured on our picture with the same ruler as on the photo, then set
+  proof: pitch 27.75 against 27.69 px, width 15.75 against 15.75
+  element: chain.cable
+  piece: N5

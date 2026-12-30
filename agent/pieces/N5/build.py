@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
-from bench import camera, checklist, claws, look, solids, versions
+from bench import camera, checklist, claws, fillets, look, solids, versions
 from bench.piece import Piece
 from bench.sizes import size
 from cad import chains
@@ -40,7 +40,6 @@ MM = STONE / PX                 # mm per px
 TILT, SIDE = -13.0, -0.5        # deg: the box is seen a little from below, and from the right: its feet stand to the right
 R = STONE / 2
 HALF = R + 0.03                 # the box: a hair wider than the stone
-POST = 33 * MM                  # corner post, square
 ZG = heads.girdle_z('round', STONE)                     # girdle bottom above the seat plane
 CROWN = heads.proportions('round', STONE)
 ZT = ZG + CROWN['girdle']                                # girdle top
@@ -48,21 +47,21 @@ BACK = ZG - CROWN['pavilion'] - 1.8                      # the box's back: the d
 EDGE = 0.25                     # rounding of the box's edges
 CLAW_REACH = 0.20               # the claw's inner side goes this far over the stone's edge, at its middle
 CLAW_NOSE = EDGE                # the claw's rolled edge: the box's own, or a seam shows where the claw stands on its post
-CLAW_ARMS, CLAW_END = (33 * MM, 29.5 * MM), 0.10     # its arms along the box's top and down its side; how thick their ends are, less the roll
+CLAW_ARMS, CLAW_END = (33 * MM, 29.5 * MM), 0.05     # its arms along the box's top and down its side; how thick their ends are, less the roll
 CLAW_LOW = 35.6 * MM            # the two lower claws reach further up the side
 CLAW_TOP, CLAW_IN = 1.0, 0.42   # a cushion: its highest place over the girdle, this far in from the corner's rounding both ways
-CLAW_DOME, CLAW_FALL = 0.34, 0.22   # how it curves down on all sides (per mm squared); and falls towards the stone (per mm)
+CLAW_DOME, CLAW_FALL = 0.62, 0.26   # how it curves down on all sides (per mm squared); and falls towards the stone (per mm)
 FOOT_GAP = 26 * MM              # the opening in the middle of each face's base
 FOOT_IN = 0.36                  # the feet lie back from the faces
 FOOT_H, FOOT_W = 1.9, 0.8       # their height (in z) and thickness
-FOOT_FILLET = 0.18              # where a foot runs into its post
+FOOT_FILLET = 0.20              # where a foot runs into its post
 RAIL_AT, RAIL_W = (-2.2, -1.15), 0.62      # side rail, z from and to: it lies on the feet, clear of the seat ring (beside it a slit of 0.06 mm); thickness
 RING_R, RING_D = 2.3, 0.95      # seat ring under the stone that joins the four posts
-EYE_ID, EYE_WIRE, EYE_OUT = 0.6, size('eye wire'), 0.90     # a loop each side; it stands EYE_OUT out of the box
+EYE_WIRE, EYE_OUT, EYE_IN, EYE_H = size('eye wire'), 0.90, 0.25, 1.4     # a drawn-wire ring each side: it stands EYE_OUT out of the box, lies EYE_IN deep in a groove, EYE_H high
 EYE_AT = (53 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)), -0.6   # y, z: read at 53 px over the middle
-LIGHT = dict(ring=0.75, foot_h=1.3, foot_w=0.62, bore=2.62, rail=0.52, rail_at=(-2.0, -1.2))       # the light one: what is not seen from the front gets thinner
-WIRE, LINK_W, LINK_L = 0.28, 1.05, 27.5 * MM + 2 * 0.28     # diamond-cut cable chain, straight-sided links
-CUT = 0.70                      # what the diamond cut leaves of its width, both ways: 14 px
+LIGHT = dict(ring=0.92, foot_h=1.3, foot_w=0.62, bore=2.62, rail=0.52, rail_at=(-2.0, -1.2))       # the light one: what is not seen from the front gets thinner
+WIRE, LINK_W, LINK_L = 0.30, 1.14, 28.8 * MM + 2 * 0.30     # diamond-cut cable chain, straight-sided links
+CUT = 0.80                      # what the diamond cut leaves of its width, both ways
 END_LINK = (0.25, 1.05, 1.95)   # the oval link that goes round each eye: wire, width, length
 TWISTED, ROLL = {'left': 6.2, 'right': 3.7}, 45.0     # mm from its first link on that the cable hangs twisted, then it turns flat
 CHAIN_MM = 450.0                # the bought chain with its clasp
@@ -99,15 +98,12 @@ def claw(down: float) -> m3d.Manifold:
     top = []
     for s in np.linspace(0, 1, 21):
         xy = outer + s * (inner - outer)
-        z = ZT + CLAW_TOP - r - CLAW_DOME * ((xy - corner + CLAW_IN) ** 2).sum(1) - CLAW_FALL * (corner - xy).sum(1) / np.sqrt(2)
+        away = (corner - xy) * [1.0, CLAW_ARMS[1] / down]                # a longer claw is domed over its length: its end stays over the post
+        z = ZT + CLAW_TOP - r - CLAW_DOME * ((away - CLAW_IN) ** 2).sum(1) - CLAW_FALL * away.sum(1) / np.sqrt(2)
         top.append(np.column_stack([xy, z]))
     # its outer walls run down past the rounded top of the post: ended there, they left a groove round the box
     walls = [np.column_stack([line, np.full(len(line), z)]) for line, z in ((outer, ZT - 0.45), (inner, ZT + 0.1))]
     return rolled(np.vstack([*top, *walls]), r)
-
-
-def four(corner: m3d.Manifold) -> list[m3d.Manifold]:
-    return [corner.rotate([0, 0, a]) for a in (0, 90, 180, 270)]
 
 
 def corners(upper: m3d.Manifold, lower: m3d.Manifold) -> list[m3d.Manifold]:
@@ -115,23 +111,65 @@ def corners(upper: m3d.Manifold, lower: m3d.Manifold) -> list[m3d.Manifold]:
     return [(upper if sy > 0 else lower).scale([sx, sy, 1]) for sx, sy in SIGNS]
 
 
+def arm(start: float, face: float, sides: tuple, z: tuple, room: tuple, edge: float = EDGE, end: bool = True) -> m3d.Manifold:
+    """A bar along +X from start into the post of the corner (+, +), whose inner face stands at x = face. It widens into the
+    post by a hollow fillet on both sides and on top, tangent to the post's face or to its rolled edge; its underside runs
+    straight on. sides: its inner and outer y; room: how far the post goes on past each of them (none: the two are flush). end: a
+    rounded one at start, else cut square, to meet its other half there."""
+    f = FOOT_FILLET
+
+    def widening(x: np.ndarray, room: float) -> np.ndarray:
+        """How much wider the foot is at x: the circle of radius f that touches the foot's side and the post."""
+        if not room:
+            return np.zeros(len(x))
+        over = max(0.0, f - (room - EDGE))                               # its middle lies this far past the start of the rolled edge
+        middle = face + EDGE - np.sqrt((EDGE + f) ** 2 - over ** 2)
+        end = middle + f * (face + EDGE - middle) / (EDGE + f)
+        return f - np.sqrt(np.maximum(0.0, f ** 2 - np.clip(x - middle, 0.0, end - middle) ** 2))
+
+    x = np.unique(np.concatenate([face - f + f * np.sin(np.linspace(0, np.pi / 2, 13)), [face + 0.01, face + 0.3]]))
+    back, out, top = widening(x, room[0]), widening(x, room[1]), widening(x, 9.0)
+    t = np.linspace(0, np.pi / 2, 19)
+    rims = []
+    for k in range(len(x)):
+        y0, y1, z0, z1 = sides[0] - back[k], sides[1] + out[k], z[0], z[1] + top[k]
+        yz = np.vstack([np.c_[cy + edge * np.cos(t + q), cz + edge * np.sin(t + q)] for cy, cz, q in (
+            (y1 - edge, z1 - edge, 0), (y0 + edge, z1 - edge, np.pi / 2), (y0 + edge, z0 + edge, np.pi), (y1 - edge, z0 + edge, 1.5 * np.pi))])
+        rims.append(np.c_[np.full(len(yz), x[k]), yz])
+    body = [box((start, face - 0.02), sides, z, edge)] if end else []
+    straight = rims[0].copy()
+    straight[:, 0] = start + edge * end
+    return K.union([*body, *(m3d.Manifold.hull_points(np.vstack(two)) for two in zip([straight, *rims], rims))])
+
+
 def feet(h: float, w: float) -> list[m3d.Manifold]:
-    """From each post's foot along both faces towards the middle: with the gap between, each face reads as an open C. Each runs
-    into its post with a hollow fillet, its underside flush with the post's."""
-    f, inner = FOOT_FILLET, HALF - POST
-    parts = [((FOOT_GAP / 2, inner + 0.4), 0.0)]
-    d = f * (1 - np.cos(np.linspace(0, np.pi / 2, 6)))                     # from the post outwards, and how much wider it is there
-    g = f * (1 - np.sin(np.linspace(0, np.pi / 2, 6)))
+    """From each post's foot along both faces towards the middle: with the gap between, each face reads as an open C."""
+    pairs, across = [], [[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0]]
+    lie = (FOOT_GAP / 2, (HALF - FOOT_IN - w, HALF - FOOT_IN), (BACK, BACK + h))
+    for down in (CLAW_ARMS[1], CLAW_LOW):
+        along = arm(lie[0], HALF - CLAW_ARMS[0], *lie[1:], (down - FOOT_IN - w, FOOT_IN))
+        up = arm(lie[0], HALF - down, *lie[1:], (CLAW_ARMS[0] - FOOT_IN - w, FOOT_IN)).transform(across)
+        pairs.append(along + up)
+    return corners(*pairs)
+
+
+def side_rails(w: float, z: tuple) -> list[m3d.Manifold]:
+    """A rail each side from claw to claw, flush with the box; on its inner side and on top it runs into the posts as the feet do."""
+    across = [[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0]]
+    ends = [arm(0.0, HALF - down, (HALF - w, HALF), z, (CLAW_ARMS[0] - w, 0.0), 0.2, end=False).transform(across) for down in (CLAW_ARMS[1], CLAW_LOW)]
+    return corners(*ends)
+
+
+def joints(foot_w: float, rail_w: float, rail_z: tuple) -> list[fillets.Joint]:
+    """Every corner a foot or a side rail makes with its post: each must come out rounded in the finished metal."""
     out = []
-    for lo, hi in zip(range(5), range(1, 6)):
-        pts = []
-        for x, grow in ((inner + (EDGE + 0.1 if lo == 0 else -d[lo]), g[lo]), (inner - d[hi], g[hi])):
-            pts += [(x + EDGE, y, z) for y in (HALF - FOOT_IN + grow - EDGE, HALF - FOOT_IN - w - grow + EDGE) for z in (BACK + EDGE, BACK + h + grow - EDGE)]
-        parts.append((pts, None))
-    for shape, grow in parts:
-        one = rolled(shape, EDGE) if grow is None else box(shape, (HALF - FOOT_IN, HALF - FOOT_IN - w), (BACK, BACK + h), EDGE)
-        out += [one, one.mirror([1, -1, 0])]
-    return [q for part in out for q in four(part)]
+    for sx, sy in SIGNS:
+        ends = HALF - CLAW_ARMS[0], HALF - (CLAW_ARMS[1] if sy > 0 else CLAW_LOW)
+        for side in (HALF - FOOT_IN, HALF - FOOT_IN - foot_w):
+            for x, y in ((ends[0], side), (side, ends[1])):
+                out.append(fillets.Joint(f'foot at {sx * x:.1f}, {sy * y:.1f}', (sx * x, sy * y, BACK + 0.5)))
+        out.append(fillets.Joint(f'side rail at {sy * ends[1]:.1f}', (sx * (HALF - rail_w), sy * ends[1], rail_z[1] - 0.35)))
+    return out
 
 
 def seat_ring(d: float) -> m3d.Manifold:
@@ -143,13 +181,13 @@ def seat_ring(d: float) -> m3d.Manifold:
     return ring - cone - m3d.Manifold.cylinder(9, hole, hole, 288, True)
 
 
-def eyes() -> tuple[m3d.Manifold, m3d.Manifold]:
-    """A loop each side, lying flat, half sunk in the post; and the openings, cut free through the post's side."""
-    r, (y, z) = (EYE_ID + EYE_WIRE) / 2, EYE_AT
-    x = HALF + EYE_OUT - EYE_WIRE / 2 - r
-    ring = m3d.CrossSection.circle(EYE_WIRE / 2, 72).translate([r, 0]).revolve(144).rotate([90, 0, 0])
-    hole = m3d.Manifold.cylinder(EYE_WIRE + 0.02, EYE_ID / 2, EYE_ID / 2, 96, True).rotate([90, 0, 0])
-    return K.union([ring.translate([s * x, y, z]) for s in (-1, 1)]), K.union([hole.translate([s * x, y, z]) for s in (-1, 1)])
+def eyes() -> tuple[list, m3d.Manifold]:
+    """The oval ring of drawn wire at each side, solid by solid, and the grooves in the posts it is soldered into."""
+    y, z = EYE_AT
+    stand = [[0, 1, 0, HALF - EYE_IN + (EYE_OUT + EYE_IN) / 2], [0, 0, 1, y], [1, 0, 0, z - EYE_H / 2 + EYE_WIRE / 2]]     # its long way along z, seen edge on
+    ring = oval_link(EYE_WIRE, EYE_OUT + EYE_IN, EYE_H).transform(stand)
+    groove = oval_link(EYE_WIRE + 0.03, EYE_OUT + EYE_IN, EYE_H).transform(stand).hull()
+    return [ring, ring.scale([-1, 1, 1])], K.union([groove, groove.scale([-1, 1, 1])])
 
 
 def build_head(light: bool = False, as_set: bool = False):
@@ -160,9 +198,8 @@ def build_head(light: bool = False, as_set: bool = False):
     posts = K.union(corners(*(box((HALF - CLAW_ARMS[0], HALF), (HALF - down, HALF), (BACK, top), EDGE) for down in (CLAW_ARMS[1], CLAW_LOW))))
     if light:                                                            # the posts' inner corners, behind the stone
         posts -= m3d.Manifold.cylinder(ZG - BACK, LIGHT['bore'], LIGHT['bore'], 160).translate([0, 0, BACK - 0.5])
-    loops, holes = eyes()
-    side = box((HALF - rail, HALF), (-HALF + 0.6, HALF - 0.6), LIGHT['rail_at'] if light else RAIL_AT, 0.2)
-    metal = K.union([posts, side, side.scale([-1, 1, 1]), *feet(foot_h, foot_w), seat_ring(ring), loops]) - holes
+    rail_z = LIGHT['rail_at'] if light else RAIL_AT
+    metal = K.union([posts, *side_rails(rail, rail_z), *feet(foot_h, foot_w), seat_ring(ring)]) - eyes()[1]
     metal = metal - heads.seat_cutter('round', STONE, STONE, depth=abs(BACK) + 0.5)
     if as_set:
         # only the claws are cut by the faceted stone: over the seat's smooth cone its facets leave ragged streaks
@@ -174,7 +211,9 @@ def build_head(light: bool = False, as_set: bool = False):
         metal = metal - m3d.Manifold.cylinder(9, way_in, way_in, 256).translate([0, 0, ZG + CROWN['girdle'] / 2])
     casting = solids.only_body(metal.simplify(0.0003), 'N5 head')
     gem = export.Stone('round', (STONE,), (0.0, 0.0, ZG + CROWN['girdle'] / 2), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
-    return seats.manifold_to_trimesh(casting), [gem]
+    mesh = seats.manifold_to_trimesh(casting)
+    fillets.check(mesh, joints(foot_w, rail, rail_z), FOOT_FILLET)
+    return mesh, [gem]
 
 
 def photo_camera() -> camera.Camera:
@@ -236,7 +275,7 @@ def chain(cam) -> list[tuple[str, object]]:
         links = [planed(link) for link in links]
         body = m3d.Manifold.compose([first, *links])
         out.append((f'chain_{name}', seats.manifold_to_trimesh(body)))
-    return out
+    return [*((f'ring_{name}', seats.manifold_to_trimesh(ring)) for name, ring in zip(('right', 'left'), eyes()[0])), *out]
 
 
 def build(photo=None, light: bool = False) -> Piece:
@@ -245,11 +284,14 @@ def build(photo=None, light: bool = False) -> Piece:
     metal, gems = build_head(light)
     drawn, _ = build_head(light, as_set=True)
     wide = 2 * (HALF + EYE_OUT)
-    order = checklist.Order('necklace', '18k', 'rose', design='N5', length_mm=round(wide, 2), chain_bought_mm=round(CHAIN_MM - wide, 1),
+    order = checklist.Order('necklace', '18k', 'rose', design='N5', length_mm=round(2 * HALF, 2), chain_bought_mm=round(CHAIN_MM - wide, 1),
                             stone_counts={'head.prong_4': (1, 0)})
-    remarks = (f'bought, not cast: 18k rose diamond-cut cable chain, wire {WIRE:g}, link {LINK_L:.2f} x {LINK_W:g} mm, in two equal lengths, with a lobster clasp: '
-               f'{CHAIN_MM:g} mm round, head and clasp included',
-               f'an oval link {END_LINK[2]:g} x {END_LINK[1]:g} mm, wire {END_LINK[0]:g}, goes round each eye; solder it shut')
+    remarks = (f'delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the '
+               f'clasp. Offered: {CHAIN_MM:g} mm round, lobster clasp. cad.necklaces builds a whole necklace, chain and clasp, to the length ordered',
+               f'NOT cast: the two rings at the head, oval, 18k rose drawn wire {EYE_WIRE:g} mm, {EYE_OUT + EYE_IN:g} x {EYE_H:g} mm outside; separate parts in the '
+               f'3DM. Lay each in its groove in the post and solder it all round, before the stone is set',
+               f'bought, not cast: 18k rose diamond-cut cable chain, wire {WIRE:g}, link {LINK_L:.2f} x {LINK_W:g} mm, {CUT:g} across the cut, in two equal lengths',
+               f'an oval link {END_LINK[2]:g} x {END_LINK[1]:g} mm, wire {END_LINK[0]:g}, goes round each ring; solder it shut')
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)], tuple(chain(cam)), as_set=drawn, remarks=remarks,
                  built=(('head.prong_4', 1), ('chain.cable', 2), ('bail.fixed', 2)))
 
