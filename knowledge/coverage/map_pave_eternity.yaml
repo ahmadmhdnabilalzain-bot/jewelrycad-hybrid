@@ -14,7 +14,7 @@ places:
   - {decision: stone count and closing the circle, axes: [ring size, stone size, height], rows: [eternity_stone_count, stones_on_part_of_a_ring, pave_field_count_and_layout], state: closed}
   - {decision: band thickness and metal below the culet, axes: [stone size], rows: [pave_band_thickness_under_stone, shank_thickness], state: weak}
   - {decision: seat, through hole and azure, axes: [stone size], rows: [azure_behind_stone, seat_size_against_the_stone], state: closed}
-  - {decision: table height against the surface, axes: [stone size], rows: [metal_left_for_the_setter, channel_stone_placing], state: closed}
+  - {decision: table height against the surface, axes: [stone size], rows: [pave_table_height, channel_stone_placing], state: closed}
   - {decision: beads, size height number, axes: [stone size, karat], rows: [pave_bead], state: closed}
   - {decision: shared prongs, size height number, axes: [stone size], rows: [shared_prong_size, claw_diameter, claw_height], state: weak}
   - {decision: U cut, French and fishtail cut size, axes: [stone size, style], rows: [u_cut_and_french_pave], state: weak}

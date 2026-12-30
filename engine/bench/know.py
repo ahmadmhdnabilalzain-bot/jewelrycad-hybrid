@@ -42,14 +42,14 @@ PROCESS = 'agent/skills/start.md'      # how to run a job: commands, not a rule 
 
 # words a jeweller uses for the same thing; the first is the one searched
 SAME = [
-    'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin',
+    'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin fat', 'everyday daily',
     'width wide broad', 'bore finger-hole inside-diameter inner-diameter', 'shank band hoop-of-ring',
     'weight weigh weighs gram grams heavy', 'cufflink cuff-link cuff-links', 'tie-bar tie-clip tie-slide', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
     'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening aperture', 'gap spacing distance', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
-    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm',
+    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
@@ -400,6 +400,7 @@ NUMBER = re.compile(r'\d')
 FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
                           'still just also really only other same some any more less has have after')))
+MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
 
 
@@ -427,7 +428,9 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
         said = f'{fact.title} {fact.text} {fact.about} {fact.where}'
         here = asked & loose(words(said))
         plain = said.lower().replace('_', ' ').replace('-', ' ')
-        if ((subject is None or subject in here) and sum(idf[w] for w in here) >= SHARE * sum(idf.values())
+        share = sum(idf[w] for w in here) / (sum(idf.values()) or 1)
+        # the rarest word is only a guess at the subject: a line that carries most of the question needs no such guess
+        if (((subject is None or subject in here) and share >= SHARE or share >= MOST)
                 and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
             out.append(fact)
     return out
