@@ -26,6 +26,8 @@ STEP_MM = 0.25          # grid of the search over the back face
 SINK_MM = 0.3           # the boss stands this deep in the face (findings.post_seat: z 0.3)
 HOLE_TOP_MM = 0.1       # findings.post_seat: the blind hole ends this far in front of the face
 CLEAR_MM3 = 1e-3        # mesh noise: a boss sharing less than this with a seat cutter is clear of it
+CROSS_D = 1.0           # the cross bar under a culet that hangs below the basket
+CULET_GAP = 0.2         # the air between that culet and the metal under it
 BAR_BACK = (0.0, 0.4, 0.8, 1.0)  # own choice: how far a bar is set back; over BAR_T it would not touch
 BAR_TRIES = (0.15, 0.0, 0.3, 0.45)  # own choice: bar height above the centre of mass, share of the body's height
 
@@ -136,6 +138,23 @@ def _bars(body: m3d.Manifold, com: np.ndarray, width: float, height: float, clea
                 yield bar
 
 
+def _cross(body: m3d.Manifold, clear: m3d.Manifold, width: float) -> tuple[m3d.Manifold, np.ndarray]:
+    """For a stone whose culet hangs below an open basket, as a bench does it: a wire across under the culet, tied up
+    into the basket on both sides, with a pad in its middle for the post. -> (bar and pad, (x, y) of the stone's axis)."""
+    c = clear.bounding_box()
+    x, y, culet = (c[0] + c[3]) / 2, (c[1] + c[4]) / 2, c[2]
+    z = culet - CULET_GAP - CROSS_D / 2
+    v = np.asarray(body.to_mesh().vert_properties)[:, :3]
+    low = v[v[:, 2] < body.bounding_box()[2] + CROSS_D]              # the basket's lowest wire
+    reach = float(np.hypot(low[:, 0] - x, low[:, 1] - y).max()) - CROSS_D / 2
+    ball = lambda dx, up: m3d.Manifold.sphere(CROSS_D / 2, 24).translate((x + dx, y, up))     # noqa: E731
+    made = m3d.Manifold.batch_hull([ball(-reach, z), ball(reach, z)])
+    for dx in (-reach, reach):
+        made += m3d.Manifold.batch_hull([ball(dx, z), ball(dx, body.bounding_box()[2] + CROSS_D / 2)])
+    made += _disc(x, y, z - CROSS_D / 2, z + CROSS_D / 2, width / 2)
+    return made, np.array([x, y])
+
+
 def _real(solid: m3d.Manifold) -> tuple[list[m3d.Manifold], list[m3d.Manifold]]:
     """(bodies, closed voids) without the kernel's crumbs; decompose lists a void as a piece of negative volume."""
     pieces = [p for p in solid.decompose() if abs(p.volume()) >= PH.CRUMB_MM3]
@@ -171,7 +190,17 @@ def post_seat(body: m3d.Manifold, karat: int = 18, keep_clear: m3d.Manifold | No
     if at is not None:
         com = np.array([at[0], at[1], com[2]], float)
     metal, bar, report = body, m3d.Manifold(), []
-    spot = _find(body, com, r, clear, boss)
+    spot = None
+    if not clear.is_empty() and clear.bounding_box()[2] < body.bounding_box()[2]:       # a culet below the basket
+        bar, axis = _cross(body, clear, 2 * r)
+        metal = _join(body, bar, "cross bar under the culet")
+        found = bearing_at(metal, *axis, r)
+        if not found or found[1] < MIN_BEARING or (boss.translate([*axis, found[0]]) ^ clear).volume() > CLEAR_MM3:
+            raise PostError("post seat: no post fits on a cross bar under this culet, on the stone's axis")
+        spot = (*axis, found[0])
+        report.append(f"cross bar {CROSS_D} mm under the culet, {CULET_GAP} mm clear, the post in its middle")
+    if spot is None:
+        spot = _find(body, com, r, clear, boss)
     if spot is None:
         height = body.bounding_box()[4] - body.bounding_box()[1]
         for made in _bars(body, com, 2 * r, height, clear):
