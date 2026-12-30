@@ -93,6 +93,31 @@ def test_claws_cast_open_are_formed_on_the_set_form():
     assert setter.problems(cast, [_stone()], as_set) == ([], [])
 
 
+def _walls(gap: float):
+    """A stone on a plate between two tall walls, each `gap` outside its girdle."""
+    plate = m3d.Manifold.cube((6, 6, 1.0), True).translate((0, 0, TOP - 0.56))
+    wall = m3d.Manifold.cube((0.5, 6, 6), True).translate((0.5 * D + gap + 0.25, 0, 2.9))
+    return plate + wall + wall.mirror((1, 0, 0))
+
+
+def test_the_millimetres_to_spare_are_told():
+    """The disc leans along the walls but cannot get away from them: what it has to spare is the gap."""
+    for gap in (0.05, 0.2):
+        row = setter.room(_mesh(_walls(gap)), [_stone()])[0]
+        assert abs(row['stone_spare_mm'] - gap) < 0.02, (gap, row)
+
+
+def test_the_tools_room_is_told_bead_by_bead():
+    """A bead between two long walls 0.6 from its middle, their tops about 0.9 over the tool's tip centre: the room is what
+    is left of 0.6 beside the tool at that height, 0.24 for the pusher (0.5 tip, 2.4 at 8 mm) and 0.355 for the graver."""
+    plate = m3d.Manifold.cube((6, 20, 1.0), True).translate((0, 0, TOP - 0.5))
+    wall = m3d.Manifold.cube((0.5, 20, 1.5), True).translate((0.6 + 0.25, 0, 0.75))
+    mesh = _mesh(plate + _bead(0.0, 0.0, 0.2) + wall + wall.mirror((1, 0, 0)))
+    stone = export.Stone('round', (0.6,), (0.0, 0.25, TOP), setting='pave')
+    spare = setter.room(mesh, [stone])[0]['beads'][0]
+    assert abs(spare['pusher'] - 0.24) < 0.04 and abs(spare['graver'] - 0.355) < 0.04, spare
+
+
 def test_the_librarys_own_settings_pass():
     """The claw head, the collet and the pave seat as the part library cuts them, small to large."""
     from bench import test_gem_fit

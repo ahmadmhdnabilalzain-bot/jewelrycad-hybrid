@@ -1,50 +1,57 @@
 """Can a setter get in? Every stone set after casting has to go down into its seat, and a tool has to reach every claw
-or bead that is closed over it.
+or bead that is closed over it: in millimetres to spare, per stone and tool.
 
-    failing, notes = setter.problems(sent, stones, as_set)       # sent: the metal as cast; as_set: claws pushed over
+    rows = setter.room(sent, stones, as_set)                    # sent: the metal as cast; as_set: claws pushed over
+    failing, notes = setter.problems(sent, stones, as_set, rows)
+    setter.tightest(rows)                                       # one line for the sheet
 
-Read with straight rays against the metal, from each place outwards. The way in: a disc just inside the girdle's outline,
-from just over the seat (its own claws and beads aside), along one direction within LEAN of the stone's axis. The tool: a rod that starts at the
-bead tool's tip and widens behind it, ending on the claw or bead, along one such direction. One free direction is enough. Both are kinder than
-the bench (a real tool thickens behind its tip, other stones are not in the way here), so a refusal means no tool at all.
+The way in: the girdle's disc, from just over the seat along one direction within LEAN of the stone's axis; its own claws
+and beads are no hindrance (they are pushed over afterwards). The tool: a rounded tip touching the claw or bead on the
+side it comes from, widening behind. Read on points sampled on the metal. A number is how much wider per side the disc or
+the tool could be in its best direction; under 0 nothing gets in. Other stones are not in the way here.
 
 A stone that is set before a separate part is soldered on says so, export.Stone.extra['set_before'] = 'the flower': it
 becomes a note with its place, not a refusal. Stones cast in place need no setter.
 
-Sizes: tool tip 0.45 mm (PV-044, GRS beading tool no. 5; the pool's runs go from 0.25, PV-041). No claw pusher's size is
-in the pool: claws are read with the same rod.
+Sizes: the pusher (0.5 tip, 2.4 wide 8 mm up) and the graver (0.3, 2.0) are the tools the lead measured rg154 with; they
+are no pool rows. The pool's beading tools run from 0.25 (PV-041), no. 5 is 0.45 (PV-044). A claw or bead is refused only
+when the pusher cannot get to it.
 """
 from __future__ import annotations
 
+import numba as nb
 import numpy as np
 import trimesh
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-import export
-import rays
 from cad import quality
 
-TOOL_MM = 0.45              # the tool's tip, across
-TAPER_DEG = 6.0             # the blade widens behind its tip, to about 2.2 mm at 8 mm out (our judgement, no source)
-LEAN_DEG = 60.0             # from the stone's axis: flatter than this no bead is formed (our judgement, no source in the pool)
-DIRECTIONS = 320
+TOOLS = {'pusher': (0.5, 2.4), 'graver': (0.3, 2.0)}       # (tip across, across LONG_MM further up)
+LONG_MM = 8.0
+REFUSE_BY = 'pusher'
+LEAN_DEG = 30.0             # from the stone's axis; rg154's setter leaned 10 to 20 degrees. Our judgement, no source
+DIRECTIONS = 1200
 REACH_MM = 10.0             # a tool's blade: nothing further off is in its way
-INSET = 0.97                # the disc that goes in, of the girdle's outline: the stone may tip a hair on the way
-OWN_MM = 0.5                # its own claws and beads stand at most this far over the crown (BEAD_HIGH builds use 0.4)
+CAP_MM = 1.0                # more room than this is not told apart
+TIP_MM = 0.03               # the stone may tip this much on its way in
 START_MM = 0.05             # the disc starts this far over the girdle
+SPACING_MM = 0.05           # metal points near a stone
+FAR_MM, FAR_SPACING = 2.0, 0.12                             # and coarser further off
+OWN_MM = 0.5                # its own claws stand at most this far over the crown
+BEAD_HIGH = 0.5             # its own beads at most this far over the girdle (our builds raise them 0.4)
 TOUCH_MM = 0.1              # holding metal lies this close to the stone
 CROWN = 0.16                # x width: the crown's height
 JOIN_MM = 0.12              # holding points closer than this are one claw or bead
-UP = 0.5                    # a face turned this far towards the tool's side is a top
-OWN_REACH_MM = 0.06         # a ray's hit this close to a claw's or bead's own metal is on it
-TOP_MM = 0.25               # a claw's or bead's top lies this close over its holding metal
-BEAD_MM = 0.3              # a bead reaches this far from where it touches the stone
+TOP_MM = 0.25               # a claw's or bead's top: this much of it, down from its highest
+BEAD_BODY, CLAW_BODY = 0.3, 0.4                    # half a bead or claw across, round the middle of its top
+BEAD_MM = 0.3               # a bead reaches this far from where it touches the stone
 CLAW_MM = 0.7               # a claw over the stone reaches this far from where it touches it (claws 0.53 across and up)
 BEADS = ('pave', 'bead')
 MIN_POINTS = 6              # fewer is a crumb, not a claw
-TRIES = 24                  # places tried on one claw or bead
+ON_MM = 0.07                # a metal point this close to a claw's or bead's own points is part of it
+SAME_MM = 0.2               # two stones' beads this close are one shared bead
 
 
 def _directions(axis) -> np.ndarray:
@@ -59,45 +66,62 @@ def _directions(axis) -> np.ndarray:
     return np.outer(z, a) + np.outer(s * np.cos(turn), u) + np.outer(s * np.sin(turn), v)
 
 
-def _free(solid, origins, directions, own: cKDTree | None = None) -> bool:
-    """No ray from `origins` along `directions` meets metal within REACH_MM; metal of `own` claws or beads not counted."""
-    for p, d in zip(origins, np.broadcast_to(directions, np.shape(origins))):
-        start = 0.0
-        for end in (*rays.STEPS_MM, REACH_MM):
-            a, b = p + start * d, p + end * d
-            hits = solid.ray_cast(tuple(a), tuple(b))
-            if hits and (own is None or np.isfinite(own.query(
-                    [a + h.distance * (b - a) for h in hits], distance_upper_bound=OWN_REACH_MM)[0]).sum() < len(hits)):
-                return False
-            start = end
-    return True
+@nb.njit(cache=False)
+def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, cap):
+    """The most room, over `dirs`, that the girdle's ellipse has on every side as it moves out from height h0."""
+    best = -cap
+    for k in range(len(dirs)):
+        d = dirs[k]
+        da = d @ a
+        ux, uy, dx, dy = 0.0, 0.0, d @ x, d @ y
+        low = cap
+        for i in range(len(rel)):
+            h = rel[i, 0] * a[0] + rel[i, 1] * a[1] + rel[i, 2] * a[2]
+            if h < h0:
+                continue
+            s = (h - h0) / da
+            ux = rel[i, 0] * x[0] + rel[i, 1] * x[1] + rel[i, 2] * x[2] - s * dx
+            uy = rel[i, 0] * y[0] + rel[i, 1] * y[1] + rel[i, 2] * y[2] - s * dy
+            room = (np.sqrt((ux / half_l) ** 2 + (uy / half_w) ** 2) - 1.0) * min(half_l, half_w)
+            if room < low:
+                low = room
+                if low <= best:
+                    break
+        if low > best:
+            best = low
+            if best >= cap:
+                break
+    return best
 
 
-def _way_in(solid, stone, axis, x, y, own: cKDTree | None) -> bool:
-    """Whether a disc of the stone's girdle goes straight from just over its seat out into the open."""
-    edge = np.asarray(export._outline(stone.shape, *stone.dims, 24), float)
-    flat = np.vstack([(0, 0), INSET * edge, 0.5 * edge[::3]])
-    height = 0.5 * quality.GIRDLE * min(stone.dims) + START_MM
-    disc = np.asarray(stone.position, float) + flat[:, :1] * x + flat[:, 1:] * y + height * axis
-    return any(_free(solid, disc, d, own) for d in _directions(axis))
-
-
-def _reached(solid, points, axis) -> bool:
-    """Whether the tool's tip can stand on one of `points` with its blade running free."""
-    r = TOOL_MM / 2
-    for d in _directions(axis):
-        u = np.cross(d, axis if abs(d @ axis) < 0.9 else np.roll(axis, 1))
-        u /= np.linalg.norm(u)
-        v = np.cross(d, u)
-        turn = np.linspace(0, 2 * np.pi, 8, endpoint=False)
-        out = np.outer(np.cos(turn), u) + np.outer(np.sin(turn), v)
-        widening = np.vstack([d, d + np.tan(np.radians(TAPER_DEG)) * out])
-        widening /= np.linalg.norm(widening, axis=1)[:, None]
-        for p in points:
-            blade = np.vstack([p + 0.02 * d, p + r * d + 0.85 * r * out])    # the rounded tip, then the blade's skin
-            if _free(solid, blade, widening):
-                return True
-    return False
+@nb.njit(cache=False)
+def _tool_room(q, top, dirs, tip, slope, reach, cap):
+    """The most room, over `dirs`, round a tool whose rounded tip touches `top` on the side it comes from."""
+    best = -cap
+    for k in range(len(dirs)):
+        dx, dy, dz = dirs[k]
+        at = 0
+        far = -1e30
+        for j in range(len(top)):
+            along = top[j, 0] * dx + top[j, 1] * dy + top[j, 2] * dz
+            if along > far:
+                far, at = along, j
+        cx, cy, cz = top[at, 0] + tip * dx, top[at, 1] + tip * dy, top[at, 2] + tip * dz
+        low = cap
+        for i in range(len(q)):
+            wx, wy, wz = q[i, 0] - cx, q[i, 1] - cy, q[i, 2] - cz
+            t = min(max(wx * dx + wy * dy + wz * dz, 0.0), reach)
+            off = np.sqrt((wx - t * dx) ** 2 + (wy - t * dy) ** 2 + (wz - t * dz) ** 2)
+            room = off - (tip + slope * t)
+            if room < low:
+                low = room
+                if low <= best:
+                    break
+        if low > best:
+            best = low
+            if best >= cap:
+                break
+    return best
 
 
 def _normals(metal: trimesh.Trimesh, points) -> np.ndarray:
@@ -105,78 +129,130 @@ def _normals(metal: trimesh.Trimesh, points) -> np.ndarray:
     return metal.face_normals[trimesh.proximity.closest_point(metal, points)[2]] if len(points) else np.zeros((0, 3))
 
 
-def _holders(metal: trimesh.Trimesh, centres: cKDTree, stone, body, x, y, axis) -> tuple[list[np.ndarray], cKDTree | None]:
-    """(each claw or bead over the stone, as points on its top; the metal that is those claws and beads)."""
+def _holders(metal: trimesh.Trimesh, centres: cKDTree, stone, body, x, y, axis) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Each claw or bead over the stone: (all of it over the girdle, its top)."""
     lo, hi = body.bounds[0] - 0.9, body.bounds[1] + 0.9      # its claws stand past the stone itself
     M = quality._metal_near(metal, lo, hi, 0.04, centres)
     if not len(M):
-        return [], None
+        return []
     pos = np.asarray(stone.position, float)
     rel = M - pos
     h = rel @ axis
     girdle = 0.5 * quality.GIRDLE * min(stone.dims)
-    near = (h > girdle) & (h < girdle + CROWN * min(stone.dims) + OWN_MM)
-    near &= quality.girdle_depth(body, pos, x, y, rel @ x, rel @ y) > quality.STONE['contact_mm']
-    around, ha = M[h > 0], h[h > 0]
-    ha_tree = cKDTree(around) if len(around) else None
-    M, h = M[near], h[near]
+    # nothing of its own stands higher than this: a bead is low, so a post passing close by it is not part of it
+    cap = girdle + (BEAD_HIGH if stone.setting in BEADS else CROWN * min(stone.dims) + OWN_MM)
+    above = M[(h > girdle) & (h < cap)]
+    near = (h > girdle) & (h < cap) & (quality.girdle_depth(body, pos, x, y, rel @ x, rel @ y) > 0.0)
+    M = M[near]
     if len(M):
         S = np.asarray(trimesh.sample.sample_surface(body, 4000, seed=0)[0])
-        touch = quality.within(S, M, TOUCH_MM) | quality.inside_convex(body, M)
-        M, h = M[touch], h[touch]
+        M = M[quality.within(S, M, TOUCH_MM) | quality.inside_convex(body, M)]
     if len(M) < MIN_POINTS:
-        return [], None
-    # the claws and beads themselves: what touches the stone, and the metal just round that up to their own height
-    low = ha < girdle + CROWN * min(stone.dims) + OWN_MM
-    own = cKDTree(np.vstack([M, around[low & np.isfinite(cKDTree(M).query(around, distance_upper_bound=BEAD_MM if stone.setting in BEADS else CLAW_MM)[0])]]))
+        return []
     pairs = cKDTree(M).query_pairs(JOIN_MM, output_type='ndarray')
     graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(M), len(M)))
     count, label = connected_components(graph, directed=False)
+    reach = BEAD_MM if stone.setting in BEADS else CLAW_MM
     out = []
     for k in range(count):
-        P, hk = M[label == k], h[label == k]
+        P = M[label == k]
         if len(P) < MIN_POINTS:
             continue
-        # the tool forms a claw or bead on its top: the up-facing metal just over what holds the stone
-        ids = np.unique(np.concatenate([np.asarray(i, int) for i in ha_tree.query_ball_point(P, TOP_MM)]))
-        ids = ids[(ha[ids] > np.median(hk)) & (_normals(metal, around[ids]) @ axis > UP)]
-        T = around[ids] if len(ids) >= MIN_POINTS else P
-        T = T[np.argsort(-((T - pos) @ axis))]
-        out.append(T[np.unique(np.linspace(0, len(T) - 1, TRIES).astype(int))])
-    return out, own
+        whole = above[np.isfinite(cKDTree(P).query(above, distance_upper_bound=reach)[0])]
+        whole = np.vstack([P, whole])
+        height = (whole - pos) @ axis
+        top = whole[height > height.max() - TOP_MM]
+        up = _normals(metal, top) @ axis > 0.0                  # the plate's face beside a sunk bead is not its top
+        top = top[up] if up.sum() >= MIN_POINTS else top
+        # all of it: what stands round its top, so that the far side of a bead is not in its own way
+        flat = (above - top.mean(0)) - np.outer((above - top.mean(0)) @ axis, axis)
+        whole = np.vstack([whole, above[np.linalg.norm(flat, axis=1) < (BEAD_BODY if stone.setting in BEADS else CLAW_BODY)]])
+        out.append((whole, top))
+    return out
 
 
-def problems(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) -> tuple[list[str], list[str]]:
-    """(what no setter can do, what the piece says is done before a part is soldered on), each line naming its stone."""
-    failing, notes = [], []
-    stones = [s for s in stones if not getattr(s, 'extra', {}).get('cast_in_place')]
-    if not stones:
-        return failing, notes
+def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) -> list[dict]:
+    """Per stone set after casting: {'stone', 'stone_spare_mm', 'beads': [{'at', 'pusher', 'graver'}]}, a claw or bead
+    shared by two stones listed once. Spare millimetres, under 0 for none; capped at CAP_MM."""
+    stones = list(stones)
     closed = metal if as_set is None else as_set
-    cast, formed = rays._solid(metal), rays._solid(closed)
-    if cast is None or formed is None:
-        return ['setter: not measured, the metal is no closed solid'], notes
     centres = cKDTree(closed.triangles_center)
     cast_centres = centres if as_set is None else cKDTree(metal.triangles_center)
+    every = {id(m): quality._metal_near(m, m.bounds[0] - 0.1, m.bounds[1] + 0.1, FAR_SPACING, c)
+             for m, c in ((closed, centres), (metal, cast_centres))}
+    out, seen = [], []
     for i, s in enumerate(stones):
+        if getattr(s, 'extra', {}).get('cast_in_place'):
+            continue
         se = quality._export_stone(s)
         body = quality.stone_body(s)
         x, y, axis = quality.export_frame(se)
-        holders, _ = _holders(closed, centres, se, body, x, y, axis)
+        pos = np.asarray(se.position, float)
+        L, W = se.dims
+
+        def around(m, c):
+            far = every[id(m)]
+            d = np.linalg.norm(far - pos, axis=1)
+            near = quality._metal_near(m, pos - FAR_MM, pos + FAR_MM, SPACING_MM, c)
+            return np.vstack([near, far[d < REACH_MM]])         # all of it: a large face's centre may lie outside the box
+
+        dirs = _directions(axis)
+        cast = around(metal, cast_centres)
+        own = [w for w, _ in _holders(metal, cast_centres, se, body, x, y, axis)]
+        if own:
+            cast = cast[~np.isfinite(cKDTree(np.vstack(own)).query(cast, distance_upper_bound=ON_MM)[0])]
+        h0 = 0.5 * quality.GIRDLE * W + START_MM
+        row = {'stone': i, 'shape': se.shape, 'size_mm': float(min(se.dims)), 'at': pos.round(2).tolist(),
+               'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
+        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, CAP_MM)), 3)
+        formed = around(closed, centres)
+        for whole, top in _holders(closed, centres, se, body, x, y, axis):
+            middle = top.mean(0)
+            shared = next((b for at, b in seen if np.linalg.norm(at - middle) < SAME_MM), None)
+            if shared is None:
+                rest = formed[~np.isfinite(cKDTree(whole).query(formed, distance_upper_bound=ON_MM)[0])]
+                rest = rest[np.argsort(np.linalg.norm(rest - middle, axis=1))]      # the nearest first: it stops sooner
+                shared = {'at': middle.round(2).tolist()}
+                for name, (tip, wide) in TOOLS.items():
+                    shared[name] = round(float(_tool_room(rest, top, dirs, tip / 2, (wide - tip) / 2 / LONG_MM,
+                                                          REACH_MM, CAP_MM)), 3)
+                seen.append((middle, shared))
+                row['beads'].append(shared)
+            row.setdefault('touches', []).append(shared)
+        out.append(row)
+    return out
+
+
+def tightest(rows) -> str:
+    """One line for the sheet: the least room a stone and a tool have."""
+    if not rows:
+        return ''
+    a = min(rows, key=lambda r: r['stone_spare_mm'])
+    said = [f"stone {a['stone']} has {a['stone_spare_mm']:.2f} mm to spare on its way in"]
+    beads = [(b, r) for r in rows for b in r['beads']]
+    for name in TOOLS if beads else ():
+        b, r = min(beads, key=lambda p: p[0][name])
+        said.append(f"the {name} {b[name]:.2f} mm at a claw or bead of stone {r['stone']}")
+    return 'tightest: ' + ', '.join(said)
+
+
+def problems(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None,
+             rows: list[dict] | None = None) -> tuple[list[str], list[str]]:
+    """(what no setter can do, what the piece says is done before a part is soldered on), each line naming its stone."""
+    failing, notes = [], []
+    for row in room(metal, stones, as_set) if rows is None else rows:
         said = []
-        # the way in is read on the metal as cast; its own claws and beads, which the setter pushes over, are no hindrance
-        _, own = _holders(metal, cast_centres, se, body, x, y, axis)
-        if not _way_in(cast, se, axis, x, y, own):
-            said.append('cannot be got into its seat from any side')
-        missed = [P[0] for P in holders if not _reached(formed, P, axis)]
+        if row['stone_spare_mm'] < -TIP_MM:
+            said.append(f"cannot be got into its seat from any side ({-row['stone_spare_mm']:.2f} mm short)")
+        missed = [b for b in row.get('touches', ()) if b[REFUSE_BY] < 0]
         if missed:
-            said.append(f"no {TOOL_MM:g} mm tool reaches {len(missed)} of {len(holders)} claws or beads, one at "
-                        f"{np.round(missed[0], 2).tolist()}")
+            worst = min(missed, key=lambda b: b[REFUSE_BY])
+            said.append(f"no {TOOLS[REFUSE_BY][0]:g} mm {REFUSE_BY} reaches {len(missed)} of {len(row['touches'])} claws "
+                        f"or beads, one at {worst['at']} ({-worst[REFUSE_BY]:.2f} mm short)")
         if not said:
             continue
-        line = (f"stone {i} ({se.shape} {min(se.dims):g} mm) at {np.round(np.asarray(se.position, float), 2).tolist()}: "
-                f"{'; '.join(said)}")
-        if part := getattr(s, 'extra', {}).get('set_before'):
+        line = f"stone {row['stone']} ({row['shape']} {row['size_mm']:g} mm) at {row['at']}: {'; '.join(said)}"
+        if part := row['set_before']:
             notes.append(f'{line}. The piece says it is set before {part} is soldered on')
         else:
             failing.append(line)
