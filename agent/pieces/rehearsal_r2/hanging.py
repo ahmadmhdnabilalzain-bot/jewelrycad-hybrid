@@ -13,7 +13,6 @@ import seats
 from scipy.interpolate import PchipInterpolator
 from bench.links import figure_eight, tapered_wire
 from bench.pearls import peg_floor, drilled_pearl
-from cad import chains
 from frame import Parts, length, mm
 from bench.solids import joined as union
 
@@ -24,7 +23,7 @@ ENAMEL_DEPTH = 0.3          # mm, champleve cell
 # --- cartouche, read on the 4x zoom of the top -----------------------------------------------------------
 LOOP_C, LOOP_R, LOOP_HOLE_R = (806, 228), 48, 20          # round bail: outer and hole radius, px
 LOOP_HALF_Z = 0.7                                         # decision: a flat cast loop 1.4 mm thick
-LOOP_NECK = [(778, 255), (835, 255), (842, 272), (852, 282), (764, 282), (775, 272)]
+LOOP_NECK = [(762, 245), (775, 271), (772, 282), (845, 282), (840, 271), (850, 245), (826, 257), (786, 257)]
 AXIS_U = 808                                              # upright of collar and bell
 COLLAR_V, COLLAR_R = (276, 306), 47                       # disc top/bottom, radius
 BAND_V = (284, 297)                                       # the blue enamel band
@@ -36,24 +35,27 @@ LEDGE_HALF_Z = 0.7
 EYES = {"left": ((733, 437), 34, 14), "middle": ((810, 408), 38, 17), "right": ((896, 428), 34, 14)}
 EYE_HALF_Z = 0.5
 # leaf ornament: middle lines as (u, v, radius px)
-ARCH = [(778, 385, 7), (770, 362, 8), (776, 338, 9), (803, 325, 9), (828, 336, 9), (838, 358, 8), (828, 383, 7)]
+CUP = ((803, 357), (38, 37), 1.25, 0.36)      # the open flower: middle, half sizes px, depth mm and its wall
+BUD = [(804, 353, 7), (804, 364, 10), (805, 378, 8)]                                 # stands out of the cup
+BUD_OUT = 0.75                                # mm the bud's face stands before the bell's skin
 LEAVES = [
-    [(795, 392, 8), (762, 388, 9), (738, 372, 8), (728, 352, 7), (737, 340, 6)],     # left outer curl
-    [(790, 390, 7), (766, 372, 8), (752, 352, 7), (754, 342, 6)],                    # left inner curl
-    [(820, 392, 8), (852, 385, 9), (875, 368, 8), (886, 344, 7), (878, 332, 6)],     # right outer curl
-    [(824, 390, 7), (846, 368, 8), (860, 350, 7), (856, 340, 6)],                    # right inner curl
+    [(795, 392, 8), (762, 385, 9), (737, 368, 8), (729, 348, 7), (736, 334, 6), (746, 338, 6)],     # left outer curl
+    [(790, 390, 7), (767, 372, 9), (750, 355, 9), (746, 344, 8)],                    # left inner curl
+    [(820, 392, 8), (852, 384, 9), (872, 368, 8), (881, 348, 7), (879, 332, 6), (888, 337, 6)],     # right outer curl
+    [(824, 390, 7), (846, 374, 9), (861, 357, 9), (861, 344, 8)],                    # right inner curl
 ]
 BARS = [[(716, 397, 9), (738, 390, 8), (772, 392, 7)], [(844, 392, 7), (882, 385, 8), (906, 377, 9)]]  # ledge rims
-DROP = [(806, 345, 6), (806, 360, 7), (808, 377, 10)]                                # central knob
+CURL_OUT = 0.6                                # mm the leaves' tips turn out towards the eye
 
 # --- hanging parts ---------------------------------------------------------------------------------------
 # the bird's cast side rings, as the body module casts them (interface)
 RING_LEFT, RING_RIGHT = (632, 1223), (1027, 1263)
-CAST_RING_OD, CAST_RING_WIRE = 2.6, 0.55
-UPPER_JR = (1.8, 0.6)                                     # inner d, wire: photo ring about 3 mm over all
-LOWER_JR = (1.4, 0.6)                                     # passes the cast ring's 1.5 mm hole
+CAST_RING_OD, CAST_RING_WIRE = 3.3, 0.7
+UPPER_JR = (2.0, 0.6)                                     # inner d, wire: photo ring about 3 mm over all
 JR_TURN = 70.0                                            # deg out of the front plane: seen 1.1 mm wide
-BELCHER_WIRE, BELCHER_WIDTH = 0.32, 1.7                   # links 45 px across, band 8 px
+BAND = (0.26, 0.7)                                       # chain links are rolled from flat band: thick, wide, mm
+HOOK = (0.81, 0.82)                                       # tip of the first and last link past the ring wire it hangs on, mm
+BAND_LINK = (1.74, 2.25)                                  # a link over all, across and along the run
 CHAIN_LEFT = [(728, 500), (720, 550), (715, 625), (702, 680), (690, 750), (682, 825), (677, 900), (670, 975),
               (660, 1050), (652, 1125)]
 CHAIN_RIGHT = [(895, 507), (907, 575), (917, 650), (927, 725), (937, 800), (950, 875), (965, 950), (975, 1025),
@@ -97,19 +99,25 @@ def disc(pixel, r_px: float) -> Polygon:
     return Point(*mm(*pixel)[:2]).buffer(length(r_px), quad_segs=SEG // 4)
 
 
-def plate(shape: Polygon, half_z: float, round_r: float = 0.25) -> m3d.Manifold:
-    """A flat cast plate, z = +-half_z, its front and back edges rounded; the outline's holes stay open.
-
-    Not bench.flat_plate: its marching-cubes faces turn 12 degrees on plates this small (bench.detail_report, bar 5)."""
+def plate(shape: Polygon, half_z: float, round_r: float = 0.25, rise: float | None = None) -> m3d.Manifold:
+    """A flat cast plate, z = +-half_z, its front and back edges rounded over round_r in the plane and `rise` in depth
+    (None: round_r); the outline's holes stay open."""
+    rise = round_r if rise is None else rise
     rings = [np.array(r.coords)[:-1].tolist() for r in (shape.exterior, *shape.interiors)]
-    section = m3d.CrossSection(rings, m3d.FillRule.EvenOdd)
-    layers = []
-    for a in np.linspace(0, np.pi / 2, 9):
-        inset = round_r * (1 - np.cos(a))
-        h = half_z - round_r + round_r * np.sin(a)
-        ring = section.offset(-inset, m3d.JoinType.Round, circular_segments=SEG) if inset else section
-        layers.append(ring.extrude(2 * h).translate([0, 0, -h]))
-    return union(layers)
+    inner = m3d.CrossSection(rings, m3d.FillRule.EvenOdd).offset(-round_r, m3d.JoinType.Round, circular_segments=SEG)
+    core = inner.simplify(1e-3).extrude(2 * (half_z - rise)).translate([0, 0, rise - half_z])
+    return core.minkowski_sum(m3d.Manifold.sphere(1.0, 72).scale([round_r, round_r, rise]))
+
+
+def washer(centre, r_px: float, hole_px: float, half_z: float, round_r: float, rise: float) -> m3d.Manifold:
+    """A flat ring in the front plane, its edges rounded like a plate's."""
+    a, b = length(hole_px), length(r_px)
+    q = np.linspace(0, np.pi / 2, 20)
+    top = np.c_[np.r_[b - round_r + round_r * np.sin(q), a + round_r - round_r * np.cos(q[::-1])[::-1]],
+                np.r_[half_z - rise + rise * np.cos(q), half_z - rise + rise * np.sin(q)]]
+    outer, inner = top[:20], top[20:]
+    section = np.vstack([inner, outer, outer[::-1] * [1, -1], inner[::-1] * [1, -1]])
+    return m3d.Manifold.revolve(m3d.CrossSection([section], m3d.FillRule.NonZero), SEG).translate(list(mm(*centre)))
 
 
 def turned(profile_rv) -> m3d.Manifold:
@@ -122,7 +130,7 @@ def turned(profile_rv) -> m3d.Manifold:
 
 # --- the cartouche ---------------------------------------------------------------------------------------
 def bail_loop() -> m3d.Manifold:
-    return plate(disc(LOOP_C, LOOP_R).union(outline(LOOP_NECK)).difference(disc(LOOP_C, LOOP_HOLE_R)), LOOP_HALF_Z)
+    return washer(LOOP_C, LOOP_R, LOOP_HOLE_R, LOOP_HALF_Z, 0.45, 0.6) + plate(outline(LOOP_NECK), LOOP_HALF_Z, 0.3, 0.5)
 
 
 def collar() -> m3d.Manifold:
@@ -152,7 +160,8 @@ def skin_z(u: float, v: float) -> float:
 
 
 def rib_point(u: float, v: float, r: float, side: int, lift: float) -> np.ndarray:
-    return mm(u, v, side * max(skin_z(u, v) + lift * length(r), 0.35))
+    out = CURL_OUT * float(np.clip((abs(u - AXIS_U) - 36) / 40, 0, 1))
+    return mm(u, v, side * (max(skin_z(u, v) + lift * length(r), 0.35) + out))
 
 
 def ornament(line, side: int, lift: float = 0.35) -> m3d.Manifold:
@@ -178,10 +187,31 @@ def leaf_blade(outer, inner, side: int) -> m3d.Manifold:
     return union(m3d.Manifold.batch_hull([ball(q) for q in (a[i], a[i + 1], b[i], b[i + 1])]) for i in range(11))
 
 
+def flower(side: int) -> m3d.Manifold:
+    """The open cup on the bell with its rolled lip, and the bud that hangs out of it."""
+    (u, v), half, deep, wall = CUP
+    at = mm(u, v, skin_z(u, v) - 0.35)
+    ball = m3d.Manifold.sphere(1.0, 2 * SEG)
+    a, b = (length(h) for h in half)
+    outer = ball.scale([a, b, deep]).translate(list(at))
+    inner = ball.scale([a - wall, b - wall, deep - 0.1]).translate([*at[:2], at[2] + 0.42])
+    lip_z = at[2] + 0.62
+    k = np.sqrt(1 - (0.62 / deep) ** 2)
+    turn = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    lip = seats.trimesh_to_manifold(tapered_wire(np.c_[at[0] + (a * k - wall / 2) * np.cos(turn), at[1] + (b * k - wall / 2) * np.sin(turn),
+                                                 np.full(24, lip_z)], RIB_FLOOR, floor=RIB_FLOOR, step=WIRE_STEP, closed=True))
+    cup = (outer - inner).trim_by_plane([0, 0, -1], -lip_z) + lip
+    front = skin_z(u, v) + BUD_OUT
+    bud = wire([mm(p, q, front - length(r) - (0.45 if i == 0 else 0.0)) for i, (p, q, r) in enumerate(BUD)],
+               [2 * length(r) for *_, r in BUD])
+    whole = cup + bud + wire([mm(804, 356, 0.4), mm(804, 356, front - 0.5)], (0.5, 0.5))
+    return whole if side > 0 else whole.mirror([0, 0, 1])
+
+
 def leaves() -> list[m3d.Manifold]:
     out = []
     for side in (1, -1):                       # decision: the hidden back repeats the front
-        out += [ornament(ARCH, side), ornament(DROP, side, 0.8)]
+        out += [flower(side)]
         out += [ornament(line, side) for line in LEAVES] + [leaf_web(line, side) for line in LEAVES]
         out += [leaf_blade(*LEAVES[:2], side), leaf_blade(*LEAVES[2:], side)]
         out += [wire([mm(u, v, side * 0.5) for u, v, _ in bar], [2 * length(r) for *_, r in bar]) for bar in BARS]
@@ -189,7 +219,7 @@ def leaves() -> list[m3d.Manifold]:
 
 
 def eyes() -> m3d.Manifold:
-    return union(plate(disc(c, r).difference(disc(c, hole)), EYE_HALF_Z, 0.2) for c, r, hole in EYES.values())
+    return union(washer(c, r, hole, EYE_HALF_Z, 0.32, 0.42) for c, r, hole in EYES.values())
 
 
 def through_holes() -> m3d.Manifold:
@@ -223,29 +253,48 @@ def upper_ring(eye: str, turn: float) -> tuple[np.ndarray, m3d.Manifold]:
     return centre - [0, radius, 0], jump_ring(centre, inner, wire, turn)
 
 
-def lower_ring(ring_px, turn: float) -> tuple[np.ndarray, m3d.Manifold]:
-    """The ring through a cast side ring, and the point of its highest wire."""
-    inner, wire = LOWER_JR
-    radius = (inner + wire) / 2
-    cast_top = mm(*ring_px) + [0, (CAST_RING_OD - CAST_RING_WIRE) / 2, 0]
-    bottom = cast_top - [0, CAST_RING_WIRE / 2 + wire / 2 + 0.03, 0]
-    centre = bottom + [0, radius, 0]
-    return centre + [0, radius, 0], jump_ring(centre, inner, wire, turn)
+def band_link() -> m3d.Manifold:
+    """One bought chain link, its hole along Z and its run along Y: a flat band, rounded outside."""
+    thick, wide = BAND
+    r = BAND_LINK[0] / 2 - thick
+    t = np.linspace(-np.pi / 2, np.pi / 2, 25)
+    dome = np.c_[r + 0.6 * thick + 0.4 * thick * np.cos(t), wide / 2 * np.sin(t)]
+    ring = m3d.Manifold.revolve(m3d.CrossSection([np.vstack([[r, -wide / 2], dome, [r, wide / 2]])]), SEG)
+    return ring.scale([1, BAND_LINK[1] / BAND_LINK[0], 1])
 
 
-def belcher(start: np.ndarray, middle, end: np.ndarray) -> m3d.Manifold:
-    """Its first link is drawn round the upper ring's wire, its run ends round the lower ring's."""
-    hook = 0.62                                                # tip of a link past the wire it hangs on
-    between = [mm(u, v) for u, v in middle if start[1] - 0.5 > mm(u, v)[1] > end[1] + 0.5]
-    path = [start + [0, hook, 0], *between, end - [0, hook, 0]]
-    return chains.drape("belcher", path, BELCHER_WIRE, BELCHER_WIDTH, up=(0, 0, 1)).metal()
+def belcher(start: np.ndarray, middle, end: np.ndarray, turn: float) -> list[m3d.Manifold]:
+    """Its first link is drawn round the upper ring's wire, its last round the lower ring's; each stands square to the
+    next. The upper
+    ring stands `turn` degrees off the front, the cast ring faces it: the chain's quarter turns make up the difference. The pitch is the taut one or just under it, so that the links never touch."""
+    between = [mm(u, v) for u, v in middle if start[1] - 2.5 > mm(u, v)[1] > end[1] + 2.5]
+    path = smooth(np.array([start + [0, HOOK[0], 0], *between, end - [0, HOOK[1], 0]]), 20)
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    thick, wide = BAND
+    a, b = BAND_LINK[0] / 2 - thick, (BAND_LINK[0] / 2 - thick) * BAND_LINK[1] / BAND_LINK[0]
+    taut = 2 * b * np.sqrt(1 - (wide / 2 / a) ** 2) - 0.05     # the edges of two bands meet first
+    count = int(np.ceil((along[-1] - BAND_LINK[1]) / taut)) + 1
+    count += count % 2                                         # the first link faces the viewer, the last is edge-on
+    at = np.linspace(BAND_LINK[1] / 2, along[-1] - BAND_LINK[1] / 2, count)
+    link, out = band_link(), []
+    for i, s in enumerate(at):
+        c, d = (np.array([np.interp(q, along, path[:, k]) for k in range(3)]) for q in (s, s + 0.4))
+        run = (c - d) / np.linalg.norm(c - d)
+        a = np.radians(np.interp(s, at[[0, -1]], [abs(turn), 90.0]))
+        face = np.array([-np.sign(turn) * np.cos(a), 0.0, np.sin(a)])
+        z = face - (face @ run) * run
+        z /= np.linalg.norm(z)
+        x = np.cross(run, z)
+        x, z = (x, z) if i % 2 == 0 else (-z, x)
+        out.append(link.transform(np.column_stack([x, run, z, c])))
+    return out
 
 
 def chain_side(name: str, eye: str, ring_px, middle, turn: float) -> list:
     start, top = upper_ring(eye, turn)
-    end, bottom = lower_ring(ring_px, turn)
-    return [(f"jump_ring_{name}_top", mesh_of(top)), (f"chain_{name}", mesh_of(belcher(start, middle, end))),
-            (f"jump_ring_{name}_bottom", mesh_of(bottom))]
+    end = mm(*ring_px) + [0, (CAST_RING_OD - CAST_RING_WIRE) / 2, 0]                 # the cast ring's highest wire
+    links = trimesh.util.concatenate([mesh_of(q) for q in belcher(start, middle, end, turn)])
+    return [(f"jump_ring_{name}", mesh_of(top)), (f"chain_{name}", links)]
 
 
 def link(top_v: float, waist_v: float, bottom_v: float) -> trimesh.Trimesh:

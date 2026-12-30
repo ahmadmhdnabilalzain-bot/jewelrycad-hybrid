@@ -1,0 +1,25 @@
+kind: pendant.drop
+worn: hanging on a neck chain, from the loop on top
+metal: 18k yellow
+size: 73 mm over all (ordered)
+writing: no
+elements:
+  - {name: motif.animal, words: 'parrot, its breast one large baroque pearl', count: 1, technique: plain, role: main,
+     made_of: solid, relief: 1.0, lies: 'upright, facing the viewer; the pearl fills the breast, gold only round its edge'}
+  - {name: not in the vocabulary, words: 'baroque pearl as the head', count: 1, technique: plain, role: main, made_of: stone,
+     relief: 0.9, lies: 'its own round boss is the brow, its small ball the beak; two almond eyes let into its sides'}
+  - {name: not in the vocabulary, words: 'lapping feathers in champleve enamel', count: 90, technique: enamel.champleve, role: main,
+     made_of: solid, relief: 0.4, lies: 'collar, shoulders and thighs; mostly green, some red, blue and yellow; the top row plain gold'}
+  - {name: not in the vocabulary, words: 'perch, a cut branch striped with blue enamel', count: 1, technique: enamel.champleve, role: main,
+     made_of: solid, relief: 0.8, lies: 'across, under the feet; its right end open and ribbed inside, its left cut obliquely'}
+  - {name: not in the vocabulary, words: 'bird legs with clawed toes', count: 2, technique: plain, role: main, made_of: solid,
+     relief: 0.7, lies: 'two toes of each foot over the front of the perch'}
+  - {name: not in the vocabulary, words: 'striped enamel tail', count: 1, technique: enamel.champleve, role: minor, made_of: solid,
+     relief: 0.3, lies: 'behind the perch, seen between the legs and below it'}
+  - {name: bail.fixed, count: 1, technique: enamel.champleve, role: main, made_of: solid, relief: 0.8,
+     lies: 'flat loop, a collar with a blue band, a bell with an open flower and curled leaves, a bar with three eyes'}
+  - {name: chain.rolo, count: 2, technique: plain, role: main, made_of: wire, relief: 0.5,
+     lies: 'links of flat band, from the outer eyes to rings at the shoulders'}
+  - {name: not in the vocabulary, words: 'pearl drop on a pin', count: 2, technique: plain, role: minor, made_of: stone,
+     relief: 0.6, lies: 'an oval one on two figure-eight links above the head, a pear-shaped one under the perch'}
+questions: ['how is a drilled pearl set on a peg, and which way does it go in?', 'how thin may the gold between two enamel cells be?']

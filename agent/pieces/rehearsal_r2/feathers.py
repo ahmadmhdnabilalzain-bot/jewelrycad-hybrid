@@ -19,7 +19,8 @@ from bench import feathering
 from frame import SHOWN, mm
 from perch import TAIL_Z
 
-LEAF_PX, PITCH_PX = (24, 56), (22, 27)          # 0.9 x 2.1 mm, rows every 1.0 mm: about half of each feather shows
+LEAF_PX, PITCH_PX = (24, 66), (23, 35)          # 0.9 x 2.5 mm, rows every 1.3 mm, as counted on the collar
+UNEVEN = (2.0, 0.10, 6.0)                       # chased by hand: each feather's shift px, size and turn in degrees
 LIFT_MM = 0.36                                  # a feather's tip over the next one, read by eye on a 7x zoom
 RIM_MM = 0.18                                   # cell walls stay at the 0.18 mm plate floor or over it
 OPEN_SHARE = 0.12                               # the open part's middle lies this share of the length past the leaf's own
@@ -27,7 +28,8 @@ OPEN_SHARE = 0.12                               # the open part's middle lies th
 HUES = {'enamel_green': ((0.19, 0.48), 0.30), 'enamel_red': ((0.90, 0.035), 0.35), 'enamel_blue': ((0.52, 0.75), 0.12)}
 YELLOW_PX = [(802, 1117), (900, 1121), (886, 1585)]         # its hue is gold's own: found by eye on the zooms
 SHARES = {'enamel_green': 0.72, 'enamel_red': 0.14, 'enamel_blue': 0.07, 'enamel_yellow': 0.07}    # counted on the collar
-FRINGE_V = 1060                 # the feathers under the head are chased gold without enamel
+FRINGE_V = 1054                 # the feathers under the head are chased gold without enamel
+COLLAR_ROWS_UP = 22              # the first row starts this far above the collar's edge: its tips then lie as in the photo
 BELOW_THIGHS = [(500, 1606), (1100, 1606), (1100, 1700), (500, 1700)]      # legs and tail begin here
 # how the feathers lie, root to tip
 COLLAR_FLOW = [[(784, 1024), (764, 1095), (738, 1145), (700, 1195)], [(812, 1036), (796, 1110), (774, 1192)],
@@ -40,7 +42,7 @@ BACK_FLOW = [[(822, 1140), (815, 1300), (805, 1625)]]
 
 
 def _photo_colour(hsv: np.ndarray, at_px: np.ndarray) -> str | None:
-    if np.linalg.norm(np.array(YELLOW_PX) - at_px, axis=1).min() < 0.7 * PITCH_PX[0]:
+    if np.linalg.norm(np.array(YELLOW_PX) - at_px, axis=1).min() < 0.74 * PITCH_PX[0]:
         return 'enamel_yellow'
     u, v = (at_px / SHOWN).astype(int)
     patch = hsv[v - 14:v + 15, u - 8:u + 9].reshape(-1, 3)
@@ -62,17 +64,24 @@ def leaves(photo: Path) -> tuple[list, list]:
     """(front, back): each (enamel or None for chased gold, outline in photo px), upper feathers first."""
     hsv = rgb_to_hsv(ndimage.gaussian_filter(np.asarray(Image.open(photo).convert('RGB'), float) / 255, (1, 1, 0)))
     dice = np.random.default_rng(2)                 # hidden feathers: the collar's mix in no order, the same every build
+    hand = np.random.default_rng(5)
     collar_flow = feathering.flow_along(COLLAR_FLOW)
     mount_flow = feathering.flow_along(MOUNT_FLOW)
     back_flow = feathering.flow_along([*MOUNT_FLOW, *BACK_FLOW])
 
     def laid(region, flow, holes=()) -> list:
-        return feathering.rows(region, LEAF_PX, PITCH_PX, holes, flow)
+        return [by_hand(q) for q in feathering.rows(region, LEAF_PX, PITCH_PX, holes, flow)]
+
+    def by_hand(q: np.ndarray) -> np.ndarray:
+        shift, size, turn = (s * np.clip(hand.normal(0, 0.5, n), -1, 1) for s, n in zip(UNEVEN, (2, 1, 1)))
+        c, s = np.cos(np.radians(turn[0])), np.sin(np.radians(turn[0]))
+        root = q[0]
+        return root + shift + (q - root) @ np.array([[c, s], [-s, c]]) * (1 + size[0])
 
     def mixed() -> str:
         return str(dice.choice(list(SHARES), p=list(SHARES.values())))
 
-    collar = laid(body.NECK_OUTLINE, collar_flow)
+    collar = laid([(u, v - COLLAR_ROWS_UP * (v < 1060)) for u, v in body.NECK_OUTLINE], collar_flow)
     mount = laid(body.GOLD_OUTLINE, mount_flow, (body.PEARL_OUTLINE, body.NECK_OUTLINE, BELOW_THIGHS))
     front = [(None if q[:, 1].mean() < FRINGE_V else _photo_colour(hsv, _open_part(q)) or mixed(), q / SHOWN)
              for q in [*collar, *mount]]
@@ -85,6 +94,7 @@ def tail_spare():
     """The tail below the body, which has stripes of its own: under shown row 1610, only as deep as the tail. Deeper, it
     sheared the body's back feathers flat along that row (a facet edge the detail gate refused)."""
     top, (back, front) = mm(0, 1610)[1], TAIL_Z
+    back, front = back + 0.06, front + 0.4       # fused with the tail behind, clear of its cells in front
     box = trimesh.creation.box((40, 40, front - back)).apply_translation((0, top - 20, (front + back) / 2))
     return seats.trimesh_to_manifold(box)
 

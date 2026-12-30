@@ -1,0 +1,21 @@
+- what: the gold mount cut two chips off a bought pearl, and three readers and the sign-off passed it
+  seen: the pearl was drawn as the largest body left over after the gold was taken out of it
+  cause: legs, rings and feathers were added after the pearl's bed had been cut
+  cure: the bed is cut last, as the whole way the pearl takes going in; the peg runs the same way; a cut pearl raises
+  proof: build() stops when a pearl is in two pieces or shares more than 0.001 mm3 with the gold
+  element: baroque pearl on a peg
+  piece: rehearsal_r2
+- what: the parrot had a brow ridge and a hooked beak that the photo does not show
+  seen: on a 4x zoom the head pearl has one round boss and one small ball under it
+  cause: the head was drawn from what a parrot looks like, not from the photo
+  cure: read the pearl's own growths first, place them in px, and let the bird come out of them
+  proof: head, boss and ball drawn beside the photo from the same camera
+  element: baroque pearl as a head
+  piece: rehearsal_r2
+- what: chain links shared metal with the rings they hang on
+  seen: 0.04 to 0.10 mm3 at both ends of both chains, in a part nobody casts and no check reads
+  cause: the first and last link were placed by eye, turned 20 degrees against the ring
+  cure: turn the ends of the chain square to their rings, and measure the least gap of the first two links
+  proof: least gap 0.02 mm at the cast rings, 0.07 at the jump rings, 0.03 between links
+  element: chain.rolo
+  piece: rehearsal_r2

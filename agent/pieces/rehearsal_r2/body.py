@@ -7,34 +7,44 @@ from __future__ import annotations
 import numpy as np
 import trimesh
 from matplotlib.path import Path as Outline
-from scipy.ndimage import distance_transform_edt, gaussian_filter1d, map_coordinates
+from shapely.geometry import Polygon
+from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 
 from bench import forms
 from frame import Parts, length, mm
 
-STEP = 0.06                 # mm, the grid of the distance fields (0.07 leaves facets over the 0.1 mm detail bar)
+STEP = 0.05                 # mm, the grid of the distance fields (0.06 leaves the round rim and rings over the 5 degree detail bar)
 GRID = 0.03                 # mm, the grid of an outline's flat distance
 SEAT_GAP = 0.06             # mm between a pearl and its seat (adhesive)
 ROUND = 144                 # segments of a turned part: 48 left 7.5 degree facets, over the detail bar
 
 GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240), (1032, 1275), (1022, 1305),
-                (1012, 1385), (974, 1485), (906, 1568), (850, 1612), (775, 1620), (715, 1585), (668, 1488),
+                (1010, 1385), (968, 1470), (924, 1532), (896, 1590), (855, 1616), (775, 1620), (712, 1608), (686, 1585), (671, 1530), (664, 1480),
                 (634, 1390), (625, 1300), (608, 1245), (636, 1190), (700, 1160)]
 PEARL_OUTLINE = [(704, 1200), (765, 1187), (829, 1188), (893, 1200), (956, 1237), (983, 1262), (1001, 1303),
-                 (1003, 1362), (985, 1415), (956, 1462), (908, 1509), (861, 1548), (814, 1567), (770, 1564),
+                 (1002, 1362), (981, 1415), (949, 1462), (905, 1509), (861, 1548), (814, 1567), (770, 1564),
                  (728, 1538), (691, 1495), (659, 1431), (646, 1374), (643, 1309), (648, 1262), (670, 1225)]
 NECK_OUTLINE = [(781, 1024), (850, 1038), (930, 1050), (940, 1090), (956, 1140), (978, 1195), (950, 1208), (890, 1188),
                 (840, 1184), (780, 1190), (722, 1212), (706, 1190), (738, 1145), (764, 1095)]
 HEAD_CENTRE, HEAD_HALF_PX = (862, 976), (88, 74)        # head pearl: half width, half height
 HEAD_HALF_Z, HEAD_Z = 3.0, 0.6
-# the beak: (u, v, z mm, radius mm) from the brow down to its point; the point turns back to the breast
-BEAK = [(852, 955, 2.6, 1.45), (851, 985, 3.6, 1.35), (851, 1010, 4.1, 1.1), (854, 1032, 3.9, 0.45)]
-BROWS = [[(815, 945, 2.7), (840, 925, 3.2), (875, 935, 3.0), (905, 975, 2.4)]]      # the pearl's own ridge
-EYES_PX = [(788, 976), (937, 1008)]
+HEAD_POWER = 2.12                                       # fuller at its shoulders than an ellipsoid
+# the pearl's own growths, read on a 4x zoom: a round boss with a step round it, and the small ball that makes the beak
+BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half sizes mm
+BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
+CHIN = [(851, 1036, 3.3, 0.62), (852, 1062, 3.9, 0.36)]                             # the collar's lip under the beak
+EYES_PX = [(789, 976, 5.0), (937, 1010, -10.0)]         # and how far each leans, degrees
+EYE_TURN = 0.1                                          # let in turned to the viewer: its outer rim stands, its inner sinks
+EYE_HALF, EYE_WALL = (0.66, 1.05), 0.2                  # an almond, seen half from the side
 RINGS_PX = [(632, 1223), (1027, 1263)]
-RING_OUTER, RING_WIRE = 2.6, 0.55
-RIM_WIRE = 0.9
+RING_OUTER, RING_WIRE = 3.3, 0.7                        # as heavy as in the photo
+THIGHS = [((715, 1560, 0.5), (1.45, 2.1, 1.7)), ((859, 1560, 0.5), (1.8, 2.1, 1.7))]        # feathered, the legs come out below
+RIM_WIRE, RIM_OUT, RIM_Z = 0.7, 0.25, 0.45             # the gold line round the big pearl: how far outside its edge
 PEG = 1.2                                               # cast peg that carries a drilled pearl (round, mm)
+
+
+def _unit(a) -> np.ndarray:
+    return np.asarray(a, float) / np.linalg.norm(a)
 
 
 def outline_mm(px: list) -> np.ndarray:
@@ -50,7 +60,9 @@ def outline_mm(px: list) -> np.ndarray:
 class Pillow:
     """A domed slab over a flat outline: faces at z_front / z_back inside, rounding over `roll` mm to z_mid at the edge."""
 
-    def __init__(self, px: list, z_back: float, z_mid: float, z_front: float, roll: float, grow: float = 0.0):
+    def __init__(self, px: list, z_back: float, z_mid: float, z_front: float, roll: float, grow: float = 0.0,
+                 edge: float = 0.25):
+        self.edge = edge
         curve = outline_mm(px)
         self.z = (z_back, z_mid, z_front)
         self.roll, self.grow = roll, grow
@@ -59,17 +71,24 @@ class Pillow:
         x, y = (self.lo[k] + np.arange(n[k]) * GRID for k in (0, 1))
         cells = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
         inside = Outline(curve).contains_points(cells).reshape(n)
-        self.flat = np.where(inside, -distance_transform_edt(inside), distance_transform_edt(~inside)) * GRID
+        flat = np.where(inside, 0.5 - distance_transform_edt(inside), distance_transform_edt(~inside) - 0.5) * GRID
+        self.flat = gaussian_filter(flat, 2)                # the grid's own steps showed as terraces on the pearl
         self.box = np.array([[*(curve.min(0) - grow), z_back - grow], [*(curve.max(0) + grow), z_front + grow]])
 
     def distance(self, p: np.ndarray) -> np.ndarray:
         d = map_coordinates(self.flat, ((p[:, :2] - self.lo) / GRID).T, order=1, mode='nearest') - self.grow
-        t = np.clip(-d / self.roll, 0, 1)
-        h = 0.25 + 0.75 * np.sqrt(t * (2 - t))              # the edge keeps a quarter of the depth: no knife edge
         back, mid, front = self.z
-        top = mid + (front - mid) * h + self.grow
-        bottom = mid - (mid - back) * h - self.grow
-        return np.maximum(d, 0.7 * np.maximum(p[:, 2] - top, bottom - p[:, 2]))
+        across = np.maximum(d + self.roll, 0)
+        out = d
+        for side, height in ((1, front - mid), (-1, mid - back)):      # a quarter ellipse over a short upright edge
+            up = side * (p[:, 2] - mid) - self.edge * height - self.grow
+            tall = (1 - self.edge) * height
+            near = np.hypot(across / self.roll, np.maximum(up, 0) / tall)
+            steep = np.hypot(across / self.roll ** 2, np.maximum(up, 0) / tall ** 2)
+            # true to first order: a height over the dome instead changed too fast for the grid and left dents at the edge
+            dome = np.where(up > 0, near * (near - 1) / np.maximum(steep, 1e-9), d)
+            out = np.maximum(out, dome)
+        return out
 
 
 def body_pearl(grow: float = 0.0) -> Pillow:
@@ -78,11 +97,10 @@ def body_pearl(grow: float = 0.0) -> Pillow:
 
 def _head_work(grow: float = 0.0) -> list:
     head = forms.Ball(tuple(mm(*HEAD_CENTRE, HEAD_Z)),
-                      (length(HEAD_HALF_PX[0]) + grow, length(HEAD_HALF_PX[1]) + grow, HEAD_HALF_Z + grow))
-    beak = forms.Limb([tuple(mm(u, v, z)) for u, v, z, _ in BEAK], [r + grow for *_, r in BEAK], side=(1, 0, 0))
-    ridges = [forms.Stroke(forms.Limb([tuple(mm(u, v, z)) for u, v, z in line], 0.55 + grow, side=(0, 0, 1)), blend=0.35)
-              for line in BROWS]
-    return [forms.Stroke(head), *ridges, forms.Stroke(beak, blend=0.15)]
+                      (length(HEAD_HALF_PX[0]) + grow, length(HEAD_HALF_PX[1]) + grow, HEAD_HALF_Z + grow),
+                      power=HEAD_POWER)
+    boss, beak = (forms.Ball(tuple(mm(*at)), tuple(h + grow for h in half)) for at, half in (BOSS, BEAK))
+    return [forms.Stroke(head), forms.Stroke(boss, blend=0.12), forms.Stroke(beak, blend=0.06)]
 
 
 def _rod(a, b, d: float) -> forms.Stroke:
@@ -101,23 +119,23 @@ def _ring(centre: np.ndarray) -> list:
     return [forms.Stroke(loop, blend=0.05), _rod(centre + inward * r, centre + inward * (r + 1.0) - [0, 0, 1.2], 1.1)]
 
 
-def mount_work() -> list:
-    """The one gold form of the body, before any enamel cell."""
-    gold = forms.Stroke(Pillow(GOLD_OUTLINE, -4.6, -0.9, 1.5, roll=3.5))
+def mount_work(cut: bool = True) -> list:
+    """The one gold form of the body, before any enamel cell. cut: with the rooms of its two pearls."""
+    gold = forms.Stroke(Pillow(GOLD_OUTLINE, -4.6, -0.9, 1.5, roll=3.5, edge=0.12))
     seat = forms.Stroke(body_pearl(SEAT_GAP), 'cut', 0.05)
     neck = forms.Stroke(Pillow(NECK_OUTLINE, -2.8, 0.4, 4.6, roll=2.6), blend=0.3)
     # the seat cut leaves the mount's right edge a horn that tapers to nothing: a bead wire carries it
-    rim = _rod((7.6, -10.1, -0.9), (8.65, -7.1, -0.9), RIM_WIRE)
-    work = [gold, neck, seat, rim]
-    peg_at = mm(822, 1360)
-    work.append(_rod(peg_at + [0, 0, -3.6], peg_at + [0, 0, 0.5], PEG))
-    head_peg = mm(866, 1075, 0.6)
-    work.append(_rod(head_peg, mm(866, 975, 0.6), PEG))
+    # without it the straight bed leaves the domed gold a lip that runs out to nothing
+    round_ = np.array(Polygon(outline_mm(PEARL_OUTLINE)).buffer(RIM_OUT).exterior.coords)[:-1][::8]
+    round_ = np.vstack([round_, round_[:1]])
+    rim = forms.Stroke(forms.Limb(np.c_[round_, np.full(len(round_), RIM_Z)], RIM_WIRE / 2, side=(0, 0, 1)), blend=0.2)
+    chin = forms.Limb([tuple(mm(u, v, z)) for u, v, z, _ in CHIN], [r for *_, r in CHIN], side=(1, 0, 0))
+    thighs = [forms.Stroke(forms.Ball(tuple(mm(*at)), half), blend=0.3) for at, half in THIGHS]
+    work = [gold, neck, *thighs, forms.Stroke(chin, blend=0.2), seat, rim]
     work.append(forms.Stroke(forms.Shape(tuple_distance(_head_work(SEAT_GAP)), forms.bounds(_head_work(SEAT_GAP))), 'cut', 0.05))
-    work.append(_rod(head_peg + [0, -0.4, 0], mm(866, 975, 0.6), PEG))     # the peg stands in the head's drilling
     for u, v in RINGS_PX:
         work.extend(_ring(mm(u, v)))
-    return work
+    return work if cut else [gold, neck, *thighs]
 
 
 def tuple_distance(work: list):
@@ -134,46 +152,125 @@ def _as_mesh(solid) -> trimesh.Trimesh:
     return seats.manifold_to_trimesh(solid)
 
 
-def pearls(metal: trimesh.Trimesh, others=()) -> list:
-    """(material, mesh) of the two pearls as they sit on their pegs: what the metal holds is drilled out of them."""
-    gold = _as_manifold(metal)
-    for mesh in others:                                     # the eye cups are castings of their own
-        gold += _as_manifold(mesh)
+# each pearl's way out of its bed (unit vector) and how far it is followed: a bought pearl is never cut to fit, so the
+# metal keeps clear of the whole way; only the peg, which runs the same way, stands in the pearl's drilling
+WAYS = {'body': (_unit((0.0, 0.0, 1.0)), 9.0), 'head': (_unit((0.0, 1.0, 0.0)), 4.0)}      # straight out costs the least gold
+PEGS = {'body': (mm(822, 1360, 0.5), 4.1), 'head': (mm(866, 975, 0.6), length(100) + 0.4)}      # tip, length
+DRILL_GAP = 0.05
+
+
+def _pearl_work(name: str, grow: float = 0.0) -> list:
+    return [forms.Stroke(body_pearl(grow))] if name == 'body' else _head_work(grow)
+
+
+def peg(name: str, grow: float = 0.0):
+    tip, long = PEGS[name]
+    d = WAYS[name][0]
+    return _as_manifold(forms.mesh([_rod(tip + d * grow, tip - d * long, PEG + 2 * grow)], 0.05))
+
+
+def bed(name: str, step: float = 0.07, gap: float = SEAT_GAP):
+    """What a pearl sweeps on its way in, with the adhesive's gap: its field on a grid that lies along the way, where
+    the least value met so far along that axis is the field of the sweep."""
+    from bench.wires import skin
+    d, far = WAYS[name]
+    a = _unit(np.cross(d, (1.0, 0.0, 0.0)))
+    turn = np.array([np.cross(a, d), a, d])                 # rows: the grid's axes
+    work = _pearl_work(name, gap)
+    box = forms.bounds(work)
+    corners = np.array([[box[i][0], box[j][1], box[k][2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)]) @ turn.T
+    lo, hi = corners.min(0) - 4 * step, corners.max(0) + 4 * step + [0, 0, far]
+    x, y, z = (np.arange(p, q + step, step) for p, q in zip(lo, hi))
+    flat = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
+    out = np.full((len(x), len(y), len(z)), 1.0, np.float32)
+    least = np.full(len(flat), 1.0)
+    for k, c in enumerate(z[:-3]):
+        least = np.minimum(least, forms.distance(work, np.c_[flat, np.full(len(flat), c)] @ turn))
+        out[..., k] = least.reshape(len(x), len(y))
+    out[..., -3:] = step
+    swept = skin(gaussian_filter(out, 0.7), lo, step)
+    swept.vertices = swept.vertices @ turn
+    return _as_manifold(swept)
+
+
+def seat_pearls(metal: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The casting with both beds cut last, after legs, rings and feathers, and the two pegs standing in them."""
+    solid = _as_manifold(metal)
+    for name in WAYS:
+        solid = solid - bed(name) + peg(name)
+    return _as_mesh(max(solid.decompose(), key=lambda m: m.volume()))
+
+
+def pearls(metal: trimesh.Trimesh, sockets=()) -> list:
+    """(material, mesh) of the two pearls, whole but for the drillings of their pegs and of the eyes' pins."""
     out = []
-    for work in ([forms.Stroke(body_pearl())], _head_work()):
-        pearl = _as_manifold(forms.mesh(work, STEP)) - gold
-        largest = max(pearl.decompose(), key=lambda m: m.volume())
-        out.append(('pearl', _as_mesh(largest)))
+    for name in WAYS:
+        pearl = _as_manifold(forms.mesh(_pearl_work(name), STEP)) - peg(name, DRILL_GAP)
+        for mesh in sockets if name == 'head' else ():      # the eyes are let into it
+            pearl = pearl - _as_manifold(mesh)
+        whole = pearl.decompose()
+        cut = (pearl ^ _as_manifold(metal)).volume()
+        if len(whole) != 1 or cut > 1e-3:
+            raise ValueError(f'the {name} pearl is in {len(whole)} pieces and {cut:.3f} mm3 of it stands in the metal')
+        out.append(('pearl', _as_mesh(pearl)))
     return out
 
 
+LIGHT_SHELL, LIGHT_TOP_V = 1.05, 1095                   # what stays round the light version's hollow; under the head's floor
+THROAT = ((850, 1150, 0.8), (850, 1215, 0.8), 2.6)      # the way from the neck's hollow into the pearl's bed, mm wide
+
+
+def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The light version: the neck and shoulders emptied from the big pearl's bed, which stays wide open for the
+    investment and is closed by the pearl. Nothing that shows is changed."""
+    work = mount_work(cut=False)
+    top = mm(0, LIGHT_TOP_V)[1]
+    inside = forms.Shape(lambda p: np.maximum(forms.distance(work, p) + LIGHT_SHELL, p[:, 1] - top), forms.bounds(work))
+    a, b, wide = THROAT
+    room = _as_manifold(forms.mesh([forms.Stroke(inside), _rod(mm(*a), mm(*b), wide)], STEP))
+    open_to = bed('body')
+    solid = _as_manifold(metal)
+    for part in room.decompose():
+        if part.volume() > 1.0 and (part ^ open_to).volume() > 0.5:
+            solid = solid - part
+    return _as_mesh(max((solid + peg('body')).decompose(), key=lambda m: m.volume()))
+
+
 def eye_parts() -> Parts:
-    """Each eye: a small cast cup with a pin that is glued into the drilled head pearl; red enamel ring, black pupil."""
+    """Each eye: a small cast almond with a pin, let into the head pearl to its rim; red enamel, a black pupil."""
     import manifold3d as m3d
 
     out = Parts()
     head = mm(*HEAD_CENTRE, HEAD_Z)
     half = np.array([length(HEAD_HALF_PX[0]), length(HEAD_HALF_PX[1]), HEAD_HALF_Z])
-    for u, v in EYES_PX:
-        flat = (mm(u, v)[:2] - head[:2]) / half[:2]
-        z = head[2] + half[2] * np.sqrt(max(1 - (flat ** 2).sum(), 0.04))
+    for u, v, lean in EYES_PX:
+        flat = np.abs((mm(u, v)[:2] - head[:2]) / half[:2])
+        z = head[2] + half[2] * max(1 - (flat ** HEAD_POWER).sum(), 0.04) ** (1 / HEAD_POWER)
         at = np.array([*mm(u, v)[:2], z])
-        normal = (at - head) / half ** 2
-        normal /= np.linalg.norm(normal)
-        at = at - 0.4 * normal                              # the cup sits down in the pearl, only its rim shows
-        turn = trimesh.geometry.align_vectors([0, 0, 1], normal)
-        turn[:3, 3] = at
-        place = turn[:3, :4].tolist()
+        far = (at - head) / half
+        normal = _unit(_unit(np.sign(far) * np.abs(far) ** (HEAD_POWER - 1) / half) + [0, 0, EYE_TURN])
+        at = at - 0.3 * normal                              # let into the pearl: only the rim shows
+        a = np.radians(lean)
+        up = np.array([-np.sin(a), np.cos(a), 0.0])
+        up = _unit(up - (up @ normal) * normal)
+        place = np.column_stack([np.cross(up, normal), up, normal, at]).tolist()
 
-        def tube(r0: float, r1: float, z0: float, z1: float):
-            solid = m3d.Manifold.cylinder(z1 - z0, r1, r1, ROUND).translate([0, 0, z0])
-            if r0:
-                solid -= m3d.Manifold.cylinder(z1 - z0 + 0.2, r0, r0, ROUND).translate([0, 0, z0 - 0.1])
-            return solid
+        def oval(half, z0: float, z1: float, bulge: float = 1.35):
+            """An upright almond: two arcs that meet above and below, their points rounded."""
+            t = np.linspace(0, 2 * np.pi, ROUND, endpoint=False)
+            line = np.c_[half[0] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** bulge, half[1] * np.sin(t)]
+            return m3d.CrossSection([line]).extrude(z1 - z0).translate([0, 0, z0])
 
-        cup = tube(0, 0.95, -0.5, 0.45) - tube(0, 0.65, 0.1, 1.0) + tube(0, 0.4, -1.8, -0.4)
-        red = tube(0.33, 0.65, 0.1, 0.4)
-        pupil = tube(0, 0.32, 0.1, 0.45)
+        inner = tuple(h - EYE_WALL for h in EYE_HALF)
+        cup = oval(EYE_HALF, -0.45, 0.35) - oval(inner, 0.02, 1.0) + m3d.Manifold.cylinder(1.4, 0.4, 0.4, ROUND).translate([0, 0, -1.8])
+        black = oval((0.2, 0.36), 0.0, 0.42, 1.0).translate([np.sign(u - HEAD_CENTRE[0]) * 0.27, 0, 0])
+        bar = m3d.Manifold.cube([2.0, 0.62, 0.3]).translate([-1.0, -0.31, 0.0]) ^ oval(inner, 0.0, 0.3)
+        cup = cup + (bar - black)                           # gold between the red above and below, as in the photo
+        red = (oval(inner, 0.02, 0.28) - cup - black) ^ cup.hull()
+        pupil = black - oval((3, 3), -1.0, 0.02)
+        wide = tuple(h + 0.03 for h in EYE_HALF)            # the socket, open to the front, and the pin's drilling
+        socket = oval(wide, -0.48, 2.5) + m3d.Manifold.cylinder(1.5, 0.43, 0.43, ROUND).translate([0, 0, -1.85])
+        out.cuts.append(_as_mesh(socket.transform(place)))
         out.metal.append(_as_mesh(cup.transform(place)))
         out.fills += [('enamel_red', _as_mesh(red.transform(place))), ('enamel_black', _as_mesh(pupil.transform(place)))]
     return out
@@ -185,12 +282,13 @@ def mount() -> tuple[trimesh.Trimesh, object]:
     return forms.solid(work, STEP), work
 
 
-THIN_SPOTS = [(-1.3, 1.0, 0.5), (-0.6, 2.5, 0.7),      # the collar's side seen edge-on: bench.photo_cells named them
-              (-1.5, -17.25, 1.45), (-1.9, -18.2, 1.5)]   # thin flange by the left thigh: a cell there cuts it loose
+CELL_CLEAR = 0.26                                       # from a pearl to the first cell: a wall of 0.20 mm beside its bed
 
 
 def cell_spares() -> list:
-    """Where no enamel cell is cut: round the pearl's seat and at the collar's thin spots, where walls would be webs."""
-    seat = _as_manifold(forms.mesh([forms.Stroke(body_pearl(0.35))], STEP))
-    spots = [_as_manifold(trimesh.creation.icosphere(2, 0.9).apply_translation(at)) for at in THIN_SPOTS]
-    return [seat, *spots]
+    """Where the skin stays as it is: round the pearl's bed, where a cell's wall would be a web, and in the openings of
+    the two chain rings, where a feather once grew across the chain's way."""
+    import manifold3d as m3d
+
+    hole = m3d.Manifold.cylinder(3.0, (RING_OUTER - RING_WIRE) / 2, circular_segments=ROUND, center=True)
+    return [bed('body', 0.1, CELL_CLEAR), *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]
