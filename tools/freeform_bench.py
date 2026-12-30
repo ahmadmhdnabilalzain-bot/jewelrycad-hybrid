@@ -108,7 +108,7 @@ def check_stl(path: Path, bodies: int, placed, stones=()) -> dict:
     checks = {k: {"verdict": v["verdict"], "reasons": v.get("reasons", [])[:3]} for k, v in rep["checks"].items()}
     blemish = freeform_blemish.check(mesh, placed, stones)
     return {"closed": closed, "pinch_edges": pinches, "bodies_read": found, "bodies_wanted": bodies, "castability": rep["verdict"],
-            "checks": checks, "blemish": blemish, "ok": closed and not pinches and found == bodies and blemish["pass"]}
+            "checks": checks, "blemish": blemish, "ok": closed and not pinches and found == bodies and blemish["pass"] and rep["verdict"] != "fail"}
 
 
 def run_one(pid: str, folder: Path, out: Path) -> None:

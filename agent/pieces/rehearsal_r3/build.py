@@ -22,7 +22,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 import seats
 from bench import checklist, forms, look, solids
 from bench.camera import Camera
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 
 # --- shape, mm (solved on the photo, then scaled to the museum's 14 x 17) --------------------------------------------
 HOOP_A, HOOP_B = 4.71, 6.14            # half axes of the tube's middle line: across, up
@@ -292,6 +292,7 @@ def poses(cams: dict, shift: float) -> tuple:
 
 
 def build(photo, light: bool = False) -> Piece:
+    own_photo(photo, '900x678')
     one, kx, kz = sized(light)
     shift = SIZE_X / 2 + 3
     pair = trimesh.util.concatenate([one.copy().apply_translation((x, 0, 0)) for x in (-shift, shift)])
