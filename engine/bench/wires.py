@@ -407,7 +407,8 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     if any(p.shape < SHAPE for p in paths):          # a crest: its ridge and creases are lines the grid saws
         was = mesh.vertices.copy()
         mesh = _mend(mesh, near, step)
-        held = (mesh.vertices != was).any(1)         # on the crease now, not on the field
+        held = np.ones(len(mesh.vertices), bool)     # what the split of a nick added (at the end) holds too
+        held[:len(was)] = (mesh.vertices[:len(was)] != was).any(1)      # on the crease now, not on the field
     mesh = facets.even(mesh, _Skin(near, step), held, rounds=2)
     return one_body(mesh, [w.name for w in wires])
 
