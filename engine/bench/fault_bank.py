@@ -224,6 +224,22 @@ def well(d: float, deep: float, x: float, y: float = 0.0) -> m3d.Manifold:
     return m3d.Manifold.cylinder(deep + 1, d / 2, d / 2, 64).translate((x, y, 1.5 - deep))
 
 
+def joined(piece: Piece, *more: trimesh.Trimesh) -> Piece:
+    """Surfaces put into the file beside the metal, not unioned with it."""
+    return replace(piece, metal=trimesh.util.concatenate([piece.metal, *more]))
+
+
+def knife(piece: Piece) -> Piece:
+    """A blade off the right edge that sharpens to nothing over 2 mm (17 degrees)."""
+    blade = m3d.Manifold.extrude(m3d.CrossSection([[(0, -.3), (2, 0), (0, .3)]]), 3)
+    return add(piece, blade.translate((4.8, 0, -1.5)))
+
+
+def lump(piece: Piece) -> Piece:
+    """A 5 mm ball on a neck 0.6 mm thick."""
+    return add(piece, rod(.6, 1.6, (4.8, 0, 0)), m3d.Manifold.sphere(2.5, 96).translate((8.6, 0, 0)))
+
+
 def hollow_band(piece: Piece, wall: float) -> Piece:
     """The ring bank's band (bore 17.35, 1.7 thick) with a cavity left `wall` over the finger."""
     tube = lambda a, b, w: (m3d.Manifold.cylinder(w, b, b, 256, True)
@@ -278,6 +294,19 @@ FAULTS = {
     'open: wall 0.38 between two bores': ('pendant', lambda p: boss(p, well(1.6, 2.2, 6.51), well(1.6, 2.2, 8.49)), None),
     'open: wall 0.38 over a bore (told only: a non-ring hollow)': ('pendant', lambda p: bored(p, .38), None),
     'ring wall 0.38 over the finger': ('ring', lambda p: hollow_band(p, .38), None),
+    # ten kinds of fault a caster would send back
+    'closed hollow': ('pendant', lambda p: boss(p, m3d.Manifold.sphere(1.0, 64).translate((7.5, 0, 0))), None),
+    'knife edge': ('pendant', knife, None),
+    'pinhole into a hollow': ('pendant', lambda p: boss(
+        p, m3d.Manifold.sphere(1.0, 64).translate((7.5, 0, 0)), well(.2, 1.0, 7.5)), None),
+    'trapped investment (0.3 well 2.4 deep)': ('pendant', lambda p: boss(p, well(.3, 2.4, 7.5)), None),
+    'touching parts (at one corner)': ('pendant', lambda p: add(boss(p), box([1, 1, 1], (10.5, 3, 2))), None),
+    'parts 0.02 apart': ('pendant', lambda p: add(p, box([2, 2, 1], (6.02, 3, 0))), None),
+    'inverted normals (whole file)': ('pendant', inverted, None),
+    'inverted normals (one part)': ('pendant', inverted_shell, None),
+    'heavy lump behind a thin neck': ('pendant', lump, None),
+    'hole in the surface': ('pendant', holed, None),
+    'sheet with no thickness': ('pendant', sheet, None),
     # OPEN, owner 06 (cad freeform): the sign-off passes these
     **{f'open: ripple {a:g} mm on a plain band': ('ring', lambda p, a=a: ripple(p, a), None) for a in (.05, .1, .2)},
     'sealed cavity': ('pendant', lambda p: cut(p, m3d.Manifold.sphere(.6, 48).translate((0, -3, 1.5))), None),

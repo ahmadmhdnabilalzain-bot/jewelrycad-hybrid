@@ -276,6 +276,9 @@ def _from_rhino(g) -> trimesh.Trimesh:
 
 # ---------------------------------------------------------------- bodies, voids, overlaps
 
+SLIVER_MM3 = 1e-6               # 10 micrometres cubed
+
+
 @dataclass
 class Shells:
     volume: np.ndarray      # signed, per connected shell
@@ -287,13 +290,17 @@ class Shells:
         from scipy.sparse import coo_matrix
         from scipy.sparse.csgraph import connected_components
         f = np.asarray(m.faces)
-        e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]]])
-        n = len(m.vertices)
-        lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)[1]
-        _, k = np.unique(lab[f[:, 0]], return_inverse=True)
+        # joined by an edge, not by a point: solids that only touch at a corner are cast apart
+        edge = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+        _, edge = np.unique(edge, axis=0, return_inverse=True)
+        face = np.tile(np.arange(len(f)), 3)
+        n = len(f) + int(edge.max()) + 1                    # faces, then the edges they hang on
+        graph = coo_matrix((np.ones(len(face)), (face, len(f) + edge.ravel())), shape=(n, n))
+        _, k = np.unique(connected_components(graph, directed=False)[1][:len(f)], return_inverse=True)
         t = np.asarray(m.triangles)
         t0 = t - np.asarray(m.vertices).mean(0)     # volumes about the middle: no cancellation of large terms
         vol = np.bincount(k, np.einsum('ij,ij->i', t0[:, 0], np.cross(t0[:, 1], t0[:, 2])) / 6)
+        vol[np.abs(vol) < SLIVER_MM3] = 0               # a weld's crumb is no body and no void
         cnt = np.bincount(k)
         lo, hi = np.full((len(cnt), 3), np.inf), np.full((len(cnt), 3), -np.inf)
         np.minimum.at(lo, k, t.min(1))
@@ -985,11 +992,13 @@ def _gems_match(gems, stones) -> Result:
 
 # ---------------------------------------------------------------- the gate
 
-# ---------------------------------------------------------------- the skin of a hollow
+# ---------------------------------------------------------------- the skin of a hollow, and holes too narrow to clear
 
 SPACING_MM = 0.1                # one sample per 0.1 x 0.1 mm of surface
 SEAT_WALL_MM = 0.24             # HANDOVER 8 "Metal": the designers' thinnest under a stone's seat (0.24 to 0.27)
-HOLLOW_SKY = 0.1                # the share of the sky a face of a hollow sees at most
+HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8: "floor 0.4"
+HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
+HOLE_SKY, HOLLOW_SKY = 0.03, 0.1      # a crevice between beads or claws sees more of the sky than a well does
 
 
 def _surface(metal: trimesh.Trimesh):
@@ -1086,6 +1095,56 @@ def check_hollow_walls(surface) -> Result:
     return Result(name, 'castability', PASS, None, WORN_WALL_MM, 'mm', source)
 
 
+def check_narrow_holes(surface) -> Result:
+    """A straight hole narrower than HOLE_MM and HOLE_DEEP_MM long or more, open at an end: the investment in it breaks
+    off. Curved crevices between beads, wires and claws are not holes and are not read here."""
+    name, source = 'hole.narrow', 'casting_rules.csv hole.min_stuller; HANDOVER.md 8 Metal (floor 0.4)'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, _ = surface
+    _, first = np.unique((P / 0.12).astype(int), axis=0, return_index=True)
+    turn = np.linspace(0, 2 * np.pi, 12, endpoint=False)
+    mid, along = [], []
+    for p, n in zip(P[first], N[first]):
+        hit = _first(man, p + 1e-4 * n, p + HOLE_MM * n)
+        if hit is None or np.dot(hit.normal, n) > -0.9 or np.linalg.norm(np.asarray(hit.position) - p) < 0.05:
+            continue                                        # thinner than that is a seam in the file, not a hole
+        m = (p + np.asarray(hit.position)) / 2
+        u, v = _around(n)
+        for a in np.linspace(0, np.pi, 8, endpoint=False):          # which way the hole might run
+            axis = np.cos(a) * u + np.sin(a) * v
+            across = np.cross(axis, n)
+            if all(man.ray_cast(m, m + HOLE_MM * (np.cos(w) * n + np.sin(w) * across)) for w in turn):
+                mid.append(m)
+                along.append(axis)
+                break
+    mid, along = np.asarray(mid).reshape(-1, 3), np.asarray(along).reshape(-1, 3)
+    long = []
+    if len(mid):
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        from scipy.spatial import cKDTree
+        pairs = cKDTree(mid).query_pairs(0.3, output_type='ndarray')
+        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(mid), len(mid)))
+        label = connected_components(graph, directed=False)[1]
+        for c in np.unique(label):
+            at, ways = mid[label == c], along[label == c]
+            _, sizes, frame = np.linalg.svd(ways, full_matrices=False)
+            axis = frame[0]
+            if sizes[0] ** 2 / len(ways) < 0.9:             # curved: a crevice, not a drilled hole
+                continue
+            span = float(np.ptp((at - at.mean(0)) @ axis))
+            some = at[::max(len(at) // 9, 1)]
+            shut = [np.mean([_hits(man, m, way * axis, 40) for m in some]) > 0.5 for way in (1, -1)]
+            if span >= HOLE_DEEP_MM and not all(shut) and np.median([_sky(man, m) for m in some]) <= HOLE_SKY:
+                long.append((span, at.mean(0)))
+    if not long:
+        return Result(name, 'castability', PASS, 0, 0, '', source)
+    span, at = max(long, key=lambda x: x[0])
+    return Result(name, 'castability', FAIL, len(long), 0, '', source, _xyz(at),
+                  f'{len(long)} holes under {HOLE_MM} mm wide, the longest {span:.1f} mm: the investment will not stay')
+
+
 def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) -> list[Result]:
     """Every measurement that needs the metal and the stones only (a builder's own metal before export)."""
     out = check_bodies(metal, expected)
@@ -1103,6 +1162,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
     surface = _surface(metal)
     if expected.category != 'ring':                      # a ring's skin is check_wall's
         out.append(check_hollow_walls(surface))
+    out.append(check_narrow_holes(surface))
     return out + check_stones(metal, stones, expected.stones)
 
 
