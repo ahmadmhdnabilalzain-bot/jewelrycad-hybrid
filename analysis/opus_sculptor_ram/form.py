@@ -211,12 +211,12 @@ def ears(c):
         c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.0], [.4, 1.1, .9]), .6)
         c.add(c.strip(fillet, (0, 1, 0), [.5, .7, 1.0], [1.3, 1.3, 1.2], 2.6), .5)
     c.add(c.strip([(10.05, -3.2, -4.7), (10.0, -4.45, -4.35), (10.0, -5.6, -4.0)], (0, 0, 1), .65, .65), .6)     # the right neck's inner edge: one place in front photo and three-quarter
-    for px, z in (([(1036, 925), (1020, 941), (1004, 955), (988, 972)], -5.0), ([(1236, 908), (1226, 935), (1217, 965), (1207, 1000)], -7.0)):     # both edges of the right horn under the ear, as the front photo has them
+    for px, z in (([(1036, 925), (1020, 941), (1004, 955), (988, 972)], -5.0), ([(1233, 922), (1226, 942), (1217, 968), (1207, 1000)], -7.0)):     # both edges of the right horn under the ear, as the front photo has them
         p = place.on('F', px, 2, z)
         d = np.gradient(p, axis=0)
         side = np.stack([-d[:, 1], d[:, 0], d[:, 2] * 0], 1) / np.linalg.norm(d, axis=1, keepdims=True)
         side *= np.sign((side @ [1 if z > -6 else -1, 0, 0]).sum())
-        c.add(c.strip(p + side * np.array([.85, .85, .9, 1.1])[:, None], (0, 0, 1), [.6, .8, .75, .5], [.6, .8, .75, .5]), .8)
+        c.add(c.strip(p + side * np.array([.85, .85, .9, 1.35])[:, None], (0, 0, 1), [.5, .8, .75, .5], [.5, .8, .75, .5]), .8)
     for k, (v, row, rows, upper, lower) in EARS.items():
         line, half, deep = [], [], []
         for x, top, low, front, back in rows:
@@ -242,6 +242,10 @@ def ears(c):
         c.weld((12.9, -1.8, -7.4) if k == '+' else (-12.9, -1.8, -7.0), (2.2, 3.4, 1.6), 1.3, 1.3)          # and on up behind the ear, so that it ends nowhere on the bare horn
         c.iron((13., -2.4, -7.4) if k == '+' else (-13.2, -2.4, -5.8), 2.8, .4)
         c.iron((11.3, -5.7, -4.3) if k == '+' else (-11.4, -5.8, -4.3), 3., .45)
+        if k == '+':
+            for px, z in (((1003, 968), -5.), ((1216, 975), -7.)):       # no step where the neck's edges run out on the horn
+                c.iron(place.on('F', [px], 2, z)[0], 2.4, .6)
+            c.iron((13.2, -4.23, -7.26), 2.6, .5)
         c.bowl(CAM['F'], full('F', upper), full('F', lower), .85, .12)
         p, n, t = run(*at(c, 'F', LIP[k]), 40, 2)
         c.add(c.strip((p - n * .05)[::3], n[::3], np.interp(t[::3], [0, .2, .8, 1], [.12, .17, .17, .13]), np.interp(t[::3], [0, .2, .8, 1], [.1, .24, .24, .12])), .15)      # the bowl's inner end: a turned-over lip
@@ -339,7 +343,7 @@ def ring(c):
     def faces(y, z, inside):
         neck = 1 / (1 + np.exp(-(y - 12.1) / .5))
         web = 1 / (1 + np.exp(-(z + 7.4) / .7))              # thinner under the cobra
-        turn = .6 * np.clip(1 - inside / 1.1, 0, 1) ** 2 * (1 - web)             # the rim's edge is rounded over
+        turn = .7 * np.clip(1 - inside / 1.6, 0, 1) ** 2 * (1 - web)             # the rim's edge is rounded over
         back = 1.75 * np.clip(1 - inside / 4.2, 0, 1) ** 2 / (1 + np.exp((z + 9.5) / .8))       # on +x the rim leans in towards the back edge
         lo, hi = -2.8 + .9 * web + turn, .9 - .5 * web - np.maximum(turn, back)
         middle, half = (np.interp(y, [h[0] for h in HOOD], [h[k] for h in HOOD]) for k in (1, 2))
@@ -349,7 +353,7 @@ def ring(c):
         dip = .25 * neck * np.exp(-((behind - 1.9) / .8) ** 2) * np.clip((15.2 - y) / .8, 0, 1)      # the stem under the disc is hollowed at both sides
         lo, hi = lo + dip, hi - dip
         t = np.clip(1 - np.maximum(behind - sag - .15, 0) / (4.2 - 2. * neck), 0, 1) ** 1.8         # full width at the hood's edge, flowing back into the web
-        throat = .3 * np.clip(1 - behind / 1.1, 0, 1) ** 2 * np.clip((y - 12.2) / .7, 0, 1)        # round at the front of the neck
+        throat = .45 * np.clip(1 - behind / 1.3, 0, 1) ** 2 * np.clip((y - 12.2) / .7, 0, 1)        # round at the front of the neck
         throat = np.maximum(throat, half * (1 - np.sqrt(np.clip((behind + .02) / sag, 0, 1))))
         return lo + (middle - half - lo) * t + throat, hi + (middle + half - hi) * t - throat
     body = c.plate(FRONT + BACK, faces, .12)
@@ -360,7 +364,7 @@ def ring(c):
 
 def hole(c):
     a, b = np.array([-2.7, *HOLE[0]]), np.array([.8, *HOLE[1]])
-    c.cut(c.strip([a - (b - a), b + (b - a)], (0, 1, 0), HOLE[2], HOLE[2]), .45)
+    c.cut(c.strip([a - (b - a), b + (b - a)], (0, 1, 0), HOLE[2], HOLE[2]), .6)
 
 
 # the disc: an egg whose outline touches the sight lines of all four photos (checks/kit/egg_fit.py: miss .04 to .07 mm)
@@ -375,14 +379,16 @@ def cobra(c):
         k = np.r_[0:37:4, 39]
         c.add(c.strip((p + n * .02)[k], n[k], .2, [.02, .12, .2] + [.24] * 7 + [.12]), .12)
     # head: a blunt block over the throat, its flat underside running down into the hood
-    c.add(c.strip([(-.74, 16.02, -6.6), (-.74, 16.05, -7.8), (-.76, 15.75, -9.0), (-.78, 15.5, -9.8)], (0, 1, .1), [1.4, 1.65, 1.72, 1.5], [.72, .9, 1.1, 1.15], 2.6), .3)
-    c.add(c.egg((-.74, 16.18, -6.68), (1.45, .86, .9), (1, 0, 0), (0, 1, 0)), .9)                    # snout
+    c.add(c.strip([(-.74, 16.02, -6.6), (-.74, 16.05, -7.8), (-.76, 15.75, -9.0), (-.78, 15.5, -9.8)], (0, 1, .1), [1.22, 1.6, 1.72, 1.5], [.72, .9, 1.1, 1.15], 2.6), .3)
+    c.add(c.egg((-.7, 16.18, -6.68), (1.32, .86, .9), (1, 0, 0), (0, 1, 0)), .9)                    # snout
     # disc: seated on a short collar, a tight crease all round
     m, half, up = DISC
     c.add(c.strip([(-.76, 16.0, -8.9), (-.78, 16.45, -9.7)], (0, .85, .52), [1.5, 1.56], [1.15, 1.5], 2.), .9)
     c.add(c.egg((-.79, 17.13, -10.12), (1.8, 1.98, 1.98), (1, 0, 0), up), .03)       # both profiles hold it fuller towards the head than one egg is
     c.add(c.egg(m, half, (1, 0, 0), up), .4)
     c.weld((-.76, 14.7, -9.4), (2.2, 1.1, 1.5), .9)
+    for v, px, x in (('L', (1140, 212), .9), ('R', (247, 250), -2.4)):       # no box under the disc: the head's corners run into the stem
+        c.iron(place.on(v, [px], 0, x)[0], 1.9, .5)
     # eyes: a flat almond set into the side of the head, a ring cut in it, a bead in the ring
     for k, eye in ((1, (.88, 15.93, -8.36)), (-1, (-2.36, 15.89, -8.12))):
         eye, side = np.array(eye), np.array([k, 0, 0.])

@@ -34,11 +34,14 @@ nothing: take the nearest one and adjust its landmarks.
 ## Sculpting a head after several photos
 Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `form.py` the forms); proof, photo | before | after: `analysis/night/ram/before_after_1.jpg`, `before_after_2.jpg`.
 - An outline within .1 mm says nothing about planes. Look at the clay in the photo's own light (`checks/kit/stage.py`) with the photo's outline over it, close up, in every view.
-- Eye: a punched socket with a raised lip and a bead on its floor. Brow: a crease (the skin rolls under, meets a flat). Muzzle: a proud pad between two channels.
+- Eye: an almond grown into a thin lid, a cut only at its front corner; a bead on the floor of a punched socket reads as a loose egg. Brow: a crease, firm only to its corner. Muzzle: a proud pad between two channels.
+- A nose bridge must roll into the cheek. Rings through few points leave a ridge down its whole length: take the section's first four waves (`even` in `form.py`).
+- A flat facet between two guide lines: hold its direction from where they still lie apart (about .7 mm). Where they run together the direction spins and cuts a gash.
+- Prefer moving the form's own curve to cutting or evening it afterwards: a late cut, or bringing the skin to a line (`Clay.meet`), left creases far from the place meant.
 - A horn: trace its ridge and inner edge too, not the outer outlines alone, and fit all lines in all photos at once (`arms.py`). On a foreshortened arm the outline is not the section's own width.
 - Where two photos ask for more than an oval gives, the section is squarer: pare it with a flat.
 - A hole seen from two sides: fit its axis as well as its place. The ram's opening went from .18 to .03 mm.
-- Where two parts were soldered do not pile up blocks: let a ball roll round the joint and fill what it cannot reach (`Clay.weld`), then cut the bowls. End the fill behind something, never on bare skin.
+- Where two parts were soldered do not pile up blocks: let a ball roll round the joint and fill what it cannot reach (`Clay.weld`), then cut the bowls. A soft union must not lower the field far from the skin, or the ball fits nowhere and leaves a block. End the fill behind something, never on bare skin.
 - Smooth only the bare mass, before forms are laid on it.
 
 ## Before you judge it
