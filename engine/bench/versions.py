@@ -130,6 +130,13 @@ def _lightest(piece: Piece, field: lighten.Field) -> tuple:
         with patch.dict(lighten.RULES, SMOOTH_CAVITY):
             best = max(scoop(), best, key=lambda r: r.saved_frac)    # it too must pass, or the first answer stands
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
+        refused = best.checks.get('refused') or []
+        if (refused and all(w.endswith('takes out 0.0 %') for w in refused)      # not a refusal: there is no room
+                and not best.checks.get('rejected_castability') and not turned):
+            f = lighten.floors(o.karat, 'lightest')
+            return None, (f'nothing can come out: no metal here is deeper than the {f["wall"]:g} mm that stays under '
+                          f'the outer faces, the {f["rail"]:g} mm at the sides and a '
+                          f'{lighten.RULES["min_depth_lightest"]:g} mm channel behind them')
         rejected = list(best.checks.get('refused') or [])
         rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
                      if isinstance(r, dict) and 'strategy' in r]

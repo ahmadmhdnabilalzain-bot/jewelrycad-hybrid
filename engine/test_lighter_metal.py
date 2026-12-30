@@ -89,6 +89,12 @@ def test_a_scoop_the_printer_refuses_twice_gives_no_light_version():
     assert metal is None and "printer bar" in why and passes == [False, True], (why, passes)
 
 
+def test_a_band_with_no_room_is_told_so_not_that_nothing_safer_was_found():
+    metal, why = versions.lighter_metal(band(14.0, 1.7, 2.0))
+    assert metal is None and why.startswith("nothing can come out"), why
+    assert "0.6 mm" in why and "1 mm" in why, why
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
