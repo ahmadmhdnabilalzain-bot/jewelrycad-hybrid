@@ -325,17 +325,6 @@ decisions:
       - {at: 'bench.break_through:FILLS_MM', value: 0.2}
     supersedes: [AL001]
 
-  resin_pattern_metal:
-    question: How much metal does a resin pattern of 1 gram need in 18k?
-    when: metal is ordered from the weight of a printed pattern
-    for: [every]
-    page: 'agent/skills/weight.md'
-    answer: "About 13 to 14 g of 18k for 1 g of castable resin (alloy density 15.1-15.6 over resin 1.12-1.18, a sum), plus sprue and button. Weigh your resin and ask the caster"
-    grade: C
-    basis: "calculation; Formlabs forum (https://forum.formlabs.com/t/specific-gravity-of-cured-castable-v2-resin/9165); sum; resin density is a forum figure (search excerpt, page not opened), weigh your resin; no code holds it"
-    agrees: []
-    supersedes: [DQ-023]
-
   sprue_on_a_ring:
     question: How thick must the sprue be and where on a ring?
     when: a ring is sent to casting

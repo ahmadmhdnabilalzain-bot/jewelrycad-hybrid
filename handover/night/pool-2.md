@@ -7,10 +7,11 @@ The 3 % goal is **not claimed**: an independent reader counts it on new question
 ## Numbers
 - Open rows: 47 -> 28. The 28 need a person or our own test piece (`questions_for_people.md`).
 - 94 designer questions, written before the rows, first 4 lines of `ask` read by hand:
-  before 35 fit / 28 weak / 31 gap; after 74 / 20 / 0 (`pool-2_before.tsv`, `pool-2_after.tsv`).
+  before 35 fit / 28 weak / 31 gap; after 73 / 20 / 1 (`pool-2_before.tsv`, `pool-2_after.tsv`).
   One reader, who wrote questions and rows: an upper bound. Some "fit" answers honestly say "no published figure".
 - New rows: `knowledge/expert/design_vocabulary/designer_questions.csv` (51) and decision rows. Many are grade C
   from search excerpts, marked so in the note: open the page before raising a grade.
+- The 1 gap (#42, resin to metal) has its row at line 7 of `ask`.
 
 ## Contradictions
 Settled: gap between cast parts 0.3 (CONVENTIONS 7; 0.2 is only the engine's "surely fills"), 0.4 between crossing

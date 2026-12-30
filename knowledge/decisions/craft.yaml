@@ -101,7 +101,7 @@ decisions:
   cut_down_setting:
     question: What is a cut down setting?
     when: stones in a row or field have the metal cut away round them
-    for: [every]
+    for: [stones]
     page: 'agent/skills/stones.md'
     answer: "The metal round the stones is bright cut away so that only small beads or hooks hold them and the sides of the stones stay open. Ask the setter whether they cut it by hand"
     grade: C

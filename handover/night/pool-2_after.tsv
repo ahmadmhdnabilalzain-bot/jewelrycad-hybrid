@@ -41,7 +41,7 @@
 39	f	setting	how is a cluster of stones arranged around a centre
 40	f	setting	what is a cut down setting
 41	f	casting	how much does 18k gold shrink from wax to cast piece
-42	f	casting	how much metal does a resin pattern of 1 gram need in 18k
+42	b	casting	how much metal does a resin pattern of 1 gram need in 18k
 43	f	casting	how thick must the sprue be and where on a ring
 44	f	casting	what causes porosity and how does the design prevent it
 45	f	casting	what flask temperature for thin filigree
