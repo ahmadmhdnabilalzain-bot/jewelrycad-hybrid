@@ -5,15 +5,15 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 
 | severity | fixed | partly | open | waits for the founder | waits for the switch | all |
 |---|---|---|---|---|---|---|
-| P0 | 11 | 0 | 0 | 0 | 0 | 11 |
+| P0 | 10 | 1 | 0 | 0 | 0 | 11 |
 | P1 | 51 | 10 | 1 | 1 | 0 | 63 |
 | P2 | 68 | 1 | 2 | 1 | 2 | 74 |
 | P3 | 12 | 1 | 4 | 0 | 0 | 17 |
-| all | 142 | 12 | 7 | 2 | 2 | 165 |
+| all | 141 | 13 | 7 | 2 | 2 | 165 |
 
 | id | severity | status | commit | test | fails without the fix | owner branch | note |
 |---|---|---|---|---|---|---|---|
-| AG-01 | P0 | fixed | b7ea7b79 | test_jeweller.py | yes | claude/audit-01-agent |  |
+| AG-01 | P0 | partly | b7ea7b79 | test_jeweller.py | yes | claude/audit-01-agent | Re-test: a whole part removed is refused; relief removed or lowered inside the outline passes the outline check (only the element presence check remains). Needs a depth comparison proven on true lighter builds. Owner: findings |
 | CC-01 | P0 | fixed | 6af47999 | cad/test_quality.py, cad/test_shank_designs.py, cad/test_band_field.py | yes | claude/audit-05-cad-core |  |
 | CS-01 | P0 | fixed | 28087dc9 | bench/test_sign_off_complete.py test_a_hung_piece_with_no_ordered_size_is_not_signed_off | yes | claude/audit-04-castable |  |
 | CS-02 | P0 | fixed | 8e89bc2e | test_final_check.py test_a_hollow_with_no_way_out_for_a_2mm_probe | yes | claude/audit-04-castable |  |
