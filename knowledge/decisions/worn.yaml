@@ -100,3 +100,201 @@ decisions:
     basis: Ganoksin article on sprue system design, opened; the extra wax at the ends is one forum post; ask the caster
     agrees: []
     supersedes: []
+
+  bracelet_first:
+    question: "What is settled first for a bracelet ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a bracelet"
+    for: [bracelet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "In this order: the wrist measure and how close it is to sit; the form (chain, line, linked units, cuff, hinged or slip-on bangle); how it opens and what holds it if the clasp fails; solid or hollow and the weight the customer pays for; the back, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the findings and hang pages; ask the customer"
+    agrees: []
+    supersedes: []
+
+  clasp_choice:
+    question: "Which clasp suits which chain, bracelet, necklace or anklet?"
+    when: "choosing a toggle, hook, spring ring, lobster, box or screw clasp for a heavy curb chain, a tennis bracelet, pearls, an anklet or an older hand"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "By load and hand. A box clasp with safety for line bracelets and valuable pieces. A toggle holds only if the ring barely passes the bar and its jump ring, and on a loose piece it can slip out. A hook holds only under tension: on a loose bracelet or anklet it must snap tight, and is never made of thin annealed wire. The wearer must be able to work it; design it as part of the piece"
+    grade: A
+    basis: "Brepohl on chain and bracelet catches, printed on Ganoksin, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  box_clasp_sheet:
+    question: "How big is a box clasp, its tongue and its sheet?"
+    when: "making a box clasp with a sprung tongue"
+    for: [bracelet, necklace]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Textbook small clasp: the sprung tongue about 10 mm long and 6 mm wide from sheet 0.4 mm (24 gauge), the box from sheet about 0.5 mm. A bench jeweller's larger example: housing 10 x 15 mm from 0.7 mm sheet; on a heavy curb bracelet it is built into a link and a half"
+    grade: A
+    basis: "Brepohl (chain and bracelet catches) and Alan Revere (box clasp fabrication), both on Ganoksin, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  chain_strength:
+    question: "How thick must a chain be not to break, and how weak is a hollow chain?"
+    when: "a chain or thin link bracelet, necklace or anklet; a heavy pendant; thick gold chain hollow or solid; a very thin delicate piece is asked for"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)'
+    answer: "Measured: solid rope chain 1.8 mm across breaks near 6.8 kg, 3.4 mm over 27 kg, so twice the thickness is about four times the strength. Same size, hollow breaks near 2.3 kg against 13.6 to 15.9 solid; halving the weight loses more than half the strength. Under about 3 kg the chain is weak: say so, or refuse it for a heavy pendant"
+    grade: A
+    basis: "M Raykhtsum, chain strength and quality evaluation (Santa Fe Symposium), on Ganoksin, opened; the 3 kg line is our reading of it; no code holds it"
+    agrees: []
+    supersedes: []
+
+  clasp_solder_heat:
+    question: "May a lobster, spring ring or box clasp be soldered to the chain and pickled?"
+    when: "attaching or soldering a clasp or jump ring at the bench, finishing after solder"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Keep the heat off a lobster or spring ring: their steel springs soften, and they never go in the pickle. Box clasps and sister hooks may be pickled. The small attaching ring should give way before the chain does"
+    grade: B
+    basis: "Peter Rowe on Orchid (soldering clasps), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cuff_fit:
+    question: "How big is the opening of a cuff bracelet and how is it put on?"
+    when: "an open rigid cuff, the gap it needs to slide on"
+    for: [bracelet.cuff]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "Oval like the arm, the gap just wide enough to pass its thin inner side. Put on with the hand relaxed: one end between the two bones at the hand, then roll it on. It must not be squeezed shut and pulled open each time: the metal work hardens and breaks"
+    grade: B
+    basis: "Sam Patania on Orchid (fitting metal cuff bracelets), opened; the gap in mm is measured on the wearer; no code holds it"
+    agrees: []
+    supersedes: []
+
+  bracelet_weight_measured:
+    question: "How heavy is a gold bracelet, and how wide?"
+    when: "the grams or width of a gold or gem bracelet, a heavy man bracelet"
+    for: [bracelet]
+    page: 'agent/skills/weight.md'
+    answer: "Museum pieces: gold bracelets 12.8 g and 25.1 g (65 mm across); gem and gold line and link bracelets 182 to 216 mm long, 12 to 25 wide, 4 to 8 thick. No source for a limit of comfort: give the model's volume times the alloy's density and let the customer choose"
+    grade: A
+    basis: "V&A records with sizes opened (O1310018, O1310022, O141719, O147212, O153419, O1295157); no code holds it"
+    agrees: []
+    supersedes: []
+
+  charm_and_dangle_rings:
+    question: "How are charms, bells and dangles attached so they do not come off?"
+    when: "a charm bracelet or anklet with hanging charms or bells"
+    for: [bracelet.charm, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Every dangle on its own ring, soldered or laser closed; spread them so they do not wrap one another, and keep nothing sharp that catches cloth. A soldered ring holds until it is nearly worn through; an unsoldered one must be hard wire and thick"
+    grade: C
+    basis: "jump ring advice on Orchid and a charm maker page read as excerpts; ask the maker"
+    agrees: []
+    supersedes: []
+
+  chain_polish_safe:
+    question: "How is a chain or linked bracelet polished without the wheel catching it?"
+    when: "polishing a chain, necklace or bracelet after assembly"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Tumble it with steel shot. If it must go to the wheel: open the clasp, never polish a closed loop, back the chain on a strip of leather or a board with the loose end gathered and held, and move along in short sections. If the wheel takes it, let go"
+    grade: C
+    basis: "Orchid threads on polishing chain, opened (Mark Shneyer, Lee Epperson); shop practice, no standard read"
+    agrees: []
+    supersedes: []
+
+  necklace_first:
+    question: "What is settled first for a necklace ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a necklace or collar"
+    for: [necklace]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "In this order: where on the body the front must fall; the form (bought chain with a pendant, linked units, rows, rigid collar); the weight and whether it may flip or ride round; the clasp and its safety; the back and sides, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the hang and findings pages; ask the customer"
+    agrees: []
+    supersedes: []
+
+  necklace_length_names:
+    question: "What are choker, princess, matinee and opera, and where does each fall?"
+    when: "naming the standard size of a strand, at the throat, collarbone or bust"
+    for: [necklace]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "Choker 356 to 406 mm (14 to 16 in), close to the throat; princess 457 (18 in), over the collarbone; matinee 508 to 610 (20 to 24 in), at or above the bust; opera 711 to 813 (28 to 32 in), some makers to 889. The neck and build move where it falls: measure"
+    grade: B
+    basis: "Rio Grande pearl knotting sheet, Blue Nile and Stuller length guides (sizing_findings/other_sizes.csv); 457.2 is the engine default"
+    agrees: [{at: 'cad.necklaces:DEFAULT_LENGTH', value: 457.2}]
+    supersedes: []
+
+  pearl_knotting:
+    question: "Why and when are pearls knotted, and how is a pearl necklace cared for?"
+    when: "a strung pearl or bead necklace"
+    for: [necklace]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "Knot between the pearls: they do not rub one another and a broken string does not lose them all. Restring when the strand has stretched or worn. Keep chemicals and acids off pearls"
+    grade: A
+    basis: "GIA newsletter (June 2014), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  rigid_collar_stays:
+    question: "How is a rigid collar or neck ring made to sit without spinning?"
+    when: "a torque, neck ring or stiff collar that turns on the neck"
+    for: [necklace]
+    page: 'agent/skills/findings.md#Collar (rigid necklace, torque, neck ring)'
+    answer: "Fit it to the wearer. Forge flats or an oval to the body: where it rests on the collarbones (about 4 and 8 o'clock) and at the back of the neck; a plain round ring of round wire rotates"
+    grade: B
+    basis: "bench jewellers on Orchid (forged neck rings), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  clasp_stays_back:
+    question: "Why does the clasp slide to the front of a necklace?"
+    when: "the clasp walks round to the front when worn"
+    for: [necklace]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "A heavy clasp on a light chain walks to the front. Fit a smaller clasp or make the back run heavier; keep the centre of the front heavier than the back"
+    grade: C
+    basis: "our hang page (judgement); ask the wearer"
+    agrees: []
+    supersedes: []
+
+  anklet_first:
+    question: "What is settled first for an anklet ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of an anklet or payal"
+    for: [anklet]
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: "In this order: the ankle measure and how loose; chain or rigid; how it goes on (clasp, hinge or open); whether it has bells or drops, which catch on cloth and shoes; the weight; and whether it is worn in water or by a child"
+    grade: C
+    basis: "our order of asking, from the other pieces page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  anklet_measured_forms:
+    question: "What sizes and weights have rigid and traditional anklets?"
+    when: "a rigid or hinged anklet, a heavy traditional silver anklet, hollow tube or solid, a payal with bells"
+    for: [anklet]
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: "Museum pieces: rigid silver anklets mostly 85 to 125 mm across, child or slim 63; a hinged band 63 across and 33 high. Hollow silver ones run 111 to 453 g each, a solid brass one 1.25 kg. A chain with bells 280 long and 31 wide"
+    grade: A
+    basis: "V&A records opened (O79370, O67352, O119327, O119328, O119488, O119326, O142405, O144718, O117885); no code holds it"
+    agrees: []
+    supersedes: []
+
+  anklet_build:
+    question: "How is a payal or chain anklet built, and what must it not do?"
+    when: "a payal with links, bells and hook; where the motif sits; what is refused on an anklet"
+    for: [anklet]
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: "A linked chain closed by a hook or clasp, the bells hung on it afterwards, each on its own soldered ring; keep it low and rounded, because it meets shoes and hems. Refuse: an open hook on a loose chain, drops that reach the floor or the heel, sharp edges against the skin, small loose bells on a child's piece"
+    grade: C
+    basis: "construction from reference pages read as excerpts; the refusals are judgement; ask the wearer"
+    agrees: []
+    supersedes: []
+
+  nickel_against_skin:
+    question: "Which alloy is safe against sensitive skin or in water?"
+    when: "sensitive ears, nickel allergy, a piece that irritates the skin or is worn all the time"
+    for: [every]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "No nickel where metal meets skin for long, above all posts in a new piercing: choose palladium white gold, yellow or rose gold, or platinum, and ask the alloy supplier for its nickel release figure. The European limit is tested by EN 1811"
+    grade: C
+    basis: "REACH Annex XVII entry 27 read as search excerpts, the legal text not opened; ask the caster for the alloy"
+    agrees: []
+    supersedes: []

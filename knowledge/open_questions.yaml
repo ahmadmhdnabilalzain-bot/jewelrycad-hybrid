@@ -152,13 +152,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: link_must_not_turn
-  matters: does not fit
-  kind: necklace, bracelet
-  to_close: built and balanced on our own mesh, then worn once
-  times: 0
-  improvised: ''
-  status: open
 - row: clasp_safety
   matters: breaks
   kind: necklace, bracelet, brooch
@@ -427,6 +420,142 @@ questions:
   matters: looks
   kind: tie bar
   to_close: "a museum or maker record with sizes"
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_first
+  matters: looks
+  kind: "bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: charm_and_dangle_rings
+  matters: breaks
+  kind: "bracelet, anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_polish_safe
+  matters: breaks
+  kind: "chain"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_first
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_stays_back
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_first
+  matters: looks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_build
+  matters: breaks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: nickel_against_skin
+  matters: does not fit
+  kind: "every"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is a bracelet, necklace or anklet for a child or a baby?"
+  proposal: ''
+  matters: does not fit
+  kind: "child's piece"
+  to_close: "a children size chart from a maker, opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide may a rigid cuff or bangle be and still be comfortable?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest wire for an open link bracelet, necklace or anklet chain that will not break?"
+  proposal: ''
+  matters: breaks
+  kind: "chain"
+  to_close: "a maker chart of break load by wire"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which size of lobster clasp and jump ring fits a bracelet of a given width and weight?"
+  proposal: ''
+  matters: breaks
+  kind: "bracelet"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much does a gold chain weigh per centimetre by style and width?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a chain maker's catalogue"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is an extender chain on a necklace or bracelet?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a maker's page opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tennis necklace or riviere sized and graduated?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "designer files or a maker record"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are two necklaces layered so they do not tangle?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's advice"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are the small bells of an anklet made so that they ring?"
+  proposal: ''
+  matters: looks
+  kind: "anklet"
+  to_close: "a bell maker's page"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where does the clasp or hinge go so a bracelet suits a right handed wearer?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
   times: 0
   improvised: ''
   status: open

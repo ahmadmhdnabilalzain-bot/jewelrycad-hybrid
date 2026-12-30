@@ -14,13 +14,13 @@ decisions:
     supersedes: []
 
   link_must_not_turn:
-    question: How do I stop a necklace link or unit from turning over (flipping)?
-    when: a necklace or bracelet whose units have a face
+    question: How do I stop a necklace or bracelet unit from flipping, or the whole bracelet rolling its motif to the underside of the wrist?
+    when: units with a face, a bib or collar necklace that will not lie flat, a heavy top motif that rolls round the wrist
     for: [bracelet, necklace]
     page: 'agent/skills/hang.md#A link that must not turn over'
-    answer: "Joints above the unit's centre of mass and toward its back, the weight low and behind the face; two loops or a wide joint, not one round ring. Measure the joint height against the centre of mass on the mesh"
-    grade: C
-    basis: bench forum and plain statics; measure on the model
+    answer: "Weight low and behind the joints: joints above the centre of mass, toward the back. Join units with a hinge (one axis), not jump rings (three). A necklace needs necklace links: bracelet links hinge one way and face the ground. Hang end links from two points; put the chain ends at 10 and 2 o'clock, not 9 and 3. On a bracelet nothing stands below the settings and the box clasp is built in"
+    grade: B
+    basis: named bench jewellers on Orchid, opened (Elliot Nesterman on the flipping bracelet; Jo Haemer and Kelley Dragon on the necklace that will not lie flat) and plain statics; no code holds it
     agrees: []
     supersedes: []
 
@@ -29,9 +29,9 @@ decisions:
     when: every bracelet, necklace, watch band and brooch of value
     for: [bracelet, necklace, brooch, anklet]
     page: 'agent/skills/hang.md#Clasp and safety'
-    answer: "A bought or wrought clasp on a soldered ring; a piece of value gets a second catch (figure-8, safety lever or chain) that holds alone. A cast spring is never used, and no spring at all in 21k or 22k"
+    answer: "A bought or wrought clasp on a soldered ring; a piece of value gets a second catch (figure-8, safety lever or chain) that holds alone. The figure-8 snaps behind a ball on the tongue side: it shows the tongue is fully home and holds if the trigger is pressed. A cast spring is never used, and no spring at all in 21k or 22k"
     grade: C
-    basis: trade practice and findings.csv; ask the caster about a spring alloy
+    basis: trade practice and findings.csv; the figure-8 from Brepohl on Ganoksin, opened; ask the caster about a spring alloy
     agrees: []
     supersedes: []
 
@@ -281,15 +281,15 @@ decisions:
     supersedes: [bangle_gauge_range, bangle_oval_missoma_xss_minor, bangle_oval_missoma_sm_minor, bangle_indian_2_6_id, bangle_cartier_love_tight]
 
   bracelet_anklet_length:
-    question: How long is a bracelet or anklet?
-    when: a bracelet or anklet with no size given
+    question: How long is a bracelet or anklet for a man or a woman, and how much is added to the arm or ankle measure?
+    when: a bracelet or anklet with no length given, or working it out from the measured arm or ankle and its ease
     for: [bracelet, anklet]
     page: 'agent/skills/other_pieces.md'
-    answer: "Bracelet 165.1 to 190.5 mm as sold (6.5 to 7.5 in); anklet 241.3 to 254 mm, or ankle plus 12.7 to 25.4; ask the wearer to measure and say the assumption"
+    answer: "Bracelet: wrist plus 6.4 to 12.7 mm snug, 19 to 25 comfortable; tennis plus 0 to 12.7; charm plus 20, or 25 to 30 with many charms. As sold women 7 to 8.5 in (178 to 216), men 8 to 9 in (203 to 229). Anklet 241.3 to 254 mm, or ankle plus 12.7 to 25.4. Ask the wearer to measure and say the assumption"
     grade: C
-    basis: retail guides read as excerpts
+    basis: size guides of makers and retailers (sizing_findings), some read as excerpts; they differ; no sourced child length
     agrees: []
-    supersedes: [bracelet_std_lengths, anklet_rio_len, anklet_allow]
+    supersedes: [bracelet_std_lengths, anklet_rio_len, anklet_allow, bracelet_allow_snug, bracelet_allow_comfort, bracelet_allow_general, bracelet_tennis_allow, bracelet_charm_allow]
 
   line_link_pitch:
     question: What pitch has a stone line bracelet link?
