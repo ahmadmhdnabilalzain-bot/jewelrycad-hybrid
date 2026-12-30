@@ -359,3 +359,23 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: signet_head_size
+  matters: looks
+  improvised: ''
+  status: answered by signet_head_size
+  asked: "How wide and thick is a man's signet ring head?"
+- row: cut_down_setting
+  matters: looks
+  improvised: ''
+  status: answered by cut_down_setting
+  asked: "What is a cut down setting?"
+- row: resin_pattern_metal
+  matters: looks
+  improvised: ''
+  status: answered by resin_pattern_metal
+  asked: "How much metal does a resin pattern of 1 gram need in 18k?"
+- row: sprue_on_a_ring
+  matters: looks
+  improvised: ''
+  status: answered by sprue_on_a_ring
+  asked: "How thick must the sprue be and where on a ring?"

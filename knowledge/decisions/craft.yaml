@@ -86,3 +86,25 @@ decisions:
     basis: Canada's schedule and ASTM F2923, search results not opened; measure; no code holds it
     agrees: []
     supersedes: []
+
+  signet_head_size:
+    question: How wide and thick is a man's signet ring head?
+    when: a signet ring is designed
+    for: [ring]
+    page: 'knowledge/expert/design_vocabulary/designer_questions.csv'
+    answer: "About 12 mm wide and about 3 mm thick in the middle where the seal is cut (range 2.5 to 3.5); a seal is cut mirrored and about 1 mm deep when lasered. Better, measure a ring the customer likes, or ask the engraver"
+    grade: C
+    basis: "Ganoksin Orchid signet ring threads (https://orchid.ganoksin.com/); search excerpt, page not opened; ask the engraver for the depth of a hand-cut seal; no code holds it"
+    agrees: []
+    supersedes: [DQ-004]
+
+  cut_down_setting:
+    question: What is a cut down setting?
+    when: stones in a row or field have the metal cut away round them
+    for: [every]
+    page: 'agent/skills/stones.md'
+    answer: "The metal round the stones is bright cut away so that only small beads or hooks hold them and the sides of the stones stay open. Ask the setter whether they cut it by hand"
+    grade: C
+    basis: "trade glossaries (https://www.langantiques.com/university/); search excerpt, page not opened; no code holds it"
+    agrees: []
+    supersedes: [DQ-020]
