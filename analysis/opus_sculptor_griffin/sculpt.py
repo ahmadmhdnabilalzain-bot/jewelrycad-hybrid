@@ -8,6 +8,7 @@ from hulls import smin
 import mouth, compose
 from ground import true
 from drawn import lay_all
+from bodies import grow
 from carve import carve
 import forms
 def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
@@ -20,7 +21,10 @@ def parts(D, h):
         for s in 'RL': l, g, r = compose.ear(s, h, L); out |= {f'e{s}': g, f'e{s}_lo': l, f'e{s}_root': r}
         lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out)
     return dict(np.load(n))
-def body(D, G): F = lay_all(G, [forms.R, forms.L, forms.FACE]); return Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo)
+def body(D, G):
+    F = lay_all(G, [forms.R, forms.L, forms.FACE])
+    for v in 'RL': F = grow(F, G, v, forms.LOCKS[v])
+    return Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo)
 def whole(F, Q, h):
     f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(Q['crest'], h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
     soft = (.12+.7*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
