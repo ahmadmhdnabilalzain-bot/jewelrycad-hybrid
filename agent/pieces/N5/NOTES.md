@@ -13,7 +13,8 @@
 - Rings at the head: drawn wire 0.4 mm as on the photo, too thin to cast, so separate parts, each soldered into a groove in its post.
 - Every joint of foot or side rail with a post has a hollow fillet; `build_head` cuts through all 20 and refuses a sharp one.
 - Cast: the head, one body, 18k rose. Not cast: the two rings. Bought: the cable chain, two oval end links, a lobster clasp; length and clasp are the customer's to
-  say, 450 mm round is offered; `cad.necklaces` builds a whole necklace with its clasp to a length.
+  say, 450 mm round is offered. Tried at 420 mm: `cad.necklaces` refuses this head (no ring of its set passes round 0.4 mm drawn
+  rings); with its own cast eyes on the head it closes at 420.6 mm, but that is another head. So no file holds the full chain.
 - Stone: cubic zirconia unless the order says otherwise; set after casting (the claws are bent over it).
 - Light weight: posts bored behind the stone, slimmer ring and feet; nothing of it shows from the front.
 - Rebuild and sign: `python tools/sign_record.py sign N5=<photo>`; numbers are photo px at the top of build.py.

@@ -290,7 +290,7 @@ def build(photo=None, light: bool = False) -> Piece:
     order = checklist.Order('necklace', '18k', 'rose', design='N5', length_mm=round(2 * HALF, 2), chain_bought_mm=round(CHAIN_MM - wide, 1),
                             stone_counts={'head.prong_4': (1, 0)})
     remarks = (f'delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the '
-               f'clasp. Offered: {CHAIN_MM:g} mm round, lobster clasp. cad.necklaces builds a whole necklace, chain and clasp, to the length ordered',
+               f'clasp. Offered: {CHAIN_MM:g} mm round, lobster clasp. The bench cuts the bought chain to that length; the full chain and the clasp are in no file',
                f'NOT cast: the two rings at the head, oval, 18k rose drawn wire {EYE_WIRE:g} mm, {EYE_OUT + EYE_IN:g} x {EYE_H:g} mm outside; separate parts in the '
                f'3DM. Lay each in its groove in the post and solder it all round, before the stone is set',
                f'bought, not cast: 18k rose diamond-cut cable chain, wire {WIRE:g}, link {LINK_L:.2f} x {LINK_W:g} mm, {CUT:g} across the cut, in two equal lengths',

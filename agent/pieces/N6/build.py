@@ -23,7 +23,7 @@ import seats
 from bench import camera, checklist, claws, look, rods, solids, versions, wires
 from bench.piece import Piece, own_photo
 from bench.sizes import size
-from cad import heads
+from cad import heads, quality
 from final_check import ReadStones
 
 STONE = size('stone')
@@ -200,8 +200,12 @@ def build(photo, light: bool = False) -> Piece:
     posts = tuple((f'screw post {i}', post.copy().apply_translation(m)) for i, m in enumerate(move, 1))
     order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=size('body across') + GROW,
                             stone_counts={'head.basket': (2, 0)})
+    held = quality.stone_checks(seats.trimesh_to_manifold(drawn), stones)['rows']
+    bare, free = (max(r[k] for r in held) for k in ('max_gap_deg', 'hold_gap_deg'))
     remarks = (f'bought, not cast: 2 threaded ear posts {POST_D:g} mm, 18k white, {abs(POST_END - back(light)):.1f} mm showing, and 2 screw backs for them',
-               'solder each post all round in its button; burnish the creases where the rails meet the claws')
+               'solder each post all round in its button; burnish the creases where the rails meet the claws',
+               f'stone on its seat, measured on the model: the longest stretch round the stone without metal under it is {bare:.1f} degrees of the 360',
+               f'claws, measured on the model as set: the widest open stretch between two claws is {free:.1f} degrees of the 360 (safe up to {quality.STONE["hold_gap_deg"]:g})')
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], posts, poses=poses(),
                  as_set=drawn, remarks=remarks, built=(('head.basket', 2), ('gallery.rail', 4), ('finding.screw_back', 2)))
 
