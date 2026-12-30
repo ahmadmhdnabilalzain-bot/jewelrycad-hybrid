@@ -86,8 +86,9 @@ def join(D, h):
     say('crest and ears')
     f = true_to_outlines(Field(f, h, LO), D, 5, None, 1.).f; f = corners(f, LO, h); say('outlines')      # once more with crest and ears on, against the photos' whole outlines
     return f, L
-def finish(f, L, h, t=None, eyes=True):
-    """The closed skin f hollowed, eyes and mouth cut, neck torn open, bar set in."""
+def finish(f, L, h, t=None, eyes=True, walls=None):
+    """The closed skin f hollowed, eyes and mouth cut, neck torn open, bar set in.
+    walls: (wall, at the neck's edge) in mm for the casting: the hollow then keeps that TRUE distance from the outer skin everywhere, and the slit in the rim is left closed (it would fill)."""
     t = t or time.time(); say = lambda w: print(w, round(time.time()-t, 1), flush=True); at = (LO, h); F = Field(f.copy(), h, LO)
     # hollow: the inside follows the outside, calmer (seen from behind)
     G = grid(h); x = G[..., 0]; wall = WALL_FRONT+(WALL_BACK-WALL_FRONT)*np.clip((-x-9)/5, 0, 1)+.35*np.clip(x, 0, 1)*np.clip(-5-G[..., 1], 0, 1)
@@ -95,6 +96,7 @@ def finish(f, L, h, t=None, eyes=True):
     thick = np.interp(np.arctan2(G[..., 2]-ce[1], G[..., 1]-ce[0]).ravel(), t0[o], b[2][o]/mm, period=2*np.pi).reshape(x.shape); near = np.clip((-x-13)/2.5, 0, 1); wall = wall*(1-near)+np.maximum(thick, .24)*near
     o_, d = C['B'].rays(np.array(FOLD, float)); p = o_+d*((-16.8-o_[0])/d[0]); fold = np.exp(-((G[..., 1]-p[1])**2+(G[..., 2]-p[2])**2)/.55**2)*np.clip((-x-13.2)/2.5, 0, 1)      # the rim bent inward, metal and all
     F.f += (.45*fold).astype(np.float32); f = F.f.copy(); wall += .35*fold; inner = nd.gaussian_filter(F.f, .3/h)+wall
+    if walls: wall = walls[0]+(walls[1]-walls[0])*np.clip((-x-15.)/1.2, 0, 1); deep = nd.distance_transform_edt(f < 0, sampling=h).astype(np.float32)-.5*h; g = wall-deep; inner = np.maximum(g, nd.gaussian_filter(g, .3/h)+.02).astype(np.float32)
     l = LO+np.round((np.array([-4.4, -8., -7.5])-LO)/h)*h; X = grid(h, l, np.array([10.2, -1.5, 7.5])); mo, floor, hole, around, corner = mouth.opening(X, cone, smin, smax); ml = l; print('corners of the mouth', np.round(corner, 1).tolist())
     for c in corner: inner += 1.3*np.exp(-((G-c)**2).sum(-1)/1.9**2)          # the flesh of the mouth's corners is solid, as far as the front shows it
     # eyes (already drawn on the skin in forms.py when eyes=False)
@@ -114,7 +116,7 @@ def finish(f, L, h, t=None, eyes=True):
     f = smax(smax(f, -cut, .06), behind, .06)
     # the tear in the rim on the left: a slit from the edge forward
     p0 = np.array(meet(C, MARKS['rim tear L'])[0]); T = np.clip((x-(p0[0]-1))/2.1, 0, 1); r0 = p0[1:]-mid; r0 /= np.linalg.norm(r0); u, w = G[..., 1]-p0[1], G[..., 2]-p0[2]; d = np.abs(u*r0[1]-w*r0[0]+.4*T)-.24*(1-T)+.02
-    f = np.where(np.hypot(u, w) < 1.3, smax(f, -np.maximum(d, x-p0[0]-1.1), .05), f)
+    f = f if walls else np.where(np.hypot(u, w) < 1.3, smax(f, -np.maximum(d, x-p0[0]-1.1), .05), f)
     say('hollow')
     # the bar, bent up toward the head's right side; how far behind the rim it sits is a guess
     bx = -16.6; way = []
