@@ -24,16 +24,16 @@ def rings(s, L):
     mid = (I+K+T+O)/4; along = unit(np.gradient(mid, axis=0)); out = unit(np.cross(along, O-T)); out *= np.sign((out*((O+T)/2-(I+K)/2)).sum(1, keepdims=True))
     wide = unit(I-O); face = unit(np.cross(along, wide)); face *= np.sign((face*((I+O)/2-mid)).sum(1, keepdims=True)); w = np.linalg.norm(I-O, axis=1)[:, None]; a, ai = (np.minimum(np.array(q[s])[:, None], w*.3) for q in (RIM_O, RIM_I)); run = np.array([.25, .8, 1, 1, 1, .8, .3])[:, None]
     D1, D2 = T*.6+O*.4+out*DOME[s][0]*run, T*.2+O*.8+out*DOME[s][1]*run; G1 = O+wide*(a+.13*w)-face*FLOOR*run; G2 = I-wide*(ai+.12*w)-face*FLOOR*run; B1, B2 = O+wide*a+face*.06, I-wide*ai+face*.06
-    back = unit(np.cross(along, T-K)); back *= np.sign((back*((K+T)/2-(I+O)/2)).sum(1, keepdims=True)); b = back*np.array([.12, .4, .65, .7, .65, .5, .3])[:, None]; S1, S2 = K*.67+T*.33+b*.9, K*.33+T*.67+b*.9
+    back = unit(np.cross(along, T-K)); back *= np.sign((back*((K+T)/2-(I+O)/2)).sum(1, keepdims=True)); b = back*np.array([.12, .4, .65, .7, .65, .5, .3])[:, None]*(.45 if s == 'R' else 1.); S1, S2 = K*.67+T*.33+b*.9, K*.33+T*.67+b*.9
     R = np.stack([I, K, S1, S2, T, D1, D2, O, B1, G1, G2, B2], 1); c = R[:, :8].mean(1); ahead, behind = unit(c[0]-c[1]), unit(c[-1]-c[-2])
     cap = [c[0]+(R[0]-c[0])*k+ahead*d for k, d in ((.45, .3), (.78, .22), (.94, .1))]; sunk = c[-1]+(R[-1]-c[-1])*.6+behind*1.3+np.array([0, -.5, .9 if s == 'L' else -.9])
     return np.concatenate([cap, R, [sunk]])      # a round tip; behind, running into the neck
 def solid_ear(s, L, h, lo, hi):
     R = rings(s, L); c = R.mean(1); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t /= t[-1]; u = np.linspace(0, 1, 90); q = PchipInterpolator(t, R, axis=0)(u);     # smooth along the ear, straight between corners round it
     q = nd.gaussian_filter1d(q, 1.5, axis=0, mode='nearest'); n = 120; out = []
-    for r in q:      # even steps round it, then every edge rolled over; both rims stay firm
+    for n_, r in enumerate(q):      # even steps round it, then every edge rolled over; both rims stay firm
         p = np.r_[r, r[:1]]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; e = np.stack([np.interp(np.arange(n)/n*d[-1], d, p[:, k]) for k in range(3)], 1); step = d[-1]/n
-        soft, firm = (nd.gaussian_filter1d(e, k/step, axis=0, mode='wrap') for k in (ROUND, ROUND*.3)); g = np.maximum(np.exp(-(np.linalg.norm(e-r[0], axis=1)/.4)**2), np.exp(-(np.linalg.norm(e-r[7], axis=1)/.4)**2))[:, None]; out.append(soft*(1-g)+firm*g)
+        soft, firm = (nd.gaussian_filter1d(e, k/step, axis=0, mode='wrap') for k in (ROUND, ROUND*.3)); g = np.maximum(np.exp(-(np.linalg.norm(e-r[0], axis=1)/.4)**2), np.exp(-(np.linalg.norm(e-r[7], axis=1)/.4)**2))[:, None]*np.clip((n_-14)/14, 0, 1); out.append(soft*(1-g)+firm*g)
     q = np.array(out)
     a, b = np.meshgrid(np.arange(89), np.arange(n), indexing='ij'); c = (b+1) % n; g = lambda i, j: (i*n+j).ravel(); f = np.concatenate([np.stack([g(a, b), g(a+1, b), g(a+1, c)], 1), np.stack([g(a, b), g(a+1, c), g(a, c)], 1)]); v = q.reshape(-1, 3)
     for k, turn in ((0, 1), (89, -1)):      # both ends closed
