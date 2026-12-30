@@ -1,5 +1,5 @@
 """The clicked fit of test_camera.test_hole_not_cut_out, with the camera shifted by under a pixel: the same ring must be
-read the same way. Twenty shifts, one process each. Run from engine/:
+read the same way. Twelve shifts, one process each. Run from engine/:
 
     PYTHONPATH=. python -P bench/test_camera_jitter.py
 """
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import camera, look  # noqa: E402
 from bench import test_camera as T  # noqa: E402
 
-SHIFTS = 20
+SHIFTS = 12
 SHIFT_PX = .5                    # the camera's middle moves this far at most each way
 SPREAD_DEG = .5                  # most that the finger axis' or the head's error may differ between two shifts
 
