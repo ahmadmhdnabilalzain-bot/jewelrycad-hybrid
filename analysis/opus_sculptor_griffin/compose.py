@@ -83,7 +83,11 @@ def join(D, h):
         soft = (.15+2.2*np.clip((-4.5-(l[0]+np.arange(g.shape[0])*h))/3.5, 0, 1))[:, None, None]
         put(f, at, r, l, lambda a, b: smin(a, b, .7)); put(f, at, g, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     say('crest and ears')
-    f = true_to_outlines(Field(f, h, LO), D, 5, None, 1.).f; f = corners(f, LO, h); F = Field(f.copy(), h, LO); say('outlines')      # once more with crest and ears on, against the photos' whole outlines
+    f = true_to_outlines(Field(f, h, LO), D, 5, None, 1.).f; f = corners(f, LO, h); say('outlines')      # once more with crest and ears on, against the photos' whole outlines
+    return f, L
+def finish(f, L, h, t=None):
+    """The closed skin f hollowed, eyes and mouth cut, neck torn open, bar set in."""
+    t = t or time.time(); say = lambda w: print(w, round(time.time()-t, 1), flush=True); at = (LO, h); F = Field(f.copy(), h, LO)
     # hollow: the inside follows the outside, calmer (seen from behind)
     G = grid(h); x = G[..., 0]; wall = WALL_FRONT+(WALL_BACK-WALL_FRONT)*np.clip((-x-9)/5, 0, 1)+.35*np.clip(x, 0, 1)*np.clip(-5-G[..., 1], 0, 1)
     b, mm = np.array(RIM, float).T, C['B'].px_mm; o_, d = C['B'].rays(b[:2].T); b3 = o_+d*((-16.5-o_[0])/d[:, 0])[:, None]; ce = b3[:, 1:].mean(0); t0 = np.arctan2(b3[:, 2]-ce[1], b3[:, 1]-ce[0]); o = np.argsort(t0)      # the rim's thickness as the back photo shows it, place by place
@@ -122,6 +126,6 @@ def largest(F):
     l, n = nd.label(f >= 0); z = np.bincount(l.ravel())[1:]; shut = (f >= 0) & (l != 1+z.argmax()); print('air shut in, cells', int(shut.sum()), 'at', (F.lo+np.argwhere(shut).mean(0)*F.step).round(1).tolist() if shut.any() else ''); assert shut.sum()*F.step**3 < 2., 'a real hollow is shut in'; f[shut] = -.5*F.step
     return Field(np.where(np.abs(f) < 1e-4, 1e-4, f).astype(np.float32), F.step, F.lo)      # no value at zero: it makes slivers in the skin
 if __name__ == '__main__':
-    D = sys.argv[1]; head, bar = (largest(b) for b in join(D, float(sys.argv[2]) if len(sys.argv) > 2 else .125)); F = Field(np.minimum(head.f, bar.f), head.step, head.lo)
+    D = sys.argv[1]; h = float(sys.argv[2]) if len(sys.argv) > 2 else .125; f, L = join(D, h); np.savez(f'{D}/outer.npz', f=f, step=h, lo=LO); head, bar = (largest(b) for b in finish(f, L, h)); F = Field(np.minimum(head.f, bar.f), head.step, head.lo)
     for n, b in dict(head=head, bar=bar, clay=F).items(): np.savez(f'{D}/{n}.npz', f=b.f, step=b.step, lo=b.lo)      # clay = both together, for the pictures
     from look1 import four; four(F, .5).save(f'{D}/look.jpg')

@@ -1,0 +1,33 @@
+"""The head sculpted: every form drawn once on a plain ground, then joined.   sculpt.py <work with ground.npz> [name] [only: body|all]
+Bodies: the head's mass, the crest, two ears; each is a ground of its own (parts.npz, kept), each gets its drawn forms (forms.py); then they are joined, hollowed, opened (compose.finish)."""
+import sys, time, os, numpy as np
+from concurrent.futures import ThreadPoolExecutor
+from core import *
+from places import lines
+from hulls import smin
+import mouth, compose
+from ground import true
+from drawn import lay_all
+import forms
+def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
+def keep(n, F): np.savez(n, f=F.f.astype(np.float32), step=F.step, lo=F.lo)
+def parts(D, h):
+    """Ears and crest as plain bodies, once."""
+    n = f'{D}/parts_{h}.npz'
+    if not os.path.exists(n):
+        L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}; out = {}
+        for s in 'RL': l, g, r = compose.ear(s, h, L); out |= {f'e{s}': g, f'e{s}_lo': l, f'e{s}_root': r}
+        lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out)
+    return dict(np.load(n))
+def body(D, G): F = lay_all(G, [forms.R, forms.L, forms.FACE]); return Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo)
+def whole(F, Q, h):
+    f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(Q['crest'], h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
+    soft = (.12+.7*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
+    for s in 'RL':
+        l = Q[f'e{s}_lo']; g = Field(Q[f'e{s}'], h, l); g = lay_all(g, forms.EARS[s]) if forms.EARS[s] else g
+        soft = (.15+2.2*np.clip((-4.5-(l[0]+np.arange(g.f.shape[0])*h))/3.5, 0, 1))[:, None, None]
+        compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
+    return Field(f, h, LO)
+if __name__ == '__main__':
+    D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step
+    F = whole(body(D, G), parts(D, h), h); keep(f'{D}/{name}.npz', F); print('sculpted', round(time.time()-t, 1))
