@@ -25,7 +25,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, machines, nicks, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, machines, nicks, setter, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -410,6 +410,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
+    shut, before_solder = setter.problems(sent, stones, as_set)    # can a setter's tool get in, on the last mesh
+    failing += [f'setter: {line}' for line in shut]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)
@@ -433,6 +435,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
+    notes += [f'setter: {line}' for line in before_solder]
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
     if elements:
         notes += standard.sign_off_lines(metal, elements)

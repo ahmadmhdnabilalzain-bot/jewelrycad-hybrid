@@ -1,0 +1,109 @@
+"""A setter has to get the stone into its seat and a tool to every claw or bead.
+
+    PYTHONPATH=. uv run --no-sync python bench/test_setter.py        # from engine/, no pytest
+"""
+from __future__ import annotations
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+import export
+import seats
+from bench import setter
+
+D = 1.6
+TOP = 0.0                   # the girdle's height; the plate's face is level with it
+
+
+def _stone(x=0.0, **extra):
+    return export.Stone('round', (D,), (x, 0.0, TOP), setting='pave', extra=dict(extra))
+
+
+def _bead(x, y, r=0.22, z=TOP + 0.2):
+    return m3d.Manifold.sphere(r, 48).translate((x, y, z))
+
+
+def _plate(xs, beads=True):
+    """A plain band face with one pocket per stone and four beads over each stone's girdle."""
+    body = m3d.Manifold.cube((2.6 * len(xs) + 1.0, 3.6, 1.6), True).translate((float(np.mean(xs)), 0, TOP - 0.8))
+    for x in xs:
+        body -= m3d.Manifold.cylinder(1.2, 0.3 * D, 0.5 * D, 64).translate((x, 0, TOP - 1.2 + 0.03))
+    if beads:
+        for x in xs:
+            for a in (45, 135, 225, 315):
+                c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+                body += _bead(x + 0.5 * D * c, 0.5 * D * s)
+    return body
+
+
+def _mesh(man) -> trimesh.Trimesh:
+    return seats.manifold_to_trimesh(man)
+
+
+def _roof(z, half_x=3.0, half_y=2.5, x=0.0):
+    """A flat part over the stones, carried by one post behind them (a flower's petals over a band)."""
+    roof = m3d.Manifold.cube((2 * half_x, 2 * half_y, 0.5), True).translate((x, 0, z))
+    post = m3d.Manifold.cube((2 * half_x, 0.4, z), True).translate((x, half_y - 0.2, TOP + z / 2))
+    return roof + post
+
+
+def test_an_open_row_is_reached():
+    xs = (0.0, 2.0, 4.0)
+    failing, notes = setter.problems(_mesh(_plate(xs)), [_stone(x) for x in xs])
+    assert not failing and not notes, (failing, notes)
+
+
+def test_a_stone_under_a_low_roof_cannot_go_in():
+    """The middle stone of three stands under a part 0.9 over its girdle: neither it nor its beads can be got at."""
+    xs = (-4.0, 0.0, 4.0)
+    metal = _plate(xs) + _roof(1.4, half_x=2.2, half_y=2.6)
+    failing, notes = setter.problems(_mesh(metal), [_stone(x) for x in xs])
+    assert any(f.startswith('stone 1 ') and 'cannot be got into its seat' in f for f in failing), failing
+    assert any(f.startswith('stone 1 ') and 'reaches' in f for f in failing), failing
+    assert not any(f.startswith(('stone 0 ', 'stone 2 ')) for f in failing), failing
+
+
+def test_one_bead_out_of_reach():
+    """A lug lies close over one bead only: that bead cannot be formed, the other three can."""
+    lug = (m3d.Manifold.cube((0.9, 0.9, 0.45), True).translate((0.5 * D * 0.707 + 0.12, 0.5 * D * 0.707 + 0.12, 0.66))
+           + m3d.Manifold.cube((0.4, 2.0, 0.45), True).translate((1.15, 1.4, 0.72))
+           + m3d.Manifold.cube((0.4, 0.4, 1.0), True).translate((1.15, 2.1, 0.3))
+           + m3d.Manifold.cube((0.4, 0.7, 0.4), True).translate((1.15, 1.85, -0.1)))
+    failing, _ = setter.problems(_mesh(_plate((0.0,)) + lug), [_stone()])
+    assert len(failing) == 1 and '1 of 4' in failing[0], failing
+
+
+def test_set_before_the_part_is_soldered_on_is_said_not_refused():
+    metal = _mesh(_plate((0.0,)) + _roof(1.4, half_x=2.2, half_y=2.6))
+    failing, notes = setter.problems(metal, [_stone(set_before='the flower')])
+    assert not failing, failing
+    assert any('before the flower is soldered on' in n for n in notes), notes
+
+
+def test_a_stone_cast_in_place_needs_no_setter():
+    metal = _mesh(_plate((0.0,)) + _roof(1.4, half_x=2.2, half_y=2.6))
+    assert setter.problems(metal, [_stone(cast_in_place=True)]) == ([], [])
+
+
+def test_claws_cast_open_are_formed_on_the_set_form():
+    """The stone's way in is read on the metal as cast, the tool's way on the metal with the claws pushed over."""
+    cast = _mesh(_plate((0.0,), beads=False))
+    as_set = _mesh(_plate((0.0,)))
+    assert setter.problems(cast, [_stone()], as_set) == ([], [])
+
+
+def test_the_librarys_own_settings_pass():
+    """The claw head, the collet and the pave seat as the part library cuts them, small to large."""
+    from bench import test_gem_fit
+    for d in test_gem_fit.SIZES:
+        for kind, (metal, stone) in test_gem_fit._built(d).items():
+            got = setter.problems(_mesh(metal), [stone])
+            assert got == ([], []), (d, kind, got)
+
+
+if __name__ == '__main__':
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            fn()
+            print('ok', name)
