@@ -28,3 +28,12 @@
   proof: outline overlap in the first view 0.88 with the shadow counted, 0.94 without it, on one and the same build
   element: relief.repousse_style
   piece: met446732
+- what: two readers called the sculpted heads bars and lumps laid on a ball, though every form stood at its place
+  seen: hard joints round each fold, a muzzle in steps, a seam on the wrist side
+  cause: each fold was a body of its own (a swept bar or an ellipsoid) joined to the head by a union
+  cure: >-
+    unroll the head's skin to a map in mm, lay the photos on it, trace each form as a closed outline, swell each outline like a skin
+    under pressure (solve Poisson inside it), join with a soft maximum and move the skin once by the sum
+  proof: sheet.jpg against the commit before; the folds cross the seam unbroken; readers have not graded it yet
+  element: relief.repousse_style
+  piece: met446732

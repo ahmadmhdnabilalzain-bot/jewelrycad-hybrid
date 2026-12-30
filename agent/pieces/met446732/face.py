@@ -1,7 +1,7 @@
 """The beast's head of the met446732 kada as one relief over its rough form.
 
 The head's skin is unrolled: x mm from the collar to the muzzle along the head's axis, h mm round it from the middle of the face
-(h = 0) to the middle of the wrist side (h = HALF). Both museum views were laid on that map (`unrolled` below draws it): view 2
+(h = 0) to the middle of the wrist side (h = HALF). Both museum views were laid on that map (unroll.py draws it): view 2
 shows one half, view 1 the other, and their folds lie on each other. Every form is one closed outline read there; it swells from
 its outline like a skin under pressure, so its edge is where the photo has it and its crown follows its own width. Where forms
 meet the higher one wins and the valley between is soft. The cuts come last.
