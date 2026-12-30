@@ -42,7 +42,7 @@ def check(piece: Piece, standard: Path, lighter: Path) -> dict:
     """What each view sees gone in the lighter file; `shows` empty: nothing."""
     was, now = (replace(piece, metal=trimesh.load(f)) for f in (standard, lighter))
     return {'design': piece.order.design, 'depth_mm': shown_loss.DEPTH_MM, 'area_mm2': shown_loss.AREA_MM2,
-            'views': ['photo'] * (piece.camera is not None) + list(shown_loss.views(piece.order)),
+            'views': shown_loss.judged(piece),
             'shows': [loss.report() for loss in shown_loss.find(was, now)]}
 
 

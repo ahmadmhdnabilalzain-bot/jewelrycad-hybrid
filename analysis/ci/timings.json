@@ -1,7 +1,7 @@
 {
  "about": "Seconds of each test file (GitHub runs 40343800446 and 40321550416 on 4 cores; newer files on a busy session machine, divided by how much slower it ran the files known from GitHub). tools/ci_shards.py balances the CI jobs with them; a file without a number counts as 120 s.",
  "seconds": {
-  "engine/bench/test_shown_loss.py": 253,
+  "engine/bench/test_shown_loss.py": 463,
   "tools/test_check_lighter.py": 5,
   "agent/pieces/rehearsal_r4/test_closure.py": 38,
   "engine/bench/test_break_through.py": 100,

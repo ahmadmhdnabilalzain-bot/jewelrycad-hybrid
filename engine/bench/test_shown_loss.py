@@ -2,6 +2,8 @@
 open head stays shut, a plain ring gives up what it gave before, and each kind of piece is looked at from its own sides)."""
 import json
 import sys
+import tempfile
+import tracemalloc
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -12,6 +14,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export  # noqa: E402
 import lighten  # noqa: E402
+import seats  # noqa: E402
 from bench import shown_loss, versions  # noqa: E402
 from bench.camera import facing  # noqa: E402
 from bench.checklist import Order  # noqa: E402
@@ -28,7 +31,7 @@ def photo(tilt=(0.0, 0.0)):
 
 
 def rod(start, end, radius: float) -> trimesh.Trimesh:
-    return trimesh.creation.cylinder(radius, segment=(start, end), sections=64)
+    return trimesh.creation.cylinder(radius, segment=(start, end), sections=128)
 
 
 def box(size, at) -> trimesh.Trimesh:
@@ -180,10 +183,154 @@ def test_a_posed_pair_is_looked_at_as_photographed_and_named_as_delivered():
     assert np.allclose(loss.points.mean(0), (10, -3, 0), atol=.05), loss.points.mean(0)
 
 
-def test_a_builders_lighter_piece_that_shows_is_refused(tmp_path=Path('/nonexistent')):
+def test_a_builders_lighter_piece_that_shows_is_refused_and_an_old_one_goes():
     piece, thinner = (Piece(band(BORE, r, 4.0), [], RING, photo(), []) for r in (10.5, 10.2))
-    rep, reason = versions.lightweight(piece, {'castable': True}, tmp_path, lighter=thinner)
-    assert rep is None and 'shows that metal is gone' in reason and '+Z' in reason, reason
+    for signed in (True, False):                                     # refused for what shows; before any look
+        with tempfile.TemporaryDirectory() as out:
+            old = Path(out) / 'lightweight' / 'old.stl'
+            old.parent.mkdir()
+            old.write_text('an earlier run')
+            rep, reason = versions.lightweight(piece, {'castable': signed}, out, lighter=thinner)
+            assert rep is None and not old.parent.exists(), 'a refused version still lies there to be delivered'
+        assert not signed or ('shows that metal is gone' in reason and '+Z' in reason), reason
+
+
+def measured(standard: Piece, metal) -> dict[str, float]:
+    return {loss.view: loss.area_mm2 for loss in shown_loss.find(standard, replace(standard, metal=metal))}
+
+
+def block(size=(16, 16, 4), **more) -> Piece:
+    return Piece(box(size, (0, 0, size[2] / 2)), [], PENDANT, photo(), [], **more)
+
+
+def test_the_limits_are_where_the_text_says():
+    """A flat front cut 0.05 deep passes and 0.08 does not; a spot of 0.08 mm2 passes and one of 0.14 does not."""
+    piece = block()
+    def spot(radius, deep):
+        return measured(piece, cut(piece.metal, rod((3, 3, 4 - deep), (3, 3, 5), radius)))
+    assert spot(1.0, .05) == {}
+    assert np.isclose(spot(1.0, .08)['+Z'], np.pi, rtol=.05)
+    assert spot(.16, .5) == {} and set(spot(.21, .5)) == {'photo', '+Z'}
+
+
+def test_a_step_is_measured_square_to_the_skin():
+    """A roof of 60 degrees that went back 0.05 mm lies 0.10 further off along the ray: still no loss; 0.08 is one."""
+    turn = trimesh.transformations.rotation_matrix(np.radians(60), (0, 1, 0))
+    def roof(back):
+        return cut(box((16, 16, 8), (0, 0, 0)), box((60, 14, 20), (0, 0, 10 - back)).apply_transform(turn))
+    piece = Piece(roof(0.0), [], PENDANT, None, [])
+    assert '+Z' not in measured(piece, roof(.05)) and '+Z' in measured(piece, roof(.08))
+
+
+def test_the_photos_own_pixels_do_not_change_what_is_seen():
+    piece = block()
+    hollow = cut(piece.metal, rod((3, 3, 3), (3, 3, 5), .5))
+    for mm_per_px in (.02, .05, .3):
+        size = round(20 / mm_per_px)
+        seen = measured(replace(piece, camera=facing((size, size), mm_per_px, (size / 2, size / 2))), hollow)
+        assert np.isclose(seen['photo'], np.pi / 4, rtol=.05), (mm_per_px, seen)
+
+
+def test_an_edge_that_moved_over_by_a_ray_is_no_loss():
+    piece = block()
+    for at in (0, .013, .031):                                       # wherever the edge falls between two rays
+        assert measured(piece, cut(piece.metal, box((1, 20, 20), (-8.5 + .045 + at / 100, 0, 0)))) == {}
+        assert measured(piece, cut(piece.metal, box((.045, 20, 20), (at, 0, 4)))) == {}, 'a hairline in the skin'
+        assert '+Z' in measured(piece, cut(piece.metal, box((.14, 12, 1), (at, 0, 4)))), 'a slit one can see'
+    assert '+Z' in measured(piece, cut(piece.metal, box((1, 20, 20), (-8.35, 0, 0))))
+
+
+def test_what_goes_behind_a_fine_grille_adds_up():
+    """Holes of 0.3 mm, each under the limit by itself, over a floor that is taken away; slits, wherever the rays fall."""
+    solid, below = box((16, 16, 4), (0, 0, 2)), box((13, 13, 6), (0, 0, 0))
+    steps = np.arange(-6, 6.01, .5)
+    holes = [box((.3, .3, 2), (x, y, 4)) for x in steps for y in steps]
+    grille = Piece(cut(solid, *holes), [], PENDANT, photo(), [])
+    (seen,) = [x for x in shown_loss.find(grille, replace(grille, metal=cut(grille.metal, below))) if x.view == '+Z']
+    assert seen.patches == 1 and np.isclose(seen.area_mm2, len(holes) * .09, rtol=.05), seen.report()
+    for at in (0, .013, .027, .041):
+        slit = Piece(cut(solid, *[box((.14, 12, 2), (x + at, 0, 4)) for x in steps]), [], PENDANT, None, [])
+        area = measured(slit, cut(slit.metal, below))['+Z']
+        assert np.isclose(area, len(steps) * .14 * 12, rtol=.4), (at, area)
+    narrow = Piece(cut(solid, *[box((.08, 12, 2), (x, 0, 4)) for x in steps + .02]), [], PENDANT, None, [])
+    assert measured(narrow, cut(narrow.metal, below))['+Z'] > 12, 'a floor lost behind slits one ray wide'
+    alone = Piece(cut(solid, *[box((.3, .3, 2), (x, 0, 4)) for x in (-4, 0, 4)]), [], PENDANT, None, [])
+    assert measured(alone, cut(alone.metal, below)) == {}, 'three far holes are not one patch'
+
+
+def test_each_earring_of_a_pair_is_looked_at_alone():
+    """The side that faces the other earring in the file is seen on the ear; between linked castings it stays hidden."""
+    one = box((10, 14, 5), (0, 0, 2.5))
+    pair = trimesh.util.concatenate([one.copy().apply_translation((x, 0, 0)) for x in (-10, 10)])
+    lighter = cut(pair, box((3, 8, 3), (-5, 0, 2.5)), box((3, 8, 3), (5, 0, 2.5)))
+    piece = Piece(pair, [], Order('earrings', bodies=2), photo(), [])
+    seen = measured(piece, lighter)
+    assert set(seen) == {'-X', '+X'} and np.allclose(list(seen.values()), 24, rtol=.03), seen
+    pin = ('pin', rod((-6, 0, 2.5), (6, 0, 2.5), .5))
+    linked = replace(piece, order=Order('bracelet', bodies=2), findings=(pin,))
+    assert measured(linked, lighter) == {}
+    own = tuple(('enamel_blue', box((.2, 8.4, 3.4), (x, 0, 2.5))) for x in (-4.9, 4.9))
+    assert measured(replace(piece, fills=own), lighter) == {}, 'each keeps its own enamel'
+
+
+def test_the_wrist_leaves_flat_walls_free():
+    """A square bangle's walls are nearest in their middle, where they have no corner."""
+    square = cut(box((56, 8, 56), (0, 0, 0)), box((50, 12, 50), (0, 0, 0)))
+    for order in (BANGLE, RING):
+        piece = Piece(square, [], order, None, [])
+        (wrist,) = shown_loss._finger(piece)
+        assert (seats.trimesh_to_manifold(wrist) ^ seats.trimesh_to_manifold(square)).volume() == 0
+        assert np.isclose(measured(piece, cut(square, box((4, 4, 10), (28, 0, 0))))['+X'], 40, rtol=.03)
+    across = join(square, rod((-27, 0, 0), (27, 0, 0), 1))
+    assert shown_loss._room(across, np.zeros(3), np.array([0, 1.0, 0])) == 0
+
+
+def test_metal_that_gave_way_to_enamel_is_gone():
+    piece = block()
+    enamel = (('enamel_blue', box((6, 6, 1), (0, 0, 3.5))),)
+    pit = cut(piece.metal, box((6, 6, 2), (0, 0, 4)))
+    lost = shown_loss.find(piece, replace(piece, metal=pit, fills=enamel))
+    assert {x.view for x in lost} == {'photo', '+Z'} and np.allclose([x.area_mm2 for x in lost], 36, rtol=.03)
+    assert shown_loss.find(replace(piece, metal=pit, fills=enamel), replace(piece, metal=pit, fills=enamel)) == []
+    flush = replace(piece, metal=box((16, 16, 4.0002), (0, 0, 2.0001)), fills=enamel)          # rounding decides which is nearer
+    assert measured(flush, box((16, 16, 3.9998), (0, 0, 1.9999))) == {}
+
+
+def test_many_stones_take_no_more_memory_than_few():
+    def peak(count):
+        pearls = [export.Stone('round', (2,), (x, 0, 5), material='pearl') for x in np.linspace(-14, 14, count)]
+        piece = replace(block((30, 30, 4)), stones=pearls, camera=None)
+        tracemalloc.start()
+        try:
+            shown_loss.find(piece, piece)
+            return tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+    assert peak(14) < 1.3 * peak(2)
+
+
+def test_the_report_says_which_views_were_judged():
+    piece = block()
+    assert shown_loss.judged(piece) == {'judged': ['photo', '+Z', '-X', '+X', '-Y', '+Y'], 'not_judged': []}
+    blind = shown_loss.judged(replace(piece, camera=None))
+    assert 'photo' not in blind['judged'] and 'photo' in blind['not_judged'][0]
+
+
+def test_what_shows_is_kept_and_the_rest_signed_through_the_real_sign_off():
+    towards = np.array([np.sin(np.pi / 4), 0, np.cos(np.pi / 4)])
+    piece = Piece(cut(headed(), rod(5 * towards, 20 * towards, 1.6)), [], RING, photo((0.0, -45.0)), [])
+    pitch, lighten.RULES['pitch'] = lighten.RULES['pitch'], .2       # castability, printer bar and files are the real ones
+    try:
+        with tempfile.TemporaryDirectory() as out:
+            rep = versions.two_versions(piece, out)
+            written = json.loads((Path(out) / 'versions.json').read_text())
+            light = trimesh.load(next((Path(out) / 'lightweight').glob('*.stl')))
+    finally:
+        lighten.RULES['pitch'] = pitch
+    assert rep['lightweight'], rep['lightweight_reason'] or rep['standard']['failing']
+    assert written['lightweight']['castable'] and written['lightweight']['lightening']['kept_visible'][0][0]['view'] == 'photo'
+    assert written['lightweight_views']['judged'][0] == 'photo'
+    assert light.volume < (1 - versions.MIN_SAVING) * piece.metal.volume and not seen_by(piece, light)
 
 
 def test_what_cannot_be_kept_ends_with_the_reason():
