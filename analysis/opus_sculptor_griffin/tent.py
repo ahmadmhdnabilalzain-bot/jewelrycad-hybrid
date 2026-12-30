@@ -21,11 +21,11 @@ LINES = dict(
  crown=[(-6.18,9.8,.48),TL,TR,(-6.22,9.78,-.06),(-6.18,9.8,.48)], front_r=[TL,(-4.9,9.85,.74),(-4.25,9.42,.78),NL], front_l=[TR,(-5.,9.92,-.24),(-4.35,9.45,-.34),NR], nose=[NL,(-3.68,9.08,.2),NR],
  under=[(-3.6,8.15,1.02),(-3.45,8.0,.75),(-3.38,7.95,.1),(-3.45,7.95,-.55),(-3.6,7.75,-1.05),(-3.85,7.45,-1.6)],      # the rounded valley under the nose
  lobe=[(-3.1,7.72,.98),(-2.85,7.98,.74),(-2.62,8.04,.1),(-2.72,7.86,-.75),(-3.05,7.6,-1.4),(-3.5,7.3,-1.85)],
- lip=[(-2.0,7.12,.82),(-1.62,6.95,.55),(-1.42,6.62,-.1),(-1.42,6.38,-.8),(-1.58,6.08,-1.65),(-2.0,5.8,-2.45)],      # the slanting break at the foot
+ lip=[(-1.95,7.14,.82),(-1.53,7.0,.55),(-1.36,6.68,-.1),(-1.36,6.44,-.8),(-1.52,6.14,-1.65),(-1.95,5.86,-2.45)],      # the slanting break at the foot
  post=[(-3.1,7.72,.98),(-2.1,7.1,.82),(-2.02,6.4,1.),(-1.95,5.8,1.12),(-1.9,5.4,1.2)],
  wall=[(-5.6,8.6,1.02),(-4.4,8.2,1.1),(-3.6,8.15,1.02)], wall2=[(-5.3,7.2,1.36),(-4.,6.9,1.3),(-2.9,6.5,1.24)],
  side=[TR,(-5.2,9.3,-.52),(-5.05,8.72,-1.05),(-4.95,8.25,-1.48),(-4.7,7.6,-1.88),(-4.75,6.8,-2.1),(-4.85,5.9,-2.65)],
- toe=[(-1.9,5.3,.86),(-1.52,5.2,.55),(-1.34,5.1,-.1),(-1.34,5.,-.8),(-1.5,4.9,-1.65),(-1.92,4.8,-2.45)])
+ toe=[(-1.86,5.3,.86),(-1.44,5.2,.55),(-1.26,5.1,-.1),(-1.26,5.,-.8),(-1.42,4.9,-1.65),(-1.85,4.8,-2.45)])
 ROUND = .07      # mm: the edges' radius
 def height(x, z):
     p = []
@@ -37,6 +37,7 @@ def height(x, z):
 def crest(X):
     x, y, z = X[:, 0, 0, 0], X[0, :, 0, 1], X[0, 0, :, 2]; h = x[1]-x[0]; k = 4; q = h/k; fine = lambda a: a[0]+(np.arange(len(a)*k)-(k-1)/2)*q
     H, inside = height(fine(x), fine(z)); away = (nd.distance_transform_edt(~inside)-nd.distance_transform_edt(inside))*q; deep = SKULL(np.stack(np.meshgrid(fine(x), fine(z), indexing='ij'), -1))-1.3; even = lambda mm: nd.gaussian_filter(H, mm/q); u = fine(x)[:, None]; tip, tail = np.clip((H-9.2)/.5, 0, 1)*(u > -6.6), np.clip((-9.6-u)/1.5, 0, 1)*np.clip((8.2-H)/1.2, 0, 1)
-    H = even(ROUND)*(1-tip-tail)+even(.15)*tip+even(.35)*tail      # the front tip is round, the tail melts into the neck
+    face = np.clip((u+3.6)/.6, 0, 1)*(1-tip)*np.clip((7.5-H)/.5, 0, 1)      # the front face: one slanting break, no ledges
+    H = even(ROUND)*(1-tip-tail-face)+even(.15)*tip+even(.35)*tail+even(.12)*face      # the front tip is round, the tail melts into the neck
     n = (len(x), k, len(z), k); s = np.sqrt(1+np.minimum(sum(a*a for a in np.gradient(H, q)), 60.))
     f = np.maximum(np.maximum((y[:, None, None]-H[None])/s[None], away[None]-.7), deep[None]-y[:, None, None]); return f.reshape((len(y),)+n).mean((2, 4)).transpose(1, 0, 2).astype(np.float32)
