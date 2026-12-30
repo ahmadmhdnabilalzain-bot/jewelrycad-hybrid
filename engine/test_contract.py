@@ -530,9 +530,9 @@ for step in job["steps"]:
     assert "upload-artifact" not in text and "gh release" not in text, step
     assert "secrets." not in text or "engine/contract.py" in step["run"], step
 longest = next(s for s in job["steps"] if "contract.py run" in s.get("run", ""))
-# the founder's ceiling is three hours, and the agent's own limit is that one, not a second figure
+# #114: the agent's job has no total time of its own; money and turns end it
 from jeweller.loop import Limits  # noqa: E402
-assert D.LIMIT_SECONDS == 3 * 3600 == Limits.minutes * 60
+assert not hasattr(Limits, 'minutes') and Limits.dollars == 25 and Limits.turns == 400
 # WEB-13: the engine ends itself (the design time, the last pictures, the upload) before the workflow cuts it off
 assert 0 <= longest["timeout-minutes"] * 60 - (D.LIMIT_SECONDS + D.PICTURES_SECONDS + D.UPLOAD_SECONDS) <= 15 * 60
 assert longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits)
@@ -545,6 +545,10 @@ walls = next(s for s in steps if "bubblewrap" in s.get("run", ""))
 assert steps.index(walls) < steps.index(longest) and "ENGINE_AGENT_BUILD == 'on'" in walls["if"], walls
 from jeweller import workshop  # noqa: E402
 assert f'= on ]; then ulimit -v {workshop.MEMORY_GB * 2**20};' in longest["run"], longest["run"]
+# and the sandbox is tried, with Blender, under that limit, after it is installed and before the paid stage
+tried = next(s for s in steps if "-m jeweller.workshop blender" in s.get("run", ""))
+assert steps.index(walls) < steps.index(tried) < steps.index(longest) and tried["if"] == walls["if"], tried
+assert f'ulimit -v {workshop.MEMORY_GB * 2**20}' in tried["run"], tried["run"]
 
 APP.server.shutdown()
 print("test_contract: all checks passed")

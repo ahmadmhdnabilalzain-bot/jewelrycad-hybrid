@@ -23,7 +23,7 @@ sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 import seats
 from bench import camera, checklist, judging, look, solids, versions
 from bench.bail import Bail
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 
 import dome
 import drops
@@ -72,6 +72,7 @@ def lens() -> camera.Camera:
 
 
 def build(photo: Path, light: bool = False) -> Piece:
+    own_photo(photo, '3116x4000')
     back = BACK_MM[light]
     main = plume.plume(back)
     metal, stones = casting('plume', main.parts, main.cuts, main.seats, main.after, dome.solid, dome.stone)

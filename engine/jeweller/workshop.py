@@ -154,7 +154,6 @@ class Workshop:
     folder: Path                                    # this job's own folder
     hide: tuple[str, ...] = ()                      # in an exam: the design whose own pages stay closed
     sandbox: bool = True
-    deadline: float | None = None                   # time.monotonic() when the job must end
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
@@ -620,7 +619,6 @@ class Workshop:
     def program(self, command, minutes: float, writable: Path | None = None) -> tuple[int | None, str, float]:
         """(code or None when stopped, what it printed, seconds). The whole family of processes ends with it. `writable`:
         one more folder the program may write to, the checker's, which the agent cannot name."""
-        left = minutes * 60 if self.deadline is None else min(minutes * 60, self.deadline - time.monotonic())
         env = {k: os.environ[k] for k in (*TOOL_VARS, 'PATH', 'LANG', 'LD_LIBRARY_PATH') if k in os.environ}
         env |= {'PYTHONPATH': str(ROOT / 'engine'), 'PYTHONDONTWRITEBYTECODE': '1', 'HOME': str(self.folder),
                 'TMPDIR': '/tmp', 'MPLBACKEND': 'Agg'}                                        # and none of our keys
@@ -629,7 +627,7 @@ class Workshop:
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
                               start_new_session=True) as proc:
             try:
-                said, _ = proc.communicate(timeout=max(left, 1))
+                said, _ = proc.communicate(timeout=max(minutes * 60, 1))
                 code = proc.returncode
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
@@ -747,6 +745,30 @@ def _exam_copies() -> list[str]:
     return out
 
 
+PROBE = """import subprocess, sys, manifold3d, numpy, yaml, PIL.Image
+import export, seats
+from bench import checklist, piece
+if sys.argv[1:]:
+    from render import find_blender
+    command = find_blender()
+    assert command, 'no Blender inside the sandbox'
+    python = command[0].endswith(('python', 'python3'))
+    subprocess.run([command[0], '-c', 'import bpy'] if python else [command[0], '-b', '--version'], check=True)
+print('sandbox works')
+"""
+
+
+def preflight(blender: bool = False) -> str:
+    """The sandbox and the memory limit, tried with what a build loads (and Blender) before any paid model call (JB-07:
+    a runner that cannot run the agent's scripts must say so first, not after the first script of a customer's job)."""
+    with tempfile.TemporaryDirectory() as d:
+        shop = Workshop(Path(d) / 'bench')
+        code, said, _ = shop.program([sys.executable, '-c', PROBE, *(['blender'] if blender else [])], 5)
+    if code != 0:
+        raise RuntimeError(f"the agent's sandbox does not work here (exit {code}): {said[-2000:]}")
+    return said.strip()
+
+
 def _python_homes(python: Path) -> list[str]:
     """The folder of every link between `python` and the real program, and its real folder: uv puts a linked folder
     (cpython-3.13-...) in front of the installed one (cpython-3.13.18-...), and inside the walls each link must lead on."""
@@ -788,3 +810,7 @@ def picture(im: Image.Image, longest: int = LOOK_PX) -> dict:
     kind = 'png' if buf.getvalue()[:4] == b'\x89PNG' else 'jpeg'
     return {'type': 'image', 'source': {'type': 'base64', 'media_type': f'image/{kind}',
                                         'data': base64.standard_b64encode(buf.getvalue()).decode()}}
+
+
+if __name__ == '__main__':                  # python -m jeweller.workshop [blender]: engine.yml, before the stage runs
+    print(preflight(blender='blender' in sys.argv[1:]))
