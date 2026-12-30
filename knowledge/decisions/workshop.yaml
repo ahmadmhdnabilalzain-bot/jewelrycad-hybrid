@@ -41,7 +41,7 @@ decisions:
     for: [every]
     page: 'agent/skills/weight.md#A large hollow piece: walls, outlets'
     choices: [hollow from behind, open back, solid]
-    answer: "Hollow from the hidden side with an even wall, declared on the sheet and measured in the file; aim 0.8 mm or more on an outside wall (Stuller; inner walls and floors 0.6), and under 0.45-0.6 on a worn face, warn. Two holes of 2.0 mm or more far apart (one hole only: 4.0), never a sealed void (bench.hollow.shell: pass vent=2.0, its default is 1.6). Never under a claw, seat, hinge or the palm side of a shank"
+    answer: "Hollow from the hidden side, even wall, on the sheet and measured; outside walls 0.8 mm or more (Stuller; inner, floors 0.6), warn under 0.45-0.6 on a worn face. Two holes 2.0 mm or more, far apart (one only: 4.0), no sealed void (bench.hollow.shell vent=2.0, default 1.6). None under a claw, seat, hinge or the palm side of a shank"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (walls); Shapeways gold page for the holes (casting_rules cast.hollow.escape); the warning floor is engine/castability.py; no code holds it"
     agrees: []
@@ -87,7 +87,7 @@ decisions:
     when: the estimate or the mesh is over the ordered grams
     for: [every]
     page: 'agent/skills/weight.md#Targets: two weights for every piece'
-    answer: "Quote recommended and lightest. In order: hollow from behind (our finished pieces lost 5-20 %), pierce the hidden back, then thin (a ring band 0.4 g per 0.1 at 4 mm wide, 0.9 g at 8 mm). Never from claws, shank bottom, knuckles or bail"
+    answer: "Quote recommended and lightest. Order: hollow behind (ours lost 5-20 %), pierce the hidden back, thin (ring band per 0.1: 0.4 g at 4 mm wide, 0.9 at 8). Never claws, shank bottom, knuckles or bail"
     grade: A
     basis: our finished pieces' two weights (HANDOVER) and computed band weights; no code holds it
     agrees: []
@@ -109,7 +109,7 @@ decisions:
     when: the file goes to a printer or bureau we have not used
     for: [every]
     page: 'agent/skills/machines.md'
-    answer: "A casting bureau's floors (Stuller): outside walls 0.8 mm, walls and floors between them 0.6, a free design element 0.5 thick by 0.6 deep, claw 0.45, openings 0.4-0.5 (depth at most twice the width), shank at least 1.5 wide by 1.7 thick; polishing takes up to 0.2. The designers cast filigree at 0.25, so ask the caster before going under these and check the printer with bench.machines"
+    answer: "Stuller's bureau floors, mm: outside wall 0.8, inner walls and floors 0.6, free element 0.5 by 0.6 deep, claw 0.45, opening 0.4-0.5 (depth at most twice width), shank at least 1.5 wide by 1.7 thick; polish takes up to 0.2. Under these, ask the caster (designers cast filigree at 0.25); printer: bench.machines"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); the spread of other bureau and resin guides is in the rows below; no code holds it"
     agrees: []
@@ -252,7 +252,7 @@ decisions:
     when: a bail, or an end jump ring on a fine chain
     for: [bail, pendant, necklace]
     page: 'agent/skills/findings.md'
-    answer: "Bail inside at least 0.5 to 1.5 mm over the widest part that must pass it (clasp, end cap); on a 1.5 mm cable chain the end ring wire at most 0.81 mm; measure the chain and clasp in hand"
+    answer: "Bail inside at least 0.5 to 1.5 mm over the widest part passing it (clasp, end cap); end ring wire at most 0.81 mm on a 1.5 cable chain; measure chain and clasp"
     grade: C
     basis: a chain maker sheet and a shop article
     agrees: []

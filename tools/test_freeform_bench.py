@@ -27,6 +27,17 @@ def test_a_file_the_blemish_gate_refuses_is_not_ok():
     assert same["ok"], same
 
 
+def test_a_file_the_caster_refuses_is_not_ok():
+    """A wire too thin to cast is the same shape as its sketch and still no solid build (FF-10)."""
+    thin = trimesh.creation.torus(9.6, 0.15, major_sections=240, minor_sections=24)
+    with tempfile.TemporaryDirectory() as tmp:
+        stl = Path(tmp) / "thin.stl"
+        thin.export(stl)
+        got = B.check_stl(stl, 1, placed=thin)
+    assert got["closed"] and got["blemish"]["pass"] and got["castability"] == "fail", got
+    assert not got["ok"], got
+
+
 def test_fetch_uses_the_rest_api():
     """`gh release download` asks GraphQL, which a cloud session refuses (FF-10)."""
     calls = []

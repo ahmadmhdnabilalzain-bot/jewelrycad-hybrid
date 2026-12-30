@@ -32,6 +32,7 @@ from cad.bracelets import bangle_curves
 from . import camera, cutout, finished, fit_photo, flat_camera, stones_on_photo, trace, twin_form
 from .checklist import Order
 from .flat_plate import FLOOR_MM
+from .piece import photo_mark
 
 SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
 BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger stone takes claws
@@ -824,7 +825,10 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
 
 
 def _write_build(folder: Path, text: str) -> str:
-    """build.py, unless someone has worked on it: then build.new.py."""
+    """build.py, unless someone has worked on it: then build.new.py. Its build() takes only this job's photo."""
+    head = 'def build(photo):\n'
+    text = text.replace(head, f'{head}    from bench.piece import own_photo\n'
+                              f'    own_photo(photo, {photo_mark(folder / "photo.png")!r})\n', 1)
     path = folder / 'build.py'
     if path.is_file():
         first, _, rest = path.read_text(encoding='utf-8').partition('\n')

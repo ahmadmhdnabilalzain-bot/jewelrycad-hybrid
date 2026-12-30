@@ -30,5 +30,7 @@ build does. `bench.follow` is not part of the hand-over gate.
 
 Re-apply: `git apply analysis/follow/cured.patch`, then `python -m bench.follow ...` from `engine/`.
 
-The checklist's loop length reads about 1.5 mm short on glbr0031 at every length (an ellipse through the middles of
-every body, hardware included). The built change is right to 0.07 mm: 180 to 190 reads +10.07.
+Correction, after the ruler changed: the old loop length (an ellipse through the middles of the bodies) hid that
+glbr0031's pitch is laid on R0 while its joints lie 1.085 mm inside it. On the joint line it is about 173 mm, not 180,
+and pulled taut about 186 (0.4 mm of play a joint). "Passes all checks at 190" above was under the old ruler. It now
+reads "not measured" until the piece states `joints`, and on them it is short; rebuilding it is a separate task.
