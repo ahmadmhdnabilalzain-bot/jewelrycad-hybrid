@@ -42,9 +42,11 @@ RIGHT_ARM = {0: 3.599, 25: 1.335, 50: 0.168, 75: -0.221, 100: 0.0, 180: 0.0}
 INSIDE = 0.15                                   # wire and link run this far into the heads
 READ_W, READ_T = 0.755, 0.853                   # the outline's section at the heads, running on to
 BACK_W, BACK_T = 1.33, 1.13                     # the far side, which is the heavier one
-FRONT_W, FRONT_T = 0.82, 0.90                   # built beside the heads: 0.9 thick is the least under a head
-SHANK = 0.92                                    # and all round the rest: the thinnest cast shank a designer's file proves is 0.86
+FRONT_W, FRONT_T = 0.82, 0.87                   # built beside the heads: a cast shank fails under 0.80, and 0.86 is the thinnest
+SHANK = 0.88                                    # that a designer's file proves; so also all round the rest
 TAPER_DEG = (17.0, 35.5)                        # between these angles from the head
+RIGHT_PLANE, RIGHT_ROUND, RIGHT_UP = 0.42, 0.34, 0.03   # the right arm reads slimmer still, 88 px where these sizes give 103: it may not
+                                                # be thinner, so its planes are cut deeper; and it lies this much nearer the cup
 BACK_W_LIGHT, BACK_T_LIGHT = 1.28, 1.02         # the light version's far side
 PLANE = 0.32                                    # the two long planes beside the narrow flat on top, as a part of the smaller side:
 EDGE, ROUND_IN = 0.045, 0.18                    # the photo's two crisp lines; edges broken by this much; softer at the finger
@@ -72,7 +74,8 @@ BED_FIT = 0.02                                  # and stands this far off them (
 SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches the pavilion and leaves a metal sliver
 INNER_BEAD, INNER_R = 0.40, 0.70                # beads round the middle stone: 0.37 on the photo, 0.40 the least in 18k
 OUTER_BEAD, OUTER_R = 0.46, 1.48                # beads in the notches: 0.42 at 1.53 on the photo, where it hardly holds
-BEAD_H = 0.55                                   # over the seat: low round tops, level with the stones' tables
+BEAD_H = 0.42                                   # over the seat: low and tight on the stones; 0.55 stood 7 px too low on the photo's
+                                                # chart, which is too tall
 BEAD_FINE = 0.08                                # radians a facet: coarser domes fail the detail grade, or are taken for nicks
 
 # The tube.
@@ -81,10 +84,12 @@ TUBE_R, TUBE_TOP = 0.985, 10.63                 # 211 px across its rim; outline
 TUBE_STONE = 1.3                                # 139 px across inside the lip at 107 px/mm
 LIP_OUT, LIP_IN = (0.10, 0.17), (0.06, 0.06)    # the lip rounds over: (across, down) outside, px 1178 to 1188, and inside
 LIP_STEP = (0.07, 0.13)                         # the bevel inside it, down to the stone: (across, down); a stepped one leaves a nook
-LINK_SQUARE = 0.55                              # its section between a round (1) and a square (0): broad and nearly flat on top
-LINK_W, LINK_H, LINK_Z = 1.07, 0.84, 9.10       # the saddle between the heads: px x 1030 to 1145, its upper edge at y 1322
+LINK_SQUARE = 0.45                              # its section between a round (1) and a square (0): broad and nearly flat on top
+LINK_W, LINK_H, LINK_Z = 1.25, 0.84, 9.15       # the saddle between the heads: px x 1030 to 1145, its upper edge at y 1322
 
-FLARE = 0.22                                    # arms and link swell into the heads: px (985, 1343) to (1005, 1335)
+FLARE = 0.22                                    # the right arm swells into the cup;
+LEFT_FLARE = 0.05                               # the left one meets the tube crisply, px (985, 1343) to (985, 1437);
+LINK_FLARE = 0.33                               # the saddle is all swelling, from head to head
 FACETS = 360
 
 
@@ -96,10 +101,10 @@ def make_camera() -> camera.Camera:
 
 # ---------------------------------------------------------------- the band
 
-def flare(gap) -> np.ndarray:
+def flare(gap, size: float = FLARE) -> np.ndarray:
     """How much a part swells `gap` mm before the head it runs into: a quarter round, tangent to the part."""
-    u = np.clip(1 - np.asarray(gap, float) / FLARE, 0, 1)
-    return FLARE * (1 - np.sqrt(1 - u ** 2))
+    u = np.clip(1 - np.asarray(gap, float) / size, 0, 1)
+    return size * (1 - np.sqrt(1 - u ** 2))
 
 
 def way_to(points: np.ndarray, ahead: np.ndarray, middle: tuple, radius: float) -> np.ndarray:
@@ -114,11 +119,11 @@ def larger(a: float, b: float, k: float = 0.04) -> float:
     return max(a, b) + max(k - abs(a - b), 0) ** 2 / (4 * k)
 
 
-def section(w: float, t: float, more: float) -> np.ndarray:
+def section(w: float, t: float, more: float, plane: float = PLANE, soft: float = ROUND_IN) -> np.ndarray:
     """(across, out of the bore) corners of the wire: a narrow flat on top between two long planes, softly rounded at the
     finger. It swells sideways and outwards by `more`, never into the finger hole."""
     h, top, side = w / 2 + more, t + more, min(w, t)
-    c, ri = PLANE * side, ROUND_IN * side
+    c, ri = plane * side, soft * side
     points = np.array([[h, 0], [h, top - c], [h - c, top], [c - h, top], [-h, top - c], [-h, 0]])
     ring = []
     for k, reach in enumerate((ri, EDGE, EDGE, EDGE, EDGE, ri)):
@@ -139,7 +144,8 @@ def band(light: bool = False) -> m3d.Manifold:
     for q in turns:
         line = left if q < 0 else right
         away = abs(np.degrees(q))
-        y, slope = float(line(q)), float(line.derivative()(q)) / (R_IN + 0.5)
+        near_cup = RIGHT_UP * float(np.clip((60 - away) / 30, 0, 1)) if q > 0 else 0.0
+        y, slope = float(line(q)) + near_cup, float(line.derivative()(q)) / (R_IN + 0.5)
         near = np.clip((away - TAPER_DEG[0]) / (TAPER_DEG[1] - TAPER_DEG[0]), 0, 1)
         near, front = near * near * (3 - 2 * near), (1 + np.cos(q)) / 2
         w, t = (float(larger(f + (r - f) * front, least + (SHANK - least) * near))
@@ -153,7 +159,9 @@ def band(light: bool = False) -> m3d.Manifold:
         gap = float(way_to(middle[None], ahead, *head)[0]) if away < 60 else 9.0
         if gap < -INSIDE:
             continue
-        s = section(w, t, float(flare(max(gap, 0.0))))
+        k = (1 - float(np.clip((away - 22) / 16, 0, 1))) if q > 0 else 0.0
+        s = section(w, t, float(flare(max(gap, 0.0), LEFT_FLARE if q < 0 else FLARE)),
+                    PLANE + (RIGHT_PLANE - PLANE) * k, ROUND_IN + (RIGHT_ROUND - ROUND_IN) * k)
         ring = np.array([0, y, 0]) + (R_IN + s[:, 1:]) * out + s[:, :1] * across
         if gap < 1.0:                                         # near the head the wire's end bends to the head's round wall
             ring += (way_to(ring, ahead, *head) - gap)[:, None] * ahead * (1 - max(gap, 0.0)) ** 2
@@ -167,7 +175,7 @@ def link() -> m3d.Manifold:
     length = CUP_Y - WALL_R - TUBE_Y - TUBE_R
     rings = []
     for u in np.concatenate([[-INSIDE], length * (1 - np.cos(np.linspace(0, np.pi, 80))) / 2, [length + INSIDE]]):
-        k = float(flare(max(min(u, length - u), 0.0)))
+        k = float(flare(max(min(u, length - u), 0.0), LINK_FLARE))
         x = TUBE_X + (LINK_W / 2 + k) * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** LINK_SQUARE
         a = TUBE_Y + np.sqrt(TUBE_R ** 2 - (x - TUBE_X) ** 2)
         b = CUP_Y - np.sqrt(WALL_R ** 2 - x ** 2)
@@ -246,6 +254,12 @@ def pave(cam, hollow_top: float) -> tuple[seats.Setting, m3d.Manifold, m3d.Manif
     top = girdle_z - BED
     bed = sum((m3d.Manifold.cylinder(top - seat_z + 0.05, (STONE + SCALLOP) / 2, (STONE + SCALLOP) / 2, FACETS)
                .translate((float(px), float(py + CUP_Y), seat_z - 0.05)) for px, py in places), m3d.Manifold())
+    for bx, by in around(OUTER_R, between) + middle:                  # behind each outer bead its metal falls to the floor
+        far = np.array([bx, by]) * (RIM_IN_R - 0.02) / np.hypot(bx, by)
+        r = OUTER_BEAD / 2 - 0.01
+        tail = [m3d.Manifold.cylinder(top - FLOOR + 0.2, r, r, 64).translate((float(bx), float(by + CUP_Y), FLOOR - 0.2)),
+                m3d.Manifold.cylinder(0.2, r, r, 64).translate((float(far[0]), float(far[1] + CUP_Y), FLOOR - 0.2))]
+        bed += m3d.Manifold.batch_hull(tail)
     room = seats.stone_cutter(STONE, 0.3, seats.RULES['hole_ratio'], BED_FIT)
     for f in frames:
         bed -= seats.place(seats.cq_to_manifold(room), f)
