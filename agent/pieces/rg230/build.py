@@ -25,6 +25,7 @@ from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
+THIN = 0.0001                                   # mm, how far taking out spare faces may move the skin
 STEP = 0.028                                    # mm, the grid of the skin
 CREASE, FILLET = 0.15, 0.18                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
@@ -109,7 +110,7 @@ class Shank:
         return np.stack([r * np.sin(q[..., 0]), q[..., 1] * w / self.width, r * np.cos(q[..., 0])], -1)
 
     def distance(self, p: np.ndarray) -> np.ndarray:
-        r, y, inner = np.hypot(p[..., 0], p[..., 2]), np.abs(p[..., 1]), BORE / 2 - 0.0001
+        r, y, inner = np.hypot(p[..., 0], p[..., 2]), np.abs(p[..., 1]), BORE / 2
         head = (1 + p[..., 2] / np.maximum(r, 1e-6)) / 2
         w, t = self.size(head)
         body = _rounded(y - w / 2, r - BORE / 2 - t, self.corner)
@@ -142,10 +143,10 @@ def seat() -> tuple[seats.Setting, m3d.Manifold]:
 
 
 def rows(lo: float, hi: float, step: float, edges, reach: float) -> np.ndarray:
-    """Grid rows `step` apart, closing to 0.6 of it over the band's small edge rounds."""
+    """Grid rows `step` apart, closing to half of it over the band's small edge rounds."""
     fine = np.linspace(lo, hi, 20000)
     near = np.min([np.abs(fine - e) for e in edges], axis=0)
-    dense = np.interp(near, [reach, reach + .15], [1.6 / step, 1 / step])
+    dense = np.interp(near, [reach, reach + .15], [2.1 / step, 1 / step])
     count = np.r_[0, np.cumsum((dense[1:] + dense[:-1]) / 2 * np.diff(fine))]
     return np.interp(np.arange(1, int(count[-1])) + 1 / 3, count, fine)
 
@@ -189,16 +190,15 @@ def skin(shank: Shank, paths, step: float):
 
 def solid(shank: Shank, step: float = STEP):
     """(metal, stones, each element's own metal)."""
-    man = seats.trimesh_to_manifold(skin(shank, [p for w in curves() for p in w.paths(SCROLL)], step))
+    man = facets.thin(skin(shank, [p for w in curves() for p in w.paths(SCROLL)], step), THIN)
     setting, cut = seat()
-    man = solids.only_body(man - cut - wires.finger_hole(BORE), 'rg230')
+    man = solids.only_body(man - cut, 'rg230')            # the finger's side is in the skin: cutting it again leaves slivers
     at = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(at[:3, 3] + at[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
     collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, 7))
-    tidy = man.simplify(0.0001)
-    own = [('shank.plain', seats.manifold_to_trimesh(tidy - collet)), ('head.bezel', seats.manifold_to_trimesh(tidy ^ collet))]
-    return seats.manifold_to_trimesh(tidy), [gem], own
+    own = [('shank.plain', seats.manifold_to_trimesh(man - collet)), ('head.bezel', seats.manifold_to_trimesh(man ^ collet))]
+    return seats.manifold_to_trimesh(man), [gem], own
 
 
 def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
