@@ -7,7 +7,7 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation
 
@@ -164,23 +164,26 @@ def muzzle(c):
     c.add(c.plate(side, lambda y, z, inside: (x[0] - wider(y), x[1] + wider(y)), .3), .35)
 
 
-# ears: across the front photo (px): top and bottom edge there, front and back edge in the profile
-EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 741, 908, 785, 938), (1250, 753, 897, 800, 918), (1300, 761, 877, 806, 894), (1335, 770, 853, 810, 886), (1349, 778, 841, 813, 880), (1360, 799, 819, 838, 854)],
-              [(1092, 789), (1120, 785), (1160, 785), (1205, 789), (1260, 799), (1305, 810), (1341, 820), (1347, 850), (1330, 900), (1240, 930), (1175, 925), (1130, 905), (1105, 870), (1085, 830), (1075, 797)]),
-        '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 729, 857, 632, 480), (300, 723, 885, 622, 468), (250, 720, 900, 612, 468), (200, 715, 898, 598, 474), (150, 720, 880, 588, 490), (100, 727, 862, 582, 502), (50, 745, 826, 578, 513), (31, 758, 805, 570, 523), (20, 770, 793, 558, 535)],
-              [(54, 787), (86, 776), (140, 769), (200, 771), (260, 777), (300, 785), (352, 800), (342, 835), (322, 872), (296, 905), (240, 930), (120, 925), (45, 880), (44, 815)])}
+# ears: across the front photo (px): top and bottom edge there, front and back edge in the profile; then the mouth of the bowl in the front photo, its upper edge
+# under the roll from the head outwards, and its other side: the end wall at the head and the lower rim out to the tip
+EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 741, 908, 785, 938), (1250, 753, 897, 800, 918), (1300, 761, 877, 806, 894), (1335, 770, 853, 810, 886), (1364, 781, 836, 820, 874)],
+              [(1097, 791), (1133, 779), (1177, 772), (1240, 777), (1300, 794), (1338, 812)],
+              [(1097, 791), (1101, 815), (1110, 845), (1120, 870), (1150, 889), (1200, 897), (1250, 886), (1300, 864), (1330, 840), (1338, 812)]),
+        '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 729, 857, 632, 480), (300, 723, 885, 622, 468), (250, 720, 900, 612, 468), (200, 715, 898, 598, 474), (150, 720, 880, 588, 490), (100, 727, 862, 582, 502), (50, 745, 826, 578, 513), (14, 763, 804, 570, 526)],
+              [(324, 794), (289, 775), (235, 765), (172, 762), (126, 763), (68, 780), (40, 794)],
+              [(324, 794), (312, 828), (298, 866), (280, 881), (239, 889), (193, 886), (130, 868), (80, 843), (50, 814), (40, 794)])}
 
 
 def ears(c):
-    """A round cone out of the side of the head, fused to the horn behind it, hollowed from the front: thick rolled rim above, thin edge below."""
-    # behind the ears solder and gold close the gap to the horn; only next to the head it stays open
+    """A solid round cone out of the side of the head, cut off blunt; its front is one bowl, deepest right under the roll, steep at the head, running out to a lower rim."""
     c.add(c.egg((4.5, -1.2, -7.2), (2.1, 1.7, 2.2), (1, 0, 0), (0, 1, 0)), .6)          # GUESSED: the temple behind the wire, full enough to leave only a pinhole
-    for web, fillet in (([(12.2, 1.2, -7.0), (12.5, -1, -7.0), (12.1, -3.7, -7.0)], [(8.6, .5, -5.3), (10, .6, -5.7), (11.9, .8, -6.4)]),
-                        ([(-12.7, 1.2, -5.3), (-12.9, -1, -5.4), (-12.3, -3.3, -5.4)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)])):
+    # behind and under the ears solder and gold close the gap to the horn, one full block; only next to the head it stays open
+    for web, fillet, seat in (([(12.2, 1.2, -7.0), (12.5, -1, -7.0), (12.1, -3.7, -7.0)], [(8.6, .5, -5.3), (10, .6, -5.7), (11.9, .8, -6.4)], [(11.9, -3.4, -6.5), (11.9, -4.7, -6.3), (11.9, -5.9, -5.9)]),
+                      ([(-12.7, 1.2, -5.3), (-12.9, -1, -5.4), (-12.3, -3.3, -5.4)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)], [(-11.7, -3.4, -4.9), (-11.7, -4.7, -4.7), (-11.7, -5.8, -4.5)])):
         c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.3], [.4, 1.1, 1.1]), .6)
         c.add(c.strip(fillet, (0, 1, 0), [.5, .7, 1.0], [1.3, 1.3, 1.2], 2.6), .5)
-    c.add(c.egg((11.62, -4.72, -5.6), (2.45, 1.5, 1.1), (1, 0, 0), (0, 1, 0)), .5)            # GUESSED: closed under the +x ear, where the profile shows no light
-    for v, row, rows, hollow in EARS.values():
+        c.add(c.strip(seat, (0, 0, 1), [2.5, 2.35, 2.4], 1.15, 2.4), .6)
+    for v, row, rows, upper, lower in EARS.values():
         line, half, deep = [], [], []
         for x, top, low, front, back in rows:
             z = -4.
@@ -190,19 +193,16 @@ def ears(c):
                 z = e.mean()
             line.append([a[0, 0], a[:, 1].mean(), z]), half.append(np.ptp(a[:, 1]) / 2), deep.append(np.ptp(e) / 2)
         line, half, deep = map(np.array, (line, half, deep))
-        c.add(c.strip(line, (0, 1, 0), deep, half, 2.2), .35)
-        thick = np.minimum(.56, half * .85)                 # the upper rim: one round bar from the root to the tip
-        c.add(c.strip(line + np.c_[half * 0, half - thick, deep * .3], (0, 1, 0), np.minimum(.6, deep * .85), thick), .12)
-        # under it the whole front is one hollow leaf: deepest right below the bar, rising to a thin lower edge
-        top, low = half - 1.8 * thick, -half
-        far, near = -.6 * deep, np.full(len(deep), .25)
-        wide, out = np.hypot(top - low, near - far) / 2, np.c_[half * 0, near - far, top - low]
-        out /= np.linalg.norm(out, axis=1, keepdims=True)
-        root = place.on('F', [(np.mean([q[0] for q in hollow[-3:]] if v == 'L' else [352, 342, 322]), 830)], 2, -4.)[0, 0]
-        rise = 4 * np.clip(1 - np.abs(line[:, 0] - root) / 3, 0, 1)[:, None] ** 1.2     # its inner end rolls up out of the leaf
-        rise[np.abs(line[:, 0]) < abs(root)] = 4
-        leaf = c.strip(line + np.c_[half * 0, (top + low) / 2, (far + near) / 2] + out * (1.5 + rise), out, wide + .5, 1.7, 2.4)
-        c.cut(c.hollow(CAM['F'], full('F', hollow), leaf, lambda x: np.full(np.shape(x), 99.)), .25)
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+        f = np.linspace(0, t[-1], 400)
+        line, half, deep = (gaussian_filter1d(PchipInterpolator(t, q)(f), 7, axis=0, mode='nearest') for q in (line, half, deep))
+        d = np.gradient(line, axis=0)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        up = np.array([0, 1., 0]) - d * d[:, 1:2]
+        up /= np.linalg.norm(up, axis=1, keepdims=True)
+        w = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+        c.add(c.swept(line, up, np.cross(d, up), np.hypot(half[:, None] * np.cos(w), deep[:, None] * np.sin(w)), end=.4), .35)
+        c.bowl(CAM['F'], full('F', upper), full('F', lower), 1.6, .3)
 
 
 # where each horn starts: its border on the skull, read in the front photo and in its profile (they agree within .24 mm)

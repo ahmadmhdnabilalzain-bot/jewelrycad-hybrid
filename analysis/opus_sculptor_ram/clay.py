@@ -175,6 +175,37 @@ class Clay:
         e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
         return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
 
+    def bowl(s, cam, upper, lower, deep, soft):
+        """A bowl sunk into the front of a form, its mouth drawn in a photo by two lines from one corner to the other: steep and deepest right under the `upper` one, running out to the `lower`."""
+        def dense(q):
+            t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+            return PchipInterpolator(t, q)(np.linspace(0, t[-1], 300))
+        from matplotlib.path import Path as Shape
+        up, low = dense(np.asarray(upper, float)), dense(np.asarray(lower, float))
+        skin = [s.hit(*cam.ray(q[4:-4:6]))[0] for q in (up, low)]
+        every = np.vstack(skin)
+        cut, g = s.region(every.min(0) - [.6, .6, deep + 1.], every.max(0) + [.6, .6, 1.])
+        p = g.reshape(-1, 3)
+        px, _ = cam.project(p)
+        one = np.linalg.norm(cam.project(skin[0][8:9] + [1., 0, 0])[0] - cam.project(skin[0][8:9])[0])          # px to a mm
+        # the end wall at the head belongs to the steep side
+        wall = np.vstack([low[:90][::-1], up])
+        a, b = cKDTree(wall).query(px)[0] / one, cKDTree(low[70:]).query(px)[0] / one
+        inside = Shape(np.vstack([up, low[::-1]])).contains_points(px)
+        rim = np.minimum(a, b) * np.where(inside, -1, 1)
+        share = a / np.maximum(a + b, 1e-6)
+        hold = []                                            # how far forward the form stands at the two lips, across the photo
+        for q in skin:
+            x = cam.project(q)[0][:, 0]
+            o = np.argsort(x)
+            hold.append(np.interp(px[:, 0], x[o], gaussian_filter1d(q[o, 2], 3, mode='nearest')))
+        front = hold[0] * (1 - share) + hold[1] * share
+        step = np.clip(a / .7, 0, 1)
+        room = np.clip((a + b) / 2.2, 0, 1)
+        floor = front - deep * room * step * (2 - step) * (1 - share) ** .75
+        e = np.maximum(rim, (floor - p[:, 2]) * .75)
+        s.cut((cut, gaussian_filter(np.clip(e, -BAND, BAND).reshape(g.shape[:3]), 1.6)), soft)
+
     def iron(s, middle, r, blur):
         """Even the bare skin inside a ball (radius r mm, fading over its outer half) by `blur` mm: only before forms are laid on it."""
         cut, g = s.region(np.asarray(middle) - r, np.asarray(middle) + r)
