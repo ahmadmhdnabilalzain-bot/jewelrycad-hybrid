@@ -1,0 +1,13 @@
+kind: earring.stud.basket
+worn: in pierced ears, a pair
+metal: 18k white
+size: not given
+elements:
+  - {name: head.basket, count: 2, technique: head.prong_4, role: main, stones: 1, made_of: solid, relief: 1,
+     lies: 'under and round the stone; four claws from the post to the tips'}
+  - {name: gallery.rail, count: 4, technique: plain, role: main, made_of: sheet, relief: 0.8,
+     lies: 'two flat-faced hoops a head, front one just under the stone, the claws run over both'}
+  - {name: finding.screw_back, count: 2, technique: plain, role: minor, made_of: wire, relief: 1,
+     lies: 'grows out of the back of the basket'}
+writing: no
+questions: ['how is the back of the basket closed round the post?']

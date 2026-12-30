@@ -1,0 +1,7 @@
+- {name: stone, mm: 6.5, source: own, why: 'no size ordered; at 6.5 mm (1 ct) the photo''s post reads 0.92 mm, the trade''s 0.9 screw post'}
+- {name: photo stone, mm: 6.5, source: photo}
+- {name: length, mm: 6.45, source: own, why: 'nobody ordered one: the body across the claws that follows from the stone'}
+- {name: claw gauge, mm: 1.46, source: photo}
+- {name: rail width, mm: 0.5, source: 'agent/CHECKLIST.md:15'}
+- {name: post, mm: 0.9, source: photo}
+- {name: light claw, mm: 0.95, source: own, why: 'behind the front rail only; the decided claw for 6.5 mm is 0.85 to 1.08'}
