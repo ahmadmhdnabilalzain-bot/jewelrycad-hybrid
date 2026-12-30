@@ -11,6 +11,8 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -18,7 +20,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import camera, checklist, claws, look, rods, solids, versions
+from bench import camera, checklist, claws, look, rods, solids, versions, wires
 from bench.piece import Piece
 from bench.sizes import size
 from cad import heads
@@ -35,11 +37,17 @@ BALL_D = 1.36
 RAIL_W = size('rail width')
 FRONT_RAIL = (3.22, -0.54, -1.09)          # outer radius, front, back; flat faces, corners rounded
 BACK_RAIL = (2.62, -3.10, -3.75)
+BACK_RAIL_W = 0.82                         # it reaches further in: between the rails the photo is mid-grey where a 0.5 mm one let daylight through
+LIP = (3.12, -0.34, -1.0)                  # a step on the front rail that runs up under the stone: the photo's thin bright line
+LIP_CORNER = 0.13
 CORNER, EASE = 0.21, 2.6                   # the corner's reach, and how it eases into the flat faces (2: a plain arc, which starts with a jump)
 SEAT_D, SEAT_AT, SEAT_HOLE = 2.05, -4.42, 0.72     # the button that holds the post, clear of the stone's tip
 SEAT_FLAT = 0.25                           # its back is filed flat this share of its radius behind the middle: a wall round the hole
 POST_D, POST_END = size('post'), -15.36
-THREAD, SMOOTH = 0.19, 0.3                 # pitch; the length without thread behind the head
+THREAD, THREAD_DEEP = 0.206, 0.05          # pitch, on three stretches of the photo's left post 0.207, 0.206, 0.205; rounded, as rolled
+RUN_IN = 0.7                               # over this length behind the head the thread comes up out of the smooth post
+FILLET, HUB_FILLET = 0.12, 0.32            # where rails meet claws, and where the four claws run together at the back
+HUB_EASE = 0.35                            # the button's back edge, which lies against the ear
 LIGHT_CLAW = size('light claw')            # the light one: a claw's thickness behind the front rail, its inner side taken off
 LIGHT_SEAT_D = 2.02
 FOCAL, LENS, PHOTO_PX = 4215.27, 101.727, 846
@@ -57,17 +65,70 @@ def grown(radius: float) -> float:
 
 
 class Rails:
-    """The two flat bands as one distance field, so that the claws flow into them with a small fillet."""
-    bands = [(grown(r), top, bottom) for r, top, bottom in (FRONT_RAIL, BACK_RAIL)]
-    bounds = np.array([[-grown(3.3)] * 2 + [-3.8], [grown(3.3)] * 2 + [-0.5]])
+    """The flat bands and the button as one distance field, so that the claws flow into them with a small fillet."""
+    bands = [(grown(r), w, top, bottom, c) for (r, top, bottom), w, c in
+             ((FRONT_RAIL, RAIL_W, CORNER), (BACK_RAIL, BACK_RAIL_W, CORNER), (LIP, RAIL_W, LIP_CORNER))]
+    bounds = np.array([[-grown(3.3)] * 2 + [-4.8], [grown(3.3)] * 2 + [-0.3]])
+
+    def __init__(self, seat_d: float, back_at: float):
+        self.seat_d, self.back_at = seat_d, back_at
 
     def distance(self, p) -> np.ndarray:
         r = np.hypot(p[:, 0], p[:, 1])
         out = []
-        for outer, top, bottom in self.bands:
-            q = np.stack([np.abs(r - outer + RAIL_W / 2) - RAIL_W / 2, np.abs(p[:, 2] - (top + bottom) / 2) - (top - bottom) / 2], 1) + CORNER
-            out.append((np.maximum(q, 0) ** EASE).sum(1) ** (1 / EASE) + np.minimum(q.max(1), 0) - CORNER)
+        for outer, width, top, bottom, corner in self.bands:
+            q = np.stack([np.abs(r - outer + width / 2) - width / 2, np.abs(p[:, 2] - (top + bottom) / 2) - (top - bottom) / 2], 1) + corner
+            out.append((np.maximum(q, 0) ** EASE).sum(1) ** (1 / EASE) + np.minimum(q.max(1), 0) - corner)
+        ball, flat = np.sqrt(r ** 2 + (p[:, 2] - SEAT_AT) ** 2) - self.seat_d / 2, self.back_at - p[:, 2]
+        out.append(np.maximum(ball, flat) + np.maximum(HUB_EASE - np.abs(ball - flat), 0) ** 2 / (4 * HUB_EASE))
         return np.min(out, 0)
+
+
+def joined(parts: list, base: Rails, step: float) -> trimesh.Trimesh:
+    """rods.solid with a fillet that widens towards the back, where the four claws run into the button."""
+    lines = [r.line() for r in parts]
+    pad = 3 * step + HUB_FILLET
+    lo = np.min([(c[:, :3] - c[:, 3:]).min(0) for c in lines] + [base.bounds[0]], 0) - pad
+    hi = np.max([(c[:, :3] + c[:, 3:]).max(0) for c in lines] + [base.bounds[1]], 0) + pad
+    axes = [np.arange(a, b + step, step) for a, b in zip(lo, hi)]
+    trees = [cKDTree(c[:, :3]) for c in lines]
+    field = np.empty([len(a) for a in axes], np.float32)
+    for i in range(0, len(axes[0]), wires.SLAB):
+        p = np.stack(np.meshgrid(axes[0][i:i + wires.SLAB], *axes[1:], indexing='ij'), -1).reshape(-1, 3)
+        fillet = np.interp(p[:, 2], (-4.0, -3.6), (HUB_FILLET, FILLET))
+        d = base.distance(p)
+        n = rods._outward(base, p, d, step)
+        for c, tree in zip(lines, trees):
+            far, k = tree.query(p, distance_upper_bound=c[:, 3].max() + 4 * HUB_FILLET + 4 * step)
+            ok = np.isfinite(far)
+            away = (p[ok] - c[k[ok], :3]) / np.maximum(far[ok, None], 1e-9)
+            d[ok], n[ok] = rods._join(d[ok], n[ok], far[ok] - c[k[ok], 3], away, fillet[ok])
+        field[i:i + wires.SLAB] = d.reshape(-1, *field.shape[1:])
+    return wires.surface(field, lo, step, [r.name for r in parts])
+
+
+def screw_post(start: float, end: float, head: float) -> trimesh.Trimesh:
+    """The bought post along Z: a fine rounded thread that comes up slowly out of the smooth stretch at `head`, and a rounded
+    end. Finer than rods.threaded_post, whose eight steps a turn show as a weave instead of rings."""
+    around, a_turn = 72, 14
+    along = np.arange(0, abs(end - start) + 1e-9, THREAD / a_turn)
+    phi = np.arange(around) * 2 * np.pi / around
+    a, t = np.meshgrid(along, phi, indexing='ij')
+    left = along[-1] - a
+    deep = THREAD_DEEP * np.clip((a - abs(head - start)) / RUN_IN, 0, 1) * np.clip(left / THREAD, 0, 1)
+    nose = 0.12 * (1 - np.sqrt(np.clip(1 - np.clip(1 - left / 0.12, 0, 1) ** 2, 0, 1)))
+    r = POST_D / 2 - deep * (0.5 + 0.5 * np.cos(2 * np.pi * a / THREAD - t)) - nose
+    v = np.stack([r * np.cos(t), r * np.sin(t), start + np.sign(end - start) * a], -1).reshape(-1, 3)
+    n, j = len(along), np.arange(around)
+    q = (np.arange(n - 1)[:, None] * around + j).ravel()
+    w = (np.arange(n - 1)[:, None] * around + (j + 1) % around).ravel()
+    last = (n - 1) * around
+    faces = np.vstack([np.c_[q, w, q + around], np.c_[w, w + around, q + around],
+                       np.c_[np.full(around, len(v)), (j + 1) % around, j],
+                       np.c_[np.full(around, len(v) + 1), last + j, last + (j + 1) % around]])
+    mesh = trimesh.Trimesh(np.vstack([v, [[0, 0, start], [0, 0, v[-1, 2]]]]), faces, process=False)
+    trimesh.repair.fix_normals(mesh)
+    return mesh
 
 
 def claw_line(deg: float) -> np.ndarray:
@@ -98,8 +159,7 @@ def stud(light: bool = False, as_set: bool = False, step: float = STEP) -> m3d.M
             elbow, reach = line[1], BALL_D / 2 + (STONE + GROW) / 2 - np.hypot(*line[0][:2])
             tip = CLAW[0][0] + BALL_D / 2 + reach + claws.FILING_MM - CLAW[1][2] / 2
             parts.append(rods.Rod(f'riser {i}', [elbow, [*elbow[:2], tip / 2], [*elbow[:2], tip]], CLAW[1][2]))
-    parts += [rods.Rod('post seat', [(0, 0, SEAT_AT)], seat_d)]
-    man = seats.trimesh_to_manifold(rods.solid(parts, fillet=0.12, step=step, base=Rails())).simplify(TIDY)
+    man = seats.trimesh_to_manifold(joined(parts, Rails(seat_d, back(light)), step)).simplify(TIDY)
     if light:
         man -= behind(LIGHT_CLAW)
     drop = -heads.girdle_z('round', STONE) - heads.proportions('round', STONE)['girdle'] / 2
@@ -108,7 +168,6 @@ def stud(light: bool = False, as_set: bool = False, step: float = STEP) -> m3d.M
         way_in = STONE / 2 + claws.FIT_MM
         man -= m3d.Manifold.cylinder(9, way_in, way_in, 256)
     man -= m3d.Manifold.cylinder(SEAT_HOLE + 1, (POST_D + 0.05) / 2, (POST_D + 0.05) / 2, 64).translate([0, 0, back(light) - 1])
-    man = man.trim_by_plane((0, 0, 1), back(light))
     return solids.only_body(man, 'N6')
 
 
@@ -135,7 +194,7 @@ def build(photo, light: bool = False) -> Piece:
     metal, drawn = (seats.manifold_to_trimesh(m3d.Manifold.batch_boolean([one.translate(m) for m in move], m3d.OpType.Add))
                     for one in (stud(light), stud(light, as_set=True)))
     stones = [export.Stone('round', (STONE,), m, (0, 0, 1), 'prong') for m in move]
-    post = rods.threaded_post(POST_D, back(light) + SEAT_HOLE, POST_END, THREAD, plain=SEAT_HOLE + SMOOTH)
+    post = screw_post(back(light) + SEAT_HOLE, POST_END, back(light))
     posts = tuple((f'screw post {i}', post.copy().apply_translation(m)) for i, m in enumerate(move, 1))
     order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=size('length'),
                             stone_counts={'head.basket': (2, 0)})
