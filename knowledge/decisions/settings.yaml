@@ -114,7 +114,7 @@ decisions:
     when: a stone is flush or gypsy set
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
-    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.2-0.3 mm; seat 98 % of the girdle, so the setter cuts"
+    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.2-0.3 mm; azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots), the setter cuts the seat"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (spacing, culet, scale) and C. Lewton-Brain's gypsy setting page on Ganoksin, opened (3/4 hole, 0.3 ledge)"
     agrees:
