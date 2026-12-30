@@ -5,7 +5,7 @@
   `knowledge/decisions/worn.yaml` (A 8, B 8, C 28), 26 questions with no source in `open_questions.yaml`.
 - Upgraded or filled: link_must_not_turn (C to B), clasp_safety, bracelet_anklet_length; brooch_pin_place
   (pool-2 did the same upgrade; their wording kept).
-- The lead's branch is merged (ea0e1f9). Lead integrates; no PR.
+- The lead's branch is merged (b6c8bae, lead at its second parent). Lead integrates; no PR.
 
 ## Numbers (hand judged by the author; `tools/pool_count/`)
 | set | asked | miss before > after | fits before > after |
@@ -17,6 +17,12 @@
 - Fresh: written and judged before any row, not tuned against. Same author for questions and rows.
 - "After" includes weak answers that are not misses: main 42, fresh 18.
 - **This is not the 3 %.** An independent reader must count with new questions.
+
+## Cross-check on questions I did not write (`tools/pool_sweep.py --count`, weighted weak %)
+Weak = no grade A or B line among what `ask` brings. Lead's tree > this branch: all 42.5 > 42.0; tie bar
+49.0 > 41.0; bracelet 43.4 > 39.7; cufflinks 45.3 > 53.3; brooch 43.5 > 45.6; pendant 39.8 > 41.9.
+It measures grade, not correctness. Grade C rows of mine push some A lines out: 4 of 388 cufflink questions
+(two seen: the lost line was a ring weight row). GAP % (hand read) was not re-read here.
 
 ## Still weak
 - Most C rows are our own order of asking or bench judgement, or search excerpts. They answer, but
