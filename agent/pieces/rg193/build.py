@@ -54,6 +54,7 @@ HUB_R = 0.98                                    # the round post, from the band 
 
 BAND_HEAD, BAND_BACK, BAND_T = 0.85, 1.30, 0.92         # width at the head (photo 0.70) and back, thickness (photo 0.86 to 0.94)
 BAND_EDGE = 0.30                                # corner radius outside, fitted on the photo's outline
+BAND_SOFT = 0.15                                # the edges towards the finger, rounded: they are felt
 SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
 SHEET_EDGE = 0.15                               # the bars' rounded edges
 CORNER = 0.14                                   # the windows' corner radius
@@ -64,8 +65,9 @@ TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves mee
 TIP_FILLET, TIP_FILL = 0.08, 0.05                # between the halves; the sheet's extra depth there, so no pocket stays below
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
-RIM_IN = {'slot': 0.20, 'long': 0.28, None: 0.32}                                   # a window's wall stands this far inside the rim's middle
+RIM_IN = {'slot': 0.20, 'long': 0.26, None: 0.32}                                   # a window's wall stands this far inside the rim's middle
 SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
+SPUR, SPUR_UP = (-2.60, -2.43), 0.27            # the long window's spur turns up at its point: with its 0.4 gap it shows as on the photo
 SLOT_DEPTH = 0.24                               # the sheet's extra depth round the slot: the photo shows its wall, no daylight
 ROLL, ROLL_REACH = 0.16, 1.05                   # the sheet ends this far over the rim's middle, climbing over this width,
 LAND, LEVEL = 0.26, 0.75                        # and lies level along the rim: a window's edge there is square, not a knife
@@ -101,7 +103,7 @@ AT_RIM = {
     'tip': [(-1.30, -4.62), (-1.14, -4.42), (-0.84, -3.98), (-0.60, -3.68), (-0.38, -3.58), (0.10, -3.48), (0.47, -3.44),
             (0.57, -3.62), (0.64, -4.00), (0.66, -4.18), (0.84, -4.40)],
     'long': [(-1.74, -4.24), (-1.56, -4.14), (-1.38, -4.06), (-1.06, -3.60), (-1.04, -3.36), (-1.20, -3.04), (-1.52, -2.56),
-             (-1.91, -2.45), (-2.60, -2.45), (-3.02, -1.98), (-3.26, -1.62), (-3.42, -1.50), (-3.62, -1.49),
+             (-1.91, -2.48), (-2.64, -2.46), (-3.02, -1.98), (-3.26, -1.62), (-3.42, -1.50), (-3.62, -1.49),
              (-3.98, -1.60)],
     'round': [(-4.30, 0.62), (-3.86, 0.72), (-3.38, 0.72), (-3.20, 0.62), (-3.05, 0.38), (-3.00, 0.10), (-3.02, -0.36),
               (-3.10, -0.72), (-3.26, -0.94), (-3.45, -1.01), (-3.95, -1.08), (-4.35, -1.04)],
@@ -304,6 +306,8 @@ class Metal:
         rim = line[cKDTree(line[:, :2]).query(np.stack([x, y], -1))[1], 2]
         roll = gaussian_filter(smooth((on_plan(self.plate, x, y) + ROLL_REACH) / (ROLL_REACH - LAND)), 1)
         z = self.sheet.at(x, y)
+        for sx, sy in (SPUR, (-SPUR[0], -SPUR[1])):
+            z = z + SPUR_UP * np.exp(-((x - sx) ** 2 + (y - sy) ** 2) / (2 * 0.32 ** 2))
         z = gaussian_filter(z + roll * (LEVEL * (rim - z) + ROLL), 1.5)
         return tuple(spline_filter(t) for t in (z, np.sqrt(1 + np.sum(np.square(np.gradient(z, FACE)), 0)), roll))
 
@@ -350,12 +354,19 @@ class Metal:
         r = BORE / 2 + BAND_T + 0.2
         return np.array([[-r, -6.8, -r], [r, 6.8, 13.2]])
 
+    def softened(self, rr) -> np.ndarray:
+        """How far an edge at the finger hole is drawn in, at this distance from the finger's axis."""
+        # the round ends 30 degrees short of the hole's face and runs on straight: a touching round would leave a ragged seam
+        start = BAND_SOFT * (1 - np.cos(np.pi / 6))
+        deep = np.clip(rr - BORE / 2 + start, start, BAND_SOFT)
+        return BAND_SOFT - np.sqrt(BAND_SOFT ** 2 - (BAND_SOFT - deep) ** 2) + np.clip(BORE / 2 - rr, 0, 0.06) * np.sqrt(3)
+
     def band(self, p) -> np.ndarray:
         rr, r_in = np.hypot(p[..., 0], p[..., 2]), BORE / 2
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = BAND_BACK * (1 - f) + BAND_HEAD * f
         half = (self.gauge['band'] + wires.BORE_SPARE) / 2
-        a, b = np.abs(p[..., 1]) - w / 2, np.abs(rr - (r_in - wires.BORE_SPARE + half)) - half
+        a, b = np.abs(p[..., 1]) - w / 2 + self.softened(rr), np.abs(rr - (r_in - wires.BORE_SPARE + half)) - half
         return rounded(a, b, BAND_EDGE)
 
     def head(self, p) -> np.ndarray:
@@ -374,7 +385,7 @@ class Metal:
         d = wires.blend(d, np.maximum(cup + 0.04, np.maximum(mid - z, z - CUP_FOOT - 0.15)), 0.12)
         d = rounded(-on_plan(self.open, x, y), d, SHEET_EDGE)
         centre = np.hypot(x, y)
-        post = np.maximum(centre - self.gauge['post'], np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
+        post = np.maximum(centre - self.gauge['post'] + self.softened(np.hypot(x, z)), np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
         d = wires.blend(d, post, FILLET)
         return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.12)
 
@@ -450,7 +461,7 @@ def casting(cam: camera.Camera, light: bool = False):
     metal = Metal(cam, light)
     body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
     body = facets.even(body, wires._Skin(metal.distance, STEP))
-    man = seats.trimesh_to_manifold(body).simplify(0.0004)
+    man = seats.trimesh_to_manifold(body)                       # not thinned: that leaves slivers tilted up to 58 degrees
     places = stone_places()
     # the cup's top: level under the six girdles, one step higher round the middle stone
     level, high = PETAL_Z - CUP_UNDER, PETAL_Z + LIFT - CUP_UNDER
