@@ -15,7 +15,7 @@ questions:
 - row: claw_diameter_soft_gold
   matters: stone lost
   kind: ring
-  to_close: a setter's or caster's word on claws in 21k and 22k
+  to_close: a setter's or caster's word on claws in 21k and 22k. So far, A calculation from maker strength sheets gives x1.28 to x1.46 on the 0.53 mm claw (0.68 to 0.77 mm), not a tested piece
   times: 0
   improvised: ''
   status: open
@@ -32,35 +32,40 @@ questions:
   to_close: a caster's word for a grooved channel
   times: 0
   improvised: ''
-  status: open
+  status: answered by channel_wall
+  asked: "How thick is a channel wall (rail)?"
 - row: flush_setting_metal
   matters: stone lost
   kind: any stone setting
   to_close: a setter's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by flush_setting_metal
+  asked: "How much metal under and round a flush-set stone?"
 - row: gallery_and_culet
   matters: stone lost
   kind: ring
   to_close: measured on designer files
   times: 0
   improvised: ''
-  status: open
+  status: answered by gallery_and_culet
+  asked: "Where do the gallery rails and the culet sit?"
 - row: channel_stone_placing
   matters: stone lost
   kind: ring, bracelet
   to_close: a setter's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by channel_stone_placing
+  asked: "Where do stones sit in a channel and how close?"
 - row: seat_size_against_the_stone
   matters: stone lost
   kind: any stone setting
   to_close: a setter's word on how much metal to leave
   times: 0
   improvised: ''
-  status: open
+  status: answered by seat_size_against_the_stone
+  asked: "Is a seat drawn larger or smaller than the stone?"
 - row: baguette_bar_and_invisible
   matters: stone lost
   kind: ring, bracelet
@@ -74,7 +79,8 @@ questions:
   to_close: a setter's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by stone_corners_and_brittle
+  asked: "What holds a stone with corners or points, or a soft or brittle one?"
 - row: micro_pave_and_matching
   matters: stone lost
   kind: pave
@@ -88,21 +94,24 @@ questions:
   to_close: two makers' size charts that agree, or the founder's supplier's chart
   times: 0
   improvised: ''
-  status: open
+  status: answered by melee_sizes
+  asked: "How big is a melee or calibrated stone of a given carat weight, sieve number or nominal size?"
 - row: stone_takes_no_heat_or_bath
   matters: stone lost
   kind: any stone setting
   to_close: a gem laboratory or setter source, stone by stone
   times: 0
   improvised: ''
-  status: open
+  status: answered by stone_takes_no_heat_or_bath
+  asked: "Which stones stand no heat, ultrasonic, steam or rhodium bath?"
 - row: hollow_or_solid
   matters: breaks
   kind: bangle, sculpted
   to_close: a caster's word on the thinnest hollow wall
   times: 0
   improvised: ''
-  status: open
+  status: answered by hollow_or_solid
+  asked: "When is a part hollowed, what wall, and where do the holes go?"
 - row: openwork_nodes
   matters: breaks
   kind: openwork
@@ -116,46 +125,43 @@ questions:
   to_close: measured on designer files
   times: 0
   improvised: ''
-  status: open
+  status: answered by openwork_inner_walls
+  asked: "How deep may an opening be, and how are its inside walls finished?"
 - row: name_cut_out_floors
   matters: breaks
   kind: name necklace
   to_close: one test cast, or a caster's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by name_cut_out_floors
+  asked: "How thin may a letter stroke and a letter's opening be on a name cut out of sheet?"
 - row: raised_and_engraved_letters
   matters: looks
   kind: ring, pendant
   to_close: a caster's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by raised_and_engraved_letters
+  asked: "How wide, how high or deep, and how far apart are raised or engraved letters?"
 - row: printed_pattern_minimums
   matters: breaks
   kind: any
   to_close: 'the founder''s caster and printer: their smallest wall, claw and hole'
   times: 0
   improvised: ''
-  status: open
+  status: answered by printed_pattern_minimums
+  asked: "What are the smallest wall, claw and hole a printed resin pattern or a casting bureau takes?"
 - row: clasp_tongue_and_end_ring
   matters: breaks
   kind: necklace, bracelet
-  to_close: a bench jeweller's word, or a bought clasp measured
+  to_close: "a bench jeweller's word, or a bought clasp measured. So far, Bending sums only: an 18k tongue stays bent unless age hardened; a closed 0.8 end ring yields near 10 N (soft) to 35 N (hard). The 20 N load is our assumption"
   times: 0
   improvised: ''
   status: open
 - row: ear_post
   matters: breaks
   kind: earring
-  to_close: the post supplier's size for 21k and 22k
-  times: 0
-  improvised: ''
-  status: open
-- row: link_must_not_turn
-  matters: does not fit
-  kind: necklace, bracelet
-  to_close: built and balanced on our own mesh, then worn once
+  to_close: "the post supplier's size for 21k and 22k. So far, Bending sums only: a 22k 1.0 post bends at about the same side load as an 18k 0.8 one (3 N hard, 0.9 N soft). The load a post really sees is unknown"
   times: 0
   improvised: ''
   status: open
@@ -179,7 +185,8 @@ questions:
   to_close: a caster's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by engraving_and_text
+  asked: "How fine can engraving, raised detail and lettering be?"
 - row: sprues_and_supports
   matters: looks
   kind: any
@@ -200,7 +207,8 @@ questions:
   to_close: worn test of a built brooch
   times: 0
   improvised: ''
-  status: open
+  status: answered by brooch_pin_place
+  asked: "Where on the back does a brooch pin go, and which way does the catch open?"
 - row: hook_and_lever_back
   matters: does not fit
   kind: earring
@@ -263,7 +271,8 @@ questions:
   to_close: a bench jeweller's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by hinge_pin_rivet
+  asked: "How long is a hinge pin cut before riveting?"
 - row: bangle_inside
   matters: does not fit
   kind: bangle
@@ -291,7 +300,8 @@ questions:
   to_close: ISO 8653 or a maker chart, opened
   times: 0
   improvised: ''
-  status: open
+  status: answered by us_size_to_bore
+  asked: "What inside diameter is a US ring size?"
 - row: sign_must_not_change
   matters: looks
   kind: any
@@ -321,7 +331,8 @@ questions:
   to_close: a caster's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by CD-044
+  asked: "How far must two joined parts overlap so they cast as one piece?"
 - row: AL001
   question: How small a gap between two cast parts stays open?
   proposal: 0.2 mm at least, else it fills and is drilled later
@@ -330,13 +341,468 @@ questions:
   to_close: a caster's word
   times: 0
   improvised: ''
-  status: open
+  status: answered by gap_that_stays_open
+  asked: "How small a gap between two cast parts stays open?"
 - row: FCW-110
   question: How thick is a brooch pin stem?
   proposal: 0.6 mm on a light brooch up to 1.5 mm on a heavy one
   matters: breaks
   kind: brooch
   to_close: a findings maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_head_size
+  matters: looks
+  improvised: ''
+  status: answered by signet_head_size
+  asked: "How wide and thick is a man's signet ring head?"
+- row: cut_down_setting
+  matters: looks
+  improvised: ''
+  status: answered by cut_down_setting
+  asked: "What is a cut down setting?"
+- row: sprue_on_a_ring
+  matters: looks
+  improvised: ''
+  status: answered by sprue_on_a_ring
+  asked: "How thick must the sprue be and where on a ring?"
+- row: tie_bar_first
+  matters: looks
+  kind: tie bar
+  to_close: "the founder, on real tie bar orders"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_back
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing of a tie clip and a tack"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_weight
+  matters: looks
+  kind: tie bar
+  to_close: "a weighed tie bar from the workshop"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_worn
+  matters: looks
+  kind: tie bar
+  to_close: "a worn photo from the founder"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_refuse
+  matters: breaks
+  kind: tie bar
+  to_close: "the workshop's returns on tie bars"
+  times: 0
+  improvised: ''
+  status: open
+- row: sprue_long_thin_piece
+  matters: breaks
+  kind: tie bar
+  to_close: "the caster's word on long thin pieces"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick is the face bar of a tie clip?"
+  proposal: ''
+  matters: breaks
+  kind: tie bar
+  to_close: "a maker's drawing or a measured tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far does the jaw of a tie clip open, and how hard must it grip?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a bought clip measured: jaw gap and pull"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Is a tie bar built flat or curved, and can it carry stones without catching the tie?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "worn test of a built tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a monogram laid out on a tie bar, and what finish do the face and back get?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "an engraver's guide opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What are the head and post sizes of a tie tack?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tie chain with a button loop built?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "a museum or maker record with sizes"
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_first
+  matters: looks
+  kind: "bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: charm_and_dangle_rings
+  matters: breaks
+  kind: "bracelet, anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_polish_safe
+  matters: breaks
+  kind: "chain"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_first
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_stays_back
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_first
+  matters: looks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_build
+  matters: breaks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: nickel_against_skin
+  matters: does not fit
+  kind: "earring, anklet, bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is a bracelet, necklace or anklet for a child or a baby?"
+  proposal: ''
+  matters: does not fit
+  kind: "child's piece"
+  to_close: "a children size chart from a maker, opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide may a rigid cuff or bangle be and still be comfortable?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest wire for an open link bracelet, necklace or anklet chain that will not break?"
+  proposal: ''
+  matters: breaks
+  kind: "chain"
+  to_close: "a maker chart of break load by wire"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which size of lobster clasp and jump ring fits a bracelet of a given width and weight?"
+  proposal: ''
+  matters: breaks
+  kind: "bracelet"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much does a gold chain weigh per centimetre by style and width?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a chain maker's catalogue"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is an extender chain on a necklace or bracelet?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a maker's page opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tennis necklace or riviere sized and graduated?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "designer files or a maker record"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are two necklaces layered so they do not tangle?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's advice"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are the small bells of an anklet made so that they ring?"
+  proposal: ''
+  matters: looks
+  kind: "anklet"
+  to_close: "a bell maker's page"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where does the clasp or hinge go so a bracelet suits a right handed wearer?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_first
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_back_choice
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_face_mirror
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_enamel_cells
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_refuse
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_first
+  matters: looks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_as_pendant
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_refuse
+  matters: breaks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_first
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_weight_calc
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_first
+  matters: looks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_sits_upright
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_drops_free
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_refuse
+  matters: breaks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide is a French cuff buttonhole, so what part of a cufflink passes it?"
+  proposal: ''
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a shirt maker's or findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick must a cufflink post be not to bend, and how heavy may a pair be?"
+  proposal: ''
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a findings maker's drawing and weighed pairs"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a trembling (en tremblant) flower made?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a museum conservation or bench article opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How high may a brooch stand off the cloth, and how thin may a flower petal be?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What size is a lapel pin, its post and clutch?"
+  proposal: ''
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How springy is a torque or expanding bangle, and how is it sized?"
+  proposal: ''
+  matters: breaks
+  kind: "bangle"
+  to_close: "a maker's page or a bench test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a cast bangle kept round, and what sprues does it take?"
+  proposal: ''
+  matters: does not fit
+  kind: "bangle"
+  to_close: "the caster's word"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a clip-on earring grip without pain?"
+  proposal: ''
+  matters: does not fit
+  kind: "earring"
+  to_close: "a findings maker's data sheet"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a screw back post threaded, for a child or a heavy stud?"
+  proposal: ''
+  matters: stone lost
+  kind: "earring"
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a jhumka hang and what carries its weight?"
+  proposal: ''
+  matters: breaks
+  kind: "earring"
+  to_close: "a museum record or a bench article opened"
+  times: 0
+  improvised: ''
+  status: open
+- row: size_by_kind
+  matters: does not fit
+  kind: ring, pendant, earring, bracelet, anklet, brooch, cufflinks, tie bar
+  to_close: the wearer measured, or usual sizes by kind from a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: head_wall
+  matters: stone lost
+  kind: halo, cluster, shared prong and tension heads
+  to_close: a caster's word, and these walls measured on more designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: thickness_of_a_style
+  matters: breaks
+  kind: any piece of a named style
+  to_close: museum pieces of the style with recorded thickness, or a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: motif_depth_and_wall
+  matters: breaks
+  kind: motifs, engraving and patterns
+  to_close: a caster's word on the finest wall and line, or measured designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_gauge
+  matters: breaks
+  kind: necklace, bracelet, anklet
+  to_close: a supplier's gauge table by chain type, or bought chains measured
   times: 0
   improvised: ''
   status: open

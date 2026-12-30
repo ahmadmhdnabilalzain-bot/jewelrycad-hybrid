@@ -60,12 +60,12 @@ def step(piece_id: str, name: str, given: Path | None = None) -> None:
     piece = build(photo)
     elements, unread = bench_exam.reading_of(PIECES / piece_id)
     if name == 'standard':
-        report = versions.standard(piece, out, elements=elements)
+        report = versions.standard(piece, out, photo, elements=elements)
         report['notes'] += unread
         result = {'shape': shape_of(piece), 'report': report}
     else:
         signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))['report']
-        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), elements=elements)
+        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), photo, elements=elements)
         if report:
             report['notes'] += unread
         result = {'report': report, 'reason': reason}
@@ -142,8 +142,10 @@ def card(readings: Path, names: dict[str, str]) -> None:
         shape = data.get('shape')
         if not shape:
             raise ValueError(f'{path}: no signed shape to tie the verdict to; run `sign_record.py sign {piece_id}` first')
+        if not data.get('stamp', {}).get('round'):
+            raise ValueError(f'{path}: no round to record; run `sign_record.py sign {piece_id}` first')
         judged = judging.record(path, judging.tally(rows[name]), date=dt.date.today().isoformat(), build=shape,
-                                round=data.get('stamp', {}).get('round'))
+                                round=data['stamp']['round'])
         print(f"{piece_id}: {judged['yes']}/{judged['of']} same piece")
 
 

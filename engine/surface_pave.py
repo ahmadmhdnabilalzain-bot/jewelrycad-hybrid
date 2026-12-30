@@ -993,13 +993,15 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 
 # --- Beads ----------------------------------------------------------------------------------------
 
-BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
+BEAD_HOLD = 0.064  # mm a bead must reach over a stone's girdle to hold it: past the 0.06 cad.quality.stone_checks asks, so that
+                   # no hold hangs on the sampling; at 0.066 a tight dome loses stones, at 0.07 beads sink one
 BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
 HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
 
 
 HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider; none under 1 mm, where it sinks the stone
 BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
+BEAD_MOST_SMALL = 0.11  # ... and over a girdle under 1 mm. Designers: median about 0.1; Stuller: 15 % (0.12 at 0.8). See fix-05
 
 
 def own_place(c, holders, bead_d: float) -> bool:
@@ -1130,7 +1132,7 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 c = P[i] + r * (math.cos(middle + off) * u + math.sin(middle + off) * v)
                 into = sizes / 2 + bead_d / 2 - np.linalg.norm(P - c, axis=1)  # over each girdle, seen from above
                 into[i] = 0.0
-                if into.max() > BEAD_MOST or not held(c, n)[i] or not (region is None or region.inside(c, n)):
+                if (into - np.where(sizes < 1.0, BEAD_MOST_SMALL, BEAD_MOST)).max() > 0 or not held(c, n)[i] or not (region is None or region.inside(c, n)):
                     continue
                 # a neighbour's bead just short of this stone is moved in, if it still holds what it held
                 near = [j for j, q in enumerate(sites) if np.linalg.norm(q - c) < bead_d / 2]

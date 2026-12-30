@@ -10,6 +10,7 @@ be seen. `places` lists the 2 mm cells that hold the most of them, so that the c
 
   - along the edges of cells, grooves or letters: cut them as exact solids on the finished mesh, not in the clay grid;
   - all over the skin, share_deep small: thinned too hard; deliver at clay.SIMPLIFY_MM, or `even_skin.even` before the seats;
+  - slivers in lines along the rounds, after a `simplify`: use `thin` on the grid's skin instead;
   - all over the skin, share_deep large: the skin itself is rough; iron or smooth the clay, more faces will not help.
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from scipy.signal import savgol_filter
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 
 if __name__ == '__main__':
@@ -34,6 +35,8 @@ MEND_DEG = 35              # `mend` settles to here: on a render, zigzags betwee
 # Our judgement, not a standard: the sculptor's head at .08 mm, mended, keeps none. The designer's own files cannot set it, their
 # creases are meant: 40 000 to 74 000 such edges each.
 TEETH_PER_CM2 = .5
+SLIVER_DEG = 7.0           # `thin`: two faces of a grid's smooth skin lean less than this from each other (6.8 on a plain band)
+THIN_MM = .0004            # `thin`: how far the skin may move, as the pieces have it
 
 
 _owed = set()                  # sculpting done in this run whose hand-over has not: `locks.lay` owes it, `locks.finish` pays
@@ -85,6 +88,99 @@ def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 60) -> tr
     return out
 
 
+PLANE_DEG, FIRM_DEG = 3.0, 20.0         # the skin round a point: leaning less than this from its own mean, a plane; more, firm
+
+
+def planes(mesh: trimesh.Trimesh, over_mm: float = .5, n: int = 20000) -> dict:
+    """How faceted the skin is: the share of it that is `plane` and the share that turns `firm`ly (edges, small forms),
+    read within `over_mm` round n points spread evenly over it. A swell has neither."""
+    pts, face = trimesh.sample.sample_surface(mesh, n, seed=0)
+    normal = mesh.face_normals[face]
+    near = cKDTree(pts).query_ball_point(pts, over_mm)
+    lean = np.empty(n)
+    for i, k in enumerate(near):
+        mean = normal[k].sum(0)
+        lean[i] = np.degrees(np.arccos(np.clip(normal[k] @ (mean / max(np.linalg.norm(mean), 1e-9)), -1, 1))).mean()
+    return {'plane': round(float((lean < PLANE_DEG).mean()), 3), 'firm': round(float((lean > FIRM_DEG).mean()), 3)}
+
+
+def even(mesh: trimesh.Trimesh, form, hold=False, rounds: int = 5) -> trimesh.Trimesh:
+    """Each point slid along the form's surface to the middle of its neighbours, and at most one step of the form's grid.
+    Marching cubes lays its triangles along the grid, their lean alternating; polished gold shows that as a zigzag,
+    though the surface is within a micron of the form. The form does not move: the points stay on it. `hold`: per point, leave it (one `mend` moved off the form)."""
+    e, n = mesh.edges_unique, len(mesh.vertices)
+    near = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr()
+    near = diags(1 / np.maximum(np.asarray(near.sum(1)).ravel(), 1)) @ near
+    was, v = mesh.vertices.view(np.ndarray), mesh.vertices.view(np.ndarray).copy()
+    free = ~(np.zeros(n, bool) | hold)                                      # a point on a crisp edge holds its line
+    free[mesh.face_adjacency_edges[mesh.face_adjacency_angles > np.radians(MEND_DEG)]] = False
+    for _ in range(rounds):
+        normal = form.normal(v)
+        slide = near @ v - v
+        v = v + slide - normal * (slide * normal).sum(1)[:, None]
+        v = v - form.distance(v)[:, None] * form.normal(v)
+        moved = v - was
+        v = was + moved * (free * np.minimum(1, form.step / np.maximum(np.linalg.norm(moved, axis=1), 1e-12)))[:, None]
+    crisp = mesh.face_adjacency_angles > np.radians(MEND_DEG)
+    while True:                                                             # where a slide folded the skin, undo it
+        out = trimesh.Trimesh(v, mesh.faces, process=False)
+        folded = (out.face_adjacency_angles > np.radians(MEND_DEG)) & ~crisp
+        back = mesh.faces[out.face_adjacency[folded]].ravel()
+        if np.array_equal(v[back], was[back]):
+            return out
+        v[back] = was[back]
+
+
+def _turned(v: np.ndarray, faces: np.ndarray, gap_mm: float, rounds: int = 30) -> np.ndarray:
+    """The same skin over the same points: where two faces lean over SLIVER_DEG from each other, the edge they share is laid
+    across the other way, if that makes the sharpest of the five edges there softer and moves the metal at most `gap_mm`."""
+    f, n = np.array(faces, np.int64), len(v)
+    unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-15)
+    angle = lambda a, b: np.arccos(np.clip((a * b).sum(-1), -1, 1))
+    following, before = (lambda k: k - k % 3 + (k + 1) % 3), (lambda k: k - k % 3 + (k + 2) % 3)
+    for _ in range(rounds):
+        half, face, across = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), np.repeat(np.arange(len(f)), 3), f[:, [2, 0, 1]].ravel()
+        key = half[:, 0] * n + half[:, 1]
+        order = np.argsort(key)
+        twin = order[np.searchsorted(key[order], half[:, 1] * n + half[:, 0])]
+        normal = unit(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]))
+        lean = angle(normal[face], normal[face[twin]])
+        one = np.flatnonzero((lean > np.radians(SLIVER_DEG)) & (half[:, 0] < half[:, 1]))
+        two = twin[one]
+        a, b, c, d = half[one, 0], half[one, 1], across[one], across[two]
+        by_b, by_a = np.cross(v[d] - v[c], v[b] - v[c]), np.cross(v[c] - v[d], v[a] - v[d])      # faces (c, d, b) and (d, c, a)
+        sides = [twin[k] for k in (following(one), before(two), before(one), following(two))]    # b-c, d-b, c-a, a-d
+        beyond = [normal[face[k]] for k in sides]
+        old = np.max([lean[one], *(lean[k] for k in sides)], 0)
+        now = np.max([angle(unit(by_b), unit(by_a)), *(angle(unit(by_b if i < 2 else by_a), beyond[i]) for i in range(4))], 0)
+        gap = np.abs(((v[c] - v[a]) * unit(np.cross(v[b] - v[a], v[d] - v[c]))).sum(-1))
+        there = np.isin(c * n + d, key) | np.isin(d * n + c, key)
+        good = (now < old - 1e-3) & (gap <= gap_mm) & ~there & (c != d)
+        good &= np.minimum(np.linalg.norm(by_b, axis=1), np.linalg.norm(by_a, axis=1)) > 1e-12
+        touched, laid = np.zeros(len(f), bool), set()
+        for i in np.flatnonzero(good)[np.argsort((now - old)[good])]:                            # the worst first, none beside another
+            ring = [face[one[i]], face[two[i]], *(face[k[i]] for k in sides)]
+            pair = (min(c[i], d[i]), max(c[i], d[i]))
+            if touched[ring].any() or pair in laid:
+                continue
+            touched[ring] = True
+            laid.add(pair)
+            f[ring[0]], f[ring[1]] = (c[i], d[i], b[i]), (d[i], c[i], a[i])
+        if not laid:
+            break
+    return f
+
+
+def thin(skin: trimesh.Trimesh, mm: float = THIN_MM):
+    """A grid's skin with the faces it does not need taken out, as a manifold3d solid for the exact cuts that follow.
+    Use it in place of `seats.trimesh_to_manifold(skin).simplify(mm)`: that takes points out where a flat runs into a round
+    and leaves slivers there, leaning up to 180 degrees on a plain band, which `nicks` refuses and a polish shows."""
+    import seats
+    few = seats.manifold_to_trimesh(seats.trimesh_to_manifold(skin).simplify(mm))
+    v = np.array(few.vertices)
+    return seats.trimesh_to_manifold(trimesh.Trimesh(v, _turned(v, few.faces, 2 * mm), process=False))
+
+
 def refuse_teeth(mesh: trimesh.Trimesh, wanted=()) -> None:
     """For a sculpted skin before any CAD cut: more than TEETH_PER_CM2 is refused, with the places."""
     said = teeth(mesh, wanted=wanted)
@@ -116,7 +212,9 @@ def wobble(mesh: trimesh.Trimesh, line, reach: float, over_mm: float = 1.0, step
         up /= np.linalg.norm(up)
         faces = mesh.faces[near[normals[near] @ up > -.1]]                # not the far side of a thin part
         side = np.cross(t, up)
-        cut = trimesh.intersections.mesh_plane(trimesh.Trimesh(mesh.vertices, faces, process=False), t, p).reshape(-1, 3)
+        used, faces = np.unique(faces, return_inverse=True)
+        here = trimesh.Trimesh(mesh.vertices[used], faces.reshape(-1, 3), process=False)
+        cut = trimesh.intersections.mesh_plane(here, t, p).reshape(-1, 3)
         u, h = (cut - p) @ side, (cut - p) @ up
         fine = np.arange(-reach - .1, reach + .1, .01)
         use = (np.abs(u) < reach + .2) & (np.abs(h) < 1.5)
