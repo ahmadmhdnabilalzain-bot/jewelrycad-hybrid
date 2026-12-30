@@ -291,7 +291,7 @@ decisions:
   nickel_against_skin:
     question: "Which alloy is safe against sensitive skin or in water?"
     when: "sensitive ears, nickel allergy, a piece that irritates the skin or is worn all the time"
-    for: [every]
+    for: [earring, anklet, bracelet]
     page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
     answer: "No nickel where metal meets skin for long, above all posts in a new piercing: choose palladium white gold, yellow or rose gold, or platinum, and ask the alloy supplier for its nickel release figure. The European limit is tested by EN 1811"
     grade: C
