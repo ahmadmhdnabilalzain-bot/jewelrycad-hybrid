@@ -771,9 +771,21 @@ def preflight(blender: bool = False) -> str:
     return said.strip()
 
 
+def _python_homes(python: Path) -> list[str]:
+    """The folder of every link between `python` and the real program, and its real folder: uv puts a linked folder
+    (cpython-3.13-...) in front of the installed one (cpython-3.13.18-...), and inside the walls each link must lead on."""
+    out = []
+    while True:
+        if any(python.parents[1].glob('lib/python3*')):                         # a Python's own folder, never a bare bin/
+            out += [str(python.parents[1]), str(python.parents[1].resolve())]
+        if not python.is_symlink():
+            return out
+        python = Path(os.path.normpath(python.parent / os.readlink(python)))
+
+
 def _programs() -> list[str]:
     """The folders every script may read."""
-    homes = {sys.prefix, sys.base_prefix, str(ROOT)}
+    homes = {sys.prefix, sys.base_prefix, str(ROOT), *_python_homes(Path(sys.executable))}
     for name in TOOL_VARS:
         if given := os.environ.get(name):
             for p in (Path(given).absolute(), Path(given).resolve()):          # a virtual environment and its real python
