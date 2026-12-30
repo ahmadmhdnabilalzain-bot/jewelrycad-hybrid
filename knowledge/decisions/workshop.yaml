@@ -318,7 +318,7 @@ decisions:
     when: two parts, wires or walls of one casting stand near each other
     for: [every]
     page: 'analysis/CONVENTIONS.md'
-    answer: "Draw a gap 0.3 mm or wider, or close it (overlap the parts by 0.15 or more). Under 0.2 it surely fills; an opening through metal wants 0.4-0.5. Interlocked rings cast in place 0.3 or more; crossing wires of a plait 0.4 or more. A wider gap is needed where a polishing thread must pass"
+    answer: "0.3 mm or wider, or overlap 0.15; under 0.2 it fills; openings 0.4-0.5; plait wires 0.4; more for a polishing thread"
     grade: A
     basis: designer files (CONVENTIONS §7, gaps under 0.3 closed or opened; one file at 0.038 would fuse); Morris & Watson 0.2 and Shapeways 0.3 agree on the range
     agrees:
