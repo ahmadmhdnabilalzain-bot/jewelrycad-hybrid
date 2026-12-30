@@ -143,7 +143,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    place, stones the photo may not show. The report names every stone that was not clicked in `added` (place, size, field,
    why) and counts them in `added_count`: look at each against the photo, or lay with `fill=False`.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
-5. **Beads** on a curved skin: 0.35 to 0.45 mm (flat fields and rows: 0.43 to 0.65, CONVENTIONS §3), shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
+5. **Beads** on a curved skin: 0.35 to 0.45 mm (flat fields and rows: 0.43 to 0.65, CONVENTIONS §3; `pave_field(bead_d=)` sets a photo's finer bead, 0.35 at least), shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
    stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.

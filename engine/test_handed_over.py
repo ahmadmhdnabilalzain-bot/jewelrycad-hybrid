@@ -33,7 +33,8 @@ import handed_over as H
 from bench import brief, know, reading, searches
 import render as R
 import saved_work
-from deadline import LIMIT_SECONDS, PICTURES_SECONDS
+import deadline as clock
+from deadline import PICTURES_SECONDS
 import jeweller.loop as L
 from jeweller.form import Forms
 from jeweller.handover import Handover
@@ -473,7 +474,7 @@ def test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root: Path)
     assert [what for what, _ in seen] == ['verified', 'kept', 'drawn'], seen
     times = json.loads(next((root / 'late').rglob('times.json')).read_text())
     assert times['files_verified_at'].endswith('Z') and 'pictures' in times['seconds'], times
-    assert began < seen[2][1] <= time.time() + LIMIT_SECONDS + PICTURES_SECONDS, seen
+    assert began + PICTURES_SECONDS <= seen[2][1] <= time.time() + PICTURES_SECONDS, seen     # from when they start
     print('ok test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept')
 
 
@@ -518,8 +519,8 @@ def test_what_a_change_round_moved_is_measured_against_the_accepted_file(job: Pa
 
 
 def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job: Path, root: Path):
-    """JB-05: pictures that outlast the job's clock are stopped by the run itself, which hands the order to us,
-    says what is missing; the record says where the time went."""
+    """JB-05: pictures that hang are stopped by the run itself at their own limit, counted from when they start
+    (#114: a design that took ten hours still gets them); the order comes to us and the record says where the time went."""
     class Delivered:                                                # the agent is done: what it handed over is there
         def __init__(self, folder, *a):
             self.folder = folder
@@ -540,16 +541,17 @@ def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept
     events, said = [], C.say
     C.say = lambda event, **k: (events.append(event), said(event, **k))
     L.Job, R.render_job = Delivered, slow
-    before = LIMIT_SECONDS + PICTURES_SECONDS - 40                  # the job's clock: 40 s of picture time are left
-    os.environ['ENGINE_STARTED_AT'] = str(time.time() - before)
+    real_limit, clock.PICTURES_SECONDS = clock.PICTURES_SECONDS, 40
+    os.environ['ENGINE_STARTED_AT'] = str(time.time() - 10 * 3600)
     try:
         began = time.time()
         server, out = build_run(root, 'slow_run', Scripted())
     finally:
         L.Job, R.render_job, C.say = real_job, real_render, said
+        clock.PICTURES_SECONDS = real_limit
         os.environ.pop('ENGINE_STARTED_AT')
         os.environ.pop('ENGINE_AGENT_BUILD', None)
-    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s for the slow step'
+    assert 40 <= time.time() - began < 80, f'the run waited {time.time() - began:.0f} s for the slow step'
     assert out['report']['status'] == 'finalizing', out               # never a failure to the customer
     assert 'PICTURES_LATE' in events, events                          # written in the run's log
     with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
@@ -561,31 +563,44 @@ def test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept
     print('ok test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept')
 
 
-def test_a_hand_over_that_runs_past_the_hour_is_cut_there(root: Path):
-    """JB-05: a late hand-over is stopped at the limit; what is finished is kept and we are told the step it was in."""
-    real = (Handover.check, L.Workshop._lessons_written, L.Workshop._unused)
+def test_a_hand_over_step_that_hangs_is_stopped_and_taken_up_again(root: Path):
+    """#114: no total time ends a design, so a step that hangs has its own limit. The run ends for us to see, the job
+    is not closed, and the next run goes on from the last kept turn without paying for it again."""
+    from jeweller import handover
+    real = (Handover.check, L.Workshop._lessons_written, L.Workshop._unused, getattr(handover, 'STEP_MINUTES', None))
 
     def never_signs(self, out, notes):
+        shutil.copy(self.workshop.folder / 'build.py', out / 'build.py')    # the real check does this first
         with self._timed('sign_off'):
             subprocess.run(['sleep', '120'])                        # the planted slow step
 
     Handover.check, L.Workshop._lessons_written, L.Workshop._unused = never_signs, lambda self: None, lambda self: None
-    os.environ['ENGINE_STARTED_AT'] = str(time.time() - LIMIT_SECONDS + 20)   # 20 s of the limit are left
+    handover.STEP_MINUTES = 5 / 60
     turns = [[('write', {'path': 'build.py', 'text': 'x = 1'})], [('hand_over', {'notes': ''})]]
     try:
         began = time.time()
-        server, out = build_run(root, 'cut', Scripted(*turns))
+        first, out = build_run(root, 'hung', Scripted(*turns))
+        assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s for the hung step'
+        assert out['report']['status'] == 'finalizing', out      # never a failure to the customer, and we are alerted
+        told = [r.get('message') or '' for r in first.reports if r.get('status') == 'finalizing']
+        assert told and 'sign_off' in told[-1], first.reports
+        with zipfile.ZipFile(io.BytesIO(first.files['work.zip'])) as z:
+            names = set(z.namelist())
+        assert {'agent/bench/build.py', 'agent/state.json'} <= names and 'agent/result.json' not in names, names
+
+        # the same saved work, on a machine where the step ends: the hand-over asked for is made, then the job goes on
+        Handover.check = lambda self, out, notes: {'accepted': False, 'reasons': ['checked']}
+        again = Scripted([('stop', {'reason': 'unsafe', 'needed': 'enough'})])
+        _, out = build_run(root, 'hung_again', again, zip=first.files['work.zip'])
     finally:
-        Handover.check, L.Workshop._lessons_written, L.Workshop._unused = real
-        os.environ.pop('ENGINE_STARTED_AT')
+        Handover.check, L.Workshop._lessons_written, L.Workshop._unused = real[:3]
+        handover.STEP_MINUTES = real[3]
         os.environ.pop('ENGINE_AGENT_BUILD', None)
-    assert time.time() - began < 80, f'the run waited {time.time() - began:.0f} s past the limit'
-    assert out['report']['status'] == 'cannot_be_made', out      # the app shows the customer `finalizing` (rule 50)
-    told = [r['message'] for r in server.reports if r.get('status') == 'cannot_be_made']
-    assert told and all(w in told[-1] for w in ('not_finished', 'hand_over', 'sign_off')), server.reports
-    with zipfile.ZipFile(io.BytesIO(server.files['work.zip'])) as z:
-        assert {'agent/bench/build.py', 'agent/result.json', 'agent/times.json'} <= set(z.namelist()), z.namelist()
-    print('ok test_a_hand_over_that_runs_past_the_hour_is_cut_there')
+    result = json.loads((root / 'hung_again/build/agent/result.json').read_text())
+    assert again.seen == [5] and result['turns'] == 3 and result['dollars'] == 3, (again.seen, result)
+    talk = (root / 'hung_again/build/agent/log/talk_1.jsonl').read_text()
+    assert 'checked' in talk and 'workshop itself failed' not in talk, talk[-2000:]
+    print('ok test_a_hand_over_step_that_hangs_is_stopped_and_taken_up_again')
 
 
 def test_a_mistyped_setting_is_not_taken_for_off():
@@ -674,7 +689,7 @@ if __name__ == '__main__':
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
         test_a_replaced_run_makes_no_more_model_calls(root)
-        test_a_hand_over_that_runs_past_the_hour_is_cut_there(root)
+        test_a_hand_over_step_that_hangs_is_stopped_and_taken_up_again(root)
         test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
         test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()

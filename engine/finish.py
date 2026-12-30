@@ -256,7 +256,9 @@ def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.
     no opposite skin is near (thick metal)."""
     P, PN, _ = FM.samples(mesh, spacing, seed)
     V, VN = np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)
-    tree = cKDTree(np.hstack([P, lam * PN]))
+    # sliding-midpoint splits: the same eight neighbours about six times sooner than a median-balanced tree, which cuts
+    # through the flat sheets that surface samples make in six dimensions (most vertices have no skin near and search far)
+    tree = cKDTree(np.hstack([P, lam * PN]), balanced_tree=False, compact_nodes=False)
     t = np.full(len(V), np.inf)
 
     def wall(c):

@@ -305,6 +305,24 @@ def index() -> tuple[list[Fact], list[Counter], Counter, float]:
     return facts, bags, seen, sum(sum(b.values()) for b in bags) / max(len(bags), 1)
 
 
+# the words a question names a kind of piece by; a jump ring or a neck ring is not a ring
+ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pendant': r'\b(?:pendants?|lockets?)\b',
+              'brooch': r'\bbrooch(?:es)?\b', 'earring': r'\b(?:earrings?|huggies?)\b', 'bracelet': r'\b(?:bracelets?|bangles?)\b',
+              'necklace': r'\bnecklaces?\b', 'anklet': r'\banklets?\b', 'cufflinks': r'\bcuff[- ]?links?\b',
+              'tie_bar': r'\btie[- ](?:bar|clip|slide)s?\b'}
+
+
+@functools.lru_cache(maxsize=1)
+def _bound() -> dict[str, frozenset[str]]:
+    """The decided rows that are for kinds of piece only (by question): a question naming another kind gets them last."""
+    out = {}
+    for _, row in decisions().values():
+        roots = frozenset(name.split('.')[0] for name in row.get('for', ()))
+        if roots and roots <= ASKED_KIND.keys():
+            out[row['question']] = roots
+    return out
+
+
 def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[str, ...] = ()) -> list[Fact]:
     """The best facts for a question. `hide`: design ids whose own measurement pages stay closed (an exam on that piece)."""
     unknown = set(kinds) - set(KINDS)
@@ -317,6 +335,11 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
     closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.IGNORECASE) if hide else None
     idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.4 if w[0].isdigit() else 1) for w in asked}
     all_said = sum(idf.values())
+    named = {kind for kind, said in ASKED_KIND.items() if re.search(said, question, re.IGNORECASE)}
+
+    def elsewhere(fact: Fact) -> bool:
+        return bool(named) and fact.where.startswith(DECISIONS) and not _bound().get(fact.title, named) & named
+
     scored = []
     for i, (fact, bag) in enumerate(zip(facts, bags, strict=True)):
         if kinds and fact.kind not in kinds:
@@ -328,6 +351,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
         covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
         ours = 1.2 if fact.where.startswith(DECISIONS) else 1       # the one answer stands before the rows round it
+        if elsewhere(fact):
+            ours = .5                                               # the answer for another kind of piece
         scored.append((-score * KINDS[fact.kind] * covered * ours, i))
     out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
     per_file: Counter = Counter()
@@ -354,7 +379,7 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         out.append(fact)
         if len(out) == limit:
             break
-    return sorted(out, key=lambda f: list(KINDS).index(f.kind))
+    return sorted(out, key=lambda f: (elsewhere(f), list(KINDS).index(f.kind)))
 
 
 # a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject

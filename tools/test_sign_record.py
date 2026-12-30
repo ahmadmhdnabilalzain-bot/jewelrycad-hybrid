@@ -214,7 +214,7 @@ def test_the_card_command_records_a_verdict_with_its_finish():
     rows = [{'name': 'k01', 'answers': ['\n'.join(element.format(i=i, r=r) for i in range(6)) for r in range(2)]}]
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / 'X1').mkdir()
-        (Path(tmp) / 'X1' / 'sign_off.json').write_text(json.dumps({'shape': 'd' * 16}), encoding='utf-8')
+        (Path(tmp) / 'X1' / 'sign_off.json').write_text(json.dumps({'shape': 'd' * 16, 'stamp': {'round': 1}}), encoding='utf-8')
         (Path(tmp) / 'r.json').write_text(json.dumps(rows), encoding='utf-8')
         real, R.PIECES = R.PIECES, Path(tmp)
         try:
