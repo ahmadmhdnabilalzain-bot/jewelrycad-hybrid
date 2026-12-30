@@ -424,6 +424,7 @@ V_OUT_MM = 0.45   # the wall past the girdle
 V_IN_MM = 0.4     # each lip reaches this far in from the girdle, evenly
 V_LIP_MM = 0.22   # ... this thick at its inner edge
 V_ROUND_MM = 0.25  # the outer corner's radius
+FOLDED_V = False  # off until the lead has seen it (analysis/night/); only its own tests and sheet turn it on
 
 
 def _v_claw(shape: str, L: float, W: float, c: "Claw", stance: "Stance") -> m3d.Manifold:
@@ -550,6 +551,9 @@ def claws(shape: str, L: float, W: float, layout: list[Claw], stance: Stance, d:
     out = []
     for c in layout:
         if c.kind == "v" and shape in CORNERED_FANCY:
+            if not FOLDED_V:
+                raise PlanGap(f"the folded V claw of a {shape} is not passed yet: hold it by a bezel"
+                              + (", or by the four claws on a hexagon's flats" if shape == "hexagon" else ""))
             out.append(_v_claw(shape, L, W, c, stance))
             continue
         q, n = np.asarray(c.xy, float), np.asarray(c.normal, float)

@@ -16,6 +16,8 @@ import numpy as np
 
 from cad import heads as H, setting_proof as SP
 
+H.FOLDED_V = True  # these heads stand on folded claws; off in the engine until the lead has seen them
+
 warnings.filterwarnings("ignore")
 
 BAND_R = SP.R_IN + SP.BAND_T

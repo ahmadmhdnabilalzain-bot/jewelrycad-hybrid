@@ -8,6 +8,8 @@ rounded at the corner, two thin even lips over the crown.
 - the rails end inside the claws; a hexagon has four claws on its slanted flats, or six at its corners
 - the point claws of pear, marquise and heart are what they were
 Run: cd engine && PYTHONPATH=. python -P cad/test_v_claw.py"""
+import os
+import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -20,6 +22,8 @@ import numpy as np
 from matplotlib.path import Path as Poly
 
 from cad import heads as H, setting_proof as SP
+
+H.FOLDED_V = True  # the claw under test; off in the engine until the lead has seen it
 
 warnings.filterwarnings("ignore")
 
@@ -95,6 +99,21 @@ def test_rails_end_inside_the_claws():
             v = np.asarray((head.shape ^ corner).to_mesh().vert_properties)[:, :3]
             w = np.asarray((claws ^ corner).to_mesh().vert_properties)[:, :3]
             assert beyond(v[:, :2], outline).max() <= beyond(w[:, :2], outline).max() + 0.02, (shape, "metal past the claw")
+
+
+def test_switched_off_until_the_lead_has_seen_it():
+    """A fresh engine builds no folded V claw and says what holds the stone instead; four on the flats still build."""
+    code = ("from cad import heads as H\n"
+            "for shape, L, W in (('kite', 8, 6), ('trapezoid', 7, 5), ('halfmoon', 8, 5), ('hexagon', 7, 6)):\n"
+            "    try:\n"
+            "        H.claw_head(shape, L, W, n_claws=6 if shape == 'hexagon' else None)\n"
+            "        raise SystemExit(shape + ' was built')\n"
+            "    except H.PlanGap as gap:\n"
+            "        assert 'bezel' in str(gap), gap\n"
+            "H.claw_head('hexagon', 7, 6)\n")
+    run = subprocess.run([sys.executable, "-P", "-c", code], capture_output=True, text=True,
+                         env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])})
+    assert run.returncode == 0, run.stderr[-600:]
 
 
 def test_hexagon_follows_the_count():

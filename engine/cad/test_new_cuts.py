@@ -19,6 +19,8 @@ import seats
 from cad import heads as H, setting_proof as SP
 from cad.types import PlanGap
 
+H.FOLDED_V = True  # the corner claws are held to the ring here; off in the engine until the lead has seen them
+
 warnings.filterwarnings("ignore")
 
 # (cut, L, W): small, middle and large sizes on a ring (cad/test_heads covers 1.2 to 10 wide). A stone about 5 wide and 10 long is left out: its
