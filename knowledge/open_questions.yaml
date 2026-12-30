@@ -333,3 +333,38 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: size_by_kind
+  matters: does not fit
+  kind: ring, pendant, earring, bracelet, anklet, brooch, cufflinks, tie bar
+  to_close: the wearer measured, or usual sizes by kind from a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: head_wall
+  matters: stone lost
+  kind: halo, cluster, shared prong and tension heads
+  to_close: a caster's word, and these walls measured on more designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: thickness_of_a_style
+  matters: breaks
+  kind: any piece of a named style
+  to_close: museum pieces of the style with recorded thickness, or a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: motif_depth_and_wall
+  matters: breaks
+  kind: motifs, engraving and patterns
+  to_close: a caster's word on the finest wall and line, or measured designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_gauge
+  matters: breaks
+  kind: necklace, bracelet, anklet
+  to_close: a supplier's gauge table by chain type, or bought chains measured
+  times: 0
+  improvised: ''
+  status: open
