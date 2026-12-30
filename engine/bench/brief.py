@@ -206,7 +206,7 @@ def _raised(reading: Reading) -> tuple[set[str], set[str]]:
     return _names(reading) | {reading.kind}, plain
 
 
-DECIDED, UNMATCHED = 12, 4                              # rows a brief prints; the rank of a row that is not for the piece
+DECIDED, UNMATCHED = 6, 4                               # rows a brief prints; the rank of a row that is not for the piece
 SHEET_ONLY = {'sprues_and_supports'}                    # a sentence for the spec sheet, no choice of the designer
 SOFT_OR_POINTED = r'princess|emerald|pear|marquise|heart|baguette|trillion|opal|tanzanite|topaz|cornered'
 # rows the pool marks for every piece or every stone that only some readings raise: what the reading must name
