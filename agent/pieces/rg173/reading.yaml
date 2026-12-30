@@ -1,0 +1,15 @@
+kind: ring
+worn: on the ring finger
+metal: 18k rose
+size: not given
+writing: no
+elements:
+  - {name: head.cluster, count: 1, technique: pave.bead_set, role: main, stones: 7, made_of: stone, relief: 1.0,
+     lies: 'one round in the middle and six round it, on a scalloped bed in a round cup with a stepped rim'}
+  - {name: head.bezel, count: 1, technique: plain, role: main, stones: 1, made_of: solid, relief: 0.8,
+     lies: 'a small straight tube with a soft lip, at the end of the left arm, below the cup'}
+  - {name: shank.bypass, count: 1, technique: plain, role: main, made_of: wire, relief: 0.5,
+     lies: 'one round wire: the left arm ends at the tube, the right arm sweeps up to the cup; heavier at the back'}
+  - {name: head.bar, count: 1, technique: plain, role: minor, made_of: wire, relief: 0.4,
+     lies: 'a short round bar that ties the tube to the cup'}
+questions: ['how thin may the wire of a bypass ring be beside its heads?', 'how high does the flower stand in its cup?']
