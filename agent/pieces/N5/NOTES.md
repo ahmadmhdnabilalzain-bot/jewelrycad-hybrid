@@ -1,14 +1,13 @@
-# N5: solitaire necklace, square four-claw box (hand-built from one front photo)
+# N5: solitaire necklace, square four-claw box (rebuilt from the one front photo, 30 Dec 2026)
 
-- Counted on the photo: 1 round stone, 4 claws (2 domed tips on top, 2 C-shaped feet below), 2 chain ends, cable chain.
-- Decided: scale 1 ct (6.5 mm) stone, the photo has none; hidden sides are four posts joined by a seat ring under the stone.
-- Casting changes: a soldered eye each side (hole 0.6 mm) so the chain's end ring has somewhere to go.
-- Cast: the head, one body, 18k rose. Bought: cable chain and clasp (in the 3DM, never in the STL).
+- Read afresh: 1 round stone 134 px wide; claws 33 px along the top, 29 px down the side; the undersides of the posts show 26 px;
+  feet 26 px apart; eyes stand 18 px out; one chain link every 26 px, square to us for seven, then rolled by an eighth of a turn.
+- Decided: 6.5 mm (1 ct) stone, the photo has no scale; at that size the chain comes out as a trade cable (links 0.86 mm wide).
+- Decided, not seen: the back. Four posts, joined under the stone by a round seat ring; the feet on the top and side faces.
+- The camera looks up at it by 13 degrees; that and the undersides put the box's back 1.8 mm behind the stone's tip.
+- Claws: one cushion a corner with rolled edges, 0.20 mm over the stone's edge (`claw`). Cast standing open, drawn as set.
+- Eyes: loops lying flat, wire 0.5 mm, opening 0.6 (the photo's wire reads about 0.4: under what a caster takes).
+- Cast: the head with its eyes, one body, 18k rose. Bought: the cable chain, two oval end links, a lobster clasp; 450 mm round.
 - Stone: cubic zirconia unless the order says otherwise; set after casting (the claws are bent over it).
-- Weight: 0.82 g as cast (volume × density, an estimate; polishing and melt losses not measured).
-- Differs (judge: not the same piece): claws read faceted, the photo's are smooth and rounded; the chain eyes stand proud.
-- Also: chain wire is thinner than the photo reads (a wire over a third of the width will not link).
-- Not done: lightweight version, machine table (brief 21).
-- Rebuild: `python agent/pieces/N5/build.py <photo> <out>`; numbers are photo px at the top of build.py.
-
-**Scoreboard:** castable yes (0.91 g standard, - g lightweight, printers 10/10, casters 10/10); same piece 0/3 by the card; worst: claw tips: faceted pyramids, photo has smooth domed beaks.
+- Light weight: posts bored behind the stone, slimmer ring and feet; nothing of it shows from the front.
+- Rebuild and sign: `python tools/sign_record.py sign N5=<photo>`; numbers are photo px at the top of build.py.

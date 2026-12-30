@@ -1,0 +1,14 @@
+- what: the claws read as faceted pyramids, not as the photo's smooth wedges
+  seen: judge's card 0 of 3; again on a sharp close-up at the photo's angle
+  cause: a hull drawn from the claw's corner points alone bridges its rolled edges with flat bevels
+  cure: a grid of points over the whole footprint on one smooth cushion, out to the edges, then the hull of balls on them
+  proof: bevels gone on the close-up; nicks.find on the drawn head went from 4 marks to 0
+  element: head.prong_4
+  piece: N5
+- what: the box was built 0.9 mm too shallow and tilted 1 degree wrong
+  seen: undersides of the posts 21 px deep in our picture, 26 px on the photo
+  cause: tilt and depth were guessed together from one number, the depth of the undersides
+  cure: tilt from the stone's height against its width, then depth from the back edge of the undersides
+  proof: outline of the head within 2 px (0.1 mm) all round
+  element: head.prong_4
+  piece: N5

@@ -32,7 +32,7 @@ from final_check import ReadStones
 
 STONE = size('stone')           # mm, 1.00 ct brilliant: the order's decision, the photo gives no scale
 PX = 134                        # the stone's width on the photo, and the head's: the stone reaches the box's faces
-CENTRE = (413, 637.5)          # the stone's middle on the photo
+CENTRE = (413, 638.5)          # the stone's middle on the photo
 MM = STONE / PX                 # mm per px
 TILT = -13.0                    # deg: the box is seen a little from below
 HALF = STONE / 2
@@ -42,8 +42,8 @@ CROWN = heads.proportions('round', STONE)
 ZT = ZG + CROWN['girdle']                                # girdle top
 BACK = ZG - CROWN['pavilion'] - 1.8                      # the box's back: the depth of the undersides on the photo
 EDGE = 0.28                     # rounding of the box's edges
-CLAW_REACH = 0.30               # the claw's inner side goes this far over the stone's edge, at its middle
-CLAW_NOSE = 0.28                # radius of the claw's rolled inner edge
+CLAW_REACH = 0.20               # the claw's inner side goes this far over the stone's edge, at its middle
+CLAW_NOSE = 0.23                # radius of the claw's rolled inner edge
 CLAW_ARMS, CLAW_END = (33 * MM, 29.5 * MM), 0.10     # its arms along the box's top and down its side; how thick their ends are, less the roll
 CLAW_TOP, CLAW_IN = 1.0, 0.42   # a cushion: its highest place over the girdle, this far in from the corner's rounding both ways
 CLAW_DOME, CLAW_FALL = 0.34, 0.22   # how it curves down on all sides (per mm squared); and falls towards the stone (per mm)
@@ -52,7 +52,7 @@ FOOT_IN = 0.36                  # the feet lie back from the faces
 FOOT_H, FOOT_W = 1.9, 0.8       # their height (in z) and thickness
 RING_R, RING_D = 2.3, 0.95      # seat ring under the stone that joins the four posts
 EYE_ID, EYE_WIRE, EYE_OUT = 0.6, size('eye wire'), 0.95     # a loop each side; it stands EYE_OUT out of the box
-EYE_AT = (50 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)), -0.6   # y, z: read at 50 px over the middle
+EYE_AT = (53 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)), -0.6   # y, z: read at 53 px over the middle
 LIGHT = dict(ring=0.75, foot_h=1.3, foot_w=0.62, bore=2.62)       # the light one: what is not seen from the front gets thinner
 WIRE, LINK_W, LINK_L = 0.23, 0.86, 1.72                     # machine cable chain, straight-sided links
 END_LINK = (0.23, 1.04, 1.95)   # the longer oval link that goes round each eye: wire, width, length
@@ -204,7 +204,8 @@ def build(photo=None, light: bool = False) -> Piece:
     metal, gems = build_head(light)
     drawn, _ = build_head(light, as_set=True)
     wide = 2 * (HALF + EYE_OUT)
-    order = checklist.Order('necklace', '18k', 'rose', design='N5', length_mm=round(wide, 2), chain_bought_mm=round(CHAIN_MM - wide, 1))
+    order = checklist.Order('necklace', '18k', 'rose', design='N5', length_mm=round(wide, 2), chain_bought_mm=round(CHAIN_MM - wide, 1),
+                            stone_counts={'head.prong_4': (1, 0)})
     remarks = (f'bought, not cast: 18k rose cable chain, wire {WIRE:g}, link {LINK_L:g} x {LINK_W:g} mm, in two equal lengths, with a lobster clasp: '
                f'{CHAIN_MM:g} mm round, head and clasp included',
                f'a longer oval link {END_LINK[2]:g} x {END_LINK[1]:g} mm, wire {END_LINK[0]:g}, goes round each eye; solder it shut')

@@ -36,7 +36,7 @@ RAIL_W = size('rail width')
 FRONT_RAIL = (3.22, -0.54, -1.09)          # outer radius, front, back; flat faces, corners rounded
 BACK_RAIL = (2.62, -3.10, -3.75)
 CORNER, EASE = 0.21, 2.6                   # the corner's reach, and how it eases into the flat faces (2: a plain arc, which starts with a jump)
-SEAT_D, SEAT_AT, SEAT_HOLE = 2.05, -4.42, 0.9      # the button that holds the post, clear of the stone's tip
+SEAT_D, SEAT_AT, SEAT_HOLE = 2.05, -4.42, 0.72     # the button that holds the post, clear of the stone's tip
 SEAT_FLAT = 0.25                           # its back is filed flat this share of its radius behind the middle: a wall round the hole
 POST_D, POST_END = size('post'), -15.36
 THREAD, SMOOTH = 0.19, 0.3                 # pitch; the length without thread behind the head
@@ -86,19 +86,27 @@ def behind(thick: float) -> m3d.Manifold:
     return core ^ m3d.Manifold.cylinder(top - bottom, 9, 9).translate([0, 0, bottom])
 
 
-def stud(light: bool = False, step: float = STEP) -> m3d.Manifold:
-    """One head as the photo shows it, claws pushed over the stone, seat and post hole cut."""
+def stud(light: bool = False, as_set: bool = False, step: float = STEP) -> m3d.Manifold:
+    """One head, seat and post hole cut. As cast its claws stand straight up beside the stone's way in; as_set: their ball tips
+    pushed over it, as on the photo."""
     seat_d = LIGHT_SEAT_D if light else SEAT_D
     parts = []
     for i, deg in enumerate(CLAW_AT, 1):
         line = claw_line(deg)
         parts += [rods.Rod(f'claw {i}', line, [g for *_, g in CLAW]), rods.Rod(f'ball {i}', line[:1], BALL_D)]
+        if not as_set:                               # the bar goes on up from the elbow, long enough to be laid over and filed
+            elbow, reach = line[1], BALL_D / 2 + (STONE + GROW) / 2 - np.hypot(*line[0][:2])
+            tip = CLAW[0][0] + BALL_D / 2 + reach + claws.FILING_MM - CLAW[1][2] / 2
+            parts.append(rods.Rod(f'riser {i}', [elbow, [*elbow[:2], tip / 2], [*elbow[:2], tip]], CLAW[1][2]))
     parts += [rods.Rod('post seat', [(0, 0, SEAT_AT)], seat_d)]
     man = seats.trimesh_to_manifold(rods.solid(parts, fillet=0.12, step=step, base=Rails())).simplify(TIDY)
     if light:
         man -= behind(LIGHT_CLAW)
     drop = -heads.girdle_z('round', STONE) - heads.proportions('round', STONE)['girdle'] / 2
     man -= heads.seat_cutter('round', STONE, STONE, depth=0.1, hole_ratio=None).translate([0, 0, drop])
+    if not as_set:
+        way_in = STONE / 2 + claws.FIT_MM
+        man -= m3d.Manifold.cylinder(9, way_in, way_in, 256)
     man -= m3d.Manifold.cylinder(SEAT_HOLE + 1, (POST_D + 0.05) / 2, (POST_D + 0.05) / 2, 64).translate([0, 0, back(light) - 1])
     man = man.trim_by_plane((0, 0, 1), back(light))
     return solids.only_body(man, 'N6')
@@ -123,17 +131,18 @@ def poses() -> tuple:
 def build(photo, light: bool = False) -> Piece:
     cam = camera.Camera(np.eye(3), LENS, FOCAL, PHOTO_PX / 2, PHOTO_PX / 2, PHOTO_PX, PHOTO_PX)
     move = [(-PAIR_STEP / 2, 0, 0), (PAIR_STEP / 2, 0, 0)]       # a stud is its own mirror image
-    one = stud(light)
     # joined as solids: a mesh put together afterwards loses the record of its seats, and the stones cannot be signed
-    metal = seats.manifold_to_trimesh(m3d.Manifold.batch_boolean([one.translate(m) for m in move], m3d.OpType.Add))
+    metal, drawn = (seats.manifold_to_trimesh(m3d.Manifold.batch_boolean([one.translate(m) for m in move], m3d.OpType.Add))
+                    for one in (stud(light), stud(light, as_set=True)))
     stones = [export.Stone('round', (STONE,), m, (0, 0, 1), 'prong') for m in move]
     post = rods.threaded_post(POST_D, back(light) + SEAT_HOLE, POST_END, THREAD, plain=SEAT_HOLE + SMOOTH)
     posts = tuple((f'screw post {i}', post.copy().apply_translation(m)) for i, m in enumerate(move, 1))
-    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=size('length'))
+    order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6', length_mm=size('length'),
+                            stone_counts={'head.basket': (2, 0)})
     remarks = (f'bought, not cast: 2 threaded ear posts {POST_D:g} mm, 18k white, {abs(POST_END - back(light)):.1f} mm showing, and 2 screw backs for them',
                'solder each post all round in its button; burnish the creases where the rails meet the claws')
-    return claws.open_piece(Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], posts, poses=poses(),
-                                  remarks=remarks, built=(('head.basket', 2), ('gallery.rail', 4), ('finding.screw_back', 2))))
+    return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], posts, poses=poses(),
+                 as_set=drawn, remarks=remarks, built=(('head.basket', 2), ('gallery.rail', 4), ('finding.screw_back', 2)))
 
 
 def main(photo: str, out: str) -> int:
