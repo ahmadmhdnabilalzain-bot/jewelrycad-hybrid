@@ -11,6 +11,6 @@
 11. For the caster: thinnest metal 0.25 mm, round the sunk head of the hinge pin; two gaps at the clasp of 0.27 mm. The key bears on two pads of 0.5 x 0.7 mm, 0.18 from the wall: if the metal bridges them, one pass of a 0.15 saw blade through the seam frees the spring.
 12. The light version (`build(photo, light=True)`) has the same faces, stones, clasp and spring; walls of 0.62 mm instead of 0.76.
 13. Measured on the written STL: outline 0.976 with the stones, openings equal. Pictures: 3000 px and more, 7 views with and 7 without stones.
-14. Printers that say yes: 9 of 10 (standard), 4 of 10 (light); the closed bracelet does not fit the bed of the Asiga MAX X27. A first signing had 5 of 10: the crevice of 0.1 mm where each hinge strap's round top met its wall. The strap's flat top now runs on into the wall.
+14. Printers that say yes: 9 of 10 in both weights; the closed bracelet does not fit the bed of the Asiga MAX X27. A first signing had 5 of 10: the crevice of 0.1 mm where each hinge strap's round top met its wall. The strap's flat top now runs on into the wall. The light clasp had two more steps of 0.07 mm beside the catch tab's foot; its walls are now hollowed only above that foot.
 
-**Scoreboard:** castable yes (28.46 g standard, 26.55 g lightweight, printers 9/10 and 4/10, casters 10/10); likeness not judged yet on this build (the builder does not grade it).
+**Scoreboard:** castable yes (28.46 g standard, 26.58 g lightweight, printers 9/10 in both, casters 10/10); likeness not judged yet on this build (the builder does not grade it).

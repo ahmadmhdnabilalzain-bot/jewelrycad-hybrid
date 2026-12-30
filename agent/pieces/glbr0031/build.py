@@ -344,8 +344,7 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
     cuts = [window(BOX_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, 28.8 * K), 'r', 0.25, ((BACK, -1),)), *stone_rooms((a, b)),
             slot(BOX_S), along(STRAP_S[0] - RUN, STRAP_S[1] + RUN, lap)]
     if light:
-        cuts.append(window((BOX_WIN[0] - wall, BOX_WIN[1]), (-BOX_WIN_Y - wall, BOX_WIN_Y + wall),
-                           (BACK + 0.62, 28.8 * K), 'r', 0.2))
+        cuts.append(window(BOX_WIN, (-BOX_WIN_Y - wall, BOX_WIN_Y + wall), (SPRING + 0.1, 28.8 * K), 'r', 0.2))    # over the tab's foot
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(square)) - union(cuts)
     tab = union([m3d.Manifold.batch_hull([m3d.Manifold.cylinder(h, r - e, r - e, 72).translate([s, y, SPRING - 0.05 + e])
                                           for s, y, r in ((TAB[0] + 0.16, TAB_LOW + 0.16, 0.16), (TAB[1] - 0.6, TAB_LOW + 0.6, 0.6),
