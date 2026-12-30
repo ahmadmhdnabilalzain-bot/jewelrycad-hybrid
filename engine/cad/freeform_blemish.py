@@ -38,6 +38,9 @@ PAD_BELOW_MM = 0.8         # ... and its footing under the surface
 SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside its stone's half width ...
 SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
 SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
+SIDE_COS = 0.1             # faces this near square to a sample's own (84 degrees and more) are the other side of an
+#                            edge: left out of its normal. At 0 an exact 90 degree edge was in or out by the last bit of
+#                            the STL's rounding, and the blurred half read as nicks (a right-angle block against itself: 1.77 mm2)
 BAD_MM2 = 0.40             # the bar on the patches' area together (module docstring)
 STEP_MM = 0.035            # two faces that look the same way, this far off each other, beside one another: a step
 STEP_MM2 = 0.30            # on a declared band (measured CB03: 0.08 as built, 1.13 with a 0.05 step put in)
@@ -56,7 +59,7 @@ def _sample(mesh: trimesh.Trimesh, radius: float, seed: int):
     normals = np.empty_like(raw)
     for i in range(0, n, 50_000):
         around = raw[near[i:i + 50_000]]
-        same = used[i:i + 50_000] & (np.einsum("nkj,nj->nk", around, raw[i:i + 50_000]) > 0.0)  # not a wall's far side
+        same = used[i:i + 50_000] & (np.einsum("nkj,nj->nk", around, raw[i:i + 50_000]) > SIDE_COS)  # nor a wall's far side
         total = np.einsum("nkj,nk->nj", around, same.astype(float))
         normals[i:i + 50_000] = total / np.maximum(np.linalg.norm(total, axis=1), 1e-12)[:, None]
     return np.asarray(points), normals, mesh.area / n

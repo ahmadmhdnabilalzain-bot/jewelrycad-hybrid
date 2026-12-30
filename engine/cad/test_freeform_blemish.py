@@ -107,6 +107,29 @@ def test_without_a_sketch_nothing_is_graded():
     assert B.check(_band(), None) == {"pass": True, "graded": False}
 
 
+def _block(lean: float = 0.0, notch: float = 0.0) -> trimesh.Trimesh:
+    """A 10 x 4 x 2 block; `lean`: its sides lean in by this share, so a corner is a hair under 90 degrees, as an
+    exact edge comes back from an STL. `notch`: the legs of a 45 degree nick cut along one top edge, mm."""
+    block = m3d.Manifold.extrude(m3d.CrossSection.square((10.0, 4.0), True), 2.0, scale_top=(1 - lean, 1 - lean))
+    if notch:
+        cut = m3d.Manifold.cube((12.0, notch * 2 ** 0.5, notch * 2 ** 0.5), True).rotate((45.0, 0.0, 0.0))
+        block -= cut.translate((0.0, 2.0, 2.0))
+    return seats.manifold_to_trimesh(block)
+
+
+def test_a_right_angle_edge_is_no_blemish_however_its_corner_rounds():
+    """glbr0031 0.49 mm2, ring008 1.77: the bore's edge, exact on both sides, read as nicks."""
+    for lean in (1e-6, -1e-6):
+        rep = B.check(_block(lean), _block())
+        assert rep["pass"] and rep["bad_mm2"] == 0.0, (lean, rep)
+
+
+def test_a_nick_cut_into_a_right_angle_edge_still_fails():
+    for lean in (0.0, 1e-6):
+        rep = B.check(_block(lean, notch=0.3), _block())
+        assert not rep["pass"] and rep["bad_mm2"] > B.BAD_MM2, (lean, rep)
+
+
 def test_a_declared_band_is_judged_as_the_plain_face_it_is_and_only_it():
     """CB03: the band we add is not in the sketch. Declared, it is compared as part of the reference; a step at its
     join, a lump on it and a lump beside it are still refused."""
