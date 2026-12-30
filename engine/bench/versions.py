@@ -7,11 +7,14 @@
 Standard is the piece exactly as built (the one that is judged against the photo). Lightweight takes gold out of
 concealed masses only (engine/lighten.py: walls stay at the karat floors), or is `lighter`: the same piece built with a
 thinner wall, for one that is hollow by design or whose balance decides where gold may go. Either way it is delivered
-only when it saves gold AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
-files with two names.
+only when it saves gold, shows none of it (bench.shown_loss: no view meets the metal further off than on the standard, not
+even through an openwork head) AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
+files with two names. Where the taken gold would show, that metal stays in and the lightening is made again, KEEP_ROUNDS
+times at most. A builder's own lighter piece is built by their code: it is refused with the views that show the difference.
 
-Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, and every
-failing check of a version that was not delivered.
+Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, what was kept
+because a view would have seen it go (lightening.kept_visible: view, mm2 and depth of each round) and every failing check
+of a version that was not delivered.
 """
 from __future__ import annotations
 
@@ -28,10 +31,11 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist
+from . import break_through, checklist, shown_loss
 from .piece import Piece
 
 CARAT_G = 0.2
+KEEP_ROUNDS = 4            # what one lightening shows is kept at once; the next can only show what that uncovered
 SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
 # the scoop's surface meshed finer, used only when the normal one fails the printer's turn grade: level-set edge 0.4 x
 # pitch and no merging before the cut read 0.3-1.1 deg on plain bands that failed at 5.0-5.4
@@ -115,12 +119,11 @@ def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
     return float(trimesh.proximity.closest_point(seen, new)[1].min())
 
 
-def lighter_metal(piece: Piece) -> tuple:
-    """(metal, how) or (None, why nothing comes out)."""
+def _lightest(piece: Piece, field: lighten.Field, category: str | None) -> tuple:
+    """(metal, how) or (None, why nothing comes out) of one lightening."""
     o = piece.order
-    category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
     def scoop():
-        return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, category=category))['lightest']
+        return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, field_=field))['lightest']
 
     best = scoop()
     turned = (best.checks.get('rejected_printer') or {}).get('regressions') or []
@@ -138,8 +141,23 @@ def lighter_metal(piece: Piece) -> tuple:
     floor = lighten.floors(o.karat, 'lightest')['wall']
     if (wall := wall_over_scoop(piece.metal, metal, category)) < floor:
         return None, f'{wall:.2f} mm of wall over the scoop, under the {floor} mm floor of {o.karat}'
-    return metal, {'strategy': best.strategy,
-                                               'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+    return metal, {'strategy': best.strategy, 'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+
+
+def lighter_metal(piece: Piece) -> tuple:
+    """(metal, how) or (None, why no lighter version is safe). Metal that a view would see go is kept, round by round."""
+    category = shown_loss.category(piece.order)
+    field, kept = lighten.prepare(piece.metal, category), []
+    for _ in range(KEEP_ROUNDS):
+        metal, how = _lightest(piece, field, category)
+        if metal is None:
+            return None, how if not kept else f'{how}, once the metal that would be seen to go is kept ({kept[-1]["seen"]})'
+        seen = shown_loss.find(piece, replace(piece, metal=metal))
+        if not seen:
+            return metal, how | {'kept_visible': [k['views'] for k in kept]}
+        kept.append({'views': [loss.report() for loss in seen], 'seen': shown_loss.words(seen)})
+        lighten.keep_visible(field, np.concatenate([loss.points for loss in seen]))
+    return None, f'after {KEEP_ROUNDS} rounds of keeping what shows, taken metal is still seen to be gone ({kept[-1]["seen"]})'
 
 
 def stones_changed(standard, lighter) -> str | None:
@@ -175,6 +193,9 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         saved = 1 - lighter.metal.volume / piece.metal.volume
         if saved < MIN_SAVING:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
+        if seen := shown_loss.find(piece, lighter):
+            return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
+                          f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
     folder = Path(out_dir) / 'lightweight'
     rep = _signed(lighter, folder, photo, elements)
