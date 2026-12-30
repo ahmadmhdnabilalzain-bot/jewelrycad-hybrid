@@ -632,4 +632,6 @@ if __name__ == '__main__':
     test_morph(CLAY)
     test_join_and_finish(CLAY)
     test_engrave_and_inlay(CLAY)
+    test_two_planes_meet_in_an_edge_of_the_radius_asked_and_stay_planes_through_the_hand_over()
+    test_the_measure_of_planes_tells_a_swell_from_faceted_gold()
     print('ok')
