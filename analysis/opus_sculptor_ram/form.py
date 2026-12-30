@@ -92,7 +92,7 @@ SOCKET = {'L': (1, [(642, 754), (605, 764), (565, 776), (528, 785), (503, 802), 
                 [(880, 864), (842, 846), (818, 843), (790, 851), (760, 849), (735, 840), (710, 824)], [(829, 804), (714, 802)], .9)}
 
 
-BROW_DEEP = {-1: ([.2, .4, .55, .5, .3, .15, 0], [.5, .5, .6, .8, 1.1, 1.3, 1.4], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it
+BROW_DEEP = {-1: ([0, .25, .5, .5, .3, .15, 0], [.2, .3, .5, .8, 1.1, 1.3, 1.4], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it
              1: ([.15, .3, .42, .38, .2, .08, 0], [.5, .5, .8, 1., 1.1, 1.3, 1.4], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4])}
 RIM, BEAD = .32, {1: .15, -1: .6}                                        # mm the rim stands over the plain cheek; the bead's middle under the old skin
 
@@ -141,6 +141,8 @@ def run(p, n, many=60, even=3):
 
 
 def muzzle(c):
+    p = np.array([(-2.8, -13.6, 11.4), (-2.42, -14.3, 11.7), (-1.9, -14.89, 11.91), (-1.11, -15.42, 12.18)])        # the lip below the left nostril stands fuller: three-quarter outline
+    c.add(c.strip(p + (.28, .12, -.12), (0, .5, 1), [.3, .55, .62, .62], [.3, .55, .62, .62]), .5)
     c.iron((.4, -15.2, 11.2), 4.4, .5)                       # the bare end of the skull closes in folds of its own: even it before any form is laid
     p, n = at(c, 'F', [(704, 1080), (705, 1122), (707, 1175), (708, 1225), (709, 1270)])
     c.add(c.strip(p - n * np.array([.7, .3, .22, .2, .3])[:, None], n, [.6, 1.4, 2.1, 1.5, .4], [.03, .2, .46, .36, .1]), .7)     # the pad: lit on top, then a firm turn to its front
@@ -174,16 +176,21 @@ EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (
               [(324, 794), (312, 828), (298, 866), (280, 881), (239, 889), (193, 886), (130, 868), (80, 843), (50, 814), (40, 794)])}
 
 
+def solder(c):
+    """Where the goldsmith's solder shows full: between hood and left horn."""
+    c.add(c.strip([(-2.0, 5.5, -2.0), (-3.4, 5.5, -2.9), (-4.9, 4.9, -3.9)], (0, 1, 0), .8, .8), .5)
+
+
 def ears(c):
     """A solid round cone out of the side of the head, cut off blunt; its front is one bowl, deepest right under the roll, steep at the head, running out to a lower rim."""
     c.add(c.egg((4.5, -1.2, -7.2), (2.1, 1.7, 2.2), (1, 0, 0), (0, 1, 0)), .6)          # GUESSED: the temple behind the wire, full enough to leave only a pinhole
     # behind and under the ears solder and gold close the gap to the horn, one full block; only next to the head it stays open
-    for web, fillet, seat in (([(12.2, 1.2, -7.0), (12.5, -1, -7.0), (12.1, -3.7, -7.0)], [(8.6, .5, -5.3), (10, .6, -5.7), (11.9, .8, -6.4)], [(11.9, -3.4, -6.5), (11.9, -4.7, -6.3), (11.9, -5.9, -5.9)]),
-                      ([(-12.7, 1.2, -5.3), (-12.9, -1, -5.4), (-12.3, -3.3, -5.4)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)], [(-11.7, -3.4, -4.9), (-11.7, -4.7, -4.7), (-11.7, -5.8, -4.5)])):
-        c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.3], [.4, 1.1, 1.1]), .6)
+    for web, fillet in (([(12.2, 1.2, -7.0), (12.5, -1, -7.0), (12.1, -3.7, -7.0)], [(8.6, .5, -5.3), (10, .6, -5.7), (11.9, .8, -6.4)]),
+                      ([(-12.7, 1.2, -5.3), (-12.6, -1, -5.4), (-11.4, -3.9, -5.0)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)])):
+        c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.0], [.4, 1.1, .9]), .6)
         c.add(c.strip(fillet, (0, 1, 0), [.5, .7, 1.0], [1.3, 1.3, 1.2], 2.6), .5)
-        c.add(c.strip(seat, (0, 0, 1), [2.5, 2.35, 2.4], 1.15, 2.4), .6)
-    for v, row, rows, upper, lower in EARS.values():
+    c.add(c.strip([(10.05, -3.2, -4.7), (10.0, -4.45, -4.35), (10.0, -5.6, -4.0)], (0, 0, 1), .65, .65), .6)     # the right neck's inner edge: one place in front photo and three-quarter
+    for k, (v, row, rows, upper, lower) in EARS.items():
         line, half, deep = [], [], []
         for x, top, low, front, back in rows:
             z = -4.
@@ -202,6 +209,10 @@ def ears(c):
         up /= np.linalg.norm(up, axis=1, keepdims=True)
         w = np.linspace(0, 2 * np.pi, 96, endpoint=False)
         c.add(c.swept(line, up, np.cross(d, up), np.hypot(half[:, None] * np.cos(w), deep[:, None] * np.sin(w)), end=.4), .35)
+        c.weld((11.7, -4.9, -5.2) if k == '+' else (-11.6, -4.9, -4.4), (3.1, 2.4, 2.8), 1.4)
+        c.weld((12.9, -1.8, -7.4) if k == '+' else (-12.9, -1.8, -6.2), (2.2, 3.4, 2.2), 1.3, 1.3)          # and on up behind the ear, so that it ends nowhere on the bare horn
+        c.iron((13., -2.4, -7.4) if k == '+' else (-13.2, -2.4, -5.8), 2.8, .4)
+        c.iron((11.3, -5.7, -4.3) if k == '+' else (-11.4, -5.8, -4.3), 3., .45)
         c.bowl(CAM['F'], full('F', upper), full('F', lower), 1.6, .3)
 
 
@@ -348,7 +359,7 @@ def block(step=.1):
 
 
 STAGES = [('skull', skull), ('face', face), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
-          ('ears', ears), ('hole', hole)]
+          ('ears', ears), ('solder', solder), ('hole', hole)]
 
 
 def build(step=.1):

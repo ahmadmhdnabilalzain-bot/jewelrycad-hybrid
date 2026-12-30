@@ -1,7 +1,7 @@
 """Closed bodies in space as one distance field (mm, negative inside), joined and cut softly. Undercuts and openings are natural here."""
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator, RegularGridInterpolator
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
@@ -205,6 +205,17 @@ class Clay:
         floor = front - deep * room * step * (2 - step) * (1 - share) ** .75
         e = np.maximum(rim, (floor - p[:, 2]) * .75)
         s.cut((cut, gaussian_filter(np.clip(e, -BAND, BAND).reshape(g.shape[:3]), 1.6)), soft)
+
+    def weld(s, middle, half, ball, fade=.8):
+        """Solder run into a joint: inside the box (its last `fade` mm run out) every place a ball of this radius cannot reach from outside is filled. Leaves all skin the ball touches where it is (a fill under .08 mm is the field's own noise)."""
+        middle, half = np.asarray(middle, float), np.asarray(half, float)
+        cut, g = s.region(middle - half - 2 * ball, middle + half + 2 * ball)
+        f = s.f[cut]
+        far, i = distance_transform_edt(f < ball, sampling=s.step, return_indices=True)
+        full = ball - (far - (f[tuple(i)] - ball))
+        w = np.clip((half - np.abs(g - middle)) / fade, 0, 1).min(-1)
+        w = w * w * (3 - 2 * w)
+        s.f[cut] = (f + gaussian_filter(w * np.minimum(np.where(f < ball, full, f) - f + .08, 0), .16 / s.step)).astype(F32)
 
     def iron(s, middle, r, blur):
         """Even the bare skin inside a ball (radius r mm, fading over its outer half) by `blur` mm: only before forms are laid on it."""
