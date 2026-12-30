@@ -6,9 +6,9 @@ decisions:
     when: a name necklace or cut-out word
     for: [motif.lettering]
     page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
-    answer: "Cut out: strokes 0.6-0.8 mm, openings 0.4-0.5 mm (the low end is the tool's floor); Arabic cut-outs from name_plate are refused by readers, so raise the name on a plate; ask the caster"
-    grade: C
-    basis: our pierced-sheet floors (techniques.yaml openwork.lattice); ask the caster
+    answer: "Cut out: strokes 0.6-0.8 mm (never under 0.5, the floor for a free design element), openings 0.4-0.5 mm (under 0.4 fills in casting); a letter backed by a plate may be 0.35 wide; Arabic cut-outs from name_plate are refused by readers, so raise the name on a plate"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); our pierced-sheet floors (techniques.yaml openwork.lattice)"
     agrees:
       - {at: 'lettering:GAUGES.cut_out.stroke', value: 0.6}
       - {at: 'lettering:GAUGES.cut_out.eye', value: 0.4}
@@ -19,9 +19,9 @@ decisions:
     when: a word on a ring, plate, signet or back
     for: [motif.lettering, ring.signet, relief.sigil, head.signet_table]
     page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
-    answer: "Strokes 0.4-0.5 mm, openings inside a letter 0.25-0.3, between letters 0.35-0.4; raised up to 0.45, engraved up to 0.5 with 0.9 mm of metal left under; ask the caster"
-    grade: C
-    basis: our floors from the engraving technique and casting rows; ask the caster
+    answer: "Strokes 0.4-0.5 mm (bureau floor 0.35), openings inside a letter 0.25-0.3, between letters 0.35-0.4 (bureau floor 0.3); raised up to 0.45 (never over 0.6), engraved up to 0.5 and no deeper than twice the width, 0.9 mm of metal left under (bureau floor 0.6); round the edges of the letters"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); our floors from the engraving technique and casting rows lie inside them"
     agrees:
       - {at: 'lettering:GAUGES.raised.stroke', value: 0.4}
       - {at: 'lettering:GAUGES.raised.depth', value: 0.45}
@@ -56,9 +56,9 @@ decisions:
     when: any brooch or lapel pin; where the joint and catch go so the pin points the right way
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
-    answer: "Joint and catch in the top third seen from behind; for a right handed wearer the joint on the left; the catch opens downward and the stem rests above it. A long narrow brooch carries the pin along its length; an irregular one has the longest stem run at the highest place it fits"
+    answer: "Joint and catch in the top third of the brooch's height (higher is steadier), catch opening downward; for a right handed wearer the joint on the left seen from behind; a long narrow brooch carries the pin along its length; a very heavy one takes two pins or a vertical one; measure both heights on the model"
     grade: B
-    basis: Charles Lewton-Brain, pinback placement hints, on Ganoksin, opened; the top third replaces our earlier 1/4-1/3 from unopened results; measure on the model; no code holds it
+    basis: "C. Lewton-Brain, 'Pinback Placement Hints' (Ganoksin), opened; no code holds it"
     agrees: []
     supersedes: []
 
