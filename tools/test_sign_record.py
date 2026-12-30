@@ -151,6 +151,27 @@ def test_a_card_verdict_carries_the_round_it_judged():
         assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
 
 
+def test_a_card_on_a_sign_off_with_no_round_is_refused():
+    with tempfile.TemporaryDirectory() as t:
+        folder = Path(t) / 'p'
+        folder.mkdir()
+        before = json.dumps({'shape': 'c' * 16})                  # signed before sign-offs were stamped
+        (folder / 'sign_off.json').write_text(before, encoding='utf-8')
+        readings = Path(t) / 'r.json'
+        readings.write_text(json.dumps([{'name': 'k', 'answers': [{'elements': [], 'worst': str(i), 'same_piece': True} for i in range(3)]}]),
+                            encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(t)
+        try:
+            R.card(readings, {'k': 'p'})
+        except ValueError as e:
+            assert 'round' in str(e), e
+        else:
+            raise AssertionError('a verdict with no round was written (PC-12)')
+        finally:
+            R.PIECES = real
+        assert (folder / 'sign_off.json').read_text(encoding='utf-8') == before
+
+
 BAND = """import trimesh, numpy as np
 from bench.camera import facing
 from bench.checklist import Order
