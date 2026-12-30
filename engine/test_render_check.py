@@ -86,6 +86,52 @@ FAILURES = {"most of it black": part_black, "black": painted(0.0), "near black":
             "missing": missing, "half missing": half_missing}
 
 
+def plate(colour: str, level: float, boxes, graded: bool = False):
+    """The correct torus with flat faces beside it that mirror a `level` of the sweep's white: at 0.15 gold shows as
+    (107, 88, 54), the dark olive-brown measured on a face seen straight on into the gap between the tent's cards
+    ((102, 88, 60) on the name pendant of 23 December); 1.0 is a lit card. `graded`: the same dark,
+    running to light across the face, as a curved surface mirrors a black flag."""
+    img, piece = torus(colour)
+    img, piece = img.copy(), piece.copy()
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE] / SIZE - 0.5
+    f0 = np.array(LIB.gold("18k", colour)["f0"])
+    for cx, cy, half in boxes:
+        m = (np.abs(xx - cx) < half) & (np.abs(yy - cy) < half)
+        light = np.full(int(m.sum()), level * LIB.SWEEP_WHITE)
+        if graded:
+            light = light * 2.0 ** ((xx[m] - cx + half) / (2 * half) * 8.0)
+        img[m] = R.agx_gold(light[:, None] * f0 * 2.0 ** R.sweep_exposure(R.SWEEP_RADIANCE))
+        piece |= m
+    return img, piece
+
+
+def test_a_dark_flat_face_blocks():
+    one, many = [(0.0, 0.0, 0.13)], [(x, y, 0.045) for x in (-0.11, 0.0, 0.11) for y in (-0.11, 0.0, 0.11)]
+    for colour in ("yellow", "rose", "white"):
+        for name, boxes in (("one face", one), ("many faces", many)):
+            c = check(*plate(colour, 0.15, boxes), colour)
+            assert [f for f in c.failures if f.startswith("dark_flat")], (colour, name, c.failures, c.values)
+            for level, graded in ((1.0, False), (0.15, True)):
+                c = check(*plate(colour, level, boxes, graded), colour)
+                assert not [f for f in c.failures if f.startswith("dark_flat")], (colour, name, level, graded, c.values)
+
+
+def test_only_the_flags_behind_the_piece_are_dark_in_the_tent():
+    """Gold keeps its hue at any brightness: a face that mirrors a dark part of the tent reads olive-brown. The tent turns
+    with the camera, so this holds for every view. Dark is left only behind the piece, low and high, where a face shows
+    the lens a grazing edge; everywhere else above the table (itself lit, 1.2) there is light, clear of the horizon."""
+    env = LIB.tent_envmap("tent", 720)[..., 0] / LIB.SWEEP_WHITE
+    h, w = env.shape
+    el = ((np.arange(h) + 0.5) / h * 180 - 90)[:, None] * np.ones((1, w))
+    phi = (0.5 - (np.arange(w) + 0.5) / w) * 2 * np.pi
+    az = np.degrees(np.arctan2(np.cos(phi), -np.sin(phi)))[None, :] * np.ones((h, 1))   # 0: from the camera
+    behind = np.abs((az - 180 + 180) % 360 - 180) < 55
+    flagged = behind & ((el < 4) | (el > 47))
+    least = float(env[(el > -30) & ~flagged].min())
+    assert least >= 0.25, f"a direction of the tent shows {least:.2f} of the sweep's white"
+    assert float(env[flagged].min()) < 0.1, "no black flag: polished metal needs its dark edges"
+
+
 def check(img: np.ndarray, piece: np.ndarray, ordered: str) -> RJ.PreCheck:
     pixels = (np.clip(img, 0, 1) * 255).round().astype(np.uint8)
     return RJ.matrix_check(RJ.look_metrics(pixels, mask=piece, neutral=ordered == "white", metal=piece), ordered)
