@@ -15,11 +15,13 @@ import trimesh
 from bench import solids
 from frame import ball_facets, wire_facets
 from bench.solids import joined as union
+from bench.strands import STRAND, STRAND_OFF
 from scipy.spatial import cKDTree
 
 GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
 LAID = 0.515                    # and the nearest two of a field stand: a hair apart, so that no two run together
+ROPE_CORE, ROPE_STEP = 0.41, 0.08 # a rope's solid heart, and its mesh along it, both as in hoop.py
 SUNK = 0.025                    # a granule's widest line lies this deep in its carrier. Higher, its skirt shows and the
                                 # union cuts every granule into a third more facets
 SKIRT = 0.2                     # a small granule's sides go straight down this far, into its carrier
@@ -248,13 +250,29 @@ def on_barrel(radius: float) -> Place:
     return place
 
 
-def curl(place: Place, s: float, z: float, size: float, wire: float, up: bool, name: str) -> list[Solid]:
-    """One filigree ring with the small curl inside it, bent onto a carrier."""
+def loop(place: Place, s: float, long: float, size: float, wire: float, up: bool, name: str) -> list[Solid]:
+    """One oval filigree loop on a carrier, its middle line `long` round and its outside `size` across, with a small eye at one
+    end. Loops that stand `long` apart share the wire where they touch, a figure of eight, as on the original."""
+    eye = 0.44 * size
     out = []
-    small = 0.46 * size
-    for k, (d, dz) in enumerate(((size, 0.0), (small, (1 if up else -1) * (size - small) / 2))):
-        r = (d - wire) / 2
-        a = np.linspace(0, 2 * np.pi, wire_facets(d / 2), endpoint=False)
-        p, n = place(s + r * np.cos(a), z + dz + r * np.sin(a))
+    for k, (a, b, at) in enumerate(((long / 2, (size - wire) / 2, 0.0),
+                                    ((eye - wire) / 2, (eye - wire) / 2, (1 if up else -1) * (long - eye) / 2))):
+        turn = np.linspace(0, 2 * np.pi, wire_facets(max(a, b) + wire / 2), endpoint=False)
+        t = np.arctan2(b * np.sin(turn), a * np.cos(turn))                  # equal turn from point to point
+        p, n = place(s + at + a * np.cos(t), b * np.sin(t))
         out.append(ring_wire(p, n, wire, f'{name}, ring {k + 1}'))
     return out
+
+
+def rope_ring(radius: float, z: float, diameter: float, lead: float, hand: int, name: str) -> Solid:
+    """Two strands turned round each other on a solid heart, once round the z axis. Two such rings side by side, turned
+    against each other, read as a plait."""
+    n = 2 * int(np.ceil(wire_facets(diameter / 2) / 2))
+    a = np.arange(n) * 2 * np.pi / n
+    off, r = STRAND_OFF * diameter, STRAND * diameter / 2
+    section = np.maximum(off * np.abs(np.cos(a)) + np.sqrt(np.clip(r ** 2 - (off * np.sin(a)) ** 2, 0, None)), ROPE_CORE / 2)
+    turns = round(2 * np.pi * radius / lead)
+    t = np.linspace(0, 2 * np.pi, int(np.ceil(2 * np.pi * radius / ROPE_STEP)), endpoint=False)[:, None]
+    at = a[None] + hand * turns * t
+    out = radius + section * np.cos(at)
+    return loft(np.stack([out * np.cos(t), out * np.sin(t), z + section * np.sin(at)], -1), name, True)

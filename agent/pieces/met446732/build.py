@@ -682,7 +682,8 @@ def on_the_right(solid: m3d.Manifold) -> m3d.Manifold:
 
 CELLS_ROUND, PITCH = 9, 3.42            # openings round the tube and mm along it, both by the spectrum of view 1 unrolled (phase in DRIFT)
 RIM = .55                              # mm, plain edge at the split
-SPLIT = .35                            # mm between the closed halves
+SPLIT = .40                            # mm between the closed halves
+BOW = .6                               # mm the split bows towards the long half in the middle of the tube, read on view 1
 HINGE_AT = (537 * 1.1332, 1455 * 1.1332)       # middle of the split in view 1, px
 PLATE_AT = (1883, 1482)                 # middle of the whole roundel at the lower right
 PLATE_HALF, PLATE_WIDE = 5.35, 1.24     # mm half length along the hoop; half width in radians round the tube
@@ -705,6 +706,20 @@ def rod(r: float, s0: float, s1: float) -> m3d.Manifold:
     bar = m3d.Manifold.extrude(m3d.CrossSection([ring]), 1.0, n)
     return bar.warp_batch(lambda p: hoop_place(s0 + np.asarray(p)[:, 2] * (s1 - s0), np.arctan2(-np.asarray(p)[:, 1], np.asarray(p)[:, 0]),
                                                r * np.hypot(np.asarray(p)[:, 0], np.asarray(p)[:, 1])))
+
+
+def bowed(solid: m3d.Manifold, s: float) -> m3d.Manifold:
+    """A bar on the hoop with its cross cut at `s` bowed, as the hand-cut split is in view 1. The halves turn about the pin at the
+    tube's outside, so a cut that is bowed only in the hoop's plane still opens freely."""
+    at, out = hoop_place(s, 0.0, 0.0), hoop_place(s, 0.0, 1.0) - hoop_place(s, 0.0, 0.0)
+    on = hoop_place(s + .1, 0.0, 0.0) - at
+    on = on / np.linalg.norm(on)
+
+    def move(p):
+        p = np.asarray(p)
+        near = ease(1 - np.abs((p - at) @ on) / 3.0)                               # it dies out 3 mm from the cut
+        return p + (BOW * near * np.clip(1 - ((p - at) @ out / TUBE_R) ** 2, 0, 1))[:, None] * on
+    return solid.warp_batch(move)
 
 
 def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
@@ -850,7 +865,8 @@ BLUNT = 1.22                           # mm each side of the split where the ski
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.9, 5.0        # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
-BUTTON = (1.3, 1.0)                   # radius and depth of the recess that the pin's button lies in
+CLASP_LOW = -.75                       # mm the tube's middle lies under the hoop's: in view 2 its mouth ends level with the heads
+BUTTON = (1.4, 1.5)                   # radius and depth of the recess that the pin's button lies in
 STRAP = 2.9                            # mm, half width of the straps that root the knuckles: the muzzles cover them
 APART_CLASP = .35                      # mm between the knuckles, and between a knuckle and the other head
 
@@ -880,14 +896,14 @@ def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]
         tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
     joint = hinge_joint()
     tube -= on_hoop(box(s - BLUNT, -HINGE_MM / 2 - .3, s + BLUNT, HINGE_MM / 2 + .3), TUBE_R - .6, TUBE_R + .5)
-    short = tube ^ rod(9, -2, s - SPLIT / 2)
-    long = tube ^ rod(9, s + SPLIT / 2, end + 2)
+    short = tube ^ bowed(rod(9, -2, s - SPLIT / 2).refine_to_length(.4), s)
+    long = tube ^ bowed(rod(9, s + SPLIT / 2, end + 2).refine_to_length(.4), s)
     return joint.fuse(short, 'a'), joint.fuse(long, 'b')
 
 
 def upright(r: float, z0: float, z1: float) -> m3d.Manifold:
     x, y = on_plane(CLASP_AT)
-    return m3d.Manifold.cylinder(z1 - z0, r, r, 120).translate([x, y, z0])
+    return m3d.Manifold.cylinder(z1 - z0, r, r, 120).translate([x, y, z0 + CLASP_LOW])
 
 
 def wave(_, y, z) -> np.ndarray:
@@ -903,7 +919,7 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
     def rooted(side: int, z0: float, z1: float) -> m3d.Manifold:
         """A knuckle and the strap that roots it in its head, lower than the tube's open end."""
         strap = [max(z0, -STRAP), min(z1, STRAP)]
-        root = m3d.Manifold.cube([3.0, 2.4, strap[1] - strap[0]]).translate([x + side * 1.5 - 1.5, y - .6, strap[0]])
+        root = m3d.Manifold.cube([3.0, 2.4, strap[1] - strap[0]]).translate([x + side * 1.5 - 1.5, y - .6, strap[0] + CLASP_LOW])
         return upright(CLASP_R, z0, z1) + root
     outer = [(-CLASP_HALF, -third - APART_CLASP), (third + APART_CLASP, CLASP_HALF)]
     left, right = rooted(-1, -third, third), rooted(1, *outer[0]) + rooted(1, *outer[1])
@@ -927,8 +943,9 @@ def clasp_pin() -> m3d.Manifold:
     mouths of the tube are alike, so the pin goes in from either side: view 1 shows it one way, view 2 the other."""
     x, y = on_plane(CLASP_AT)
     z = CLASP_HALF - BUTTON[1]
-    button = m3d.Manifold.sphere(1.0, 96).scale([1, 1, .7]).translate([x, y, z + .05]) ^ upright(2, z + .05, 9)
-    ball = m3d.Manifold.sphere(1.6, 96).translate([x, y, -CLASP_HALF - .98])
+    top = z + .05 + BUTTON[1] - .95                                                # a stem in a deep recess: its ring reads dark
+    button = upright(1.05, z + .05, top) + (m3d.Manifold.sphere(1.05, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
+    ball = m3d.Manifold.sphere(1.6, 96).translate([x, y, -CLASP_HALF - .98 + CLASP_LOW])
     return upright(CLASP_PIN, -CLASP_HALF - 1, z + .2) + button + (ball ^ upright(3, -20, -CLASP_HALF - .1))
 
 

@@ -10,7 +10,6 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
-import trimesh
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[2] / 'engine'), str(HERE)]
@@ -28,9 +27,9 @@ def turned(solid: m3d.Manifold, degrees: float) -> m3d.Manifold:
     return solid.translate((-x, -y, 0)).rotate((0, 0, degrees)).translate((x, y, 0))
 
 
-def mouth(short: m3d.Manifold, long: m3d.Manifold) -> float:
-    """mm between the heads: the way in for the wrist."""
-    return float(short.min_gap(long ^ m3d.Manifold.cube((60, 60, 40)).translate((-20, 5, -20)), 80.0)) if not long.is_empty() else 0.0
+def head_of(half: m3d.Manifold) -> m3d.Manifold:
+    """The half's end at the clasp, as it lies closed."""
+    return half ^ m3d.Manifold.cube((80, 60, 40)).translate((-40, 18, -20))
 
 
 def report(short: m3d.Manifold, long: m3d.Manifold) -> dict:
@@ -41,13 +40,13 @@ def report(short: m3d.Manifold, long: m3d.Manifold) -> dict:
         if met > TOUCH:
             break
         free = a
-    head = short ^ m3d.Manifold.cube((80, 60, 40)).translate((-60, 5, -20))
+    mouth = head_of(short).min_gap(turned(head_of(long), way * free), 200.0)        # the way in for the wrist
     pin = kada.clasp_pin()
     stopped = {}
     for name, step in {'apart': (1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}.items():
         moved = pin.translate(tuple(.4 * np.array(step)))                       # the pin taken along by the long half
         stopped[name] = (moved ^ short).volume() > TOUCH
-    return {'opens to degrees': free, 'mouth mm': round(mouth(head, turned(long, way * free)), 1),
+    return {'opens to degrees': free, 'mouth mm': round(mouth, 1),
             'closed, halves run into each other mm3': round((short ^ long).volume(), 4),
             'clasp pin runs into the halves mm3': round((pin ^ (short + long)).volume(), 4), 'clasp pin holds against': stopped}
 

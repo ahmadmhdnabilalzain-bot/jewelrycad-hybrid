@@ -1,0 +1,30 @@
+- what: a pierced tube was built with ten openings round it and passed the sign-off and three readers; the photo has nine
+  seen: the rows on the unrolled photo do not fall on the build's rows; side by side at one size nobody noticed
+  cause: the count round a tube was taken by eye, where only half of the round is in sight and the edge rows are squeezed together
+  cure: >-
+    unroll the photo through the camera (place along the hoop, angle round the tube), then fit count, phase and drift of the
+    pattern to the dark openings over the whole length
+  proof: nine fits both halves over 47 and 91 mm of hoop, ten does not
+  element: openwork.pierced
+  piece: met446732
+- what: the finished outside kept a knife edge of 0.06 mm beside the hinge, in both weights
+  seen: quick_check named a thin plate patch in the light version only
+  cause: a hinge barrel is cut out of a round tube, and the tube's skin runs out to nothing where the two rounds meet
+  cure: cut the skin back square where it falls under 0.6 mm, 1.2 mm each side of the split
+  proof: section through the hinge before and after; the patch no longer named in either weight
+  element: hinge.barrel
+  piece: met446732
+- what: openings with a rounded rim failed the facet turn at 10.5 of 5.0 degrees
+  seen: nearly all wide pairs lay 0.1 mm under the outer skin, where the opening's flat wall meets the first ring of the round
+  cause: the wall's tall facets are wide, and the first ring turned 15 degrees against them
+  cure: break the edge once at 45 degrees, 0.055 mm wide; a crease is no coarse curve and the polish rounds it
+  proof: turn p95 10.5 before, 4.7 and 3.9 after on the two halves of the hoop
+  element: openwork.pierced
+  piece: met446732
+- what: the contact shadow was taken for the piece when its outline was compared
+  seen: red all along the shadow side, and a muzzle that seemed to need another bump
+  cause: shadow beside polished gold is warm, so a matte by brightness and a low colour limit both keep it
+  cure: cut the gold by how pure its colour is, and choose the limit on the photo alone before looking at the build
+  proof: the outline over the muzzles that seemed 1 mm off was shadow on the enlarged photo
+  element: relief.figurative
+  piece: met446732

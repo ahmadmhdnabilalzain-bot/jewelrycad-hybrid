@@ -17,8 +17,8 @@ from dataclasses import dataclass
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, curl, cylinder, grains, loft,
-                         on_barrel, one_body, pear_outline, prism, ring_wire, rod, sides, union)
+from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, cylinder, grains, loft, loop,
+                         on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
 from clasp_roundel import Roundel, gusset, knob, rim, roundel
 from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, END_WALL, FRONT_HINGE_Z, TUBE_R, WALL, hoop_point,
                    hoop_tangent, skin_wall)
@@ -35,10 +35,13 @@ BOSS_SCALE, BOSS_H = 1.18, 4.3                     # the bosses' plan sizes belo
 SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle at the hinge
 SLEEVE_AXIS = 2.8                                  # height of the sleeve's middle over the discs' front
 COLLAR_R, COLLAR_W = 8.6, 2.7
-CUP_R, CUP_DEEP, CUP_FULL = 3.2, 3.4, 2.6          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
+CUP_R, CUP_DEEP, CUP_FULL = 3.2, 3.4, 5.0          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
 CUP_WALL, CUP_FOOT = 0.48, 0.6                     # more = steeper walls on a flatter floor. CUP_FOOT: its stem's radius
 CUP_SIDES = 112
+CUP_LIP = 0.3                                      # the lip's outer edge is rounded by this, so that it looks as thin as sheet
 WIRE = 0.45                                        # filigree
+LOOPS = 5                                          # oval loops round a knuckle, two in sight from the front
+ROPE, ROPE_LEAD, ROPE_OUT = 0.6, 1.2, 0.05         # the twisted wires along a knuckle's edges, as on the hoop; their middle over it
 
 PITCH_Y, KNUCKLES = 5.83, 7                        # the odd knuckles, from the top, belong to the picture's left half
 KNUCKLE_R, BORE_R, KEY_R, KEY_W = 3.0, 1.45, 2.15, 1.7
@@ -86,14 +89,14 @@ HALVES = {
     'left': Half(
         (Boss(12.0, 10.6, 6.6, 7.0, 9.6, -58), Boss(2.0, 6.5, 8.6, 6.8, 6.9, 0), Boss(-2.0, 0.0, 10.2, 7.2, 9.8, 8),
          Boss(10.0, 2.2, 10.2, 7.4, 9.2, 178), Boss(4.4, -4.8, 8.6, 6.6, 7.6, 88), Boss(11.7, -7.4, 6.6, 7.0, 9.6, 60)),
-        (Cup(-8.8, 10.6, 9.3, 38, 12), Cup(-7.9, -10.0, 8.2, 30, 12)),
+        (Cup(-8.8, 10.6, 9.3, -6, 12), Cup(-7.9, -10.0, 8.2, -10, -4)),
         (Roundel('upper left roundel', 12.8, -0.3, 78, (0.0, 0.0), 'right'),
          Roundel('lower left roundel', 12.1, 0.6, 85, (3.5, 1.2), 'right'))),
     'right': Half(
         (Boss(-11.9, 10.0, 6.6, 7.4, 9.4, -96), Boss(-3.0, 6.2, 8.6, 6.8, 6.9, 0), Boss(2.6, 0.0, 10.2, 7.2, 10.2, 175),
          Boss(-10.4, 1.2, 10.2, 7.6, 9.4, 0), Boss(-3.3, -5.4, 8.6, 6.6, 7.7, 90),
          Boss(-12.2, -8.4, 6.6, 7.2, 10.0, 118)),
-        (Cup(8.6, 11.4, 9.3, 34, -5), Cup(7.6, -10.8, 8.2, 30, -8)),
+        (Cup(8.6, 11.4, 9.3, 12, 24), Cup(7.6, -10.8, 8.2, 10, 6)),
         (Roundel('upper right roundel', 12.7, 0.2, 71, (0.0, 0.0), 'left'),
          Roundel('lower right roundel', 12.1, -0.6, 75, (-2.0, 1.2), 'left')))}
 
@@ -142,7 +145,7 @@ def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]
     count = round(rest / 1.9)
     for i in range(count):
         s = reach + (i + 0.5) * rest / count
-        metal += curl(barrel, s, middle, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
+        metal += loop(lambda a, b: barrel(a, b + middle), s, 1.8 - WIRE, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
     air = [cylinder(TUBE_R - END_WALL, -0.2, COLLAR_OVERLAP + 1, step, name + ' bore'),
            cylinder(COLLAR_R - skin_wall(), 0.4 - COLLAR_W, -0.1, step, name + ' core')]
     return [frame.place(m) for m in metal], [frame.place(a) for a in air]
@@ -167,18 +170,20 @@ def _cup(c: Cup, step: float, name: str) -> tuple[Solid, Solid]:
     lean = np.tan(np.radians([c.right_deg, c.up_deg]))
     mouth = axis_frame((c.x, c.y, c.z), (*lean, 1.0))
 
-    def bowl(less: float, rise: float) -> Solid:
+    def bowl(less: float, rise: float, lip: float) -> Solid:
         size = np.array([CUP_R - less, CUP_DEEP - less])
         a = np.linspace(0, np.pi / 2, CUP_SIDES // 4 + 1)               # the way the skin looks: rows of equal turn
         way = np.c_[np.cos(a), np.sin(a)] * size
         full = CUP_FULL / (CUP_FULL - 1)
         reach = (way ** full).sum(axis=1, keepdims=True) ** (1 / full)
         side = size * (1, -1) * (way / reach) ** (full - 1)
-        outline = np.r_[side[::-1], [[CUP_R - less, rise], [0, rise]]]
+        r = np.linspace(0, np.pi / 2, 16 if lip else 1)[:, None]           # the lip's round, then the flat top to the middle
+        top = [CUP_R - less - lip, rise - lip] + lip * np.c_[np.cos(r), np.sin(r)]
+        outline = np.r_[side[side[:, 1] < rise - lip][::-1], top, [[0, rise]]]
         return Solid.revolve(m3d.CrossSection([outline], m3d.FillRule.NonZero), CUP_SIDES)
     floor = mouth.points((0, 0, -CUP_DEEP + CUP_WALL / 2))
     stem = rod((0.85 * c.x, c.y + 2 * np.sign(c.y), -0.3), floor, CUP_FOOT, step, name + ' stem')
-    return mouth.place(bowl(0, 0)) + stem, mouth.place(bowl(CUP_WALL, 0.5))
+    return mouth.place(bowl(0, 0, CUP_LIP)) + stem, mouth.place(bowl(CUP_WALL, 0.5, 0))
 
 
 def _strap(side: int, step: float) -> tuple[Solid, Solid]:
@@ -208,19 +213,17 @@ def _knuckle(number: int, side: int, step: float) -> list[Solid]:
     name, half = f'knuckle {number}', (PITCH_Y - CLEAR) / 2
     barrel, raised = on_barrel(KNUCKLE_R), on_barrel(KNUCKLE_R + 0.12)
     metal = [cylinder(KNUCKLE_R, -half, half, step, name)]
-    around = along([(0.0, 0.0), (2 * np.pi * KNUCKLE_R, 0.0)])[:-1, 0]
-    for z in (half - 0.27, half - 0.71, half - 1.15):
-        metal += grains(*barrel(around, np.full_like(around, z)), GRAIN)
-        metal += grains(*barrel(around, np.full_like(around, -z)), GRAIN)
+    for z, hand in ((half - 0.32, 1), (half - 0.87, -1)):
+        metal += [rope_ring(KNUCKLE_R + ROPE_OUT, way * z, ROPE, ROPE_LEAD, way * hand, f'{name} rope') for way in (1, -1)]
     trio = TRIOS.get(number, ())
-    for i in range(6):
-        turn = 60 * i + 30
+    for i in range(LOOPS):
+        turn = 360 / LOOPS * (i - 0.5)
         if all(abs((turn - t + 180) % 360 - 180) > 38 for t, _ in trio):
             s = np.radians(turn) * (KNUCKLE_R + 0.12)
-            metal += curl(raised, s, 0.0, 2.75, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
+            metal += loop(raised, s, 2 * np.pi * (KNUCKLE_R + 0.12) / LOOPS, 2.85, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
     for turn, z in trio:
         s = np.radians(turn) * KNUCKLE_R
-        metal += curl(barrel, s, z, 2.8, WIRE, True, f'{name} collet')
+        metal += loop(lambda a, b, z=z: barrel(a, b + z), s, 2.8 - WIRE, 2.8, WIRE, True, f'{name} collet')[:1]
         metal += grains(*barrel(np.array([s]), np.array([z])), TRIO_D, -TRIO_OUT)
     return [HINGE.place(m.translate((0, 0, _knuckle_y(number)))) for m in [*metal, _web(WEB, HEM_X + 0.4, half, side)]]
 
