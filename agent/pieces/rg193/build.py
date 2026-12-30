@@ -48,7 +48,7 @@ SCALLOP = 0.50                                  # radius that runs one scallop i
 PRONG_D, PRONG_END = 0.56, 0.49                 # foot and end: the designers' 0.87 taper; read 0.42, floor 0.53
 PRONG_TIP = 0.56                                # above the seat plane: read 0.45
 PRONG_DOME = 0.22                               # height of its rounded end
-SEAT_CONE_DEG = 47.0                            # seats' low-RI angle: 50 matches the pavilion and leaves a metal sliver
+POCKET = 0.80                                   # the middle stone's blind one, this deep under its girdle: the post is below
 HOLE_D = 0.72                                   # the light hole through the cup under each outer stone (0.45 x stone)
 HUB_R = 0.98                                    # the round post, from the band up into the cup: read 0.90
 
@@ -61,15 +61,18 @@ RIM_W, RIM_H = 0.42, 0.66                       # the rim's section, leaning wit
 RIM_OUT = 0.05                                  # the rim's middle lies this far outside the read line
 RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from the outline to its middle, seen edge on in front, from above at the back
 TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves meet: the far corner and the near one, both seen
-TIP_FILLET, TIP_FILL = 0.14, 0.05                # between the halves; the sheet's extra depth there, so no pocket stays below
+TIP_FILLET, TIP_FILL = 0.08, 0.05                # between the halves; the sheet's extra depth there, so no pocket stays below
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
 RIM_IN = {'slot': 0.20, 'long': 0.28, None: 0.32}                                   # a window's wall stands this far inside the rim's middle
 SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
+SLOT_DEPTH = 0.24                               # the sheet's extra depth round the slot: the photo shows its wall, no daylight
 ROLL, ROLL_REACH = 0.16, 1.05                   # the sheet ends this far over the rim's middle, climbing over this width,
 LAND, LEVEL = 0.26, 0.75                        # and lies level along the rim: a window's edge there is square, not a knife
 FILLET = 0.13
 COVE = 0.18                                     # the hollow where the sheet runs up into the rim
+# the lighter version: thinner below and towards the finger, the same from above
+LIGHT = {'sheet': 0.42, 'band': 0.86, 'post': 0.90}
 STEP = 0.035
 POST = 'round post that carries the head on the band'
 
@@ -102,7 +105,7 @@ AT_RIM = {
              (-3.98, -1.60)],
     'round': [(-4.30, 0.62), (-3.86, 0.72), (-3.38, 0.72), (-3.20, 0.62), (-3.05, 0.38), (-3.00, 0.10), (-3.02, -0.36),
               (-3.10, -0.72), (-3.26, -0.94), (-3.45, -1.01), (-3.95, -1.08), (-4.35, -1.04)],
-    'slot': [(-3.80, 1.42), (-3.42, 1.14), (-3.22, 1.12), (-2.90, 1.62), (-2.96, 1.82), (-3.30, 2.12)],
+    'slot': [(-3.80, 1.42), (-3.42, 1.21), (-3.22, 1.19), (-2.90, 1.62), (-2.96, 1.82), (-3.30, 2.12)],
     'side': [(1.00, -4.10), (1.02, -3.60), (0.98, -3.36), (1.07, -3.04), (1.24, -2.72), (1.52, -2.50), (2.30, -2.36),
              (2.75, -2.56)]}
 INSIDE = {
@@ -281,7 +284,8 @@ def rounded(a, b, c: float):
 class Metal:
     """Band, post, wavy openwork, rim and cup as one distance, for wires.solid (its `base`)."""
 
-    def __init__(self, cam: camera.Camera):
+    def __init__(self, cam: camera.Camera, light: bool = False):
+        self.gauge = LIGHT if light else {'sheet': SHEET, 'band': BAND_T, 'post': HUB_R}
         self.halves = rim_halves(rim_line(cam))
         self.sheet = Sheet(cam, self.halves[0][::83])
         self.outline = Polygon(np.vstack([h[:, :2] for h in self.halves])).buffer(0)
@@ -290,6 +294,7 @@ class Metal:
         self.top, self.lean, self.roll = self.upper_face()
         self.open = distance_map(shapely.union_all(list(self.windows.values())))
         self.cup = distance_map(cup_plan(stone_places()))
+        self.slots = distance_map(shapely.union_all([self.windows['slot'], self.windows["slot'"]]))
 
     def upper_face(self) -> tuple:
         """Tables over FACE: the sheet's upper face as built, its slope as a length factor, and how near the rim it is (0..1)."""
@@ -349,7 +354,7 @@ class Metal:
         rr, r_in = np.hypot(p[..., 0], p[..., 2]), BORE / 2
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = BAND_BACK * (1 - f) + BAND_HEAD * f
-        half = (BAND_T + wires.BORE_SPARE) / 2
+        half = (self.gauge['band'] + wires.BORE_SPARE) / 2
         a, b = np.abs(p[..., 1]) - w / 2, np.abs(rr - (r_in - wires.BORE_SPARE + half)) - half
         return rounded(a, b, BAND_EDGE)
 
@@ -358,7 +363,7 @@ class Metal:
         lean, roll = on_plan(self.lean, x, y, FACE), on_plan(self.roll, x, y, FACE)
         plate, cup = on_plan(self.plate, x, y), on_plan(self.cup, x, y)
         # one skin: the sheet climbs to the rim, then the windows are cut through sheet and rim together
-        thick = SHEET + (SHEET_RIM - SHEET) * roll
+        thick = self.gauge['sheet'] + (SHEET_RIM - self.gauge['sheet']) * roll + SLOT_DEPTH * (1 - smooth(on_plan(self.slots, x, y) / 0.6 - 0.3))
         tip = np.minimum(np.hypot(x - TIP[0], y - TIP[1]), np.hypot(x + TIP[0], y + TIP[1]))
         thick = thick + TIP_FILL * (1 - smooth(tip - 0.5))
         mid = on_plan(self.top, x, y, FACE) - thick * lean / 2
@@ -369,7 +374,7 @@ class Metal:
         d = wires.blend(d, np.maximum(cup + 0.04, np.maximum(mid - z, z - CUP_FOOT - 0.15)), 0.12)
         d = rounded(-on_plan(self.open, x, y), d, SHEET_EDGE)
         centre = np.hypot(x, y)
-        post = np.maximum(centre - HUB_R, np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
+        post = np.maximum(centre - self.gauge['post'], np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
         d = wires.blend(d, post, FILLET)
         return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.12)
 
@@ -416,13 +421,15 @@ def claw_places(places: np.ndarray) -> list[tuple]:
     return out
 
 
-def seat(hole: float | None) -> m3d.Manifold:
-    """What a stone's seat takes out, z = 0 at the girdle: a cone from the girdle down, open above it."""
-    r, slope = STONE / 2, np.tan(np.radians(SEAT_CONE_DEG))
-    if hole is None:
-        return turned_body([(0, -r / slope), (r, 0), (r, 1.2), (0, 1.2)])
-    h = hole / 2
-    return turned_body([(0, -3), (h, -3), (h, (h - r) / slope), (r, 0), (r, 1.2), (0, 1.2)])
+def seat(bottom: float) -> m3d.Manifold:
+    """What a stone's seat takes out, z = 0 at the girdle: a cone at the pavilion's own angle, and the light hole."""
+    r, h, slope = STONE / 2, HOLE_D / 2, np.tan(np.radians(90 - seats.GEM['pavilion_deg']))
+    rim, rise = seats.RULES['cone_rim_ratio'] * r, seats.girdle_height(STONE, 'seat')
+    top = rim + rise * slope                                     # the stone rests on the cone
+    cutter = turned_body([(0, -bottom), (h, -bottom), (h, (h - rim) / slope - rise), (top, 0), (top, 1.2), (0, 1.2)])
+    # recorded as the shop's round seat, whose plane lies `rise` lower: bench.gem_fit holds the metal against it
+    return seats.tag_seat(cutter.translate((0, 0, rise)), 'round', 'round', STONE, STONE).translate((0, 0, -rise))
+
 
 
 def elements(man: m3d.Manifold) -> tuple:
@@ -431,16 +438,16 @@ def elements(man: m3d.Manifold) -> tuple:
         rings = m3d.CrossSection([np.array(shape.exterior.coords)[:-1]])
         return m3d.Manifold.extrude(rings, high - low).translate((0, 0, low))
     top = BORE / 2 + BAND_T
-    cup, post = part(cup_plan(stone_places()).buffer(PRONG_D), CUP_FOOT, 14), part(Point(0, 0).buffer(HUB_R), top, CUP_FOOT)
+    cup, post = part(cup_plan(stone_places()).buffer(PRONG_D), CUP_FOOT, 14), part(Point(0, 0).buffer(LIGHT['post']), top, CUP_FOOT)
     band = m3d.Manifold.cylinder(4, top, circular_segments=256, center=True).rotate((90, 0, 0))
     return tuple((name, seats.manifold_to_trimesh(max((man ^ body).decompose(), key=lambda b: b.volume()))) for name, body in (
         ('head.flower_cluster', cup), ('openwork.pierced_sheet', part(Point(0, 0).buffer(7), top, 14) - cup - post),
         (POST, post), ('shank.tapered', band)))
 
 
-def casting(cam: camera.Camera):
+def casting(cam: camera.Camera, light: bool = False):
     """(the finished metal, its stones, its elements): one body, seats cut, the finger hole last."""
-    metal = Metal(cam)
+    metal = Metal(cam, light)
     body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
     body = facets.even(body, wires._Skin(metal.distance, STEP))
     man = seats.trimesh_to_manifold(body).simplify(0.0004)
@@ -455,7 +462,7 @@ def casting(cam: camera.Camera):
     for x, y, z in claw_places(places):
         foot = CUP_FOOT - 0.05 if np.hypot(x, y) > 1.5 else CUP_FOOT + 0.1
         claws.append(claw(z - rise + PRONG_TIP, foot).translate((x, y, 0)))
-    man = m3d.Manifold.batch_boolean([man, *(seat(None if i == 0 else HOLE_D).translate(tuple(p))
+    man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
                                              for i, p in enumerate(places))], m3d.OpType.Subtract)
     man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
     bodies = (man - wires.finger_hole(BORE)).decompose()
@@ -467,10 +474,10 @@ def casting(cam: camera.Camera):
     return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems, elements(bodies[0])
 
 
-def build(photo: Path) -> Piece:
+def build(photo: Path, light: bool = False) -> Piece:
     """The ring from its photo alone. Writes nothing, renders nothing."""
     cam = solved_camera(photo)
-    metal, gems, own = casting(cam)
+    metal, gems, own = casting(cam, light)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193')
     counted = [ReadStones('centre', 'round', 1, STONE), ReadStones('accent', 'round', 6, STONE)]     # on the photo
     return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own)
