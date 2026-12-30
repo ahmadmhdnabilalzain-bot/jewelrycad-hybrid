@@ -2,11 +2,10 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 3 masses need their own feeder (1 severe); 2 abrupt thick-to-thin steps",
-  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-  "standard: ABOVE  polish_um 3.2 (designers 0.05 GLBR-0031.stl to 2.83 reserved-08): ripple of the surface away from edges, um. Do: smooth the surfaces"
+  "casting: flow: 3 masses need their own feeder (1 severe); 4 abrupt thick-to-thin steps",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
  ],
- "grams": 1.189,
+ "grams": 1.188,
  "findings": [
   "ring_right",
   "ring_left",
@@ -17,10 +16,10 @@
   "delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the clasp. Offered: 450 mm round, lobster clasp. The bench cuts the bought chain to that length; the full chain and the clasp are in no file",
   "NOT cast: the two rings at the head, oval, 18k rose drawn wire 0.4 mm, 1.15 x 1.4 mm outside; separate parts in the 3DM. Lay each in its groove in the post and solder it all round, before the stone is set",
   "bought, not cast: 18k rose diamond-cut cable chain, wire 0.3, link 2.00 x 1.14 mm, 0.8 across the cut, in two equal lengths",
-  "an oval link 1.95 x 1.05 mm, wire 0.25, goes round each ring; solder it shut",
-  "nicks not judged by measuring on: left (40%), right (40%), front (37%), back (39%), bottom (61%), top (52%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  "an oval link 1.95 x 1.05 mm, wire 0.22, goes round each ring; solder it shut",
+  "nicks not judged by measuring on: left (56%), right (54%), front (38%), back (42%), bottom (58%), top (54%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 72434,
+ "faces": 88416,
  "size_mm": [
   6.56,
   6.56,
@@ -74,43 +73,43 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.139,
+    "mm": 0.643,
     "at": [
-     -2.28,
-     -2.34,
-     1.73
+     -3.28,
+     1.25,
+     -1.83
     ]
    },
    "wire": {
-    "mm": 0.578,
+    "mm": 0.582,
     "at": [
-     -2.44,
-     -0.81,
+     2.53,
+     -0.38,
      -0.56
     ]
    },
    "gap": {
-    "mm": 0.573,
+    "mm": 0.571,
     "at": [
-     -2.46,
-     -0.11,
-     -0.67
+     2.51,
+     -0.05,
+     -0.65
     ]
    },
    "detail": {
-    "mm": 0.11,
+    "mm": 0.241,
     "at": [
-     -1.68,
-     -2.37,
-     -0.28
+     2.4,
+     1.85,
+     -0.23
     ]
    },
    "spot": {
-    "mm": 0.578,
+    "mm": 0.58,
     "at": [
-     -2.44,
-     -0.81,
-     -0.56
+     2.47,
+     -0.86,
+     -0.52
     ]
    },
    "size_mm": [
@@ -118,7 +117,17 @@
     6.56,
     6.2
    ],
-   "cut": null,
+   "cut": {
+    "mm": 0.349,
+    "at": [
+     -1.99,
+     1.82,
+     0.09
+    ],
+    "open_deg": 93,
+    "surface_mm": 0.61,
+    "depth_mm": 0.246
+   },
    "unmeasured_cuts": []
   },
   "printers": {
@@ -131,10 +140,8 @@
     ]
    },
    "asiga_pro4k": {
-    "answer": "no",
-    "why": [
-     "detail 0.11 mm at [-1.68, -2.37, -0.28] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -149,10 +156,8 @@
     ]
    },
    "formlabs_form3": {
-    "answer": "no",
-    "why": [
-     "detail 0.11 mm at [-1.68, -2.37, -0.28] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -191,20 +196,16 @@
     ]
    },
    "asiga_max2_62": {
-    "answer": "no",
-    "why": [
-     "detail 0.11 mm at [-1.68, -2.37, -0.28] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
-    "answer": "no",
-    "why": [
-     "detail 0.11 mm at [-1.68, -2.37, -0.28] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -341,31 +342,30 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "a4d99e68b409",
+ "rules": "7303a6fa0bb5",
  "weight": {
-  "cast_g": 1.189,
+  "cast_g": 1.188,
   "stones_g": 0.337,
-  "total_g": 1.526,
-  "polished_g": 1.162,
+  "total_g": 1.525,
+  "polished_g": 1.161,
   "polished_g_range": [
-   1.153,
-   1.171
+   1.152,
+   1.17
   ],
   "melt_g": [
-   2.378,
-   2.616
+   2.376,
+   2.614
   ]
  },
- "shape": "7e7684d85a1f74ca",
+ "shape": "ede9f5ff98981303",
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
    "casting: flow: 3 masses need their own feeder (1 severe); 3 abrupt thick-to-thin steps",
-   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-   "standard: ABOVE  polish_um 2.92 (designers 0.05 GLBR-0031.stl to 2.83 reserved-08): ripple of the surface away from edges, um. Do: smooth the surfaces"
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
   ],
-  "grams": 1.061,
+  "grams": 1.119,
   "findings": [
    "ring_right",
    "ring_left",
@@ -376,10 +376,10 @@
    "delivered: the cast head, a drawn-wire ring each side, and the first links of the chain as drawn. ASK THE CUSTOMER: the length and the clasp. Offered: 450 mm round, lobster clasp. The bench cuts the bought chain to that length; the full chain and the clasp are in no file",
    "NOT cast: the two rings at the head, oval, 18k rose drawn wire 0.4 mm, 1.15 x 1.4 mm outside; separate parts in the 3DM. Lay each in its groove in the post and solder it all round, before the stone is set",
    "bought, not cast: 18k rose diamond-cut cable chain, wire 0.3, link 2.00 x 1.14 mm, 0.8 across the cut, in two equal lengths",
-   "an oval link 1.95 x 1.05 mm, wire 0.25, goes round each ring; solder it shut",
-   "nicks not judged by measuring on: left (43%), right (44%), front (35%), back (38%), bottom (87%), top (52%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+   "an oval link 1.95 x 1.05 mm, wire 0.22, goes round each ring; solder it shut",
+   "nicks not judged by measuring on: left (53%), right (55%), front (40%), back (44%), bottom (58%), top (55%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
-  "faces": 76662,
+  "faces": 87788,
   "size_mm": [
    6.56,
    6.56,
@@ -433,43 +433,43 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.125,
+     "mm": 0.554,
      "at": [
-      2.3,
-      -2.31,
-      1.94
+      3.27,
+      1.09,
+      -1.87
      ]
     },
     "wire": {
-     "mm": 0.528,
+     "mm": 0.527,
      "at": [
-      3.27,
-      0.7,
-      -1.65
+      2.77,
+      -0.35,
+      -1.77
      ]
     },
     "gap": {
-     "mm": 0.645,
+     "mm": 0.805,
      "at": [
-      2.95,
-      1.02,
-      -1.99
+      2.5,
+      0.02,
+      -0.63
      ]
     },
     "detail": {
-     "mm": 0.128,
+     "mm": 0.24,
      "at": [
-      2.13,
-      1.66,
-      -0.23
+      2.41,
+      1.85,
+      -0.21
      ]
     },
     "spot": {
-     "mm": 0.525,
+     "mm": 0.526,
      "at": [
-      -2.77,
-      0.75,
-      -1.82
+      2.78,
+      -0.38,
+      -2.07
      ]
     },
     "size_mm": [
@@ -477,7 +477,17 @@
      6.56,
      6.2
     ],
-    "cut": null,
+    "cut": {
+     "mm": 0.446,
+     "at": [
+      -2.0,
+      1.81,
+      0.05
+     ],
+     "open_deg": 86,
+     "surface_mm": 0.808,
+     "depth_mm": 0.326
+    },
     "unmeasured_cuts": []
    },
    "printers": {
@@ -506,10 +516,8 @@
      ]
     },
     "formlabs_form3": {
-     "answer": "no",
-     "why": [
-      "detail 0.13 mm at [2.13, 1.66, -0.23] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -526,7 +534,9 @@
     "solidscape_s300": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "casting: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
@@ -538,7 +548,9 @@
     "mjp_2500w": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "casting: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
@@ -566,7 +578,9 @@
     "flashforge_wj530": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "casting: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
@@ -585,14 +599,18 @@
     "wax": {
      "answer": "yes",
      "why": [],
-     "risks": []
+     "risks": [
+      "wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ]
     }
    },
    "casters": {
     "indutherm_vc500": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -602,7 +620,9 @@
     "schultheiss_vpc100": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -612,7 +632,9 @@
     "topcast_tvc5d": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -622,7 +644,9 @@
     "galloni_g5": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "flask size not fully published",
       "no maker figure for the thinnest section it fills"
@@ -633,7 +657,9 @@
     "yasui_k2": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -643,7 +669,9 @@
     "italimpianti_fim10": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "flask size not fully published",
       "no maker figure for the thinnest section it fills"
@@ -654,7 +682,9 @@
     "neutec_j2r": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -664,7 +694,9 @@
     "alexmakina_vacuum": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -674,7 +706,9 @@
     "hasung_vpc": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -684,7 +718,9 @@
     "superbmelt_dm2": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: wall 0.55 mm at [3.27, 1.09, -1.87]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -694,24 +730,24 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "a4d99e68b409",
+  "rules": "7303a6fa0bb5",
   "weight": {
-   "cast_g": 1.061,
+   "cast_g": 1.119,
    "stones_g": 0.337,
-   "total_g": 1.398,
-   "polished_g": 1.037,
+   "total_g": 1.456,
+   "polished_g": 1.094,
    "polished_g_range": [
-    1.029,
-    1.045
+    1.085,
+    1.102
    ],
    "melt_g": [
-    2.122,
-    2.334
+    2.238,
+    2.462
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 10.7
+   "saved_pct": 5.8
   }
  },
  "hand_verdict": {
@@ -767,10 +803,10 @@
   "build": "231bca9f758d"
  },
  "stamp": {
-  "round": 10,
+  "round": 11,
   "first_signed": "2026-12-30T17:57:07+00:00",
-  "signed": "2026-12-30T22:53:09+00:00",
-  "minutes": 296.0,
-  "sign_minutes": 3.3
+  "signed": "2026-12-30T23:56:43+00:00",
+  "minutes": 359.6,
+  "sign_minutes": 8.1
  }
 }

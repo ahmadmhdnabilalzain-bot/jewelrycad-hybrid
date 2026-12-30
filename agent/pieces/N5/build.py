@@ -57,7 +57,7 @@ FOOT_GAP = 26 * MM              # the opening in the middle of each face's base
 FOOT_IN = 0.36                  # the feet lie back from the faces
 FOOT_H, FOOT_W = 1.9, 0.8       # their height (in z) and thickness
 FILLET = 0.12                   # where feet and rails run into the posts: the photo's corner is crisp, a casting takes no less
-STEP = 0.03                     # mm, the grid the frame is meshed on
+STEP, THIN = 0.03, 0.0002      # mm: the grid the frame is meshed on; how far its skin may move when faces are taken out
 RAIL_AT, RAIL_W = (-2.2, -1.15), 0.62      # side rail, z from and to: it lies on the feet, clear of the seat ring (beside it a slit of 0.06 mm); thickness
 RAIL_EDGE = 0.2                 # rounding of the side rails
 RING_R, RING_D = 2.3, 0.95      # seat ring under the stone that joins the four posts
@@ -170,7 +170,8 @@ def frame(**sizes) -> m3d.Manifold:
     for i in range(0, len(axes[0]), 16):
         p = np.stack(np.meshgrid(axes[0][i:i + 16], *axes[1:], indexing='ij'), -1).reshape(-1, 3)
         field[i:i + 16] = frame_distance(p, **sizes).reshape(-1, *field.shape[1:])
-    return facets.thin(wires.skin(field, lo, STEP))
+    skin = facets.even(wires.skin(field, lo, STEP), wires._Skin(lambda p: frame_distance(p, **sizes), STEP))     # else nicks at the rolled corners
+    return facets.thin(skin, THIN)
 
 
 def joints(foot_h: float, foot_w: float, rail_w: float, rail_z: tuple) -> list[fillets.Joint]:
@@ -224,7 +225,7 @@ def build_head(light: bool = False, as_set: bool = False):
     else:
         way_in = R + claws.FIT_MM
         metal = metal - m3d.Manifold.cylinder(9, way_in, way_in, 256).translate([0, 0, ZG + CROWN['girdle'] / 2])
-    casting = solids.only_body(facets.thin(seats.manifold_to_trimesh(metal), 0.0003), 'N5 head')
+    casting = solids.only_body(metal, 'N5 head')
     gem = export.Stone('round', (STONE,), (0.0, 0.0, ZG + CROWN['girdle'] / 2), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
     mesh = seats.manifold_to_trimesh(casting)
     fillets.check(mesh, joints(foot_h, foot_w, rail, rail_z), FILLET)

@@ -13,14 +13,12 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
    section picture in place of saying "the seat record is lost". Did: joined the two studs as manifolds.
 5. `tools/sign_record.py` shows nothing until both weights are done, starts the light one only after the standard one passed,
    and overwrites the piece's `sign_off.json` also when it fails. (That it passed no photo on is mended on the tip.)
-6. `bench.brief`: `technique: prong` is refused, the vocabulary wants `head.prong_4`; several headings come out empty; the
-   piece nearest to N6 is N6 itself. Its claw (0.85 to 1.08 mm for a 6.5 mm stone) is far from the photo's 1.46.
+6. `bench.brief`: `technique: prong` is refused, the vocabulary wants `head.prong_4`; the piece nearest to N6 is N6 itself.
 7. `agent/skills/prongs_and_studs.md` teaches round-wire rails and a flat scale. No builder for flat-faced rails with `rods`
    (did: a small distance-field class as `base=`); no tool that fits one lens and two bodies (did: my own fit, 1.3 px).
 8. `camera.facing` stands 2000 mm away unless told: near-lens photos come out wrong and nothing says so.
 9. `agent/skills/necklaces.md` 4 asks for eyes with 0.6 mm hole and 0.55 mm wire; a bought link 0.86 mm wide cannot go round
    that. Did: 0.5 mm wire and a longer end link.
-10. `sizes.yaml` is a list of rows; only the error said so.
 11. MENDED. `seat_stones.fill`: the oval end link of a bought chain was read as an empty seat and N5's with-stones set was
    refused whole. (The house route passes `seats=[]` and never met it: partly my own use.)
 12. MENDED. `render_job(conventional=True)` drew a flat CAD piece on its back (`job.py` does so for its compare sheets too).
@@ -30,10 +28,13 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
    at most 0.05 mm3 less metal, same time within the noise; more triangles only in bezels and pave over 2.3 mm.
 15. `render_normals.corner_normals`: on the long thin triangles of a turned cone the shading lies further off than the metal
    (1.8 against 0.8 degrees). Not touched: every picture uses it.
-16. My slip: customer pictures need six views with stones (`render.JOB_MIN_VIEWS`); I asked for three.
 17. `bench/look.py::_draw` returns nothing and says nothing when Blender is not found (a fresh worktree: set `JEWELRY_BPY_PYTHON`);
    tests skip their pictures quietly. `test_handed_over.py` is red on 6f018e7 without my commits: light plain ring, turn p95 7.04 > 5.0.
 18. `rods.threaded_post`: eight steps a turn show as a weave, not rings. N6 draws its own post (`screw_post`).
+19. My slip: 9491c6f went out with N5 lacking the `own_photo` guard, so `test_own_photo` failed there; mended.
+20. `facets.thin` rebuilds the solid and drops the seat's record: thin before the seat is cut. A grid's skin on rounds of 0.25 mm
+   reads as nicks (`nicks.find`, up to 0.5 mm "deep") until `facets.even` has slid its points over the true form.
+21. NEW. `judge_pack.py --light`. `fillets.check` also refuses a fillet that ends in a V (`Joint.ends`).
 ## (b) Minutes
 | UTC | Step | Minutes |
 |---|---|---|
@@ -45,9 +46,9 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 | 18:42 | N6: own open claws, signed; thin floor under the post hole found and mended | 18 |
 | 19:03 | N5: claws on the photo's diagonal, sheets, scores (15); newest tip merged, both signed on it; N5's seat cone and seam mended after seeing the picture without its stone | 14 |
 | 19:26 | four tool mends, each test seen red first; N5's resize check | 22 |
-| 19:48 | the judges' remarks read on the photo, N6 and N5 rebuilt, three rounds of pictures | 35 |
-| 20:20 | both signed; N5 twice (a slit beside its new side rail) | 25 |
+| 19:48 | the judges' remarks read on the photo, N6 and N5 rebuilt, three rounds of pictures, both signed | 60 |
 | 21:05 | N5: feet really filleted and a check for it; chain, claws, rings after the third judge; signed three times | 50 |
+| 23:00 | N5's last round: one distance field, new check, `--light`; one sign-off refused (coarse skin, seat record lost) | 75 |
 
 One sign-off: N5 about 3 minutes for both weights, N6 10 to 15 (0.9 million triangles). One 3000 to 4000 px picture: 3 to 7.
 
@@ -55,5 +56,6 @@ One sign-off: N5 about 3 minutes for both weights, N6 10 to 15 (0.9 million tria
 N6 (1.571 / 1.457 g): three judges, same piece and luxury level YES, build unchanged since. Stone touches its seat all round (largest
 gap 0.1 degrees), claws hold it (widest free arc 65.7 degrees). The post is bought: 0.72 mm deep in its button, soldered; the dark line
 is that joint. The 0.37 mm place is an 83 degree corner of a solid claw, no blade.
-N5 (1.189 / 1.061 g): rebuilt after the judges, nothing failing. Outline 0.845, edges 0.894. Rings at the head: drawn wire, soldered in. Its pictures stay out of git.
-N5 was reported with filleted feet when most were sharp: mended, and `bench/fillets.py` now cuts through every such joint.
+N5 (1.188 / 1.119 g): last round done, nothing failing. The light one's feet are back at full height, so it saves 6 %, not 11. Rings at the head: drawn wire, soldered in. Its pictures stay out of git.
+N5 was reported with filleted feet when most were sharp: mended, `bench/fillets.py` cuts through every joint. Full chain with clasp: in no
+file; tried at 420 mm, `cad.necklaces` refuses drawn rings of 0.4 mm. The readers have not yet seen this last N5. Next: their word.
