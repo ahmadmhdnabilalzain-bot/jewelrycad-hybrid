@@ -139,10 +139,11 @@ decisions:
     when: pave with beads
     for: [pave, shank.pave, head.dome_pave]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
-    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45"
+    answer: "0.5 x stone, 0.43-0.65 mm, 0.65-0.86 tall; on a sculpted surface 0.35-0.45. Smallest cast bead 0.35 (resin, 18k/14k), only where the photo shows finer beads; 21k 0.50, 22k 0.55"
     grade: A
-    basis: designer files (rg154; 50/51; CONVENTIONS §3)
+    basis: designer files (rg154; 50/51; CONVENTIONS §3); floor = what designers ship (gems_settings VS-22), under Stuller's 0.40
     agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.figurative.min_mm', value: 0.35}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.min_mm', value: 0.43}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.max_mm', value: 0.65}
     supersedes: [PV033, PV034, vs.pave_beads, PV-019, PV-017]
@@ -190,7 +191,7 @@ decisions:
     when: filigree, openwork, hollow or thin work
     for: [every]
     page: 'analysis/CONVENTIONS.md#4. Wire and wall gauges'
-    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening: aim 0.5, never under 0.4 (a stone's light hole 0.35)"
+    answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening aim 0.5, never under 0.4 (stone light hole 0.35)"
     grade: A
     basis: designer files (CONVENTIONS §4); the caster Stuller's sheets give 0.4 (CAD) and 0.5 (cut-outs); 0.4 is the check, 0.5 the aim because polishing and plating close an opening further
     agrees:
@@ -232,7 +233,7 @@ decisions:
     when: every pendant and drop
     for: [pendant, bail, necklace, earring.drop, earring.chandelier]
     page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
-    answer: "Jump ring or flat loop: wire 0.6-1.0, inside 1.0-2.1 (findings.jump_ring). Cast loop bail (cad.pendants.loop_bail): inside 2.0 and wire 1.0, never under 1.5 and 0.8. Either passes the chain or clasp by 0.5 or more, so ask which chain"
+    answer: "Jump ring or flat loop: wire 0.6-1.0, inside 1.0-2.1 (findings.jump_ring). Cast loop bail (cad.pendants.loop_bail): inside 2.0, wire 1.0, never under 1.5 and 0.8. Pass the chain or clasp by 0.5 or more; ask which chain"
     grade: A
     basis: designer files (12#10010P, 3alola; CONVENTIONS §5)
     agrees:

@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import shutil
+import signal
 import sys
 import time
 import traceback
@@ -42,6 +43,8 @@ import preprocess
 from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
+REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
+STEP_MINUTES = 60                                  # any one step of a hand-over: a guard against a hang, not a budget
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
 NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
 LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
@@ -192,6 +195,10 @@ def locket_failures(said: str, piece: Piece) -> list[str]:
     return locket.closing_failures(piece.metal, piece.shut_mm)
 
 
+class StepHung(BaseException):
+    """A step of the hand-over hung. Not an Exception, so that no handler takes it for a failed piece and goes on."""
+
+
 class Refused(Exception):
     """What the agent is told instead of an acceptance: the reasons, and what else goes into the report."""
 
@@ -228,17 +235,26 @@ class Handover:
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
+        """One step of a hand-over, timed, and stopped with StepHung after STEP_MINUTES: most steps run in this process,
+        and nothing else would end one that hangs (#114). A single call into native code ends first."""
+        def hung(*_):
+            raise StepHung(f'hand_over: the step {stage} did not end in {STEP_MINUTES:g} minutes')
         start = time.monotonic()
+        before = signal.signal(signal.SIGALRM, hung)
+        signal.setitimer(signal.ITIMER_REAL, STEP_MINUTES * 60)
         try:
             yield
         finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, before)
             self.seconds[stage] = round(time.monotonic() - start, 1)
             print(f'hand_over {self.tries}: {stage} {self.seconds[stage]} s', file=sys.stderr, flush=True)
 
     def __call__(self, notes: str, changes: list = ()) -> dict:
         self.tries += 1
         self.seconds, self._own, self._light = {}, None, None
-        out = self.out / f'try_{self.tries}'
+        while (out := self.out / f'try_{self.tries}').exists():   # a run that stopped inside its hand-over left one
+            self.tries += 1
         out.mkdir(parents=True)
         rep = self.check(out, notes)
         if rep['accepted']:                              # what is delivered is what was signed off, for this order
@@ -340,7 +356,8 @@ class Handover:
     def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
-            wrong, overlay = likeness.against_photo(self.photo, piece)
+            with self._timed('likeness'):
+                wrong, overlay = likeness.against_photo(self.photo, piece)
         except ValueError as e:
             raise Refused(str(e)) from e
         if wrong:
@@ -456,10 +473,8 @@ class Handover:
         packed = out / 'packed'
         packed.mkdir()
         code, said, _ = self.workshop.program([sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed),
-                                               *(['light'] if light else [])], 30, writable=packed)
+                                               *(['light'] if light else [])], REBUILD_MINUTES, writable=packed)
         try:
-            if code is None and self.workshop.deadline is not None and time.monotonic() >= self.workshop.deadline:
-                raise Refused("the job's time ran out while the checker was rebuilding the piece; build.py is not at fault")
             if code != 0:
                 raise Refused(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
             if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):
