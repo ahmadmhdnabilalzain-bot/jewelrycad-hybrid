@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from scipy.signal import savgol_filter
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 
 if __name__ == '__main__':
@@ -85,6 +85,49 @@ def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 60) -> tr
     return out
 
 
+PLANE_DEG, FIRM_DEG = 3.0, 20.0         # the skin round a point: leaning less than this from its own mean, a plane; more, firm
+
+
+def planes(mesh: trimesh.Trimesh, over_mm: float = .5, n: int = 20000) -> dict:
+    """How faceted the skin is: the share of it that is `plane` and the share that turns `firm`ly (edges, small forms),
+    read within `over_mm` round n points spread evenly over it. A swell has neither."""
+    pts, face = trimesh.sample.sample_surface(mesh, n, seed=0)
+    normal = mesh.face_normals[face]
+    near = cKDTree(pts).query_ball_point(pts, over_mm)
+    lean = np.empty(n)
+    for i, k in enumerate(near):
+        mean = normal[k].sum(0)
+        lean[i] = np.degrees(np.arccos(np.clip(normal[k] @ (mean / max(np.linalg.norm(mean), 1e-9)), -1, 1))).mean()
+    return {'plane': round(float((lean < PLANE_DEG).mean()), 3), 'firm': round(float((lean > FIRM_DEG).mean()), 3)}
+
+
+def even(mesh: trimesh.Trimesh, form, hold=False, rounds: int = 5) -> trimesh.Trimesh:
+    """Each point slid along the form's surface to the middle of its neighbours, and at most one step of the form's grid.
+    Marching cubes lays its triangles along the grid, their lean alternating; polished gold shows that as a zigzag,
+    though the surface is within a micron of the form. The form does not move: the points stay on it. `hold`: per point, leave it (one `mend` moved off the form)."""
+    e, n = mesh.edges_unique, len(mesh.vertices)
+    near = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr()
+    near = diags(1 / np.maximum(np.asarray(near.sum(1)).ravel(), 1)) @ near
+    was, v = mesh.vertices.view(np.ndarray), mesh.vertices.view(np.ndarray).copy()
+    free = ~(np.zeros(n, bool) | hold)                                      # a point on a crisp edge holds its line
+    free[mesh.face_adjacency_edges[mesh.face_adjacency_angles > np.radians(MEND_DEG)]] = False
+    for _ in range(rounds):
+        normal = form.normal(v)
+        slide = near @ v - v
+        v = v + slide - normal * (slide * normal).sum(1)[:, None]
+        v = v - form.distance(v)[:, None] * form.normal(v)
+        moved = v - was
+        v = was + moved * (free * np.minimum(1, form.step / np.maximum(np.linalg.norm(moved, axis=1), 1e-12)))[:, None]
+    crisp = mesh.face_adjacency_angles > np.radians(MEND_DEG)
+    while True:                                                             # where a slide folded the skin, undo it
+        out = trimesh.Trimesh(v, mesh.faces, process=False)
+        folded = (out.face_adjacency_angles > np.radians(MEND_DEG)) & ~crisp
+        back = mesh.faces[out.face_adjacency[folded]].ravel()
+        if np.array_equal(v[back], was[back]):
+            return out
+        v[back] = was[back]
+
+
 def refuse_teeth(mesh: trimesh.Trimesh, wanted=()) -> None:
     """For a sculpted skin before any CAD cut: more than TEETH_PER_CM2 is refused, with the places."""
     said = teeth(mesh, wanted=wanted)
@@ -116,7 +159,9 @@ def wobble(mesh: trimesh.Trimesh, line, reach: float, over_mm: float = 1.0, step
         up /= np.linalg.norm(up)
         faces = mesh.faces[near[normals[near] @ up > -.1]]                # not the far side of a thin part
         side = np.cross(t, up)
-        cut = trimesh.intersections.mesh_plane(trimesh.Trimesh(mesh.vertices, faces, process=False), t, p).reshape(-1, 3)
+        used, faces = np.unique(faces, return_inverse=True)
+        here = trimesh.Trimesh(mesh.vertices[used], faces.reshape(-1, 3), process=False)
+        cut = trimesh.intersections.mesh_plane(here, t, p).reshape(-1, 3)
         u, h = (cut - p) @ side, (cut - p) @ up
         fine = np.arange(-reach - .1, reach + .1, .01)
         use = (np.abs(u) < reach + .2) & (np.abs(h) < 1.5)

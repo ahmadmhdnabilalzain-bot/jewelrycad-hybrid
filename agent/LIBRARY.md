@@ -70,13 +70,16 @@ metal = rope.ring(mm, base, tip, 5, centre=middle, rope=.8, cup=1.0)      # one 
 
 ## Lattice shank (`shank.lattice`)
 
-**Draft, not for a finished piece:** cells differ in size and lean, and crossings do not line up.
+**Draft, not for a finished piece:** cells are whole and equal, edges crisp; the measures reach the standard at
+cell 0.9, not yet looked at beside a real one.
 
 An openwork ring shank: two rails, a lattice between them flush with the outside, and a solid sizing plate at the back.
 It goes once round the finger; fuse the head on top. Read off the photo: width, cell, pattern, rail.
 Range: bore 14 to 23 mm, width 4 to 14, thickness 1.0 to 2.2, rail 0.8 to 1.6, at least 1.5 mm between the rails,
-plate 6 mm up to half the ring. The finger hole is cut exactly. The plate runs out 2.5 mm further along each rail
-than in the middle, and the lattice ends on a rail of its own along that edge.
+plate 6 mm up to half the ring. The finger hole is cut exactly. The plate ends on a
+straight rail and runs out 2.5 mm further along each rail. A whole number of equal cells lies between its two ends,
+so the pattern is stretched a little along the shank, and a diamond's cell is changed so its crossings fall on the
+rails.
 
 ```python
 metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
@@ -85,15 +88,17 @@ metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 
 ## Pierced dome (`lace_dome.dome`)
 
-**Draft, not for a finished piece:** reads as a colander: openings not graded with the dome, no edge round them, bars too wide.
+**Draft, not for a finished piece:** with 17 sectors of five graded openings, edged, it passes on openings and crisp
+edges and is 0.007 short on detail; not yet looked at beside a real one. Grading and bar width come from the trace.
 
 A shell with openings traced on the photo, seen from the top, each cut towards the sphere's middle so its walls stand
 square to the surface. Trace one sector and `repeat` it. Range: 5 to 40 mm across, rise 1 mm to 0.4 of the width,
-shell 0.5 to 1.2; openings at least 0.4 mm, webs at least 0.25, rim at least 0.6. Honeycomb lace: `bench.pierced`.
+shell 0.5 to 1.2; openings at least 0.4 mm, webs at least 0.25, rim at least 0.6. `edge` (0.4 to 0.8, 0 for none): a
+raised round wire just outside each opening, where the photo shows one. Honeycomb lace: `bench.pierced`.
 
 ```python
 holes = [trace.to_chart(cam, trace.Flat(), px) for px in traced]       # each opening's edge on the photo
-metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10)
+metal = lace_dome.dome(across=16, rise=6, holes=holes, repeat=10, edge=0.45)
 metal = lace_dome.dome(across=30, rise=5, holes=holes, thickness=1.0)
 ```
 
@@ -113,7 +118,9 @@ metal = gallery.ring((11, 9), height=3.5, count=6, style='scroll', wire=.6)
 
 ## Milgrain or rope border (`border.milgrain`, `border.rope`)
 
-**Draft, not for a finished piece:** `border.rope` only: strands break up and bunch at sharp corners (a star's points). `border.milgrain` is ready.
+**Draft, not for a finished piece:** `border.rope` only; not yet looked at again. Its lay is even round bends when the
+whole rope is on the face: trace the line at least half a rope inside the edge, or it hangs over and reads broken.
+`border.milgrain` is ready.
 
 Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises.
 Range: bead 0.4 to 1.2, rope 0.5 to 1.8 over all. `normal` is the way out of the face (default +Z).
@@ -139,10 +146,11 @@ metal = region.textured(metal, traced, 'florentine', angle_deg=30)
 
 ## Petal rosette (`star_rosette.rosette`)
 
-**Draft, not for a finished piece:** every second petal ends in a cut-off corner, and the flower stands on a thick flat slab.
+**Draft, not for a finished piece:** pointed tips and a thin rim are mended; not yet looked at again.
 
 Cupped petals with a midrib crease, a groove each side and a turned lip (`bench.wrapped_leaf`) round a beaded dome, by
-size and petal count. Range: 9 to 25 mm over the tips, 6 to 16 petals. The caged ribbed rosette of a dome ring:
+size and petal count. The petals end in points and thin from 0.7 mm under the face at the root to 0.5 at the tip,
+rising as they go. Range: 9 to 25 mm over the tips, 6 to 16 petals. The caged ribbed rosette of a dome ring:
 `cad.rosette.ribbed_rosette`. Flat star and quatrefoil outlines: `bench.straps.star`.
 
 ```python
@@ -203,8 +211,8 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | filigree.petal | filigree | passes |
 | granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
 | rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.44 (from 0.73) |
-| shank.lattice | openwork | short: openings 6.0 (from 9.9), detail 0.69 (from 0.73), edges 0.01 (from 0.23) |
-| lace_dome.dome | openwork | short: openings 3.5 (from 9.9), detail 0.31 (from 0.73) |
+| shank.lattice | openwork | passes at cell 0.9: openings 23 (from 9.9), detail 0.75 (from 0.73), edges 0.34 (from 0.23); larger cells fall short |
+| lace_dome.dome | openwork | 17 x 5 edged openings: openings 11.6 (from 9.9), edges 0.67; short: detail 0.723 (from 0.73) |
 | gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
 | gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
 | gallery.ring, scroll | openwork | short: openings 6.4 (from 9.9), edges 0.12 (from 0.23) |
@@ -214,7 +222,7 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | border.rope | plain | passes |
 | region.textured | plain | passes |
 | cells.field | plain | passes |
-| star_rosette.rosette | filigree | short: no openings, fine detail 0.20 (from 0.62), detail 0.58 (from 0.90) |
+| star_rosette.rosette | filigree | short: no openings, fine detail 0.22 (from 0.62), detail 0.61 (from 0.90) |
 
 What would bring a short part into range (not tried; no range is changed):
 
