@@ -22,13 +22,16 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 9. `agent/skills/necklaces.md` 4 asks for eyes with 0.6 mm hole and 0.55 mm wire; a bought link 0.86 mm wide cannot go round
    that. Did: 0.5 mm wire and a longer end link.
 10. `sizes.yaml` is a list of rows; the page I wrote from did not say so, the error did, well.
-11. `engine/render.py::render_job` / `seat_stones.detect_seats`: the oval end link of the bought chain was read as an empty stone
-   seat, so the with-stones set of N5 was refused whole, after ten minutes, and the metal set delivered alone. Did: gave the
-   finder the casting without its bought parts (`seats=`). It should do so itself.
-12. `render_job(conventional=True)` on a bench piece built stone-up draws a necklace lying on its back; nothing refuses it. Did:
-   stood the piece up first (`as_photographed` with a quarter turn as pose).
-13. "RISKY" of the casting check gives a count and a thickness, no place. N6's was the floor under the post hole (0.38 mm);
-   finding it took a script. It has the places (`thin_patches`) and should print them.
+11. MENDED (11 to 14: on my tools branch, pushed once the wider tests are through). `seat_stones.fill`: the oval end link of a bought chain was read as an empty seat and N5's with-stones set was
+   refused whole. (The house route passes `seats=[]` and never met it: partly my own use.)
+12. MENDED. `render_job(conventional=True)` drew a flat CAD piece on its back (`job.py` does so for its compare sheets too).
+13. MENDED. "RISKY" of the casting check gave no place; it now names the thinnest ones.
+14. MENDED, own commit. `heads.seat_cutter`: 72 flat sides at every size. N5's own smooth cone is cut by it once more, so 99 %
+   of the cone lay up to 1.6 degrees off; with the mended tool 0.8. Seven settings, 52 stones: all held before and after,
+   at most 0.05 mm3 less metal, same time within the noise; more triangles only in bezels and pave over 2.3 mm.
+15. `render_normals.corner_normals`: on the long thin triangles of a turned cone the shading lies further off than the metal
+   (1.8 against 0.8 degrees). Not touched: every picture uses it.
+16. My slip: customer pictures need six views with stones (`render.JOB_MIN_VIEWS`); I asked for three.
 
 ## (b) Minutes
 | UTC | Step | Minutes |
