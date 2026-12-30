@@ -1,0 +1,28 @@
+- what: a bracelet ordered at 180 mm came out 173 mm on its joint line
+  seen: the closed-loop ruler read 180, and it was the old build's only measure
+  cause: the ruler goes round the middles of the links' boxes, which lie outside the joints
+  cure: solve the joints' radius from the ordered length pulled straight, with every joint's play and the clasp shut
+  proof: the solids pulled until they touch measure 180.79 mm (test_parts.py); the closed ruler reads 178.9
+  element: bracelet.tennis
+  piece: glbr0031
+- what: the links were 0.6 mm too shallow and had no taper, and the outline still scored 0.970
+  seen: far links of the photo stand deeper than ours from the same camera
+  cause: the camera had been fitted to the wrong depth, and an outline cannot tell the two apart
+  cure: fit the camera on the corners of near and far links together, then read depth and taper
+  proof: outline 0.976 with the stones on the written STL, openings equal
+  element: bracelet.tennis
+  piece: glbr0031
+- what: metal of 0.05 mm at the seats and fins of 0.09 mm beside the stones, with a passing sign-off
+  seen: the note named the thinnest spot; no rule failed
+  cause: the room under the stone and the seat's slope meet in a knife edge; a claw ran on past the stone's end
+  cure: a smaller bore under the ledge gives it an upright face, and past the stone the claw is only its cap
+  proof: thinnest metal 0.25 mm, and the area under 0.3 mm in a link went from 4.8 to about 0.13 mm2
+  element: head.prong_4_claw
+  piece: glbr0031
+- what: the clasp's spring could have been cast solid to its key
+  seen: a slit of 0.15 mm between key and wall over its whole length
+  cause: a working gap was drawn as if the parts were machined, but both lie in one casting
+  cure: the key bears on two small pads only; the slit beside them is wide enough to stay open
+  proof: test_parts.py, pull held by the key, spring free at 0.246 % strain
+  element: finding.box_clasp
+  piece: glbr0031

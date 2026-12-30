@@ -2,24 +2,30 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: thickness: 111 small thin tips/rims (cosmetic); 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-  "casting: flow: 59 masses need their own feeder (0 severe)",
-  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short)"
+  "casting: flow: 15 masses need their own feeder (0 severe)",
+  "casting: clearance: 2 gaps, min 0.2706 mm, under the 0.3 rule",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+  "RISKY: 137 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.25 mm: the designer gauges allow it, the factory may refuse it",
+  "narrow gap: 11.7 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.18 mm: it may fill in the casting"
  ],
- "grams": 26.792,
+ "grams": 28.454,
  "findings": [
   "safety_pin"
  ],
  "remarks": [
   "Stones: 31 cubic zirconias, princess 5.5 mm, pressed into the print and cast in place. The claws are drawn closed over the stones; after casting inspect every stone and tighten the claws.",
   "Diamonds of 5.5 mm need another claw: they may be cast in place only up to 3 mm, and these claws leave a setter less than 0.45 mm of metal beside the girdle. Do not set diamonds in this model.",
-  "Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first."
+  "Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first.",
+  "Length: 180.9 mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.",
+  "Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece 0.4 mm to open. Close the folding strap over it and set its snap at the bench.",
+  "The panel of the short clasp half is closed as in the photo: investment enters and leaves its chamber by the window in the lower side wall. Flush it there.",
+  "nicks not judged by measuring on: left (81%), right (81%), front (100%), back (76%), bottom (72%), top (82%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 236064,
+ "faces": 247742,
  "size_mm": [
-  62.3,
-  11.37,
-  62.24
+  62.98,
+  11.68,
+  62.92
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -46,6 +52,47 @@
     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
    }
   ],
+  "casting": {
+   "process": "stone-in-place",
+   "burnout_max_c": 630,
+   "flask_max_c": 600,
+   "hold_at_cast_temp_min": 60,
+   "investment": "stone-in-place gypsum investment (R&R Solitaire, Gold Star Gem Set or SRS Stone Cast), NO boric acid (dulls CZ); not phosphate-bonded",
+   "resin": "use the resin maker's low-temperature (\u2264 630 \u00b0C) schedule; the standard 740\u2013750 \u00b0C resin burnout destroys the stones (CIP-024)",
+   "fill": "raise the metal temperature, not the flask, for fill (CIP-014)",
+   "cooling": "cool in the flask \u2265 60 min, then knock out cold; never quench hot (CIP-016/017; Legor allows a quench after 45\u201360 min, CIP-015)",
+   "stones": [
+    "STONES CAST IN PLACE: Cubic zirconia, princess 5.5 mm (list with count)",
+    "buy the stones before printing; they go into the resin before investing",
+    "follow the stone-in-place casting schedule on this sheet",
+    "after casting: inspect every stone (cracks, clouding, frosting), tighten prongs, polish"
+   ],
+   "steps": [
+    "print resin",
+    "press stones into seats",
+    "invest (stone-in-place investment)",
+    "burnout \u2264 630 \u00b0C",
+    "cast",
+    "slow cool, no hot quench",
+    "clean, inspect, polish"
+   ],
+   "src": [
+    "CIP-003",
+    "CIP-004",
+    "CIP-006",
+    "CIP-007",
+    "CIP-010",
+    "CIP-011",
+    "CIP-013",
+    "CIP-014",
+    "CIP-015",
+    "CIP-016",
+    "CIP-017",
+    "CIP-023",
+    "CIP-024",
+    "ST-E07"
+   ]
+  },
   "steps": [
    "print resin",
    "press stones into seats",
@@ -69,60 +116,60 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.387,
+    "mm": 0.457,
     "at": [
-     -6.43,
-     1.64,
-     -26.04
+     -6.8,
+     0.4,
+     -26.2
     ]
    },
    "wire": {
     "mm": 0.387,
     "at": [
-     -5.99,
-     -1.44,
-     -26.53
+     -4.87,
+     0.15,
+     -27.64
     ]
    },
    "gap": {
-    "mm": 0.17,
+    "mm": 0.272,
     "at": [
-     3.13,
-     2.95,
-     -30.17
+     -3.39,
+     0.83,
+     -26.91
     ]
    },
    "detail": {
-    "mm": 0.171,
+    "mm": 0.107,
     "at": [
-     2.99,
-     -2.94,
-     -30.55
+     -27.5,
+     -0.02,
+     -6.97
     ]
    },
    "spot": {
-    "mm": 0.155,
+    "mm": 0.253,
     "at": [
-     -22.26,
-     -2.42,
-     21.17
+     5.41,
+     4.59,
+     -24.72
     ]
    },
    "size_mm": [
-    62.3,
-    11.37,
-    62.24
+    62.98,
+    11.68,
+    62.92
    ],
    "cut": {
-    "mm": 0.261,
+    "mm": 0.101,
     "at": [
-     -5.15,
-     -1.17,
-     -26.32
+     -4.49,
+     1.7,
+     -27.59
     ],
-    "open_deg": 89,
-    "surface_mm": 0.527,
-    "depth_mm": 0.238
+    "open_deg": 90,
+    "surface_mm": 0.208,
+    "depth_mm": 0.099
    },
    "unmeasured_cuts": []
   },
@@ -130,23 +177,20 @@
    "asiga_max_x27": {
     "answer": "no",
     "why": [
-     "size [62.3, 11.37, 62.24] mm does not fit the build volume [51.8, 29.2, 75] mm"
+     "size [62.98, 11.68, 62.92] mm does not fit the build volume [51.8, 29.2, 75] mm"
     ],
-    "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
-    "answer": "yes",
-    "why": [],
-    "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+    "answer": "no",
+    "why": [
+     "detail 0.11 mm at [-27.5, -0.02, -6.97] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "V cut 0.10 mm wide at half its depth (0.21 mm at the surface, 90 degrees open) at [-4.49, 1.7, -27.59] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
+    "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
@@ -154,21 +198,19 @@
    "formlabs_form4": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.11 mm at [-27.5, -0.02, -6.97] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.10 mm wide at half its depth (0.21 mm at the surface, 90 degrees open) at [-4.49, 1.7, -27.59] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
     "risks": [
-     "a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.3 mm: a short pin, a tip or a sharp edge",
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -177,10 +219,7 @@
    "dws_029mkiii_hr": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
@@ -189,9 +228,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.39 mm at [-5.99, -1.44, -26.53]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "casting: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -205,9 +244,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.39 mm at [-5.99, -1.44, -26.53]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "casting: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -218,23 +257,23 @@
     ]
    },
    "asiga_max2_62": {
-    "answer": "yes",
-    "why": [],
-    "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+    "answer": "no",
+    "why": [
+     "detail 0.11 mm at [-27.5, -0.02, -6.97] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+     "V cut 0.10 mm wide at half its depth (0.21 mm at the surface, 90 degrees open) at [-4.49, 1.7, -27.59] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
+    "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
-    "answer": "yes",
-    "why": [],
-    "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+    "answer": "no",
+    "why": [
+     "detail 0.11 mm at [-27.5, -0.02, -6.97] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "V cut 0.10 mm wide at half its depth (0.21 mm at the surface, 90 degrees open) at [-4.49, 1.7, -27.59] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
+    "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
@@ -243,9 +282,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.39 mm at [-6.43, 1.64, -26.04] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.39 mm at [-5.99, -1.44, -26.53]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "casting: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -260,19 +299,15 @@
    "resin": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ]
+    "risks": []
    },
    "wax": {
-    "answer": "no",
-    "why": [
-     "wall 0.39 mm at [-6.43, 1.64, -26.04] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [
-     "wire 0.39 mm at [-5.99, -1.44, -26.53]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
-     "a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ]
    }
   },
@@ -281,9 +316,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -295,9 +330,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -309,9 +344,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -323,9 +358,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "flask size not fully published",
@@ -338,9 +373,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -352,9 +387,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "flask size not fully published",
@@ -367,9 +402,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -381,9 +416,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -395,9 +430,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -409,9 +444,9 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wall 0.39 mm at [-6.43, 1.64, -26.04]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.15 mm at [-22.26, -2.42, 21.17] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.46 mm at [-6.8, 0.4, -26.2]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.39 mm at [-4.87, 0.15, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "wax pattern: a small spot 0.25 mm at [5.41, 4.59, -24.72] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -421,21 +456,504 @@
    }
   }
  },
+ "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+ "rules": "31a43d3510d9",
  "weight": {
-  "cast_g": 26.792,
+  "cast_g": 28.454,
   "stones_g": 10.298,
-  "total_g": 37.09,
-  "polished_g": 26.189,
+  "total_g": 38.752,
+  "polished_g": 27.814,
   "polished_g_range": [
-   25.988,
-   26.39
+   27.6,
+   28.027
   ],
   "melt_g": [
-   53.584,
-   58.942
+   56.908,
+   62.599
   ]
  },
- "lightweight_reason": "no lighter safe option than recommended",
+ "shape": "f815040654534ef6",
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 52 masses need their own feeder (0 severe)",
+   "casting: clearance: 2 gaps, min 0.2706 mm, under the 0.3 rule",
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+   "RISKY: 136 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.25 mm: the designer gauges allow it, the factory may refuse it",
+   "narrow gap: 12.6 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.15 mm: it may fill in the casting"
+  ],
+  "grams": 26.536,
+  "findings": [
+   "safety_pin"
+  ],
+  "remarks": [
+   "Stones: 31 cubic zirconias, princess 5.5 mm, pressed into the print and cast in place. The claws are drawn closed over the stones; after casting inspect every stone and tighten the claws.",
+   "Diamonds of 5.5 mm need another claw: they may be cast in place only up to 3 mm, and these claws leave a setter less than 0.45 mm of metal beside the girdle. Do not set diamonds in this model.",
+   "Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first.",
+   "Length: 180.9 mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.",
+   "Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece 0.4 mm to open. Close the folding strap over it and set its snap at the bench.",
+   "The panel of the short clasp half is closed as in the photo: investment enters and leaves its chamber by the window in the lower side wall. Flush it there.",
+   "nicks not judged by measuring on: left (82%), right (82%), front (100%), back (76%), bottom (73%), top (83%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  ],
+  "faces": 251226,
+  "size_mm": [
+   62.98,
+   11.68,
+   62.92
+  ],
+  "stone_plan": {
+   "stone_type": "cz",
+   "cast_in_place": true,
+   "problems": [],
+   "rows": [
+    {
+     "kind": "Cubic zirconia",
+     "shape": "princess",
+     "size_mm": [
+      5.5,
+      5.5
+     ],
+     "count": 31,
+     "setting": "prong",
+     "set": "before casting",
+     "why": [
+      "cast in place: burnout \u2264 630 \u00b0C, flask \u2264 600 \u00b0C at the pour",
+      "rose gold wants an early quench that cracks stones: cast in place in rose gold is high risk (CIP-050)"
+     ],
+     "tool": "tweezers: the stone is pressed into its seat in the print before investing (CIP-035); no bur",
+     "seat_allowance_mm": 0.03,
+     "heat": "burnout 630 C max (ST-E07), flask 600 C max at the pour (CIP-014)",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    }
+   ],
+   "casting": {
+    "process": "stone-in-place",
+    "burnout_max_c": 630,
+    "flask_max_c": 600,
+    "hold_at_cast_temp_min": 60,
+    "investment": "stone-in-place gypsum investment (R&R Solitaire, Gold Star Gem Set or SRS Stone Cast), NO boric acid (dulls CZ); not phosphate-bonded",
+    "resin": "use the resin maker's low-temperature (\u2264 630 \u00b0C) schedule; the standard 740\u2013750 \u00b0C resin burnout destroys the stones (CIP-024)",
+    "fill": "raise the metal temperature, not the flask, for fill (CIP-014)",
+    "cooling": "cool in the flask \u2265 60 min, then knock out cold; never quench hot (CIP-016/017; Legor allows a quench after 45\u201360 min, CIP-015)",
+    "stones": [
+     "STONES CAST IN PLACE: Cubic zirconia, princess 5.5 mm (list with count)",
+     "buy the stones before printing; they go into the resin before investing",
+     "follow the stone-in-place casting schedule on this sheet",
+     "after casting: inspect every stone (cracks, clouding, frosting), tighten prongs, polish"
+    ],
+    "steps": [
+     "print resin",
+     "press stones into seats",
+     "invest (stone-in-place investment)",
+     "burnout \u2264 630 \u00b0C",
+     "cast",
+     "slow cool, no hot quench",
+     "clean, inspect, polish"
+    ],
+    "src": [
+     "CIP-003",
+     "CIP-004",
+     "CIP-006",
+     "CIP-007",
+     "CIP-010",
+     "CIP-011",
+     "CIP-013",
+     "CIP-014",
+     "CIP-015",
+     "CIP-016",
+     "CIP-017",
+     "CIP-023",
+     "CIP-024",
+     "ST-E07"
+    ]
+   },
+   "steps": [
+    "print resin",
+    "press stones into seats",
+    "invest (stone-in-place investment)",
+    "burnout \u2264 630 \u00b0C",
+    "cast",
+    "slow cool, no hot quench",
+    "clean, inspect, polish"
+   ],
+   "notes": [
+    "cast in place: burnout \u2264 630 \u00b0C, flask \u2264 600 \u00b0C at the pour",
+    "rose gold wants an early quench that cracks stones: cast in place in rose gold is high risk (CIP-050)"
+   ]
+  },
+  "files": {
+   "stl": "glbr0031_piece_L180_18R_v1_mm.stl",
+   "3dm": "glbr0031.3dm",
+   "pdf": "glbr0031_spec.pdf",
+   "manifest": "glbr0031_manifest.json"
+  },
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 0.458,
+     "at": [
+      -5.62,
+      1.0,
+      -26.48
+     ]
+    },
+    "wire": {
+     "mm": 0.386,
+     "at": [
+      -4.87,
+      0.12,
+      -27.64
+     ]
+    },
+    "gap": {
+     "mm": 0.277,
+     "at": [
+      -2.85,
+      -2.2,
+      -27.04
+     ]
+    },
+    "detail": {
+     "mm": 0.077,
+     "at": [
+      -18.67,
+      0.02,
+      -21.29
+     ]
+    },
+    "spot": {
+     "mm": 0.251,
+     "at": [
+      5.84,
+      4.58,
+      -26.52
+     ]
+    },
+    "size_mm": [
+     62.98,
+     11.68,
+     62.92
+    ],
+    "cut": {
+     "mm": 0.092,
+     "at": [
+      8.46,
+      -0.1,
+      -27.76
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.184,
+     "depth_mm": 0.065
+    },
+    "unmeasured_cuts": []
+   },
+   "printers": {
+    "asiga_max_x27": {
+     "answer": "no",
+     "why": [
+      "size [62.98, 11.68, 62.92] mm does not fit the build volume [51.8, 29.2, 75] mm"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_pro4k": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-18.67, 0.02, -21.29] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "V cut 0.09 mm wide at half its depth (0.18 mm at the surface, 90 degrees open) at [8.46, -0.1, -27.76] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form4": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-18.67, 0.02, -21.29] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form3": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-18.67, 0.02, -21.29] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+      "V cut 0.09 mm wide at half its depth (0.18 mm at the surface, 90 degrees open) at [8.46, -0.1, -27.76] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     ],
+     "risks": [
+      "a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "dws_029mkiii_hr": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "solidscape_s300": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "casting: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "mjp_2500w": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "casting: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_max2_62": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-18.67, 0.02, -21.29] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+      "V cut 0.09 mm wide at half its depth (0.18 mm at the surface, 90 degrees open) at [8.46, -0.1, -27.76] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "b9_core_xl": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-18.67, 0.02, -21.29] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "V cut 0.09 mm wide at half its depth (0.18 mm at the surface, 90 degrees open) at [8.46, -0.1, -27.76] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "flashforge_wj530": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "casting: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    }
+   },
+   "casting_process": {
+    "resin": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    },
+    "wax": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ]
+    }
+   },
+   "casters": {
+    "indutherm_vc500": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+    },
+    "schultheiss_vpc100": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+    },
+    "topcast_tvc5d": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "galloni_g5": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "yasui_k2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+    },
+    "italimpianti_fim10": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "neutec_j2r": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum",
+     "stone_in_place": "no source"
+    },
+    "alexmakina_vacuum": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "hasung_vpc": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "superbmelt_dm2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.46 mm at [-5.62, 1.0, -26.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "wax pattern: wire 0.39 mm at [-4.87, 0.12, -27.64]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+      "wax pattern: a small spot 0.25 mm at [5.84, 4.58, -26.52] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    }
+   }
+  },
+  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+  "rules": "31a43d3510d9",
+  "weight": {
+   "cast_g": 26.536,
+   "stones_g": 10.298,
+   "total_g": 36.834,
+   "polished_g": 25.939,
+   "polished_g_range": [
+    25.74,
+    26.138
+   ],
+   "melt_g": [
+    53.072,
+    58.379
+   ]
+  },
+  "lightening": {
+   "strategy": "built lighter",
+   "saved_pct": 6.7
+  }
+ },
  "hand_verdict": {
   "same_piece": true,
   "worst_difference": "The inside of the clasp box reads as a nearly flat plate; the photo shows a deep open recess with a raised corner block.",
@@ -490,5 +1008,12 @@
    "The inner face of the clasp box link, left of the clasp gap: remove the round through-hole and make it a closed plain panel, clearly sunk inside a raised rim, with the small square block in the lower right corner."
   ],
   "build": "2bdcb9055342"
+ },
+ "stamp": {
+  "round": 2,
+  "first_signed": "2026-12-30T21:35:23+00:00",
+  "signed": "2026-12-30T21:48:34+00:00",
+  "minutes": 13.2,
+  "sign_minutes": 8.1
  }
 }
