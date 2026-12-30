@@ -23,7 +23,8 @@ WALL = 0.8                      # one wall everywhere, under granules too: the o
                                 # one is a neck that freezes before the knobs and joints behind it are fed
 LIGHT_WALL = 0.64               # the same in the lightweight version: hidden faces alone move, .04 over the floor of 18k (.6)
 CLASP_DEG = 30.0                # the hoop ends and the clasp's beaded collar sits here, both sides
-HINGE_DEG = 113.0               # rear hinge: axis parallel to Y, on the back right
+HINGE_DEG = 113.0               # rear hinge: on the back right, its axis parallel to the front pin's
+CLASP_TILT_DEG = -22.76         # the clasp's face, and with it the front pin, leans back from the hoop's plane; fitted (build.py)
 FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
 CLEAR = 0.3                     # gap between parts that move against each other: cast in place, a narrower one fuses
 COLLAR_OVERLAP = 1.0            # the collar reaches this far along the hoop, so the union is one body
@@ -68,3 +69,10 @@ def hoop_tangent(theta_deg: float) -> np.ndarray:
     t = np.radians(theta_deg)
     v = np.array([A * np.cos(t), 0.0, -B * np.sin(t)])
     return v / np.linalg.norm(v)
+
+
+def pin_axis() -> np.ndarray:
+    """The direction of both pins, upwards. They must be parallel: the front knuckles leave each other across their pin, and only a
+    turn about a parallel axis moves them so. With the rear pin 19 degrees off they met after one degree."""
+    t = np.radians(CLASP_TILT_DEG)
+    return np.array([0.0, np.cos(t), np.sin(t)])

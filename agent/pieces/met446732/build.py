@@ -12,6 +12,7 @@ the sign-off.
 """
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -771,7 +772,17 @@ DRIFT_LONG = [(49.8, .289, .198), (55.8, .227, .241), (61.8, .314, .449), (67.9,
               (122.2, .451, -.798), (128.2, .258, -.922), (134.3, -.005, -1.040), (140.3, -.142, -1.146)]
 
 
-def lattice(s0: float, s1: float, solid, drift) -> list[Polygon]:
+# how far each opening that view 1 shows lies off that even order, mm along the hoop and round it, and its size: sawn by hand, no two alike.
+# Read by read_openings.py, which lays every opening on the nearest dark one of the photo
+PLACES_READ = Path(__file__).with_name('openings.json')
+
+
+@lru_cache(maxsize=1)
+def places_read() -> dict[str, list[float]]:
+    return json.loads(PLACES_READ.read_text(encoding='utf-8')) if PLACES_READ.exists() else {}
+
+
+def named_openings(s0: float, s1: float, solid, drift, off: dict) -> list[tuple[str, Polygon]]:
     """The openings between two places of the hoop where view 1 shows them, clear of the plain areas, drawn in (mm along the hoop, mm
     round it, 0 = away from the wrist); a remnant that would not cast stays metal."""
     rng = np.random.default_rng(int(s0 * 100) + 15)
@@ -788,11 +799,21 @@ def lattice(s0: float, s1: float, solid, drift) -> list[Polygon]:
         first = int(np.ceil(2 * (v - CELLS_ROUND / 2)))                       # one turn of rows, whatever the drift
         for n in range(first + (first + m) % 2, first + (first + m) % 2 + 2 * CELLS_ROUND, 2):
             y = (n / 2 - v) * row + TUBE_R * np.pi / 2                        # the photo's rows are counted from the side that faces it
-            one = scale(opening(rng), min(long / PITCH, 1.08), 1, origin=(0, 0))
-            cell = translate(rotate(one, np.degrees(np.arctan(lean)), origin=(0, 0)), x, y)
+            one = opening(rng)
+            name = f'{int(s0 > 40)}/{m}/{n}'
+            dx, dy, size = off.get(name, (0.0, 0.0, 1.0))
+            one = scale(one, size * min(long / PITCH, 1.08), size, origin=(0, 0))
+            cell = translate(rotate(one, np.degrees(np.arctan(lean)), origin=(0, 0)), x + dx, y + dy)
             cut = cell if field.contains(cell) else cell.intersection(field).buffer(-.24).buffer(.24, quad_segs=ARC)
-            out += [evened(g) for g in getattr(cut, 'geoms', [cut]) if g.area > .3]
+            out += [(name, evened(g)) for g in getattr(cut, 'geoms', [cut]) if g.area > .3]
     return out
+
+
+def all_openings(off: dict) -> list[tuple[str, Polygon]]:
+    """Both halves' openings by name; `off`: how far each stands off the even order, and its size."""
+    s, end = along(HINGE_AT), hoop().x[-1]
+    plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), box(s - SPLIT / 2 - RIM, -99, s + SPLIT / 2 + RIM + BOW * .6, 99)])
+    return named_openings(.35, s, plain, DRIFT_SHORT, off) + named_openings(s, end - .35, plain, DRIFT_LONG, off)
 
 
 PAST = .4                              # mm a cutter runs past the wall on both sides
@@ -886,8 +907,7 @@ def hinge_joint() -> J.Joint:
 def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
-    plain = unary_union([oval(s, .1, APART), oval(plate_at, .1), box(s - SPLIT / 2 - RIM, -99, s + SPLIT / 2 + RIM, 99)])
-    holes = pierced(lattice(.35, s, plain, DRIFT_SHORT) + lattice(s, end - .35, plain, DRIFT_LONG))
+    holes = pierced([form for _, form in all_openings(places_read())])
     tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes + roundel(s, APART) + roundel(plate_at)
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall

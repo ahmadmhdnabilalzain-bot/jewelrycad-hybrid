@@ -10,6 +10,7 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 HERE = Path(__file__).resolve().parent
@@ -58,12 +59,16 @@ def main(light: bool) -> None:
     print('rear pin', pin_report(cast['pin_rear'], (left, right), rear, -1, 180), flush=True)
     opened, both = 0, m3d.Manifold.batch_boolean([left, cast['pin_rear']], m3d.OpType.Add)
     way = min((1, -1), key=lambda w: (turned(right, rear, w) ^ both).volume())
-    for a in range(1, 46):
+    for a in (1, 3, 6, 10, 15, 20, 25, 30, 35, 40):
         if (turned(right, rear, way * a) ^ both).volume() > TOUCH:
+            print('touches at degrees', a, flush=True)
             break
         opened = a
-    ends = [h ^ m3d.Manifold.cube((60, 80, 60), True).translate((0, 0, 40)) for h in (left, right)]
-    print('opens to degrees', opened, '| mouth mm', round(ends[0].min_gap(turned(ends[1], rear, way * opened), 200.0), 1), flush=True)
+    # the mouth: the narrowest place between the two clasp halves, from point to point
+    ends = [np.asarray(h.to_mesh().vert_properties)[:, :3] for h in (left, turned(right, rear, way * opened))]
+    low = frame.hoop_point(frame.CLASP_DEG)[2] - 12
+    ends = [ends[0][ends[0][:, 2] > low], ends[1][np.asarray(right.to_mesh().vert_properties)[:, 2] > low]]
+    print('opens to degrees', opened, '| mouth mm', round(float(cKDTree(ends[0]).query(ends[1][::7])[0].min()), 1), flush=True)
 
 
 if __name__ == '__main__':

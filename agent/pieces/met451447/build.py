@@ -28,8 +28,7 @@ from scipy.spatial.transform import Rotation
 
 CLASP_STEP = 0.12                           # mm, sets the facets of the clasp's large round walls
 SIMPLIFY_MM = 0.002                         # a coarser clean-up joins facets that the detail check needs
-CLASP_TILT_DEG = -22.76                     # the clasp's face leans back from the hoop's plane, about the hoop's two ends
-# fitted to 13 points of DT485 (3811 x 3049): four disc middles, both finials, both collars, the hoop's outline; 9.8 px
+# camera and frame.CLASP_TILT_DEG: fitted to 13 points of DT485 (3811 x 3049): four disc middles, both finials, both collars, the hoop's outline; 9.8 px
 CAMERA_TURN = (0.7423, -0.0293, 0.0597)     # rotation vector, piece to camera
 CAMERA_MM, CAMERA_FOCAL_PX, CAMERA_CENTRE = 602.46, 12000.0, (1928.08, 1452.44)
 PHOTO_PX = (3811, 3049)
@@ -48,7 +47,7 @@ def photo_camera() -> Camera:
 def _tilted(solid: m3d.Manifold) -> m3d.Manifold:
     """A clasp solid turned about the X axis through both hoop ends, so those ends stay where the hoop meets them."""
     pivot = np.array([0.0, 0.0, frame.hoop_point(frame.CLASP_DEG)[2]])
-    turn = Rotation.from_euler('x', CLASP_TILT_DEG, degrees=True).as_matrix()
+    turn = Rotation.from_euler('x', frame.CLASP_TILT_DEG, degrees=True).as_matrix()
     return solid.transform(np.column_stack([turn, pivot - turn @ pivot]))
 
 
