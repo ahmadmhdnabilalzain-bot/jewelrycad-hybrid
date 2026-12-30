@@ -631,6 +631,17 @@ def _blend(solid: m3d.Manifold, at: np.ndarray, half: float, bore_r: float) -> m
     return solid + ((S.trimesh_to_manifold(closed).translate(tuple(at)) ^ keep) - bore)
 
 
+def plain_shank(hole, width: float | None = None, thickness: float | None = None, arc_deg: float = 180.0,
+                section=None) -> dict:
+    """The plain part of an `exact_shank` of the same arguments, as bench.checklist.Order's plain_arc_deg (each side of
+    the bottom: the band, less what the blend of its two ends can touch) and plain_section (degrees, thickness)."""
+    samples = tuple(sorted(section or ((0.0, width, thickness), (180.0, width, thickness))))
+    seam = float(np.interp(arc_deg / 2, *np.asarray(samples)[:, [0, 2]].T))
+    reach = seam + 1.5 * JOIN_R            # the side of `_blend`'s cube of added metal, from the band's end
+    return {"plain_arc_deg": round(arc_deg / 2 - math.degrees(reach / (hole.id_mm / 2)), 1),
+            "plain_section": tuple((float(d), float(t)) for d, _, t in samples)}
+
+
 def exact_shank(body: m3d.Manifold, hole, width: float | None = None, thickness: float | None = None,
                 arc_deg: float = 180.0, profile: str = "flat", section=None) -> m3d.Manifold:
     """The body with the lower `arc_deg` of its hoop (away from the head, +Z) replaced by the catalogue's plain band

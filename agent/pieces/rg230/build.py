@@ -82,10 +82,20 @@ def solid(cam, step: float = 0.04):
     return seats.manifold_to_trimesh(man), [gem], own
 
 
+def plain(cam) -> dict:
+    """Order's plain_arc_deg and plain_section: the band without the scrolls, their balls and the tube setting."""
+    band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
+    scrolls = curves(cam)
+    tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL)
+    paths = [path for curve in (*scrolls, tips) for path in curve.paths(SCROLL)]
+    s, v = tube(cam)[0]
+    return wires.plain_band(band, paths, around=[(trace.Finger(BORE / 2 - 0.12).place(s, v), STONE)])
+
+
 def build(photo) -> Piece:
     cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
     metal, gems, own = solid(cam)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(cam))
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one diamond on the photo
                  built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=own)
 

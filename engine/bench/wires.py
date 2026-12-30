@@ -161,6 +161,36 @@ class RingBand:
         return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - c
 
 
+PLAIN_LEAST_DEG = 20.0     # less plain band than this each side of the bottom is not declared
+
+
+def plain_band(band: RingBand, paths: list, around=(), fillet: float = 0.12) -> dict:
+    """The plain, polished part of `band` once `paths` (the wires and dots laid on it: `curve.paths(chart)`) and
+    `around` (((x, y, z), radius) of settings and other metal) are on it, as `bench.checklist.Order(..., **said)`:
+    plain_arc_deg each side of the bottom and plain_section (degrees from the bottom, thickness). Read from what is
+    built on the band, never from the finished mesh: a ripple cannot shorten its own declaration. {} where less than
+    PLAIN_LEAST_DEG stays plain. `fillet`: the one given to `solid`."""
+    bore_r = band.bore_mm / 2
+    back = band.back_thickness or band.thickness
+    deg = np.arange(0.0, 181.0, 15.0)
+    thick = back + (band.thickness - back) * (1 - np.cos(np.radians(deg))) / 2
+    half = max(band.width, band.back_width or 0.0) / 2
+    arc = 180.0
+    things = [(path.xyz, path.radius + min(fillet, path.fillet)) for path in paths]
+    things += [(np.asarray([centre], float), radius + fillet) for centre, radius in around]
+    for xyz, reach in things:
+        r = np.hypot(xyz[:, 0], xyz[:, 2])
+        from_bottom = np.abs(np.degrees(np.arctan2(xyz[:, 0], -xyz[:, 2])))
+        outer = bore_r + np.interp(from_bottom, deg, thick)
+        on = (r - reach <= outer) & (r + reach >= bore_r) & (np.abs(xyz[:, 1]) - reach <= half)
+        if on.any():
+            arc = min(arc, float((from_bottom[on] - np.degrees(reach / bore_r)).min()))
+    if arc < PLAIN_LEAST_DEG:
+        return {}
+    return {'plain_arc_deg': round(arc, 1),
+            'plain_section': tuple((float(d), round(float(t), 4)) for d, t in zip(deg, thick))}
+
+
 def blend(a, b, k: float):
     """The union of two distances with a fillet of about `k` mm where they meet."""
     return np.minimum(a, b) - np.maximum(k - np.abs(a - b), 0) ** 2 / (4 * k)

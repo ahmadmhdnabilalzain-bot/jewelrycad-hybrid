@@ -59,18 +59,27 @@ def off_section(metal: trimesh.Trimesh, arc_deg: float, section) -> float | None
 
 
 def _faces(loops: list, grid: np.ndarray) -> list | None:
-    """(angle, radius) of the bore and of the outside: of the loops that run the whole declared arc, the innermost and the
-    outermost. None with fewer than two."""
+    """(angle, radius) of the bore and of the outside: of the stretches of the loops that run the whole declared arc,
+    the innermost and the outermost. A closed band gives two loops; a band open at the head gives one C-shaped loop,
+    whose bore and outside are two stretches of it. None with fewer than two."""
     whole = []
     for loop in loops:
         dense = np.vstack([np.linspace(a, b, int(np.linalg.norm(b - a) / 0.05) + 2) for a, b in itertools.pairwise(loop)])
         angle = np.arctan2(dense[:, 0], -dense[:, 2])                  # 0 at the bottom of the hoop
         radius = np.hypot(dense[:, 0], dense[:, 2])
         near = np.abs(angle) <= grid[-1] + np.radians(2.0)
-        order = np.argsort(angle[near])
-        theta, r = angle[near][order], radius[near][order]
-        if len(theta) and theta[0] <= grid[0] + 0.02 and theta[-1] >= grid[-1] - 0.02 and np.diff(theta).max() < 0.1:
-            whole.append((theta, r))
+        if near.all():
+            runs = [np.arange(len(dense))]
+        else:
+            start = int(np.argmin(near))                               # a point outside: no run wraps over the start
+            turned = np.r_[start:len(dense), 0:start]
+            edges = np.flatnonzero(np.diff(np.r_[False, near[turned], False].astype(int)))
+            runs = [turned[a:b] for a, b in zip(edges[::2], edges[1::2])]
+        for run in runs:
+            order = run[np.argsort(angle[run])]
+            theta, r = angle[order], radius[order]
+            if len(theta) and theta[0] <= grid[0] + 0.02 and theta[-1] >= grid[-1] - 0.02 and np.diff(theta).max() < 0.1:
+                whole.append((theta, r))
     if len(whole) < 2:
         return None
     whole.sort(key=lambda face: face[1].mean())

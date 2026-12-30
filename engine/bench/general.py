@@ -15,7 +15,7 @@ from scipy import ndimage
 
 import seats
 from cad import freeform, freeform_blemish
-from cad.freeform_function import exact_shank
+from cad.freeform_function import exact_shank, plain_shank
 from cad.freeform_piece import pads_for
 from cad.freeform_types import FingerHole, Request
 
@@ -74,7 +74,8 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
         # graded against the sketch with the same band on it: the band was asked for, its join is still graded
         mesh, reference = seats.manifold_to_trimesh(joined), seats.manifold_to_trimesh(asked)
         said = {"section": [list(v) for v in shank]} if taper else {"width_mm": shank[0], "thickness_mm": shank[1]}
-        report = {**report, "shank": said}
+        # said for the sign-off's ripple check: bench.checklist.Order(..., **report["plain"])
+        report = {**report, "shank": said, "plain": plain_shank(FingerHole(bore_mm), **given)}
     if draft:
         return mesh, {**report, "draft": True, "blemish": {"graded": False}}
     dropped = dropped_openings(result.placed, mesh)
