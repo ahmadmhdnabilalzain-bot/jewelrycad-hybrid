@@ -16,7 +16,7 @@ import horns
 import traces
 
 HERE = Path(__file__).parent
-FROM, M = 90, 9                                              # first station of horns.json that may move; knots from there to the tip
+FROM, M = {'+': 79, '-': 101}, 9                                              # first station of horns.json that may move; knots from there to the tip
 SIDE = {'+': 'L', '-': 'R'}
 RIDGE = {'+': {'F': [(1019.5, 1012), (1023, 1031), (1020.5, 1062), (1019, 1082), (1023, 1103), (1029, 1127), (1032, 1151), (1037, 1175), (1048.6, 1199), (1067, 1216)],
                'L': [(545, 1067), (495, 1080), (455, 1097), (410, 1117), (370, 1145), (335, 1157), (290, 1185), (240, 1207), (190, 1226), (160, 1235)],
@@ -41,7 +41,7 @@ def near(q, e):
     return np.linalg.norm(q[:, None] - a - t[..., None] * b, axis=-1).min(1)
 
 
-def body(base, x):
+def body(base, x, FROM):
     """Centre line, axes, the four half widths (+n1, -n1, +n2, -n2) and the two lines on the skin."""
     c, d, n1, n2, a, b = base
     x = x.reshape(M, 10)
@@ -91,7 +91,7 @@ def edges(b, cam):
     return q if side[0] else q[::-1]
 
 
-def pare(b, cam, trace, v):
+def pare(b, cam, trace, v, FROM):
     """How much the oval still stands outside a photo's edge, place by place, and the direction (angle in the section) it is to be pared from.
     The gold is squarer than an oval where two photos ask for more than a third allows."""
     c, d, n1, n2, w, _ = b
@@ -110,7 +110,7 @@ def pare(b, cam, trace, v):
     return gap, np.arctan2((world * n2).sum(1), (world * n1).sum(1))
 
 
-def fit(sign, cam):
+def fit(sign, cam, FROM):
     base = horns.body(np.array(json.loads((HERE / 'horns.json').read_text())[sign]))
     c, d, n1, n2, a, b = base
     px = lambda v: 57. if v == 'Q' else 39.
@@ -121,7 +121,7 @@ def fit(sign, cam):
         e = edges((c, d, n1, n2, np.stack([a, a, b, b], 1), None), cam[v])
         side = int(near(q, e[1]).mean() < near(q, e[0]).mean())
         i = np.linalg.norm(q[:, None] - cam[v].project(c)[0], axis=-1).argmin(1)
-        keep.append((v, s, side, q[i > FROM + 6]))
+        keep.append((v, s, side, q[i > FROM + 4]))
     marks = [(v, k, line(v, q)) for k, m in enumerate((RIDGE, INNER)) for v, q in m[sign].items()]
     x0 = np.zeros((M, 10))
     grid = np.linspace(-np.pi, np.pi, 73)[:-1]                # start of the two lines: the angles that miss least
@@ -129,33 +129,33 @@ def fit(sign, cam):
         best = []
         for g in grid:
             x0[:, 8 + k] = g
-            s = body(base, x0)[5][k]
+            s = body(base, x0, FROM)[5][k]
             best.append(sum(np.minimum(near(q, cam[v].project(s)[0]) / px(v), 3).mean() for v, j, q in marks if j == k))
         x0[:, 8 + k] = grid[int(np.argmin(best))]
 
     at = np.linspace(FROM, len(c) - 1, M).astype(int)
 
     def miss(x, whole=False):
-        s = body(base, x)
+        s = body(base, x, FROM)
         r = [near(q, edges(s, cam[v])[side]) / px(v) for v, _, side, q in keep] + [near(q, cam[v].project(s[5][k])[0]) / px(v) for v, k, q in marks]
         if whole:
             return [(v, 'inner' if o else 'outer', g) for (v, o, *_), g in zip(keep, r)] + [(v, ('ridge', 'top edge')[k], g) for (v, k, _), g in zip(marks, r[len(keep):])]
         y = x.reshape(M, 10)
         return np.r_[np.concatenate(r), (np.diff(y, 2, axis=0) * ([.12] * 3 + [.5] + [.4] * 4 + [.3] * 2)).ravel(), (y[:, :8] * ([.03] * 3 + [.15] + [.12] * 4)).ravel(), (y[:, 4] - y[:, 5]) * .3, (y[:, 6] - y[:, 7]) * .3, (np.log(a[at] / b[at]) + y[:, 4:6].mean(1) - y[:, 6:8].mean(1)) * .25]     # as full as the photos allow; the line stays near the middle of the section
     o = least_squares(miss, x0.ravel(), loss='soft_l1', f_scale=.12, max_nfev=35, x_scale='jac')
-    return body(base, o.x), miss(o.x, True)
+    return body(base, o.x, FROM), miss(o.x, True)
 
 
 if __name__ == '__main__':
     cam, out = cams.load(), {}
     with Pool(2) as pool:
-        done = dict(zip('+-', pool.starmap(fit, [(k, cam) for k in '+-'])))
+        done = dict(zip('+-', pool.starmap(fit, [(k, cam, FROM[k]) for k in '+-'])))
     for sign in '+-':
         b, r = done[sign]
         for v, s, g in r:
             print(sign, v, s, f'median {np.median(g):.2f}  worst {g.max():.2f} mm')
         c, d, n1, n2, w, skin = b
-        out[sign] = {k: np.round(q, 4).tolist() for k, q in (('line', c), ('n1', n1), ('w', w), ('ridge', skin[0]), ('inner', skin[1]), *zip(('pare', 'way'), map(np.array, zip(*(pare(b, cam, traces.HORN[sign][v][s][-1], v) for v, s in (('F', 0), ('Q', 1)))))))}
-        print('pared', np.round(np.array(out[sign]['pare'])[:, FROM::8], 2).tolist())
-        print(np.round(np.c_[c, w][FROM::12], 2))
+        out[sign] = {k: np.round(q, 4).tolist() for k, q in (('line', c), ('n1', n1), ('w', w), ('ridge', skin[0]), ('inner', skin[1]), *zip(('pare', 'way'), map(np.array, zip(*(pare(b, cam, traces.HORN[sign][v][s][-1], v, FROM[sign]) for v, s in (('F', 0), ('Q', 1)))))))}
+        print('pared', np.round(np.array(out[sign]['pare'])[:, FROM[sign]::8], 2).tolist())
+        print(np.round(np.c_[c, w][FROM[sign]::12], 2))
     (HERE / 'arms.json').write_text(json.dumps(out))

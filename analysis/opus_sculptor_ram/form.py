@@ -272,10 +272,14 @@ def horn(c, sign):
     c.score(c.onto(border)[0], .16, .17)                 # skull and horn part at a fine line
 
 
-HOLE = (5.65, -10.4), 1.85
+# the hole: its axis (y, z) at x -2.7 and at x .8 and its radius, fitted to the see-through opening in both profiles (miss .03 median, .18 worst)
+HOLE = (5.404, -10.089), (5.571, -10.244), 1.882
 # cobra and ring are one body: its outline in the side view (y, z), read from both profiles
 FRONT = [(4.0, .9), (4.7, .82), (5.3, .7), (5.7, .59), (5.88, .54), (5.97, .47), (6.19, .34), (6.62, .05), (7.18, -.45), (7.75, -1.14), (8.5, -2.2), (9.25, -3.52), (10, -5.0), (10.75, -6.42), (11.5, -7.42), (12.25, -7.85), (13.05, -7.47), (13.95, -6.85), (14.9, -6.4), (15.6, -6.6)]
-BACK = [(16.0, -7.6), (15.7, -9.2), (15.0, -10.8), (13.95, -10.85), (13.2, -10.6), (12.65, -10.4), (12.15, -10.38), (11.8, -10.7), (11.7, -11.3), (11.72, -12.0), (11.45, -13.2), (10.75, -15.1), (10, -15.8), (8.5, -16.6), (7, -17), (5.25, -17.15), (4, -16.9), (2.5, -16.2), (1, -15), (0, -13.8), (-1, -12.3), (-1, -9.5), (0, -6), (1.8, -2.5), (2.6, .5)]
+BACK = [(16.0, -7.6), (15.7, -9.2), (15.0, -10.8), (13.95, -10.85), (13.2, -10.6), (12.65, -10.4), (12.15, -10.38), (11.85, -10.75), (11.84, -11.6),
+        # the rim: both profiles' edge, their mean, one fair curve
+        (11.76, -12.62), (11.35, -13.88), (10.65, -15.03), (9.62, -15.91), (8.42, -16.53), (7.13, -16.92), (5.79, -17.07), (4.44, -16.93), (3.16, -16.48), (2.0, -15.78), (.98, -14.88), (.08, -13.82), (-.77, -12.64),
+        (-1.65, -11.35), (-1.2, -9.5), (0, -6), (1.8, -2.5), (2.6, .5)]
 # the hood from the front: y, middle, half width
 HOOD = [(4, 0, 1.6), (5.4, -.03, 1.62), (6.06, -.05, 1.74), (6.6, -.1, 1.8), (7.7, -.24, 2.08), (8.8, -.5, 2.82), (9.6, -.65, 3.27), (10.5, -.76, 3.39), (11.2, -.77, 3.08), (11.9, -.76, 2.68), (13.1, -.66, 2.36), (14.2, -.7, 2.3), (15.8, -.7, 2.2), (16.6, -.75, 1.8)]
 
@@ -284,11 +288,11 @@ def ring(c):
     def faces(y, z, inside):
         neck = 1 / (1 + np.exp(-(y - 12.1) / .5))
         web = 1 / (1 + np.exp(-(z + 7.4) / .7))              # thinner under the cobra
-        r = np.hypot(y - HOLE[0][0], z - HOLE[0][1])
+        r = np.hypot(y - np.mean([HOLE[0][0], HOLE[1][0]]), z - np.mean([HOLE[0][1], HOLE[1][1]]))
         step = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
-        dish = .38 * step(r, 2.2, 3.9) * step(inside, .3, 2.2) * (1 - web)      # hollow between the collar of the hole and the thick rim
+        dish = .38 * step(r, 2.45, 3.8) * step(inside, .3, 2.2) * (1 - web)      # hollow between the collar of the hole and the thick rim
         turn = .5 * np.clip(1 - inside / .7, 0, 1) ** 2 * (1 - web)             # the rim's edge is rounded over
-        back = 1.3 * np.clip(1 - inside / 3.2, 0, 1) ** 1.5 / (1 + np.exp((z + 9.5) / .8))       # on +x the rim leans in towards the back edge
+        back = 1.75 * np.clip(1 - inside / 3.4, 0, 1) ** 1.5 / (1 + np.exp((z + 9.5) / .8))       # on +x the rim leans in towards the back edge
         lo, hi = -2.8 + .9 * web + dish + turn, .9 - .5 * web - dish * .8 - np.maximum(turn, back)
         middle, half = (np.interp(y, [h[0] for h in HOOD], [h[k] for h in HOOD]) for k in (1, 2))
         lo, hi = lo * (1 - neck) + (middle - 1.3) * neck, hi * (1 - neck) + (middle + 1.2) * neck
@@ -304,8 +308,8 @@ def ring(c):
 
 
 def hole(c):
-    a = np.array([[-6., *HOLE[0]], [4., *HOLE[0]]])
-    c.cut(c.strip(a, (0, 1, 0), HOLE[1], HOLE[1]), .12)
+    a, b = np.array([-2.7, *HOLE[0]]), np.array([.8, *HOLE[1]])
+    c.cut(c.strip([a - (b - a), b + (b - a)], (0, 1, 0), HOLE[2], HOLE[2]), .12)
 
 
 # the disc: an egg whose outline touches the sight lines of all four photos (checks/kit/egg_fit.py: miss .04 to .07 mm)
