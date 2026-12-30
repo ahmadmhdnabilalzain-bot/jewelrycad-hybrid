@@ -245,6 +245,41 @@ class Clay:
         i = tuple(g.T)
         s.f[i] = np.clip(s.f[i] + deep * x * np.exp(-(past / .8) ** 2), -BAND, BAND)
 
+    def swept(s, line, n1, n2, reach, face=None, end=.4, run_out=0):
+        """A swept convex section given by its tangents: reach[i, k] = how far the section at place i goes in direction k of an even fan from n1 to n2.
+        `face` cuts a plane in with true edges: (one edge, the other, share there 0..1, depth(share across, mm across)). The last end is cut square, its edge rounded by `end`."""
+        r = np.abs(reach).max() + 1
+        cut, g = s.region(line.min(0) - r, line.max(0) + r)
+        q = g.reshape(-1, 3)
+        out = np.full(len(q), BAND)
+        far, i = cKDTree(line).query(q, distance_upper_bound=r + .5, workers=-1)
+        k = np.isfinite(far)
+        i, v = i[k], q[k] - line[i[k]]
+        along = np.cross(n1, n2)
+        along = along * np.sign((along * np.gradient(line, axis=0)).sum(1, keepdims=True))
+        x, y, z = ((v * n[i]).sum(1) for n in (n1, n2, along))
+        m = reach.shape[1]
+        d = np.full(len(x), -9.)
+        for j in range(m):
+            t = 2 * np.pi * j / m
+            np.maximum(d, x * np.cos(t) + y * np.sin(t) - reach[i, j], out=d)
+        if face is not None:
+            one, two, there, deep = face
+            e = [np.stack([((w - line) * n).sum(1) for n in (n1, n2)], 1) for w in (one, two)]
+            over = e[1] - e[0]
+            wide = np.maximum(np.linalg.norm(over, axis=1), 1e-3)
+            over = over / wide[:, None]
+            up = np.stack([-over[:, 1], over[:, 0]], 1)
+            up *= np.sign((up * (e[0] + e[1])).sum(1, keepdims=True))
+            u = np.stack([x, y], 1) - e[0][i]
+            a = (u * over[i]).sum(1)
+            d = np.maximum(d, (u * up[i]).sum(1) + deep(a / wide[i], a) * there[i] * np.clip((len(line) - 1 - i) * np.linalg.norm(line[-1] - line[-2]) / max(run_out, 1e-6) - .4, 0, 1) - np.where(there[i] > 0, .6 * (1 - there[i]), 9))
+        near = i > len(line) * .9
+        rest = np.where(i == 0, np.abs(z), np.where(near, (q[k] - line[-1]) @ along[-1], -9.))
+        a, b = d + end, rest + end
+        out[k] = np.where(near, np.minimum(np.maximum(a, b), 0) + np.hypot(np.maximum(a, 0), np.maximum(b, 0)) - end, np.maximum(d, np.where(i == 0, rest, -9)))
+        return cut, np.clip(out, -BAND, BAND).reshape(g.shape[:3])
+
     def behind(s, form, line, ahead, wide):
         """The part of a form on the `ahead` side of a line drawn on the skin, cut straight in; the form's own skin comes to the line over `wide` mm."""
         cut, d = form

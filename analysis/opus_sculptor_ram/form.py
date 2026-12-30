@@ -164,24 +164,6 @@ def muzzle(c):
     c.add(c.plate(side, lambda y, z, inside: (x[0] - wider(y), x[1] + wider(y)), .3), .35)
 
 
-def faces_of_horns(c):
-    """The plain inner face of each lower arm: a plane that meets the ribbed outside in a firm edge, read in one photo, down to the tip."""
-    for v, edge in (('Q', [(1118, 1530), (1055, 1610), (1012, 1682), (968, 1765), (940, 1850), (926, 1925), (921, 1975)]),
-                    ('F', [(372, 965), (386, 1035), (397, 1110), (398, 1180), (392, 1245), (384, 1305)])):
-        p, n = at(c, v, edge)
-        n = gaussian_filter1d(n, 1, axis=0, mode='nearest')
-        n /= np.linalg.norm(n, axis=1, keepdims=True)
-        d = np.gradient(p, axis=0)
-        inner = np.cross(d, n)
-        inner /= np.linalg.norm(inner, axis=1, keepdims=True)
-        inner *= -np.sign(inner[:, :1] * p[:, :1])                       # towards the face
-        lean = np.radians([8, 22] + [33] * (len(p) - 3) + [28])[:, None]
-        up, along = n * np.cos(lean) + inner * np.sin(lean), inner * np.cos(lean) - n * np.sin(lean)
-        face = p + up * .5 + along * 1.35
-        face, up = np.vstack([face, 2 * face[-1] - face[-2]]), np.vstack([up, up[-1:]])     # on past the tip, no shoulder there
-        c.cut(c.strip(face, up, 1.35, .5, 12.), .04)
-
-
 # ears: across the front photo (px): top and bottom edge there, front and back edge in the profile
 EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 741, 908, 785, 938), (1250, 753, 897, 800, 918), (1300, 761, 877, 806, 894), (1335, 770, 853, 810, 886), (1349, 778, 841, 813, 880), (1360, 799, 819, 838, 854)],
               [(1092, 789), (1120, 785), (1160, 785), (1205, 789), (1260, 799), (1305, 810), (1341, 820), (1347, 850), (1330, 900), (1240, 930), (1175, 925), (1130, 905), (1105, 870), (1085, 830), (1075, 797)]),
@@ -228,39 +210,64 @@ START = {'+': [(3.8, 5.5, -.2), (4.5, 4.9, -.1), (5.2, 4.1, .5), (6.0, 3.05, .78
          '-': [(-3.9, 5.9, .4), (-4.35, 4.96, .56), (-5.24, 4.33, 1.04), (-6.35, 3.6, 1.16), (-6.88, 2.8, .9), (-6.97, 2.1, .2)]}
 
 
+TIP = {'+': .35, '-': .15}                                                  # mm the fitted line runs past the end
 ROOTS_JOIN = {'+': 76, '-': 100}                                            # station of horns.json where roots.json hands over
 
 
 def horn(c, sign):
-    x = np.array(json.loads((HERE / 'horns.json').read_text())[sign])
-    p, d, n1, n2, a, b = horns.body(x)
-    slim = np.linspace(1, .75, 14)                          # the fit leaves the tips a little too thick: no knob at the end
-    a[-14:], b[-14:] = a[-14:] * slim, b[-14:] * slim
-    if sign == '-':
-        p[-14:, 0] += .12 * np.linspace(0, 1, 14)
-    else:                                                   # this tip points at the front camera, where the fit reads the outer side too thick
-        less = np.interp(np.arange(len(p)), [130, 146, 152, 159], [0, .32, .22, 0])
-        a, p = a - less, p - n1 * less[:, None]
+    arm = {k: np.array(q) for k, q in json.loads((HERE / 'arms.json').read_text())[sign].items()}      # the whole horn, its lower arm fitted again (arms.py)
+    p, n1, w, less = arm['line'], arm['n1'], arm['w'], np.concatenate([arm['pare'], np.cos(arm['way']), np.sin(arm['way'])]).T
     root = [np.array(k) for k in json.loads((HERE / 'roots.json').read_text())[sign]]        # the first part again, one even curve out of the skull (roots.py)
     m = len(root[0]) - len(p) + ROOTS_JOIN[sign] + 1              # as many places up to the join
-    p, n1, a, b = (np.concatenate([r[:m], q[ROOTS_JOIN[sign] + 1:]]) for r, q in ((root[0], p), (root[2], n1), (root[4], a), (root[5], b)))
+    k = ROOTS_JOIN[sign] + 1
+    ease = lambda q, end: np.vstack([q[:k], q[k:k + 14] + (end - q[k]) * np.linspace(1, 0, 14)[:, None] ** 2, q[k + 14:]])       # no step where the two meet
+    p, n1, w = ease(p, root[0][m - 1]), ease(n1, root[2][m - 1]), ease(w, np.array([root[4], root[4], root[5], root[5]])[:, m - 1])
+    p, n1, w, less = (np.concatenate([r[:m], q[ROOTS_JOIN[sign] + 1:]]) for r, q in ((root[0], p), (root[2], n1), (np.stack([root[4], root[4], root[5], root[5]], 1), w), (np.tile(less[ROOTS_JOIN[sign]], (m, 1)), less)))
     e = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     f = np.linspace(0, e[-1], 1800)
-    fine = lambda q: gaussian_filter1d(np.stack([np.interp(f, e, r) for r in q.T], 1), 24, axis=0, mode='nearest')
+    long = f
+    fine = lambda q: gaussian_filter1d(np.stack([np.interp(long, e, r) for r in q.T], 1), 24, axis=0, mode='nearest')[:len(f)]
     line, n1 = fine(p), fine(n1)
+    f_end = f[-1] - TIP[sign]                                # cut square there
+    k = f <= f_end
+    line, n1, f = line[k], n1[k], f[k]
     d = np.gradient(line, axis=0)
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     n1 -= d * (n1 * d).sum(1, keepdims=True)
     n1 /= np.linalg.norm(n1, axis=1, keepdims=True)
-    a, b = np.hypot(a, .4), np.hypot(b, .4)                 # blunt, not a point
-    left = np.clip((f - f[-1] + 1.4) / 1.4, 0, 1)            # the last 1.4 mm closes blunt
-    close = np.maximum(1 - left ** 2.5, .01) ** (1 / 2.5)
-    w1, w2 = (np.minimum(np.interp(f, e, w), 3.4) * close for w in (a, b))
     n2 = np.cross(d, n1)
+    w = np.stack([np.interp(f, e, np.minimum(np.hypot(q, .3), 3.8)) for q in w.T], 1)
+    # the section by its tangents: an oval of four half widths ...
+    t = np.linspace(0, 2 * np.pi, 144, endpoint=False)
+    C, S = np.cos(t), np.sin(t)
+    oval = lambda C, S: np.hypot(np.where(C > 0, w[:, :1], w[:, 1:2]) * C, np.where(S > 0, w[:, 2:3], w[:, 3:4]) * S)
+    reach = oval(C, S)
+    less = fine(less)                                       # squarer on the outside than an oval, as much as the photos ask
+    less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 4], [.3, .3, 0]) * (sign == '+')
+    for k in (0, 1):
+        reach = reach - less[:, k:k + 1] * np.exp(-(np.arccos(np.clip(less[:, k + 2:k + 3] * C + less[:, k + 4:k + 5] * S, -1, 1)) / .5) ** 2)
+    # ... and along the lower arm a full round corner below on the inside, where only the front photo sees it, at the tip: out to the edges the photos show
+    flat = lambda v: np.stack([(v * n1).sum(1), (v * n2).sum(1)], 1)
+    ways = [flat(np.array(v, float)) for v in ((-1 if sign == '+' else 1, 0, 0), (0, -1, 0))]
+    ways = [q / np.linalg.norm(q, axis=1, keepdims=True) for q in ways]
+    far = np.stack([oval(q[:, :1], q[:, 1:])[:, 0] for q in ways], 1)
+    round_ = np.interp(f, [f[-1] - 6, f[-1]], [1.1, .95])
+    middle = np.linalg.solve(np.stack(ways, 1), (far - round_[:, None] - np.stack([np.interp(f[-1] - f, [0, 3, 7], [.55, .3, .05] if sign == '+' else [.3, .1, .05]), np.interp(f[-1] - f, [0, 4], [.1, .05])], 1))[..., None])[..., 0]
+    ahead = np.where(f > f[-1] - 27, line[:, 2], -9)          # the root lies as far forward as the arm
+    here = np.interp(ahead, [-4, 0, 3], [0, .6, 1])[:, None]
+    reach = reach + here * np.maximum(middle[:, :1] * C + middle[:, 1:] * S + round_[:, None] - reach, 0)
+    # the plain top face between the ridge, where the ribs end, and the inner edge: a smooth band beside the ridge, then a shallow hollow
+    edge = [fine(np.vstack([np.repeat(q[:1], len(p) - len(q), 0), q])) for q in (arm['ridge'], arm['inner'])]
+    apart = np.linalg.norm(edge[0] - edge[1], axis=1)
+    start = f[np.flatnonzero((apart < .12) | (f < f[-1] - 16))[-1]]          # the two lines run together there: the face begins at a point
+    there = np.interp(f, [start, start + 4], [0, 1])
+    step = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    deep = lambda s, mm: .4 * step((mm - .3) / .5) * np.clip(1 - s, 0, 1) ** .8 + np.clip(-.1 * (1 - np.abs(mm) / .3), -1, 0)      # the ridge itself stands a hair proud
+    form = c.swept(line, n1, n2, reach, (*edge, there, deep), run_out=1.3)
     border = np.array(START[sign], float)
     border = CubicSpline(np.arange(6), border)(np.linspace(0, 5, 60))
     c.meet(border, 1.8)                                     # the skull comes to the border
-    c.add(c.behind(c.tube(line, n1, n2, w1, w2), border, d[np.linalg.norm(line - border.mean(0), axis=1).argmin()], 2.), .05)
+    c.add(c.behind(form, border, d[np.linalg.norm(line - border.mean(0), axis=1).argmin()], 2.), .05)
     border = border[::10]
     c.score(c.onto(border)[0], .16, .17)                 # skull and horn part at a fine line
 
@@ -337,7 +344,7 @@ def block(step=.1):
 
 
 STAGES = [('skull', skull), ('face', face), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
-          ('faces_of_horns', faces_of_horns), ('ears', ears), ('hole', hole)]
+          ('ears', ears), ('hole', hole)]
 
 
 def build(step=.1):
