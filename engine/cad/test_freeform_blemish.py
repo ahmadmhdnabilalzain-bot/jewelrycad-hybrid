@@ -154,6 +154,36 @@ def test_a_declared_band_is_judged_as_the_plain_face_it_is_and_only_it():
         assert not found['pass'], (name, found)
 
 
+def _about_y(solid: m3d.Manifold) -> m3d.Manifold:
+    return solid.rotate((90.0, 0.0, 0.0))
+
+
+def _hoop(r_in: float, r_out: float, width: float = 2.4, open_deg: float = 0.0) -> m3d.Manifold:
+    """A band about Y (the finger hole's axis, head +Z), open by `open_deg` at the bottom."""
+    ring = m3d.Manifold.cylinder(width, r_out, r_out, 360, True) - m3d.Manifold.cylinder(width + 1, r_in, r_in, 360, True)
+    if open_deg:                       # before the turn, +y is the side that goes to +Z: the bottom is -y
+        half = np.radians(open_deg / 2)
+        wedge = [[0.0, 0.0], [-20 * np.sin(half), -20 * np.cos(half)], [20 * np.sin(half), -20 * np.cos(half)]]
+        ring -= m3d.CrossSection([wedge]).extrude(width + 1).translate((0, 0, -width / 2 - 0.5))
+    return _about_y(ring)
+
+
+def test_a_band_declared_where_the_sketch_has_none_is_refused():
+    """A form with a hole far wider than the finger got a whole band inside it, and the declared band vouched for
+    itself: all the gate saw was the noise on the band's two bore edges. A gap the builder may close still passes."""
+    mesh = seats.manifold_to_trimesh
+    wide, band = _hoop(10.8, 13.2), _hoop(8.5, 11.0)
+    rep = B.check(mesh(wide + band), mesh(wide), band=mesh(band))
+    assert not rep["pass"] and rep["unbacked_deg"] >= 170, rep
+    assert "no band over" in rep["failing"][0] and "mm2 at" in rep["failing"][0], rep
+    assert rep["rejects"][0]["check"] == "blemish" and rep["rejects"][0]["where"][2] < 0, rep
+    band = _hoop(8.5, 9.7)
+    for open_deg, ok in ((24.0, True), (60.0, False)):
+        sketch = _hoop(8.5, 9.7, open_deg=open_deg)
+        rep = B.check(mesh(sketch + band), mesh(sketch), band=mesh(band))
+        assert rep["pass"] is ok, (open_deg, rep)
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

@@ -89,6 +89,7 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
         struts = report["stages"]["walls"]["bridges"]
         loose = "".join(f"; a loose part was joined by a strut {s['length_mm']} mm long from {s['points'][0]}: join it "
                         "in the form or take it out" for s in struts[:3])
-        raise ValueError(f"the body is not the sketch's shape: {blemish['bad_mm2']} mm2 of surface the sketch does not "
-                         f"have ({worst}){loose}: not delivered")
+        said = (f"{blemish['bad_mm2']} mm2 of surface the sketch does not have ({worst})"
+                if blemish["bad_mm2"] > freeform_blemish.BAD_MM2 else "; ".join(blemish["failing"]))
+        raise ValueError(f"the body is not the sketch's shape: {said}{loose}: not delivered")
     return mesh, {**report, "blemish": blemish}
