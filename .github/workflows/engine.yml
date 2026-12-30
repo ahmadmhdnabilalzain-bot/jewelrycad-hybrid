@@ -59,6 +59,12 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # Ubuntu 24.04 blocks bwrap without it
+      - name: Try the sandbox before any money is spent
+        if: steps.start.outputs.stage == 'build' && env.ENGINE_AGENT_BUILD == 'on'
+        timeout-minutes: 5
+        run: |
+          ulimit -v 14680064
+          PYTHONPATH=engine uv run python -m jeweller.workshop blender
       - name: Run the stage
         if: steps.start.outputs.current == 'true'
         timeout-minutes: 210

@@ -262,6 +262,15 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
         mesh.export(stl)
         refused(folder, PARAMS, root / 'refused', 'changed after')
 
+    held = copy_of(job, root / 'held')          # an open camera line holds the piece for a person
+    signed = held / 'handover/try_1/standard/sign_off.json'
+    said = json.loads(signed.read_text())
+    said['remarks'] = [*said['remarks'], 'OPEN: camera not proven: the outline is off']
+    signed.write_text(json.dumps(said))
+    _, report = deliver(held, PARAMS, root / 'work_held')
+    assert report['status'] == 'finalizing' and not report['files'], report          # nothing is sold
+    assert report['message'].startswith('OPEN: camera not proven'), report
+
     lone = copy_of(job, root / 'lone')
     told = lone / 'handover/try_1/handover.json'
     rep = json.loads(told.read_text()) | {'lightweight': None, 'lightweight_reason': 'nothing comes out of it'}
@@ -384,6 +393,9 @@ class Scripted:
 
     def say(self, messages, system, tools=(), schema=None, max_tokens=0):
         self.seen.append(len(messages))
+        if not self.turns:                                   # the hand-over answers last: say why it was refused
+            last = ' | '.join(t['text'] for t in messages[-1]['content'][-1]['content'] if t['type'] == 'text')
+            raise AssertionError(f'asked for one turn more; the last answer: {last[:4000]}')
         calls = self.turns.pop(0)
         if calls is None:
             raise RuntimeError('the machine is lost')

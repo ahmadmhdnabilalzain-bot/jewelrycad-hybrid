@@ -26,6 +26,7 @@ from jeweller import misses, handbook, judge, loop, model, workshop  # noqa: E40
 WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
 BUILD = '''
+from dataclasses import replace
 import numpy as np, trimesh, export
 from bench import camera, checklist, sizes
 from bench.piece import Piece
@@ -35,7 +36,7 @@ def build(photo):
         sizes.size(name)
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-    cam = camera.facing((400, 400), .06, (200, 200))
+    cam = replace(camera.facing((400, 400), .06, (200, 200)), overlap=.97)     # the hand-over takes no camera without a score
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
@@ -300,6 +301,18 @@ def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
                 assert f'use the `{instead}` tool' in str(e), e
             else:
                 raise AssertionError(f'{script} ran: {said}')
+
+
+def test_the_standard_tool_says_in_words_what_the_walls_hide():
+    """STANDARD.md tells the agent to run it; the designers' table is not open to scripts (AG-07)."""
+    if not WALLS:
+        return
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        trimesh.creation.torus(9.6, 1.0).export(j.shop.folder / 'x.stl')
+        said = str(j.shop.use('run', {'script': 'bench.standard', 'arguments': ['x.stl', '--works', 'plain']}))
+        assert 'Traceback' not in said and '--json' in said and 'STANDARD.md' in said, said[-600:]
+        assert 'crispness' in str(j.shop.use('run', {'script': 'bench.standard', 'arguments': ['x.stl', '--json']}))
 
 
 def test_the_command_line_hides_a_finished_design_from_its_own_job():

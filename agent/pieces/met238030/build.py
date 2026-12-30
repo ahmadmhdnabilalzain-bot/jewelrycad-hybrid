@@ -22,7 +22,7 @@ from pathlib import Path
 import manifold3d as m3
 import numpy as np
 import trimesh
-from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, grey_closing, map_coordinates
 from scipy.spatial import cKDTree
 
@@ -33,6 +33,7 @@ import final_check
 import seats
 import traced
 from bench import camera, checklist, finish, look, piece
+from bench.solids import resampled, spline
 
 WALLS = {'standard': 0.80, 'lightweight': 0.55}         # mm of shell under the feathers. decided
 RIM_X, RIM_Y, SQUARE = 20.25, 16.70, 2.2                # photo: the oval inside the rim's rope, a little squarer than an ellipse
@@ -124,20 +125,6 @@ def outer_shell(man: m3.Manifold) -> m3.Manifold:
 def mm(pixels) -> np.ndarray:
     """Photo pixels as (x, y) in mm."""
     return (np.asarray(pixels, float) - traced.MIDDLE) / traced.PX_PER_MM * [1, -1]
-
-
-def spline(points: np.ndarray, step: float, closed: bool = False) -> np.ndarray:
-    """A smooth line through the points, resampled every `step` mm."""
-    p = np.vstack([points, points[:1]]) if closed else np.asarray(points, float)
-    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1) ** .5)]
-    fine = CubicSpline(u, p, bc_type='periodic' if closed else 'natural')(np.linspace(0, u[-1], 40 * len(p)))
-    return resampled(fine, step)[:-1 if closed else None]
-
-
-def resampled(line: np.ndarray, step: float) -> np.ndarray:
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-    at = np.linspace(0, s[-1], max(4, int(np.ceil(s[-1] / step)) + 1))
-    return np.stack([np.interp(at, s, line[:, k]) for k in range(line.shape[1])], 1)
 
 
 def share(xy: np.ndarray) -> np.ndarray:

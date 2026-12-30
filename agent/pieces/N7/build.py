@@ -23,7 +23,7 @@ import export
 import seats
 from bench import checklist, look
 from bench.camera import Camera
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad.bracelets import bangle, bangle_hinge, model, seat, sizing
 from cad.bracelets.bangle_curves import Curve, manifold, one_body, oval_curve, stations, sweep
 from cad.bracelets.bangle_surfaces import Band
@@ -172,6 +172,8 @@ def castings(cam: Camera) -> tuple[bangle_hinge.Halves, list[export.Stone], tupl
 
 
 def build(photo: Path) -> Piece:
+    own_photo(photo, '846x846:000000000000000000000000049a0883'
+                   '08cf03600000000000000000000000000000000000000000000000001100c21ce7300490000000000000000000000000')
     cam = photo_camera()
     halves, stones, inner = castings(cam)
     parts = [('bangle_top', halves.top), ('bangle_bottom', halves.bottom)]
