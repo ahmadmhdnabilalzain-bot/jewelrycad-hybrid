@@ -25,3 +25,8 @@ partly: RJ-03
 | CS-06 | BROKE, mended a3b248dd | a 0.15 mm round hole was not told |
 | CS-07 | BROKE, open | 14 of about 95 claw heads fail the 5 degree bar (princess 8, trillion, heart, emerald 7 to 9) |
 | CS-08 | held | every gold the order takes: filed, weighed and job alloy agree |
+| CC-06 | BROKE, mended | a block cut out of the plain band's own metal passed as the motif |
+| PS-01 | held | other pitches and sizes of clicked stones: every move past the limit is said |
+| PS-02 | held | other outline radii: every stone not set is named |
+| PS-03 | held | tilts 10, 20, 30 degrees, told and not: the stated error covers the real one |
+| AG-04 | held | a brooch ordered on the command line and signed off with a pin back: no pin line fails |
