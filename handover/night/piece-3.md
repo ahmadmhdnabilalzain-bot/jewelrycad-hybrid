@@ -41,3 +41,6 @@
 | armlet: wear proof finds the jam; rear hinge new | 19:44 | 19:58 |
 | armlet: quick_check (18 min), its three refusals mended | 20:05 | 20:32 |
 | kada: clasp on the wrong side of the middle, seen on view 2, mended | 20:37 | 20:41 |
+| kada: sign-offs 4 to 6 (one stopped for the clasp, one light refused on one hole, last 22 min clean) | 20:33 | 21:34 |
+| armlet: slit at the front collar found and closed, wear proof of both weights | 20:44 | 21:18 |
+| kada: pictures and opening proof from the signed STL | 21:35 | 21:42 |
