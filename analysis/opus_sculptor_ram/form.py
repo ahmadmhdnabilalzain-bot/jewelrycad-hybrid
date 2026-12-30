@@ -49,7 +49,7 @@ SKULL = [
 MIDDLE = [(-5, .1), (0, .1), (4.4, .0), (7, 0), (10, .35), (12, .5), (17, .5), (24, .5)]      # the nose leans to +x
 
 # the head's outline against the sky, read again from both profiles with the cameras of the shared marks: s, top, under the chin
-EDGE = [(-3.6, -3.3, -6.5), (-2.4, -.3, -9.0), (0, 3.53, -9.8), (2.2, 4.5, -10), (4.4, 5.41, -9.7), (6.1, 5.95, -8.3), (8.5, 6.5, -7.0), (11.4, 6.7, -5.4), (14.4, 6.48, -3.95), (17.1, 6.02, -2.9), (19.8, 5.32, -2.3), (21.8, 4.75, -1.65), (23.1, 3.78, -.45)]
+EDGE = [(-3.6, -3.3, -6.5), (-2.4, -.3, -9.0), (0, 3.15, -9.8), (2.2, 4.32, -10), (4.4, 5.33, -9.7), (6.1, 5.95, -8.3), (8.5, 6.5, -7.0), (11.4, 6.7, -5.4), (14.4, 6.48, -3.95), (17.1, 6.02, -2.9), (19.8, 5.32, -2.3), (21.8, 4.75, -1.65), (23.1, 3.78, -.45)]
 
 
 def even(loop, soft, many=48):
@@ -157,7 +157,7 @@ def muzzle(c):
     c.add(c.strip(p + (.28, .12, -.12), (0, .5, 1), [.3, .55, .62, .62], [.3, .55, .62, .62]), .5)
     c.iron((.4, -15.2, 11.2), 4.4, .5)                       # the bare end of the skull closes in folds of its own: even it before any form is laid
     p, n = at(c, 'F', [(704, 1080), (705, 1122), (707, 1175), (708, 1225), (709, 1270)])
-    c.add(c.strip(p - n * np.array([1.5, 1.2, .72, .25, .15])[:, None], n, [.6, 1.4, 2.1, 1.5, .4], [.03, .2, .46, .36, .1]), 1.)     # the pad: lit on top, then a firm turn to its front
+    c.add(c.strip(p - n * np.array([1.5, 1.3, 1.03, .66, .2])[:, None], n, [.6, 1.4, 2.1, 1.5, .4], [.03, .2, .46, .36, .1]), 1.)     # the pad: lit on top, then a firm turn to its front
     lip = run(*at(c, 'F', [(778, 1344), (745, 1353), (705, 1356), (668, 1353), (640, 1344)]))
     c.add(c.strip((lip[0] - lip[1] * .62)[::6], lip[1][::6], [.3, .5, .65, .7, .7, .7, .7, .65, .5, .3], [.3, .5, .6, .62, .62, .62, .62, .6, .5, .3]), .5)     # a full lower lip
     for k, px in CHANNEL.items():
@@ -180,12 +180,15 @@ def muzzle(c):
 
 # ears: across the front photo (px): top and bottom edge there, front and back edge in the profile; then the mouth of the bowl in the front photo, its upper edge
 # under the roll from the head outwards, and its other side: the end wall at the head and the lower rim out to the tip
-EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 741, 908, 785, 938), (1250, 753, 897, 800, 918), (1300, 761, 877, 806, 894), (1335, 770, 853, 810, 886), (1364, 781, 836, 820, 874)],
+EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (1040, 723, 878, 750, 912), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 736, 908, 785, 938), (1250, 748, 897, 800, 918), (1300, 756, 877, 806, 894), (1335, 765, 853, 810, 886), (1364, 776, 836, 820, 874)],
               [(1097, 791), (1133, 779), (1177, 772), (1240, 777), (1300, 794), (1338, 812)],
               [(1097, 791), (1101, 815), (1110, 845), (1120, 868), (1150, 883), (1200, 890), (1250, 880), (1300, 860), (1330, 840), (1338, 812)]),
-        '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 729, 857, 632, 480), (300, 723, 885, 622, 468), (250, 720, 900, 612, 468), (200, 715, 898, 598, 474), (150, 720, 880, 588, 490), (100, 727, 862, 582, 502), (50, 745, 826, 578, 513), (14, 763, 804, 570, 526)],
+        '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 726, 857, 632, 480), (300, 719, 885, 622, 468), (250, 714, 900, 612, 468), (200, 710, 898, 598, 474), (150, 715, 880, 588, 490), (100, 722, 862, 582, 502), (50, 740, 826, 578, 513), (14, 763, 804, 570, 526)],
               [(324, 794), (289, 775), (235, 765), (172, 762), (126, 763), (68, 780), (40, 794)],
               [(324, 794), (312, 828), (298, 866), (280, 881), (239, 889), (193, 886), (130, 868), (80, 843), (50, 814), (40, 794)])}
+
+
+LIP = {'+': [(1088, 784), (1091, 812), (1101, 843), (1114, 868)], '-': [(332, 790), (321, 828), (307, 864), (289, 886)]}
 
 
 def openings(c):
@@ -208,6 +211,12 @@ def ears(c):
         c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.0], [.4, 1.1, .9]), .6)
         c.add(c.strip(fillet, (0, 1, 0), [.5, .7, 1.0], [1.3, 1.3, 1.2], 2.6), .5)
     c.add(c.strip([(10.05, -3.2, -4.7), (10.0, -4.45, -4.35), (10.0, -5.6, -4.0)], (0, 0, 1), .65, .65), .6)     # the right neck's inner edge: one place in front photo and three-quarter
+    for px, z in (([(1036, 925), (1020, 941), (1004, 955), (988, 972)], -5.0), ([(1236, 908), (1226, 935), (1217, 965), (1207, 1000)], -7.0)):     # both edges of the right horn under the ear, as the front photo has them
+        p = place.on('F', px, 2, z)
+        d = np.gradient(p, axis=0)
+        side = np.stack([-d[:, 1], d[:, 0], d[:, 2] * 0], 1) / np.linalg.norm(d, axis=1, keepdims=True)
+        side *= np.sign((side @ [1 if z > -6 else -1, 0, 0]).sum())
+        c.add(c.strip(p + side * np.array([.85, .85, .9, 1.1])[:, None], (0, 0, 1), [.6, .8, .75, .5], [.6, .8, .75, .5]), .8)
     for k, (v, row, rows, upper, lower) in EARS.items():
         line, half, deep = [], [], []
         for x, top, low, front, back in rows:
@@ -220,7 +229,7 @@ def ears(c):
         line, half, deep = map(np.array, (line, half, deep))
         t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
         f = np.linspace(0, t[-1], 400)
-        line, half, deep = (gaussian_filter1d(PchipInterpolator(t, q)(f), 7, axis=0, mode='nearest') for q in (line, half, deep))
+        line, half, deep = (gaussian_filter1d(PchipInterpolator(t, q)(f), 14, axis=0, mode='nearest') for q in (line, half, deep))
         d = np.gradient(line, axis=0)
         d /= np.linalg.norm(d, axis=1, keepdims=True)
         up = np.array([0, 1., 0]) - d * d[:, 1:2]
@@ -230,10 +239,12 @@ def ears(c):
         x = np.abs(c.lo[0] + c.step * np.arange(c.f.shape[0])[ear[0][0]])
         c.add(ear, np.interp(x, [5.5, 8.5], [1.2, .35])[:, None, None])        # the root flares out of the head
         c.weld((11.7, -4.9, -5.2) if k == '+' else (-11.6, -4.9, -4.4), (3.1, 2.4, 2.8), 1.4)
-        c.weld((12.9, -1.8, -7.4) if k == '+' else (-12.9, -1.8, -6.2), (2.2, 3.4, 2.2), 1.3, 1.3)          # and on up behind the ear, so that it ends nowhere on the bare horn
+        c.weld((12.9, -1.8, -7.4) if k == '+' else (-12.9, -1.8, -7.0), (2.2, 3.4, 1.6), 1.3, 1.3)          # and on up behind the ear, so that it ends nowhere on the bare horn
         c.iron((13., -2.4, -7.4) if k == '+' else (-13.2, -2.4, -5.8), 2.8, .4)
         c.iron((11.3, -5.7, -4.3) if k == '+' else (-11.4, -5.8, -4.3), 3., .45)
         c.bowl(CAM['F'], full('F', upper), full('F', lower), .85, .12)
+        p, n, t = run(*at(c, 'F', LIP[k]), 40, 2)
+        c.add(c.strip((p - n * .05)[::3], n[::3], np.interp(t[::3], [0, .2, .8, 1], [.12, .17, .17, .13]), np.interp(t[::3], [0, .2, .8, 1], [.1, .24, .24, .12])), .15)      # the bowl's inner end: a turned-over lip
 
 
 # where each horn starts: its border on the skull, read in the front photo and in its profile (they agree within .24 mm)
@@ -241,7 +252,7 @@ START = {'+': [(3.8, 5.5, -.2), (4.5, 4.9, -.1), (5.2, 4.1, .5), (6.0, 3.05, .78
          '-': [(-3.9, 5.9, .4), (-4.35, 4.96, .56), (-5.24, 4.33, 1.04), (-6.35, 3.6, 1.16), (-6.88, 2.8, .9), (-6.97, 2.1, .2)]}
 
 
-TIP = {'+': .1, '-': 0}                                                  # mm the fitted line runs past the end
+TIP = {'+': 0, '-': 0}                                                  # mm the fitted line runs past the end
 ROOTS_JOIN = {'+': 76, '-': 100}                                            # station of horns.json where roots.json hands over
 
 
@@ -277,7 +288,7 @@ def horn(c, sign):
     oval = lambda C, S: np.hypot(np.where(C > 0, w[:, :1], w[:, 1:2]) * C, np.where(S > 0, w[:, 2:3], w[:, 3:4]) * S)
     reach = oval(C, S)
     less = gaussian_filter1d(fine(less), 60, axis=0, mode='nearest')                                       # squarer on the outside than an oval, as much as the photos ask
-    less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 4], [.5, .45, 0]) * (sign == '+')
+    less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 3.5, 6], [.85, .62, .2, 0]) * (sign == '+')
     for k in (0, 1):
         reach = reach - less[:, k:k + 1] * np.exp(-(np.arccos(np.clip(less[:, k + 2:k + 3] * C + less[:, k + 4:k + 5] * S, -1, 1)) / .5) ** 2)
     # ... and along the lower arm a full round corner below on the inside, where only the front photo sees it, at the tip: out to the edges the photos show
@@ -306,13 +317,16 @@ def horn(c, sign):
     border = CubicSpline(np.arange(6), border)(np.linspace(0, 5, 60))
     c.add(c.behind(form, border, d[np.linalg.norm(line - border.mean(0), axis=1).argmin()], 2.), .35)
     border = border[::10]
+    if sign == '-':
+        for q in c.onto(border)[0]:
+            c.iron(q, 1.5, .4)                       # no wall where the horn begins
     c.score(c.onto(border)[0], .12, .13)                 # skull and horn part at a fine line
 
 
 # the hole: its axis (y, z) at x -2.7 and at x .8 and its radius, fitted to the see-through opening in both profiles (miss .03 median, .18 worst)
 HOLE = (5.404, -10.089), (5.571, -10.244), 1.882
 # cobra and ring are one body: its outline in the side view (y, z), read from both profiles
-FRONT = [(4.0, .2), (4.7, .3), (5.3, .45), (5.7, .59), (5.88, .54), (5.97, .47), (6.19, .34), (6.62, .05), (7.18, -.45), (7.75, -1.14), (8.5, -2.2), (9.25, -3.52), (10, -5.0), (10.75, -6.42), (11.5, -7.42), (12.25, -7.85), (13.05, -7.47), (13.95, -6.85), (14.9, -6.4), (15.6, -6.6)]
+FRONT = [(3.8, .95), (4.4, .95), (4.8, .93), (5.1, .86), (5.35, .77), (5.62, .62), (5.88, .47), (6.19, .28), (6.62, .05), (7.18, -.45), (7.75, -1.14), (8.5, -2.2), (9.25, -3.52), (10, -5.0), (10.75, -6.42), (11.5, -7.42), (12.25, -7.85), (13.05, -7.47), (13.95, -6.85), (14.9, -6.4), (15.6, -6.6)]
 BACK = [(16.0, -7.6), (15.7, -9.2), (15.0, -10.55), (13.95, -10.55), (13.2, -10.45), (12.65, -10.4), (12.15, -10.38), (11.85, -10.75), (11.84, -11.6),
         # the rim: both profiles' edge, their mean, one fair curve
         (11.76, -12.62), (11.35, -13.88), (10.65, -15.03), (9.62, -15.91), (8.42, -16.53), (7.13, -16.92), (5.79, -17.07), (4.44, -16.93), (3.16, -16.48), (2.0, -15.78), (.98, -14.88), (.08, -13.82), (-.68, -12.64),
@@ -382,8 +396,8 @@ def edges(c):
     for v, px in (('L', [(1086, 318), (1092, 288), (1089, 250), (1072, 214), (1054, 188), (1040, 160), (1030, 128)]), ('R', [(301, 330), (293, 300), (292, 272), (298, 242), (311, 210), (325, 178), (332, 152)])):
         p, n, t = run(*at(c, v, px), 40, 3)
         c.add(c.strip((p + n * .02)[::3], n[::3], np.interp(t[::3], [0, .3, 1], [.08, .19, .1]), np.interp(t[::3], [0, .3, 1], [.02, .19, .04])), .2)
-    p, n, t = run(*at(c, 'F', [(607, 515), (645, 520), (685, 521), (722, 519), (751, 513)]), 40, 3)
-    c.add(c.strip(p[::3], n[::3], .36, np.interp(t[::3], [0, .15, .85, 1], [.24, .4, .4, .24])), .3)
+    p, n, t = run(*at(c, 'F', [(609, 526), (645, 530), (685, 531), (722, 529), (749, 524)]), 40, 3)
+    c.add(c.strip(p[::3], n[::3], .36, np.interp(t[::3], [0, .15, .85, 1], [.24, .4, .4, .24])), .45)
 
 
 def block(step=.1):
