@@ -24,6 +24,8 @@ For the lead (engine code, not changed):
    `lattice.GAUGES` has 0.6 and `texture` reads 0.5.
 
 ## Traps
+- The design brief is at its 30,000 character limit (59 spare on the animal pendant): one new "every" decision row
+  can push out the `animal_depth.yaml` line and fail `test_bench_brief`. The lead branch 3e37692 alone failed it.
 - `ask` sorts rules before research rows, so a right CSV row can sit at line 5-8. A short decision row lifts it.
 - New rows can push a row out of `engine/test_know.py`'s question bank: run it after every block.
 - A grade C answer with a decimal needs a range and the lower-case words "measure" or "ask the caster".
