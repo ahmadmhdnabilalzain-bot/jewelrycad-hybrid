@@ -6,10 +6,10 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | severity | fixed | partly | open | waits for the founder | waits for the switch | all |
 |---|---|---|---|---|---|---|
 | P0 | 11 | 0 | 0 | 0 | 0 | 11 |
-| P1 | 49 | 12 | 1 | 1 | 0 | 63 |
+| P1 | 51 | 10 | 1 | 1 | 0 | 63 |
 | P2 | 68 | 1 | 2 | 1 | 2 | 74 |
 | P3 | 12 | 1 | 4 | 0 | 0 | 17 |
-| all | 140 | 14 | 7 | 2 | 2 | 165 |
+| all | 142 | 12 | 7 | 2 | 2 | 165 |
 
 | id | severity | status | commit | test | fails without the fix | owner branch | note |
 |---|---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | JB-02 | P1 | fixed | 8e44891c | test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells | yes | claude/audit-09-job |  |
 | JB-03 | P1 | fixed | 8124df01 | test_handed_over::test_the_order_goes_in_as_the_customer_left_it | yes | claude/audit-09-job |  |
 | JB-04 | P1 | fixed | d026f5eb | test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL | yes | claude/audit-09-job | no real model run yet |
-| JB-05 | P1 | partly | 57adf9ad | test_jeweller.py, test_handed_over.py | yes | claude/audit-09-job | pictures still run outside the time limit; e49f8a21 is on fix-26, not on the tip |
+| JB-05 | P1 | fixed | f451df5e | test_handed_over.py, test_jeweller.py | yes | claude/night-findings | late pictures stop and keep the STL; no timed live run (needs a key) |
 | JB-06 | P1 | fixed | f1d06baf | test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer | yes | claude/audit-09-job |  |
 | JB-07 | P1 | partly | 6b5ec8c | test_preflight.py, test_contract.py | yes | claude/night-findings | the runner tries the sandbox before money is spent; no workflow was run (no leave): proven at the switch |
 | PC-01 | P1 | fixed | ae756441 | tools/test_sign_record.py | yes | claude/audit-14-pieces |  |
@@ -62,7 +62,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | PS-02 | P1 | fixed | f7eab5e4 | bench/test_pave.py::test_a_clicked_stone_left_out_is_a_problem | yes | claude/audit-03-photo-stones |  |
 | PS-03 | P1 | fixed | ffd6d4e9 | bench/test_flat_camera.py, test_link_cameras.py (also 96b504d2, 55283e15, b1e47941, ffd6d4e9) | yes | claude/audit-03-photo-stones |  |
 | RJ-01 | P1 | waits for the founder | ee4e3910 | test_handed_over.py, test_render.py, test_render_schedule.py, test_render_inlays.py | yes | claude/audit-10-read-judge-render | needs a GPU host or a smaller approved picture set. Owner: founder |
-| RJ-02 | P1 | partly | eda616c2 | test_render_inlays.py | yes | claude/audit-10-read-judge-render | inlays only; drawing from the delivered STL (98676139, f451df5e) is on fix-26, not on the tip |
+| RJ-02 | P1 | fixed | eda616c2 | test_render_inlays.py, test_handed_over.py, test_job.py | yes | claude/night-findings | pictures are drawn from the delivered STL |
 | RJ-03 | P1 | partly | aeda194c | test_card_design_match.py | yes | claude/audit-10-read-judge-render | one judge (the card) on both paths, back views included; the underside is not among the delivered pictures, and no live reading was measured (needs a key). Owner: merge-b |
 | RJ-04 | P1 | partly | 1730e877 | bench/test_judge_cases.py, bench/test_judging.py | yes | claude/audit-10-read-judge-render | coarse faults only; no fine faults, real photos or proportion check. Owner: merge-b |
 | RJ-05 | P1 | fixed | bb006135 | test_reader_wire.py | yes | claude/audit-10-read-judge-render |  |

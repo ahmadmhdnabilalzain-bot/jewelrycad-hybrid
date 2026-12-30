@@ -202,7 +202,7 @@ earlier:
   RENDER-23: [open, "engine/render.py:807 small stones have no dispersion"]
 status:   # 2026-12-23, after the fixes on claude/audit-10-read-judge-render
   RJ-01: [open, "no GPU host and no customer set approved; needs the founder's choice. Code for a smaller set: 60 minutes", 60]
-  RJ-02: [fixed, eda616c, engine/test_render_inlays.py]   # inlays only; pictures are still drawn from the mesh before export cleaning
+  RJ-02: [fixed, "eda616c", engine/test_render_inlays.py]   # pictures are drawn from the delivered STL (f451df5e, engine/test_job.py)
   RJ-03: [open, "partly: one judge (the card) on both paths; the underside is not among the pictures the judge is shown, and no live reading was measured (needs a key). engine/test_card_design_match.py runs recorded answers only"]
   RJ-04: [open, "the set below shows coarse faults only; fine faults, real photos and a proportion check in code are not done", 180]
   RJ-05: [fixed, bb00613, engine/test_reader_wire.py]
