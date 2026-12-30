@@ -1000,9 +1000,10 @@ MIN_OPENING_MM = 0.4          # casting_rules.csv cast.hole.min_stuller: a narro
 GAP_SAMPLES = 300_000         # surface samples looked outward from, spread evenly over a large piece
 
 
-def narrow_gaps(F) -> list[str]:
+def narrow_gaps(F, solid=None) -> list[str]:
     """Where two faces of one casting stand closer than MIN_OPENING_MM: the empty ball on the outside of a sample is
-    that small and touches a face turned the other way. Told, not failed: an engraved line may be meant."""
+    that small and touches a face turned the other way, or (solid given) the sample's own normal meets such a face that
+    close: a hole under 0.2 mm has too few samples to find each other. Told, not failed: an engraved line may be meant."""
     every = max(1, len(F['P']) // GAP_SAMPLES)
     at = np.arange(0, len(F['P']), every)
     P, N = F['P'], F['N']
@@ -1013,7 +1014,13 @@ def narrow_gaps(F) -> list[str]:
     d, near = F['tree'].query(C[at], k=16, workers=-1)
     facing = (np.einsum('ijk,ik->ij', N[near], N[at]) < -0.9) & (F['L'][near] == F['L'][at, None]) \
         & (d < 1.1 * R[at, None] + 0.02)
-    at = at[facing.any(1)]
+    found = facing.any(1)
+    if solid is not None:
+        for i in np.flatnonzero(~found):
+            a = P[at[i]] + 1e-3 * N[at[i]]
+            hit = solid.ray_cast(tuple(a), tuple(a + MIN_OPENING_MM * N[at[i]]))
+            found[i] = bool(hit) and float(np.dot(hit[0].normal, N[at[i]])) < -0.9
+    at = at[found]
     area = float(F['A'][at].sum()) * every
     if area < MIN_PATCH_AREA:
         return []
@@ -1905,7 +1912,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = risky_walls(F, g) + narrow_gaps(F)
+    rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U)
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()
