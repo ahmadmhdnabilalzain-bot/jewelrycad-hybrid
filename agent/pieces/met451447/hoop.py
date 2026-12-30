@@ -147,12 +147,12 @@ class Half:
     def full(self, s) -> np.ndarray:
         """0 where the tube is plain for a collar, 1 where the flutes have their depth."""
         length = FADE[1] - FADE[0]
-        x = np.clip(np.minimum(np.abs(s - self.clasp) - FADE[0], self.plain_from - s) / length, 0, 1)
+        x = np.clip(np.minimum((s - self.clasp) * np.sign(self.rear - self.clasp) - FADE[0], self.plain_from - s) / length, 0, 1)
         return x * x * (3 - 2 * x)
 
-    def end_wall(self, s) -> np.ndarray:
-        """Wall of the plain tube: thinner inside the clasp's collar, whole again where the collar stops."""
-        return np.interp(np.abs(s - self.clasp), (0, F.COLLAR_OVERLAP), (F.END_WALL, F.skin_wall()))
+    def spans(self, under_collar: float) -> tuple[float, float]:
+        """The half's two ends in order, its clasp end moved out by that much."""
+        return tuple(sorted((self.clasp + np.sign(self.clasp - self.rear) * under_collar, self.rear)))
 
 
 def _groove(k: int) -> float:
@@ -246,7 +246,7 @@ def _beyond(arc: Arc, s: float, way: int) -> m3d.Manifold:
 def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     """The solid inside the hoop's outer or inner skin. Its net runs along the grooves, so that each stays one sharp line,
     and square to them, where its facets turn least against each other."""
-    lo, hi = sorted((half.clasp, half.rear))
+    lo, hi = half.spans(F.INTO_COLLAR)
     if inner:
         lo, hi = lo - TUBE_STEP, hi + TUBE_STEP
     x = np.concatenate([k + _rib_grid(inner) for k in range(STARTS)])
@@ -256,7 +256,7 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     ss = s[:, None] - shift * TUBE_STEP * x / STARTS
     phi = np.broadcast_to(2 * np.pi * x / STARTS, ss.shape)
     full = half.full(ss) * _depth(ss, phi)
-    plain = F.TUBE_R - (half.end_wall(ss) if inner else 0)
+    plain = F.TUBE_R - (F.skin_wall() if inner else 0)
     radius = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
     ends = np.array([ss[0].mean(), ss[-1].mean()])
     skin = arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3)

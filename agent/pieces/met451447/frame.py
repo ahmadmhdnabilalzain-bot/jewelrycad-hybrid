@@ -28,7 +28,8 @@ CLASP_TILT_DEG = -22.76         # the clasp's face, and with it the front pin, l
 FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
 CLEAR = 0.3                     # gap between parts that move against each other: cast in place, a narrower one fuses
 COLLAR_OVERLAP = 1.0            # the collar reaches this far along the hoop, so the union is one body
-END_WALL = WALL / 2             # the hoop's wall at its very end, inside the collar, which adds its own there
+INTO_COLLAR = 1.6               # the hoop's plain end goes on this far under the collar. The collar tilts with the clasp: on its
+                                # low side it stops just short of the hoop's end, and held nothing there
 
 
 _skin: ContextVar[float] = ContextVar('skin', default=WALL)

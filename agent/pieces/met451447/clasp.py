@@ -20,7 +20,7 @@ import trimesh
 from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, cylinder, grains, loft, loop,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
 from clasp_roundel import Roundel, gusset, knob, rim, roundel
-from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, END_WALL, FRONT_HINGE_Z, TUBE_R, WALL, hoop_point,
+from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
                    hoop_tangent, skin_wall)
 
 RIM_OFF, RIM_Y = 0.7, {1: 8.7, -1: 10.8}     # the discs' rims stop this far from the hem, and at this height beside
@@ -146,8 +146,9 @@ def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]
     for i in range(count):
         s = reach + (i + 0.5) * rest / count
         metal += loop(lambda a, b: barrel(a, b + middle), s, 1.8 - WIRE, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
-    air = [cylinder(TUBE_R - END_WALL, -0.2, COLLAR_OVERLAP + 1, step, name + ' bore'),
-           cylinder(COLLAR_R - skin_wall(), 0.4 - COLLAR_W, -0.1, step, name + ' core')]
+    air = [cylinder(TUBE_R - skin_wall(), -INTO_COLLAR, COLLAR_OVERLAP + 1, step, name + ' bore'),
+           cylinder(COLLAR_R - skin_wall(), 0.4 - COLLAR_W, -1.5, step, name + ' core')]
+    # both end clear of the hoop's end (z = 0), which stands askew to the tilted collar: a floor 0.2 mm before it left a slit
     return [frame.place(m) for m in metal], [frame.place(a) for a in air]
 
 
@@ -263,21 +264,19 @@ def _finial(step: float, name: str) -> list[Solid]:
 
 
 ENDS = PITCH_Y * KNUCKLES / 2 - CLEAR / 2                       # the outer faces of the first and last knuckle
-FOOT_WALL = 1.5                                                 # of the lower finial: the worn pin shuts its room, which must stay small
 LEDGE = 0.2                                                     # metal between the last knuckle and the lugs' chamber
 CHAMBER = (-ENDS - LEDGE, -ENDS - LEDGE - LUG_H - 2 * CLEAR)    # where the lugs turn, under the last knuckle
 FOOT_Y, HEAD_Y = -ENDS - 2.4, ENDS + 1.6                        # flat sides of the lower and the upper finial
 
 
 def _pin_seat(step: float) -> tuple[list[Solid], list[Solid]]:
-    """The lower finial, fixed under the last knuckle, and the room in it for the pin's lugs, which goes on into the
-    finial's dome. The bore drains it."""
+    """The lower finial, fixed under the last knuckle, and the room in it for the pin's lugs. The bore
+    drains it; it ends close under the worn pin, or the pin would shut a hollow off."""
     over = np.column_stack([np.diag([1.0, -1, -1]), (0, 0, FOOT_Y)])
     cap = [m.transform(over) for m in _finial(step, 'lower finial')]
     neck = cylinder(NECK_R, FOOT_Y - 0.5, -ENDS + 0.3, step, 'lower neck')
     room = cylinder(KEY_R, FOOT_Y - WALL - 0.1, CHAMBER[0], step, 'lug chamber')
-    dome = _finial_dome().inside(FOOT_WALL, 'lower finial') ^ cylinder(FINIAL_R, WALL, FINIAL_H, step, 'finial room')
-    return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room), HINGE.place(dome.transform(over))]
+    return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room)]
 
 
 def _lugs(z: float, step: float) -> Solid:
