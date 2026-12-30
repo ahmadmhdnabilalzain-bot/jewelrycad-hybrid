@@ -6,7 +6,7 @@
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
   "RISKY: 1 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.47 mm: the designer gauges allow it, the factory may refuse it",
   "narrow gap: 0.9 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.31 mm: it may fill in the casting",
-  "standard: not said, reading.yaml: element 2 (filigree.scroll): 'filigree.scroll' is no part of the vocabulary; nearest: gallery.filigree_scroll, filigree, motif.scroll, profile.court. If the vocabulary really has no name for it, write `not in the vocabulary` and say it in `words`."
+  "standard: ABOVE  back_polish_um 3.34 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
  ],
  "grams": 1.214,
  "findings": [],
@@ -374,7 +374,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "8c4c7d251b62",
+ "rules": "5328d77813f7",
  "weight": {
   "cast_g": 1.214,
   "stones_g": 0.003,
@@ -400,7 +400,8 @@
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "RISKY: 1 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.47 mm: the designer gauges allow it, the factory may refuse it",
    "narrow gap: 0.9 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.26 mm: it may fill in the casting",
-   "standard: not said, reading.yaml: element 2 (filigree.scroll): 'filigree.scroll' is no part of the vocabulary; nearest: gallery.filigree_scroll, filigree, motif.scroll, profile.court. If the vocabulary really has no name for it, write `not in the vocabulary` and say it in `words`."
+   "standard: ABOVE  polish_um 3.18 (designers 0.05 GLBR-0031.stl to 2.83 reserved-08): ripple of the surface away from edges, um. Do: smooth the surfaces",
+   "standard: ABOVE  back_polish_um 3.73 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
   ],
   "grams": 1.02,
   "findings": [],
@@ -767,7 +768,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "8c4c7d251b62",
+  "rules": "5328d77813f7",
   "weight": {
    "cast_g": 1.02,
    "stones_g": 0.003,
@@ -801,8 +802,8 @@
  "stamp": {
   "round": 7,
   "first_signed": "2026-12-23T17:58:09+00:00",
-  "signed": "2026-12-30T21:49:13+00:00",
-  "minutes": 10311.1,
-  "sign_minutes": 4.5
+  "signed": "2026-12-30T22:49:50+00:00",
+  "minutes": 10371.7,
+  "sign_minutes": 7.0
  }
 }

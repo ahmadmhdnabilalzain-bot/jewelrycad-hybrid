@@ -6,7 +6,7 @@ writing: no
 elements:
   - {name: head.bezel, count: 1, technique: plain, role: main, stones: 1, made_of: solid, relief: 1.0,
      lies: 'a plain round tube on the band, its rim smooth and closed, standing about 1.1 mm over the band'}
-  - {name: filigree.scroll, count: 5, technique: plain, role: main, made_of: wire, relief: 0.6,
+  - {name: motif.scroll, count: 5, technique: plain, role: main, made_of: wire, relief: 0.6,
      lies: 'all to one side of the band: one from the collet round to the band, two in the middle, one outermost at the
        back, one finer one lying down on the band at the far shoulder'}
   - {name: shank.plain, count: 1, technique: plain, role: main, made_of: solid, relief: 0.4,
