@@ -371,7 +371,7 @@ parts:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Measure size'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
       - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.{karat}'
-    skills: [agent/skills/network_surface.md, agent/skills/shanks.md, agent/skills/free_shank.md]
+    skills: [agent/skills/shanks.md, agent/skills/free_shank.md, agent/skills/network_surface.md]
     tools: ['engine/bench/surface.py', 'engine/bench/rail.py', 'engine/cad/shanks.py', 'engine/bench/hollow.py']
   - match: [shank.split, shank.bypass, shank.crossover]        # a band traced by its two edges
     stage: 1
