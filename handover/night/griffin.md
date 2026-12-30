@@ -3,15 +3,15 @@
 Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run line, measures, guesses). Pictures: `analysis/night/griffin/`.
 
 ## State
-- All seven regions of the old judges' list are built again, by another way (below). **Not judged.** Fine work: one trial. Metal: planned. `locks.finish` and the castable sign-off NOT run.
-- For the judges: `sheet_{front,right,left,back}.jpg` (3200 px, photo and ours, same camera). Photo / before (`eba9245`) / after: `before_after_*.jpg`.
+- Two judges said MEND FIRST on `c03035a` and gave ten points. **All ten are worked through; the new sheets are not judged yet.** My own look: every point better, the rest under "Weak".
+- For the judges: `sheet_{front,right,left,back}.jpg` (3200 px). Photo / judged state / now: `before_after_*.jpg`, enlarged in `ten_points_near.jpg`.
   Our light is one fixed light, not the museum's; the ear bowls look too dark in the front view for that reason (README).
+- Not done: fine work (one trial), metal (planned), `locks.finish`, castable sign-off.
 
 ## Numbers (built with .07 mm cells)
-- `engine/test_bench_brief` 38 of 38, `test_knowledge_pages`, `test_knowledge_agrees`, `test_image_sources` pass.
-- Head and bar: one closed body each, no air shut in. 26.0 x 19.8 x 18.6 mm (museum 25.4 x 20.6 x 19.1; why the depth stays: README). 749 mm3, about 14.5 g in fine gold.
-- Wall as the gold has it, 5 / 50 / 95 %: .30 / .56 / 1.36 mm; at the neck .26 / .34 / .54. The gold's own rim is .2 to .35. Too thin to cast: see the metal plan.
-- Outline miss, 95 %: front .23, right .26, left .31, back .45 mm. **A little worse than before** (.18, .23, .27, .43): the old clay was eased onto the outlines last, and that melted its forms. The limit set for the front (.24) holds.
+- Head and bar: one closed body each, 26.0 x 19.8 x 18.5 mm (museum 25.4 x 20.6 x 19.1; why the depth stays: README). 741 mm3, about 14.3 g in fine gold.
+- Wall as the gold has it, 5 / 50 / 95 %: .30 / .56 / 1.30 mm; at the neck .24 / .34 / .54. Too thin to cast: see the metal plan.
+- Outline miss, 95 %: front .23, right .21, left .29, back .46 mm (judged: .23, .26, .31, .45). The front's limit is .24.
 
 ## What was learned (method page: `agent/skills/animal_heads.md`, "A head sculpted after sharp photos")
 One calm ground, every form measured from it once, nothing smoothed after. The way goes by the form: drawn relief for what is seen square on, a body per lock, bowls carved along the sight line, ruled planes for crest and beak. The outline miss goes back into the ground, not into the finished skin.
@@ -21,10 +21,10 @@ One calm ground, every form measured from it once, nothing smoothed after. The w
 - Ears and crest are eased broadly (2.2 mm): 1.1 mm fitted the sides .01 to .02 mm better but swelled the ear corners into beads.
 
 ## Weak
-Ear corners rounder than the gold's three small planes; wrinkles under the right ear's root; shield grooves run out early; ruff on the photo's left a little narrow; the ten tips under the chin are set by eye.
+Back outline; shield's far grooves run out early; a trace of an arc on the beak above the lip; the ledge under the left eye a little hard from the front; the brows' faces end softly; chin tips set by eye (README).
 
 ## Traps
-- After a change in `ears.py` or `crest.py` delete `parts_*.npz` in the work folder; after one that carries an outline run `sculpt.py W ease` again.
+- After a change in `ears.py` or `tent.py` delete `parts_*.npz` in the work folder; after one that carries an outline run `sculpt.py W ease` again.
 - A crease broken from cell to cell leaves stairs; a finer grid keeps them.
 - Lowering brows by script also took the lids along once: look at the sockets after every change there.
 - Look from below and behind as well: a side view does not show the chin tips.
@@ -45,8 +45,5 @@ Ear corners rounder than the gold's three small planes; wrinkles under the right
 - They must be cut on cells of .035: at .07 a stroke is three cells wide. The whole head at .035 will not fit in memory at once, so patches must be cut and joined: not written.
 - The rim's marks take up to .15 from an ear edge that is already the thinnest place.
 
-## The lead's own remarks, waiting for the judges' list
-Brow arches and sockets rounder than the gold's hammered planes; crest's front plane edge too hard; back outline (.45). The back camera is the weakest (its left-out marks miss by .35 mm, README), and following it harder cost the front before: watch the front's .24.
-
 ## Next
-1. Two fresh judges on the four sheets. 2. Mend what they name, one form at a time. 3. Detail: hatching on crest and ears, rim notches. 4. Metal: `locks.finish` (branch `claude/master-b-sculpting-surface`), neck wall, castable sign-off.
+1. The same two judges, point by point GONE or STILL THERE; twice STILL THERE means another way for that form. 2. Detail: hatching on crest and ears, rim notches. 3. Metal: `locks.finish` (branch `claude/master-b-sculpting-surface`), neck wall, castable sign-off; its table above was made on the judged state, measure again.

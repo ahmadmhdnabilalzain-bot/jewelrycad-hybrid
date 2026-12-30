@@ -25,7 +25,7 @@ def lips_on(f, lo, h):
     """Groove and band laid on the closed skin."""
     i, o, u, _ = courses(); i, o, u = along(i, 600, True), along(o, 600, True), along(u, 400); f = carry(carry(carry(f, lo, h, o), lo, h, u), lo, h, u, .8); g = o[cKDTree(o).query(u)[1]]; g = nd.gaussian_filter1d(g, 4, axis=0, mode='nearest')
     P, N = sheet([o, i], 1., True); out = np.sign((N*unit(P-np.array([-3., -5., 0.]))).sum()); P, N = sheet([o, i], out, True, bulge=[.04]); f = lay(f, lo, h, P, N, .25)
-    P, N = sheet([u, g], 1.); out = np.sign((N*unit(P-np.array([-3., -5., 0.]))).sum()); side = N[:, len(N[0])//2]*out; e = np.clip(np.minimum(np.arange(400), np.arange(400)[::-1])/45, 0, 1)[:, None]; tip = np.exp(-((u[:, 2:]+1.1)/.9)**2); low = u*.35+g*.65-side*FINE*(1-.35*tip); P, N = sheet([u, low, g], out); return lay(f, lo, h, P, N, .12, hold=(e*e*(3-2*e))[:, 0])
+    P, N = sheet([u, g], 1.); out = np.sign((N*unit(P-np.array([-3., -5., 0.]))).sum()); side = N[:, len(N[0])//2]*out; e = np.clip(np.minimum(np.arange(400), np.arange(400)[::-1])/45, 0, 1)[:, None]; tip = np.exp(-((u[:, 2:]+1.1)/.9)**2); low = u*.35+g*.65-side*FINE*(1-.35*tip); P, N = sheet([u, low, g], out); return lay(f, lo, h, P, N, .12, .6, hold=(e*e*(3-2*e))[:, 0])      # reach .6: the groove's wall leans, and at 1.2 its slab came out of the beak again .8 mm off as a thin line
 def opening(X, cone, smin, smax):
     """What is taken away between the lips (negative inside), the slope from the lower lip and the corners inward, and the hole that goes through."""
     p, *_ = courses(); q = along(p, 600, True); px = C['F'].project(q)[0]; loop = cone(X, 'F', [tuple(a) for a in px[::4]]); k = np.arange(600)/600*len(p); low = px[(k > 7.6) & (k < 23.4)][::4]

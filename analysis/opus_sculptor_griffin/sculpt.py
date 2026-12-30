@@ -39,7 +39,7 @@ def whole(F, Q, h, e=None):
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     for p, r in ROOTS:      # the pinch where an ear's rim meets the neck, evened there and nowhere else
         c = np.round((np.array(p)-LO)/h).astype(int); w = int(2./h); b = tuple(slice(max(k-w, 0), min(k+w, m)) for k, m in zip(c, f.shape)); d = np.sqrt(sum(q**2 for q in np.meshgrid(*[LO[i]+np.arange(b[i].start, b[i].stop)*h-p[i] for i in range(3)], indexing='ij'))); t = np.clip((r-d)/(.6*r), 0, 1); t = t*t*(3-2*t); f[b] = f[b]*(1-t)+nd.gaussian_filter(f[b], .4/h)*t
-    return Field(f, h, LO)
+    return Field(nd.gaussian_filter(f, .04/h), h, LO)      # what is finer than the cells: ripples along steep walls. An edge keeps a radius of about .04 mm
 if __name__ == '__main__':
     D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step
     Q = parts(D, h)

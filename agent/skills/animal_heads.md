@@ -53,6 +53,12 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
 5. **After each form look at all views**, also from below and behind: a row of tips under the chin was lost once this way
    and no side view showed it.
 6. Two rounds without progress: change the way in the table, not the numbers.
+7. **What made a strap, a crest and a hollow read** (photo, judged state, after: `analysis/night/griffin/ten_points_near.jpg`):
+   - A strap that crosses two patches must be the very same line in space in both (trace it once, name its photo); two tracings break it.
+   - Two traced lines must not cross inside one patch: the crossing makes a thorn. Let one end where the other begins.
+   - Two faces that meet in a valley: ONE line for the valley, plus a soft line at half the width of each face. A taut skin alone sags.
+   - A crest is one taut surface between its traced edges, not a stack of boxes; it must fade out before its own grid ends, or a step stays on the neck.
+   - Locks need samples much closer than the grid (0.008 mm at cells of 0.07): at 0.05 each lock carried ripples.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth
