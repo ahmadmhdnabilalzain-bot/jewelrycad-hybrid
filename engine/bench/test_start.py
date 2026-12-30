@@ -21,7 +21,7 @@ from scipy import ndimage as ndi
 from skimage.measure import find_contours
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import camera, fit_photo, start  # noqa: E402
+from bench import camera, fit_photo, start, stones_on_photo  # noqa: E402
 from bench.bail import check_bail  # noqa: E402
 
 
@@ -561,6 +561,134 @@ def test_marked_stones_are_checked_against_the_marked_beads():
     said = start.beads_of(stones, beads)
     assert said == '2 stones and 5 beads marked; fewer than 3 beads round the stone at [200, 100]: a bead taken for a stone, or a bead not marked'
     assert start.beads_of(stones[:1], beads) == '1 stones and 5 beads marked, 3 or more beads round each'
+
+
+def test_stones_the_finder_reads_too_small_to_set_are_not_placed_and_are_asked_to_be_marked():
+    parts = [{'name': 'cluster', 'shape': 'stones', 'args': {'stones': [[10, 10, 20], [40, 10, 22], [70, 10, 40]]}, 'found': True},
+             {'name': 'marked', 'shape': 'stones', 'args': {'stones': [[10, 90, 20]]}},
+             {'name': 'row', 'shape': 'stones', 'args': {'stones': [[10, 50, 40], [60, 50, 42]]}, 'found': True}]
+    start.doubt_the_finder(parts, px_per_mm=40.0)                                  # 0.55 mm; marked stands; 1.0 mm
+    assert parts[0]['args']['stones'] == [] and parts[0]['read'].startswith('doubtful, mark by hand'), parts[0]
+    assert 'beads' in parts[0]['read'] and len(parts[1]['args']['stones']) == 1 and len(parts[2]['args']['stones']) == 2
+
+
+def test_start_seats_nothing_from_a_doubtful_reading():
+    found = stones_on_photo.find_stones
+    stones_on_photo.find_stones = lambda photo, points: SimpleNamespace(pixels=[(280, 190), (300, 190), (320, 190)], seen_px=[8, 8, 8], why='x', doubt='', ask='')
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+            ring = [[300 + 175 * np.cos(a), 400 + 175 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 40)]
+            (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+                {'name': 'band', 'shape': 'wire', 'points': np.round(ring, 1).tolist(), 'width_px': 50},
+                {'name': 'gems', 'shape': 'stones', 'points': [[260, 170], [340, 170], [340, 210], [260, 210]]}]}))
+            start.start(folder)
+            said = (folder / 'start.md').read_text()
+            assert 'doubtful, mark by hand' in said and 'start.seated(' not in (folder / 'build.py').read_text(), said
+    finally:
+        stones_on_photo.find_stones = found
+
+
+def test_a_draft_claims_no_stone_count_of_the_photo():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        start.start(folder)
+        assert run_build(folder).photo_stones is None                       # nobody counted: not "none seen"
+        assert 'photo_stones' in (folder / 'start.md').read_text()
+
+
+def test_a_rings_head_stands_where_its_girdle_was_traced_and_reaches_the_band():
+    tilt = Rotation.from_euler('xy', (55, 20), degrees=True).as_matrix()
+    cam = camera.Camera(tilt, 250.0, 250.0 * 40, 750.0, 750.0, 1500, 1500)
+    lean, rho, r_top = 0.15, 12.5, 10.0
+    n = np.array([np.sin(lean), 0.0, np.cos(lean)])
+    across = np.array([0.0, 1.0, 0.0])
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    girdle = rho * n + 3.0 * (np.outer(np.cos(a), across) + np.outer(np.sin(a), np.cross(n, across)))
+    element = dict(name='head', shape='head', points=cam.project(girdle)[0].tolist(), claws=4)
+    metal, stones = start.ring_head(element, cam, r_top)
+    assert len(stones) == 1
+    assert np.linalg.norm(np.array(stones[0].position) - rho * n) < 0.15
+    assert abs(float(np.atleast_1d(stones[0].size_mm)[0]) / 6.0 - 1) < 0.02
+    reach = metal.vertices @ n
+    assert reach.min() < r_top and reach.max() > rho                     # the basket sinks into the band, the claws pass
+
+
+def test_a_ring_with_a_head_builds_its_stone_and_one_body():
+    import test_camera
+    bore, width, thick, dist = 17.0, 2.6, 1.6, 250
+    mask, true, foot, top = test_camera.drawn_band(bore, width, thick, 0.0, dist)
+    r_top = bore / 2 + thick
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    girdle = true.project(np.stack([3.0 * np.cos(a), 3.0 * np.sin(a), np.full_like(a, r_top + 2.0)], 1))[0]
+    pts = np.concatenate([girdle, true.project(np.stack([1.5 * np.cos(a), 1.5 * np.sin(a), np.full_like(a, r_top - .3)], 1))[0]])
+    im = Image.fromarray(np.where(mask, 255, 0).astype(np.uint8))
+    ImageDraw.Draw(im).polygon([tuple(q) for q in pts[ConvexHull(pts).vertices]], fill=255)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        photo = Image.new('RGBA', im.size, (210, 170, 80, 255))
+        photo.putalpha(im)
+        photo.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'inner_diameter_mm': bore}))
+        box = [*(pts.min(0) - 8).tolist(), *(pts.max(0) + 8).tolist()]
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({
+            'camera': {'ring': {'head_foot': foot.tolist(), 'head_top': top.tolist(), 'ignore': [box], 'thickness_mm': thick}},
+            'elements': [{'name': 'band', 'shape': 'hoop'},
+                         {'name': 'head', 'shape': 'head', 'points': girdle.tolist(), 'claws': 4}]}))
+        start.start(folder)
+        piece = run_build(folder)
+        assert len(piece.stones) == 1 and piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        assert abs(float(np.atleast_1d(piece.stones[0].size_mm)[0]) / 6.0 - 1) < 0.04
+        assert 'ring head' in (folder / 'start.md').read_text()
+
+
+def test_a_traced_bezel_is_drafted_as_a_bezel_that_reaches_the_band_and_the_post():
+    from bench import pair
+    cam = camera.Camera(Rotation.from_euler('x', 55, degrees=True).as_matrix(), 250.0, 250.0 * 40, 750.0, 750.0, 1500, 1500)
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    ring = lambda z: cam.project(np.stack([3.0 * np.cos(a), 3.0 * np.sin(a), np.full_like(a, z)], 1))[0].tolist()   # noqa: E731
+    element = dict(name='head', shape='head', points=ring(14.0), setting='bezel')
+    metal, stones = start.ring_head(element, cam, 10.0)
+    assert len(stones) == 1 and metal.is_watertight and metal.vertices[:, 2].min() < 10.0
+    assert np.abs(metal.vertices[:, 2] - stones[0].position[2]).min() < .2                 # a wall at the girdle,
+    ang = np.degrees(np.arctan2(metal.vertices[:, 1], metal.vertices[:, 0]))
+    top = metal.vertices[:, 2] > metal.vertices[:, 2].max() - .2
+    assert (np.histogram(ang[top], bins=12, range=(-180, 180))[0] > 0).all()                # all round: not claws
+    flat = camera.facing((900, 900), .03, (450, 450))
+    t = np.stack([450 + 100 * np.cos(a), 450 + 100 * np.sin(a)], 1).tolist()
+    made, its = pair._head(dict(name='head', shape='head', points=t, setting='bezel'), flat, .03)
+    assert len(its) == 1 and made.is_watertight
+    try:
+        start.ring_head(dict(element, setting='tension'), cam, 10.0)
+    except ValueError as e:
+        assert 'claws' in str(e) and 'bezel' in str(e)
+    else:
+        raise AssertionError('took a setting it has no head for')
+
+
+def test_a_drafted_band_leaves_its_sizes_to_the_builder_inside_the_range_the_view_allows():
+    band = [{'name': 'band', 'shape': 'hoop', 'args': {}}]
+    said = lambda **k: '\n'.join(start.unfinished(band, 'the camera', band=dict(width=2.2, thick=1.2, given=False) | k))   # noqa: E731
+    mid = said(angle=55)
+    assert 'DECIDE' in mid and 'customer' not in mid.split('DECIDE')[1].split('\n')[0].replace('not a question to the customer', '')
+    assert 'thickness chosen, not read' in mid and '1.0 mm' in mid
+    assert '1.00 to 1.52' in mid and '2.00 to 2.44' in mid                           # thickness under its floor is cut off
+    low = said(angle=20)
+    assert '1.18 to 1.29' in low and '2.20 to 2.97' in low                           # looking down the finger
+    assert 'not to be trusted' in said(angle=75)
+    given = said(angle=55, given=True)
+    assert 'DECIDE** the band\'s thickness' not in given and 'thickness 1.20 mm was given' in given and 'DECIDE** the band\'s width' in given
+    assert 'DECIDE' not in '\n'.join(start.unfinished([], 'the camera'))
+
+
+def test_a_second_known_length_on_a_ring_reports_how_far_the_camera_misses_it():
+    cam = camera.Camera(np.eye(3), 1000.0, 1000.0 * 40, 750.0, 750.0, 1500, 1500)          # 40 px per mm at the origin
+    at_head = 1000.0 * 40 / (1000.0 - 10)                                                  # the head stands 10 mm nearer
+    stone = {'from': [700, 700], 'to': [700 + 5 * at_head, 700], 'mm': 5.0}
+    assert '+0.0 %' in start.length_check(cam, 10.0, stone)
+    assert 'do not trust' in start.length_check(cam, 10.0, dict(stone, mm=5.125))           # 2.4 % off: over the 2 % line
+    line = start.length_check(cam, 10.0, dict(stone, mm=5.5))
+    assert '-9.1 %' in line and 'do not trust' in line
 
 
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
