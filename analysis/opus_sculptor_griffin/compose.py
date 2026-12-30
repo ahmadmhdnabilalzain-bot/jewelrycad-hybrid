@@ -46,7 +46,7 @@ def relief(F, D):
 SURE = dict(F=3., R=2., L=2., B=1.)      # where two photos disagree about one place: the front's camera is the surest, the back's the least
 GAP = dict(R=[(3190,1928),(3000,1935),(2800,1965),(2600,2020),(2620,2090),(2900,2065),(3050,2050),(3085,2035),(3040,1960)], L=[(705,1692),(1000,1750),(1400,1860),(1320,1960),(1000,1870),(850,1858),(775,1822)])      # side photos: the gap between the lips; both lips are traced already, the easing must not shave them
 MOST = .4      # mm, the most the skin may be eased
-def true_to_outlines(F, D, turns=3, part='core', wide=1.1):
+def true_to_outlines(F, D, turns=3, part='core', wide=1.1, only=False):
     """The rolls stand over the mass and carry its outline past the photo's: ease the skin back (or out), broadly, where a sight line along an outline cuts in or misses."""
     M = np.load(f'{D}/masks.npz'); O, d, sure = [], [], []
     lips = np.concatenate([along(p, 300, k < 2) for k, p in enumerate(mouth.courses()[:3])])
@@ -61,8 +61,9 @@ def true_to_outlines(F, D, turns=3, part='core', wide=1.1):
         G = Field(f, F.step, F.lo); P = O[:, None]+d[:, None]*T[..., None]; val = G(P.reshape(-1, 3)).reshape(T.shape); val[~((P > LO) & (P < HI)).all(-1)] = 9; k = val.argmin(1); a = np.arange(len(k)); m = val[a, k]; p = P[a, k]; ok = np.abs(m) < 1.2
         print('outlines before turn', i, 'median, 95 %:', np.percentile(np.abs(m[ok]), [50, 95]).round(3))
         ok &= np.abs(m) < .7; at = tuple(np.clip(np.round((p[ok]-LO)/q).astype(int), 0, n-1).T); w, c = np.zeros(n), np.zeros(n); np.add.at(w, at, sure[ok]); np.add.at(c, at, m[ok]*sure[ok])
-        w, c = (nd.gaussian_filter(a, wide/q) for a in (w, c)); free = np.clip((lip-.5)/1.3, 0, 1); tot = np.clip(tot+c/(w+.02)*(free if part is None else 1), -MOST, MOST)      # spread evenly over about 1 mm: a sharper spread leaves pits and steps
+        w, c = (nd.gaussian_filter(a, wide/q) for a in (w, c)); free = np.clip((lip-1.)/1.5 if only else (lip-.5)/1.3, 0, 1); most = .25 if only else MOST; tot = np.clip(tot+c/(w+.02)*(free if part is None else 1), -most, most)      # spread evenly over about 1 mm: a sharper spread leaves pits and steps
         at = np.stack(np.meshgrid(*[np.arange(k)*F.step/q for k in F.f.shape], indexing='ij')); f = F.f-nd.map_coordinates(tot, at, order=1, mode='nearest').astype(np.float32)
+    if only: return Field(tot.astype(np.float32), q, LO)      # the correction alone (mm, on its coarse grid): for the ground, so that thin forms laid on it keep their body
     return Field(f, F.step, F.lo)
 DEEP_EYE = .3      # mm: how far the eye's floor lies under the ring's middle (by eye)
 RING, OUT = .085, dict(R=-.065, L=-.005)      # mm: half the ring's thickness, and how far its middle course lies outside the traced one, so that its outer size is the front photo's

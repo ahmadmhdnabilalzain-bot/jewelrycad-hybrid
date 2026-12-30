@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from core import *
 from places import lines
 from hulls import smin
+from scipy import ndimage as nd
 import mouth, compose
 from ground import true
 from drawn import lay_all
@@ -23,19 +24,25 @@ def parts(D, h):
     return dict(np.load(n))
 def body(D, G):
     G = forms.beak(G); F = lay_all(G, forms.FORMS)
-    for v in 'RL': F = grow(F, G, v, forms.LOCKS[v])
+    for v in forms.LOCKS: F = grow(F, G, v, forms.LOCKS[v])
     return Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo)
-def whole(F, Q, h):
-    f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(Q['crest'], h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
+def eased(f, h, lo, e): return f if e is None else f-nd.map_coordinates(e, np.stack(np.meshgrid(*[(lo[i]-LO[i]+np.arange(k)*h)/.5 for i, k in enumerate(f.shape)], indexing='ij')), order=1, mode='nearest').astype(np.float32)
+def whole(F, Q, h, e=None):
+    """e: the easing of ears and crest (mm on a .5 mm grid), before their hollows are carved."""
+    f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(eased(Q['crest'], h, lo, e), h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
     soft = (.12+.7*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; compose.put(f, at, cr.f, lo, lambda a, b: smin(a, b, soft))
     for s in 'RL':
-        l = Q[f'e{s}_lo']; g = Field(Q[f'e{s}'], h, l); g = carve(g, *forms.EARS[s])
+        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); g = carve(g, *forms.EARS[s])
         soft = (.15+2.2*np.clip((-4.5-(l[0]+np.arange(g.f.shape[0])*h))/3.5, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     return Field(f, h, LO)
 if __name__ == '__main__':
     D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step
-    F = whole(body(D, G), parts(D, h), h); keep(f'{D}/{name}.npz', F); print('sculpted', round(time.time()-t, 1))
+    Q = parts(D, h)
+    n = f'{D}/ease.npz'; E = dict(np.load(n)) if os.path.exists(n) and name != 'ease' else {}
+    if name == 'ease':      # the finished skin against the photos' outlines: the miss goes back into the ground (broadly), then into ears and crest, and every form is laid again.  Once after ground.py, or when a form that carries an outline has changed
+        true = lambda F, w: compose.true_to_outlines(F, D, 3, None, w, only=True).f; E['ground'] = true(whole(body(D, G), Q, h), 2.2); E['solids'] = true(whole(body(D, Field(eased(G.f, h, LO, E['ground']), h, LO)), Q, h), 1.1); np.savez(n, **E); print('eased, most', *(round(float(np.abs(a).max()), 2) for a in E.values()), round(time.time()-t, 1)); sys.exit()
+    F = whole(body(D, Field(eased(G.f, h, LO, E.get('ground')), h, LO)), Q, h, E.get('solids')); keep(f'{D}/{name}.npz', F); print('sculpted', round(time.time()-t, 1))
     if name != 'try':      # closed skin -> hollowed head and bar
         L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}
         head, bar = (compose.largest(b) for b in compose.finish(F.f, L, h, t, eyes=False)); keep(f'{D}/head.npz', head); keep(f'{D}/bar.npz', bar); keep(f'{D}/clay.npz', Field(np.minimum(head.f, bar.f), h, LO)); print('finished', round(time.time()-t, 1))
