@@ -1044,8 +1044,9 @@ def inlay_lines(meta):
             "(3DM layer Inlays)" for r in meta.get('inlays') or ()]
 
 
-def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=()):
-    """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}."""
+def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=(), late=None):
+    """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}.
+    late(stl_path) -> lines: what can only be measured on the written STL; added to the warnings before the spec sheet."""
     meta = dict(meta or {})
     if inlays:
         meta['inlays'] = inlay_table(inlays)
@@ -1084,9 +1085,11 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # the crops are of the cast STL, at true size when no shrink is asked (the spots were measured on it)
     crops = detail_crops(cast, detail['finest'], job_dir / 'previews', rgb=preview_rgb(meta))
     out = {'stl': export_stl(cast, stl),
-           '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays),
-           'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
-           'previews': previews, 'detail_crops': crops}
+           '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays)}
+    if late is not None:
+        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'])]
+    out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
+            'previews': previews, 'detail_crops': crops}
     for x in extra:  # same scale as the metal STL
         out[x] = (printers.export_step if x == 'step' else printers.export_iges)(cast, stl.with_suffix('.' + x))
     mb = Path(out['stl']).stat().st_size / 2**20
