@@ -10,17 +10,24 @@
 - Lead's second round: rg188 feather edge (open cluster wire over a 1 mm stone's girdle) `ced568dc`; `wall.hollow`
   counts a shallow blind hole as a bore `e99782e4`; omega stud, hoop, huggie pass the turn bar `da21bf4f`; box clasp
   core vent, and `gem_fit` compares seat heights on one-wall rings only `e6fda41a`.
+- Third round: step-cut claw tabs lie on the crown (side stones passed on one machine only) and `to_mesh` collapses a
+  2.5 um pinch (C0045) `96b28d6f`; box clasp vent 2.0 mm, proved on the written STL files.
+- Box clasp seats: all cut at one level; the 0.008 mm was the check reading a hinge root beside the wall.
+- Box clasp 4.3-5 mm wide bent its spring 0.6-0.8 % (limit 0.42): `plan()` now lengthens the box (4.3 mm: 9.7 -> 11.3).
+  `joints.box_clasp.closure()` declares it to `bench.closures`; passes on the written box and tongue.
 
 ## Not done / found
-- Waiting on the closures fields in the lead's tip: lever back, omega, box clasp declare `Order.closures`, `pins`,
-  spring state. Judge: a spring leaf free of every wall but its root (slit 0.2+), hinge bores on one line.
+- Line bracelet: written laid out flat, so its clasp is never shut in the file and `Closure` cannot be measured there.
+  It stays undeclared (a remark). The closure's strain uses the V's equivalent leaf from `flex_v`: calculated.
+- Lever back, omega: the fitting is bought and not in the file; no body of ours moves, so nothing to declare.
 - Waiting on castings in the light version: the light hinged bangle does not sign today.
 - A job must declare a bangle's halves (`Piece(castings=...)`), else `bench.split` refuses them: 0.11 mm.
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".
 - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
 - Sculpted hoop closure (`earring.py`) has no sign-off test.
 - Hollow ram: handed to the ram session (saw teeth).
-- `wall.hollow` table: panther, neck10010, rg173, ring008, met446732 not measured (need the real photo).
+- `wall.hollow` table: panther, neck10010, ring008, met446732 not measured (need the real photo). rg154 (cbab8f78)
+  passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
 - Crevices: 5 of 27 gap/rotation cases reach x 0.102 to 0.125 past the test's window.
 
@@ -33,3 +40,10 @@
 
 ## Next
 - Declare the closures once the fields land; then the light bangle.
+
+## Pendant job red on GitHub (2 faces without area)
+- Depends on the CPU. To reproduce GitHub's machines here:
+  `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell NUMBA_CPU_NAME=haswell`.
+- Mended in `export.flip_needles` (two needles back to back). Planted case in `test_export.py`.
+- Open: the same job gives 987,540 faces with AVX-512 and 996,558 without. Which step decides differently is not found.
+
