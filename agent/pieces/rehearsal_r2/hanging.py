@@ -307,12 +307,12 @@ def chain_side(name: str, eye: str, ring_px, middle, turn: float) -> list:
     return [(f"jump_ring_{name}", mesh_of(top)), (f"chain_{name}", trimesh.util.concatenate([mesh_of(q) for q in links]))]
 
 
-def link_rooms() -> list[m3d.Manifold]:
+def link_rooms(room: float = LINK_ROOM) -> list[m3d.Manifold]:
     """The space each chain's last links need beside their cast ring: the shoulder stands close behind the left one."""
     out = []
     for eye, ring_px, middle, turn in (("left", RING_LEFT, CHAIN_LEFT, JR_TURN), ("right", RING_RIGHT, CHAIN_RIGHT, -JR_TURN)):
         end = mm(*ring_px) + [0, (CAST_RING_OD - CAST_RING_WIRE) / 2, 0]
-        out += belcher(upper_ring(eye, turn)[0], middle, end, turn, grow=LINK_ROOM)[-2:]
+        out += belcher(upper_ring(eye, turn)[0], middle, end, turn, grow=room)[-2:]
     return out
 
 

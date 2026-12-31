@@ -33,6 +33,7 @@ import perch
 # 73 mm are ordered over all; the gate measures the castings alone, and they end above the lower pearl (test_bought_parts
 # measures the 73 mm over every part)
 GOLD_MM = round(frame.HEIGHT_MM * (frame.GOLD_LOW_V - frame.TOP_V) / (frame.BOTTOM_V - frame.TOP_V), 1)
+FEATHERS_OFF = 0.3              # mm the feathers stop before the chains' room: a cell beside it left films of 0.02 mm
 CHAIN_MM = 1.0                  # the neck chain the top loop must take (not part of the order; trade's thin chain)
 
 
@@ -53,7 +54,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     low, top, eyes = perch.build(), hanging.build(), body.eye_parts()
     bird = _cast([mount, *low.metal], [], 'bird')
     cam, room = frame.camera(), body.chain_room(hanging.link_rooms())
-    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=[*body.cell_spares(), room])
+    beside = body.chain_room(hanging.link_rooms(hanging.LINK_ROOM + FEATHERS_OFF))
+    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=[*body.cell_spares(), beside])
     bird = body.seat_pearls(_cast([bird], [*low.cuts, seats.manifold_to_trimesh(room)], 'bird with perch cells'))
     if light:
         bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(body.hollow(bird)) - perch.light_bore(), 'light bird'))

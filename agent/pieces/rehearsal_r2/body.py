@@ -321,13 +321,15 @@ def mount() -> tuple[trimesh.Trimesh, object]:
     return forms.solid(work, STEP), work
 
 
+CREASE, CREASE_R = (1.25, -16.52, 0.81), 0.7           # between belly and leg: a cell there left a film of 0.017 mm behind it
 CELL_CLEAR = 0.26                                       # from a pearl to the first cell: a wall of 0.20 mm beside its bed
 
 
 def cell_spares() -> list:
     """Where the skin stays as it is: round the pearl's bed, where a cell's wall would be a web, and in the openings of
-    the two chain rings, where a feather once grew across the chain's way."""
+    the two chain rings, where a feather once grew across the chain's way, and in the crease beside the leg."""
     import manifold3d as m3d
 
     hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
-    return [bed('body', 0.1, CELL_CLEAR), *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]
+    crease = m3d.Manifold.sphere(CREASE_R, ROUND).translate(CREASE)
+    return [bed('body', 0.1, CELL_CLEAR), crease, *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]

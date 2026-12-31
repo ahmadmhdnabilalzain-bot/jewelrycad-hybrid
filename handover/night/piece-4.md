@@ -34,6 +34,10 @@ STATE_PLACEHOLDER
 29. One missing hole under a culet gives two refusals: the plan then writes no casting schedule and `casting.sheet` blames the manifest. Mended the hole; both went.
 30. The chord grade reads the big flat face beside a rounding as the curve's facet, so softly rounded boxes fail (10.4 of 10.0) and no page says why. A finer rounding (5 degrees on the corners too) cures it: 6.2.
 31. `bench/nicks` called two convex 10.9 degree lines on a claw's rounding a pit 0.07 mm deep: wrong word, true flaw. My clean-up had dropped a strip of the rounding on some claws. The coarser build before it passed.
+32. `bench/cutout` reads two big pearls of the parrot as ground (their grey is within 0.1 of the backdrop's), and `break_through` then refuses the true piece: "the photo sees through here" in the middle of a pearl. The check is right, the cut-out is wrong. Signed with a cut-out that keeps them (`rehearsal_r2/cut_photo.py`). `look.outline` and the likeness scores use the same cut-out.
+33. `castability` thickness names other thin places after every small change of a feathered body: 0.017 mm at the belly, then 0.020 and 0.077 at the shoulder, none before midnight. A designer mends one and meets the next 40 minutes later. Wanted: all places under the floor in one list.
+34. `rays.first_hit` takes many minutes for all faces of a 2 million face body: too slow for that list.
+35. `shown_loss` refuses inner walls 0.14 mm thinner, seen through a window; 0.05 passes. So a box link with open windows can save 2 % at most. No page says so to who plans a light version.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
