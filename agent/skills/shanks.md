@@ -34,17 +34,21 @@ Tools: `bench.camera`, `bench.plates`, `bench.wires`, `bench.look`. Worked examp
 6. **Stones on a ribbon**: the pixel is read at girdle height; seat cone 48 degrees so the pavilion does not bite;
    beads placed by rule from the two stones they share, and checked against the photo.
 
-7. **Read the section off the shine BEFORE choosing one.** A flat face shows one even tone between two sharp lines that
-   run side by side along the band. A roll shows light and dark that fade over its side and run out in points. A thin dark
-   line alone proves no edge: a mirror-round wire shows them too. The default is the soft roll, outside and at the finger; a
+7. **Read the section off the lines of light BEFORE choosing one.** Across the band, the lines and the places where a tone
+   fades divide it: an even tone between two sharp lines is a flat face, a tone that fades is a roll. Write each part down as
+   a share of the width or the height: flat outside, outer roll (across and down), flat of the side, second roll in to the
+   finger. rg193 read: roll over 0.22 of the width and 0.38 of the height, a third of the side flat, second roll 0.18 high.
+   A thin dark line alone proves no edge: a mirror-round wire shows them too. The default is a soft roll outside and in; a
    square bar with bevels only where the photo shows hard flat faces.
-8. **Then fit the roll to the silhouette**, upper and lower edge of every arm, a column each 60 to 75 px: a superellipse
-   outside (exponent 2 is an ellipse, more is squarer) and another at the finger. Measured on rg173, a bar with bevels
-   before, `ROLL` 2.3 and `COMFORT` 6 after: section of the outer half flatter than a 2 mm radius 66 % before, 3 % after;
-   the slim arm at the cup 97 to 100 px before, 88 to 91 after, photo 88 to 90, height kept at 0.87 mm. A roll is slimmer in
-   the photo's slanted view than a bar of the same width: try the section before saying that casting forbids the width.
-   A rounder inside (exponent 3) missed the photo's upper edge by 8 px. Space the section's points by its bend: even
-   angles left facets of 6 degrees at the finger (limit 5). Built in `pieces/rg173/build.py`, `section`.
+8. **Build those shares, then check them on the silhouette**, upper and lower edge of every arm, a column each 60 to 75 px.
+   `pieces/rg193/build.py` (`rolled`, `Metal.distance`) builds the shares; on a slim wire with no flat left, a superellipse
+   does (`pieces/rg173/build.py`, `section`: exponent 2.3 outside, 6 at the finger). rg173, a bar with bevels before: outer
+   half flatter than a 2 mm radius 66 % before, 3 % after; slim arm 97 to 100 px before, 88 to 91 after, photo 88 to 90,
+   height kept at 0.87 mm. A roll shows slimmer in a slanted view than a bar of the same width: try the section before saying
+   that casting forbids the width, and widen the band for what the rolls take off the outline.
+9. **Traps of a soft roll.** The finger hole belongs to the form: cut afterwards, its shallow edge against the roll leaves a
+   frayed seam. Space the points of a section by its bend: even angles left facets of 6 degrees at the finger (limit 5).
+   `facets.thin` at 0.0004 passed rg193's standard ring and had the light one refused (5.16 degrees); 0.0002 gave 4.73.
 
 Mistakes already made: `fit_ring` accepted a split band (overlap 0.58-0.79, wrong); camera numbers typed from memory
 instead of copied from the fit; stone centres handed to `export.Stone` as girdle bottom (it takes the girdle middle);
