@@ -92,7 +92,7 @@ def _set_form(piece: Piece, metal):
 def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tuple = ()) -> dict:
     """corrections: the reading's (bench.corrections): told on the spec sheet, their places not compared with the photo,
     and their boxes held to their bounds."""
-    widened = any(e.widened for e in elements or ())
+    widened = any(e.get('widened') if isinstance(e, dict) else e.widened for e in elements or ())
     if corrections and photo is not None:                # only what the bounds allow is left out of the comparison
         try:
             shown = ~break_through.read(photo).clear

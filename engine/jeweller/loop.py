@@ -287,6 +287,9 @@ def new_job(folder, photo, order: dict) -> Path:
     that, the job starts with the whole photo and the agent traces the piece (the `cut` tool): a background declines nothing."""
     folder = Path(folder)
     (folder / 'bench').mkdir(parents=True, exist_ok=True)
+    was = folder / 'order.json'
+    if was.exists() and json.loads(was.read_text(encoding='utf-8')) != json.loads(json.dumps(order)):
+        raise ValueError(f'{folder} holds a job for another order: give a new folder (a change round is a new job)')
     target = folder / 'photo.png'
     if not target.exists():
         with preprocess.open_photo(photo) as im:

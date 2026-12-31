@@ -297,6 +297,19 @@ def test_one_answer_that_never_ends_is_stopped_and_asked_for_once_more():
         model.ANSWER_S = real
 
 
+def test_a_folder_that_holds_another_order_is_refused():
+    """JB-04 again: the same folder reordered in white gave back the delivered yellow piece, without a word."""
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert loop.new_job(j.folder, Path(d) / 'sent.jpg', dict(RING)) == j.folder      # the same order goes on
+        try:
+            loop.new_job(j.folder, Path(d) / 'sent.jpg', dict(RING, colour='white'))
+        except ValueError as e:
+            assert 'another order' in str(e), e
+        else:
+            raise AssertionError('another order was laid on a worked folder')
+
+
 def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
@@ -1744,6 +1757,12 @@ PARTS = {
     ),
     'e': (
         'test_a_reader_asked_again_is_counted_when_its_second_answer_is_good',
+    ),
+    'f': (
+        'test_the_records_name_the_models_that_answered_not_the_one_asked',
+        'test_the_hand_over_answers_every_wish_of_the_customer_by_name',
+        'test_an_element_the_finished_file_does_not_hold_refuses_the_piece',
+        'test_an_open_remark_is_closed_only_by_a_closing_judge_on_a_changed_build',
     ),
     'c': (
         'test_a_hand_over_owes_both_weights_and_signs_for_every_file',

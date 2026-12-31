@@ -53,7 +53,7 @@ def test_a_piece_with_writing_and_no_text_carries_the_question_and_one_without_d
     for writing, text, asked in cases:
         piece = replace(plain, order=replace(plain.order, ordered_text=text))
         with tempfile.TemporaryDirectory() as out, contextlib.suppress(handover.Refused):
-            handover.Handover._standard(job, piece, _read(writing=writing), Path(out), 'digest')
+            handover.Handover._standard(job, piece, _read(writing=writing), Path(out), 'the build')
         assert any('ask the customer' in r for r in said['remarks']) == asked, (writing, text, said['remarks'])
 
 

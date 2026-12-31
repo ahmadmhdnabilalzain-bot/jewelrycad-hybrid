@@ -12,25 +12,30 @@ its tests `engine/bench/test_corrections.py`, the test pictures and their key `a
 - `web/lib/jobs.ts` (`publicBuild`) passes unknown result fields on, so by its code `corrections` reaches the browser.
   No component shows it. Not tried in a running app.
 
-## What the order page must later show and ask (`web/` was not touched)
+## Requirement for the order chat and page (`web/` was not touched): ask before paying
 
-1. On the review step, above "approve" and before the Pay button: the heading "We changed something from your picture"
-   and each sentence of `corrections`, as written. Show nothing when the list is empty. Do not say or guess that the
-   picture was made by AI.
-2. A tick the customer must set ("I have read the changes") before approve. Without it the change is told only in name.
-3. A sentence with a question needs an answer before approve: "Yes, make it as proposed" or "No", with a text box.
-   "No" or free text goes into the existing change request, which rebuilds; lettering is always such a question.
-4. The same list again on the pay step, under the price, and in the mail that offers the files.
-5. Keep the answers with the order, so the workshop sees what the customer agreed to.
+The founder's order is chat, then payment, then the build, and there are no refunds. So impossible details are found at the
+**reading** and asked in that chat, never on a finished delivery.
 
-A fault too wide to mend on our own arrives here as a question too. The app cannot ask a customer a non-photo question
-before building (`web/lib/engineReports.ts`: `needs_attention` is for photos only), so it travels with the finished
-delivery.
+1. The reading step writes `ask_before_paying.json` in the job folder, with nothing built: a list of
+   `{text, question, proposal}` (`bench.reading.ask_before_paying`): one per declared correction, then every other open
+   question of the reading (`text` and `proposal` empty).
+2. The chat shows every entry before the Pay button: `text`, the proposal, `question`. Each needs a yes, or a no with words.
+   A no or free text goes back to the reading. Do not say or guess that the picture was made by AI.
+3. Keep the answers with the order, so the workshop sees what the customer agreed to.
+4. Not built: the service that runs the reading before payment and carries these to the chat. Today the engine writes the
+   file; nothing reads it.
 
 ## Not done and weak
 
 - The words added for the judges about declared parts are not calibrated.
-- The test pictures are plain renders of simple shapes, not photos. Round 2 (48 renders, `key2.md`) has not been read yet.
+- The test pictures are plain renders of simple shapes, not photos.
+- Blind readings (a fresh reader with the guide only; scored against keys written first): round 1, 6 of 6 planted found,
+  0 false alarms on 20; both doubtful Google pictures passed without a question. Round 2 (`key2.md`), 22 of 24 planted
+  found (missed: a stray wire through a band, a band ending short of the head), 1 false alarm on 24 (a heavy round link
+  read as a clasp), 1 of the 22 found for the wrong reason. The guide was changed after round 2 and not read again.
+- For a third round: pictures like photos; the round 2 renders have black patches on the bangle catches and links that run
+  into the clasp box.
 - Round 2 plants no "post without a nut" or "screw half on": both are normal states in a real photo (the back is sold
   apart or not done up), so they are not faults.
 
@@ -46,5 +51,7 @@ delivery.
 - Each box at most a tenth of the piece, all together a fifth, at most 8 rows.
 - Inside a box, 75 % of the photo's piece and of the build must lie within a fifth of the box's short side of the other
   (`corrections.NEAR`, `NEAR_SHARE`).
-- A small undeclared difference (under the outline floor, no hole or opening) still rests on the judge alone.
+- A small undeclared difference outside the boxes (under the outline floor, no hole or opening) still rests on the judge.
+- Inside a box, a see-through opening or hole is left out wherever it lies in the box, not only at the mended element.
+- 80 % of the mended element must lie in its boxes; differences under 10 px are taken for drawing edges.
 - Boxes are in the pixels of `photo.png`.

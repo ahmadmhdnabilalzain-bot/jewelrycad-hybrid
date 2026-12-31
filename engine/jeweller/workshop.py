@@ -39,6 +39,7 @@ CLOSED = ('BLIND_HOLDOUT', 'holdout')
 MAX_TEXT = 24_000                      # characters of one answer
 BENCH_TOOL = re.compile(r'bench\.[a-z_]+')
 # they read analysis/, which the walls hide from scripts; the agent's own tool gives the same
+ASK_FILE = 'ask_before_paying.json'
 BEHIND_WALLS = {'bench.know': 'ask', 'bench.brief': 'brief', 'bench.finished': 'ask',
                 **dict.fromkeys(('preprocess.py', 'engine/preprocess.py', 'engine/bench/cutout.py', 'bench.cutout'), 'cut')}
 LOOK_PX = 1568                         # the longest side the model sees without being scaled down
@@ -291,6 +292,7 @@ class Workshop:
         try:
             read = reading.load(p)
             said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
+            decided = brief.reading_page(read, self.hide)
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
         for path in re.findall(r'^- \(not quoted, read there\) (.+?): ', said, re.M):     # pushed out of a full brief
@@ -302,7 +304,9 @@ class Workshop:
                 continue                                     # what the agent cannot open cannot be asked of it
             pages = [*pages, path] if path not in pages else pages
         self._record('brief', reading_sha256=_sha256(p), pages=pages)
-        return self._unnamed(said)
+        # what the chat before payment must ask, from the reading alone (bench.reading): beside the agent's folder
+        (self.folder.parent / ASK_FILE).write_text(json.dumps(reading.ask_before_paying(read), indent=1), encoding='utf-8')
+        return self._unnamed(f'{said}\n{decided}' if decided else said)
 
     def _knows(self, path='reading.yaml'):
         p = self._mine(path)

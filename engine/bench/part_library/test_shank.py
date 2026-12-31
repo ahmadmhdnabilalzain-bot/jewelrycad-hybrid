@@ -44,8 +44,8 @@ def refused(words: str, make, *args, **kw):
     raise AssertionError(f'accepted {args} {kw}')
 
 
-def test_shanks_over_the_range_cast_and_keep_the_finger():
-    for kw in CASES:
+def cast_and_keep_the_finger(cases):
+    for kw in cases:
         metal = shank.lattice(**kw)
         assert metal.is_watertight and len(metal.split()) == 1
         rep, _ = castability.analyse(metal.triangles, kind='ring', karat=18, scale=1.0)
@@ -60,6 +60,10 @@ def test_shanks_over_the_range_cast_and_keep_the_finger():
         low = [p for p in back.discrete if p[:, 2].mean() < 0]
         span = np.concatenate(low)[:, 1]
         assert len(low) == 1 and np.ptp(span) > kw['width'] - .25, len(low)
+
+
+def test_shanks_over_the_range_cast_and_keep_the_finger():
+    cast_and_keep_the_finger(CASES[:2] + CASES[3:])          # CASES[2], the widest: test_shank_wide.py, for the CI shards
 
 
 def openings(metal, r: float, px: float = .03) -> tuple[np.ndarray, np.ndarray]:

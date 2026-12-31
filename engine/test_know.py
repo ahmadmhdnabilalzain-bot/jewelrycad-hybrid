@@ -115,6 +115,21 @@ def test_a_map_gives_its_rows_and_a_row_is_read_by_name():
     assert row.startswith('solitaire_claw_count\n[rule] ') and 'source: knowledge/decisions/solitaire.yaml:' in row
 
 
+def test_the_reading_page_has_every_decided_place_of_its_kinds_and_stays_readable():
+    every = list(know.maps())
+    for names in [[n] for n in every] + [['pave_eternity', 'bezel'], every]:
+        page = know.reading_page(names, limit=6000 if len(names) < 3 else 100_000)
+        for name in names:
+            for place in know.maps()[name]['places']:
+                assert f'### {place["decision"]}' in page, (name, place['decision'])
+                assert all(f'[{k}]' in page for k in place['rows'] if place['state'] != 'open'), place
+        assert len(page.split()) <= (6000 if len(names) < 3 else 100_000), names
+    short = know.reading_page(every, limit=6000)            # far too much for one page: cut answers, not places
+    assert 'long answers cut' in short and short.count('### ') == sum(len(m['places']) for m in know.maps().values())
+    assert len(short.split()) < len(know.reading_page(every, limit=100_000).split())
+    assert '[solitaire_claw_count]' not in know.reading_page(['solitaire'], lambda said: 'solitaire_claw_count' in said)
+
+
 def test_a_question_the_words_miss_gets_the_nearest_rows_marked_not_sure():
     question = 'Can the client sleep and garden in a rubover ring?'
     assert know.maps_asked(question) == ['bezel'] and not know.answers(question, know.ask(question))

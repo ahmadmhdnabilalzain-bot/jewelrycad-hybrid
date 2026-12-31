@@ -7,6 +7,8 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
+from dataclasses import replace
+
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
@@ -30,7 +32,7 @@ CLASP = {'part': 'clasp', 'element': 'clasp', 'shows': 'a closed ring where the 
 
 def given(*rows, **more) -> dict:
     return {'kind': 'bracelet.tennis', 'worn': 'on a wrist', 'metal': '18k yellow', 'size': 'not given',
-            'elements': [{'name': 'not in the vocabulary', 'words': 'clasp', 'count': 1, 'technique': 'plain', 'role': 'main'}],
+            'elements': [{'name': 'not in the vocabulary', 'words': 'clasp', 'count': 1, 'technique': 'plain', 'role': 'minor'}],
             'corrections': list(rows), **more}
 
 
@@ -79,6 +81,31 @@ def test_stones_the_band_a_pair_and_writing_are_only_ever_asked_and_never_excuse
         refused(CLASP | {'part': part}, 'asked: yes')
         rows = read(CLASP | {'part': part, 'asked': True, 'question': 'As proposed?'})
         assert corrections.excused(rows, (600, 600), (600, 600)) is None, part
+
+
+def test_the_main_form_stones_and_writing_are_never_declared_whatever_the_part_is_called():
+    for element in ({'role': 'main'}, {'stones': 3}, {'words': 'maker\'s mark'}, {'words': 'engraved lettering'}):
+        data = given(CLASP | {'part': 'other'})
+        data['elements'][0] |= element
+        data['corrections'][0]['element'] = data['elements'][0]['words']
+        try:
+            reading.parse(data, 'r.yaml')
+        except reading.ReadingError as e:
+            assert 'asked: yes' in str(e), e
+        else:
+            raise AssertionError(f'declared as a mend: {element}')
+        data['corrections'][0] |= {'asked': True, 'question': 'May we?'}
+        (c,) = reading.parse(data, 'r.yaml').corrections
+        assert not c.excuses, element
+
+
+def test_what_to_ask_before_payment_comes_from_the_reading_alone():
+    data = given(CLASP, questions=['Which wrist size?'])
+    got = reading.ask_before_paying(reading.parse(data, 'r.yaml'))
+    assert [sorted(a) for a in got] == [['proposal', 'question', 'text']] * 2, got
+    assert CLASP['shows'] in got[0]['text'] and CLASP['why'] in got[0]['text'], got
+    assert got[0]['proposal'] == CLASP['built'] and got[0]['question'].endswith('?'), got
+    assert got[1] == {'text': '', 'question': 'Which wrist size?', 'proposal': ''}, got
 
 
 def test_lettering_is_never_guessed():
@@ -161,8 +188,9 @@ def test_the_customer_is_told_in_plain_words_and_asked_when_it_is_a_question():
 
 def test_every_change_is_recorded_with_its_reason_its_stand_in_and_the_sentence():
     (r,) = corrections.record(read(CLASP))
-    assert r == {'part': 'clasp', 'element': 'clasp', 'seen': CLASP['shows'], 'why': CLASP['why'], 'rule': CLASP['rule'],
-                 'stands_in': CLASP['built'], 'asked': False, 'question': '', 'casting': 'one',
+    assert r == {'text': f"Your picture shows {CLASP['shows']}; {CLASP['why']}.", 'question': 'May we make it that way?',
+                 'proposal': CLASP['built'], 'part': 'clasp', 'element': 'clasp', 'seen': CLASP['shows'], 'why': CLASP['why'], 'rule': CLASP['rule'],
+                 'stands_in': CLASP['built'], 'asked': False, 'casting': 'one',
                  'sentence': corrections.for_customer(read(CLASP))[0]}, r
 
 
@@ -182,13 +210,17 @@ def lobes(*missing: int, mended: tuple = ()) -> tuple[Image.Image, Piece]:
     boxes = []
     mends = [(-17, -1.5, -10, 1.5), (10, -1.5, 17, 1.5), (-1.5, 10, 1.5, 17), (-1.5, -17, 1.5, -10)]     # 3 x 7, not 8 x 8
     narrow = [mends[i] for i in mended]                 # a mend of another shape in a tab's place
+    own = []
     kept = [t for i, t in enumerate(tabs) if i not in missing and i not in mended]
     for r in [(-10, -10, 10, 10), *kept, *narrow]:
         mesh = trimesh.creation.box((r[2] - r[0], r[3] - r[1], 2))
         mesh.apply_translation(((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0))
         boxes.append(mesh)
+        if r in narrow:
+            own.append(mesh)
     cam = camera.facing((900, 900), 1 / PX, (450, 450))
-    made = Piece(trimesh.util.concatenate(boxes), [], Order('pendant', design='tabs'), cam, [])
+    made = Piece(trimesh.util.concatenate(boxes), [], Order('pendant', design='tabs'), cam, [],
+                 element_metal=(('clasp', trimesh.util.concatenate(own)),) if own else ())
     where = [[int(v) + s for v, s in zip(px(*t), (-4, -4, 4, 4))] for t in tabs]
     return im, made, where
 
@@ -227,6 +259,26 @@ def test_a_plain_fault_hidden_behind_a_claimed_correction_is_refused():
     box = read(CLASP | {'box': [640, 80, 820, 260]})
     said = wrong_at(lobes()[0], extra, box)
     assert said and 'declared' in said, said
+
+
+def test_inside_a_box_only_the_declared_element_may_differ():
+    photo, made, where = lobes(mended=(0,))
+    assert wrong_at(photo, made, tabbed(where, 0)) is None
+    said = wrong_at(photo, replace(made, element_metal=()), tabbed(where, 0))
+    assert said and 'is not there' in said, said
+    said = wrong_at(photo, replace(made, element_metal=(('clasp', made.metal),)), tabbed(where, 0))
+    assert said and 'does not sit in' in said, said
+    wider = read(CLASP | {'box': [where[0][0] - 50, where[0][1] - 50, where[0][2], where[0][3]]})
+    assert wrong_at(photo, made, wider) is None
+    stray = trimesh.creation.box((1.5, 1.5, 2))                   # something else, built into the same box, clear of the tab
+    stray.apply_translation((-19.4, 5.2, 0))
+    said = wrong_at(photo, replace(made, metal=trimesh.util.concatenate([made.metal, stray])), wider)
+    assert said and 'something other than' in said, said
+    pictured = photo.copy()                                       # a second thing in the box that nobody built
+    u, v = where[0][0] + 6, where[0][1] + 6
+    ImageDraw.Draw(pictured).rectangle([u - 50, v - 50, u - 20, v - 20], fill=GOLD + (255,))
+    said = wrong_at(pictured, made, wider)
+    assert said and 'something other than' in said, said
 
 
 def test_the_outline_gap_leaves_out_the_declared_place_only():
@@ -395,11 +447,34 @@ def test_the_hand_over_refuses_a_box_that_is_too_wide_before_anything_is_built()
         row = json.dumps(CLASP | {'box': [100, 100, 400, 400]})
         (d / 'bench' / 'reading.yaml').write_text(
             'kind: bracelet.tennis\nworn: wrist\nmetal: 18k yellow\nsize: not given\n'
-            'elements:\n  - {name: not in the vocabulary, words: clasp, count: 1, technique: plain, role: main}\n'
+            'elements:\n  - {name: not in the vocabulary, words: clasp, count: 1, technique: plain, role: minor}\n'
             f'corrections:\n  - {row}\n')
         hand = handover.Handover(SimpleNamespace(folder=d / 'bench'), photo, {}, d / 'out', judge=None)
         got = hand.check(d / 'out', 'notes')
         assert not got['accepted'] and any('a tenth' in r for r in got['reasons']), got
+
+
+def test_reading_the_brief_leaves_the_questions_for_the_chat_before_payment():
+    import test_jeweller as at
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = at.job(Path(d), [])
+        row = CLASP | {'box': [10, 10, 30, 30]}
+        (j.bench / 'reading.yaml').write_text(json.dumps(given(row)))
+        j.shop._brief()
+        asked = json.loads((j.bench.parent / 'ask_before_paying.json').read_text())
+        assert [a['proposal'] for a in asked] == [CLASP['built']] and asked[0]['text'] and asked[0]['question'], asked
+        assert not list(j.bench.parent.rglob('*.stl')), 'nothing was built'
+
+
+# the mended place as an element of its own: the metal round the highest point of the picture
+EDGE_METAL = ("    seat = setting.stones[0][1]", "    top_at = man.to_mesh().vert_properties[:, :3][np.argmin(cam.project("
+              "man.to_mesh().vert_properties[:, :3])[0][:, 1])]\n"
+              "    cap = man ^ seats.trimesh_to_manifold(trimesh.creation.box((1.0, 1.0, 1.0), transform="
+              "trimesh.transformations.translation_matrix(top_at)))\n"
+              "    own = (own[0], (own[1][0], seats.manifold_to_trimesh(man - bare - cap)), "
+              "('edge', seats.manifold_to_trimesh(cap)))\n    seat = setting.stones[0][1]")
+EDGE_BUILT = ("built=(('shank.plain', 1), ('setting.bezel_tube', 1))",
+              "built=(('shank.plain', 1), ('setting.bezel_tube', 1), ('edge', 1))")
 
 
 def test_a_whole_hand_over_carries_the_change_to_the_record_the_sheet_the_page_and_the_judge():
@@ -418,11 +493,12 @@ def test_a_whole_hand_over_carries_the_change_to_the_record_the_sheet_the_page_a
         j, _ = at.job(d, [], photo=sent)
         heard = []
         j.shop.handover.judge = lambda photo, pictures, facts: heard.append(facts) or {'same_piece': True}
-        row = {'part': 'other', 'element': 'setting.bezel_tube', 'shows': 'a sharp burr on the edge of the setting',
+        row = {'part': 'other', 'element': 'edge', 'shows': 'a sharp burr on the edge of the setting',
                'why': 'it would catch on skin and cloth', 'rule': 'no sharp point on a worn face', 'built': 'a smooth edge',
                'asked': False, 'box': [left - 30, top - 30, left + 30, top + 30]}
-        (j.bench / 'build.py').write_text(th.BUILD)
-        (j.bench / 'reading.yaml').write_text(th.READING + f'corrections:\n  - {json.dumps(row)}\n')
+        (j.bench / 'build.py').write_text(th.BUILD.replace(*EDGE_METAL).replace(*EDGE_BUILT))
+        (j.bench / 'reading.yaml').write_text(th.READING + '  - {name: not in the vocabulary, words: edge, count: 1, '
+                                              'technique: plain, role: minor}\n' + f'corrections:\n  - {json.dumps(row)}\n')
         (j.bench / 'sizes.yaml').write_text(th.SIZES)
         rep = j.shop.handover('set after casting')
         assert rep['accepted'], rep['reasons']

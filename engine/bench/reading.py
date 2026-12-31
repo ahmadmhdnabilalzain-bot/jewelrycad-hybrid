@@ -27,6 +27,7 @@ what is left open):
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,6 +40,7 @@ from .know import ROOT
 BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
 OUTSIDE = 'not in the vocabulary'
 ROLES = ('main', 'minor')
+MARKED = re.compile(r'letter|writing|inscri|engrav|hallmark|maker|monogram|initial', re.I)
 LONGEST_FIELD = 200
 MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
@@ -193,11 +195,21 @@ def parse(data, source: str) -> Reading:
     if writing not in WRITING:
         raise ReadingError(f'{source}: writing must be one of {", ".join(WRITING)}')
     try:
-        mended = corrections.parse(f.get('corrections'), {e.words if e.name == OUTSIDE else e.name for e in elements}, source)
+        names = {(e.words if e.name == OUTSIDE else e.name): e for e in elements}
+        fixed = {n for n, e in names.items()
+                 if e.role == 'main' or e.stones or 'motif.lettering' in (e.name, e.technique) or MARKED.search(e.words)}
+        mended = corrections.parse(f.get('corrections'), set(names), source, fixed)
     except ValueError as e:
         raise ReadingError(str(e)) from e
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions),
                    _scalar(f.get('words', ''), source, 'words'), writing, mended)
+
+
+def ask_before_paying(reading: Reading) -> list[dict]:
+    """Everything the customer is asked in the chat before payment, from the reading alone, nothing built:
+    {text, question, proposal} for each declared correction, and each open question of the reading."""
+    return [corrections.ask(c) for c in reading.corrections] + [{'text': '', 'question': q, 'proposal': ''}
+                                                                for q in reading.questions]
 
 
 def open_lines(reading: Reading, ordered_text: str | None) -> tuple:

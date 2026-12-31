@@ -34,6 +34,10 @@ def test_every_row_is_named_by_a_map_or_listed_as_unmapped():
     assert set(unmapped) <= rows - named, f'listed but mapped or gone: {sorted(set(unmapped) - (rows - named))}'
 
 
+def test_the_list_of_unmapped_rows_is_not_an_answer_either():
+    assert not [f for f in know.index()[0] if f.where.startswith('knowledge/coverage/unmapped')]
+
+
 def test_every_map_says_what_it_belongs_to():
     for name, m in know.maps().items():
         assert m['kind'] == name and m['for'] and m['asked'] and m['places'], name

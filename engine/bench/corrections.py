@@ -5,7 +5,8 @@ before paying, and the photo checks and the judges leave out their places.
 A declaration is no free pass. It names one part of the reading and one box on the photo; the box is small against the
 piece, all boxes together too, and everything outside them is judged by the limits that stand for any piece. Inside a box
 the build must still be what the photo shows there, loosely (`astray`): a part left out or a lump added is refused.
-Stones, the band, a pair and writing are never changed on our own: those rows only ask, and excuse nothing. A fault too
+Stones, the band, a pair, writing and the main form are never changed on our own: those rows only ask, and excuse
+nothing. A mend is its own element of the piece: it must be there, sit in its box, and nothing else there may differ. A fault too
 wide for a box is never a reason to refuse the photo: it is one question with a proposal, and excuses nothing (`held`).
 
     rows = parse(data['corrections'], {element names}, 'reading.yaml')
@@ -39,6 +40,8 @@ WHOLE = 0.9          # an opening or a hole is left out only when this share of 
 # other. Our judgement, not measured on real orders
 NEAR = 0.2
 NEAR_SHARE = 0.75
+SIT = 0.8            # of the mended element's own silhouette, this share lies in the boxes that name it. Our judgement
+SPECK = 10           # px of the compared pictures: smaller differences are edges of the drawing. Our judgement
 
 
 @dataclass(frozen=True)
@@ -56,17 +59,18 @@ class Correction:
     excuses: bool = True            # its box is left out of the comparison (`held`)
 
 
-def parse(given, elements, where: str) -> tuple[Correction, ...]:
-    """The reading's `corrections` list. elements: the names it may point to. Raises ValueError."""
+def parse(given, elements, where: str, fixed=()) -> tuple[Correction, ...]:
+    """The reading's `corrections` list. elements: the names it may point to; fixed: those of them that are the design
+    itself (main form, stones, writing) and can only be asked about. Raises ValueError."""
     if given in (None, []):
         return ()
     if not isinstance(given, list) or len(given) > MOST:
         raise ValueError(f'{where}: corrections must be a list of at most {MOST} rows; a picture with more faults than '
                          'that is the customer\'s to settle')
-    return tuple(_row(row, elements, f'{where}: correction {n}') for n, row in enumerate(given, 1))
+    return tuple(_row(row, elements, f'{where}: correction {n}', fixed) for n, row in enumerate(given, 1))
 
 
-def _row(row, elements, where: str) -> Correction:
+def _row(row, elements, where: str, fixed=()) -> Correction:
     if not isinstance(row, dict):
         raise ValueError(f'{where}: must be a mapping of {", ".join(FIELDS)}')
     missing = [k for k in FIELDS if row.get(k) in (None, '')]
@@ -83,6 +87,9 @@ def _row(row, elements, where: str) -> Correction:
         raise ValueError(f'{where}: {row["element"]!r} is no element of this reading ({sorted(elements)})')
     if not isinstance(row['asked'], bool):
         raise ValueError(f'{where}: asked must be yes or no')
+    if row['element'] in fixed and not row['asked']:
+        raise ValueError(f'{where}: {row["element"]!r} is the design itself (main form, stones or writing): only asked '
+                         '(asked: yes). A replaced part is an element of its own, role minor')
     if row['asked'] != bool(row.get('question')):
         raise ValueError(f'{where}: a row that asks the customer carries its one `question`, and only such a row')
     if row['part'] == 'lettering' and not row['asked']:
@@ -97,7 +104,7 @@ def _row(row, elements, where: str) -> Correction:
         raise ValueError(f'{where}: box must be [left, top, right, bottom] in whole photo pixels, not {box!r}')
     text = {k: str(row.get(k, '')).strip().rstrip('.') for k in ('shows', 'why', 'rule', 'built')}
     return Correction(row['part'], row['element'], text['shows'], text['why'], text['rule'], text['built'], row['asked'],
-                      tuple(box), row.get('question', '').strip(), casting, row['part'] not in ASK_ONLY)
+                      tuple(box), row.get('question', '').strip(), casting, row['part'] not in ASK_ONLY and row['element'] not in fixed)
 
 
 def _shares(mask: np.ndarray):
@@ -147,7 +154,7 @@ def held(rows: tuple, mask: np.ndarray) -> tuple:
     share, union, may = _shares(mask), np.zeros(mask.shape, bool), [False] * len(rows)
     for i in sorted(range(len(rows)), key=lambda i: rows[i].asked):
         box = _boxed(mask, rows[i])
-        if rows[i].part not in ASK_ONLY and box is not None and share(box) <= BOX_SHARE and share(union | box) <= ALL_SHARE:
+        if rows[i].excuses and rows[i].part not in ASK_ONLY and box is not None and share(box) <= BOX_SHARE and share(union | box) <= ALL_SHARE:
             union |= box
             may[i] = True
     return tuple(replace(c, excuses=m) for c, m in zip(rows, may))
@@ -167,6 +174,42 @@ def _at(box: tuple, shape: tuple, photo_size: tuple) -> tuple:
     ky, kx = shape[0] / photo_size[1], shape[1] / photo_size[0]
     left, top, right, bottom = box
     return slice(round(top * ky), round(bottom * ky)), slice(round(left * kx), round(right * kx))
+
+
+def strayed(rows: tuple, want: np.ndarray, have: np.ndarray, photo_size: tuple, parts: dict, px: float) -> list[str]:
+    """Inside the excused boxes: the mended element is there, sits in them, and nothing else differs from the photo.
+    parts: element -> its own silhouette on the build's camera (element_metal and bought parts of that name), of one shape
+    with want and have. px: how far apart two outlines may run, as everywhere else."""
+    mends = [(n, c, _at(c.box, want.shape, photo_size)) for n, c in enumerate(rows, 1) if c.excuses]
+    if not mends:
+        return []
+    out = []
+    missing = ndimage.distance_transform_edt(~want) > px if want.any() else np.ones(want.shape, bool)
+    lacking = ndimage.distance_transform_edt(~have) > px if have.any() else np.ones(have.shape, bool)
+    for n, c, place in mends:
+        own = parts.get(c.element)
+        if own is None or not own[place].any():
+            out.append(f'declared correction {n} ({c.part}): the mended element {c.element!r} is not there: build it in the '
+                       'box and hand it in Piece.element_metal (or findings, for a bought part) under that name')
+            continue
+        boxes = np.zeros(want.shape, bool)
+        for _, other, at_ in mends:
+            if other.element == c.element:
+                boxes[at_] = True
+        if (held_ := float((own & boxes).sum()) / own.sum()) < SIT:
+            out.append(f'declared correction {n} ({c.part}): {c.element!r} does not sit in its box: {held_:.0%} of it is '
+                       f'there ({SIT:.0%} at least). The element named is the replaced part alone')
+            continue
+        reach = NEAR * min(s.stop - s.start for s in place)
+        away = ndimage.distance_transform_edt(~own) > reach
+        gone, parts_ = ndimage.label((want & lacking)[place])      # what of the photo is not built: it may be the faulty
+        touching = np.unique(gone[~away[place]])                   # part's own rim, never a thing apart from the mend
+        apart = (gone > 0) & ~np.isin(gone, touching[touching > 0])
+        other = (have & missing & ~own)[place].sum() + apart.sum()
+        if other > SPECK:
+            out.append(f'declared correction {n} ({c.part}): something other than {c.element!r} differs from the photo '
+                       'inside the box. Only the mended part may differ there')
+    return out
 
 
 def astray(rows: tuple, want: np.ndarray, have: np.ndarray, photo_size: tuple) -> list[str]:
@@ -200,10 +243,16 @@ def unmade(rows: tuple, part_names) -> list[str]:
             for n, c in enumerate(rows, 1) if c.casting == 'own' and c.element not in part_names]
 
 
+def ask(c: Correction) -> dict:
+    """One row as the chat before payment puts it."""
+    return {'text': f'Your picture shows {c.shows}; {c.why}.', 'question': c.question or 'May we make it that way?',
+            'proposal': c.built}
+
+
 def record(rows: tuple) -> list[dict]:
     """What is kept and shown, one row each: what is seen, why it cannot work, what stands in, the customer's sentence."""
     return [{'part': c.part, 'element': c.element, 'seen': c.shows, 'why': c.why, 'rule': c.rule, 'stands_in': c.built,
-             'asked': c.asked, 'question': c.question, 'casting': c.casting, 'sentence': line}
+             'asked': c.asked, 'casting': c.casting, 'sentence': line, **ask(c)}
             for c, line in zip(rows, for_customer(rows))]
 
 

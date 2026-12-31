@@ -96,6 +96,13 @@ def test_a_claim_for_something_the_reading_does_not_list_is_said() -> None:
     assert any('does not list' in p for p in wrong), wrong
 
 
+def test_a_solid_that_shows_nowhere_is_not_an_element() -> None:
+    """CC-06 again: a block cut out of the plain band's own metal was taken for the motif."""
+    buried = m3d.Manifold.cube((0.6, 2, 2), True).translate((9.35, 0, 0))
+    hidden = check(said(('motif.leaf', 'plain', 1)), BAND, [('motif.leaf', buried)])
+    assert any('0 of 1' in p for p in hidden), hidden
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

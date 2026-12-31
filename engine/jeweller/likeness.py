@@ -16,7 +16,7 @@ from scipy.spatial.transform import Rotation
 
 from bench import camera, corrections as declared, look
 from bench.camera import photo_mask
-from bench.fit_photo import MIN_COVERED, MIN_INSIDE, beyond, covered_inside
+from bench.fit_photo import MIN_COVERED, MIN_INSIDE, TOLERANCE, beyond, covered_inside
 from bench.piece import Piece, as_photographed
 
 LIGHT_MM, LIGHT_SHARE = .3, .02     # the lighter version: how far an outline may move, and how much of it may move further
@@ -216,7 +216,15 @@ def against_photo(photo, piece: Piece, width: int = 900, corrections: tuple = ()
     if skip is not None:
         img[skip & (a ^ b)] = (60, 170, 90)
     covered, inside = covered_inside(a, b, skip)
-    wrong = '; '.join(declared.astray(corrections, a, b, seen.shape[::-1])) or None
+    own = {}
+    for name in {c.element for c in corrections if c.excuses}:
+        meshes = [m for n, m in (*p.element_metal, *p.findings) if n == name]
+        if meshes:
+            own[name] = look.silhouette(p.camera, trimesh.util.concatenate(meshes), width)
+    ys, xs = np.nonzero(a)
+    px = TOLERANCE * max(np.ptp(ys), np.ptp(xs)) if len(ys) else 0.0
+    wrong = '; '.join(declared.strayed(corrections, a, b, seen.shape[::-1], own, px)
+                      + declared.astray(corrections, a, b, seen.shape[::-1])) or None
     if covered < MIN_COVERED or inside < MIN_INSIDE:
         wrong = (f'on your camera the build covers only {100 * covered:.0f} % of the piece in the photo (at least '
                  f'{100 * MIN_COVERED:.0f} %) and {100 * inside:.0f} % of the build lies on it (at least {100 * MIN_INSIDE:.0f} %). '
