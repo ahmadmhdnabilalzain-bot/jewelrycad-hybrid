@@ -31,3 +31,11 @@ my work and pool A's to fix: `test_know.py` (1 of 48, ring shank) and `test_benc
 
 **Sites:** Stuller, Rio Grande, Legor, Formlabs, Cooksongold and Halstead refused this network and were not fetched;
 their figures here come from the tables already in the repo.
+
+## Second round (31 December)
+
+- `questions_for_people.md`: the 9 bench-jeweller and 8 founder questions the lead named are closed by search
+  (`knowledge/decisions/founder.yaml` and older rows). Official law sites are refused here: legal figures come from
+  search summaries, grade C, "not opened". Several rest on our judgement alone, and their `basis` says so.
+- 80 new questions (`pool-c_own2_*.txt`), self-judged: **11 missing** (round 1: 8). Each of the 11 then got a new row
+  or a map link to an existing one. Not re-scored by anyone, so no round yet has none missing.

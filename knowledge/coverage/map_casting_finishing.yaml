@@ -2,7 +2,7 @@
 kind: casting_finishing
 # In the brief only of pieces whose casting has to be planned; every other piece reaches it by `asked`.
 for: [openwork, filigree, bracelet.link, brooch]
-asked: 'cast(?:ing|able)?|sprue|feeder|polish|shrink|burn[- ]?out|print(?:ed|ing|er)?'
+asked: 'cast(?:ing|er|able)?|sprues?|feeder|porosity|investment|polish(?:ing)?|plating|hallmark|shrink|burn[- ]?out|print(?:ed|ing|er)?'
 places:
 - {decision: the alloy karat and colour the order fixes, axes: [karat, colour], rows: [cast_alloy_choice], state: closed}
 - {decision: model size against shrinkage, axes: [route, metal], rows: [cast_shrink_scale, casting_and_finishing], state: closed}
@@ -33,3 +33,8 @@ places:
 - {decision: stamp place, axes: [piece, market], rows: [ear_stamp, pend_stamp], state: weak}
 - {decision: final check, axes: [piece], rows: [fin_quality_check], state: weak}
 - {decision: what goes to the caster, axes: [process], rows: [fin_caster_order], state: closed}
+- {decision: size tolerance the casting holds, axes: [part size], rows: [casting_size_tolerance], state: weak}
+- {decision: when a hallmark is struck and where it goes, axes: [metal], rows: [hallmark_order], state: weak}
+- {decision: matte before or after joining, axes: [reach], rows: [fin_matte_order], state: weak}
+- {decision: two weights of one design at the caster, axes: [weight], rows: [cast_two_weights], state: weak}
+- {decision: an under gallery the polish must reach, axes: [openings], rows: [openwork_inner_walls], state: weak}
