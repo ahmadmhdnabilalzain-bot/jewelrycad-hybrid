@@ -151,6 +151,12 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
         raise ClawError(f'as_set differs from the cast metal by {outside.volume():.2f} mm3 away from the stones')
 
 
+def check_written(as_set: trimesh.Trimesh, sent: trimesh.Trimesh, stones, bodies: int = 1) -> None:
+    """check_as_set on the written file: the drawn metal cleaned as the file was (export.clean_for_stl), or the faces
+    the cleaning welded and turned over count as another piece (a line bracelet: 0.08 mm3 spread over its links)."""
+    check_as_set(export.clean_for_stl(as_set, bodies=bodies)[0], sent, stones)
+
+
 def open_claws(metal: trimesh.Trimesh, stones, fine: float = 0.0) -> tuple[trimesh.Trimesh, list[dict]]:
     """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing, and nothing
     else does: only what stands in an opened stone's drop path is taken off."""
