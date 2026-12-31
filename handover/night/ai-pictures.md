@@ -39,6 +39,36 @@ The founder's order is chat, then payment, then the build, and there are no refu
 - Round 2 plants no "post without a nut" or "screw half on": both are normal states in a real photo (the back is sold
   apart or not done up), so they are not faults.
 
+## One faulty picture built end to end: not done
+
+- `r2` (chain bracelet, clasp a closed ring), engine's cast links, bought rings and lobster: the likeness passed with
+  nothing excused and the clasp is asked (it is 11 % of the piece), but the sign-off **failed**: 38 `assembly: holds`
+  failures (links as long as the picture's are not proven to hold), the lobster stands in the gold (my placement), and the
+  picture's openings are not matched (its links run into each other, so they cannot be cast as drawn).
+- A picture made from the engine's own chain can prove the road only (question, answer, mend, sign-off), **not** that a
+  customer's picture is matched. It is not to be counted as a solved picture. The real case stays open.
+
+## Proposal, not built: links that run into each other
+
+The customer wants "the same chain"; a picture whose links interpenetrate cannot be matched opening by opening.
+
+- **The mend** is the chain itself (the main form), so it is only ever **asked before paying**: "The links in your picture
+  run into each other and could not be made. May we make the same chain, each link 0.5 mm longer?" No yes, nothing
+  is left out.
+- **Kept**: kind of link, number of links, length of the bracelet, wire thickness, pitch. Only the link's own length and
+  width may change, at most a tenth (our judgement). Example from `r2`: pitch 6.07 mm and wire 1.5 mm need a link of at
+  least 7.87 mm on the wire's axis where the picture has 7.4 (+6 %).
+- **Judged instead of each opening, in that place only**: the outline coverage as now; and, measured on the delivered
+  file, never on what the script says: the count of link bodies (exact), the kind (cable: flat and upright by turns),
+  wire, link length and width, and the pitch against the numbers read off the photo. Everything else in the picture is
+  compared as now.
+- **Planted wrong cases, each must be refused**: (1) curb or paperclip links for a cable chain; (2) 27 or 31 links where
+  the picture has 29; (3) 1.2 mm wire for 1.5; (4) link a fifth longer; (5) the right chain with no yes from the customer;
+  (6) the same declaration on a chain whose links do not run into each other.
+- **Before building**: the engine must prove long links hold (it did not for 7.4 mm; the cause in
+  `cad/bracelets/check.py` is not yet found). This replaces one photo check by another for one asked case: the lead's and
+  the founder's call.
+
 ## Seen while building the proof (not from this branch's changes)
 
 - The engine's own hinged bangle, `K.build(K.Design('bangle_hinged', K.Order(inner_mm=58.0)))` at its default 7 mm
