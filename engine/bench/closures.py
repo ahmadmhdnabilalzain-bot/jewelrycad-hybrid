@@ -547,7 +547,7 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
         notes.append('clasp: bought, with the maker\'s spring; not modelled, so not measured')
     turned = {n for c in declared if any(m.kind == 'rotate' for m in c.path) for n in c.moves}
     screwed = {c.thread.female for c in declared if c.thread and c.thread.female}
-    for name in sorted({*pins, *(n for n in loose if n in bought)}):
+    for name in sorted({*pins, *(n for n in loose if n in bought or re.search(r'\b(pin|rivet)\b', _words(n)))}):
         if name not in bodies:
             failing.append(f'{name}: it cannot be put in: it is not a body of its own, it is one solid with the piece')
             continue

@@ -145,6 +145,18 @@ def test_a_bore_bowed_more_than_its_play_takes_no_straight_wire():
     refused(bowed(.6), 'hinge pin', 'cannot be put in')
 
 
+def test_a_cast_pin_in_a_blind_bore_is_asked_too():
+    a, b = knuckles()
+    plugs = [('left half', a[1] + rod_x(-3.6, -3.0, 1.9)), ('right half', b[1] + rod_x(3.0, 3.6, 1.9))]
+    refused(run(plugs + [('pin rear', rod_x(-2.9, 2.9, .54))]), 'pin rear', 'cannot be put in')
+
+
+def test_a_cast_pin_with_a_way_in_passes():
+    pin = rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9)
+    bad = run(knuckles() + [('pin rear', pin)])
+    assert not bad, bad
+
+
 # ---- a box clasp with a spring tongue ------------------------------------------------------------------------------
 # the box opens to +X, a lip at its mouth. The tongue is a V: a base leaf from the end plate to the fold, the sprung
 # leaf coming back with a barb behind the lip and a button that stands out through a slot in the side
