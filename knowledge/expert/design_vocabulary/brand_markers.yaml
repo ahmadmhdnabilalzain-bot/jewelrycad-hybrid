@@ -59,6 +59,9 @@ sources:    # brand-specific sources (merged with sources.yaml by check_vocabula
   graff.butterfly: {title: "Graff: Butterfly", url: "https://www.graff.com/uk-en/Graff-Butterfly.html", tier: A, access: snippet}
   wmag.debeers_lotus: {title: "W Magazine: De Beers Enchanted Lotus", url: "https://wmagazine.com/fashion/de-beers-enchanted-lotus-collection", tier: B, access: snippet}
   piaget.possession: {title: "Piaget: Possession collection", url: "https://www.piaget.com/hk-en/possession-collection", tier: A, access: snippet}
+  carrera.history: {title: "Carrera y Carrera: More than 135 years of jewelry tradition", url: "https://carreraycarrera.com/en/history", tier: A, access: snippet}
+  je.carrera: {title: "The Jewellery Editor: Carrera y Carrera, Madrid", url: "https://www.thejewelleryeditor.com/shop/city-guides/madrid/carrera-y-carrera/", tier: B, access: snippet}
+  firstdibs.carrera: {title: "1stDibs: Carrera y Carrera jewelry (dealers' descriptions)", url: "https://www.1stdibs.com/creators/carrera-y-carrera/jewelry", tier: C, access: snippet}
   aeworld.nudo: {title: "AE World: Pomellato Nudo 20th anniversary", url: "https://aeworld.com/watches-jewellery/jewellery/a-modern-icon-pomellatos-nudo-collection-celebrates-its-20th-anniversary/", tier: B, access: snippet}
   mikimoto.story: {title: "Mikimoto: Brand story", url: "https://www.mikimoto.com/jp_en/brand-story", tier: A, access: snippet}
   museum_ie.claddagh: {title: "National Museum of Ireland: Claddagh rings", url: "https://www.museum.ie/en-IE/Collections-Research/Folklife-Collections/Folklife-Collections-List-(1)/Other/Curators-Choice/Claddagh-Rings", tier: A, access: snippet}
@@ -365,6 +368,16 @@ markers:
     generic: ["coloured-stone bezel cocktail ring"]
     ceiling: medium
     sources: [aeworld.nudo]
+  carreraycarrera.animals:
+    brand: Carrera y Carrera
+    design: sculpted animals in gold
+    introduced: {year: null, note: "house of more than 135 years by its own page; no year found for the animals"}
+    piece_types: [ring.figurative]
+    distinctive: ["full-body animal sculpted in the round in gold (felines, serpents, elephants)", "sinuous big cat, leopard-like", "satin-finished gold beside high polish on one piece"]
+    generic: ["big-cat or animal rings in general", "matte and polished gold on one piece"]
+    ceiling: low
+    sources: [carrera.history, je.carrera, firstdibs.carrera]
+    repo_note: "Search-snippet level: the pages themselves were not reachable. No source found for a panther ring of this house."
   mikimoto.pearls:
     brand: Mikimoto
     design: Akoya strand / clasp
