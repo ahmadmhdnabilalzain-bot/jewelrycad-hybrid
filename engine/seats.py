@@ -568,7 +568,10 @@ def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifol
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
               "collet": collet, "collet_cutter": collet_cutter, "bead": bead_pin, "prong": prong}
-    return cq_to_manifold(makers[kind](*args), *tess)
+    man = cq_to_manifold(makers[kind](*args), *tess)
+    if kind == "stone_cutter":      # cast in place and tension seats are recorded like every other
+        man = tag_seat(man, "round", "round", args[0], args[0])
+    return man
 
 
 # --- Settings -------------------------------------------------------------------------------------
@@ -1131,6 +1134,7 @@ def cabochon_seat(L: float, W: float, seat_frame: np.ndarray, hole_ratio: float 
     if hole_ratio is not None:
         cut = cut + m3d.Manifold.extrude(cs.scale((hole_ratio, hole_ratio)), RIM_BELOW + 0.1).translate(
             (0, 0, -RIM_BELOW))
+    cut = tag_seat(cut, "flat", "oval", L, W)
     slot = StoneSlot(W, seat_frame, "seat", stone_type, shape="cabochon", length=L)
     return Setting(kind="seat", stone_d=W, cutters=[place(cut, seat_frame)], stones=[slot],
                    meta={"seat_frame": seat_frame, "shape": "cabochon", "size_mm": (L, W), "cast_in_place": False})
@@ -1275,7 +1279,7 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
                  windows: bool = True, window_ratio: float = GALLERY["window_ratio"],
                  ledge: float = GALLERY["seat_ledge"], metal=None) -> Setting:
     """Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above
-    z = −floor_depth (the shank top, which stays whole):
+    z = −floor_depth (the shank top, which stays whole; the core also runs up to the girdle, inside the stone's seat):
     - the core: the girdle outline inset by `wall` (the karat's wall minimum), so the metal left around the
       stone is the AI's head wall plus `wall` under the girdle; given the piece (`metal`, a trimesh or
       Manifold), the core also keeps `wall` inside the head's own outline at every level (_following_core),
@@ -1298,6 +1302,8 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
         meta["following"] = True
     else:
         core = m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth))
+    # up through the seat plane to the girdle: ending on the plane left a knife edge where the seat's cone runs into it
+    core += m3d.Manifold.extrude(core.slice(-0.01), fancy_girdle_height(shape, W) + 0.02).translate((0, 0, -0.02))
     cutters = [place(core, seat_frame)]
     h = floor_depth - ledge
     if windows and h >= GALLERY["window_min_h"]:

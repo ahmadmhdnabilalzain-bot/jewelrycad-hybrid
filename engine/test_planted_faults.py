@@ -85,6 +85,17 @@ def test_a_pocket_under_a_stone_is_held_to_its_own_number_and_a_stone_rim_is_not
     assert got(.75, .15, **drawn).status == got(.75, .15).status == F.FAIL
 
 
+def test_a_ring_wall_round_a_shallow_blind_hole_is_a_wall_and_a_dimple_is_none():
+    def boss(wall, deep, hole=1.1):      # a post boss: 1.2 high on a plate, a blind hole in its top
+        round_ = lambda r, h, z: m3d.Manifold.cylinder(h, r, r, 96).translate((0, 0, z))
+        return (m3d.Manifold.cube([6, 6, 1], True).translate((0, 0, -.5)) + round_(hole / 2 + wall, 1.2, 0)
+                - round_(hole / 2, deep + 1, 1.2 - deep))
+    skin = bores(boss(.25, 1.0))
+    assert skin.status == F.FAIL, skin
+    assert bores(boss(.5, 1.0)).status == F.PASS, bores(boss(.5, 1.0))                # at the floor
+    assert bores(boss(.25, .25)).status == F.PASS, bores(boss(.25, .25))              # a flat dimple in a boss
+
+
 def blade(degrees, long):
     """A wedge standing off the right face of the block, sharp at its free end."""
     deep = 1.5
