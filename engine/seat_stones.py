@@ -839,7 +839,7 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats = [s for s in seats if all(s is not x for x in near)]
         seats.append(max(same, key=lambda s: s.score) if same else head)
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
-             and _has_bearing(s, tree) and not _window(s, mesh)]
+             and _has_bearing(s, tree) and not _window(s, mesh) and not _falls_through(s, mesh)]
     seats = _not_over_pave(_not_a_cluster(_no_overlap(seats)))
     return _facing_front(_dedupe(seats), pts)
 
@@ -911,6 +911,41 @@ def _window(seat: Seat, mesh: trimesh.Trimesh) -> bool:
     hit, _ = rays.first_hit(mesh, starts, np.tile(-n, (len(starts), 1)))
     clear = (hit - up > GIRDLE_OVER_RIM * d + BEARING_DEPTH).reshape(WINDOW_DIRS, -1).all(1)
     return bool((clear & np.roll(clear, WINDOW_DIRS // 2)).any())
+
+
+# The reading of a window's rim can be longer than the window and off its middle, on a plate that slopes (rg154's three
+# kite petals): then a ray of `_window` meets the plate beside it and takes it for a ledge. So also ask what a setter
+# asks: would the stone fall through? From the rim down, in every direction, the opening stays as wide as the stone's
+# narrow side and does not close in. A seat always closes in under its rim (its hole is 0.7 x the stone at the most),
+# and one that holds its stone at the two tips alone closes in along its length. Widths are taken from wall to wall
+# through the axis, so a tilted axis does not change them.
+FALL_FREE = 0.8  # x the stone's narrow side, and x the opening's own width higher up. Measured on the reading that stands for each
+# true seat (pave, channel, bar, bezels and claws of all cuts, rg154, rg173): at most 0.73; every reading of rg154's
+# windows: 0.82 to 0.99. Not covered: a seat with a straight hole, read ONLY too small (rg173's bezel has such readings,
+# 0.80 to 0.95, beside its right one)
+
+
+def _falls_through(seat: Seat, mesh: trimesh.Trimesh) -> bool:
+    if seat.kind != "cut":
+        return False
+    n = seat.normal / np.linalg.norm(seat.normal)
+    u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    rim = GIRDLE_OVER_RIM * seat.d
+    down = rim + np.arange(RIM_BAND_MM, BEARING_DEPTH + 1e-9, 0.5 * WINDOW_STEP_MM)  # the rim is read this well
+    floor, _ = rays.first_hit(mesh, seat.position[None] - rim * n, -n[None])
+    if floor[0] < BEARING_DEPTH:
+        return False  # a pocket with a floor
+    turns = np.linspace(0, 2 * np.pi, WINDOW_DIRS, endpoint=False)
+    out = np.cos(turns)[:, None] * u + np.sin(turns)[:, None] * v
+    hit, _ = rays.first_hit(mesh, np.repeat(seat.position - down[:, None] * n, WINDOW_DIRS, 0), np.tile(out, (len(down), 1)))
+    hit = hit.reshape(len(down), WINDOW_DIRS)
+    wide = hit[:, :WINDOW_DIRS // 2] + hit[:, WINDOW_DIRS // 2:]
+    if not np.isfinite(wide).any():
+        return False  # no wall met at all: read too high over the metal to say (where one is open beside it, nothing holds)
+    above = np.maximum.accumulate(np.where(np.isfinite(wide), wide, 0.0), 0)
+    return bool((wide >= FALL_FREE * np.maximum(seat.d, above)).all())
 
 
 def _cut_like(seat: Seat) -> bool:
