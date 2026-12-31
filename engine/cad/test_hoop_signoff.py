@@ -7,6 +7,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+import manifold3d as m3d
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -57,6 +58,33 @@ def test_a_plain_huggie_passes_the_sign_off():
     assert rep["castable"], rep["failing"]
 
 
+def changed(piece: Finished, name: str, change) -> Finished:
+    parts = [(n, change(m) if n == name else m) for n, m in piece.assembly.parts]
+    metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
+    return replace(piece, metal=metal, assembly=replace(piece.assembly, parts=parts))
+
+
+def test_a_hinge_pressed_together_is_told_as_such():
+    pressed = changed(hoop_pair(), "arm_l", lambda m: m.translate([0.0, 0.0, 0.2]))    # along the pin: 0.1 mm left
+    rep = versions.standard(pressed, tempfile.mkdtemp())
+    assert not rep["castable"] and any(f.startswith("split:") and "0.100 mm apart" in f for f in rep["failing"]), \
+        rep["failing"]
+
+
+def test_a_knuckle_thinned_to_a_skin_is_refused():
+    piece = hoop_pair()
+    hoop_box = dict(piece.assembly.hardware)["pin_l"].bounding_box()    # the pin runs along Z through the knuckles
+    x, y = (hoop_box[0] + hoop_box[3]) / 2, (hoop_box[1] + hoop_box[4]) / 2
+
+    def shaved(arm):
+        ring = m3d.Manifold.cylinder(0.9, 1.2, 1.2, 96) - m3d.Manifold.cylinder(0.9, 0.65, 0.65, 96)    # bore 0.405
+        away = m3d.Manifold.cube([2.0, 4.0, 0.9]).translate([-2.0, -2.0, 0.0])      # the side away from the arm
+        return arm - (ring ^ away).translate([x, y, -0.45])
+
+    rep = versions.standard(changed(piece, "arm_l", shaved), tempfile.mkdtemp())
+    assert not rep["castable"] and any(f.startswith("wall.") for f in rep["failing"]), rep["failing"]
+
+
 def test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right():
     piece = hoop_pair()
     sent = piece.metal
@@ -86,3 +114,7 @@ if __name__ == "__main__":
     print("ok test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights")
     test_a_plain_huggie_passes_the_sign_off()
     print("ok test_a_plain_huggie_passes_the_sign_off")
+    test_a_hinge_pressed_together_is_told_as_such()
+    print("ok test_a_hinge_pressed_together_is_told_as_such")
+    test_a_knuckle_thinned_to_a_skin_is_refused()
+    print("ok test_a_knuckle_thinned_to_a_skin_is_refused")
