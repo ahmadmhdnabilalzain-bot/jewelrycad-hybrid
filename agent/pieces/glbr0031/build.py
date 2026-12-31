@@ -31,7 +31,7 @@ from bench.piece import Piece, own_photo
 from cad import heads
 from cad.bracelets import model
 from final_check import ReadStones
-from joints.base import HEAD_T, union
+from joints.base import HEAD_T, rotation_about, union
 
 LENGTH = 180.0                   # ordered
 PULLED = 180.8                   # what the solids measure pulled until they touch (test_parts.py)
@@ -44,6 +44,7 @@ PITCH = LENGTH / UNITS           # as an arc at R0, like every s
 STEP = 2 * math.pi / UNITS
 CLASP = LENGTH - LINKS * PITCH
 
+RUN_OF, CURL = 14, 2.0           # links in one casting (28 would meet their own tail), each joint degrees tighter than worn
 STRAP, RUN, BAR = 0.48, 0.32, 0.65   # joint: strap metal, running gap (findings.MIN_CLEARANCE is 0.3), the bar it goes round
 EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius round the bar
 DEEP = 0.87                          # metal between that and the back face, where the strap lies flush. The nearer the joints
@@ -74,6 +75,7 @@ DRAFT = 0.14
 BORE = 1.98                      # the ledge that carries it ends in an upright face and not in a knife edge
 SIDE_WIN = (27.05 * K, 28.6 * K)             # the window in each side: r, r. It runs from upright to upright
 RAIL_IN = 0.13                   # the rail before it lies this much lower than the uprights
+LIP_Y = STONE / 2 + 0.19                # the lip's outer wall: a flat 0.2 mm wide under the stone's edge, no knife edge
 EDGE = 0.15                      # the radius of every outside corner
 CROWN_R = 4.5                    # the claw tops are softly crowned, about 0.04 mm
 FINE = 1e-5                      # mm: what a clean-up may move; at 3e-5 three of them lost a strip of a rounding here and there
@@ -115,7 +117,7 @@ NEAR, HINGE = 0.23, 0.125                # between parts that are cast apart: st
 #                                          photo a line and no pin to be seen (0.11 when bent round the wrist, 0.10 is the least)
 KNUCKLES = ((-6.26, STRAP_S[0] - HINGE), (STRAP_S[1] + HINGE, -0.40))
 PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.84, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
-HEAD_ROOM = 0.50                                # its flush head
+HEAD_ROOM = 0.44                                # round its welded end: 0.51 of metal stays beside it
 AXIS = (4.55 * K, BACK + 0.1)            # (y, r) of the safety's hinge
 PLATE, PLATE_DONE = 0.48, 0.40           # the safety strap as cast and finished: it is the spring of its own catch
 NIB_UP, NIB_R, NIB_HALF = 3.28, 0.25, 0.75       # the nib on its hook: height over the hinge's level, radius, half length. So high
@@ -134,7 +136,7 @@ def remarks() -> tuple:
         'bearing, seat the stone and push the four claws over its corners, then file them flat and square as in the pictures.',
         'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
         f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
-        'Castings (castings.py writes their files): two equal runs of 14 links, each cast in one, curled a little tighter than worn '
+        'Castings: two equal runs of 14 links, each cast in one, curled a little tighter than worn '
         'so that 0.3 mm is between its links; clasp box, short half with its tongue, and safety strap, one each.',
         f'Three joints are put together after casting: the bar in the clasp box and in the first link of each run is {BAR} mm hard '
         'wire, 2.2 mm long: put it through the eye of the neighbour, lay it into its groove in the end face, laser weld both ends and file flush.',
@@ -362,7 +364,7 @@ def between(half: float) -> list:
 def lip(half: float, scale: float = 1.0) -> m3d.Manifold:
     """By which a rail climbs to the stone: seen along the bracelet, from its flat top up to right under the stone's edge."""
     e, top = 0.05, END_TOP
-    y = np.array([(1.6, RAIL_TOP - 0.3), (2.88, RAIL_TOP - 0.3), (STONE / 2 + 0.10, RAIL_TOP), (STONE / 2 - 0.02, top), (1.6, top)])
+    y = np.array([(1.6, RAIL_TOP - 0.3), (2.88, RAIL_TOP - 0.3), (LIP_Y, RAIL_TOP), (LIP_Y, top), (1.6, top)])
     plan = m3d.CrossSection.hull_points(y * (scale, 1)).offset(-e, m3d.JoinType.Miter, 2.0)
     return plan.extrude(2 * (half - e)).minkowski_sum(ball(e)).rotate([90, 0, 90]).translate([-half + e, 0, 0])
 
@@ -799,8 +801,34 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     names = [n for n, _ in parts[:LINKS + 2]]
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
-                       [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, flush head laser welded', 'karat': 18, 'qty': 1},
+                       [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, pushed in flush, end laser welded', 'karat': 18, 'qty': 1},
                         {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints())
+
+
+def castings(made: model.Piece) -> tuple:
+    """The files as they are cast, (name, mesh[, times cast]): the links hang in each other, so a run of them is one
+    casting; every joint is curled CURL tighter than worn and 0.3 mm is between them. The bars that close the line are
+    wires laid in at the bench."""
+    solids, about = dict(made.parts), {(a, b): p for a, b, p in made.joints}
+    names = [f'link_{i + 1:02d}' for i in range(RUN_OF)]
+    run, pose = [], np.eye(4)
+    for before, name in zip([None, *names], names):
+        if before:
+            pose = pose @ np.vstack([rotation_about(about[(before, name)], (0, 1, 0), CURL), [0, 0, 0, 1]])[:4]
+        run.append((solids[name] if before else barless(solids[name], about[('clasp_tongue', name)])).transform(pose[:3]))
+    mesh = seats.manifold_to_trimesh
+    return (('links', mesh(m3d.Manifold.compose(run)), LINKS // RUN_OF),
+            ('clasp_box', mesh(barless(solids['clasp_box'], about[(f'link_{LINKS}', 'clasp_box')]))),
+            ('clasp_tongue', mesh(solids['clasp_tongue'])), ('safety', mesh(solids['safety'])))
+
+
+def barless(solid: m3d.Manifold, at) -> m3d.Manifold:
+    """The part whose bar is a wire laid in after casting: a groove in its end face stands in the bar's place."""
+    at, box = np.array(at), np.array(solid.bounding_box())
+    along = np.array([at[2], 0.0, -at[0]]) / np.hypot(at[0], at[2])
+    along *= np.sign(along @ (at - (box[:3] + box[3:]) / 2))                        # out of the part
+    rod = m3d.Manifold.cylinder(2 * (EYE_HALF + SIDE_GAP + 0.30), BAR / 2 + 0.01, BAR / 2 + 0.01, 72, True).rotate([90, 0, 0]).translate(at.tolist())
+    return one_body(solid - m3d.Manifold.batch_hull([rod, rod.translate((1.5 * along).tolist())]), 'part without its bar')
 
 
 def pulled_length() -> float:
@@ -860,7 +888,8 @@ def build(photo, light: bool = False) -> Piece:
                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=False)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
     return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=seats.manifold_to_trimesh(worn.metal()), remarks=remarks())
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=seats.manifold_to_trimesh(worn.metal()), remarks=remarks(),
+                 castings=castings(made))
 
 
 def pictures(photo, piece: Piece, out: Path) -> None:

@@ -10,6 +10,7 @@ import trimesh
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'engine'))
+import seats  # noqa: E402
 from bench import live, look  # noqa: E402
 
 
@@ -159,6 +160,19 @@ def test_the_upright_claws_stand_on_the_metal():
             slit = max((both - at.slice(z)).area() for z in (-0.09, -0.05, -0.02, 0.01, 0.05))
             assert slit < 0.005, f'{name}: {slit:.2f} mm2 of slit under the claws'
             assert (at ^ way).volume() < 1e-3, f'{name}: the stone cannot go down between the claws'
+
+
+def test_the_links_of_one_casting_stay_apart():
+    """Cast in each other they need 0.3 mm (chains.yaml cast_link_clearance); all castings together are the bracelet."""
+    m = module()
+    for light in (False, True):
+        files = m.castings(m.bracelet(light, cast=True))
+        run = [seats.trimesh_to_manifold(x) for x in files[0][1].split(only_watertight=False)]
+        assert len(run) == m.RUN_OF and len(run) * files[0][2] == m.LINKS
+        gap = min(a.min_gap(b, 1.0) for i, a in enumerate(run) for b in run[i + 1:]
+                  if np.linalg.norm(np.subtract(a.bounding_box(), b.bounding_box())) < 25)
+        print(f'  {"light" if light else "standard"}: {gap:.3f} mm between the links of one casting')
+        assert gap >= 0.30
 
 
 if __name__ == '__main__':
