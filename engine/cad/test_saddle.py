@@ -37,7 +37,7 @@ def gaps(head) -> list[float]:
 
 def test_the_foot_follows_the_band():
     for shape, L, W in CASES:
-        head = H.claw_head(shape, L, W, saddle_r=BAND_R)
+        head = H.claw_head(shape, L, W, saddle_r=BAND_R, band_w=SP.BAND_W)  # told the band it stands on, as plan.py does
         g = gaps(head)
         assert max(g) < -0.1, (shape, np.round(g, 2))  # every strip reaches into the band: no light under an end
         assert abs(g[0] - g[-1]) < 0.15, (shape, "the two sides differ", np.round(g, 2))

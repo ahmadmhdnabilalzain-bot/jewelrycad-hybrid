@@ -83,7 +83,7 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
         where = ", ".join(f"{d['view']} view at {d['at_px']} px" for d in dropped[:3])
         raise ValueError(f"the body closes {len(dropped)} see-through openings of the sketch ({where}): not delivered")
     blemish = freeform_blemish.check(mesh, reference,
-                                     pads=[e for e in report["exact"] if e["element"] == "pad"], band=result.band)
+                                     pads=[e for e in report["exact"] if e["element"] == "pad"], band=getattr(result, "band", None))
     if not blemish["pass"]:
         worst = ", ".join(f"{p['mm2']} mm2 at {p['at']}" for p in blemish["worst"][:3])
         struts = report["stages"]["walls"]["bridges"]
@@ -92,4 +92,7 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
         said = (f"{blemish['bad_mm2']} mm2 of surface the sketch does not have ({worst})"
                 if blemish["bad_mm2"] > freeform_blemish.BAD_MM2 else "; ".join(blemish["failing"]))
         raise ValueError(f"the body is not the sketch's shape: {said}{loose}: not delivered")
-    return mesh, {**report, "blemish": blemish}
+    if (gone := freeform_blemish.lost_mm2(mesh, reference)) > freeform_blemish.LOST_MM2:
+        raise ValueError(f"the body is missing {gone:.0f} mm2 of the sketch's surface: a part of the form is gone: "
+                         "not delivered")
+    return mesh, {**report, "blemish": blemish, "lost_mm2": round(gone, 2)}

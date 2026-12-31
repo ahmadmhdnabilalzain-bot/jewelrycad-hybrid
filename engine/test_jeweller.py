@@ -41,7 +41,12 @@ def build(photo):
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, plain_arc_deg=180, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
-LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
+LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace(
+    '    cam = ', '''    if light:       # a channel inside the band, open to the finger: gold comes out and the outside stays as it is
+        channel = trimesh.creation.annulus(8.0, 9.4, 1.0, sections=256)
+        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+        metal = trimesh.boolean.difference([metal, channel], engine='manifold')
+    cam = ''', 1)
 SIZES = '''
 - {name: finger, mm: 17.35, source: order}
 - {name: thinnest wall, mm: 1.5, source: photo}
@@ -290,6 +295,19 @@ def test_one_answer_that_never_ends_is_stopped_and_asked_for_once_more():
             assert [r['timeout'] for r in j.model._client.requests] == [1.0, 1.0], 'asked for once more, then given up'
     finally:
         model.ANSWER_S = real
+
+
+def test_a_folder_that_holds_another_order_is_refused():
+    """JB-04 again: the same folder reordered in white gave back the delivered yellow piece, without a word."""
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert loop.new_job(j.folder, Path(d) / 'sent.jpg', dict(RING)) == j.folder      # the same order goes on
+        try:
+            loop.new_job(j.folder, Path(d) / 'sent.jpg', dict(RING, colour='white'))
+        except ValueError as e:
+            assert 'another order' in str(e), e
+        else:
+            raise AssertionError('another order was laid on a worked folder')
 
 
 def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
@@ -1343,7 +1361,12 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
     heavy = (BUILD % 17.35).replace('10.4, 3.0', '9.75, 9.0')                # too thin for the checker to hollow
-    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace('9.75', '(9.7 if light else 9.75)')
+    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace(      # from inside: the outside stays
+        '    cam = ', '''    if light:
+        channel = trimesh.creation.annulus(8.5, 8.745, 7.0, sections=256)
+        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+        metal = trimesh.boolean.difference([metal, channel], engine='manifold')
+    cam = ''', 1)
     try:
         with tempfile.TemporaryDirectory() as d:
             a_photo(Path(d) / 'wide.png', 150)
@@ -1734,6 +1757,12 @@ PARTS = {
     ),
     'e': (
         'test_a_reader_asked_again_is_counted_when_its_second_answer_is_good',
+    ),
+    'f': (
+        'test_the_records_name_the_models_that_answered_not_the_one_asked',
+        'test_the_hand_over_answers_every_wish_of_the_customer_by_name',
+        'test_an_element_the_finished_file_does_not_hold_refuses_the_piece',
+        'test_an_open_remark_is_closed_only_by_a_closing_judge_on_a_changed_build',
     ),
     'c': (
         'test_a_hand_over_owes_both_weights_and_signs_for_every_file',

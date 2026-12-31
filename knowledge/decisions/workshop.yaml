@@ -122,7 +122,7 @@ decisions:
     page: 'agent/skills/assembly.md'
     answer: "No: the file is the piece; the caster sprues and the printer supports it. Say where not to touch: supports on the back or inside, never a polished face or a seat. If a sprue is asked for: 12.7 mm or longer, 2.5 to 3 mm across, into the heaviest section; ask the caster"
     grade: C
-    basis: caster and resin guides read as excerpts
+    basis: "caster and resin guides read as excerpts; 31 December: Cooksongold (search summary) and Shapeways (opened) both add sprues themselves"
     agrees: []
     supersedes: [cast.sprue.min_length, CD-010, resin.supports.touch_form3, resin.supports.touch_min]
 
@@ -188,7 +188,7 @@ decisions:
     page: 'agent/skills/stones.md'
     answer: "Claw seat the setter cuts: model it at 100 % of the girdle; claws overlap 0.15 and the model notch cuts no deeper than 25 % of the claw. Cutter sizes for other cuts, not claw seats: pilot holes and divots 98 %, flush (gypsy) azure cutter 100 %, channel cutter 95 % (rounds) or 98 % (princess, baguette), shared-prong channel 110 %. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
     grade: B
-    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); engine/seats.py and its tests seat cast-in-place stones at +0.03; no code holds it"
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); engine/seats.py and its tests seat cast-in-place stones at +0.03; no code holds it; 31 December: public advice disagrees (98 % to 105 %); where nothing else is known the safe side is smaller, a bur opens a seat and nothing closes one"
     agrees: []
     supersedes: [SPB-118, PR-070, ST-114, ST-117]
 
@@ -199,7 +199,7 @@ decisions:
     page: 'agent/skills/settings_rare.md'
     answer: "Baguettes: 0.05 to 0.2 mm between stones, bar width about the stone width plus 0.25. Invisible setting only with grooved stones in hand: the opening 0.01 to 0.05 under the groove spacing; ask the setter or ask the caster, and keep an open line on the piece"
     grade: C
-    basis: forum, shop and vendor pages read as search excerpts
+    basis: "forum, shop and vendor pages read as search excerpts; 31 December: gap 0.1-0.2 from Orchid 67463; nothing published for the bar width, it stays our judgement"
     agrees: []
     supersedes: [BZ-043, BZ-046, BR005]
 
@@ -210,7 +210,7 @@ decisions:
     page: 'agent/skills/stones.md'
     answer: "Micro pave is under 1.0 to 1.2 mm, set under a microscope: tell the setter. A uniform row keeps stones within 0.1 to 0.2 mm of each other; measure the parcel"
     grade: C
-    basis: trade encyclopedia and bench pages read as search excerpts
+    basis: "trade encyclopedia and bench pages read as search excerpts; 31 December: GIA says there is no standard size (opened); a 0.2 mm difference in melee can be seen"
     agrees: []
     supersedes: [PV-054, PV-003]
 
@@ -230,9 +230,9 @@ decisions:
     when: endless hoop or huggie
     for: [earring.hoop, earring.huggie]
     page: 'agent/skills/other_pieces.md'
-    answer: "Endless hoop tube 1.3 to 2.0 mm, growing with the hoop; huggie inside 8 to 12 mm; ask the wearer lobe size and ask the caster for a tube this thin"
+    answer: "Endless hoop tube 1.3 to 2.0 mm, growing with the hoop; huggie inside 8 to 12 mm. A cast hollow or tube wall: 0.8 mm (our judgement, nothing published; thinner is drawn tube, not casting); ask the wearer lobe size and ask the caster for a tube this thin"
     grade: C
-    basis: findings supplier and retail guides
+    basis: "findings supplier and retail guides; 31 December: the 0.8 wall is the general gold floor of Shapeways"
     agrees: []
     supersedes: [hoop_endless_tube, huggie_id_range]
 
@@ -241,9 +241,9 @@ decisions:
     when: a brooch or pin
     for: [brooch]
     page: 'agent/skills/findings.md'
-    answer: "Bought safety-catch pin back 25.4 to 50.8 mm; pin stem 0.6 to 1.5 mm, the thick end for a heavy brooch; ask the caster which finding will be soldered on"
+    answer: "Bought safety-catch pin back 25.4 to 50.8 mm; pin stem 0.6 to 1.5 mm, gold stems sold at 0.86 and 1.10, the thick end for a heavy brooch. Cast flat pads only: joint and catch are soldered on, the stem riveted in after; ask the caster which finding will be soldered on"
     grade: C
-    basis: findings supplier and trade encyclopedia
+    basis: "findings supplier and trade encyclopedia; 31 December: Otto Frei stem listings as search summaries, Ganoksin findings article opened"
     agrees: []
     supersedes: [FCW-111]
 

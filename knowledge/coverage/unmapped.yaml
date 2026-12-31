@@ -1,8 +1,10 @@
 # Decided rows no map names yet: the kinds without a map (and rows for every piece). A row leaves this list when a
 # map names it; tools/test_knowledge_maps.py holds every row to one of the two.
 unmapped:
+  casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, separate_part_gap, wax_printed_minimums, wax_injected_minimums, mould_undercuts, platinum_casting, tension_set_thickness]
   craft: [cufflink_size, brooch_pin_place, cut_down_setting]
   masters: [unseen_side_told, head_wall, thickness_of_a_style, motif_depth_and_wall]
-  workshop: [stone_corners_and_brittle, lighter_version, engraving_and_text, stones_not_for_channel_or_flush, baguette_bar_and_invisible, brooch_pin_parts]
-  world: [pattern_closes, strand_spacing_in_a_plait, granule_diameter, sign_must_not_change, style_of_a_living_people, old_work_casting_cannot_copy]
-  worn: [tie_bar_first, tie_bar_size, tie_bar_back, tie_clip_spring, tie_slide_strip, tie_bar_weight, tie_bar_worn, tie_bar_refuse, anklet_first, anklet_measured_forms, anklet_build, cufflink_first, cufflink_back_choice, cufflink_face_mirror, cufflink_enamel_cells, cufflink_refuse, brooch_first, brooch_pin_fit, brooch_weight_measured, brooch_refuse]
+  workshop: [stone_corners_and_brittle, lighter_version, stones_not_for_channel_or_flush, baguette_bar_and_invisible, brooch_pin_parts]
+  world: [strand_spacing_in_a_plait, style_of_a_living_people]
+  worn: [tie_bar_first, tie_bar_size, tie_bar_back, tie_clip_spring, tie_slide_strip, tie_bar_weight, tie_bar_worn, tie_bar_refuse, anklet_measured_forms, cufflink_first, cufflink_back_choice, cufflink_refuse, brooch_first, brooch_pin_fit, brooch_weight_measured, brooch_refuse]
+  founder_questions_for_rings: [comfort_fit_dome, stack_ring_gap, ring_head_wear_height]

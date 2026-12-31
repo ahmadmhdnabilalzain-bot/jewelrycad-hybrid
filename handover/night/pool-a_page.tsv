@@ -1,0 +1,81 @@
+kind	number	question	verdict	row_ids	grade	reason
+pave_eternity	1	From one photo, how do I tell whether the stones run all the way around or only part way, and if part way how far should I set them?	FIT	eternity_wear_and_choice;stones_on_part_of_a_ring;eternity_resize_coverage	C,A	default half/three quarter unless photo shows all round; arc angles given
+pave_eternity	2	What stone diameter should I assume when the photo has no scale reference?	MISSING	melee_sizes;eternity_band_width	C	no way to get an absolute stone size from an unscaled photo
+pave_eternity	3	How do I work out how many stones go around for a given finger size and stone size?	FIT	eternity_stone_count	A	formula and worked example
+pave_eternity	4	How much metal should I leave between neighbouring stones, girdle to girdle?	FIT	eternity_gap_between_stones;pave_gap	C,A	ranges given
+pave_eternity	5	How wide must the band be relative to the stone diameter, including the edge rails?	FIT	eternity_band_width;pave_largest_stone_for_band	C	width relation per setting style
+pave_eternity	6	How thick should the shank be so the seats don't break through the inside?	FIT	pave_band_thickness_under_stone;shank_thickness	C,A	thickness per stone size and metal under culet
+pave_eternity	7	How deep should each seat sit, i.e. where does the girdle go relative to the metal surface?	FIT	pave_table_height	B	table flush, girdle 0.15 x stone under surface
+pave_eternity	8	What diameter and how tall should the prongs or beads be for the small stones?	FIT	shared_prong_size;claw_diameter;claw_height;pave_bead	C,A	diameters and heights given
+pave_eternity	9	How many prongs per stone, and are they shared with the neighbour?	FIT	shared_prong_size	C	two prongs between each pair, four touch each stone
+pave_eternity	10	What angle should the seat cutter have, and how big should the hole be relative to the stone?	WEAK	seat_size_against_the_stone;azure_behind_stone	B,A	seat and hole sizes given, no seat cutter angle
+pave_eternity	11	Should I open holes under the stones, and what size on the underside (azures)?	FIT	azure_behind_stone;metal_under_pave;pave_inside_and_finish	A,C	open holes, size and taper stated
+pave_eternity	12	For multiple rows, how should the stones be offset and spaced between rows?	FIT	pave_row_offset_and_band_width;pave_field_count_and_layout	A	offset and row pitch formula
+pave_eternity	13	How do I tell from the photo whether it is shared-prong, fishtail, U-cut, channel or bead-set pavé?	WEAK	u_cut_and_french_pave;eternity_wear_and_choice;pave_bead	C,A	styles named and sized, nothing on telling them apart in a photo
+pave_eternity	14	If it's a full eternity, what do I tell the customer about resizing, and how should I size the model?	FIT	eternity_resize_coverage;us_size_to_bore	C	quarter to half size only; bore formula
+pave_eternity	15	On a partial eternity, how do I finish the transition where the stones stop?	FIT	pave_field_ends	C	end stone, end wall and blend lengths
+pave_eternity	16	How do I close the count so the last stone doesn't leave an uneven gap?	FIT	eternity_stone_count	A	share remainder into gap
+pave_eternity	17	What shrinkage or finishing allowance should I add to the model before casting?	WEAK	pave_inside_and_finish	C	says no polish allowance; casting shrinkage not addressed
+pave_eternity	18	How do I estimate the metal weight of the finished ring?	FIT	eternity_weight	C	volume formula and density
+pave_eternity	19	Should the stones be tilted or oriented radially on a curved or knife-edge surface, and how close to the band edge can they go?	FIT	pave_stones_on_a_curve;metal_left_for_the_setter;pave_field_count_and_layout	A,B	normal axis, radius limit, edge border
+pave_eternity	20	What checks should the file pass before I send it to print?	MISSING	-	-	no pre-print check list; only scattered limits
+solitaire	1	How do I identify the stone shape and estimate its size from the photo?	MISSING	solitaire_claw_count;solitaire_stone_direction	C,B	no shape identification or size estimation from a photo
+solitaire	2	What carat-to-millimetre figure should I use for the centre stone?	WEAK	melee_sizes;solitaire_claw_count;solitaire_claw_tip	C	melee table stops at 2 mm; only passing points 0.3 ct 4.3 mm and about 1 ct 6.5 mm
+solitaire	3	How many prongs should I use, and where do they sit for this shape?	FIT	solitaire_claw_count	C	count and positions per shape
+solitaire	4	What prong diameter is right for a 1 carat stone?	FIT	claw_diameter;solitaire_claw_tip	A,C	size band for 6.5 mm given
+solitaire	5	How far should the prongs extend above the girdle and over the crown?	FIT	claw_height;prong_seat	A	modelled height and finished crown cover
+solitaire	6	How high should the head sit above the finger?	FIT	solitaire_head_height	C	formula and range
+solitaire	7	How much clearance do I need between the culet and the inside of the shank?	FIT	gallery_and_culet;solitaire_head_height	B,C	at least 0.5 mm
+solitaire	8	What shank width and thickness should I use at the base?	FIT	solitaire_shank_taper;shank_thickness	C,A	default 2.0-2.2 wide, thickness minimum
+solitaire	9	Should the shank taper toward the head, and by how much?	FIT	solitaire_shank_taper	C	three forms with ratios
+solitaire	10	How should the head join the shank so the joint is strong enough?	FIT	solitaire_head_to_shank	C	overlap, root, fillet
+solitaire	11	Do I need a gallery rail or bridge under the stone, and at what height and thickness?	FIT	solitaire_gallery_wire;gallery_and_culet	A,B	rail thickness and heights (rows disagree)
+solitaire	12	How do I cut the seat into the prongs, how deep?	FIT	prong_seat;claw_over_girdle_edge	A	no notch in file; setter depth given
+solitaire	13	Will a wedding band sit flush against it, and how do I design for that?	FIT	solitaire_band_fit	A	overhang formula and required height
+solitaire	14	What inner diameter do I use for the customer's ring size?	FIT	us_size_to_bore	C	formula
+solitaire	15	Should the inside be comfort fit or flat, and what radius?	WEAK	pave_inside_and_finish	C	only a pave-band edge radius 0.2-0.3; no comfort versus flat choice or dome radius
+solitaire	16	How does resizing later affect what I should build?	FIT	solitaire_resize	A	rebuild shank, head stays
+solitaire	17	What is the estimated finished weight and how does metal choice change it?	FIT	solitaire_weight	C	grams and karat factors
+solitaire	18	How do I make sure the underside of the head can be cleaned and lets light in?	FIT	solitaire_seat_and_hole;solitaire_setting_access	A	open basket, hole size
+solitaire	19	How should I prepare the file (merged solids, stone included or not) for casting?	WEAK	solitaire_head_to_shank;solitaire_setting_access	C,A	union stated; stone in or out of the casting file not stated
+solitaire	20	What difference should there be between prong tips shapes, and how do I finish them so they don't snag?	FIT	solitaire_claw_tip	C	round dome size, pointed only if photo shows
+bezel	1	How do I decide from the photo whether it's a full bezel or a partial/half bezel?	FIT	bezel_style_full_or_half	C	photo rule and default
+bezel	2	How thick should the bezel wall be?	FIT	bezel_wall	A	base and lip by stone size and karat
+bezel	3	How far above the girdle should the wall rise so the setter can push it over?	FIT	bezel_height;bezel_closing_the_metal;bezel_total_height	C,B,A	0.15-1.0 by size, half crown, 10 percent cover
+bezel	4	How deep should the seat ledge be and how wide?	FIT	bezel_seat_and_ledge	A	cone seat, metal under bearing, opening
+bezel	5	What gap should I leave between stone girdle and inner wall?	FIT	bezel_seat_and_ledge	A	0.03 mm per side
+bezel	6	Should the underside be open, and how big should the hole be?	FIT	bezel_open_or_closed_back;bezel_seat_and_ledge	C,A	open for faceted; opening size
+bezel	7	How tall is the whole bezel from finger to top edge?	FIT	bezel_total_height;bezel_on_band_joint	A	height formula, table and sink
+bezel	8	How does the bezel wall blend into the shank?	FIT	bezel_on_band_joint	A	0.3 overlap, swell or shoulder
+bezel	9	What shank width and thickness suit a bezel solitaire?	MISSING	bezel_on_band_joint	-	no band width or thickness for a bezel solitaire
+bezel	10	How do I size the bezel for an oval or fancy shape, and what about corners on a princess?	FIT	bezel_outer_diameter;bezel_on_pointed_stone	A,C	offset outline; corner treatment
+bezel	11	Should the wall be tapered or straight-sided?	FIT	bezel_outside_taper	A	9 degrees, when straight
+bezel	12	How do I handle milgrain or a decorative edge on the rim?	FIT	bezel_milgrain_edge	B	bead size, placement, rim width
+bezel	13	How can I estimate stone size from a photo of a bezel where the girdle is hidden?	WEAK	bezel_outer_diameter;bezel_wear	A,C	outside formula could be inverted; no photo-estimation method or scale
+bezel	14	Does the setter need extra metal for soft stones like emerald or opal, and what changes?	WEAK	bezel_on_pointed_stone;bezel_wear;bezel_style_full_or_half	C	only an ambiguous 1.15 x for fragile stones inside the points row
+bezel	15	For a flush or gypsy set version, how much metal surrounds the stone?	FIT	flush_stone_seat;flush_setting_metal	B	metal between, round and under
+bezel	16	How much gap between the pavilion tip and the finger?	FIT	bezel_total_height;bezel_seat_and_ledge;flush_setting_metal	A,B	culet clearance values
+bezel	17	Is an east-west orientation anything different in the construction?	MISSING	-	-	east-west not mentioned
+bezel	18	How much does it weigh and where can I hollow it out?	WEAK	bezel_head_weight;bezel_open_or_closed_back	A,C	weight given, no hollowing places
+bezel	19	What surface finish and pre-polish allowance should the model carry?	MISSING	bezel_lip_shape	A	no surface finish or polish allowance
+bezel	20	How will resizing work with this design?	FIT	bezel_ring_resize	C	regenerate band, head fixed, heat caution
+signet	1	What face shape is it and how do I read the face dimensions from the photo?	FIT	signet_face_size_and_shape	A	follow photo, width ratio to bore
+signet	2	What are the standard face sizes for men's and women's signets?	FIT	signet_face_size_and_shape;signet_head_size	A,C	men and women sizes
+signet	3	How thick should the top plate be?	FIT	signet_top_plate;signet_head_size	A,C	plate and solid thickness
+signet	4	Do I need extra depth for hand or laser engraving, and how deep does the engraving go?	FIT	signet_engraving_depth;signet_top_plate	C,A	depth and thickness by engraving type (depth only grade C)
+signet	5	How wide should the shank be at the back?	FIT	signet_shank_section	A	ratio and mm
+signet	6	How thick should the shank be at the base?	FIT	signet_shank_section	A	ratio and mm
+signet	7	How do the shoulders flare from the shank into the face?	FIT	signet_shank_to_head	A	loft, waist, ratio
+signet	8	Should the underside of the head be hollowed, and what wall thickness should remain?	FIT	signet_hollow_back	A	depth and walls
+signet	9	How high above the finger does the face sit?	FIT	signet_height_above_finger	A	ratio to bore
+signet	10	Is the face flat or slightly domed, and by how much?	FIT	signet_face_finish	C	flat; dome 0.3-0.5 only if shown
+signet	11	What edge radius or chamfer should the face have?	FIT	signet_face_finish	C	0.2-0.3 radius
+signet	12	How do I orient the crest or initials, toward the wearer or away?	MISSING	finger_worn_on_and_which_way_the_crest_faces	none	page says nobody has said
+signet	13	For a wax seal, how do I mirror and relieve the design?	FIT	signet_seal_mirrored;signet_relief_and_border;signet_engraving_depth	B,A,C	mirror, deep, sloped walls
+signet	14	Which finger is it for and how does that change the dimensions and size?	WEAK	signet_face_size_and_shape	A	little finger smaller; finger choice open
+signet	15	Will the wide shank need a size adjustment compared with a narrow band?	MISSING	-	-	wide shank size compensation not mentioned
+signet	16	How heavy will it be in gold, and how do I hit a target weight?	FIT	signet_weight_and_hollowing;weight_by_kind	A	range, hollow saving, target via caster
+signet	17	If it carries a stone inlay, how deep and what ledge?	FIT	signet_inlaid_stone	C	pocket, play, lip, metal under
+signet	18	Can it be resized after engraving?	FIT	signet_resizing	A	cut and solder at back, limits
+signet	19	How do I avoid porosity or casting defects from the thick head, and where should the sprue go?	WEAK	signet_cast_or_struck	B	sprue only said to be away from the face
+signet	20	What finish (polish, brushed) affects the modelled dimensions, and how much material allowance is needed?	MISSING	signet_face_finish	C	no finishing allowance or effect of finish on dimensions

@@ -44,6 +44,14 @@ def test_a_slit_inside_one_casting_that_metal_would_fill_is_noted():
         assert any('narrow gap' in n and '0.4 mm' in n for n in rep['notes']) is noted, (gap, rep['notes'])
 
 
+def test_a_hole_under_what_investment_keeps_open_is_noted():
+    """CS-06 again: a 0.15 mm hole has so few samples that they did not find their opposite wall, and nothing was said."""
+    band = ring(1.2, width=3.0)
+    hole = m3d.Manifold.cylinder(6, 0.075, 0.075, 32).translate([0, 0, 17.35 / 2 - 2])
+    rep, _ = sheet(band - hole, checklist.Order('ring', inner_diameter_mm=17.35))
+    assert any('narrow gap' in n for n in rep['notes']), rep['notes']
+
+
 def test_what_the_export_changed_is_what_gets_graded():
     block = m3d.Manifold.cube([8, 8, 2], True)
     fin = seats.manifold_to_trimesh(block + m3d.Manifold.cube([0.08, 6, 6], True).translate([0, 0, 3.9]))
