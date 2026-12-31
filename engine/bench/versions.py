@@ -219,6 +219,8 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         if metal is None:
             return None, how
         lighter = lighter_piece(piece, metal)
+        if how['strategy'] == 'open_back':      # gold out from inside: the bore is no plain face for the ripple check
+            lighter = replace(lighter, order=replace(piece.order, opened_back=True))
     else:
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')

@@ -38,7 +38,7 @@ def build(photo):
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     cam = replace(camera.facing((400, 400), .06, (200, 200)), overlap=.97)     # the hand-over takes no camera without a score
-    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
+    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, plain_arc_deg=180, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
 LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace(
