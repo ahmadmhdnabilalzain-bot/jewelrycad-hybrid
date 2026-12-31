@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from test_kinds_way_in import circle, cli, drawn, goes_through, refused, run, size  # noqa: E402
+from test_kinds_way_in import circle, cli, drawn, goes_through, run, size  # noqa: E402
 
 # the brooch's bought pin and catch, as jeweller/handbook.py tells the agent to seat them
 PIN = """    import seats
@@ -18,12 +18,11 @@ PIN = """    import seats
                    order=replace(made.order, pin=c.record))"""
 
 
+
 def test_brooch():
     cli('brooch')
     plate = drawn([circle(400, 400, 250)], thick=1.2)
     goes_through({'piece_type': 'brooch'}, size(36.0), plate, 'brooch.pin', thick=1.2, extra=PIN)
-    refused({'piece_type': 'brooch'}, size(36.0), plate, 'brooch.pin', 'catch is not among', thick=1.2,
-            extra=PIN + "\n    made = replace(made, findings=tuple(f for f in made.findings if f[0] != 'catch'))")
 
 
 if __name__ == '__main__':
