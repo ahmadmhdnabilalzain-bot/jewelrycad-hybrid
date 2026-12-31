@@ -324,6 +324,16 @@ def test_a_wall_beside_a_post_stops_its_back():
     refused(stud(6.0), 'ear post', 'back cannot be put on')
 
 
+def test_a_hoop_post_that_ends_in_a_catch_is_a_closure_not_a_stud():
+    frame = box((-6, -5), (-2, 2), (-2, 2)) + box((5, 6), (-2, 2), (-2, 2)) + box((-6, 6), (-2, 2), (-6, -5)) \
+        + box((-6, -5), (-2, 2), (-6, -1)) + box((5, 6), (-2, 2), (-6, -1))
+    post = rod_x(-5.3, 5.3, .45)
+    bad = C.check(seats.manifold_to_trimesh(frame), checklist.Order('earrings', '18k'), None,
+                  [('post l', seats.manifold_to_trimesh(post))])[0]
+    refused(bad, 'post l', 'no answer to what keeps it shut')
+    assert not any('its back' in line for line in bad), bad
+
+
 # ---- what is bought and not in the file -------------------------------------------------------------------------------
 
 def test_a_tie_bar_says_its_bought_clip_is_not_measured():

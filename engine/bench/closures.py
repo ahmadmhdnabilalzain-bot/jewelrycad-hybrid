@@ -491,6 +491,9 @@ def _post_failures(name: str, post: m3d.Manifold, metal: m3d.Manifold, rest: m3d
     out = _unit(tip - root)
     if min(near) > 1.0:
         return [f'{name}: it is joined to nothing: the nearer end is {min(near):.1f} mm from the metal'], []
+    if max(near) <= 1.0:                    # both ends held: a hoop's post across its gap, no stud
+        return [f'{name}: no answer to what keeps it shut, how it opens and whether what gives stays elastic (a post held '
+                'at both ends, as in a hinged hoop): declare it (Order.closures) so that the metal can be measured'], []
     long = float(np.linalg.norm(tip - root))
     crossed = _faces_along(mesh, root - out * 1e-3, out)          # an odd count: the root is sunk in the casting
     sunk = float(crossed[0]) if len(crossed) % 2 and crossed[0] < long else 0.0
