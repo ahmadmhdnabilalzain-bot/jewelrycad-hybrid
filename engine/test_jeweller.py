@@ -40,7 +40,12 @@ def build(photo):
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
-LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
+LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace(
+    '    cam = ', '''    if light:       # a channel inside the band, open to the finger: gold comes out and the outside stays as it is
+        channel = trimesh.creation.annulus(8.0, 9.4, 1.0, sections=256)
+        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+        metal = trimesh.boolean.difference([metal, channel], engine='manifold')
+    cam = ''', 1)
 SIZES = '''
 - {name: finger, mm: 17.35, source: order}
 - {name: thinnest wall, mm: 1.5, source: photo}
