@@ -55,7 +55,7 @@ PILLOW = 0.09                                            # its sheet swells betw
 STONE = 8.0                                             # photo: 7.9-8.05; a calibrated cabochon
 BEZEL_WALL, BEZEL_FIT = 0.80, 0.04                      # rule: seat_rules.bezel_walls(8, 18) asks 0.8 at the base
 NOSTRIL = 1.2                                           # mm deep. decided
-POCKET = 5.2                                            # mm: the room under the stone; a 1.4 mm ledge carries it. decided
+POCKET = 6.4                                            # mm: the room under the stone; a 0.8 mm ledge carries it. decided
 LOOP_WIRE = 0.36                                        # photo: 0.30-0.35; half sunk in the sheet, so that it is a ridge and no free wire
 PETALS_ROUND = 17                                       # photo: loops of the setting, 57 px apart
 FACET, WIRE_SIDES = 0.00015, 76                         # mm the facets may leave the skin by; a wire's sides, under the bar's 5 deg each
@@ -204,8 +204,8 @@ class Flat:
 BEAK_LINE = [6.9, 7.1, 7.35, 7.55, 7.65, 7.65, 7.5, 7.3, 6.9, 6.25, 5.35, 4.35, 3.35, 2.6]
 BEAK_OUT = [0.8, 1.25, 1.6, 1.85, 2.0, 2.05, 2.05, 2.0, 1.9, 1.7, 1.45, 1.15, 0.85, 0.65]
 BEAK_BACK = [1.6, 2.2, 2.6, 3.0, 3.0, 3.0, 3.0, 2.9, 2.6, 2.2, 1.7, 1.15, 0.8, 0.6]
-DENT = (-.05, -8.16, 4.57), (2.0, 4.41, 2.96), -.40     # the dent behind the beak: an egg's middle and half axes, mm, and its tilt. decided
-BLEND_BOWL = 0.8                                        # mm over which it runs out into the bowl. decided
+DENT = (-.20, -7.60, 4.40), (3.02, 5.04, 3.70), -.40     # the dent behind the beak: an egg's middle and half axes, mm, and its tilt. decided
+BLEND_BOWL = 1.4                                        # mm over which it runs out into the bowl. decided
 BLEND_BROW, BLEND_CHIN = 1.4, 0.9                       # mm over which it flows into the head, at the brow and at the hook. decided
 BEAK_GRID = 0.08                                        # mm, the grid its field lies on
 FULL_CHEEK = 2.3                                        # its section: 2 = an oval, more = fuller cheeks. decided
@@ -817,8 +817,9 @@ def tuft(arches) -> m3.Manifold:
 def dome_solid(inset: float) -> m3.Manifold:
     """The dome filled solid, `inset` mm inside its skin; an inset one runs out at the back, so that it cuts the shell open."""
     r = np.sin(np.linspace(0, np.pi / 2, 900)) ** (2 / FULL)
+    # the first ring lies 0.6 mm out: closer to the pole its facets are so small that a reader's weld folds them over
     profile = resampled(np.c_[r * (RIM_X + RIM_Y) / 2, SKIRT + DOME * np.maximum(1 - r ** FULL, 0) ** (1 / FULL)], 0.13)
-    out = profile[1:, 0] / ((RIM_X + RIM_Y) / 2)
+    out = profile[profile[:, 0] > .6][:, 0] / ((RIM_X + RIM_Y) / 2)
     at, up = Dome(edge=1.0).lay(out[:, None, None] * oval(step=.13)[0])
     rings = at - inset * up
     foot = rings[-1].copy()
@@ -852,11 +853,15 @@ def pin_back(shell: m3.Manifold) -> pin_catch.PinCatch:
 
 
 def seated(whole: m3.Manifold) -> m3.Manifold:
-    """The rim's wire cut down where the joint's pad goes over it, so that the pin comes that much nearer to the back, and full
-    metal under the cut, wider than the pad: a pad across the wire, the band and the bowl would shut a pocket in."""
-    place = m3.Manifold.cube((5, 4.0, 4), True).translate((-RIM_X, PIN_Y, 0))
-    full = m3.Manifold.cube((4.0, 4.0, 6), True).translate((-RIM_X + 1.55, PIN_Y, SEATED + 3)) ^ dome_solid(.2)
-    return whole - place.trim_by_plane((0, 0, -1), -SEATED) + full
+    """Two ledges run in from the rim for the pin's pads, thin and hollow above: solid blocks up to the dome would each want a
+    feeder. On the joint's side the rim's wire is cut down to the ledge, so that the pin comes that much nearer to the back."""
+    place = m3.Manifold.cube((5, LEDGE_WIDE, 4), True).translate((-RIM_X, PIN_Y, 0))
+    ledges = union([m3.Manifold.cube((long, LEDGE_WIDE, LEDGE), True).translate((side * (RIM_X - .3 - long / 2), PIN_Y, SEATED + LEDGE / 2))
+                    for side, long in ((-1, 3.4), (1, 4.7))]) ^ dome_solid(.2)
+    return whole - place.trim_by_plane((0, 0, -1), -SEATED) + ledges
+
+
+LEDGE, LEDGE_WIDE = 1.2, 4.0                            # mm: how thick, and wider than a pad. decided
 
 
 # ---------------------------------------------------------------- the casting
@@ -949,7 +954,7 @@ LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP
 REMARKS = (
     'stones: two banded agate cabochons 8.0 mm, dark middle, set after casting: lean the seventeen thin loops round each about 0.3 mm to '
     'the stone, a little at a time and across from each other, under a light push; agate cracks under a hard one',
-    'under each stone is a blind room, 5.2 mm wide, open to the front only: wash the investment out of it before setting',
+    'under each stone is a blind room, 6.4 mm wide, open to the front only: wash the investment out of it before setting',
     'finish: the sheets keep a fine matt skin (etched or fine blasted), ropes, wires and grains are rubbed bright; no granulation on the sheets',
     'pin stem: hard 18k wire 0.9 mm, riveted through the joint after casting; joint and catch are soldered to the two cast pads, the '
     'thumb-piece of the catch turns its ring open and shut')
