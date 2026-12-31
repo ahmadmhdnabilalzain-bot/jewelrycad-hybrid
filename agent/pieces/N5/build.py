@@ -65,7 +65,7 @@ RING_Z = ZG - CROWN['pavilion'] * (1 - RING_R / R) - 0.15
 EYE_WIRE, EYE_OUT, EYE_IN, EYE_H = size('eye wire'), 0.90, 0.25, 1.4     # a drawn-wire ring each side: it stands EYE_OUT out of the box, lies EYE_IN deep in a groove, EYE_H high
 SOLDER = 0.02                   # room round it in the groove, for the solder
 EYE_AT = (53 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)), -0.6   # y, z: read at 53 px over the middle
-LIGHT = dict(ring=0.92, foot_h=1.9, foot_w=0.62, bore=2.62, rail=0.52, rail_at=(-2.2, -1.35))       # the light one: what is not seen from the front gets thinner
+LIGHT = dict(ring=0.92, foot_h=1.9, foot_w=0.62, bore=2.62, rail=0.52)       # the light one: what is not seen from the front gets thinner
 WIRE, LINK_W, LINK_L = 0.30, 1.14, 28.8 * MM + 2 * 0.30     # diamond-cut cable chain, straight-sided links
 CUT = 0.80                      # what the diamond cut leaves of its width, both ways
 END_LINK = (0.22, 1.05, 1.89)   # the oval link that goes round each eye: wire, width, length
@@ -213,8 +213,7 @@ def build_head(light: bool = False, as_set: bool = False):
     ring, foot_h, foot_w, rail = (LIGHT[k] for k in ('ring', 'foot_h', 'foot_w', 'rail')) if light else (RING_D, FOOT_H, FOOT_W, RAIL_W)
     # a post has its claw's own footprint and ends inside it: a rounded top beside the claw's foot leaves a pocket
     top = ZT + 0.15 + EDGE if as_set else ZT + CLAW_TOP + CLAW_REACH + claws.FILING_MM
-    rail_z = LIGHT['rail_at'] if light else RAIL_AT
-    body = frame(top=top, foot_h=foot_h, foot_w=foot_w, rail_w=rail, rail_z=rail_z, ring_d=ring, bore=LIGHT['bore'] if light else None)
+    body = frame(top=top, foot_h=foot_h, foot_w=foot_w, rail_w=rail, rail_z=RAIL_AT, ring_d=ring, bore=LIGHT['bore'] if light else None)
     # the ring turned once more, a hair thicker: the grid's own skin shows as a tremble in a polished round's reflection
     turned = m3d.CrossSection.circle(ring / 2 + 0.0015, 64).translate([RING_R, 0]).revolve(288).translate([0, 0, RING_Z])
     metal = body + turned - bearing() - eyes()[1]
@@ -230,7 +229,7 @@ def build_head(light: bool = False, as_set: bool = False):
     casting = solids.only_body(metal, 'N5 head')
     gem = export.Stone('round', (STONE,), (0.0, 0.0, ZG + CROWN['girdle'] / 2), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
     mesh = seats.manifold_to_trimesh(casting)
-    fillets.check(mesh, joints(foot_h, foot_w, rail, rail_z), FILLET)
+    fillets.check(mesh, joints(foot_h, foot_w, rail, RAIL_AT), FILLET)
     return mesh, [gem]
 
 
