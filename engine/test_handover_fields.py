@@ -24,7 +24,8 @@ def build(photo, light=False):
     metal = seats.manifold_to_trimesh(box)
     gem = export.Stone('round', (1.0,), (0, 0, 1), (0, 0, 1), 'pave')
     linked = model.Piece('bangle', [('body', box)], 60.0, 60.0, hardware=[('pin', box.translate((9, 0, 0)))],
-                         links=[('body', 'pin')], bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'})
+                         links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))],
+                         bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'})
     return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x'),
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
                  findings=(('f', metal),), assembly=linked, fills=(('onyx', metal),), plated=(('rhodium', metal),),

@@ -5,7 +5,7 @@ description of the photo, and never from another ring that looks like it.
 
 ## The hour
 
-One finished piece in 60 minutes: the pace to keep. The job is only cut at 3 hours; that is room for a hard piece, not time to fill. Look at the clock at each mark and write the minute in `log.md`
+One finished piece in 60 minutes: the pace to keep. There is no time limit (#114): the customer pays by the minute, so none is spent that the piece does not need. A step that hangs has its own limit, the money ($25) and the turns (400) still end a job, and a job that stops moving comes to us with its work kept. Look at the clock at each mark and write the minute in `log.md`
 ([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
 
 **Look after every change**, many small looks and not a few big ones: the live bench ([page](skills/live_bench.md), as the

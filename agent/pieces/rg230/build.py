@@ -257,7 +257,9 @@ def build(photo, light: bool = False) -> Piece:
     shank = Shank(.86, 1.06, .90, .88) if light else Shank(.86, 1.24, .95, 1.03)
     metal, gems, own = solid(shank)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
-    return Piece(metal, gems, order, seen_by(photo), [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
+    cam = seen_by(photo)
+    cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])        # measured on this very metal
+    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
                  built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own))
 
 
