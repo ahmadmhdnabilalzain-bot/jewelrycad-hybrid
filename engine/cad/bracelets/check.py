@@ -6,13 +6,14 @@ import itertools
 import manifold3d as m3d
 import numpy as np
 
+import findings as F
 import joints as J
 import seats as S
 from cad import quality as Q
 
 from .model import BraceletError, Design, Piece
 
-MIN_GAP = 0.1  # smallest clearance between separate bodies (below it they cast as one; track K K5)
+MIN_GAP = F.MIN_CLEARANCE  # between separately cast bodies: closer they fuse (chains.yaml cast_link_clearance, grade A)
 SIZE_TOL = 0.5  # measured closed size against the order
 OVERLAP_MM3 = 1e-4
 SPECK_MM3 = 0.05

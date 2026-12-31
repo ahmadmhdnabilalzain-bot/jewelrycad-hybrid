@@ -199,11 +199,11 @@ def passes_the_delivery_gates(kind, karat=18, gems=()):
 def reports_a_close_gap():
     """check.clearance_failures searches only as far as its rule: a gap under it is still reported exactly."""
     cube = m3d.Manifold.cube([1.0, 1.0, 1.0])
-    for gap, said in ((0.05, "gap 0.050 < 0.1"), (0.11, None), (0.6, None)):
+    for gap, said in ((0.05, "gap 0.050 < 0.3"), (0.11, "gap 0.110 < 0.3"), (0.31, None), (0.6, None)):
         parts = [("a", cube), ("b", cube.translate([1.0 + gap, 0, 0]))]
         found = check.clearance_failures(K.Piece("curb", parts, 0.0, 0.0))
         assert (not found) if said is None else (len(found) == 1 and said in found[0]), (gap, found)
-        assert abs(check.gap_under(parts[0][1], parts[1][1], 0.1) - min(gap, 0.1)) < 1e-6, gap
+        assert abs(check.gap_under(parts[0][1], parts[1][1], check.MIN_GAP) - min(gap, check.MIN_GAP)) < 1e-6, gap
 
 
 def refuses_what_does_not_fit():
