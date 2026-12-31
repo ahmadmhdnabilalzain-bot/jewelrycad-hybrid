@@ -371,7 +371,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "331397314a1d",
+ "rules": "93fc7e1abda1",
  "weight": {
   "cast_g": 1.509,
   "stones_g": 0.035,
@@ -397,6 +397,7 @@
    "band.thickness.head: 0.86 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 24 deg from the head, (3.75, 0.15, 8.30): under 0.9 mm over 46 deg of the band",
    "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 50 deg from the head, (7.01, 0.15, 5.81): under 1.0 mm over 70 deg of the band",
    "band.width.head: 0.8 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 35 deg from the head, (5.20, 0.05, 7.48): under 0.9 mm over 22 deg of the band",
+   "wall.declared: 0.055 mm (limit 0.5 mm; casting_rules.csv cast.wall.abs_min; the order): wall 0.06 mm found where the design says solid: thinnest 0.06 mm, typically 0.45 mm over 7 mm2; open until the builder declares it",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "stones: stone 1 (round 1.6 mm at [1.43, 0.82, 12.30]) and stone 6 (round 1.6 mm at [1.42, -0.83, 12.30]) are 0.050 mm apart; 6 pairs under 0.1 mm",
    "RISKY: 25 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.37 mm: the designer gauges allow it, the factory may refuse it",
@@ -761,7 +762,7 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "331397314a1d",
+  "rules": "93fc7e1abda1",
   "weight": {
    "cast_g": 1.432,
    "stones_g": 0.035,
@@ -795,8 +796,8 @@
  "stamp": {
   "round": 10,
   "first_signed": "2026-12-23T18:00:26+00:00",
-  "signed": "2026-12-31T00:18:12+00:00",
-  "minutes": 10457.8,
-  "sign_minutes": 9.2
+  "signed": "2026-12-31T00:28:59+00:00",
+  "minutes": 10468.5,
+  "sign_minutes": 10.1
  }
 }
