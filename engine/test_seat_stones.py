@@ -109,7 +109,7 @@ _halo = [R.Stone("round", (1.3,), (4.0 * np.cos(a), 4.0 * np.sin(a), 0), (0, 0, 
 assert not SS.bead_gap(SS.Seat("claw", np.zeros(3), _n, 6.5), _halo)
 print("gap vs empty seat: OK")
 
-# a bought chain in the picture: a link's own opening is no empty seat, or the whole with-stones set is refused (N5's oval end
+# a bought chain in the picture: a link's own opening is no empty seat, or the whole with-stones set is refused (an oval end
 # link, 1.16 x 0.63). A seat that lost its stone stays empty, though a chain hangs beside it or its cup is a body of its own
 def _link(at, turned):
     c = np.array([[np.cos(t) * 0.40 + (0.35 if np.cos(t) > 0 else -0.35), np.sin(t) * 0.40, 0] for t in np.linspace(0, 2 * np.pi, 72, endpoint=False)])

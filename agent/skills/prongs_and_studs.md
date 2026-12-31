@@ -23,7 +23,7 @@ Worked example: `pieces/N6/build.py` (diamond studs).
    then `bench.claws.open_claws(metal, stones)` for the file and `Piece(cast, .., as_set=metal)`, so the pictures keep
    the closed look and the sign-off weighs the cast one.
 
-9. **Square posts with bars between them** (a box head, `pieces/N5/build.py::frame`): lay posts, bars and seat ring as one distance
+9. **Square posts with bars between them** (a box head): lay posts, bars and seat ring as one distance
    field (`bench.rods._join`), not bar by bar with a fillet each: those end in small Vs at every rolled edge, where no wheel
    reaches. Name every joint and its ends to `bench.fillets.check`.
 

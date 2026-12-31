@@ -1,13 +1,13 @@
 """Does a fillet that was placed show in the finished metal? Cut through it and look.
 
 A fillet built for another size of post lies buried in the metal, and the joint stays a sharp corner though the code has a
-fillet (N5, 30 Dec 2026: 12 of 16 joints). Name every joint a piece rounds and ask here, on the finished body:
+fillet (once 12 of 16 joints of one head). Name every joint a piece rounds and ask here, on the finished body:
 
     fillets.check(mesh, [fillets.Joint('foot 1', at=(x, y, z), axis=(0, 0, 1))], radius=0.2)    # raises FilletError
 
 at: where the two faces would meet, were there no fillet. axis: along the joint; the cut stands square to it. ends: the places where
 the fillet runs out into another edge. Built bar by bar it often stops there in a small V, open to the outside, where no wheel
-reaches (N5 again): any corner that turns inwards by more than CREASE_DEG near an end is refused. A distance field
+reaches (the same head again): any corner that turns inwards by more than CREASE_DEG near an end is refused. A distance field
 (`bench.rods`) lets the two roundings run into each other.
 """
 from __future__ import annotations

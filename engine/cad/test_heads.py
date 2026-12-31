@@ -263,7 +263,7 @@ def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
 
 
 def test_a_large_round_seat_is_round():
-    """A 6.5 mm seat was cut with 72 flat sides, 5 degrees each: broad bands in the picture without its stone (N5)."""
+    """A 6.5 mm seat was cut with 72 flat sides, 5 degrees each: broad bands in the picture without its stone."""
     def cone_steps(d):
         m = seats.manifold_to_trimesh(H.seat_cutter("round", d, d, depth=1.0, hole_ratio=None))
         n = m.face_normals[m.triangles_center[:, 2] < H.girdle_z("round", d) - 0.1 * d]
