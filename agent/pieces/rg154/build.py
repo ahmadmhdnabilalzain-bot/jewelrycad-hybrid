@@ -18,6 +18,7 @@ from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
+import rays
 import seats
 from bench import camera, checklist, look, trace, wires
 from bench.coil import loft
@@ -136,10 +137,15 @@ BENCH = ('Cast only the two files named PART 1 OF 2 ring and PART 2 OF 2 flower,
          'confirmed them in writing.',
          'First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with '
          '0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
-         'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and '
-         'the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is '
-         'set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is '
-         'left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.',
+         'Then put the flower on, straight down, dry first. It goes on in one place only: the 0.40 mm pegs on the two legs slide into the '
+         '0.45 mm blind holes under the upper petal, and the tongue on the end of the arm rises into the notch in the core. It is home when the '
+         'shoulders of both legs lie against the petal. Do not force it, and do not cut the pegs.',
+         'Weld by laser, no flame: the row is set. First three tacks, in this order: underneath where the arm meets the core, the outer '
+         'side of the left leg, the outer side of the right leg. Look again that the flower sits level and home. Then close the seam at the arm, '
+         'then go round each leg with a fillet 0.2 mm high and 0.2 mm wide, so that no sharp corner is left under the petal; where the petal '
+         'ends sooner, up to its edge. Fill the seam at the arm and polish it away. The beam reaches the seams\' outer lines only, not the pegs.',
+         'The faces that meet measure about 1.8 mm2 together, pegs and tongue included. Only the shoulders of the legs touch (0.35 mm2); '
+         'everywhere else a gap of 0.005 to 0.05 mm is left.',
          'Set the centre stone last.',
          'For the wearer: the petals are fine and can bend if they catch on cloth. A pull of about 3.8 N at the tip of a petal (light '
          'version 3.4 N) starts to bend it: a sum, not a test. Take the ring off for sport and sleep.',
@@ -153,6 +159,16 @@ LEG_FACE = 0.83                                # where its middle passes the fac
 LEG_RUN_OUT = 0.65                             # how steeply it leaves the flank at that point
 LEG_TOP = (1.6, 1.22)                          # from this height on it stands upright, so far along the finger
 LEG_FILLET, LEG_SUNK = 0.10, 0.015             # radius of the fillet to the flank, which it meets at 32 degrees: one clean line
+# The seam of the two castings, all of it hidden: a peg on each leg goes into a blind hole in the petal, the leg's shoulder round it
+# stops against the petal's underside; the arm's end carries a tongue that rises into a notch in the hub, open only downwards.
+PEG_R, PEG_LONG = 0.20, 0.42                   # a thicker one leaves the petal under 0.24 mm beside its hole
+PEG_OFF = 0.08                                 # it stands this much off the leg's middle, to the low side of the sloping shoulder: on the
+                                               # high side the corner between them is then wide enough for every printer
+PEG_ROOM, PEG_DEEPER = 0.025, 0.05             # room round peg and tongue, and over the peg: the shoulder touches first
+HUB_FACE = -0.86                                # x of the hub's flat side where the arm ends
+TONGUE_X = 0.10                                # mm the tongue goes into the hub: over 0.3 of the hub's wall stays. All its sides slope, so
+                                               # no square corner is there to fill in the casting and jam it. (along the finger, height):
+TONGUE_FOOT, TONGUE_TIP = ((-2.04, -1.48), (11.00, 11.55)), ((-1.92, -1.60), (11.08, 11.45))   # the arm's end shows all round it
 
 R_OUT = BORE / 2 + BAND_T
 PAVE_R = R_OUT - PAVE_SUNK                      # the seats' own radius
@@ -686,7 +702,39 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     if lost > 0.5:
         raise ValueError(f'the joint cuts {lost:.2f} mm3 off the ring')
     flower = seats.apply_settings(plate, [middle], max_faces=None)
-    return joined, gems([middle, row]), (_clean(pieces[0], head), _clean(flower, head))
+    down = np.array([[R_OUT * np.sin(LEG_AT[0] / R_OUT), LEG_TOP[1], R_OUT]])
+    under = R_OUT + float(rays.first_hit(seats.manifold_to_trimesh(flower), down, np.array([[0.0, 0.0, 1.0]]))[0][0])
+    gets, loses = seam(under)
+    outside = (gets - seats.trimesh_to_manifold(joined)).volume()
+    if outside > 1e-3:
+        raise ValueError(f'the seam: {outside:.4f} mm3 of pegs or tongue stand outside the finished ring')
+    # the hub's side is not quite upright: the arm's end keeps out of all it passes on the way down, by 0.005
+    hub = flower ^ m3d.Manifold.cube((1.0, 1.2, 1.4)).translate((-1.2, TONGUE_FOOT[0][0] - 0.36, 10.4))
+    ring = pieces[0] - hub.project().extrude(2.0).translate((-0.005, 0.0, 10.4)) + gets
+    flower -= loses
+    if len(ring.decompose()) != 1:
+        raise ValueError('the seam: the way down cuts something off the ring')
+    return joined, gems([middle, row]), (_clean(ring, head), _clean(flower, head))
+
+
+def seam(petal_under: float) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(what the ring gets, what the flower loses): pegs and tongue, holes and notch. The flower goes on straight down.
+    `petal_under`: how high the petal's underside lies over the legs' middles."""
+    gets, loses = [], []
+    for x in LEG_AT:
+        at = (R_OUT * np.sin(x / R_OUT), LEG_TOP[1] - PEG_OFF)
+        tip = m3d.Manifold.cylinder(0.06, PEG_R, PEG_R - 0.05, 64).translate((*at, petal_under + PEG_LONG - 0.06))
+        gets.append(m3d.Manifold.cylinder(PEG_LONG + 0.24, PEG_R, PEG_R, 64).translate((*at, petal_under - 0.3)) + tip)
+        wide = PEG_R + PEG_ROOM
+        loses.append(m3d.Manifold.cylinder(PEG_LONG + PEG_DEEPER + 0.3, wide, wide, 64).translate((*at, petal_under - 0.3)))
+    def wedge(more: float, low: float | None = None) -> m3d.Manifold:
+        points = []
+        for x, ((a, b), (c, d)) in ((HUB_FACE - 0.3, TONGUE_FOOT), (HUB_FACE, TONGUE_FOOT), (HUB_FACE + TONGUE_X, TONGUE_TIP)):
+            points += [(x + more, y, z) for y in (a - more, b + more) for z in (c if low is None else low, d + more)]
+        return m3d.Manifold.hull_points(np.array(points))
+    gets.append(wedge(0.0))
+    loses.append(wedge(PEG_ROOM, low=9.0))
+    return m3d.Manifold.batch_boolean(gets, m3d.OpType.Add), m3d.Manifold.batch_boolean(loses, m3d.OpType.Add)
 
 
 def no_needles(metal: trimesh.Trimesh, head, high: float = 0.0008) -> trimesh.Trimesh:

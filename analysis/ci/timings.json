@@ -26,6 +26,7 @@
   "engine/bench/part_library/test_lace_dome.py": 36,
   "engine/bench/part_library/test_region.py": 65,
   "engine/bench/part_library/test_rope.py": 160,
+  "engine/bench/part_library/test_scallop.py": 67,
   "engine/bench/part_library/test_shank.py": 814,
   "engine/bench/part_library/test_star_rosette.py": 70,
   "engine/bench/part_library/test_woven.py": 83,

@@ -1,4 +1,5 @@
-"""The carved field round small stones: a disc of seven, a curved S-row of six on a finger, a straight row.
+"""The carved field round small stones: a disc of seven (18k and 21k), a curved S-row of six on a finger, straight rows of
+1.2 and 1.6 mm.
 
     PYTHONPATH=engine .venv/bin/python engine/bench/part_library/test_scallop.py
 """
@@ -72,14 +73,26 @@ def straight():
     return ribbon(np.array([(-3.6, 0.0), (3.6, 0.0)]), [1.2] * 6, trace.Flat(0.0), 1.0)
 
 
-CASES = {'disc': disc, 's_row': s_row, 'straight': straight}
+def disc_21k():
+    """The same disc in soft 21k: its inner beads are 0.50 mm too, and stand further out."""
+    chart, stones, beads, border, edge = disc()
+    b = 0.3 + np.arange(6) * np.pi / 3 + np.pi / 6
+    return chart, stones, [(0.75 * np.cos(q), 0.75 * np.sin(q), 0.50) for q in b] + beads[6:], border, edge
+
+
+def straight_large():
+    return ribbon(np.array([(-4.0, 0.0), (4.0, 0.0)]), [1.6] * 5, trace.Flat(0.0), 1.2)
+
+
+CASES = {'disc': disc, 'disc_21k': disc_21k, 's_row': s_row, 'straight': straight, 'straight_large': straight_large}
+KARAT = {'disc_21k': 21}
 
 
 @functools.lru_cache(None)
 def built(name: str):
     """(metal, stones, field) of a case: a plate with the field's outline, carved, seats cut, beads up."""
     chart, stones, beads, border, edge = CASES[name]()
-    field = scallop.carve(chart, stones, beads, border, karat=18, under=-BODY, edge=edge)
+    field = scallop.carve(chart, stones, beads, border, karat=KARAT.get(name, 18), under=-BODY, edge=edge)
     frames = [seats.frame_at(chart.place(s, v), chart.normal(s, v)) for s, v, _ in stones]
     sets = [seats.seat_only(float(d), f, BODY + 0.3, cone_half_angle_deg=47.0) for (_, _, d), f in zip(stones, frames)]
     sets[0].retainers += [seats.place(seats.cq_to_manifold(seats.bead_pin(d, 0.42), *seats.bead_tess(d)),
@@ -108,7 +121,7 @@ def test_each_field_is_one_castable_body():
     for name in CASES:
         metal, _, _ = built(name)
         assert metal.is_watertight and len(metal.split()) == 1, name
-        rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
+        rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=KARAT.get(name, 18), scale=1.0)
         bad = {k: v for k, v in rep['checks'].items() if v['verdict'] == 'fail'}
         assert not bad, (name, bad)
 
@@ -116,7 +129,7 @@ def test_each_field_is_one_castable_body():
 def test_a_setter_can_put_every_stone_in():
     for name in CASES:
         metal, gems, _ = built(name)
-        got = stone_plan.plan(metal, stone_plan.marked(gems, 'cz', False), 'cz', 18, 'yellow', False)
+        got = stone_plan.plan(metal, stone_plan.marked(gems, 'cz', False), 'cz', KARAT.get(name, 18), 'yellow', False)
         assert not got['problems'], (name, got['problems'][:2])
 
 
@@ -130,17 +143,20 @@ def test_the_floor_is_sunk_the_rims_stand_and_every_bead_has_its_arm():
             if to != 'border':
                 continue
             near = np.array(area.exterior.interpolate(area.exterior.project(shapely.Point(a))).coords[0])
-            assert width >= seats.bead_floor(1.0, 18) and length < 1.2, (name, i, width, length)
+            assert width >= seats.bead_floor(1.0, KARAT.get(name, 18)) and length < 1.2, (name, i, width, length)
             mid = heights(chart, metal, [a + (near - a) * 0.6])[0]
             assert mid > field.floor + 0.12, (name, i, 'no arm', mid, field.floor)
         rim = []                                                # beside every stone, away from beads, over the girdle's height
         for s, v, d in stones:
             q = np.linspace(0, 2 * np.pi, 72, endpoint=False)
             p = np.stack([s + (d / 2 + 0.03) * np.cos(q), v + (d / 2 + 0.03) * np.sin(q)], 1)
-            keep = [min(np.hypot(*(x - np.array(b[:2]))) - b[2] / 2 for b in beads) > 0.2
-                    and min(np.hypot(*(x - o[:2])) - o[2] / 2 for o in stones) > 0.02 for x in p]
+            other = np.array([min(np.hypot(*(x - o[:2])) - o[2] / 2 for o in stones if np.hypot(*(o[:2] - (s, v))) > 1e-9) for x in p])
+            keep = np.array([min(np.hypot(*(x - np.array(b[:2]))) - b[2] / 2 for b in beads) > 0.2 for x in p]) & (other > 0)
+            web = other + 0.03 < 2 * scallop.WEB            # between two stones the metal is lowered on purpose, by 0.04 or less
             if any(keep):
-                rim.append((heights(chart, metal, p[keep]) - seats.girdle_height(float(d))).min())
+                h = heights(chart, metal, p[keep]) - seats.girdle_height(float(d))
+                assert (h > -0.05).all(), (name, 'a web lies too low', h.min())
+                rim += [h[~web[keep]].min()] if (~web[keep]).any() else []
         assert min(rim) > -0.02, (name, 'a rim lies under its girdle', rim)
 
 

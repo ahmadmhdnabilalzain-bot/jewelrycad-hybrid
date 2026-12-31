@@ -10,7 +10,7 @@ field's edge, the inner side of a lip (`edge='lip'`) or a ribbon's own outline (
 All heights are mm over the chart. The stones' girdles lie `seats.girdle_height` over it, as `seats.seat_only` puts them.
 
 Limits: an arm is at least as wide as the karat's smallest bead (`seats.bead_floor`), the metal under the sunk floor at
-least `seats.RULES['pave_plate']`. Nothing here stands in a stone's way: the well over each girdle is cut free.
+least `seats.RULES['pave_plate']`. Tested with stones of 0.9 to 1.6 mm, in 18k and 21k. Nothing here stands in a stone's way: the well over each girdle is cut free.
 """
 from __future__ import annotations
 
