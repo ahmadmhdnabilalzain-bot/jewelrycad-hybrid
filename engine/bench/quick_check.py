@@ -47,7 +47,7 @@ PLACE = re.compile(r'[(\[](-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?
 @dataclass
 class QuickReport:
     refused: list[str] = field(default_factory=list)      # each one also stops sign_off
-    thin: list[str] = field(default_factory=list)         # thinner than a casting process fills, but not refused by itself
+    thin: list[str] = field(default_factory=list)         # thinner than a casting service takes, not refused by itself
     seconds: dict[str, float] = field(default_factory=dict)
 
 
@@ -191,17 +191,15 @@ def _machine_answers(measures: dict) -> dict:
 
 def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     """(refused, thin): walls and wires under the casting floors, or that no printer and casting machine can make.
-    `machines` names only the thinnest wall and wire; thin: the other patches (no tips) under what the best process
-    fills, among the 25 that castability lists."""
+    `machines` names only the thinnest wall and wire; thin: every place under a casting service's floor, by kind, as the
+    sign-off's notes tell it."""
     karat = int(piece.order.karat.rstrip('k'))
     cast, skin = castability.analyse(piece.metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0)   # mm
     refused = _gauges(piece, cast, karat)
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []
     refused += machines.no_route(_machine_answers(machines.measure(skin)))
-    fills = min(floor['filigree_mm'][0] for floor in machines.casting_data()['process_floor'].values())
-    return refused, [_patch_line(x) for x in _thin_patches(cast, 'warn')
-                     if x.get('kind') != 'tip' and x['thickness_mm'] < fills]
+    return refused, [line for line in cast['risky'] if line.startswith('RISKY:')]     # the sign-off's own lines
 
 
 # ------------------------------------------------------------------------------------------------------- the run

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 
-from .wires import MAX_CELLS, SLAB, surface
+from .wires import MAX_CELLS, SLAB, _without_pinholes, one_body, skin
 
 SPACING = 0.02               # mm between the samples of a bar's middle line
 
@@ -92,7 +92,7 @@ def solid(rods, fillet: float = 0.12, step: float = 0.05, base=None) -> trimesh.
             away /= np.maximum(far[ok, None], 1e-9)
             d[ok], n[ok] = _join(d[ok], n[ok], far[ok] - c[k[ok], 3], away, fillet)
         field[i:i + SLAB] = d.reshape(-1, *shape[1:])
-    return surface(field, lo, step, [r.name for r in rods])
+    return one_body(_without_pinholes(skin(field, lo, step)), [r.name for r in rods])
 
 
 def threaded_post(diameter: float, start: float, end: float, pitch: float = 0.25, depth: float = 0.06,
