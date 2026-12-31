@@ -72,10 +72,7 @@ _spec.loader.exec_module(m)
 def build(photo, light=False):
     for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
         sizes.size(name)
-    if light:
-        band = m.wires.RingBand
-        m.wires.RingBand = lambda bore, **k: band(bore, **k | {{'thickness': 0.9, 'back_thickness': 0.95}})
-    return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
+    return replace(m.build(photo, light), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
 SIZES = """
 - {name: finger, mm: 17.35, source: order}
@@ -679,9 +676,13 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
     print('ok test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice')
 
 
-if __name__ == '__main__':
+def small_pictures() -> None:
     for name in ('final', 'catalogue'):
         R.PRESETS[name] = R.PRESETS[name] | {'size': 512, 'samples': 8}
+
+
+if __name__ == '__main__':     # the tests that take a finished job run in test_handed_over_folder.py: together, over 25 minutes
+    small_pictures()
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)
@@ -693,9 +694,3 @@ if __name__ == '__main__':
         test_late_pictures_end_the_run_as_finalizing_with_the_piece_kept(root)
         test_the_record_says_whether_the_accepted_piece_was_opened(root)
         test_a_mistyped_setting_is_not_taken_for_off()
-        job = handed_over(root)
-        test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
-        test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)
-        test_what_a_change_round_moved_is_measured_against_the_accepted_file(job, root)
-        test_pictures_that_run_out_of_time_keep_the_stl(job, root)
-        test_a_slow_step_of_the_agents_build_ends_in_time_with_the_checked_file_kept(job, root)

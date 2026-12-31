@@ -43,13 +43,46 @@ from scipy import ndimage
 ALPHA_MEANINGFUL = 0.01  # share of pixels with alpha < 0.5 needed to treat alpha as a matte
 
 
+SOLID_ALPHA = 250  # alpha from here is the piece itself; a glow or a shadow laid round it stays under (129 to 249)
+SOFT_EDGE = 500  # the long side over this: how far (px, at least 2) a soft edge reaches out from the solid piece
+HOLE_FILLED = 0.95  # share of an enclosed opening over half alpha for it to be a stone, not glow round a hole's rim
+
+
+def without_glow(im: Image.Image) -> Image.Image:
+    """A transparent picture with the glow and shadow round the piece taken out of its alpha: they counted as metal, and
+    every size read off the outline came out too big. Kept: what is solid, the soft edge beside it, and all that the
+    solid piece closes round and the picture fills (a stone a matting tool left half transparent). A see-through stone that reaches the outline
+    loses what lies outside the metal. A picture that is nowhere solid has nothing to tell by and stays as it is."""
+    if "A" not in im.getbands() and "transparency" not in im.info:
+        return im
+    rgba = np.array(im.convert("RGBA"))
+    alpha = rgba[..., 3]
+    solid = alpha >= SOLID_ALPHA
+    if not solid.any() or (alpha < 128).mean() <= ALPHA_MEANINGFUL:
+        return im
+    reach = max(2, round(max(alpha.shape) / SOFT_EDGE))
+    keep = ndimage.binary_dilation(solid, iterations=reach)
+    holes, n = ndimage.label(ndimage.binary_fill_holes(solid) & ~solid)
+    if n:  # a stone fills its opening; a finger hole with glow round its rim is mostly empty
+        filled = ndimage.mean(alpha > 128, holes, np.arange(1, n + 1))
+        keep |= np.isin(holes, 1 + np.nonzero(filled >= HOLE_FILLED)[0])
+    soft = (alpha >= 128) & ~keep  # what a reader takes for the piece; fainter is nobody's outline
+    if not soft.any():
+        return im
+    rgba[..., 3][soft] = 0
+    out = Image.fromarray(rgba, "RGBA")
+    out.info = {k: v for k, v in im.info.items() if k != "transparency"}
+    return out
+
+
 def open_photo(photo) -> Image.Image:
     """A photo (path or image) turned upright by its EXIF tag, loaded. Every reader of a customer's photo opens it
-    here: a phone stores the picture as the sensor saw it and only notes how to turn it."""
+    here: a phone stores the picture as the sensor saw it and only notes how to turn it. A picture file also loses the
+    glow round its piece (`without_glow`); an image already open is taken as it is (a crop has its own edges)."""
     if isinstance(photo, Image.Image):
         return ImageOps.exif_transpose(photo)
     with Image.open(photo) as im:
-        return ImageOps.exif_transpose(im)
+        return without_glow(ImageOps.exif_transpose(im))
 
 
 def load(path_or_img) -> tuple[np.ndarray, np.ndarray | None]:

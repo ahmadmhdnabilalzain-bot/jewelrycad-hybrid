@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -349,8 +350,9 @@ def test_broken_and_cut_tool_calls_never_run():
         assert 'refusal' in j.run()['why']
 
 
-def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
-    """AG-14: the coarse reader and the judge, each stop reason."""
+@contextmanager
+def stubbed_readers():
+    """The readers' pictures stubbed out → (the unusable answers by name, a SAME answer, a second reader's)."""
     from bench import look
     real, matt = look.beside_photo, look.matt
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
@@ -362,6 +364,14 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
     bad = {'max_tokens': thought, 'cut json': text('{"worst":', 'max_tokens'),
            'schema': text('x', 'schema_enforcement_failed'), 'refusal': text('', 'refusal')}
     try:
+        yield bad, same, same2
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
+    """AG-14: the coarse reader and the judge, each stop reason."""
+    with stubbed_readers() as (bad, same, same2):
         for name, answer in bad.items():
             tries = 1 if name == 'refusal' else 2
             with tempfile.TemporaryDirectory() as d:
@@ -380,6 +390,11 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert out['status'] == 'cannot_be_made', (name, out)
                 told = client.requests[-1]['messages'][-1]['content'][0]
                 assert told['is_error'] and 'judge' in told['content'][0]['text'], (name, told)
+
+
+def test_a_reader_asked_again_is_counted_when_its_second_answer_is_good():
+    """AG-14, the other half: a file of its own keeps each half within a CI shard."""
+    with stubbed_readers() as (bad, same, same2):
         for name in ('max_tokens', 'cut json', 'schema'):                 # asked again, the answer counts
             with tempfile.TemporaryDirectory() as d:
                 j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same2])
@@ -389,9 +404,6 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert j.run()['status'] == 'delivered', (name, j.run())
                 asked = sorted(r['max_tokens'] for r in client.requests[1:4])         # two readers, one asked again
                 assert asked == [32_000, 32_000, 32_000 if name == 'schema' else 64_000], (name, asked)
-    finally:
-        look.beside_photo, look.matt = real, matt
-
 
 def test_the_records_name_the_models_that_answered_not_the_one_asked():
     """AG-13: the server may hand a refused request to a fallback model."""
@@ -573,6 +585,118 @@ def test_the_pictures_are_drawn_from_the_written_stl():
                 (written, [m.extents for m in drawn])
     finally:
         look.beside_photo, look.matt, versions.standard = real
+
+
+def _read_as(*wrong):
+    """A judge's verdict of two readers; the first grades each element named in `wrong` MISSING."""
+    from bench import judging
+    def one(extra, who):
+        els = [{'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': f'{who}{i}'} for i in range(6)]
+        els += [{'grade': 'MISSING', 'main': False, 'element': x, 'photo': 'a claw', 'build': 'none'} for x in extra]
+        return {'elements': els, 'worst': extra[0] if extra else 'nothing', 'workmanship': 'nothing',
+                'same_piece': judging.verdict(els)}
+    readings = [one(wrong, 'a'), one((), 'b')]
+    counted = judging.tally(readings)
+    return counted | {'readings': readings, 'differences': counted['remarks'], 'worst_difference': readings[0]['worst'],
+                      'workmanship': 'nothing'}
+
+
+def test_the_closing_judge_sees_one_remark_and_is_not_told_what_the_builder_hopes():
+    with tempfile.TemporaryDirectory() as d:
+        Image.new('RGB', (60, 30)).save(f'{d}/sheet.png')
+        client = Recorded([text(json.dumps({'answer': 'STILL THERE', 'seen': 'no claw'}))])
+        reply, _ = judge.close(model.Model(client, 'recorded'), f'{d}/sheet.png',
+                               {'element': 'claw', 'grade': 'MISSING', 'photo': 'four', 'build': 'three', 'id': '1.7'},
+                               {'before': '3 claws', 'after': '4 claws'})
+        request = client.requests[0]
+        assert reply == 'STILL THERE: no claw' and request['output_config']['format']['schema'] == judge.CLOSE_SCHEMA
+        assert '4 claws' in said(request) and '1.7' not in said(request), said(request)
+        from jeweller import play
+        ask = Path(d) / 'ask_001'
+        ask.mkdir()
+        (ask / 'schema.json').write_text(json.dumps(judge.CLOSE_SCHEMA))
+        try:
+            play.answer(ask, '{"answer": "fine", "seen": ""}')
+            raise AssertionError('a word the closing judge may not say was recorded')
+        except ValueError:
+            pass
+        play.answer(ask, '{"answer": "GONE", "seen": "four claws"}')
+
+
+def test_an_open_remark_is_closed_only_by_a_closing_judge_on_a_changed_build():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+
+    def drawn(photo, piece, out):
+        out.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (90, 90), 'gold').save(out / 'photo.png')
+        return Image.new('RGB', (9, 9)), {'photo': out / 'photo.png'}
+
+    look.beside_photo, look.matt = drawn, lambda piece, out: {}
+    change = [{'remark': '1.7', 'box': [20, 20, 120, 120], 'before': '0 claws', 'after': '4 claws'}]
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            check, asked, seen = j.shop.handover, [], []
+            (j.bench / 'reading.yaml').write_text(READING)
+            verdicts = [_read_as('claw'), _read_as('bead'), _read_as()]
+            check.judge = lambda *a: seen.append(1) or verdicts.pop(0)
+            replies = ['STILL THERE: none', 'GONE: four claws', 'GONE: claws still there', 'GONE: the bead is there']
+            check.closer = lambda sheet, remark, measure: asked.append((remark['element'], measure)) or replies.pop(0)
+
+            def build(diameter, remarks=()):
+                (j.bench / 'build.py').write_text(BUILD % 17.35 + f'\nimport os  # {diameter}\n' if diameter == 0 else
+                                                  (BUILD % 17.35).replace('10.4, 3.0', f'10.4, {diameter}'))
+                return check('', remarks=list(remarks))
+
+            rep = build(3.0)
+            assert not rep['accepted'] and any(r.startswith('remark 1.7: claw') for r in rep['reasons']), rep['reasons']
+            rep = build(3.05)                                   # changed, but nothing said about the remark: no judge is spent
+            assert not rep['accepted'] and not asked and len(seen) == 1, rep['reasons']
+            rep = build(3.0, change)                            # nothing changed: it cannot be gone
+            assert not rep['accepted'] and not asked, rep['reasons']
+            rep = build(3.1, change)
+            assert not rep['accepted'] and asked[-1] == ('claw', {'before': '0 claws', 'after': '4 claws'}), rep['reasons']
+            assert len(seen) == 1, 'fresh readers come only when every remark is closed'
+            rep = build(3.2, change)                            # closed; the fresh readers then raise another
+            assert not rep['accepted'] and len(seen) == 2, rep['reasons']
+            bead = next(r for r in rep['reasons'] if r.startswith('remark ') and 'bead' in r).split(':')[0].removeprefix('remark ')
+            rep = build(3.3, [change[0] | {'remark': bead}])    # the claw's closing was for another build: asked again
+            assert rep['accepted'] or rep.get('standard_accepted'), rep['reasons']
+            assert [a[0] for a in asked[-2:]] == ['claw', 'bead'] and len(seen) == 3 and not j.shop.outcome, asked
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_a_remark_that_is_never_closed_holds_the_piece_and_says_so():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+
+    def drawn(photo, piece, out):
+        out.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (90, 90), 'gold').save(out / 'photo.png')
+        return Image.new('RGB', (9, 9)), {'photo': out / 'photo.png'}
+
+    look.beside_photo, look.matt = drawn, lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            check = j.shop.handover
+            (j.bench / 'reading.yaml').write_text(READING)
+            check.judge = lambda *a: _read_as('claw')
+            check.closer = lambda *a: 'STILL THERE: none'
+            change = [{'remark': '1.7', 'box': [20, 20, 120, 120], 'before': '0', 'after': '1'}]
+            said = []
+            for i in range(5):
+                (j.bench / 'build.py').write_text((BUILD % 17.35).replace('10.4, 3.0', f'10.4, {3 + i / 20}'))
+                rep = check('', remarks=change if i else [])
+                said.append(' '.join(rep['reasons']))
+                assert not rep['accepted'], said
+            assert 'another way' not in said[1] and 'another way' in said[2], said
+            assert j.shop.outcome['status'] == 'not_finished' and 'held' in j.shop.outcome['why'], j.shop.outcome
+            assert 'held' in said[-1], said[-1]
+    finally:
+        look.beside_photo, look.matt = real, matt
 
 
 def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge():
@@ -1371,10 +1495,14 @@ def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
         assert no['differences'][0]['grade'] == 'WRONG' and no['worst_difference'] == 'the claws', no
         assert asked[0]['output_config']['format']['schema'] == judge.SCHEMA
         assert asked[0]['messages'] == asked[1]['messages'], 'a reader is never told what the first one said'
-        yes, asked = ask(good, bad, good2)
-        assert (yes['same_piece'], yes['yes'], len(asked)) == (True, 2, 3), yes
-        assert [e['grade'] for e in yes['differences'][:2]] == ['MISSING', 'MISSING'], yes
-        twice, asked = ask(good, good, good)
+        held, asked = ask(good, good2)                     # both say yes; what they named is open and holds the piece
+        assert (held['same_piece'], held['yes'], len(asked)) == (False, 2, 2), held
+        assert [e['grade'] for e in held['differences'][:2]] == ['MISSING', 'MISSING'], held
+        clean = reading(('SAME', True), ('SAME', True), ('SAME', False), worst='nothing')
+        other = reading(('SAME', True), ('SAME', False), ('SAME', False), worst='nothing')
+        yes, asked = ask(clean, clean, other)
+        assert (yes['same_piece'], yes['yes'], yes['differences'], len(asked)) == (True, 2, [], 3), yes
+        twice, asked = ask(clean, clean, clean)
         assert (twice['same_piece'], twice['of'], len(asked)) == (False, 1, 3), twice
 
 
@@ -1598,9 +1726,46 @@ def test_the_designer_is_the_founders_choice_of_model():
     assert model.Model(name='another').name == 'another'
 
 
-if __name__ == '__main__':
-    tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
-    for name, fn in tests:
-        fn()
+# The file as one took over 25 minutes: the slowest tests run from a file of their own, test_jeweller_<part>.py.
+# A test named nowhere here runs from this file, so a new one is never left out.
+PARTS = {
+    'b': (
+        'test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job',
+    ),
+    'e': (
+        'test_a_reader_asked_again_is_counted_when_its_second_answer_is_good',
+    ),
+    'c': (
+        'test_a_hand_over_owes_both_weights_and_signs_for_every_file',
+        'test_the_checker_holds_the_piece_to_its_recorded_sizes',
+        'test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn',
+        'test_a_lighter_version_of_another_shape_is_not_delivered',
+        'test_nothing_is_handed_over_before_the_knowledge_was_used',
+        'test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons',
+    ),
+    'd': (
+        'test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once',
+        'test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settled',
+        'test_the_sign_off_hears_the_readings_elements',
+        'test_the_lighter_version_is_signed_off_while_the_judge_looks_and_dropped_when_it_refuses',
+        'test_a_change_round_starts_from_the_accepted_piece_or_says_why_not',
+        'test_a_piece_goes_out_only_through_the_checker',
+    ),
+}
+
+
+def run(part: str | None = None) -> None:
+    """Run the tests of one part, or with no part every test that no part names."""
+    every = {n: f for n, f in globals().items() if n.startswith('test_') and callable(f)}
+    named = {n for names in PARTS.values() for n in names}
+    if unknown := sorted(named - set(every)):
+        raise NameError(f'PARTS names no such test: {unknown}')
+    tests = PARTS[part] if part else [n for n in every if n not in named]
+    for name in tests:
+        every[name]()
         print('ok', name, flush=True)
     print(f'{len(tests)} tests passed; sandbox {"on" if WALLS else "NOT INSTALLED"}')
+
+
+if __name__ == '__main__':
+    run()

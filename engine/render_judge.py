@@ -483,6 +483,26 @@ def outline_visible(rgb: np.ndarray, mask: np.ndarray) -> float:
     return float((np.abs(a - b).max(-1) > OUTLINE_STEP).mean())
 
 
+DARK_FLAT_V = 0.55  # polished metal under this value reads olive or brown, not as its metal (the metals' hue holds)
+DARK_FLAT_SLOPE = 0.002  # value per pixel at DARK_FLAT_PX: under it the tone is one even face, not a reflection's edge
+DARK_FLAT_PX = 512  # the long side it is measured at, so a picture's size does not change what is "even"
+
+
+def dark_flat(val: np.ndarray, metal: np.ndarray) -> float:
+    """Share of the metal that is dark AND one even tone: a flat polished face that mirrors a gap in the studio's light.
+    A dark reflection on a curved surface runs into light and does not count."""
+    scale = DARK_FLAT_PX / max(val.shape)
+    size = (round(val.shape[1] * scale), round(val.shape[0] * scale))
+    if scale < 1:
+        val = np.asarray(Image.fromarray(val.astype(np.float32), "F").resize(size, Image.BOX))
+        metal = np.asarray(Image.fromarray(metal.astype(np.float32), "F").resize(size, Image.BOX)) > 0.5
+    if not metal.any():
+        return 0.0
+    slope = np.hypot(*np.gradient(ndimage.gaussian_filter(val.astype(float), 1.0)))
+    even = ndimage.binary_opening((val < DARK_FLAT_V) & (slope < DARK_FLAT_SLOPE) & metal, iterations=2)
+    return float(even.sum() / metal.sum())
+
+
 def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, metal: np.ndarray | None = None) -> dict:
     """What makes a render read as a Matrix Gold / V-Ray catalogue shot, as numbers:
     - fill_side: the piece's box over the frame on its tighter side (the piece fills 70-80 %);
@@ -491,6 +511,7 @@ def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, met
       not khaki or lemon (yellow and rose only);
     - metal_contrast: V range p5-p95 on the metal; dark_share / bright_share: metal at V < 0.35 / > 0.9 (the
       dark and white bands of polished metal in a softbox studio);
+    - dark_flat: metal that is dark and one even tone (`dark_flat`);
     - shadow: how much the contact shadow darkens the background just under the piece (0 = none);
     - noise: the object's high-frequency residual (grain);
     - outline: the share of the piece's outline the picture shows.
@@ -533,6 +554,7 @@ def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, met
         out["metal_contrast"] = round(float(p95 - p5), 4)
         out["dark_share"] = round(float((v < 0.35).mean()), 4)
         out["bright_share"] = round(float((v > 0.9).mean()), 4)
+        out["dark_flat"] = round(dark_flat(val, metal), 4)
     out["noise"] = round(object_noise(rgb, m), 4)
     return out
 
@@ -564,6 +586,9 @@ MATRIX_LIMITS = {
     "dark_share": (0.0, 0.40),  # black or unlit metal (correct pictures measured: 0.37 at most)
     "metal_contrast": (0.12, 1.0),  # flat, reflectionless metal; a plate that faces the lens is calm, never even
     "noise": (0.0, 0.02),  # grain
+    # a dark, even face: 0.07 to 0.18 on the pictures that showed it (gold read as olive-brown), 0.023 at most on good
+    # ones (analysis/RENDER_CHECK.md)
+    "dark_flat": (0.0, 0.045),
     "outline": (0.60, 1.0),  # the piece is not in the picture
 }
 # degrees; disjoint, so one gold never passes as the other: the reddest yellow (22k) reads 37.0, the yellowest rose

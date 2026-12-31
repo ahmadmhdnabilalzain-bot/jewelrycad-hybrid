@@ -42,21 +42,24 @@ PROCESS = 'agent/skills/start.md'      # how to run a job: commands, not a rule 
 
 # words a jeweller uses for the same thing; the first is the one searched
 SAME = [
-    'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin',
+    'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin fat', 'everyday daily',
     'width wide broad', 'bore finger-hole inside-diameter inner-diameter', 'shank band hoop-of-ring',
     'weight weigh weighs gram grams heavy', 'cufflink cuff-link cuff-links', 'tie-bar tie-clip tie-slide', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
     'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
-    'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
-    'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
-    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm',
+    'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening aperture', 'gap spacing distance', 'relief emboss',
+    'milgrain millgrain',
+    'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
+    'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
+    'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
             'one', 'does', 'differ', 'usual', 'usually', 'typical', 'common', 'make', 'made', 'piece', 'pieces', 'jewelry',
             'jewellery', 'kind', 'way', 'get', 'used', 'use', 'someone', 'your', 'you',
             'photo', 'photos', 'show', 'shows', 'say', 'says', 'build', 'order', 'no', 'not',
-            'look', 'looks', 'like', 'too', 'there', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
+            'look', 'looks', 'like', 'too', 'there', 'between', 'why', 'cannot', 'tell', 'feels', 'came', 'out', 'will', 'me', 'so', 'all'])   # how a builder frames any question
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
@@ -74,6 +77,12 @@ def _compound(text: str) -> str:
 
 
 _CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' not in t}
+
+
+def loose(found: list[str]) -> set[str]:
+    """Words without a last "e", for `answers`: "domed" is stemmed "dom" and "dome" stays, "stones" and "stone" alike.
+    The ranking of `ask` keeps the plain stems: merging them there moved rows other questions rely on."""
+    return {w[:-1] if len(w) > 2 and w.endswith('e') else w for w in found}
 
 
 def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
@@ -260,6 +269,8 @@ def _read_all():
             continue
         if rel in ('knowledge/retired.yaml', 'knowledge/open_questions.yaml', 'knowledge/README.md'):
             continue                                                  # ids, open questions and how-to: no answers
+        if rel.startswith('knowledge/coverage/map_'):                 # the list of a kind's decisions: names, no answers
+            continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
@@ -312,6 +323,17 @@ ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pe
               'tie_bar': r'\btie[- ](?:bar|clip|slide)s?\b'}
 
 
+# sorts of piece and setting inside a kind; a decided row titled for one of them leads only a question about it
+SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet|sculpted|figural|openwork|filigree)')
+NOT_NAMED = .7
+STEPS = re.compile(r'\bsteps?\b|\bhow (?:to|do i) build\b', re.IGNORECASE)
+
+
+def _subkinds(text: str) -> set[str]:
+    same = {'engagement': 'solitaire', 'pavé': 'pave', 'eternity': 'pave', 'collet': 'bezel'}
+    return {same.get(w, w) for w in SUBKIND.findall(text.lower())}
+
+
 @functools.lru_cache(maxsize=1)
 def _bound() -> dict[str, frozenset[str]]:
     """The decided rows that are for kinds of piece only (by question): a question naming another kind gets them last."""
@@ -350,7 +372,10 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         size = sum(bag.values()) / mean
         score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
         covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
-        ours = 1.2 if fact.where.startswith(DECISIONS) else 1       # the one answer stands before the rows round it
+        ours = 1.2 if fact.where.startswith(DECISIONS) and not STEPS.search(question) else 1
+        # the one answer stands before the rows round it; a question for the steps of a build asks for the recipe
+        if ours > 1 and SUBKIND.findall(fact.title.lower()) and not _subkinds(fact.title) & _subkinds(question):
+            ours = NOT_NAMED                                        # a row for one sort of piece the question never names
         if elsewhere(fact):
             ours = .5                                               # the answer for another kind of piece
         scored.append((-score * KINDS[fact.kind] * covered * ours, i))
@@ -385,10 +410,24 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
 # a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject
 SIZE_ASKED = re.compile(r'\bhow (?:thick|thin|wide|long|deep|high|tall|big|heavy|far|much|many|small)\b|\b(?:diameter|size|gauge|gap|'
                         r'thickness|width|length|weight|temperature|density|thinnest|smallest)\b')
-PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
-NOT_A_SUBJECT = frozenset(words('thinnest smallest widest largest minimum maximum usual'))
+# a word before "ring" that only says which ring is meant is no second half of a subject
+PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one|engagement|wedding|diamond|gold|silver|simple|plain|'
+                     r'wide|narrow|thin|thick|top|big|small|cushion|oval|pear|round|cocktail|solitaire|eternity|bezel)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
+NOT_A_SUBJECT = frozenset(loose(words('thinnest smallest widest largest minimum maximum usual')))
 NUMBER = re.compile(r'\d')
+# words a question is put in, not words for what it asks about: rare in the pool, so each would pass for the subject
+FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
+                          'about model draw drawn give pick choose want keep stay end up whole good best right together '
+                          'go goes may two lowest without later change into simple picture carat ct '
+                          'still just also really only other same some any more less has have after '
+                          'treat leave carry possible client take rather if once around above')))
+MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
+
+
+@functools.lru_cache(maxsize=1)
+def _loose_seen() -> Counter:
+    return Counter(w for b in index()[1] for w in loose(list(b)))
 
 
 def answers(question: str, found: list[Fact]) -> list[Fact]:
@@ -398,23 +437,96 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
     one ("nose stud"), and a number when a size is asked. A word test, not understanding: it can still pass a near line.
     """
     facts, _, seen, _ = index()
-    asked = set(words(question))
-    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.3 if w[0].isdigit() else 1) for w in asked}
-    subject = max((w for w in asked - NOT_A_SUBJECT if not w[0].isdigit()), key=idf.get, default=None)
+    # a size in the question is the case it asks for, not its subject: a row that does not repeat it still answers
+    asked = loose([w for w in words(question) if not w[0].isdigit()]) - FRAMING
+    often = _loose_seen()
+    idf = {w: math.log(1 + (len(facts) - often[w] + .5) / (often[w] + .5)) for w in asked}
+    subject = max(asked - NOT_A_SUBJECT, key=idf.get, default=None)
     phrases = [m.group(0) for m in PART_OF.finditer(question.lower().replace('-', ' '))]
     sized = SIZE_ASKED.search(question.lower())
     out = []
     for fact in found:
         said = f'{fact.title} {fact.text} {fact.about} {fact.where}'
-        here = asked & set(words(said))
+        here = asked & loose(words(said))
         plain = said.lower().replace('_', ' ').replace('-', ' ')
-        if ((subject is None or subject in here) and sum(idf[w] for w in here) >= SHARE * sum(idf.values())
+        share = sum(idf[w] for w in here) / (sum(idf.values()) or 1)
+        # the rarest word is only a guess at the subject: a line that carries most of the question needs no such guess
+        if (((subject is None or subject in here) and share >= SHARE or share >= MOST)
                 and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
             out.append(fact)
     return out
 
 
 CHECK = 'Does this answer your question: yes / beside / weak? Give it in your next call; unanswered counts as a miss.'
+
+
+# ---- the maps: the decisions of a kind, in the order they are taken (knowledge/coverage/map_*.yaml) ----------------------
+
+COVERAGE = 'knowledge/coverage/'
+NEAREST = 5
+
+
+@functools.lru_cache(maxsize=1)
+def maps() -> dict[str, dict]:
+    """Every decision map by its name: `for` (the pieces and parts it belongs to), `asked` (the words a question names
+    it by) and `places` (decision, axes, rows, state)."""
+    return {p.stem.removeprefix('map_'): yaml.safe_load(p.read_text(encoding='utf-8'))
+            for p in sorted((ROOT / COVERAGE).glob('map_*.yaml'))}
+
+
+def maps_asked(question: str) -> list[str]:
+    return [name for name, m in maps().items() if re.search(rf'\b(?:{m["asked"]})', question, re.IGNORECASE)]
+
+
+def map_text(name: str) -> str:
+    """One kind's map: a line a decision, with the keys of the rows that answer it."""
+    if name not in maps():
+        raise ValueError(f'no map {name}; there are {", ".join(maps())}')
+    lines = [f'- {p["decision"]}: {", ".join(p["rows"])}' + ('' if p['state'] == 'closed' else f' [{p["state"]}]')
+             for p in maps()[name]['places']]
+    return '\n'.join([f'Map of {name}: decision: rows [weak = shop judgement, open = nobody has said]. '
+                      'Read rows by name (`rows`).', *lines])
+
+
+def rows_text(keys: list[str]) -> str:
+    """The named decided rows, whole."""
+    held = decisions()
+    unknown = [k for k in keys if k not in held]
+    if unknown:
+        raise ValueError(f'no decided row {", ".join(unknown)}; take the keys from a map')
+    by_question = {f.title: f for f in index()[0] if f.where.startswith(DECISIONS)}
+    return '\n'.join(f'{k}\n{by_question[held[k][1]["question"]].show(1500)}' for k in keys)
+
+
+def nearest(question: str, names: list[str], limit: int = NEAREST) -> list[str]:
+    """The rows of those maps nearest a question, best first: rarer shared words weigh more, the decision's name most.
+    A guess, to be shown as one."""
+    facts, _, _, _ = index()
+    often = _loose_seen()
+    asked = loose([w for w in words(question) if not w[0].isdigit()]) - FRAMING
+    idf = {w: math.log(1 + (len(facts) - often[w] + .5) / (often[w] + .5)) for w in asked}
+    held = decisions()
+    best: dict[str, float] = {}
+    for name in names:
+        for place in maps()[name]['places']:
+            for key in place['rows']:
+                if key not in held:
+                    continue
+                row = held[key][1]
+                named = asked & loose(words(f'{place["decision"]} {key.replace("_", " ")} {row["question"]}'))
+                said = asked & loose(words(f'{row["when"]} {row["answer"]} {" ".join(place["axes"])}'))
+                score = 2 * sum(idf[w] for w in named) + sum(idf[w] for w in said - named)
+                best[key] = max(score, best.get(key, 0))
+    return sorted(best, key=lambda k: -best[k])[:limit]
+
+
+def not_sure(question: str, names: list[str]) -> str:
+    """What is said instead of a bare miss: the nearest rows of the maps, plainly marked. Empty without a map."""
+    keys = nearest(question, names)
+    if not keys:
+        return ''
+    return (f'NOT SURE: the nearest {len(keys)} decisions of the map of {", ".join(names)}. Use one only if it is about '
+            f'your question; else it is not answered.\n{rows_text(keys)}')
 
 
 def covers(fact: Fact) -> str:
@@ -429,11 +541,16 @@ def covers(fact: Fact) -> str:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    p.add_argument('question', nargs='+')
+    p.add_argument('question', nargs='*')
+    p.add_argument('--map', choices=list(maps()), help="one kind's decisions and the rows that answer them")
+    p.add_argument('--rows', nargs='+', help='decided rows by key, whole')
     p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
+    if a.map or a.rows:
+        print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))
+        return 0
     found = ask(' '.join(a.question), a.limit, tuple(a.kind), tuple(a.hide))
     question = ' '.join(a.question)
     answered = answers(question, found)
@@ -441,6 +558,9 @@ def main(argv=None) -> int:
         print('NOT IN THE POOL: no line carries what is asked. Do not take a number from the related lines below; '
               'write this question down as a miss.' + ('\n\nrelated only:' if found else ''))
     print('\n'.join(f'{covers(f)}\n{f.show()}' for f in found))
+    guess = not_sure(question, maps_asked(question)) if not answered or len(answered) < 2 else ''
+    if guess:
+        print('\n' + guess)
     if answered:
         print(CHECK)
     return 0 if answered else 1

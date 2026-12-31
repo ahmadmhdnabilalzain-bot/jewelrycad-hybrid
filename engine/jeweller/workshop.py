@@ -71,6 +71,11 @@ TOOLS = [
           'recipes, and which function builds what. Answers come with file and line, our own rules first. A question about the '
           'craft only: nothing of the customer or their words.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
+    _spec('map', "The decisions a designer takes for one kind of piece, in order, one line each with the keys of the rows "
+          'that answer it. Take rows from it by name (`rows`) before you ask.', ['of'],
+          of={'type': 'string', 'enum': list(know.maps())}),
+    _spec('rows', 'Read decided rows whole, by the keys a map or a brief names.', ['keys'],
+          keys={'type': 'array', 'items': TEXT}),
     _spec('fits', 'Say whether the last `ask` answer answers your question: yes, beside (about something else) or weak.',
           ['answer'], answer={'type': 'string', 'enum': ['yes', 'beside', 'weak']}),
     _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
@@ -100,10 +105,13 @@ TOOLS = [
           ['picture', 'path'], picture=TEXT, path={'type': 'string', 'description': 'where to put it, ending in .glb'}),
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
-          'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
+          'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory. '
+          'What a judge names stays open as a numbered remark: after changing what it names, give `remarks`, one '
+          '{"remark", "box": [left, top, right, bottom] in photo pixels, "before", "after"} for each open one.',
           ['notes'], notes=TEXT, afresh={'type': 'string', 'description': 'only when a piece was accepted before and you '
           'did not start from its build.py: why not'}, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
-              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}}),
+              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}},
+          remarks={'type': 'array', 'items': {'type': 'object'}}),
     _spec('cut', 'Cut the piece out of `photo.png` by lines you trace: `outline`, a list of closed polygons [[x, y], ..] '
           'round the metal and stones in photo pixels, `holes`, those round what shows background through them. Gives back '
           'the photo with your cut. Only before there is a build.py.', ['outline'],
@@ -223,8 +231,36 @@ class Workshop:
         if have:
             told += f'\n\n{know.CHECK} Say it with `fits`.'
         if not have or how != 'strong':
-            told += _unsure(key)
+            names = sorted(set(know.maps_asked(question)) | set(self._maps()))
+            guess = know.not_sure(question, names)
+            told += (f'\n\n{guess}' if guess else '') + _unsure(key)
         return self._unnamed(told)
+
+    def _maps(self) -> list[str]:
+        """The decision maps of the piece in this job, once it is read."""
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return []
+        try:
+            return brief.maps_of(reading.load(said))
+        except reading.ReadingError:
+            return []
+
+    def _map(self, of: str) -> list[dict]:
+        try:
+            said = know.map_text(of)
+        except ValueError as e:
+            raise ToolError(str(e)) from None
+        self._record('map', of=of)
+        return self._unnamed(said)
+
+    def _rows(self, keys: list) -> list[dict]:
+        try:
+            said = know.rows_text([str(k) for k in keys])
+        except ValueError as e:
+            raise ToolError(str(e)) from None
+        self._record('rows', keys=keys)
+        return self._unnamed(said)
 
     def _fits(self, answer: str) -> list[dict]:
         key = misses.judge(self.folder.parent, answer)
@@ -587,7 +623,7 @@ class Workshop:
             raise ToolError('shape maps are switched off in this job; shape from the photo')
         return _text(self.shapes())
 
-    def _hand_over(self, notes, changes=(), afresh=''):
+    def _hand_over(self, notes, changes=(), afresh='', remarks=()):
         for c in changes:
             if not (isinstance(c, dict) and isinstance(c.get('text'), str) and isinstance(c.get('applied'), bool)
                     and isinstance(c.get('note', ''), str)):
@@ -597,7 +633,7 @@ class Workshop:
         self._lessons_written()
         if why := self._unopened(afresh) or self._unused():
             raise ToolError(why)
-        rep = self.handover(notes, *([list(changes)] if changes else []))
+        rep = self.handover(notes, *([list(changes)] if changes else []), **({'remarks': list(remarks)} if remarks else {}))
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
             return _text('Accepted. The piece is handed over.')

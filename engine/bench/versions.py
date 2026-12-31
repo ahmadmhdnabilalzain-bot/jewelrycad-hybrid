@@ -7,17 +7,21 @@
 Standard is the piece exactly as built (the one that is judged against the photo). Lightweight takes gold out of
 concealed masses only (engine/lighten.py: walls stay at the karat floors), or is `lighter`: the same piece built with a
 thinner wall, for one that is hollow by design or whose balance decides where gold may go. Either way it is delivered
-only when it saves gold AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
-files with two names.
+only when it saves gold, shows none of it (bench.shown_loss: no view meets the metal further off than on the standard, not
+even through an openwork head) AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
+files with two names. Where the taken gold would show, that metal stays in and the lightening is made again, KEEP_ROUNDS
+times at most. A builder's own lighter piece is built by their code: it is refused with the views that show the difference.
 
-Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, and every
-failing check of a version that was not delivered.
+Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, what was kept
+because a view would have seen it go (lightening.kept_visible: view, mm2 and depth of each round), from which views that was
+judged (lightweight_views: without a camera the photo's is not among them) and every failing check
+of a version that was not delivered.
 """
 from __future__ import annotations
 
 import json
 import shutil
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -28,17 +32,15 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist
+from . import break_through, checklist, shown_loss
 from .piece import Piece
 
 CARAT_G = 0.2
+KEEP_ROUNDS = 4            # what one lightening shows is kept at once; the next can only show what that uncovered
 SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
-# the scoop's surface meshed finer, used only when the normal one fails the printer's turn grade: level-set edge 0.4 x
-# pitch and no merging before the cut read 0.3-1.1 deg on plain bands that failed at 5.0-5.4
-FINE_CAVITY = {'level_set_frac': 0.4, 'simplify_mm': 0}
-# its memory grows with the surface (measured peak: 2.9 GB at 1000 mm2, 4.1 at 1250, 7.2 at 2240), so a larger piece keeps
-# the normal scoop and its refusal; a plain ring is 450-760 mm2. TODO: a finer pass for large pieces needs less memory
-FINE_MAX_AREA_MM2 = 1500
+# the second pass, only when the first scoop fails the printer's turn grade: the same cavity, its field read without the
+# kinks that leave needle facets (lighten._spline_voxels). Same mesh size, so no piece is too large for it
+SMOOTH_CAVITY = {'spline_field': True}
 SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the scoop
 MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
@@ -88,11 +90,12 @@ def _set_form(piece: Piece, metal):
 
 
 def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
-    holes = None if photo is None else break_through.check(piece, photo)
+    widened = any(e.widened for e in elements or ())
+    holes = None if photo is None else break_through.check(piece, photo, widened)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
-                             camera=piece.camera, words=piece.words, elements=elements)
+                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
@@ -115,19 +118,26 @@ def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
     return float(trimesh.proximity.closest_point(seen, new)[1].min())
 
 
-def lighter_metal(piece: Piece) -> tuple:
-    """(metal, how) or (None, why nothing comes out)."""
-    o = piece.order
-    category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
+def _lightest(piece: Piece, field: lighten.Field) -> tuple:
+    """(metal, how) or (None, why nothing comes out) of one lightening."""
+    o, category = piece.order, shown_loss.category(piece.order)
     def scoop():
-        return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, category=category))['lightest']
+        return lighten.printer_guard(piece.metal, lighten.versions(piece.metal, karat=o.karat, field_=field))['lightest']
 
     best = scoop()
     turned = (best.checks.get('rejected_printer') or {}).get('regressions') or []
-    if any(w.startswith('printer turn') for w in turned) and piece.metal.area <= FINE_MAX_AREA_MM2:
-        with patch.dict(lighten.RULES, FINE_CAVITY):
-            best = scoop()                                   # it too must pass, or no light version, with why
+    # refused outright, or the guard put the shallower 'recommended' scoop in its place
+    if any(w.startswith('printer turn') for w in turned) or '(printer bar)' in best.checks.get('note', ''):
+        with patch.dict(lighten.RULES, SMOOTH_CAVITY):
+            best = max(scoop(), best, key=lambda r: r.saved_frac)    # it too must pass, or the first answer stands
     if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
+        refused = best.checks.get('refused') or []
+        if (refused and all(w.endswith('takes out 0.0 %') for w in refused)      # not a refusal: there is no room
+                and not best.checks.get('rejected_castability') and not turned):
+            f = lighten.floors(o.karat, 'lightest')
+            return None, (f'nothing can come out: no metal here is deeper than the {f["wall"]:g} mm that stays under '
+                          f'the outer faces, the {f["rail"]:g} mm at the sides and a '
+                          f'{lighten.RULES["min_depth_lightest"]:g} mm channel behind them')
         rejected = list(best.checks.get('refused') or [])
         rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
                      if isinstance(r, dict) and 'strategy' in r]
@@ -138,8 +148,27 @@ def lighter_metal(piece: Piece) -> tuple:
     floor = lighten.floors(o.karat, 'lightest')['wall']
     if (wall := wall_over_scoop(piece.metal, metal, category)) < floor:
         return None, f'{wall:.2f} mm of wall over the scoop, under the {floor} mm floor of {o.karat}'
-    return metal, {'strategy': best.strategy,
-                                               'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+    return metal, {'strategy': best.strategy, 'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+
+
+def lighter_metal(piece: Piece) -> tuple:
+    """(metal, how) or (None, why no lighter version is safe). Metal that a view would see go is kept, round by round."""
+    field, kept = lighten.prepare(piece.metal, shown_loss.category(piece.order)), []
+    for _ in range(KEEP_ROUNDS):
+        metal, how = _lightest(piece, field)
+        if metal is None:
+            return None, how if not kept else f'{how}, once the metal that would be seen to go is kept ({kept[-1]["seen"]})'
+        seen = shown_loss.find(piece, replace(piece, metal=metal))
+        if not seen:
+            return metal, how | {'kept_visible': [k['views'] for k in kept]}
+        kept.append({'views': [loss.report() for loss in seen], 'seen': shown_loss.words(seen)})
+        lighten.keep_visible(field, np.concatenate([loss.points for loss in seen]))
+    return None, f'after {KEEP_ROUNDS} rounds of keeping what shows, taken metal is still seen to be gone ({kept[-1]["seen"]})'
+
+
+def _clear(folder: Path) -> None:
+    if folder.exists():
+        shutil.rmtree(folder)
 
 
 def stones_changed(standard, lighter) -> str | None:
@@ -161,7 +190,10 @@ def stones_changed(standard, lighter) -> str | None:
 def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
                 photo=None, elements=None) -> tuple[dict | None, str | None]:
     """(report, None) or (None, reason). A `lighter` with other stones raises: that is the builder's mistake to mend, not a
-    reason why the piece has no lighter version."""
+    reason why the piece has no lighter version. What an earlier run left in out_dir/lightweight goes first: a refused
+    version must not lie there as if it were delivered."""
+    folder = Path(out_dir) / 'lightweight'
+    _clear(folder)
     if not standard_rep['castable']:
         return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
     if lighter is None:
@@ -175,13 +207,53 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         saved = 1 - lighter.metal.volume / piece.metal.volume
         if saved < MIN_SAVING:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
+        if seen := shown_loss.find(piece, lighter):
+            return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
+                          f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
-    folder = Path(out_dir) / 'lightweight'
     rep = _signed(lighter, folder, photo, elements)
     if not rep['castable']:
-        shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
+        _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     return rep | {'lightening': how}, None
+
+
+# Plain flat-section bands measured through `lightweight` with its whole sign-off (handover/night/light.md): every size in
+# these ranges got a light version (8 mm wide is left out: two sizes there failed the sign-off). 18k only; a "yes" is a promise (no refunds), so nothing outside them is given one
+BAND_YES = {'inner_mm': (14.0, 22.0), 'width_mm': (3.0, 6.0), 'thickness_mm': (1.2, 2.4)}
+
+
+@dataclass(frozen=True)
+class LightOption:
+    answer: str      # 'yes' | 'no' | 'design'
+    reason: str      # plain words for the order form
+
+
+def light_option(karat: str, inner_mm: float | None = None, width_mm: float | None = None,
+                 thickness_mm: float | None = None, plain_flat_band: bool = False) -> LightOption:
+    """Before payment, from the order alone: can this piece be sold as light weight?
+
+    'yes'    a plain band of flat section and no stones, in the measured sizes (BAND_YES): a light version comes out.
+    'no'     a plain band too narrow or too thin for any channel at this karat's floors.
+    'design' anything else: only the built design tells (`two_versions`: versions.json, lightweight_reason). The intake
+             must not offer light weight on this answer.
+    """
+    if not plain_flat_band:
+        return LightOption('design', 'whether gold can come out without showing depends on the design')
+    if None in (inner_mm, width_mm, thickness_mm):
+        raise ValueError('light_option: a plain band needs inner_mm, width_mm and thickness_mm')
+    floor = lighten.floors(karat, 'lightest')
+    if width_mm <= 2 * floor['rail']:
+        return LightOption('no', f"the band is {width_mm:g} mm wide: a {floor['rail']:g} mm wall stays at each side and "
+                                 'nothing is left between them to take out')
+    least = floor['wall'] + lighten.RULES['min_depth_lightest']
+    if thickness_mm < least:
+        return LightOption('no', f"the band is {thickness_mm:g} mm thick: {floor['wall']:g} mm stays under the outer face "
+                                 f"and the channel behind it needs {lighten.RULES['min_depth_lightest']:g} mm")
+    given = {'inner_mm': inner_mm, 'width_mm': width_mm, 'thickness_mm': thickness_mm}
+    if karat == '18k' and all(low <= given[k] <= high for k, (low, high) in BAND_YES.items()):
+        return LightOption('yes', 'a channel inside the band takes gold out; it does not show when worn')
+    return LightOption('design', 'this size or karat has not been measured: the built band tells')
 
 
 def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None) -> dict:
@@ -190,6 +262,7 @@ def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None
     std = standard(piece, out_dir, photo)
     light, reason = lightweight(piece, std, out_dir, lighter, photo)
     rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
-           'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
+           'standard': std, 'lightweight': light, 'lightweight_reason': reason,
+           'lightweight_views': shown_loss.judged(piece), 'estimate_sources': SOURCES}
     (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
     return rep

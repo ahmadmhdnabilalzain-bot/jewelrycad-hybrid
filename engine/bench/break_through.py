@@ -5,7 +5,8 @@
     found['problems']                      # ['hole of 0.62 mm at (312, 375) px, 0.4 mm from stone 3 (round 1.20 mm): ..', ..]
     checklist.sign_off(.., holes=found)    # problems fail the sign-off, notes say what was not settled
 
-bench.openings compares the large openings (from 0.3 % of the piece's pixels, about 1 mm on a ring) and their size. This
+The openings of the photo (from 0.2 % of the piece's pixels and 200 px) must be in the build at 0.75 to
+1.33 of their area, from the same camera (bench.openings): a missing or half-shut window is a problem. This also
 finds every see-through hole of the metal down to `smallest_mm`, stones and bought parts in place, and asks the photo:
 
 - the cut-out is clear there: the hole belongs to the piece, whatever its size (that is bench.openings' question);
@@ -31,6 +32,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 from scipy import ndimage
+import castability
 import preprocess
 
 from . import cutout, look, openings
@@ -41,6 +43,9 @@ FILLS_MM = 0.2      # a narrower gap closes in the casting (settings_pave_channe
 PHOTO_PX = 4        # a hole must be this wide in the photo before its colour can be read apart from its blurred rim
 FINE_PX = 10        # the smallest hole is drawn at least this wide, or the outline of the drawing eats it
 NEAR_MM = 0.2       # how far the fitted camera may put a hole beside the photo's; two holes cannot stand closer (AL001)
+WINDOW_SHARE = 0.002   # of the piece's pixels: a photo's opening from this size must be in the build (measured: rg230's
+WINDOW_PX = 200        # two shut windows are 0.23 and 0.53 %; rg154, passed, gives 1.00 to 1.02 on five) and this many px
+MAKER_MM = 0.1      # over the floor by no more than a wax printer's accuracy (printer.3ds_mjpwax.accuracy, 0.1016)
 OPEN_SHARE = 0.25   # of the hole's area: this much ground in the photo may be an opening, less is a speck
 SPOT = 0.15         # colour distance (RGB 0..1) under which two colours are the same tone
 # of build and photo together, times the share of the metal inside the picture. Fitted cameras of 13 finished pieces give
@@ -74,9 +79,10 @@ def smallest_mm(px_per_mm: float) -> float:
     return max(FILLS_MM, PHOTO_PX / px_per_mm)
 
 
-def check(piece: Piece, photo) -> dict:
+def check(piece: Piece, photo, widened: bool = False) -> dict:
     """{'problems': [..], 'notes': [..]}: see the top of the file. What is wrong with the camera is a problem, because the
-    build brings it; only what is wrong with the photo leaves the piece unchecked."""
+    build brings it; only what is wrong with the photo leaves the piece unchecked. widened: the reading declares openings
+    under the casting floor widened; 'remarks' then holds the line that tells the customer."""
     im = preprocess.open_photo(photo)
     if wrong := _camera_problems(piece, im.size, _name(photo)):
         return {'problems': wrong, 'notes': []}
@@ -93,7 +99,8 @@ def check(piece: Piece, photo) -> dict:
     alike = _overlap((metal | cover)[::fine, ::fine], ~seen.clear) * _in_frame(laid)
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
-    problems, unsettled = [], []
+    wider, unsettled = [], []
+    problems = _windows(seen, metal, cover, fine, scale, widened, wider)
     for hole in _holes(metal, cover, fine, scale):
         said = _photo_says(seen, hole, scale)
         if said == 'closed':
@@ -103,7 +110,40 @@ def check(piece: Piece, photo) -> dict:
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
-    return {'problems': problems, 'notes': notes}
+    told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '
+            f'widened to {castability.MIN_OPENING_MM} mm ({len(wider)} of them).'] if wider else []
+    return {'problems': problems, 'notes': notes, 'remarks': told}
+
+
+def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int, scale: float, widened: bool,
+             wider: list) -> list[str]:
+    """The photo's large openings that the build lacks or shows at another size (bench.openings' shares). What the build
+    sees through and the photo does not is this module's own question, hole by hole."""
+    built = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
+    seen = ~photo.clear
+    high = min(len(seen), len(built))                  # the drawing's height is rounded
+    least = max(WINDOW_SHARE * seen[:high].sum(), WINDOW_PX)
+
+    through = openings.enclosed(built[:high])[0]
+
+    def floor(where, ratio) -> str | None:
+        """A photo's opening that casting cannot keep open at its own size: said, so nobody hunts for a modelling fault;
+        None when the reading declares it widened and the build's is at the floor, no wider and no longer."""
+        wide = 2 * ndimage.distance_transform_edt(np.pad(where, 1)).max() / scale
+        if wide >= castability.MIN_OPENING_MM or openings.ALIKE[0] <= ratio <= openings.ALIKE[1]:
+            return ''
+        ids = np.unique(through[where])
+        if widened and (there := np.isin(through, ids[ids > 0])).any():
+            made = 2 * ndimage.distance_transform_edt(np.pad(there, 1)).max() / scale
+            most = castability.MIN_OPENING_MM + MAKER_MM
+            if (castability.MIN_OPENING_MM - .5 / scale <= made <= most + 1 / scale          # a pixel of the drawing
+                    and there.sum() <= where.sum() * most / wide * openings.ALIKE[1]):
+                wider.append(made)
+                return None
+        return (f". The photo's opening is {wide:.2f} mm wide, under the {castability.MIN_OPENING_MM} mm a casting keeps "
+                'open (cast.hole.min_stuller): no build can show it at that size')
+    found = openings.compare_masks(seen[:high], built[:high], least, floor)['problems']
+    return [said for said in found if not said.endswith('the photo does not')]
 
 
 def _camera_problems(piece: Piece, size: tuple[int, int], name: str) -> list[str]:

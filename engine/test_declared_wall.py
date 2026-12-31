@@ -1,0 +1,100 @@
+"""A hollow or thin worn wall is declared by its builder and measured on the file (lead, audit 04).
+
+    uv run python test_declared_wall.py
+"""
+import manifold3d as m3d
+import numpy as np
+
+import export as E
+import final_check as F
+import seats
+
+ID, WIDTH, DEEP = 17.0, 5.0, 2.5
+
+
+def tube(r_in, r_out, width):
+    m = m3d.Manifold.cylinder(width, r_out, r_out, 360, True) - m3d.Manifold.cylinder(width + 1, r_in, r_in, 360, True)
+    return m.rotate((90, 0, 0))                     # the finger runs along +Y
+
+
+def band(bore_wall=None, skin=0.8):
+    """A ring band; with bore_wall, a cavity that leaves that much over the finger and `skin` outside and at the sides."""
+    m = tube(ID / 2, ID / 2 + DEEP, WIDTH)
+    if bore_wall:
+        m -= tube(ID / 2 + bore_wall, ID / 2 + DEEP - skin, WIDTH - 2 * skin)
+    return seats.manifold_to_trimesh(m)
+
+
+def drained(metal):
+    """The hollow opened to the outside at one side, as a cast hollow has to be (a sealed one is `voids`' to refuse)."""
+    hole = m3d.Manifold.cylinder(3.0, .5, .5, 48).rotate((-90, 0, 0)).translate((0, .5, ID / 2 + 1.1))
+    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal) - hole)
+
+
+def wall(metal, declared=None):
+    return F.check_wall(metal, F.Expected('ring', 1, ID, wall_mm=declared))
+
+
+def seat(metal_wall):
+    """A 4 mm stone over the top of the band, looking out: the metal under it is a seat's."""
+    return [E.Stone('round', (4.0, 4.0, 2.4), (0.0, 0.0, ID / 2 + DEEP), (0.0, 0.0, 1.0), 'bezel', None, 'cz', {})]
+
+
+def test_an_undeclared_thin_wall_is_refused_away_from_a_seat():
+    got = wall(drained(band(.38)))
+    assert got.status == F.FAIL and 'design says solid' in got.reason and abs(got.value - .38) < .02, (got.status, got.reason)
+
+
+def under_a_stone(bore_wall):
+    """A band hollow only under the top, where the stone sits."""
+    cavity = tube(ID / 2 + bore_wall, ID / 2 + DEEP - .8, 3.0) ^ m3d.Manifold.cube([3.0, 3.0, 8.0], True).translate(
+        (0, 0, ID / 2 + 3))
+    return seats.manifold_to_trimesh(tube(ID / 2, ID / 2 + DEEP, WIDTH) - cavity)
+
+
+def test_under_a_stone_seat_it_stays_open_down_to_the_designers_thinnest():
+    for built, status in ((.3, F.WARN), (.2, F.FAIL)):
+        metal = drained(under_a_stone(built))
+        got = F.check_wall(metal, F.Expected('ring', 1, ID), seat(built))
+        assert got.status == status and abs(got.value - built) < .02, (built, got.status, got.reason)
+        assert F.check_wall(metal, F.Expected('ring', 1, ID)).status == F.FAIL      # no stone there: refused
+
+
+def test_behind_a_sealed_cavity_the_voids_check_refuses():
+    metal = band(.38)
+    assert wall(metal).status == F.WARN
+    assert [r for r in F.check_bodies(metal, F.Expected('ring', 1, ID)) if r.name == 'voids'][0].status == F.FAIL
+
+
+def test_a_declared_wall_passes_and_is_said():
+    for d in (.38, .6):
+        got = wall(band(d), declared=d)
+        assert got.status == F.PASS and f'declared {d:g}' in got.reason and abs(got.value - d) < .02, (d, got.reason)
+
+
+def test_a_ray_that_grazes_an_edge_is_not_the_wall_and_a_thin_patch_is():
+    skin = np.full((40, 30), .6)
+    skin[5, 5], skin[20, 12], skin[0, 29] = .01, .06, .04                  # single rays clipping an edge
+    skin[30:33, 10:13] = .2                                                # a wall three rays wide each way
+    held = F._across(skin)
+    assert held[5, 5] == held[20, 12] == held[0, 29] == .6 and held[31, 11] == .2 and held.min() == .2
+
+
+def test_thinner_than_declared_is_refused():
+    for d, built in ((.6, .38), (.8, .38), (.8, .6)):
+        got = wall(band(built), declared=d)
+        assert got.status == F.FAIL and abs(got.value - built) < .02, (d, built, got.status, got.reason)
+
+
+def test_a_solid_band_and_its_edges_are_no_wall():
+    assert wall(band()).status == F.PASS
+    round_ = m3d.Manifold.revolve(m3d.CrossSection.circle(1.0, 64).translate((ID / 2 + 1.0, 0)), 360)
+    got = wall(seats.manifold_to_trimesh(round_.rotate((90, 0, 0))))       # a round wire: thin only toward its sides
+    assert got.status == F.PASS, got.reason
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print(name, 'ok')

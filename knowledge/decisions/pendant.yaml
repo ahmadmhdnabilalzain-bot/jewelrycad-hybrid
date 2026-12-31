@@ -1,0 +1,280 @@
+# Pendants: one answer per place of knowledge/coverage/map_pendant.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top). Museum figures: api.vam.ac.uk records with "gold" in the
+# materials, dated 1750 on, read 31 December 2026 (percentiles p10, middle, p90 of the records that give the figure).
+decisions:
+
+  pend_scale_from_photo:
+    question: How do I get the real size of a pendant from a photo with no ruler?
+    when: a photo of a pendant and no size given; scaling the outline
+    for: [pendant]
+    page: 'agent/skills/pendants.md'
+    answer: "Scale from a known part: a calibrated round stone (try sizes until bezel and prongs come out normal), the chain (women 1.0 mm average, men 3 mm up), a jump ring of wire 0.6 to 1.0 with inside 1.0 to 2.1. With none, ask one length and write it is assumed; measure"
+    grade: C
+    basis: our pendant skill step 4 and bail_and_jump_ring, chain_width_for_pendant; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_size_by_type:
+    question: How tall, wide and deep is a gold pendant, and a cross?
+    when: a pendant size is not given; checking the size read off a photo; cross pendant size
+    for: [pendant]
+    page: 'agent/skills/wearing.md'
+    answer: "Gold pendants in the V&A: height 33 to 105 mm (middle 60), width 20 to 60 (middle 40), depth 5 to 18 (middle 9). Crosses: width 35 to 91 (middle 59), depth 5 to 12.5. These are show pieces: an everyday modern pendant is 10 to 35 tall; ask the customer and measure"
+    grade: A
+    basis: V&A collection records, 133 heights, 152 widths, 129 depths, 22 cross widths; the everyday range is judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_thickness:
+    question: How thick is a solid pendant or charm from front to back?
+    when: giving depth to a flat pendant, disc, plate, charm or letter
+    for: [pendant]
+    page: 'agent/skills/pendants.md'
+    answer: "Flat disc or plate: 1.0 to 2.0 mm, never under 0.8 (a structural wall); small charm under 15 mm: 0.8 to 1.2; domed figure or locket: depth 0.2 to 0.3 of the longest side, at most 7. Over 2.5 thick: hollow the back. Measure the photo's side view if any, or ask the customer; measure"
+    grade: C
+    basis: cad.locket depth formula and cad.pendant_forms.WALL_MIN; the flat plate figures are judgement; no code holds the plate figures
+    agrees: []
+    supersedes: []
+
+  pend_weight_two_grades:
+    question: How heavy should a pendant be, standard and lightweight?
+    when: choosing wall and depth; the light version; weight budget of a pendant
+    for: [pendant]
+    page: 'agent/skills/weight.md'
+    answer: "Standard 18k: small 1 to 2 g (measured 1.1 to 1.7), medium 25 to 35 mm 3 to 7 g, large 8 to 15 g. Lightweight: the same face, hollow back with wall 0.8 and depth unchanged, 30 to 45 percent less. Weigh the model (volume x density) and say it; ask the customer's budget"
+    grade: C
+    basis: weight_by_kind small pendant figure; the medium and large bands are judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_back_face:
+    question: What does the back of a pendant look like and how is it finished?
+    when: designing the underside of a pendant; open back behind stones; hollow back
+    for: [pendant]
+    page: 'agent/skills/pendants.md'
+    answer: "Flat or gently hollowed, smooth, no sharp edge against skin or cloth. Behind a faceted stone open the back, hole 0.5 to 0.8 of the stone diameter; behind a hollow, two drain holes 2.0 mm or more far apart, outer wall 0.8 to 1.0; measure, ask the setter for stones"
+    grade: C
+    basis: hollow_or_solid wall and hole figures (workshop.yaml); the open-back share is judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_bail_choice:
+    question: Which bail does a pendant get?
+    when: choosing how a pendant takes its chain; fixed loop, jump ring, rabbit ear, hidden tube, enhancer
+    for: [pendant, bail]
+    page: 'agent/skills/findings.md'
+    answer: "Small drop: cast loop or a jump ring through an eye. Classic drop or solitaire: V rabbit-ear bail. Disc or large face: hidden tube bail behind the top. Thick chain or pearls to add later: hinged enhancer bail. Wider than 15 mm and no point at top: two rings at the upper corners. Copy the photo when it shows the bail"
+    grade: C
+    basis: findings builders and centre_piece_attach; the choice by shape is judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  pend_bail_ready_sizes:
+    question: What size is a bought rabbit-ear or V bail?
+    when: ordering or modelling a pinch or rabbit-ear bail; which bail size for the stone or chain
+    for: [pendant, bail.v_rabbit_ear]
+    page: 'knowledge/expert/sizing_findings/findings.csv'
+    answer: "14k rabbit-ear bails inside (long x short): 2.7x2.2, 3.6x2.0, 3.8x2.7, 4.5x2.6, 4.8x2.7 mm; V bail with post 1.8 mm opening; die-struck closed bail opening 2.4 to 3.1; enhancer 6x6. Our built V bail: ears of wire 1.1x0.91, void 2.8x3.6, chains to about 2"
+    grade: B
+    basis: maker and dealer pages FCW-029 to FCW-039 in the csv; our builder pair in findings.RULES rabbit_wire is a tuple the check cannot compare, so no code holds it as one value
+    agrees: []
+    supersedes: []
+
+  pend_bail_facing:
+    question: Which way does the bail loop face and where does it sit?
+    when: orienting a bail; pendant must hang flat and face front
+    for: [pendant, bail]
+    page: 'agent/skills/hang.md'
+    answer: "The chain runs left to right, so a fixed loop's plane is front to back (the loop opening looks sideways) and the chain lies flat; a jump ring through a front-facing eye turns 90 degrees. Bail centred over the centre of mass left-right, and in depth near it (within 0.5 to 1 mm), or the pendant leans; check with pendant_hang.hang and measure on the model"
+    grade: C
+    basis: our findings frame and hang tool; the tolerance is judgement; measure on the model
+    agrees: []
+    supersedes: []
+
+  pend_bail_join:
+    question: How deep does a bail or post go into the body it sits on?
+    when: joining a bail, eye or loop to a pendant body
+    for: [pendant, bail]
+    page: 'engine/cad/pendants.py'
+    answer: "Overlap the finding into the piece by 0.3 mm; a bail post runs 0.8 mm into the body. Cast together where the section change is gentle; a bought bail is soldered or laser welded on, after polishing and before stones that dislike heat"
+    grade: A
+    basis: designer crossrod file; order of soldering is bench practice
+    agrees:
+      - {at: 'cad.pendants:EMBED', value: 0.3}
+      - {at: 'cad.pendants:POST_SINK', value: 0.8}
+    supersedes: []
+
+  pend_tube_bail:
+    question: What bore and wall does a slide or hidden tube bail need?
+    when: slider pendant, tube bail, hidden bail behind a disc
+    for: [pendant, bail.hidden]
+    page: 'engine/cad/pendants.py'
+    answer: "Bore = widest part that must pass + 0.5 mm (2.4 when no chain is given, never under 1.5); wall 0.8 or more; tube 4 mm long (under 10 or curved). Say if the clasp must pass, else fit the clasp after threading"
+    grade: A
+    basis: designer and catalogue values held in findings and pendants
+    agrees:
+      - {at: 'findings:RULES.hidden_bore', value: 2.4}
+      - {at: 'cad.pendants:TUBE_WALL_MIN', value: 0.8}
+      - {at: 'cad.pendants:CHAIN_PASS_MM', value: 0.5}
+    supersedes: []
+
+  pend_enhancer_bail:
+    question: "How is a hinged enhancer bail built: pin, knuckles and grip?"
+    when: enhancer bail that clips onto a chain or pearl strand
+    for: [pendant, bail.enhancer]
+    page: 'engine/cad/pendants.py'
+    answer: "Body and gate on three knuckles, 0.3 free all round, bought pin 0.7 mm (0.5 in platinum); hinge area about 2 mm; inside 6 to 7.5 mm for pearls and thick chain; snap or spring not cast; a hinged oval pearl enhancer grips 4 to 6 mm into the bead. Ask the setter to fit it"
+    grade: B
+    basis: Elliot Nesterman on Ganoksin Orchid (pin 0.7 gold and silver, 0.5 platinum), csv FCW-034 to FCW-036, our pendant skill; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_hang_level:
+    question: How do I make a pendant hang straight and not tip forward or sideways?
+    when: an off-centre charm, a heavy bit on one side, the face nods, the pendant leans
+    for: [pendant]
+    page: 'agent/skills/pendants.md'
+    answer: "A pendant hangs with its centre of mass straight under where the chain rests. Compute the centre of mass of the finished metal with stones and put the loop over it, side to side and front to back; lower edge about 5 to 10 degrees back reads well; check with pendant_hang.hang, and hang a print to measure"
+    grade: C
+    basis: plain statics and our pendant skill step 8; the back tilt figure is judgement
+    agrees: []
+    supersedes: []
+
+  pend_no_flip:
+    question: What stops a pendant from flipping over or turning round on the chain?
+    when: a pendant that turns to show its back; heavy centre; light thin pendant
+    for: [pendant]
+    page: 'agent/skills/hang.md'
+    answer: "Keep the mass low and behind the hang point; make it wider than thick (1.5 to 3 times); a wide or double-point bail; a jump ring lets it turn, a fixed or wide tube bail resists. Behind joints at least 0.3 mm; ask the caster or a jeweller and hang a print"
+    grade: C
+    basis: Orchid threads on flipping necklaces and pendants; our hang skill; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_rest_on_chest:
+    question: Does the back of a pendant need to follow the chest?
+    when: a large or long pendant or a wide collar centre
+    for: [pendant]
+    page: 'agent/skills/wearing.md'
+    answer: "Under 40 mm tall keep it flat. Longer: curve the back to a radius of 120 to 200 mm, or split it into jointed parts, so it does not rock on the breastbone; ask the customer where it sits and measure"
+    grade: C
+    basis: judgement, no opened source gives a radius; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_drop_parts:
+    question: How are the drops and dangles of a pendant joined so they move?
+    when: pendant with hanging drops, briolettes, tassels, pearls
+    for: [pendant]
+    page: 'engine/cad/pendants.py'
+    answer: "Each drop hangs on a closed eye through a closed staple or jump ring with 0.3 mm or more free all round (cast in place) or assembled after polishing; wire 0.6 or more, eye inside about 1.2; check the drops do not strike each other at 30 degrees swing. Ask the setter for half-drilled pearls"
+    grade: B
+    basis: our pendant skill (CB16) and INTERLOCK_MIN; the swing check is judgement
+    agrees:
+      - {at: 'cad.pendants:INTERLOCK_MIN', value: 0.3}
+    supersedes: []
+
+  pend_locket_case:
+    question: "How is a locket sized: diameter, depth, walls, photo frame?"
+    when: a locket pendant, photo locket
+    for: [pendant]
+    page: 'engine/cad/locket.py'
+    answer: "Outline 20 to 30 mm; depth = 0.28 x size, at most 7; walls 0.8; rim 1.6, lip 0.8 thick rising 1.2, fit 0.15 between halves. A sheet locket: two domed discs of 0.8, bearing plates 0.4 inside forming a lip with a 3 mm border that holds the photo"
+    grade: B
+    basis: Nanz Aalund's locket tutorial on Ganoksin (25 mm discs, 20 and 26 gauge) and our builder
+    agrees:
+      - {at: 'cad.locket:RIM', value: 1.6}
+      - {at: 'cad.locket:PLAY', value: 0.15}
+      - {at: 'cad.locket:LIP_T', value: 0.8}
+      - {at: 'cad.locket:LIP_H', value: 1.2}
+    supersedes: []
+
+  pend_locket_hinge_catch:
+    question: What hinge and catch does a locket get?
+    when: locket hinge, snap closure, locket catch
+    for: [pendant]
+    page: 'engine/cad/locket.py'
+    answer: "Three knuckles (odd number, FCW-073), outer two on the back half; pin 0.8 mm (wire 1.0 in a 1.0 bore tube for a sheet locket); 8 to 9 mm long hinge on a 25 mm locket; snap bead 0.15+0.3 out of the lip, or a friction pin of 1.0 in a 0.9 hole. Test it closes with a snap; ask the setter"
+    grade: B
+    basis: our builder and Nanz Aalund's tutorial (3 mm knuckles, 1.0 ID, friction pin)
+    agrees:
+      - {at: 'cad.locket:PIN_D', value: 0.8}
+      - {at: 'cad.locket:KNUCKLES', value: 3}
+    supersedes: []
+
+  pend_cast_hinge:
+    question: Can a pendant hinge be cast, and how long may the knuckles be?
+    when: casting hinge knuckles, enhancer or locket hinge as cast
+    for: [pendant, bail.enhancer]
+    page: 'engine/cad/locket.py'
+    answer: "Knuckles 1 to 3 mm long mould and cast without trouble; longer ones need a core; give the tube wall extra for shrinkage and polishing (our wall 0.45 to 0.9), drill and pin after casting"
+    grade: B
+    basis: Charles Lewton-Brain, Cast Hinges (Ganoksin); wall figures our builders; no code holds it (the length limit)
+    agrees: []
+    supersedes: []
+
+  pend_name_letters:
+    question: Where do the chain loops of a name pendant go and how big is it?
+    when: name necklace, lettering pendant, Arabic name
+    for: [motif.lettering]
+    page: 'agent/skills/lettering.md'
+    answer: "Letter height 7 to 12 mm, width 25 to 45; two loops at the outer upper points of the first and last letters, level or above the centre of mass, inside 1.5 to 2.0, wire 0.8 to 1.0; strokes 0.6 to 0.8. Ask the customer the spelling and measure"
+    grade: C
+    basis: name_cut_out_floors (craft.yaml) and centre_piece_attach; the height and width are judgement; no code holds them
+    agrees: []
+    supersedes: []
+
+  pend_coin_frame:
+    question: How is a coin pendant held in its frame?
+    when: coin pendant, lira, sovereign, medal in a bezel frame
+    for: [pendant]
+    page: 'agent/skills/pendants.md'
+    answer: "Measure the coin (diameter and thickness, calipers). Frame inside = coin diameter + 0.1 to 0.2; lip 0.3 to 0.4 bezel burnished over the edge, or three or four claws of wire 0.8 to 1.0; back open so the coin shows; never solder near the coin. Ask the setter and measure the coin"
+    grade: C
+    basis: bezel practice, no opened source for coins; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_setting_access:
+    question: Can the stones of a pendant still be set after the bail is in place?
+    when: order of casting, bail, setting and polishing
+    for: [pendant, stones]
+    page: 'agent/skills/assembly.md'
+    answer: "Keep the bail and its posts clear of every seat: 1 mm or more between a claw or bezel and the bail so a pusher reaches. Solder the findings first, then set, then final polish; a cast-on loop is polished with the body; ask the setter"
+    grade: C
+    basis: bench order practice (casting_and_finishing); the 1 mm gap is judgement
+    agrees: []
+    supersedes: []
+
+  pend_stamp:
+    question: Where is the hallmark on a pendant?
+    when: stamping a pendant, karat mark
+    for: [pendant]
+    page: 'knowledge/expert/gold_production/hallmarking.csv'
+    answer: "On the back of the body near the bail or on the bail: a flat pad 2 to 3 x 4 to 6 mm, 0.8 to 1.0 thick behind it, away from stones; the karat mark as the market requires. Ask the workshop and measure the punch"
+    grade: C
+    basis: hallmarking table and bench practice; the pad size is judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_print_and_cast:
+    question: How is a pendant fed and printed for casting?
+    when: sprue place, support and print tilt for a pendant
+    for: [pendant]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Feeder into the thickest mass at the back or top edge (never a face or a seat), 70 to 150 percent of that section's area; tilt the print 30 to 45 degrees, supports on the back; one-piece wall 0.8; bought chain, pin and spring not in the STL; ask the caster"
+    grade: B
+    basis: casting_rules.csv and resin_printing.csv rows (orientation, feeder area); no code holds it
+    agrees: []
+    supersedes: []
+
+  pend_bench_order:
+    question: In what order is a pendant finished?
+    when: handover notes for a pendant; polishing, joining and setting order
+    for: [pendant]
+    page: 'agent/skills/assembly.md'
+    answer: "Cast, cut feeder, tumble or pre-polish, fit and solder bought bail, hinge pin and joints, ream holes, set stones, final polish, plate, fit chain and drops. Allow 0.1 to 0.2 mm per face for polishing; ask the caster, measure"
+    grade: C
+    basis: bench practice; allowance from CD rows (0.1 to 0.15 polish removal); no code holds it
+    agrees: []
+    supersedes: []
