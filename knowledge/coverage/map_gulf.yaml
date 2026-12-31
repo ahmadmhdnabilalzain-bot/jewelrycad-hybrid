@@ -28,18 +28,16 @@ places:
 - {decision: unit size, axes: [mm, count], rows: [gulf_unit_size], state: weak}
 - {decision: stones and daily wear, axes: [setting, wall], rows: [gulf_stones_and_daily], state: weak}
 - {decision: earring fixing, axes: [hook, post], rows: [hook_and_lever_back], state: weak}
-- {decision: 'jump ring size for drops', axes: [shared row], rows: [bail_and_jump_ring], state: weak}
-- {decision: 'pearl on a drop', axes: [shared row], rows: [ear_pearl_drop], state: weak}
-- {decision: 'spacing of drops', axes: [shared row], rows: [ear_drop_space], state: weak}
-- {decision: 'hinged bangle build', axes: [shared row], rows: [brc_hinged_bangle], state: weak}
-- {decision: 'drain holes in hollow units', axes: [shared row], rows: [hollow_or_solid], state: weak}
-- {decision: 'scale for shrinkage', axes: [shared row], rows: [cast_shrink_scale], state: weak}
-- {decision: 'necklace total weight for comfort', axes: [shared row], rows: [necklace_weight_total], state: weak}
-- {decision: 'a unit that flips over', axes: [shared row], rows: [link_must_not_turn], state: weak}
-- {decision: 'finest engraving', axes: [shared row], rows: [engraving_and_text], state: weak}
-- {decision: 'earring length', axes: [shared row], rows: [earlobe_and_drop], state: weak}
-- {decision: 'solid bangle weight before modelling', axes: [shared row], rows: [bangle_weight_calc], state: weak}
-- decision: panels of a bib
-  axes: [width]
-  rows: [gulf_bib_panels]
-  state: weak
+- {decision: jump ring size for drops, axes: [shared row], rows: [bail_and_jump_ring], state: weak}
+- {decision: pearl on a drop, axes: [shared row], rows: [ear_pearl_drop], state: weak}
+- {decision: spacing of drops, axes: [shared row], rows: [ear_drop_space], state: weak}
+- {decision: hinged bangle build, axes: [shared row], rows: [brc_hinged_bangle], state: weak}
+- {decision: drain holes in hollow units, axes: [shared row], rows: [hollow_or_solid], state: weak}
+- {decision: scale for shrinkage, axes: [shared row], rows: [cast_shrink_scale], state: weak}
+- {decision: necklace total weight for comfort, axes: [shared row], rows: [necklace_weight_total], state: weak}
+- {decision: a unit that flips over, axes: [shared row], rows: [link_must_not_turn], state: weak}
+- {decision: finest engraving, axes: [shared row], rows: [engraving_and_text], state: weak}
+- {decision: earring length, axes: [shared row], rows: [earlobe_and_drop], state: weak}
+- {decision: solid bangle weight before modelling, axes: [shared row], rows: [bangle_weight_calc], state: weak}
+- {decision: panels of a bib, axes: [width], rows: [gulf_bib_panels], state: weak}
+- {decision: gulf ring chain sizing, axes: [detail], rows: [gulf_ring_chain_sizing], state: weak}

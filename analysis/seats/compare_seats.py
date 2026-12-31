@@ -233,7 +233,7 @@ def do_rg154(path):
     rot[:2, :2] = [[math.cos(tc), -math.sin(tc)], [math.sin(tc), math.cos(tc)]]
     patch = S.SurfacePatch("cylinder", pf @ rot, size_u=len(thetas) * S.pave_pitch(d), size_v=1.2,
                            radius=r_out)
-    st = S.pave_field(patch, d, layout="rail", plate=None)
+    st = S.pave_field(patch, d, layout="rail", plate=None, karat=18)
     # Measure ours on a clean replica of band A (the designer band already has its own holes).
     ring = m3d.Manifold.cylinder(1.2, r_out, r_out, 2048) - m3d.Manifold.cylinder(
         1.4, r_out - 1.0, r_out - 1.0, 2048).translate([0, 0, -0.1])
@@ -337,7 +337,7 @@ def do_five(path):
     rot[:2, :2] = [[math.cos(tc), -math.sin(tc)], [math.sin(tc), math.cos(tc)]]
     arc_pitch = float(np.median(np.diff(ang))) * rad
     patch = S.SurfacePatch("cylinder", pf @ rot, size_u=n * arc_pitch, size_v=2.0, radius=rad)
-    st = S.pave_field(patch, d, layout="rail", plate=None, hole_ratio=None, pitch=arc_pitch)
+    st = S.pave_field(patch, d, layout="rail", plate=None, hole_ratio=None, pitch=arc_pitch, karat=18)
     # Real-mesh boolean check: regenerate onto the designer's own bar (its deeper V-channel pits
     # swallow our cones, so dimensions are measured on a clean replica instead).
     on_designer = watertight_report(S.apply_settings(S.trimesh_to_manifold(m), [st]))

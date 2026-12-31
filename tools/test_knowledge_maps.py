@@ -9,7 +9,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
-from bench import know  # noqa: E402
+from bench import brief, know, vocabulary  # noqa: E402
+from bench.reading import Reading  # noqa: E402
 
 MAPS = sorted((ROOT / 'knowledge/coverage').glob('map_*.yaml'))
 
@@ -79,6 +80,32 @@ def test_the_search_shows_every_number_and_negation_of_an_answer():
     bad = [key for key, (_, row) in know.decisions().items()
            if lost(' '.join(str(row['answer']).split()), shown[row['question']])]
     assert not bad, bad
+
+
+def _page(kind):
+    return brief.maps_of(Reading(kind, 'worn', '18k yellow', 'not given', ()))
+
+
+def test_every_row_is_on_a_page_that_some_piece_gets():
+    """A row in no map is found only by the right words. `casting` is the page of a casting question."""
+    reachable = set(vocabulary.kinds()) | set(vocabulary.parts()) | set(vocabulary.TECHNIQUES) | {'casting'}
+    shown = {k for m in know.maps().values()
+             if any(brief.covers(item, name) for item in m['for'] for name in reachable)
+             for p in m['places'] for k in p['rows']}
+    assert not set(know.decisions()) - shown, sorted(set(know.decisions()) - shown)
+
+
+def test_a_rule_for_all_kinds_is_on_every_kinds_page():
+    everywhere = {name for name, m in know.maps().items() if m.get('all_kinds')}
+    assert everywhere
+    missed = {kind: sorted(everywhere - set(_page(kind))) for kind in vocabulary.kinds() if everywhere - set(_page(kind))}
+    assert not missed, missed
+
+
+def test_every_page_stays_within_its_length():
+    pages = {tuple(_page(kind)) for kind in vocabulary.kinds()} | {('casting_finishing',)}
+    long = {names: size for names in pages if (size := len(know.reading_page(list(names)).split())) > know.PAGE_WORDS}
+    assert not long, long
 
 
 if __name__ == '__main__':

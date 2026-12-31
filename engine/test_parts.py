@@ -245,16 +245,40 @@ def test_drop_stones_sit_in_their_seats():
         raise AssertionError("a kite drop was built with no seat")
 
 
+def plain_pair():
+    """A neutral pair of our own: a pavé link on a jump ring and a pavé pear interlocked under it, 1.0 mm stones."""
+    import design_spec as D
+    graph = [{"id": "head", "role": "head", "build": "sculpted", "size_mm_est": 10.0, "width_mm": 10.0},
+             {"id": "a1", "role": "link", "build": "engineered", "shape": "pave_link", "parent": "head",
+              "joint": "jump_ring", "size_mm_est": 7.0, "width_mm": 2.6, "stone_mm": 1.0},
+             {"id": "a2", "role": "drop", "build": "engineered", "shape": "pave_drop", "parent": "a1",
+              "joint": "interlock", "size_mm_est": 7.0, "stone": "pear", "stone_mm": 1.0}]
+    spec = D.from_dict({
+        "piece": {"category": "earring", "type": "earring.chandelier", "subtypes": []},
+        "view": {"angle": "front", "copies": 2, "photo_kind": "product_photo"}, "symmetry": "mirror",
+        "stones": [{"role": "melee", "shape": "round", "count": 20, "arrangement": "pave_field", "setting": "pave",
+                    "size_mm_est": 1.0, "size_ref": "piece_width"}],
+        "metal": {"colour": "yellow", "secondary": None, "finish": ["high_polish"]},
+        "findings": [{"type": "post", "detail": "friction"}], "confidence": 1.0, "parts": graph})
+    return PT.part_graph(spec), spec
+
+
 def test_recorded_pair():
-    """CB17's recorded reading: 11 parts per earring, 22 bodies, every stone in its own laid-out casting."""
+    """CB17's recorded reading asks for 0.9 pavé: refused in 22k, with what works instead. The built pair is our own."""
     spec = recorded_spec('CB17', **CB17)
-    graph = PT.part_graph(spec)
+    try:
+        PT.build_from_reading(HEAD, PT.part_graph(spec), spec, 22)
+    except ValueError as e:
+        assert all(w in str(e) for w in ('22k', '1.0 mm and up', '18k')), e
+    else:
+        raise AssertionError('0.9 pavé built in 22k')
+    graph, spec = plain_pair()
     assert PT.build_from_reading(HEAD, graph, spec, 22).report()["min_gap_assembled_mm"] >= CL  # wire scaled once
     piece = PT.build_from_reading(HEAD, graph, spec, 18)
     rep = piece.report()
-    assert rep['copies'] == 2 and rep['castings'] == 8 and len(PT.solid_bodies(piece.flat)) == 22, rep
+    assert rep['copies'] == 2 and rep['castings'] == 4 and len(PT.solid_bodies(piece.flat)) == 6, rep
     assert rep['min_gap_assembled_mm'] >= CL and rep['min_gap_flat_mm'] >= 1.0, rep
-    assert {b['item']: b['qty'] for b in piece.bought} == {'jump ring': 6, 'ear post (friction, notched)': 2,
+    assert {b['item']: b['qty'] for b in piece.bought} == {'jump ring': 2, 'ear post (friction, notched)': 2,
                                                           'friction ear back': 2}, piece.bought
     for p in piece.layout:
         bb = np.asarray(p.man.bounding_box())
@@ -263,7 +287,7 @@ def test_recorded_pair():
             assert (q[:2] > bb[:2]).all() and (q[:2] < bb[3:5]).all(), (p.name, s)
     PT.order_part_stones(piece, spec, graph, 'cz', 18)
     rows = PT.stone_rows(piece, [])
-    assert sum(r['count'] for r in rows) == len(piece.stones) > 40, rows
+    assert sum(r['count'] for r in rows) == len(piece.stones) == 30, rows
     assert {s.material for s in piece.stones} - {'cz'} <= {'onyx', 'red_lacquer'}, {s.material for s in piece.stones}
     marked = sum(bool(s.extra.get('cast_in_place')) for s in piece.stones)  # the delivered stones, not the hanging ones
     assert marked == sum(r['count'] for r in rows if r['cast_in_place']) > 0, (marked, rows)
@@ -460,7 +484,7 @@ def test_pave_drop_holds_every_stone():
     """A narrow outline keeps the beads of one side only: a border stone still takes metal on its open side."""
     from cad import quality as Q
     for shape in ('pear', 'marquise', 'oval'):
-        part = PT.pave_drop(shape)
+        part = PT.pave_drop(shape, karat=18)
         g = Q.stone_checks(part.man, part.stones, expected=len(part.stones))
         assert g['pass'], (shape, g['problems'])
 
