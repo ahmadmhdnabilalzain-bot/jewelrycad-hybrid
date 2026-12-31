@@ -23,14 +23,23 @@ The left eye is hollow where the right is domed: probably pushed in. Built: slit
 ## Measured
 Outline miss of the finished clay, mm (both ways, from `outlines.json`). The clay was fitted to these outlines, so this is a fit, not an independent test.
 
-| view | median | 95 % | worst | judged state (`ab440fb`), 95 % | older clay (`eba9245`), 95 % |
+| view | median | 95 % | worst | judged state (`ae8d3e5`), 95 % | older clay (`eba9245`), 95 % |
 |---|---|---|---|---|---|
-| front | .09 | .24 | .44 (under the lower lip, picture left) | .23 | .18 |
+| front | .09 | .25 | .36 (under the lower lip, picture left) | .24 | .18 |
 | right | .07 | .21 | .46 | .21 | .23 |
-| left | .08 | .29 | 1.14 (far end of the gap between the lips) | .29 | .27 |
-| back | .17 | .46 | .72 (chin) | .46 | .43 |
+| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .29 | .27 |
+| back | .17 | .50 | .73 (chin) | .46 | .43 |
 
 Where front and back photo disagree about one place (chin, tops of the ears: up to .5 mm), the front is followed: weights 3 front, 2 sides, 1 back. In one same measure that took the front's 95 % from .29 to .21 and the back's from .34 to .44.
+
+Ruff, how deep its outline is scalloped (`scallop.py`, each feather's crest over the valleys beside it, median, mm; one measure for photo and clay):
+
+| | gold | `ae8d3e5` | now | deepest: gold / now |
+|---|---|---|---|---|
+| front, picture left | .30 | .15 | .24 | .65 / .40 |
+| front, picture right | .42 | .23 | .32 | .45 / .48 |
+| back, picture left | .30 | .17 | .21 | .65 / .70 |
+| back, picture right | .42 | .08 | .17 | .73 / .74 |
 
 Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
 The back camera is the weakest: its marks, left out one at a time, miss by .35 mm (median), 1.08 (worst). Turning it 1.8 degrees more brought its outline closer but not these marks (.35, 1.16), so it was not kept. The beak's tip, seen through the neck, stays about 1 mm off from behind: open.
@@ -50,7 +59,8 @@ Head and bar are two bodies, each closed: 705 and 37 mm3 at the final scale, tog
 (the museum page's weight, if it gives one, would test this).
 
 Eyes: each a thin ring round one plain cup, no button inside (the gold's left cup is dished, its right one a little domed; ours are both dished). How far a ring stands up is read in the left photo for one eye only.
-Brows, valley, fan and beak are now ONE height field x(y, z) seen from the front (`panel.py`): two faces down to one valley line, the fan's body on the line the side photo gives, the higher of the two stands and so makes the break; then nine pits gouged into it.
+Brows, valley, fan and beak are now ONE height field x(y, z) seen from the front (`panel.py`): two faces down to one valley line, the fan's body on the line the side photo gives, the higher of the two stands and so makes the break; then nine pits gouged into it, narrow at the top and oval at the end.
+The fan's lower edge is one clean step of about .2 mm, laid after the field (`forms.STEP`): inside the field its soft border ate it.
 No photo looks into the valley from the side; its depth is by eye after the judge's word (half an eye ring deeper).
 
 **The head is now built another way** (`sculpt.py`; the section below tells the older one, kept because its measures still teach). One calm ground, every form
@@ -87,14 +97,15 @@ The right ear's bowl is therefore dark for another reason: our light differs fro
 Light in the pictures, the same in every view and fixed to the camera (`see.py`): a key light from above left, a broad soft one from the camera's side, a weak one from the right, a little sky; crevices darkened.
 
 ## Known weak places, for the judges
-1. The back outline misses by .46 mm (95 %), as before: front and back photo disagree there (above), and the front is followed.
+1. The back outline misses by .50 mm (95 %; .46 before the ruff stood out): front and back photo disagree there (above), and the front is followed.
 2. Ears: the bowls render darker than the photo in the front view (the light, see above).
 3. The pits of the fan are cleaner and more even than the gold's, and from the left they look shallower.
 4. The beak's flats still wave a little under the fan's rim (.05 to .1 mm).
-5. Between the brows a hair-fine light line runs down the valley, and two very faint ones on the faces.
+5. Between the brows a very faint light line still runs down the valley.
 6. In the front view the tips under the chin show on the picture's right half only; the gold shows them on both.
-7. Under the chin all is set by eye; only the tips' ends are seen in any photo. Two clefts end there because no photo follows them.
-8. Fine work is not begun: hatching on ears and crest, notches along the ear rims, tool marks.
+7. The ruff's outline is scalloped as below: on the back's right side still flatter than the gold.
+8. Under the chin all is set by eye; only the tips' ends are seen in any photo. Two clefts end there because no photo follows them.
+9. Fine work is not begun: hatching on ears and crest, notches along the ear rims, tool marks.
 
 ## Run
 From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell (.1 to try, .07 for the finished one):

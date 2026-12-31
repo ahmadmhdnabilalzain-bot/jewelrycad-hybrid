@@ -65,6 +65,9 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
    - Lines last: grooves are gouged into the finished planes. Their depth is measured, not guessed, by meeting the same pit's end in two photos.
 9. **Look from straight below, always.** A lock that lies level had its steeper side flip half way along, which chopped it in two
    (`from_below.jpg`, before and after). The four photos showed nothing. One side for a whole lock, chosen from its mean.
+10. **A row of locks reads by its outline.** Measure how deep the outline is scalloped, photo against clay (`scallop.py`; photo, judged, after:
+   `analysis/night/griffin/fan_and_ruff_near.jpg`): equal heights gave half the gold's depth. Every second lock higher, its neighbour lower;
+   below its middle each goes straight down into the head, or it hangs loose over a slit. A step at a field's edge is laid after the field.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth

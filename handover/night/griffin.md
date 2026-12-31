@@ -3,17 +3,16 @@
 Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run line, measures, guesses). Pictures: `analysis/night/griffin/`.
 
 ## State
-- Judge 1 on `ab440fb`: MEND FIRST, five points. **All five and the small ones are worked through; not judged again yet.**
-- For the judges: `sheet_{front,right,left,back}.jpg` (3200 px). Photo / judged / now: `before_after_*.jpg`; near: `five_points_near.jpg`, `mouth_and_eyes_near.jpg`; `from_below.jpg`.
-  Our light is one fixed light, not the museum's; the ear bowls look too dark in front for that reason (README).
-- Found by the picture from below, mended: the chin's locks were chopped in two, no photo shows it.
-- **Metal on this form is REFUSED** (18k standard only was run): 18 places need a feeder of their own, a proven file has 13 at most; `ab440fb` had 12 to 15 and passed. Not done: fine work.
+- Judge 1 on `ae8d3e5`: same piece YES, MEND FIRST on two points, fan and ruff; the rest of the form stands. **Both and the two minor ones are worked through; not judged again yet.**
+- For the judge: `sheet_{front,right,left,back}.jpg`; photo / judged / now: `fan_and_ruff_near.jpg`, `before_after_*.jpg`. (`five_points_near.jpg`, `from_below.jpg` show older rounds against `ab440fb`.)
+- **Metal on this form: 18k standard castable, nothing failing**, under the lead's new casting rules (merged). The other three alloys, fine work: not done.
 
 ## Numbers (built with .07 mm cells)
-- Head and bar: one closed body each, 26.0 x 19.8 x 18.5 mm (museum 25.4 x 20.6 x 19.1; why the depth stays: README). 742 mm3, about 14.3 g in fine gold.
-- Wall as the gold has it, 5 / 50 / 95 %: .30 / .56 / 1.30 mm; at the neck .25 / .34 / .56. Too thin to cast: see the metal plan.
-- Outline miss, 95 %: front .24, right .21, left .29, back .46 mm (judged: .23, .21, .29, .46).
-- Nothing else moves: outside brows, fan, beak, eyes, mouth and ruff 99 % of the skin moved under .04 mm against `ab440fb`; .23 % moved more than .1, most .22 (cheek beside the mouth's corners, crest's break).
+- Head and bar: one closed body each, 26.0 x 20.0 x 18.5 mm (museum 25.4 x 20.6 x 19.1; why the depth stays: README). 745 mm3, about 14.4 g in fine gold.
+- Wall as the gold has it, 5 / 50 / 95 %: .30 / .56 / 1.34 mm; at the neck .26 / .34 / .55. Too thin to cast: see the metal plan.
+- Outline miss, 95 %: front .25, right .21, left .29, back .50 mm (judged: .24, .21, .29, .46).
+- Ruff's scallops, median mm, gold / judged / now: front left .30/.15/.24, front right .42/.23/.32, back left .30/.17/.21, back right .42/.08/.17 (`scallop.py`).
+- Outside panel, ruff, chin and the place under the right eye nothing moved over .03 mm.
 
 ## What was learned (method page: `agent/skills/animal_heads.md`, "A head sculpted after sharp photos")
 One calm ground, every form measured from it once, nothing smoothed after. The way goes by the form: drawn relief for what is seen square on, a body per lock, bowls carved along the sight line, ruled planes for crest and beak. The outline miss goes back into the ground, not into the finished skin.
@@ -23,7 +22,7 @@ One calm ground, every form measured from it once, nothing smoothed after. The w
 - Ears and crest are eased broadly (2.2 mm): 1.1 mm fitted the sides .01 to .02 mm better but swelled the ear corners into beads.
 
 ## Weak
-Tips under the chin show in front on the picture's right half only, the gold shows both; back outline (chin, crest's flank); beak flats wave a little under the fan's rim; hair-fine light line down the valley; fan's pits more even than the gold's; chin set by eye (README).
+Ruff on the back's right side still flatter than the gold; tips under the chin show in front on the picture's right half only; back outline (chin, crest's flank); beak flats wave a little; chin set by eye (README).
 
 ## Traps
 - After a change in `ears.py` or `tent.py` delete `parts_*.npz` in the work folder; after one that carries an outline run `sculpt.py W ease` again.
@@ -45,7 +44,7 @@ Tips under the chin show in front on the picture's right half only, the gold sho
 - About 40 minutes from an accepted form to all four signed. The files stay out of git until the form is accepted. No judge has seen the metal; the order kind is "ornament", which has no size rule and no fitting of its own.
 - `locks.finish`: 9 to 11 teeth (13 allowed), one closed body. Visible skin against the clay: median .011, 99 % .04 mm. Over .1 mm at .2 % of places: slots under .2 mm wide between locks closed (before and after by eye: no difference).
 - Way out: a ball of 5.4 to 5.6 mm passes the neck beside the bar (4.0 is enough for one hole). The mouth is only a 1.1 mm slot, not a vent.
-- Then 4 patches were under the .5 mm a caster takes (lip corners .25, ear .45). `metal.py` now thickens them behind the skin (.05 mm outward at most): on the new form 1 patch is left, .48 mm. 4.1 mm2 of gaps under .4 mm may fill.
+- **On the newest form, 18k standard:** 0 teeth, 17.8 g, 12 feeders (16 allowed; it was 18 with 13 allowed, cured by lighter lumps inside the lips' corners). `metal.py` thickens lips and ear edge behind the skin. One warning: the narrow ring round the picture's right eye cup is .22 mm at its crest (visible form, left alone; decide at the detail stage). 2.7 mm2 of gaps under .4 mm may fill.
 - **Open: the kind "ornament" has no size rule, so no check says this size is wearable. Open: holes through the outside were not checked against a photo.**
 - The hollow's feather edge inside the lips (.24 mm) is taken off in `metal.py`, at least .5 mm behind the outer skin.
 - Not done: shrinkage, sprues, how head and bar are joined (now one casting).
@@ -56,4 +55,4 @@ Tips under the chin show in front on the picture's right half only, the gold sho
 - The rim's marks take up to .15 from an ear edge that is already the thinnest place.
 
 ## Next
-1. The judges' GONE or STILL THERE. 2. Metal: 18 feeders down to 13 or fewer (even out the solid lumps: lips' corners, ear roots, chin locks), then all four versions. 3. Detail: hatching on crest and ears, rim notches.
+1. The judge's word on fan and ruff. 2. All four alloys on the accepted form. 3. Detail: hatching on crest and ears, rim notches, hammered surface.
