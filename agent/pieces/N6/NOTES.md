@@ -10,7 +10,8 @@
 - Against the old build: claws 1.46 mm (was 1.36), balls 1.36, rails flat-faced (were round wires), lens with its perspective.
 - Cast: two heads, 18k white. Bought: threaded posts and screw backs (3DM findings layer and pictures, never the STL).
 - Stones: cubic zirconia unless the order says otherwise; set after casting.
-- Light weight: the claws' inner sides turned off between the rails, 0.95 mm left; nothing of it shows from the front.
+- Light weight: the claws' inner sides turned off between the rails, 0.95 mm left, the hollow's ends rounded (0.25) and its long edges broken (0.1);
+  nothing of it shows from the front.
 - At the bench: solder each post all round in its button; burnish the creases where the rails meet the claws.
 - Rebuild and sign: `python tools/sign_record.py sign N6=<photo>`; places are at the top of build.py.
 - The sign-off's thinnest place, 0.37 mm, is no blade: an 83 degree corner of a solid claw (0.83 mm2), beside the stone's way in.

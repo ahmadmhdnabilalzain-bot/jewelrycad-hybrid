@@ -414,7 +414,7 @@
   }
  },
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "a4d99e68b409",
+ "rules": "3d189d9eefea",
  "weight": {
   "cast_g": 1.571,
   "stones_g": 0.675,
@@ -434,11 +434,11 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 6 masses need their own feeder (0 severe)",
+   "casting: flow: 14 masses need their own feeder (0 severe); hot-spot feeders 6 to 8 over 4 grid poses; the worst counts",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-   "RISKY: 1 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.41 mm: the designer gauges allow it, the factory may refuse it. The thinnest: 0.41 at (-2.8, 1.8, 0.9) mm"
+   "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.16 mm: the designer gauges allow it, the factory may refuse it. The thinnest: 0.16 at (-7.3, -2.7, 0.9), 0.22 at (-7.3, 2.8, 0.7) mm"
   ],
-  "grams": 1.457,
+  "grams": 1.46,
   "findings": [
    "screw post 1",
    "screw post 2"
@@ -448,9 +448,9 @@
    "solder each post all round in its button; burnish the creases where the rails meet the claws",
    "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
    "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
-   "nicks not judged by measuring on: left (91%), right (92%), front (87%), back (89%), bottom (100%), top (85%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+   "nicks not judged by measuring on: left (91%), right (92%), front (88%), back (90%), bottom (100%), top (85%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
-  "faces": 516584,
+  "faces": 546488,
   "size_mm": [
    17.44,
    6.44,
@@ -504,36 +504,36 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.128,
+     "mm": 1.149,
      "at": [
-      4.86,
-      -0.74,
-      -4.09
+      4.81,
+      0.7,
+      -4.21
      ]
     },
     "wire": {
-     "mm": 0.539,
+     "mm": 0.537,
      "at": [
-      5.49,
-      -0.06,
-      -3.56
+      -5.27,
+      -0.27,
+      -3.55
      ]
     },
     "gap": null,
     "detail": {
-     "mm": 0.76,
+     "mm": 0.778,
      "at": [
-      7.3,
-      0.01,
-      -3.55
+      5.5,
+      -1.81,
+      -3.53
      ]
     },
     "spot": {
-     "mm": 0.517,
+     "mm": 0.516,
      "at": [
-      -5.48,
-      -0.58,
-      -3.6
+      -5.51,
+      0.61,
+      -3.62
      ]
     },
     "size_mm": [
@@ -846,24 +846,24 @@
    }
   },
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "fbc0f54f9aa4",
+  "rules": "3d189d9eefea",
   "weight": {
-   "cast_g": 1.457,
+   "cast_g": 1.46,
    "stones_g": 0.675,
-   "total_g": 2.132,
-   "polished_g": 1.424,
+   "total_g": 2.135,
+   "polished_g": 1.427,
    "polished_g_range": [
-    1.413,
-    1.435
+    1.416,
+    1.438
    ],
    "melt_g": [
-    2.914,
-    3.205
+    2.92,
+    3.212
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 7.3
+   "saved_pct": 7.1
   }
  },
  "hand_verdict": {
@@ -910,8 +910,8 @@
  "stamp": {
   "round": 2,
   "first_signed": "2026-12-30T19:19:38+00:00",
-  "signed": "2026-12-30T23:11:46+00:00",
-  "minutes": 232.1,
-  "sign_minutes": 18.5
+  "signed": "2026-12-31T00:31:26+00:00",
+  "minutes": 311.8,
+  "sign_minutes": 18.7
  }
 }
