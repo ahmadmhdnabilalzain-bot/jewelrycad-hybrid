@@ -1495,6 +1495,9 @@ questions:
   matters: looks
   kind: ring (pave and eternity)
   to_close: a caster's word on web between azures
+  times: 0
+  improvised: ''
+  status: open
 - question: "How far does a setter lean the pusher beside a wall?"
   proposal: "30 degrees from the stone's axis, our judgement (engine/bench/setter.py LEAN_DEG)"
   matters: stone lost

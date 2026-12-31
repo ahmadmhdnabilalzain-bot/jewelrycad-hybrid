@@ -1,7 +1,7 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: the judges' points mended (NOTES 13, 14 says what is not); to be cast in TWO parts, or the row cannot be set (NOTES 9); signed in both weights, 1.638 g and 1.535 g, nothing failing, printers and casters 10/10. Outline 0.967 metal, 0.977 with stones; `stones_compare` 8 of 8. NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg`. `python tools/sign_record.py sign rg154` (3 min).
+- **rg154**: finishing round done (NOTES 14, 15 says what is open). Signed as two castings, set the row, then laser weld (NOTES 9): 1.636 g and 1.533 g, nothing failing, printers and casters 10/10, both castings too. Outline 0.967 metal, 0.977 with stones. Merged: lead ba7f85c, checks 4dc20d7. Pictures for the readers: sheet.jpg, sheet_light.jpg, feet_from_behind.jpg.
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
 - **rg173**: second round mended (NOTES 5 to 8): low beads with metal behind, broad saddle link, crisp left joint, slimmer arms; the right arm stays 7 to 14 % broader than the photo (casting floor). Signed in both weights, 1.267 g and 1.173 g, nothing failing, printers and casters 10/10. Outline 0.954 metal, 0.959 with stones. NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg`. `python tools/sign_record.py sign rg173` (4 min).
 
@@ -29,7 +29,10 @@
 21. No check names a wire end standing proud on a flank, a lump beside a plate, or a splinter: rg154's leg broke through the petal's edge as a thin splinter and passed the sign-off with 10/10 printers. Found by eye; measured as `leg minus plate`, more than one body left. A check of its own would catch the judge's points 1 and 3.
 22. No check sees a cutter that nicks a hidden wall (rg173's half-moons). Found by a section: the bore's radius was 1.55 to 1.588.
 23. The machines' answers (printers 5/10, 6/10) stand only in `standard.json`; `sign` prints "castable True" and nothing about them.
-24. `checklist.Order` / `assembly_failures`: no way to declare castings that are soldered together. `bodies=2` asks for a moving assembly, `swivel=True` would be a false statement, and with two bodies no stone's seat is read off any more (fails 14 stones that pass as one body). rg154 is therefore signed joined, and its two castings are written and checked beside it. Wanted: `joint='soldered'`, both parts checked, both in the package.
+24. `checklist.Order` / `assembly_failures`: no way to declare castings that are soldered together. `bodies=2` asks for a moving assembly, `swivel=True` would be a false statement, and with two bodies no stone's seat is read off any more (fails 14 stones that pass as one body). rg154 is therefore signed joined, and its two castings are written and checked beside it. Wanted: `joint='soldered'`, both parts checked, both in the package. Mended by the checks session (Order.joint).
+25. Two equal cone rims in a pave pocket leave a pinch of 0.024 mm; `export.seal_pinches` closes it with rods, and one of them filled a stone's seat: "stone 1 sunk 8.9 %", though the build's metal was right (5.2 %). The message does not name the rod. Cured in the build (the cutters overlap by 0.004).
+26. `render/bench_look.py` smooths creases under 28 degrees: shallow joints show as hairs or waves on flat faces that measure flat within 0.0015 mm.
+27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -47,4 +50,5 @@
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
 | rg154 and rg173: the judge's 14 points (12 builds, 7 sign-offs) | 20:14 | 21:25 |
 | rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
-| rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:20 |
+| rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:15 |
+| rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:45 |
