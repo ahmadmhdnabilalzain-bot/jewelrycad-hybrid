@@ -21,6 +21,7 @@ decisions:
     answer: Rail about 0.15 x W each side (1.35 on a 9 mm band), field about 0.6 x W, wall about 1.0 thick with the ornament
       0.5 to 0.6 high; rail never under 0.8 to 1.0 on a ring that is worn. A light wire ring holds with rails 0.6 to
       0.7
+    short: "Rail about 0.15 W each side (1.35 on 9 mm), field about 0.6 W, wall about 1.0, ornament 0.5-0.6 high; rail never under 0.8-1.0 on worn rings. Light wire ring: rails 0.6-0.7."
     grade: A
     basis: agent/pieces scrollband and sunflower notes (designer files measured); the 0.8 floor is bench practice and
       judgement; no code holds it
@@ -34,6 +35,7 @@ decisions:
     answer: 'Frame about 1.5 to 2 times the inner wire: filigree frame 0.62 round infill 0.28; a solid rim 1.2 to 1.7;
       a pierced plate keeps a rim of about one eighth of its short side. A relief frame as slim as 0.1 of the motif width
       appears on a museum brooch'
+    short: "Frame about 1.5-2 x inner wire: filigree frame 0.62, infill 0.28; solid rim 1.2-1.7; pierced plate rim about one eighth of short side. Museum relief frame as slim as 0.1 x motif width."
     grade: A
     basis: agent/skills/filigree.md steps 2 and 4, openwork.md; Met 464094; no code holds it
     agrees: []
@@ -60,6 +62,7 @@ decisions:
     answer: 'Calculation for a square grid: open share s = (1 - w/p)^2, so pitch p = w / (1 - square root of s). With
       w 0.6 and s 0.4: p = 0.6 / 0.368 = 1.6 mm, opening 1.0. Keep the opening p - w at least 0.4 (0.8 where investment
       or polish must pass)'
+    short: "Square grid: open share s = (1 - w/p)^2, pitch p = w/(1 - sqrt s). w 0.6, s 0.4: p = 0.6/0.368 = 1.6, opening 1.0. Opening p - w at least 0.4 (0.8 for investment or polish)."
     grade: A
     basis: calculation; opening floors from openwork_inner_walls and agent/skills/openwork.md; no code holds it
     agrees: []
@@ -86,6 +89,7 @@ decisions:
     answer: 'Designer scroll ring: 0.66 to 0.67 equivalent diameter and 1.2 to 1.5 tall (on edge, ribbon). Lace scroll
       0.57 to 0.67, ribbon 0.71 to 0.79, statement loop about 1.07. Height 1.5 to 2 times the width reads as a ribbon
       and is stiffer. Never under 0.5 (cast) and check the karat table for 21k and 22k'
+    short: "Scroll ring 0.66-0.67 equivalent diameter, 1.2-1.5 tall; lace 0.57-0.67, ribbon 0.71-0.79, loop 1.07. Height 1.5-2 x width reads as ribbon, stiffer. Never under 0.5 (cast); check 21k, 22k floors."
     grade: A
     basis: agent/pieces rg230 measured on the designer file, agent/taxonomy openwork; Stuller 0.5 floor (karat_min_dimensions);
       no code holds it
@@ -136,6 +140,7 @@ decisions:
     answer: Merge them by at least 0.1 to 0.15 of depth so there is one solid (our ring overlaps 0.1 or more where curls
       meet at the V), over a contact as long as about one wire width. Tie any free end closer than 0.4. Fillet the joint
       0.10 to 0.15 on wires 0.6 to 0.9
+    short: "Merge by at least 0.1-0.15 into one solid (our V curls 0.1+), over about one wire width. Tie free ends closer than 0.4. Fillet 0.10-0.15 on 0.6-0.9 wires."
     grade: A
     basis: agent/pieces rg230, agent/skills/wires.md; Stuller 0.15 overlap (rules_casting_design CD-044); no code holds
       it
@@ -149,6 +154,7 @@ decisions:
     answer: 'Plate 0.5 to 1.0 (0.5 light earring and pendant, 1.0 for a hoop); depth no more than about 2.5 times the
       bar width or the walls read as a box. Our lattice piece: sheet 0.50 (light 0.42), bars and windows not under 0.40;
       an openwork key pendant: wall 0.48'
+    short: "Plate 0.5-1.0 (0.5 light earring/pendant, 1.0 hoop); depth max no more than about 2.5 x bar width. Our lattice: sheet 0.50 (light 0.42), bars, windows not under 0.40; key pendant wall 0.48."
     grade: A
     basis: agent/pieces rg193 and neck10010, agent/skills/openwork.md; no code holds it
     agrees: []
@@ -243,6 +249,7 @@ decisions:
     answer: Two continuous rails (0.8 to 1.0 wide and as thick as the wall) all the way round carry it, with a tie between
       them at least every 2 to 3 mm of arc. A bangle needs a solid sleeve or rails 1.2 to 1.5; in 22k add a third to
       every width; ask the caster and measure by squeezing a sample
+    short: "Two continuous rails (0.8-1.0 wide, wall thick) all round, ties every 2-3 mm. Bangle: solid sleeve or rails 1.2-1.5; 22k add a third; ask caster, measure by squeezing."
     grade: C
     basis: own judgement; 22k factor from karat_min_dimensions; measure
     agrees: []
@@ -255,6 +262,7 @@ decisions:
     answer: 'Take it from hidden thickness, not from the face: our lattice piece sheet 0.50 to 0.42 and post 0.98 to
       0.90 (1.47 g standard); a key pendant of openwork weighs about 4 g at 39 mm in 18k. Keep bars 0.40 or more in 18k
       and 0.55 or more in 22k'
+    short: "Cut hidden thickness, not the face: lattice sheet 0.50 to 0.42, post 0.98 to 0.90 (1.47 g standard); key pendant about 4 g at 39 mm 18k. Bars 0.40+ (18k), 0.55+ (22k)."
     grade: A
     basis: agent/pieces rg193 and neck10010 notes; 22k from the karat table; no code holds it
     agrees: []
@@ -269,5 +277,16 @@ decisions:
       after finishing
     grade: C
     basis: own judgement; measure
+    agrees: []
+    supersedes: []
+
+  filigree_solder_fine_wire:
+    question: How is fine filigree wire soldered without melting it, and with what flux?
+    when: soldering twisted or coiled fine wires, telkari work, attaching filigree to a frame
+    for: [filigree, openwork]
+    page: agent/skills/filigree.md
+    answer: Powder or fine filings of an easy solder mixed with flux, not wire solder; flux thinned with alcohol and burnt dry so parts do not move; a soft wide flame moved round, heating the frame and thick metal, not the wire; pickle between rounds; a lower solder for each later joint
+    grade: B
+    basis: Ganoksin Orchid thread soldering filigree (57907), opened; no code holds it
     agrees: []
     supersedes: []

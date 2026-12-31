@@ -241,12 +241,29 @@ def printer_limits(profile: dict) -> dict:
     return limits
 
 
+def fits_build(size_mm, build_mm) -> bool:
+    """Does the box go into the build volume, turned as suits it."""
+    return all(s <= r for s, r in zip(sorted(size_mm), sorted(build_mm)))
+
+
+def flask_refusal(size_mm, machine: dict) -> str | None:
+    """Why the machine's largest flask does not take it: the best of the three ways to stand the piece, two extents across
+    the flask and the third along it. None: it fits, or the flask is not published."""
+    a, b, c = size_mm
+    height, diameter = machine.get('flask_h_mm'), machine.get('flask_dia_mm')
+    stood = [float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height]
+    if not stood:
+        return f"size {size_mm} mm: every way of standing it is taller than the {height:g} mm flask"
+    if diameter is not None and min(stood) > diameter:
+        return f"size {size_mm} mm does not fit a {diameter:g} mm flask"
+    return None
+
+
 def judge_printer(measures: dict, profile: dict, section: dict) -> dict:
     """section: judge_section for the machine's pattern. A machine that prints it says `yes`, and still names what may
     not cast from that pattern."""
     why, unknown = [], []
-    size, room = sorted(measures['size_mm']), sorted(profile['build_mm'])
-    if any(s > r for s, r in zip(size, room)):
+    if not fits_build(measures['size_mm'], profile['build_mm']):
         why.append(f"size {measures['size_mm']} mm does not fit the build volume {profile['build_mm']} mm")
     limits = printer_limits(profile)
     for q in QUANTITIES:
@@ -291,16 +308,10 @@ def judge_caster(measures: dict, machine: dict, sections: dict) -> dict:
     elif len(filled) < len(sections):
         risks.append(f"fills only from {' / '.join(filled)} patterns")
     risks += [f'{p} pattern: {r}' for p, s in sections.items() if s['answer'] == 'yes' for r in s['risks']]
-    a, b, c = measures['size_mm']
-    height, diameter = machine.get('flask_h_mm'), machine.get('flask_dia_mm')
-    if height is None or diameter is None:
+    if machine.get('flask_h_mm') is None or machine.get('flask_dia_mm') is None:
         unknown.append('flask size not fully published')
-    # the best of the three ways to stand the piece: two extents across the flask, the third along it
-    stood = [float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height]
-    if not stood:
-        why.append(f"size {measures['size_mm']} mm: every way of standing it is taller than the {height:g} mm flask")
-    elif diameter is not None and min(stood) > diameter:
-        why.append(f"size {measures['size_mm']} mm does not fit a {diameter:g} mm flask")
+    if refused := flask_refusal(measures['size_mm'], machine):
+        why.append(refused)
     claim = machine.get('min_section_mm')
     if claim is None:
         unknown.append('no maker figure for the thinnest section it fills')

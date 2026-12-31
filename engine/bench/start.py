@@ -43,6 +43,7 @@ CROWD_MOVE_MM = 0.1       # the most a crowded stone moves from where it was rea
 BEADS_ROUND = 3
 BEAD_ROUND_D = 0.85       # a stone's own beads stand within this many of its widths from its middle
 HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
+FOOT_MM = 0.3            # the lowest part of a claw head that counts as its foot
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
 BANGLE_MM = 58.0               # inner major axis, likewise
@@ -596,7 +597,7 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
 def _on_ring(element: dict, cam: camera.Camera, r_top: float):
     """The library's claw head for the round stone whose girdle is traced on a ring's photo (`shape: head`): it stands
     on the finger's middle plane (y = 0), along the radius that the girdle's middle is seen on, its basket foot sunk
-    HEAD_SINK_MM under the band's top. r_top: that top's radius. -> the placed part."""
+    HEAD_SINK_MM into the band where it meets it. r_top: that top's radius. -> the placed part."""
     from cad import heads as H, plan
     girdle = np.asarray(element['points'], float)
     centre = (girdle.min(0) + girdle.max(0)) / 2
@@ -622,8 +623,13 @@ def _on_ring(element: dict, cam: camera.Camera, r_top: float):
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
                 claw_d=round(float(element['claw_px'] * (cam.dist - depth) / cam.focal), 2) if element.get('claw_px') else None,
                 name=element['name'])
-    gz = float(H.claw_head(**made).stones[0].position[2])
-    head = H.claw_head(**made, base_mm=round(max(rho - gz - r_top + HEAD_SINK_MM, .6), 2))
+    bare = H.claw_head(**made)
+    gz = float(bare.stones[0].position[2])
+    v = np.asarray(bare.shape.to_mesh().vert_properties)[:, :3]
+    foot = min(float(np.hypot(*v[v[:, 2] < v[:, 2].min() + FOOT_MM].T[:2]).max()), .9 * r_top)
+    # out where a wide foot meets the band the band has already fallen away round the finger; never down to the finger
+    sink = min(HEAD_SINK_MM + r_top - np.sqrt(r_top ** 2 - foot ** 2), max(HEAD_SINK_MM, .8 * float(cam.band.get('thickness_mm', 0))))
+    head = H.claw_head(**made, base_mm=round(max(rho - gz - r_top + sink, .6), 2))
     frame = plan.stone_frame(at - out * gz, out)
     if tips:
         from . import pair
