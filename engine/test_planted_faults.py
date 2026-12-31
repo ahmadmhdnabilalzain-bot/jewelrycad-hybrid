@@ -96,6 +96,21 @@ def test_a_ring_wall_round_a_shallow_blind_hole_is_a_wall_and_a_dimple_is_none()
     assert bores(boss(.25, .25)).status == F.PASS, bores(boss(.25, .25))              # a flat dimple in a boss
 
 
+def test_the_lip_beside_a_flat_backed_stone_is_its_collet_and_a_wall_away_from_it_is_not():
+    """A flat-backed stone's place is its back, so its lip stands higher over that place than a collet over a girdle."""
+    def lipped(lip, high=.6, stone=True, dome=.7):       # a stone on a ledge, a free lip round it
+        round_ = lambda r, h, z: m3d.Manifold.cylinder(h, r, r, 96).translate((0, 0, z))
+        solid = m3d.Manifold.cube([9, 9, 2], True).translate((0, 0, -1.)) + round_(.84 + lip, high, 0) - round_(.84, high + 1, 0)
+        mesh = seats.manifold_to_trimesh(solid)
+        cab = export.Stone('cabochon', (1.6, 1.6), (0, 0, .01), (0, 0, 1), 'bezel', extra={'dome_mm': dome, 'table': .85})
+        return F.check_hollow_walls(mesh, F._surface(mesh), F.Expected('pendant', 1, None), [cab] if stone else [])
+    whole = lipped(.35, .85)
+    assert whole.status == F.WARN and abs(whole.value - .35) < .02, whole             # said, and open
+    assert lipped(.15, .85).status == F.FAIL                                          # thinner than any designer's collet
+    assert lipped(.35, .85, stone=False).status == F.FAIL                             # the same ring with no stone in it
+    assert lipped(.35, 2.0).status == F.FAIL                                          # and a tube standing far over its stone
+
+
 def blade(degrees, long):
     """A wedge standing off the right face of the block, sharp at its free end."""
     deep = 1.5

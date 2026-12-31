@@ -1177,13 +1177,15 @@ def _blind_hole(man, m, n, axis, wide: float) -> bool:
 
 
 def _under_a_seat(points, stones) -> float:
-    """The share of the points that lie under a stone, its collet's wall included (WORN_WALL_MM past the outline)."""
+    """The share of the points that lie under a stone, its collet's wall included (WORN_WALL_MM past the outline). The wall
+    beside a stone is its collet: a cut stone's place is its girdle, a flat-backed one's its back, so there up to its top."""
     under = np.zeros(len(points), bool)
     for s in stones or ():
         a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
         v = points - np.asarray(s.position, float)
         h = v @ a
-        under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM) & (h < 0.3)
+        high = max(0.3, s.extra.get('dome_mm', E.CABOCHON_DOME * min(s.dims))) if s.shape == 'cabochon' else 0.3
+        under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM) & (h < high)
     return float(under.mean())
 
 
