@@ -304,6 +304,8 @@
   "engine/test_seat_detect.py": 341,
   "engine/test_seat_fit.py": 9,
   "engine/test_seat_rules.py": 2,
+  "engine/test_seat_record.py": 398,
+  "engine/test_seat_record_pieces.py": 246,
   "engine/test_seat_stones.py": 43,
   "engine/test_seats.py": 70,
   "engine/test_seats_policy.py": 5,
