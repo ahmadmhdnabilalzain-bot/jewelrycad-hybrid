@@ -628,6 +628,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         remarks = (*remarks, 'thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
                              f"({t['mm']:.2f} mm, {t['deg']:.0f} degrees, {t['long']:.2f} mm long at "
                              f"{[round(float(v), 2) for v in t['at']]})")
+    if as_set is not None and len(stones):          # what the setter cuts away by hand, and what it leaves of each claw
+        density = weight.density(order.karat, order.colour)
+        remarks = (*remarks, *check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))(
+            'bearings', (metal, as_set, stones, density), lambda: claws.bearing_remark(as_set, metal, stones, density)))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
