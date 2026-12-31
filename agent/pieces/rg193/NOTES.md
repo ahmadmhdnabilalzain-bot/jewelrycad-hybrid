@@ -1,17 +1,19 @@
 # rg193: castable in both weights; same piece NOT YET JUDGED on this build
 1. Counted on the photo: tapering band, round post, pointed wavy leaf with a round raised rim, one pierced sheet, 7 rounds (1 + 6), 18 claws, one scalloped cup. Openwork: 8 windows read on one half; the other half is the same after half a turn (rim lands on itself within 0.4 px).
 2. Camera: solved once on the band's outline with the seven stones upright, stored as CAMERA. US 7 assumed.
-3. One skin: the sheet climbs to the rim and levels into a land along it, then the 16 windows (8 twice) are cut straight down through sheet and rim together. That is what gives even edges and clean inner walls.
-4. Every bar has a rounded front; narrowest bar 0.40 (tip to long window), narrowest window 0.40 (slot), side window 0.56, all others 1.0 and more.
+3. One skin, not bars: a smooth sheet climbs to the rim, then the 16 windows (8 twice) are cut through sheet and rim together, square to the sheet's face. The web's faces are flat, edges broken 0.08, window corners evened out over 0.085.
+4. The rim is one closed line. At each point its two halves lie in one plane, so they meet in a mitre without a collar.
 5. Hidden, decided as a goldsmith: the openwork goes on under the stones as six webs from the post to the ring of bars (no plate); a 0.72 light hole under each outer stone; a blind pocket under the middle stone, which sits on the post; the cup's foot rests on the webs.
-6. Changed for trade rules: stones 1.6 (read 1.55); claws 0.56, ends 0.49 to 0.56 (photo about 0.34/0.42, held at the designers' measured floor 0.53 for stones up to 1.6); middle stone 0.25 up (read 0.39), or its claws would tower.
-7. Changed for casting: band 0.85 wide at the head (read 0.70), 0.92 thick (read 0.86 to 0.94); slot 0.40 (read 0.25); sheet 0.50; post 0.98 radius (read 0.90).
-8. Band: its two edges at the finger are rounded 0.15.
-9. Setter: seats are cut at the stone's own pavilion angle. A 0.8 mm pusher reaches all 18 claws clear at 30, 45 and 60 degrees. Free circle between claw ends 1.42 (middle) and 1.27 mm (outer), so the claws are opened, then notched and closed. Middle stone first, then the six.
-10. Differs from the photo: claws and band heavier (6, 7); the middle stone 0.11 mm lower, the others within 0.08 mm of the photo; claw ends are plain domes; the photo's tips are sharper, ours end in a small round (seen, not measured); the long window's point shows less behind the stones; the photo's slot is nearly closed, ours lets light through.
-11. Outline overlap with the photo 0.908 (0.898 before). The rest is the band's 0.85 for 0.70, its rounded inner edges and the openings.
-12. For the caster: one mass under the middle stone needs its own feeder (not severe). 24 patches under 0.5 mm, thinnest 0.32 (standard) and 14, 0.32 (lightweight): the 0.32 is the cup's lip at the seats, 0.26 mm2 at each of two spots; everywhere else 0.387 and more. Neighbouring claws stand 0.23 apart at their feet, as on the photo.
-13. The lightweight ring thins sheet (0.42), post (0.90 radius) and band (0.86), nothing else: same outline, same openings.
-14. No STL or 3DM in git: `python tools/sign_record.py sign rg193` builds and signs both weights (about 6 minutes).
+6. Claws: foot 0.56, end 0.46 (were 0.56 and 0.49; photo 0.42 and 0.34). How slim is allowed: 0.50 at the waist in 18k and 14k (`knowledge/expert/gold_production/engine_defaults.yaml`, prong_waist), which ours measure half way up; the trade's absolute floor 0.45 (Stuller, `min.prong.18k.stuller`), over which the end stays; the gate warns under 0.50 and refuses under 0.33. The end is BELOW the 0.53 the pool measures as a claw's own size at these stones (rg173): a choice, not a proof. Ends are squarer than a ball, level with the stone's table. The six outer feet stand in the web; two pairs used to leave a slit of 0.13 to 0.3 beside it.
+7. Changed for trade rules: stones 1.6 (read 1.55); middle stone 0.25 up (read 0.39), or its claws would tower.
+8. Changed for casting: band 0.80 wide at the head (read 0.61); slot 0.42 (read 0.26) and the long window's end 0.42 (read 0.28), as an opening under 0.4 fills; sheet 0.50.
+9. The small slot's wall leans and the sheet is 0.14 thicker there, so that no daylight shows where the photo shows none.
+10. Band: 1.42 at the back, 0.90 thick, its middle swaying 0.14 as on the photo. Finger hole cut with 1440 faces: truly round.
+11. Setter: seats are cut at the stone's own pavilion angle. A 0.8 mm pusher reaches all 18 claws clear at 30, 45 and 60 degrees. Free circle between claw ends 1.45 (middle) and 1.29 mm (outer), so the claws are opened, then notched and closed. Middle stone first, then the six.
+12. Differs from the photo: claws still thicker (6); band shoulder up to 11 % wider in front, left (8); both small windows larger than the photo's; the near point ends sharper than the photo's round cap; the middle stone 0.11 mm lower, the others within 0.08 mm.
+13. Outline overlap with the photo 0.923 (0.908 before).
+14. For the caster: one mass under the middle stone needs its own feeder (not severe). 33 patches under 0.5 mm (standard), 25 (lightweight), thinnest 0.30 and 0.37: a declared wall, the cup's lip under a seat (the reading scatters 0.28 to 0.39 with the sample); everywhere else 0.39 and more. Faces under 0.4 apart: 0.8 mm2, narrowest 0.16, all but the slot's two ends (0.32 and more) where the cup's lower edge passes a window's corner.
+15. The lightweight ring thins sheet (0.42), post (0.90 radius) and band (0.86), nothing else: same outline, same openings.
+16. No STL or 3DM in git: `python tools/sign_record.py sign rg193` builds and signs both weights (about 8 minutes).
 
-Scoreboard: castable yes (1.470 g standard, 1.379 g lightweight, nothing failing); same piece not judged on this build (0/3 on an older one); worst: claws and band heavier than the photo.
+Scoreboard: castable yes (1.509 g standard, 1.432 g lightweight, nothing failing); same piece not judged on this build (two judges read the one before; each remark answered in handover/night/rg193.md); worst: claws and band shoulder heavier than the photo.

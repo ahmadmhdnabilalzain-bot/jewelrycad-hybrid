@@ -45,7 +45,7 @@ CUP_FOOT = 11.32                                # the cup's flat lower edge
 CUP_WALL = 0.16                                 # the cup stands this far out past a stone's girdle
 CUP_UNDER = 0.0                                 # its top edge under the girdle: the photo shows no gap there
 SCALLOP = 0.50                                  # radius that runs one scallop into the next
-PRONG_D, PRONG_END = 0.52, 0.45                 # foot and end: read 0.42 and 0.34; 0.50 at the waist, the 18k floor (NOTES)
+PRONG_D, PRONG_END = 0.56, 0.46                # foot and end: read 0.42 and 0.34; 0.50 half way up, the 18k floor (NOTES)
 PRONG_TIP = 0.44                                # above the seat plane: level with the stone's table (0.45); read 0.3 to 0.45
 PRONG_DOME, PRONG_FLAT = 0.20, 2.5              # height of its end, and how flat that is on top (2 is a ball)
 POCKET = 0.80                                   # the middle stone's blind one, this deep under its girdle: the post is below
@@ -101,7 +101,8 @@ UNDERSIDE = [(2.0, 3.2, 11.75), (1.0, 4.2, 11.8)]       # mm: the high side from
 # The windows, mm in plan: traced on the photo's left and on its right, both laid on the built face; the two agree within 0.1.
 # One of each pair, the other is half a turn away. Those at the rim end at its inner wall. 'long' reads 0.28 at its narrow
 # end and 'slot' 0.26: held at the 0.4 a caster asks. 'east' and 'under' run on under the stones, 'inner' is hidden: the
-# lattice goes on as it goes in, six webs to the middle post and one opening under each outer stone.
+# lattice goes on as it goes in, six webs to the middle post and one opening under each outer stone. The web runs up to the
+# outer claws' feet: a slit beside them would neither cast nor polish.
 AT_RIM = {
     'tip': [(-0.96, -4.40), (-0.88, -4.16), (-0.74, -3.90), (-0.58, -3.66), (-0.42, -3.57), (0.30, -3.46), (0.42, -3.52),
             (0.46, -3.68), (0.51, -3.98), (0.55, -4.20)],
@@ -110,16 +111,16 @@ AT_RIM = {
              (-3.19, -1.57), (-3.28, -1.45), (-3.40, -1.41), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
     'round': [(-4.30, -0.94), (-3.72, -0.97), (-3.50, -0.98), (-3.36, -0.92), (-3.20, -0.72), (-3.07, -0.45), (-3.01, 0.02),
               (-3.08, 0.40), (-3.24, 0.66), (-3.40, 0.75), (-3.80, 0.72), (-4.30, 0.66)],
-    'slot': [(-3.10, 2.02), (-2.90, 1.86), (-2.96, 1.60), (-3.08, 1.34), (-3.20, 1.20), (-3.42, 1.18), (-3.80, 1.30)],
+    'slot': [(-3.08, 2.02), (-2.87, 1.87), (-2.93, 1.59), (-3.05, 1.33), (-3.18, 1.19), (-3.42, 1.18), (-3.80, 1.30)],
     'side': [(1.00, -4.10), (0.90, -3.70), (0.86, -3.42), (0.95, -3.08), (1.18, -2.72), (1.46, -2.47), (1.94, -2.41),
              (2.34, -2.40), (2.62, -2.50)]}
 LONG_RIM = [(-3.55, -2.08), (-3.28, -2.43), (-2.99, -2.73), (-2.61, -3.11), (-2.21, -3.45), (-1.82, -3.79)]
 INSIDE = {
     'east': [(1.86, 0.24), (2.46, 0.20), (2.55, 0.04), (2.55, -0.50), (2.53, -1.02), (2.46, -1.20), (2.27, -1.55),
              (2.20, -1.84), (1.98, -1.94), (1.46, -1.98), (1.06, -1.78), (1.00, -1.42), (1.40, -0.66), (1.66, -0.10)],
-    'under': [(0.50, -2.94), (0.10, -3.00), (-0.40, -3.06), (-0.62, -2.88), (-0.92, -2.42), (-0.86, -1.98), (-0.46, -1.44),
-              (0.40, -1.40), (0.52, -1.80), (0.66, -2.36), (0.64, -2.72)],
-    'inner': [(-1.42, -0.62), (-2.30, -0.66), (-2.46, -0.86), (-2.52, -1.30), (-2.42, -1.88), (-2.20, -2.02), (-1.56, -2.02),
+    'under': [(0.40, -2.58), (0.10, -2.70), (-0.30, -2.66), (-0.52, -2.50), (-0.70, -2.28), (-0.78, -1.98), (-0.46, -1.44),
+              (0.40, -1.40), (0.52, -1.80), (0.62, -2.26), (0.56, -2.46)],
+    'inner': [(-1.42, -0.62), (-2.18, -0.66), (-2.32, -0.86), (-2.35, -1.30), (-2.30, -1.88), (-2.20, -2.02), (-1.56, -2.02),
               (-1.34, -1.90), (-0.96, -1.36), (-1.02, -1.10)]}
 GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
@@ -500,7 +501,10 @@ def casting(cam: camera.Camera, light: bool = False):
     claws = []
     rise = seats.girdle_height(STONE, 'seat')
     for x, y, z in claw_places(places):
-        foot = CUP_FOOT - 0.05 if np.hypot(x, y) > 1.5 else CUP_FOOT + 0.1
+        out = np.hypot(x, y)
+        foot = CUP_FOOT - 0.05 if out > 1.5 else CUP_FOOT + 0.1
+        if out > PITCH + 0.5:                                    # the outermost stand in the web, not a hair above it
+            foot = min(foot, float(on_plan(metal.top, np.array([x]), np.array([y]), FACE)[0]) - 0.25)
         claws.append(claw(z - rise + PRONG_TIP, foot).translate((x, y, 0)))
     man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
                                              for i, p in enumerate(places))], m3d.OpType.Subtract)
