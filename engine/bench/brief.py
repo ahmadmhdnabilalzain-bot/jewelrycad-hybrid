@@ -287,11 +287,14 @@ def _maps(page: Page, reading: Reading) -> None:
     page.head('## Map of decisions', 'decided')
     page.add('In the order they are taken. Take the rows from here by name (the `rows` tool); use `ask` only for what '
              'the map does not name.')
+    named: set[str] = set()                              # a row two maps share is named once
     for name in names:
         page.add(f'{name}:')
         for place in know.maps()[name]['places']:
-            if place['state'] != 'open':
-                page.add('  ' + ', '.join(place['rows']))     # no dash: a dash is a decided row with its answer
+            rows = [r for r in place['rows'] if r not in named]
+            if place['state'] != 'open' and rows:
+                named.update(rows)
+                page.add('  ' + ', '.join(rows))         # no dash: a dash is a decided row with its answer
 
 
 def _sizes(page: Page, book: dict) -> None:

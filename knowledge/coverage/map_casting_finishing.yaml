@@ -1,7 +1,7 @@
 # The decisions from a finished model to a finished piece (casting and finishing), in order; rows are in knowledge/decisions/.
 kind: casting_finishing
 # In the brief only of pieces whose casting has to be planned; every other piece reaches it by `asked`.
-for: [ring.figurative, head.figurative, motif.animal, openwork, filigree, bracelet, brooch, pendant.locket]
+for: [openwork, filigree, bracelet.link, brooch]
 asked: 'cast(?:ing|able)?|sprue|feeder|polish|shrink|burn[- ]?out|print(?:ed|ing|er)?'
 places:
 - {decision: the alloy karat and colour the order fixes, axes: [karat, colour], rows: [cast_alloy_choice], state: closed}
