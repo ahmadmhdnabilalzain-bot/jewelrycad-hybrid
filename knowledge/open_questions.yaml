@@ -11,7 +11,8 @@ questions:
   to_close: a pull test on a cast hook, or a jeweller's standard
   times: 0
   improvised: ''
-  status: open
+  status: answered by clasp_pull_force
+  asked: How hard must a clasp hold before it opens (in grams pulled)?
 - row: claw_diameter_soft_gold
   matters: stone lost
   kind: ring
@@ -118,7 +119,8 @@ questions:
   to_close: measured on our own openwork meshes and one cast
   times: 0
   improvised: ''
-  status: open
+  status: answered by openwork_nodes
+  asked: 'A lattice or openwork: how do you finish the point where many bars meet?'
 - row: openwork_inner_walls
   matters: looks
   kind: openwork
@@ -157,21 +159,24 @@ questions:
   to_close: "a bench jeweller's word, or a bought clasp measured. So far, Bending sums only: an 18k tongue stays bent unless age hardened; a closed 0.8 end ring yields near 10 N (soft) to 35 N (hard). The 20 N load is our assumption"
   times: 0
   improvised: ''
-  status: open
+  status: answered by clasp_tongue_and_end_ring
+  asked: 'Box clasp: how thick is the tongue, and how thick the ring at the chain end?'
 - row: ear_post
   matters: breaks
   kind: earring
   to_close: "the post supplier's size for 21k and 22k. So far, Bending sums only: a 22k 1.0 post bends at about the same side load as an 18k 0.8 one (3 N hard, 0.9 N soft). The load a post really sees is unknown"
   times: 0
   improvised: ''
-  status: open
+  status: answered by ear_post
+  asked: 'Earring posts in 21k and 22k: what thickness do you buy?'
 - row: clasp_safety
   matters: breaks
   kind: necklace, bracelet, brooch
   to_close: the founder's choice of clasps
   times: 0
   improvised: ''
-  status: open
+  status: answered by clasp_safety
+  asked: Which clasps do you want on necklaces and bracelets, and do pieces of value get a second catch?
 - row: cast_apart_and_locate
   matters: does not fit
   kind: any
@@ -200,7 +205,8 @@ questions:
   to_close: the founder's word from customers who wear them
   times: 0
   improvised: ''
-  status: open
+  status: answered by earring_weight
+  asked: How heavy an earring do your customers accept?
 - row: brooch_pin_place
   matters: does not fit
   kind: brooch
@@ -215,7 +221,8 @@ questions:
   to_close: the founder's supplier's findings catalogue
   times: 0
   improvised: ''
-  status: open
+  status: answered by hook_and_lever_back
+  asked: Which ear hooks and lever backs do you fit, and what are their sizes?
 - row: child_small_parts
   matters: does not fit
   kind: child's piece
@@ -315,14 +322,16 @@ questions:
   to_close: the founder's word on wording; a lawyer for the US rule
   times: 0
   improvised: ''
-  status: open
+  status: answered by style_of_a_living_people
+  asked: What do you call a piece made in the style of a living people's jewellery?
 - row: old_work_casting_cannot_copy
   matters: looks
   kind: any
   to_close: the founder's word on what to offer the customer
   times: 0
   improvised: ''
-  status: open
+  status: answered by old_work_casting_cannot_copy
+  asked: When an old technique cannot be cast (lace platinum, woven strap), what do you offer instead?
 - row: CD-044
   question: How far must two joined parts overlap so they cast as one piece?
   proposal: at least 0.15 mm
@@ -2209,6 +2218,106 @@ questions:
   matters: looks
   kind: bracelet, bangle
   to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_size_chart
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by bangle_size_chart
+  asked: What size chart do you use for bangles, bracelets and anklets?
+- row: earring_drop_length
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by earring_drop_length
+  asked: How long an earring do they wear?
+- row: sacred_sign_unchanged
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by sacred_sign_unchanged
+  asked: May a sacred word, cross or family sign ever be changed to fit a piece?
+- row: child_metal_limits
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by child_metal_limits
+  asked: Which safety standard applies to children's pieces where you sell?
+- row: clasp_pull_force
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by clasp_pull_force
+  asked: How hard must a clasp hold before it opens (in grams pulled)?
+- row: comfort_fit_dome
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by comfort_fit_dome
+  asked: 'A comfort fit band: how deep is the dome inside?'
+- row: stack_ring_gap
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by stack_ring_gap
+  asked: 'A wedding band against an engagement ring: how much gap do you accept?'
+- row: ring_head_wear_height
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by ring_head_wear_height
+  asked: How tall may a ring head stand before customers complain that it catches?
+- row: pear_drop_swing
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by pear_drop_swing
+  asked: How do you hang a pear drop so it swings freely?
+- row: child_chain_length
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: expanding_bangle_size
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: hallmark_order
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: casting_size_tolerance
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
   times: 0
   improvised: ''
   status: open

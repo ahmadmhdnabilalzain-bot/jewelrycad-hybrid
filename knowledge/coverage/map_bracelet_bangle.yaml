@@ -1,5 +1,7 @@
 # The decisions a designer takes from photo to castable file for bracelets and bangles, in order; rows are in knowledge/decisions/.
 kind: bracelet_bangle
+for: [bracelet, anklet]
+asked: 'bracelets?|bangles?|cuffs?|anklets?'
 places:
 - {decision: wrist, closeness and form come first, axes: [wearer, form], rows: [bracelet_first, bangle_first], state: weak}
 - {decision: real size from the photo, axes: [known part], rows: [brc_scale_from_photo], state: weak}
@@ -32,3 +34,8 @@ places:
 - {decision: print tilt and sprues, axes: [size], rows: [brc_print_and_cast, cast_sprue_size], state: closed}
 - {decision: polishing chains and clasps in heat, axes: [links], rows: [chain_polish_safe, clasp_solder_heat], state: weak}
 - {decision: bench order, axes: [joints, stones], rows: [brc_bench_order], state: weak}
+- {decision: pull the clasp holds, and when a child chain lets go, axes: [weight, wearer], rows: [clasp_pull_force], state: weak}
+- {decision: size chart for Indian numbers and children, axes: [wrist, age], rows: [bangle_size_chart], state: weak}
+- {decision: length for a child or baby, axes: [age], rows: [child_chain_length], state: weak}
+- {decision: expanding bangle wire and range, axes: [wrist], rows: [expanding_bangle_size], state: weak}
+- {decision: metal limits for a child, axes: [age, market], rows: [child_metal_limits], state: weak}

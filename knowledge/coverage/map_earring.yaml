@@ -1,5 +1,7 @@
 # The decisions a designer takes from photo to castable file for earrings, in order; rows are in knowledge/decisions/.
 kind: earring
+for: [earring]
+asked: 'earrings?|studs?|huggies?|hoops?|jhumka|chandelier'
 places:
 - {decision: what is settled first from the photo and the order, axes: [type, pierced or not], rows: [earring_first], state: weak}
 - {decision: real size from the photo, axes: [known part, ear], rows: [ear_scale_from_photo], state: weak}
@@ -40,3 +42,5 @@ places:
 - {decision: stamp place, axes: [market, size], rows: [ear_stamp], state: weak}
 - {decision: feeder and print tilt, axes: [size, thickest part], rows: [ear_cast_and_print], state: weak}
 - {decision: bench order solder set polish, axes: [stones, springs], rows: [ear_bench_order], state: weak}
+- {decision: how long the drop may be when the order gives none, axes: [ear, wear time], rows: [earring_drop_length], state: weak}
+- {decision: how a pear or other drop is hung so it swings, axes: [drop weight], rows: [pear_drop_swing], state: weak}
