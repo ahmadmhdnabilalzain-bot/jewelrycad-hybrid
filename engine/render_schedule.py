@@ -100,7 +100,7 @@ class Piece:
 
     def seat_check(self, option: str) -> RJ.PreCheck:
         return RJ.seat_check(self.seats["seats_found"], self.seats["stones_placed"], self.seats["empty_seats"],
-                             with_stones=option == WITH_STONES)
+                             with_stones=option == WITH_STONES, faults=self.seats.get("faults", ()))
 
     def options(self, asked=R.OPTIONS) -> list[str]:
         """A piece with no stone, seat or fill has nothing to leave out: its metal-only pictures would be the same."""

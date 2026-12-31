@@ -3790,3 +3790,11 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "What is the thinnest tapered edge that fills in 18k by lost wax, and from which angle on is it an edge and not a wall?"
+  proposal: told on the sign-off under 0.12 mm and between 13 and 25 degrees; our judgement, no source
+  matters: breaks
+  kind: any cast piece
+  to_close: a caster's word, or wax and castings of a test wedge
+  times: 0
+  improvised: ''
+  status: open

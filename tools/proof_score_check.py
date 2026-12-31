@@ -24,7 +24,7 @@ import final_check  # noqa: E402
 import proof_score_piece  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
-from bench import judging, machines, stone_plan, versions  # noqa: E402
+from bench import judging, machines, split, stone_plan, versions  # noqa: E402
 
 VERSIONS = ('standard', 'lightweight')
 SAME_VOLUME = 0.005          # share: the STL is the built metal cleaned for export, never more than this apart
@@ -42,6 +42,8 @@ class Refused(Exception):
 
 
 def one_file(folder: Path, pattern: str) -> Path:
+    if (whole := split.whole_file(folder, pattern)) is not None:
+        return whole
     found = sorted(folder.glob(pattern))
     if len(found) != 1:
         raise Refused(f'{folder.name}/: {len(found)} files match {pattern}, one is needed')
