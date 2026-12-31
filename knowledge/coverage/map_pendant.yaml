@@ -37,3 +37,6 @@ places:
 - {decision: feeder print tilt and polish allowance, axes: [mass, print], rows: [pend_print_and_cast, sprues_and_supports], state: weak}
 - {decision: bench order, axes: [joints, stones], rows: [pend_bench_order, casting_and_finishing], state: weak}
 - {decision: a sacred word or family sign when it does not fit, axes: [size], rows: [sacred_sign_unchanged], state: weak}
+- {decision: relief depth of a medallion, axes: [diameter], rows: [pend_medallion_relief], state: weak}
+- {decision: enamel cell depth, axes: [colours], rows: [cufflink_enamel_cells], state: weak}
+- {decision: a cabochon held, back open or closed, axes: [stone], rows: [bezel_cabochon, bezel_open_or_closed_back], state: weak}

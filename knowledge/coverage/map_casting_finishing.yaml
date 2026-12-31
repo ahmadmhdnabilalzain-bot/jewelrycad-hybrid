@@ -34,3 +34,6 @@ places:
 - {decision: what goes to the caster, axes: [process], rows: [fin_caster_order], state: closed}
 - {decision: size tolerance the casting holds, axes: [part size], rows: [casting_size_tolerance], state: weak}
 - {decision: when a hallmark is struck and where it goes, axes: [metal], rows: [hallmark_order], state: weak}
+- {decision: matte before or after joining, axes: [reach], rows: [fin_matte_order], state: weak}
+- {decision: two weights of one design at the caster, axes: [weight], rows: [cast_two_weights], state: weak}
+- {decision: an under gallery the polish must reach, axes: [openings], rows: [openwork_inner_walls], state: weak}

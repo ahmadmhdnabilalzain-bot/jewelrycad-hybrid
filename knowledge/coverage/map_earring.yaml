@@ -44,3 +44,6 @@ places:
 - {decision: bench order solder set polish, axes: [stones, springs], rows: [ear_bench_order], state: weak}
 - {decision: how long the drop may be when the order gives none, axes: [ear, wear time], rows: [earring_drop_length], state: weak}
 - {decision: how a pear or other drop is hung so it swings, axes: [drop weight], rows: [pear_drop_swing], state: weak}
+- {decision: thinnest tip of a leaf or horn, axes: [karat], rows: [ear_tip_floor], state: weak}
+- {decision: stones on a hoop seen from the front, axes: [stone size], rows: [ear_inside_out_stones], state: weak}
+- {decision: beads or pearls strung on a wire, axes: [bead hole], rows: [ear_bead_on_wire], state: weak}

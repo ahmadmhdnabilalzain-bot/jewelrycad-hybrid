@@ -39,3 +39,6 @@ places:
 - {decision: length for a child or baby, axes: [age], rows: [child_chain_length], state: weak}
 - {decision: expanding bangle wire and range, axes: [wrist], rows: [expanding_bangle_size], state: weak}
 - {decision: metal limits for a child, axes: [age, market], rows: [child_metal_limits], state: weak}
+- {decision: where hinge and catch sit on the wrist, axes: [hand], rows: [brc_hinge_catch_place], state: weak}
+- {decision: length changed after casting, axes: [form], rows: [brc_resize], state: weak}
+- {decision: a woven or soft band that cannot be cast, axes: [technique], rows: [old_work_casting_cannot_copy], state: weak}

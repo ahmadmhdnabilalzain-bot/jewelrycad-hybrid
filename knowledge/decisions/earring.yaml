@@ -370,3 +370,25 @@ decisions:
     basis: common bench order; the heat rule is stone_takes_no_heat_or_bath
     agrees: []
     supersedes: []
+
+  ear_inside_out_stones:
+    question: How are stones set on a hoop so that they show from the front, inside and out?
+    when: a hoop carries stones seen from the front
+    for: [earring]
+    page: agent/skills/prongs_and_studs.md
+    answer: Outer face from the front half, inner face on the back half, each seen through the opening; keep the stones off the hinge and the post (2 to 3 mm each side), 0.5 or more metal behind a culet, and nothing sharp where the lobe runs; measure on the model and ask the setter
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  ear_bead_on_wire:
+    question: How are beads or pearls threaded on a wire in an earring?
+    when: a drop strings beads or pearls through
+    for: [earring]
+    page: agent/skills/prongs_and_studs.md
+    answer: Bought wire 0.5 to 0.8 mm (head pin or eye pin), passing the drill hole with little play; a head below, a closed loop of 1.2 to 1.6 inside above, or a wrapped loop; never a cast wire. Then check and measure the hole of the bead
+    grade: C
+    basis: trade practice, our judgement; measure; no code holds it
+    agrees: []
+    supersedes: []

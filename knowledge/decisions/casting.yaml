@@ -221,3 +221,25 @@ decisions:
     basis: "factory_file_requirements.csv (ffr.spec.generic_fields and bureau pages); no code holds it"
     agrees: []
     supersedes: []
+
+  fin_matte_order:
+    question: Is a matte finish made before or after the parts are joined?
+    when: a piece carries matte or satin beside mirror polish
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Where the wheel or blaster cannot reach after joining, finish the part before joining; otherwise all joining and setting first, mirror polish next, matte last with the mirror faces masked. Protect stones from blasting; ask the setter
+    grade: C
+    basis: finish_plan.md (pre-polish, matte where no tool reaches) and our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  cast_two_weights:
+    question: Are the two weights of one design cast and sprued the same way?
+    when: a standard and a lightweight file are both sent to casting
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: 'No: each weight is its own file and its own tree place; the light one has a thinner or hollow back, so move the sprue to its thickest part, keep every wall at the karat floor and check the walls again; ask the caster'
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []
