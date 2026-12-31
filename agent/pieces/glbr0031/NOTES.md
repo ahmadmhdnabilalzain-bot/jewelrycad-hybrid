@@ -18,4 +18,4 @@
 17. Link sides are frames: the window runs from upright to upright, the rail before it lies 0.13 mm lower than the uprights (read on the links at the far left of the photo) and climbs to right under the stone's edge.
 18. The clasp's outer ends lean out by 0.10 mm in front: the gaps beside it are 0.24 mm like all others.
 
-SCOREBOARD_PLACEHOLDER
+Signed 31 Dec 11:07, both weights, nothing failing: 28.21 g and 27.76 g, 31 stones, 31 castings in 4 files, line 180.76 mm. Outline over the photo 0.977 with stones, edges 0.845, 0 openings missing. Pictures: sheet.jpg, sheet_light.jpg, clasp.jpg, section.jpg. Judges: not yet.
