@@ -1,0 +1,59 @@
+# piece-5: met450957, met238030, N7 (r3 to r7 set aside)
+
+## State
+- Nothing finished, nothing signed in this session. No piece's form was changed.
+- met450957: `build()` crashed since 6b5ec8c (`own_photo` stood inside a comment of the import line). Mended; it builds
+  31.72 g again, the recorded weight.
+- rehearsal_r3 to r7: set aside by the lead. Their photos are nowhere (git, release file names); r3 is Cleveland Museum
+  1920.251, host refused by the network; r4 to r7 have no source written down.
+
+## r3 to r7 as they stand (built unchanged, both weights; no photo, so nothing here speaks of likeness)
+Grams are 18k at 15.5 g/cm3, all castings. "Shown" is `shown_loss` with the stones TAKEN OUT: an upper bound for r4 to r7, exact for r3.
+The full check with stones did not end in 9 minutes on r6 and r7. Checks: `edge.feather`, `hole.blind_deep`,
+`hole.narrow` and `quick_check` of claude/night-casting 1cabb42, on the standard weight only.
+| piece | standard / light g | what the light loses to the eye | casting | closure, from the metal |
+|---|---|---|---|---|
+| r3 hoops | 14.63 / 10.04 (-31.4 %) | up to 8.0 mm2 seen from behind, 0.3 mm2 in the photo's view: near the two drain holes | new checks pass; 3 blades 0.36 to 0.40 told | ear post leans 50 degrees, not tried on an ear |
+| r4 bangle | 232.1 / 215.1 (-7.3 %) | 0.8 mm2 photo, 31 mm2 from -Z | feather 1.1 long, 0.05 thick at (18.21, -34.92, 4.07) | clasp pin must be unscrewed to open |
+| r5 bangle | 71.57 / 60.43 (-15.6 %) | 189 mm2 photo, 439 mm2 from -Y | new checks pass | **clasp holds nothing**, below |
+| r6 pendant | 28.73 / 22.41 (-22.0 %) | 36 mm2 photo, 47 mm2 from the sides: plate thinned 0.55 | 7 holes under 0.4, walls 0.02 to 0.04, turns 8.1 deg, 2558 debris | jump rings |
+| r7 earrings | 20.93 / 16.09 (-23.1 %) | 27 mm2 photo, 48 mm2 from the sides: plate 2.2 to 1.7 | new checks pass; 0.19 tips, 0.33 bars told | riveted pin |
+- r5's clasp: the tongue goes into the box until the faces meet with no contact at all (0.2 mm play up and down, 0.65 sideways)
+  and comes out the same way. No catch exists. The other way up it does not go in.
+- r6 and r7 are lighter only by thinner plates, so their edge shows it. Hollow behind the stones instead.
+- `quick_check` was not run on r4 and r5.
+
+## What differs, own look at enlarged crops, photo beside render at the same camera
+**met450957** (ring, 12th-13th century, Met 48.154.10). Card 0 of 3 in round 6. Main:
+1. Shoulder beasts: photo short, blunt, curled heads upright under the table's edge on a chevron-cut body; build long smooth beaks with a
+   ringed eye, lying across towards the forehead.
+2. Head: photo long oval face, cap with brim and folded crest; build a wide smooth mask, the cap gone under a ball.
+3. Lace: photo a sunk, engraved knot with small openings and dark depth; build a flat plain plate, far loop too big, U hooks long straight slots.
+4. Hoop: photo D-shaped, chased all round, carved shield with an open horseshoe; build round, smooth below, a closed ring.
+Minor: corner domes too smooth and too big; scrolls too thin and shallow; table border too regular; build smooth all over.
+**met238030** (owl brooch, Castellani, about 1860, Met 2014.713.10). Card 3 of 3, but on painted pictures. Main:
+1. Eyes: plain black; the photo's are banded agate (brown, white ring, brown line).
+2. Eye settings: wide round dishes and a broad black gap; photo a thin crumpled edge close round the stone.
+3. Beak: ridge wires stay two, double to the tip; photo one flat strap. The right ball at its root is half buried.
+4. Ears: grains small and packed; photo larger, apart, on a dark floor.
+Minor: bare smooth place right of the right eye; scales mirror-flat, photo slightly dished and grainy; ropes a little heavy; rim rope coarse.
+Back: open C hook and 5.2 mm holes; the original has a tube catch and a closed shell.
+**N7** (hinged bangle, one shop photo, no licence recorded). Not castable, card 0 of 3. Main:
+1. Boxes: plain flat faces with round wells; photo grained faces, raised grained frame, deep square wells.
+2. Ends: 7 mm square blocks; photo a slim block at the hinge and a slim seam at the clasp.
+3. Safety catch: a plain eye; photo a star-shaped ornament.
+Minor: ropes too thin and weakly twisted; stones 1 and 4 sit off; the open slot's edge shows inside the back half.
+
+## Casting and weight of the three, standard (same newest checks)
+| piece | standard / light g | new checks | note |
+|---|---|---|---|
+| met450957 | 31.72 / 28.56 (record) | pass | light's shown loss not measured yet |
+| met238030 | 26.67 / 21.98 (-17.6 %) | pass | light loses nothing seen, even with the stones out |
+| N7 | 44.53 / none | pass | 28 masses need a feeder; no light version |
+
+## Brand
+met450957: none. met238030: the maker is a famous house of the 19th century, its mark is on the back (never copied); asked the lead. N7: no house recognised,
+which is no proof: the photo has no source.
+
+## Next
+met450957 from the beasts' heads on; then as the lead answers.
