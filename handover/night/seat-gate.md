@@ -22,10 +22,15 @@ Branch `claude/night-seat-gate`: from `claude/night-piece-2` 79371733, with the 
 - rg154's `build.py` is piece-2's: the project branch's one-thread hull fix (1d0fcbf) for it is not here.
 - freeform's test "a pit no record names is no seat" now expects the opposite.
 
+## Three false refusals, mended (`test_seat_false_reads`)
+- Flush holes seen from behind and the floor of a tube: the search no longer reports a "seat" where nothing is cut (all
+  round it lies on one plane). Only on pieces with a seat record; a file from outside is read as before.
+- The end of a channel: a read beside a seated stone with no room for a stone is let go.
+- Each true piece reads no empty seat; each with a bare seat no record names is still refused; `planted` unchanged.
+- No stone is set from behind in these cases: the flush reads were the far mouths of the light holes.
+- Limit, as before: an unrecorded seat far wider than every stone is taken as an opening.
+
 ## Not done
-- Three true pieces are refused by the search by shape, the same on the untouched base: a collet on a flat block
-  (1 seat), a channel's room past its last stone (1), three flush stones seen from behind (4). Held in
-  `test_seat_record_library.py` (`FALSE_SEATS`).
 - A mesh reloaded from a file has no record: designer files and uploads keep the old limits of the search.
 - The other stored pieces were not rebuilt: their photos are not in git.
 
