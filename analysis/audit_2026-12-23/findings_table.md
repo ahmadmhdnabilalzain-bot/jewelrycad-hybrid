@@ -5,21 +5,21 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 
 | severity | fixed | partly | open | waits for the founder | waits for the switch | all |
 |---|---|---|---|---|---|---|
-| P0 | 11 | 0 | 0 | 0 | 0 | 11 |
-| P1 | 51 | 10 | 1 | 1 | 0 | 63 |
+| P0 | 10 | 1 | 0 | 0 | 0 | 11 |
+| P1 | 49 | 12 | 1 | 1 | 0 | 63 |
 | P2 | 68 | 1 | 2 | 1 | 2 | 74 |
 | P3 | 12 | 1 | 4 | 0 | 0 | 17 |
-| all | 142 | 12 | 7 | 2 | 2 | 165 |
+| all | 139 | 15 | 7 | 2 | 2 | 165 |
 
 | id | severity | status | commit | test | fails without the fix | owner branch | note |
 |---|---|---|---|---|---|---|---|
-| AG-01 | P0 | fixed | b7ea7b79 | test_jeweller.py | yes | claude/audit-01-agent |  |
+| AG-01 | P0 | partly | b7ea7b79 | test_jeweller.py | yes | claude/audit-01-agent | Re-test: a whole part removed is refused; relief removed or lowered inside the outline passes the outline check (only the element presence check remains). Needs a depth comparison proven on true lighter builds. Owner: findings |
 | CC-01 | P0 | fixed | 6af47999 | cad/test_quality.py, cad/test_shank_designs.py, cad/test_band_field.py | yes | claude/audit-05-cad-core |  |
 | CS-01 | P0 | fixed | 28087dc9 | bench/test_sign_off_complete.py test_a_hung_piece_with_no_ordered_size_is_not_signed_off | yes | claude/audit-04-castable |  |
 | CS-02 | P0 | fixed | 8e89bc2e | test_final_check.py test_a_hollow_with_no_way_out_for_a_2mm_probe | yes | claude/audit-04-castable |  |
 | CS-03 | P0 | fixed | 69cdbdb3 | test_bench_stone_plan.py | yes | claude/audit-04-castable |  |
 | FF-01 | P0 | fixed | 63dff5b7 | cad/test_freeform_piece.py::test_only_what_was_measured_is_claimed_as_built; cad/test_pendant_build.py::test_a_figure_that_is_not_the_sketchs_shape_is_refused | yes | claude/audit-06-cad-freeform |  |
-| FF-02 | P0 | fixed | e7fe2060 | cad/test_freeform_piece.py::test_a_non_ring_general_body_is_compared_with_its_placed_sketch | yes | claude/audit-06-cad-freeform |  |
+| FF-02 | P0 | fixed | e7fe2060 | cad/test_freeform_piece.py::test_a_non_ring_general_body_is_compared_with_its_placed_sketch; cad/test_pendant_build.py::test_a_figure_that_lost_a_part_of_the_sketch_is_refused | yes | claude/audit-06-cad-freeform | Broke on re-test (pendant.figure with a part lost passed), mended for the figure; the general ring body is still graded one way. |
 | SP-01 | P0 | fixed | a70a7a88 | test_inlays_claws.py | yes | claude/audit-08-seats-pave |  |
 | SP-02 | P0 | fixed | 9fa35d94 | test_pave_groups.py::test_field_says_it_is_set_after_casting | yes | claude/audit-08-seats-pave |  |
 | TD-01 | P0 | fixed | d5a88bd8 | tools/test_bench_exam.py | yes | claude/audit-12-tools-docs |  |
@@ -39,7 +39,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | CS-04 | P1 | fixed | 4e81bfc7 | bench/test_sign_off_complete.py test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed | yes | claude/audit-04-castable |  |
 | CS-05 | P1 | fixed | 3a65d077 | bench/test_sign_off_written.py test_a_wall_under_what_a_casting_service_takes_is_noted (a note; the 0.18 fail floor is kept) | yes | claude/audit-04-castable |  |
 | CS-06 | P1 | fixed | 23fbe16a | bench/test_sign_off_written.py test_a_slit_inside_one_casting_that_metal_would_fill_is_noted (a note, not a refusal) | yes | claude/audit-04-castable |  |
-| CS-07 | P1 | fixed | e1043372 | cad/test_heads.py | yes | claude/audit-04-castable |  |
+| CS-07 | P1 | partly | e1043372 | cad/test_heads.py | yes | claude/audit-04-castable | Re-test: 14 of 95 claw heads failed the turn bar. A faceted head is now built finer (passing heads unchanged); 3 still fail: trillion 4, 5 and 6 mm (5.6 deg on the lower rail, not moved by finer tessellation). The bar is not loosened. Owner: findings |
 | CS-08 | P1 | fixed | 234a118d | bench/test_sign_off_complete.py test_the_alloy_filed_is_the_alloy_weighed | yes | claude/audit-04-castable |  |
 | FF-03 | P1 | fixed | ba7e0c14 | bench/test_general.py::test_the_body_comes_out_posed_and_sized | yes | claude/audit-06-cad-freeform |  |
 | FF-04 | P1 | partly | 085dca02 | cad/test_freeform_function.py::test_the_fill_keeps_a_split_shank_open and 3 more | yes | claude/audit-06-cad-freeform | a split shank is kept open; the CB03 shoulder is still refused. Owner: freeform |
@@ -48,7 +48,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | FF-07 | P1 | fixed | 2de2ee81 | bench/test_general.py::test_the_body_comes_out_posed_and_sized, ::test_a_pendant_gets_its_bail, ::test_a_closed_opening_is_named_and_a_kept_one_is_not | yes | claude/audit-06-cad-freeform |  |
 | JB-01 | P1 | fixed | 969e8e72 | test_handed_over::test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice | yes | claude/audit-09-job |  |
 | JB-02 | P1 | fixed | 8e44891c | test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells | yes | claude/audit-09-job |  |
-| JB-03 | P1 | fixed | 8124df01 | test_handed_over::test_the_order_goes_in_as_the_customer_left_it | yes | claude/audit-09-job |  |
+| JB-03 | P1 | partly | 8124df01 | test_handed_over::test_the_order_goes_in_as_the_customer_left_it | yes | claude/audit-09-job | Re-test: the app offers 21k and 22k in white and rose; the agent order has no such alloy, so such a job is never delivered. Refuse at intake or deliver yellow with a note: the founder decides. Owner: founder |
 | JB-04 | P1 | fixed | d026f5eb | test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL | yes | claude/audit-09-job | no real model run yet |
 | JB-05 | P1 | fixed | f451df5e | test_handed_over.py, test_jeweller.py | yes | claude/night-findings | late pictures stop and keep the STL; no timed live run (needs a key) |
 | JB-06 | P1 | fixed | f1d06baf | test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer | yes | claude/audit-09-job |  |

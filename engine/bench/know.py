@@ -269,7 +269,7 @@ def _read_all():
             continue
         if rel in ('knowledge/retired.yaml', 'knowledge/open_questions.yaml', 'knowledge/README.md'):
             continue                                                  # ids, open questions and how-to: no answers
-        if rel.startswith('knowledge/coverage/map_'):                 # the list of a kind's decisions: names, no answers
+        if rel.startswith(('knowledge/coverage/map_', 'knowledge/coverage/unmapped')):   # lists of names, no answers
             continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
@@ -324,7 +324,9 @@ ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pe
 
 
 # sorts of piece and setting inside a kind; a decided row titled for one of them leads only a question about it
-SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet|sculpted|figural|openwork|filigree)')
+SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet|sculpted|figural|openwork|filigree|platinum|tension)')
+# a row titled for one route to the casting answers a question that names the route; else it is beside the point
+ROUTE = re.compile(r'\b(wax|rubber[- ]mou?ld)', re.IGNORECASE)
 NOT_NAMED = .7
 STEPS = re.compile(r'\bsteps?\b|\bhow (?:to|do i) build\b', re.IGNORECASE)
 
@@ -376,6 +378,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         # the one answer stands before the rows round it; a question for the steps of a build asks for the recipe
         if ours > 1 and SUBKIND.findall(fact.title.lower()) and not _subkinds(fact.title) & _subkinds(question):
             ours = NOT_NAMED                                        # a row for one sort of piece the question never names
+        if ours > 1 and ROUTE.search(fact.title) and not ROUTE.search(question):
+            ours = .5
         if elsewhere(fact):
             ours = .5                                               # the answer for another kind of piece
         scored.append((-score * KINDS[fact.kind] * covered * ours, i))
@@ -464,6 +468,7 @@ CHECK = 'Does this answer your question: yes / beside / weak? Give it in your ne
 
 COVERAGE = 'knowledge/coverage/'
 NEAREST = 5
+PAGE_WORDS = 6000
 
 
 @functools.lru_cache(maxsize=1)
@@ -496,6 +501,57 @@ def rows_text(keys: list[str]) -> str:
         raise ValueError(f'no decided row {", ".join(unknown)}; take the keys from a map')
     by_question = {f.title: f for f in index()[0] if f.where.startswith(DECISIONS)}
     return '\n'.join(f'{k}\n{by_question[held[k][1]["question"]].show(1500)}' for k in keys)
+
+
+def _row(key: str, row: dict, cap: int | None) -> str:
+    """A decided row on the page: id, question, answer, grade. `cap` words: whole sentences up to there."""
+    answer = ' '.join(str(row['answer']).split())
+    if cap and len(answer.split()) > cap:
+        kept = ''
+        for sentence in re.split(r'(?<=[.;]) (?=\S)', answer):
+            if kept and len(f'{kept} {sentence}'.split()) > cap:
+                break
+            kept = f'{kept} {sentence}'.strip()
+        if kept != answer:
+            answer = f'{kept} … (whole: rows {key})'
+    ours = 'our choice (not proven): ' if row['grade'] == 'C' else ''
+    return f'[{key}] {row["question"]}\n  -> {ours}{answer} [grade {row["grade"]}]'
+
+
+def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS) -> str:
+    """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
+    search. Over `limit` words the answers lose their later sentences; a place is never left out."""
+    held, filed = decisions(), maps()
+
+    def said(cap):
+        seen, out = set(), []
+        for name in names:
+            out.append(f'## {name.replace("_", " ")}')
+            for place in filed[name]['places']:
+                out.append(f'### {place["decision"]}')
+                if place['state'] == 'open':
+                    out.append('  nobody has said: decide from the photo and write the question down (`ask`)')
+                    continue
+                for key in place['rows']:
+                    path, row = held[key]
+                    if key in seen:
+                        out.append(f'[{key}] read above')
+                    elif not closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}'):
+                        out.append(_row(key, row, cap))
+                    seen.add(key)
+        return '\n'.join(out)
+
+    cap, body = None, said(None)
+    while len(body.split()) > limit - 60 and (cap is None or cap > 12):
+        cap = 80 if cap is None else cap - 8
+        body = said(cap)
+    head = (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
+            f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
+            'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '
+            'an open question (a missed `ask` records it). Grade A or B is not chosen again; C is our choice until the '
+            'photo or a measurement says otherwise.')
+    page = f'{head}\n{body}'
+    return f'{page}\n({len(page.split()) + 3} words)'
 
 
 def nearest(question: str, names: list[str], limit: int = NEAREST) -> list[str]:
@@ -543,11 +599,15 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('question', nargs='*')
     p.add_argument('--map', choices=list(maps()), help="one kind's decisions and the rows that answer them")
+    p.add_argument('--page', nargs='+', choices=list(maps()), help='every decided place of these kinds, in full')
     p.add_argument('--rows', nargs='+', help='decided rows by key, whole')
     p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
+    if a.page:
+        print(reading_page(a.page))
+        return 0
     if a.map or a.rows:
         print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))
         return 0

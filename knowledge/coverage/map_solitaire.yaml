@@ -25,3 +25,6 @@ places:
   - {decision: setter access and stone after casting, axes: [head type], rows: [solitaire_setting_access, stone_takes_no_heat_or_bath], state: closed}
   - {decision: weight standard and light, axes: [ring size, section, karat], rows: [solitaire_weight], state: weak}
   - {decision: resizing, axes: [sizes of change, shoulders], rows: [solitaire_resize], state: closed}
+  - {decision: scale and stone shape from the photo, axes: [finger size], rows: [photo_scale_and_stone_shape], state: weak}
+  - {decision: finish and the metal it takes, axes: [metal], rows: [polishing_allowance], state: weak}
+  - {decision: checks before the file leaves, axes: [every], rows: [file_checks_before_sending], state: weak}
