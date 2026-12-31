@@ -92,6 +92,7 @@ BORE = 1.98                      # the ledge that carries it ends in an upright 
 SIDE_WIN = (27.05 * K, 28.6 * K, 1.6)        # the long window in each side: r, r, half its length
 EDGE = 0.15                      # the radius of every outside corner
 CROWN_R = 4.5                    # the claw tops are softly crowned, about 0.04 mm
+STRETCH = 0.95                   # of the roundings along s: after the bend their facets turn 5 degrees at most (p95), without it 5.02
 FINE = 3e-5                      # mm: what a clean-up may move; the roundings turn 5 degrees a facet
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
@@ -146,9 +147,9 @@ def block(s, y, r, edge: float = EDGE) -> m3d.Manifold:
 
 @functools.cache
 def ball(r: float) -> m3d.Manifold:
-    """What rounds every edge by r: a ball that turns 4.5 degrees a facet along the three axes (the bend round the
-    wrist opens that a little, and 5 is the bar), coarser in between, where only the small corners show it."""
-    q = np.radians(np.arange(0, 360, 4.5))
+    """What rounds every edge by r: a ball that turns 5 degrees a facet along the three axes, coarser in between, where
+    only the small corners show it."""
+    q = np.radians(np.arange(0, 360, 5))
     arcs = [np.roll(np.c_[np.cos(q), np.sin(q), 0 * q], k, 1) for k in range(3)]
     f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, 10)), np.radians(np.arange(-80, 81, 10))))
     return m3d.Manifold.hull_points(r * np.vstack([*arcs, np.c_[np.cos(f) * np.cos(h), np.sin(f) * np.cos(h), np.sin(h)]]))
@@ -194,7 +195,7 @@ def window(s, y, r, through: str, round_: float, faces: tuple = ()) -> m3d.Manif
 
 
 def soften(solid: m3d.Manifold, edge: float = EDGE) -> m3d.Manifold:
-    return solid.minkowski_sum(ball(edge)).as_original().simplify(FINE)
+    return solid.minkowski_sum(ball(edge).scale([STRETCH, 1, 1])).as_original().simplify(FINE)
 
 
 def softbox(s, y, r) -> m3d.Manifold:

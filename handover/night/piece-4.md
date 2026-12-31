@@ -25,6 +25,12 @@ STATE_PLACEHOLDER
 20. A thin post where three enamel cells meet is found only by the full thickness check; no quick reading for the cell cutter.
 21. Until tonight's `thin_walls` nothing named a closed enamel pocket: three stripes of the perch ran on inside the metal behind the tail, under 0.07 mm of gold, in every parrot signed before. `voids` does not call them, they open at the side. Which refusal a run gives also depends on the samples: the same wall was refused at 13.96 g not at all, at 14.12 g once.
 22. A light version's bought pearl can lose its seat (only the peg left) and no check says so.
+23. `check_pendant_size` measures the castings alone. The parrot's 73 mm run to the end of a bought pearl, so it reads 63.9 and would refuse the true piece. Stated the gold's own 63.9 as `length_mm` and measured the 73 over every part in the piece's test.
+24. `assembly_failures` knows only joints that hold by shape. Pearls and eyes are cemented, so it calls them loose. Drew the cement: a groove in each peg and drilling, as the bench cuts them (`rehearsal_r2/holding.py`). It then found a true fault, a chain link 0.02 mm3 inside the head pearl, that my own test missed.
+25. `_holder` gives a bought body only cast helpers: pearl and cement together cannot hold a bought pin. Declared pearl to cement and cement to pin.
+26. No tool measures a safety catch: a strap that nothing holds shut passed every check on 256be95. Own test in glbr0031/test_parts.py.
+27. The sign-off refuses for a missing size or parts list only at the end, after 25 minutes. Both can be read from the Order in a second.
+28. Detail gate: 72 facets a turn give exactly 5.00, and any bend after the rounding lifts it to 5.02, refused. Drew the roundings 5 % shorter along the bend.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
