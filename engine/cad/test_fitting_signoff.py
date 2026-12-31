@@ -1,10 +1,7 @@
 """uv run python -P engine/cad/test_fitting_signoff.py: a plain pair with each bought fitting that hangs or stands on
 a cast seat, signed off as a finished piece: drops on lever backs (the cast eye), studs on omega backs (the boss), and
 each refused with that cast part thinned. Their hinges are in the bought parts (test_joints_worn turns them), so there
-is no knuckle of ours to thin and no jam of ours to plant.
-
-NOT REFUSED TODAY: a skin of 0.25 mm. The post hole is shallower than it is wide, so final_check.check_hollow_walls
-does not count it as a bore and the boss wall is held to the casting floors only, not to the 0.5 mm of HANDOVER 8."""
+is no knuckle of ours to thin and no jam of ours to plant."""
 from __future__ import annotations
 
 import sys
@@ -76,9 +73,19 @@ def test_an_omega_post_boss_thinned_to_a_skin_is_refused():
     assert any(f.startswith("casting: thickness") for f in failing), failing
 
 
+def test_an_omega_post_boss_with_a_quarter_millimetre_wall_is_refused():
+    def shave(box):    # round the post's bore (1.1 wide, 1.0 deep): 0.25 mm of boss is left
+        ring = m3d.Manifold.cylinder(1.0, 1.6, 1.6, 96) - m3d.Manifold.cylinder(1.0, 0.8, 0.8, 96)
+        return ring.translate([(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, box[2] - 0.1])
+
+    failing = refused(plain_pair("earring.stud", "finding.omega", shave))
+    assert any("wall of a bore" in f or f.startswith("wall.hollow") for f in failing), failing
+
+
 if __name__ == "__main__":
     for test in (test_drops_on_lever_backs_pass_the_sign_off, test_studs_on_omega_backs_pass_the_sign_off,
                  test_a_lever_back_eye_thinned_to_a_skin_is_refused,
-                 test_an_omega_post_boss_thinned_to_a_skin_is_refused):
+                 test_an_omega_post_boss_thinned_to_a_skin_is_refused,
+                 test_an_omega_post_boss_with_a_quarter_millimetre_wall_is_refused):
         test()
         print("ok", test.__name__)
