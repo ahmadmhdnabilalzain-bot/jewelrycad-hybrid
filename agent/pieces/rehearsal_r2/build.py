@@ -86,7 +86,9 @@ def build(photo: Path, light: bool = False) -> Piece:
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=cam, photo_stones=[],
                  findings=tuple(findings), fills=tuple(fills), assembly=held, castings=tuple(zip(cast, castings)),
                  remarks=('Pearls (4) and enamel go in after casting: pearls are cemented on their pegs, eyes into '
-                          'the head pearl. Cut the groove 0.1 deep in each drilling too: the cement locks in both.', 'No cut stone shows in the photo: none is set.'))
+                          'the head pearl. Cut the groove 0.1 deep in each drilling too: the cement locks in both.',
+                          'The two hanging pearls: open the eye of the pin sideways, hook it on, close it; then cement the pin into the pearl.',
+                          'No cut stone shows in the photo: none is set.'))
 
 
 def main(photo: str, out: str) -> None:
