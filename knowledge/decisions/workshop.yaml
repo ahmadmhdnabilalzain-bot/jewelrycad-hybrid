@@ -366,3 +366,90 @@ decisions:
     basis: fin_quality_check and our judgement; ask the caster
     agrees: []
     supersedes: []
+
+  rivet_cold_join:
+    question: How is a rivet cold join sized, hole and length?
+    when: rivet, cold join without solder, joining enamel, stone or two-metal parts
+    for:
+    - brooch
+    - cufflinks
+    - bracelet
+    page: agent/skills/assembly.md#Solder and laser joints
+    answer: Hole the same size as annealed wire, commonly 1 to 1.5 mm, no slack. Leave each end proud by about half
+      the wire thickness (one jeweller trims to 1.5 diameters, 2 with a washer). Test on scrap, measure
+    grade: C
+    basis: https://orchid.ganoksin.com/t/copper-rivets/55390 opened; wire 1-1.5 from a UNSW riveting page search excerpt
+      (it says a little over 1 mm proud)
+    agrees: []
+    supersedes: []
+
+  hinge_solder_without_seizing:
+    question: How do I solder a hinge without solder seizing the knuckles?
+    when: hinge knuckles, joint tube, solder flows into the hinge, stop flow, anti flux, graphite, hinged bangle,
+      locket
+    for:
+    - bracelet.bangle.hinged
+    - pendant.locket
+    - bail.hinged
+    - earring.huggie
+    page: agent/skills/moving_parts.md
+    answer: 'Mark graphite (pencil) as stop-flow where solder must not run; rouge in oil or yellow ochre also work,
+      but keep ochre out of flux. Tack one long tube, then cut the knuckles out so they stay in line. Pin last. Laser
+      is the alternative: ask the caster.'
+    grade: C
+    basis: https://ganoksin.com/lesson/solder-flow-retardant-notes opened (Lewton-Brain); tube-then-cut from https://orchid.ganoksin.com/t/hinge-knuckles/20994
+      search excerpt
+    agrees: []
+    supersedes: []
+
+  coil_spring_making:
+    question: How is a small coil spring made for a clasp or a moving part?
+    when: coil spring, compression spring, wind wire on mandrel, piano wire, springback, box clasp, pin, plunger
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/moving_parts.md
+    answer: 'Wind hard spring wire (stainless or piano wire) on a smaller former: 0.45 wire on 0.8 gave about 2 mm
+      outside, so inside sprang from 0.8 to 1.1 roughly. Compression: wind closed, stretch, squeeze solid once. No
+      torch on it. Buy gold springs; measure each.'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/making-a-spring/43901 opened (forum)
+    agrees: []
+    supersedes: []
+
+  leather_or_cord_end_cap:
+    question: How is leather or silk cord fixed into a gold end cap?
+    when: leather bracelet, cord necklace, end cap, tube cord end, glue, epoxy, crimp, bore size
+    for:
+    - bracelet
+    - necklace
+    page: agent/skills/findings.md
+    answer: Bore the cap close to the cord diameter, with a little glue room. Roughen smooth leather, glue with two-part
+      epoxy, leave at least 24 h. Finish all soldering and polishing before the cord goes in. Measure the real cord;
+      depth about 4-5 mm is usual.
+    grade: C
+    basis: https://making-jewelry.com/How-to-Attach-Tube-Cord-Ends.html opened (fit, roughen, 24 h); epoxy and depth
+      from search excerpts
+    agrees: []
+    supersedes: []
+
+  invisible_cluster_build:
+    question: How do I make an invisible set square cluster?
+    when: invisible setting, grooved princess stones in a square block with no metal showing
+    for:
+    - head.bar
+    page: agent/skills/settings_rare.md
+    answer: 'Only with stones grooved below the girdle. Thin rails run under the stones and enter the grooves, the
+      outer frame closes the block, and the last stones lock the rest. It is specialist setting work, hard to repair:
+      get the grooved stones and the setter first, ask before drawing rails; never imitate it with claws'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/how-does-this-setting-work/64437 and https://orchid.ganoksin.com/t/invisible-setting/7683
+      read as search excerpts
+    agrees: []
+    supersedes: []
+    short: 'Only stones grooved below girdle. Rails under stones enter grooves, frame closes block, last stones lock.
+      Specialist, hard to repair: get stones and setter first, ask; never imitate with claws.'

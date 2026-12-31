@@ -53,6 +53,9 @@ SPOT = 0.15         # colour distance (RGB 0..1) under which two colours are the
 MIN_OVERLAP = 0.3
 PARTS = 20          # the smallest hole judged is at most this part of the piece, or nothing was looked at
 OPAQUE = ('banded_agate',)      # stones no ground shows through, whatever colour their bands have
+# Painted black against a black reflection, by the median brightness of the first ring of pixels round the patch. Of the 33
+# photos of the known set: 36 painted openings 0.75 to 0.95, 8 reflections (ring008, scrollband, rg112) 0.00 to 0.14
+PAINTED_RIM = 0.45
 DARK = 0.15         # brightness under which a colour has no hue left
 
 
@@ -61,6 +64,7 @@ class Photo:
     rgb: np.ndarray          # 0..1
     clear: np.ndarray        # bool: the ground, round the piece and in its openings
     ground: np.ndarray       # its colour round the piece
+    mirrored: tuple = ()     # (x, y) of the large pure black patches taken for reflections, so for metal
 
 
 def read(photo) -> Photo:
@@ -71,8 +75,26 @@ def read(photo) -> Photo:
     rgb, piece = np.asarray(im.convert('RGB')), photo_mask(im)
     if piece.all() or not piece.any():
         raise ValueError(f'break_through: {_name(photo)}: the cut-out holds no {"ground" if piece.any() else "piece"}')
-    black = (rgb == 0).all(-1)                   # some shop cut-outs paint the ground behind openings pure black
-    return Photo(rgb / 255, ~piece | black, np.median(rgb[~piece], 0) / 255)
+    black, mirrored = _painted(rgb, piece)       # some shop cut-outs paint the ground behind openings pure black
+    return Photo(rgb / 255, ~piece | black, np.median(rgb[~piece], 0) / 255, mirrored)
+
+
+def _painted(rgb: np.ndarray, piece: np.ndarray) -> tuple[np.ndarray, tuple]:
+    """(the pure black that is painted ground, the middles of the large black patches that are not). Paint ends sharply on
+    bright metal; the black of a mirror polish fades into it through dark tones."""
+    black = (rgb == 0).all(-1) & piece
+    patch, n = ndimage.label(black)
+    out, mirrored = np.zeros_like(black), []
+    for i, at in enumerate(ndimage.find_objects(patch), 1):
+        at = tuple(slice(max(0, a.start - 1), a.stop + 1) for a in at)
+        here = patch[at] == i
+        rim = ndimage.binary_dilation(here) & ~black[at] & piece[at]
+        if not rim.any() or np.median(rgb[at][rim].max(-1)) / 255 >= PAINTED_RIM:
+            out[at] |= here
+        elif here.sum() >= max(WINDOW_SHARE * piece.sum(), WINDOW_PX):
+            y, x = np.argwhere(here).mean(0)
+            mirrored.append((round(x + at[1].start), round(y + at[0].start)))
+    return out, tuple(mirrored)
 
 
 def smallest_mm(px_per_mm: float) -> float:
@@ -137,6 +159,9 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     if on_stone:
         notes.append("look at the photo: the ground's colour lies wholly on an opaque stone, taken for its band and not for "
                      'an opening, at: ' + '; '.join(on_stone))
+    if seen.mirrored:
+        notes.append('look at the photo: pure black that fades into the metal round it is taken for a reflection, not an '
+                     'opening: ' + ', '.join(f'({x}, {y}) px' for x, y in seen.mirrored))
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '

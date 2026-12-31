@@ -66,3 +66,151 @@ decisions:
     basis: "casting_size_tolerance and us_size_to_bore for the ring; the other figures are our judgement; ask the workshop"
     agrees: []
     supersedes: []
+
+  quote_custom_piece_lines:
+    question: What goes into the price quote for a custom gold piece?
+    when: 'quoting a custom order: metal, casting loss, stones, making charge, labour, CAD and print fee, casting,
+      setting, findings'
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/weight.md#Estimate grams first
+    answer: Metal grams (from the model volume) x that day's rate for the karat, plus loss; stones; findings and consumables;
+      CAD and design; wax or resin print; casting; bench, setting and plating (the making charge); then margin and
+      tax. Ask each shop and supplier for their rate, never invent one. Date it and state how long it holds
+    short: Grams from volume x day's karat rate + loss; stones; findings/consumables; CAD; print; casting; bench,
+      setting, plating (making charge); margin, tax. Ask each rate, never invent. Date it, state validity.
+    grade: C
+    basis: https://startforge.app/blog/how-to-quote-custom-jewelry-commission opened (line items, live metal cost,
+      validity window); print fee and tax lines our judgement; ask the shop
+    agrees: []
+    supersedes: []
+
+  quote_margin_and_range:
+    question: What margin goes on a custom piece and is the quote given as one price or a range?
+    when: markup or profit on a quote before the piece is made; price estimate from a photo
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: 'agent/skills/weight.md#Targets: two weights for every piece'
+    answer: 'Margin is the shop''s choice: ask. One vendor page says many studios aim at 50-60 % gross on custom work
+      (price = cost / (1 - margin); a 2x markup is 50 %). From a photo give a range: grams plus or minus 5 to 10 %,
+      stones by grade, gold at the dated rate; fix the price after approval and weighing'
+    short: 'Margin: ask the shop. One vendor page: many studios 50-60 % gross (price = cost/(1 - margin); 2x markup
+      = 50 %). From photo quote range: grams ±5-10 %, stones by grade, dated gold rate; fix after approval and weighing.'
+    grade: C
+    basis: https://startforge.app/blog/how-to-quote-custom-jewelry-commission opened (a software vendor's figure,
+      not a survey); the 5 to 10 % is the weight_told_to_customer row; ask the shop
+    agrees: []
+    supersedes: []
+
+  weight_price_per_ring_size:
+    question: How much do grams and price change for each finger size up or down?
+    when: the customer changes finger size after the quote; grams per size
+    for:
+    - ring.signet
+    page: agent/skills/weight.md#Estimate grams first
+    answer: 'A plain even band''s metal goes with bore + thickness, so one US size (0.8128 mm) is about 0.8128 / (bore
+      + thickness): 4.6 % at US 5, 4.3 % at US 7, 3.8 % at US 10 with a 1.8 mm band. Only the band scales, not head
+      or stones; pave or eternity may change stone count. Re-run the model and measure its grams. So about 3.8 to
+      4.6 % per size; ask the workshop'
+    short: 'One US size on a plain band: about 3.8 to 4.6 % metal (0.8128 mm a size; 4.6 at US 5, 4.3 at US 7, 3.8
+      at US 10, 1.8 band). Band only, not head or stones; pave count may change. Re-run, measure; ask the workshop.'
+    grade: C
+    basis: our calculation from the us_size_to_bore row (11.63 + 0.8128 x US size); price follows only the metal part
+      and the stone count; measure the model
+    agrees: []
+    supersedes: []
+
+  ring_size_eu_french_iso:
+    question: What inside diameter is a European, EU, French or ISO 8653 ring size?
+    when: a ring size is given as a number such as 52, 54 or 60 (EU, French, ISO)
+    for:
+    - ring.signet
+    page: agent/skills/start.md
+    answer: 'The size is the inside circumference in mm: inside diameter = size / 3.1416. 50 = 15.92, 52 = 16.55,
+      54 = 17.19, 56 = 17.83, 58 = 18.46, 60 = 19.10. German and Russian sizes are the diameter itself. Wide bands:
+      see wide_band_size. Measure the bore on the STL'
+    short: 'Inside circumference mm; diameter = size/3.1416: 50 15.92, 52 16.55, 54 17.19, 56 17.83, 58 18.46, 60
+      19.10. German/Russian: diameter itself. wide_band_size; measure.'
+    grade: B
+    basis: https://3d.merkezatolye.com/en/guide/ring-size-chart opened (states ISO 8653:2016); ISO text itself not
+      opened; diameters are the division; no code holds it
+    agrees: []
+    supersedes: []
+
+  ring_size_turkish:
+    question: What inside diameter is a Turkish ring size (yüzük ölçüsü, yüzük numarası)?
+    when: a Turkish customer or jeweller gives a ring size such as 12, 14, 16 or 20 numara
+    for:
+    - ring.signet
+    - style.ottoman
+    page: agent/skills/start.md
+    answer: 'Turkish size = inside circumference in mm less 40, so diameter = (size + 40) / 3.1416: 10 = 15.92, 12
+      = 16.55, 14 = 17.19, 16 = 17.83, 18 = 18.46, 20 = 19.10, 24 = 20.37. Confirm it is a Turkish number, not US
+      or EU: ask; measure the bore. Sizes 10 to 24 are 15.92 to 20.37'
+    short: 'Turkish size = circumference less 40: diameter (size+40)/3.1416. 10 to 24 = 15.92 to 20.37: 12 = 16.55,
+      14 = 17.19, 16 = 17.83, 18 = 18.46, 20 = 19.10. Confirm not US or EU: ask; measure.'
+    grade: C
+    basis: https://3d.merkezatolye.com/en/guide/ring-size-chart opened (one Turkish workshop's chart); ask the customer
+    agrees: []
+    supersedes: []
+
+  ring_size_uk:
+    question: What inside diameter is a UK (British, Australian) letter ring size?
+    when: a ring size is given as a letter such as J, L, N or P
+    for:
+    - ring.signet
+    page: agent/skills/start.md
+    answer: 'Under the old BS 6820, C = 40.00 mm circumference and each letter adds 1.25 mm: J = 15.52 diameter, L
+      = 16.31, N = 17.11, P = 17.90, R = 18.70, T = 19.50, V = 20.29. The standard is withdrawn and charts differ
+      by up to about half a size: ask for the jeweller''s chart or a ring to measure. So J to V is 15.52 to 20.29'
+    short: 'Old BS 6820: C = 40.00 mm circumference, 1.25 mm per letter. Diameter J 15.52, L 16.31, N 17.11, P 17.90,
+      R 18.70, T 19.50, V 20.29. Withdrawn, charts differ about half size: ask chart or measure.'
+    grade: C
+    basis: https://pennyweightstudio.com/guides/ring-sizing opened; withdrawal and chart differences from search excerpts;
+      ask the customer or measure a ring
+    agrees: []
+    supersedes: []
+
+  ring_size_gulf_saudi:
+    question: What inside diameter is a Gulf, Saudi, Emirati or Kuwaiti ring size (maqas al-khatim)?
+    when: a Gulf customer or gold souk gives a ring size such as 12, 14 or 16
+    for:
+    - ring.signet
+    - style.gulf_bridal
+    page: agent/skills/gulf_work.md#2. The set
+    answer: 'Often the inside circumference in mm less 40: 12 = 16.55 diameter, 14 = 17.19, 16 = 17.83. No official
+      Gulf standard was found, and shops also quote EU (52, 54) or US numbers: ask which system, or measure the inside
+      diameter of a ring that fits that finger. So 12 to 16 is 16.55 to 17.83'
+    short: 'Often circumference less 40: 12 16.55, 14 17.19, 16 17.83 diameter. No official standard; EU (52, 54)
+      or US also quoted: ask system or measure fitting ring.'
+    grade: C
+    basis: https://kilogram.live/en/help/sizes (it says the rule is still being confirmed with sellers) and https://mqas.app/en/templates/womens-ring
+      opened; diameters are the division; ask the customer and measure
+    agrees: []
+    supersedes: []
+
+  ring_size_system_unnamed:
+    question: 'The customer gave a bare ring size number (14, 16, 7): which system is it?'
+    when: a ring size arrives with no country or system named
+    for:
+    - ring.signet
+    page: agent/skills/start.md
+    answer: 'Do not guess: 7 reads as US, 14 or 16 may be Turkish or Gulf (circumference less 40) or a German-style
+      diameter, 54 is EU. A wrong reading changes the bore by millimetres. Ask for the country and chart, or for the
+      inside diameter of a ring that fits; write the diameter in mm on the order'
+    short: 'Do not guess: 7 is likely US; 14 or 16 may be Turkish/Gulf (circumference less 40) or German diameter;
+      54 EU. Wrong system changes bore by mm. Ask country/chart or measure a fitting ring; order in mm.'
+    grade: C
+    basis: our safe side, from the charts cited in the ring_size rows; ask the customer and measure
+    agrees: []
+    supersedes: []

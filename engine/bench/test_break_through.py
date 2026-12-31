@@ -96,6 +96,23 @@ def test_a_small_window_and_a_nearly_shut_one_are_told_by_their_share():
     assert len(nearly) == 1 and "of the photo's" in nearly[0], nearly
 
 
+def test_painted_black_is_an_opening_and_a_black_reflection_is_metal_and_is_said():
+    """rg230's cut-out paints its openings pure black; ring008's polished rails mirror pure black, fading into the gold."""
+    painted = photo().convert('RGB')
+    ImageDraw.Draw(painted).ellipse([330, 250, 390, 310], fill=(0, 0, 0))
+    gone = break_through.check(piece(), painted)
+    assert len(gone['problems']) == 1 and 'the build does not' in gone['problems'][0] and not looks(gone), gone
+    assert not break_through.check(piece(drill(3, 1, 3)), painted)['problems']
+    mirror = photo().convert('RGB')
+    d = ImageDraw.Draw(mirror)
+    for k in range(20, -1, -1):                                    # gold to black over 20 px
+        d.ellipse([330 - k, 250 - k, 390 + k, 310 + k], fill=tuple(int(c * k / 20) for c in GOLD))
+    kept = break_through.check(piece(), mirror)
+    assert not kept['problems'] and len(looks(kept)) == 1 and '(360, 280) px' in looks(kept)[0], kept
+    drilled = break_through.check(piece(drill(3, 1, 3)), mirror)       # a hole there is still asked about
+    assert drilled['problems'] or any('The build sees through' in n for n in looks(drilled)), drilled
+
+
 def test_a_slot_narrower_than_casting_keeps_open_is_refused_by_that_name():
     """A 0.3 mm slot on the photo cannot be cast (0.4 mm, cast.hole.min_stuller): a build at 0.6 is still refused, and
     says why the photo's size is out of reach. A wide window that is merely too wide does not say it."""
