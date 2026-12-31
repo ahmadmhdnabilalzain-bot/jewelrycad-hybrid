@@ -34,8 +34,8 @@ def finer(c, step=STEP):
     return n
 
 
-def relief(c, skin, p, high, wide, reach=.6):
-    """Lines of places on the skin (a list), raised (+) or cut (-) by `high` mm at the middle, running out round over `wide` mm to each side: one value per place."""
+def relief(c, skin, p, high, wide, reach=.6, where=None):
+    """Lines of places on the skin (a list), raised (+) or cut (-) by `high` mm at the middle, running out round over `wide` mm to each side: one value per place. `where(places on the skin)`: how much is laid there, 0..1."""
     each = p, high, wide
     p, wide = np.vstack(p), np.concatenate(wide)
     cut = c.region(p.min(0) - reach - wide.max(), p.max(0) + reach + wide.max())[0]
@@ -64,6 +64,8 @@ def relief(c, skin, p, high, wide, reach=.6):
         far, i = cKDTree(p).query(foot[k], workers=-1)
         a = high[i] * np.cos(np.clip(far / wide[i], 0, 1) * np.pi / 2) ** 2
         most[k] = np.where(np.abs(a) > np.abs(most[k]), a, most[k])
+    if where is not None:
+        most *= where(foot)
     f[tuple(g.T)] -= (fade * clear * most).astype(np.float32)
 
 
@@ -117,8 +119,6 @@ def lines(c, sign):
     face = np.clip((-near - .02) / .3, 0, 1)
     face = np.where(top & (near < wide + .6) | ~top, np.where(top, face, 1), np.clip((near - wide - .6) / .5, 0, 1))
     on = on * face * np.clip((.2 - own) / .15, 0, 1)
-    ear = np.minimum(np.minimum(np.abs(p[..., 0]) - 8.5, 2.95 - np.abs(p[..., 1] + 2.35)), p[..., 2] + (3.4 if sign == '-' else 5.8))
-    on = on * np.clip(-ear / .3, 0, 1)                       # nor on the ear's front, though the horn runs close behind its bowl
     on = gaussian_filter1d(on, 5, axis=1)
     n = len(s)
     on *= np.interp(np.arange(n), [0, 1, n - 4, n - 1], [.8, 1, 1, .4])[:, None]
@@ -129,6 +129,12 @@ def lines(c, sign):
     return p, on, gaussian_filter1d(apart, 8, axis=1, mode='nearest')
 
 
+def off_ears(p):
+    """0 on the ears' fronts: the horns run so close behind that their grooves would come through the bowls as specks."""
+    back = np.where(p[:, 0] < 0, 4.6, 7.)
+    return np.clip(-np.minimum(np.minimum(np.abs(p[:, 0]) - 8.5, 2.95 - np.abs(p[:, 1] + 2.35)), p[:, 2] + back) / .3, 0, 1)
+
+
 def horn_ribs(c, coarse, skin):
     for sign in '+-':
         p, on, apart = lines(coarse, sign)
@@ -136,14 +142,14 @@ def horn_ribs(c, coarse, skin):
         for q, a, b in zip(p, on, apart):
             q, a, b, _ = dense(q, a, b)
             places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.47 * b, .2, .4))
-        relief(c, skin, places, high, wide)
+        relief(c, skin, places, high, wide, where=off_ears)
 
 
 # the ribs in the bowl of each ear, front photo, from the lower rim up under the roll
 EAR = {'-': [[(48, 816), (72, 810), (100, 800)], [(70, 837), (100, 827), (138, 795)], [(97, 849), (130, 833), (175, 797)], [(119, 862), (160, 844), (208, 800)], [(149, 868), (185, 848), (238, 805)],
-             [(179, 879), (215, 858), (268, 812)], [(208, 890), (245, 867), (292, 826)], [(252, 893), (280, 870), (303, 846)]],
+             [(179, 879), (215, 858), (268, 812)], [(208, 890), (245, 867), (292, 826)], [(258, 880), (279, 864), (297, 846)]],
        '+': [[(1314, 850), (1280, 838), (1245, 815)], [(1290, 868), (1258, 843), (1222, 806)], [(1264, 883), (1225, 846), (1190, 803)], [(1238, 890), (1198, 850), (1162, 803)], [(1212, 896), (1172, 858), (1138, 812)],
-             [(1184, 895), (1152, 865), (1120, 828)], [(1158, 888), (1140, 870), (1124, 848)]]}
+             [(1174, 888), (1148, 862), (1123, 832)]]}
 
 UNDER = .93
 
@@ -182,7 +188,7 @@ def ladder(c, coarse, skin):
 
 
 # the band of hair at the cobra's foot, front photo: short upright strokes, side by side. Our foot ends .4 mm lower than the photo's: the band lies as much lower, under it
-BAND, STROKE = [(574, 546), (600, 549), (680, 553), (750, 553), (790, 550)], [8, 8, 8, 8, 8]
+BAND, STROKE = [(574, 552), (600, 556), (680, 560), (750, 560), (790, 556)], [12, 12, 12, 12, 12]
 
 
 def hair_band(c, coarse, skin):
@@ -194,8 +200,8 @@ def hair_band(c, coarse, skin):
     places, high = [], []
     for k in np.interp((np.arange(many) + .5) / many * t[-1], t, e):
         q = form.at(coarse, 'F', np.stack([np.full(9, k), np.interp(k, x, y) + np.interp(k, x, STROKE) * np.linspace(1, -1, 9)], 1))[0]
-        q, h, far = dense(q, np.array([.1, .5, .8, 1, 1, 1, .8, .5, .1]))
-        places.append(q), high.append(-.13 * h)
+        q, h, far = dense(q, np.array([0, .35, .75, 1, 1, .9, .7, .4, 0]))
+        places.append(q), high.append(-.12 * h)
     print('hair band', round(t[-1], 2), 'mm,', many, 'strokes, the last', round(far[-1], 2), 'mm long')
     relief(c, skin, places, high, [np.full(len(q), .27) for q in places])
 
