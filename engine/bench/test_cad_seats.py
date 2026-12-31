@@ -9,6 +9,10 @@ from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
+import manifold3d as m3d  # noqa: E402
+import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
+
 import design_spec  # noqa: E402
 import seats  # noqa: E402
 from bench import checklist, claws, stone_plan  # noqa: E402
@@ -75,6 +79,55 @@ def test_a_line_bracelet_opens_for_the_setter():
 
 def test_a_station_bracelet_opens_for_the_setter():
     check('glbr0020')
+
+
+def whole(as_set, metal, stones) -> float:
+    """What check_as_set measured before it went body by body: both pieces subtracted in one go."""
+    zones = []
+    for s in stones:
+        near = m3d.CrossSection([claws._outline(s).tolist()]).offset(
+            max(claws.REACH_MM, claws.REACH_D * min(s.dims)) + 0.1, m3d.JoinType.Round, 2.0, 96)
+        zones.append(claws._prism(near, -0.05, 2 * float(min(s.dims))).transform(claws._placement(s)))
+    return (((as_set - metal) + (metal - as_set)) - m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)).volume()
+
+
+def test_the_drawn_look_is_compared_with_every_body_of_the_casting():
+    """One basket beside a hollow box: the true pair passes, each planted difference is refused, as the old way did."""
+    b = seat.basket('princess', 5.0, 5.0)
+    mesh, solid = seats.manifold_to_trimesh, seats.trimesh_to_manifold
+    drawn = solid(mesh(b.metal))
+    cast = solid(claws.open_claws(mesh(b.metal), [b.stone])[0])
+    cube = lambda edge, x: m3d.Manifold.cube([edge] * 3, True).translate([x, 0, 0])
+    box, core, far = cube(4, 30), cube(2, 30), cube(0.6, 60)
+    low = np.array(cast.bounding_box())
+    bite = m3d.Manifold.cube([20, 20, 0.4], True).translate([*(low[:2] + low[3:5]) / 2, low[2]])
+    pairs = {                                      # as_set, metal, a true pair
+        'one body': (drawn, cast, True),
+        'a hollow link': (drawn + (box - core), cast + (box - core), True),
+        'a loose body in the hollow': (drawn + (box - core) + cube(1, 30), cast + (box - core) + cube(1, 30), True),
+        'cavity filled in the metal': (drawn + (box - core), cast + box, False),
+        'cavity missing in the look': (drawn + box, cast + (box - core), False),
+        'metal cut off': (drawn, cast - bite, False),
+        'metal only in the look': (drawn + bite, cast, False),
+        'moved 0.05 mm': (drawn.translate([0, 0.05, 0]), cast, False),
+        'a link lost': (drawn + box, cast, False),
+        'a body far off': (drawn, cast + far, False),
+        'a body far off in the look': (drawn + far, cast, False),
+        'ten small bodies, each under the limit': (drawn, m3d.Manifold.batch_boolean(
+            [cast, *(cube(0.25, 60 + i) for i in range(10))], m3d.OpType.Add), False)}
+    for name, (look, metal, true) in pairs.items():
+        assert (whole(look, metal, [b.stone]) <= claws.ELSEWHERE_MM3) == true, f'the old way: {name}'
+        assert passes(mesh(look), mesh(metal), [b.stone]) == true, name
+    none = trimesh.Trimesh()
+    assert not passes(mesh(drawn), none, [b.stone]) and not passes(none, mesh(cast), [b.stone]), 'an empty set'
+
+
+def passes(look, metal, stones) -> bool:
+    try:
+        claws.check_as_set(look, metal, stones)
+    except claws.ClawError:
+        return False
+    return True
 
 
 if __name__ == '__main__':

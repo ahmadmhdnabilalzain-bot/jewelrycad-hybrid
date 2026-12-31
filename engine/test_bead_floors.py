@@ -1,12 +1,21 @@
 """Bead floors the pool states, held by the setting library.  python engine/test_bead_floors.py"""
+import inspect
+import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace as NS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
+import trimesh
 
 import channel_band
+import complex_seats
+import escalate
 import seats as S
+import surface_pave as sp
+import synth
+from cad import heads
 
 
 def patch() -> S.SurfacePatch:
@@ -15,10 +24,10 @@ def patch() -> S.SurfacePatch:
 
 def test_pave_beads_hold_the_karat_floor():
     for karat, floor in ((21, .50), (22, .55)):
-        made = S.pave_field(patch(), 1.1, karat=karat)
+        made = S.pave_field(patch(), 1.0, karat=karat)
         assert made.meta['bead_d'] >= floor, (karat, made.meta['bead_d'])
         try:
-            S.pave_field(patch(), 1.1, karat=karat, bead_d=floor - .03)
+            S.pave_field(patch(), 1.0, karat=karat, bead_d=floor - .03)
             raise AssertionError(f'a bead under {floor} was made in {karat}k')
         except ValueError as e:
             assert f'{karat}k' in str(e), e
@@ -28,6 +37,72 @@ def test_pave_beads_hold_the_karat_floor():
         raise AssertionError('22k micro pave was made')
     except ValueError as e:
         assert '22k' in str(e), e
+
+
+def _cap():
+    """A shallow dome, its top paved."""
+    tm = trimesh.creation.icosphere(subdivisions=5, radius=6.0)
+    return sp.SurfaceRegion(tm, lambda p: p[:, 2] > 5.0, 1.2)
+
+
+def test_surface_pave_holds_the_karat_floor():
+    """The job's pave on a sculpted skin took no karat: a 22k order got 0.40 beads where the floor is 0.55."""
+    st = sp.surface_pave(_cap(), 1.0, skin=0.8, karat=22)
+    assert st.stones and st.meta['bead_d'] >= .55, st.meta['bead_d']
+    assert sp.surface_pave(_cap(), 1.0, skin=0.8).meta['bead_d'] == .4            # 18k as before
+
+
+def test_the_drawn_pave_heads_hold_the_karat_floor():
+    assert heads.pave_field(3.0, 4.0, 1.0, karat=22).meta['bead_d'] >= .55
+    assert heads.pave_band(17.0, 1.8, 3.5, 60, 1.0, karat=22).meta['bead_d'] >= .55
+
+
+def test_the_job_and_the_escalation_hand_the_orders_karat_to_the_pave():
+    seen = {}
+
+    def stop(*a, **k):
+        seen.update(k)
+        raise _Seen
+
+    was = sp.surface_pave
+    sp.surface_pave = stop
+    try:
+        det = NS(fields=[NS(area_mm2=40.0, face_mask=np.ones(12, bool))])
+        regions = NS(get=lambda *a: None)
+        mesh = trimesh.creation.box([2, 2, 2])
+        for call in (lambda: complex_seats.pave_settings(mesh, det, {'fields': [0], 'width_mm': 1.1}, 'cz', 22,
+                                                         regions=regions),):
+            try:
+                call()
+            except _Seen:
+                pass
+    finally:
+        sp.surface_pave = was
+    assert seen.get('karat') == 22, seen
+    assert 'karat' in inspect.signature(escalate.rebuild_pave).parameters
+    assert re.search(r'rebuild_pave\([^)]*karat', inspect.getsource(escalate.step_regions))
+    assert 'karat=karat' in inspect.getsource(escalate.rebuild_pave)
+
+
+def test_the_job_skips_22k_micro_pave_by_name_instead_of_breaking():
+    det = NS(fields=[NS(area_mm2=40.0, face_mask=np.ones(12, bool))])
+    said = []
+    out, _ = complex_seats.pave_settings(trimesh.creation.box([2, 2, 2]), det, {'fields': [0], 'width_mm': 0.9}, 'cz', 22,
+                                         regions=NS(get=lambda *a: None), skipped=said)
+    assert not out and said and '22k' in said[0]['reason'], said
+
+
+def test_synth_draws_no_22k_micro_pave_and_passes_its_karat():
+    for seed in range(400):
+        p = synth.sample_params({'seed': seed, 'piece': 'piece.pendant', 'head': 'head.signet', 'shank': None,
+                                 'pave': 'pave.flat', 'ornament': None, 'finding': None, 'defect': None})
+        assert p['karat'] != 22 or p['pave']['stone_d'] >= 1.0, (seed, p['pave'])
+    assert "karat=self.p.get('karat', 18)" in inspect.getsource(synth.Builder.pave_flat).replace('"', "'")
+    assert "karat=self.p.get('karat', 18)" in inspect.getsource(synth.Builder.pave_cyl).replace('"', "'")
+
+
+class _Seen(Exception):
+    pass
 
 
 def test_milgrain_beads_are_at_least_as_large_as_stuller_draws_them():
