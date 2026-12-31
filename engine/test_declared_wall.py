@@ -93,6 +93,18 @@ def test_a_solid_band_and_its_edges_are_no_wall():
     assert got.status == F.PASS, got.reason
 
 
+def test_a_thin_place_in_a_wide_declared_hollow_is_refused_by_the_patch():
+    """A 1.2 mm place of 0.3 under a declared 0.7 is under 1% of a wide band: `wall.declared`'s figure does not see
+    it, `wall.hollow` refuses it by the patch."""
+    hole = m3d.Manifold.cylinder(3.0, .5, .5, 48).rotate((-90, 0, 0)).translate((0, 14.0 / 2 - 2, ID / 2 + 1.2))
+    full = tube(ID / 2, ID / 2 + DEEP, 14.0) - tube(ID / 2 + .7, ID / 2 + DEEP - .8, 14.0 - 1.6) - hole
+    pocket = m3d.Manifold.cube((1.2, 1.2, .6), True).translate((0, 0, -(ID / 2 + .6))) - tube(.1, ID / 2 + .3, 14.0)
+    for man, status in ((full, F.PASS), (full - pocket, F.FAIL)):
+        metal = seats.manifold_to_trimesh(man)
+        got = F.check_hollow_walls(metal, F._surface(metal), F.Expected('ring', 1, ID, wall_mm=.7), None)
+        assert got.status == status, (got.status, got.reason)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

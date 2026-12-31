@@ -67,6 +67,7 @@ SEAM_MM = 0.015             # two surfaces closer than the finest laser spot's r
 WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
 WALL_SLOPE = 0.23           # or the two faces are this near parallel (13 degrees)
 WALL_NEAR = 0.1
+TAPER_DEG, TAPER_LONG_MM = 25.0, 0.2       # thin_tapers: our judgement, no source
 WALL_REACH, WALL_SPACING = 0.2, 0.025      # thin_walls' own samples: how far round a thin place, how close
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
@@ -1276,6 +1277,14 @@ def _even_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
 
 
 def _facing_walls(bodies, F, limit, min_area):
+    """[(samples of F, mm)]: `_face_patches` whose two faces are within WALL_SLOPE of parallel: a wall."""
+    return [(p['idx'], p['mm']) for p in _face_patches(bodies, F, limit, min_area, 0.0, np.degrees(np.arctan(WALL_SLOPE)))]
+
+
+def _face_patches(bodies, F, limit, min_area, from_deg, to_deg):
+    """Patches under `limit` whose face and the face behind meet at from_deg to to_deg (to_deg at most 25: `through`),
+    measured on samples of their own, WALL_SPACING apart: {idx: the samples of F there, at, mm: typical thickness,
+    deg: typical angle, long: longest extent}."""
     """[(samples of F, mm)]: places where the metal is a wall under `limit` over at least `min_area`. A wall: the face
     behind is turned no further than WALL_SLOPE out of parallel, read off the two faces themselves. A knife edge or a
     pointed tip meets its other face at more, and is graded as a tip here (a long sharp edge is final_check's
@@ -1312,7 +1321,8 @@ def _facing_walls(bodies, F, limit, min_area):
     P, N, L = np.concatenate(P), np.concatenate(N), np.concatenate(L)
     facing = np.zeros(len(P))
     t = through(bodies, {'P': P, 'N': N, 'L': L}, limit + 0.05, facing=facing)
-    sel = np.flatnonzero((t < limit) & (t >= SEAM_MM) & (facing <= -np.cos(np.arctan(WALL_SLOPE))))
+    angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
+    sel = np.flatnonzero((t < limit) & (t >= SEAM_MM) & (angle >= from_deg) & (angle <= to_deg))
     if not len(sel):
         return []
     pairs = cKDTree(P[sel]).query_pairs(2.5 * np.sqrt(each), output_type='ndarray')
@@ -1324,7 +1334,10 @@ def _facing_walls(bodies, F, limit, min_area):
     out = []
     for c in np.flatnonzero(area >= min_area):
         patch = sel[label == c]
-        out.append((np.unique(F['tree'].query(P[patch], workers=-1)[1]), float(np.median(t[patch]))))
+        u = P[patch] - P[patch].mean(0)
+        along = np.linalg.svd(u, full_matrices=False)[2][0]
+        out.append({'idx': np.unique(F['tree'].query(P[patch], workers=-1)[1]), 'at': P[patch].mean(0),
+                    'mm': float(np.median(t[patch])), 'deg': float(np.median(angle[patch])), 'long': float(np.ptp(u @ along))})
     return out
 
 
@@ -1336,6 +1349,21 @@ def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
     found = _even_walls(bodies, F, limit, min_area)
     seen = set(np.concatenate([sel for sel, _ in found]).tolist()) if found else set()
     return found + [(sel, mm) for sel, mm in _facing_walls(bodies, F, limit, min_area) if seen.isdisjoint(sel.tolist())]
+
+
+def thin_tapers(tris):
+    """[{at, mm, deg, long}], thinnest first: edges tapering between a wall's angle and TAPER_DEG that run under
+    THIN_WALL_MM for more than TAPER_LONG_MM. Told, never refused. THIN_WALL_MM for a taper and TAPER_DEG are our
+    judgement, no source (knowledge/open_questions.yaml: the thinnest tapered edge that fills)."""
+    prep, bodies, _ = _read_solid(np.asarray(tris), 1.0, None, False, False)
+    if not prep['ok']:
+        return []
+    F = thickness_field(bodies)
+    walls = thin_walls(bodies, F)
+    refused = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    found = _face_patches(bodies, F, THIN_WALL_MM, THIN_WALL_MM2, np.degrees(np.arctan(WALL_SLOPE)), TAPER_DEG)
+    return sorted(({k: p[k] for k in ('at', 'mm', 'deg', 'long')} for p in found
+                   if p['long'] > TAPER_LONG_MM and refused.isdisjoint(p['idx'].tolist())), key=lambda p: p['mm'])
 
 
 def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
