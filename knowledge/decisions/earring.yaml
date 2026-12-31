@@ -318,9 +318,9 @@ decisions:
     when: a half drilled pearl on a stud or drop
     for: [earring]
     page: 'engine/bench/pearls.py'
-    answer: "Half drilled to about 0.6 to 0.7 of its length (engine 0.65) on a 1.0 mm peg with 0.03 play for glue; a cup about half the pearl across with 0.6 wall under it, curved to the pearl; at least 0.8 pearl round the hole. Peg and cup are cast; the pearl goes on after all heat and polishing; ask the caster"
+    answer: "Half drilled to about 0.6 to 0.7 of its length (engine 0.65) on a 1.0 mm peg with 0.03 play for glue; a cup about half the pearl across with 0.6 wall under it, curved to the pearl; at least 0.8 pearl round the hole. Peg and cup are cast; the pearl goes on after all heat and polishing; ask the caster. Glue with slow two part epoxy, not 5 minute"
     grade: C
-    basis: bench.pearls; cup range is a retail figure (3 to 8 mm), not a standard
+    basis: "bench.pearls; cup range is a retail figure (3 to 8 mm), not a standard; Orchid thread 53806 on pearl pegs (forum, opened: two part epoxy, the quick set kind degrades within a couple of years)"
     agrees:
       - {at: 'bench.pearls:PEG_MM', value: 1.0}
       - {at: 'bench.pearls:CUP_WALL', value: 0.6}

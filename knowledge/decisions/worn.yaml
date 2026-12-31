@@ -612,9 +612,9 @@ decisions:
     when: a box clasp tongue that no longer clicks
     for: [bracelet, necklace]
     page: agent/skills/clasps.md
-    answer: Make the tongue from hard drawn or work hardened sheet, not soft cast metal; never anneal it in soldering (keep heat off, lever it open slightly to re-tension); a cast tongue needs a hardenable alloy and the caster age hardens it; ask the jeweller
+    answer: "Make the tongue from work hardened sheet, never soft cast metal, and keep solder heat off it: heat takes the spring, and quenching does not give it back. Air cool after soldering; in 18k, nickel white gold springs better than yellow or palladium white. Ask the jeweller"
     grade: C
-    basis: box_clasp rows and Ganoksin rehardening clasp tongue (read as excerpt); our judgement
+    basis: "Orchid thread 9547, rehardening a clasp tongue (forum, opened: keep heat off, air cool, 18k nickel white for the tongue); no code holds it"
     agrees: []
     supersedes: []
 

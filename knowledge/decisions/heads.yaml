@@ -458,7 +458,7 @@ decisions:
     page: agent/skills/settings_rare.md
     answer: 'A hidden half bezel or two claws plus a bridge under the stone inside the ends: the ends look open, the metal carries the stone; a true tension setting needs hardened alloy, a stone of Mohs 9 or more and the engine refuses it in 21k and 22k; ask the setter'
     grade: C
-    basis: engine seats.tension_head rule and our judgement; ask the setter
+    basis: "engine seats.tension_head rule; Orchid thread 43629 (forum, opened: true tension rings need heat treatable alloys, hardened before setting, standard alloys are not suitable); the hidden bezel look is our judgement"
     agrees: []
     supersedes: []
 

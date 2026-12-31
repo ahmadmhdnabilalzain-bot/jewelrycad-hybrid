@@ -22,11 +22,14 @@
 - Search still misses some of the own 70 though a row exists (tension look, bypass, customer stone, ring inscription
   height, lead time, hoop turning).
 
+## Page length (lead's decision: PAGE_WORDS stays)
+- Rarely needed rows of the casting, bracelet, Turkish, Islamic and pendant maps are search only; no page cuts an
+  answer under 48 words. tools/test_knowledge_maps.py checks a cut answer keeps the numbers and not/never/no of
+  its first sentence, so write the number or the choice first, in a short sentence.
+
 ## Traps
-- Many new rows on a map push a reading page over know.PAGE_WORDS and cut every answer. Most new rows are therefore
-  unmapped (search only). link_bracelet, gulf and islamic pages were already over and are cut a little harder.
+- Many new rows on a map push a reading page over know.PAGE_WORDS and cut every answer.
 - New rows move search ranking: engine/test_know.py and test_know_design.py caught four lost pages. Run them.
 
 ## Next
-- Proposal: raise know.PAGE_WORDS (not changed here), then map the search-only rows.
 - Get sources for the judgement rows; ask a caster and a setter the open questions marked breaks or stone lost.

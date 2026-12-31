@@ -349,9 +349,9 @@ decisions:
     when: a pearl ring, a half drilled pearl on a peg, a cup under a pearl
     for: [stones, ring]
     page: agent/skills/stones.md
-    answer: 'Half drilled pearl on a peg in a cup: the cup covers about 1/3 of the pearl height, peg to 2/3 of the drill depth, glued, a shallow thread or barb on the peg; keep the pearl below the face of the knuckle. Peg length and diameter from the pearl drill: ask the pearl supplier'
+    answer: "Half drilled pearl on a peg in a cup: the cup covers about 1/3 of the pearl height, peg to 2/3 of the drill depth, glued, a shallow thread or barb on the peg; keep the pearl below the face of the knuckle. Peg length and diameter from the pearl drill: ask the pearl supplier. Glue with slow two part epoxy, not 5 minute"
     grade: C
-    basis: our judgement, the glue on a peg is standard bench practice; ask the pearl supplier
+    basis: "our judgement, the glue on a peg is standard bench practice; ask the pearl supplier; Orchid thread 53806 on pearl pegs (forum, opened: two part epoxy, the quick set kind degrades within a couple of years)"
     agrees: []
     supersedes: []
 
