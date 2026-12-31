@@ -1,0 +1,88 @@
+kind	id	question
+solitaire	S01	culet clearance above the finger on a solitaire
+solitaire	S02	shank taper under the head of a solitaire
+solitaire	S03	claw angle on a solitaire head
+solitaire	S04	solitaire head height above the finger
+solitaire	S05	V claw thickness for a princess stone
+solitaire	S07	gap under a solitaire head for a wedding band
+solitaire	S08	claw tip diameter for a 0.3 ct round
+solitaire	S09	cathedral shoulder height up the head
+solitaire	S10	heavy solitaire ring spinning, shank bottom width
+pave_eternity	P01	largest pave stone for a 2 mm band
+pave_eternity	P02	gap between stones in an eternity ring
+pave_eternity	P03	half eternity pave coverage and resizing
+pave_eternity	P04	U cut pave depth and width
+pave_eternity	P05	number of stones in a full eternity ring by size
+pave_eternity	P06	three row pave row offset and spacing
+pave_eternity	P07	shared claw diameter for eternity ring
+pave_eternity	P08	minimum band thickness under pave
+pave_eternity	P09	graduated pave stone size step
+pave_eternity	P10	end of a pave row on a shoulder
+bezel_signet	B01	bezel height above the girdle of a cabochon
+bezel_signet	B02	bezel outside taper angle
+bezel_signet	B03	half bezel opening width
+bezel_signet	B04	cabochon bezel seat ledge width, open back
+bezel_signet	B05	signet table thickness for engraving
+bezel_signet	B06	signet hollow back wall thickness
+bezel_signet	B08	domed signet table crown height
+bezel_signet	B09	border width around signet intaglio
+bezel_signet	B10	flush setting band thickness and table depth
+openwork_scroll	O01	minimum scroll arm thickness in openwork
+openwork_scroll	O02	contact between touching scrolls
+openwork_scroll	O03	scroll taper width ratio
+openwork_scroll	O04	edge rail width of an openwork band
+openwork_scroll	O05	smallest pierced hole that casts
+openwork_scroll	O06	filigree wire gauge frame and fill
+openwork_scroll	O07	bevel on openwork walls, azure back
+openwork_scroll	O08	openwork dome snagging clothing
+openwork_scroll	O09	maximum open area of openwork bangle
+openwork_scroll	O10	milgrain bead diameter and spacing
+sculpted_head	H01	carving depth on an animal head ring
+sculpted_head	H03	minimum thickness of ear or horn tip
+sculpted_head	H04	maximum height of ring head above finger
+sculpted_head	H05	fur texture groove depth and width
+sculpted_head	H06	serpent ring body diameter taper
+sculpted_head	H07	setting small stone eyes in a figure
+sculpted_head	H08	figural ring shoulders into the band
+sculpted_head	H09	relief exaggeration on a small face
+sculpted_head	H10	maximum width of a ring head across the finger
+pendant	N02	solitaire pendant total drop height
+pendant	N03	disc pendant thickness
+pendant	N04	bail inner size for the chain clasp
+pendant	N05	pendant weight limit on a fine chain
+pendant	N06	back of a pave pendant
+pendant	N07	jump ring wire and diameter for a drop pendant
+pendant	N08	locket depth for two photos
+pendant	N09	enamel cell depth and wall height
+pendant	N10	cross pendant proportions
+earring	E01	earring post diameter and length
+earring	E02	notch position on an earring post
+earring	E04	huggie hoop tube section and hinge position
+earring	E05	post position on a large stud
+earring	E06	hoop earring wire thickness for 30 mm
+earring	E07	chandelier earring tier joints
+earring	E08	stud basket height
+earring	E09	mirrored pair of earrings
+earring	E10	lever back length and hinge
+necklace_chain	C01	curb chain wire gauge for a pendant
+necklace_chain	C02	graduated collar link sizes
+necklace_chain	C03	necklace lengths choker princess matinee
+necklace_chain	C04	gap between necklace links to lie flat
+necklace_chain	C05	lobster clasp size for chain width
+necklace_chain	C06	curve of a rigid necklace front
+necklace_chain	C07	tennis necklace link length and play
+necklace_chain	C08	where the chain attaches on a wide necklace centre
+necklace_chain	C09	jump ring gap clearance cast links
+necklace_chain	C10	weight of a cable chain per length
+bracelet_bangle	G01	oval bangle inside dimensions
+bracelet_bangle	G05	clearance between hinge knuckles
+bracelet_bangle	G06	cuff opening gap
+bracelet_bangle	G07	link bracelet joint flexibility degrees
+bracelet_bangle	G08	keeping the clasp from sliding under the wrist
+casting_finishing	F04	thick to thin section ratio porosity
+casting_finishing	F05	inside corner radius for polishing
+casting_finishing	F06	two tone ring finishing before assembly
+casting_finishing	F07	rhodium plating thickness
+casting_finishing	F08	ring inside finish and comfort fit dome depth
+casting_finishing	F09	hallmark flat size and depth
+casting_finishing	F10	resin print layer height and orientation for rings
