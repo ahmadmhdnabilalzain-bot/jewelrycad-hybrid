@@ -10,6 +10,7 @@ import numpy as np
 import trimesh
 from matplotlib.path import Path as Outline
 from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import map_coordinates
 
 import seats
 from bench import forms
@@ -35,6 +36,8 @@ STRIPES, STRIPE_W = 20, .31                         # as in the photo the blue i
 BORE_R, BORE_DEPTH = PERCH_R - .58, .45             # the open end: a wide mouth, rim 0.5 or more after rounding
 END_ROUND = .8, .3                                  # the left end's long point is blunt in the photo
 CELL_STOPS = .4, .5                               # stripe cells end this far inside the left and right end faces
+TAIL_CLEAR, TOE_CLEAR = .24, .04                    # and this far (with 0.06 more) before the tail and the toes
+SHORTEST_CELL = .6                                  # mm; a shorter one is left gold
 HATCH_PITCH, HATCH_W, HATCH_DEPTH = .45, .2, .15
 
 # ---- legs: (u, v, z, radius mm); toes: (u, v) lying over the perch's front, the last point the claw's tip
@@ -127,6 +130,16 @@ def toe_wires(grow: float = 0.0) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean([*(seats.trimesh_to_manifold(w) for w in wires), *joints], m3d.OpType.Add)
 
 
+def toes_field(g: Grid) -> np.ndarray:
+    """The toes and claws as a distance, knuckles included: what the enamel cells keep clear of."""
+    lines = []
+    for points in FRONT_TOES:
+        (toe, d), claw = toe_lines(points)
+        lines += [(toe, [max(q, 2 * KNUCKLES.get(k, 0)) for k, q in enumerate(d)]), claw]
+    lines += [hind_line(*at) for at in HIND_TOES]
+    return np.minimum.reduce([g.field(Limb(p, np.array(d) / 2, side=(1, 0, 0))) for p, d in lines])
+
+
 def leg(points) -> Limb:
     return Limb([mm(u, v, z) for u, v, z, _ in points], [r for *_, r in points])
 
@@ -171,7 +184,8 @@ class Grid:
 
 
 def perch_fields(g: Grid):
-    """(solid rod with its two oblique ends, the raw round rod, stripe distance, where the ends stop the cells)."""
+    """(solid rod with its two oblique ends, the raw round rod, stripe distance, where the ends stop the cells,
+    a reader that gives a field's least value on the skin across the whole stripe over each point)."""
     rod = perch_line()
     raw = g.field(rod, pad=.6)
     planes = [((g.points - mm(*px, z=PERCH_Z)) @ unit(n).astype(np.float32)) for px, n in (LEFT_END, RIGHT_END)]
@@ -187,7 +201,18 @@ def perch_fields(g: Grid):
     pitch = 2 * np.pi / STRIPES
     stripe = g.empty()
     stripe[near] = (np.abs((angle + pitch / 2) % pitch - pitch / 2) * PERCH_R) - STRIPE_W / 2
-    return body, raw, stripe, np.maximum(*(plane + stop for plane, stop in zip(planes, CELL_STOPS)))
+    middle, c = np.round(angle / pitch) * pitch, line['c'][i]
+
+    def least(field) -> np.ndarray:
+        """A cell then ends square across its stripe and through its whole depth: no slivers, no pocket under a toe."""
+        out = np.full(len(p), 2.0)
+        for a in np.linspace(-.5, .5, 5) * STRIPE_W / PERCH_R:
+            at = c + PERCH_R * (np.cos(middle + a)[:, None] * line['side'][i] + np.sin(middle + a)[:, None] * line['across'][i])
+            out = np.minimum(out, map_coordinates(field, ((at - g.lo) / g.step).T, order=1, mode='nearest'))
+        full = g.empty()
+        full[near] = out
+        return full
+    return body, raw, stripe, np.maximum(*(plane + stop for plane, stop in zip(planes, CELL_STOPS))), least
 
 
 def bore() -> m3d.Manifold:
@@ -275,10 +300,11 @@ def cell(skin_d, stripe, keep_clear, top):
     return np.maximum.reduce([skin_d - top, -skin_d - CELL_DEPTH, stripe, .06 - keep_clear])
 
 
-def cells_mesh(g: Grid, field, clear: m3d.Manifold) -> trimesh.Trimesh:
+def cells_mesh(g: Grid, field, clear: m3d.Manifold, least: float = .02) -> trimesh.Trimesh:
+    """The cells of a field, one body each, without those under `least` mm3."""
     pad = np.pad(field, 1, constant_values=1.0)
     whole = seats.trimesh_to_manifold(skin(pad, g.lo - g.step, g.step)) - clear
-    keep = [seats.manifold_to_trimesh(b) for b in whole.decompose() if b.volume() > .02]
+    keep = [seats.manifold_to_trimesh(b) for b in whole.decompose() if b.volume() > least]
     if not keep:
         raise ValueError('perch: an enamel cell field leaves no cell')
     return trimesh.util.concatenate(keep)
@@ -333,7 +359,7 @@ def light_bore() -> m3d.Manifold:
 
 def build() -> frame.Parts:
     g = Grid(mm(488, 1875, -2.45), mm(1058, 1435, 3.8))
-    rod, raw, stripe, cell_ends = perch_fields(g)
+    rod, raw, stripe, cell_ends, least = perch_fields(g)
     legs, eye = legs_field(g), eye_field(g)
     slab, flat = tail_fields(g)
 
@@ -345,12 +371,14 @@ def build() -> frame.Parts:
     parts.metal = [one_body(seats.manifold_to_trimesh(cast))]
 
     clear = toe_wires(grow=.08)
-    others = np.minimum.reduce([legs, eye, slab])
+    others = least(np.minimum.reduce([legs, eye, slab - TAIL_CLEAR, toes_field(g) - TOE_CLEAR]))
     along = np.maximum(cell_ends, stripe)
     perch_cut = cell(raw, along, others, .12)
     perch_fill = cell(raw, along, others, -FILL_UNDER)
-    parts.cuts.append(cells_mesh(g, perch_cut, clear))
-    parts.fills.append(('enamel_blue', cells_mesh(g, perch_fill, clear)))
+    cells = cells_mesh(g, perch_cut, clear, SHORTEST_CELL * STRIPE_W * (CELL_DEPTH + .12))
+    parts.cuts.append(cells)
+    blue = seats.trimesh_to_manifold(cells_mesh(g, perch_fill, clear)) ^ seats.trimesh_to_manifold(cells)
+    parts.fills.append(('enamel_blue', seats.manifold_to_trimesh(blue)))
 
     covered = np.minimum.reduce([mount_shadow(g) - .28, near_tail(g, legs) - .15,
                                  near_tail(g, rod) - .15, near_tail(g, eye) - .15])

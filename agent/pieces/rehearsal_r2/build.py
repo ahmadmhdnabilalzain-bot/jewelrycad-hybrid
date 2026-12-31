@@ -58,6 +58,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     fills = [*enamel, *low.fills, *top.fills, *eyes.fills, *body.pearls(bird, eyes.cuts)]
     castings = [bird, cartouche, *eyes.metal]
     order = checklist.Order('pendant', '18k', 'yellow', bodies=len(castings), design='rehearsal_r2',
+                            wall_mm=body.LIGHT_WALL if light else None,
+                            hollow='neck and thighs behind the big pearl, and the perch a tube' if light else None,
                             bail=checklist.Bail(tuple(float(q) for q in frame.mm(*hanging.LOOP_C)), 'Z', CHAIN_MM))
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=cam, photo_stones=[],
                  findings=(*top.findings, *low.findings), fills=tuple(fills),

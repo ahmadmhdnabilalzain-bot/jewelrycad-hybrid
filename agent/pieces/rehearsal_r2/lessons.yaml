@@ -19,3 +19,24 @@
   proof: least gap 0.02 mm at the cast rings, 0.07 at the jump rings, 0.03 between links
   element: chain.rolo
   piece: rehearsal_r2
+- what: a chain hung through a feather that grew inside its ring
+  seen: 0.135 mm3 of the last link stood in the casting; only a check of the bought parts found it
+  cause: feathers were raised over the ring's opening after the ring was placed
+  cure: the last links, grown by 0.1 mm, are kept free of feathers and cut from the bird
+  proof: test_bought_parts.py, least gap 0.019 mm over 8 parts, and a chain pushed in is found
+  element: chain.rolo
+  piece: rehearsal_r2
+- what: a round bore with a ribbed floor came out in steps of 24 degrees
+  seen: the detail gate said 14.4 degrees for the whole bird, and the feathers were blamed first
+  cause: thin ribs were cut on the grid of the clay
+  cure: the bore and its ribs are exact solids, taken away after the clay is a mesh
+  proof: the perch turns 2.6 degrees
+  element: hollow perch
+  piece: rehearsal_r2
+- what: the light version's pearl had only its peg to rest on, beside a lip of 0.14 mm
+  seen: sections beside the big pearl; the quick check named the lip, nobody named the missing shelf
+  cause: the hollow took everything behind the skin, up to the bed
+  cure: a wall of 0.4 mm stays round the bed and curves in under the pearl
+  proof: the pearl pushed back 0.15 mm meets the shelf; before it met nothing
+  element: baroque pearl on a peg
+  piece: rehearsal_r2

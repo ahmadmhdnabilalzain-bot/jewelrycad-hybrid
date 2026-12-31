@@ -23,3 +23,5 @@ STATE_PLACEHOLDER
 18. A slit of no width from two coincident faces shows only as "machines: detail 0.00 mm", without a cause. Moved the face.
 19. A word outside the vocabulary in `reading.yaml` is refused only as a late note in the sign-off, after all the minutes.
 20. A thin post where three enamel cells meet is found only by the full thickness check; no quick reading for the cell cutter.
+21. Until tonight's `thin_walls` nothing named a closed enamel pocket: three stripes of the perch ran on inside the metal behind the tail, under 0.07 mm of gold, in every parrot signed before. `voids` does not call them, they open at the side. Which refusal a run gives also depends on the samples: the same wall was refused at 13.96 g not at all, at 14.12 g once.
+22. A light version's bought pearl can lose its seat (only the peg left) and no check says so.

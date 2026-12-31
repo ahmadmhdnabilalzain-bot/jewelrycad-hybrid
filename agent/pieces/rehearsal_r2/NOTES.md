@@ -1,62 +1,40 @@
-# rehearsal_r2: a parrot pendant, 73 mm, 18k yellow
+# rehearsal_r2: a parrot pendant of two baroque pearls, 73 mm, 18k yellow
 
-**Not finished: known fault.** The gold mount cuts two chips of 0.35 mm3 each off a bought pearl (`pearls()` in
-`body.py` keeps the largest body and drops them). A bought pearl cannot be cut: whoever reshapes this piece must
-move the mount or seat the pearl, then sign it again. Do not count it as finished until then.
-
-Status, round two (23 Dec 2026): **standard version castable, 3 of 3 readers "same piece"**; lightweight not delivered.
 Photo: the Met, CC0, https://images.metmuseum.org/CRDImages/es/original/DP-35997-001.jpg
+Sign both weights: `.venv/bin/python tools/sign_record.py sign rehearsal_r2=<photo>`. Bought parts against the casting:
+`PYTHONPATH=engine .venv/bin/python agent/pieces/rehearsal_r2/test_bought_parts.py <photo>`.
 
-## Round two result
-| | standard | lightweight |
-|---|---|---|
-| Castable | yes, no failing check | no: the hollowed back overlaps itself (0.59 mm3 at 2.13, -12.78, 0.85) |
-| Cast / polished, 18k yellow | 18.024 g / 17.618 g (melt 36.0-39.7 g) | - |
-| Enamel (estimate) | 0.18-0.27 g | - |
+Rebuilt on 30 December from the photo. The version of 23 December (3 of 3 readers) cut two chips off a bought pearl.
 
-- Readers (Sonnet, three fresh): no element WRONG, MISSING or EXTRA. WEAK in all three: plumage (larger, more even leaves than the
-  photo's chips), top scroll mount (flat). Named by some: smooth legs, head, perch stripes too broad.
-- Pearls about 3.36 g (density a guess). No cut stone shows: none set.
-- Builder 272 s; sign-off of both versions about 37 min, pictures 5 min.
+## What was read anew, and what it changed
+1. Head: the pearl's own round boss is the brow and its small ball the beak. The old build had a brow ridge and a hooked beak.
+2. Eyes: almonds let into the pearl, red above and below a gold bar, the black pupil on the outer side.
+3. Collar: three rows of leaves, 1.6 mm apart, start 1.5 mm higher, so that tips and colours fall where the photo has them; the top row is plain gold.
+4. Mount: outline drawn again, narrower on the right; a round gold line follows the big pearl.
+5. Chains: links of flat band (0.26 x 0.7 mm), alternately broad and edge-on, hanging in the cast rings.
+6. Top: a loop with a rounded flat ring, a collar with a blue band, a bell with cup, bud and turned-out leaves, three eyes.
+7. Perch: 20 blue stripes broader than the gold; a wide open right end with a ribbed floor; the left end blunt.
+8. Feet: deeper and thinner toes with knuckles, the claw a step narrower.
+9. Drop: the pin is one long wire loop, seen edge-on; the pearl's profile read again.
 
-## Round one, for comparison
-| | first (min 26) | second (min 58) | third (min 75, not read) |
-|---|---|---|---|
-| Castable | no | no | no |
-| Failing checks | detail, overlap, pearl holders, wall, wire | walls 0.10-0.11, buried enamel cells | detail turn 7.3 deg (bar 5), one wire 0.12 |
-| Cast weight, 18k yellow | 16.429 g | 17.578 g | 17.934 g (polished 17.530, melt 35.9-39.5) |
-| Enamel (estimate) | 0.13-0.18 g | 0.18-0.26 g | 0.12-0.18 g |
-| Readers "same piece" | 0 of 3 | 0 of 3 | not run |
-| Main elements WRONG | head and beak; neck or mount plumage | plumage (3 of 3), tail (3 of 3) | - |
+## Pearls and bought parts
+- Each pearl goes in along one straight way, onto a peg on that way. Its bed is cut last. A pearl that is cut, or that shares
+  metal with the gold, stops the build.
+- The chains' last links have 0.1 mm of room beside the shoulders. Least gap of a hanging part: 0.019 mm.
+- Chains, jump rings, figure-eight links and the two pins are bought or made at the bench: on the 3DM, not in the STL.
+- Castings: bird with perch, top mount, two eyes. Enamel and pearls go in after casting. No cut stone in the photo: none set.
 
-- Pearls: about 3.36 g (4 pearls, 1244.6 mm3 x 2.7 g/cm3; the density is a guess).
-- Lightweight version: none. The builder makes it only after the standard passes.
-- Stone plan: empty. The photo shows no cut stone, so no zirconia is set.
-- Machines: every table answer is in sign_off.json; both casting methods fail on the 0.12 mm wire.
-- Builder: 107 s, about 4 GB resident (seen mid-run, not a measured peak). Sign-off: 480-600 s.
+## The light version (`build(photo, light=True)`)
+Same outside. The neck, shoulders and thighs are hollow behind the big pearl, which closes them; its bed keeps a wall of
+0.4 mm that curves in under the pearl as a shelf. The perch is a tube, open at its left end and through a vent behind.
+No inner corner of the hollow is tighter than 0.3 mm. The wall is declared on the order; undeclared, the final check refuses it.
 
-## Modules
-| File | What it makes |
-|---|---|
-| frame.py | the one frame, the camera, `Parts` |
-| body.py | gold mount, collar, the two big pearls, eyes, chain rings |
-| feathers.py | enamel cells read off the photo by colour |
-| hanging.py | top cartouche, chains, links, small pearl |
-| perch.py | perch, legs, feet, tail, bottom drop |
-| build.py | puts them together (`build(photo) -> Piece`) |
+## Traps
+- Cell walls (`RIM_MM`) at 0.18 leave a post of 0.08 mm where three cells meet; smaller leaves on the mount hold no enamel.
+- Colours the photo's hue cannot tell are in `BY_EYE`: read again when rows or pitch change (one leaf is named by its place).
+- One build takes about 3 minutes and its quick check 7 GB: one at a time.
 
-## Run
-    python agent/pieces/rehearsal_r2/build.py <photo> <out>      # repo root; render/setup.sh once, for the pictures
+## Decided (one front view shows none of it)
+- All depths, the hind toes, the back of the top mount (repeats the front), leaf cells on the back of the bird.
+- The left chain's last link lies kinked in the photo; ours hangs straight. The photo's chips and wear are not copied.
 
-## Decided (hidden or not readable on one front view)
-- All depths (body, pearls, cartouche, perch, tail), the hind toes, the back of the cartouche (repeats the front).
-- Back of the mount over the pearl: rows of leaf enamel cells like the collar.
-- No cut stone in the photo, so no zirconia is set.
-- Chains, jump rings, figure-eight links and pearl pins are bought or bench-made parts: on the 3DM, not in the STL.
-- Castings: bird with perch, top cartouche, two eye cups. Pearls and enamel go in after casting.
-
-## Next
-1. Lightweight: `bench.versions.lighter_metal` (lighten open_back) leaves shells overlapping. Either fix that in lighten.py
-   with a test, or pass `two_versions(..., lighter=...)` a build with the breast hollowed by hand.
-2. Plumage: narrower pointed leaves, denser, mostly green (bench.feathering rows: size and pitch).
-3. Top mount: deeper curls, a raised bud, round eyes.

@@ -217,8 +217,29 @@ def pearls(metal: trimesh.Trimesh, sockets=()) -> list:
 
 
 LIGHT_WALL, LIGHT_WALL_Z = 0.4, -1.2                    # round the front of the bed, down to where it curves in: the pearl's shelf
+LIGHT_TOOL = 0.3                                        # smallest inner radius of the light hollow
 LIGHT_SHELL, LIGHT_TOP_V = 1.05, 1095                   # what stays round the light version's hollow; under the head's floor
 THROAT = ((850, 1150, 0.8), (850, 1215, 0.8), 2.6)      # the way from the neck's hollow into the pearl's bed, mm wide
+
+
+def _no_slits(room, r: float, step: float = 0.06):
+    """The part of a hollow that a ball of radius r reaches, its corners round: no slit is left for the investment."""
+    import shapely
+    from bench.wires import skin
+    from scipy.ndimage import distance_transform_edt
+    box = np.array(room.bounding_box()).reshape(2, 3)
+    lo = box[0] - 4 * step
+    x, y, z = (np.arange(p, q + 4 * step, step) for p, q in zip(lo, box[1]))
+    X, Y = np.meshgrid(x, y, indexing='ij')
+    air = np.zeros((len(x), len(y), len(z)), bool)
+    for k, c in enumerate(z):
+        rings = [shapely.Polygon(q) for q in room.slice(float(c)).to_polygons()]
+        for ring in rings:                                  # even and odd: a ring in a ring is a hole
+            shapely.prepare(ring)
+            air[..., k] ^= shapely.contains_xy(ring, X, Y)
+    reached = distance_transform_edt(air) * step > r
+    field = (distance_transform_edt(~reached) - distance_transform_edt(reached)) * step - r
+    return _as_manifold(skin(gaussian_filter(field, 1.2), lo, step))
 
 
 def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
@@ -231,6 +252,7 @@ def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
     # beside the front of the bed a wall stays, not the lip of 0.14 mm that hung there: hollow and bed meet behind it
     wall = bed('body', 0.1, SEAT_GAP + LIGHT_WALL).trim_by_plane((0, 0, 1), LIGHT_WALL_Z)
     room = (_as_manifold(forms.mesh([forms.Stroke(inside)], STEP)) - wall) + _as_manifold(forms.mesh([_rod(mm(*a), mm(*b), wide)], STEP))
+    room = _no_slits(room, LIGHT_TOOL)
     open_to = bed('body')
     solid = _as_manifold(metal)
     for part in room.decompose():
