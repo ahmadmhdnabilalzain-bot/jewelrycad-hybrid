@@ -45,7 +45,7 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 07:20 | met447021: joints and light pocket measured, one light one refused, both signed 08:50 | 90 |
 | 07:40 | N6: judges' five spots, beside the pendant | 200 |
 
-One sign-off for both weights: N6 10 to 15 minutes alone, met447021 20 to 25.
+One sign-off for both weights: N6 25 minutes since its skin is evened, met447021 20 to 25. Both signed on the lead's tip 55597fe2.
 ## State
 met447021 (10.353 / 9.239 g, 18k yellow): signed in both weights, nothing failing; 16 stones, all flat-backed. Outline against the photo's cut-out 0.97.
 Joints between leaves, bud, bead and ring 0.6 mm or more; thinnest rim beside a stone 0.5 mm, as the photo has it. Not done: likeness is not

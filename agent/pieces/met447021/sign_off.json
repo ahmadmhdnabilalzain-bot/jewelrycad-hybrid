@@ -4,7 +4,8 @@
  "notes": [
   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
   "casting: flow: 3 masses need their own feeder (0 severe)",
-  "setter: tightest: stone 13 has 0.02 mm to spare on its way in",
+  "rubber mould: two halves reach the whole skin",
+  "setter: tightest: stone 14 has 0.03 mm to spare on its way in",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
  ],
  "grams": 10.353,
@@ -598,7 +599,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.028
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 2,
@@ -611,7 +612,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.033
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 3,
@@ -637,7 +638,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.028
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 5,
@@ -663,7 +664,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.03
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 7,
@@ -689,7 +690,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.027
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 9,
@@ -715,7 +716,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.026
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 11,
@@ -741,7 +742,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.03
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 13,
@@ -754,7 +755,7 @@
    ],
    "set_before": null,
    "beads": [],
-   "stone_spare_mm": 0.024
+   "stone_spare_mm": 0.04
   },
   {
    "stone": 14,
@@ -784,7 +785,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "dbaffbbd04e4",
+ "rules": "d3bf0992a409",
  "weight": {
   "cast_g": 10.353,
   "stones_g": 0.394,
@@ -806,7 +807,8 @@
   "notes": [
    "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
    "casting: flow: 4 masses need their own feeder (1 severe)",
-   "setter: tightest: stone 13 has 0.02 mm to spare on its way in",
+   "rubber mould: 7% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+   "setter: tightest: stone 14 has 0.03 mm to spare on its way in",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
   ],
   "grams": 9.239,
@@ -1410,7 +1412,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.028
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 2,
@@ -1423,7 +1425,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.033
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 3,
@@ -1449,7 +1451,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.028
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 5,
@@ -1475,7 +1477,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.03
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 7,
@@ -1501,7 +1503,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.027
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 9,
@@ -1527,7 +1529,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.026
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 11,
@@ -1553,7 +1555,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.03
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 13,
@@ -1566,7 +1568,7 @@
     ],
     "set_before": null,
     "beads": [],
-    "stone_spare_mm": 0.024
+    "stone_spare_mm": 0.04
    },
    {
     "stone": 14,
@@ -1596,7 +1598,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "dbaffbbd04e4",
+  "rules": "d3bf0992a409",
   "weight": {
    "cast_g": 9.239,
    "stones_g": 0.394,
@@ -1613,14 +1615,16 @@
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 10.8
+   "saved_pct": 10.8,
+   "saved_g": 1.11,
+   "says": "the light version saves 1.11 g of gold (10.8 %)"
   }
  },
  "stamp": {
   "round": 1,
   "first_signed": "2026-12-31T08:00:49+00:00",
-  "signed": "2026-12-31T08:43:47+00:00",
-  "minutes": 43.0,
-  "sign_minutes": 25.0
+  "signed": "2026-12-31T13:07:02+00:00",
+  "minutes": 306.2,
+  "sign_minutes": 22.8
  }
 }

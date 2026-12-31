@@ -4,6 +4,7 @@
  "notes": [
   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
   "casting: flow: 3 masses need their own feeder (0 severe)",
+  "rubber mould: 3% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
   "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.26 mm at a claw or bead of stone 0, the graver 0.30 mm at a claw or bead of stone 0",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
   "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.14 mm: the designer gauges allow it, the factory may refuse it",
@@ -446,7 +447,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "39a7aad002e1",
+ "rules": "d3bf0992a409",
  "weight": {
   "cast_g": 1.697,
   "stones_g": 0.675,
@@ -468,6 +469,7 @@
   "notes": [
    "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
    "casting: flow: 4 masses need their own feeder (0 severe)",
+   "rubber mould: 4% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
    "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 1, the graver 0.33 mm at a claw or bead of stone 1",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
   ],
@@ -898,7 +900,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "39a7aad002e1",
+  "rules": "d3bf0992a409",
   "weight": {
    "cast_g": 1.653,
    "stones_g": 0.675,
@@ -964,8 +966,8 @@
  "stamp": {
   "round": 4,
   "first_signed": "2026-12-30T19:19:38+00:00",
-  "signed": "2026-12-31T10:56:17+00:00",
-  "minutes": 936.6,
-  "sign_minutes": 26.8
+  "signed": "2026-12-31T12:34:48+00:00",
+  "minutes": 1035.2,
+  "sign_minutes": 27.8
  }
 }
