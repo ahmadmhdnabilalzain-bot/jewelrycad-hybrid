@@ -3790,3 +3790,19 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "What burnout schedule does a printed or injected wax pattern take?"
+  proposal: "the wax maker's or caster's own; no figure on the sheet"
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which thin walls or claws of a wax pattern tear when it is pulled from a rubber mould?"
+  proposal: "no limit; walls 1.0 mm from the filling row"
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
