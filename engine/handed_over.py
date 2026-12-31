@@ -267,6 +267,8 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
         shutil.copyfile(source, into / source.name)
         extra[key] = source.name
     signed = _read(attempt / VERSIONS['recommended'][0] / 'sign_off.json')
+    if rep.get('corrections'):                  # what the customer is shown before paying
+        extra['corrections'] = rep['corrections']
     extra['held'] = [line for line in signed.get('remarks', []) if line.startswith(HOLDS)]
     also = [v[k] for v in versions.values() for k in DOWNLOADS] + [extra['factory_page'], extra['comparison']]
     for source in sorted((attempt / 'pictures').glob('*.png')):      # the workshop's own: to compare, never as renders

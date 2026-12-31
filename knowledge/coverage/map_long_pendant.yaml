@@ -1,0 +1,7 @@
+# Long pendants and drops; rows are in knowledge/decisions/.
+kind: long_pendant
+for: [pendant.drop, pendant.bar]
+asked: 'long pendant|drops?'
+places:
+- {decision: back curve on a long pendant, axes: [height], rows: [pend_rest_on_chest], state: weak}
+- {decision: drops and dangles that move, axes: [count, weight], rows: [pend_drop_parts], state: closed}

@@ -1,6 +1,6 @@
 # Fired enamel, from the photo to the finished piece; rows are in knowledge/decisions/.
 kind: enamel
-for: [enamel]
+for: [enamel, pendant, style.ottoman, style.gulf_bridal, cufflinks]
 asked: 'enamel|champlev|cloisonn|basse.?taille|plique|meenakari|mina\b|fire[d]? colou?r'
 places:
 - decision: whether this metal takes enamel
@@ -26,4 +26,8 @@ places:
 - decision: later repair and resizing
   axes: [where the enamel is]
   rows: [enamel_and_later_repair]
+  state: weak
+- decision: enamel on a pendant
+  axes: [depth]
+  rows: [enamel_on_a_pendant]
   state: weak
