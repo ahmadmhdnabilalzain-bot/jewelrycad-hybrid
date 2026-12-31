@@ -25,8 +25,8 @@ Pass: N6, N7, glbr0031, met238030, met446732, neck10010, rehearsal_r1, r4, r5. C
 (no build.py in git). night-piece-4's rehearsal_r2: pearls pass, `chain_left` 0.105 mm3 refused.
 
 ## Decisions taken on the safe side
-- A post or ring end sunk into gold "for the solder" is refused: the rule allows a drilled hole or a cup only. To
-  allow solder roots is the lead's decision.
+- A post or ring end sunk into gold "for the solder" is refused. The lead decided it stays so: the metal file must
+  hold the drilled recess or hole, and the refusal says to cut it or move the part.
 - Enamel and inlays are not bought parts (made to fit); faceted stones stay with `gem_fit`.
 
 ## Not done, and traps
