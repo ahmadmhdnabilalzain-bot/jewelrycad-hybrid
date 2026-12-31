@@ -156,9 +156,67 @@ def checks_the_clasp(name: str, karat: int):
           f"{time.monotonic() - t0:.1f} s)")
 
 
+def loop(length: float, wire: float, width: float) -> m3d.Manifold:
+    """One oval link of round wire, flat in x-y, long in x. `length` and `width` are outside."""
+    end, side = (length - width) / 2, (width - wire) / 2
+    path = [(sx * end + side * np.cos(a), side * np.sin(a)) for sx, turn in ((1, -90), (-1, 90))
+            for a in np.radians(np.linspace(turn, turn + 180, 17))]
+    ball = m3d.Manifold.sphere(wire / 2, 16)
+    balls = [ball.translate([x, y, 0]) for x, y in path]
+    return union(m3d.Manifold.batch_hull([p, q]) for p, q in zip(balls, balls[1:] + balls[:1]))
+
+
+def linked(length: float, wire: float) -> tuple:
+    """(link a, link b through it at right angles, b 0.1 from one stop, so it can slide the whole slack)."""
+    a = loop(length, wire, max(0.65 * length, 3 * wire + 0.4))
+    return a, a.rotate([90, 0, 0]).translate([wire + 0.1, 0, 0])
+
+
+def cut_open(link: m3d.Manifold, gap: float) -> m3d.Manifold:
+    """`linked`'s link b with its near end sawn through: the other link's wire leaves through a gap wider than it."""
+    lo = link.bounding_box()
+    return link - box((lo[0] - 1, lo[0] + 2.5), (-3, 3), (-gap / 2, gap / 2))
+
+
+LONG_LINKS = ((5.0, 1.0), (7.4, 1.5), (12.0, 1.5))  # (length outside, wire)
+
+
+def a_long_link_is_held_by_its_own_slack():
+    """Two whole links slide further than 2.5 mm on each other and are still linked: 'out' is farther than the joint's
+    own slack. The same links sawn a step wider than the wire come apart; sawn narrower than the wire they hold."""
+    for length, wire in LONG_LINKS:
+        a, b = linked(length, wire)
+        assert overlap_mm3(a, b) < 1e-5, f"{length}: the links are built into each other"
+        t0 = time.monotonic()
+        off = J.escape_offset(a, b, tilts=False)
+        assert off is None, f"two whole {length} mm links 'come apart' at {off}"
+        held = time.monotonic() - t0
+        assert J.escape_offset(a, cut_open(b, wire + check.STEP + 0.05), tilts=False) is not None, \
+            f"{length}: a link sawn wider than the wire was reported held"
+        off = J.escape_offset(a, cut_open(b, wire - 0.2), tilts=False)
+        assert off is None, f"{length}: a cut narrower than the wire let it out at {off}"
+        print(f"  links {length} mm wire {wire}: held ({held:.1f} s), sawn open escapes, sawn narrow holds")
+
+
+def a_hinge_pin_half_out_escapes():
+    tube = lambda r, x0, x1: m3d.Manifold.cylinder(x1 - x0, r, r, 32).rotate([0, 90, 0]).translate([x0, 0, 0])
+    knuckle = tube(1.2, -5, 5) - tube(0.55, -6, 6)
+    pin = tube(0.45, -5.2, 5.2)
+    heads = tube(0.8, -5.8, -5.2) + tube(0.8, 5.2, 5.8)
+    assert J.escape_offset(knuckle, pin + heads, tilts=False) is None, "a headed pin was reported as free"
+    assert J.escape_offset(knuckle, (pin + tube(0.8, 5.2, 5.8)).translate([5, 0, 0]), tilts=False) is not None, \
+        "a pin half out of its knuckle was reported as held"
+
+
+def overlap_mm3(a: m3d.Manifold, b: m3d.Manifold) -> float:
+    return abs((a ^ b).volume())
+
+
 def main():
     todays_line_link_comes_apart()
     a_large_body_is_judged_as_a_small_one()
+    a_long_link_is_held_by_its_own_slack()
+    a_hinge_pin_half_out_escapes()
     for karat, pitches in PITCHES.items():
         for pitch in pitches:
             checks_the_tennis_joint(pitch, karat)
