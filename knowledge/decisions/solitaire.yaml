@@ -8,6 +8,7 @@ decisions:
     for: [ring.solitaire, head.prong_4, head.prong_6, head.v_prong]
     page: 'knowledge/expert/gems_settings/settings_prong_bezel.csv'
     answer: "Count what the photo shows. Round: 4, or 6 from about 1 ct (6.5 mm) or for daily wear, claws at equal angles. Princess and radiant: 4 V claws at the corners. Pear: 5 (V on the point). Marquise: 6 (2 V, 4 at the belly). Oval: 4 or 6. Emerald: 4 at the clipped corners. Heart: 3 to 5. Ask the setter; measure the photo"
+    short: "Copy the photo. Round 4, or 6 from about 1 ct (6.5) or daily wear; princess/radiant 4 V; pear 5; marquise 6 (2 V, 4 belly); oval 4 or 6; emerald 4; heart 3 to 5. Ask setter."
     grade: C
     basis: cad.heads CLAW_COUNTS builds these counts; Ganoksin marquise setting (SPB-062 to SPB-067); 6 from 1 ct is shop habit, range 0.75 to 1.5 ct, ask the caster
     agrees: []
@@ -19,6 +20,7 @@ decisions:
     for: [ring.solitaire, head.prong_4, head.prong_6, head.basket, head.tulip]
     page: 'knowledge/expert/bench_setting/rules_prong_head.csv'
     answer: "Claws rise at 70-80 degrees to the girdle plane (10-20 degrees out from upright, default 75), spreading outward as they go up, and the last part over the girdle turns in by 0.5 of the claw thickness. Calculation: foot circle = stone - 2 x H x tan(lean), H the claw height below the girdle; 6.5 stone, H 3, 15 degrees: 4.9"
+    short: "Claws 70-80 degrees to girdle (10-20 from upright, default 75), turning over girdle by 0.5 x thickness. Foot = stone - 2H tan(lean): stone 6.5, H 3, 15 degrees: 4.9."
     grade: B
     basis: GIA bench tips (PR-001, prong_seat row, pages opened by the source check), the foot circle is a calculation, no code holds it
     agrees: []
@@ -63,6 +65,7 @@ decisions:
     for: [ring.solitaire, head.basket, head.tulip, gallery.rail]
     page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
     answer: "Rail diameter 0.17 x stone width, never under 0.55 or over 1.1 mm (6.5 stone: 1.1). Upper rail 0.25 mm under the girdle; lower rail about half way down the claws, at least 0.55 above the finger and 0.4 clear of the upper one. Basket foot 0.9 x pavilion depth below the girdle"
+    short: "Rail 0.17 x stone, 0.55-1.1, never outside (6.5: 1.1). Upper 0.25 under girdle; lower halfway down claws, 0.55+ above finger, 0.4 clear of upper. Foot 0.9 x pavilion depth below girdle."
     grade: A
     basis: cad.heads HEAD_RULES from designers' frames 0.8-1.3 and Ring021 (rail 1.1 at 0.55 above the finger)
     agrees:
@@ -76,6 +79,7 @@ decisions:
     for: [ring.solitaire, shank.tapered, shank.reverse_tapered]
     page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
     answer: "Read the photo, three forms. Constant: the same section all round (common). Wider and thicker to the head: width 1.4-2.5 x, thickness +0.1-0.3 by 120-150 degrees from the bottom. Narrowed to the head (pinched, for a big-looking stone): under the head 0.6-0.65 of the bottom, never under 1.5 x 1.5 mm. 1 ct default: bottom 2.0-2.2 wide, 1.8 under the head; measure"
+    short: "From photo: constant; widening to head (width 1.4-2.5 x, thickness +0.1-0.3 by 120-150 degrees); or pinched (0.6-0.65 of bottom, never under 1.5 x 1.5). 1 ct: bottom 2.0-2.2, 1.8 under head."
     grade: C
     basis: constant and widening measured on five designer files (GROUP_classic C4); narrowing 0.84-0.94 from 1.43 on a rose gold family; the 1 ct default is our judgement
     agrees: []
@@ -87,6 +91,7 @@ decisions:
     for: [ring.solitaire, shank.cathedral, gallery.cathedral_arch]
     page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
     answer: "Arms leave the circle 30 degrees each side of top and meet the claws 2 to 4.5 mm above the finger (start 2.5-3), never above the girdle; keep an open arch 1 mm or more; measure the side view. A 6.5 stone with girdle at 4.5 meets at about 3, between lower rail and girdle"
+    short: "Arms leave circle 30 degrees each side, meet claws 2-4.5 above finger (start 2.5-3), never above girdle; open arch 1+. Stone 6.5, girdle 4.5: meet at about 3. Measure side view."
     grade: C
     basis: Ring021 arms leave at about 30 degrees and rise to about 3 (GROUP_classic); arch rise 2.0 to 4.5 from a shop page (SPB-171, SPB-172)
     agrees: []
@@ -98,6 +103,7 @@ decisions:
     for: [ring.solitaire]
     page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
     answer: "Calculation: the head overhangs the shank by o = (head width - shank width) / 2. Flush needs every metal of the head within o of the shank edge to sit higher than the band: at least band thickness + 0.2 above the finger (1.6 band: 1.8). Else leave a gap of o, or curve the band. 7 mm head on a 2.0 shank: o 2.5"
+    short: "Overhang o = (head - shank)/2. Flush: head metal within o of shank edge sits at least band thickness + 0.2 high (1.6 band: 1.8); else gap o or curve band. 7 head, 2.0 shank: o 2.5."
     grade: A
     basis: calculation (side view geometry), no code holds it
     agrees: []
@@ -120,6 +126,7 @@ decisions:
     for: [ring.solitaire, head.peg, head.basket]
     page: 'analysis/CONVENTIONS.md#4. Construction, resolution, castability'
     answer: "Union into one body: every claw and rail overlaps the shank by at least 0.15 mm, the usual root 0.3 to 0.5 with a small fillet so no sharp notch is left for casting. A peg or collet head ends flush with the bore, never poking through. For the joint section measure: not under 1.0 x 1.0 mm (0.8 to 1.2 by size)"
+    short: "Union one body: claws and rails overlap shank 0.15+ (usual 0.3-0.5, small fillet). Peg/collet ends flush with bore, never through. No sharp notch; joint section not under 1.0 x 1.0 (0.8-1.2 by size); measure."
     grade: C
     basis: joint overlap 0.15 (rules_casting_design); collet flush with the bore (R46); root depth and section our judgement, ask the caster
     agrees: []
@@ -131,6 +138,7 @@ decisions:
     for: [ring.solitaire]
     page: 'knowledge/expert/design_vocabulary/taxonomy.yaml'
     answer: "18k without the stone: standard 3 to 5 g (shank 2.0 x 1.8), heavy head 6 g; light 2 to 2.5 g with shank 1.8 x 1.5, open basket and hollowed shoulders, never under claw 0.53 or shank 1.5. 14k about 0.84 of it; 22k about 1.14. Calculation: volume in mm3 x 15.5 / 1000; measure the model"
+    short: "18k without stone: standard 3-5 g (shank 2.0 x 1.8), heavy 6; light 2-2.5 (1.8 x 1.5, open, hollowed), never under claw 0.53 or shank 1.5. 14k 0.84 x; 22k 1.14 x. mm3 x 15.5/1000."
     grade: C
     basis: shop weights (solitaire_ring_weight in taxonomy) and density sums (metal_densities); ask the caster
     agrees: []

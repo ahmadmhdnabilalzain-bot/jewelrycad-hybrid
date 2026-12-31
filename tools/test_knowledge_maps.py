@@ -9,7 +9,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
-from bench import know  # noqa: E402
+from bench import brief, know, vocabulary  # noqa: E402
+from bench.reading import Reading  # noqa: E402
 
 MAPS = sorted((ROOT / 'knowledge/coverage').glob('map_*.yaml'))
 
@@ -50,17 +51,61 @@ def test_ask_does_not_answer_from_a_map():
     assert not [f.where for f in facts if f.where.startswith('knowledge/coverage/map_')]
 
 
-def test_a_cut_answer_keeps_every_number_and_negation_of_its_first_sentence():
-    """A shortened answer that loses its number or its 'not' says something else. 48 words is the shortest a page cuts to."""
-    facts_of = lambda text: sorted(re.findall(r'\d+(?:\.\d+)?|\b(?:not|never|no)\b', text.lower()))
-    lost = []
+def facts_of(text):
+    """The numbers of a text (which ones) and its negations (how many of each)."""
+    return set(re.findall(r'\d+(?:\.\d+)?', text)), Counter(re.findall(r'\b(?:not|never|no)\b', text.lower()))
+
+
+def lost(full, shown):
+    (numbers, negations), (held, said) = facts_of(full), facts_of(shown)
+    return sorted(numbers - held) + sorted((negations - said).elements())
+
+
+def test_a_cut_answer_keeps_every_number_and_negation():
+    """A shortened answer that loses a number or a 'not' says something else. 48 words is the shortest a page cuts to."""
+    bad = {}
     for key, (_, row) in know.decisions().items():
-        answer = ' '.join(str(row['answer']).split())
-        first = re.split(r'(?<=\.) (?=[A-Z])', answer)[0]
-        shown = know._row(key, row, 48)
-        if Counter(facts_of(first)) - Counter(facts_of(shown.split('\n', 1)[1])):
-            lost.append(key)
-    assert not lost, f'cut answers that lose a number or a negation: {lost}'
+        full = ' '.join(str(row['answer']).split())
+        shown = know._row(key, row, 48).split('\n', 1)[1].replace(f'(whole: rows {key})', '')
+        if missing := lost(full, shown):
+            bad[key] = missing
+        if short := row.get('short'):
+            assert len(str(short).split()) <= 48, (key, len(str(short).split()))
+            assert not facts_of(str(short))[0] - facts_of(full)[0], (key, 'a number the answer does not have')
+    assert not bad, f'cut answers that lose a number or a negation: {bad}'
+
+
+def test_the_search_shows_every_number_and_negation_of_an_answer():
+    shown = {f.title: f.show() for f in know.index()[0] if f.where.startswith(know.DECISIONS)}
+    bad = [key for key, (_, row) in know.decisions().items()
+           if lost(' '.join(str(row['answer']).split()), shown[row['question']])]
+    assert not bad, bad
+
+
+def _page(kind):
+    return brief.maps_of(Reading(kind, 'worn', '18k yellow', 'not given', ()))
+
+
+def test_every_row_is_on_a_page_that_some_piece_gets():
+    """A row in no map is found only by the right words. `casting` is the page of a casting question."""
+    reachable = set(vocabulary.kinds()) | set(vocabulary.parts()) | set(vocabulary.TECHNIQUES) | {'casting'}
+    shown = {k for m in know.maps().values()
+             if any(brief.covers(item, name) for item in m['for'] for name in reachable)
+             for p in m['places'] for k in p['rows']}
+    assert not set(know.decisions()) - shown, sorted(set(know.decisions()) - shown)
+
+
+def test_a_rule_for_all_kinds_is_on_every_kinds_page():
+    everywhere = {name for name, m in know.maps().items() if m.get('all_kinds')}
+    assert everywhere
+    missed = {kind: sorted(everywhere - set(_page(kind))) for kind in vocabulary.kinds() if everywhere - set(_page(kind))}
+    assert not missed, missed
+
+
+def test_every_page_stays_within_its_length():
+    pages = {tuple(_page(kind)) for kind in vocabulary.kinds()} | {('casting_finishing',)}
+    long = {names: size for names in pages if (size := len(know.reading_page(list(names)).split())) > know.PAGE_WORDS}
+    assert not long, long
 
 
 if __name__ == '__main__':
