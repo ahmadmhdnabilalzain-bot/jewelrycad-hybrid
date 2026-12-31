@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image, ImageOps
+from scipy.spatial import cKDTree
 
 import export
 import final_check
@@ -135,9 +136,16 @@ def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
 
 
 def nearest_casting(castings: list[trimesh.Trimesh], points) -> int:
-    """Whose stone, fill or bought part this is: the casting whose box is nearest to the middle of its points."""
-    at = np.atleast_2d(points).mean(0)
-    return int(np.argmin([np.linalg.norm(np.maximum(0, np.maximum(c.bounds[0] - at, at - c.bounds[1]))) for c in castings]))
+    """Whose stone, fill or bought part this is: the casting whose box is nearest to the middle of its points. Where boxes
+    lie in one another (a bezel within its hoop) the one whose skin the points lie on, by the middle of their distances."""
+    points = np.atleast_2d(points)
+    at = points.mean(0)
+    off = np.array([np.linalg.norm(np.maximum(0, np.maximum(c.bounds[0] - at, at - c.bounds[1]))) for c in castings])
+    near = np.flatnonzero(off <= off.min() + 1e-9)
+    if len(near) == 1:
+        return int(near[0])
+    some = points[::max(1, len(points) // 500)]
+    return int(min(near, key=lambda k: np.median(cKDTree(castings[k].vertices).query(some)[0])))
 
 
 def as_photographed(piece: Piece) -> Piece:

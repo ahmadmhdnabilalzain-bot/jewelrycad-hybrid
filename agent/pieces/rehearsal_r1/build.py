@@ -1,209 +1,288 @@
-"""rehearsal_r1: a swivel signet ring (engraved box bezel on two pivot pins, wire-wrapped shoulders, plain swelling foot).
+"""rehearsal_r1: a swivel signet ring (engraved box bezel on two pivot pins, wire-wrapped arms, plain crescent foot).
 
     build(photo)                the standard piece (solid gold)
     build(photo, light=True)    hollow bezel (open underneath) and hollow shank with drain holes
 
-Every number named *_PX was read on the order photo (1280 x 1150), or for the engraving on its two faces pulled flat
-(100 px per mm, see there); millimetres follow from one scale, set so that the
-largest circle through the finger hole (foot to bezel underside, bezel lying flat) is the ordered size.
+Every number named *_PX was read on the order photo (1280 x 1150), or for the engraving on its two faces pulled flat;
+millimetres follow from one scale, set so that the largest circle through the finger hole (foot to bezel underside, bezel
+lying flat) is the ordered size. The camera looks down on the ring: the wires of both arms sag alike at every height.
 Frame: finger axis Y, head +Z, the viewer on -Y.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
-from shapely.geometry import LineString, Polygon
-from shapely.ops import unary_union
+from scipy.optimize import fsolve
 
 import seats
-from bench import camera, heights, rectify, relief
+from bench import camera, rectify, relief
 from bench.checklist import Order
 from bench.coil import loft
-from bench.piece import Piece
-from bench.trace import Flat
+from bench.piece import Piece, own_photo
 
 BORE_MM = 18.14                       # US 8
+PHOTO_MARK = '1280x1150:003d083e003a0c0f0c830c471441044f0404140612820b2b04c1008b010201a14700d50045402230307880380ba0083038026908497050d411202c008e007600'
 
 # ---------------------------------------------------------------- the reading of the photo
 
-PIVOT_Y_PX = 378                      # the pivot axis (middle of the knob ends)
-FOOT_INNER_Y_PX = 788                 # lowest point of the finger hole: 0.25 mm below the foot's inner edge, so it is cut
-MIDDLE_X_PX = 648
-BOX_X_PX = (439, 867)                 # the bezel's two ends
-BOX_WIDE_PX, BOX_HIGH_PX = 240, 170   # section of the box lying flat (seen turned: 165 px of top, 125 px of front)
+LOOKS_DOWN_DEG, ROLL_DEG, LENS_MM = 20.0, 1.7, 520.0      # sag of the wires; knob against knob; the box's nearer edge is wider
+MIDDLE_X_PX = 648.0                   # where the finger axis is seen; its height follows from the ordered size
+BOX_X_PX = (437, 868)                 # the bezel's two ends, on its near edge
+BOX_EDGES_PX = (242.0, 412.0, 541.0)  # its far, near and lower long edge at the middle of the picture
+BOX_WIDE_PX = 240                     # chosen: with it the two sun discs average a circle
+FOOT_INNER_PX = (640, 779)
 
-PX_PER_MM = (FOOT_INNER_Y_PX - (PIVOT_Y_PX + BOX_HIGH_PX / 2)) / BORE_MM
-ORIGIN_Y_PX = FOOT_INNER_Y_PX - BORE_MM / 2 * PX_PER_MM      # the finger hole's axis
-TURN_DEG = float(np.degrees(np.arctan2(165 / BOX_WIDE_PX, 125 / BOX_HIGH_PX)))   # how far the photo's bezel is turned
-
-# the shank's middle line with its outside diameter, from the left knob round the foot to the right knob: (x, y, d) px
-SHANK_PX = [(390, 418, 74), (375, 450, 80), (362, 495, 87), (354, 545, 94), (352, 605, 103), (362, 668, 120),
-            (394, 740, 150), (432, 795, 148), (500, 839, 162), (575, 860, 170), (645, 866, 172), (715, 860, 168),
-            (790, 839, 158), (848, 804, 150), (884, 766, 150), (915, 708, 126), (932, 640, 109), (928, 562, 96),
-            (916, 490, 84), (904, 440, 74), (890, 412, 68)]
-WRAP_END_PX = ((405, 757), (866, 787))   # where each wire wrapping ends above the foot
-WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.30
+# the shank as the photo's outline shows it: (inner x, y, outer x, y) px, from the left knob round the foot to the right one.
+# On the arms each pair lies on one turn of wire: the turns are stacked nearly level, not square to the arm
+SHANK_PX = [(419, 434, 344, 411), (411, 470, 328, 450), (406, 505, 317, 495), (399, 556, 307, 556), (402, 606, 303, 622),
+            (423, 655, 307, 680), (453, 700, 313, 733), (476, 734, 330, 762), (502, 752, 372, 818), (540, 765, 436, 877),
+            (590, 773, 520, 924), (645, 779, 632, 946), (705, 774, 742, 926), (748, 765, 831, 885), (774, 752, 903, 811),
+            (770, 757, 940, 772), (807, 716, 947, 738), (853, 664, 961, 681), (874, 590, 966, 597), (876, 540, 964, 541),
+            (878, 495, 960, 491), (880, 450, 955, 434)]
+WRAPPED_TO, WRAPPED_FROM = 7, 15      # rows of SHANK_PX that hold the last turn, left and right
+WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.24
+WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
 CREASE_MM, CREASE_AT_DEG = 0.35, 290  # the foot's lengthwise groove
-# knob ends, from the shank to the tip: (x, y, d) px
-KNOB_PX = [(390, 436, 70), (395, 405, 86), (399, 376, 88), (403, 346, 76)]
-KNOB_RIGHT_PX = [(905, 440, 72), (904, 408, 87), (901, 379, 89), (896, 348, 78)]
-KNOB_PLAY_MM = 0.15                   # beside the bezel: two castings, fitted on their pins
+# knob ends from the wire up: (y, outer x, middle of the section x, half depth) px; the face towards the bezel cuts them
+KNOB_PX = [(441, 374, 386, 10), (438, 365, 388, 26), (431, 359, 391, 37), (420, 356, 396, 43), (408, 356, 403, 45), (397, 358, 411, 46),
+           (385, 360, 416, 46), (365, 364, 423, 46), (345, 371, 429, 43), (326, 381, 434, 37), (312, 394, 438, 29), (304, 410, 440, 18),
+           (301, 424, 440, 7)]
+KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), (431, 942, 898, 43), (420, 942, 893, 45), (410, 941, 886, 46),
+                 (398, 940, 882, 46), (378, 938, 875, 46), (358, 933, 869, 43), (339, 924, 864, 37), (325, 911, 860, 29), (317, 896, 858, 18),
+                 (314, 882, 858, 7)]
+NECK_PX = (((394, 412), (382, 465)), ((900, 425), (917, 490)))     # under the wire: what holds each knob to its arm
+NECK_MM = 3.0
+KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's dark gap
 
 PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
 
-def xz(x_px: float, y_px: float) -> tuple[float, float]:
-    return (x_px - MIDDLE_X_PX) / PX_PER_MM, (ORIGIN_Y_PX - y_px) / PX_PER_MM
+_E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
+_RIGHT, _UP = np.array([1.0, 0, 0]), np.array([0, np.sin(_E), np.cos(_E)])
+# rows: the camera's right, up and towards-viewer directions
+_ROT = np.array([np.cos(_R) * _RIGHT + np.sin(_R) * _UP, np.cos(_R) * _UP - np.sin(_R) * _RIGHT, [0, -np.cos(_E), np.sin(_E)]])
 
 
-PIVOT_Z = xz(0, PIVOT_Y_PX)[1]
-BOX_X = tuple(xz(x, 0)[0] for x in BOX_X_PX)
-BOX_W, BOX_H = BOX_WIDE_PX / PX_PER_MM, BOX_HIGH_PX / PX_PER_MM
+def _seen(mm, k: float, y0: float) -> np.ndarray:
+    """Points in mm -> photo px, k px per mm at the finger axis, which is seen at height y0."""
+    x, y, near = np.moveaxis(np.asarray(mm, float) @ _ROT.T, -1, 0)
+    f = k * LENS_MM / (LENS_MM - near)
+    return np.stack([MIDDLE_X_PX + f * x, y0 - f * y], -1)
+
+
+def _in_plane(px, k: float, y0: float) -> np.ndarray:
+    """Photo px -> (x, z) mm in the plane of the hoop (y = 0)."""
+    p = np.asarray(px, float)
+    a, b = (p[..., 0] - MIDDLE_X_PX) / (k * LENS_MM), (y0 - p[..., 1]) / (k * LENS_MM)
+    m, near = _ROT[:2][:, [0, 2]], _ROT[2, [0, 2]]
+    out = np.empty(p.shape)
+    for i in np.ndindex(p.shape[:-1]):
+        out[i] = np.linalg.solve(m + np.outer([a[i], b[i]], near), LENS_MM * np.array([a[i], b[i]]))
+    return out
+
+
+def _box_edges(w, h, pivot, turn) -> np.ndarray:
+    """The far, near and lower long edge of the turned box, at x = 0."""
+    q = np.array([(w / 2, h / 2), (-w / 2, h / 2), (-w / 2, -h / 2)])
+    c, s = np.cos(turn), np.sin(turn)
+    return np.array([(0, y * c - z * s, pivot + y * s + z * c) for y, z in q])
+
+
+@lru_cache(1)
+def _solved() -> tuple:
+    """(px per mm, height px of the finger axis, turn, box height) from the box's three edges and the ordered size."""
+    def off(v):
+        k, y0, turn, high = v
+        y = _seen(_box_edges(BOX_WIDE_PX / k, high, (BORE_MM + high) / 2, turn), k, y0)[:, 1]
+        return [*(y - BOX_EDGES_PX), k * (_in_plane(FOOT_INNER_PX, k, y0)[1] + BORE_MM / 2)]
+    v, _, done, why = fsolve(off, (17.7, 628.0, 0.5, 9.9), full_output=True)
+    if done != 1:
+        raise ValueError(f'the box and the finger hole do not fit the photo: {why}')
+    return tuple(v)
+
+
+PX_PER_MM, MIDDLE_Y_PX, _TURN, BOX_H = _solved()
+TURN_DEG = float(np.degrees(_TURN))
+BOX_W = BOX_WIDE_PX / PX_PER_MM
+PIVOT_Z = (BORE_MM + BOX_H) / 2
+
+
+def xz(px) -> np.ndarray:
+    return _in_plane(px, PX_PER_MM, MIDDLE_Y_PX)
+
+
+def _box_x() -> tuple[float, float]:
+    near = _box_edges(BOX_W, BOX_H, PIVOT_Z, _TURN)[1]
+    return tuple(float(np.interp(x, _seen(np.array([(-14, *near[1:]), (14, *near[1:])]), PX_PER_MM, MIDDLE_Y_PX)[:, 0], (-14, 14))) for x in BOX_X_PX)
+
+
+BOX_X = _box_x()
 
 
 # ---------------------------------------------------------------- the engraving, as traced
 #
-# Pixels of the two faces pulled flat out of the photo with bench.rectify, FLAT_PX_PER_MM to the mm, from the face's top
-# left. Outlines run round the mouth of each cut. They are the reading of the photo and are not cleaned up for casting:
-# `_cuttable` does that, so a built sign can be measured against its trace (`upper_trace`, `front_trace`).
+# Pixels of the two faces pulled flat out of the photo with bench.rectify, from the face's top left. Outlines run round
+# the mouth of each cut, so a built sign can be measured against its trace (`upper_trace`, `front_trace`).
 
-FLAT_PX_PER_MM = 100
+FLAT_PX = (2389, 1340, 949)            # the flat pictures: both this long; upper face, front face this high
 
-FRAME_PX = [(45, 92), (162, 72), (348, 65), (657, 48), (1192, 36), (1479, 40), (1713, 40), (2004, 62), (2174, 80),
-            (2346, 97), (2350, 470), (2348, 770), (2343, 1161), (2338, 1292), (2180, 1280), (1817, 1280), (1175, 1288),
-            (574, 1286), (250, 1288), (45, 1292), (45, 1272), (40, 966), (45, 574), (48, 175)]
-FRAME_INSIDE_PX = [(98, 118), (163, 111), (700, 88), (1165, 78), (1824, 96), (2303, 127), (2292, 250), (2300, 603),
-                   (2300, 928), (2300, 1262), (2124, 1246), (1694, 1242), (1175, 1248), (765, 1250), (472, 1250),
-                   (205, 1248), (98, 1258), (95, 950), (92, 626), (102, 188)]
-RING_PX = [(262, 430), (274, 402), (314, 312), (401, 219), (519, 162), (610, 148), (860, 140), (1114, 135), (1434, 146),
-           (1733, 159), (1869, 166), (2012, 189), (2110, 235), (2160, 280), (2213, 349), (2252, 427), (2275, 560),
-           (2280, 670), (2274, 800), (2261, 912), (2235, 996), (2192, 1062), (2115, 1108), (2020, 1131), (1943, 1140),
-           (1654, 1150), (1337, 1146), (1217, 1150), (742, 1138), (630, 1132), (520, 1108), (430, 1075), (350, 1025),
-           (300, 962), (268, 890), (250, 780), (245, 650), (248, 520)]
-RING_INSIDE_PX = [(860, 212), (1164, 215), (1389, 218), (1614, 232), (1832, 236), (1905, 246), (1986, 256), (2069, 296),
-                  (2120, 345), (2160, 420), (2185, 510), (2196, 640), (2196, 771), (2183, 873), (2150, 957), (2095, 1025),
-                  (1984, 1080), (1910, 1096), (1619, 1093), (1280, 1078), (1049, 1070), (742, 1066), (641, 1055),
-                  (502, 1020), (431, 977), (385, 930), (334, 832), (310, 699), (305, 560), (320, 485), (381, 378),
-                  (445, 305), (520, 254), (620, 224), (718, 213)]
-TIE_PX = [(195, 258), (228, 285), (238, 330), (232, 430), (250, 470), (275, 520), (280, 800), (262, 868), (236, 905),
-          (237, 1021), (205, 1086), (174, 1090), (161, 1040), (148, 883), (156, 617), (152, 411), (175, 273)]
-TIE_RIDGE_PX = [(250, 520), (256, 680), (262, 830)]        # the low metal between the bar and the ring
+FRAME_PX = [(25, 128), (140, 106), (322, 95), (627, 72), (1156, 49), (1442, 47), (1676, 42), (1968, 58), (2140, 72),
+            (2314, 86), (2331, 463), (2341, 768), (2350, 1170), (2350, 1306), (2188, 1296), (1817, 1301), (1167, 1317),
+            (562, 1323), (238, 1329), (34, 1336), (34, 1315), (27, 1004), (29, 609), (29, 210)]
+FRAME_INSIDE_PX = [(77, 153), (141, 144), (670, 111), (1130, 91), (1788, 96), (2271, 117), (2265, 241), (2286, 599),
+                   (2298, 931), (2310, 1276), (2129, 1261), (1691, 1263), (1166, 1276), (753, 1283), (460, 1287),
+                   (193, 1289), (87, 1300), (81, 987), (76, 660), (82, 222)]
+RING_PX = [(242, 460), (253, 432), (292, 342), (376, 247), (492, 188), (582, 172), (829, 159), (1081, 149), (1400, 154),
+           (1699, 161), (1836, 165), (1980, 185), (2080, 229), (2132, 274), (2188, 343), (2231, 421), (2259, 555),
+           (2268, 667), (2266, 800), (2257, 915), (2234, 1002), (2192, 1070), (2115, 1119), (2019, 1144), (1941, 1154),
+           (1648, 1169), (1327, 1169), (1206, 1175), (728, 1169), (616, 1164), (506, 1141), (415, 1109), (335, 1059),
+           (285, 996), (252, 924), (233, 813), (227, 682), (229, 551)]
+RING_INSIDE_PX = [(830, 231), (1132, 228), (1357, 227), (1582, 236), (1801, 236), (1874, 245), (1956, 253), (2041, 292),
+                  (2094, 340), (2137, 415), (2166, 506), (2181, 638), (2186, 772), (2176, 876), (2146, 963), (2092, 1034),
+                  (1981, 1092), (1906, 1110), (1611, 1111), (1268, 1100), (1035, 1095), (727, 1095), (626, 1086),
+                  (487, 1052), (415, 1009), (369, 962), (317, 864), (292, 730), (285, 590), (299, 515), (358, 406),
+                  (421, 332), (494, 280), (593, 248), (689, 235)]
+TIE_PX = [(174, 290), (207, 316), (217, 361), (212, 461), (230, 501), (255, 550), (263, 832), (246, 901), (221, 939),
+          (223, 1057), (192, 1123), (161, 1128), (147, 1077), (133, 918), (139, 650), (133, 443), (154, 305)]
+TIE_RIDGE_PX = [(231, 551), (238, 712), (246, 863)]        # the low metal between the bar and the ring
 
 # the two sun discs, dished hollows: (x, y, half width, half height) px and depth mm
-DISCS_PX = (((914, 422, 170, 140), 0.7), ((1973, 691, 187, 221), 0.85))
+DISCS_PX = (((888, 441, 169, 141), 0.6), ((1957, 695, 189, 225), 0.75))
 
-PLURAL_PX = (([(1247, 304), (1498, 315)], 36), ([(1245, 392), (1495, 411)], 33), ([(1246, 482), (1498, 504)], 37))
-WATER_PX = [(480, 392), (505, 382), (536, 418), (567, 436), (563, 462), (536, 478), (545, 505), (567, 552), (530, 590),
-            (541, 627), (573, 680), (536, 712), (540, 745), (557, 786), (518, 824), (535, 855), (563, 878), (520, 934),
-            (500, 946), (482, 938), (496, 892), (457, 836), (470, 806), (499, 770), (469, 720), (490, 707), (512, 666),
-            (468, 610), (480, 587), (507, 552), (470, 498), (490, 485), (512, 446)]
-ARM_PX = [(568, 325), (592, 327), (642, 373), (692, 434), (712, 468), (724, 500), (747, 605), (773, 658), (828, 702),
-          (868, 724), (890, 727), (906, 744), (911, 796), (901, 847), (870, 872), (840, 859), (774, 852), (750, 832),
-          (755, 814), (813, 812), (848, 816), (861, 798), (862, 773), (842, 758), (748, 713), (700, 658), (672, 571),
-          (661, 492), (656, 460), (640, 443), (606, 403), (569, 375), (557, 349)]
-GATE_PX = [(656, 966), (593, 964), (587, 950), (592, 860), (596, 772), (606, 738), (633, 719), (682, 722), (714, 748),
-           (700, 762), (675, 754), (661, 764), (654, 800), (655, 852), (647, 921), (665, 938), (693, 948), (690, 963)]
-TICK_PX = ([(672, 843), (745, 862)], 13)
-JAR_PX = [(1757, 340), (1840, 343), (1930, 346), (1920, 369), (1904, 404), (1853, 443), (1818, 479), (1784, 535),
-          (1752, 591), (1728, 656), (1721, 768), (1724, 886), (1734, 908), (1757, 923), (1778, 950), (1786, 995),
-          (1794, 1028), (1784, 1030), (1769, 1003), (1712, 999), (1660, 993), (1645, 978), (1649, 949), (1632, 888),
-          (1622, 758), (1618, 700), (1629, 588), (1642, 555), (1682, 512), (1726, 451), (1758, 410), (1770, 373)]
-DASH_PX = [(1814, 993), (1824, 986), (1938, 960), (2010, 960), (2054, 968), (2066, 980), (1992, 1013), (1892, 1012),
-           (1851, 999)]
+WATER_PX = [(456, 418), (481, 408), (512, 443), (543, 461), (540, 487), (513, 504), (522, 531), (545, 577), (509, 616),
+            (520, 653), (553, 706), (516, 739), (521, 773), (538, 814), (500, 853), (517, 884), (545, 907), (503, 964),
+            (484, 977), (466, 969), (479, 922), (439, 866), (452, 835), (480, 798), (450, 748), (470, 735), (492, 693),
+            (447, 638), (459, 614), (485, 579), (448, 525), (468, 511), (489, 472)]
+ARM_PX = [(543, 350), (566, 351), (617, 396), (667, 457), (687, 490), (700, 522), (724, 628), (751, 681), (807, 724),
+          (847, 746), (869, 749), (885, 766), (891, 818), (882, 870), (852, 896), (822, 883), (756, 877), (731, 857),
+          (736, 839), (794, 836), (829, 839), (841, 821), (842, 796), (822, 781), (727, 737), (679, 682), (649, 595),
+          (637, 515), (632, 483), (616, 467), (581, 427), (544, 400), (532, 374)]
+GATE_PX = [(640, 995), (577, 994), (570, 980), (574, 888), (577, 799), (586, 764), (613, 745), (662, 747), (694, 773),
+           (680, 787), (655, 779), (641, 790), (635, 826), (637, 879), (630, 949), (648, 966), (676, 976), (673, 991)]
+JAR_PX = [(1728, 342), (1812, 344), (1903, 345), (1893, 368), (1878, 404), (1828, 444), (1794, 481), (1761, 539),
+          (1731, 596), (1708, 663), (1705, 777), (1711, 897), (1722, 919), (1746, 934), (1768, 962), (1777, 1008),
+          (1786, 1041), (1776, 1044), (1760, 1016), (1702, 1013), (1650, 1007), (1634, 992), (1637, 963), (1618, 900),
+          (1605, 768), (1599, 709), (1607, 595), (1619, 562), (1658, 517), (1701, 455), (1731, 413), (1742, 375)]
+DASH_PX = [(1806, 1005), (1816, 998), (1930, 969), (2004, 968), (2049, 976), (2061, 988), (1987, 1023), (1885, 1023),
+           (1843, 1011)]
 
 # the beetle: ribbed oval body, drooping head, feeler and bristle at the head, six legs
-BEETLE_BODY_PX = [(965, 785), (970, 726), (1010, 690), (1083, 658), (1150, 655), (1215, 665), (1285, 688), (1306, 750),
-                  (1302, 830), (1282, 892), (1230, 935), (1170, 952), (1090, 935), (1030, 897), (985, 850)]
-BEETLE_HEAD_PX = [(1292, 700), (1312, 662), (1345, 650), (1383, 649), (1412, 680), (1438, 716), (1437, 750), (1450, 790),
-                  (1455, 850), (1450, 902), (1413, 944), (1370, 965), (1330, 950), (1298, 915), (1288, 870), (1292, 820),
-                  (1306, 770)]
-FEELER_PX = ([(1178, 570), (1225, 583), (1262, 605), (1285, 635), (1310, 672)], (28, 36, 34, 22, 22))
-BRISTLE_PX = ([(1440, 795), (1466, 812), (1481, 850)], 16)
-SIDE_LEG_PX = ([(1549, 726), (1570, 755), (1579, 800)], 20)
+BEETLE_BODY_PX = [(945, 806), (949, 746), (988, 709), (1061, 676), (1128, 671), (1193, 680), (1264, 702), (1286, 765),
+                  (1284, 847), (1265, 910), (1214, 955), (1154, 973), (1074, 957), (1013, 919), (966, 872)]
+BEETLE_HEAD_PX = [(1271, 715), (1290, 676), (1323, 663), (1361, 661), (1391, 692), (1418, 728), (1418, 763), (1432, 803),
+                  (1439, 864), (1435, 918), (1399, 961), (1356, 983), (1315, 968), (1282, 933), (1271, 887), (1274, 836),
+                  (1287, 785)]
 LEGS_PX = {
-    'leg_back_up': [(884, 640), (891, 624), (945, 606), (977, 603), (1019, 605), (1045, 621), (1000, 636), (929, 653),
-                    (893, 649)],
-    'leg_front_up': [(1415, 609), (1442, 600), (1503, 603), (1545, 622), (1580, 647), (1583, 664), (1560, 661),
-                     (1500, 648), (1442, 636), (1422, 626)],
-    'leg_back_low': [(900, 942), (917, 925), (933, 922), (998, 952), (1068, 956), (1076, 965), (1065, 978), (996, 991),
-                     (940, 970)],
-    'leg_middle_low': [(1139, 988), (1144, 975), (1211, 978), (1251, 960), (1269, 961), (1251, 989), (1218, 1000),
-                       (1161, 1007), (1143, 1002)],
-    'leg_front_low': [(1422, 980), (1450, 967), (1520, 962), (1578, 959), (1588, 966), (1580, 985), (1522, 1010),
-                      (1486, 1011), (1440, 998)]}
-# grooves on the modelled beetle: the wing case's edge, the ribs under it, the folds of the head
-BEETLE_LINES_PX = [[(985, 748), (1050, 735), (1140, 738), (1220, 752), (1290, 755)],
-                   [(985, 795), (1080, 788), (1180, 806), (1285, 803)], [(995, 846), (1080, 838), (1180, 858), (1280, 854)],
-                   [(1035, 895), (1110, 887), (1180, 905), (1245, 900)],
-                   [(1356, 730), (1334, 820), (1338, 920)], [(1396, 730), (1406, 830), (1388, 925)]]
+    'leg_back_up': [(862, 661), (868, 644), (922, 625), (954, 622), (996, 623), (1022, 639), (977, 655), (907, 673),
+                    (871, 670)],
+    'leg_front_up': [(1392, 620), (1419, 611), (1480, 613), (1523, 631), (1559, 656), (1563, 673), (1539, 670),
+                     (1479, 658), (1420, 647), (1400, 637)],
+    'leg_back_low': [(883, 967), (900, 949), (916, 946), (982, 975), (1052, 979), (1060, 988), (1049, 1001), (980, 1015),
+                     (924, 995)],
+    'leg_middle_low': [(1124, 1010), (1129, 997), (1196, 999), (1236, 980), (1254, 981), (1237, 1009), (1204, 1021),
+                       (1146, 1029), (1128, 1024)],
+    'leg_front_low': [(1409, 998), (1437, 984), (1507, 978), (1566, 974), (1576, 981), (1568, 1000), (1510, 1027),
+                      (1474, 1028), (1427, 1016)]}
+FRONT_FRAME_PX = [(87, 885), (82, 516), (82, 241), (94, 140), (134, 128), (294, 115), (479, 110), (923, 120), (1211, 118),
+                  (1531, 113), (1838, 98), (2033, 102), (2256, 102), (2348, 112), (2354, 307), (2351, 508), (2339, 753),
+                  (2324, 852), (2323, 881), (2149, 898), (1664, 899), (1469, 902), (1141, 910), (1038, 915), (718, 915),
+                  (430, 915), (197, 896)]
+FRONT_FRAME_INSIDE_PX = [(128, 163), (199, 173), (614, 164), (859, 174), (1513, 165), (2309, 154), (2304, 230), (2305, 421),
+                         (2290, 591), (2282, 851), (1782, 841), (1473, 846), (1412, 840), (1316, 854), (1104, 853),
+                         (1013, 854), (609, 864), (324, 853), (231, 844), (131, 855), (127, 728), (125, 373)]
+CROCODILE_PX = [(169, 718), (170, 691), (187, 631), (210, 581), (252, 541), (302, 518), (459, 481), (702, 468), (973, 452),
+                (1087, 423), (1156, 395), (1231, 364), (1314, 344), (1459, 344), (1570, 352), (1660, 339), (1736, 322),
+                (1791, 304), (1871, 300), (1921, 313), (1965, 330), (2060, 339), (2132, 336), (2195, 343), (2249, 359),
+                (2273, 380), (2274, 403), (2251, 419), (2176, 432), (2106, 450), (1987, 473), (1955, 493), (1900, 518), (1823, 574),
+                (1748, 630), (1714, 644), (1679, 648), (1648, 633), (1627, 594), (1604, 572), (1578, 576), (1593, 622),
+                (1633, 667), (1689, 706), (1748, 715), (1809, 708), (1875, 700), (1920, 723), (1901, 732), (1856, 727), (1770, 752),
+                (1699, 743), (1635, 725), (1581, 695), (1527, 664), (1501, 660), (1487, 677), (1457, 696), (1381, 716),
+                (1305, 710), (1225, 666), (1197, 627), (1166, 604), (1170, 645), (1188, 684), (1212, 708), (1281, 736),
+                (1290, 750), (1197, 746), (1157, 725), (1121, 698), (1094, 670), (1062, 679), (1021, 696), (947, 697),
+                (700, 685), (460, 672), (378, 681), (308, 696), (268, 712), (232, 727), (195, 750)]
 
-FRONT_FRAME_PX = [(90, 862), (87, 480), (88, 199), (100, 97), (140, 85), (296, 74), (478, 72), (915, 88), (1200, 90),
-                  (1516, 89), (1821, 78), (2015, 85), (2237, 88), (2329, 100), (2343, 300), (2348, 508), (2346, 763),
-                  (2334, 867), (2334, 898), (2159, 912), (1669, 905), (1473, 905), (1143, 907), (1040, 910), (719, 905),
-                  (432, 900), (200, 876)]
-FRONT_FRAME_INSIDE_PX = [(134, 120), (203, 132), (611, 128), (853, 142), (1500, 142), (2292, 142), (2290, 220), (2298, 417),
-                         (2290, 593), (2292, 865), (1786, 846), (1475, 846), (1414, 839), (1318, 851), (1105, 847),
-                         (1014, 846), (610, 850), (326, 833), (233, 822), (134, 832), (131, 700), (130, 334)]
-CROCODILE_PX = [(172, 690), (173, 662), (190, 600), (213, 549), (255, 509), (304, 486), (459, 450), (700, 440), (969, 428),
-                (1082, 400), (1150, 372), (1224, 342), (1306, 322), (1450, 325), (1561, 334), (1650, 322), (1726, 306),
-                (1780, 288), (1860, 285), (1910, 300), (1954, 318), (2050, 328), (2122, 326), (2185, 335), (2240, 352),
-                (2265, 374), (2266, 398), (2244, 414), (2169, 426), (2100, 444), (1981, 466), (1950, 486), (1895, 511), (1820, 568),
-                (1746, 625), (1712, 639), (1677, 642), (1646, 626), (1624, 586), (1600, 562), (1574, 566), (1590, 614),
-                (1632, 662), (1689, 703), (1748, 714), (1810, 707), (1876, 700), (1922, 725), (1903, 734), (1857, 728), (1772, 753),
-                (1700, 742), (1635, 722), (1580, 690), (1525, 657), (1499, 652), (1485, 669), (1456, 689), (1380, 708),
-                (1304, 701), (1223, 654), (1194, 613), (1163, 588), (1168, 631), (1186, 672), (1211, 697), (1280, 727),
-                (1290, 742), (1196, 737), (1156, 714), (1120, 685), (1092, 656), (1060, 665), (1020, 682), (946, 681),
-                (700, 665), (461, 647), (380, 655), (310, 670), (270, 686), (235, 700), (198, 724)]
-# legs from hip to toe: middle line, widths px
-CROCODILE_LEGS_PX = (([(1150, 430), (1124, 520), (1136, 620), (1185, 695), (1285, 738)], (190, 150, 90, 62, 30)),
-                     ([(1545, 430), (1525, 530), (1570, 630), (1680, 715), (1775, 735), (1915, 720)],
-                      (210, 175, 110, 66, 48, 30)))
-# grooves on the modelled animal: round hips and shoulders, the throat, the jaw, the belly's folds
-CROCODILE_LINES_PX = [[(1175, 385), (1230, 440), (1248, 510), (1222, 585)], [(1066, 430), (1046, 520), (1062, 625)],
-                      [(1470, 375), (1428, 430), (1420, 510), (1450, 600), (1490, 655)],
-                      [(1622, 350), (1652, 420), (1656, 500), (1640, 575)],
-                      [(2262, 388), (2130, 390), (2010, 402), (1900, 432), (1830, 440)]]
-CROCODILE_FOLDS_PX = [[(1375, 420), (1362, 520), (1385, 640)], [(1310, 440), (1300, 530), (1318, 630)]]
-CROCODILE_EYE_PX = (1850, 345)
-TAIL_MARKS_PX = (290, 1040, 50)       # cross marks on the tail: first x, last x, pitch
-TAIL_LINE_PX = [(255, 590), (330, 572), (600, 566), (1035, 572)]
+# thin cuts of a graver, (middle line, width along it) px: each one starts and ends in a point, or in another cut
+STROKES_PX = {
+    'plural0': ([(1212, 306), (1232, 316), (1262, 317), (1360, 322), (1448, 325), (1475, 330)], (4, 34, 27, 30, 32, 4)),
+    'plural1': ([(1209, 397), (1230, 405), (1262, 407), (1360, 417), (1446, 424), (1470, 428)], (4, 36, 30, 28, 34, 4)),
+    'plural2': ([(1212, 488), (1234, 498), (1264, 499), (1365, 507), (1445, 515), (1474, 518)], (4, 37, 32, 36, 38, 4)),
+    'feeler': ([(1144, 594), (1172, 583), (1212, 598), (1245, 620), (1264, 645), (1290, 685)], (5, 32, 35, 30, 20, 24)),
+    'bristle': ([(1420, 806), (1448, 822), (1462, 845), (1476, 876)], (26, 24, 18, 3)),
+    'leg_side': ([(1522, 732), (1540, 752), (1555, 776), (1569, 820)], (3, 22, 25, 3)),
+    'leg_middle_end': ([(1240, 978), (1262, 962), (1282, 935)], (22, 18, 22)),
+    'tick0': ([(636, 862), (676, 866), (722, 880)], (3, 22, 3)), 'tick1': ([(668, 905), (694, 908), (716, 916)], (3, 20, 3))}
+# inside the scooped beetle: the ribs' grooves and the folds' grooves
+BEETLE_LINES_PX = [[(965, 735), (1010, 757), (1070, 752), (1110, 768), (1190, 762), (1290, 772)],
+                   [(960, 772), (1015, 792), (1110, 800), (1205, 800), (1260, 815)], [(958, 815), (1010, 830), (1060, 850), (1105, 872)],
+                   [(965, 855), (1040, 885), (1102, 922)], [(1000, 905), (1040, 925), (1080, 950)], [(1150, 838), (1200, 847), (1255, 856)],
+                   [(1140, 885), (1190, 885), (1250, 900)], [(1120, 925), (1165, 922), (1215, 930)]]
+HEAD_LINES_PX = [[(1322, 745), (1300, 840), (1290, 900), (1318, 962)], [(1348, 735), (1325, 840), (1318, 900), (1352, 975)],
+                 [(1372, 735), (1362, 830), (1352, 900), (1378, 965)], [(1392, 745), (1400, 830), (1388, 900), (1398, 945)]]
+# inside the scooped crocodile: the ridges of gold left standing between the cuts, (line, width px, height mm)
+CROCODILE_RIDGES_PX = [([(1160, 415), (1195, 440), (1225, 478), (1246, 508)], 34, 0.34), ([(1078, 508), (1110, 512), (1152, 520)], 40, 0.26),
+                       ([(1446, 610), (1432, 555), (1436, 495), (1462, 458), (1505, 445), (1560, 428)], 34, 0.36),
+                       ([(1622, 405), (1642, 445), (1651, 505), (1648, 560)], 32, 0.36), ([(1262, 380), (1258, 470), (1240, 560)], 30, 0.14),
+                       ([(300, 545), (420, 512), (600, 500), (800, 498), (1000, 488), (1090, 480)], 30, 0.13),
+                       ([(230, 640), (420, 602), (600, 598), (800, 598), (1040, 600)], 30, 0.09),
+                       ([(1700, 430), (1760, 425), (1830, 440)], 30, 0.12), ([(1335, 400), (1330, 520), (1345, 660)], 40, 0.07),
+                       ([(1392, 400), (1390, 520), (1402, 660)], 40, 0.07), ([(2235, 385), (2100, 392), (1990, 398), (1900, 382)], 28, 0.12)]
+CROCODILE_SCALES_PX = (348, 402, 458, 520, 578, 640, 700, 752, 806, 862, 916, 968, 1016, 1060)      # the tail's row of plates: x of each ridge
+CROCODILE_CHEEK_PX = (1850, 385, 110, 32)                 # raised in the head's hollow
+CROCODILE_LEGS_PX = {
+    'hind leg': [(1112, 446), (1165, 452), (1205, 480), (1236, 530), (1205, 575), (1158, 590), (1172, 640), (1205, 690), (1288, 742), (1215, 738),
+                 (1150, 708), (1108, 668), (1092, 590), (1112, 545), (1160, 530), (1120, 500)],
+    'fore leg': [(1470, 478), (1520, 458), (1612, 425), (1636, 470), (1632, 540), (1580, 566), (1592, 615), (1640, 668), (1700, 716), (1755, 728),
+                 (1870, 712), (1918, 720), (1860, 728), (1770, 750), (1690, 735), (1600, 700), (1520, 655), (1470, 590), (1455, 530)]}
 
 
 # ---------------------------------------------------------------- the engraving, as cut
 
-CUT_MIN_MM = 0.25                     # no groove and no metal between two cuts is narrower
-FIELD_EDGE_MM = 0.37                  # the box's rounded edge (0.35) stays outside the relief's field
-BORDER_DEEP_MM = 0.35                 # under FIELD_EDGE_MM: the other face's relief is refilled up to there
-BEETLE_DEEP_MM, CROCODILE_DEEP_MM = 0.55, 0.65
-SHEET_CELL_MM = 0.025
+CELL_MM = 0.025                       # of the depth maps
+LIP_MM = 0.03                         # of each cut's edge is rubbed bright
+SEED = 747                            # the hand: slight, and the same at every build
+# how each sign is cut: depth mm, and how far in from its lip the cut reaches that depth. A graver's hollow: rounded, and shallower
+# where the sign is narrower, so a point fades out in the face
+CUTS = {'border': (0.32, 0.20), 'cartouche': (0.50, 0.40), 'tie': (0.45, 0.30), 'scarab': (0.55, 0.62), 'head': (0.55, 0.55),
+        'leg': (0.36, 0.26), 'water': (0.40, 0.26), 'arm': (0.46, 0.32), 'gate': (0.44, 0.30), 'jar': (0.55, 0.42), 'dash': (0.36, 0.26),
+        'stroke': (0.36, 0.24), 'tick': (0.20, 0.20), 'front border': (0.36, 0.22), 'crocodile': (0.52, 0.42), 'croc leg': (0.62, 0.34)}
 
 
-def _flat_mm(px, high_mm: float) -> np.ndarray:
-    """Pixels of a flattened face `high_mm` high -> (s, v) mm on its chart."""
-    p = np.asarray(px, float) / FLAT_PX_PER_MM
-    return np.stack([BOX_X[0] + p[..., 0], high_mm / 2 - p[..., 1]], -1)
-
-
-def _curve(px, per_side: int = 8) -> np.ndarray:
-    """The closed curve through the traced points (centripetal Catmull-Rom: no loops between uneven points)."""
+def _flat_mm(px, high_px: int, high_mm: float) -> np.ndarray:
+    """Pixels of a flattened face -> (s, v) mm on its chart."""
     p = np.asarray(px, float)
-    before, a, b, after = np.roll(p, 1, 0), p, np.roll(p, -1, 0), np.roll(p, -2, 0)
+    return np.stack([BOX_X[0] + p[..., 0] / FLAT_PX[0] * (BOX_X[1] - BOX_X[0]), high_mm / 2 - p[..., 1] / high_px * high_mm], -1)
+
+
+def _curve(px, per_side: int = 8, closed: bool = True) -> np.ndarray:
+    """The curve through the traced points (centripetal Catmull-Rom: no loops between uneven points)."""
+    p = np.asarray(px, float)
+    if not closed:
+        p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+        before, a, b, after = p[:-3], p[1:-2], p[2:-1], p[3:]
+    else:
+        before, a, b, after = np.roll(p, 1, 0), p, np.roll(p, -1, 0), np.roll(p, -2, 0)
     d0, d1, d2 = (np.sqrt(np.linalg.norm(y - x, axis=1))[:, None] for x, y in ((before, a), (a, b), (b, after)))
     out = ((a - before) / d0 - (b - before) / (d0 + d1) + (b - a) / d1) * d1
     into = ((b - a) / d1 - (after - a) / (d1 + d2) + (after - b) / d2) * d1
     t = np.linspace(0, 1, per_side, endpoint=False)[None, :, None]
-    a, b, out, into = a[:, None], b[:, None], out[:, None], into[:, None]
-    curve = (2 * t**3 - 3 * t**2 + 1) * a + (t**3 - 2 * t**2 + t) * out + (3 * t**2 - 2 * t**3) * b + (t**3 - t**2) * into
-    return curve.reshape(-1, 2)
+    a3, b3, out, into = a[:, None], b[:, None], out[:, None], into[:, None]
+    curve = (2 * t**3 - 3 * t**2 + 1) * a3 + (t**3 - 2 * t**2 + t) * out + (3 * t**2 - 2 * t**3) * b3 + (t**3 - t**2) * into
+    return curve.reshape(-1, 2) if closed else np.vstack([curve.reshape(-1, 2), b[-1]])
 
 
-def _sign(name, high_mm, outlines=(), strokes=(), openings=()) -> rectify.Sign:
-    return rectify.Sign(name, tuple(_flat_mm(q, high_mm) for q in outlines),
-                        tuple((_flat_mm(line, high_mm), width / FLAT_PX_PER_MM) for line, width in strokes),
-                        tuple(_flat_mm(q, high_mm) for q in openings))
+def _stroke(line, widths) -> np.ndarray:
+    """The outline of a cut that swells and thins along its line."""
+    mid = _curve(line, closed=False)
+    at = np.linspace(0, len(widths) - 1, len(mid))
+    half = PchipInterpolator(range(len(widths)), widths)(at)[:, None] / 2
+    way = np.gradient(mid, axis=0)
+    side = np.stack([-way[:, 1], way[:, 0]], 1) / np.linalg.norm(way, axis=1)[:, None]
+    return np.vstack([mid + side * half, (mid - side * half)[::-1]])
 
 
 def _oval(cx, cy, rx, ry, n=80):
@@ -211,152 +290,165 @@ def _oval(cx, cy, rx, ry, n=80):
     return np.stack([cx + rx * np.cos(a), cy + ry * np.sin(a)], 1)
 
 
-def _tapered_px(line, widths) -> list:
-    """A stroke of changing width as short strokes of one width each."""
-    line = np.asarray(line, float)
-    return [(line[i:i + 2], (widths[i] + widths[i + 1]) / 2) for i in range(len(line) - 1)]
+def _upper_cuts() -> list[tuple[str, str, np.ndarray, np.ndarray | None]]:
+    """(name, way of cutting, outline px, opening px) of every sign on the upper face but the discs."""
+    return [('border', 'border', FRAME_PX, FRAME_INSIDE_PX), ('cartouche', 'cartouche', _curve(RING_PX), _curve(RING_INSIDE_PX)),
+            ('tie', 'tie', _curve(TIE_PX), None), ('scarab body', 'scarab', _curve(BEETLE_BODY_PX), None),
+            ('scarab head', 'head', _curve(BEETLE_HEAD_PX), None), *((name, 'leg', _curve(q), None) for name, q in LEGS_PX.items()),
+            ('water', 'water', WATER_PX, None), ('arm', 'arm', _curve(ARM_PX), None), ('gate', 'gate', _curve(GATE_PX), None),
+            ('jar', 'jar', _curve(JAR_PX), None), ('dash', 'dash', _curve(DASH_PX), None),
+            *((name, 'tick' if name.startswith('tick') else 'stroke', _stroke(*q), None) for name, q in STROKES_PX.items())]
+
+
+def _front_cuts() -> list:
+    return [('border', 'front border', FRONT_FRAME_PX, FRONT_FRAME_INSIDE_PX), ('crocodile', 'crocodile', _curve(CROCODILE_PX), None)]
 
 
 def upper_trace() -> list[rectify.Sign]:
     """Every sign of the upper face as the photo shows it, to measure the built face against."""
-    beetle = [_curve(q) for q in (BEETLE_BODY_PX, BEETLE_HEAD_PX, *LEGS_PX.values())]
-    return [_sign('border', BOX_W, [FRAME_PX], openings=[FRAME_INSIDE_PX]),
-            _sign('cartouche', BOX_W, [_curve(RING_PX), _curve(TIE_PX)], openings=[_curve(RING_INSIDE_PX)]),
-            _sign('scarab', BOX_W, beetle, [*_tapered_px(*FEELER_PX), BRISTLE_PX, SIDE_LEG_PX]),
-            *(_sign(f'disc{k}', BOX_W, [_oval(*place)]) for k, (place, _) in enumerate(DISCS_PX)),
-            *(_sign(f'plural{k}', BOX_W, strokes=[stroke]) for k, stroke in enumerate(PLURAL_PX)),
-            _sign('water', BOX_W, [WATER_PX]), _sign('arm', BOX_W, [_curve(ARM_PX)]),
-            _sign('gate', BOX_W, [_curve(GATE_PX)]), _sign('tick', BOX_W, strokes=[TICK_PX]),
-            _sign('jar', BOX_W, [_curve(JAR_PX)]), _sign('dash', BOX_W, [_curve(DASH_PX)])]
+    mm = _Face(FLAT_PX[1], BOX_W).mm
+    return [rectify.Sign(name, (mm(q),), openings=() if inside is None else (mm(inside),)) for name, _, q, inside in _upper_cuts()] \
+        + [rectify.Sign(f'disc{k}', (mm(_oval(*place)),)) for k, (place, _) in enumerate(DISCS_PX)]
 
 
 def front_trace() -> list[rectify.Sign]:
     """The signs of the front face, likewise."""
-    return [_sign('border', BOX_H, [FRONT_FRAME_PX], openings=[FRONT_FRAME_INSIDE_PX]),
-            _sign('crocodile', BOX_H, [_curve(CROCODILE_PX)])]
+    mm = _Face(FLAT_PX[2], BOX_H).mm
+    return [rectify.Sign(name, (mm(q),), openings=() if inside is None else (mm(inside),)) for name, _, q, inside in _front_cuts()]
 
 
-def _cuttable(area) -> list:
-    """The outline of an area that a graver can cut and gold can fill: slits and slivers under CUT_MIN_MM are gone."""
-    r = 0.48 * CUT_MIN_MM
-    clean = area.buffer(r).buffer(-2 * r).buffer(r)
-    if clean.geom_type != 'Polygon':
-        raise ValueError(f'a traced sign falls into {len(clean.geoms)} parts when cut {CUT_MIN_MM} mm wide')
-    return list(clean.simplify(0.002).exterior.coords[:-1])
+class _Face:
+    """The depth map of one face: mm under it, negative where nothing is cut."""
+    OUT = -0.12
+
+    def __init__(self, high_px: int, high_mm: float):
+        self.high_px, self.high_mm = high_px, high_mm
+        self.s = np.arange(BOX_X[0], BOX_X[1] + CELL_MM, CELL_MM)
+        self.v = np.arange(-high_mm / 2, high_mm / 2 + CELL_MM, CELL_MM)
+        self.deep = np.full((len(self.s), len(self.v)), self.OUT)
+        self.hand = np.random.default_rng(SEED)
+
+    def mm(self, px) -> np.ndarray:
+        return _flat_mm(px, self.high_px, self.high_mm)
+
+    def window(self, outline, room: float = 0.3) -> tuple:
+        lo, hi = outline.min(0) - room, outline.max(0) + room
+        i = slice(*np.searchsorted(self.s, (lo[0], hi[0]))), slice(*np.searchsorted(self.v, (lo[1], hi[1])))
+        return i, np.meshgrid(self.s[i[0]], self.v[i[1]], indexing='ij')
+
+    def _inside(self, outline_px, grid) -> np.ndarray:
+        """mm from the outline, positive inside."""
+        return -relief._signed(self.mm(outline_px), *grid)
+
+    def hollow(self, way: str, outline_px, inside_px=None) -> tuple:
+        """(window, depth there) of one cut."""
+        deep, reach = CUTS[way]
+        deep *= self.hand.uniform(0.94, 1.06)                          # no two cuts of a hand are equally deep
+        i, grid = self.window(self.mm(outline_px))
+        t = self._inside(outline_px, grid)
+        if inside_px is not None:
+            t = np.minimum(t, -self._inside(inside_px, grid))
+        u = np.clip(t / reach, None, 1.0)
+        return i, np.maximum(np.where(u > 0, deep * (1 - (1 - np.clip(u, 0, 1)) ** 2.2), 2.2 * deep * u), self.OUT)
+
+    def add(self, i, depth) -> None:
+        self.deep[i] = np.maximum(self.deep[i], depth)
+
+    def line(self, i, line_px, width_px: float, power: float = 2.0) -> np.ndarray:
+        """1 on the line, 0 from half its width on, in the window i."""
+        q = self.mm(_curve(line_px, closed=False))
+        grid = np.meshgrid(self.s[i[0]], self.v[i[1]], indexing='ij')
+        p = np.stack(grid, -1)
+        d = np.full(p.shape[:2], np.inf)
+        for a, b in zip(q, q[1:]):
+            way = b - a
+            u = np.clip((p - a) @ way / max(way @ way, 1e-12), 0, 1)
+            d = np.minimum(d, np.linalg.norm(p - a - u[..., None] * way, axis=-1))
+        half = width_px / 2 / FLAT_PX[0] * (BOX_X[1] - BOX_X[0])
+        return np.clip(1 - (d / half) ** power, 0, 1) ** 1.8
+
+    def unevenness(self, over_mm: float, by_mm: float) -> np.ndarray:
+        """What a hand leaves on the floors: soft waves of about `over_mm`."""
+        n = ndimage.gaussian_filter(self.hand.standard_normal(self.deep.shape), over_mm / CELL_MM / 2)
+        return by_mm * n / n.std()
 
 
-def _area(high_mm, *outlines_px):
-    return unary_union([Polygon(_flat_mm(q, high_mm)) for q in outlines_px])
+def _upper_face() -> _Face:
+    f = _Face(FLAT_PX[1], BOX_W)
+    for name, way, outline, inside in _upper_cuts():
+        i, d = f.hollow(way, outline, inside)
+        cut = np.clip(d / 0.3, 0, 1)
+        if name == 'scarab body':
+            for line in BEETLE_LINES_PX:
+                d += cut * (0.10 * f.line(i, line, 26))
+            d -= cut * 0.05
+        elif name == 'scarab head':
+            for line in HEAD_LINES_PX:
+                d += cut * (0.12 * f.line(i, line, 24))
+            d -= cut * 0.06
+        f.add(i, d)
+    i, _ = f.window(f.mm(TIE_RIDGE_PX), 0.6)                            # low gold between the bar and the ring
+    f.deep[i] -= np.clip(f.deep[i] / 0.3, 0, 1) * 0.14 * f.line(i, TIE_RIDGE_PX, 40)
+    f.deep += np.clip(f.deep / 0.25, 0, 1) * np.clip(f.unevenness(0.2, 0.012), -0.03, 0.03)
+    for (x, y, rx, ry), deep in DISCS_PX:
+        outline = _oval(x, y, rx, ry)
+        i, (s, v) = f.window(f.mm(outline))
+        (cx, cy), (ex, _), (_, ey) = f.mm([(x, y), (x + rx, y), (x, y - ry)])
+        r2 = ((s - cx) / (ex - cx)) ** 2 + ((v - cy) / (ey - cy)) ** 2
+        f.add(i, np.maximum(deep * (1 - r2 ** 1.25), f.OUT))            # a dish, deepest in its middle
+    return f
 
 
-def _field(high_mm) -> relief.Level:
-    x0, x1 = BOX_X[0] + FIELD_EDGE_MM, BOX_X[1] - FIELD_EDGE_MM
-    y = high_mm / 2 - FIELD_EDGE_MM
-    return relief.Level('field', [(x0, -y), (x1, -y), (x1, y), (x0, y)], 0.0)
+def _front_face() -> _Face:
+    f = _Face(FLAT_PX[2], BOX_H)
+    for name, way, outline, inside in _front_cuts():
+        i, d = f.hollow(way, outline, inside)
+        if name == 'crocodile':
+            cut = np.clip(d / 0.3, 0, 1)
+            lifted = np.zeros_like(d)
+            for line, width, high in CROCODILE_RIDGES_PX:
+                lifted = np.maximum(lifted, high * f.line(i, line, width))
+            for x in CROCODILE_SCALES_PX:
+                top = np.interp(x, (300, 420, 600, 1090), (548, 515, 503, 484))
+                lean, low = f.hand.uniform(-6, 6), np.interp(x, (340, 480, 1060), (590, 594, 592))
+                lifted = np.maximum(lifted, 0.17 * f.hand.uniform(0.85, 1.1) * f.line(i, [(x, top), (x + lean, low)], f.hand.uniform(27, 33)))
+            for name_, leg in CROCODILE_LEGS_PX.items():               # the legs are cut deeper, into the ridges' feet
+                j, e = f.hollow('croc leg', _curve(leg))
+                own = np.full_like(f.deep, f.OUT)
+                own[j] = e
+                d = np.where(d > 0, 0.05 * np.logaddexp(d / 0.05, own[i] / 0.05), d)      # they run into the body's hollow
+            x, y, rx, ry = CROCODILE_CHEEK_PX
+            s, v = np.meshgrid(f.s[i[0]], f.v[i[1]], indexing='ij')
+            (cx, cy), (ex, _), (_, ey) = f.mm([(x, y), (x + rx, y), (x, y - ry)])
+            lifted = np.maximum(lifted, 0.17 * np.exp(-((s - cx) / (ex - cx)) ** 2 - ((v - cy) / (ey - cy)) ** 2))
+            d = d - cut * lifted
+        f.add(i, d)
+    f.deep += np.clip(f.deep / 0.25, 0, 1) * np.clip(f.unevenness(0.16, 0.010), -0.025, 0.025)
+    return f
 
 
-def _border(outside_px, inside_px, high_mm) -> tuple:
-    """The sunk border line and the panel that stands inside it. It keeps 0.08 mm off the edge of the field."""
-    kept = _area(high_mm, outside_px) & Polygon(_field(high_mm).outline).buffer(-0.08, join_style='mitre')
-    return (relief.Level('border', list(kept.exterior.coords[:-1]), -BORDER_DEEP_MM, edge=0.05, foot=0.08),
-            relief.Level('panel', _flat_mm(inside_px, high_mm), 0.0, edge=0.05, foot=0.08))
+def _between(low: np.ndarray, high: float, f: _Face) -> m3d.Manifold:
+    """The closed block over the face's chart from the height picture `low` up to `high`, both mm over the face."""
+    n, m = low.shape
+    s, v = np.meshgrid(f.s, f.v, indexing='ij')
+    points = np.concatenate([np.stack([s, v, low], -1).reshape(-1, 3), np.stack([s, v, np.full_like(low, high)], -1).reshape(-1, 3)])
+    k = np.arange(n * m).reshape(n, m)
+    a, b, c, d = k[:-1, :-1].ravel(), k[1:, :-1].ravel(), k[1:, 1:].ravel(), k[:-1, 1:].ravel()
+    floor = np.concatenate([np.stack([a, c, b], 1), np.stack([a, d, c], 1)])
+    rim = np.concatenate([k[:, 0], k[-1, 1:], k[-2::-1, -1], k[0, -2:0:-1]])
+    nxt, up = np.roll(rim, -1), n * m
+    walls = np.concatenate([np.stack([rim, nxt, nxt + up], 1), np.stack([rim, nxt + up, rim + up], 1)])
+    out = m3d.Manifold(m3d.Mesh64(points, np.concatenate([floor, floor[:, ::-1] + up, walls]).astype(np.uint64)))
+    if out.status() != m3d.Error.NoError:
+        raise ValueError(f'the depth map is no closed body: {out.status()}')
+    return out
 
 
-def _sunk(name, deep, *outlines_px, edge=0.06, foot=0.08) -> relief.Level:
-    """foot: 0.08 for a flat floor, more for a trough."""
-    return relief.Level(name, _cuttable(_area(BOX_W, *outlines_px)), -deep, edge=edge, foot=foot)
-
-
-def _groove(name, line_px, width_px, deep) -> relief.Stroke:
-    """A round-bottomed cut in the ground inside the cartouche, at least CUT_MIN_MM wide."""
-    width = np.maximum(np.asarray(width_px, float) / FLAT_PX_PER_MM, CUT_MIN_MM)
-    return relief.Stroke(name, _flat_mm(line_px, BOX_W), width, -deep, section='round', edge=0.05, on='inside')
-
-
-def top_motif() -> relief.Motif:
-    """The upper face: every sign sunk, as a seal is cut. The discs are dished afterwards."""
-    ridge = LineString(_flat_mm(TIE_RIDGE_PX, BOX_W)).buffer(CUT_MIN_MM / 2)
-    levels = (
-        _field(BOX_W), *_border(FRAME_PX, FRAME_INSIDE_PX, BOX_W),
-        _sunk('cartouche', 0.5, _curve(RING_PX), _curve(TIE_PX), foot=0.35),
-        relief.Level('inside', _flat_mm(_curve(RING_INSIDE_PX), BOX_W), 0.0, edge=0.06, foot=0.35),
-        relief.Level('tie ridge', list(ridge.exterior.coords[:-1]), -0.25, edge=0.05, foot=0.08),
-        _sunk('scarab', BEETLE_DEEP_MM, _curve(BEETLE_BODY_PX), _curve(BEETLE_HEAD_PX)),
-        *(_sunk(name, 0.35, _curve(leg), foot=0.2) for name, leg in LEGS_PX.items()),
-        _sunk('water', 0.4, WATER_PX, edge=0.04, foot=0.2),
-        _sunk('arm', 0.45, _curve(ARM_PX), foot=0.3), _sunk('gate', 0.45, _curve(GATE_PX), foot=0.3),
-        _sunk('jar', 0.5, _curve(JAR_PX), foot=0.35), _sunk('dash', 0.35, _curve(DASH_PX), foot=0.2),
-    )
-    strokes = (*(_groove(f'plural{k}', line, width, 0.35) for k, (line, width) in enumerate(PLURAL_PX)),
-               _groove('tick', *TICK_PX, 0.2), _groove('feeler', *FEELER_PX, 0.3), _groove('bristle', *BRISTLE_PX, 0.2),
-               _groove('leg_side', *SIDE_LEG_PX, 0.25))
-    return relief.Motif(levels=levels, strokes=strokes)
-
-
-PATINA_LEVELS = ('border', 'cartouche', 'scarab', *LEGS_PX, 'jar', 'water', 'arm', 'gate', 'dash')
-
-
-def _dishes() -> list:
-    """The discs on the upper face."""
-    return [relief.Dish(f'disc{k}', tuple(_flat_mm((x, y), BOX_W)), (rx / FLAT_PX_PER_MM, ry / FLAT_PX_PER_MM), deep)
-            for k, ((x, y, rx, ry), deep) in enumerate(DISCS_PX)]
-
-
-def front_motif() -> relief.Motif:
-    """The front face: a framed crocodile, sunk and blackened."""
-    outline = _cuttable(_area(BOX_H, _curve(CROCODILE_PX)))
-    animal = relief.Level('crocodile', outline, -CROCODILE_DEEP_MM, edge=0.06, foot=0.08)
-    return relief.Motif(levels=(_field(BOX_H), *_border(FRONT_FRAME_PX, FRONT_FRAME_INSIDE_PX, BOX_H), animal))
-
-
-# ---------------------------------------------------------------- the two animals, modelled inside their sunk outlines
-
-def _sheet(outline) -> heights.Sheet:
-    """A height picture over a sunk sign's floor."""
-    p = np.asarray(outline)
-    return heights.Sheet((*(p.min(0) - 0.1), *(p.max(0) + 0.1)), SHEET_CELL_MM)
-
-
-def _score(sheet, lines_px, high_mm, deep, width=CUT_MIN_MM) -> None:
-    """Fine grooves over a modelled form; none goes under the floor."""
-    for line in lines_px:
-        heights.ribbon(sheet, _flat_mm(line, high_mm), width, -deep, power=1.0)
-    sheet.h = np.maximum(sheet.h, 0.0)
-
-
-def _beetle(outline) -> heights.Sheet:
-    """Two cushions, body and head, with the ribs and folds cut into them."""
-    sheet = _sheet(outline)
-    heights.plump(sheet, _flat_mm(_curve(BEETLE_BODY_PX), BOX_W), 0.4, 0.8, power=0.8, soften=0.05)
-    heights.plump(sheet, _flat_mm(_curve(BEETLE_HEAD_PX), BOX_W), 0.45, 0.6, power=0.8, soften=0.05)
-    _score(sheet, BEETLE_LINES_PX, BOX_W, 0.18)
-    return sheet
-
-
-def _tail_marks() -> list:
-    first, last, pitch = TAIL_MARKS_PX
-    return [[(x, 462 + 30 * max(0, 380 - x) / 90), (x + 9, 505), (x + 4, 550)] for x in range(first, last, pitch)]
-
-
-def _crocodile(outline) -> heights.Sheet:
-    """Trunk, tail and head as one cushion, the legs laid over it, then the lines and the scale marks."""
-    sheet = _sheet(outline)
-    heights.plump(sheet, outline, 0.4, 0.9, power=0.8, soften=0.06)
-    _score(sheet, CROCODILE_LINES_PX, BOX_H, 0.18)
-    _score(sheet, CROCODILE_FOLDS_PX, BOX_H, 0.08, 0.4)
-    for line, widths in CROCODILE_LEGS_PX:
-        high = np.interp(range(len(line)), [0, 1, 2, len(line) - 1], [0.5, 0.5, 0.4, 0.2])      # lower towards the toes
-        heights.ribbon(sheet, _flat_mm(line, BOX_H), np.array(widths) / FLAT_PX_PER_MM, high, power=0.8, blend=0.12)
-    _score(sheet, [*_tail_marks(), TAIL_LINE_PX], BOX_H, 0.09)
-    heights.button(sheet, _flat_mm(CROCODILE_EYE_PX, BOX_H), 0.24, 0.18, 0.12, on_top=True)
-    return sheet
-
-
-def _modelled(mesh, face_z: float, motif, name: str, model) -> trimesh.Trimesh:
-    """`mesh` with the form that `model` draws set on the floor of the sunk level `name`."""
-    level = next(lv for lv in motif.levels if lv.name == name)
-    form = heights.solid(model(level.outline), Flat(face_z + level.height), level.outline, ground=0.01)
-    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(mesh) + seats.trimesh_to_manifold(form))
+def _engraved(solid: m3d.Manifold, f: _Face, face_z: float, patina: str) -> tuple[m3d.Manifold, list]:
+    """`solid` with the depth map cut into its upper face, and the skin of the cuts as (patina, body)."""
+    tool = _between(-f.deep, 0.4, f).simplify(0.0008).translate((0, 0, face_z))
+    under = _between(-f.deep - 0.05, 0.4, f).simplify(0.0008).trim_by_plane((0, 0, -1), LIP_MM).translate((0, 0, face_z))
+    return solid - tool, [(patina, under)]
 
 
 # ---------------------------------------------------------------- the bezel
@@ -369,135 +461,145 @@ def _box(x0, x1, y_half, z0, z1) -> m3d.Manifold:
     return m3d.Manifold.cube((x1 - x0, 2 * y_half, z1 - z0)).translate((x0, -y_half, z0))
 
 
-def _rounded_box(r: float = 0.35) -> m3d.Manifold:
-    """The bezel about its pivot axis, lying flat."""
-    ball = m3d.Manifold.sphere(r, 48)
-    corners = [ball.translate((x, y, z)) for x in (BOX_X[0] + r, BOX_X[1] - r)
-               for y in (-BOX_W / 2 + r, BOX_W / 2 - r) for z in (-BOX_H / 2 + r, BOX_H / 2 - r)]
-    return m3d.Manifold.batch_hull(corners)
+def _rounded_box(r: float = 0.28, corner: float = 0.75) -> m3d.Manifold:
+    """The bezel about its pivot axis, lying flat: worn round at its eight corners, crisper along its edges."""
+    ball = m3d.Manifold.sphere(r, 40)
+    x, y, z = (BOX_X[1] - BOX_X[0]) / 2 - r, BOX_W / 2 - r, BOX_H / 2 - r
+    c, middle, balls = corner - r, (BOX_X[0] + BOX_X[1]) / 2, []
+    for a in np.linspace(0, np.pi / 2, 7):
+        dx, dc = c * (1 - np.cos(a)), c * (1 - np.sin(a))
+        for p in ((x - dx, y - dc, z), (x - dx, y, z - dc)):
+            balls += [ball.translate((middle + i * p[0], j * p[1], k * p[2])) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
+    return m3d.Manifold.batch_hull(balls)
 
 
 def bezel(light: bool) -> tuple[trimesh.Trimesh, dict]:
-    """The engraved box about the pivot (z = 0), and the blackened recesses of its front face."""
-    mesh = seats.manifold_to_trimesh(_rounded_box())
-    motif = top_motif()
-    mesh = relief.laid(mesh, Flat(BOX_H / 2), motif)
-    mesh = _modelled(mesh, BOX_H / 2, motif, 'scarab', _beetle)
-    patina = [relief.recess(Flat(BOX_H / 2), motif, name, share=0.85) for name in PATINA_LEVELS]
-    mesh = relief.dished(mesh, Flat(BOX_H / 2), _dishes())
-    quarter = trimesh.transformations.rotation_matrix(-np.pi / 2, (1, 0, 0))     # front face (-Y) turned up
-    mesh.apply_transform(quarter)
-    motif = front_motif()
-    mesh = relief.laid(mesh, Flat(BOX_W / 2), motif)
-    mesh = _modelled(mesh, BOX_W / 2, motif, 'crocodile', _crocodile)
-    dark = [relief.recess(Flat(BOX_W / 2), motif, name, share=0.85) for name in ('border', 'crocodile')]
-    mesh.apply_transform(np.linalg.inv(quarter))
-    for m in dark:
-        m.apply_transform(np.linalg.inv(quarter))
-
-    solid = seats.trimesh_to_manifold(mesh)
+    """The engraved box about the pivot (z = 0), and its patinated skins."""
+    solid = _rounded_box()
+    solid, skins = _engraved(solid, _upper_face(), BOX_H / 2, 'old_gold')
+    solid, front = _engraved(solid.rotate((-90, 0, 0)), _front_face(), BOX_W / 2, 'antiqued')
+    solid = solid.rotate((90, 0, 0))
+    skins += [(name, m.rotate((90, 0, 0))) for name, m in front]
     if light:
-        wall = 1.3                       # 0.45 mm of gold stays behind the deepest cut (a disc, 0.85 mm)
-        hollow = _box(BOX_X[0] + wall, BOX_X[1] - wall, BOX_W / 2 - wall, -BOX_H, BOX_H / 2 - wall)
+        side, end, roof = 1.2, 1.3, 1.75     # 1 mm of gold stays behind the deepest cut (a disc, 0.75 mm)
+        front_wall = 1.65                    # and behind the crocodile's legs (0.65 mm)
+        hollow = m3d.Manifold.cube((BOX_X[1] - BOX_X[0] - 2 * end, BOX_W - side - front_wall, 1.5 * BOX_H)) \
+            .translate((BOX_X[0] + end, -BOX_W / 2 + front_wall, BOX_H / 2 - roof - 1.5 * BOX_H))
         for x0, x1 in ((BOX_X[0], BOX_X[0] + PIN_DEPTH_MM + 0.9), (BOX_X[1] - PIN_DEPTH_MM - 0.9, BOX_X[1])):
-            hollow -= _cylinder_x(x0, x1, 0, PIN_BORE_MM + 2.0) + _box(x0, x1, 0.9, -BOX_H / 2, 0)
+            hollow -= _cylinder_x(x0, x1, 0, PIN_BORE_MM + 2.0) + _box(x0, x1, 0.9, 0, BOX_H / 2)
         solid -= hollow
     for x0 in (BOX_X[0] - 0.1, BOX_X[1] - PIN_DEPTH_MM):
         solid -= _cylinder_x(x0, x0 + PIN_DEPTH_MM + 0.1, 0, PIN_BORE_MM)
-    return seats.manifold_to_trimesh(solid), {'oxidised': dark, 'antiqued': patina}
+    return solid, skins
 
 
 # ---------------------------------------------------------------- the shank
 
-# the shank's mesh: fine enough that no facet edge across a wire turn passes the printer bar
-SHANK_STEP_MM, SHANK_AROUND = 0.04, 260
+SHANK_STEP_MM, SHANK_AROUND = 0.045, 240        # fine enough that no facet across a wire turn passes the printer bar
 
 
-def _shank_path(step: float = SHANK_STEP_MM):
-    """Points (n, 3), outside diameter (n,) and arc length (n,) of the shank's middle line, sampled every `step` mm."""
-    pts = np.array([[*xz(x, y), d / PX_PER_MM] for x, y, d in SHANK_PX])
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts[:, :2], axis=0), axis=1))]
-    at = np.linspace(0, s[-1], int(s[-1] / step))
-    f = PchipInterpolator(s, pts)(at)
-    return np.stack([f[:, 0], np.zeros(len(at)), f[:, 1]], 1), f[:, 2], at
+class _Shank:
+    """The hoop as a row of oval sections, each through an inner and an outer point of the photo's outline."""
+
+    def __init__(self):
+        q = np.asarray(SHANK_PX, float)
+        inner, outer = q[:, :2], q[:, 2:]
+        mid = xz((inner + outer) / 2)
+        turn = np.array([[np.cos(_R), -np.sin(_R)], [np.sin(_R), np.cos(_R)]])
+        chord = ((inner - outer) * (1, -1) / 2) @ turn.T / PX_PER_MM            # a round bar shows its true thickness
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
+        self.arc = np.linspace(0, s[-1], int(s[-1] / SHANK_STEP_MM))
+        f = PchipInterpolator(s, np.hstack([mid, chord]))(self.arc)
+        f = ndimage.gaussian_filter1d(f, 0.5 / SHANK_STEP_MM, axis=0, mode='nearest')
+        self.mid, self.chord = f[:, :2], f[:, 2:]
+        way = np.gradient(self.mid, axis=0)
+        way /= np.linalg.norm(way, axis=1)[:, None]
+        across = np.abs(self.chord[:, 0] * way[:, 1] - self.chord[:, 1] * way[:, 0])
+        self.half = np.linalg.norm(self.chord, axis=1)
+        self.deep = across                                                       # as deep as it is thick, square to its line
+        self.left, self.right = (int(np.argmin(np.abs(self.arc - s[k]))) for k in (WRAPPED_TO, WRAPPED_FROM))
+
+    def turns(self, a) -> tuple[np.ndarray, np.ndarray]:
+        """(mm along the winding from its lower end, how much of the wire is there), per station and angle."""
+        hand = np.random.default_rng(SEED)
+        out, there = np.full((len(self.arc), len(a)), -1.0), np.zeros((len(self.arc), len(a)))
+        for up in (self.arc[self.left] - self.arc, self.arc - self.arc[self.right]):
+            uneven = ndimage.gaussian_filter1d(hand.standard_normal(len(up)), 0.9 / SHANK_STEP_MM)
+            wave = sum(0.05 * np.sin(k * a + p) for k, p in ((1, hand.uniform(0, 6)), (2, hand.uniform(0, 6))))
+            w = up[:, None] + 0.07 * (uneven / uneven.std())[:, None] + wave - WIRE_PITCH_MM * a[None] / (2 * np.pi)
+            w = w + WRAP_DIPS_MM * np.clip(1 - up / 14, 0, 1)[:, None] * -np.sin(a)[None]
+            on = np.clip((w + 0.12) / 0.12, 0, 1)
+            out, there = np.where(on > 0, w, out), np.maximum(there, on)
+        return out, there
+
+    def rings(self, off: float = 0.0, wound: bool = True) -> np.ndarray:
+        """(stations, around, 3) points of the skin, `off` mm under it."""
+        a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)               # from the far side of the ring round over the finger's
+        lift = np.full((len(self.arc), len(a)), -off)
+        if wound:
+            w, there = self.turns(a)
+            u = 2 * np.mod(w, WIRE_PITCH_MM) / WIRE_PITCH_MM - 1
+            r = 1.12                                                              # a round wire, its valley open enough for investment
+            wire = (np.sqrt(r * r - u * u) - np.sqrt(r * r - 1)) / (r - np.sqrt(r * r - 1)) * WIRE_DEEP_MM
+            lift += there * (wire + 0.02) - 0.24
+            foot = np.clip(np.minimum(self.arc - self.arc[self.left], self.arc[self.right] - self.arc), 0, None)[:, None]
+            lift += 0.27 * (1 - np.exp(-foot / 1.5))                              # the foot goes in under the last turn
+            fade = np.clip(np.minimum(self.arc - self.arc[self.left], self.arc[self.right] - self.arc) / 2.0, 0, 1)
+            e = np.angle(np.exp(1j * (a - np.radians(CREASE_AT_DEG))))
+            lift -= CREASE_MM * fade[:, None] * np.exp(-(e / 0.22) ** 2)[None]
+            end = np.minimum(self.arc, self.arc[-1] - self.arc)[:, None]              # under each knob the last turn is round
+            lift -= 0.3 - np.sqrt(np.clip(0.09 - np.clip(0.3 - end, 0, None) ** 2, 0, None))
+        unit = self.chord / self.half[:, None]
+        half, deep = self.half[:, None] + lift, self.deep[:, None] + lift
+        c, s = half * np.cos(a), deep * np.sin(a)
+        return np.stack([self.mid[:, :1] + unit[:, :1] * c, s, self.mid[:, 1:] + unit[:, 1:] * c], -1)
 
 
-def _wrap_ends(path) -> tuple[int, int]:
-    """Index of the last wire turn above the foot, left and right."""
-    return tuple(int(np.argmin(np.linalg.norm(path[:, [0, 2]] - xz(*p), axis=1))) for p in WRAP_END_PX)
+def _knob(points_px, side: int) -> m3d.Manifold:
+    """A knob end: the arm bent over towards the bezel, domed on top, faced flat beside it."""
+    q = np.asarray(points_px, float)
+    y, outer, middle, deep = q.T
+    z, x0, xm = xz(np.stack([outer, y], 1))[:, 1], xz(np.stack([outer, y], 1))[:, 0], xz(np.stack([middle, y], 1))[:, 0]
+    at = np.linspace(0, 1, 90)
+    k = np.linspace(0, 1, len(z))
+    z, x0, xm, deep = (PchipInterpolator(k, w)(at) for w in (z, x0, xm, deep / PX_PER_MM))
+    a = np.linspace(0, 2 * np.pi, 160, endpoint=False)
+    rings = np.stack([xm[:, None] + (x0 - xm)[:, None] * np.cos(a), deep[:, None] * np.sin(a), np.repeat(z[:, None], len(a), 1)], -1)
+    face = BOX_X[0] - KNOB_PLAY_MM if side < 0 else BOX_X[1] + KNOB_PLAY_MM
+    ends = [m3d.Manifold.sphere(NECK_MM / 2, 64).translate((float(x), 0, float(h))) for x, h in xz(NECK_PX[side > 0])]
+    return (loft(rings) + m3d.Manifold.batch_hull(ends)) ^ _box(*((-40, face) if side < 0 else (face, 40)), 20, -40, 40)
 
 
-def _radius(path, outer_d, arc) -> np.ndarray:
-    """The skin's radius along the middle line: wire turns as half-round ridges, the foot plain between them."""
-    left, right = _wrap_ends(path)
-    r = outer_d / 2
-    turns = np.where(np.arange(len(arc)) <= left, arc[left] - arc, arc - arc[right])
-    phase = np.mod(turns, WIRE_PITCH_MM) / WIRE_PITCH_MM
-    ridge = WIRE_DEEP_MM * (np.sqrt(np.clip(1 - (2 * phase - 1) ** 2, 0, 1)) - 1)
-    wrapped = (np.arange(len(arc)) <= left) | (np.arange(len(arc)) >= right)
-    heavy = np.where(wrapped & (turns < 2 * WIRE_PITCH_MM), 0.15, 0.0)
-    return np.where(wrapped, r + ridge + heavy, r - 0.22)     # the foot lies a little under the last turn
-
-
-def _crease(path, arc) -> np.ndarray:
-    """Depth (n,) of the foot's lengthwise groove, fading out under the wrappings."""
-    left, right = _wrap_ends(path)
-    return CREASE_MM * np.clip(np.minimum(arc - arc[left], arc[right] - arc) / 2.0, 0, 1)
-
-
-def _tube(path, radius, around: int = SHANK_AROUND, crease=None) -> m3d.Manifold:
-    tangent = np.gradient(path, axis=0)
-    tangent /= np.linalg.norm(tangent, axis=1, keepdims=True)
-    across = np.array([0.0, 1.0, 0.0])                 # the middle line lies in the XZ plane
-    other = np.cross(tangent, across)
-    a = np.linspace(0, 2 * np.pi, around, endpoint=False)
-    skin = np.repeat(radius[:, None], around, axis=1)
-    if crease is not None:                             # on the viewer's side, towards the finger hole
-        off = np.angle(np.exp(1j * (a - np.radians(CREASE_AT_DEG))))
-        skin = skin - crease[:, None] * np.exp(-(off / 0.22) ** 2)[None, :]
-    rings = path[:, None] + skin[:, :, None] * (np.cos(a)[None, :, None] * other[:, None]
-                                                + np.sin(a)[None, :, None] * across)
-    return loft(rings)
-
-
-def _knob(points_px, pin_side: float) -> m3d.Manifold:
-    """A knob end: a domed capsule, faced flat towards the bezel."""
-    balls = [m3d.Manifold.sphere(d / 2 / PX_PER_MM, 128).translate((xz(x, y)[0], 0, xz(x, y)[1])) for x, y, d in points_px]
-    knob = m3d.Manifold.batch_boolean([m3d.Manifold.batch_hull([a, b]) for a, b in zip(balls, balls[1:])],
-                                      m3d.OpType.Add)
-    face = BOX_X[0] - KNOB_PLAY_MM if pin_side < 0 else BOX_X[1] + KNOB_PLAY_MM      # flat towards the bezel
-    keep = (-40, face) if pin_side < 0 else (face, 40)
-    return knob ^ _box(*keep, 20, -40, 40)
-
-
-def shank(light: bool) -> trimesh.Trimesh:
-    path, outer_d, arc = _shank_path()
-    radius = _radius(path, outer_d, arc)
-    metal = _tube(path, radius, crease=_crease(path, arc)) + _knob(KNOB_PX, -1) + _knob(KNOB_RIGHT_PX, 1)
+def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """The hoop, and the skin of its wire's valleys (for the patina)."""
+    bar = _Shank()
+    metal = loft(bar.rings()) + _knob(KNOB_PX, -1) + _knob(KNOB_RIGHT_PX, 1)
     if light:
-        wall = 1.1
-        ends = int(3.0 / SHANK_STEP_MM)
-        inner = _tube(path[ends:-ends], (radius - wall - 0.15)[ends:-ends])
-        metal -= inner
-        left, right = _wrap_ends(path)
-        for i in (int(left + (right - left) * f) for f in (0.12, 0.88)):    # drain holes in the foot, from the finger side
-            inward = -path[i]
-            inward /= np.linalg.norm(inward)
-            hole = m3d.Manifold.cylinder(radius[i] + 0.3, 0.8, 0.8, 96)
-            turn = trimesh.geometry.align_vectors((0, 0, 1), inward)
-            metal -= seats.trimesh_to_manifold(seats.manifold_to_trimesh(hole).apply_transform(turn)
-                                               .apply_translation(path[i]))
+        wall = 1.35                                                               # 1.1 mm under the wire's valleys
+        ends = int(2.6 / SHANK_STEP_MM)
+        inner = bar.rings(wall, wound=False)[ends:-ends]
+        metal -= loft(inner)
+        for f in (0.10, 0.5, 0.90):                                               # drain holes in the foot, from the finger side
+            i = int(bar.left + (bar.right - bar.left) * f)
+            at, way = np.array([bar.mid[i, 0], 0, bar.mid[i, 1]]), bar.chord[i] / bar.half[i]
+            hole = m3d.Manifold.cylinder(bar.half[i] + 0.5, 1.05, 1.05, 96)
+            turn = trimesh.geometry.align_vectors((0, 0, 1), (way[0], 0, way[1]))
+            metal -= hole.transform(np.asarray(turn)[:3]).translate(at)
     # the bezel turns: nothing of the shank stands inside its swing
     swing = float(np.hypot(BOX_W, BOX_H)) / 2 + 0.35
     metal -= _cylinder_x(BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM, PIVOT_Z, 2 * swing)
     # the finger hole, cut last
-    bore = m3d.Manifold.cylinder(30, BORE_MM / 2, BORE_MM / 2, 256).translate((0, 0, -15)).rotate((90, 0, 0))
-    metal -= bore
-    # pivot pins go in from outside (left) and from inside the knob (right): a through hole left, a blind one right
+    metal -= m3d.Manifold.cylinder(30, BORE_MM / 2, BORE_MM / 2, 256).translate((0, 0, -15)).rotate((90, 0, 0))
+    # pivot pins go in from outside: a through hole in each knob
     left_face, right_face = BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM
     metal -= _cylinder_x(left_face - 7, left_face + 0.1, PIVOT_Z, PIN_BORE_MM)
     metal -= _cylinder_x(right_face - 0.1, right_face + 7, PIVOT_Z, PIN_BORE_MM)
-    return seats.manifold_to_trimesh(metal)
+    core = bar.rings(0.10, wound=False)                                           # everything of the wrapping under half its wire
+    wrapped = m3d.Manifold()
+    for part in (slice(12, bar.left - 16), slice(bar.right + 16, -12)):
+        wrapped += loft(core[part])
+    knobs = _knob(KNOB_PX, -1) + _knob(KNOB_RIGHT_PX, 1)
+    return metal, wrapped - knobs
 
 
 # ---------------------------------------------------------------- the piece
@@ -505,17 +607,15 @@ def shank(light: bool) -> trimesh.Trimesh:
 def pins() -> tuple:
     """Two gold pins, bought wire: through each knob into the bezel, soldered in the knob and filed flush."""
     out = []
-    for name, x0, x1 in (('pivot pin left', BOX_X[0] - 3.4, BOX_X[0] + PIN_DEPTH_MM - 0.1),
-                         ('pivot pin right', BOX_X[1] - PIN_DEPTH_MM + 0.1, BOX_X[1] + 3.4)):
+    left, right = (float(xz((p[5][1], p[5][0]))[0]) for p in (KNOB_PX, KNOB_RIGHT_PX))
+    for name, x0, x1 in (('pivot pin left', left + 0.35, BOX_X[0] + PIN_DEPTH_MM - 0.1),
+                         ('pivot pin right', BOX_X[1] - PIN_DEPTH_MM + 0.1, right - 0.35)):
         out.append((name, seats.manifold_to_trimesh(_cylinder_x(x0, x1, PIVOT_Z, PIN_MM))))
     return tuple(out)
 
 
 def _camera() -> camera.Camera:
-    """Square on: the lens looks along the finger axis, far enough that sizes do not change with depth."""
-    rot = np.array([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
-    dist = 1000.0
-    return camera.Camera(rot, dist, dist * PX_PER_MM, MIDDLE_X_PX, ORIGIN_Y_PX, 1280, 1150)
+    return camera.Camera(_ROT, LENS_MM, LENS_MM * PX_PER_MM, MIDDLE_X_PX, float(MIDDLE_Y_PX), 1280, 1150)
 
 
 def _about_pivot(deg: float) -> np.ndarray:
@@ -523,19 +623,18 @@ def _about_pivot(deg: float) -> np.ndarray:
 
 
 def build(photo: Path, light: bool = False) -> Piece:
-    head, finishes = bezel(light)
-    head.apply_translation((0, 0, PIVOT_Z))
-    for m in (m for parts in finishes.values() for m in parts):
-        m.apply_translation((0, 0, PIVOT_Z))
-    body = shank(light)
+    own_photo(photo, PHOTO_MARK)
+    head, skins = bezel(light)
+    body, wire = shank(light)
+    plated = [(name, seats.manifold_to_trimesh(m.translate((0, 0, PIVOT_Z)))) for name, m in skins] + [('antiqued', seats.manifold_to_trimesh(wire))]
+    head, body = seats.manifold_to_trimesh(head.translate((0, 0, PIVOT_Z))), seats.manifold_to_trimesh(body)
+    if len(body.split(only_watertight=False)) != 1:
+        raise ValueError('a knob has come away from its arm')
     castings = sorted([head, body], key=lambda m: tuple(m.bounds.mean(0).round(3)))
-    metal = trimesh.util.concatenate(castings)
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
-    order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True,
-                  design='rehearsal_r1')
-    return Piece(metal=metal, stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(),
-                 plated=tuple((name, trimesh.util.concatenate(parts)) for name, parts in finishes.items()), poses=poses,
+    order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, design='rehearsal_r1')
+    return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(),
+                 plated=tuple(plated), poses=poses,
                  remarks=('Two castings: shank and bezel. Join with two 1.2 mm 18k pins: through each knob into the bezel, '
                           'soldered in the knob only, filed flush. The bezel must turn freely.',
-                          'The crocodile and its frame are blackened after casting; the signs of the seal keep a brown patina; '
-                          'the rest is bright.'))
+                          'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright.'))
