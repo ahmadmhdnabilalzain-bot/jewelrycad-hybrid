@@ -8,12 +8,31 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 15:05 UTC (read this first; the 09:30 state below it still holds where not replaced)
+## Newest state: 31 December, 18:30 UTC (read this first; the 15:05 state below it holds where not replaced)
 
-- **Pieces. Recorded as finished: 0. Nothing cast yet.** N6 studs (e2901929): 3 of 3 yes, both weights, cards recorded; one minor remark (2.8, the nick
-  where rail meets claw) waits for judge-2's measurement, then it is the first finished piece. rg193 (e6afcef1): judge-2 yes/yes, two to come. rg154
-  (a3a86a94): 3 of 3 yes, open points (note 18, the locator) with judge-3. rg173 (a3a86a94), met447021 (e2901929), met450957 (014ad0a1): same piece yes, luxury
-  not yet, each rebuilt once from the judges' lists. Griffin 78b577e7 with judge-4. Ram 0f8ef7fc castable in both weights, its form being resculpted.
+- **Pieces. Recorded as finished: 2.** The stud earrings N6 (1.697 / 1.653 g) and the flower ring rg154 (shape 069e16b3a1193885, 1.637 / 1.543 g):
+  3 of 3 judges yes in both weights, every remark closed. **Nothing cast yet.** Both still have to pass the coming check for stray rods (below).
+  Closest behind: rg173 (stronger band 199e26265705953d; judge-1 yes, judge-4 and its builder's last hash to come), rg230 (eae80f19: 3 yes, one small last
+  pass, then a look at that spot). With the judges: rg158 (d424dccd), rg193 (b8eecb53), kada met446732 (08e659f3), parrot rehearsal_r2 (76096149).
+  The owl met238030 (ba92d8f7): judge-1 same piece yes, luxury not yet; being rebuilt from the card. Panther and N5 frozen (founder).
+- **Stray rods:** `export.seal_pinches` lays a rod wherever two surfaces only just touch; the owl had 226, visible, one on a stone's seat. A check
+  (`engine/bench/stray_rods.py`) is being built by the AI pictures session, with a table over all stored pieces. The cure is in the drawing: let parts
+  sink into each other by 0.05 mm.
+- **Merged since:** splitting into parts (944861c1), closures A (what keeps it shut, how it opens, can the pins go in), the box clasp and one-wall
+  rings, the shorter design brief, rg154's record, 64 shards. **Closures:** undeclared is a remark until builders declare; measured or declared and false refuses.
+- **Under test here:** merge-b 075ab98f (line, station and tennis bracelets sign in standard weight; no light version yet, and 21 and 23 stones
+  against 26 and 28 read off the photos: both open). **Ready to merge after it:** ce6a82da (Turkish, Gulf and Islamic rows on the pages of every kind).
+- **CI:** run 53005483844 on fd51d9e9: 56 of 60 shards green. Red, each owned: test_nonring_job_pendant and test_pendant_types (reds),
+  test_bench_side_by_side (casting), test_reading_heads rg180 (merge-b).
+- **Knowledge pool:** the session's save was refused again. Its rows, the corrected Qatar source (our link is a cancelled Saudi regulation) and the
+  corrected US line (there is no 10k minimum for solid gold in 16 CFR 23.3 now) wait for the founder's own yes, typed in that session. Nobody commits them for it.
+- **Open with the founder:** that yes; N5's public files; the panther's origin; the merge into `main`.
+
+## Earlier state: 31 December, 15:05 UTC (the 09:30 state below it still holds where not replaced)
+
+- **Pieces. Recorded as finished: 1, the stud earrings N6** (shape 37454812a22f59f2, 1.697 / 1.653 g; 3 of 3 yes in both weights, every remark closed). **Nothing
+  cast yet.** rg193 (e6afcef1): judge-2 yes/yes, judge-4 luxury not yet, one more build. rg154 (cbab8f78): 3 of 3 yes, the seam's locator with judge-3. rg173 (a3a86a94), met447021 (e2901929), met450957 (014ad0a1): same piece yes, luxury
+  not yet, each rebuilt once from the judges' lists. Griffin 78b577e7: same head yes, master not yet, its surface being recut. Ram 0f8ef7fc castable in both weights, its form being resculpted.
   In signing: rg230, rehearsal_r1, r2, rg158, met451447, met238030. Panther and N5 frozen (founder).
 - **New rules in the sign-off:** a seat without its stone is refused, in the pictures too (`gem_fit.bare_seats`; thin wire claws count, `RESTS_THIN`); a
   blind hole deeper than twice its width; feather edges; ripples; declared corrections and `Order.opened_back`; karat must be named on every head and

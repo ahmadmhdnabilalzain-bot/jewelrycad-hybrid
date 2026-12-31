@@ -171,6 +171,8 @@ def test_the_crossed_piece_is_delivered_in_parts():
         versions.standard(piece, d / 'out')
         names = sorted(p.name for p in (d / 'out').rglob('*.stl'))
         assert sum(' PART ' in n and ' OF 2 ' in n for n in names) == 2, names
+        assert _crossed(d, two.replace("castings=(('band', mesh(band)), ('top', mesh(top))))", "castings='as built')")
+                        ).castings == 'as built'
 
 
 def test_a_build_that_drops_the_setting_record_does_not_leave_the_sandbox():

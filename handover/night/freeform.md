@@ -1,56 +1,51 @@
 # Night session "freeform" (branch claude/night-freeform)
 
 ## State
-- audit-06 merged; lead branch merged; its page's steps 1 and 2 done (plain arc declared, ripple refused).
-- The 41 sketched pieces: **9 solid before, 7 after**. The pass mark "more right than before" is **not met**.
-  CB03 and N3 were solid and are now refused: a band was laid across the hollow under their head, metal the sketch
-  does not have. The old gate could not see it. Every piece: `freeform_table.tsv` beside this page.
-- Solid now: CB05, CB18, CB19, CB21, CB22, N1, N6. Stop (not built, with the reason): 9. Refused: 25.
-- "before" = the plain merge (799b380), "after" = 4455ce8. Both built on this branch, not on the lead's tree.
-  On 9383ce3f (lead merged) the seven solid ones were rebuilt: solid, the same readings.
+- audit-06 merged; its page's steps 1 and 2 done (plain arc declared, a planted ripple refused).
+- 41 sketched pieces: **9 solid before, 7 after** (4455ce8). The pass mark "more right than before" is **not met**.
+  CB03 and N3 passed only because the gate could not see a band laid across the hollow under their head.
+  Every piece: `freeform_table.tsv`. That table is **before** step 2 below.
+- After step 2, N3 is solid again. CB pieces were not rebuilt: no further work on brand pieces (lead's order, read
+  late: five CB solids were rebuilt once after it was sent; nothing new of theirs is in git).
 
-## What changed, by cause
-- Band read once, on the sketch (openings bridged after the surface fit): mm2 fell on rg154, rg168, rg173, CB04,
-  CB07, CB09, CB14, N4. None of them crossed the limit.
-- Gate: a band the sketch never had is refused, in the lower half by arc (30 degrees), under the head by area (0.40).
-- Gate: a right-angle edge reads the same however its corner rounds (SIDE_COS 0.001). An earlier 0.1 of mine moved
-  readings on curved pieces and was wrong: the gains I reported from it (ring008, glbr0031) do not exist.
+## Step 2: no band under a hollow head
+On 8daa5ccd, without -> with: N3 refused (head 15.05 mm2) -> solid (head 0, step .328, 223.5 -> 205.9 mm3);
+N1 solid -> solid (step 0 -> .022); N6 unchanged. N3's picture: the sketch's gap stays open; its ends are cut
+blunter than the sketch's tips.
+
+## Piece-2 faults 12 and 30
+- 12: the customer-picture gate takes the seats a piece's own record names (`metadata['seats']`), not holes found by
+  shape; a recorded seat is filled by a stone on its axis or is empty (none of the search's excuses: with them a
+  missing 1.75 mm centre stone passed as "an opening"). A mesh with no record is searched as before.
+  rg154 14/14 and rg173 8/8 seats filled; each stone left out in turn is refused. Both rings drawn through the gate,
+  both sets `catalogue` (preview preset; builds from claude/night-piece-2 5618065a, **pictures not committed**).
+  The photos are not in git: built with a blank cut-out of the photo's size, rg173's outline check switched off.
+  A claw seat with no cutter is in no record, so the gate does not watch it.
+- 30: the record is not kept by force; the sign-off's open line now says the mesh carries none and to carry it over.
+
+## What else changed
+- Gate: a band the sketch never had is refused (lower half by arc, under the head by area 0.40). A right-angle edge
+  reads the same however its corner rounds (SIDE_COS 0.001; an earlier 0.1 of mine was wrong, and the gains I
+  reported for ring008 and glbr0031 do not exist). No limit moved.
 - Lighter versions of a plain band no longer read as ripple or as "another order".
-- No limit moved.
 
 ## Traps
-- A test builds its variant by replacing text in a fixture: an argument added in the middle makes the replace do
-  nothing (test_jeweller, `'../x'), cam`).
-- A piece build takes up to 6 GB and the box has no swap: two builds beside tests are killed (exit 137).
-- The gate's reading depends on which faces it averages at an edge: compare gates on one mesh, never two builds.
+- A test builds its variant by replacing text in a fixture: an argument added in the middle makes it do nothing.
+- A piece build takes up to 6 GB and there is no swap: two builds beside tests are killed (exit 137).
+- The gate's reading depends on the faces it averages at an edge: compare gates on one mesh, never two builds.
+- `apply_transform` moves a mesh and not its seat record (`seats.join` moves both).
 
 ## Not done, next steps
-1. Builder: lay no band under a hollow head (lead's step 2): `freeform_step2.patch`, **not applied**, because its
-   measure is not met. Under the head: CB03 88 -> 0.52 mm2, CB13 87 -> 7.97, N3 15 -> 0 (bar 0.40). The other seven
-   stay solid; CB05 moves 0.27 -> 0.23 and N1's step 0 -> 0.02. It rewrites two expectations in test_freeform_function
-   (a band was wanted across a hollow), all 32 functions passed before the merges.
-2. Lost engraving (CB13): no gate. A prototype also fired on solid pieces (N1 213 mm2), not understood, not pushed.
-   The lead's `lost_mm2` refuses a lost part of the form; it was not read against these 41 pieces.
-3. The ripple check against designer files: not run (no designer files here).
-4. Cause not mended: steps on the band's join (CB01, CB07, CB14, N4, rg168, rg173, ring008, glbr0031, rg112);
-   walls under 0.35 mm that thickening cannot carry (rg230, CB10, N5, neck10010: hand to the bench path).
-5. Lead's gate reads without the declared band: its figures on filled pieces (2.5 to 290 mm2) are not comparable.
+1. Lost engraving (CB13): no gate. My prototype also fired on solid pieces (N1 213 mm2), not understood, not pushed.
+2. The ripple check against designer files: not run (none here).
+3. Steps on the band's join (rg168, rg173, rg112, ring008, glbr0031, N4); walls under 0.35 mm that thickening cannot
+   carry (rg230, N5, neck10010: the bench path).
+4. The lead's gate reads without the declared band: its figures on filled pieces (2.5 to 290 mm2) do not compare.
 
-## Tests
-Merged code 9383ce3f, every function run on its own: 126 pass in 15 files (ripple, plain band, gate-facing,
-versions, joint, split, swivel, hand-over, general) and 67 of 67 in test_jeweller. 0 fail. Not run on 9383ce3f: the
-rest of the suite (the lead runs it). The lead branch moved 33 commits after that merge; no conflicts, not merged.
-
-## Closed 31 December, what is left to whoever takes this over
-- The lead tip 4659086d is in this branch. Nothing was merged or run against anything newer.
-- Two tool faults from piece-2 (12: the customer-picture gate takes petal openings for empty seats on rg154, rg173;
-  30: a re-made mesh loses the seats' record) were sent here and **not started**: the close-out came first.
-- CB and other brand pieces: no further work (lead's order). It was read late: seven solid pieces, five of them CB,
-  were rebuilt once after it was sent, to check the final code. Nothing new of theirs is in git.
-  Go on with N3 and the rg and met pieces.
-
-## Step 2 is in (after the close-out; this replaces the "not applied" lines above)
-No band is laid where the head is hollow. On 8daa5ccd, without -> with: N3 refused (head 15.05 mm2) -> solid
-(head 0, step .328, volume 223.5 -> 205.9 mm3); N1 solid -> solid (step 0 -> .022); N6 unchanged. Brand pieces
-were not built. N3's picture: the sketch's gap now stays open; its ends are cut blunter than the sketch's tips.
-Green: freeform_function 32, freeform_blemish 14, plain_band 7, general 9, test_freeform, test_pendant_build.
+## Tests (every run 0 fail)
+- 9383ce3f, function by function: 126 in 15 files, test_jeweller 67/67.
+- Step 2 on 8daa5ccd: freeform_function 32, freeform_blemish 14, plain_band 7, general 9, test_freeform,
+  test_pendant_build.
+- Faults 12/30: seat_stones, seat_detect, gem_fit (27), setter, render_schedule, render_step, stone_tools, cad/plan,
+  jeweller_handover (9).
+- Not run: the rest of the suite (the lead runs it).
