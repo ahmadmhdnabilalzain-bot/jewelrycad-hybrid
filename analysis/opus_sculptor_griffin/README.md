@@ -127,7 +127,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
 **The four delivered castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
-    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 16 min, once for all four
+    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 16 min, 8.3 GB, once for all four
     $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # each line 4 to 5 min, 8.0 GB; then 9 to 10 min, 5.2 GB
     $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O
     $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
@@ -139,7 +139,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     09a47236d1f0429da73ef62560801bd47ff106009c088e8987bef2cb1be1db65  18k_light.stl
     899db0abdb61c32c5f6dc0e7a48cea04eaa8d8a51f3eaae93eb66a32e82628d7  22k.stl
     3c9d0f974d34ad94fab94bf56555b2c95f2bef9c03e4bcbf6f4de38c974f8927  22k_light.stl
-Each made once in one fresh checkout; the second making of 18k from zero is not finished yet.
+18k was made twice, from zero in two fresh checkouts, the same to the last bit; the other three once.
 
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
     $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
