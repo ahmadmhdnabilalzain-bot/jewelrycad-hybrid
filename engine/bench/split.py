@@ -35,6 +35,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from scipy import ndimage
+from scipy.spatial import cKDTree
 from scipy.signal import fftconvolve
 
 import castability
@@ -66,6 +67,7 @@ MOVES_BY_NAME = re.compile(r'hinge|snap', re.I)      # a bought part so named mo
 MOVING = ('hinged bangle', 'locket', 'link bracelet', 'lever back', 'omega')      # kinds that move (founder's list)
 MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
+SLIVER_MM3 = 1e-3               # what a cut leaves along coincident faces
 GRID = 200                      # lattice points along the two widths together, at most (threaded)
 VOLUME_OFF = 0.15               # only castings this near a body's volume are laid on it
 SHAPE_MM = 0.05                 # our judgement: farther than this from its body, a casting is another part, unless the
@@ -168,39 +170,38 @@ def _turns(a: np.ndarray, b: np.ndarray):
             yield move(spin @ fb.T @ (fa * np.sign(np.linalg.det(fa) * np.linalg.det(fb))))
 
 
-def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[float, tuple | None]:
+def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[float, tuple | None, np.ndarray]:
     """(mm, where on the body) of the largest difference between the casting laid on the body and the body, the places
     the declaration names as added or left out at the bench apart. additions: solids in the casting's own place."""
-    from scipy.spatial import cKDTree
     a, b = _sample(cast), _sample(body)
     tree = cKDTree(b)
     pick = a[:: max(1, len(a) // 400)]
     starts = sorted(_turns(a, b), key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
-    best = (math.inf, None)
+    best = (math.inf, None, None)
     for start in starts:
         move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
         for _ in range(2):          # then on the skin itself, not its points
             near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
             keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
             move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
+        move = _settled(cast.vertices, body.vertices, move)
         back = np.linalg.inv(move)
         worst = (0.0, None)
-        for points, other in ((trimesh.transform_points(a, move), body), (b, cast)):
-            laid = points if other is body else trimesh.transform_points(points, back)
-            gone = trimesh.proximity.closest_point(other, laid)[1]
+        # each skin's points against the other: (distance from, the same points on the body, and where the casting lies)
+        for other, asked, on_body, in_cast in ((body, trimesh.transform_points(a, move), trimesh.transform_points(a, move), a),
+                                               (cast, trimesh.transform_points(b, back), b, trimesh.transform_points(b, back))):
+            gone = trimesh.proximity.closest_point(other, asked)[1]
             over = np.flatnonzero(gone > SHAPE_MM)
             if len(over) and additions:
-                there = laid[over]          # in the casting's own place, where the additions are
                 named = np.zeros(len(over), bool)
                 for solid in additions:
-                    named |= trimesh.proximity.signed_distance(solid, there) > -SHAPE_MM
+                    named |= trimesh.proximity.signed_distance(solid, in_cast[over]) > -SHAPE_MM
                 over = over[~named]
             if len(over) and gone[over].max() > worst[0]:
                 i = over[np.argmax(gone[over])]
-                at = trimesh.transform_points(laid[[i]], move)[0]
-                worst = (float(gone[i]), tuple(np.round(at, 2).tolist()))
+                worst = (float(gone[i]), tuple(np.round(on_body[i], 2).tolist()))
         if worst[0] < best[0]:
-            best = worst
+            best = (*worst, move)
         if best[0] <= SHAPE_MM:
             break
     return best
@@ -221,7 +222,7 @@ def _light(solid: m3d.Manifold) -> trimesh.Trimesh:
     return seats.manifold_to_trimesh(solid.simplify(SHAPE_MM / 10))
 
 
-def _left_out(piece, found_as: list | None = None) -> list[tuple[str, m3d.Manifold, str]]:
+def _left_out(piece, found_as: list | None = None, laid: list | None = None) -> list[tuple[str, m3d.Manifold, str]]:
     """(name, body, why) of the model's bodies that no declared casting has the shape of, matched one to one."""
     assembly = getattr(piece, 'assembly', None)
     model = list(assembly.parts) if assembly is not None else _bodies(piece.metal)
@@ -245,7 +246,7 @@ def _left_out(piece, found_as: list | None = None) -> list[tuple[str, m3d.Manifo
             if abs(casting.volume() - v) > VOLUME_OFF * v:
                 continue
             if _near(casting, body, 0.0) and (casting - body).volume() + (body - casting).volume() < 1e-6:
-                gone = (0.0, None)          # the very body, where it lies
+                gone = (0.0, None, np.eye(4))          # the very body, where it lies
             else:
                 (cast_mesh, cast_is), (body_mesh, body_is) = shape_of(casting), shape_of(body)
                 key = (cast_is, body_is, id(adds))
@@ -255,11 +256,13 @@ def _left_out(piece, found_as: list | None = None) -> list[tuple[str, m3d.Manifo
             if gone[0] <= SHAPE_MM:
                 spare.pop(i)
                 found = True
+                if laid is not None:
+                    laid.append((casting, gone[2], body))
                 if found_as is not None:
                     found_as.append((cname, body))
                 break
             if nearest is None or gone[0] < nearest[0]:
-                nearest = (*gone, cname)
+                nearest = (gone[0], gone[1], cname)
         if not found:
             why = (f'nearest in shape is {nearest[2]}, {nearest[0]:.2f} mm off at {nearest[1]}' if nearest
                    else 'none is near its size')
@@ -286,13 +289,25 @@ def _laid_out(assembly, metal) -> list[tuple[str, m3d.Manifold]]:
     left, out, moved = [b for _, b in _bodies(metal)], [], False
     if len(left) != len(assembly.parts):
         return []
+    off = lambda b, part: float(np.abs(np.subtract(b.bounding_box(), part.bounding_box())).max())
+    far = lambda b, part: float(np.abs(np.subtract(b.bounding_box(), part.bounding_box()).reshape(2, 3).mean(0)).sum())
+    stayed = {}
+    for name, part in assembly.parts:               # what lies where the assembly has it is that part
+        for b in left:
+            if off(b, part) <= MOVED_MM and abs(b.volume() - part.volume()) <= VOLUME_OFF * part.volume():
+                stayed[name] = b
+                left.remove(b)
+                break
     for name, part in sorted(assembly.parts, key=lambda p: -p[1].volume()):
-        body = min(left, key=lambda b: abs(b.volume() - part.volume()))
+        if name in stayed:
+            out.append((name, stayed[name]))
+            continue
+        body = min(left, key=lambda b: (round(abs(b.volume() - part.volume()), 2), far(b, part)))
         if abs(body.volume() - part.volume()) > VOLUME_OFF * part.volume():
             return []
         left.remove(body)
         out.append((name, body))
-        moved |= bool(np.abs(np.subtract(body.bounding_box(), part.bounding_box())).max() > MOVED_MM)
+        moved |= off(body, part) > MOVED_MM
     return out if moved else []
 
 
@@ -417,7 +432,8 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
         if pairs:
             gap, a, b, at = pairs[0]
             out.append(Reason('moves', f'{a} and {b} stand {gap:.3f} mm apart in one casting file, {GAP:g} mm is needed to '
-                              f'cast them in place ({len(pairs)} such pair{"s" if len(pairs) > 1 else ""})', at,
+                              f'cast them in place ({len(pairs)} such pair{"s" if len(pairs) > 1 else ""}). If they are cast apart, '
+                              "declare the castings (Piece.castings, or 'as built' where each body is one)", at,
                               'knowledge/decisions moving_clearance; findings.MIN_CLEARANCE'))
         solids = dict(bodies)
         for (na, a), (nb, b) in itertools.combinations(bodies, 2):
@@ -859,6 +875,55 @@ def apart(metal: trimesh.Trimesh, parts, at: dict, times, path: Path) -> list[di
             pen.text((c['to'][0] + 6, c['to'][1] - 22), ', '.join(map(str, near)), fill=(0, 0, 0), font=font)
     img.save(path)
     return out
+
+
+def _settled(points: np.ndarray, on: np.ndarray, move: np.ndarray) -> np.ndarray:
+    """`move` settled on the corners two bodies share, where it has any: kept only if more of them then coincide."""
+    tree = cKDTree(on)
+    shared = lambda m: int((tree.query(trimesh.transform_points(points, m))[0] < 1e-3).sum())
+    best, at = (shared(move), move), move
+    for reach in (0.2, 0.05, 0.01, 0.01):
+        gap, i = tree.query(trimesh.transform_points(points, at))
+        if (near := gap < reach).sum() < 4:
+            break
+        at = trimesh.registration.procrustes(points[near], on[i[near]], reflection=False, scale=False)[0]
+        if (n := shared(at)) > best[0]:
+            best = (n, at)
+    return best[1]
+
+
+def _without(shell: m3d.Manifold, removed: m3d.Manifold, body: m3d.Manifold, move: np.ndarray) -> m3d.Manifold:
+    """`shell` less `removed`, cut where the shell lies on its body and laid back. The two are one shape there, so the fit
+    is settled on their corners and these are made one: a hair's error would leave a skin over every pocket."""
+    mesh, on = seats.manifold_to_trimesh(shell), seats.manifold_to_trimesh(body).vertices
+    move = _settled(mesh.vertices, on, move)
+    laid = trimesh.transform_points(mesh.vertices, move)
+    gap, i = cKDTree(on).query(laid)
+    laid[gap < 1e-3] = on[i[gap < 1e-3]]
+    cut = seats.trimesh_to_manifold(trimesh.Trimesh(laid, mesh.faces, process=False)) - removed
+    cut = m3d.Manifold.compose([p for p in cut.simplify(1e-4).decompose() if p.volume() > SLIVER_MM3])
+    return cut.transform(np.linalg.inv(move)[:3])
+
+
+def lighter_castings(piece, light: trimesh.Trimesh):
+    """Piece.castings with the metal the light version lost taken out of each, where the casting lies on its body. A
+    casting matched to no body is left as it is, and the split check then refuses it."""
+    if not (entries := _entries(piece)):
+        return getattr(piece, 'castings', ())
+    removed = seats.trimesh_to_manifold(piece.metal) - seats.trimesh_to_manifold(light)
+    laid: list = []
+    _left_out(piece, laid=laid)
+    out = []
+    for name, mesh, *more in entries:
+        cut = []
+        for _, shell in _shells(name, mesh):
+            move, body = next(((m, on) for casting, m, on in laid if abs(casting.volume() - shell.volume()) < 1e-6
+                         and np.allclose(casting.bounding_box(), shell.bounding_box(), atol=1e-6)), (None, None))
+            if move is not None:
+                shell = _without(shell, removed, body, move)
+            cut.append(shell)
+        out.append((name, seats.manifold_to_trimesh(m3d.Manifold.compose(cut)), *more))
+    return tuple(out)
 
 
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:

@@ -32,7 +32,7 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist, shown_loss
+from . import break_through, checklist, shown_loss, split
 from .piece import Piece
 
 CARAT_G = 0.2
@@ -97,11 +97,10 @@ def _set_form(piece: Piece, metal):
 
 
 def lighter_piece(piece: Piece, metal) -> Piece:
-    """The piece with less metal: its joined parts lose what it lost. Castings declared in another pose cannot be cut down
-    from here, so none are passed on and the split check refuses until the builder makes them."""
+    """The piece with less metal: its joined parts and its declared castings lose what it lost."""
     left = seats.trimesh_to_manifold(metal)
     parts = tuple((name, seats.manifold_to_trimesh(seats.trimesh_to_manifold(m) ^ left)) for name, m in piece.parts)
-    return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=())
+    return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=split.lighter_castings(piece, metal))
 
 
 def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True) -> dict:

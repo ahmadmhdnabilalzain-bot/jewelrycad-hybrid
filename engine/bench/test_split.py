@@ -330,8 +330,41 @@ def test_the_lightweight_version_never_ships_the_standard_weight_castings():
     piece = bench_piece.Piece(_mesh(full), [], checklist.Order('pendant', length_mm=4.0, joint='soldered'), None, [],
                               parts=(('left', _mesh(left)), ('right', _mesh(right))), castings=(('both', _mesh(full)),))
     light = versions.lighter_piece(piece, _mesh(full - _box(2, 2, 1, (0, 0, -0.5))))
-    assert not light.castings, 'a casting of the standard weight went into the lightweight delivery'
+    assert abs(sum(m.volume for _, m, *_ in light.castings) - light.metal.volume) < 0.01, light.castings
     assert abs(sum(m.volume for _, m in light.parts) - light.metal.volume) < 0.01, [m.volume for _, m in light.parts]
+
+
+def test_the_light_version_carries_the_castings_cut_the_same_way():
+    """A hinged bangle's light scoop was refused: split had no castings for it (the lead, from reds)."""
+    one, two = _handed(), _handed(mirrored=True).translate((0, 8, 0))
+    scoop = _box(2.0, 1.5, 0.8, (-2, 0, -0.5))                       # out of the first half only, from below
+    turned = lambda m: m.rotate((0, 0, 90)).translate((30, 0, 0))    # cast elsewhere and turned
+    piece = bench_piece.Piece(_mesh(one + two), [], checklist.Order('pendant', length_mm=8.0), None, [],
+                              castings=(('one', _mesh(turned(one)), 1), ('two', _mesh(two))))
+    light = versions.lighter_piece(piece, _mesh(one + two - scoop))
+    (_, cast_one, *_), (_, cast_two, *_) = light.castings
+    assert abs(cast_one.volume - (one - scoop).volume()) < 0.01 and abs(cast_two.volume - two.volume()) < 1e-6
+    assert np.allclose(cast_one.bounds, _mesh(turned(one)).bounds, atol=1e-3)        # still where it is cast
+    assert not _kinds(split.needed(light)), split.needed(light)
+    as_built = replace(piece, castings='as built')
+    assert versions.lighter_piece(as_built, _mesh(one + two - scoop)).castings == 'as built'
+
+
+def test_a_refusal_for_parts_too_near_says_to_declare_the_castings():
+    why = [r.why for r in split.needed(_piece(_two(0.11), checklist.Order('pendant', length_mm=10.0, joint='assembled')))
+           if r.kind == 'moves']
+    assert why and 'Piece.castings' in why[0] and "'as built'" in why[0], why
+
+
+def test_parts_of_one_volume_are_named_by_where_they_lie():
+    """hoop_l was taken for arm_r: all of one volume, told apart only by place."""
+    at = {'hoop_l': (-20, 0, 0), 'arm_l': (-10, 0, 0), 'arm_r': (10, 0, 0), 'hoop_r': (20, 0, 0), 'lid': (0, 0, 0)}
+    parts = [(name, _box(3, 3, 3 if name != 'lid' else 2, place)) for name, place in at.items()]
+    order = ('arm_r', 'hoop_r', 'lid', 'hoop_l', 'arm_l')            # the file's own bodies, in another order
+    laid = dict(parts) | {'lid': _box(3, 3, 2, (0, 9, 0)), 'arm_r': _box(3, 3, 3, (10, 1, 0))}      # two lie elsewhere
+    out = split._laid_out(SimpleNamespace(parts=parts), _mesh(m3d.Manifold.compose([laid[n] for n in order])))
+    got = {name: np.round(np.reshape(b.bounding_box(), (2, 3)).mean(0)).tolist() for name, b in out}
+    assert got == {name: np.round(np.reshape(laid[name].bounding_box(), (2, 3)).mean(0)).tolist() for name in at}, got
 
 
 def _links(gap, count=5):
@@ -598,6 +631,17 @@ def test_two_linked_rings_are_threaded_and_two_side_by_side_are_not():
     oval = _ring(2.0, 0.8, stretch=1.8).rotate((90, 0, 0))
     assert split.threaded(_ring(3.0, 1.0), oval.translate((3.0, 0, 0)))
     assert not split.threaded(_ring(3.0, 1.0), oval.translate((12.0, 0, 0)))
+
+
+def test_a_named_groove_counts_where_the_casting_is_turned_for_the_pattern():
+    body = _handed()
+    groove = _box(1.0, 4.0, 0.6, (2.8, 0, 0.75))
+    turned = lambda m: m.rotate((90, 0, 30)).translate((30, 4, 9))
+    cast, added = turned(body - groove), (('groove for the wire bar', _mesh(turned(groove))),)
+    named = split.needed(_piece(body, castings=(('half', _mesh(cast), 1, added),)))
+    assert not _kinds(named), named
+    off, at, _ = split._differs(_mesh(cast), _mesh(body), [])
+    assert off > 0.3 and np.allclose(at, (2.8, 0, 0.6), atol=(0.8, 2.2, 0.5)), (off, at)     # told on the body, at the groove
 
 
 if __name__ == '__main__':
