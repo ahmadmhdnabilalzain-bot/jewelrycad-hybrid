@@ -16,7 +16,7 @@
   "RISKY: 6 blades, thinnest first: 0.37 mm at [-2.03, 1.21, 12.29], 0.37 mm at [-0.02, -2.36, 12.29], 0.37 mm at [2.02, -0.02, 12.29], 0.38 mm at [-2.03, -1.19, 12.29], 0.38 mm at [0.02, 2.36, 12.28], 0.47 mm at [-0.34, -0.17, 12.64]",
   "RISKY: 14 bars, thinnest first: 0.42 mm at [-3.15, -1.83, 11.64], 0.42 mm at [-2.86, -3.1, 12.17], 0.42 mm at [3.15, 1.83, 11.65], 0.42 mm at [2.87, 3.09, 12.17], 0.42 mm at [4.37, 0.1, 11.35], 0.42 mm at [-4.36, -0.08, 11.35], 0.46 mm at [-1.75, 1.05, 11.23], 0.46 mm at [-0.89, -5.01, 11.93], 0.46 mm at [0.9, 5.01, 11.93], 0.47 mm at [-1.95, 3.24, 10.65], 0.47 mm at [1.96, -3.24, 10.65], 0.47 mm at [0.74, 0.33, 12.65], and 2 thicker ones",
   "RISKY: 15 tips, thinnest first: 0.40 mm at [2.97, -1.55, 10.9], 0.40 mm at [-2.97, 1.57, 10.91], 0.41 mm at [-1.07, -4.0, 11.8], 0.41 mm at [1.06, 3.98, 11.78], 0.43 mm at [3.44, -1.97, 10.9], 0.43 mm at [-3.45, 1.95, 10.9], 0.44 mm at [0.64, -3.59, 10.95], 0.46 mm at [1.93, -2.23, 10.62], 0.46 mm at [-1.95, 2.23, 10.62], 0.47 mm at [-0.87, -1.48, 12.48], 0.47 mm at [-1.7, -0.0, 12.48], 0.47 mm at [0.87, -1.5, 12.47], and 3 thicker ones",
-  "narrow gap: 1.1 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.20 mm: it may fill in the casting",
+  "narrow gap: 1.4 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.11 mm: it may fill in the casting",
   "standard: BELOW  openings_per_cm2 4.25 (designers 9.85 12#10010P.stl to 56.35 122.stl): openings right through, per cm2 of metal surface. Do: cut more openings right through, where the photo shows them (no photo was compared)",
   "standard: BELOW  surface_per_envelope 0.469 (designers 0.548 1 (193).stl to 2.117 reserved-02): metal surface per surface of its envelope (convex hull). Do: build the forms in depth: openings, layers, carved faces (no photo was compared)",
   "standard: ABOVE  polish_um 3.7 (designers 0.05 GLBR-0031.stl to 3.43 reserved-10): ripple of the surface away from edges, um. Do: smooth the surfaces"
@@ -667,7 +667,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "127894c1639b",
+ "rules": "7e7a2869eae7",
  "weight": {
   "cast_g": 1.506,
   "stones_g": 0.035,
@@ -701,7 +701,7 @@
    "RISKY: 8 blades, thinnest first: 0.35 mm at [-2.03, 1.18, 12.28], 0.35 mm at [2.04, 1.19, 12.28], 0.36 mm at [-0.03, -2.36, 12.28], 0.36 mm at [2.03, -1.22, 12.28], 0.38 mm at [-2.05, -1.17, 12.28], 0.41 mm at [-3.16, -1.82, 11.64], 0.47 mm at [0.03, 2.38, 12.28], 0.47 mm at [-0.02, 0.01, 12.64]",
    "RISKY: 9 bars, thinnest first: 0.42 mm at [2.88, 3.09, 12.17], 0.42 mm at [-2.89, -3.08, 12.17], 0.42 mm at [3.15, 1.83, 11.64], 0.42 mm at [-4.37, -0.08, 11.35], 0.42 mm at [4.37, 0.11, 11.36], 0.47 mm at [1.93, -3.27, 10.66], 0.47 mm at [-1.94, 3.26, 10.66], 0.48 mm at [0.21, -4.82, 11.28], 0.48 mm at [-0.19, 4.83, 11.29]",
    "RISKY: 18 tips, thinnest first: 0.40 mm at [-2.96, 1.55, 10.9], 0.41 mm at [2.99, -1.54, 10.91], 0.41 mm at [1.06, 3.99, 11.79], 0.41 mm at [-1.06, -4.0, 11.8], 0.43 mm at [3.44, -1.97, 10.91], 0.43 mm at [-3.46, 1.94, 10.9], 0.45 mm at [1.59, -1.34, 11.24], 0.45 mm at [1.95, -2.23, 10.63], 0.46 mm at [0.87, 5.03, 11.93], 0.46 mm at [-1.92, 2.24, 10.62], 0.46 mm at [-0.88, -5.02, 11.93], 0.47 mm at [-1.7, 0.02, 12.47], and 6 thicker ones",
-   "narrow gap: 0.9 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.20 mm: it may fill in the casting",
+   "narrow gap: 1.3 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.11 mm: it may fill in the casting",
    "standard: BELOW  openings_per_cm2 4.2 (designers 9.85 12#10010P.stl to 56.35 122.stl): openings right through, per cm2 of metal surface. Do: cut more openings right through, where the photo shows them (no photo was compared)",
    "standard: BELOW  surface_per_envelope 0.474 (designers 0.548 1 (193).stl to 2.117 reserved-02): metal surface per surface of its envelope (convex hull). Do: build the forms in depth: openings, layers, carved faces (no photo was compared)",
    "standard: ABOVE  polish_um 3.57 (designers 0.05 GLBR-0031.stl to 3.43 reserved-10): ripple of the surface away from edges, um. Do: smooth the surfaces"
@@ -1380,7 +1380,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "127894c1639b",
+  "rules": "7e7a2869eae7",
   "weight": {
    "cast_g": 1.487,
    "stones_g": 0.035,
@@ -1414,8 +1414,8 @@
  "stamp": {
   "round": 14,
   "first_signed": "2026-12-23T18:00:26+00:00",
-  "signed": "2026-12-31T05:20:43+00:00",
-  "minutes": 10760.3,
-  "sign_minutes": 11.4
+  "signed": "2026-12-31T05:35:55+00:00",
+  "minutes": 10775.5,
+  "sign_minutes": 14.6
  }
 }
