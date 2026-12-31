@@ -277,3 +277,47 @@ decisions:
     basis: "Unicode bidirectional rule (lettering engine shapes it); our judgement; ask the customer"
     agrees: []
     supersedes: []
+
+  arabic_one_line_or_stacked:
+    question: Is Arabic calligraphy set on one baseline or stacked?
+    when: composing the layout of a phrase on a pendant, ring or plate
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'One baseline unless the photo stacks it or the customer asks: stacking is composed by a calligrapher, traced from a checked picture, never typeset. A stacked phrase is held by a frame or back plate, 0.8 to 1.0 wide, and read by a reader before casting; ask the customer; measure it on the model'
+    grade: C
+    basis: lettering.md section on joins and baseline; our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  calligraphy_circle_holds:
+    question: How do I make calligraphy laid in a circle hold together as one piece?
+    when: a round calligraphy pendant, verse or name composed in a ring shape, letters that do not join
+    for: [motif.lettering, style.arabian_amulet]
+    page: agent/skills/lettering.md
+    answer: Tie every letter group to a rim 0.8 to 1.0 wide, or to a back plate 0.6 to 0.8; six non-joining letters and dots get a neck each as wide as the stroke; check one connected shell on the STL. Ask the customer to approve the render, a reader checks the words; measure it on the model
+    grade: C
+    basis: lettering.md (joins, six letters that do not join); sizes are judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  quran_pendant_size:
+    question: What size is a men Quran or verse pendant and how is a case kept shut?
+    when: a mens amulet or Quran case pendant
+    for: [style.arabian_amulet, motif.lettering]
+    page: agent/skills/islamic_work.md
+    answer: About 30 to 45 mm high for a man, 20 to 30 for a woman; a case closes with a hinged lid and catch or a screwed cap, never a sealed solder on paper; text raised or engraved outside, the writing from a verified source; ask the customer
+    grade: C
+    basis: isl_amulet_case and locket rows; sizes are judgement
+    agrees: []
+    supersedes: []
+
+  evil_eye_drawing:
+    question: How is a Turkish nazar or evil eye pendant drawn?
+    when: evil eye, nazar boncugu pendant or charm
+    for: [motif.human, pendant.charm, style.ottoman, style.arabian_amulet]
+    page: agent/skills/islamic_work.md
+    answer: 'Concentric rings from the outside: dark blue, white, light blue, black centre; in gold the rings are enamel or stones, round or drop outline 8 to 20 mm; ring wire 0.8 or more; ask the customer colours and show a render; measure it on the model'
+    grade: C
+    basis: the common nazar layout and isl_hand_eye; our judgement
+    agrees: []
+    supersedes: []

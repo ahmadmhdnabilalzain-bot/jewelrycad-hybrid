@@ -52,7 +52,13 @@ SAME = [
     'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
     'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
-    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
+    'spin spinning top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
+    'repousse repoussé chased chasing hammered hammering', 'hidden-bail concealed-bail convertible', 'filigree telkari',
+    'amulet talisman taweez hirz', 'nazar evil-eye', 'bangle bilezik kada', 'karat ayar fineness', 'rhodium plating plated',
+    'matte matt satin brushed frosted', 'oxidised oxidized blackened antiqued patina', 'resize resizing sizing',
+    'price cost quote', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
+    'marquise navette', 'choker collar', 'bend bends bent deform distort warp', 'break breaks snap crack cracked fracture',
+    'allergy allergic hypoallergenic', 'clean cleaning wash ultrasonic',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',

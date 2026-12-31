@@ -3,8 +3,8 @@
     uv run python tools/ci_shards.py plan --shards 24            # what each shard runs
     uv run python tools/ci_shards.py run --shard 3/24            # run shard 3 (1-24); exit 1 when any file failed
 
-A new test file needs no entry anywhere: it is found by its place and name, and counts as DEFAULT_SECONDS until
-analysis/ci/timings.json has its time.
+A new test file is found by its place and name. Its measured seconds go into analysis/ci/timings.json:
+tools/test_ci_shards.py refuses a file without them, so a slow one cannot slip in as DEFAULT_SECONDS.
 """
 from __future__ import annotations
 

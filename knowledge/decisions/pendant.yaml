@@ -273,7 +273,7 @@ decisions:
     when: handover notes for a pendant; polishing, joining and setting order
     for: [pendant]
     page: 'agent/skills/assembly.md'
-    answer: "Cast, cut feeder, tumble or pre-polish, fit and solder bought bail, hinge pin and joints, ream holes, set stones, final polish, plate, fit chain and drops. Allow 0.1 to 0.2 mm per face for polishing; ask the caster, measure"
+    answer: "Cast, cut feeder, tumble or pre-polish, fit and solder bought bail, hinge pin and joints, ream holes, set stones, final polish, plate, fit chain and drops. Finishing takes about 0.1 to 0.2 mm per face; add no stock to designer gauges; ask the caster, measure"
     grade: C
     basis: bench practice; allowance from CD rows (0.1 to 0.15 polish removal); no code holds it
     agrees: []
@@ -287,5 +287,82 @@ decisions:
     answer: Relief 0.5 to 1.5 mm on 20 to 40 across (about 3 to 4 percent of the diameter; coins are 0.23, ultra high relief 1.8), the rim standing 0.1 to 0.2 above the highest point, back plate 0.8 to 1.0 under the deepest floor; measure the photo and ask the customer
     grade: C
     basis: 'medals.md cites the Royal Canadian Mint: 0.23 standard, 1.8 ultra high relief; the range between is our judgement; measure'
+    agrees: []
+    supersedes: []
+
+  locket_make_method:
+    question: Is a locket cast, die struck or made from sheet?
+    when: choosing the construction of a locket
+    for: [pendant.locket]
+    page: agent/skills/necklaces.md
+    answer: 'Cast (two halves, lip and hinge knuckles, engine/cad/locket.py) for a one-off and relief; die struck for plain thin halves in number; formed from 0.5 to 0.7 sheet by a goldsmith for light weight. A cast half is usually made thicker than a struck one: say the grams; ask the maker; measure it on the model'
+    grade: C
+    basis: a locket patent (CA2094609A1) and die-striking pages read as search excerpts, and engine/cad/locket.py; our judgement, ask the caster
+    agrees: []
+    supersedes: []
+
+  locket_hinge_and_opening:
+    question: On which side is a locket hinged and which way does it open for the wearer?
+    when: hinge and catch placement on a locket
+    for: [pendant.locket]
+    page: knowledge/decisions/pendant.yaml
+    answer: Hinge on the wearer right (your left as you face it) and lid opening from the other side, snap bead there; three knuckles, one pin; the engine builds it this way. A top hinge only on a request; ask the customer
+    grade: C
+    basis: engine/cad/locket.py (hinge at the left seen from the front, snap at the right); which side is custom is our choice; ask the customer
+    agrees: []
+    supersedes: []
+
+  sealed_keepsake_heat:
+    question: Can a perfume or keepsake locket be sealed shut, and what must not be heated?
+    when: a locket holding perfume, hair, ashes or a relic, sealing it
+    for: [pendant.locket, pendant]
+    page: agent/skills/assembly.md
+    answer: 'Never heat a sealed hollow or one holding liquid: trapped moisture turns to steam and it can burst. Leave a vent hole until the last solder, or join cold (screw, snap, gasket, glue). Fill and seal after all heat and plating; perfume locket: glass vial or wick insert, not a soldered cavity'
+    grade: B
+    basis: Ganoksin Orchid threads on soldering hollow forms and lockets, opened; agent/skills/assembly.md; no code holds it
+    agrees: []
+    supersedes: []
+
+  pendant_size_men_women:
+    question: What size pendant for daily wear on a woman and on a man?
+    when: no size in the order, choosing a pendant height by wearer
+    for: [pendant]
+    page: agent/skills/necklaces.md
+    answer: 'Within the everyday 10 to 35 mm (pend_size_by_type): woman 12 to 20 mm high (charm 8 to 12), man 22 to 35 mm; heavier chain for the larger one. Ask the customer and show on a neckline; measure'
+    grade: C
+    basis: our judgement over size_by_kind and pend_size_by_type; ask the customer
+    agrees: []
+    supersedes: []
+
+  thinnest_arm_of_a_cross:
+    question: How is a cross or symbol pendant kept from snapping at its thinnest arm or neck?
+    when: a thin cross arm, a star point or a symbol with a narrow neck
+    for: [pendant, motif.lettering]
+    page: agent/skills/wearing.md
+    answer: No neck under 1.0 wide and 0.9 thick (1.2 on 21k and 22k), fillet inside corners 0.3 to 0.5 so no crack starts, thicken the neck where the bail pulls; measure every neck on the STL; ask the caster
+    grade: C
+    basis: cast_radius_edges and our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  bail_for_existing_chain:
+    question: What bail opening takes the chain the customer already owns?
+    when: a pendant for an existing chain, thick chain or a clasp that must pass
+    for: [pendant, bail]
+    page: agent/skills/findings.md
+    answer: Measure the chain width and its clasp; bail inside = the larger of the two plus 0.5 to 1.0 mm, or a jump ring or enhancer bail that opens; a soldered fixed bail only if the clasp passes. Ask the customer to measure both
+    grade: C
+    basis: passing_clearances and pend_bail_choice; margins are judgement
+    agrees: []
+    supersedes: []
+
+  enamel_on_a_pendant:
+    question: How is a pendant cast so enamel holds in it?
+    when: champleve or cold enamel cells on a cast pendant
+    for: [pendant, enamel]
+    page: agent/skills/colour_and_finish.md
+    answer: Cells with walls 0.4 or more, 0.3 to 0.5 deep, flat floor; fired enamel wants fine silver or 18k and higher with little zinc, never 14k rich in zinc; no solder near the cells after firing. Ask the enameller and measure
+    grade: C
+    basis: cufflink_enamel_cells and our judgement; ask the enameller
     agrees: []
     supersedes: []

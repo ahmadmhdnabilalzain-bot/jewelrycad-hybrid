@@ -42,3 +42,19 @@ places:
 - {decision: where hinge and catch sit on the wrist, axes: [hand], rows: [brc_hinge_catch_place], state: weak}
 - {decision: length changed after casting, axes: [form], rows: [brc_resize], state: weak}
 - {decision: a woven or soft band that cannot be cast, axes: [technique], rows: [old_work_casting_cannot_copy], state: weak}
+- decision: anklet
+  axes: [length, closure]
+  rows: [anklet_build]
+  state: weak
+- decision: karat for daily wear
+  axes: [karat]
+  rows: [chain_daily_karat]
+  state: weak
+- decision: links that must not open
+  axes: [section]
+  rows: [link_section_against_stretch]
+  state: weak
+- decision: keeping the shape
+  axes: [section]
+  rows: [hinged_bangle_keeps_shape]
+  state: weak

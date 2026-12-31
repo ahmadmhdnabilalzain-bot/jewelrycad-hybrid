@@ -255,3 +255,25 @@ decisions:
     basis: "styles_eastern.md Gulf records; our judgement on wear; ask the customer"
     agrees: []
     supersedes: []
+
+  gulf_bib_panels:
+    question: How is a large bib necklace split into panels so it drapes on the chest?
+    when: a wide Gulf or bridal bib or collar plate
+    for: [style.gulf_bridal, necklace]
+    page: agent/skills/gulf_work.md
+    answer: Panels 25 to 45 mm wide following the neck curve, joined by two rings or a hinge each side, rows of drops on closed rings; the centre panel largest and lowest; gap 0.5 to 1.0 between panels; try on a neck curve; ask the customer; measure it on the model
+    grade: C
+    basis: gulf_work.md units and collar_unit_gap; panel size is judgement; ask the maker
+    agrees: []
+    supersedes: []
+
+  gulf_ring_chain_sizing:
+    question: How is a ring chain hand ornament sized to the hand?
+    when: a finger ring linked by chains to a bracelet or wrist band
+    for: [style.gulf_bridal]
+    page: agent/skills/gulf_work.md
+    answer: Measure the finger size, the wrist, and the distance from wrist crease to the finger base with the hand flat and clenched; chains 1 to 2 cm more than the flat distance, one adjustable link at the wrist; ask the customer
+    grade: C
+    basis: gulf_hand_ornament; our judgement; measure
+    agrees: []
+    supersedes: []

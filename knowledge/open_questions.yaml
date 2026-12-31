@@ -2887,3 +2887,661 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: pave_beads_cast_or_raised
+  matters: stone lost
+  kind: ring, pendant, earring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_on_a_flexing_part
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claws_for_fragile_and_active
+  matters: stone lost
+  kind: ring, bracelet, pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mixed_stones_level
+  matters: does not fit
+  kind: ring, pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: customer_stones_measured
+  matters: does not fit
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: heart_and_square_claws
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lab_grown_same_seat
+  matters: does not fit
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_on_a_ring
+  matters: stone lost
+  kind: ring, pendant, earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claw_colour_under_coloured_stones
+  matters: looks
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cluster_reads_round
+  matters: looks
+  kind: ring, pendant, earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: letters_overlap
+  matters: breaks
+  kind: name pendant, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: name_cast_or_cut
+  matters: breaks
+  kind: name pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stones_on_letters
+  matters: stone lost
+  kind: name pendant, ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lettering_vertical_and_loops
+  matters: does not fit
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: dot_of_latin_letter
+  matters: breaks
+  kind: name pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: handwriting_to_pendant
+  matters: looks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: two_names_one_pendant
+  matters: looks
+  kind: pendant, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: inside_inscription_size
+  matters: looks
+  kind: ring, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: arabic_one_line_or_stacked
+  matters: looks
+  kind: pendant, ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: calligraphy_circle_holds
+  matters: breaks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: text_on_a_worn_ring
+  matters: looks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_joint_plate
+  matters: breaks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_pin_point
+  matters: breaks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_weight_on_fabric
+  matters: does not fit
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_split_into_parts
+  matters: does not fit
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_back_finish
+  matters: looks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_catch_choice
+  matters: stone lost
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_free_standing_parts
+  matters: breaks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_worn_on_hat_or_scarf
+  matters: does not fit
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_safety_chain
+  matters: stone lost
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: curb_for_target_weight
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: link_section_against_stretch
+  matters: breaks
+  kind: bracelet, necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_allowance_by_width
+  matters: does not fit
+  kind: bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: links_per_tree
+  matters: does not fit
+  kind: bracelet, necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hinged_bangle_keeps_shape
+  matters: breaks
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_width_small_wrist
+  matters: does not fit
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: dangling_drop_on_stud
+  matters: does not fit
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_keeps_facing_front
+  matters: looks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chunky_hoop_hollow_fill
+  matters: breaks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_flat_thickness
+  matters: breaks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_three_or_four_claws
+  matters: stone lost
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chandelier_tiers_level
+  matters: looks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_back_for_child
+  matters: breaks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: locket_make_method
+  matters: does not fit
+  kind: locket
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: locket_hinge_and_opening
+  matters: looks
+  kind: locket
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pendant_size_men_women
+  matters: does not fit
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: thinnest_arm_of_a_cross
+  matters: breaks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bail_for_existing_chain
+  matters: does not fit
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_on_a_pendant
+  matters: breaks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wide_band_size
+  matters: does not fit
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wide_band_over_knuckle
+  matters: does not fit
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sizing_beads_insert
+  matters: does not fit
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stacking_band_floor
+  matters: breaks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: three_stone_proportion
+  matters: looks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: halo_distance_snag
+  matters: stone lost
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: look_of_tension
+  matters: stone lost
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bypass_keeps_shape
+  matters: breaks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cathedral_arm_strength
+  matters: breaks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: back_of_one_photo_animal
+  matters: looks
+  kind: ring, pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mens_bezel_look
+  matters: looks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: casting_fins
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: karat_order_questions
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: delivery_time_custom
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: render_to_piece_tolerance
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: setter_spec_sheet
+  matters: does not fit
+  kind: any stone setting
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: old_gold_reused
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: check_casting_before_setting
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mens_finish_scratch
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: satin_next_to_polish
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: blackened_recess_wear
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: antique_look_yellow_gold
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: porous_spot_repair
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: box_tongue_spring
+  matters: stone lost
+  kind: bracelet, necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: swivel_and_trembler_gap
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: unscrewing_parts
+  matters: stone lost
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flat_thin_plate_warping
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hollow_cast_core
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sharp_points_blunted
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: spread_ottoman_families
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: turkish_bangle_weight
+  matters: does not fit
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: repousse_surface_in_cad
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bib_panels
+  matters: does not fit
+  kind: necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_ring_chain_sizing
+  matters: does not fit
+  kind: hand ornament
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: quran_pendant_size
+  matters: looks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: evil_eye_drawing
+  matters: looks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_with_stones
+  matters: stone lost
+  kind: tie bar
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_heavy
+  matters: does not fit
+  kind: cufflinks
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_stays_on
+  matters: stone lost
+  kind: anklet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: open_cuff_wall_vs_closed
+  matters: breaks
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_over_stiff_thumb
+  matters: does not fit
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stations_into_bought_chain
+  matters: breaks
+  kind: necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_chain_against_machine
+  matters: breaks
+  kind: necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hollow_chunky_drop_sizing
+  matters: does not fit
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: monogram_order_and_interlace
+  matters: looks
+  kind: name pendant
+  to_close: a maker's word
+  times: 0
+  improvised: ''
+  status: open
