@@ -5,7 +5,7 @@ Look at: `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (p
 Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analysis/opus_sculptor_ram/README.md`.
 
 ## Done since 9cc5484e
-- Judge 1: throat at 154 px for the photo's 158 (was 126, same scale); joint line on the left ear's stalk gone (a hard ramp in the ear's middle line); right horn's hollow before the tip filled up to .13, a notch of about .08 stays at the very end.
+- Judge 1: throat 153 to 157 px wide over front rows 170 to 245, photo 158 to 163, was 126 to 138; sides straight; joint line on the left ear's stalk gone (a hard ramp in the ear's middle line); right horn's hollow before the tip filled up to .13, a small notch stays at the very end (see the front picture).
 - Judge 2: ears close to a point under the roll, lower wall leans back (left profile, opening at row 950: 770 to 802, photo 770 to 803); left tip full on its upper edge, blunt; nostril a round hole with a narrower cut; two lumps over the right ear eased.
 - Detail as a layer (`detail.py`, `ribs.json`), laid again in 2 min when the form moves: 52 + 54 horn ribs, 8 + 6 ear ribs, 15 rungs, 9 strokes of hair.
 - Hollow: tapers into the roots of horns, ears and loop, wall 1.5.
@@ -41,6 +41,9 @@ Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analy
 - `cams.py`, `horns.py` never again. `arms.py` rewrites `arms.json`.
 - `detail.py` and `metal.py` with detail take up to 11 GB: nothing heavy beside them. The .045 field is 2 GB, the finished STL 140 MB: not in the repo, made by the run lines in the README.
 - `checks/kit/all.sh` takes 11 min; never two at once.
+
+## Tests after merging the lead's tip
+`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_knowledge_pages` pass. `test_know` fails on one question ("how thick must a ring shank be"); the lead's tip alone fails the same way.
 
 ## Next
 Judges on the detail. On MEND FIRST: form points in `form.py`, then `detail.py`, `metal.py` again (12 min).
