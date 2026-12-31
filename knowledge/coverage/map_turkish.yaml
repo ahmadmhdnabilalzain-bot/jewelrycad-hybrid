@@ -19,3 +19,9 @@ places:
 - {decision: burma strand and opening, axes: [section, hinge], rows: [tr_burma_strand], state: weak}
 - {decision: finish, axes: [polish, oxide], rows: [tr_ottoman_finish], state: weak}
 - {decision: telkari bail, axes: [where], rows: [tr_telkari_bail], state: weak}
+- {decision: hasir ends, axes: [caps, clasp], rows: [tr_hasir_ends], state: weak}
+- {decision: earring form, axes: [top and drops], rows: [tr_ottoman_earring], state: weak}
+- {decision: enamel cell, axes: [depth], rows: [cufflink_enamel_cells], state: weak}
+- {decision: burma twist direction, axes: [pitch, pair], rows: [tr_burma_twist], state: weak}
+- {decision: kelepce width and wall, axes: [mm], rows: [tr_kelepce_size], state: weak}
+- {decision: granules, axes: [size], rows: [granule_diameter], state: weak}
