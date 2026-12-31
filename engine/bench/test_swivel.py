@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import final_check as FC
 import seats
 
-from bench import checklist, swivel
+from bench import checklist, piece, swivel
 
 SIZE = 18.2                       # foot to the bezel's underside; from side to side it is 26
 FOOT, UNDER, PIVOT = -13.0, 5.2, 7.2
@@ -125,6 +125,14 @@ def test_the_sign_off():
             rep = checklist.sign_off(metal, [], order, d, photo_stones=[], findings=found)
             assert rep['castable'] == held, rep['failing']
             assert held or [f for f in rep['failing'] if 'nothing holds the bezel' in f] == rep['failing'], rep['failing']
+
+
+def test_what_lies_on_the_bezel_is_the_bezels_though_the_bands_box_holds_it_too():
+    parts = [mesh(band()), mesh(bezel())]
+    skin = parts[1].vertices[parts[1].vertices[:, 2] > PIVOT]
+    for castings, its in ((parts, 1), (parts[::-1], 0)):
+        assert piece.nearest_casting(castings, skin) == its
+        assert piece.nearest_casting(castings, parts[0].vertices[parts[0].vertices[:, 2] < 0]) == 1 - its
 
 
 if __name__ == '__main__':
