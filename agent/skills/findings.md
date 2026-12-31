@@ -7,6 +7,19 @@ never build a number from it.
 **Which parts are bought and not cast:** chain and the clasps on it, jump and split rings, ear posts, backs, ear wires,
 lever backs, hinge tube and pin, wire, sheet, solder. Never in the STL (`sizing_findings/cast_vs_bought.csv`): cast their seats.
 
+## A cast head or pendant on a bought chain
+- **What carries it:** the first link and ring each side hold the whole piece: their wire no thinner than the chain's own, 0.3 mm at
+  least, whatever the photo's look asks (judgement; if the two clash, strength wins and the sheet says so).
+- **Drawn ring in a groove:** a ring too thin to cast is a separate part of drawn wire. Draw its groove 0.02 mm wider all round;
+  casting shrink takes about as much, so the note says: open the groove with a round bur until the ring drops in by itself,
+  never thin the ring; solder fills 0.1 mm at most ([assembly](assembly.md)). The ring's own seam lies down in the groove.
+- **End ring:** measure what the chain's link opens across: a usual 0.8 mm ring does not enter a fine cable link.
+- **Wearable, in the parts list:** the chain order sheet of [hang](hang.md) in full; what the photo does not show is ASKED BEFORE PAYING.
+  Clasp with karat and real spring; every joint soldered shut, hard solder first, before the stone; a pull at each. Cast part,
+  chain, rings and clasp must add up to what was offered.
+- **Thin places:** name every neck between two parts to `bench.neck.check` and put the measured one in the remarks: the wall figure on
+  the sheet is an estimate and does not see it.
+
 ## Cufflinks (cuff links, sleeve buttons)
 - **Photo:** face, stem, and the back that goes through the two buttonholes: swivel bar (T-bar), whale tail, or a chain
   with a second face. Both faces seen means chain link. Sizes and pairing: `design_craft.yaml#cufflink_construction`.

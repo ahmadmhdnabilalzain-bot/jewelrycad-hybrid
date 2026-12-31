@@ -19,7 +19,7 @@ DIAMOND_SG = 3.52                   # calibrated_sizes.csv SG-001; the chart's f
 SPECIES = {                         # render material (render/library.py GEMS) -> stone_policy.STONE_TYPES
     'diamond': 'diamond_natural', 'lab_diamond': 'diamond_lab', 'cubic_zirconia': 'cz', 'pink_cz': 'cz', 'peach_cz': 'cz',
     'pink_sapphire': 'sapphire', 'citrine': 'amethyst'}
-OTHER_SG = {'morganite': 2.765, 'onyx': 2.6}    # calibrated_sizes.csv SG-008; inlays.ONYX
+OTHER_SG = {'morganite': 2.765, 'onyx': 2.6, 'moonstone': 2.58}    # calibrated_sizes.csv SG-008; inlays.ONYX; gia.edu/moonstone
 
 
 def species(material: str) -> str:
