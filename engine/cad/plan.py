@@ -40,6 +40,7 @@ import time
 
 import numpy as np
 
+import export
 import seats
 from shank import PROFILE as S_PROFILE
 
@@ -2064,6 +2065,9 @@ def check_not_a_claw(piece, asm: Assembly) -> None:
             raise PlanGap(f"{part.name}: a claw or bead of its stones touches no metal ({_where(piece)})")
 
 
+PINCH_SLIVER_MM = 5e-4
+
+
 def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     """The delivered metal: the assembly's union at production tessellation (#57), slivers dropped, one solid per
     designed body. PlanGap when a stone's own claw or bead came loose, or the solids are not the design's number."""
@@ -2072,6 +2076,10 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     man = union(asm, chord, angle_deg)
     if man.status().name != "NoError" or man.is_empty():
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
+    if len(export.pinch_edges(seats.manifold_to_trimesh(man))):  # an edge of micrometres the boolean left (a 144-gon
+        # seat over a 72-gon light hole, C0045): the STL clean would tie it with a rod. Under PINCH_SLIVER_MM there is no
+        # metal to lose. Before the edges are split: after it, simplify collapsed the splits again
+        man = seats.as_one(man).simplify(PINCH_SLIVER_MM)
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
     man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))

@@ -45,6 +45,7 @@ def test_the_box_without_its_core_vent_is_refused():
     def wells(vent):
         was, BC.VENT_MM = BC.VENT_MM, vent
         try:
+            # 4.0: the widest box whose spring fills it; a wider one gets a guide, and its well is flat, not round
             box = seats.manifold_to_trimesh(BC.clasp_solids(4.0).box)
         finally:
             BC.VENT_MM = was
