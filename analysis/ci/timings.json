@@ -351,6 +351,7 @@
   "engine/test_units.py": 2,
   "engine/test_upright.py": 3,
   "engine/test_stone_count_line.py": 31,
+  "engine/test_stone_held.py": 5,
   "engine/test_wax.py": 4,
   "engine/test_variations.py": 1,
   "engine/test_verify.py": 176,
