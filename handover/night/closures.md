@@ -1,6 +1,6 @@
 # Closures: does what opens, closes or moves really do so?
 
-`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py` (89).
+`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py` (95).
 
 ## What it asks
 1. Keeps shut: undercut measured, thread, friction, pin, bought spring. 2. Opens: the path is free over its travel,
@@ -9,7 +9,9 @@ straight stock; a bayonet's turn counts), a pin drawn bent is refused. Two linke
 when a loop passes through an opening and there is no way out with the catch pressed (`joints.check._threaded`); held
 with no loop is asked about. A pin may be declared put in with a closure open (`Pin.with_open`, proved in that state) or
 set in wet cement into a bought part (`Pin.cement`, never a pin that carries a clasp). A shut ring opens by naming a
-linked pair of links left free (`Closure.free`). A declared safety or hinge does not answer for the clasp. 4. Spring: room, strain under the yield of its state and karat, and the leaf free of its own casting.
+linked pair of links left free (`Closure.free`). A screwed part goes on by its declared thread, not by a straight way. A
+short thread on a long pin is read where it is. Before two parts are called threaded, a declared latch is also turned open
+and the way out searched at 0.1 mm. A declared safety or hinge does not answer for the clasp. 4. Spring: room, strain under the yield of its state and karat, and the leaf free of its own casting.
 
 Declared where the shape cannot say: `model.Piece.closures` (`Closure`, `Spring`, `Thread`) and `.pins` (`Pin`).
 Measured and false refuses at once. Not declared is a remark saying what to declare (`REFUSE_UNDECLARED = False` until
@@ -39,6 +41,8 @@ Pieces needing a photo got a blank one.
 | rehearsal_r1 | 2 pivot pins | - | passed | same |
 | met238030 | brooch | - | passed | brooches are `bench.pin_catch`'s |
 | rehearsal_r2 | 2 pearl pins (cemented), 2 figure-eights | - | REFUSED pearl_pin: no straight way | NO: cemented into the pearl after hooking. Its builder declares `Pin(cement=...)` |
+| rehearsal_r2, piece-4's build | pin_top, pin_perch | - | REFUSED both without the declaration; PASSED with `Pin(name, way, cement='pearl_top'/'pearl_perch')` | with cement declared: passes |
+| met446732 at 08e659f3 (judges' build) | hinge pin, two-part clasp pin | right-hand M1 on the pin's end | REFUSED undeclared (ball: no straight way); with the thread declared, one refusal: 0.011 mm play, 0.015 asked | the thread play is as drawn |
 | N5, H5, r6, met450957, panther, scrollband, sunflower | none measured | - | passed | jump rings and chain are not checked here |
 
 Not run: met447021, neck10010 (their builds read the real photo, not in the repository).
