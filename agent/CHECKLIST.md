@@ -8,6 +8,7 @@ the file that owns them, and that file wins.
 - [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal; a hollow drains by a 2 mm hole or more, or by three or more openings of 6 mm2 together (`final_check` stl.*, voids, hollow.drain)
 - [ ] M Millimetres, true size, no shrinkage added unless ordered (`export.shrink_factor`)
 - [ ] M 3DM holds the same metal, every stone and every bought finding (`final_check` 3dm.*)
+- [ ] M No bought part (pearl, chain, ring, post, pin) stands in the gold, by solids; a pearl is modelled whole, never trimmed to the mount (`bench/finish.bought_problems`)
 - [ ] E Every RISKY and soft-gold note of the sign-off is passed on with the piece
 - [ ] M Surface fine enough to polish: no facets a customer can see (`cad/quality` detail, surface)
 

@@ -3,6 +3,7 @@
     look = material('emerald')                       # a stone, a gold, a plating or an enamel, as render/bench_look.py takes it
     plain, dressed = areas(metal, plated)            # the metal with its plated areas cut out as bodies of their own
     problems = fill_problems(metal, fills)           # enamel that runs into the metal, or lies in no cell
+    problems += bought_problems(metal, fills, findings)          # a pearl or a bought part that the gold cuts into
 
 A plated area is given as a closed mesh round the skin that is plated, one per casting: the pavé field of a butterfly, a
 panther's coat. 'oxidised' is the soft black in a relief's recesses, 'antiqued' the brown of old gold: `relief.recess` or
@@ -15,6 +16,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import numpy as np
 import trimesh
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / 'render'))
@@ -41,6 +43,13 @@ ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .0
 SEEN_THROUGH = library.GEM_COLOUR_MM          # mm of stone behind a facet's colour: its own depth, matched by eye
 LAID_IN = 0.02                                # a fill may share this much of its volume with the metal (facets)
 TOUCH_MM = 0.2                                # a fill this far or farther from the metal and every finding is loose
+# a bought part is never cut to fit. Measured on our pieces (30 December): parts that only rest on the gold share up to
+# 0.0002 mm3 (facets), the smallest real cut found was 0.008 mm3; drilled pearls in their seats have 0 mm2 of skin on the
+# gold, the two that the parrot's mount had trimmed 35 and 60 mm2
+BOUGHT_IN_GOLD_MM3 = 0.001
+ON_SKIN_MM = 0.004                            # nearer than this to the gold is on it: a glued joint keeps 0.02 or more
+CUT_SKIN_MM2 = 0.5
+SKIN_POINTS = 20_000
 
 
 def material(name: str) -> dict:
@@ -134,6 +143,67 @@ def fill_problem(solid, held, floating, fill) -> list[str]:
         loose = f' (not counted, they float themselves: {", ".join(floating)})' if floating else ''
         return [f'fill {name}: touches no metal and no finding within {TOUCH_MM} mm{loose}']
     return []
+
+
+def _place(solid) -> list[float]:
+    box = np.array(solid.bounding_box()).reshape(2, 3)
+    return [round(float(v), 1) for v in box.mean(0)]
+
+
+def _on_skin(metal: trimesh.Trimesh, part: trimesh.Trimesh) -> tuple[float, list[float]]:
+    """(mm2 of the part's skin that has gold right outside it, the middle of that area): the face where a part was cut by
+    the gold itself. A sample of SKIN_POINTS faces, by area, on a fine part."""
+    import rays
+    near = np.flatnonzero(((part.triangles_center > metal.bounds[0] - .1)
+                           & (part.triangles_center < metal.bounds[1] + .1)).all(1))
+    if not len(near):
+        return 0.0, []
+    weight = part.area_faces[near]
+    if len(near) > SKIN_POINTS:
+        total = weight.sum()
+        near = near[np.random.default_rng(0).choice(len(near), SKIN_POINTS, p=weight / total)]
+        weight = np.full(SKIN_POINTS, total / SKIN_POINTS)
+    out = part.triangles_center[near] + ON_SKIN_MM * part.face_normals[near]
+    way = np.tile((0.5773, 0.5774, 0.5775), (len(out), 1))
+    far, normal = rays.first_hit(metal, out, way)
+    inside = np.isfinite(far) & (np.einsum('ij,ij->i', normal, way) > 0)          # the first wall is met from within
+    if not inside.any():
+        return 0.0, []
+    at = np.average(part.triangles_center[near][inside], axis=0, weights=weight[inside])
+    return float(weight[inside].sum()), [round(float(v), 1) for v in at]
+
+
+def bought_problems(metal: trimesh.Trimesh, fills=(), findings=()) -> list[str]:
+    """Every bought part against the metal by solids: the findings and the pearls among the fills (a faceted stone has its
+    seat, `gem_fit`; enamel and cut inlays are made to fit their cells, `fill_problems`). A drilled hole and a cup are
+    where the part has no gold, so any gold in the part's own solid is a fault. A pearl is checked once more: one that was
+    trimmed to the gold before it got here shares nothing with it, but its skin lies on the gold."""
+    import seats
+    parts = [*findings, *((name, mesh) for name, mesh in fills if name == 'pearl')]
+    if not parts:
+        return []
+    try:
+        gold = seats.trimesh_to_manifold(metal)
+    except ValueError as e:
+        return [f'bought parts: not checked, the metal is no closed solid ({e})']
+    out = []
+    for name, mesh in parts:
+        try:
+            solid = seats.trimesh_to_manifold(mesh)
+        except ValueError as e:
+            out.append(f'bought part {name}: no closed solid ({e}), so nobody can say whether the gold cuts into it')
+            continue
+        shared = solid ^ gold
+        if shared.volume() > BOUGHT_IN_GOLD_MM3:
+            most = max(shared.decompose(), key=lambda m: m.volume())
+            out.append(f'bought part {name}: {shared.volume():.3f} mm3 of it stands in the gold, most at {_place(most)}: '
+                       'a bought part is never cut to fit, give it a drilled hole, a cup or room')
+        elif name == 'pearl' and solid.min_gap(gold, 2 * ON_SKIN_MM) < 2 * ON_SKIN_MM:
+            area, at = _on_skin(metal, mesh)
+            if area > CUT_SKIN_MM2:
+                out.append(f'bought part pearl: {area:.1f} mm2 of its skin lies on the gold at {at}: it was cut to the '
+                           'shape of the gold, or has no room for the adhesive; model the whole bought pearl with a gap')
+    return out
 
 
 def fill_table(fills) -> list[tuple[str, trimesh.Trimesh, dict]]:

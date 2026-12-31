@@ -458,6 +458,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    failing += finish.bought_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
