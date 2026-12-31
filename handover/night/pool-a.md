@@ -95,7 +95,7 @@ against field 0.05), metal under a pavé or flush stone (three answers), gallery
 
 ## Caster and setter questions searched, wax first (`knowledge/decisions/casting.yaml`)
 
-11 new rows, 7 older rows sharpened, the 14 questions marked searched. Almost all grade C: many casting sites are
+11 new rows, 8 older rows sharpened, the 14 questions marked searched. Almost all grade C: many casting sites are
 refused by this network (read as search summaries), and no printer, rubber or wax maker publishes a minimum wall or claw.
 Not done: measuring our own open data. Where the engine is on the unsafe side of what was found (no limit changed):
 
