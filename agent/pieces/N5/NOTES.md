@@ -17,5 +17,5 @@
   say, 450 mm round is offered. Tried at 420 mm: `cad.necklaces` refuses this head (no ring of its set passes round 0.4 mm drawn
   rings); with its own cast eyes on the head it closes at 420.6 mm, but that is another head. So no file holds the full chain.
 - Stone: cubic zirconia unless the order says otherwise; set after casting (the claws are bent over it).
-- Light weight: posts bored behind the stone, the hollow's rim rounded, slimmer ring, feet and rails. The feet keep their full height: and the two seen from the front their thickness: less left a bright gap over each foot.
+- Light weight: posts bored behind the stone, the hollow's rim rounded, slimmer ring, feet and rails; the rails keep their place, or the front and sides show the loss (`bench.shown_loss`). The feet keep their full height: and the two seen from the front their thickness: less left a bright gap over each foot.
 - Rebuild and sign: `python tools/sign_record.py sign N5=<photo>`; numbers are photo px at the top of build.py.

@@ -49,6 +49,7 @@ RUN_IN = 0.7                               # over this length behind the head th
 FILLET, HUB_FILLET = 0.12, 0.32            # where rails meet claws, and where the four claws run together at the back
 HUB_EASE = 0.35                            # the button's back edge, which lies against the ear
 LIGHT_CLAW = size('light claw')            # the light one: a claw's thickness behind the front rail, its inner side taken off
+HOLLOW_HALF = 0.34                         # half as wide as this along the claw's middle: its flanks, which the photo sees, stay whole
 HOLLOW_FOOT, HOLLOW_BREAK = 0.25, 0.1      # that hollow's round at top and bottom, and its long edges, broken
 LIGHT_SEAT_D = 2.02
 FOCAL, LENS, PHOTO_PX = 4215.27, 101.727, 846
@@ -148,13 +149,19 @@ def behind(p: np.ndarray, thick: float) -> tuple[np.ndarray, np.ndarray]:
     r = np.maximum(np.hypot(p[:, 0], p[:, 1]), 1e-9)
     slope = np.interp(p[:, 2], (z[1:] + z[:-1]) / 2, np.diff(reach) / np.diff(z))
     lean = 1 / np.hypot(1, slope)
-    q = np.column_stack([(r - np.interp(p[:, 2], z, reach)) * lean, np.abs(p[:, 2] - (top + bottom) / 2) - (top - bottom) / 2]) + HOLLOW_FOOT
+    # across the claw, from its middle: the claws stand on the diagonals
+    x, y = p[:, 0], p[:, 1]
+    on = x * y > 0
+    across = np.where(on, x - y, x + y) / np.sqrt(2)
+    q = np.column_stack([(r - np.interp(p[:, 2], z, reach)) * lean, np.abs(p[:, 2] - (top + bottom) / 2) - (top - bottom) / 2,
+                         np.abs(across) - HOLLOW_HALF]) + HOLLOW_FOOT
     out = np.maximum(q, 0)
     far = np.linalg.norm(out, axis=1)
-    share = np.where(far[:, None] > 1e-9, out / np.maximum(far, 1e-9)[:, None], np.eye(2)[q.argmax(1)])
+    share = np.where(far[:, None] > 1e-9, out / np.maximum(far, 1e-9)[:, None], np.eye(3)[q.argmax(1)])
     side = np.column_stack([p[:, :2] / r[:, None], -slope]) * lean[:, None]
     end = np.column_stack([np.zeros((len(p), 2)), np.where(p[:, 2] < (top + bottom) / 2, -1.0, 1.0)])
-    n = side * share[:, :1] + end * share[:, 1:]
+    flank = np.sign(across)[:, None] * np.column_stack([np.ones(len(p)), np.where(on, -1.0, 1.0), np.zeros(len(p))]) / np.sqrt(2)
+    n = side * share[:, :1] + end * share[:, 1:2] + flank * share[:, 2:]
     return far + np.minimum(q.max(1), 0) - HOLLOW_FOOT, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 
 
