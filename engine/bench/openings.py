@@ -17,7 +17,7 @@ from . import look
 from .camera import photo_mask
 
 MIN_SHARE = 0.003         # an opening under this share of all the piece's pixels (a pair: of both) is a glint or a chink
-ALIKE = (0.75, 1.33)      # build / photo area; no measurement recorded: set on rehearsal_r3 (0.3); rg154, passed, 1.00-1.02
+ALIKE = (0.75, 1.33)      # build / photo area. Passed by judges 1.00-1.02, refused 0.09-0.72 (handover/night/checks.md)
 
 
 def enclosed(mask: np.ndarray) -> tuple[np.ndarray, int]:
