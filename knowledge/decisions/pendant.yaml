@@ -64,6 +64,7 @@ decisions:
     for: [pendant, bail]
     page: 'agent/skills/findings.md'
     answer: "Small drop: cast loop or a jump ring through an eye. Classic drop or solitaire: V rabbit-ear bail. Disc or large face: hidden tube bail behind the top. Thick chain or pearls to add later: hinged enhancer bail. Wider than 15 mm and no point at top: two rings at the upper corners. Copy the photo when it shows the bail"
+    short: "Small drop: cast loop or jump ring. Solitaire: V rabbit-ear. Disc: hidden tube bail. Thick chain or pearls later: enhancer. Wider than 15 mm, no top point: two corner rings. Copy the photo."
     grade: C
     basis: findings builders and centre_piece_attach; the choice by shape is judgement; ask the customer
     agrees: []
@@ -86,6 +87,7 @@ decisions:
     for: [pendant, bail]
     page: 'agent/skills/hang.md'
     answer: "The chain runs left to right, so a fixed loop's plane is front to back (the loop opening looks sideways) and the chain lies flat; a jump ring through a front-facing eye turns 90 degrees. Bail centred over the centre of mass left-right, and in depth near it (within 0.5 to 1 mm), or the pendant leans; check with pendant_hang.hang and measure on the model"
+    short: "Fixed loop plane front to back (chain lies flat); front eye + jump ring turns 90 degrees. Bail over centre of mass, depth within 0.5-1, or it leans; check pendant_hang.hang, measure."
     grade: C
     basis: our findings frame and hang tool; the tolerance is judgement; measure on the model
     agrees: []
@@ -124,6 +126,7 @@ decisions:
     for: [pendant, bail.enhancer]
     page: 'engine/cad/pendants.py'
     answer: "Three knuckles, 0.3 free all round, bought pin 0.7 mm (0.5 in platinum), inside 6 to 7.5 mm for pearls and thick chain; snap or spring not cast; ask the setter. Hinge area about 2 mm; a hinged oval pearl enhancer grips 4 to 6 mm into the bead"
+    short: "Three knuckles, 0.3 free, bought pin 0.7 (0.5 platinum), inside 6-7.5, snap or spring not cast; ask setter. Hinge area about 2; oval pearl enhancer grips 4-6 into bead."
     grade: B
     basis: Elliot Nesterman on Ganoksin Orchid (pin 0.7 gold and silver, 0.5 platinum), csv FCW-034 to FCW-036, our pendant skill; no code holds it
     agrees: []
@@ -180,6 +183,7 @@ decisions:
     for: [pendant]
     page: 'engine/cad/locket.py'
     answer: "Outline 20 to 30 mm; depth = 0.28 x size, at most 7; walls 0.8; rim 1.6, lip 0.8 thick rising 1.2, fit 0.15 between halves. A sheet locket: two domed discs of 0.8, bearing plates 0.4 inside forming a lip with a 3 mm border that holds the photo"
+    short: "Outline 20-30; depth 0.28 x size, max 7; walls 0.8; rim 1.6, lip 0.8 thick rising 1.2, fit 0.15. Sheet: two domed 0.8 discs, 0.4 bearing plates forming lip, 3 mm border holds photo."
     grade: B
     basis: Nanz Aalund's locket tutorial on Ganoksin (25 mm discs, 20 and 26 gauge) and our builder
     agrees:
@@ -296,6 +300,7 @@ decisions:
     for: [pendant.locket]
     page: agent/skills/necklaces.md
     answer: 'By hand from sheet: two domed discs about 0.8 mm with thinner 0.4 mm parts inside, tube hinge soldered. Cast: two halves with lip and hinge knuckles for a one-off or relief (engine/cad/locket.py). Die struck: plain thin halves in number. A cast half is usually made thicker, say 0.8 to 1.0, so say the grams; ask the maker and measure it on the model'
+    short: "Hand: two domed 0.8 sheet discs, 0.4 inner parts, soldered tube hinge. Cast halves with lip, knuckles for one-offs or relief. Die struck for numbers. Cast half usually 0.8-1.0: state grams; ask, measure."
     grade: C
     basis: Ganoksin, how to make your own locket, opened (sheet gauges, silver); a locket patent (CA2094609A1) and die-striking pages, search excerpts; the choice between them is our judgement
     agrees: []
@@ -318,6 +323,7 @@ decisions:
     for: [pendant.locket, pendant]
     page: agent/skills/assembly.md
     answer: 'Never heat a sealed hollow or one holding liquid: trapped moisture turns to steam and it can burst. Leave a vent hole until the last solder, or join cold (screw, snap, gasket, glue). Fill and seal after all heat and plating; perfume locket: glass vial or wick insert, not a soldered cavity'
+    short: "Never heat a sealed hollow or liquid-filled one: steam can burst it. Vent until last solder, or join cold (screw, snap, gasket, glue). Fill and seal after heat and plating; perfume: vial or wick, not soldered cavity."
     grade: B
     basis: Ganoksin Orchid threads on soldering hollow forms and lockets, opened; agent/skills/assembly.md; no code holds it
     agrees: []
