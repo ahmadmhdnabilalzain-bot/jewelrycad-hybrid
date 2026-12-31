@@ -72,6 +72,7 @@ LIP_BEND = 0.6                  # 1/mm: how soon it goes from one to the other
 RIDGE = 0.5                     # wire diameter of the ridges along the lip
 RIDGES = (0.3, 0.8, 1.3)        # from the lip; the rope lies behind them
 ROPE_AT = 1.85
+ROPE_BACK = 2.1                 # under the dome the rope ends this far from the pin's axis
 KNUCKLE_R, KNUCKLE_Y = 2.1, 0.85            # one wall round the bore; the left knuckle is |y| < KNUCKLE_Y, so low
                                             # that the lug above it also meets the right knuckle under it
 WEB_Z = 1.65                                # half width of the arm that carries it, as high as the knuckle
@@ -94,6 +95,8 @@ GRAIN = 0.45                    # the original's are about 0.36, too small to ca
 
 ROUND = 96                      # facets of the hinge's round surfaces
 POCKET = 0.01                   # mm3: a film or closed void this small between a wire and its groove is no part
+SEEN_IN, SEEN_FADE = 26.0, 5.0  # one looks this far into the tube at the open rear joint: there the light version's wall
+                                # is the standard one, and gets thin over the next SEEN_FADE mm
 KEYS = ('right', 'left', 'pin_rear')
 
 
@@ -176,9 +179,8 @@ def _sheet_rib(x: np.ndarray) -> np.ndarray:
     return F.TUBE_R - FLUTE * (1 - np.abs(np.sin(np.pi * x)))
 
 
-def _inner_rib(x: np.ndarray) -> np.ndarray:
+def _inner_rib(x: np.ndarray, wall: float) -> np.ndarray:
     """Radius of the inside: the sheet moved in by its wall square to the surface, not merely along the radius."""
-    wall = F.skin_wall()
     d = np.linspace(-wall, wall, 161)
     return np.min(_sheet_rib(x[..., None] + d / RIB) - np.sqrt(wall ** 2 - d ** 2), axis=-1)
 
@@ -257,8 +259,11 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     ss = s[:, None] - shift * TUBE_STEP * x / STARTS
     phi = np.broadcast_to(2 * np.pi * x / STARTS, ss.shape)
     full = half.full(ss) * _depth(ss, phi)
-    plain = F.TUBE_R - (F.skin_wall() if inner else 0)
-    radius = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
+    radius = F.TUBE_R + full * (_outer_rib(x) - F.TUBE_R)
+    if inner:
+        deep, thin = (F.TUBE_R - w + full * (_inner_rib(x % 1, w) - F.TUBE_R + w) for w in (F.WALL, F.skin_wall()))
+        seen = np.clip(1 + (SEEN_IN - np.abs(ss - half.rear)) / SEEN_FADE, 0, 1)
+        radius = thin + seen * (deep - thin)
     ends = np.array([ss[0].mean(), ss[-1].mean()])
     skin = arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3)
     points = np.concatenate([skin, arc.place(ends, np.zeros(2), np.zeros(2))])
@@ -344,13 +349,18 @@ def _in_place(solid: m3d.Manifold) -> m3d.Manifold:
     return solid.transform(np.column_stack([u, y, np.cross(u, y), F.hoop_point(F.HINGE_DEG)]))
 
 
-def _on_pin(solid: m3d.Manifold) -> m3d.Manifold:
-    """In place, for what follows the pin: turned about the middle of the round ball and collar, which therefore fit."""
+def _pin_axes() -> np.ndarray:
+    """The pin's own axes, as columns in the joint's; the middle one runs up the pin."""
     c, k = np.cos(SKEW), np.sin(SKEW)
     y = np.array([k, c * np.cos(LEAN), c * np.sin(LEAN)])
     u = np.array([1.0, 0, 0]) - k * y
     u /= np.linalg.norm(u)
-    return _in_place(solid.transform(np.column_stack([u, y, np.cross(u, y), np.zeros(3)])))
+    return np.column_stack([u, y, np.cross(u, y)])
+
+
+def _on_pin(solid: m3d.Manifold) -> m3d.Manifold:
+    """In place, for what follows the pin: turned about the middle of the round ball and collar, which therefore fit."""
+    return _in_place(solid.transform(np.column_stack([_pin_axes(), np.zeros(3)])))
 
 
 def _post(r: float, y0: float, y1: float) -> m3d.Manifold:
@@ -396,7 +406,13 @@ def _lip_trim() -> list[m3d.Manifold]:
         r = np.sqrt(COLLAR_R ** 2 - np.clip(u - SHOULDER, 0, None) ** 2)
         return np.stack([u, r * y, r * z], -1), np.stack([np.clip(u - SHOULDER, 0, None), r * y, r * z], -1) / COLLAR_R
     ridges = [_wire(f'collar ridge {i}', *line(back), RIDGE) for i, back in enumerate(RIDGES)]
-    return [*ridges, _rope('collar rope', *line(ROPE_AT))]
+    # the rope passes the pin's hole at a tangent: cut with the hole, a strand of it stood there as a 0.07 mm blade
+    middle, up = (a[:-1] for a in line(ROPE_AT))
+    along = middle @ _pin_axes()[:, 1]
+    free = (along > 0) | (np.sqrt((middle ** 2).sum(axis=1) - along ** 2) > ROPE_BACK)
+    first = int(np.flatnonzero(free & ~np.roll(free, 1))[0])
+    middle, up, free = (np.roll(a, -first, axis=0) for a in (middle, up, free))
+    return [*ridges, _rope('collar rope', middle[free], up[free])]
 
 
 def _bore() -> m3d.Manifold:
@@ -421,7 +437,7 @@ def _right(arc: Arc) -> m3d.Manifold:
     skin = _join([_tube('right outside', arc, half, inner=False), *_groove_wires('right', arc, half)])
     skin = skin ^ _in_place(behind + (_ball(BALL_R) ^ ball_end))
     hollow = _tube('right inside', arc, half, inner=True) ^ _in_place(
-        behind + (_ball(BALL_R - F.skin_wall()) ^ _box((BALL_FROM, BALL_END + 1), (-20, 20), (-20, 20))))
+        behind + (_ball(BALL_R - F.WALL) ^ _box((BALL_FROM, BALL_END + 1), (-20, 20), (-20, 20))))
     low = _post(KNUCKLE_R, -20, -KNUCKLE_Y - F.CLEAR)
     high = _post(KNUCKLE_R, KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR, 20)
     knuckles = (low + high) ^ _ball(BALL_R - 0.1)

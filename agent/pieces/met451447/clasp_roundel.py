@@ -8,7 +8,7 @@ import numpy as np
 import shapely
 from clasp_forms import (GRAIN, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
                          prism, ring_wire, tube)
-from frame import FACET, WALL, skin_wall
+from frame import FACET, WALL
 
 PLATE = 0.7                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
 DOME_CUT = -0.05                # the dome's hollow goes this far into the disc: two faces in one plane leave folds
@@ -126,7 +126,7 @@ def knob(height: float, step: float, name: str) -> tuple[Solid, Solid]:
 def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     turns = r.openings_deg + 360 / OPENINGS * np.arange(OPENINGS)
     shell = Solid.sphere(DOME_R, 128) ^ cylinder(DOME_R + 1, -PLATE / 2, DOME_R + 1, step, r.name)
-    room = Solid.sphere(DOME_R - skin_wall(), 128) ^ cylinder(DOME_R + 1, DOME_CUT, DOME_R + 1, step, r.name)
+    room = Solid.sphere(DOME_R - WALL, 128) ^ cylinder(DOME_R + 1, DOME_CUT, DOME_R + 1, step, r.name)
     boss = Bulb(pear_outline(2 * BOSS_R, 2 * BOSS_R, 0), BOSS_H, below_deg=155)
     at = np.array([*r.lean, BOSS_Z])
     rows = np.vstack([_dome_rows(t) for t in turns])
@@ -143,7 +143,7 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     metal += grains(rows, rows, GRAIN)
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
     # the boss opens into the dome over its whole foot
-    air = [room, boss.inside(skin_wall(), r.name + ' boss').translate(at), bore.translate(at)]
+    air = [room, boss.inside(WALL, r.name + ' boss').translate(at), bore.translate(at)]
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
 
@@ -188,6 +188,8 @@ def rim(r: Roundel, step: float) -> Solid:
 
 def gusset(side: int, up: int) -> Solid:
     """The flat sheet that ties a disc's back rim to the sleeve; side: +1 the picture's right half, up: +1 the upper
-    disc. It stops where it would run along the sleeve instead of into it."""
-    shape = np.array([(-11.6, -5.4), (-4.5, -10.2), (8.0, -10.8), (8.0, -12.8), (-11.6, -12.8)]) * (side, up)
+    disc. It stops where it would run along the sleeve instead of into it, and runs into the
+    upright sheet along the hinge (cut there by the caller), as the back view wb-57.88g shows."""
+    start = -5.4 if side > 0 and up > 0 else 0.0           # ground shows between disc and upright at the upper right alone
+    shape = np.array([(-14.0, start), (-11.6, start), (-4.5, -10.2), (10.5, -10.0), (10.5, -13.8), (-14.0, -13.8)]) * (side, up)
     return prism(shape, -LIP - 0.6, -LIP + 0.2)

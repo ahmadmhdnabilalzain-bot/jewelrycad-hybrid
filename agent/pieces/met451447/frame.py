@@ -22,7 +22,7 @@ FACET = 0.096                   # widest facet across a bead or wire: over 0.1 a
 WALL = 0.8                      # one wall everywhere, under granules too: the original is hollow sheet gold. A thinner
                                 # one is a neck that freezes before the knobs and joints behind it are fed
 LIGHT_WALL = 0.64               # the same in the lightweight version: hidden faces alone move, .04 over the floor of 18k (.6)
-CLASP_DEG = 30.0                # the hoop ends and the clasp's beaded collar sits here, both sides
+CLASP_DEG = 28.9                # the hoop ends and the clasp's beaded collar sits here, both sides
 HINGE_DEG = 113.0               # rear hinge: on the back right, its axis parallel to the front pin's
 CLASP_TILT_DEG = -22.76         # the clasp's face, and with it the front pin, leans back from the hoop's plane; fitted (build.py)
 FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
@@ -36,8 +36,9 @@ _skin: ContextVar[float] = ContextVar('skin', default=WALL)
 
 
 def skin_wall() -> float:
-    """The wall behind the outer skin of the hoop, the sleeves, the domes and the bosses, in the version that is being built. The
-    hinges, the pins, the cups and every sheet that is seen from both sides keep WALL."""
+    """The wall behind the outer skin of the hoop, the sleeves and their bosses, in the version that is being built. The hinges,
+    the pins, the cups, every sheet that is seen from both sides, and what one looks into (the domes through their openings, the
+    tube at the rear joint) keep WALL: the light version may not show that metal is gone (bench.shown_loss)."""
     return _skin.get()
 
 
