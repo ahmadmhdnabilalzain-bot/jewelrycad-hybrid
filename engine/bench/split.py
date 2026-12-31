@@ -59,6 +59,7 @@ SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0
 SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
+MOVING = ('hinged bangle', 'locket', 'link bracelet', 'lever back', 'omega')      # kinds that move (founder's list)
 MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
 VOLUME_OFF = 0.15               # a declared casting stands for a body of the model this near its volume: a bar, groove or
@@ -88,6 +89,7 @@ class Plan:
     steps: tuple
     seams: tuple                # (name, name, mm2) of each soldered face
     unsolved: tuple             # what no cut here solves: the builder's to change
+    joints: tuple = ()          # (name, name) of each joint between parts, where known
     times: tuple = ()           # how often each part's file is cast, () = once each
     whole: object = None        # the joined model where the parts do not lie in it (declared castings, as cast)
 
@@ -195,11 +197,25 @@ def mould(metal: trimesh.Trimesh) -> dict:
 
 # ------------------------------------------------------------------------------------------------- must it be split
 
+def _undeclared(piece) -> str | None:
+    """The kind of a piece that moves and says nothing of how: no assembly, castings, joined parts or bought part."""
+    order = piece.order
+    kind = getattr(order, 'style', None)
+    if kind is None and order.kind == 'bracelet' and not order.bangle:
+        kind = 'link bracelet'
+    declared = (getattr(piece, 'assembly', None) is not None or _declared(piece) or _given(piece) or piece.findings
+                or getattr(order, 'swivel', False))
+    return kind if kind in MOVING and not declared else None
+
+
 def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None) -> list[Reason]:
     """Every reason for more than one casting, with its place. cast: castability.analyse's report of the metal; shut:
     bench.setter.problems' refusals; drain: the gate's 'hollow.drain' result. None: measured here."""
     order, out = piece.order, []
     given, files, declared = _given(piece), _files(piece), _declared(piece)
+    if kind := _undeclared(piece):
+        out.append(Reason('undeclared', f'a {kind} moves and nothing is declared: what moves, and on what? (assembly, '
+                          'castings, joined parts or the bought part)', None, 'split.MOVING'))
     for bodies in files:
         pairs = close_pairs(bodies)
         if pairs:
@@ -276,6 +292,8 @@ def _groups(bodies, things: int) -> int:
 
 
 def verdict(piece, reasons) -> str:
+    if any(r.kind == 'undeclared' for r in reasons):
+        return 'declare what moves'
     if any(r.forces and r.route == 'both' for r in reasons):
         return 'must be split'
     if _given(piece):
@@ -492,7 +510,7 @@ def given_plan(order, parts) -> Plan:
     seams = () if order.joint == 'assembled' else tuple(
         (a, b, round(sum(area for _, area in met), 2))
         for (a, x), (b, y) in itertools.combinations(parts, 2) if (met := joining._faces(x, y)))
-    return Plan(parts, order.joint, _steps(order.joint), seams, ())
+    return Plan(parts, order.joint, _steps(order.joint), seams, (), tuple((a, b) for a, b, _ in seams))
 
 
 def _steps(kind: str) -> tuple:
@@ -506,14 +524,15 @@ def propose(piece, reasons: list | None = None) -> Plan:
     """The fewest parts that solve every forcing reason. A piece with separate bodies gives each body its file; a single
     body is cut once, at a declared element's line, else on the plane whose seam the camera sees least."""
     reasons = needed(piece) if reasons is None else reasons
-    forced = [r for r in reasons if r.forces and r.route == 'both']
+    asked = [r.why for r in reasons if r.kind == 'undeclared']         # nothing is cut until the builder answers
+    forced = [r for r in reasons if r.forces and r.route == 'both' and r.kind != 'undeclared']
     unsolved, seams, parts, joint, through = [], [], [], None, []
     given = _given(piece)
     declared = _declared(piece)
     if declared:
         parts = tuple((n, m) for n, m, _ in declared)
         joint = piece.order.joint or 'assembled'
-        return Plan(parts, joint, _steps(joint), (), (), tuple(t for *_, t in declared), piece.metal)
+        return Plan(parts, joint, _steps(joint), (), (), times=tuple(t for *_, t in declared), whole=piece.metal)
     bodies = _files(piece)[0] if not given else []
     if given:
         parts = [(n, seats.trimesh_to_manifold(m)) for n, m in given]
@@ -545,7 +564,8 @@ def propose(piece, reasons: list | None = None) -> Plan:
                        f'{new[a]} and soldered at both faces' for a, b in through)
     elif forced:
         unsolved.append('one casting as built')
-    return Plan(named, joint, steps, seams, tuple(unsolved))
+    joints = tuple((a, b) for a, b, _ in seams) if not through else tuple((new[a], new[f'{b}a']) for a, b in through)
+    return Plan(named, joint, steps, seams, tuple(unsolved + asked), joints)
 
 
 def _plain(name: str) -> str:
@@ -582,6 +602,10 @@ def sheet(order, plan: Plan) -> list[str]:
                f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
     out += [f'seam: {a} to {b}, {area:.1f} mm2; peg and seat go together one way only; peg left at nominal size, the '
             'workshop fits it' for a, b, area in plan.seams]
+    bare = lambda n: n.split('_', 1)[-1]
+    out += [f'polish: access at joint {bare(a)} to {bare(b)}: not measured' for a, b in plan.joints]
+    if not plan.joints and len(plan.parts) > 1:
+        out.append(f"polish: access at the joints of {', '.join(n for n, _ in plan.parts)}: not measured")
     out += [f'join: {i}. {step}' for i, step in enumerate(plan.steps, 1)]
     out += [f'join: NOT SOLVED: {line}' for line in plan.unsolved]
     return out

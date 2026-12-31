@@ -71,6 +71,8 @@ class Order:
     joint: str | None = None
     second_colour: str | None = None      # a second gold colour on the piece: cast apart (bench.split)
     second_colour_of: str | None = None   # the element (Piece.element_metal) that has it
+    # what the piece is where its kind moves and no other field says so: one of split.MOVING
+    style: str | None = None
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
     wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
@@ -79,6 +81,8 @@ class Order:
     def __post_init__(self):
         if self.joint is not None and self.joint not in joint.KINDS:
             raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
+        if self.style is not None and self.style not in split.MOVING:
+            raise ValueError(f'style {self.style!r}: one of {split.MOVING}, or none')
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
 
     @property

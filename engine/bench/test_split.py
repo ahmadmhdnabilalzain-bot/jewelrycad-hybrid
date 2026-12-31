@@ -330,6 +330,33 @@ def test_a_run_of_links_that_keeps_the_floor_stays_one_casting():
     assert split.verdict(piece, reasons) == 'one casting' and len(plan.parts) == 1 and not plan.steps, plan
 
 
+def test_a_kind_that_moves_with_nothing_declared_is_asked_what_moves():
+    solid = _box(20, 5, 2)
+    for order in (checklist.Order('bracelet', length_mm=180.0), checklist.Order('pendant', length_mm=20.0, style='locket'),
+                  checklist.Order('earrings', length_mm=20.0, style='lever back'),
+                  checklist.Order('earrings', length_mm=20.0, style='omega'),
+                  checklist.Order('bracelet', length_mm=180.0, bangle=True, style='hinged bangle')):
+        piece = _piece(solid, order)
+        reasons = split.needed(piece)
+        asked = [r for r in reasons if r.kind == 'undeclared']
+        assert asked and asked[0].forces and 'what moves' in asked[0].why, (order, reasons)
+        assert split.verdict(piece, reasons) == 'declare what moves'
+        plan = split.propose(piece, reasons)
+        assert len(plan.parts) == 1 and any('what moves' in u for u in plan.unsolved), plan      # never cut blind
+    for piece in (_piece(solid, checklist.Order('bracelet', length_mm=180.0, bangle=True)),       # a rigid bangle
+                  _piece(solid, checklist.Order('bracelet', length_mm=180.0), castings=(('links', _mesh(solid)),)),
+                  _piece(solid, checklist.Order('pendant', length_mm=20.0, style='locket'),
+                         findings=(('hinge pin', _mesh(_box(1, 1, 1, (0, 0, 5)))),))):
+        assert 'undeclared' not in _kinds(split.needed(piece))
+
+
+def test_polish_access_is_said_as_not_measured_at_every_joint():
+    piece = _piece(_links(0.15, count=3))
+    lines = split.sheet(piece.order, split.propose(piece))
+    said = [s for s in lines if s.startswith('polish: ')]
+    assert len(said) == 2 and all('not measured' in s and 'casting_' not in s.split(':')[0] for s in said), lines
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
