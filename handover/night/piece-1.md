@@ -12,7 +12,6 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
    section picture in place of saying "the seat record is lost". Did: joined the two studs as manifolds.
 5. `tools/sign_record.py` shows nothing until both weights are done, starts the light one only after the standard one passed,
    and overwrites the piece's `sign_off.json` also when it fails. (That it passed no photo on is mended on the tip.)
-6. `bench.brief`: `technique: prong` is refused, the vocabulary wants `head.prong_4`; the piece nearest to N6 is N6 itself.
 11. MENDED. `seat_stones.fill`: the oval end link of a bought chain was read as an empty seat and N5's with-stones set was
    refused whole. (The house route passes `seats=[]` and never met it: partly my own use.)
 14. MENDED, own commit. `heads.seat_cutter`: 72 flat sides at every size. N5's own smooth cone is cut by it once more, so 99 %
@@ -20,7 +19,6 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
    at most 0.05 mm3 less metal, same time within the noise; more triangles only in bezels and pave over 2.3 mm.
 15. `render_normals.corner_normals`: on the long thin triangles of a turned cone the shading lies further off than the metal
    (1.8 against 0.8 degrees). Not touched: every picture uses it.
-18. `rods.threaded_post`: eight steps a turn show as a weave, not rings. N6 draws its own post (`screw_post`).
 21. NEW. `judge_pack.py --light`. `fillets.check` also refuses a fillet that ends in a V (`Joint.ends`).
 22. MENDED (17e14b0a). Flat-backed stones (polki, table cut, flat pears) had no mesh, no seat record, no try in the setter and no
    label of their own; now `Stone('cabochon', extra={'outline','table','dome_mm'})` and `seats.flat_seat_cutter`. Moonstone has a density.
@@ -31,6 +29,8 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 26. MENDED. No uneven stone could be said: a flat-backed one took a named cut only. Now `extra['outline']` may be its own points and
    `extra['facets']` its slanting faces; seat, record, setter, 3DM, sheet and pictures all read the same points.
 27. MENDED. `preprocess` took a clear stone for a hole (`fill_stones`); a piece's `photo.yaml` may carry its outline, so an empty folder signs it.
+29. MENDED. `wall.hollow` counts a blind hole as a bore since be9c5d67, and refused the pendant's lip: it looked for a stone's collet up to 0.3 mm
+   over the stone's place, which for a flat-backed one is its back. Limits unchanged: under 0.24, without a stone, or far over it stays refused.
 28. Open: the stone plan tells the setter "setting bur of the stone size" also for a flat-backed stone on a ledge; there is nothing to bur.
 ## (b) Minutes
 | UTC | Step | Minutes |
@@ -43,7 +43,7 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 06:10 | met447021 first form: read, built, flat-stone tools mended, joints and pocket measured, one light one refused, signed | 154 |
 | 07:40 | N6: judges' five spots, beside the pendant | 200 |
 | 11:00 | faults 24, 25, 27 mended, each with a planted fault | 150 |
-| 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed | 200 |
+| 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed; refused on the newer tip, fault 29, signed again | 330 |
 
 One sign-off for both weights: N6 25 minutes, met447021 35 to 45 beside other work.
 ## State
@@ -52,7 +52,7 @@ weights from an empty folder, nothing failing. `change.jpg` shows photo, before,
 ones and two red ones with slanting facets; collar with its own crest and 16 folds; 0.35 mm lips, 0.58 mm over the ledge (middle 0.65); three arches; bud's
 frame open at its foot; loose ring's wire 1.6 (measured 62 to 66 px).
 Not done or not proven: likeness is for the judges; no side view exists, heights are ours; where a tray wall stands beside a stone that wall is the lip,
-thicker than 0.35; 30 thin patches named RISKY (0.31 to 0.38 mm), mostly the lips; a 0.5 mm pusher has only 0.01 to 0.04 mm to spare at petal 12 and the bud;
+thicker than 0.35; one lip (0.35 at petal 5) stands as an open line, 30 thin patches as RISKY (0.31 to 0.38 mm), mostly the lips; a 0.5 mm pusher has only 0.01 to 0.04 mm to spare at petal 12 and the bud;
 the light one has 1 severe thick mass to feed. The bead is still crisper than the worn one.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines added since; the shape is unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.

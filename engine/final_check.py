@@ -1184,7 +1184,8 @@ def _under_a_seat(points, stones) -> float:
         a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
         v = points - np.asarray(s.position, float)
         h = v @ a
-        high = max(0.3, s.extra.get('dome_mm', E.CABOCHON_DOME * min(s.dims))) if s.shape == 'cabochon' else 0.3
+        flat = getattr(s, 'shape', '') == 'cabochon'
+        high = max(0.3, s.extra.get('dome_mm', E.CABOCHON_DOME * min(s.dims))) if flat else 0.3
         under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM) & (h < high)
     return float(under.mean())
 
