@@ -1,0 +1,6 @@
+# Price and quote to the customer; rows are in knowledge/decisions/.
+kind: quoting
+for: [ring, earring, necklace, bracelet, brooch, cufflinks, tie_bar, anklet, enamel, style.ottoman, style.gulf_bridal]
+asked: 'quot\w*|price|pricing|making charge|margin|wastage|casting loss|fee'
+places:
+- {decision: every piece from the order, axes: [detail], rows: [quote_custom_piece_lines], state: weak}

@@ -64,6 +64,7 @@ MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected ar
 THIN_WALL_MM = 0.12
 THIN_WALL_MM2 = 0.04        # one face of a 0.23 mm round membrane
 SEAM_MM = 0.015             # two surfaces closer than the finest laser spot's radius (17 um) are a seam, not metal
+FILM_DEG = 14.0             # faces nearer parallel than this make a film, not an edge (48 stored places read by eye)
 PAPER_MM2 = 0.03            # both faces of a skin together: under this it is a crumb where two surfaces cross
 WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
 WALL_SLOPE = 0.23           # or the two faces are this near parallel (13 degrees)
@@ -1280,11 +1281,13 @@ def _even_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
 def paper_skins(bodies, F) -> list[str]:
     """Places where the metal behind a face is thinner than a seam (SEAM_MM). `thin_walls` leaves those out, as two
     surfaces that only meet, and the feather check wants a wedge 1 mm long: a ring of paper 0.5 mm across round the foot
-    of a dome passed both. Told, not failed: faces of a bad union can lie this way too."""
+    of a dome passed both. Told, not failed, by how the two faces stand: within FILM_DEG of parallel a film or a flap,
+    to be mended or accepted by a judge; steeper, the last of an edge that was drawn."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
-    t = through(bodies, F, SEAM_MM)
+    facing = np.zeros(len(F['P']))
+    t = through(bodies, F, SEAM_MM, facing=facing)
     thin = np.flatnonzero(t < SEAM_MM)
     if not len(thin):
         return []
@@ -1294,12 +1297,23 @@ def paper_skins(bodies, F) -> list[str]:
     label = connected_components(joined, directed=False)[1]
     area = np.bincount(label, weights=F['A'][thin])
     places = sorted(((area[c], thin[label == c]) for c in np.flatnonzero(area >= PAPER_MM2)), key=lambda p: -p[0])
-    if not places:
-        return []
-    first = places[0][1]
-    return [f'RISKY: paper-thin metal under {SEAM_MM} mm at {len(places)} place{"s" if len(places) > 1 else ""}, the '
-            f'largest {places[0][0]:.2f} mm2 of faces, {float(np.median(t[first])):.3f} mm thick, at '
-            f'{np.round(patch_place(F, first, SEAM_MM), 2).tolist()}: it will not cast, and tears at the polish']
+    angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
+    film = [p for p in places if np.median(angle[p[1]]) <= FILM_DEG]
+    edge = [p for p in places if np.median(angle[p[1]]) > FILM_DEG]
+
+    def where(found) -> str:
+        first = found[0][1]
+        return (f'under {SEAM_MM} mm at {len(found)} place{"s" if len(found) > 1 else ""}, the largest '
+                f'{found[0][0]:.2f} mm2 of faces, {float(np.median(t[first])):.3f} mm thick, at '
+                f'{np.round(patch_place(F, first, SEAM_MM), 2).tolist()}')
+
+    said = []
+    if film:
+        said.append(f'RISKY: film or flap, metal {where(film)} (faces within {FILM_DEG:.0f} degrees of parallel): mend '
+                    'it, or a judge measures and accepts it before the piece is recorded')
+    if edge:
+        said.append(f'drawn edge: metal {where(edge)}')
+    return said
 
 
 def _facing_walls(bodies, F, limit, min_area):

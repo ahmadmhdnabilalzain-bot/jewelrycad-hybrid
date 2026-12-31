@@ -245,3 +245,16 @@ decisions:
     basis: the 0.4 under the culet is brc_bangle_stones; the frame figure is our judgement, no published minimum found
     agrees: []
     supersedes: []
+
+  milanese_mesh_strap:
+    question: Is a mesh or Milanese strap or bracelet band cast or taken as stock?
+    when: mesh, Milanese or woven flat strap for a bracelet or watch
+    for:
+    - bracelet
+    page: 'agent/skills/other_pieces.md#Watch parts: bezel, case, lugs, watch bracelet'
+    answer: 'No: order it as stock. Mesh is woven by machine from coiled wire 0.20 to 2 mm, then cut, its edges pressed
+      or soldered so it does not unravel. Cast only end caps and clasp; measure the stock width and depth first'
+    grade: C
+    basis: https://quillandpad.com/2024/07/06/milanaise-mesh-watch-bracelets-whats-the-attraction/ opened
+    agrees: []
+    supersedes: []
