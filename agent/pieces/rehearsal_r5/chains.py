@@ -32,6 +32,8 @@ LINK_SEG, WIRE_SEG = 72, 16
 COIL_D, COIL_RIDGE = 4.0, 0.55                         # photo: the chunky coil beside the flower head
 COIL_AT = (1.5, 2.45, 3.4, 4.35)                       # mm along X from the pin, inwards
 FLOWER_IN = 0.7
+BOSS_R, BOSS_Z = 1.05, (3.3, 6.2)                       # the boss that takes the pin's thread, hidden by the coil
+PIN_BACK, EYE_HOLE = -6.0, 1.5                         # middle of the pin's round head, behind the eye
 COIL_Z = 5.2                                           # in front of the lug, which fills z -3..3
 
 # (photo x, photo y, depth mm), from under the cross rail to over the clasp; left strand first
@@ -95,22 +97,25 @@ def _coil(centre, inward: int) -> list[m3d.Manifold]:
     return [core, *(ridge.transform(np.column_stack([along_x, centre + (inward * x, 0, 0)])) for x in COIL_AT)]
 
 
-def end_bar(side: str) -> m3d.Manifold:
-    """The pin through the arm's lug with the rope coil and flower head in front, and the stirrup to the cross rail."""
+def end_bar(side: str) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(stirrup, its pin). The stirrup: rope coil and flower head in front, an eye behind, the cross rail between. The
+    pin goes in from behind, through the eye and the arm's lug, and is screwed into the boss under the coil."""
     hub = ARM_END[side]
     mid, u = cross_rail(side)
     coil, back = hub + (0, 0, COIL_Z), hub - (0, 0, 4.2)
     inward = 1 if side == 'left' else -1
     head = coil + (inward * FLOWER_IN, 0, COIL_D / 2 + 0.1)
-    body = [_bar(back, coil, 1.2), _ball(back, 1.3), *_coil(coil, inward), *_flower(head),
+    boss = body.cylinder_z(*hub[:2], BOSS_R, BOSS_Z[0], BOSS_Z[1])
+    parts = [boss, _ball(back, 1.3), *_coil(coil, inward), *_flower(head),
             _bar(coil + (inward * FLOWER_IN, 0, 0), head, 1.4), _bar(mid - CROSS_HALF * u, mid + CROSS_HALF * u, 1.2)]
     ends = (mid + CROSS_HALF * u, mid - CROSS_HALF * u)
     pins = (hub + (0, 0, 4.2), back) if side == 'left' else (back, hub + (0, 0, 4.2))
     for end, pin in zip(ends, pins):
-        body += [*_rope(pin, end, 0.6), _ball(end, 1.0)]
-    body.append(_bar(hub + (0, 0, 4.2), coil, 1.2))
-    body += clasp.collars(mid, u)
-    return _union(body)
+        parts += [*_rope(pin, end, 0.6), _ball(end, 1.0)]
+    parts += clasp.collars(mid, u)
+    pin, hole = body.screw(*hub[:2], PIN_BACK, BOSS_Z[1] - .45, plain=BOSS_Z[0] + .1 - PIN_BACK, d=body.BAR_PIN_D, pitch=body.BAR_PITCH)
+    eye = body.cylinder_z(*hub[:2], EYE_HOLE / 2, -8.0, BOSS_Z[0] + .1)
+    return _union(parts) - hole - eye, pin + _ball(hub + (0, 0, PIN_BACK), .95)
 
 
 def _path(side: str, strand: int) -> CubicSpline:
@@ -178,8 +183,9 @@ def build_chains() -> tuple[list[tuple[str, m3d.Manifold]], list[tuple[str, str]
     """(bought bodies, links): each arm holds its end bar, each end bar its four strands."""
     bodies, links = [], []
     for side in ('left', 'right'):
-        bodies.append((f'endbar_{side}', end_bar(side)))
-        links.append((f'arm_{side}', f'endbar_{side}'))
+        bar, pin = end_bar(side)
+        bodies += [(f'endbar_{side}', bar), (f'barpin_{side}', pin)]
+        links += [(f'barpin_{side}', f'arm_{side}'), (f'barpin_{side}', f'endbar_{side}')]
         for i in range(4):
             name = f'chain_{side}_{i + 1}'
             bodies.append((name, strand(side, i)))

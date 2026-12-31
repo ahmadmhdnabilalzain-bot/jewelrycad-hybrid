@@ -1,0 +1,19 @@
+kind: bracelet.bangle.hinged
+worn: on the wrist, closed by a box clasp between two groups of chains
+metal: 18k yellow
+size: 80 x 70 x 20 mm over all, lying open as photographed
+writing: no
+elements:
+  - {name: motif.animal, count: 12, technique: plain, role: main, made_of: solid, relief: 0.5,
+     lies: 'lion heads in pairs side by side at both ends of the crown and of each arm, nose to nose over every hinge; ears striped, jowl and neck edged with beads'}
+  - {name: setting.bezel_tube, count: 26, technique: setting.bezel_tube, role: main, stones: 26, made_of: stone, relief: 0.35,
+     lies: 'ruby cabochons in cells with thin bars between, one row on the outer face of each of two rails: 9 a row on the crown, 2 a row on an arm'}
+  - {name: setting.bezel_tube, count: 14, technique: setting.bezel_tube, role: main, stones: 14, made_of: stone, relief: 0.3,
+     lies: 'flat diamonds in lozenge frames, corner to corner, bridging the open gap between the rails: 10 on the crown, 2 on an arm'}
+  - {name: setting.bezel_tube, count: 12, technique: setting.bezel_tube, role: main, stones: 12, made_of: stone, relief: 0.3,
+     lies: 'a pear shaped diamond on the brow of each lion, between its ears'}
+  - {name: chain.rolo, count: 8, technique: plain, role: main, made_of: wire, relief: 1.0, lies: 'four strands a side from the end bar to the clasp'}
+  - {name: not in the vocabulary, words: box clasp with a folded tongue, count: 1, technique: setting.bezel_tube, role: main, stones: 3, made_of: solid, relief: 0.6, lies: 'three ruby cabochons in a framed box, a folded tongue on the other side'}
+  - {name: milgrain, count: 4, technique: plain, role: minor, made_of: grain, relief: 0.4, lies: 'a dotted line either side of the ridge on the side faces of both rails'}
+  - {name: motif.flower, count: 4, technique: plain, role: minor, made_of: solid, relief: 0.7, lies: 'six petal knobs on both ends of the hinge pins and on the front of the end bars'}
+questions: ['how thick are the walls of a hollow hinged bangle?', 'how is a stone set in a cell with thin bars?']
