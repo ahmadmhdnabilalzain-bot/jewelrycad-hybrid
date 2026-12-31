@@ -50,10 +50,10 @@ State and next steps are at the end. Times UTC, 30 Dec 2026, 4 cores.
 One sign-off: N5 about 3 minutes for both weights, N6 10 to 15 (0.9 million triangles). One 3000 to 4000 px picture: 3 to 7.
 
 ## State
-N6 (1.571 / 1.460 g): three judges, same piece and luxury level YES, standard unchanged since. Stone touches its seat all round (largest
+N6 (1.571 / 1.520 g): three judges, same piece and luxury level YES, standard unchanged since. Stone touches its seat all round (largest
 gap 0.1 degrees), claws hold it (widest free arc 65.7 degrees). The post is bought: 0.72 mm deep in its button, soldered; the dark line
-is that joint. The 0.37 mm place is an 83 degree corner of a solid claw, no blade. Light: hollow rounded and broken after judge-2.
+is that joint. The 0.37 mm place is an 83 degree corner of a solid claw, no blade. Light: a shallow groove in each claw, 3 % (deeper: ridges of 0.21 mm; right across: `shown_loss` sees it).
 Cut at seat height through every claw, both weights: thinnest claw 0.71 mm (N6), 1.13 mm (N5), no feather edge.
-N5 (1.188 / 1.119 g): last round done, nothing failing. The light one's feet are back at full height, so it saves 6 %, not 11. Rings at the head: drawn wire, soldered in. Edges 0.893. Its pictures stay out of git.
+N5 (1.187 / 1.130 g): last round done, nothing failing. The light one's feet are back at full height, and its rails their place, so it saves 5 %, not 11. Rings at the head: drawn wire, soldered in. Edges 0.893. Its pictures stay out of git.
 N5 was reported with filleted feet when most were sharp: mended, `bench/fillets.py` cuts through every joint. Full chain with clasp: in no
 file; tried at 420 mm, `cad.necklaces` refuses drawn rings of 0.4 mm. The readers have not yet seen this last N5. Next: their word.
