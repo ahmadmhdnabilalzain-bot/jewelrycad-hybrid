@@ -1,0 +1,19 @@
+kind: pendant.medallion
+worn: on a chain round the neck
+metal: 18k yellow
+size: 38 mm high, 20 mm across, from the museum's record
+elements:
+  - {name: motif.flower, count: 1, technique: style.kundan_meenakari, role: main, stones: 12, made_of: solid, relief: 0.15,
+     lies: 'under everything, its back domed and closed; twelve petal trays are sunk in its face between thin ribs, red and grey stones alternate'}
+  - {name: head.bezel, count: 1, technique: style.kundan_meenakari, role: main, stones: 1, made_of: solid, relief: 0.4,
+     lies: 'a collar on the middle of the flower, higher than its rim, its face falling in to the large stone'}
+  - {name: not in the vocabulary, words: bud with one pear-shaped stone pointing down, count: 1, technique: style.kundan_meenakari, role: main, stones: 1,
+     made_of: solid, relief: 0.4, lies: 'on top of the flower, between the leaves'}
+  - {name: motif.leaf, count: 2, technique: style.kundan_meenakari, role: main, stones: 2, made_of: solid, relief: 0.3,
+     lies: 'from the bud down to the flower; a small opening stays between leaf, bud and flower'}
+  - {name: not in the vocabulary, words: facetted bead on a short neck, count: 1, technique: plain, role: minor, made_of: solid, relief: 1,
+     lies: 'on the bud, under the cast ring'}
+  - {name: bail.fixed, count: 1, technique: plain, role: minor, made_of: wire, relief: 1,
+     lies: 'a cast ring on the bead, a loose ring through it'}
+writing: no
+questions: ['how deep are the stones set under the gold?', 'which chain will it hang on?']

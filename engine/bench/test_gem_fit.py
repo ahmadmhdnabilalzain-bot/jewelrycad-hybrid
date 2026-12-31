@@ -65,6 +65,41 @@ def test_a_gem_3_percent_small_in_its_seat_is_refused_for_every_setting():
             assert len(got) == 1 and 'too small for its seat' in got[0], (d, kind, got)
 
 
+def _flat(outline='pear', L=4.7, W=2.8, turn=25.0, deep=.42):
+    """A plate with the seat of one flat-backed stone, and the stone lying in it."""
+    pose = seats.frame_at((.3, -.2, -deep), (0, 0, 1), (np.cos(np.radians(turn)), np.sin(np.radians(turn)), 0))
+    plate = m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1))
+    metal = seats.manifold_to_trimesh(plate - seats.place(seats.flat_seat_cutter(outline, L, W, 4), pose))
+    return metal, export.Stone('cabochon', (L, W), tuple(pose[:3, 3]), (0, 0, 1), 'bezel', tuple(pose[:3, 0]),
+                               extra={'outline': outline, 'dome_mm': .7, 'table': .85})
+
+
+def test_a_flat_backed_stone_of_any_outline_is_read_off_its_own_seat():
+    for outline in seats.FLAT_OUTLINES:
+        size = (3.0, 3.0) if outline in ('round', 'princess') else (3.4, 2.4)
+        metal, stone = _flat(outline, *size)
+        assert gem_fit.check(metal, [stone]) == ([], []), (outline, gem_fit.check(metal, [stone]))
+
+
+def test_a_flat_backed_stone_of_another_size_height_place_or_outline_is_refused():
+    metal, stone = _flat()
+    x, y, z = stone.position
+    planted = {'another size': replace(stone, size_mm=(4.5, 2.7)), 'above': replace(stone, position=(x, y, z + .1)),
+               'beside': replace(stone, position=(x + .3, y, z)), 'tilted': replace(stone, direction=(0, .1, 1))}
+    for said, wrong in planted.items():
+        got = gem_fit.problems(metal, [wrong])
+        assert len(got) == 1 and said in got[0], (said, got)
+    other = replace(stone, extra=stone.extra | {'outline': 'marquise'})
+    assert gem_fit.check(metal, [other])[1], 'a marquise is not read off a pear seat'
+
+
+def test_a_flat_seat_record_that_was_never_cut_says_nothing():
+    metal, stone = _flat()
+    solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
+    solid.metadata['seats'] = metal.metadata['seats']
+    assert gem_fit.check(solid, [stone])[1]
+
+
 def test_neighbouring_seats_are_each_read_and_only_the_small_gem_is_named():
     (a, one), (b, two) = _pave(1.5), _pave(1.5, at=(6.0, 0.0))
     got = gem_fit.problems(a + b, [one, _shrunk(two, .92)])
@@ -295,6 +330,16 @@ def test_a_seat_cut_with_no_stone_handed_over_is_refused_by_name():
     (one, gem), (two, _) = _collet(1.5), _pave(1.5, (8.0, 0.0))
     faults, _ = gem_fit.check(seats.manifold_to_trimesh(one + two), [gem])
     assert any('1.5' in line and 'no stone' in line for line in faults), faults
+
+
+def test_a_seat_in_thin_wire_claws_is_a_seat_and_one_recorded_too_high_is_not():
+    from bench.part_library import woven
+    metal, _ = woven.claws(6.5, 6)
+    (spec, pose), = metal.metadata['seats']
+    high = pose.copy()
+    high[:, 3] += .1 * pose[:, 2]
+    assert len(gem_fit.bare_seats(metal, [], [(spec, pose)])) == 1
+    assert not gem_fit.bare_seats(metal, [], [(spec, high)])
 
 
 def test_a_record_from_outside_is_checked_at_the_edge():

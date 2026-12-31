@@ -13,8 +13,9 @@ pavilion and the faceting does the rest), and the gate fails the culets. `cone_h
 `export.Stone` places a stone by its girdle's middle: girdle bottom + 0.01 x D.
 
 ## Exact builders (`engine/cad/heads.py`)
-`claw_head(shape, L, W)`, `bezel_head(shape, L, W)`, `halo_head(shape, L, W)`, `cluster_head([{shape, W, x, y}, ...])`,
-`pave_field(width, length, stone_d)`, `pave_band(id_mm, thickness, width, arc_deg, stone_d)`. Each returns a `Part`:
+`claw_head(shape, L, W, karat=)`, `bezel_head(shape, L, W, karat=)`, `halo_head(shape, L, W, karat=)`,
+`cluster_head([{shape, W, x, y}, ...], karat=)`, `pave_field(width, length, stone_d, karat=)`,
+`pave_band(id_mm, thickness, width, arc_deg, stone_d, karat=)`; `karat` is the order's (a softer gold needs thicker claws). Each returns a `Part`:
 metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_band`: the ring's own frame).
 
     from cad import heads as H, quality as Q

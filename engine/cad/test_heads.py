@@ -11,7 +11,7 @@
    for every melee; shared claws exist where two girdles meet; beads ≥ the 0.43 floor.
 5. Pavé on a band (3 rows over 140°) and a full eternity: every stone on its radial normal in a real seat.
 
-6. Heads for stones of 1.2-10 mm, each cut in its own process: OCC's offset of a tiny round crashed the interpreter.
+Heads for stones of 1.2-10 mm: test_small_heads.py.
 
     uv run python engine/cad/test_heads.py
 """
@@ -23,7 +23,6 @@ import sys
 sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\", "/").rstrip("/").endswith("engine/cad")]
 
 import math  # noqa: E402
-import subprocess  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -61,28 +60,6 @@ def seat_checks(asm: Assembly, label: str):
     check(worst < 0.01, f"{label}: delivered stones overlap metal {100 * worst:.2f} % (< 1 %: a real seat)")
     rep = Q.stone_checks(metal, stones, expected=len(stones))
     check(rep["pass"], f"{label}: all {len(stones)} stones pass the gate's stone check {rep['problems'][:3]}")
-
-
-def one_cut(shape: str):
-    """Every head of one cut over 1.2-10 mm (its own process, see main)."""
-    longs = (1.0,) if shape in H.SQUARE else (1.4, 2.0) if shape in ("pear", "marquise", "baguette") else (1.0, 1.4)
-    for W, ratios in ((1.2, longs[-1:]), (2.4, longs[:1]), (10.0, longs)):
-        for lw in ratios:
-            heads = [("bezel", H.bezel_head(shape, W * lw, W, karat=18))]
-            if shape not in ("cabochon", "wedge"):  # no claw head: bezel-held
-                heads += [("claws", H.claw_head(shape, W * lw, W, karat=18)), ("double", H.claw_head(shape, W * lw, W, double=True, karat=18))]
-            for kind, p in heads:
-                metal = p.shape - K.union(p.cutters)
-                gem = seats.trimesh_to_manifold(export.gem_mesh(p.stones[0].to_export(), 144))
-                bodies = [q for q in metal.decompose() if q.volume() > 0.02]
-                share = (gem ^ metal).volume() / gem.volume()
-                assert len(bodies) == 1 and share < 0.01, f"{shape} {W * lw:g}x{W:g} {kind}: {len(bodies)} bodies, {share:.3f}"
-
-
-def small_heads():
-    for sh in H.SHAPES:
-        run = subprocess.run([sys.executable, __file__, "--cut", sh], capture_output=True, text=True, timeout=600)
-        check(run.returncode == 0, f"{sh}: heads for 1.2-10 mm stones (exit {run.returncode}) {run.stderr[-200:]}")
 
 
 def gap(build, what: str):
@@ -179,9 +156,9 @@ def main():
         check(pb.meta["pitch_arc"] >= pb.meta["stone_d"] + 0.05 - 1e-6,
               f"{lab}: {pb.meta['stones']} stones at arc pitch {pb.meta['pitch_arc']} (≥ stone + 0.05)")
         seat_checks(Assembly([pb]), lab)
-    small_heads()
     test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
     test_beads_hold_melee_and_large_stones()
+    test_a_large_round_seat_is_round()
     test_claw_heads_meet_the_printer_detail_bar()
     test_a_pave_field_one_stone_wide_is_built()
     test_sizes_that_cannot_be_made_are_refused()
@@ -275,6 +252,22 @@ def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
     assert "said" not in H.halo_head("round", 6.0, 6.0, count=12, karat=18).meta
 
 
+def test_a_large_round_seat_is_round():
+    """A 6.5 mm seat was cut with 72 flat sides, 5 degrees each: broad bands in the picture without its stone."""
+    def cone_steps(d):
+        m = seats.manifold_to_trimesh(H.seat_cutter("round", d, d, depth=1.0, hole_ratio=None))
+        n = m.face_normals[m.triangles_center[:, 2] < H.girdle_z("round", d) - 0.1 * d]
+        n = n[np.abs(n[:, 2]) < 0.95]
+        return np.diff(np.unique(np.round(np.degrees(np.arctan2(n[:, 1], n[:, 0])), 2)))
+    for d in (3.0, 6.5, 10.0):
+        assert cone_steps(d).max() < 2.6, (d, cone_steps(d).max())
+    assert len(cone_steps(1.2)) < 80, "melee keeps its 72 sides: a pave field has thousands"
+    # the seat goes round the stone, never into it, and the record still knows it
+    cut, gem = H.seat_cutter("round", 6.5, 6.5, depth=1.0), H.gem_solid("round", 6.5, 6.5).translate([0, 0, H.girdle_z("round", 6.5)])
+    assert (gem - cut).volume() < 1e-3, (gem - cut).volume()
+    assert seats.read_seats(cut)[0][0][:4] == ("head", "round", 6.5, 6.5)
+
+
 def test_claw_heads_meet_the_printer_detail_bar():
     """The commonest solitaires were refused for coarse facets (CS-07)."""
     import detail_metrics as DM
@@ -288,7 +281,4 @@ def test_claw_heads_meet_the_printer_detail_bar():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--cut"]:
-        one_cut(sys.argv[2])
-        sys.exit(0)
     sys.exit(main())
