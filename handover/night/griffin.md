@@ -4,19 +4,26 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 
 ## State
 - Judge 1 on `f657e183`: **the form stands.** The card's four repairs and my own two (fan rays to the rim, ruff less even, tips less blunt) are done.
-- Hand work done as an own last layer (`detail.py`: 78 strokes read off the photos, 2121 soft hammer blows, seeded): crest ribs, ear cuts, rim notches, hammered skin.
-- Metal in four versions, hollow; signed "castable" before the last merge, signing again now (PENDING). **Hand work and metal have not been judged by anyone but me.**
+- Hand work done as an own last layer (`detail.py`: 78 strokes read off the photos, 2092 soft hammer blows, seeded): crest ribs, ear cuts, rim notches, hammered skin.
+- Metal in four versions, hollow; all four signed "castable", nothing failing, at `b93fca78`; PENDING: signing again on the merge `af22b482`. **Hand work and metal have not been judged by anyone but me.**
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`. All drawn from the 18k metal, not from the clay. (`five_points_near`, `from_below`, `ten_points_near`, `trial_ear_marks` show older rounds.)
 
-## Metal (25.98 x 18.46 x 19.95 mm; museum 25.4 x 19.1 x 20.6)
-**PENDING: all four are being signed again on the code merged with the lead's tip; table follows.**
-- Metal under the deepest cuts, least: .71 / .65 / .71 / .71 mm. Wall under its floor at .29 / .36 / .52 / .6 % of places: sharp visible edges, not thin walls.
+## Metal (25.99 x 18.46 x 19.91 mm; museum 25.4 x 19.1 x 20.6)
+| | grams | saved | thinnest edge, mm | printers | feeders | narrow gap |
+|---|---|---|---|---|---|---|
+| 18k | 16.65 | | .48 left ear | 9 of 10 (detail .14) | 12 | 1.3 mm2, .20 |
+| 18k light | 14.90 | 1.75 g, 10.5 % | .48 left ear | 9 of 10 (.15) | 13 | 1.3 mm2, .27 |
+| 22k | 21.22 | | .47 left ear | 9 of 10 (.13) | 10 | 1.2 mm2, .25 |
+| 22k light | 19.29 | 1.94 g, 9.1 % | **.35 right ear tip**, .47 left ear | 9 of 10 (.16) | 12 | 1.1 mm2, .27 |
+
+- All 10 casting machines accept each. Commands, minutes, memory, sha256: README, "Run". Made from a fresh checkout; 18k twice, the same to the last bit.
+- Notes that stay: edges under the .5 mm a casting service asks for (table: it may refuse them); one printer refuses the finest detail; the narrow gap may fill; a rubber mould needs cutting round.
+- Metal under the graver's cuts, least: .71 / .67 / .71 / .71 mm.
 - Way out: a ball of 5.4 to 5.6 mm passes the neck beside the bar. The mouth is a 1.2 to 1.4 mm slot, not a vent.
-- Notes that stay: PENDING, with the table.
 
 ## Form, measured on the metal
-- Outline miss, 95 %: front .26, right .26, left .33, back .46 mm. A fit, not an independent test.
-- Ruff scallops, median, gold / metal: .30/.27, .42/.34, .30/.29, .42/.33 mm (front left, front right, back left, back right).
+- Outline miss, 95 %: front .25, right .25, left .31, back .48 mm. A fit, not an independent test.
+- Ruff scallops, median, gold / metal: .30/.24, .42/.34, .30/.33, .42/.33 mm (front left, front right, back left, back right).
 
 ## Decisions taken alone
 - Eye cup crest was .22 mm: ring made .1 mm wider, now at the pool's .3 mm floor for a supported edge; the warning is gone.
@@ -27,12 +34,14 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 ## Not done, not checked
 - Shrinkage, sprues, how head and bar are joined (one casting now), any wearable fitting. The order kind is "ornament": no size rule exists, so no check says the size is wearable.
 - Holes through the outside were not checked against a photo. Sign-off had no camera.
-- Files of the castings are not in git (150 MB each); `all four` = `metal.py`, `cast.py skin`, `cast.py sign`, `way_out.py` per README, about an hour.
+- Files of the castings are not in git (150 MB each); README's commands write them, 40 minutes, signing 30 more.
 
 ## Weak
 Back outline (chin, crest's flank); chin set by eye; the fan's lower edge fades before the eye (judge: may stay); crest ribs are fewer and softer than the gold's.
 
 ## Traps
+- **The work folder can be older than the code.** Mine was, and the metal I had signed could not be made again. Deliver only what a fresh checkout makes.
+- A cut that stops dead at its box's edge leaves a seam: .03 mm in the hollow, in one alloy a nick the sign-off refuses. Fade it out.
 - **Nothing heavy beside `cast.py sign`** (11.8 GB): drawing pictures at the same time got it killed.
 - Delete the old `s_*.log` and stl before a run; I read stale numbers twice.
 - A feather edge is cured by cutting it back. Thickening moved the thin tip on (.36 to .31), and again at the right ear's tip (.33 to .27): taken back.

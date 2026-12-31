@@ -25,10 +25,10 @@ Outline miss, mm (both ways); the column "metal" is the 18k casting with all han
 
 | view | median | 95 % | worst | metal, 95 % (worst) | judged state (`ae8d3e5`), 95 % | older clay (`eba9245`), 95 % |
 |---|---|---|---|---|---|---|
-| front | .09 | .25 | .36 (under the lower lip, picture left) | .26 (.35) | .24 | .18 |
-| right | .07 | .21 | .46 | .26 (.75) | .21 | .23 |
-| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .33 (.93) | .29 | .27 |
-| back | .17 | .50 | .73 (chin) | .46 (.70) | .46 | .43 |
+| front | .09 | .25 | .36 (under the lower lip, picture left) | .25 (.35) | .24 | .18 |
+| right | .07 | .21 | .46 | .25 (.73) | .21 | .23 |
+| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .31 (1.00) | .29 | .27 |
+| back | .17 | .50 | .73 (chin) | .48 (.72) | .46 | .43 |
 
 Where front and back photo disagree about one place (chin, tops of the ears: up to .5 mm), the front is followed: weights 3 front, 2 sides, 1 back. In one same measure that took the front's 95 % from .29 to .21 and the back's from .34 to .44.
 
@@ -36,9 +36,9 @@ Ruff, how deep its outline is scalloped (`scallop.py`, each feather's crest over
 
 | | gold | `ae8d3e5` | clay | metal | deepest: gold / clay |
 |---|---|---|---|---|---|
-| front, picture left | .30 | .15 | .24 | .27 | .65 / .40 |
+| front, picture left | .30 | .15 | .24 | .24 | .65 / .40 |
 | front, picture right | .42 | .23 | .32 | .34 | .45 / .48 |
-| back, picture left | .30 | .17 | .21 | .29 | .65 / .70 |
+| back, picture left | .30 | .17 | .21 | .33 | .65 / .70 |
 | back, picture right | .42 | .08 | .17 | .33 | .73 / .74 |
 
 Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
@@ -118,9 +118,24 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
 
-    $P metal.py $W 18k .80 .60 .50 15.5 # hollowed for casting: cast_18k.npz (1 min); numbers per alloy in handover/night/griffin.md
+**The four delivered castings from a fresh checkout** (`uv sync --locked` first; nothing else needs 12 GB beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
+
+    cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
+    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 9 to 11 min, once for all four
+    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # each line 2 min, 8.0 GB; then 5 min, 3.8 GB (up to 3 + 7.5 min)
+    $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O
+    $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
+    $P metal.py $W 22k_light .80 .75 .68 17.8; $P cast.py skin $W 22k_light 22k $O
+    sha256sum $O/*.stl
+    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 7 min, 12.2 GB each
+
+    9799310d799e27d87ec1a0eb12c159e5abbdb85320f97d25f2edcd413e1fc4f4  18k.stl
+    52c0e71ca23dbafe914eba98f7538fea24fbaa525934a2add3798380b2a1035e  18k_light.stl
+    426cf1b65563c3a6b4d548242ce8dcec0e83f43a7751fc692693ae8fcf6855df  22k.stl
+    34d0169b7e250815324e7bd0180d2c1263749f99b616ca4903fdfa64a1fde2df  22k_light.stl
+18k was made twice, in two fresh checkouts, the same to the last bit; the other three once.
+
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
-    $P cast.py skin $W 18k 18k out; $P cast.py sign $W 18k 18k out      # locks.finish (5 min, 5.4 GB); sign-off (6 min, 12 GB)
     $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
 
 After a change in `ears.py` or `tent.py` delete `$W/parts_*.npz`. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
