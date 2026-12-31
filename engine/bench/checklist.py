@@ -78,9 +78,6 @@ class Order:
     wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
     hollow: str | None = None         # what the hollow is ('scooped back', 'pin bore'); on a ring wall_mm is enough
     piece_type: str | None = None   # 'earring.hoop': length_mm is then its outer diameter, not its height
-    # what opens, closes or moves, and the pins put in at the bench (bench.closures)
-    closures: tuple = ()
-    pins: tuple = ()
 
     def __post_init__(self):
         if self.joint is not None and self.joint not in joint.KINDS:
@@ -595,6 +592,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
+    remarks = (*remarks, *closures.sheet(order, assembly))
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
     if order.chain_bought_mm:
         told.append(f'bought chain {order.chain_bought_mm:g} mm (not in the file) + cast part {order.length_mm:g} mm = '

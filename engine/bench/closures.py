@@ -1,29 +1,35 @@
 """Does what opens, closes or moves really do so? Answered from the metal, never from a word in the order.
 
     failing, notes = closures.check(sent, order, assembly, findings, castings)     # checklist.sign_off calls it
+    lines = closures.sheet(order, assembly)                                        # what the workshop's sheet must say
 
-`sent` is the written casting(s); assembly (cad.bracelets.model.Piece) names the bodies, findings the bought parts.
-Every closure answers four things, and one without an answer is refused by name:
+`sent` is the written casting(s); assembly (cad.bracelets.model.Piece) names the bodies; findings the bought parts.
+One way of declaring: model.Piece.closures (Closure) and model.Piece.pins (Pin). Every closure answers four things:
 
-    1 keeps it shut   an undercut measured along the way it would come apart, a thread, friction, a pin
+    1 keeps it shut   a bite measured along the way the catch gives, a thread, friction, a pin that stops the opening
     2 opens           nothing solid stands in the path, over the whole travel; the finger reaches what it presses
     3 goes together   every pin has a straight way in, threaded loops are cast together, nothing that moves is one
-                      solid with what it moves against
-    4 spring          room to bend, and 1.5 x t x travel / length2 under the limit
+                      solid with what it moves against; every name a hinge says is taken out is a body that comes out
+    4 spring          room to bend, and 1.5 x t x travel / length2 under the yield of the state it is delivered in
 
 Answered without a declaration, from the bodies' own shape: pins and rivets (way in, a peened head), ear posts (the
 back goes on; a screw thread's hand is read off the post), bought clasps and jump rings. A built clasp, a lever and a
-catch cannot be guessed: Order.closures declares what moves, where to and what is pressed, and the check proves it.
+catch cannot be guessed. While REFUSE_UNDECLARED is off, a missing declaration is a remark (the lead's ruling, until
+the table of stored pieces is seen); what is measured and fails is refused either way.
 Brooch pins and catches are bench.pin_catch's; hinge swings bench.hinge's.
 
 Limits:
-    0.0025 strain     the lead's ruling, HANDOVER.md section 8 "Springs at most 0.25 % strain"; for 21k and 22k divided by
-                      the karat's lower strength (karat_min_dimensions.csv ratio.strength.*), never raised above it
-    0.3 mm bite       joints.MIN_ENGAGE: finishing eats up to 0.2
+    spring strain     yield of the DECLARED state / E 85 GPa (E as joints/box_clasp had it; no source row). 18k yellow,
+                      karat_min_dimensions.csv ys.18k.corti.gb, confidence L, column assignment unverified: as cast 90
+                      MPa (its annealed figure), cold worked 300, cast and age hardened 360 (the low end). Hardened
+                      only in 18k yellow or rose. 21k/22k as cast or cold worked, times ratio.strength. No state: as cast.
+    wear              over 0.25 % is a remark (lead's ruling)
+    0.1 mm bite       left after filing and polishing (CD-050: polishing takes about 0.1)
     peened head       the designers' rivet (joints.base: bore + 0.6 across, 0.5 high)
     finger            our judgement, no source: a nail's edge 1.2 across reaches what is pressed
     thread play       our judgement, no source: 0.015 mm a side at least (cad.earring_hoop's seat has 0.02)
     ear back          knowledge/decisions earring: a friction back about 5 mm across; 2 mm of post left to the lobe
+                      (our judgement, no source)
 """
 from __future__ import annotations
 
@@ -36,12 +42,18 @@ import numpy as np
 import trimesh
 
 import seats
-from joints.base import HEAD_T, MIN_ENGAGE, RIVET_HEAD_OVER, rotation_about
+from joints.base import HEAD_T, RIVET_HEAD_OVER, rotation_about
 from joints.catches import STRONGER
 from joints.check import escape_offset
 
 TOUCH_MM3 = 1e-3            # overlap that is a rounding error
-STRAIN = 0.0025
+E_GOLD = 85000.0            # N/mm2
+YIELD_MPA = {'cast': 90.0, 'cold worked': 300.0, 'hardened': 360.0}
+WEAR = 0.0025
+HARDENS = ('yellow', 'rose')
+MIN_BITE = 0.1
+GIVE_STEP, FAR_GIVE = 0.02, 3.0
+REFUSE_UNDECLARED = False   # the one switch: True once the lead has seen the table of stored pieces
 ENGAGE_PLAY = 0.02          # facets on a designed bite
 PEEN_WIDER = RIVET_HEAD_OVER + 0.21 + 0.05      # over the pin: the bore's play and the head's bearing
 PEEN_HIGH = HEAD_T + 0.05
@@ -50,16 +62,22 @@ THREAD_PLAY = 0.015
 NUT_MM, LOBE_LEFT = 5.0, 2.0
 STEP = 0.15                 # mm along a slide, under the thinnest wall of any joint
 DEG = 3.0
+TIE_NOTE = 'tie bar: bought clip, fit not measured: try it before setting stones'
 NEEDS = re.compile(r'clasp|tongue|latch|lever|omega|catch|toggle|locket|\blid\b|safety|swivel')
 
 
 @dataclass(frozen=True)
 class Spring:
-    """The leaf that bends. root, tip: two points on its middle line (mm); bend: the way it is pressed."""
+    """The leaf that bends. root, tip: two points on its middle line (mm); bend: the way it is pressed, which is the way
+    it lets the catch go. state: 'cast' (the same as none) | 'cold worked' | 'hardened'. steps: the workshop's steps in
+    order, ('solder', 'harden', 'polish'). size: (length, thickness) where the leaf is no straight one to measure."""
     body: str
-    root: tuple
-    tip: tuple
-    bend: tuple
+    root: tuple = ()
+    tip: tuple = ()
+    bend: tuple = ()
+    state: str = ''
+    steps: tuple = ()
+    size: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -81,6 +99,9 @@ class Closure:
     spring: Spring | None = None
     thread: Thread | None = None
     touch: tuple = ()           # ((x, y, z), way out of the piece from there): where the finger presses
+    catch: tuple = ()           # (low, high) of a box round the springy bit of the moving metal
+    filed: float = 0.0          # mm the bench takes off the catch as cast
+    pin: tuple = ()             # (a pin's name, the way it is drawn out): with it in the piece does not open
 
 
 @dataclass(frozen=True)
@@ -341,46 +362,140 @@ def _faces_along(mesh, origin, way) -> np.ndarray:
     return d[np.r_[True, np.diff(d) > 1e-4]] if len(d) else d
 
 
-def _spring_failures(c: Closure, bite: float, bodies: dict, karat: int) -> tuple[list[str], list[str]]:
+def spring_limit(state: str, karat: int, colour: str) -> tuple[float | None, str]:
+    """(the strain it may take, '') or (None, why that state cannot be had). The one rule for every spring."""
+    state = state or 'cast'
+    if state not in YIELD_MPA:
+        return None, f"no such state '{state}' (cast, cold worked, hardened)"
+    if state == 'hardened' and (karat != 18 or colour not in HARDENS):
+        return None, f'{karat}k {colour} does not age harden, or we have no source that it does'
+    return YIELD_MPA[state] * min(1.0, STRONGER[karat]) / E_GOLD, ''
+
+
+def _state_failure(s: Spring, casting: bool) -> str:
+    """Does the declared state fit the metal and the order of work? '' when it does."""
+    if s.state == 'cold worked' and casting:
+        return 'a casting is not cold worked: the leaf has to be a body of its own, of rolled or drawn stock'
+    if s.state != 'hardened':
+        return ''
+    steps = list(s.steps)
+    if 'harden' not in steps:
+        return 'called hardened and no step hardens it (Spring.steps)'
+    last = len(steps) - 1 - steps[::-1].index('harden')
+    if 'solder' in steps[last:]:
+        return 'soldered after it is hardened: soft again'
+    if 'polish' in steps[:last]:
+        return 'hardened after polishing: harden after the last soldering and before polishing'
+    return ''
+
+
+def sheet(order, assembly=None) -> list[str]:
+    """What the workshop's sheet has to say of the closures; known before anything is measured."""
+    lines = []
+    for c in getattr(assembly, 'closures', ()):
+        if c.spring is None:
+            continue
+        state = c.spring.state or 'cast'
+        how = {'cast': 'left as cast: do not bend it to fit',
+               'cold worked': 'of cold worked sheet or wire: do not anneal it, keep heat off it',
+               'hardened': 'cast, then age hardened after the last soldering and before polishing; no heat afterwards'}
+        lines.append(f'{c.name}: the spring is delivered {state}: {how.get(state, state)}')
+    if order.kind == 'tie_bar' and not getattr(assembly, 'closures', ()):
+        lines.append(TIE_NOTE)
+    return lines
+
+
+def _spring_failures(c: Closure, bite: float, bodies: dict, casting: bool, karat: int, colour: str):
     s, name = c.spring, c.name
     if s is None:
         return [f'{name}: no answer to whether its spring stays elastic: declare the leaf (Closure.spring)'], []
+    if why := _state_failure(s, casting):
+        return [f'{name}: the spring: {why}'], []
+    limit, why = spring_limit(s.state, karat, colour)
+    if limit is None:
+        return [f'{name}: the spring: {why}'], []
     shut, bent = bodies[s.body], dict(c.pressed).get(s.body)
-    if bent is None:
-        return [f'{name}: the spring has no pressed shape: it cannot travel'], []
-    bend, root, tip = _unit(s.bend), np.asarray(s.root, float), np.asarray(s.tip, float)
-    length = float(np.linalg.norm(tip - root))
-    leaf = seats.manifold_to_trimesh(shut)
-    other = seats.manifold_to_trimesh(_sum(v for k, v in bodies.items() if k != s.body))
-    thick, travel, room = [], 0.0, []
-    for x in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.93):
-        p = root + (tip - root) * x
-        ahead, behind = _faces_along(leaf, p, bend), _faces_along(leaf, p, -bend)
-        if not (len(ahead) % 2 and len(behind) % 2):
-            return [f'{name}: the declared spring is not the metal of {s.body}: at {p.round(2).tolist()} there is none'], []
-        thick.append(float(ahead[0] + behind[0]))
-        moved = seats.manifold_to_trimesh(bent)
-        face = _faces_along(moved, p - bend * (behind[0] + 2.0), bend)
-        went = float(face[0] - 2.0) if len(face) else 0.0
-        if x > 0.8:                                   # near the tip: nearer the root a facet's error grows tenfold
-            travel = max(travel, went / ((3 * x ** 2 - x ** 3) / 2))
-        front = p + bend * (ahead[0] + 1e-3)
-        free = [d[0] for d in (_faces_along(leaf, front, bend), _faces_along(other, front, bend)) if len(d)]
-        room.append((min(free, default=np.inf), bite * (3 * x ** 2 - x ** 3) / 2, p))
-    for free, need, p in room:
-        if free + ENGAGE_PLAY < need:
-            return [f'{name}: the spring has no room to travel: at {p.round(2).tolist()} it has {free:.2f} mm and must give '
-                    f'{need:.2f}'], []
-    if travel + ENGAGE_PLAY < bite:
-        return [f'{name}: the spring travels {travel:.2f} mm and the catch is {bite:.2f} deep: it cannot be opened'], []
-    t = float(np.median(thick))
+    notes = []
+    if s.size:
+        (length, t), travel = s.size, bite
+        notes.append(f'{name}: the leaf\'s size {length:g} x {t:g} is declared, not measured')
+    else:
+        bend, root, tip = _unit(s.bend), np.asarray(s.root, float), np.asarray(s.tip, float)
+        length = float(np.linalg.norm(tip - root))
+        leaf = seats.manifold_to_trimesh(shut)
+        other = seats.manifold_to_trimesh(_sum(v for k, v in bodies.items() if k != s.body))
+        thick, travel, room = [], 0.0, []
+        for x in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.93):
+            p = root + (tip - root) * x
+            ahead, behind = _faces_along(leaf, p, bend), _faces_along(leaf, p, -bend)
+            if not (len(ahead) % 2 and len(behind) % 2):
+                return [f'{name}: the declared spring is not the metal of {s.body}: at {p.round(2).tolist()} there is '
+                        'none'], []
+            thick.append(float(ahead[0] + behind[0]))
+            if bent is not None and x > 0.8:          # near the tip: nearer the root a facet's error grows tenfold
+                face = _faces_along(seats.manifold_to_trimesh(bent), p - bend * (behind[0] + 2.0), bend)
+                went = float(face[0] - 2.0) if len(face) else 0.0
+                travel = max(travel, went / ((3 * x ** 2 - x ** 3) / 2))
+            front = p + bend * (ahead[0] + 1e-3)
+            free = [d[0] for d in (_faces_along(leaf, front, bend), _faces_along(other, front, bend)) if len(d)]
+            room.append((min(free, default=np.inf), bite * (3 * x ** 2 - x ** 3) / 2, p))
+        for free, need, p in room:
+            if free + ENGAGE_PLAY < need:
+                return [f'{name}: the spring has no room to travel: at {p.round(2).tolist()} it has {free:.2f} mm and '
+                        f'must give {need:.2f}'], []
+        if bent is None:
+            travel = bite                             # what it must give to let go
+        elif travel + ENGAGE_PLAY < bite:
+            return [f'{name}: the spring travels {travel:.2f} mm and the catch is {bite:.2f} deep: it cannot be opened'], []
+        t = float(np.median(thick))
     strain = 1.5 * t * travel / length ** 2
-    limit = STRAIN * min(1.0, STRONGER[karat])
+    state = {'': 'as cast', 'cast': 'as cast'}.get(s.state, s.state)
     said = (f'{name}: a {length:.1f} mm leaf {t:.2f} thick bent {travel:.2f} mm strains {100 * strain:.2f} % '
-            f'(1.5 t d / L2), limit {100 * limit:.2f} % in {karat}k')
+            f'(1.5 t d / L2), limit {100 * limit:.2f} % {state} in {karat}k')
     if strain > limit:
         return [f'{said}: over the yield limit, it stays bent'], []
-    return [], [said]
+    if strain > WEAR:
+        notes.append(f'{name}: over {100 * WEAR:.2f} % at every opening: it will wear; say so to the customer')
+    return [], [said, *notes]
+
+
+def _least_give(c: Closure, moving: m3d.Manifold, fixed: m3d.Manifold) -> tuple[float, str]:
+    """(how far the catch has to give to pass, why it never passes), over the whole path."""
+    low, high = np.asarray(c.catch, float)
+    box = m3d.Manifold.cube((high - low).tolist()).translate(low.tolist())
+    catch, rest = moving ^ box, moving - box
+    if abs(catch.volume()) < TOUCH_MM3:
+        return 0.0, 'there is no metal where the catch is declared'
+    if _first_hit(rest, c.path, fixed):
+        return 0.0, 'it cannot be opened: metal that does not spring runs into the rest'
+    give, bite = _unit(c.spring.bend), 0.0
+    for motion in c.path:
+        step = DEG if motion.kind == 'rotate' else STEP
+        for value in np.linspace(motion.lo, motion.hi, max(2, int(math.ceil(abs(motion.hi - motion.lo) / step)) + 1))[1:]:
+            m = motion.matrix(float(value))
+            gone, way = catch.transform(m), np.asarray(m)[:3, :3] @ give
+            need = next((d for d in np.arange(0.0, FAR_GIVE + GIVE_STEP, GIVE_STEP)
+                         if _meet(gone.translate((way * d).tolist()), fixed) <= TOUCH_MM3), None)
+            if need is None:
+                return 0.0, 'it cannot be opened: the catch does not pass however far it gives'
+            bite = max(bite, float(need))
+        moving, catch = moving.transform(motion.matrix(float(motion.hi))), catch.transform(motion.matrix(float(motion.hi)))
+    return bite, ''
+
+
+def _pin_closure(c: Closure, bodies: dict) -> tuple[list[str], list[str]]:
+    name, way = c.pin
+    if name not in bodies:
+        return [f'{c.name}: nothing keeps it shut: there is no pin {name}'], []
+    pin = bodies[name]
+    if _slides_out(pin, _unit(way), _sum(v for k, v in bodies.items() if k != name)) is not None:
+        return [f'{c.name}: {name} cannot be drawn out or put in: it runs into the metal'], []
+    moving = _sum(bodies[n] for n in c.moves)
+    if _first_hit(moving, c.path, pin) is None:
+        return [f'{c.name}: {name} holds nothing: the piece opens with it in'], []
+    if _first_hit(moving, c.path, _sum(v for k, v in bodies.items() if k not in (*c.moves, name))):
+        return [f'{c.name}: it cannot be opened: with {name} out the two sides still run into each other'], []
+    return [], [f'{c.name}: held by {name}, drawn out to open']
 
 
 def _open_failures(c: Closure, bodies: dict):
@@ -408,7 +523,7 @@ def _open_failures(c: Closure, bodies: dict):
     return None
 
 
-def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others: tuple, karat: int):
+def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others: tuple, karat: int, colour: str):
     bodies = {**cast, **bought}
     name = c.name
     lost = [n for n in c.moves if n not in bodies]
@@ -430,7 +545,10 @@ def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others
         return _thread_failures(c, bodies)
     if not c.path or all(m.hi == m.lo for m in c.path):
         return [f'{name}: no answer to how it opens: declare the path (Closure.path)'], []
-    pressed = dict(c.pressed)
+    if c.pin:
+        return _pin_closure(c, bodies)
+    if c.holds == 'undercut' and c.catch:
+        return _snap(c, bodies, cast, karat, colour)
     opens = _open_failures(c, bodies)
 
     # what keeps it shut (asked before the path: a spring with no room says so, not only that something is in the way)
@@ -456,25 +574,65 @@ def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others
         rest, shut_path = fixed, c.path
     else:
         rest, shut_path = fixed, c.path[1:]        # a toggle: without its first turn it does not come through
-    across = _unit(c.spring.bend) if c.spring else None
     hit = _first_hit(moving, shut_path, rest) if shut_path else None
     if hit is None:
         return [f'{name}: nothing keeps it shut: not pressed, it comes apart without catching on anything'], []
-    if across is None:
+    if c.spring is None:
         box = np.reshape(hit[2].bounding_box(), (2, 3))
         bite = float((box[1] - box[0]).min())
         if not c.pressed:
             return opens or ([], [f'{name}: held by an undercut'])
-        bad, notes = _spring_failures(c, bite, bodies, karat)
-        return (bad, notes) if bad else opens or (bad, notes)
-    bite = _bite(moving, shut_path, rest, across)
-    if bite < MIN_ENGAGE - ENGAGE_PLAY:
-        return [f'{name}: nothing keeps it shut: the undercut is {bite:.2f} mm, finishing eats that '
-                f'(at least {MIN_ENGAGE})'], []
-    bad, notes = _spring_failures(c, bite, bodies, karat)
+    else:
+        bite = _bite(moving, shut_path, rest, _unit(c.spring.bend))
+    if worn := _worn_off(c, bite):
+        return worn, []
+    bad, notes = _spring_failures(c, bite - c.filed, bodies, c.spring is not None and c.spring.body in cast, karat, colour)
     if bad:
         return bad, notes
-    return opens or ([], [f'{name}: held by an undercut {bite:.2f} mm deep', *notes])
+    return opens or ([], [f'{name}: held by an undercut {bite - c.filed:.2f} mm deep', *notes])
+
+
+def _worn_off(c: Closure, bite: float) -> list[str]:
+    if bite - c.filed >= MIN_BITE - ENGAGE_PLAY / 2:
+        return []
+    return [f'{c.name}: nothing keeps it shut: the catch bites {bite - c.filed:.2f} mm, gone after polishing '
+            f'(at least {MIN_BITE})']
+
+
+def _snap(c: Closure, bodies: dict, cast: dict, karat: int, colour: str):
+    """A catch on a spring, by the least it has to give (bought pins are not metal that holds: a half turns on them)."""
+    if c.spring is None:
+        return [f'{c.name}: no answer to what gives: declare the spring (Closure.spring)'], []
+    moving = _sum(bodies[n] for n in c.moves)
+    fixed = _sum(v for k, v in bodies.items() if k not in c.moves and (k in cast or not re.search(r'pin', _words(k))))
+    bite, why = _least_give(c, moving, fixed)
+    if why:
+        return [f'{c.name}: {why}'], []
+    if bite == 0.0:
+        return [f'{c.name}: nothing keeps it shut: it opens without the spring giving'], []
+    if worn := _worn_off(c, bite):
+        return worn, []
+    bad, notes = _spring_failures(c, bite - c.filed, bodies, c.spring.body in cast, karat, colour)
+    if bad:
+        return bad, notes
+    filed = f'; file the catch by {c.filed:g} mm' if c.filed else ''
+    return [], [f'{c.name}: snaps behind {bite - c.filed:.2f} mm of metal{filed}', *notes]
+
+
+def _removed_failures(assembly, bodies: dict, excused: set) -> list[str]:
+    """Every name a hinge says is taken out to open is a body of its own that does come out."""
+    out = []
+    for name in sorted({n for h in getattr(assembly, 'hinges', ()) for n in h.removed}):
+        if name not in bodies:
+            out.append(f'{name}: the hinge says it is taken out and it is not a body of its own, it is one solid with '
+                       'the piece')
+        elif name not in excused:
+            rest = _sum(v for k, v in bodies.items() if k != name)
+            u = _axis(bodies[name])
+            if all(_slides_out(bodies[name], way, rest) is not None for way in (u, -u)):
+                out.append(f'{name}: it cannot be taken out: the hinge says removed, and no straight way is open (a turn '
+                           'first is declared in model.Piece.closures)')
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- the whole piece
@@ -493,7 +651,7 @@ def _post_failures(name: str, post: m3d.Manifold, metal: m3d.Manifold, rest: m3d
         return [f'{name}: it is joined to nothing: the nearer end is {min(near):.1f} mm from the metal'], []
     if max(near) <= 1.0:                    # both ends held: a hoop's post across its gap, no stud
         return [f'{name}: no answer to what keeps it shut, how it opens and whether what gives stays elastic (a post held '
-                'at both ends, as in a hinged hoop): declare it (Order.closures) so that the metal can be measured'], []
+                'at both ends, as in a hinged hoop): declare it (model.Piece.closures) so that the metal can be measured'], []
     long = float(np.linalg.norm(tip - root))
     crossed = _faces_along(mesh, root - out * 1e-3, out)          # an odd count: the root is sunk in the casting
     sunk = float(crossed[0]) if len(crossed) % 2 and crossed[0] < long else 0.0
@@ -517,8 +675,8 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     """(why a closure of this piece does not work, what the sheet says of it)."""
     if order.kind == 'brooch':
         return [], []                       # bench.pin_catch.brooch_failures answers for the pin and catch
-    declared = tuple(order.closures)
-    pins = {p.name: p for p in order.pins}
+    declared = tuple(getattr(assembly, 'closures', ()))
+    pins = {p.name: p for p in getattr(assembly, 'pins', ())}
     named = [n for n, _ in findings]
     if assembly is not None:
         named += [n for n, _ in (*assembly.parts, *assembly.hardware)]
@@ -529,23 +687,25 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     opens = hinged or bool(needs) or (order.kind == 'bracelet' and not order.bangle and not bought_clasp)
     loose = [n for n in named if re.search(r'\b(pin|rivet|post)\b|pin$|post', _words(n))]
     linked = bool(castings and getattr(assembly, 'links', ()))
-    if not (declared or pins or opens or loose or bought_clasp or linked or order.kind == 'tie_bar'):
+    removed = any(h.removed for h in getattr(assembly, 'hinges', ()))
+    if not (declared or pins or opens or loose or bought_clasp or linked or removed or order.kind == 'tie_bar'):
         return [], []
     cast, bought = _bodies(metal, assembly, findings)
     bodies = {**cast, **bought}
     whole = seats.trimesh_to_manifold(metal)
     shells = whole.decompose()
     karat = int(order.karat.rstrip('k'))
-    failing, notes = [], []
+    failing, notes, asked = [], [], []             # asked: what only a declaration can answer
     if opens and not declared:
         what = ', '.join(needs) or ('a hinged bangle' if hinged else f'a {order.kind}')
-        failing.append(f'clasp: no answer to what keeps it shut, how it opens, how it goes together and whether its spring '
-                       f'holds ({what}): declare it (Order.closures) so that the metal can be measured')
+        asked.append(f'clasp: no answer to what keeps it shut, how it opens, how it goes together and whether its spring '
+                     f'holds ({what}): declare it (model.Piece.closures) so that the metal can be measured')
     if order.kind == 'tie_bar' and not declared:
-        notes.append('tie bar: its sprung clip is bought and soldered on, not in the file, so it is not measured')
+        notes.append(TIE_NOTE)
     if bought_clasp:
         notes.append('clasp: bought, with the maker\'s spring; not modelled, so not measured')
     turned = {n for c in declared if any(m.kind == 'rotate' for m in c.path) for n in c.moves}
+    turned |= {c.pin[0] for c in declared if c.pin}
     screwed = {c.thread.female for c in declared if c.thread and c.thread.female}
     for name in sorted({*pins, *(n for n in loose if n in bought or re.search(r'\b(pin|rivet)\b', _words(n)))}):
         if name not in bodies:
@@ -560,13 +720,20 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
                                        bool(re.search('screw|thread', _words(name))))
         else:
             bad, said = _pin_failures(name, bodies[name], pins.get(name), rest)
-        failing += bad
+        for line in bad:
+            (asked if 'no answer' in line else failing).append(line)
         notes += said
+    excused = turned | {n for c in declared if c.thread for n in (c.thread.male, c.thread.female) if n}
+    failing += _removed_failures(assembly, bodies, excused)
     for c in declared:
-        bad, said = _closure_failures(c, cast, bought, shells, declared, karat)
+        bad, said = _closure_failures(c, cast, bought, shells, declared, karat, order.colour)
         failing += bad
         notes += said
     failing += _loop_failures(assembly, castings)
+    if REFUSE_UNDECLARED:
+        failing += asked
+    else:
+        notes += asked
     return failing, notes
 
 

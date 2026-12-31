@@ -3,6 +3,7 @@ Run: PYTHONPATH=engine .venv/bin/python -P engine/bench/test_closures.py"""
 from __future__ import annotations
 
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -24,10 +25,17 @@ def rod_x(x0, x1, r) -> m3d.Manifold:
 
 def run(parts, hardware=(), closures=(), pins=(), kind='bracelet', metal=None, findings=(), shape='tennis'):
     """A slip-on: nothing needs to open unless a body or a closure says so."""
-    asm = model.Piece(shape, list(parts), 60.0, 60.0, hardware=list(hardware))
-    order = checklist.Order(kind, '18k', bodies=len(parts), bangle=True, closures=tuple(closures), pins=tuple(pins))
+    return both(parts, hardware, closures, pins, kind, metal, findings, shape)[0]
+
+
+def both(parts, hardware=(), closures=(), pins=(), kind='bracelet', metal=None, findings=(), shape='tennis', karat='18k',
+         colour='yellow', hinges=()):
+    """(refusals, what the sheet says)."""
+    asm = model.Piece(shape, list(parts), 60.0, 60.0, hardware=list(hardware), closures=list(closures), pins=list(pins),
+                      hinges=list(hinges))
+    order = checklist.Order(kind, karat, colour, bodies=len(parts), bangle=True)
     sent = seats.manifold_to_trimesh(metal if metal is not None else asm.metal())
-    return C.check(sent, order, asm, [(n, seats.manifold_to_trimesh(s)) for n, s in findings])[0]
+    return C.check(sent, order, asm, [(n, seats.manifold_to_trimesh(s)) for n, s in findings])
 
 
 def refused(bad, *words):
@@ -77,7 +85,8 @@ def test_pin_and_ball_one_solid_with_the_bangle():
 
 
 def test_a_loose_pin_that_nothing_names_is_still_looked_at():
-    refused(run(knuckles(), [('clasp pin', headed_pin(BALL))]), 'clasp pin', 'no answer')
+    with refusing():
+        refused(run(knuckles(), [('clasp pin', headed_pin(BALL))]), 'clasp pin', 'no answer')
 
 
 def test_a_hinge_pin_in_a_blind_bore_has_no_way_in():
@@ -107,7 +116,8 @@ def test_a_wire_peened_at_both_ends_passes():
 
 
 def test_a_ball_beside_a_peened_head_is_still_refused():
-    refused(run(lipped(), [('hinge pin', headed_pin(BALL))]), 'hinge pin', 'cannot be put in')
+    with refusing():
+        refused(run(lipped(), [('hinge pin', headed_pin(BALL))]), 'hinge pin', 'cannot be put in')
 
 
 def test_the_axis_of_a_short_riveted_pin_is_exact():
@@ -142,13 +152,15 @@ def test_a_rivet_drawn_bowed_with_its_bore_passes_a_straight_wire():
 
 
 def test_a_bore_bowed_more_than_its_play_takes_no_straight_wire():
-    refused(bowed(.6), 'hinge pin', 'cannot be put in')
+    with refusing():
+        refused(bowed(.6), 'hinge pin', 'cannot be put in')
 
 
 def test_a_cast_pin_in_a_blind_bore_is_asked_too():
-    a, b = knuckles()
-    plugs = [('left half', a[1] + rod_x(-3.6, -3.0, 1.9)), ('right half', b[1] + rod_x(3.0, 3.6, 1.9))]
-    refused(run(plugs + [('pin rear', rod_x(-2.9, 2.9, .54))]), 'pin rear', 'cannot be put in')
+    with refusing():
+        a, b = knuckles()
+        plugs = [('left half', a[1] + rod_x(-3.6, -3.0, 1.9)), ('right half', b[1] + rod_x(3.0, 3.6, 1.9))]
+        refused(run(plugs + [('pin rear', rod_x(-2.9, 2.9, .54))]), 'pin rear', 'cannot be put in')
 
 
 def test_a_cast_pin_with_a_way_in_passes():
@@ -194,12 +206,15 @@ def tongue(press=0.0, barb=0.37, thick=0.35, length=10.0, fill=False):
     return leaf + base + box((13.3, 14.6), (-2, 2), (0, 2.6))
 
 
-def clasp(press, path=14.0, **leaf):
+HARDEN = ('solder', 'harden', 'polish')
+
+
+def clasp(press, path=14.0, state='hardened', steps=HARDEN, **leaf):
     length, thick = leaf.get('length', 10.0), leaf.get('thick', .35)
     mid = Y1 - thick / 2
     return C.Closure('box clasp', ('tongue',), path=(Motion('slide', (1, 0, 0), 0, path),),
                      pressed=(('tongue', tongue(press, **leaf)),), holds='undercut',
-                     spring=C.Spring('tongue', (END - length + .5, mid, 1.3), (END, mid, 1.3), (0, -1.0, 0)),
+                     spring=C.Spring('tongue', (END - length + .5, mid, 1.3), (END, mid, 1.3), (0, -1.0, 0), state, steps),
                      touch=((7.4, 2.42, 1.3), (0, 1.0, 0)))
 
 
@@ -213,8 +228,24 @@ def test_a_tongue_whose_spring_has_no_travel():
             'box clasp', 'spring')
 
 
+@contextmanager
+def refusing():
+    before, C.REFUSE_UNDECLARED = C.REFUSE_UNDECLARED, True
+    try:
+        yield
+    finally:
+        C.REFUSE_UNDECLARED = before
+
+
 def test_a_clasp_without_an_answer_is_refused():
-    refused(run([('box', box_half()), ('tongue', tongue())]), 'no answer')
+    with refusing():
+        refused(run([('box', box_half()), ('tongue', tongue())]), 'no answer')
+
+
+def test_until_the_table_is_seen_an_undeclared_clasp_is_a_remark():
+    bad, said = both([('box', box_half()), ('tongue', tongue())])
+    assert not bad, bad
+    assert any('no answer' in line for line in said), said
 
 
 def test_the_box_clasp_that_works_passes():
@@ -337,13 +368,153 @@ def test_a_wall_beside_a_post_stops_its_back():
 
 
 def test_a_hoop_post_that_ends_in_a_catch_is_a_closure_not_a_stud():
-    frame = box((-6, -5), (-2, 2), (-2, 2)) + box((5, 6), (-2, 2), (-2, 2)) + box((-6, 6), (-2, 2), (-6, -5)) \
-        + box((-6, -5), (-2, 2), (-6, -1)) + box((5, 6), (-2, 2), (-6, -1))
-    post = rod_x(-5.3, 5.3, .45)
-    bad = C.check(seats.manifold_to_trimesh(frame), checklist.Order('earrings', '18k'), None,
-                  [('post l', seats.manifold_to_trimesh(post))])[0]
-    refused(bad, 'post l', 'no answer to what keeps it shut')
-    assert not any('its back' in line for line in bad), bad
+    with refusing():
+        frame = box((-6, -5), (-2, 2), (-2, 2)) + box((5, 6), (-2, 2), (-2, 2)) + box((-6, 6), (-2, 2), (-6, -5)) \
+            + box((-6, -5), (-2, 2), (-6, -1)) + box((5, 6), (-2, 2), (-6, -1))
+        post = rod_x(-5.3, 5.3, .45)
+        bad = C.check(seats.manifold_to_trimesh(frame), checklist.Order('earrings', '18k'), None,
+                      [('post l', seats.manifold_to_trimesh(post))])[0]
+        refused(bad, 'post l', 'no answer to what keeps it shut')
+        assert not any('its back' in line for line in bad), bad
+
+
+# ---- the state the spring is delivered in --------------------------------------------------------------------------
+# the same leaf: 0.25 % of strain. As cast it yields at 0.11 %, cold worked at 0.35 %, cast and hardened at 0.42 %
+
+def working(karat='18k', colour='yellow', press=.42, cast=True, **how):
+    parts = [('box', box_half())] + ([('tongue', tongue())] if cast else [])
+    hardware = [] if cast else [('tongue', tongue())]
+    return both(parts, hardware, [clasp(press, **how)], karat=karat, colour=colour)
+
+
+def test_the_leaf_that_passes_hardened_fails_as_cast():
+    assert not working()[0], working()[0]
+    refused(working(state='cast', steps=())[0], 'box clasp', 'yield', 'cast')
+
+
+def test_a_spring_that_says_nothing_of_its_state_is_as_cast():
+    refused(working(state='', steps=())[0], 'box clasp', 'yield', 'cast')
+
+
+def test_hardened_and_soldered_afterwards_is_soft_again():
+    refused(working(steps=('harden', 'solder', 'polish'))[0], 'box clasp', 'after')
+
+
+def test_hardened_with_no_hardening_step_is_refused():
+    refused(working(steps=('solder', 'polish'))[0], 'box clasp', 'harden')
+
+
+def test_only_an_alloy_that_hardens_is_hardened():
+    refused(working(karat='22k')[0], 'box clasp', 'age harden')
+    refused(working(colour='white')[0], 'box clasp', 'age harden')
+
+
+def test_a_casting_is_not_cold_worked():
+    refused(working(state='cold worked')[0], 'box clasp', 'casting')
+    assert not working(state='cold worked', cast=False)[0], working(state='cold worked', cast=False)[0]
+
+
+def test_over_a_quarter_per_cent_is_said_as_wear_and_passes():
+    bad, said = working(press=.52)                       # about 0.31 %
+    assert not bad, bad
+    assert any('wear' in line for line in said), said
+
+
+def test_the_sheet_says_the_state_and_the_workshop_step():
+    asm = model.Piece('tennis', [], 60.0, 60.0, closures=[clasp(.42)])
+    lines = C.sheet(checklist.Order('bracelet', '18k'), asm)
+    assert any('hardened' in line and 'after the last soldering' in line for line in lines), lines
+
+
+def test_the_sheet_says_to_try_a_bought_tie_clip():
+    lines = C.sheet(checklist.Order('tie_bar', '18k'), None)
+    assert any('fit not measured: try it before setting stones' in line for line in lines), lines
+
+
+# ---- a nib that snaps behind a window (the checks session's cases) ---------------------------------------------------
+
+def socket():
+    return box((0, 10), (-3, 3), (-2, 2)) - box((-.5, 8.5), (-2, 2), (-1, 1)) - box((4, 6), (-1, 1), (.5, 2.5))
+
+
+def nibbed(nib):
+    bar = box((-2, 6), (-1.9, 1.9), (-.9, -.1))
+    return bar + box((4.2, 5.8), (-.8, .8), (-.15, 1.0 + nib)) if nib else bar
+
+
+def snap(nib=.3, size=(8.0, .4), filed=0.0):
+    return C.Closure('clasp', ('tongue',), path=(Motion('slide', (-1, 0, 0), 0, 9.0),), holds='undercut',
+                     catch=((4.0, -1.0, -.15), (6.0, 1.0, 2.0)), filed=filed,
+                     spring=C.Spring('tongue', bend=(0, 0, -1.0), size=size, state='hardened', steps=HARDEN))
+
+
+def snapped(nib, **kw):
+    return both([('socket', socket()), ('tongue', nibbed(nib))], [], [snap(nib, **kw)])
+
+
+def test_a_nib_behind_a_window_passes():
+    assert not snapped(.3)[0], snapped(.3)[0]
+
+
+def test_a_nib_that_polishing_takes_is_refused():
+    refused(snapped(.08)[0], 'clasp', 'polishing')
+
+
+def test_a_nib_filed_at_the_bench_is_judged_as_filed():
+    assert not snapped(.3, filed=.12)[0], snapped(.3, filed=.12)[0]
+    refused(snapped(.3, filed=.25)[0], 'clasp', 'polishing')
+
+
+def test_no_nib_holds_nothing():
+    refused(snapped(0)[0], 'clasp', 'keeps it shut')
+
+
+def test_a_short_spring_cannot_give_the_nib():
+    refused(snapped(.3, size=(2.0, .4))[0], 'clasp', 'yield')
+
+
+# ---- a pin drawn out to open ---------------------------------------------------------------------------------------
+
+def pinned(pin, way=(1.0, 0, 0), holds_it=True):
+    halves = knuckles()
+    if not holds_it:                                  # the right half no longer goes round the pin
+        halves[1] = ('right half', box((5, 7), (1, 3), (-.8, .8)))
+    shut = C.Closure('clasp', ('right half',), path=(Motion('slide', (0, 0, 1), 0, 9.0),), pin=('clasp pin', way))
+    return run(halves, [('clasp pin', pin)], [shut])
+
+
+def test_a_pin_that_holds_and_draws_out_passes():
+    bad = pinned(rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9))
+    assert not bad, bad
+
+
+def test_a_pin_with_a_ball_each_end_is_not_drawn_out():
+    refused(pinned(headed_pin(BALL)), 'clasp pin', 'drawn out')
+
+
+def test_a_pin_that_holds_nothing():
+    refused(pinned(rod_x(-3.05, 3.05, .54), holds_it=False), 'clasp pin', 'holds nothing')
+
+
+# ---- what a hinge says is taken out ----------------------------------------------------------------------------------
+
+def hinged(parts, hardware, removed):
+    swing = model.Hinge(Motion('rotate', (1, 0, 0), 0, 30.0), ('right half',), removed=removed)
+    return both(parts, hardware, hinges=[swing])[0]
+
+
+def test_a_name_in_removed_that_is_no_body_is_a_lie():
+    halves = knuckles()
+    refused(hinged(halves, [], ('clasp pin',)), 'clasp pin', 'not a body')
+
+
+def test_a_removed_pin_with_a_ball_each_end_cannot_be_taken_out():
+    refused(hinged(knuckles(), [('clasp pin', headed_pin(BALL))], ('clasp pin',)), 'clasp pin', 'cannot be taken out')
+
+
+def test_a_removed_pin_that_comes_out_passes():
+    bad = hinged(knuckles(), [('clasp pin', rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9))], ('clasp pin',))
+    assert not bad, bad
 
 
 # ---- what is bought and not in the file -------------------------------------------------------------------------------
