@@ -13,7 +13,7 @@ D = 1.0
 
 def cut(**kw):
     """A block whose face stands 0.6 above the field's plate, cut with the field's cutters."""
-    field = S.pave_field(S.SurfacePatch('plane', np.eye(4), 6.0, 1.2), D, layout='rail', plate=None, **kw)
+    field = S.pave_field(S.SurfacePatch('plane', np.eye(4), 6.0, 1.2), D, layout='rail', plate=None, karat=18, **kw)
     block = m3d.Manifold.cube([10, 3, 2.6]).translate([-5, -1.5, -2.0])
     return block - m3d.Manifold.batch_boolean(field.cutters, m3d.OpType.Add), field
 
