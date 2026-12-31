@@ -16,7 +16,7 @@ Branch `claude/night-parts`. Code: `engine/bench/split.py`, wired into `checklis
 | rehearsal_r2 | must be split | not run | declare castings |
 | rehearsal_r1 | refused undeclared (gap 0.150 mm), passes declared | run as `as built`: PART 1 and 2 of 2 (46.68 + 45.72 g) and the picture written, nothing refused for split, delivery or joints; not castable for a nick 0.03 mm deep in `casting_01` | `castings='as built'` |
 | met451447 | refused undeclared (gap 0.281 mm, drain), passes declared | not run | declare castings |
-| glbr0031 (`claude/night-piece-4` 1da75aef) | passes with its own castings by volume (4 files, 28.005 g); by shape the bare list is refused: its castings leave out wire bars | not run | name the grooves as the 4th element of the `clasp_box` and `links` castings |
+| glbr0031 (`claude/night-piece-4` 1da75aef) | with its own castings: bare, refused by shape (box and two links, their wire bars left out); with the grooves named, all 30 bodies matched; a tongue at 1.02 refused | not run | name the grooves as the 4th element of the `clasp_box` and `links` castings |
 | H5, met446732 | already in parts | not run | declare castings if they ship more than one STL |
 
 The N7, r6 and r7 runs were made before the wrapped-cell fix. Their counts include false "stone row not on the sheet"
