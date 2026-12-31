@@ -1,8 +1,8 @@
 # piece-3: met446732 (gold kada), then met451447 (granulated armlet)
 
 ## State
-- Kada met446732: signed on the tip 8fb94fed, both weights castable, nothing failing: 55.62 g and 44.43 g, shape 5da1f71c32f63aa1. Thinnest place .41 mm (was .07): 132 bars between openings, no blade. Opens to 90 degrees, pin holds. Sheet: agent/pieces/met446732/sheet.jpg. Not proven: likeness (readers).
-- Kada, open for the lead: `worn.py` fails its limit; the heads swing under a loose wrist, as the original's must.
+- Kada met446732, NEW HEADS (`face.py`, one relief traced on the unrolled photos): signed 23:57, both weights, nothing failing: 55.84 g and 44.54 g, shape 7324ee32b6cba63a. No free fin in either weight, opens to 90 degrees, pin holds, each half washes out. Printers 4 of 10 (light 5), casters 10 of 10. Sheet: agent/pieces/met446732/sheet.jpg. Not proven: likeness (readers).
+- Kada, known and left (lead's word): `worn.py` fails its limit, the heads swing under a loose wrist; the customer's line stands in NOTES.md item 7, it is NOT printed on the spec PDF (the PDF comes from the shared engine).
 - Armlet met451447: NOT SIGNED. STATE_ARMLET
 
 ## Tool, check and pool faults
@@ -53,3 +53,6 @@
 | kada: the lead's three remarks: 11 blades, soft roundels, openings up to the split; photo.yaml | 21:42 | 22:21 |
 | armlet: quick_check of the standard clean (15 min, beside); rim ends and rear socket's blade | 21:42 | 22:18 |
 | kada: merge of the lead's tip, sign-off (22 min), pictures, proofs of both weights | 22:22 | 23:02 |
+| kada: heads anew from the unrolled photos (map, outlines, swelling, some 12 previews of 40 s) | 23:02 | 23:23 |
+| kada: clasp's room, mouth and ball, fins, proofs; sign-off (17 min) | 23:23 | 23:58 |
+| kada: pictures, thin places read one by one, drain and wear proofs, notes | 23:58 | 00:12 |
