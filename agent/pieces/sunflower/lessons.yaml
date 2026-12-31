@@ -10,7 +10,7 @@
   cause: the lattice covers more than 0.7 of the finger's side in the bottom 60 degrees, and there every line of it is measured alone
   cure: at the bottom the lattice lies 0.42 mm back behind the two rims, as in the photo; a wall behind each rim carries the 1.0 mm
   proof: castability and final_check both pass
-  element: shank.plain
+  element: shank.wire_bundle
   piece: sunflower
 - what: the detail gate read turns of 31 degrees on wires with facets of 0.06 mm
   seen: 18,000 pairs of facets over 5 degrees, on smooth wires

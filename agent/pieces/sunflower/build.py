@@ -328,7 +328,7 @@ def shank(strip) -> list:
     # two layers; at the bottom, where the lattice lies back, a wall behind each rim does it too
     low = np.abs(t - np.pi) < np.radians(SET_DEG + 10)
     face = w - .30                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
-    webs = [(line(f), .13, slice(None), .10 + back(t)) for f in (-2 / 3, 0, 2 / 3)] + [(sg * (face - .20), .20, low, .10 + 0 * t) for sg in (1, -1)]
+    webs = [(line(f), .13, slice(None), .10 + back(t)) for f in (-2 / 3, 0, 2 / 3)] + [(sg * (face - .20), .20, low, .32 + 0 * t) for sg in (1, -1)]
     for y, half, on, foot in webs:
         out = shank_rail(t) - .06
         top = np.stack([rad * out[:, None] + [0, 1, 0] * (y + e)[:, None] for e in (-half, half)], 1)

@@ -14,6 +14,6 @@ elements:
      lies: 'three small scrolls beside each leaf; next to it a wheel with 12 spokes and a grain on its hub'}
   - {name: granulation, count: 2, technique: granulation, role: main, made_of: solid, relief: 0.6,
      lies: 'each shoulder: a round bud of grains and six drops between two bright-edged strips with two rows of grains and ribs'}
-  - {name: shank.plain, count: 1, technique: filigree, role: main, made_of: wire, relief: 0.3,
+  - {name: shank.wire_bundle, count: 1, technique: filigree, role: main, made_of: wire, relief: 0.3,
      lies: '11 wires side by side outside, every second one a row of grains towards the bottom; a lattice of flat wires inside'}
 questions: []
