@@ -9,7 +9,7 @@
 7. Not seen, our reading: backs of the ears, back ribs of the horns, throat. Photos of them would settle it; the spec sheet says so.
 8. Size 36.1 x 41.3 x 19.6 mm as it hangs, scaled by the museum's width alone (36 mm; it records 42 x 36 x 20 mm and 65 g).
 9. Still different: see "Wrong or weak" in `handover/night/ram.md`.
-10. Build, tried in a fresh clone (cb67dc0d), 44 minutes, 12.6 GB, alone on the machine; the photo is the museum's `1989.281.98_front.jpg`:
+10. Build, tried in fresh clones of cb67dc0d and 5aa744aa (same files bit for bit), 44 minutes, 12.7 GB, alone on the machine; the photo is the museum's `1989.281.98_front.jpg`:
     `uv sync --locked && bash render/setup.sh && .venv/bin/python agent/pieces/met547771/build.py 1989.281.98_front.jpg out/`
     sha256 `out/standard/met547771_piece_L41.3_18Y_v1_mm.stl` d0d3b3e3ddc98a91a37543a551f85e64ae9423503de3ab5d579efbdde9c3ef34
     sha256 `out/lightweight/met547771_piece_L41.3_18Y_v1_mm.stl` a305f5c042b1c4f1e9cf588105a8bb10fc5dbcda52fd24ce447112448e5123b6

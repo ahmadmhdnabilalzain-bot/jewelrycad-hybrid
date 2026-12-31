@@ -410,7 +410,7 @@
  },
  "setter": [],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "c68f405f4b61",
+ "rules": "189e6cd7f98f",
  "weight": {
   "cast_g": 66.187,
   "stones_g": 0.0,
@@ -853,7 +853,7 @@
   },
   "setter": [],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "c68f405f4b61",
+  "rules": "189e6cd7f98f",
   "weight": {
    "cast_g": 51.764,
    "stones_g": 0.0,
