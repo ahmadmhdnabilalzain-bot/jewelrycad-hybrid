@@ -1,0 +1,79 @@
+# Babies and children, beyond the safety limits in the worn pages. The row's format is in settings.yaml.
+decisions:
+
+  baby_earring_form:
+    question: What form of earring is right for a baby, hoop, drop or stud?
+    when: hoops or studs for a newborn or a baby a few months old
+    for: [earring, child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "No hoops and no drops on a baby: a finger catches them and tears the lobe. A stud as flat and small as it can be, smooth front and back, a short post with a rounded end and a screw or locking back that covers it. See earring_back_for_child for the back and post"
+    grade: C
+    basis: "jewellers' replies in https://orchid.ganoksin.com/t/earrings-for-a-newborn/33158 opened; no standard read"
+    agrees: []
+    supersedes: []
+
+  child_ring_or_not:
+    question: Should a ring be made for a small child, and in what size and form?
+    when: a ring for a five year old, is it sensible at all and what size
+    for: [ring, child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "Not under three: swallowing risk. From about five, under an adult's eye: smooth closed, metal 1.0 to 1.5 all round, 2 to 3 across, no stones. No age gives the size: measure with a gauge on the day, expect it outgrown (our judgement)"
+    grade: C
+    basis: "the small-part limit is child_small_parts; the figures and the age of five are our judgement; no page read gives children's finger sizes; measure the child"
+    agrees: []
+    supersedes: []
+
+  chewed_piece_edges_and_thickness:
+    question: What edges and thickness does a piece need if it will be chewed or mouthed?
+    when: a charm, bangle or pendant for a teething child, or any wearer who bites it
+    for: [every, child]
+    page: 'agent/skills/wearing.md#Edges that catch cloth, hair and skin'
+    answer: "Refuse for teething. If still mouthed: solid, not hollow, no section under 1.2 to 1.5, edges radius 0.3 to 0.5, no wire, openwork, stones, enamel, glue or hanging part, 18k or lower, not soft 22k (our judgement); measure"
+    grade: C
+    basis: "our judgement; no page or standard read gives a thickness against biting"
+    agrees: []
+    supersedes: []
+
+  child_stones:
+    question: May stones be set on a baby's or child's piece, and set how?
+    when: a customer wants a stone on a baby bangle, a child's pendant or earrings
+    for: [stones, child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "No stones under three: a lost stone is swallowed. Older: only closed bezel or flush, below the surface, no claws, nothing glued, stones 3 or less, checked yearly (our judgement); measure and ask the setter"
+    grade: C
+    basis: "our judgement from child_small_parts; no page read on stone setting for children"
+    agrees: []
+    supersedes: []
+
+  child_pendant_weight_and_cord:
+    question: What weight and what cord or chain does a child's pendant take?
+    when: a pendant, medal or cross for a baby or school child
+    for: [pendant, child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "No cord or chain under three. School child: 1 to 3 g, rounded, no sharp point, chain with breakaway clasp or weak link opening under 67 N; never a knotted cord that does not break (weight our judgement); ask and measure the pull"
+    grade: C
+    basis: "the pull from clasp_pull_force and the ASTM note in wearing.md (standard not opened); the grams are our judgement"
+    agrees: []
+    supersedes: []
+
+  baby_bangle_that_grows:
+    question: Which adjustable bangle is safe on a baby?
+    when: a baby bangle that must grow with the child, sliding, expanding or open
+    for: [bracelet, child]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "Not a sliding or spring coil bangle: they pinch and catch hair and skin. An open cuff with rounded ends, closed up and opened a little by the parent, or a wrist piece with an extender of 20 to 30 and every loop soldered (our judgement); measure the wrist"
+    grade: C
+    basis: "our judgement; the extender figure is from the children's size row; no page read on baby mechanisms"
+    agrees: []
+    supersedes: []
+
+  character_charm_copyright:
+    question: A customer wants a cartoon or film character as a charm, may I copy it?
+    when: a photo of a known character, mascot, toy or logo is sent to be made in gold
+    for: [every]
+    page: 'agent/skills/figures.md'
+    answer: "Do not copy it: a known character or logo belongs to its owner, and making it for sale needs their licence, also for a one-off order. Say so to the customer and offer an original animal or figure of your own design, or ask for the written licence (our judgement; not legal advice)"
+    grade: C
+    basis: "our judgement on rights; no statute opened; ask a lawyer before any exception"
+    agrees: []
+    supersedes: []
