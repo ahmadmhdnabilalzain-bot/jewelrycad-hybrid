@@ -10,6 +10,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 from __future__ import annotations
 
 import functools
+import gc
 import hashlib
 import json
 import math
@@ -529,6 +530,19 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
     return rep
 
 
+def _forget(*meshes) -> None:
+    """Drops the tables that a mesh makes again when it is asked: 1.7 GB for 4 million facets."""
+    for mesh in meshes:
+        mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})
+    gc.collect()
+
+
+def _alone(casting: trimesh.Trimesh, order: Order, karat: int) -> tuple:
+    """(castability, machine table) of one casting's written file."""
+    cast, thick = castability.analyse(casting.triangles, kind=order.kind, karat=karat, scale=1.0)
+    return cast, machines.table(casting, order, thick)
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = (),
@@ -640,17 +654,19 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif parts:
         failing.append(f"joint: {len(parts)} parts given and the order names no joint")
     # each part is its own casting: judged alone, and the stones set before it goes on read without it
+    if cut:
+        _forget(metal, sent, *(part for _, part in plan_cut.parts))
     with tempfile.TemporaryDirectory() as tmp:
         for i, (name, part) in enumerate(plan_cut.parts if cut else ()):
             path = Path(tmp) / f'{i}.stl'
             export.export_stl(export.clean_for_stl(part)[0], path)
-            written.append((name, trimesh.load(path)))
-            alone, thick = castability.analyse(written[-1][1].triangles, kind=order.kind, karat=karat, scale=1.0)
+            written.append((name, one := trimesh.load(path)))
             # the joined piece can hide what a printer or caster refuses in one casting
-            part_machines[name] = machines.table(written[-1][1], order, thick)
+            alone, part_machines[name] = kept(f'casting{i}', (one, order, karat), lambda: _alone(one, order, karat))
             failing += [f'part {name}: {line}' for line in machines.no_route(part_machines[name])]
             failing += [f'part {name}: {line}' for line in casting_failures(alone)]
-            failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(written[-1][1])[:3]]
+            failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(one)[:3]]
+            _forget(part, one)
     if order.joint:
         shut, places = joint.setter_room(sent, stones, written)
         failing += shut
