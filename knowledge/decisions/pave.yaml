@@ -205,7 +205,7 @@ decisions:
     when: 'pave, bead or bright cut setting: whether to model the beads or leave plain metal'
     for: [pave, shank.pave, head.dome_pave]
     page: agent/skills/stones.md
-    answer: 'Model what the setter named asks for, else: cast beads 0.45 to 0.6 across (engine fancy_pave BEAD_MM); plain metal with drilled seats only for a hand pave setter, who raises and bright cuts beads from dense metal. Never cast beads on porous or heavy sections; ask the setter; measure it on the model'
+    answer: 'Model what the setter named asks for, else: cast beads 0.45 to 0.6 across in 18k, at least 0.50 in 21k and 0.55 in 22k (pave_bead); plain metal with drilled seats only for a hand pave setter, who raises and bright cuts beads from dense metal. Never cast beads on porous or heavy sections; ask the setter; measure it on the model'
     grade: C
     basis: 'Ganoksin, bead stone setting (opened: cut the seat deep enough to leave metal for the beads) and engine fancy_pave BEAD_MM; no published comparison of cast and raised beads; our judgement, ask the setter'
     agrees: []
