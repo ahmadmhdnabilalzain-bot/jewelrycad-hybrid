@@ -275,11 +275,13 @@ def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
 def test_claw_heads_meet_the_printer_detail_bar():
     """The commonest solitaires were refused for coarse facets (CS-07)."""
     import detail_metrics as DM
-    for shape, mm in (("round", 5.0), ("round", 8.0), ("princess", 5.0), ("cushion", 3.0), ("oval", 3.0)):
+    for shape, L, W in (("round", 5.0, 5.0), ("round", 8.0, 8.0), ("princess", 5.0, 5.0), ("cushion", 3.0, 3.0),
+                        ("oval", 3.0, 3.0), ("princess", 8.0, 8.0), ("emerald", 9.8, 7.0), ("asscher", 6.0, 6.0),
+                        ("radiant", 5.6, 4.0), ("heart", 8.0, 8.0), ("trillion", 3.0, 3.0), ("lozenge", 4.2, 3.0)):
         asm = Assembly()
-        asm.add(H.claw_head(shape, mm, mm))
+        asm.add(H.claw_head(shape, L, W))
         fails = DM.printer_ready(DM.measure(asm.to_mesh()))["fails"]
-        assert not fails, (shape, mm, fails)
+        assert not fails, (shape, L, W, fails)
 
 
 if __name__ == "__main__":

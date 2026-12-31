@@ -24,6 +24,7 @@ head +Z). Units mm. Gauges come from seats.RULES / CONVENTIONS §3 and engine/ka
 """
 from __future__ import annotations
 
+import functools
 import math
 import warnings
 from dataclasses import dataclass
@@ -391,7 +392,13 @@ def double_d(d: float, double: bool | str = True) -> float:
 WAIST_FLOOR_MM = 0.5  # a claw is never cut thinner than this (bench_setting waist_floor)
 
 
-def _claw_solid(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3d.Manifold:
+def _claw_solid(*args, **kwargs) -> m3d.Manifold:
+    on_claw = K.fineness()[0]
+    with K.finer(on_claw, on_claw):
+        return _claw_body(*args, **kwargs)
+
+
+def _claw_body(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3d.Manifold:
     """One claw: a tube up its post (`line`: points from the foot to the girdle contact), waisted as a designer draws it, to the girdle contact, then bending in
     over the crown along a circular arc tangent to the post, to the tip (a domed bead for round claws, a flattened tab
     for step cuts, two arms along the edges from a point or a sharp corner). The tube is the hull of consecutive spheres
@@ -557,6 +564,36 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
     return [stone(shape, L, W, setting, material, name, xy, z, angle)]
 
 
+# a claw head that reads faceted once its seat is cut is built again this much finer: (claws, rails and the rest).
+# One that passes is left as it was, so its shape and every verdict stored for it stay (CS-07)
+FINER = ((2.0, 1.5), (2.0, 2.0))
+
+
+def _turns_fine(part: Part) -> bool:
+    metal = part.shape
+    for c in part.cutters:
+        metal = metal - c
+    ready = detail_metrics.printer_ready(detail_metrics.measure(seats.manifold_to_trimesh(metal)))
+    return not any(f.startswith("turn p95") for f in ready["fails"])
+
+
+def _finer_if_faceted(build):
+    @functools.wraps(build)
+    def head(*args, **kwargs) -> Part:
+        part = build(*args, **kwargs)
+        if _turns_fine(part):
+            return part
+        for on_claws, rest in FINER:
+            with K.finer(on_claws, rest):
+                again = build(*args, **kwargs)
+            if _turns_fine(again):
+                return again
+        return part  # no finer build passes: the sign-off says what is coarse
+
+    return head
+
+
+@_finer_if_faceted
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
               rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",

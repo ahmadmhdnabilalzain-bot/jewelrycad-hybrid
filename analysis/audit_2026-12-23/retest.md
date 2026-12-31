@@ -2,7 +2,7 @@
 
 ## Total
 
-143 rows were "fixed". Held: 129. Broke: 11 (10 mended, 1 open: CS-07). Partly: 3 (RJ-03, AG-01, JB-03).
+143 rows were "fixed". Held: 129. Broke: 11 (10 mended, 1 mended in part: CS-07, 3 trillion heads still fail). Partly: 3 (RJ-03, AG-01, JB-03).
 Of the 113 held outside the sample: 52 by a new probe, 52 only by their own test run again, 9 by reading the code.
 
 ## Sample (seed 20261230), 20 rows
@@ -28,7 +28,7 @@ partly: RJ-03
 | CS-04 | held | sign-off with no count, a zero count, a wrong count |
 | CS-05 | held | plates and a fin under 0.5 mm are all noted |
 | CS-06 | BROKE, mended a3b248dd | a 0.15 mm round hole was not told |
-| CS-07 | BROKE, open | 14 of about 95 claw heads fail the 5 degree bar (princess 8, trillion, heart, emerald 7 to 9) |
+| CS-07 | BROKE, partly mended | 14 of 95 claw heads failed the 5 degree bar; a faceted head is now built finer; trillion 4, 5, 6 mm still fail |
 | CS-08 | held | every gold the order takes: filed, weighed and job alloy agree |
 | CC-06 | BROKE, mended | a block cut out of the plain band's own metal passed as the motif |
 | PS-01 | held | other pitches and sizes of clicked stones: every move past the limit is said |
