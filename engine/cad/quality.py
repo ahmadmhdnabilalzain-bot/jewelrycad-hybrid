@@ -671,6 +671,13 @@ def detail_check(mesh: trimesh.Trimesh, designer: trimesh.Trimesh | None = None,
                 rejects.append(reject("detail", f"less detail: {f}", seen["places"][0]["at"], seen["n"], 0))
                 continue
             val, bar = _value_bar(f)
+            if "turn" in f:           # where facets turn most (bench.facets): not the coarsest chord, a smooth place
+                from bench import facets
+                if places := facets.report(mesh, 1)["places"]:
+                    here = places[0]
+                    rejects.append(reject("detail", f"less detail: {f} ({here['pairs']} turned facet pairs in one 2 mm "
+                                          f"cell, median {here['turn_deg']:g} deg)", here["at"], val, bar))
+                    continue
             rejects.append(reject("detail", f"less detail: {f} (coarsest 2 mm cell: chord {worst:.1f} um)"
                                   if worst is not None else f"less detail: {f}", at, val, bar))
     return out | {"pass": not fails, "failing": fails, "rejects": rejects}

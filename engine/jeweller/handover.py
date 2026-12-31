@@ -40,6 +40,7 @@ from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
+import joints as J
 import preprocess
 
 from . import factory, likeness, misses
@@ -48,7 +49,7 @@ MAX_FACES = 12_000_000
 REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
 STEP_MINUTES = 60                                  # any one step of a hand-over: a guard against a hang, not a budget
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
-NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
+NAMED = ('findings', 'fills', 'plated', 'element_metal', 'parts')   # groups of (name, mesh) in a Piece
 LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
 LIGHT_WAIT_S = 1800.0                              # a whole sign-off: 7 minutes on that bangle
 # Every field of a Piece and of its assembly crosses to the grader, or is named here (test_handover_fields)
@@ -82,7 +83,9 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
-            solids |= {f'{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
+            solids |= {f'assembly_{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
+        solids |= {f'hinge_{i}_{j}': seats.manifold_to_trimesh(m) for i, h in enumerate(linked.hinges)
+                   for j, (_, m) in enumerate(h.pressed)}
     cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
     if linked is not None:
         cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
@@ -100,6 +103,9 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
                  'joints': linked.joints,
+                 'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
+                             'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
+                            for h in linked.hinges],
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -132,6 +138,19 @@ def _words(rows: list) -> tuple:
     return tuple(out)
 
 
+def _hinge(row: dict, pressed: list) -> model.Hinge:
+    """A declared hinge from plain numbers; what bench.hinge turns is checked there."""
+    m = row['motion']
+    motion = J.Motion(str(m['kind']), tuple(map(float, m['axis'])), float(m['lo']), float(m['hi']), tuple(map(float, m['origin'])))
+    if not (len(motion.axis) == 3 == len(motion.origin) and np.isfinite([*motion.axis, *motion.origin, motion.hi]).all()
+            and any(motion.axis)):
+        raise ValueError(f'a hinge is not an axis, a place and an opening: {str(row)[:120]}')
+    at, wide = row['mouth_at'], row['mouth_mm']
+    return model.Hinge(motion, tuple(map(str, row['moves'])), tuple(map(str, row['removed'])),
+                       tuple(zip(map(str, row['pressed']), pressed)), None if at is None else tuple(map(float, at)),
+                       None if wide is None else float(wide))
+
+
 def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     import export
     import final_check
@@ -150,13 +169,16 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']
         if linked:
-            bodies = {g: [(n, solid(f'{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
+            bodies = {g: [(n, solid(f'assembly_{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
+            hinges = [_hinge(row, [seats.trimesh_to_manifold(solid(f'hinge_{i}_{j}')) for j in range(len(row['pressed']))])
+                      for i, row in enumerate(linked.pop('hinges'))]
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
-                                             'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']]},
+                                             'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
+                                             'hinges': hinges},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
