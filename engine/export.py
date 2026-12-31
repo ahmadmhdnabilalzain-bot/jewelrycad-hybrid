@@ -320,7 +320,7 @@ def _on_bore(pts, hole):
     return np.linalg.norm(q - np.outer(q @ a, a), axis=1) <= float(hole['id_mm']) / 2 + BORE_BAND_MM
 
 
-def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
+def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None, placed=None):
     """The delivered STL must read back as one closed solid (verify.check_watertight). The first round gives every
     pinch edge a Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d. A crevice where sheets touch at many
     points exposes the next pinch under each rod, and more rods can go on doing so: the gate's CB14 still had 10
@@ -330,6 +330,7 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
     meets the bore on a bare edge) is opened instead: the rod or ball is cut out of the metal, a groove ≤ 0.5 mm in
     the wall, so nothing is added inside the hole (added metal there put CB08 0.87 mm under the ordered ID); metal
     added anywhere else is clipped to stay outside the hole (a ball on a side face can reach over the bore's rim).
+    placed: a list that is given each rod and ball, {'a', 'b', 'r', 'cut'} (a ball: a = b), for bench.stray_rods.
     Returns (mesh, rods + balls)."""
     rods = 0
     hole_cyl = _bore_cylinder(bore)
@@ -345,7 +346,10 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
             o = (pts.min(0) + pts.max(0)) / 2
             r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
             if k >= rod_rounds and r <= SEAL_BALL_MAX_R:
-                (cut_out if _on_bore(o[None], bore)[0] else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                cut = bool(_on_bore(o[None], bore)[0])
+                (cut_out if cut else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                if placed is not None:
+                    placed.append({'a': o.tolist(), 'b': o.tolist(), 'r': r, 'cut': cut})
                 continue
             for (a, b), cut in zip(c, _on_bore(c.mean(axis=1), bore)):
                 d = b - a
@@ -357,6 +361,9 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
                 x /= np.linalg.norm(x)
                 R = np.c_[x, np.cross(z, x), z]
                 (cut_out if cut else fill).append(rod.transform(np.c_[R, a]))
+                if placed is not None:
+                    placed.append({'a': np.asarray(a, float).tolist(), 'b': np.asarray(b, float).tolist(), 'r': w,
+                                   'cut': bool(cut)})
         rods += len(fill) + len(cut_out)
         man = _manifold(mesh)
         if fill:
@@ -733,7 +740,7 @@ def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
     """The delivered mesh made clean as a reader welds it. Each round snap-welds and flips the needles; when the
     welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
     and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
-    rep = {'rounds': 0, 'flips': 0, 'rods': 0}
+    rep = {'rounds': 0, 'flips': 0, 'rods': 0, 'placed': []}
     out, built = mesh, abs(float(mesh.volume))
     for _ in range(rounds):
         rep['rounds'] += 1
@@ -744,11 +751,13 @@ def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
         if not stl_ok(rep['topology'], STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or \
                 _manifold(mesh).status() != manifold3d.Error.NoError:
             break
-        sealed, rods = seal_pinches(mesh, bore=bore)
+        here = []
+        sealed, rods = seal_pinches(mesh, bore=bore, placed=here)
         if not len(sealed.faces):
             break
         mesh = sealed
         rep['rods'] += rods
+        rep['placed'] += here
     rep['volume_change_mm3'] = round(abs(float(out.volume)) - built, 4)
     if abs(rep['volume_change_mm3']) > SEAL_MAX_REL * built:
         raise RuntimeError(f"export: closing the STL's pinches changed the metal from {built:.2f} by "
@@ -1100,7 +1109,8 @@ def inlay_lines(meta):
 
 def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=(), late=None):
     """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}.
-    late(stl_path) -> lines: what can only be measured on the written STL; added to the warnings before the spec sheet."""
+    late(stl_path, placed) -> lines: what can only be measured on the written STL (placed: the rods and balls the
+    cleaning laid); added to the warnings before the spec sheet."""
     meta = dict(meta or {})
     if inlays:
         meta['inlays'] = inlay_table(inlays)
@@ -1144,7 +1154,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     if late is not None:
         for mesh in {id(m): m for m in (given, metal_mesh, cast)}.values():
             mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})     # tables made again when asked: 1.7 GB for 4 million facets
-        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'])]
+        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'], cleaning['placed'])]
     out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
             'previews': previews, 'detail_crops': crops}
     for x in extra:  # same scale as the metal STL
