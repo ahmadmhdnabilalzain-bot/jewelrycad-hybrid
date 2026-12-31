@@ -562,7 +562,10 @@ def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifol
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
               "collet": collet, "collet_cutter": collet_cutter, "bead": bead_pin, "prong": prong}
-    return cq_to_manifold(makers[kind](*args), *tess)
+    man = cq_to_manifold(makers[kind](*args), *tess)
+    if kind == "stone_cutter":      # cast in place and tension seats are recorded like every other
+        man = tag_seat(man, "round", "round", args[0], args[0])
+    return man
 
 
 # --- Settings -------------------------------------------------------------------------------------
@@ -1125,6 +1128,7 @@ def cabochon_seat(L: float, W: float, seat_frame: np.ndarray, hole_ratio: float 
     if hole_ratio is not None:
         cut = cut + m3d.Manifold.extrude(cs.scale((hole_ratio, hole_ratio)), RIM_BELOW + 0.1).translate(
             (0, 0, -RIM_BELOW))
+    cut = tag_seat(cut, "flat", "oval", L, W)
     slot = StoneSlot(W, seat_frame, "seat", stone_type, shape="cabochon", length=L)
     return Setting(kind="seat", stone_d=W, cutters=[place(cut, seat_frame)], stones=[slot],
                    meta={"seat_frame": seat_frame, "shape": "cabochon", "size_mm": (L, W), "cast_in_place": False})
