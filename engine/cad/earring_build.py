@@ -96,11 +96,7 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
             closures["failing"] += [f"{e['name']}: {line}" for line in failing]
             closures["said"] += [f"{e['name']}: {line}" for line in said]
             closures["sheet"] += sheet
-            if made.worn[1]:
-                closures["measured"].append(e["name"])
-            else:
-                closures["said"].append(f"{e['name']}: what holds it shut is not measured: the post is too short to "
-                                        "spring, and nothing else there gives by a measure")
+            closures["measured"].append(e["name"])
         left, right = pair(made)
         for item in (*left, *right):
             stones = [replace(s, part=item.name) for s, _ in item.stones]

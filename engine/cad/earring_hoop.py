@@ -42,6 +42,9 @@ CATCH_WALL = 0.5     # metal round the catch pocket
 NIB = 0.13           # own choice: what the sprung post catches behind; at least bench/closures' 0.1
 NIB_AT, NIB_HALF = 0.55, 0.15  # the nib's crest from the seated post's middle, toward the mouth, and its half base
 SWEEP = 2.6          # how far in from the seated post the slot is carried
+FIT_SIZE = (2.0, 1.4, 1.4)  # the bought click catch, declared (knowledge/open_questions hoop_click_fitting): along the
+                            # post, toward the ear, across
+FIT_PLAY = 0.01      # its seat over it, a side
 GAP_DEG = 70.0       # own choice: opening of a hoop
 CUFF_GAP_DEG = 100.0 # own choice: opening of an ear cuff, to slide over the rim
 LEAF_MM = 1.0        # hinge leaf beyond its own knuckles
@@ -155,6 +158,28 @@ def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m
     return block, pocket + neck.transform(frame) + past.transform(frame)
 
 
+def _click(at: np.ndarray, u: np.ndarray) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold]:
+    """(the block at `at`, the cut in it, the bought catch) for a post too short to spring: a seat open toward the
+    hoop's centre holds the catch on five sides, and the post has its own way through the wall it enters by."""
+    side = np.cross(u, -at)
+    side /= np.linalg.norm(side)
+    inward = np.cross(side, u)
+    frame = np.column_stack([u, inward, side, at]).tolist()
+    half = np.array(FIT_SIZE) / 2
+    wide = half + FIT_PLAY
+
+    def box(low, high):
+        return m3d.Manifold.cube([float(v) for v in np.subtract(high, low)]).translate([float(v) for v in low])
+
+    block = box((-half[0] - CATCH_WALL, -half[1] - CATCH_WALL, -half[2] - CATCH_WALL - 0.05),
+                (half[0] + CATCH_WALL, half[1], half[2] + CATCH_WALL + 0.05))
+    way = WIRE_D / 2 + 0.05
+    cut = box((-wide[0], -wide[1], -wide[2]), (wide[0], SWEEP + 1.0, wide[2])) \
+        + box((-half[0] - 1.5, -way, -way), (-half[0], SWEEP, way))
+    _, mouth = _catch(at, u, 1.0)  # the maker's catch: a round pocket, its neck SNAP_MM under the wire
+    return block.transform(frame), cut.transform(frame), box(-half, half).transform(frame) - mouth
+
+
 def _notch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m3d.Manifold]:
     """(the catch block at `at`, the cut in it) for a post that springs: a slot along u open toward the hoop's centre,
     a nib on one wall near the mouth, and NIB of room behind the post on the other side. In the slot's own frame the
@@ -191,18 +216,29 @@ class Closure:
     catch: np.ndarray  # the post's middle in the notch
     sprung: bool       # the post is long enough to be the spring
     pin: m3d.Manifold  # the bought hinge pin, riveted
+    karat: int
+    click: m3d.Manifold | None  # the bought catch in its seat, where the post is too short to spring
 
-    def declared(self, arm: str, post: str, moved=(0.0, 0.0, 0.0)) -> list:
-        """bench/closures' declaration of the snap for these two bodies, the earring moved by `moved`; [] unsprung."""
-        if not self.sprung:
-            return []
+    def declared(self, arm: str, post: str, moved=(0.0, 0.0, 0.0), click: str = "catch") -> list:
+        """bench/closures' declaration of what shuts these two bodies, the earring moved by `moved`: the sprung post's
+        snap, or the bought catch (its body named `click`)."""
         go = np.asarray(moved, float)
         catch, root, pivot = self.catch + go, self.root + go, self.pivot + go
+        swing = (J.Motion("rotate", (0.0, 0.0, -1.0), 0.0, 30.0, tuple(map(float, pivot))),)
+        if not self.sprung:
+            u = (catch - pivot) / np.linalg.norm(catch - pivot)
+            inward = np.cross(np.cross(u, -self.catch), u)
+            inward /= np.linalg.norm(inward)
+            squeezed = _rod(root - u * 0.6, catch + u * 0.5, WIRE_D - SNAP_MM - 0.02)  # as it goes through the neck
+            finger = root - u * 0.3 - inward * (WIRE_D / 2 + STUB_WALL)
+            return [BC.Closure("catch", (arm, post), path=swing, holds="bought", pressed=((post, squeezed),),
+                               touch=(tuple(map(float, finger)), tuple(map(float, -inward))),
+                               fitting=BC.Fitting(click, "hoop click catch", FIT_SIZE, f"{self.karat}k gold",
+                                                  tuple(map(float, inward))))]
         box = (tuple(map(float, catch - (0.6, 0.7, 0.6))), tuple(map(float, catch + (0.9, 0.7, 0.6))))
         spring = BC.Spring(post, tuple(map(float, root)), tuple(map(float, catch)), (0.0, 0.0, 1.0),
                            state="cold worked", steps=("laser", "polish"))
-        return [BC.Closure("snap", (arm, post), path=(J.Motion("rotate", (0.0, 0.0, -1.0), 0.0, 30.0, tuple(map(float, pivot))),),
-                           holds="undercut", catch=box, spring=spring)]
+        return [BC.Closure("snap", (arm, post), path=swing, holds="undercut", catch=box, spring=spring)]
 
 
 def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, list]:
@@ -241,7 +277,11 @@ def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, lis
     if limit is None:
         raise PlanGap(why)
     sprung = 1.5 * WIRE_D * NIB / free ** 2 <= limit
-    block, cut = (_notch if sprung else _catch)(catch, u, width)
+    click = None
+    if sprung:
+        block, cut = _notch(catch, u, width)
+    else:
+        block, cut, click = _click(catch, u)
     body = m3d.Manifold.batch_boolean([band, joint, leaf_a, block], m3d.OpType.Add) - cut
     hoop = seated(body, stones, name, karat, p.get("field_group"))
 
@@ -252,10 +292,14 @@ def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, lis
                     f"{free + 1.1:.1f} mm, {'laser welded' if sprung else 'soldered'} into the arm", "karat": karat, "qty": 1}]
     report = [f"hoop ID {2 * r_in:.1f}, {width:.2f} x {thick:.2f} mm, {GAP_DEG:.0f}° opening",
               f"hinge Ø{h.od:.2f}, post Ø{WIRE_D} " + (f"springs {NIB} mm past a nib: laser weld it, never solder"
-                                             if sprung else f"snapping {SNAP_MM} mm past the catch neck")]
+                                             if sprung else "into a bought click catch")]
     a, _, _ = F.hinge_knuckles(h.width, KNUCKLES, karat, pin=PIN_D, wall=PIN_WALL)
     pin_wire = J.rivet(h.width / 2, a.dims["hole"], a.dims["pin"]).rotate([0.0, -90.0, 0.0]).translate(pivot.tolist())
-    return [hoop, arm], Closure(pivot, (0.0, 0.0, 1.0), wire, tip, catch, sprung, pin_wire), bought, report
+    if click is not None:
+        along, deep, across = FIT_SIZE
+        bought.append({"item": "hoop click catch", "spec": f"{along} x {deep} x {across} mm, {karat}k gold, for a "
+                       f"Ø{WIRE_D:.2f} mm post, laser welded into its seat", "karat": karat, "qty": 1})
+    return [hoop, arm], Closure(pivot, (0.0, 0.0, 1.0), wire, tip, catch, sprung, pin_wire, karat, click), bought, report
 
 
 def drop_eyes(band: m3d.Manifold, r_out: float, n: int, karat: int, spacing: float = 0.0) -> tuple[m3d.Manifold, list]:
@@ -272,10 +316,11 @@ def drop_eyes(band: m3d.Manifold, r_out: float, n: int, karat: int, spacing: flo
 
 def hoop(name: str, p: dict, karat: int, ref=None) -> Made:
     items, closure, bought, report = hoop_parts(name, p, karat)
-    # what the closure check reads: the bought bodies of one ear and the snap. An unsprung post is not named "post":
-    # that word is a stud's, held by a back, and its catch here has nothing declared to measure
-    post = f"{name}_post" if closure.sprung else f"{name}_wire"
-    worn = ([(f"{name}_pin", closure.pin), (post, closure.wire)], closure.declared(f"{name}_arm", post))
+    # what the closure check reads: the bought bodies of one ear, and what shuts it
+    post, click = f"{name}_post", f"{name}_catch"
+    worn = ([(f"{name}_pin", closure.pin), (post, closure.wire),
+             *([(click, closure.click)] if closure.click is not None else [])],
+            closure.declared(f"{name}_arm", post, click=click))
     n = int(p.get("drops") or 0)
     if not n:
         return Made(items, bought, report, worn)

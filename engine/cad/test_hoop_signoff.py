@@ -17,6 +17,7 @@ import final_check  # noqa: E402
 import seats  # noqa: E402
 from bench import checklist, versions  # noqa: E402
 from bench.piece import Piece as Finished  # noqa: E402
+from bench import closures as C  # noqa: E402
 from cad import earring_hoop as EH  # noqa: E402
 from cad.bracelets.model import Piece  # noqa: E402
 from joints.base import rivet  # noqa: E402
@@ -38,7 +39,9 @@ def hoop_pair(karat: int = 18, p: dict = P, kind: str = "earring.hoop") -> Finis
         links += [(f"hoop_{side}", f"pin_{side}"), (f"pin_{side}", f"arm_{side}")]
         # the post is soldered into the arm at the bench: a bought part in place, not a joint
         posts.append((f"post_{side}", seats.manifold_to_trimesh(closure.wire.translate([moved, 0.0, 0.0]))))
-        snaps += closure.declared(f"arm_{side}", f"post_{side}", (moved, 0.0, 0.0))
+        if closure.click is not None:    # the bought catch, in its seat
+            posts.append((f"catch_{side}", seats.manifold_to_trimesh(closure.click.translate([moved, 0.0, 0.0]))))
+        snaps += closure.declared(f"arm_{side}", f"post_{side}", (moved, 0.0, 0.0), f"catch_{side}")
     metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
     across = p["inner_d"] + 2 * p["thick"]  # the outer diameter, as a customer orders a hoop
     worn = Piece("earring", parts, across, across, hardware=hardware, links=links, closures=snaps)
@@ -92,9 +95,17 @@ def test_the_same_snap_on_a_post_half_as_long_is_refused_as_bent_for_good():
     assert any("stays bent" in line for line in bad), bad
 
 
-def test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap():
+def test_a_huggies_post_snaps_into_a_bought_catch_seated_in_its_hoop():
     assert not EH.hoop_parts("body", dict(HUGGIE), 18)[1].sprung
-    assert hoop_pair(p=HUGGIE, kind="earring.huggie").assembly.closures == []
+    piece = hoop_pair(p=HUGGIE, kind="earring.huggie")
+    bad, said = shut(piece)
+    assert not bad, bad
+    assert sum("maker's word, not measured by us" in line for line in said) == 2, said
+    sheet = C.sheet(checklist.Order("earrings", karat="18k", bodies=4, design="hoop"), piece.assembly)
+    assert sum("buy the fitting first" in line for line in sheet) == 2, sheet
+    silver = [replace(c, fitting=replace(c.fitting, metal="sterling silver")) for c in piece.assembly.closures]
+    bad, _ = shut(replace(piece, assembly=replace(piece.assembly, closures=silver)))
+    assert any("silver" in line for line in bad), bad
 
 
 def test_an_unsprung_posts_arm_swings_clear_of_the_band():
@@ -165,7 +176,7 @@ if __name__ == "__main__":
     for test in (test_a_hoop_post_that_is_long_enough_springs_past_a_nib,
                  test_the_same_hoop_with_no_nib_is_refused,
                  test_the_same_snap_on_a_post_half_as_long_is_refused_as_bent_for_good,
-                 test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap,
+                 test_a_huggies_post_snaps_into_a_bought_catch_seated_in_its_hoop,
                  test_an_unsprung_posts_arm_swings_clear_of_the_band):
         test()
         print("ok", test.__name__)

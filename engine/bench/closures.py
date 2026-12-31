@@ -598,6 +598,9 @@ def sheet(order, assembly=None) -> list[str]:
     """What the workshop's sheet has to say of the closures; known before anything is measured."""
     lines = []
     for c in getattr(assembly, 'closures', ()):
+        if c.fitting is not None:
+            lines.append(f'{c.name}: bought fitting: sizes declared, not measured; buy the fitting first and check it '
+                         'against the casting')
         if c.spring is None:
             continue
         state = c.spring.state or 'cast'
@@ -775,6 +778,20 @@ def _open_failures(c: Closure, bodies: dict):
     return None
 
 
+def _goes_in(part: m3d.Manifold, way: np.ndarray, metal: m3d.Manifold) -> bool:
+    """A straight way out of the seat, and from somewhere along it a straight way off the piece: a catch is brought into
+    a hoop from inside its ring and set down into its seat, not pushed through the far side."""
+    box = np.reshape(metal.bounding_box(), (2, 3))
+    for k, d in enumerate(np.arange(0.0, float(np.linalg.norm(box[1] - box[0])), STEP)):
+        moved = part.translate((way * d).tolist())
+        if _meet(metal, moved) > TOUCH_MM3:
+            return False
+        if k % 4 == 0 and d > 0.5 and any(_slides_out(moved, a * sign, metal) is None
+                                          for a in (way, *np.eye(3)) for sign in (1, -1)):
+            return True
+    return True
+
+
 def _fitting_failures(c: Closure, bodies: dict, cast: dict, karat: int):
     f, name = c.fitting, c.name
     if f.body in cast:
@@ -800,7 +817,7 @@ def _fitting_failures(c: Closure, bodies: dict, cast: dict, karat: int):
     if fitting.min_gap(metalwork, 0.2) > 0.06 or stopped < 4:
         return [f'{name}: nothing holds it in its seat: the fitting can move {6 - stopped} of 6 ways, and it takes four '
                 'walls to solder or weld it to'], []
-    if _slides_out(fitting, _unit(f.way), metalwork) is not None:
+    if not _goes_in(fitting, _unit(f.way), metalwork):
         return [f'{name}: the bought fitting cannot be put into its seat: there is metal in the way'], []
     moving = _sum(bodies[n] for n in c.moves)
     if not c.path or _first_hit(moving, c.path, fitting) is None:
