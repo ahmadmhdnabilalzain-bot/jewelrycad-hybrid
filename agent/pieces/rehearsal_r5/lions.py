@@ -1,166 +1,252 @@
-"""The lion heads of rehearsal_r5: relief on the skin of a block, one closed surface, no loose bodies.
+"""The lion head of rehearsal_r5: one sculpted volume, plain forms first, folds and beads laid on its skin afterwards.
 
-A head is a block along the centre line from the beaded neck ring (a = 0) to the nose (a = LENGTH). `a` runs along the
-block, `b` round its section, both in mm; b = 0 is the middle of the outer face, |b| about 4 its edges, then the side
-faces down to the wrist. `relief(a, b)` is the height over the block. Read on the museum's views 19.111.2_5, _6 and _2.
+Local frame, mm: a from the beaded neck ring (0) to the snout (about 7.2), u outwards from the bangle's centre line (the
+rail's cells end at 3.75), q across the head, + to the bangle's flank, - to the twin head. Read on the museum's views:
+_1 (the judged one) for lengths, the ear's strand and the foot, _2 and _4 for the profile, the jaw band and the ear, _3 and
+_6 for the face. The volume is a signed distance on a grid (negative inside), so forms run into each other without a seam.
 """
 from __future__ import annotations
 
-import math
 from functools import lru_cache
 
 import manifold3d as m3d
 import numpy as np
 from scipy.interpolate import CubicSpline
-from scipy.ndimage import gaussian_filter
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.spatial import cKDTree
 
-LENGTH = 7.6                 # neck ring to end face (photo: as the old collars)
-HALF_W, HALF_H, CORNER = 4.12, 3.75, 1.0
-NOSE_OUT = 1.3                # the snout leans out over the hinge by this
-STEP = .055                  # mm between points: under the printer's 0.1 mm detail bar
-SOFT, FINE = .95, 4           # points the relief is smoothed by; how much finer it is drawn first: no saw teeth
-PEAR = (3.6, 2.9)            # the diamond on the brow
+LENGTH = 7.2                 # neck ring to snout (photo _1)
+HALF_W = 4.04                # the head's middle from the bangle's
+STEP = .06                   # the grid: under the finest printer pixel rule that counts here (0.1 mm)
+LOW, HIGH = np.array([-.5, -4.7, -4.7]), np.array([7.9, 5.9, 5.3])
+PEAR = (3.6, 2.9)            # the diamond on the forehead
 PEAR_A = 1.75                # its middle, from the neck ring
+BEAD, PITCH, PROUD = .40, .40, .21     # face beads: polishing takes about 0.1 of the top, the printers' detail is 0.10 to 0.13
+FACETS_MM = .006             # facets that leave the skin by less are merged
 
 
-def _smooth(x, lo, hi):
-    t = np.clip((x - lo) / (hi - lo), 0, 1)
-    return t * t * (3 - 2 * t)
+def _smin(x, y, k):
+    h = np.maximum(k - np.abs(x - y), 0) / k
+    return np.minimum(x, y) - h * h * k / 4
 
 
-def _dome(d, r, h):
-    """A round-topped hill: h high at d = 0, gone at d = r."""
-    return h * np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1))
+def _smax(x, y, k):
+    return -_smin(-x, -y, k)
 
 
-def _resample(points, step):
-    p = np.asarray(points, float)
-    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-    fine = CubicSpline(at, p)(np.linspace(0, at[-1], 400))
-    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))]
-    s = np.linspace(0, at[-1], max(2, round(at[-1] / step) + 1))
-    return np.c_[np.interp(s, at, fine[:, 0]), np.interp(s, at, fine[:, 1])]
+def _curve(x, at, values):
+    return PchipInterpolator(at, values)(x)
 
 
-def _laid(h, over):
-    """A form laid on the ground: it rises from sunken ground too, without a step at its foot."""
-    return np.maximum(h, np.minimum(h, 0) + over)
+class Clay:
+    """The volume being formed."""
+
+    def __init__(self):
+        self.axes = [np.arange(lo, hi, STEP) for lo, hi in zip(LOW, HIGH)]
+        self.p = np.stack(np.meshgrid(*self.axes, indexing='ij'), -1)
+        self.f = np.full(self.p.shape[:3], 5.0)
+
+    def ellipsoid(self, centre, radii, turn=None):
+        p = self.p - centre
+        if turn is not None:
+            p = p @ turn
+        k0 = np.linalg.norm(p / radii, axis=-1)
+        return k0 * (k0 - 1) / np.maximum(np.linalg.norm(p / np.square(radii), axis=-1), 1e-6)
+
+    def box(self, centre, half, r):
+        d = np.abs(self.p - centre) - (np.array(half) - r)
+        return np.linalg.norm(np.maximum(d, 0), axis=-1) + np.minimum(d.max(-1), 0) - r
+
+    def add(self, shape, k=.3):
+        self.f = _smin(self.f, shape, k)
+
+    def cut(self, shape, k=.2):
+        self.f = _smax(self.f, -shape, k)
+
+    def _at(self, field, points):
+        return map_coordinates(field, ((np.asarray(points) - LOW) / STEP).T, order=1, mode='nearest')
+
+    def on_skin(self, points):
+        """The points moved onto the skin, and the skin's normals there."""
+        p = np.array(points, float)
+        soft = gaussian_filter(self.f, 2)
+        slope = [g for g in np.gradient(soft, STEP)]
+        for _ in range(12):
+            n = np.stack([self._at(g, p) for g in slope], -1)
+            n /= np.maximum(np.linalg.norm(n, axis=1), 1e-6)[:, None]
+            p = p - np.clip(self._at(self.f, p), -.4, .4)[:, None] * n
+        return p, n
+
+    def path(self, guide, step):
+        """Points every `step` mm along a smooth line through `guide`, laid on the skin."""
+        def spaced(points, by):
+            at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+            s = np.linspace(0, at[-1], max(2, round(at[-1] / by) + 1))
+            return np.stack([np.interp(s, at, points[:, i]) for i in range(3)], -1)
+        g = np.array(guide, float)
+        at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(g, axis=0), axis=1))]
+        fine, _ = self.on_skin(CubicSpline(at, g)(np.linspace(0, at[-1], 200)))
+        return self.on_skin(spaced(fine, step))
+
+    def balls(self, centres, radius):
+        """Distance to balls; radius: one, or one for each."""
+        r = np.broadcast_to(radius, len(centres))
+        reach = r.max() + .5
+        lo = np.clip(((centres.min(0) - reach - LOW) / STEP).astype(int), 0, None)
+        hi = ((centres.max(0) + reach - LOW) / STEP).astype(int) + 2
+        part = tuple(slice(a, b) for a, b in zip(lo, hi))
+        d, i = cKDTree(centres).query(self.p[part].reshape(-1, 3), workers=-1)
+        out = np.full(self.f.shape, 5.0)
+        out[part] = (d - r[i]).reshape(self.p[part].shape[:3])
+        return out
+
+    def roll(self, guide, radius, lift=0.0, k=.12, dig=False, ends=(1., 1.)):
+        """A smooth fold along a line on the skin (dig: a groove). radius swells in the middle to full, `ends` shares there."""
+        c, n = self.path(guide, .04)
+        t = np.linspace(0, 1, len(c))
+        r = radius * np.interp(t, (0, .3, .7, 1), (ends[0], 1, 1, ends[1]))
+        shape = self.balls(c + lift * n, r)
+        self.cut(shape, k) if dig else self.add(shape, k)
+
+    def beads(self, guide, size=BEAD, pitch=PITCH, proud=PROUD):
+        c, n = self.path(guide, pitch)
+        self.add(self.balls(c + (proud - size / 2) * n, size / 2), .04)
+
+    def solid(self) -> m3d.Manifold:
+        return _solid(gaussian_filter(self.f, .6))
 
 
-def _near(a, b, points):
-    d = np.full(a.shape, 9.0)
-    for pa, pb in points:
-        d = np.minimum(d, np.hypot(a - pa, b - pb))
-    return d
+def _solid(f: np.ndarray) -> m3d.Manifold:
+    from skimage.measure import marching_cubes
+    f[[0, -1]] = f[:, [0, -1]] = f[:, :, [0, -1]] = 1.0
+    v, tri, _, _ = marching_cubes(f, 0.0, spacing=(STEP,) * 3, gradient_direction='ascent')
+    out = m3d.Manifold(m3d.Mesh(np.asarray(v + LOW, np.float32), np.ascontiguousarray(tri[:, ::-1], np.uint32)))
+    if out.status() != m3d.Error.NoError:
+        raise ValueError(f'the lion head does not close: {out.status()}')
+    whole = max(out.decompose(), key=lambda m: m.volume()) if out.volume() > 0 else None
+    if whole is None:
+        raise ValueError('the lion head is inside out')
+    return whole.simplify(FACETS_MM)
 
 
-def _beads(a, b, line, size, pitch=1.12):
-    return _dome(_near(a, b, _resample(line, size * pitch)), size / 2, size * .68)
+def _turn(axis, deg):
+    from scipy.spatial.transform import Rotation
+    return Rotation.from_rotvec(np.radians(deg) * np.array(axis, float)).as_matrix()
 
 
-def _ridge(a, b, line, width, height):
-    return height * np.clip(1 - (_near(a, b, _resample(line, .03)) / (width / 2)) ** 2, 0, 1) ** .7
+def _masses(c: Clay) -> None:
+    c.add(c.box((2.0, 1.4, 0), (2.6, 2.35, 3.95), .8), .1)                              # skull, behind it the rail
+    c.add(c.ellipsoid((3.9, 1.75, 0), (2.85, 2.45, 4.0)), .7)                            # cheeks, round every way
+    c.add(c.ellipsoid((5.1, 2.0, 0), (1.95, 1.75, 2.6)), .6)                             # the muzzle in front of them
+    for s in (1, -1):                                                                    # jowls, as wide as the brow
+        c.add(c.ellipsoid((4.75, 1.25, s * 2.35), (1.95, 1.35, 1.7)), .45)
+    a, u, q = np.moveaxis(c.p, -1, 0)                                                    # the foot: a spool, waisted
+    waist = 1.0 * np.clip(1 - ((u + 1.7) / 1.9) ** 2, 0, 1) + .9 * (u > -1.7) * np.clip((u + 1.7) / 1.9, 0, 1) ** 2
+    foot = _smax(_smax(np.abs(a - 2.95) - (3.6 - .8 * waist), np.abs(q) - (3.85 - .8 * waist), .4), np.abs(u + 2.1) - 2.1, .3)
+    c.add(foot, .9)
+    c.cut(np.hypot(a - 3.3, u + 6.7) - 2.75, .25)                                        # its arch at the wrist
 
 
-BROW = ((4.0, .8), (3.45, 1.55), (3.3, 2.45), (3.55, 3.35), (4.3, 4.0), (5.1, 4.1))
-JOWL = ((6.88, 1.85), (6.92, 2.6), (6.75, 3.5), (6.2, 4.5), (5.4, 5.5), (4.2, 6.2), (3.0, 6.5))
-CREASE = ((6.12, 2.05), (6.24, 2.7), (6.05, 3.4), (5.6, 4.1))
-MANE = (((1.75, 6.0), (2.3, 7.1), (3.4, 8.0), (4.6, 8.5), (5.8, 8.6)), ((1.2, 7.3), (1.7, 8.3), (2.5, 9.0)),
-        ((3.2, 7.1), (4.4, 7.2), (5.6, 6.9), (6.8, 6.0)),
-        ((2.9, 7.75), (4.2, 7.95), (5.6, 7.7)), ((1.15, 5.6), (1.5, 6.9), (2.3, 8.0)))
-EYE = (4.75, 2.5)
-FOLD = ((5.2, 1.55), (5.52, 2.2), (5.55, 3.0), (5.2, 3.75))
-EAR = (1.8, 4.5)
-SPOOL = (4.3, 12.0, 3.1)     # the scooped foot at the wrist: middle (a, b), radius
+def _rod(c: Clay, points, radii, k):
+    t = np.linspace(0, 1, 80)
+    c.add(c.balls(CubicSpline(np.linspace(0, 1, len(points)), np.array(points, float))(t),
+                  np.interp(t, np.linspace(0, 1, len(radii)), radii)), k)
 
 
-def _ground(a, b, plain):
-    """The big masses: skull over the rail, a muzzle rounded in plan and at its front edge, the head over the neck."""
-    g = .3 * _smooth(a, .9, 1.8) * (1 - _smooth(b, 3.6, 6.0))
-    g = g - .8 * (1 - np.sqrt(1 - np.clip((a - 7.0) / .62, 0, 1) ** 2)) * (1 - _smooth(b, 4.2, 6.0))
-    g = g + .5 * np.clip(1 - np.hypot((a - 6.2) / 1.25, (b - 2.5) / 1.6) ** 2, 0, 1) ** 1.5
+def _face(c: Clay) -> None:
+    for s in (1, -1):
+        c.cut(c.ellipsoid((5.0, 4.35, s * 2.2), (1.0, .85, 1.35), _turn((1, 0, 0), s * 24)), .4)    # the hollow the eye lies in
+        c.add(c.ellipsoid((5.05, 3.3, s * 2.3), (.55, .42, .85), _turn((1, 0, 0), s * 26)), .1)     # the eye, falling outwards
+    a, u, q = np.moveaxis(c.p, -1, 0)                                                    # the nose: a wedge under a sharp crest,
+    q = np.abs(q)                                                                        # narrow at the brow, wide at the nostrils
+    crest = _curve(a, (-1, 3.3, 3.9, 4.8, 5.8, 6.35, 6.75, 7.15, 9), (3.9, 3.9, 4.35, 4.6, 4.7, 4.45, 3.7, 2.3, 0))
+    half = _curve(a, (-1, 3.3, 4.2, 5.3, 6.4, 7.0, 9), (.38, .38, .42, .64, .95, .85, .8))
+    wedge = _smax((u - crest + .62 * q) / 1.18, (q - half) * .95, .16)
+    c.add(_smax(_smax(wedge, 2.2 - u, .2), 3.3 - a, .2), .14)
+    for s in (1, -1):
+        _rod(c, [(5.7, 3.45, .7 * s), (6.45, 3.2, .98 * s), (6.75, 2.75, .85 * s)], (.2, .36, .28), .15)   # nostril wing
+        c.cut(c.balls(np.array([(7.05, 2.75, .5 * s)]), .2), .1)
+        _rod(c, [(6.85, 2.3, .12 * s), (6.85, 1.95, .55 * s), (6.6, 1.65, 1.05 * s)], (.2, .4, .25), .12)  # the split upper lip
+    c.cut(c.ellipsoid((7.0, 1.3, 0), (.75, .36, 1.0)), .15)                              # the open mouth
+
+
+def _folds(c: Clay) -> None:
+    for s in (1, -1):
+        _rod(c, [(4.45, 4.0, s * .85), (4.35, 4.0, s * 1.7), (4.45, 3.5, s * 2.7), (4.8, 2.55, s * 3.6)], (.3, .46, .5, .24), .2)       # lid
+        c.roll([(5.45, 3.5, s * 1.3), (5.7, 2.9, s * 2.2), (5.45, 2.45, s * 3.1), (5.0, 2.3, s * 3.7)], .16, .0, .1, ends=(.6, .5))   # under it
+        c.roll([(5.9, 3.4, s * 1.35), (6.35, 2.7, s * 1.9), (6.2, 2.0, s * 2.5)], .2, .0, .15, ends=(.5, .4))        # cheek fold
+        c.cut(c.balls(c.on_skin([(5.3, 3.6, s * 2.25)])[0], np.array([.2])), .12)                                    # pupil: a dimple
+
+
+def _ear(c: Clay, s: int) -> None:
+    """A cup round the head's corner: hollow to the front, ribbed behind, its front rim running down as a strand."""
+    tilt = _turn((1, 0, 0), s * 12)
+    cup = c.ellipsoid((1.85, 2.3, s * 3.3), (1.25, 2.3, 1.2), tilt)
+    c.add(cup, .15)
+    _rod(c, [(2.1, 3.6, s * 3.55), (2.25, 4.75, s * 3.85)], (.75, .22), .35)             # drawn out to a tip
+    hollow = np.linspace((3.0, 3.35, s * 3.0), (2.85, 4.3, s * 3.55), 30)
+    c.cut(c.balls(hollow, np.interp(np.linspace(0, 1, 30), (0, .4, 1), (.45, .6, .2))), .15)
+    if s < 0:
+        return
+    for k in range(5):                                                                   # ribs, fanning from the foot
+        f = (k - 2) / 2
+        c.roll([(1.75 + .42 * f, 1.25 + .1 * abs(f), 4.4), (1.65 + .68 * f, 2.7, 4.5), (1.75 + .55 * f, 4.15 - .3 * abs(f), 4.2)],
+               .13, .05, .05, dig=True, ends=(.7, .7))
+
+
+def _flank(c: Clay) -> None:
+    c.cut(c.ellipsoid((3.7, -3.5, 4.35), (2.35, 2.1, 1.0)), .1)                          # the foot is scooped, a bright rim round it
+    c.roll([(1.45, -3.6, 3.9), (1.75, -2.4, 3.7), (3.0, -1.5, 3.5), (4.6, -1.55, 3.5), (5.75, -2.5, 3.7), (6.1, -3.6, 3.9)], .17, .03, .1)
+    c.roll([(2.45, 4.5, 4.0), (2.95, 3.2, 4.2), (3.05, 1.8, 4.2), (2.6, .5, 4.1), (1.8, -.7, 4.0), (.95, -1.5, 3.9)], .2, .04, .1, ends=(.8, .5))   # strand
+    c.roll([(2.15, 1.0, 4.1), (1.75, .1, 4.0), (1.0, -.5, 3.95)], .16, .03, .1, ends=(.6, .5))
+    c.roll([(1.35, 1.1, 4.0), (1.0, .5, 4.0), (.9, -.1, 3.95)], .14, .03, .1, ends=(.6, .5))
+
+
+JAW = ((6.5, 1.45, 1.45), (6.35, 1.2, 2.4), (5.75, .75, 3.4), (4.7, .25, 3.95), (3.7, .15, 4.0), (3.05, .5, 4.0))
+
+
+def _trims(c: Clay) -> None:
+    """The bead rows, last: along the brow, under the eye and in the jaw's band between its two rims."""
+    for s in (1, -1):
+        c.beads([(4.05, 4.3, s * .75), (3.75, 4.2, s * 1.65), (3.7, 3.7, s * 2.6), (4.1, 2.75, s * 3.7)])
+        c.beads([(6.05, 2.75, s * 2.15), (5.85, 2.2, s * 2.85), (5.35, 1.85, s * 3.5)], .34, .36, .19)
+        jaw = np.array(JAW if s > 0 else JAW[:3]) * (1, 1, s)
+        c.beads(jaw)
+        for up in (.36, -.34):
+            c.roll(jaw + (0, up, 0), .1, .02, .06)
+    c.beads([(.42, 3.4, 4.0), (.42, 2, 4.1), (.42, 0, 4.0), (.42, -2, 3.7), (.42, -3.6, 3.7)], .7, .74, .42)                      # neck ring
+
+
+def clay(plain: bool = False) -> Clay:
+    c = Clay()
+    _masses(c)
+    _face(c)
+    _folds(c)
+    for s in (1, -1):
+        _ear(c, s)
+    _flank(c)
     if not plain:
-        line = _resample(JOWL, .1)[::-1]
-        edge = np.interp(a[0] if a.ndim > 1 else a, line[:, 0], line[:, 1])
-        g = g + .32 * (1 - _smooth(b - edge, -.25, .15)) * _smooth(b, 3.6, 4.8) * _smooth(a, 1.8, 3.0)
-    return g
+        _trims(c)
+    c.f = np.maximum(c.f, -(c.p[..., 2] + HALF_W + .15))                                 # it meets its twin in one plane
+    return c
 
 
-def relief(a: np.ndarray, b: np.ndarray, inner_side: bool = False) -> np.ndarray:
-    """Height (mm) over the block at (a, |b|). inner_side: the flank that meets the other head stays plain."""
-    b = np.abs(b)
-    g = _ground(a, b, inner_side)
-    da, db = a - EYE[0], b - EYE[1]
-    g = g - .62 * np.clip(1 - np.hypot(da / 1.35, db / 1.45) ** 2, 0, 1) ** .7                 # socket
-    up = np.zeros_like(g)
-    ball = np.hypot((da + .1 * db) / .62, db / 1.0)
-    up = np.maximum(up, _dome(ball, 1, .8))                                                 # the eye bulges
-    ring = np.hypot(da - .12, db + .05)
-    up = up - .34 * np.clip(1 - ((ring - .38) / .17) ** 2, 0, 1)
-    up = np.maximum(up, .95 * np.clip(1 - ((ball - 1.12) / .26) ** 2, 0, 1) ** .6 * _smooth(-da + .15 * db, -.1, .45))   # heavy lid
-    rise = _smooth(a, 3.8, 6.7) * (1 - .8 * _smooth(a, 6.75, 7.6))
-    half = .7 + .55 * _smooth(a, 3.7, 6.5) - .35 * _smooth(a, 6.8, 7.6)
-    up = np.maximum(up, (.5 + 1.3 * rise) * np.clip(1.06 - np.hypot(b, .16) / half, 0, 1) ** .72 * _smooth(a, 3.45, 4.0))   # the wedge of the nose
-    up = np.maximum(up, _dome(np.hypot(a - 6.55, b - 1.4), .48, .95))
-    up = np.maximum(up, _beads(a, b, CREASE, .42))
-    up = np.maximum(up, _ridge(a, b, FOLD, .5, .3))
-    up = np.maximum(up, _beads(a, b, BROW, .46))
-    up = np.maximum(up, 1.15 * _beads(a, b, JOWL, .5))
-    da, db = a - EAR[0], b - EAR[1]                                                          # ears: shells, striped behind
-    shape = np.hypot((da + .16 * db) / np.where(da < 0, 1.05, .7), db / np.where(db < 0, 1.35, 2.0))
-    stripes = 1 - .3 * (.5 + .5 * np.cos(2 * math.pi * (db - .35 * da) / .56)) * (da < .1)
-    cup = .75 * np.clip(1 - np.hypot((da - .6) / .5, db / .85) ** 2, 0, 1)
-    up = np.maximum(up, 1.5 * np.clip(1 - shape ** 2, 0, 1) ** .55 * stripes - cup)
-    h = g + up
-    if not inner_side:
-        for line in MANE:
-            h = _laid(h, _ridge(a, b, line, .55, .45))
-        spool = np.hypot(a - SPOOL[0], b - SPOOL[1])
-        h = np.where(spool < SPOOL[2], np.minimum(h, -.55 * np.clip(1 - (spool / SPOOL[2]) ** 2, 0, 1) ** .5), h)
-        h = _laid(h, .42 * np.clip(1 - ((spool - SPOOL[2]) / .3) ** 2, 0, 1) ** .6)
-        bead = np.round(b / .72) * .72
-        h = _laid(h, _dome(np.hypot(a - .45, b - bead), .37, .42) * (b > 2.2))
-    return np.maximum(h, -.8) * _smooth(a, -.05, .12)                # never as deep as the block's corner is round: no folds
+@lru_cache(2)
+def head(plain: bool = False) -> m3d.Manifold:
+    """One head in its own frame; the other side of the bangle takes it mirrored in q."""
+    return clay(plain).solid()
 
 
-def block() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """(outline (n, 2) of (u, w), outward normals, b) of the plain head, evenly spaced, counter-clockwise."""
-    corners = [(-HALF_H + CORNER, -HALF_W + CORNER, 180, 270), (HALF_H - CORNER, -HALF_W + CORNER, 270, 360),
-               (HALF_H - CORNER, HALF_W - CORNER, 0, 90), (-HALF_H + CORNER, HALF_W - CORNER, 90, 180)]
-    pts, nor = [], []
-    for u, w, d0, d1 in corners:
-        t = np.radians(np.linspace(d0, d1, 60))
-        nor.append(np.c_[np.cos(t), np.sin(t)])
-        pts.append(np.array([u, w]) + CORNER * nor[-1])
-    p, n = np.concatenate(pts), np.concatenate(nor)
-    q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[p, p[:1]], axis=0), axis=1))]
-    s = np.linspace(0, q[-1], round(q[-1] / STEP), endpoint=False)
-    at = lambda v: np.c_[tuple(np.interp(s, q, np.r_[v[:, i], v[:1, i]]) for i in (0, 1))]
-    outline, normal = at(p), at(n)
-    normal /= np.linalg.norm(normal, axis=1)[:, None]
-    top = np.interp(0, [-1, 1], [np.interp(0, p[60:180, 1], q[60:180])] * 2)
-    return outline, normal, (s - top + q[-1] / 2) % q[-1] - q[-1] / 2
-
-
-@lru_cache(1)
-def _drawn() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """(a, b, heights (a, b)) of the head whose outer flank is at b > 0, drawn fine, then smoothed down to the skin's points."""
-    n, rows = len(block()[2]), round(LENGTH / STEP) + 1
-    round_ = 4 * (HALF_H + HALF_W) - (8 - 2 * math.pi) * CORNER
-    a, b = np.linspace(0, LENGTH, (rows - 1) * FINE + 1), round_ * (np.arange(n * FINE) / (n * FINE) - .5)
-    fine = np.stack([np.where(b > 0, relief(np.full(len(b), v), b), relief(np.full(len(b), v), b, inner_side=True)) for v in a])
-    fine = gaussian_filter(fine, SOFT * FINE, mode=('nearest', 'wrap'))
-    return a[::FINE], b[::FINE], fine[::FINE, ::FINE]
-
-
-def rings(place, side: int):
-    """The skin's rings for body.skin. place(a, uw) -> (n, 3) points; side: +1 or -1, the head on that side of the
-    middle; its flank towards the other head stays plain."""
-    outline, normal, b = block()
-    along, across, drawn = _drawn()
-    high = [np.interp(b * side, across, row, period=len(b) * (across[1] - across[0])) for row in drawn]
-    out = []
-    for a, h in zip(along, high):
-        lean = NOSE_OUT * _smooth(a, 3.2, LENGTH) * _smooth(outline[:, 0], -1.2, 3.4)
-        out.append(place(a + lean, outline + normal * h[:, None] + (0, side * (HALF_W - .08))))
-    return out
+@lru_cache(4)
+def cavity(wall: float) -> m3d.Manifold:
+    """The hollow of a head: its skin `wall` further in, open behind to the rail and below to the wrist."""
+    c = clay(plain=True)
+    inside = c.f < 0
+    pad = 40
+    inside = np.concatenate([np.repeat(inside[8:9], pad, 0), inside[8:]])                 # behind the ring the rail goes on
+    low = int((-3.0 - LOW[1]) / STEP)
+    inside[:, :low] = inside[:, low:low + 1]                                              # and below it is open
+    deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (0, 0)), 'edge')) * STEP
+    f = gaussian_filter(wall - deep[pad - 8:, pad:], 1.2)
+    return _solid(f)
